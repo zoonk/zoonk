@@ -1,5 +1,9 @@
-import { PRACTICE_DANGERS } from "@zoonk/ai/tasks/practice/practice-marks";
-import { PRACTICE_MOODS, PRACTICE_REASONS } from "@zoonk/ai/tasks/practice/practice-turn";
+import { PRACTICE_DANGERS, PRACTICE_MISSES } from "@zoonk/ai/tasks/practice/practice-marks";
+import {
+  PRACTICE_MOODS,
+  PRACTICE_REASONS,
+  type PracticeTurn,
+} from "@zoonk/ai/tasks/practice/practice-turn";
 import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -18,10 +22,11 @@ const heardLineSchema = z.object({
   opensDoor: z.boolean(),
   /** It never reaches the person's device. */
   turn: z.object({
+    misses: z.enum(PRACTICE_MISSES).optional(),
     mood: z.enum(PRACTICE_MOODS),
     reason: z.enum(PRACTICE_REASONS),
     reveal: z.enum(["all", "none", "part"]),
-  }),
+  }) satisfies z.ZodType<PracticeTurn>,
 });
 
 function listGoalsDone({ goals }: PracticeState): boolean[] {

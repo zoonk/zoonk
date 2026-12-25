@@ -77,6 +77,7 @@ msgstr "Courses"
 #: src/components/courses/course-languages.tsx
 #: src/components/courses/course-test.tsx
 #: src/components/courses/documents.tsx
+#: src/components/lesson/lesson-to-come.tsx
 #: src/components/required/find-certificate.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
@@ -1416,6 +1417,12 @@ msgctxt "RUjR4B"
 msgid "Less than {price} each"
 msgstr "Less than {price} each"
 
+#. Under “148 people” on a company's bill. {price} is for one person for a month, and {days} are days its card had failed, which nobody pays for, such as Feb 7 – Feb 9.
+#: src/components/billing/bill-lines.tsx
+msgctxt "7cQfGO"
+msgid "{price} each, by the day, except {days}"
+msgstr "{price} each, by the day, except {days}"
+
 #. Under “148 people” on a company's bill. {price} is for one person for a month. Somebody who came or left in the middle of it pays for their days.
 #: src/components/billing/bill-lines.tsx
 msgctxt "PqFTe8"
@@ -1432,6 +1439,18 @@ msgstr "New lessons and practice"
 msgctxt "gr16Jf"
 msgid "{from} – {to}"
 msgstr "{from} – {to}"
+
+#. On a list of past bills. {days} are days a company's card had failed, which nobody pays for, such as Feb 7 – Feb 9.
+#: src/components/billing/bill-lines.tsx
+msgctxt "91Xwni"
+msgid "Except {days}"
+msgstr "Except {days}"
+
+#. On a list of past bills. {fixed} is the price that was agreed, and {price} is what AI added to it.
+#: src/components/billing/bill-lines.tsx
+msgctxt "O4mrJQ"
+msgid "{fixed} agreed, {price} of AI"
+msgstr "{fixed} agreed, {price} of AI"
 
 #. On a list of past bills. {price} is the part of the bill that was for AI.
 #: src/components/billing/bill-lines.tsx
@@ -1541,6 +1560,12 @@ msgctxt "9Jvgsm"
 msgid "The last payment didn’t go through. Update your card by {day}."
 msgstr "The last payment didn’t go through. Update your card by {day}."
 
+#. On a company's bill, once its card failed for a week.
+#: src/components/billing/plan-notice.tsx
+msgctxt "-rQ8gn"
+msgid "The last payment didn’t go through. Update your card to start again. Nobody is charged until then."
+msgstr "The last payment didn’t go through. Update your card to start again. Nobody is charged until then."
+
 #: src/components/billing/plan-notice.tsx
 msgctxt "RZQsiO"
 msgid "Update card"
@@ -1570,6 +1595,12 @@ msgstr "AI included, up to {price} a month"
 msgctxt "AoZ6rD"
 msgid "Until {day}"
 msgstr "Until {day}"
+
+#. On the bill of a company that pays by card and agreed on a contract with us. {day} is a day, such as January 8, 2027.
+#: src/components/billing/plan-notice.tsx
+msgctxt "ii7q5T"
+msgid "Your contract starts on {day}."
+msgstr "Your contract starts on {day}."
 
 #: src/components/billing/plan-notice.tsx
 msgctxt "AEFCf3"
@@ -1741,7 +1772,9 @@ msgctxt "Dr7mBZ"
 msgid "{course} is ready"
 msgstr "{course} is ready"
 
+#. A button. Has a lesson written that nobody has written yet.
 #: src/components/company/day-one.tsx
+#: src/components/lesson/lesson-to-come.tsx
 msgctxt "1H9PtO"
 msgid "Get it ready"
 msgstr "Get it ready"
@@ -2110,7 +2143,7 @@ msgstr "A law asks for this one, and it’s ready"
 
 #. Under a language: how people at a company learn it.
 #: src/components/courses/chosen-way.tsx
-#: src/components/library/found-chapters.tsx
+#: src/components/library/found-courses.tsx
 msgctxt "HNEL9b"
 msgid "Each person learns it on their own Zoonk"
 msgstr "Each person learns it on their own Zoonk"
@@ -2148,9 +2181,10 @@ msgstr "This may be a checklist or a talk, more than a course"
 #. Beside a course's name: how many lessons it has.
 #: src/components/courses/chosen-way.tsx
 #: src/components/courses/company-courses.tsx
+#: src/components/courses/draft-lessons.tsx
+#: src/components/given/given-lessons.tsx
 #: src/components/given/my-courses.tsx
-#: src/components/library/chapter-choice.tsx
-#: src/components/library/found-chapters.tsx
+#: src/components/library/course-choice.tsx
 #: src/components/pages/required-page.tsx
 #: src/components/path/path-row-words.tsx
 #: src/components/required/law-library.tsx
@@ -2167,7 +2201,7 @@ msgid "Or"
 msgstr "Or"
 
 #: src/components/courses/chosen-way.tsx
-#: src/components/library/found-chapters.tsx
+#: src/components/library/found-courses.tsx
 msgctxt "VukFG5"
 msgid "Write a course of your own"
 msgstr "Write a course of your own"
@@ -2287,18 +2321,10 @@ msgctxt "AIYG6w"
 msgid "Whoever took it gets this, not the whole course"
 msgstr "Whoever took it gets this, not the whole course"
 
-#. Minutes of a training, on a certificate.
-#: src/components/courses/course-draft.tsx
-#: src/components/courses/lesson-rows.tsx
-#: src/components/given/given-course.tsx
-#: src/components/join/invitation-screen.tsx
-#: src/components/library/chapter-choice.tsx
-#: src/components/practice/after-rows.tsx
-#: src/components/required/use-study-time.ts
-#: src/components/send/send-parts.tsx
-msgctxt "Rt7ew6"
-msgid "{minutes} min"
-msgstr "{minutes} min"
+#: src/components/courses/course-chapters.tsx
+msgctxt "IiIBmN"
+msgid "{count, plural, one {Show # more chapter} other {Show # more chapters}}"
+msgstr "{count, plural, one {Show # more chapter} other {Show # more chapters}}"
 
 #: src/components/courses/course-draft.tsx
 msgctxt "WboB2l"
@@ -2646,6 +2672,18 @@ msgstr "Read the test"
 msgctxt "BOsVvE"
 msgid "See what changed"
 msgstr "See what changed"
+
+#. Minutes of a training, on a certificate.
+#: src/components/courses/draft-lessons.tsx
+#: src/components/courses/lesson-rows.tsx
+#: src/components/given/given-lessons.tsx
+#: src/components/join/invitation-screen.tsx
+#: src/components/practice/after-rows.tsx
+#: src/components/required/use-study-time.ts
+#: src/components/send/send-parts.tsx
+msgctxt "Rt7ew6"
+msgid "{minutes} min"
+msgstr "{minutes} min"
 
 #. A row before a course can be given: opens the conversation it starts with, to read it.
 #: src/components/courses/finish-draft.tsx
@@ -3020,7 +3058,7 @@ msgstr "See what’s required"
 
 #. Adds one of Zoonk's courses to a company's own list.
 #: src/components/courses/way-action.tsx
-#: src/components/library/chapter-choice.tsx
+#: src/components/library/course-choice.tsx
 #: src/components/try/give-it.tsx
 msgctxt "DfglwL"
 msgid "Take it"
@@ -3031,6 +3069,12 @@ msgstr "Take it"
 msgctxt "zaGnFk"
 msgid "Your first course is free"
 msgstr "Your first course is free"
+
+#. Beside the button that gives a long course. Its lessons are written as people get to them. {price} is what all of them cost, such as $61.
+#: src/components/courses/writing-price.tsx
+msgctxt "Yz5gue"
+msgid "About {price} if somebody finishes it"
+msgstr "About {price} if somebody finishes it"
 
 #. Beside the button that writes a course. {price} is a price, such as $0.60.
 #: src/components/courses/writing-price.tsx
@@ -3290,6 +3334,12 @@ msgctxt "ePCrRM"
 msgid "It has a date, so it’s done in work time"
 msgstr "It has a date, so it’s done in work time"
 
+#. Under who gets a course: nobody can take it before its first lessons are written, which has just begun.
+#: src/components/give/give-notes.tsx
+msgctxt "HW57jB"
+msgid "Its first lessons are being written. People get it once they’re there."
+msgstr "Its first lessons are being written. People get it once they’re there."
+
 #. People who already took a course, or are taking it.
 #: src/components/give/give-notes.tsx
 msgctxt "yaE-yX"
@@ -3483,6 +3533,12 @@ msgctxt "Ny-eZQ"
 msgid "Something in it has to be decided first. Open the course to see it."
 msgstr "Something in it has to be decided first. Open the course to see it."
 
+#. A course was just given whose first lessons are still being written.
+#: src/components/give/use-give-it.ts
+msgctxt "hDWQzc"
+msgid "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}"
+msgstr "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}"
+
 #. A course was just given to a very large group. It takes a few minutes.
 #: src/components/give/use-give-it.ts
 msgctxt "K5IGQE"
@@ -3512,59 +3568,42 @@ msgctxt "QgPz9_"
 msgid "Your company doesn’t know unless you count it."
 msgstr "Your company doesn’t know unless you count it."
 
+#. Under a course's title. {day} is when somebody finished it, such as Jan 5.
+#: src/components/given/course-facts.tsx
+msgctxt "kKVgFX"
+msgid "Finished {day}"
+msgstr "Finished {day}"
+
+#. Beside somebody who doesn't need a training for now. {day} is a date.
+#: src/components/given/course-facts.tsx
+#: src/components/required/missing-people.tsx
+msgctxt "b5o-Ug"
+msgid "Excused until {day}"
+msgstr "Excused until {day}"
+
+#. Under why this person was excused from a course. {name} is the colleague who wrote it.
+#: src/components/given/course-facts.tsx
+msgctxt "JJlbYI"
+msgid "{name} wrote this. An inspector can read it too."
+msgstr "{name} wrote this. An inspector can read it too."
+
+#. Under why this person was excused from a course.
+#: src/components/given/course-facts.tsx
+msgctxt "4UEUtQ"
+msgid "An inspector can read this too."
+msgstr "An inspector can read this too."
+
 #. The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.
 #: src/components/given/day.tsx
 msgctxt "A7P3Er"
 msgid "By {day}"
 msgstr "By {day}"
 
-#. Under a course's title. {day} is when somebody finished it, such as Jan 5.
-#: src/components/given/given-course.tsx
-msgctxt "kKVgFX"
-msgid "Finished {day}"
-msgstr "Finished {day}"
-
-#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
-#. [completion-status] Somebody did this.
-#. [completion-status] Over the days people finished a training.
-#. [completion-status] Where somebody is in something they were given: they finished it.
-#: src/components/given/given-course.tsx
-#: src/components/given/my-courses.tsx
-#: src/components/practice/call-goals.tsx
-#: src/components/practice/practice-parts.tsx
-#: src/components/required/duties.tsx
-#: src/components/required/records-table.tsx
-#: src/components/results/state-mark.tsx
-#: src/components/today/work-button.tsx
-#: src/lib/proof-pages.ts
-msgctxt "studyItemDone"
-msgid "Done"
-msgstr "Done"
-
-#. A lesson of a course at work that somebody doesn't need: their practice showed they know it.
-#: src/components/given/given-course.tsx
-msgctxt "FFrf5Q"
-msgid "You know this"
-msgstr "You know this"
-
-#: src/components/given/given-course.tsx
-msgctxt "nC-1Um"
-msgid "Up next"
-msgstr "Up next"
-
-#: src/components/given/given-course.tsx
-msgctxt "2lvsw9"
-msgid "Coming up"
-msgstr "Coming up"
-
-#. At the end of a lesson's row: somebody is still writing it.
-#. Beside a course on a law that we're still writing.
-#: src/components/given/given-course.tsx
-#: src/components/required/law-check.tsx
-#: src/components/required/law-library.tsx
-msgctxt "dP8fUZ"
-msgid "Soon"
-msgstr "Soon"
+#. At the end of a course's row: the person doesn't need to take it for now.
+#: src/components/given/day.tsx
+msgctxt "Tv-_2u"
+msgid "Excused"
+msgstr "Excused"
 
 #. Part of a course at work: somebody has to teach it in person.
 #: src/components/given/given-course.tsx
@@ -3589,6 +3628,44 @@ msgstr "Sign the sheet on paper"
 msgctxt "CR-gNs"
 msgid "A few more minutes in the lessons"
 msgstr "A few more minutes in the lessons"
+
+#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
+#. [completion-status] Somebody did this.
+#. [completion-status] Over the days people finished a training.
+#. [completion-status] Where somebody is in something they were given: they finished it.
+#: src/components/given/given-lessons.tsx
+#: src/components/given/my-courses.tsx
+#: src/components/practice/call-goals.tsx
+#: src/components/practice/practice-parts.tsx
+#: src/components/required/duties.tsx
+#: src/components/required/records-table.tsx
+#: src/components/results/state-mark.tsx
+#: src/components/today/work-button.tsx
+#: src/lib/proof-pages.ts
+msgctxt "studyItemDone"
+msgid "Done"
+msgstr "Done"
+
+#. A lesson of a course at work that somebody doesn't need: their practice showed they know it.
+#: src/components/given/given-lessons.tsx
+msgctxt "FFrf5Q"
+msgid "You know this"
+msgstr "You know this"
+
+#: src/components/given/given-lessons.tsx
+msgctxt "nC-1Um"
+msgid "Up next"
+msgstr "Up next"
+
+#: src/components/given/given-lessons.tsx
+msgctxt "2lvsw9"
+msgid "Coming up"
+msgstr "Coming up"
+
+#: src/components/given/given-lessons.tsx
+msgctxt "dVwB3J"
+msgid "{done, number} of {total, number}"
+msgstr "{done, number} of {total, number}"
 
 #. Names a menu about one thing people were given to do, such as a course.
 #: src/components/given/given-menu.tsx
@@ -3624,12 +3701,16 @@ msgid "Everyone who still has it gets the new day."
 msgstr "Everyone who still has it gets the new day."
 
 #. What a course takes.
-#. What's left of a course.
 #: src/components/given/my-courses.tsx
 #: src/components/today/today-list.tsx
-msgctxt "PjC__9"
-msgid "{count, plural, one {# lesson} other {# lessons}}, {minutes} min"
-msgstr "{count, plural, one {# lesson} other {# lessons}}, {minutes} min"
+msgctxt "CHzxjj"
+msgid "{count, plural, one {# lesson} other {# lessons}}, {length}"
+msgstr "{count, plural, one {# lesson} other {# lessons}}, {length}"
+
+#: src/components/given/my-courses.tsx
+msgctxt "BwmLVN"
+msgid "Saved lessons"
+msgstr "Saved lessons"
 
 #. The box over a list of courses.
 #: src/components/given/my-courses.tsx
@@ -4568,6 +4649,24 @@ msgctxt "qxz91q"
 msgid "What you did here doesn’t show there"
 msgstr "What you did here doesn’t show there"
 
+#. Somebody asked for a lesson their company gave them, and it can't be written for now.
+#: src/components/lesson/lesson-to-come.tsx
+msgctxt "08NTwl"
+msgid "This lesson can’t be written for now. Tell whoever gave you the course."
+msgstr "This lesson can’t be written for now. Tell whoever gave you the course."
+
+#. Under a lesson's name while it's being written.
+#: src/components/lesson/lesson-to-come.tsx
+msgctxt "so_Ba8"
+msgid "Being written now. It opens by itself."
+msgstr "Being written now. It opens by itself."
+
+#. Under a lesson's name: nobody has written it yet.
+#: src/components/lesson/lesson-to-come.tsx
+msgctxt "wnrcyP"
+msgid "Not written yet"
+msgstr "Not written yet"
+
 #. Title after answering the questions somebody missed on an earlier day.
 #: src/components/lesson/returns-player.tsx
 msgctxt "i1vxFM"
@@ -4595,11 +4694,40 @@ msgctxt "KPsIMl"
 msgid "Give me another example"
 msgstr "Give me another example"
 
-#. Title over the chapter that follows this one in the same course.
-#: src/components/library/chapter-choice.tsx
-msgctxt "N65-ll"
-msgid "The next chapter"
-msgstr "The next chapter"
+#: src/components/library/course-choice.tsx
+msgctxt "Do1Pfd"
+msgid "Chapters"
+msgstr "Chapters"
+
+#. Title over the other chapters of a course, to pick one of them.
+#: src/components/library/course-choice.tsx
+msgctxt "U3WOFC"
+msgid "Another chapter"
+msgstr "Another chapter"
+
+#: src/components/library/course-choice.tsx
+#: src/components/library/found-courses.tsx
+msgctxt "GG6-cA"
+msgid "{count, plural, one {# chapter} other {# chapters}}"
+msgstr "{count, plural, one {# chapter} other {# chapters}}"
+
+#. A choice: give people every chapter of a course.
+#: src/components/library/course-choice.tsx
+msgctxt "jmnbDf"
+msgid "The whole course"
+msgstr "The whole course"
+
+#. A choice: give people one chapter of a course, and not all of it.
+#: src/components/library/course-choice.tsx
+msgctxt "3QIRzM"
+msgid "One chapter"
+msgstr "One chapter"
+
+#. What screen readers call the choice between a whole course and a chapter.
+#: src/components/library/course-choice.tsx
+msgctxt "NMC2Vb"
+msgid "How much of it to give"
+msgstr "How much of it to give"
 
 #. Title over some of Zoonk's courses, on the page of a company's courses.
 #: src/components/library/course-shelf.tsx
@@ -5172,6 +5300,12 @@ msgstr "Do we keep our records if we leave?"
 msgctxt "V9onTa"
 msgid "What a company sees when its team learns here: who finished and who passed. Wrong answers and everything said in practice stay with each person."
 msgstr "What a company sees when its team learns here: who finished and who passed. Wrong answers and everything said in practice stay with each person."
+
+#. In the list of what a company sees about each person: why they don't need to take a course for now.
+#: src/components/pages/privacy-page.tsx
+msgctxt "2QYMoD"
+msgid "Why somebody was excused from a course, which an inspector can read too"
+msgstr "Why somebody was excused from a course, which an inspector can read too"
 
 #. In the list of what a company sees about each person: the courses it gave.
 #: src/components/pages/privacy-page.tsx
@@ -7720,6 +7854,18 @@ msgctxt "VE-eO9"
 msgid "{count, plural, one {# person still has to practice} other {# people still have to practice}}"
 msgstr "{count, plural, one {# person still has to practice} other {# people still have to practice}}"
 
+#. How many of the people somebody recorded in a class aren't on it.
+#: src/components/required/after-room.tsx
+msgctxt "KyopCE"
+msgid "{count, plural, one {# person left out} other {# people left out}}"
+msgstr "{count, plural, one {# person left out} other {# people left out}}"
+
+#. Why some people aren't on a class that was just recorded: it's from before they started taking the same training again. {names} is a list of them.
+#: src/components/required/after-room.tsx
+msgctxt "MBPE1s"
+msgid "Already taking it again: {names}"
+msgstr "Already taking it again: {names}"
+
 #. A training taught in a room was just recorded.
 #: src/components/required/after-room.tsx
 msgctxt "pGCLGL"
@@ -7967,6 +8113,12 @@ msgstr "Name"
 msgctxt "3KoCWv"
 msgid "Taught on"
 msgstr "Taught on"
+
+#. Somebody corrected the day of a certificate from elsewhere to one after the day it's good until.
+#: src/components/required/correct-record.tsx
+msgctxt "T2fc35"
+msgid "That’s after this certificate ended."
+msgstr "That’s after this certificate ended."
 
 #. Two people corrected the same training record at once.
 #: src/components/required/correct-record.tsx
@@ -8334,6 +8486,13 @@ msgctxt "Xn2IRh"
 msgid "Ready to give"
 msgstr "Ready to give"
 
+#. Beside a course on a law that we're still writing.
+#: src/components/required/law-check.tsx
+#: src/components/required/law-library.tsx
+msgctxt "dP8fUZ"
+msgid "Soon"
+msgstr "Soon"
+
 #. On a page of the trainings laws ask of a company, when we know of none for one like it.
 #: src/components/required/law-check.tsx
 msgctxt "lTFKxO"
@@ -8505,11 +8664,11 @@ msgctxt "yPg8s6"
 msgid "Until"
 msgstr "Until"
 
-#. Label of a field: why somebody hasn't taken a training yet, for an inspector who asks.
+#. Label of a field: why somebody hasn't taken a training yet, for an inspector who asks. {name} is that person.
 #: src/components/required/missing-people.tsx
-msgctxt "17ZEBV"
-msgid "Why, in a few words. An inspector reads it."
-msgstr "Why, in a few words. An inspector reads it."
+msgctxt "o4oCc8"
+msgid "Why, in a few words. {name} and an inspector can read it."
+msgstr "Why, in a few words. {name} and an inspector can read it."
 
 #. Whoever leads a team tried to excuse themselves from a training.
 #: src/components/required/missing-people.tsx
@@ -8528,12 +8687,6 @@ msgstr "Not excused anymore"
 msgctxt "fGIsMF"
 msgid "Excuse from this one"
 msgstr "Excuse from this one"
-
-#. Beside somebody who doesn't need a training for now. {day} is a date.
-#: src/components/required/missing-people.tsx
-msgctxt "b5o-Ug"
-msgid "Excused until {day}"
-msgstr "Excused until {day}"
 
 #. Beside somebody who began a training.
 #. Where somebody is in something they were given: they began it.
@@ -8823,6 +8976,13 @@ msgctxt "uGPA9M"
 msgid "What they were taught, word for word"
 msgstr "What they were taught, word for word"
 
+#. Over the exact words of a lesson or a policy. A record says which text somebody was shown by this number.
+#: src/components/required/proof-document.tsx
+#: src/lib/proof-pages.ts
+msgctxt "oex_Q_"
+msgid "Text {number, number}"
+msgstr "Text {number, number}"
+
 #. Shows the records of every training laws ask a company for.
 #: src/components/required/proof-filters.tsx
 msgctxt "6SvWi2"
@@ -9013,6 +9173,13 @@ msgctxt "ozYG0s"
 msgid "Taught elsewhere, checked by {name}"
 msgstr "Taught elsewhere, checked by {name}"
 
+#. What a record of training shows, about a document somebody read and signed on a screen, such as a code of conduct.
+#: src/components/required/record-words.ts
+#: src/lib/proof-pages.ts
+msgctxt "kgpdIP"
+msgid "Read and signed here"
+msgstr "Read and signed here"
+
 #. What a record of training shows, about a course finished here.
 #: src/components/required/record-words.ts
 #: src/lib/proof-pages.ts
@@ -9026,11 +9193,17 @@ msgctxt "wCJGB2"
 msgid "{day}, by hand on a screen"
 msgstr "{day}, by hand on a screen"
 
-#. How somebody signed a training: on paper, and its photo is kept.
 #: src/components/required/record-words.ts
-msgctxt "416PA7"
-msgid "{day}, on paper"
-msgstr "{day}, on paper"
+#: src/lib/proof-pages.ts
+msgctxt "L-bXqo"
+msgid "On paper"
+msgstr "On paper"
+
+#. How somebody signed a training: on paper. Its photo was sent to us later, on {day}.
+#: src/components/required/record-words.ts
+msgctxt "N3chwE"
+msgid "On paper, photo added {day}"
+msgstr "On paper, photo added {day}"
 
 #. How somebody signed a company's policy: with a tap on a button.
 #: src/components/required/record-words.ts
@@ -9043,6 +9216,12 @@ msgstr "{day}, with a tap"
 msgctxt "rLjOoA"
 msgid "{day}, typed name"
 msgstr "{day}, typed name"
+
+#. How and when somebody signed a policy, such as “June 1, 2026, with a tap”, and the number of the text they signed, which is further down.
+#: src/components/required/records-table.tsx
+msgctxt "BcuWGY"
+msgid "{signed}, text {number, number}"
+msgstr "{signed}, text {number, number}"
 
 #. Over the days a training is good until.
 #: src/components/required/records-table.tsx
@@ -9057,6 +9236,12 @@ msgstr "Good until"
 msgctxt "oW2jG6"
 msgid "Signed"
 msgstr "Signed"
+
+#. Over the numbers of the texts people were taught, which are further down.
+#: src/components/required/records-table.tsx
+msgctxt "hgINLF"
+msgid "Texts"
+msgstr "Texts"
 
 #. Over how people signed in to take a training, such as Google.
 #: src/components/required/records-table.tsx
@@ -10963,11 +11148,6 @@ msgid "By hand on a screen"
 msgstr "By hand on a screen"
 
 #: src/lib/proof-pages.ts
-msgctxt "L-bXqo"
-msgid "On paper"
-msgstr "On paper"
-
-#: src/lib/proof-pages.ts
 msgctxt "8Fe-L0"
 msgid "With a tap"
 msgstr "With a tap"
@@ -10976,6 +11156,12 @@ msgstr "With a tap"
 msgctxt "jaENrp"
 msgid "With their typed name"
 msgstr "With their typed name"
+
+#. Over the exact words of each policy a company asked its people to sign, such as a code of conduct, after the records of who signed.
+#: src/lib/proof-pages.ts
+msgctxt "BLLHv_"
+msgid "What they were asked to sign, word for word"
+msgstr "What they were asked to sign, word for word"
 
 #. What a record of training shows: it's from before the company used Zoonk.
 #: src/lib/proof-pages.ts
@@ -10993,6 +11179,12 @@ msgstr "Taught elsewhere"
 msgctxt "oQ-Zj-"
 msgid "What it shows"
 msgstr "What it shows"
+
+#. Before the day the photo of a sheet signed on paper was sent to us.
+#: src/lib/proof-pages.ts
+msgctxt "YyEEKu"
+msgid "Photo added"
+msgstr "Photo added"
 
 #. Who at the company said a certificate counts.
 #: src/lib/proof-pages.ts
@@ -11048,6 +11240,11 @@ msgstr "Runs it"
 msgctxt "6PIhkZ"
 msgid "Makes courses, sees nobody’s record"
 msgstr "Makes courses, sees nobody’s record"
+
+#: src/lib/sees-words.ts
+msgctxt "IO3iw4"
+msgid "Why you were excused from a course. An inspector can read it too"
+msgstr "Why you were excused from a course. An inspector can read it too"
 
 #: src/lib/sees-words.ts
 msgctxt "Tnqh-L"

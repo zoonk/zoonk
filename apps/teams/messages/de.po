@@ -77,6 +77,7 @@ msgstr "Kurse"
 #: src/components/courses/course-languages.tsx
 #: src/components/courses/course-test.tsx
 #: src/components/courses/documents.tsx
+#: src/components/lesson/lesson-to-come.tsx
 #: src/components/required/find-certificate.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
@@ -1416,6 +1417,12 @@ msgctxt "RUjR4B"
 msgid "Less than {price} each"
 msgstr "Jeweils weniger als {price}"
 
+#. Under “148 people” on a company's bill. {price} is for one person for a month, and {days} are days its card had failed, which nobody pays for, such as Feb 7 – Feb 9.
+#: src/components/billing/bill-lines.tsx
+msgctxt "7cQfGO"
+msgid "{price} each, by the day, except {days}"
+msgstr "Je {price}, taggenau berechnet, außer {days}"
+
 #. Under “148 people” on a company's bill. {price} is for one person for a month. Somebody who came or left in the middle of it pays for their days.
 #: src/components/billing/bill-lines.tsx
 msgctxt "PqFTe8"
@@ -1432,6 +1439,18 @@ msgstr "Neue Lektionen und Übungen"
 msgctxt "gr16Jf"
 msgid "{from} – {to}"
 msgstr "{from} – {to}"
+
+#. On a list of past bills. {days} are days a company's card had failed, which nobody pays for, such as Feb 7 – Feb 9.
+#: src/components/billing/bill-lines.tsx
+msgctxt "91Xwni"
+msgid "Except {days}"
+msgstr "Außer {days}"
+
+#. On a list of past bills. {fixed} is the price that was agreed, and {price} is what AI added to it.
+#: src/components/billing/bill-lines.tsx
+msgctxt "O4mrJQ"
+msgid "{fixed} agreed, {price} of AI"
+msgstr "{fixed} vereinbart, {price} für KI"
 
 #. On a list of past bills. {price} is the part of the bill that was for AI.
 #: src/components/billing/bill-lines.tsx
@@ -1541,6 +1560,12 @@ msgctxt "9Jvgsm"
 msgid "The last payment didn’t go through. Update your card by {day}."
 msgstr "Die letzte Zahlung hat nicht geklappt. Aktualisiere deine Karte bis zum {day}."
 
+#. On a company's bill, once its card failed for a week.
+#: src/components/billing/plan-notice.tsx
+msgctxt "-rQ8gn"
+msgid "The last payment didn’t go through. Update your card to start again. Nobody is charged until then."
+msgstr "Die letzte Zahlung ist fehlgeschlagen. Aktualisiere deine Karte, um wieder loszulegen. Bis dahin wird niemandem etwas berechnet."
+
 #: src/components/billing/plan-notice.tsx
 msgctxt "RZQsiO"
 msgid "Update card"
@@ -1570,6 +1595,12 @@ msgstr "KI inklusive, bis zu {price} pro Monat"
 msgctxt "AoZ6rD"
 msgid "Until {day}"
 msgstr "Bis {day}"
+
+#. On the bill of a company that pays by card and agreed on a contract with us. {day} is a day, such as January 8, 2027.
+#: src/components/billing/plan-notice.tsx
+msgctxt "ii7q5T"
+msgid "Your contract starts on {day}."
+msgstr "Dein Vertrag beginnt am {day}."
 
 #: src/components/billing/plan-notice.tsx
 msgctxt "AEFCf3"
@@ -1741,7 +1772,9 @@ msgctxt "Dr7mBZ"
 msgid "{course} is ready"
 msgstr "{course} ist fertig"
 
+#. A button. Has a lesson written that nobody has written yet.
 #: src/components/company/day-one.tsx
+#: src/components/lesson/lesson-to-come.tsx
 msgctxt "1H9PtO"
 msgid "Get it ready"
 msgstr "Vorbereiten"
@@ -2110,7 +2143,7 @@ msgstr "Gesetzlich vorgeschrieben und schon fertig"
 
 #. Under a language: how people at a company learn it.
 #: src/components/courses/chosen-way.tsx
-#: src/components/library/found-chapters.tsx
+#: src/components/library/found-courses.tsx
 msgctxt "HNEL9b"
 msgid "Each person learns it on their own Zoonk"
 msgstr "Jede Person lernt sie im eigenen Zoonk-Konto"
@@ -2148,9 +2181,10 @@ msgstr "Hier hilft vielleicht eher eine Checkliste oder ein Gespräch als ein Ku
 #. Beside a course's name: how many lessons it has.
 #: src/components/courses/chosen-way.tsx
 #: src/components/courses/company-courses.tsx
+#: src/components/courses/draft-lessons.tsx
+#: src/components/given/given-lessons.tsx
 #: src/components/given/my-courses.tsx
-#: src/components/library/chapter-choice.tsx
-#: src/components/library/found-chapters.tsx
+#: src/components/library/course-choice.tsx
 #: src/components/pages/required-page.tsx
 #: src/components/path/path-row-words.tsx
 #: src/components/required/law-library.tsx
@@ -2167,7 +2201,7 @@ msgid "Or"
 msgstr "Oder"
 
 #: src/components/courses/chosen-way.tsx
-#: src/components/library/found-chapters.tsx
+#: src/components/library/found-courses.tsx
 msgctxt "VukFG5"
 msgid "Write a course of your own"
 msgstr "Eigenen Kurs erstellen"
@@ -2287,18 +2321,10 @@ msgctxt "AIYG6w"
 msgid "Whoever took it gets this, not the whole course"
 msgstr "Wer den Kurs schon gemacht hat, bekommt nur das hier, nicht den ganzen Kurs"
 
-#. Minutes of a training, on a certificate.
-#: src/components/courses/course-draft.tsx
-#: src/components/courses/lesson-rows.tsx
-#: src/components/given/given-course.tsx
-#: src/components/join/invitation-screen.tsx
-#: src/components/library/chapter-choice.tsx
-#: src/components/practice/after-rows.tsx
-#: src/components/required/use-study-time.ts
-#: src/components/send/send-parts.tsx
-msgctxt "Rt7ew6"
-msgid "{minutes} min"
-msgstr "{minutes} Min."
+#: src/components/courses/course-chapters.tsx
+msgctxt "IiIBmN"
+msgid "{count, plural, one {Show # more chapter} other {Show # more chapters}}"
+msgstr "{count, plural, one {# weiteres Kapitel anzeigen} other {# weitere Kapitel anzeigen}}"
 
 #: src/components/courses/course-draft.tsx
 msgctxt "WboB2l"
@@ -2646,6 +2672,18 @@ msgstr "Test lesen"
 msgctxt "BOsVvE"
 msgid "See what changed"
 msgstr "Änderungen ansehen"
+
+#. Minutes of a training, on a certificate.
+#: src/components/courses/draft-lessons.tsx
+#: src/components/courses/lesson-rows.tsx
+#: src/components/given/given-lessons.tsx
+#: src/components/join/invitation-screen.tsx
+#: src/components/practice/after-rows.tsx
+#: src/components/required/use-study-time.ts
+#: src/components/send/send-parts.tsx
+msgctxt "Rt7ew6"
+msgid "{minutes} min"
+msgstr "{minutes} Min."
 
 #. A row before a course can be given: opens the conversation it starts with, to read it.
 #: src/components/courses/finish-draft.tsx
@@ -3020,7 +3058,7 @@ msgstr "Vorgaben ansehen"
 
 #. Adds one of Zoonk's courses to a company's own list.
 #: src/components/courses/way-action.tsx
-#: src/components/library/chapter-choice.tsx
+#: src/components/library/course-choice.tsx
 #: src/components/try/give-it.tsx
 msgctxt "DfglwL"
 msgid "Take it"
@@ -3031,6 +3069,12 @@ msgstr "Übernehmen"
 msgctxt "zaGnFk"
 msgid "Your first course is free"
 msgstr "Dein erster Kurs ist kostenlos"
+
+#. Beside the button that gives a long course. Its lessons are written as people get to them. {price} is what all of them cost, such as $61.
+#: src/components/courses/writing-price.tsx
+msgctxt "Yz5gue"
+msgid "About {price} if somebody finishes it"
+msgstr "Etwa {price}, wenn jemand ihn abschließt"
 
 #. Beside the button that writes a course. {price} is a price, such as $0.60.
 #: src/components/courses/writing-price.tsx
@@ -3290,6 +3334,12 @@ msgctxt "ePCrRM"
 msgid "It has a date, so it’s done in work time"
 msgstr "Es gibt eine Frist, also wird der Kurs in der Arbeitszeit gemacht"
 
+#. Under who gets a course: nobody can take it before its first lessons are written, which has just begun.
+#: src/components/give/give-notes.tsx
+msgctxt "HW57jB"
+msgid "Its first lessons are being written. People get it once they’re there."
+msgstr "Die ersten Lektionen werden gerade erstellt. Sobald sie da sind, wird der Kurs zugewiesen."
+
 #. People who already took a course, or are taking it.
 #: src/components/give/give-notes.tsx
 msgctxt "yaE-yX"
@@ -3483,6 +3533,12 @@ msgctxt "Ny-eZQ"
 msgid "Something in it has to be decided first. Open the course to see it."
 msgstr "In diesem Kurs ist noch etwas zu entscheiden. Öffne ihn, um es zu sehen."
 
+#. A course was just given whose first lessons are still being written.
+#: src/components/give/use-give-it.ts
+msgctxt "hDWQzc"
+msgid "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}"
+msgstr "{count, plural, one {# Person bekommt ihn, sobald er fertig ist} other {# Personen bekommen ihn, sobald er fertig ist}}"
+
 #. A course was just given to a very large group. It takes a few minutes.
 #: src/components/give/use-give-it.ts
 msgctxt "K5IGQE"
@@ -3512,59 +3568,42 @@ msgctxt "QgPz9_"
 msgid "Your company doesn’t know unless you count it."
 msgstr "Dein Unternehmen erfährt nur davon, wenn du es anrechnen lässt."
 
+#. Under a course's title. {day} is when somebody finished it, such as Jan 5.
+#: src/components/given/course-facts.tsx
+msgctxt "kKVgFX"
+msgid "Finished {day}"
+msgstr "Abgeschlossen am {day}"
+
+#. Beside somebody who doesn't need a training for now. {day} is a date.
+#: src/components/given/course-facts.tsx
+#: src/components/required/missing-people.tsx
+msgctxt "b5o-Ug"
+msgid "Excused until {day}"
+msgstr "Befreit bis {day}"
+
+#. Under why this person was excused from a course. {name} is the colleague who wrote it.
+#: src/components/given/course-facts.tsx
+msgctxt "JJlbYI"
+msgid "{name} wrote this. An inspector can read it too."
+msgstr "Das hat {name} geschrieben. Auch eine Prüfbehörde kann es lesen."
+
+#. Under why this person was excused from a course.
+#: src/components/given/course-facts.tsx
+msgctxt "4UEUtQ"
+msgid "An inspector can read this too."
+msgstr "Auch eine Prüfbehörde kann das lesen."
+
 #. The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.
 #: src/components/given/day.tsx
 msgctxt "A7P3Er"
 msgid "By {day}"
 msgstr "Bis {day}"
 
-#. Under a course's title. {day} is when somebody finished it, such as Jan 5.
-#: src/components/given/given-course.tsx
-msgctxt "kKVgFX"
-msgid "Finished {day}"
-msgstr "Abgeschlossen am {day}"
-
-#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
-#. [completion-status] Somebody did this.
-#. [completion-status] Over the days people finished a training.
-#. [completion-status] Where somebody is in something they were given: they finished it.
-#: src/components/given/given-course.tsx
-#: src/components/given/my-courses.tsx
-#: src/components/practice/call-goals.tsx
-#: src/components/practice/practice-parts.tsx
-#: src/components/required/duties.tsx
-#: src/components/required/records-table.tsx
-#: src/components/results/state-mark.tsx
-#: src/components/today/work-button.tsx
-#: src/lib/proof-pages.ts
-msgctxt "studyItemDone"
-msgid "Done"
-msgstr "Fertig"
-
-#. A lesson of a course at work that somebody doesn't need: their practice showed they know it.
-#: src/components/given/given-course.tsx
-msgctxt "FFrf5Q"
-msgid "You know this"
-msgstr "Das weißt du schon"
-
-#: src/components/given/given-course.tsx
-msgctxt "nC-1Um"
-msgid "Up next"
-msgstr "Als Nächstes"
-
-#: src/components/given/given-course.tsx
-msgctxt "2lvsw9"
-msgid "Coming up"
-msgstr "Später"
-
-#. At the end of a lesson's row: somebody is still writing it.
-#. Beside a course on a law that we're still writing.
-#: src/components/given/given-course.tsx
-#: src/components/required/law-check.tsx
-#: src/components/required/law-library.tsx
-msgctxt "dP8fUZ"
-msgid "Soon"
-msgstr "Bald"
+#. At the end of a course's row: the person doesn't need to take it for now.
+#: src/components/given/day.tsx
+msgctxt "Tv-_2u"
+msgid "Excused"
+msgstr "Befreit"
 
 #. Part of a course at work: somebody has to teach it in person.
 #: src/components/given/given-course.tsx
@@ -3589,6 +3628,44 @@ msgstr "Papierformular unterschreiben"
 msgctxt "CR-gNs"
 msgid "A few more minutes in the lessons"
 msgstr "Noch ein paar Minuten in den Lektionen"
+
+#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
+#. [completion-status] Somebody did this.
+#. [completion-status] Over the days people finished a training.
+#. [completion-status] Where somebody is in something they were given: they finished it.
+#: src/components/given/given-lessons.tsx
+#: src/components/given/my-courses.tsx
+#: src/components/practice/call-goals.tsx
+#: src/components/practice/practice-parts.tsx
+#: src/components/required/duties.tsx
+#: src/components/required/records-table.tsx
+#: src/components/results/state-mark.tsx
+#: src/components/today/work-button.tsx
+#: src/lib/proof-pages.ts
+msgctxt "studyItemDone"
+msgid "Done"
+msgstr "Fertig"
+
+#. A lesson of a course at work that somebody doesn't need: their practice showed they know it.
+#: src/components/given/given-lessons.tsx
+msgctxt "FFrf5Q"
+msgid "You know this"
+msgstr "Das weißt du schon"
+
+#: src/components/given/given-lessons.tsx
+msgctxt "nC-1Um"
+msgid "Up next"
+msgstr "Als Nächstes"
+
+#: src/components/given/given-lessons.tsx
+msgctxt "2lvsw9"
+msgid "Coming up"
+msgstr "Später"
+
+#: src/components/given/given-lessons.tsx
+msgctxt "dVwB3J"
+msgid "{done, number} of {total, number}"
+msgstr "{done, number} von {total, number}"
 
 #. Names a menu about one thing people were given to do, such as a course.
 #: src/components/given/given-menu.tsx
@@ -3624,12 +3701,16 @@ msgid "Everyone who still has it gets the new day."
 msgstr "Der neue Tag gilt für alle, die es noch haben."
 
 #. What a course takes.
-#. What's left of a course.
 #: src/components/given/my-courses.tsx
 #: src/components/today/today-list.tsx
-msgctxt "PjC__9"
-msgid "{count, plural, one {# lesson} other {# lessons}}, {minutes} min"
-msgstr "{count, plural, one {# Lektion} other {# Lektionen}}, {minutes} Min."
+msgctxt "CHzxjj"
+msgid "{count, plural, one {# lesson} other {# lessons}}, {length}"
+msgstr "{count, plural, one {# Lektion} other {# Lektionen}}, {length}"
+
+#: src/components/given/my-courses.tsx
+msgctxt "BwmLVN"
+msgid "Saved lessons"
+msgstr "Gespeicherte Lektionen"
 
 #. The box over a list of courses.
 #: src/components/given/my-courses.tsx
@@ -4568,6 +4649,24 @@ msgctxt "qxz91q"
 msgid "What you did here doesn’t show there"
 msgstr "Was du hier gemacht hast, ist dort nicht zu sehen"
 
+#. Somebody asked for a lesson their company gave them, and it can't be written for now.
+#: src/components/lesson/lesson-to-come.tsx
+msgctxt "08NTwl"
+msgid "This lesson can’t be written for now. Tell whoever gave you the course."
+msgstr "Diese Lektion kann im Moment nicht erstellt werden. Sag der Person Bescheid, die dir den Kurs zugewiesen hat."
+
+#. Under a lesson's name while it's being written.
+#: src/components/lesson/lesson-to-come.tsx
+msgctxt "so_Ba8"
+msgid "Being written now. It opens by itself."
+msgstr "Wird gerade erstellt. Öffnet sich von selbst."
+
+#. Under a lesson's name: nobody has written it yet.
+#: src/components/lesson/lesson-to-come.tsx
+msgctxt "wnrcyP"
+msgid "Not written yet"
+msgstr "Noch nicht erstellt"
+
 #. Title after answering the questions somebody missed on an earlier day.
 #: src/components/lesson/returns-player.tsx
 msgctxt "i1vxFM"
@@ -4595,11 +4694,40 @@ msgctxt "KPsIMl"
 msgid "Give me another example"
 msgstr "Gib mir ein weiteres Beispiel"
 
-#. Title over the chapter that follows this one in the same course.
-#: src/components/library/chapter-choice.tsx
-msgctxt "N65-ll"
-msgid "The next chapter"
-msgstr "Das nächste Kapitel"
+#: src/components/library/course-choice.tsx
+msgctxt "Do1Pfd"
+msgid "Chapters"
+msgstr "Kapitel"
+
+#. Title over the other chapters of a course, to pick one of them.
+#: src/components/library/course-choice.tsx
+msgctxt "U3WOFC"
+msgid "Another chapter"
+msgstr "Anderes Kapitel"
+
+#: src/components/library/course-choice.tsx
+#: src/components/library/found-courses.tsx
+msgctxt "GG6-cA"
+msgid "{count, plural, one {# chapter} other {# chapters}}"
+msgstr "{count, plural, other {# Kapitel}}"
+
+#. A choice: give people every chapter of a course.
+#: src/components/library/course-choice.tsx
+msgctxt "jmnbDf"
+msgid "The whole course"
+msgstr "Der ganze Kurs"
+
+#. A choice: give people one chapter of a course, and not all of it.
+#: src/components/library/course-choice.tsx
+msgctxt "3QIRzM"
+msgid "One chapter"
+msgstr "Ein Kapitel"
+
+#. What screen readers call the choice between a whole course and a chapter.
+#: src/components/library/course-choice.tsx
+msgctxt "NMC2Vb"
+msgid "How much of it to give"
+msgstr "Wie viel davon zugewiesen wird"
 
 #. Title over some of Zoonk's courses, on the page of a company's courses.
 #: src/components/library/course-shelf.tsx
@@ -5172,6 +5300,12 @@ msgstr "Behalten wir unsere Nachweise, wenn wir gehen?"
 msgctxt "V9onTa"
 msgid "What a company sees when its team learns here: who finished and who passed. Wrong answers and everything said in practice stay with each person."
 msgstr "Was ein Unternehmen sieht, wenn sein Team hier lernt: wer abgeschlossen und wer bestanden hat. Falsche Antworten und alles, was beim Üben gesagt wird, bleiben bei der jeweiligen Person."
+
+#. In the list of what a company sees about each person: why they don't need to take a course for now.
+#: src/components/pages/privacy-page.tsx
+msgctxt "2QYMoD"
+msgid "Why somebody was excused from a course, which an inspector can read too"
+msgstr "Warum jemand von einem Kurs befreit wurde, was auch eine Prüfbehörde lesen kann"
 
 #. In the list of what a company sees about each person: the courses it gave.
 #: src/components/pages/privacy-page.tsx
@@ -7720,6 +7854,18 @@ msgctxt "VE-eO9"
 msgid "{count, plural, one {# person still has to practice} other {# people still have to practice}}"
 msgstr "{count, plural, one {# Person muss noch üben} other {# Personen müssen noch üben}}"
 
+#. How many of the people somebody recorded in a class aren't on it.
+#: src/components/required/after-room.tsx
+msgctxt "KyopCE"
+msgid "{count, plural, one {# person left out} other {# people left out}}"
+msgstr "{count, plural, one {# Person nicht eingetragen} other {# Personen nicht eingetragen}}"
+
+#. Why some people aren't on a class that was just recorded: it's from before they started taking the same training again. {names} is a list of them.
+#: src/components/required/after-room.tsx
+msgctxt "MBPE1s"
+msgid "Already taking it again: {names}"
+msgstr "Schon wieder dabei, sie zu wiederholen: {names}"
+
 #. A training taught in a room was just recorded.
 #: src/components/required/after-room.tsx
 msgctxt "pGCLGL"
@@ -7967,6 +8113,12 @@ msgstr "Name"
 msgctxt "3KoCWv"
 msgid "Taught on"
 msgstr "Unterrichtet am"
+
+#. Somebody corrected the day of a certificate from elsewhere to one after the day it's good until.
+#: src/components/required/correct-record.tsx
+msgctxt "T2fc35"
+msgid "That’s after this certificate ended."
+msgstr "Das liegt nach dem Ablauf dieses Zertifikats."
 
 #. Two people corrected the same training record at once.
 #: src/components/required/correct-record.tsx
@@ -8334,6 +8486,13 @@ msgctxt "Xn2IRh"
 msgid "Ready to give"
 msgstr "Bereit zum Zuweisen"
 
+#. Beside a course on a law that we're still writing.
+#: src/components/required/law-check.tsx
+#: src/components/required/law-library.tsx
+msgctxt "dP8fUZ"
+msgid "Soon"
+msgstr "Bald"
+
 #. On a page of the trainings laws ask of a company, when we know of none for one like it.
 #: src/components/required/law-check.tsx
 msgctxt "lTFKxO"
@@ -8505,11 +8664,11 @@ msgctxt "yPg8s6"
 msgid "Until"
 msgstr "Bis"
 
-#. Label of a field: why somebody hasn't taken a training yet, for an inspector who asks.
+#. Label of a field: why somebody hasn't taken a training yet, for an inspector who asks. {name} is that person.
 #: src/components/required/missing-people.tsx
-msgctxt "17ZEBV"
-msgid "Why, in a few words. An inspector reads it."
-msgstr "Der Grund, in wenigen Worten. Die Prüfbehörde liest ihn."
+msgctxt "o4oCc8"
+msgid "Why, in a few words. {name} and an inspector can read it."
+msgstr "Der Grund, in wenigen Worten. {name} und eine Prüfbehörde können ihn lesen."
 
 #. Whoever leads a team tried to excuse themselves from a training.
 #: src/components/required/missing-people.tsx
@@ -8528,12 +8687,6 @@ msgstr "Befreiung aufheben"
 msgctxt "fGIsMF"
 msgid "Excuse from this one"
 msgstr "Von dieser Schulung befreien"
-
-#. Beside somebody who doesn't need a training for now. {day} is a date.
-#: src/components/required/missing-people.tsx
-msgctxt "b5o-Ug"
-msgid "Excused until {day}"
-msgstr "Befreit bis {day}"
 
 #. Beside somebody who began a training.
 #. Where somebody is in something they were given: they began it.
@@ -8823,6 +8976,13 @@ msgctxt "uGPA9M"
 msgid "What they were taught, word for word"
 msgstr "Vermittelte Inhalte im Wortlaut"
 
+#. Over the exact words of a lesson or a policy. A record says which text somebody was shown by this number.
+#: src/components/required/proof-document.tsx
+#: src/lib/proof-pages.ts
+msgctxt "oex_Q_"
+msgid "Text {number, number}"
+msgstr "Text {number, number}"
+
 #. Shows the records of every training laws ask a company for.
 #: src/components/required/proof-filters.tsx
 msgctxt "6SvWi2"
@@ -9013,6 +9173,13 @@ msgctxt "ozYG0s"
 msgid "Taught elsewhere, checked by {name}"
 msgstr "Extern geschult, geprüft von {name}"
 
+#. What a record of training shows, about a document somebody read and signed on a screen, such as a code of conduct.
+#: src/components/required/record-words.ts
+#: src/lib/proof-pages.ts
+msgctxt "kgpdIP"
+msgid "Read and signed here"
+msgstr "Hier gelesen und unterschrieben"
+
 #. What a record of training shows, about a course finished here.
 #: src/components/required/record-words.ts
 #: src/lib/proof-pages.ts
@@ -9026,11 +9193,17 @@ msgctxt "wCJGB2"
 msgid "{day}, by hand on a screen"
 msgstr "{day}, von Hand auf einem Bildschirm"
 
-#. How somebody signed a training: on paper, and its photo is kept.
 #: src/components/required/record-words.ts
-msgctxt "416PA7"
-msgid "{day}, on paper"
-msgstr "{day}, auf Papier"
+#: src/lib/proof-pages.ts
+msgctxt "L-bXqo"
+msgid "On paper"
+msgstr "Auf Papier"
+
+#. How somebody signed a training: on paper. Its photo was sent to us later, on {day}.
+#: src/components/required/record-words.ts
+msgctxt "N3chwE"
+msgid "On paper, photo added {day}"
+msgstr "Auf Papier, Foto hinzugefügt am {day}"
 
 #. How somebody signed a company's policy: with a tap on a button.
 #: src/components/required/record-words.ts
@@ -9043,6 +9216,12 @@ msgstr "{day}, per Fingertipp"
 msgctxt "rLjOoA"
 msgid "{day}, typed name"
 msgstr "{day}, Name eingetippt"
+
+#. How and when somebody signed a policy, such as “June 1, 2026, with a tap”, and the number of the text they signed, which is further down.
+#: src/components/required/records-table.tsx
+msgctxt "BcuWGY"
+msgid "{signed}, text {number, number}"
+msgstr "{signed}, Text {number, number}"
 
 #. Over the days a training is good until.
 #: src/components/required/records-table.tsx
@@ -9057,6 +9236,12 @@ msgstr "Gültig bis"
 msgctxt "oW2jG6"
 msgid "Signed"
 msgstr "Unterschrieben"
+
+#. Over the numbers of the texts people were taught, which are further down.
+#: src/components/required/records-table.tsx
+msgctxt "hgINLF"
+msgid "Texts"
+msgstr "Texte"
 
 #. Over how people signed in to take a training, such as Google.
 #: src/components/required/records-table.tsx
@@ -10963,11 +11148,6 @@ msgid "By hand on a screen"
 msgstr "Von Hand auf einem Bildschirm"
 
 #: src/lib/proof-pages.ts
-msgctxt "L-bXqo"
-msgid "On paper"
-msgstr "Auf Papier"
-
-#: src/lib/proof-pages.ts
 msgctxt "8Fe-L0"
 msgid "With a tap"
 msgstr "Durch Antippen"
@@ -10976,6 +11156,12 @@ msgstr "Durch Antippen"
 msgctxt "jaENrp"
 msgid "With their typed name"
 msgstr "Mit eingetipptem Namen"
+
+#. Over the exact words of each policy a company asked its people to sign, such as a code of conduct, after the records of who signed.
+#: src/lib/proof-pages.ts
+msgctxt "BLLHv_"
+msgid "What they were asked to sign, word for word"
+msgstr "Was unterschrieben werden sollte, im genauen Wortlaut"
 
 #. What a record of training shows: it's from before the company used Zoonk.
 #: src/lib/proof-pages.ts
@@ -10993,6 +11179,12 @@ msgstr "Anderswo unterrichtet"
 msgctxt "oQ-Zj-"
 msgid "What it shows"
 msgstr "Was es belegt"
+
+#. Before the day the photo of a sheet signed on paper was sent to us.
+#: src/lib/proof-pages.ts
+msgctxt "YyEEKu"
+msgid "Photo added"
+msgstr "Foto hinzugefügt"
 
 #. Who at the company said a certificate counts.
 #: src/lib/proof-pages.ts
@@ -11048,6 +11240,11 @@ msgstr "Leitet Schulungen"
 msgctxt "6PIhkZ"
 msgid "Makes courses, sees nobody’s record"
 msgstr "Erstellt Kurse, sieht keine Lernstände"
+
+#: src/lib/sees-words.ts
+msgctxt "IO3iw4"
+msgid "Why you were excused from a course. An inspector can read it too"
+msgstr "Warum du von einem Kurs befreit wurdest. Auch bei einer Prüfung durch Behörden kann das eingesehen werden"
 
 #: src/lib/sees-words.ts
 msgctxt "Tnqh-L"

@@ -3,33 +3,24 @@ import {
   connectedCallSchema,
   getCallAddress,
   heardLineSchema,
-  openedDoorSchema,
 } from "@/lib/practice-call-contract";
-import { type LineAnswer } from "@zoonk/learn/live-call/use-line-answers";
-import { safeAsync } from "@zoonk/utils/error";
-import { type z } from "zod";
+import { type HeardLine, type LineAnswer } from "@zoonk/learn/live-call/use-line-answers";
 
 type Call = { company: string; runId: string };
 
 const CALLS = "/api/practice/calls";
 
-/** Null when our server refused it. */
-async function post<Schema extends z.ZodType>(
-  path: string,
-  { body, schema }: { body: object; schema: Schema },
-): Promise<z.output<Schema> | null> {
-  const response = await fetch(path, {
+function send(path: string, body: object): Promise<Response> {
+  return fetch(path, {
     body: JSON.stringify(body),
     headers: { "Content-Type": "application/json" },
     method: "POST",
   });
-
-  return response.ok ? schema.parse(await response.json()) : null;
 }
 
 export async function connectCall(call: Call): Promise<ConnectedCall> {
-  const connected = await post(CALLS, { body: call, schema: connectedCallSchema });
-  return connected ?? { status: "failed" };
+  const response = await send(CALLS, call);
+  return response.ok ? connectedCallSchema.parse(await response.json()) : { status: "failed" };
 }
 
 export async function leaveCall(call: Call & { connectionId: string }): Promise<boolean> {
@@ -37,17 +28,33 @@ export async function leaveCall(call: Call & { connectionId: string }): Promise<
   return response.ok;
 }
 
-/**
- * When our rules open a door, a second request brings what they go on with, from the words they
- * started by themselves.
- */
+async function readAnswer(
+  response: Response,
+  onGoals: (goalsDone: boolean[]) => void,
+): Promise<LineAnswer | null> {
+  const heard = heardLineSchema.nullable().parse(await response.json());
+
+  if (!heard) {
+    return null;
+  }
+
+  const { goalsDone, goOn, isDanger, leaves, note } = heard;
+
+  if (isDanger) {
+    return { endsNow: true, goOn: null, leaves: true, note };
+  }
+
+  onGoals(goalsDone);
+  return { endsNow: false, goOn, leaves, note };
+}
+
+/** Our server answers at once that it has the line, and the rest comes once our rules heard it. */
 export async function sendCallLine({
   answered,
   connectionId,
   goesOn,
   line,
   onGoals,
-  started,
   ...call
 }: Call & {
   answered: string;
@@ -55,37 +62,16 @@ export async function sendCallLine({
   goesOn: boolean;
   line: string;
   onGoals: (goalsDone: boolean[]) => void;
-  started: Promise<string>;
-}): Promise<LineAnswer | null> {
+}): Promise<HeardLine | null> {
   const requestId = crypto.randomUUID();
-  const path = `${CALLS}/${connectionId}`;
 
-  const heard = await post(`${path}/line`, {
-    body: { ...call, answered, goesOn, requestId, text: line },
-    schema: heardLineSchema,
+  const response = await send(`${CALLS}/${connectionId}/line`, {
+    ...call,
+    answered,
+    goesOn,
+    requestId,
+    text: line,
   });
 
-  if (!heard) {
-    return null;
-  }
-
-  const { goalsDone, isDanger, leaves, note, opensDoor } = heard;
-
-  if (isDanger) {
-    return { endsNow: true, goOn: null, leaves: true, note };
-  }
-
-  onGoals(goalsDone);
-
-  const { data: door } = opensDoor
-    ? await safeAsync(async () =>
-        post(`${path}/door`, {
-          body: { ...call, requestId, started: await started },
-          schema: openedDoorSchema,
-        }),
-      )
-    : { data: null };
-
-  // Without those words they say what they can by themselves, and leave all the same.
-  return { endsNow: false, goOn: door?.note ?? null, leaves, note };
+  return response.ok ? { answer: readAnswer(response, onGoals) } : null;
 }

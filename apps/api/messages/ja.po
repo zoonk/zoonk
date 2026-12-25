@@ -955,6 +955,12 @@ msgctxt "ApNxi_"
 msgid "{company} reached its limit on AI"
 msgstr "{company}のAI利用が上限に達しました"
 
+#. Email to a company's owner, once its card failed for a week.
+#: src/lib/teams/bill-words.ts
+msgctxt "puYHTX"
+msgid "Update your card to start again. Nobody is charged until then, and everybody keeps what they already have."
+msgstr "再開するには、カード情報を更新してください。それまで請求は一切発生しません。メンバーがすでに利用しているものは、全員そのまま使えます。"
+
 #. Email to a company's owner. {day} is a day, such as December 29.
 #: src/lib/teams/bill-words.ts
 msgctxt "f5bR0Q"

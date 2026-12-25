@@ -71,7 +71,7 @@ function LeftOut({ people }: { people: readonly Person[] }) {
         {t({
           description:
             "Why some people aren't on a class that was just recorded: it's from before they started taking the same training again. {names} is a list of them.",
-          message: "Already started it again since then: {names}",
+          message: "Already taking it again: {names}",
           values: { names: format.list(people.map(({ name }) => name)) },
         })}
       </p>

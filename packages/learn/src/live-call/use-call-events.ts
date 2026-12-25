@@ -28,7 +28,7 @@ export function useCallEvents({
   hangUp: () => void;
   onCharacterWords: (at: number) => void;
   onLearnerWords: () => void;
-  onLine: (said: Extract<LiveCallEvent, { type: "answered" | "lineOver" }>) => void;
+  onLine: (said: Extract<LiveCallEvent, { type: "lineOver" }>) => void;
   onTurnEnded: () => void;
   phaseRef: RefObject<LiveCallPhase>;
   sendWaitingReplies: (session: LiveCallSession, length: CallLength) => void;
@@ -78,7 +78,7 @@ export function useCallEvents({
         onTurnEnded();
       }
 
-      if (event.type === "answered" || event.type === "lineOver") {
+      if (event.type === "lineOver") {
         onLine(event);
       }
 
