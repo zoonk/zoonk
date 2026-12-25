@@ -1,5 +1,6 @@
 /* oxlint-disable no-magic-numbers -- Fixture content is literal lesson data. */
 import { explained, numericCheck } from "./activity-checks";
+import { scienceMoneyActivities } from "./science-money";
 
 /** Combination grids: one read to count from, one filled with numbers, and a Punnett square filled square by square. */
 export const combinationGridModes = {
@@ -21,16 +22,8 @@ export const combinationGridModes = {
     template: "combinationGrid",
   },
   fillTheSquare: {
+    ...scienceMoneyActivities.combinationGrid,
     check: explained("Each square takes one allele from each parent."),
-    fields: {
-      columns: { label: "White parent", values: ["p", "p"] },
-      rows: { label: "Purple parent", values: ["P", "p"] },
-      rule: "alleles",
-      title: "Flower color",
-      traits: { dominant: "Purple", recessive: "White" },
-    },
-    prompt: "Cross a purple Pp pea with a white pp pea.",
-    template: "combinationGrid",
   },
   timesTable: {
     check: explained("Each square is its row's number times its column's."),

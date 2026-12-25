@@ -149,11 +149,7 @@ export async function unplannedCheckpointFixture({ userId }: { userId: string })
   return {
     chapter,
     goal,
-    graph: {
-      skills: [
-        { area: null, lessons: 4, name: skill.name, round: 0, skillId: skill.id, weight: null },
-      ],
-    },
+    graph: { skills: plannedSkills([{ ...skill, lessons: 4 }]) },
     lessons,
     plan,
     skill,
