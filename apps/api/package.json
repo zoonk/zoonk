@@ -17,7 +17,7 @@
     "e2e:ui": "node ../../scripts/run-test-env.mts e2e playwright test --ui",
     "exam:reread": "node scripts/exam-reread/run.mts",
     "i18n:lint": "eloqnt lint --strict",
-    "i18n": "translate-aligned --prepare i18n:extract",
+    "i18n": "translate-aligned",
     "openapi:check": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/openapi.ts --check",
     "openapi:generate": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/openapi.ts",
     "persona": "tsx --conditions=react-server --env-file-if-exists=.env --import ../../scripts/dev/register-core-imports.mts scripts/persona.ts",
