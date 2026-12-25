@@ -82,7 +82,7 @@ struct LiveReadingAPI: ReadingAPI {
         ).ok.body.json.data
       }
       let result = ReadingResult(hardWords: finished.hardWords, pace: finished.pace)
-      shown.note { $0.result = result }
+      shown.note(as: session) { $0.result = result }
       return result
     }
   }

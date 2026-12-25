@@ -63,13 +63,13 @@ struct LiveHandInAPI: HandInAPI {
     try await cache.changed(as: owner) { session in
       let now = try await OwnWork.read(assignmentID, client: client, session)
       guard case .toHandIn(let work) = now else { throw APIError.notFound }
-      shown.note { $0 = now }
+      shown.note(as: session) { $0 = now }
       return HandInTask(work)
     }
   }
 
-  private func note(_ change: (inout WorkToHandIn) -> Void) {
-    shown.note { now in
+  private func note(as session: AuthenticatedSession, _ change: (inout WorkToHandIn) -> Void) {
+    shown.note(as: session) { now in
       guard case .toHandIn(var work) = now else { return }
       change(&work)
       now = .toHandIn(work)
@@ -84,7 +84,7 @@ struct LiveHandInAPI: HandInAPI {
           body: .json(.init(assignmentId: assignmentID, pasted: pasted, text: text))
         ).ok
       }
-      note { $0.text = text }
+      note(as: session) { $0.text = text }
     }
   }
 
@@ -98,7 +98,7 @@ struct LiveHandInAPI: HandInAPI {
           ])
         ).ok.body.json.data
       }
-      note { ($0.files, $0.workId) = (sent.files, sent.workId) }
+      note(as: session) { ($0.files, $0.workId) = (sent.files, sent.workId) }
       return (sent.files.map(HandedInFile.init), sent.workId)
     }
   }
@@ -111,7 +111,7 @@ struct LiveHandInAPI: HandInAPI {
           body: .json(.init(assignmentId: assignmentID, name: name))
         ).ok.body.json.data.files
       }
-      note { $0.files = files }
+      note(as: session) { $0.files = files }
       return files.map(HandedInFile.init)
     }
   }
@@ -124,7 +124,7 @@ struct LiveHandInAPI: HandInAPI {
           body: .json(.init(assignmentId: assignmentID, pasted: pasted, text: text))
         ).ok
       }
-      note { ($0.state, $0.text) = (.handedIn, text ?? $0.text) }
+      note(as: session) { ($0.state, $0.text) = (.handedIn, text ?? $0.text) }
     }
   }
 
@@ -135,7 +135,7 @@ struct LiveHandInAPI: HandInAPI {
           headers: .init(idempotencyKey: $1), body: .json(.init(workId: workID))
         ).ok
       }
-      note { $0.state = .open }
+      note(as: session) { $0.state = .open }
     }
   }
 

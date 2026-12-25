@@ -56,13 +56,15 @@ private struct OwnTestScreen: View {
 
   private func newRun() -> SchoolTestRun {
     let (student, cache, id) = (dependencies.student, dependencies.cache, assignmentID)
+    let owner = dependencies.sessions.authenticatedSession
 
     return SchoolTestRun(
       api: LiveOwnTestAPI(
-        client: dependencies.client, cache: cache, owner: dependencies.sessions.authenticatedSession
+        client: dependencies.client, cache: cache, owner: owner
       ),
       waiting: dependencies.waiting, kind: dependencies.testAnswers, clock: student.serverClock,
-      keep: { student.keepTest(id, $0, left: $1) }, whenOver: { cache.invalidate(.ownWork) })
+      keep: { student.keepTest(id, $0, left: $1, as: owner) },
+      whenOver: { cache.invalidate(.ownWork) })
   }
 }
 

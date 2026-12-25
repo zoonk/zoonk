@@ -76,7 +76,7 @@ struct SchoolPracticeAPI: PracticeAPI {
           headers: .init(idempotencyKey: $1), body: .json(.init(assignmentId: assignmentID))
         ).ok.body.json.data.workId
       }
-      shown.note { $0.workID = workID }
+      shown.note(as: session) { $0.workID = workID }
       return workID
     }
   }
@@ -94,7 +94,7 @@ struct SchoolPracticeAPI: PracticeAPI {
               submissionId: given.submissionID.uuidString.lowercased(), workId: given.workID))
         ).ok.body.json.data.feedback.map { try PracticeJSON.recode($0.value1) }
       }
-      if let feedback { shown.note { $0.answer(given.questionID, feedback) } }
+      if let feedback { shown.note(as: session) { $0.answer(given.questionID, feedback) } }
       return feedback
     }
   }
@@ -108,7 +108,7 @@ struct SchoolPracticeAPI: PracticeAPI {
           StudyMarks(right: $0.right, wrong: $0.wrong, waiting: $0.waiting)
         }
       }
-      if marks != nil { shown.note { $0.startOver() } }
+      if marks != nil { shown.note(as: session) { $0.startOver() } }
       return marks
     }
   }

@@ -26,8 +26,11 @@ struct OwnMarks: Equatable {
 }
 
 extension Resource {
-  /// Writes what the school just saved into what was read before.
-  func note(_ change: (inout Value) -> Void) {
+  /// Writes what the school just saved for `session` into what was read before. Another student may
+  /// have the device by the time it answers, and theirs stays as it is.
+  func note(as session: AuthenticatedSession, _ change: (inout Value) -> Void) {
+    guard reader == AnyHashable(session) else { return }
+
     update {
       var now = $0
       change(&now)
@@ -206,8 +209,13 @@ final class StudentStore {
   }
 
   /// Everything said in it on this device, sent or not, and how long is left.
-  func keepTest(_ id: String, _ answers: [String: PracticeAnswer], left: Duration?) {
-    guard let owner = cache.session.current?.ownerID, let before = test[id].value,
+  /// `session` is whoever opened it.
+  func keepTest(
+    _ id: String, _ answers: [String: PracticeAnswer], left: Duration?,
+    as session: AuthenticatedSession?
+  ) {
+    guard session == cache.session.authenticatedSession,
+      let owner = cache.session.current?.ownerID, let before = test[id].value,
       let read = try? before.saying(answers, left: left, at: serverClock.now)
     else {
       return
