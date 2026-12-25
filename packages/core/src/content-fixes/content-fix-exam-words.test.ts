@@ -245,6 +245,30 @@ describe("fixing an exam's words", () => {
     ).resolves.toMatchObject({ wordingDue: true });
   });
 
+  it("names the two subjects a wording would make one, before anyone can approve it", async () => {
+    const { words } = await wordedExam();
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix({
+        changes: [
+          {
+            id: words.id,
+            model: "ExamBlueprintWords",
+            set: { words: { ...EGE_WORDS, Геометрия: "Algebra" } },
+          },
+        ],
+        reason: "Reword a subject",
+      }),
+    ).resolves.toMatchObject({
+      message: expect.stringContaining(
+        'Subjects "Алгебра" and "Геометрия" are both written "Algebra"',
+      ),
+      status: "invalid",
+    });
+  });
+
   it("refuses a fix that removes a text's wording", async () => {
     const { words } = await wordedExam();
     const { Алгебра: _removed, ...rest } = EGE_WORDS;
