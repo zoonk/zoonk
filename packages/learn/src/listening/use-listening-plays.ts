@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { tabStorage } from "../_utils/device-storage";
 
 const STORAGE_PREFIX = "zoonk:listening-played:";
@@ -101,18 +101,11 @@ export function useListeningPlays({
     update(playsKey, (current) => interruptPlay({ restartOnce, state: current }));
   }, [playsKey, restartOnce]);
 
-  const onPlayed = useCallback(() => update(playsKey, startPlay), [playsKey]);
-  const onEnded = useCallback(() => update(playsKey, endPlay), [playsKey]);
-
-  const onInterrupted = useCallback(
-    () => update(playsKey, (current) => interruptPlay({ restartOnce, state: current })),
-    [playsKey, restartOnce],
-  );
-
   return {
-    onEnded,
-    onInterrupted,
-    onPlayed,
+    onEnded: () => update(playsKey, endPlay),
+    onInterrupted: () =>
+      update(playsKey, (current) => interruptPlay({ restartOnce, state: current })),
+    onPlayed: () => update(playsKey, startPlay),
     played: state.played,
     restarted: state.restart === "given",
   };

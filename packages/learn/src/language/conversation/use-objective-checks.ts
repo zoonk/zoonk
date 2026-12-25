@@ -27,8 +27,6 @@ function useObjectiveChecks({
   onChecked: (check: ObjectiveCheck & { snapshotAt: number }) => void;
 }) {
   const [metLabels, setMetLabels] = useState(metBefore);
-
-  const met = useRef(metLabels);
   const running = useRef(false);
   const unread = useRef(false);
   const waiting = useRef(false);
@@ -40,16 +38,11 @@ function useObjectiveChecks({
     const found = await checkObjectives(getTurns()).catch(() => null);
 
     if (found) {
-      if (found.objectivesMet && found.objectivesMet.length > met.current.length) {
-        met.current = found.objectivesMet;
+      if (found.objectivesMet) {
         setMetLabels(found.objectivesMet);
       }
 
-      onChecked({
-        ...found,
-        ...(found.objectivesMet && { objectivesMet: met.current }),
-        snapshotAt,
-      });
+      onChecked({ ...found, snapshotAt });
     }
   }, [checkObjectives, getTurns, onChecked]);
 

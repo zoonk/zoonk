@@ -6,7 +6,7 @@ import { ChangeSaveError } from "../_components/save-error";
 import { StatusRegion } from "../_components/status-region";
 import { SubscribeMainAction } from "../_components/subscribe-gate";
 import { TaskActions } from "../_components/task-layout";
-import { ChallengeCallGate } from "../language/conversation/challenge-call-gate";
+import { CallGate } from "../language/conversation/challenge-call-gate";
 import { TaskMainButton, TaskMainLink } from "../shell/task-frame";
 import { useChallengeScreen } from "./challenge-context";
 
@@ -72,7 +72,7 @@ function OpenLink({ children }: { children: React.ReactNode }) {
 
 function PlusRequiredNotice() {
   const { challenge } = useChallengeScreen();
-  return challenge.call ? <ChallengeCallGate form="words" /> : null;
+  return challenge.call ? <CallGate form="words" kind="checkpoint" /> : null;
 }
 
 function useStatusFooter(): { actions: React.ReactNode; line: React.ReactNode } {

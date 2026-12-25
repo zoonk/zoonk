@@ -273,7 +273,7 @@ internal fun SectionTitle(
         .SectionHeader(text, modifier = modifier)
 }
 
-/** Main's `CallNote` and `MicNote`: a small line with its icon. */
+/** Main's `MicNote` and the tip in its `FocusStep`: a small line with its icon. */
 @Composable
 internal fun CallNote(
     text: String,

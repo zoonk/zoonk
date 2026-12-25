@@ -117,10 +117,6 @@ function useLiveCallEvents({
   });
 }
 
-/**
- * `earlier` is the call so far, which this connection continues or, when the server says it opens
- * a new call, drops.
- */
 export function useLiveCall({
   actions,
   conversation,
