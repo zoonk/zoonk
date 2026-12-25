@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { type CheckpointKind } from "../../sessions/brain-power";
@@ -29,9 +29,9 @@ export async function findOwnedConversation({
     return null;
   }
 
-  const found = await prisma.languageConversation.findFirst({
-    include: { chapter: { select: { id: true, title: true } }, studyBlock: true },
+  const found = await db.query.languageConversations.findFirst({
     where: { id: conversationId, ...(organizationId && { goal: { organizationId } }), userId },
+    with: { chapter: { columns: { id: true, title: true } }, studyBlock: true },
   });
 
   if (!found) {

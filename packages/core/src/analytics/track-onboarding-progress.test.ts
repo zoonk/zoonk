@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { after } from "next/server";
@@ -45,7 +45,7 @@ describe(trackOnboardingProgress, () => {
 
   it("respects the learner's usage-data choice", async () => {
     const user = await userFixture();
-    await prisma.userLearningProfile.create({ data: { shareUsageData: false, userId: user.id } });
+    await db.insert(tables.userLearningProfiles).values({ shareUsageData: false, userId: user.id });
     const goal = await goalFixture({ userId: user.id });
     const flush = runDeferredWork();
     trackOnboardingProgress({ at: 1234, goalId: goal.id, stage: "goal_created" });

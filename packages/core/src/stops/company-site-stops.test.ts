@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -46,29 +46,34 @@ async function openOnSite({ chapters, goal, lessons, skills, user }: Fixture) {
   const { id: courseId } = await courseFixture(owned);
 
   await Promise.all([
-    prisma.goal.update({ data: { ...owned, primaryCourseId: courseId }, where: { id: goal.id } }),
-    prisma.chapter.updateMany({
-      data: { ...owned, homeCourseId: courseId },
-      where: { id: { in: chapters.map(({ chapter }) => chapter.id) } },
-    }),
-    prisma.lesson.updateMany({
-      data: owned,
-      where: { id: { in: lessons.map((lesson) => lesson.id) } },
-    }),
-    prisma.item.updateMany({
-      data: owned,
+    db
+      .update(tables.goals)
+      .set({ ...owned, primaryCourseId: courseId })
+      .where(eq(tables.goals.id, goal.id)),
+    db
+      .update(tables.chapters)
+      .set({ ...owned, homeCourseId: courseId })
+      .where(matching.chapters({ id: { in: chapters.map(({ chapter }) => chapter.id) } })),
+    db
+      .update(tables.lessons)
+      .set(owned)
+      .where(matching.lessons({ id: { in: lessons.map((lesson) => lesson.id) } })),
+    db
+      .update(tables.items)
+      .set(owned)
       // A mock's questions are its exam's, whoever prepares for it.
-      where: { mockOnly: false, skillId: { in: skills.map((skill) => skill.id) } },
-    }),
+      .where(matching.items({ mockOnly: false, skillId: { in: skills.map((skill) => skill.id) } })),
   ]);
 
   mockSiteSession({ organizationId, userId: user.id });
 }
 
 function subscribe(userId: string) {
-  return prisma.subscription.create({
-    data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
-  });
+  return db
+    .insert(tables.subscriptions)
+    .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
+    .returning()
+    .then(foundRow);
 }
 
 async function settleBefore({ fixture, position }: { fixture: Fixture; position: number }) {
@@ -159,10 +164,12 @@ const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
     await Promise.all([
       subscribe(fixture.user.id),
       settleBefore({ fixture, position: 2 }),
-      prisma.chapter.updateMany({
-        data: { targetLanguage: "es" },
-        where: { id: { in: fixture.chapters.map(({ chapter }) => chapter.id) } },
-      }),
+      db
+        .update(tables.chapters)
+        .set({ targetLanguage: "es" })
+        .where(
+          matching.chapters({ id: { in: fixture.chapters.map(({ chapter }) => chapter.id) } }),
+        ),
     ]);
 
     return { fixture, stopKey: `checkpoint:lesson:${pick(fixture.items, 0).lessonId}` };
@@ -207,7 +214,7 @@ const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
     await settleBefore({ fixture, position: fight.position + 1 });
 
     const skillId = pick(fixture.skills, 0).id;
-    const item = await prisma.item.findFirstOrThrow({ where: { skillId } });
+    const item = foundRow(await db.query.items.findFirst({ where: { skillId } }));
 
     const session = await studySessionFixture({
       goalId: fixture.goal.id,
@@ -234,10 +241,10 @@ const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
 
     await Promise.all([
       subscribe(fixture.user.id),
-      prisma.item.updateMany({
-        data: { examBlueprintId: blueprint.id, mockOnly: true },
-        where: { skillId: { in: fixture.skills.map((skill) => skill.id) } },
-      }),
+      db
+        .update(tables.items)
+        .set({ examBlueprintId: blueprint.id, mockOnly: true })
+        .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } })),
     ]);
 
     return { fixture, stopKey: `mock:${FIRST_LONG_TASK}` };
@@ -259,10 +266,10 @@ const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
   test: async () => {
     const { blueprint, fixture } = await examGoal(FIRST_LONG_TASK);
 
-    await prisma.item.updateMany({
-      data: { examBlueprintId: blueprint.id },
-      where: { skillId: { in: fixture.skills.map((skill) => skill.id) } },
-    });
+    await db
+      .update(tables.items)
+      .set({ examBlueprintId: blueprint.id })
+      .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } }));
 
     return { fixture, stopKey: `test:${FIRST_LONG_TASK}` };
   },

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { pathOnboardingViewSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -81,10 +81,6 @@ test.describe("Learner model API", () => {
     baseURL = process.env.E2E_BASE_URL ?? "";
   });
 
-  test.afterAll(async () => {
-    await prisma.$disconnect();
-  });
-
   test("requires authentication for every learner-model resource", async () => {
     const apiContext = await request.newContext({ baseURL });
     const goalId = randomUUID();
@@ -162,10 +158,10 @@ test.describe("Learner model API", () => {
     const { guestApi, userId } = await createGuest(baseURL);
     const [{ goal }, lesson] = await Promise.all([createGoal(userId), libraryLessonFixture()]);
 
-    await prisma.planItem.updateMany({
-      data: { lessonId: lesson.id },
-      where: { plan: { goalId: goal.id }, position: 0 },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ lessonId: lesson.id })
+      .where(matching.planItems({ plan: { goalId: goal.id }, position: 0 }));
 
     await readBody({
       response: await guestApi.post(`/v1/goals/${goal.id}/placement/completion`, {
@@ -176,8 +172,8 @@ test.describe("Learner model API", () => {
 
     await expect
       .poll(() =>
-        prisma.usageRecord.findMany({
-          select: { generated: true, targetId: true },
+        db.query.usageRecords.findMany({
+          columns: { generated: true, targetId: true },
           where: { kind: "lessonStart", userId },
         }),
       )
@@ -194,7 +190,7 @@ test.describe("Learner model API", () => {
 
     const { goal } = await createGoal(user.id, true);
 
-    await prisma.goal.update({ data: { planRevealedAt: null }, where: { id: goal.id } });
+    await db.update(tables.goals).set({ planRevealedAt: null }).where(eq(tables.goals.id, goal.id));
 
     const path = `/v1/goals/${goal.id}`;
     const begin = () => apiContext.post(`${path}/placement/sittings`, { data: {} });
@@ -310,7 +306,9 @@ test.describe("Learner model API", () => {
       },
     });
 
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(0);
 
     await apiContext.dispose();
   });
@@ -324,7 +322,9 @@ test.describe("Learner model API", () => {
     const { chapter, goal, skills } = await createGoal(user.id, true);
     const path = `/v1/goals/${goal.id}/test-outs`;
 
-    await prisma.item.deleteMany({ where: { skillId: { in: skills.map(({ id }) => id) } } });
+    await db
+      .delete(tables.items)
+      .where(matching.items({ skillId: { in: skills.map(({ id }) => id) } }));
 
     const writing = await apiContext.post(path, { data: { chapterId: chapter.id } });
     const started = await readBody({ response: writing, schema: testOutSchema, status: 202 });
@@ -333,7 +333,7 @@ test.describe("Learner model API", () => {
     expect(writing.headers().location).toBe(`/v1/generations/${started.generationId}`);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
     ).resolves.toBe(1);
 
     const hidden = await other.apiContext.post(path, { data: { chapterId: chapter.id } });

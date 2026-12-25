@@ -1,5 +1,5 @@
 import { type APIRequestContext, type APIResponse, request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { getString } from "@zoonk/utils/json";
 
@@ -52,7 +52,7 @@ export async function createAuthenticatedApiContext({
   await assertAuthResponseOk({ action: "sign up", response: signupResponse });
   await signupContext.dispose();
 
-  const user = await prisma.user.findUniqueOrThrow({ where: { email: credentials.email } });
+  const user = foundRow(await db.query.users.findFirst({ where: { email: credentials.email } }));
 
   const apiContext = await request.newContext({
     baseURL,

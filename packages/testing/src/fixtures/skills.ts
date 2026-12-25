@@ -1,5 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { type Item, type ItemSet, type Skill, type SkillPrerequisite, prisma } from "@zoonk/db";
+import {
+  type Item,
+  type ItemSet,
+  type Skill,
+  type SkillPrerequisite,
+  db,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
@@ -19,22 +27,23 @@ function skillData(attrs?: FixtureAttrs<Skill>) {
 }
 
 export async function skillFixture(attrs?: FixtureAttrs<Skill>) {
-  return prisma.skill.create({ data: skillData(attrs) });
+  return db.insert(tables.skills).values(skillData(attrs)).returning().then(foundRow);
 }
 
 export async function skillsFixture(
   names: readonly string[],
   attrs?: Omit<FixtureAttrs<Skill>, "identityKey" | "name" | "normalizedName">,
 ) {
-  return prisma.skill.createManyAndReturn({
-    data: names.map((name) => skillData({ ...attrs, name })),
-  });
+  return db
+    .insert(tables.skills)
+    .values(names.map((name) => skillData({ ...attrs, name })))
+    .returning();
 }
 
 export async function skillPrerequisiteFixture(
   attrs: Pick<SkillPrerequisite, "prerequisiteId" | "skillId">,
 ) {
-  return prisma.skillPrerequisite.create({ data: attrs });
+  return db.insert(tables.skillPrerequisites).values(attrs).returning().then(foundRow);
 }
 
 /** The right option is stored first, but each showing lays the options out in its own order: tap one by its text. */
@@ -105,15 +114,17 @@ function completeItemContent(content: object, format: Item["format"]): object {
 export async function itemFixture(attrs: FixtureAttrs<Item, "content"> & Pick<Item, "skillId">) {
   const { content = choiceItemContent("Test question?"), format = "multipleChoice" } = attrs;
 
-  return prisma.item.create({
-    data: {
+  return db
+    .insert(tables.items)
+    .values({
       language: "en",
       ...fixtureProvenance(),
       ...attrs,
       content: completeItemContent(content, format),
       format,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 export function textSetContent(title = `Test passage ${randomUUID()}`) {
@@ -125,13 +136,15 @@ export function textSetContent(title = `Test passage ${randomUUID()}`) {
 }
 
 export async function itemSetFixture(attrs?: FixtureAttrs<ItemSet, "content">) {
-  return prisma.itemSet.create({
-    data: {
+  return db
+    .insert(tables.itemSets)
+    .values({
       content: textSetContent(),
       kind: "text",
       language: "en",
       ...fixtureProvenance(),
       ...attrs,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }

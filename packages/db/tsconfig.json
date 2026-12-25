@@ -2,5 +2,5 @@
   "compilerOptions": { "allowImportingTsExtensions": true },
   "exclude": ["node_modules", "dist"],
   "extends": "@zoonk/tsconfig/base.json",
-  "include": ["src", "prisma.config.ts"]
+  "include": ["src", "drizzle.config.ts"]
 }

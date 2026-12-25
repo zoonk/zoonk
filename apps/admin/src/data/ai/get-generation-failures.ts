@@ -1,7 +1,7 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { ABANDONED_ANSWER_MS } from "@zoonk/core/lesson-questions/answer-status";
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type SQL, db, sql } from "@zoonk/db";
 
 export const STUCK_RUNNING_MINUTES = 60;
 
@@ -30,17 +30,17 @@ export type GenerationFailure = {
   workflow: GenerationWorkflow;
 };
 
-/** Workflows write `updated_at` through Prisma in UTC, so every cutoff is UTC too. */
+/** Workflows write `updated_at` in UTC, so every cutoff is UTC too. */
 const NOW_UTC = sql`(NOW() AT TIME ZONE 'UTC')`;
 
-type FailureSource = { failed: Sql; label: Sql; parentId: Sql; run: Sql; stuck: Sql; table: Sql };
+type FailureSource = { failed: SQL; label: SQL; parentId: SQL; run: SQL; stuck: SQL; table: SQL };
 
 /**
  * Where each kind of AI work is stored, and when it had failed or got stuck as of `at`. A buddy
  * answer has no stuck state: one still running past its deadline was cut off with its function,
  * and learners already see it as failed.
  */
-function failureSources(at: Sql): Record<GenerationWorkflow, FailureSource> {
+function failureSources(at: SQL): Record<GenerationWorkflow, FailureSource> {
   const stuckBefore = sql`${at} - make_interval(mins => ${STUCK_RUNNING_MINUTES}::int)`;
   const abandonedBefore = sql`${at} - make_interval(secs => ${ABANDONED_ANSWER_MS / 1000}::double precision)`;
 
@@ -98,9 +98,9 @@ function openFailureSql({
   shownAt,
   workflow,
 }: {
-  shownAt?: Sql;
+  shownAt?: SQL;
   workflow: GenerationWorkflow;
-}): Sql {
+}): SQL {
   const source = shownAt ? failureSources(shownAt)[workflow] : CURRENT_SOURCES[workflow];
   const seen = shownAt ? sql`AND updated_at <= ${shownAt}` : sql``;
 
@@ -112,42 +112,46 @@ function openFailureSql({
   )`;
 }
 
-function unionAll(queries: Sql[]): Sql {
+function unionAll(queries: SQL[]): SQL {
   return queries.reduce((all, query) => sql`${all} UNION ALL ${query}`);
 }
 
 function countFailures() {
-  return prisma.$queryRaw<WorkflowCountRow[]>(
-    unionAll(
-      GENERATION_WORKFLOWS.map((workflow) => {
-        const source = CURRENT_SOURCES[workflow];
+  return db
+    .execute<WorkflowCountRow>(
+      unionAll(
+        GENERATION_WORKFLOWS.map((workflow) => {
+          const source = CURRENT_SOURCES[workflow];
 
-        return sql`SELECT ${workflow}::text AS workflow,
+          return sql`SELECT ${workflow}::text AS workflow,
           COUNT(*) FILTER (WHERE ${source.failed}) AS failed,
           COUNT(*) FILTER (WHERE NOT (${source.failed})) AS stuck
         FROM ${source.table}
         WHERE ${openFailureSql({ workflow })}`;
-      }),
-    ),
-  );
+        }),
+      ),
+    )
+    .then(({ rows }) => rows);
 }
 
 function listLatestFailures() {
-  return prisma.$queryRaw<GenerationFailure[]>(
-    unionAll(
-      GENERATION_WORKFLOWS.map((workflow) => {
-        const source = CURRENT_SOURCES[workflow];
+  return db
+    .execute<GenerationFailure>(
+      unionAll(
+        GENERATION_WORKFLOWS.map((workflow) => {
+          const source = CURRENT_SOURCES[workflow];
 
-        return sql`(SELECT ${workflow}::text AS workflow, id, ${source.label} AS label,
+          return sql`(SELECT ${workflow}::text AS workflow, id, ${source.label} AS label,
           ${source.parentId} AS "parentId", ${source.run} AS run,
           CASE WHEN ${source.failed} THEN 'failed' ELSE 'running' END AS status,
           updated_at AS "updatedAt"
         FROM ${source.table}
         WHERE ${openFailureSql({ workflow })}
         ORDER BY updated_at DESC LIMIT ${LATEST_FAILURES_PER_WORKFLOW})`;
-      }),
-    ),
-  );
+        }),
+      ),
+    )
+    .then(({ rows }) => rows);
 }
 
 type FailureDismissal =
@@ -177,13 +181,13 @@ export async function dismissGenerationFailures(dismissal: FailureDismissal): Pr
           ? sql`AND id = ${dismissal.attempt.targetId}::uuid AND ${source.run} = ${dismissal.attempt.run}`
           : sql``;
 
-      return prisma.$executeRaw`
+      return db.execute(sql`
         INSERT INTO ai_failure_dismissals (workflow, target_id, run, dismissed_at)
         SELECT ${workflow}::text, id, ${source.run}, ${NOW_UTC}
         FROM ${source.table}
         WHERE ${openFailureSql({ shownAt, workflow })} ${attempt}
         ON CONFLICT DO NOTHING
-      `;
+      `);
     }),
   );
 }

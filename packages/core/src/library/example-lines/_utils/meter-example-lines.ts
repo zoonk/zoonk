@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../../cache/tags";
@@ -56,8 +57,8 @@ export async function meterExampleLines<T>({
     // Let a learner overtake preparation. Only the last empty attempt can return their shared assist.
     const active =
       !recorded &&
-      (await transaction.workClaim.findFirst({
-        select: { key: true },
+      (await transaction.query.workClaims.findFirst({
+        columns: { key: true },
         where: {
           createdAt: { gt: new Date(Date.now() - CLAIM_MS) },
           key: { in: [background, learner, rewrite] },
@@ -92,7 +93,7 @@ export async function meterExampleLines<T>({
     }
 
     if (error && usageId) {
-      const other = await tx.workClaim.findUnique({
+      const other = await tx.query.workClaims.findFirst({
         where: { key: interactive ? background : learner },
       });
 
@@ -100,15 +101,25 @@ export async function meterExampleLines<T>({
         return true;
       }
 
-      await tx.usageRecord.updateMany({
-        data: { releasedAt: new Date(), targetId: usageId },
-        where: { countedAt: null, id: usageId, kind: "assist", targetId, userId },
-      });
+      await tx
+        .update(tables.usageRecords)
+        .set({ releasedAt: new Date(), targetId: usageId })
+        .where(
+          matching.usageRecords({
+            countedAt: { isNull: true },
+            id: usageId,
+            kind: "assist",
+            targetId,
+            userId,
+          }),
+        );
     } else if (!picking && !error) {
-      await tx.usageRecord.updateMany({
-        data: { countedAt: new Date() },
-        where: { countedAt: null, kind: "assist", targetId, userId },
-      });
+      await tx
+        .update(tables.usageRecords)
+        .set({ countedAt: new Date() })
+        .where(
+          matching.usageRecords({ countedAt: { isNull: true }, kind: "assist", targetId, userId }),
+        );
     }
 
     return true;

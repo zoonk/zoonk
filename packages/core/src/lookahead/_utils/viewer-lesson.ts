@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { canViewLibraryRow } from "../../library/_utils/library-visibility";
 import { getLearnerSession } from "../../users/get-session";
@@ -27,8 +27,8 @@ export async function findViewerLesson(lessonId: string): Promise<ViewerLesson> 
     return { status: "notFound" };
   }
 
-  const lesson = await prisma.lesson.findUnique({
-    select: {
+  const lesson = await db.query.lessons.findFirst({
+    columns: {
       id: true,
       identityKey: true,
       organizationId: true,

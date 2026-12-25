@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
-import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -26,10 +25,6 @@ test.describe("Speech clips API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires authentication", async () => {

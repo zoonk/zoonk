@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -21,9 +21,12 @@ describe("display subscription request fact", () => {
   it("returns the complete row only for its derived actor and keeps visitors without a query", async () => {
     const [owner, other] = await Promise.all([userFixture(), userFixture()]);
 
-    const subscription = await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: owner.id, status: "trialing" },
-    });
+    const subscription = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: owner.id, status: "trialing" })
+        .returning(),
+    );
 
     const fact = await countDatabaseStatements(() => readActiveSubscription(owner.id));
 
@@ -48,17 +51,20 @@ describe("display subscription request fact", () => {
   it("displays the request instant but rechecks Apple expiry at a fresh write instant", async () => {
     const user = await userFixture();
 
-    const subscription = await prisma.subscription.create({
-      data: {
-        periodEnd: new Date("2026-07-12T12:01:00Z"),
-        plan: "plus",
-        provider: "apple",
-        providerSubscriptionId: `request-fact-${user.id}`,
-        referenceId: user.id,
-        status: "active",
-        userId: user.id,
-      },
-    });
+    const subscription = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({
+          periodEnd: new Date("2026-07-12T12:01:00Z"),
+          plan: "plus",
+          provider: "apple",
+          providerSubscriptionId: `request-fact-${user.id}`,
+          referenceId: user.id,
+          status: "active",
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     mockSession(user.id);
     vi.spyOn(requestClock, "getRequestInstant").mockResolvedValue(new Date("2026-07-12T12:00:00Z"));
@@ -72,7 +78,7 @@ describe("display subscription request fact", () => {
     await expect(findActiveSubscription(user.id)).resolves.toBeNull();
 
     await expect(
-      prisma.$transaction((client) =>
+      db.transaction((client) =>
         findActiveSubscriptionForUser({ client, now: new Date(), userId: user.id }),
       ),
     ).resolves.toBeNull();
@@ -81,18 +87,21 @@ describe("display subscription request fact", () => {
   it("does not use a previous display result to authorize a canceled subscription", async () => {
     const user = await userFixture();
 
-    const subscription = await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    });
+    const subscription = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
+        .returning(),
+    );
 
     mockSession(user.id);
 
     await expect(getActiveSubscription()).resolves.toStrictEqual(subscription);
 
-    await prisma.subscription.update({
-      data: { status: "canceled" },
-      where: { id: subscription.id },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ status: "canceled" })
+      .where(eq(tables.subscriptions.id, subscription.id));
 
     await expect(findActiveSubscription(user.id)).resolves.toBeNull();
     await expect(hasActiveSubscription()).resolves.toBe(false);

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { judgeBrandSite } from "@zoonk/ai/tasks/brands/brand-site-kind";
 import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { lockBrandProducts } from "../../library/products/brand-lock";
@@ -41,8 +41,8 @@ export async function remakeBrandPage({
     return gate;
   }
 
-  const site = await prisma.brandSite.findUnique({
-    where: { organizationId, removedAt: null, state: "ready" },
+  const site = await db.query.brandSites.findFirst({
+    where: { organizationId, removedAt: { isNull: true }, state: "ready" },
   });
 
   const [language] = site?.languages ?? [];
@@ -62,9 +62,9 @@ type Run = { organizationId: string; runId: string };
  * stays as it is, and staff decide what to do with it.
  */
 export async function readSiteAgain({ organizationId, runId }: Run): Promise<BrandSite | null> {
-  const row = await prisma.brandSite.findUnique({
-    include: { organization: { select: { domain: true } } },
-    where: { organizationId, removedAt: null, state: "ready" },
+  const row = await db.query.brandSites.findFirst({
+    where: { organizationId, removedAt: { isNull: true }, state: "ready" },
+    with: { organization: { columns: { domain: true } } },
   });
 
   const domain = row?.organization.domain;
@@ -91,8 +91,8 @@ export async function findProductsAgain({
   runId,
   site,
 }: Run & { site: BrandSite }) {
-  const pages = await prisma.brandPage.findMany({
-    select: { language: true },
+  const pages = await db.query.brandPages.findMany({
+    columns: { language: true },
     where: { organizationId },
   });
 
@@ -121,17 +121,29 @@ async function offerWhatWasFound(
   { found, organizationId }: { found: readonly string[]; organizationId: string },
 ): Promise<void> {
   const changed = await listChanged(tx, organizationId);
-  const ours = { organizationId, websiteDocument: { isMain: true } };
+  const ours = { organizationId, websiteDocument: { isMain: true } } satisfies Filter<"products">;
 
-  await tx.product.updateMany({
-    data: { archivedAt: new Date() },
-    where: { ...ours, archivedAt: null, id: { notIn: [...found, ...changed] } },
-  });
+  await tx
+    .update(tables.products)
+    .set({ archivedAt: new Date() })
+    .where(
+      matching.products({
+        ...ours,
+        archivedAt: { isNull: true },
+        id: { notIn: [...found, ...changed] },
+      }),
+    );
 
-  await tx.product.updateMany({
-    data: { archivedAt: null },
-    where: { ...ours, archivedAt: { not: null }, id: { in: [...found], notIn: changed } },
-  });
+  await tx
+    .update(tables.products)
+    .set({ archivedAt: null })
+    .where(
+      matching.products({
+        ...ours,
+        archivedAt: { isNotNull: true },
+        id: { in: [...found], notIn: [...changed] },
+      }),
+    );
 }
 
 /** Each language's own words about the products, the ones it had already kept. */
@@ -140,10 +152,10 @@ async function writeLines(
   { organizationId, products }: { organizationId: string; products: FoundAgain["products"] },
 ): Promise<void> {
   const [pages, offered] = [
-    await tx.brandPage.findMany({ where: { organizationId } }),
-    await tx.product.findMany({
-      select: { id: true, normalizedName: true },
-      where: { archivedAt: null, organizationId },
+    await tx.query.brandPages.findMany({ where: { organizationId } }),
+    await tx.query.products.findMany({
+      columns: { id: true, normalizedName: true },
+      where: { archivedAt: { isNull: true }, organizationId },
     }),
   ];
 
@@ -160,11 +172,14 @@ async function writeLines(
       return productId && line && isNew ? [{ line, productId }] : [];
     });
 
-    // oxlint-disable-next-line no-await-in-loop -- One connection runs a transaction's writes in turn.
-    await tx.brandPage.update({
-      data: { productLines: [...added, ...had], ...(!page.editedAt && { line: null }) },
-      where: { id: page.id },
-    });
+    foundRow(
+      // oxlint-disable-next-line no-await-in-loop -- One connection runs a transaction's writes in turn.
+      await tx
+        .update(tables.brandPages)
+        .set({ productLines: [...added, ...had], ...(!page.editedAt && { line: null }) })
+        .where(eq(tables.brandPages.id, page.id))
+        .returning({ id: tables.brandPages.id }),
+    );
   }
 }
 
@@ -177,17 +192,18 @@ export async function swapProducts({
   language,
   organizationId,
 }: Run & { found: FoundAgain; language: string }): Promise<boolean> {
-  const isSwapped = await prisma.$transaction(async (tx) => {
+  const isSwapped = await db.transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
 
-    const isUp = await tx.brandSite.count({
-      where: {
+    const isUp = await tx.$count(
+      tables.brandSites,
+      matching.brandSites({
         organization: { domain: site.domain },
         organizationId,
-        removedAt: null,
+        removedAt: { isNull: true },
         state: "ready",
-      },
-    });
+      }),
+    );
 
     if (isUp === 0) {
       return false;
@@ -201,19 +217,24 @@ export async function swapProducts({
       fetchedAt: new Date(),
     };
 
-    const source = await tx.source.upsert({
-      create: {
-        ...text,
-        identityKey,
-        kind: "official",
-        language,
-        readState: "read",
-        title: site.siteName ?? site.domain,
-        url: site.url,
-      },
-      update: text,
-      where: { languageIdentity: { identityKey, language } },
-    });
+    const source = foundRow(
+      await tx
+        .insert(tables.sources)
+        .values({
+          ...text,
+          identityKey,
+          kind: "official",
+          language,
+          readState: "read",
+          title: site.siteName ?? site.domain,
+          url: site.url,
+        })
+        .onConflictDoUpdate({
+          set: text,
+          target: [tables.sources.language, tables.sources.identityKey],
+        })
+        .returning(),
+    );
 
     const website = await saveMainWebsite(tx, { domain: site.domain, organizationId });
 
@@ -237,12 +258,15 @@ export async function swapProducts({
     await writeLines(tx, { organizationId, products });
     await clearUntouchedCourses(tx, organizationId);
 
-    const offered = await tx.product.findMany({
-      select: { id: true },
-      where: { archivedAt: null, organizationId },
+    const offered = await tx.query.products.findMany({
+      columns: { id: true },
+      where: { archivedAt: { isNull: true }, organizationId },
     });
 
-    await tx.academyWrite.deleteMany({ where: { product: { organizationId } } });
+    await tx
+      .delete(tables.academyWrites)
+      .where(matching.academyWrites({ product: { organizationId } }));
+
     return oweAcademy(tx, { organizationId, productIds: offered.map(({ id }) => id) });
   });
 

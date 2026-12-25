@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { citeScreens } from "../lessons/_utils/checked-version";
@@ -30,16 +30,28 @@ export async function citePublishedLesson({
     citation ? [{ citation, position }] : [],
   );
 
-  const updates = await prisma.$transaction(
-    cited.map(({ citation, position }) =>
-      prisma.step.updateMany({
-        data: { sourceId: citation.sourceId, sourcePage: citation.page },
-        where: { lessonId: context.lessonId, position, version: plan.version, ...CURRENT_STEPS },
-      }),
-    ),
-  );
+  const count = await db.transaction(async (tx) => {
+    let updated = 0;
 
-  const count = updates.reduce((total, update) => total + update.count, 0);
+    for (const { citation, position } of cited) {
+      // oxlint-disable-next-line no-await-in-loop -- A transaction has one connection.
+      const { rowCount } = await tx
+        .update(tables.steps)
+        .set({ sourceId: citation.sourceId, sourcePage: citation.page })
+        .where(
+          matching.steps({
+            lessonId: context.lessonId,
+            position,
+            version: plan.version,
+            ...CURRENT_STEPS,
+          }),
+        );
+
+      updated += rowCount ?? 0;
+    }
+
+    return updated;
+  });
 
   if (count > 0) {
     revalidateCourseContent([getLibraryLessonCacheTag(context.lessonId)]);

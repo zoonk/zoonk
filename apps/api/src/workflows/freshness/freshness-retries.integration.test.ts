@@ -1,7 +1,7 @@
 import { readProductPages } from "@zoonk/ai/tasks/research/read-product-pages";
 import { generateSourceChangeNotice } from "@zoonk/ai/tasks/research/source-change-notice";
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";
 import { learnerSourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -67,7 +67,7 @@ describe("law change durability", () => {
     await expect(next.returnValue).resolves.toMatchObject({ status: "checked" });
 
     await expect(
-      prisma.sourceChangeNotice.findMany({ where: { sourceId: law.id } }),
+      db.query.sourceChangeNotices.findMany({ where: { sourceId: law.id } }),
     ).resolves.toMatchObject([
       { message: "A lei mudou: a alíquota agora é de 17%.", previousHash: law.contentHash },
     ]);
@@ -112,10 +112,10 @@ describe("law change durability", () => {
 
     await expect(run.returnValue).resolves.toMatchObject({ status: "checked" });
 
-    const unreadable = await prisma.source.findUniqueOrThrow({ where: { id: page.id } });
+    const unreadable = foundRow(await db.query.sources.findFirst({ where: { id: page.id } }));
 
     await expect(
-      prisma.product.findUniqueOrThrow({ where: { id: product.id } }),
+      db.query.products.findFirst({ where: { id: product.id } }).then(foundRow),
     ).resolves.toMatchObject({ unreadableReleasesHash: unreadable.contentHash });
 
     expect(readProductPages).toHaveBeenCalledTimes(4);

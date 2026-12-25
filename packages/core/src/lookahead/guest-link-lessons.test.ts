@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ import { registerServerSinks } from "../server-sinks";
 
 async function learner(isAnonymous: boolean) {
   const user = await userFixture();
-  await prisma.user.update({ data: { isAnonymous }, where: { id: user.id } });
+  await db.update(tables.users).set({ isAnonymous }).where(eq(tables.users.id, user.id));
   return user.id;
 }
 

@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
@@ -36,8 +36,8 @@ export async function eraseMemoryFactForSupport({
     return { status: "notFound" };
   }
 
-  const fact = await prisma.memoryFact.findUnique({
-    select: { userId: true },
+  const fact = await db.query.memoryFacts.findFirst({
+    columns: { userId: true },
     where: { id: factId },
   });
 
@@ -46,8 +46,8 @@ export async function eraseMemoryFactForSupport({
   }
 
   const result = await writeLearnerChange({ userId: fact.userId }, async (transaction) => {
-    const current = await transaction.memoryFact.findUnique({
-      select: { status: true },
+    const current = await transaction.query.memoryFacts.findFirst({
+      columns: { status: true },
       where: { id: factId },
     });
 
@@ -61,14 +61,14 @@ export async function eraseMemoryFactForSupport({
       transaction,
     });
 
-    const [{ count }] = await Promise.all([
-      transaction.memoryFact.deleteMany({
-        where: { id: { in: [factId, ...historyIds] }, userId: fact.userId },
-      }),
+    const [{ rowCount }] = await Promise.all([
+      transaction
+        .delete(tables.memoryFacts)
+        .where(matching.memoryFacts({ id: { in: [factId, ...historyIds] }, userId: fact.userId })),
       forgetExampleLines({ client: transaction, userId: fact.userId }),
     ]);
 
-    return count === 0 ? unchanged(null) : { erased: count, userId: fact.userId };
+    return rowCount ? { erased: rowCount, userId: fact.userId } : unchanged(null);
   });
 
   if (!result) {

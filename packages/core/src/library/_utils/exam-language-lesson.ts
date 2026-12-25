@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter } from "@zoonk/db";
 
 /**
  * A lesson an exam's course teaches of a language. Skills are shared between learning a language and
@@ -6,6 +7,6 @@ import "server-only";
  * has them.
  */
 export const EXAM_LANGUAGE_LESSON_WHERE = {
-  homeChapter: { homeCourse: { format: { in: ["core" as const, "exam" as const] } } },
-  targetLanguage: { not: null },
-};
+  homeChapter: { homeCourse: { format: { in: ["core", "exam"] } } },
+  targetLanguage: { isNotNull: true },
+} satisfies Filter<"lessons">;

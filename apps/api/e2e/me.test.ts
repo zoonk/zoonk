@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type APIResponse, request } from "@playwright/test";
 import { NAME_MAX_LENGTH } from "@zoonk/auth/name-rules";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -47,19 +47,19 @@ async function createBearerApiContext({
 
   await Promise.all([
     cookieContext.dispose(),
-    prisma.user.update({ data: { username }, where: { id: user.id } }),
+    db.update(tables.users).set({ username }).where(eq(tables.users.id, user.id)),
   ]);
 
   if (withSubscription) {
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         id: randomUUID(),
         plan: "plus",
         provider: "zoonk",
         referenceId: user.id,
         status: "active",
-      },
-    });
+      });
   }
 
   const apiContext = await request.newContext({
@@ -75,10 +75,6 @@ test.describe("Current User API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("refuses reads, updates and deletion without a session", async () => {
@@ -123,10 +119,10 @@ test.describe("Current User API", () => {
       subscription: { plan: "plus", provider: "zoonk", status: "active" },
     });
 
-    await prisma.subscription.updateMany({
-      data: { cancelAt, cancelAtPeriodEnd: true },
-      where: { referenceId: userId },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ cancelAt, cancelAtPeriodEnd: true })
+      .where(eq(tables.subscriptions.referenceId, userId));
 
     const scheduled = await apiContext.get("/v1/me");
 
@@ -148,7 +144,7 @@ test.describe("Current User API", () => {
 
     await Promise.all([
       appleAccountFixture({ userId }),
-      prisma.user.update({ data: { username: takenUsername }, where: { id: taken.id } }),
+      db.update(tables.users).set({ username: takenUsername }).where(eq(tables.users.id, taken.id)),
     ]);
 
     const [conflict, ...invalid] = await Promise.all([
@@ -168,10 +164,9 @@ test.describe("Current User API", () => {
       ),
     ]);
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: userId } })).resolves.toMatchObject({
-      name,
-      username,
-    });
+    await expect(
+      db.query.users.findFirst({ where: { id: userId } }).then(foundRow),
+    ).resolves.toMatchObject({ name, username });
 
     const nextName = `Updated Me User ${uniqueId}`;
     const nextUsername = `updated_me_${uniqueId}`;
@@ -193,7 +188,7 @@ test.describe("Current User API", () => {
 
     expect(updateBody.account.deletion.hasAppleAccount).toBe(true);
 
-    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const user = foundRow(await db.query.users.findFirst({ where: { id: userId } }));
 
     expect(user.name).toBe(nextName);
     expect(user.username).toBe(nextUsername);
@@ -269,22 +264,22 @@ test.describe("Current User API", () => {
       ),
     );
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: user.id } })).resolves.toMatchObject({
-      name: `E2E User ${uniqueId}`,
-    });
+    await expect(
+      db.query.users.findFirst({ where: { id: user.id } }).then(foundRow),
+    ).resolves.toMatchObject({ name: `E2E User ${uniqueId}` });
 
     const updated = await apiContext.patch("/v1/me", { data: { name: "Same-origin Cookie User" } });
 
     expect(updated.status()).toBe(200);
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: user.id } })).resolves.toMatchObject({
-      name: "Same-origin Cookie User",
-    });
+    await expect(
+      db.query.users.findFirst({ where: { id: user.id } }).then(foundRow),
+    ).resolves.toMatchObject({ name: "Same-origin Cookie User" });
 
     const deleted = await apiContext.delete("/v1/me", { data: {} });
 
     expect(deleted.status()).toBe(200);
-    await expect(prisma.user.findUnique({ where: { id: user.id } })).resolves.toBeNull();
+    await expect(db.query.users.findFirst({ where: { id: user.id } })).resolves.toBeUndefined();
 
     await Promise.all([
       apiContext.dispose(),
@@ -309,18 +304,18 @@ test.describe("Current User API", () => {
     });
 
     await Promise.all([
-      prisma.session.update({
-        data: { createdAt: new Date(Date.now() - 2 * 86_400_000) },
-        where: { token },
-      }),
-      prisma.user.update({ data: { emailVerified: true }, where: { id: userId } }),
+      db
+        .update(tables.sessions)
+        .set({ createdAt: new Date(Date.now() - 2 * 86_400_000) })
+        .where(eq(tables.sessions.token, token)),
+      db.update(tables.users).set({ emailVerified: true }).where(eq(tables.users.id, userId)),
     ]);
 
     const stale = await apiContext.delete("/v1/me", { data: {} });
 
     await expectApiError({ code: "FORBIDDEN", response: stale, status: 403 });
 
-    await expect(prisma.user.findUnique({ where: { id: userId } })).resolves.not.toBeNull();
+    await expect(db.query.users.findFirst({ where: { id: userId } })).resolves.toBeDefined();
 
     const otpResponse = await apiContext.post("/v1/email-sign-in-codes", { data: { email } });
 
@@ -340,13 +335,13 @@ test.describe("Current User API", () => {
     await expect(response.json()).resolves.toEqual({ appleAuthorizationRevoked: null });
 
     const [user, course, sessionCount] = await Promise.all([
-      prisma.user.findUnique({ where: { id: userId } }),
-      prisma.course.findUnique({ where: { id: personalizedCourse.id } }),
-      prisma.session.count({ where: { userId } }),
+      db.query.users.findFirst({ where: { id: userId } }),
+      db.query.courses.findFirst({ where: { id: personalizedCourse.id } }),
+      db.$count(tables.sessions, eq(tables.sessions.userId, userId)),
     ]);
 
-    expect(user).toBeNull();
-    expect(course).toBeNull();
+    expect(user).toBeUndefined();
+    expect(course).toBeUndefined();
     expect(sessionCount).toBe(0);
 
     await apiContext.dispose();
@@ -395,9 +390,9 @@ test.describe("Current User API", () => {
 
     expect(otpResponse.ok()).toBe(true);
 
-    await expect(prisma.verification.count({ where: { identifier: otpIdentifier } })).resolves.toBe(
-      1,
-    );
+    await expect(
+      db.$count(tables.verifications, eq(tables.verifications.identifier, otpIdentifier)),
+    ).resolves.toBe(1);
 
     const response = await apiContext.delete("/v1/me", { data: {} });
 
@@ -416,28 +411,28 @@ test.describe("Current User API", () => {
       deletedGoal,
       preservedGoal,
     ] = await Promise.all([
-      prisma.user.findUnique({ where: { id: userId } }),
-      prisma.account.count({ where: { userId } }),
-      prisma.session.count({ where: { token, userId } }),
-      prisma.userProgress.count({ where: { userId } }),
-      prisma.subscription.count({ where: { referenceId: userId } }),
-      prisma.verification.count({ where: { identifier: otpIdentifier } }),
-      prisma.course.findUnique({ where: { id: personalizedCourse.id } }),
-      prisma.course.findUnique({ where: { id: sharedCourse.id } }),
-      prisma.goal.findUnique({ where: { id: ownGoal.id } }),
-      prisma.goal.findUnique({ where: { id: otherGoal.id } }),
+      db.query.users.findFirst({ where: { id: userId } }),
+      db.$count(tables.accounts, eq(tables.accounts.userId, userId)),
+      db.$count(tables.sessions, matching.sessions({ token, userId })),
+      db.$count(tables.userProgress, eq(tables.userProgress.userId, userId)),
+      db.$count(tables.subscriptions, eq(tables.subscriptions.referenceId, userId)),
+      db.$count(tables.verifications, eq(tables.verifications.identifier, otpIdentifier)),
+      db.query.courses.findFirst({ where: { id: personalizedCourse.id } }),
+      db.query.courses.findFirst({ where: { id: sharedCourse.id } }),
+      db.query.goals.findFirst({ where: { id: ownGoal.id } }),
+      db.query.goals.findFirst({ where: { id: otherGoal.id } }),
     ]);
 
-    expect(user).toBeNull();
+    expect(user).toBeUndefined();
     expect(accountCount).toBe(0);
     expect(sessionCount).toBe(0);
     expect(progressCount).toBe(0);
     expect(subscriptionCount).toBe(0);
     expect(verificationCount).toBe(0);
-    expect(deletedCourse).toBeNull();
-    expect(preservedSharedCourse).not.toBeNull();
-    expect(deletedGoal).toBeNull();
-    expect(preservedGoal).not.toBeNull();
+    expect(deletedCourse).toBeUndefined();
+    expect(preservedSharedCourse).toBeDefined();
+    expect(deletedGoal).toBeUndefined();
+    expect(preservedGoal).toBeDefined();
 
     const accountResponse = await apiContext.get("/v1/me");
 

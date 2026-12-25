@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -47,13 +47,13 @@ describe("resources reviewed with a screen list", () => {
       if (hasPicture) {
         const previous = await mediaAssetFixture({ checkOwedAt: null });
 
-        await prisma.step.update({
-          data: {
+        await db
+          .update(tables.steps)
+          .set({
             content: { ...intro, image: { alt: "Three pears", prompt: "Three pears on a plate" } },
             mediaAssetId: previous.id,
-          },
-          where: { id: reading.id },
-        });
+          })
+          .where(eq(tables.steps.id, reading.id));
       }
 
       await signInProposer();
@@ -99,7 +99,7 @@ describe("resources reviewed with a screen list", () => {
       });
 
       await expect(
-        prisma.step.findMany({
+        db.query.steps.findMany({
           orderBy: { position: "asc" },
           where: { lessonId: lesson.id, ...CURRENT_STEPS },
         }),
@@ -124,10 +124,12 @@ describe("resources reviewed with a screen list", () => {
         mediaAssetId: previous.id,
         position: 2,
       }),
-      prisma.step.update({
-        data: { content: shown, mediaAssetId: previous.id },
-        where: { id: reading.id },
-      }),
+      db
+        .update(tables.steps)
+        .set({ content: shown, mediaAssetId: previous.id })
+        .where(eq(tables.steps.id, reading.id))
+        .returning()
+        .then(foundRow),
     ]);
 
     const change = (screens: unknown[]) => ({
@@ -193,9 +195,9 @@ describe("resources reviewed with a screen list", () => {
     });
 
     await expect(
-      prisma.step.findMany({
+      db.query.steps.findMany({
+        columns: { mediaAssetId: true },
         orderBy: { position: "asc" },
-        select: { mediaAssetId: true },
         where: { kind: "explanation", lessonId: lesson.id, ...CURRENT_STEPS },
       }),
     ).resolves.toStrictEqual([
@@ -217,10 +219,12 @@ describe("resources reviewed with a screen list", () => {
         pictureRemovedAt: new Date(),
         position: 2,
       }),
-      prisma.step.update({
-        data: { content: shown, mediaAssetId: previous.id },
-        where: { id: reading.id },
-      }),
+      db
+        .update(tables.steps)
+        .set({ content: shown, mediaAssetId: previous.id })
+        .where(eq(tables.steps.id, reading.id))
+        .returning()
+        .then(foundRow),
     ]);
 
     await signInProposer();
@@ -317,9 +321,11 @@ describe("resources reviewed with a screen list", () => {
       fix: { status: "applied" },
     });
 
-    const redrawn = await prisma.step.findFirstOrThrow({
-      where: { lessonId: lesson.id, mediaAssetId: asset.id, ...CURRENT_STEPS },
-    });
+    const redrawn = foundRow(
+      await db.query.steps.findFirst({
+        where: { lessonId: lesson.id, mediaAssetId: asset.id, ...CURRENT_STEPS },
+      }),
+    );
 
     const fields = { ...heart.fields, picture };
 
@@ -395,20 +401,26 @@ describe("resources reviewed with a screen list", () => {
     });
 
     await expect(proposeContentFix(input)).resolves.toMatchObject({ status: "invalid" });
-    await expect(prisma.contentFix.count({ where: { proposerId: proposer.id } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.contentFixes, eq(tables.contentFixes.proposerId, proposer.id)),
+    ).resolves.toBe(0);
   });
 
   it("saves a declared sentence with its recording and reviewed orders, and refuses a clip changed after review", async () => {
     const { lesson, steps, sentence } = await skilledLanguageLesson();
 
-    const target = await prisma.sentence.create({
-      data: {
-        audioUrl: "https://audio.test/later.mp3",
-        organizationId: sentence.organizationId,
-        sentence: "I'll call you later.",
-        targetLanguage: "en",
-      },
-    });
+    const target = foundRow(
+      await db
+        .insert(tables.sentences)
+        .values({
+          audioUrl: "https://audio.test/later.mp3",
+          organizationId: sentence.organizationId,
+          sentence: "I'll call you later.",
+          targetLanguage: "en",
+        })
+        .returning(),
+    );
 
     const setScreens = {
       screens: [...steps.map(({ id }) => ({ id })), { kind: "reading", sentence: "later" }],
@@ -436,10 +448,10 @@ describe("resources reviewed with a screen list", () => {
     await signInProposer();
     const stale = await proposeFix(input);
 
-    await prisma.sentence.update({
-      data: { audioUrl: "https://audio.test/corrected.mp3" },
-      where: { id: target.id },
-    });
+    await db
+      .update(tables.sentences)
+      .set({ audioUrl: "https://audio.test/corrected.mp3" })
+      .where(eq(tables.sentences.id, target.id));
 
     const approver = await signInApprover();
 
@@ -455,9 +467,11 @@ describe("resources reviewed with a screen list", () => {
       fix: { status: "applied" },
     });
 
-    const row = await prisma.lessonSentence.findUniqueOrThrow({
-      where: { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: target.id } },
-    });
+    const row = foundRow(
+      await db.query.lessonSentences.findFirst({
+        where: { lessonId: lesson.id, sentenceId: target.id },
+      }),
+    );
 
     expect(row).toMatchObject({
       ordersOwedAt: null,
@@ -504,8 +518,13 @@ describe("resources reviewed with a screen list", () => {
 
     expect(invalid).toMatchObject({ message: expect.stringContaining("words[0].word") });
 
-    await prisma.mediaAsset.update({ data: { checkOwedAt: null }, where: { id: asset.id } });
+    await db
+      .update(tables.mediaAssets)
+      .set({ checkOwedAt: null })
+      .where(eq(tables.mediaAssets.id, asset.id));
+
     const fix = await proposeFix({ changes: [change], reason: "Show the count." });
+
     const { key } = await signInApprover();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
@@ -513,7 +532,10 @@ describe("resources reviewed with a screen list", () => {
     });
 
     await expect(
-      prisma.step.count({ where: { lessonId: lesson.id, mediaAssetId: asset.id, version: 2 } }),
+      db.$count(
+        tables.steps,
+        matching.steps({ lessonId: lesson.id, mediaAssetId: asset.id, version: 2 }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -574,7 +596,7 @@ describe("resources reviewed with a screen list", () => {
       });
 
       const linked = () =>
-        prisma.step.findFirst({
+        db.query.steps.findFirst({
           where: { lessonId: lesson.id, mediaAssetId: result.mediaAssetId, ...CURRENT_STEPS },
         });
 
@@ -595,7 +617,7 @@ describe("resources reviewed with a screen list", () => {
         fix: { status: "applied" },
       });
 
-      await expect(linked()).resolves.toBeNull();
+      await expect(linked()).resolves.toBeUndefined();
 
       const restore = await revertInAdmin({
         fixId: inverse.fix.id,
@@ -687,15 +709,15 @@ describe("resources reviewed with a screen list", () => {
     });
 
     await expect(
-      prisma.step.findFirst({ where: { kind: "alphabet", lessonId: lesson.id, version: 2 } }),
+      db.query.steps.findFirst({ where: { kind: "alphabet", lessonId: lesson.id, version: 2 } }),
     ).resolves.toMatchObject({
       content: { audioText: "A", audioUrl: expect.stringContaining("blob.test") },
     });
 
     await expect(
-      prisma.lessonSentence.findFirst({
-        include: { sentence: true },
+      db.query.lessonSentences.findFirst({
         where: { lessonId: lesson.id, sentence: { sentence: "Нашао сам жир." } },
+        with: { sentence: true },
       }),
     ).resolves.toMatchObject({
       ordersOwedAt: null,
@@ -709,8 +731,11 @@ describe("resources reviewed with a screen list", () => {
     const organizationId = first.sentence.organizationId;
 
     await Promise.all([
-      prisma.sentence.update({ data: { organizationId }, where: { id: second.sentence.id } }),
-      prisma.word.update({ data: { organizationId }, where: { id: second.word.id } }),
+      db
+        .update(tables.sentences)
+        .set({ organizationId })
+        .where(eq(tables.sentences.id, second.sentence.id)),
+      db.update(tables.words).set({ organizationId }).where(eq(tables.words.id, second.word.id)),
     ]);
 
     const declare = ({ lesson, sentence, steps }: typeof first) => ({
@@ -766,9 +791,9 @@ describe("resources reviewed with a screen list", () => {
       });
     }
 
-    const rows = await prisma.lessonSentence.findMany({
-      include: { sentence: true },
+    const rows = await db.query.lessonSentences.findMany({
       where: { sentence: { sentence: "Thanks a lot." } },
+      with: { sentence: true },
     });
 
     expect(rows).toHaveLength(2);
@@ -786,21 +811,27 @@ describe("resources reviewed with a screen list", () => {
     });
 
     await expect(
-      prisma.lessonSentence.count({ where: { sentence: { sentence: "Thanks a lot." } } }),
+      db.$count(
+        tables.lessonSentences,
+        matching.lessonSentences({ sentence: { sentence: "Thanks a lot." } }),
+      ),
     ).resolves.toBe(1);
   });
 
   it("counts vocabulary declarations and new media but leaves reused recordings free", async () => {
     const { lesson, steps, word } = await languageLessonFixture();
 
-    const shared = await prisma.word.create({
-      data: {
-        audioUrl: "https://audio.test/apple.mp3",
-        organizationId: word.organizationId,
-        targetLanguage: word.targetLanguage,
-        word: "apple",
-      },
-    });
+    const shared = foundRow(
+      await db
+        .insert(tables.words)
+        .values({
+          audioUrl: "https://audio.test/apple.mp3",
+          organizationId: word.organizationId,
+          targetLanguage: word.targetLanguage,
+          word: "apple",
+        })
+        .returning(),
+    );
 
     await signInProposer();
 
@@ -838,7 +869,7 @@ describe("resources reviewed with a screen list", () => {
 
     expect(reused).toMatchObject({ fixes: [{ media: { length: 8 } }], status: "checked" });
 
-    await prisma.word.update({ data: { audioUrl: null }, where: { id: shared.id } });
+    await db.update(tables.words).set({ audioUrl: null }).where(eq(tables.words.id, shared.id));
 
     await expect(proposeContentFix(input, { check: true })).resolves.toMatchObject({
       message: expect.stringContaining("10 review units"),

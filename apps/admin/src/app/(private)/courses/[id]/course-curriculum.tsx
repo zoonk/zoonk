@@ -22,7 +22,7 @@ function countWritten(chapters: Chapter[]) {
 
 /** Where a chapter that isn't this course's own comes from, and who else uses it. */
 function chapterNote({ chapter, courseId }: { chapter: Chapter; courseId: string }): string {
-  const others = chapter._count.courses - 1;
+  const others = chapter.totals.courses - 1;
   const usage = others > 0 ? `also in ${formatCount(others, "other course")}` : "";
 
   if (chapter.homeCourse?.id === courseId) {
@@ -49,7 +49,7 @@ function ChapterLessons({ chapter }: { chapter: Chapter }) {
             >
               {lesson.title}
             </Link>
-            {lesson.homeChapterId !== chapter.id || lesson._count.chapters > 1 ? (
+            {lesson.homeChapterId !== chapter.id || lesson.totals.chapters > 1 ? (
               <span className="text-muted-foreground shrink-0 text-xs">Shared lesson</span>
             ) : null}
           </span>

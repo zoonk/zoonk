@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, sameAs } from "@zoonk/db";
 import { type PlanGraph } from "../../plans/path/plan-state";
 import { toCourseReaders } from "../private-to";
 import { type PlanCourse } from "./plan-courses";
@@ -26,8 +26,8 @@ export async function loadPlanCourses({
     return [];
   }
 
-  const courses = await prisma.course.findMany({
-    select: {
+  const courses = await db.query.courses.findMany({
+    columns: {
       audience: true,
       country: true,
       id: true,
@@ -39,7 +39,7 @@ export async function loadPlanCourses({
     where: {
       id: { in: [...byCourse.keys()] },
       language: goal.language,
-      targetLanguage: goal.targetLanguage,
+      targetLanguage: sameAs(goal.targetLanguage),
     },
   });
 

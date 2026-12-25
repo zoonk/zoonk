@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getRegionChoices } from "@zoonk/utils/language-regions";
@@ -9,17 +9,11 @@ import { toCountryChoice } from "./content-country-view";
 const MAX_RECENT_COUNTRIES = 3;
 
 export async function loadRecentCountries(userId: string, organizationId?: string) {
-  return prisma.goal.findMany({
+  return db.query.goals.findMany({
+    columns: { contentCountry: true, details: true, id: true, kind: true, language: true },
     orderBy: { updatedAt: "desc" },
-    select: {
-      contentCountry: true,
-      details: true,
-      examBlueprint: { select: { country: true } },
-      id: true,
-      kind: true,
-      language: true,
-    },
-    where: { organizationId, userId },
+    where: { ...(organizationId && { organizationId }), userId },
+    with: { examBlueprint: { columns: { country: true } } },
   });
 }
 

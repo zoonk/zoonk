@@ -1,5 +1,5 @@
 import "server-only";
-import { type ContentFixStatus, type ContentFixWhereInput, prisma } from "@zoonk/db";
+import { type ContentFixStatus, type Filter, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import {
   type StaffSessionRefusal,
@@ -23,12 +23,12 @@ export type Decided = {
 };
 
 export function readOutcomes(
-  where: ContentFixWhereInput,
+  where: Filter<"contentFixes">,
   scope: FixScope,
 ): Promise<ContentFixOutcome[]> {
-  return prisma.contentFix.findMany({
+  return db.query.contentFixes.findMany({
+    columns: { id: true, staleReason: true, status: true },
     orderBy: { id: "asc" },
-    select: { id: true, staleReason: true, status: true },
     where: { AND: [where, ofScope(scope)] },
   });
 }

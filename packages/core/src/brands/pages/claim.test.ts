@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { resolveTxt } from "node:dns/promises";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
@@ -60,8 +60,8 @@ async function sessionOf(user: User) {
 type User = Awaited<ReturnType<typeof userFixture>>;
 
 function ownersOf(organizationId: string) {
-  return prisma.member.findMany({
-    select: { role: true, userId: true },
+  return db.query.members.findMany({
+    columns: { role: true, userId: true },
     where: { organizationId },
   });
 }
@@ -98,7 +98,11 @@ describe("Page claims", () => {
     await expect(finishBrandClaim(code)).resolves.toMatchObject({ status: "expired" });
 
     const fresh = await startEmail(page, owner);
-    await prisma.verification.update({ data: { expiresAt: new Date(0) }, where: { id: fresh.id } });
+
+    await db
+      .update(tables.verifications)
+      .set({ expiresAt: new Date(0) })
+      .where(eq(tables.verifications.id, fresh.id));
 
     await expect(finishBrandClaim(fresh)).resolves.toMatchObject({ status: "expired" });
   });
@@ -120,7 +124,10 @@ describe("Page claims", () => {
 
     expect(results.filter((result) => result.status === "claimed")).toHaveLength(1);
     await expect(checkBrandPreview(link)).resolves.toBe(false);
-    await expect(prisma.member.count({ where: { organizationId } })).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.members, eq(tables.members.organizationId, organizationId)),
+    ).resolves.toBe(1);
 
     const challenger = results[0].status === "claimed" ? other : owner;
     await signInAs(challenger);
@@ -143,9 +150,17 @@ describe("Page claims", () => {
       finishBrandClaim({ ...input, id: proof.id, token: proof.token }),
     ).resolves.toMatchObject({ status: "claimed" });
 
-    await expect(prisma.member.findMany({ where: { organizationId } })).resolves.toMatchObject([
+    await expect(db.query.members.findMany({ where: { organizationId } })).resolves.toMatchObject([
       { role: "owner", userId: challenger.id },
     ]);
+  });
+
+  it("gives a company we found to an owner who had nothing to fix in it", async () => {
+    const [page, owner] = await Promise.all([typedPage({ state: "found" }), userFixture()]);
+
+    await expect(proveWebsite(page, owner, { added: [], removed: [] })).resolves.toStrictEqual({
+      status: "claimed",
+    });
   });
 
   it("gives a company we found to its owner alone, with what they fixed in it", async () => {
@@ -170,19 +185,20 @@ describe("Page claims", () => {
     ).resolves.toStrictEqual({ status: "claimed" });
 
     await expect(
-      prisma.organization.findUniqueOrThrow({
-        select: {
-          brandSite: { select: { state: true } },
-          description: true,
-          name: true,
-          products: {
-            orderBy: { name: "asc" },
-            select: { name: true },
-            where: { archivedAt: null },
+      db.query.organizations
+        .findFirst({
+          columns: { description: true, name: true },
+          where: { id: organizationId },
+          with: {
+            brandSite: { columns: { state: true } },
+            products: {
+              columns: { name: true },
+              orderBy: { name: "asc" },
+              where: { archivedAt: { isNull: true } },
+            },
           },
-        },
-        where: { id: organizationId },
-      }),
+        })
+        .then(foundRow),
     ).resolves.toStrictEqual({
       brandSite: { state: "found" },
       description: "Bread baked every night.",
@@ -190,7 +206,7 @@ describe("Page claims", () => {
       products: [{ name: "Bread knives" }, { name: kept.name }],
     });
 
-    await expect(prisma.product.findUnique({ where: { id: other.id } })).resolves.toMatchObject({
+    await expect(db.query.products.findFirst({ where: { id: other.id } })).resolves.toMatchObject({
       archivedAt: null,
     });
 
@@ -208,22 +224,19 @@ describe("Page claims", () => {
       status: "claimed",
     });
 
-    await expect(prisma.brandSite.findUnique({ where: { organizationId } })).resolves.toMatchObject(
-      { state: "draft" },
-    );
+    await expect(
+      db.query.brandSites.findFirst({ where: { organizationId } }),
+    ).resolves.toMatchObject({ state: "draft" });
 
     await expect(
-      prisma.organization.findUnique({
-        include: { products: true },
-        where: { id: organizationId },
-      }),
+      db.query.organizations.findFirst({ where: { id: organizationId }, with: { products: true } }),
     ).resolves.toMatchObject({ name: page.domain, products: [] });
 
     await expect(getSite(`${page.address}.zoonk.app`)).resolves.toBeNull();
 
     // Its courses are written already, so nothing else would ask for the first lesson.
     await expect(
-      prisma.followUp.count({ where: { kind: "writeAcademy", userId: owner.id } }),
+      db.$count(tables.followUps, matching.followUps({ kind: "writeAcademy", userId: owner.id })),
     ).resolves.toBe(1);
   });
 
@@ -237,8 +250,9 @@ describe("Page claims", () => {
     const { organization } = await brandSiteFixture();
 
     const connect = ({ domain }: { domain: string }) =>
-      prisma.brandDocument.create({
-        data: {
+      db
+        .insert(tables.brandDocuments)
+        .values({
           organizationId: organization.id,
           origin: "site",
           proof: "email",
@@ -247,8 +261,9 @@ describe("Page claims", () => {
           state: "ready",
           title: domain,
           url: `https://${domain}`,
-        },
-      });
+        })
+        .returning()
+        .then(foundRow);
 
     const [mailed, recorded] = await Promise.all([connect(byMail), connect(byRecord)]);
 
@@ -259,9 +274,9 @@ describe("Page claims", () => {
     await expect(proveWebsite(byRecord, owner)).resolves.toMatchObject({ status: "claimed" });
 
     await expect(
-      prisma.brandDocument.findMany({
+      db.query.brandDocuments.findMany({
+        columns: { id: true, provedDomain: true },
         orderBy: { createdAt: "asc" },
-        select: { id: true, provedDomain: true },
         where: { id: { in: [mailed.id, recorded.id] } },
       }),
     ).resolves.toStrictEqual(
@@ -279,14 +294,17 @@ describe("Page claims", () => {
       status: "claimed",
     });
 
-    const { id } = await prisma.brandDocument.create({
-      data: {
-        organizationId: page.organizationId,
-        origin: "site",
-        title: "velocino.example",
-        url: "https://velocino.example",
-      },
-    });
+    const { id } = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({
+          organizationId: page.organizationId,
+          origin: "site",
+          title: "velocino.example",
+          url: "https://velocino.example",
+        })
+        .returning(),
+    );
 
     await expect(proveWebsite(page, owner)).resolves.toMatchObject({ status: "claimed" });
 
@@ -296,9 +314,14 @@ describe("Page claims", () => {
 
     // Its words would otherwise end up in the owner's lessons.
     await expect(
-      prisma.brandDocument.count({
-        where: { archivedAt: null, id, organizationId: page.organizationId },
-      }),
+      db.$count(
+        tables.brandDocuments,
+        matching.brandDocuments({
+          archivedAt: { isNull: true },
+          id,
+          organizationId: page.organizationId,
+        }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -310,14 +333,14 @@ describe("Page claims", () => {
     await expect(proveWebsite(page, other)).resolves.toStrictEqual({ status: "disputed" });
     await expect(proveWebsite(page, other)).resolves.toStrictEqual({ status: "disputed" });
 
-    await prisma.invitation.create({
-      data: {
+    await db
+      .insert(tables.invitations)
+      .values({
         email: "teammate@zoonk.test",
         expiresAt: new Date("2099-01-01"),
         inviterId: owner.id,
         organizationId,
-      },
-    });
+      });
 
     await expect(listClaimDisputes()).resolves.toMatchObject({ status: "forbidden" });
 
@@ -351,7 +374,9 @@ describe("Page claims", () => {
       { role: "owner", userId: other.id },
     ]);
 
-    await expect(prisma.invitation.count({ where: { organizationId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.invitations, eq(tables.invitations.organizationId, organizationId)),
+    ).resolves.toBe(0);
 
     const told = vi.mocked(sendEmail).mock.calls.map(([email]) => email.to);
 
@@ -369,16 +394,16 @@ describe("Page claims", () => {
     const { organizationId } = page;
     await finishBrandClaim(await startEmail(page, owner));
 
-    await prisma.member.create({ data: { organizationId, role: "member", userId: teammate.id } });
+    await db.insert(tables.members).values({ organizationId, role: "member", userId: teammate.id });
 
     await expect(proveWebsite(page, other)).resolves.toStrictEqual({ status: "disputed" });
     await expect(proveWebsite(page, owner)).resolves.toMatchObject({ status: "claimed" });
 
     await expect(ownersOf(organizationId)).resolves.toHaveLength(2);
 
-    await expect(prisma.brandSite.findUnique({ where: { organizationId } })).resolves.toMatchObject(
-      { claimProof: "dns" },
-    );
+    await expect(
+      db.query.brandSites.findFirst({ where: { organizationId } }),
+    ).resolves.toMatchObject({ claimProof: "dns" });
   });
 
   it("never lets whoever lost a page to an undo take it again without staff", async () => {
@@ -386,15 +411,15 @@ describe("Page claims", () => {
     const { organizationId } = page;
     await finishBrandClaim(await startEmail(page, owner));
 
-    await prisma.subscription.create({
-      data: { plan: "company", referenceId: organizationId, status: "active" },
-    });
+    await db
+      .insert(tables.subscriptions)
+      .values({ plan: "company", referenceId: organizationId, status: "active" });
 
     await expect(proveWebsite(page, other)).resolves.toStrictEqual({ status: "disputed" });
 
-    const { id: disputeId } = await prisma.brandClaimDispute.findFirstOrThrow({
-      where: { organizationId },
-    });
+    const { id: disputeId } = foundRow(
+      await db.query.brandClaimDisputes.findFirst({ where: { organizationId } }),
+    );
 
     const { key } = await signInStaffWithPasskey();
 
@@ -444,13 +469,16 @@ describe("Page claims", () => {
     // The open ones are ten minutes old, and the day has room for more.
     const past = new Date(Date.now() + MS_PER_DAY - 11 * MS_PER_MINUTE);
 
-    await prisma.verification.updateMany({ data: { expiresAt: past }, where: { identifier: key } });
+    await db
+      .update(tables.verifications)
+      .set({ expiresAt: past })
+      .where(eq(tables.verifications.identifier, key));
 
     await expect(ask(founder, `ana@${domain}`)).resolves.toMatchObject({ status: "sent" });
 
-    await prisma.verification.createMany({
-      data: Array.from({ length: 14 }, () => ({ expiresAt: past, identifier: key, value: "" })),
-    });
+    await db
+      .insert(tables.verifications)
+      .values(Array.from({ length: 14 }, () => ({ expiresAt: past, identifier: key, value: "" })));
 
     await expect(ask(founder, `ana@${domain}`)).resolves.toStrictEqual({ status: "mailLimited" });
     expect(sendEmail).toHaveBeenCalledOnce();

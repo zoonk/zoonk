@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { storeSingleUseValue } from "@zoonk/auth/passkeys/single-use-values";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { z } from "zod";
 import { type BrandActor, type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
@@ -31,7 +31,10 @@ async function countPeople(organizationId: string): Promise<number> {
   const subscription = await findBrandSubscription({ organizationId });
 
   return subscription
-    ? prisma.brandPerson.count({ where: namedPeople({ organizationId, view: "everyone" }) })
+    ? db.$count(
+        tables.brandPeople,
+        matching.brandPeople(namedPeople({ organizationId, view: "everyone" })),
+      )
     : 0;
 }
 
@@ -78,27 +81,25 @@ export type ExportedPerson = {
 
 async function* readPeople(organizationId: string): AsyncGenerator<ExportedPerson> {
   const read = async (after?: string) =>
-    prisma.brandPerson.findMany({
-      include: {
-        user: {
-          select: {
-            email: true,
-            goals: {
-              orderBy: { updatedAt: "desc" },
-              select: PLAN_NAME_SELECT,
-              take: 1,
-              where: sharedGoals(organizationId),
-            },
-            name: true,
-            username: true,
-          },
-        },
-      },
+    db.query.brandPeople.findMany({
+      limit: BATCH,
       orderBy: { userId: "asc" },
-      take: BATCH,
       where: {
         ...namedPeople({ organizationId, view: "everyone" }),
-        userId: after ? { gt: after } : undefined,
+        ...(after && { userId: { gt: after } }),
+      },
+      with: {
+        user: {
+          columns: { email: true, name: true, username: true },
+          with: {
+            goals: {
+              ...PLAN_NAME_SELECT,
+              limit: 1,
+              orderBy: { updatedAt: "desc" },
+              where: sharedGoals(organizationId),
+            },
+          },
+        },
       },
     });
 
@@ -149,7 +150,7 @@ export async function openPeopleFile({
   }
 
   const [approved, subscription] = await Promise.all([
-    prisma.verification.findFirst({
+    db.query.verifications.findFirst({
       where: { expiresAt: { gt: new Date() }, identifier: fileIdentifier(actor), value: file },
     }),
     findBrandSubscription({ organizationId: actor.organizationId }),

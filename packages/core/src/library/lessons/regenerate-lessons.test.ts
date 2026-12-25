@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -58,15 +58,15 @@ describe(pullLessonsForRegeneration, () => {
     });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: matching.id } }),
+      db.query.lessons.findFirst({ where: { id: matching.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentStatus: "completed" });
 
     await expect(
       withApproval(key, (approval) => pullLessonsForRegeneration({ approval, promptVersion })),
     ).resolves.toStrictEqual({ lessonIds: [matching.id], status: "pulled" });
 
-    const lessons = await prisma.lesson.findMany({
-      select: { contentStatus: true, id: true },
+    const lessons = await db.query.lessons.findMany({
+      columns: { contentStatus: true, id: true },
       where: { id: { in: [matching.id, otherPrompt.id, unpublished.id] } },
     });
 
@@ -105,7 +105,7 @@ describe(pullLessonsForRegeneration, () => {
     );
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: explanation.id } }),
+      db.query.lessons.findFirst({ where: { id: explanation.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentStatus: "completed" });
   });
 

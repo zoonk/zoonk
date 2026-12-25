@@ -5,7 +5,7 @@ import {
   libraryLessonCompletionSchema,
   libraryLessonRunSchema,
 } from "@zoonk/core/lesson-player/contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -325,7 +325,7 @@ test.describe("Library lessons API", () => {
 
     expect(replay).toMatchObject({ answers: [], replay: true });
 
-    const day = await prisma.dailyProgress.findFirstOrThrow({ where: { userId } });
+    const day = foundRow(await db.query.dailyProgress.findFirst({ where: { userId } }));
 
     expect(day.lessonsCompleted).toBe(1);
 
@@ -408,7 +408,9 @@ test.describe("Library lessons API", () => {
     expect(checked.status()).toBe(200);
 
     await expect(
-      prisma.attempt.findFirstOrThrow({ where: { stepId: stepId(steps, "check"), userId } }),
+      db.query.attempts
+        .findFirst({ where: { stepId: stepId(steps, "check"), userId } })
+        .then(foundRow),
     ).resolves.toMatchObject({ studySessionId: session.id });
 
     await api.dispose();
@@ -433,7 +435,9 @@ test.describe("Library lessons API", () => {
       },
     });
 
-    await expect(prisma.lessonQuestionThread.count({ where: { userId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.lessonQuestionThreads, eq(tables.lessonQuestionThreads.userId, userId)),
+    ).resolves.toBe(0);
 
     await guestApi.dispose();
   });

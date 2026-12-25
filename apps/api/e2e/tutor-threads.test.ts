@@ -8,14 +8,9 @@ import {
   lessonQuestionThreadResponseSchema,
 } from "@zoonk/core/lesson-questions/contract";
 import { pathSyllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import {
-  goalFixture,
-  planChangeFixture,
-  planFixture,
-  planItemFixture,
-} from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -23,6 +18,7 @@ import {
   catalogCourseFixture,
   privateCourseFixture,
 } from "@zoonk/testing/fixtures/library-courses";
+import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { createdLessonQuestionResponseSchema } from "../src/lib/openapi/schemas/lesson-questions";
@@ -109,8 +105,9 @@ function callQuestionsPath(conversationId: string) {
 }
 
 function callFixture({ status, userId }: { status: "completed" | "ready"; userId: string }) {
-  return prisma.languageConversation.create({
-    data: {
+  return db
+    .insert(tables.languageConversations)
+    .values({
       feedback:
         status === "completed"
           ? {
@@ -131,8 +128,9 @@ function callFixture({ status, userId }: { status: "completed" | "ready"; userId
       targetLanguage: "en",
       titleSnapshot: RENTING_SCENARIO.title,
       userId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 test.describe("Tutor threads beyond lessons", () => {
@@ -204,9 +202,9 @@ test.describe("Tutor threads beyond lessons", () => {
       nextCursor: null,
     });
 
-    await expect(prisma.lessonQuestionThread.count({ where: { goalId: goal.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      db.$count(tables.lessonQuestionThreads, eq(tables.lessonQuestionThreads.goalId, goal.id)),
+    ).resolves.toBe(0);
 
     const [first, retry, second] = await Promise.all([
       api.post(firstPath, { data }).then(readCreated),
@@ -261,7 +259,11 @@ test.describe("Tutor threads beyond lessons", () => {
       api.delete(conversation),
     ]);
 
-    await prisma.lessonQuestion.update({ data: { status: "failed" }, where: { id: first.id } });
+    await db
+      .update(tables.lessonQuestions)
+      .set({ status: "failed" })
+      .where(eq(tables.lessonQuestions.id, first.id));
+
     const deleted = await api.delete(conversation);
 
     expect(deleted.status()).toBe(204);
@@ -351,7 +353,7 @@ test.describe("Tutor threads beyond lessons", () => {
 
     expect(hiddenThread.status()).toBe(404);
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
 
     const change = await planChangeFixture({
       kind: "edited",
@@ -371,10 +373,10 @@ test.describe("Tutor threads beyond lessons", () => {
       status: "proposed",
     });
 
-    await prisma.lessonQuestion.update({
-      data: { planChangeId: change.id },
-      where: { id: question.id },
-    });
+    await db
+      .update(tables.lessonQuestions)
+      .set({ planChangeId: change.id })
+      .where(eq(tables.lessonQuestions.id, question.id));
 
     const [withChange, single] = await Promise.all([
       api.get(path),
@@ -449,7 +451,10 @@ test.describe("Tutor threads beyond lessons", () => {
     const { id: blockId } = await startFullMock(api, goal.id);
     const mockPath = `/v1/mocks/${blockId}`;
 
-    const mock = await prisma.mockExam.findFirstOrThrow({ where: { id: blockId ?? "", userId } });
+    const mock = foundRow(
+      await db.query.mockExams.findFirst({ where: { id: blockId ?? "", userId } }),
+    );
+
     const [itemId] = mockConditionsSchema.parse(mock.conditions).sections[0]?.itemIds ?? [];
     const path = `/v1/items/${itemId}/questions`;
     const context = { answered: false, kind: "item" };
@@ -625,17 +630,20 @@ test.describe("Tutor threads beyond lessons", () => {
       throw new Error("Expected the lesson's first screen");
     }
 
-    const shared = await prisma.tutorSharedAnswer.create({
-      data: {
-        answer: "A simpler take on this screen.",
-        model: "openai/gpt-6-luna",
-        promptVersion: "shared-prompt-version",
-        question: SUGGESTION,
-        runId: "shared-run",
-        stepId: step.id,
-        suggestion: "simpler",
-      },
-    });
+    const shared = foundRow(
+      await db
+        .insert(tables.tutorSharedAnswers)
+        .values({
+          answer: "A simpler take on this screen.",
+          model: "openai/gpt-6-luna",
+          promptVersion: "shared-prompt-version",
+          question: SUGGESTION,
+          runId: "shared-run",
+          stepId: step.id,
+          suggestion: "simpler",
+        })
+        .returning(),
+    );
 
     const question = await readCreated(
       await ask({

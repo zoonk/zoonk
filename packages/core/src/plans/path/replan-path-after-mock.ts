@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { findMockToFollow, getMockMissesSince } from "../_utils/mock-misses";
 import { refreshGoalPath } from "../refresh-goal-path";
 import { selectPathRelearning } from "./relearn-path";
@@ -20,23 +20,27 @@ async function loadMissedSkillIds({
   now: Date;
 }): Promise<string[]> {
   const followed = followedId
-    ? await prisma.mockExam.findUnique({ select: { finishedAt: true }, where: { id: followedId } })
+    ? await db.query.mockExams.findFirst({
+        columns: { finishedAt: true },
+        where: { id: followedId },
+      })
     : null;
 
   const since = followed?.finishedAt ?? getMockMissesSince(now);
 
-  const attempts = await prisma.attempt.findMany({
-    distinct: ["skillId"],
-    select: { skillId: true },
-    where: {
-      OR: [
-        { mockExamId: mockId },
-        { mockExam: { finishedAt: { gt: since }, goalId, status: "finished" } },
-      ],
-      isCorrect: false,
-      skillId: { not: null },
-    },
-  });
+  const attempts = await db
+    .selectDistinct({ skillId: tables.attempts.skillId })
+    .from(tables.attempts)
+    .where(
+      matching.attempts({
+        OR: [
+          { mockExamId: mockId },
+          { mockExam: { finishedAt: { gt: since }, goalId, status: "finished" } },
+        ],
+        isCorrect: false,
+        skillId: { isNotNull: true },
+      }),
+    );
 
   return attempts.flatMap(({ skillId }) => skillId ?? []);
 }

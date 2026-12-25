@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -21,10 +21,10 @@ describe("staff user routes", () => {
       userFixture(),
     ]);
 
-    await prisma.user.update({
-      data: { username: `before${marker}after` },
-      where: { id: usernameMatch.id },
-    });
+    await db
+      .update(tables.users)
+      .set({ username: `before${marker}after` })
+      .where(eq(tables.users.id, usernameMatch.id));
 
     const response = await search({ query: marker.toUpperCase() });
 

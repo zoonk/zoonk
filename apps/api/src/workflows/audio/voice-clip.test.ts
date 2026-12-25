@@ -313,11 +313,11 @@ describe(voiceClip, () => {
     expect(del).toHaveBeenCalledExactlyOnceWith(uploads()[0]?.url);
   });
 
-  it("names its run on every call it pays for, kept or not", async () => {
+  it("puts its run and who pays on every call it makes, kept or not", async () => {
     listens(false, true, true, true);
     endings("none", "none");
 
-    await voiceClip({ ...lookAlike, analytics: { distinctId: "learner-1" } });
+    await voiceClip({ ...lookAlike, analytics: { distinctId: "learner-1", holdId: "hold-1" } });
 
     const traced = [
       ...vi.mocked(writeWordIpa).mock.calls.map(([input]) => input.analytics),
@@ -332,6 +332,7 @@ describe(voiceClip, () => {
       expect(analytics).toStrictEqual({
         contentScope: "shared",
         distinctId: "learner-1",
+        holdId: "hold-1",
         traceId: "test-run-id",
       });
     }

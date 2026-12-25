@@ -2,7 +2,7 @@
 
 ## Capability boundaries
 
-- If an app must coordinate multiple core calls to perform one coherent API-like operation, add a resource- or domain-capability leaf in core instead of repeating it across apps. Don't create page-sized aggregate functions or expose one function per Prisma query.
+- If an app must coordinate multiple core calls to perform one coherent API-like operation, add a resource- or domain-capability leaf in core instead of repeating it across apps. Don't create page-sized aggregate functions or expose one function per query.
 - Public authenticated core functions call the shared `getSession()` capability themselves and own every permission check. Apps may pass untrusted resource IDs and validated input, but they must never pass a caller-selected acting `userId` to a public core capability.
 - Internal core helpers may receive a user ID only after a public core boundary derives it from the authenticated session. Don't export those helpers as authorization boundaries. On GET paths, load each request-stable fact through its one canonical private leaf in `learner/facts/`, behind the public capability's authorization. Helpers receive already-loaded facts instead of IDs to re-read. Write and workflow preconditions keep fresh reads.
 - A plan is one saved path (`plans/path/`), closers included, and what's next is its first item to do: read it with `getGoalNext` and move on with `startStop`, `skipStop` and `prepareGoalNext`.
@@ -46,4 +46,4 @@
 - A goal's country comes from the learner's words or exam, then their own `homeCountry`, never from time zone, IP, device or app language.
 - Learner rows never cascade from content. Reference content with `onDelete: SetNull`, or keep a plain id with a snapshot of what the learner saw, such as the title.
 
-For Prisma query shapes, use the shared [Prisma guidance](../../.agents/guides/prisma.md). React leaves in this package also follow the shared [web guidance](../../.agents/guides/web.md).
+For queries, use the shared [Drizzle guide](../../.agents/guides/drizzle.md). React leaves in this package also follow the shared [web guidance](../../.agents/guides/web.md).

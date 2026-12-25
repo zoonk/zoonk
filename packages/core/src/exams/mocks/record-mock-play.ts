@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { listeningContentSchema } from "../../library/listening/listening-content";
 import { readMockPlays } from "./_utils/mock-plays";
@@ -16,9 +16,9 @@ async function findPlayLimit({
   itemIds: string[];
   setId: string;
 }): Promise<number | null> {
-  const set = await prisma.itemSet.findFirst({
-    select: { content: true },
-    where: { id: setId, items: { some: { id: { in: itemIds } } }, kind: "audio" },
+  const set = await db.query.itemSets.findFirst({
+    columns: { content: true },
+    where: { id: setId, items: { id: { in: [...itemIds] } }, kind: "audio" },
   });
 
   const content = set ? listeningContentSchema.safeParse(set.content) : null;
@@ -59,7 +59,7 @@ export async function recordMockPlay({
   }
 
   const counted = await writeLearnerChange({ userId: found.owned.userId }, async (tx) => {
-    const rows = await tx.$queryRaw<{ played: number }[]>`
+    const { rows } = await tx.execute<{ played: number }>(sql`
     UPDATE mock_exams
     SET listening_plays = jsonb_set(
           listening_plays,
@@ -72,7 +72,7 @@ export async function recordMockPlay({
       AND section_index = ${mock.sectionIndex}
       AND COALESCE((listening_plays ->> ${setId}::text)::int, 0) < ${limit}
     RETURNING (listening_plays ->> ${setId}::text)::int AS played
-  `;
+  `);
 
     return rows.length > 0 ? rows : unchanged(rows);
   });
@@ -83,8 +83,8 @@ export async function recordMockPlay({
     return { played, status: "counted" };
   }
 
-  const stored = await prisma.mockExam.findUnique({
-    select: { listeningPlays: true, sectionIndex: true, status: true },
+  const stored = await db.query.mockExams.findFirst({
+    columns: { listeningPlays: true, sectionIndex: true, status: true },
     where: { id: mock.id },
   });
 

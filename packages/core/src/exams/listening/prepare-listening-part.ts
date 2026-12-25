@@ -1,7 +1,7 @@
 import "server-only";
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { type ItemSetToStore, type WrittenSetItem } from "../../library/items/create-item-set";
 import { writeExamListeningSet } from "../../library/listening/write-exam-listening-set";
 import { type ListeningExam, loadListeningExam } from "./listening-exam";
@@ -24,10 +24,10 @@ function getFilter({ exam, part, mockOnly }: PartInput) {
 }
 
 export async function findUnvoicedPartSet(input: PartInput): Promise<string | null> {
-  const set = await prisma.itemSet.findFirst({
+  const set = await db.query.itemSets.findFirst({
+    columns: { id: true },
     orderBy: { createdAt: "asc" },
-    select: { id: true },
-    where: { ...getFilter(input), mediaAssetId: null },
+    where: { ...getFilter(input), mediaAssetId: { isNull: true } },
   });
 
   return set?.id ?? null;
@@ -44,7 +44,7 @@ export async function writePartSet({
   ItemSetToStore<WrittenSetItem> | "flawed" | null
 > {
   const [stored, skills] = await Promise.all([
-    prisma.itemSet.count({ where: getFilter({ exam, mockOnly, part }) }),
+    db.$count(tables.itemSets, matching.itemSets(getFilter({ exam, mockOnly, part }))),
     loadListeningSkills({
       examBlueprintId: exam.blueprintId,
       language: exam.language,
@@ -74,9 +74,10 @@ export async function writePartSet({
 async function listUnvoicedParts(exam: ListeningExam): Promise<ListeningPart[]> {
   const voiced = await Promise.all(
     exam.parts.map((part) =>
-      prisma.itemSet.count({
-        where: { ...getFilter({ exam, part }), mediaAssetId: { not: null } },
-      }),
+      db.$count(
+        tables.itemSets,
+        matching.itemSets({ ...getFilter({ exam, part }), mediaAssetId: { isNotNull: true } }),
+      ),
     ),
   );
 

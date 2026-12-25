@@ -2,7 +2,7 @@ import "server-only";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, sql } from "@zoonk/db";
 
 type PeriodLearners = { active: number; finishers: number; repeat: number };
 
@@ -10,7 +10,7 @@ export async function getPeriodActiveLearners(start: Date, end: Date) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const [learners] = await prisma.$queryRaw<[PeriodLearners]>`
+  const { rows } = await db.execute<PeriodLearners>(sql`
     SELECT
       COUNT(*)::int AS active,
       COUNT(*) FILTER (WHERE studied.days >= 2)::int AS repeat,
@@ -22,7 +22,7 @@ export async function getPeriodActiveLearners(start: Date, end: Date) {
       WHERE ${registeredAnalyticsUserSql}
       GROUP BY days.user_id
     ) studied
-  `;
+  `);
 
-  return learners;
+  return foundRow(rows);
 }

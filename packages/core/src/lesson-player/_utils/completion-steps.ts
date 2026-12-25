@@ -1,4 +1,4 @@
-import { type LearningEvent, type TransactionClient } from "@zoonk/db";
+import { type LearningEvent, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
   filterSkippedSteps,
@@ -27,16 +27,19 @@ export async function recordSkippedWritingSteps({
     return;
   }
 
-  await tx.learningEvent.update({
-    data: {
-      contentIds: {
-        ...(isJsonObject(run.contentIds) ? run.contentIds : {}),
-        ...(deferredStepIds.length > 0 && { deferredStepIds }),
-        ...(skippedWritingStepIds.length > 0 && { skippedWritingStepIds }),
-      },
-    },
-    where: { id: run.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.learningEvents)
+      .set({
+        contentIds: {
+          ...(isJsonObject(run.contentIds) ? run.contentIds : {}),
+          ...(deferredStepIds.length > 0 && { deferredStepIds }),
+          ...(skippedWritingStepIds.length > 0 && { skippedWritingStepIds }),
+        },
+      })
+      .where(eq(tables.learningEvents.id, run.id))
+      .returning({ id: tables.learningEvents.id }),
+  );
 }
 
 /**

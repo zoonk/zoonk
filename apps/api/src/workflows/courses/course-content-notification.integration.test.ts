@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -41,7 +41,7 @@ describe("durable Main cache notification", () => {
         return realFetch(input, init);
       }
 
-      const stored = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
+      const stored = foundRow(await db.query.courses.findFirst({ where: { id: course.id } }));
       deliveries.push(stored.updatedAt);
 
       if (deliveries.length === 1) {
@@ -61,7 +61,7 @@ describe("durable Main cache notification", () => {
     expect(deliveries[1]).toStrictEqual(deliveries[0]);
 
     await expect(
-      prisma.courseCategory.findMany({ where: { courseId: course.id } }),
+      db.query.courseCategories.findMany({ where: { courseId: course.id } }),
     ).resolves.toHaveLength(1);
   });
 });

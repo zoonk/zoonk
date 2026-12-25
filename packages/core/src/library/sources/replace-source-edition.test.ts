@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -62,29 +62,36 @@ async function builtOnOldEdition() {
   const [item] = await Promise.all([
     itemFixture({ skillId: skill.id, sourceHash: old.contentHash, sourceId: old.id }),
     lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
-    prisma.stepSource.create({
-      data: { contentHash: old.contentHash, sourceId: old.id, stepId: step.id },
-    }),
-    prisma.lessonSource.create({
-      data: {
+    db
+      .insert(tables.stepSources)
+      .values({ contentHash: old.contentHash, sourceId: old.id, stepId: step.id })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.lessonSources)
+      .values({
         articles: ["section 1"],
         lessonId: lesson.id,
         searchTerms: ["recurrent pregnancy loss definition"],
         sourceId: old.id,
-      },
-    }),
-    prisma.sourceLookup.create({
-      data: {
+      })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.sourceLookups)
+      .values({
         checkedAt: new Date(),
         issuer: "asrm",
         kind: "guideline",
         language: "en",
         name: `recurrent pregnancy loss ${randomUUID()}`,
         sourceId: old.id,
-      },
-    }),
-    prisma.tutorSharedAnswer.create({
-      data: {
+      })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.tutorSharedAnswers)
+      .values({
         answer: "Two clinical pregnancy losses, per the ASRM.",
         model: "test/model",
         promptVersion: "v1",
@@ -92,17 +99,18 @@ async function builtOnOldEdition() {
         runId: "r1",
         stepId: step.id,
         suggestion: "deeper",
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
   ]);
 
   return { item, lesson, next, old, step };
 }
 
 function listOpenFlags(target: { itemId: string } | { lessonId: string }) {
-  return prisma.contentReviewFlag.findMany({
-    include: { notice: { select: { sourceId: true } } },
+  return db.query.contentReviewFlags.findMany({
     where: { ...target, status: "open" },
+    with: { notice: { columns: { sourceId: true } } },
   });
 }
 
@@ -117,12 +125,12 @@ describe(replaceSourceEdition, () => {
     });
 
     const [stored, lookups, links, lessonFlags, itemFlags, answers] = await Promise.all([
-      prisma.source.findUniqueOrThrow({ where: { id: old.id } }),
-      prisma.sourceLookup.findMany({ where: { sourceId: { in: [old.id, next.id] } } }),
-      prisma.lessonSource.findMany({ where: { lessonId: lesson.id } }),
+      db.query.sources.findFirst({ where: { id: old.id } }).then(foundRow),
+      db.query.sourceLookups.findMany({ where: { sourceId: { in: [old.id, next.id] } } }),
+      db.query.lessonSources.findMany({ where: { lessonId: lesson.id } }),
       listOpenFlags({ lessonId: lesson.id }),
       listOpenFlags({ itemId: item.id }),
-      prisma.tutorSharedAnswer.count({ where: { stepId: step.id } }),
+      db.$count(tables.tutorSharedAnswers, eq(tables.tutorSharedAnswers.stepId, step.id)),
     ]);
 
     expect(stored).toMatchObject({ nextCheckAt: null, replacedById: next.id });
@@ -155,13 +163,13 @@ describe(replaceSourceEdition, () => {
   it("leaves one link to the newer edition for a lesson that already linked both", async () => {
     const { lesson, next, old } = await builtOnOldEdition();
 
-    await prisma.lessonSource.create({
-      data: { articles: [], lessonId: lesson.id, sourceId: next.id },
-    });
+    await db
+      .insert(tables.lessonSources)
+      .values({ articles: [], lessonId: lesson.id, sourceId: next.id });
 
     await replaceSourceEdition({ notice: NOTICE, previousSourceId: old.id, sourceId: next.id });
 
-    const links = await prisma.lessonSource.findMany({ where: { lessonId: lesson.id } });
+    const links = await db.query.lessonSources.findMany({ where: { lessonId: lesson.id } });
 
     expect(links.map((link) => link.sourceId)).toStrictEqual([next.id]);
   });
@@ -174,9 +182,9 @@ describe(replaceSourceEdition, () => {
 
     expect(results.filter((result) => result.noticeId)).toHaveLength(1);
 
-    await expect(prisma.sourceChangeNotice.count({ where: { sourceId: next.id } })).resolves.toBe(
-      1,
-    );
+    await expect(
+      db.$count(tables.sourceChangeNotices, eq(tables.sourceChangeNotices.sourceId, next.id)),
+    ).resolves.toBe(1);
   });
 
   it("answers both checks with the edition that won when they find different copies at once", async () => {
@@ -188,7 +196,7 @@ describe(replaceSourceEdition, () => {
       replaceSourceEdition({ notice: NOTICE, previousSourceId: old.id, sourceId: copy.id }),
     ]);
 
-    const stored = await prisma.source.findUniqueOrThrow({ where: { id: old.id } });
+    const stored = foundRow(await db.query.sources.findFirst({ where: { id: old.id } }));
 
     expect(results.map((result) => result.sourceId)).toStrictEqual([
       stored.replacedById,
@@ -210,7 +218,7 @@ describe("content saved from an edition a newer one replaced", () => {
       sourceId: old.id,
     });
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       reconcileItemReviewFlags(tx, {
         itemIds: [item.id, late.id],
         source: { contentHash: old.contentHash, sourceId: old.id },
@@ -232,7 +240,7 @@ describe("content saved from an edition a newer one replaced", () => {
     const { item, next, old } = await builtOnOldEdition();
     await replaceSourceEdition({ notice: NOTICE, previousSourceId: old.id, sourceId: next.id });
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       reconcileItemReviewFlags(tx, {
         itemIds: [item.id],
         source: { contentHash: next.contentHash, sourceId: next.id },

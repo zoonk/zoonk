@@ -144,6 +144,29 @@ describe(getSentryPrivacyOptions, () => {
     expect(sent).toContain("sentry.test.ts");
   });
 
+  it("sends a refused query by the database's code, never the values its message quotes", async () => {
+    const { client, envelopes } = startRecordingClient();
+
+    // Drizzle's own error, whose message lists the query's values.
+    const refused = Object.assign(
+      new Error(`Failed query: insert into "goals"\nparams: ${PRIVATE}`),
+      {
+        cause: Object.assign(new Error(`Key (title)=(${PRIVATE}) already exists`), {
+          code: "23505",
+        }),
+        name: "DrizzleQueryError",
+      },
+    );
+
+    captureException(refused);
+    await client.flush();
+
+    const sent = envelopes.join("\n");
+
+    expect(sent).not.toContain(PRIVATE);
+    expect(sent).toContain("Failed query 23505");
+  });
+
   it("sends a request's origin, never its path, query, cookies or a referring page", async () => {
     const { client, envelopes } = startRecordingClient();
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { readAiPrice } from "./_utils/ai-price";
 import { NEW_LESSON_MICROS } from "./_utils/bill-amounts";
 import { placeHolds } from "./holds";
@@ -35,7 +35,7 @@ export async function holdCompanyWork({
     return { status: "unpaid" };
   }
 
-  const placed = await prisma.$transaction((tx) =>
+  const placed = await db.transaction((tx) =>
     placeHolds(tx, {
       asks: [{ id, micros: Math.ceil(costMicros * price), work: "system" }],
       lessonId,

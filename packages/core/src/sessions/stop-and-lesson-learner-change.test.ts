@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { waitForBlockedStatement } from "../_test-utils/learner-lock";
@@ -54,10 +54,17 @@ describe("stop and lesson writes", () => {
     const held = Promise.withResolvers<number>();
     const release = Promise.withResolvers<null>();
 
-    const testOut = prisma.$transaction(async (tx) => {
-      await tx.planItem.update({ data: { status: "testedOut" }, where: { id: planItemId } });
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+    const testOut = db.transaction(async (tx) => {
+      await tx
+        .update(tables.planItems)
+        .set({ status: "testedOut" })
+        .where(eq(tables.planItems.id, planItemId));
+
+      const [backend] = (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`))
+        .rows;
+
       held.resolve(backend?.pid ?? 0);
+
       await release.promise;
     });
 
@@ -74,7 +81,7 @@ describe("stop and lesson writes", () => {
     await expect(completed).resolves.toMatchObject({ status: "completed" });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: planItemId } }),
+      db.query.planItems.findFirst({ where: { id: planItemId } }).then(foundRow),
     ).resolves.toMatchObject({ status: "testedOut" });
   });
 });

@@ -1,6 +1,6 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
-import { type SeededToday } from "@zoonk/db/prisma/seed";
+import { db } from "@zoonk/db";
+import { type SeededToday } from "@zoonk/db/seed";
 import { getStudyAnswerEvidence } from "../sessions/_utils/record-study-answer";
 import { gradeSessionAnswer, parseSessionItem } from "../sessions/_utils/session-items";
 import { getBlockItemIds, type readBlockPayload } from "../sessions/block-payload";
@@ -38,7 +38,7 @@ export async function loadRightAnswers({
   today: SeededToday;
 }) {
   const itemIds = blocks.flatMap((block) => getBlockItemIds(block.payload));
-  const items = await prisma.item.findMany({ where: { id: { in: itemIds } } });
+  const items = await db.query.items.findMany({ where: { id: { in: [...itemIds] } } });
   const byId = new Map(items.map((item) => [item.id, item]));
 
   return new Map(

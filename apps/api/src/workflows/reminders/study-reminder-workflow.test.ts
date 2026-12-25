@@ -1,6 +1,6 @@
 import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { claimStudyReminder } from "@zoonk/core/reminders/send-study-reminders";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -39,9 +39,12 @@ async function dueLearner() {
   const user = await userFixture();
   const fid = `fid-${randomUUID()}`;
 
-  const pushSession = await prisma.session.create({
-    data: { expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: user.id },
-  });
+  const pushSession = foundRow(
+    await db
+      .insert(tables.sessions)
+      .values({ expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: user.id })
+      .returning(),
+  );
 
   const goal = await goalFixture({
     createdAt: new Date("2026-10-01T12:00:00Z"),
@@ -54,8 +57,9 @@ async function dueLearner() {
     planFixture({ goalId: goal.id, inputsKey: "stages:test" }),
     libraryLessonFixture({ contentStatus: "completed", title: "Ordering coffee" }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
-    prisma.studyReminder.create({
-      data: {
+    db
+      .insert(tables.studyReminders)
+      .values({
         emailOn: true,
         enabledAt: new Date("2026-10-06T12:00:00Z"),
         locale: "en",
@@ -66,8 +70,9 @@ async function dueLearner() {
         pushToken: fid,
         time: "19:00",
         userId: user.id,
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
   ]);
 
   await planItemFixture({ lessonId: lesson.id, planId: plan.id, titleSnapshot: lesson.title });
@@ -107,10 +112,10 @@ async function sendAsProduction(userId: string) {
   vi.stubEnv("MAILER_REMINDERS_API_KEY", "zeptomail-key");
   vi.stubEnv("STUDY_REMINDER_UNSUBSCRIBE_SECRET", "unsubscribe-secret");
 
-  await prisma.user.update({
-    data: { email: `learner-${randomUUID()}@zoonk.com` },
-    where: { id: userId },
-  });
+  await db
+    .update(tables.users)
+    .set({ email: `learner-${randomUUID()}@zoonk.com` })
+    .where(eq(tables.users.id, userId));
 }
 
 function sentBody(fetch: ReturnType<typeof fakeProviders>, prefix: string): unknown {
@@ -227,7 +232,7 @@ describe(studyReminderWorkflow, () => {
     expect(sent).toStrictEqual([]);
 
     await expect(
-      prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+      db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ emailOn: true, pushOn: false, pushToken: null });
   });
 
@@ -239,12 +244,12 @@ describe(studyReminderWorkflow, () => {
       const fetch = fakeProviders(() => Response.json({ name: "projects/zoonk-test/messages/1" }));
 
       if (state === "deleted") {
-        await prisma.session.delete({ where: { id: pushSession.id } });
+        await db.delete(tables.sessions).where(eq(tables.sessions.id, pushSession.id));
       } else {
-        await prisma.session.update({
-          data: { expiresAt: AT_SEVEN_TEN },
-          where: { id: pushSession.id },
-        });
+        await db
+          .update(tables.sessions)
+          .set({ expiresAt: AT_SEVEN_TEN })
+          .where(eq(tables.sessions.id, pushSession.id));
       }
 
       await expect(sendStudyReminderPushStep(pending)).resolves.toBe("notNeeded");

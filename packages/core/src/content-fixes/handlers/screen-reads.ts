@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { loadLessonDataTables } from "../../library/data-tables/load-data-tables";
 import { reconcileLessonReviewFlags } from "../../library/sources/content-review-flags";
 import { type Json } from "../_utils/resolved-change";
@@ -8,15 +8,13 @@ export async function redrawScreenReads(
   tx: TransactionClient,
   { content, stepId }: { content: Json; stepId: string },
 ) {
-  const step = await tx.step.findUniqueOrThrow({
-    select: {
-      content: true,
-      lessonId: true,
-      sourceId: true,
-      sources: { select: { contentHash: true, sourceId: true } },
-    },
-    where: { id: stepId },
-  });
+  const step = foundRow(
+    await tx.query.steps.findFirst({
+      columns: { content: true, lessonId: true, sourceId: true },
+      where: { id: stepId },
+      with: { sources: { columns: { contentHash: true, sourceId: true } } },
+    }),
+  );
 
   const reads = redrawTableReads({
     after: content,
@@ -26,7 +24,11 @@ export async function redrawScreenReads(
     tables: await loadLessonDataTables(step.lessonId, tx),
   });
 
-  await tx.stepSource.deleteMany({ where: { stepId } });
-  await tx.stepSource.createMany({ data: reads.map((read) => ({ ...read, stepId })) });
+  await tx.delete(tables.stepSources).where(eq(tables.stepSources.stepId, stepId));
+
+  if (reads.length > 0) {
+    await tx.insert(tables.stepSources).values(reads.map((read) => ({ ...read, stepId })));
+  }
+
   await reconcileLessonReviewFlags(tx, step.lessonId);
 }

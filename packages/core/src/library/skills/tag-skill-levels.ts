@@ -5,7 +5,7 @@ import {
   type SkillMode,
   classifySkillLevels,
 } from "@zoonk/ai/tasks/language/skill-levels";
-import { type CourseLevel, prisma, sql } from "@zoonk/db";
+import { type CourseLevel, db, matching, sql, tables } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
 import { BAND_LEVELS } from "../../language/levels/skill-level-rules";
 
@@ -40,11 +40,11 @@ type ClaimedSkill = { description: string; id: string; level: CourseLevel; name:
 export async function findSkillLevelBatches(
   skillIds: readonly string[],
 ): Promise<SkillLevelBatch[]> {
-  const owed = await prisma.$queryRaw<{ id: string; targetLanguage: string }[]>`
+  const { rows: owed } = await db.execute<{ id: string; targetLanguage: string }>(sql`
     SELECT id, target_language AS "targetLanguage"
     FROM skills
-    WHERE id = ANY(${[...skillIds]}::uuid[]) AND ${owesTag}
-  `;
+    WHERE id = ANY(${sql.param([...skillIds])}::uuid[]) AND ${owesTag}
+  `);
 
   const languageOf = new Map(owed.map((skill) => [skill.id, skill.targetLanguage]));
   const inOrder = [...new Set(skillIds)].filter((id) => languageOf.has(id));
@@ -69,13 +69,13 @@ async function claimAttempt({
 }): Promise<ClaimedSkill[]> {
   const now = new Date();
 
-  const claimed = await prisma.$queryRaw<ClaimedSkill[]>`
+  const { rows: claimed } = await db.execute<ClaimedSkill>(sql`
     UPDATE skills
     SET
       cefr_attempts = cefr_attempts + 1,
       cefr_run_id = ${workflowRunId},
       cefr_claimed_at = ${now}::timestamp
-    WHERE id = ANY(${skillIds}::uuid[])
+    WHERE id = ANY(${sql.param(skillIds)}::uuid[])
       AND target_language = ${targetLanguage}
       AND ${owesTag}
       AND (
@@ -84,26 +84,36 @@ async function claimAttempt({
         OR cefr_claimed_at < ${now}::timestamp - INTERVAL '10 minutes'
       )
     RETURNING id, name, description, level::text AS level
-  `;
+  `);
 
   return skillIds.flatMap((id) => claimed.find((skill) => skill.id === id) ?? []);
 }
 
 function writeEmptyLevels(levels: readonly SkillLevel[]) {
   return [...Map.groupBy(levels, (skill) => skill.level)].map(([cefrLevel, skills]) =>
-    prisma.skill.updateMany({
-      data: { cefrLevel },
-      where: { cefrLevel: null, id: { in: skills.map((skill) => skill.id) } },
-    }),
+    db
+      .update(tables.skills)
+      .set({ cefrLevel })
+      .where(
+        matching.skills({
+          cefrLevel: { isNull: true },
+          id: { in: skills.map((skill) => skill.id) },
+        }),
+      ),
   );
 }
 
 function writeEmptyModes(modes: readonly SkillMode[]) {
   return [...Map.groupBy(modes, (skill) => skill.mode)].map(([mainMode, skills]) =>
-    prisma.skill.updateMany({
-      data: { mainMode },
-      where: { id: { in: skills.map((skill) => skill.id) }, mainMode: null },
-    }),
+    db
+      .update(tables.skills)
+      .set({ mainMode })
+      .where(
+        matching.skills({
+          id: { in: skills.map((skill) => skill.id) },
+          mainMode: { isNull: true },
+        }),
+      ),
   );
 }
 
@@ -146,7 +156,7 @@ export async function tagSkillLevels({
     ...writeEmptyModes(data.modes),
   ]);
 
-  return written.reduce((sum, { count }) => sum + count, 0);
+  return written.reduce((sum, { rowCount }) => sum + (rowCount ?? 0), 0);
 }
 
 /**
@@ -154,7 +164,7 @@ export async function tagSkillLevels({
  * shared language goals plan from, through the skill a merged one became.
  */
 export async function listOwedSkillLevels(): Promise<string[]> {
-  const skills = await prisma.$queryRaw<{ id: string }[]>`
+  const { rows: skills } = await db.execute<{ id: string }>(sql`
     WITH language_plans AS (
       SELECT plan.id, plan.graph
       FROM plans plan
@@ -186,7 +196,7 @@ export async function listOwedSkillLevels(): Promise<string[]> {
       AND ${owesTag}
     ORDER BY id DESC
     LIMIT ${OWED_SKILLS_PER_SWEEP}
-  `;
+  `);
 
   return skills.map((skill) => skill.id);
 }

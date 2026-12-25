@@ -1,5 +1,5 @@
 import { type Browser } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -120,7 +120,12 @@ async function createChapterGuest(browser: Browser) {
     ...lessons.flatMap((lesson, position) => [
       chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position }),
       lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
-      prisma.lesson.update({ data: { homeChapterId: chapter.id }, where: { id: lesson.id } }),
+      db
+        .update(tables.lessons)
+        .set({ homeChapterId: chapter.id })
+        .where(eq(tables.lessons.id, lesson.id))
+        .returning()
+        .then(foundRow),
     ]),
   ]);
 
@@ -202,9 +207,9 @@ test.describe("Library lesson player", () => {
 
     await expect
       .poll(() =>
-        prisma.learningEvent.findFirst({
-          select: { correctAnswers: true },
-          where: { endedAt: { not: null }, userId: noProgressUser.id },
+        db.query.learningEvents.findFirst({
+          columns: { correctAnswers: true },
+          where: { endedAt: { isNotNull: true }, userId: noProgressUser.id },
         }),
       )
       .toStrictEqual({ correctAnswers: 2 });
@@ -254,10 +259,9 @@ test.describe("Library lesson player", () => {
 
       await expect
         .poll(async () =>
-          prisma.planItem.findUniqueOrThrow({
-            select: { status: true },
-            where: { id: firstItemId },
-          }),
+          db.query.planItems
+            .findFirst({ columns: { status: true }, where: { id: firstItemId } })
+            .then(foundRow),
         )
         .toStrictEqual({ status: "done" });
 
@@ -307,7 +311,10 @@ test.describe("Library lesson player", () => {
     await expect(page.getByText("Reading it")).toBeVisible();
 
     expect(
-      await prisma.attempt.count({ where: { stepId: missed, userId: noProgressUser.id } }),
+      await db.$count(
+        tables.attempts,
+        matching.attempts({ stepId: missed, userId: noProgressUser.id }),
+      ),
     ).toBe(0);
 
     await primary(page, /^Continue/u).click();
@@ -316,15 +323,20 @@ test.describe("Library lesson player", () => {
 
     await expect
       .poll(() =>
-        prisma.attempt.findMany({
-          select: { isCorrect: true },
+        db.query.attempts.findMany({
+          columns: { isCorrect: true },
           where: { stepId: missed, userId: noProgressUser.id },
         }),
       )
       .toStrictEqual([{ isCorrect: false }]);
 
     await expect
-      .poll(() => prisma.mistake.count({ where: { stepId: missed, userId: noProgressUser.id } }))
+      .poll(() =>
+        db.$count(
+          tables.mistakes,
+          matching.mistakes({ stepId: missed, userId: noProgressUser.id }),
+        ),
+      )
       .toBe(1);
   });
 
@@ -347,7 +359,10 @@ test.describe("Library lesson player", () => {
     const answered = steps[1]?.id ?? "";
 
     const attempts = () =>
-      prisma.attempt.count({ where: { stepId: answered, userId: noProgressUser.id } });
+      db.$count(
+        tables.attempts,
+        matching.attempts({ stepId: answered, userId: noProgressUser.id }),
+      );
 
     const rightOption = page.getByRole("radio", {
       name: "Where the electron is most likely to be found",
@@ -384,9 +399,9 @@ test.describe("Library lesson player", () => {
 
     await expect
       .poll(() =>
-        prisma.learningEvent.findFirst({
-          select: { correctAnswers: true },
-          where: { endedAt: { not: null }, userId: noProgressUser.id },
+        db.query.learningEvents.findFirst({
+          columns: { correctAnswers: true },
+          where: { endedAt: { isNotNull: true }, userId: noProgressUser.id },
         }),
       )
       .toStrictEqual({ correctAnswers: 2 });

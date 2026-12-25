@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -43,10 +43,6 @@ test.describe("Sources API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires a session for the learner's own material", async () => {
@@ -109,7 +105,11 @@ test.describe("Sources API", () => {
       visibility: "private",
     });
 
-    await prisma.source.update({ data: { readState: "owed" }, where: { id: upload.id } });
+    await db
+      .update(tables.sources)
+      .set({ readState: "owed" })
+      .where(eq(tables.sources.id, upload.id));
+
     await learnerSourceFixture({ sourceId: upload.id, userId: owner.userId });
 
     const reading = await owner.api.post("/v1/material-questions", {
@@ -118,7 +118,10 @@ test.describe("Sources API", () => {
 
     expect(reading.status()).toBe(409);
     await expect(reading.json()).resolves.toMatchObject({ error: { code: "materialReading" } });
-    await expect(prisma.usageRecord.count({ where: { userId: owner.userId } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, owner.userId)),
+    ).resolves.toBe(0);
 
     const [hidden, hiddenFromVisitor, unknown, invalid] = await Promise.all([
       other.api.get(`/v1/sources/${upload.id}`),
@@ -169,7 +172,7 @@ test.describe("Sources API", () => {
     expect(again).toMatchObject({ checkingVisibility: false, source: { id: created.source.id } });
 
     const [stored, hidden] = await Promise.all([
-      prisma.source.findUniqueOrThrow({ where: { id: created.source.id } }),
+      db.query.sources.findFirst({ where: { id: created.source.id } }).then(foundRow),
       other.api.get(`/v1/sources/${created.source.id}`),
     ]);
 
@@ -238,8 +241,8 @@ test.describe("Sources API", () => {
     });
 
     const [learnerStored, guestStored] = await Promise.all([
-      prisma.learnerSource.count({ where: { userId: learner.userId } }),
-      prisma.learnerSource.count({ where: { userId: guest.userId } }),
+      db.$count(tables.learnerSources, eq(tables.learnerSources.userId, learner.userId)),
+      db.$count(tables.learnerSources, eq(tables.learnerSources.userId, guest.userId)),
     ]);
 
     expect([learnerStored, guestStored]).toStrictEqual([0, 2]);

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
@@ -35,7 +35,12 @@ async function typedWebsite(website: string) {
   }
 
   const { organizationId } = page.job;
-  await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
+
+  await db
+    .update(tables.brandSites)
+    .set({ state: "ready" })
+    .where(eq(tables.brandSites.organizationId, organizationId));
+
   return { address: page.slug, organizationId, previewKey: page.previewKey };
 }
 
@@ -79,16 +84,16 @@ describe(goLive, () => {
     // One the company wrote itself stays out of zoonk.com's catalog until then.
     const { course } = await companyCourseFixture({ organizationId });
 
-    await prisma.course.update({
-      data: { isPublished: false, model: COMPANY_WRITER },
-      where: { id: course.id },
-    });
+    await db
+      .update(tables.courses)
+      .set({ isPublished: false, model: COMPANY_WRITER })
+      .where(eq(tables.courses.id, course.id));
 
     await signInAs(owner);
     const pressed = await Promise.all([1, 2].map(() => goLive({ organizationId, slug })));
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      db.query.courses.findFirst({ where: { id: course.id } }).then(foundRow),
     ).resolves.toMatchObject({ isPublished: true });
 
     expect(pressed.map(({ status }) => status).toSorted()).toStrictEqual(["changed", "live"]);
@@ -105,10 +110,10 @@ describe(goLive, () => {
     const { organizationId, slug } = page;
     await claimedPage(page);
 
-    await prisma.academyCourse.updateMany({
-      data: { hiddenAt: new Date() },
-      where: { course: { organizationId } },
-    });
+    await db
+      .update(tables.academyCourses)
+      .set({ hiddenAt: new Date() })
+      .where(matching.academyCourses({ course: { organizationId } }));
 
     await expect(goLive({ organizationId, slug })).resolves.toStrictEqual({ status: "changed" });
     await expect(getSite(`${page.address}.zoonk.app`)).resolves.toBeNull();
@@ -147,7 +152,7 @@ describe(goLive, () => {
 
     // Its own website's name, taken by nobody, is still what it could have had without asking.
     await expect(
-      checkName({ domain: page.domain, organizationId, slug: page.slug, tx: prisma }),
+      checkName({ domain: page.domain, organizationId, slug: page.slug, tx: db }),
     ).resolves.toBe("available");
 
     const name = (approval?: PasskeyAssertion) =>
@@ -213,10 +218,10 @@ describe(goLive, () => {
   it("keeps the address of a page we sent to a company from whoever proves a website spelled like it", async () => {
     const sent = await typedPage();
 
-    await prisma.brandSite.update({
-      data: { prospectedAt: new Date() },
-      where: { organizationId: sent.organizationId },
-    });
+    await db
+      .update(tables.brandSites)
+      .set({ prospectedAt: new Date() })
+      .where(eq(tables.brandSites.organizationId, sent.organizationId));
 
     const typed = await typedWebsite(`${sent.address}.net`);
     const { address, organizationId } = typed;

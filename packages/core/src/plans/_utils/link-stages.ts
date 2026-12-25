@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { cutLevel } from "../path/cut-path-stages";
 import { type CutPathStage } from "../path/keep-stages";
 import { runsOf } from "../path/lesson-blocks";
@@ -49,17 +49,21 @@ async function listLinkSources({ courseOutline, skills }: PlanGraph): Promise<Li
     }));
   }
 
-  const chapters = await prisma.courseChapter.findMany({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    select: {
-      chapter: { select: { _count: { select: { lessons: true } }, id: true, title: true } },
-    },
+  const chapters = await db.query.courseChapters.findMany({
+    columns: {},
+    orderBy: (row) => [asc(row.level), asc(row.position)],
     where: { courseId: courseOutline.courseId },
+    with: {
+      chapter: {
+        columns: { id: true, title: true },
+        with: { lessons: { columns: { lessonId: true } } },
+      },
+    },
   });
 
   return chapters.map(({ chapter }) => ({
     id: chapter.id,
-    lessons: chapter._count.lessons,
+    lessons: chapter.lessons.length,
     name: chapter.title,
     round: 0,
   }));

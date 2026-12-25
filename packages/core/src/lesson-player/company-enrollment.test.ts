@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -50,7 +50,7 @@ async function start(lessonId: string, goalId?: string) {
     throw new Error(`Expected a started run, got ${outcome.status}`);
   }
 
-  return prisma.learningEvent.findUniqueOrThrow({ where: { id: outcome.run.runId } });
+  return db.query.learningEvents.findFirst({ where: { id: outcome.run.runId } }).then(foundRow);
 }
 
 async function finish(lessonId: string, runId: string) {
@@ -58,9 +58,9 @@ async function finish(lessonId: string, runId: string) {
 }
 
 async function doneItems(itemIds: string[]) {
-  const items = await prisma.planItem.findMany({
-    select: { id: true },
-    where: { id: { in: itemIds }, status: "done" },
+  const items = await db.query.planItems.findMany({
+    columns: { id: true },
+    where: { id: { in: [...itemIds] }, status: "done" },
   });
 
   return new Set(items.map((item) => item.id));
@@ -85,7 +85,7 @@ describe("a lesson studied with a company", () => {
     });
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: mine.id } }),
+      db.query.learningEvents.findFirst({ where: { id: mine.id } }).then(foundRow),
     ).resolves.toMatchObject({ goalId: own.goalId });
   });
 
@@ -115,7 +115,7 @@ describe("a lesson studied with a company", () => {
     const { course, own, paper, user, withPaper } = await sharedLesson();
 
     const find = async (organizationId: string | null) => {
-      const goals = await getCourseGoalIds(prisma, { organizationId, userId: user.id });
+      const goals = await getCourseGoalIds(db, { organizationId, userId: user.id });
       return goals.get(course.id);
     };
 

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
@@ -34,12 +34,15 @@ describe(updateMistakePracticePlace, () => {
 
     const timeZone = "UTC";
     await checkLessonStep({ input: { answer, durationMs: 5000, runId, timeZone }, stepId });
-    const mistake = await prisma.mistake.findFirstOrThrow({ where: { stepId, userId: user.id } });
 
-    await prisma.mistake.update({
-      data: { missedAt: new Date(Date.now() - MS_PER_DAY) },
-      where: { id: mistake.id },
-    });
+    const mistake = foundRow(
+      await db.query.mistakes.findFirst({ where: { stepId, userId: user.id } }),
+    );
+
+    await db
+      .update(tables.mistakes)
+      .set({ missedAt: new Date(Date.now() - MS_PER_DAY) })
+      .where(eq(tables.mistakes.id, mistake.id));
 
     const read = () =>
       getMistakePractice({ includeAllFormats: true, resumePractice: true, timeZone });

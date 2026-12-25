@@ -41,7 +41,7 @@ describe(loadAnswerPerItem, () => {
           columns: sql`is_correct AS "isCorrect", item_id AS "itemId"`,
           order,
           userId: user.id,
-          where: sql`item_id = ANY(${items.map((item) => item.id)}::uuid[])`,
+          where: sql`item_id = ANY(${sql.param(items.map((item) => item.id))}::uuid[])`,
         }),
       );
 

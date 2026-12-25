@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { cacheTag } from "next/cache";
 import { getCertificatesCacheTag } from "../../cache/tags";
@@ -43,7 +43,7 @@ async function readPlanCertificates({
 
   // Without a primary course only the whole plan can earn a certificate. An earlier award survives a re-plan.
   if (!goal.primaryCourseId && !areLessonsFinished(plan)) {
-    const [award] = await loadHeldCertificates(prisma, goal);
+    const [award] = await loadHeldCertificates(db, goal);
 
     return award
       ? {

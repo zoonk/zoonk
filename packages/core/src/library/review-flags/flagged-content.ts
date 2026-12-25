@@ -1,10 +1,15 @@
 import "server-only";
 import {
   type ContentAudience,
-  type ContentReviewFlagWhereInput,
+  type Filter,
   type ItemFormat,
   type TransactionClient,
-  prisma,
+  db,
+  eq,
+  matching,
+  min,
+  sameAs,
+  tables,
 } from "@zoonk/db";
 import { findFullCompanies } from "../../brands/billing/full-bills";
 import {
@@ -118,8 +123,8 @@ async function toDrillGroups({
     (item) => item.source && isStatuteSource({ title: item.source.title, url: item.source.url }),
   );
 
-  const sources = await prisma.source.findMany({
-    select: { contentHash: true, extractedText: true, id: true },
+  const sources = await db.query.sources.findMany({
+    columns: { contentHash: true, extractedText: true, id: true },
     where: { id: { in: [...new Set(drills.flatMap((item) => item.source?.id ?? []))] } },
   });
 
@@ -150,26 +155,28 @@ async function toDrillGroups({
  * A company's lessons wait while its limit is full, and leave this run's places to the others. One it
  * wrote itself is never written over unasked.
  */
-async function listFlaggedLessons(openFlags: ContentReviewFlagWhereInput) {
+async function listFlaggedLessons(openFlags: Filter<"contentReviewFlags">) {
   const flagged = {
-    NOT: [{ organization: { hiddenFrom: { isNot: null } } }, WRITTEN_BY_COMPANY],
-    contentStatus: "completed" as const,
-    reviewFlags: { some: openFlags },
-  };
+    NOT: { OR: [{ organization: { hiddenFrom: true } }, WRITTEN_BY_COMPANY] },
+    contentStatus: "completed",
+    reviewFlags: openFlags,
+  } satisfies Filter<"lessons">;
 
-  const owners = await prisma.lesson.findMany({
-    distinct: ["organizationId"],
-    select: { organizationId: true },
-    where: { ...flagged, organizationId: { not: null } },
-  });
+  const owners = await db
+    .selectDistinct({ organizationId: tables.lessons.organizationId })
+    .from(tables.lessons)
+    .where(matching.lessons({ ...flagged, organizationId: { isNotNull: true } }));
 
   const full = await findFullCompanies(owners.flatMap((owner) => owner.organizationId ?? []));
 
-  return prisma.lesson.findMany({
+  return db.query.lessons.findMany({
+    columns: { id: true },
+    limit: MAX_FLAGGED_LESSONS,
     orderBy: { updatedAt: "asc" },
-    select: { id: true },
-    take: MAX_FLAGGED_LESSONS,
-    where: { ...flagged, OR: [{ organizationId: null }, { organizationId: { notIn: [...full] } }] },
+    where: {
+      ...flagged,
+      OR: [{ organizationId: { isNull: true } }, { organizationId: { notIn: [...full] } }],
+    },
   });
 }
 
@@ -178,51 +185,63 @@ export async function prepareFlaggedContent({
   flagIds,
 }: { flagIds?: readonly string[] } = {}): Promise<FlaggedContent> {
   const preparedAt = new Date();
-  const openFlags = { status: "open" as const, ...(flagIds ? { id: { in: [...flagIds] } } : {}) };
 
-  const drillFlags = { ...openFlags, ...(!flagIds && { rewriteFailedAt: null }) };
+  const openFlags = {
+    status: "open",
+    ...(flagIds ? { id: { in: [...flagIds] } } : {}),
+  } satisfies Filter<"contentReviewFlags">;
+
+  const drillFlags = {
+    ...openFlags,
+    ...(!flagIds && { rewriteFailedAt: { isNull: true } }),
+  } satisfies Filter<"contentReviewFlags">;
 
   const drillWhere = {
-    format: { in: ["multipleChoice", "trueFalse", "typed"] satisfies ItemFormat[] },
-    reviewFlags: { some: drillFlags },
-    sourceCitation: { not: null },
-  };
+    format: { in: ["multipleChoice", "trueFalse", "typed"] },
+    reviewFlags: drillFlags,
+    sourceCitation: { isNotNull: true },
+  } satisfies Filter<"items">;
 
   const [lessons, keys] = await Promise.all([
     listFlaggedLessons(openFlags),
-    prisma.item.groupBy({
-      by: ["sourceId", "sourceCitation", "format"],
-      orderBy: [
-        { _min: { createdAt: "asc" } },
-        { sourceId: "asc" },
-        { sourceCitation: "asc" },
-        { format: "asc" },
-      ],
-      take: MAX_DRILL_GROUPS,
-      where: drillWhere,
-    }),
+    db
+      .select({
+        format: tables.items.format,
+        sourceCitation: tables.items.sourceCitation,
+        sourceId: tables.items.sourceId,
+      })
+      .from(tables.items)
+      .where(matching.items(drillWhere))
+      .groupBy(tables.items.sourceId, tables.items.sourceCitation, tables.items.format)
+      .orderBy(
+        min(tables.items.createdAt),
+        tables.items.sourceId,
+        tables.items.sourceCitation,
+        tables.items.format,
+      )
+      .limit(MAX_DRILL_GROUPS),
   ]);
 
-  const items = await prisma.item.findMany({
-    orderBy: { id: "asc" },
-    select: {
-      examBlueprint: { select: { country: true } },
-      format: true,
-      id: true,
-      language: true,
-      skill: { select: { audience: true } },
-      source: { select: { id: true, title: true, url: true } },
-      sourceCitation: true,
-    },
-    where: {
-      ...drillWhere,
-      OR: keys.map(({ format, sourceCitation, sourceId }) => ({
-        format,
-        sourceCitation,
-        sourceId,
-      })),
-    },
-  });
+  const items =
+    keys.length === 0
+      ? []
+      : await db.query.items.findMany({
+          columns: { format: true, id: true, language: true, sourceCitation: true },
+          orderBy: { id: "asc" },
+          where: {
+            ...drillWhere,
+            OR: keys.map(({ format, sourceCitation, sourceId }) => ({
+              format,
+              sourceCitation: sameAs(sourceCitation),
+              sourceId: sameAs(sourceId),
+            })),
+          },
+          with: {
+            examBlueprint: { columns: { country: true } },
+            skill: { columns: { audience: true } },
+            source: { columns: { id: true, title: true, url: true } },
+          },
+        });
 
   const drillGroups = await toDrillGroups({ items, preparedAt });
   const grouped = new Set(drillGroups.flatMap((group) => group.itemIds));
@@ -240,20 +259,26 @@ export async function prepareFlaggedContent({
 }
 
 export function countOpenReviewFlags(): Promise<number> {
-  return prisma.contentReviewFlag.count({ where: { status: "open" } });
+  return db.$count(tables.contentReviewFlags, eq(tables.contentReviewFlags.status, "open"));
 }
 
 export function recordFailedDrillRewrites({
   itemIds,
   preparedAt,
-  tx = prisma,
+  tx = db,
 }: {
   itemIds: readonly string[];
   preparedAt: Date;
-  tx?: Pick<TransactionClient, "contentReviewFlag">;
+  tx?: TransactionClient;
 }) {
-  return tx.contentReviewFlag.updateMany({
-    data: { rewriteFailedAt: new Date() },
-    where: { createdAt: { lte: preparedAt }, itemId: { in: [...itemIds] }, status: "open" },
-  });
+  return tx
+    .update(tables.contentReviewFlags)
+    .set({ rewriteFailedAt: new Date() })
+    .where(
+      matching.contentReviewFlags({
+        createdAt: { lte: preparedAt },
+        itemId: { in: [...itemIds] },
+        status: "open",
+      }),
+    );
 }

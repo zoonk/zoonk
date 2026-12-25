@@ -2,7 +2,7 @@ import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
 import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
@@ -79,7 +79,11 @@ async function nurseWithWrittenLessons() {
 }
 
 async function personalLayer({ skill }: Awaited<ReturnType<typeof nurseWithWrittenLessons>>) {
-  const fieldItems = await prisma.item.count({ where: { field: "nursing", skillId: skill.id } });
+  const fieldItems = await db.$count(
+    tables.items,
+    matching.items({ field: "nursing", skillId: skill.id }),
+  );
+
   return { fieldItems };
 }
 
@@ -180,16 +184,16 @@ describe(sessionPreparationWorkflow, () => {
     const nurse = await nurseWithWrittenLessons();
     const { goal, taught, user } = nurse;
 
-    await prisma.lesson.update({
-      data: { contentStatus: "pending" },
-      where: { id: taught.lesson.id },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "pending" })
+      .where(eq(tables.lessons.id, taught.lesson.id));
 
     vi.mocked(sleep).mockImplementationOnce(async () => {
-      await prisma.lesson.update({
-        data: { contentStatus: "completed" },
-        where: { id: taught.lesson.id },
-      });
+      await db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(eq(tables.lessons.id, taught.lesson.id));
     });
 
     await expect(
@@ -203,10 +207,10 @@ describe(sessionPreparationWorkflow, () => {
     const nurse = await nurseWithWrittenLessons();
     const { goal, taught, user } = nurse;
 
-    await prisma.lesson.update({
-      data: { contentStatus: "pending" },
-      where: { id: taught.lesson.id },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "pending" })
+      .where(eq(tables.lessons.id, taught.lesson.id));
 
     vi.mocked(createHook).mockImplementation(
       (options) =>
@@ -331,7 +335,7 @@ describe(sessionPreparationWorkflow, () => {
 
       await Promise.all([
         courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
-        prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: skill.id } }),
+        db.insert(tables.chapterSkills).values({ chapterId: chapter.id, skillId: skill.id }),
         chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
         planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, skillId: skill.id }),
         planItemFixture({ planId: plan.id, position: 1, skillId: skill.id }),
@@ -380,18 +384,20 @@ describe(sessionPreparationWorkflow, () => {
     const { checkpoints, goal, items, renting, user } = await languageGoalFixture();
 
     await Promise.all([
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-      }),
-      prisma.planItem.updateMany({
-        data: { status: "done" },
-        where: {
-          id: { in: [...items.slice(0, 2).map((item) => item.id), checkpoints[0]?.id ?? ""] },
-        },
-      }),
-      prisma.languageSkillLevel.create({
-        data: { language: "en", score: 2, skill: "speaking", startScore: 2, userId: user.id },
-      }),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+      db
+        .update(tables.planItems)
+        .set({ status: "done" })
+        .where(
+          matching.planItems({
+            id: { in: [...items.slice(0, 2).map((item) => item.id), checkpoints[0]?.id ?? ""] },
+          }),
+        ),
+      db
+        .insert(tables.languageSkillLevels)
+        .values({ language: "en", score: 2, skill: "speaking", startScore: 2, userId: user.id }),
     ]);
 
     await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
@@ -442,7 +448,7 @@ describe(sessionPreparationWorkflow, () => {
     );
 
     await expect(
-      prisma.item.count({ where: { format: "order", skillId: nucleus.id } }),
+      db.$count(tables.items, matching.items({ format: "order", skillId: nucleus.id })),
     ).resolves.toBe(3);
   });
 

@@ -1,7 +1,6 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 import {
-  type LearnerWriteTransaction,
   lockLearner,
   markLockedPlanInputsChanged,
   markPlanInputsChanged,
@@ -13,7 +12,7 @@ import {
 
 /** Call once before domain writes in the owning transaction; acquires plan locks before the learner lock. */
 export async function markLearnerChanged(
-  tx: LearnerWriteTransaction,
+  tx: TransactionClient,
   {
     goalIds,
     lockPlanIds = [],
@@ -34,13 +33,15 @@ export async function markLearnerChanged(
 }
 
 /** In id order, so writers that lock several plans wait for each other instead of deadlocking. */
-export async function lockPlans(tx: LearnerWriteTransaction, planIds: readonly string[]) {
-  return tx.$queryRaw<{ id: string; userId: string }[]>`
+export async function lockPlans(tx: TransactionClient, planIds: readonly string[]) {
+  return tx
+    .execute<{ id: string; userId: string }>(sql`
     SELECT plan.id, goal.user_id AS "userId" FROM plans AS plan
     JOIN goals AS goal ON goal.id = plan.goal_id
-    WHERE plan.id = ANY(${[...planIds]}::uuid[])
+    WHERE plan.id = ANY(${sql.param([...planIds])}::uuid[])
     ORDER BY plan.id FOR UPDATE OF plan
-  `;
+  `)
+    .then(({ rows }) => rows);
 }
 
 /** For a write that takes content away from the plans reading it, or gives it back. */
@@ -55,7 +56,7 @@ export async function markReadingPlansChanged(
 
 /** Locks learners in id order after their plans to avoid deadlocks between shared-content writers. */
 export async function markPlansChanged(
-  tx: LearnerWriteTransaction,
+  tx: TransactionClient,
   { planIds }: { planIds: readonly string[] },
 ): Promise<void> {
   if (planIds.length === 0) {
@@ -66,9 +67,9 @@ export async function markPlansChanged(
   await markLockedPlanInputsChanged(tx, { planIds: plans.map((plan) => plan.id) });
   const userIds = [...new Set(plans.map((plan) => plan.userId))].toSorted();
 
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT id FROM users
-    WHERE id = ANY(${userIds}::uuid[])
+    WHERE id = ANY(${sql.param(userIds)}::uuid[])
     ORDER BY id FOR UPDATE
-  `;
+  `);
 }

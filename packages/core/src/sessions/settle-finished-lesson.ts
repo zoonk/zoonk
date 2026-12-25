@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type ProgressChange } from "../stats/credit-activity";
 import { type StudyBlockCompletion } from "./completion-contract";
 import { finishLessonBlock } from "./finish-study-block";
@@ -19,9 +19,9 @@ export async function settleFinishedLesson({
   timeZone: string;
   userId: string;
 }): Promise<StudyBlockCompletion | null> {
-  const found = await prisma.studySessionBlock.findFirst({
-    include: { session: { include: { goal: true } } },
+  const found = await db.query.studySessionBlocks.findFirst({
     where: { id: blockId, session: { userId } },
+    with: { session: { with: { goal: true } } },
   });
 
   if (!found) {
