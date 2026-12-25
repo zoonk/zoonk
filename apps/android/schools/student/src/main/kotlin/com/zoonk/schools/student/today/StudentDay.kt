@@ -35,7 +35,7 @@ import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.student.buddy.PickBuddyCard
 import com.zoonk.schools.student.buddy.look
 import com.zoonk.schools.student.buddy.ownBuddy
-import com.zoonk.schools.student.buddy.shownName
+import com.zoonk.schools.student.buddy.named
 import com.zoonk.schools.student.work.ItemOpener
 import com.zoonk.schools.student.work.ItemRow
 import com.zoonk.schools.student.work.StartButton
@@ -121,17 +121,12 @@ private fun WithBuddy(
     Box(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (buddy != null && !hasCard) {
-                StandingBuddy(buddy.look, CHEER_HEIGHT, expression = BuddyExpression.Cheer, label = buddy.shownName())
+                StandingBuddy(buddy.look, CHEER_HEIGHT, Modifier.named(buddy), BuddyExpression.Cheer)
             }
             content()
         }
         if (buddy != null && hasCard) {
-            StandingBuddy(
-                buddy.look,
-                STANDING_HEIGHT,
-                Modifier.align(Alignment.TopEnd).padding(end = 20.dp).above(),
-                label = buddy.shownName(),
-            )
+            StandingBuddy(buddy.look, STANDING_HEIGHT, Modifier.align(Alignment.TopEnd).padding(end = 20.dp).above().named(buddy))
         }
     }
 }
