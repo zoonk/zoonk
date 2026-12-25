@@ -76,6 +76,7 @@ function getLessonQuestionSearchWhere({ search }: { search?: string }) {
       { thread: { user: { username: containsSearch } } },
       { thread: { libraryLesson: { normalizedTitle: titleContainsSearch } } },
       { thread: { chapter: { normalizedTitle: titleContainsSearch } } },
+      { thread: { chapter: { homeCourse: { normalizedTitle: titleContainsSearch } } } },
       { goal: { title: containsSearch } },
       { thread: { libraryLesson: { homeChapter: { normalizedTitle: titleContainsSearch } } } },
       {
