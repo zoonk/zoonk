@@ -23,6 +23,7 @@ private struct FillTableActivity: View {
   let fields: Fields
   @State private var selected: String?
   @ActivityState("amount") private var input = ""
+  @Environment(\.contentLocale) private var contentLocale
   private var pairs: [String: String] { context.answer?.pairs ?? [:] }
   private var checked: Bool { context.result != nil }
   private var active: String? {
@@ -141,7 +142,8 @@ private struct FillTableActivity: View {
   private func value(_ id: String, unit: String?) -> String {
     guard let raw = pairs[id] else { return "" }
     if let unit, let cents = Int(raw) {
-      return unit + " " + (Decimal(cents) / 100).formatted(.number.grouping(.never).locale(.appLanguage))
+      return unit + " "
+        + (Decimal(cents) / 100).formatted(.number.grouping(.never).locale(contentLocale))
     }
     return (fields.facts + fields.extras).first { $0.id == raw }?.text ?? ""
   }
@@ -161,7 +163,7 @@ private struct FillTableActivity: View {
               get: { input.isEmpty ? String(shown.dropFirst(unit.count + 1)) : input },
               set: {
                 input = $0
-                set(id, readTableAmount($0, locale: .appLanguage))
+                set(id, readTableAmount($0, locale: contentLocale))
               })
           )
           .keyboardType(.decimalPad).accessibilityLabel(Text(verbatim: position))

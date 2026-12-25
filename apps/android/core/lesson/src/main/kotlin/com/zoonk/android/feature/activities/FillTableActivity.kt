@@ -41,8 +41,6 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.dashedBorder
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formattingLocale
 import com.zoonk.android.ui.format.readTableAmount
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
@@ -223,7 +221,7 @@ private fun FillTableActivity(
                                     value
                                         ?.toLongOrNull()
                                         ?.let {
-                                            val formatter = NumberFormat.getNumberInstance(formattingLocale(currentLocale().language))
+                                            val formatter = NumberFormat.getNumberInstance(LocalContentLocale.current)
                                             formatter.isGroupingUsed = false
                                             formatter.format(it.toBigDecimal().movePointLeft(2))
                                         }.orEmpty()
@@ -279,7 +277,7 @@ private fun Entry(
     if (unit != null) {
         val input = rememberWorkText("amount", shown)
         val raw = input.text.toString()
-        val locale = formattingLocale(currentLocale().language)
+        val locale = LocalContentLocale.current
         LaunchedEffect(raw) {
             val amount = readTableAmount(raw, locale)
             if (!locked && amount != readTableAmount(shown, locale)) change(amount)
