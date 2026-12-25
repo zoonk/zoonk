@@ -1,3 +1,5 @@
+import { sendNewOwnerMail } from "@/lib/brands/new-owner-email";
+import { findNewOwnerNews } from "@zoonk/core/brands/team/new-owner-news";
 import { updateLessonsShowing } from "@zoonk/core/content-fixes/update-lessons-showing";
 import { gradeOwedMockEssay } from "@zoonk/core/exams/mocks/grade-mock-essays";
 import { checkMistakePattern } from "@zoonk/core/language/patterns/find-mistake-pattern";
@@ -41,6 +43,16 @@ export async function askToCancelSecondStorePlusStep(
 ) {
   "use step";
   await askToCancelSecondStorePlus(input);
+}
+
+export async function tellNewOwnerStep(input: Parameters<typeof findNewOwnerNews>[0]) {
+  "use step";
+
+  const news = await findNewOwnerNews(input);
+
+  if (news && (await sendNewOwnerMail(news)) === "refused") {
+    throw new Error("A company's new owner wasn't told");
+  }
 }
 
 export async function settleSessionDayStep(input: Parameters<typeof settleOwedSessionDay>[0]) {

@@ -319,6 +319,7 @@ msgstr "Zoonk 열기"
 
 #. Button in an email to a company's owners. Opens the company's bill.
 #: src/lib/brands/bill-notice-email.ts
+#: src/lib/brands/new-owner-email.ts
 msgctxt "ib1gde"
 msgid "Open billing"
 msgstr "청구 내역 열기"
@@ -371,17 +372,36 @@ msgctxt "h5X34C"
 msgid "{company}’s bill is much higher than last month"
 msgstr "{company}의 청구액이 지난달보다 훨씬 높아요"
 
+#. Email subject. {company} is the company whose learning site, its academy, this person now owns on Zoonk.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "RX2dYx"
+msgid "You now own the {company} academy"
+msgstr "이제 {company} 아카데미의 소유자가 되셨어요"
+
+#. Email to someone who manages a company's academy, now its owner. The plan is the monthly subscription the company pays.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "FBL1d-"
+msgid "The last owner deleted their Zoonk account, so the academy’s plan is now yours to manage. It still uses the card they added."
+msgstr "이전 소유자가 Zoonk 계정을 삭제해 이제 아카데미 요금제를 관리하게 되셨어요. 이전 소유자가 등록한 카드가 계속 사용돼요."
+
+#. Email to someone who manages a company's academy, now its owner. The company doesn't pay for a plan yet.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "cDYHsa"
+msgid "The last owner deleted their Zoonk account, so the academy’s team, web address and plan are now yours to manage."
+msgstr "이전 소유자가 Zoonk 계정을 삭제해 이제 아카데미의 팀, 웹 주소, 요금제를 관리하게 되셨어요."
+
+#. Button in an email to a company's owners. Opens the courses we wrote for them.
+#: src/lib/brands/new-owner-email.ts
+#: src/lib/brands/setup-email.ts
+msgctxt "SKLK32"
+msgid "See your academy"
+msgstr "아카데미 보기"
+
 #. Email to a company's owners once we wrote its courses. Nobody else can open them until the company says so.
 #: src/lib/brands/setup-email.ts
 msgctxt "3HRWWL"
 msgid "We wrote your courses. Only you can see them until you go live."
 msgstr "코스를 만들었어요. 공개하기 전까지는 소유자분들만 볼 수 있어요."
-
-#. Button in an email to a company's owners. Opens the courses we wrote for them.
-#: src/lib/brands/setup-email.ts
-msgctxt "SKLK32"
-msgid "See your academy"
-msgstr "아카데미 보기"
 
 #. Email subject. {company} is the company whose courses are written.
 #: src/lib/brands/setup-email.ts

@@ -6,7 +6,7 @@ import { lockBill } from "./_utils/lock-bill";
 /**
  * In the write that gives a page to someone else: its Stripe customer, plan, months and holds move
  * to the hidden company `to`, so the page starts without a plan or anything the last team chose to
- * pay for. `endPlanOfLostPage` then ends the plan in Stripe. True when one was running.
+ * pay for. `endLostPlan` then ends the plan in Stripe. True when one was running.
  */
 export async function moveBill(
   tx: TransactionClient,

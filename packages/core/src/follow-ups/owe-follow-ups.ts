@@ -90,6 +90,7 @@ function getFollowUpKey(followUp: FollowUp): string {
     case "readUpload":
       return followUp.input.sourceId;
     case "readJobsPage":
+    case "tellNewOwner":
     case "writeAcademy":
       return followUp.input.organizationId;
     case "readBrandDocument":

@@ -319,6 +319,7 @@ msgstr "Ouvrir Zoonk"
 
 #. Button in an email to a company's owners. Opens the company's bill.
 #: src/lib/brands/bill-notice-email.ts
+#: src/lib/brands/new-owner-email.ts
 msgctxt "ib1gde"
 msgid "Open billing"
 msgstr "Ouvrir la facturation"
@@ -371,17 +372,36 @@ msgctxt "h5X34C"
 msgid "{company}’s bill is much higher than last month"
 msgstr "La facture de {company} est bien plus élevée que le mois dernier"
 
+#. Email subject. {company} is the company whose learning site, its academy, this person now owns on Zoonk.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "RX2dYx"
+msgid "You now own the {company} academy"
+msgstr "Tu es maintenant propriétaire de l’académie de {company}"
+
+#. Email to someone who manages a company's academy, now its owner. The plan is the monthly subscription the company pays.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "FBL1d-"
+msgid "The last owner deleted their Zoonk account, so the academy’s plan is now yours to manage. It still uses the card they added."
+msgstr "La personne qui en était propriétaire a supprimé son compte Zoonk. Tu peux donc gérer la formule de l’académie. Elle utilise toujours la carte bancaire ajoutée."
+
+#. Email to someone who manages a company's academy, now its owner. The company doesn't pay for a plan yet.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "cDYHsa"
+msgid "The last owner deleted their Zoonk account, so the academy’s team, web address and plan are now yours to manage."
+msgstr "La personne qui en était propriétaire a supprimé son compte Zoonk. Tu peux maintenant gérer l’équipe de l’académie, son adresse web et sa formule."
+
+#. Button in an email to a company's owners. Opens the courses we wrote for them.
+#: src/lib/brands/new-owner-email.ts
+#: src/lib/brands/setup-email.ts
+msgctxt "SKLK32"
+msgid "See your academy"
+msgstr "Voir votre académie"
+
 #. Email to a company's owners once we wrote its courses. Nobody else can open them until the company says so.
 #: src/lib/brands/setup-email.ts
 msgctxt "3HRWWL"
 msgid "We wrote your courses. Only you can see them until you go live."
 msgstr "Nous avons préparé vos cours. Vous seul pouvez les voir jusqu’à leur mise en ligne."
-
-#. Button in an email to a company's owners. Opens the courses we wrote for them.
-#: src/lib/brands/setup-email.ts
-msgctxt "SKLK32"
-msgid "See your academy"
-msgstr "Voir votre académie"
 
 #. Email subject. {company} is the company whose courses are written.
 #: src/lib/brands/setup-email.ts

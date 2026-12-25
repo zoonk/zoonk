@@ -1,0 +1,1 @@
+ALTER TYPE "FollowUpKind" ADD VALUE 'tell_new_owner' BEFORE 'settle_session_day';

@@ -319,6 +319,7 @@ msgstr "Zoonk’u aç"
 
 #. Button in an email to a company's owners. Opens the company's bill.
 #: src/lib/brands/bill-notice-email.ts
+#: src/lib/brands/new-owner-email.ts
 msgctxt "ib1gde"
 msgid "Open billing"
 msgstr "Faturayı aç"
@@ -371,17 +372,36 @@ msgctxt "h5X34C"
 msgid "{company}’s bill is much higher than last month"
 msgstr "{company} faturası geçen aya göre çok daha yüksek"
 
+#. Email subject. {company} is the company whose learning site, its academy, this person now owns on Zoonk.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "RX2dYx"
+msgid "You now own the {company} academy"
+msgstr "Artık {company} akademisinin sahibisin"
+
+#. Email to someone who manages a company's academy, now its owner. The plan is the monthly subscription the company pays.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "FBL1d-"
+msgid "The last owner deleted their Zoonk account, so the academy’s plan is now yours to manage. It still uses the card they added."
+msgstr "Önceki sahip Zoonk hesabını sildiği için akademinin paketi artık senin yönetiminde. Paket, onun eklediği kartı kullanmaya devam ediyor."
+
+#. Email to someone who manages a company's academy, now its owner. The company doesn't pay for a plan yet.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "cDYHsa"
+msgid "The last owner deleted their Zoonk account, so the academy’s team, web address and plan are now yours to manage."
+msgstr "Önceki sahip Zoonk hesabını sildiği için akademinin ekibi, web adresi ve paketi artık senin yönetiminde."
+
+#. Button in an email to a company's owners. Opens the courses we wrote for them.
+#: src/lib/brands/new-owner-email.ts
+#: src/lib/brands/setup-email.ts
+msgctxt "SKLK32"
+msgid "See your academy"
+msgstr "Akademini gör"
+
 #. Email to a company's owners once we wrote its courses. Nobody else can open them until the company says so.
 #: src/lib/brands/setup-email.ts
 msgctxt "3HRWWL"
 msgid "We wrote your courses. Only you can see them until you go live."
 msgstr "Derslerini hazırladık. Yayına alana kadar yalnızca sen görebilirsin."
-
-#. Button in an email to a company's owners. Opens the courses we wrote for them.
-#: src/lib/brands/setup-email.ts
-msgctxt "SKLK32"
-msgid "See your academy"
-msgstr "Akademini gör"
 
 #. Email subject. {company} is the company whose courses are written.
 #: src/lib/brands/setup-email.ts

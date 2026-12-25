@@ -43,6 +43,10 @@ function PageState({ page, timeZone }: { page: StaffBrandPage; timeZone: string 
     return <StateMark state="rejected">Not allowed</StateMark>;
   }
 
+  if (page.hasLostOwner) {
+    return <StateMark state="stuck">Owner deleted their account</StateMark>;
+  }
+
   if (page.subscribed) {
     return <StateMark state="completed">Subscribed</StateMark>;
   }

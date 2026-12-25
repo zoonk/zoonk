@@ -248,6 +248,7 @@ export const FollowUpKind = {
   answerResearchUpload: "answerResearchUpload",
   endWebPlusBesideStore: "endWebPlusBesideStore",
   askToCancelSecondStorePlus: "askToCancelSecondStorePlus",
+  tellNewOwner: "tellNewOwner",
   settleSessionDay: "settleSessionDay",
   settleTestOutPlans: "settleTestOutPlans",
   makeChapterMindMap: "makeChapterMindMap",

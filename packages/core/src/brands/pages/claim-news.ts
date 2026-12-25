@@ -2,7 +2,7 @@ import "server-only";
 import { sendBrandClaimNews } from "@zoonk/auth/brand-claim-emails";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { endPlanOfLostPage } from "../billing/handle-company-event";
+import { endLostPlan } from "../billing/handle-company-event";
 import { finishDomain } from "../domains/lifecycle";
 import { type FormerTeam } from "./give-page";
 
@@ -33,7 +33,7 @@ export async function finishHandover({
 
   await Promise.all([
     tellAboutClaim({ ...news, news: "lost", planEnded, to: emails }),
-    endPlanOfLostPage(hiddenId),
+    endLostPlan(hiddenId),
     domain && finishDomain(domain),
   ]);
 }

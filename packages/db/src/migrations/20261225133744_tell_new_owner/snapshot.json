@@ -1,0 +1,71 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e3c39c47-eec2-4e77-869a-00d84d1a5b4d",
+  "prevIds": ["6c76ed5e-d160-47bf-9324-dda01ff37ee9"],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": ["enum", "public", "FollowUpKind"],
+      "writes": ["s|enum|public.FollowUpKind"],
+      "reads": ["n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"FollowUpKind\"]",
+      "set": {
+        "values": [
+          "place_exam_skills",
+          "refresh_path",
+          "prepare_goal",
+          "prepare_goal_lessons",
+          "judge_goal_audience",
+          "prepare_mock_supply",
+          "prepare_placement_items",
+          "prepare_level_test_bank",
+          "replenish_level_test_checks",
+          "rebuild_goal_curriculum",
+          "write_lesson",
+          "write_second_take",
+          "classify_mistake_cause",
+          "find_mistake_pattern",
+          "suggest_profile_tools",
+          "draw_tutor_figure",
+          "remember_onboarding",
+          "check_fact_sensitivity",
+          "voice_word",
+          "check_speech_clip",
+          "grade_mock_essays",
+          "write_speaking_paper",
+          "review_alphabet_lesson",
+          "check_upload_visibility",
+          "read_upload",
+          "answer_research_upload",
+          "end_web_plus_beside_store",
+          "ask_to_cancel_second_store_plus",
+          "tell_new_owner",
+          "settle_session_day",
+          "settle_test_out_plans",
+          "make_chapter_mind_map",
+          "make_mind_map",
+          "prepare_content_fix_media",
+          "voice_content_fix",
+          "write_sentence_orders",
+          "update_lessons_showing",
+          "catch_up_mock_replan",
+          "settle_mock",
+          "research_goal",
+          "repair_exam_graph_plans",
+          "read_brand_document",
+          "write_brand_course",
+          "rewrite_lessons",
+          "read_jobs_page",
+          "write_academy"
+        ]
+      }
+    }
+  ]
+}

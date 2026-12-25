@@ -53,7 +53,8 @@ async function billEndedPeriods({
  *
  * Whoever lost their page has no dashboard to cancel from, so their plan ends here at once. A
  * checkout or a renewal paid after that bought nothing, so its money goes back, even when the
- * payment only succeeds once the plan is over.
+ * payment only succeeds once the plan is over. A page whose only owner deleted their account stays
+ * up, so its plan ends with the month that's paid, as if they had canceled.
  */
 export async function syncCompanySubscription(subscriptionId: string): Promise<void> {
   const found = await saveCompanySubscription(subscriptionId);
@@ -62,12 +63,13 @@ export async function syncCompanySubscription(subscriptionId: string): Promise<v
     return;
   }
 
-  const lostAt = await findLostAt(found.organizationId);
+  const { hasOwner, lostAt } = await readPage(found.organizationId);
 
-  const saved =
-    lostAt && (await endPlan(found.subscription))
-      ? await saveCompanySubscription(subscriptionId)
-      : found;
+  const isChanged = lostAt
+    ? await endPlan(found.subscription)
+    : !hasOwner && (await endWithMonth(found.subscription));
+
+  const saved = isChanged ? await saveCompanySubscription(subscriptionId) : found;
 
   if (!saved) {
     return;
@@ -92,17 +94,26 @@ const LIVE_STATUSES = new Set<Stripe.Subscription.Status>([
   "unpaid",
 ]);
 
-/** When the company lost its page, because it was taken down or went to someone else. */
-async function findLostAt(organizationId: string): Promise<Date | null> {
-  const company = foundRow(
+/** `lostAt` is when the company lost its page, because it was taken down or went to someone else. */
+async function readPage(
+  organizationId: string,
+): Promise<{ hasOwner: boolean; lostAt: Date | null }> {
+  const { brandSite, hiddenFrom, members } = foundRow(
     await db.query.organizations.findFirst({
       columns: {},
       where: { id: organizationId },
-      with: { brandSite: { columns: { removedAt: true } }, hiddenFrom: true },
+      with: {
+        brandSite: { columns: { removedAt: true } },
+        hiddenFrom: true,
+        members: { columns: { id: true }, limit: 1, where: { role: "owner" } },
+      },
     }),
   );
 
-  return company.hiddenFrom?.createdAt ?? company.brandSite?.removedAt ?? null;
+  return {
+    hasOwner: members.length > 0,
+    lostAt: hiddenFrom?.createdAt ?? brandSite?.removedAt ?? null,
+  };
 }
 
 /** False when it had ended already. */
@@ -112,6 +123,20 @@ async function endPlan(subscription: Stripe.Subscription): Promise<boolean> {
   }
 
   await stripeClient.subscriptions.cancel(subscription.id, { prorate: false });
+  return true;
+}
+
+/** False when it had ended, or was ending, already. */
+async function endWithMonth(subscription: Stripe.Subscription): Promise<boolean> {
+  if (
+    !LIVE_STATUSES.has(subscription.status) ||
+    subscription.cancel_at_period_end ||
+    subscription.cancel_at !== null
+  ) {
+    return false;
+  }
+
+  await stripeClient.subscriptions.update(subscription.id, { cancel_at_period_end: true });
   return true;
 }
 
@@ -279,10 +304,10 @@ export async function reconcileCompanyBill(organizationId: string): Promise<void
 }
 
 /**
- * For a company that just lost its page: that's already done, so when Stripe doesn't answer, the
- * hourly run ends the plan.
+ * For a company that just lost its page or its only owner: that's already done, so when Stripe
+ * doesn't answer, the hourly run ends the plan.
  */
-export async function endPlanOfLostPage(organizationId: string): Promise<void> {
+export async function endLostPlan(organizationId: string): Promise<void> {
   const paying = await db.$count(
     tables.organizations,
     matching.organizations({ id: organizationId, stripeCustomerId: { isNotNull: true } }),
@@ -295,7 +320,7 @@ export async function endPlanOfLostPage(organizationId: string): Promise<void> {
   const { error } = await safeAsync(() => askBilling({ ask: "reconcile", organizationId }));
 
   if (error) {
-    reportFailure("A company lost its page and its plan hasn't ended yet", {
+    reportFailure("A company lost its page or its owner, and its plan isn't ending yet", {
       error,
       key: organizationId,
     });
