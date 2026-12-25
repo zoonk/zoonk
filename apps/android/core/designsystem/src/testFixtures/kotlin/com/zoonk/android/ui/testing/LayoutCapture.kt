@@ -36,6 +36,7 @@ import com.zoonk.android.ui.components.LayoutPageMarginKey
 import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LayoutPartKey
 import com.zoonk.android.ui.components.LayoutScrollSignKey
+import com.zoonk.android.ui.components.LayoutStageKey
 import com.zoonk.android.ui.components.LayoutTargetKey
 import com.zoonk.android.ui.components.ReservedRoomKey
 import com.zoonk.android.ui.theme.Geist
@@ -291,6 +292,7 @@ internal object LayoutCapture {
                         }
                     role?.let { put("textRole", it) }
                     put("align", align(layout))
+                    if (ancestors.any { it.config.contains(LayoutStageKey) }) put("stage", true)
                     putAll(textColumn(node, layout, ancestors))
                 }
         }

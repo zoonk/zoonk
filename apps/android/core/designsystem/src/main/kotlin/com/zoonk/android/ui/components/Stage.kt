@@ -117,9 +117,10 @@ fun Stage(
             window.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND) &&
             !isOnBookPage()
     var span by remember { mutableStateOf<PageSpan?>(null) }
-    BoxWithConstraints(modifier.fillMaxSize().onPageSpan { span = it }) {
+    val center = align == StageAlign.Center
+    val stage = modifier.fillMaxSize().onPageSpan { span = it }
+    BoxWithConstraints(if (center) stage.layoutStage() else stage) {
         val short = maxHeight < SHORT_STAGE
-        val center = align == StageAlign.Center
         val room = maxHeight
         val fold = pageFold(maxWidth, span)
         CompositionLocalProvider(
