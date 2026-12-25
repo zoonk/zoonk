@@ -64,18 +64,9 @@ jobs:
         with:
           database: zoonk_e2e
 
-      # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
-      # whose slow downloads time jobs out.
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-and-pnpm
         with:
-          node-version-file: package.json
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Wait for Postgres
@@ -167,17 +158,8 @@ jobs:
           path: apps/api/.next-e2e/cache
           fingerprint: ${{ hashFiles('pnpm-lock.yaml', 'apps/api/**/*.ts', 'apps/api/**/*.tsx', '!apps/api/e2e/**/*.test.ts', '!apps/api/e2e/**/*.spec.ts', 'packages/**/*.ts', 'packages/**/*.tsx') }}
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: false
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-and-pnpm
 
       - name: Build the API
         id: build
@@ -257,17 +239,8 @@ jobs:
         with:
           database: zoonk_e2e
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: false
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-and-pnpm
 
       - name: Setup Playwright headless shell
         uses: ./.github/actions/setup-playwright-browser
