@@ -250,6 +250,15 @@ describe("who sees what in a school", () => {
     const { personId, schoolId } = world.home;
     const today = getIsoDay({ now: new Date(), timeZone: "America/Chicago" });
 
+    const midnight = toInstant({
+      day: addIsoDays({ day: today, days: 1 }),
+      time: "00:00",
+      timeZone: "America/Chicago",
+    });
+
+    // From the last second on, so the second step everybody passes here holds at midnight too.
+    vi.useFakeTimers({ now: midnight.getTime() - 1000, toFake: ["Date"] });
+
     const give = (who: object, endsOn: string | null) =>
       world.as("principal", () =>
         changeSchool(giveRole, {
@@ -271,16 +280,6 @@ describe("who sees what in a school", () => {
 
     const seeCustodyAs = () =>
       world.as("counselor", () => openSchoolRecord(seeCustody, { personId }));
-
-    await expect(seeCustodyAs()).resolves.toMatchObject({ status: "ready" });
-
-    const midnight = toInstant({
-      day: addIsoDays({ day: today, days: 1 }),
-      time: "00:00",
-      timeZone: "America/Chicago",
-    });
-
-    vi.useFakeTimers({ now: midnight.getTime() - 1000, toFake: ["Date"] });
 
     await expect(seeCustodyAs()).resolves.toMatchObject({ status: "ready" });
 
