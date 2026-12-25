@@ -138,7 +138,7 @@ struct ZoonkSchoolUITests {
     try press("Amara Osei")
     look("attendance")
     try press("Done")
-    #expect(app.staticTexts["Saved on this phone"].waitForExistence(timeout: 10))
+    #expect(app.staticTexts["Saved on this device"].waitForExistence(timeout: 10))
     #expect(app.buttons["Attendance, 25 of 26"].exists)
     look("attendance-saved-here")
 

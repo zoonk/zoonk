@@ -126,11 +126,11 @@
     "The school knows" : {},
     "The school’s messages about %@ are no longer translated for you." : {},
     "There’s no school on those days." : {},
+    "This device can’t read it aloud" : {},
     "This is you" : {},
     "This message isn’t here anymore" : {
       "comment" : "A message's link opens nothing: it was taken back, or isn't theirs to read."
     },
-    "This phone can’t read it aloud" : {},
     "Try again in a minute. We’re telling this one about the new one first." : {},
     "Uncle" : {},
     "Undo" : {},

@@ -2431,9 +2431,9 @@ msgid "Not everything is sent yet"
 msgstr "Ainda falta enviar algumas coisas"
 
 #: src/components/app/use-leaving.tsx
-msgctxt "RQp1pn"
-msgid "What you did with {names} is only on this phone. Log in here again within two days and it’s sent."
-msgstr "O que você fez em {names} só está salvo neste celular. Entre aqui de novo em até dois dias e tudo será enviado."
+msgctxt "Xwq0HQ"
+msgid "What you did with {names} is only on this device. Log in here again within two days and it’s sent."
+msgstr "O que você fez em {names} só está salvo neste aparelho. Entre aqui de novo em até dois dias e tudo será enviado."
 
 #: src/components/app/use-leaving.tsx
 msgctxt "r5QD8t"
@@ -2885,9 +2885,9 @@ msgid "Use their cards"
 msgstr "Usar os cartões dos alunos"
 
 #: src/components/attendance/saved-on-phone.tsx
-msgctxt "2jhMbM"
-msgid "Saved on this phone"
-msgstr "Salvo neste celular"
+msgctxt "92JtiG"
+msgid "Saved on this device"
+msgstr "Salvo neste aparelho"
 
 #. A student was in class.
 #: src/components/attendance/which-is-right.tsx
@@ -4417,9 +4417,9 @@ msgid "Listen"
 msgstr "Ouvir"
 
 #: src/components/family/read-aloud-button.tsx
-msgctxt "UpnNSJ"
-msgid "This phone can’t read it aloud"
-msgstr "Este celular não consegue ler em voz alta"
+msgctxt "uRgtWi"
+msgid "This device can’t read it aloud"
+msgstr "Este aparelho não consegue ler em voz alta"
 
 #: src/components/family/said-away.tsx
 msgctxt "yS5T5w"
@@ -8938,9 +8938,9 @@ msgid "Table {table, number}: {percent, number}%"
 msgstr "Mesa {table, number}: {percent, number}%"
 
 #: src/components/room/room-camera.tsx
-msgctxt "WDqg2I"
-msgid "The class, through this phone’s camera"
-msgstr "A turma pela câmera deste celular"
+msgctxt "q1-3hj"
+msgid "The class, through this device’s camera"
+msgstr "A turma pela câmera deste aparelho"
 
 #: src/components/room/room-cards-screen.tsx
 msgctxt "qOLTI7"
@@ -8977,9 +8977,9 @@ msgstr "Fazer mais perguntas"
 
 #: src/components/room/room-end.tsx
 #: src/components/scan/scan-panel.tsx
-msgctxt "xflVZ5"
-msgid "Saved on this phone. It sends when there’s internet."
-msgstr "Salvo neste celular. Será enviado quando houver internet."
+msgctxt "U2xQER"
+msgid "Saved on this device. It sends when there’s internet."
+msgstr "Salvo neste aparelho. Será enviado quando houver internet."
 
 #: src/components/room/room-question-sheet.tsx
 msgctxt "0OIVm8"
@@ -9198,9 +9198,9 @@ msgid "There’s no sheet of this test in that file"
 msgstr "Esse arquivo não tem nenhuma folha desta prova"
 
 #: src/components/scan/scan-screen.tsx
-msgctxt "jAiI6x"
-msgid "The tests, through this phone’s camera"
-msgstr "As provas pela câmera deste celular"
+msgctxt "DNe6cU"
+msgid "The tests, through this device’s camera"
+msgstr "As provas pela câmera deste aparelho"
 
 #: src/components/scan/shown-sheet.tsx
 msgctxt "FuaR0r"

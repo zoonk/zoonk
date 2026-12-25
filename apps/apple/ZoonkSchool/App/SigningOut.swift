@@ -53,7 +53,7 @@ private struct SendsFirst: ViewModifier {
         }
       } message: {
         Text(
-          "What you did with \(unsent.formatted(.list(type: .and).locale(.appLanguage))) is only on this phone. Log in here again within two days and it’s sent.",
+          "What you did with \(unsent.formatted(.list(type: .and).locale(.appLanguage))) is only on this device. Log in here again within two days and it’s sent.",
           tableName: "Places", comment: "The variable is one class or more, such as 3A and 4B.")
       }
   }

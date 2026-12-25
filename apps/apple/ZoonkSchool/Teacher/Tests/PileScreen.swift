@@ -236,7 +236,7 @@ private struct SheetsCamera: View {
   var body: some View {
     if let reader = model.reader {
       PaperCamera(
-        label: Text("The tests, through this phone’s camera", tableName: "Teacher"),
+        label: Text("The tests, through this device’s camera", tableName: "Teacher"),
         off: Text("The camera is off here. Turn it on to read the tests.", tableName: "Teacher"),
         missing: missing, isReading: !isPaused,
         read: { Look(seen: reader.read($0), reader: reader) }, seen: follow

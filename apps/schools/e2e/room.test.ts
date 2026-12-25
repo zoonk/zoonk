@@ -124,7 +124,7 @@ test("cards read with no signal reach each student's own record by themselves", 
   await page.getByRole("button", { name: "Show the answer" }).click();
   await page.getByRole("button", { name: "Finish" }).click();
 
-  await expect(page.getByText("Saved on this phone")).toBeVisible();
+  await expect(page.getByText("Saved on this device")).toBeVisible();
   await expect(listAnswers()).resolves.toStrictEqual([]);
 
   await context.setOffline(false);

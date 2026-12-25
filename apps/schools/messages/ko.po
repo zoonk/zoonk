@@ -2431,9 +2431,9 @@ msgid "Not everything is sent yet"
 msgstr "아직 다 보내지 않았어요"
 
 #: src/components/app/use-leaving.tsx
-msgctxt "RQp1pn"
-msgid "What you did with {names} is only on this phone. Log in here again within two days and it’s sent."
-msgstr "{names}에서 한 일은 이 휴대전화에만 있어요. 이틀 안에 여기서 다시 로그인하면 보내요."
+msgctxt "Xwq0HQ"
+msgid "What you did with {names} is only on this device. Log in here again within two days and it’s sent."
+msgstr "{names}에서 한 일은 이 기기에만 있어요. 이틀 안에 여기서 다시 로그인하면 보내요."
 
 #: src/components/app/use-leaving.tsx
 msgctxt "r5QD8t"
@@ -2885,9 +2885,9 @@ msgid "Use their cards"
 msgstr "학생 카드로 부르기"
 
 #: src/components/attendance/saved-on-phone.tsx
-msgctxt "2jhMbM"
-msgid "Saved on this phone"
-msgstr "이 휴대전화에 저장됨"
+msgctxt "92JtiG"
+msgid "Saved on this device"
+msgstr "이 기기에 저장됨"
 
 #. A student was in class.
 #: src/components/attendance/which-is-right.tsx
@@ -4417,9 +4417,9 @@ msgid "Listen"
 msgstr "듣기"
 
 #: src/components/family/read-aloud-button.tsx
-msgctxt "UpnNSJ"
-msgid "This phone can’t read it aloud"
-msgstr "이 휴대전화에서는 소리 내어 읽어 드릴 수 없습니다"
+msgctxt "uRgtWi"
+msgid "This device can’t read it aloud"
+msgstr "이 기기에서는 소리 내어 읽어 드릴 수 없습니다"
 
 #: src/components/family/said-away.tsx
 msgctxt "yS5T5w"
@@ -8938,9 +8938,9 @@ msgid "Table {table, number}: {percent, number}%"
 msgstr "{table, number}모둠: {percent, number}%"
 
 #: src/components/room/room-camera.tsx
-msgctxt "WDqg2I"
-msgid "The class, through this phone’s camera"
-msgstr "이 휴대전화 카메라에 비친 반"
+msgctxt "q1-3hj"
+msgid "The class, through this device’s camera"
+msgstr "이 기기 카메라에 비친 반"
 
 #: src/components/room/room-cards-screen.tsx
 msgctxt "qOLTI7"
@@ -8977,9 +8977,9 @@ msgstr "더 묻기"
 
 #: src/components/room/room-end.tsx
 #: src/components/scan/scan-panel.tsx
-msgctxt "xflVZ5"
-msgid "Saved on this phone. It sends when there’s internet."
-msgstr "이 휴대전화에 저장했어요. 인터넷에 연결되면 보내요."
+msgctxt "U2xQER"
+msgid "Saved on this device. It sends when there’s internet."
+msgstr "이 기기에 저장했어요. 인터넷에 연결되면 보내요."
 
 #: src/components/room/room-question-sheet.tsx
 msgctxt "0OIVm8"
@@ -9198,9 +9198,9 @@ msgid "There’s no sheet of this test in that file"
 msgstr "그 파일에 이 시험의 답안지가 없어요"
 
 #: src/components/scan/scan-screen.tsx
-msgctxt "jAiI6x"
-msgid "The tests, through this phone’s camera"
-msgstr "이 휴대전화 카메라에 비친 시험지"
+msgctxt "DNe6cU"
+msgid "The tests, through this device’s camera"
+msgstr "이 기기 카메라에 비친 시험지"
 
 #: src/components/scan/shown-sheet.tsx
 msgctxt "FuaR0r"

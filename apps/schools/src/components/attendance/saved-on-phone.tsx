@@ -13,7 +13,7 @@ export function SavedOnPhone() {
       role="status"
     >
       <CloudOffIcon aria-hidden="true" className="size-4 shrink-0" />
-      {t("Saved on this phone")}
+      {t("Saved on this device")}
     </p>
   );
 }

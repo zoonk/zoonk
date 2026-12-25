@@ -23,7 +23,7 @@ struct CardsCamera: View {
   var body: some View {
     PaperCamera(
       label: Text(
-        "The class, through this phone’s camera", tableName: "Teacher",
+        "The class, through this device’s camera", tableName: "Teacher",
         comment:
           "Names the camera's picture for VoiceOver, while it reads the cards a class holds up."
       ),

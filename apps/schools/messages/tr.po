@@ -2431,9 +2431,9 @@ msgid "Not everything is sent yet"
 msgstr "Henüz her şey gönderilmedi"
 
 #: src/components/app/use-leaving.tsx
-msgctxt "RQp1pn"
-msgid "What you did with {names} is only on this phone. Log in here again within two days and it’s sent."
-msgstr "Burada yaptıklarınız yalnızca bu telefonda: {names}. İki gün içinde burada tekrar giriş yaparsanız gönderilir."
+msgctxt "Xwq0HQ"
+msgid "What you did with {names} is only on this device. Log in here again within two days and it’s sent."
+msgstr "Burada yaptıklarınız yalnızca bu cihazda: {names}. İki gün içinde burada tekrar giriş yaparsanız gönderilir."
 
 #: src/components/app/use-leaving.tsx
 msgctxt "r5QD8t"
@@ -2885,9 +2885,9 @@ msgid "Use their cards"
 msgstr "Kartlarla al"
 
 #: src/components/attendance/saved-on-phone.tsx
-msgctxt "2jhMbM"
-msgid "Saved on this phone"
-msgstr "Bu telefona kaydedildi"
+msgctxt "92JtiG"
+msgid "Saved on this device"
+msgstr "Bu cihaza kaydedildi"
 
 #. A student was in class.
 #: src/components/attendance/which-is-right.tsx
@@ -4417,9 +4417,9 @@ msgid "Listen"
 msgstr "Dinle"
 
 #: src/components/family/read-aloud-button.tsx
-msgctxt "UpnNSJ"
-msgid "This phone can’t read it aloud"
-msgstr "Bu telefon sesli okuyamıyor"
+msgctxt "uRgtWi"
+msgid "This device can’t read it aloud"
+msgstr "Bu cihaz sesli okuyamıyor"
 
 #: src/components/family/said-away.tsx
 msgctxt "yS5T5w"
@@ -8938,9 +8938,9 @@ msgid "Table {table, number}: {percent, number}%"
 msgstr "{table, number}. masa: %{percent, number}"
 
 #: src/components/room/room-camera.tsx
-msgctxt "WDqg2I"
-msgid "The class, through this phone’s camera"
-msgstr "Bu telefonun kamerasından sınıf"
+msgctxt "q1-3hj"
+msgid "The class, through this device’s camera"
+msgstr "Bu cihazın kamerasından sınıf"
 
 #: src/components/room/room-cards-screen.tsx
 msgctxt "qOLTI7"
@@ -8977,9 +8977,9 @@ msgstr "Daha fazla sor"
 
 #: src/components/room/room-end.tsx
 #: src/components/scan/scan-panel.tsx
-msgctxt "xflVZ5"
-msgid "Saved on this phone. It sends when there’s internet."
-msgstr "Bu telefona kaydedildi. İnternet gelince gönderilir."
+msgctxt "U2xQER"
+msgid "Saved on this device. It sends when there’s internet."
+msgstr "Bu cihaza kaydedildi. İnternet gelince gönderilir."
 
 #: src/components/room/room-question-sheet.tsx
 msgctxt "0OIVm8"
@@ -9198,9 +9198,9 @@ msgid "There’s no sheet of this test in that file"
 msgstr "O dosyada bu sınavın kâğıdı yok"
 
 #: src/components/scan/scan-screen.tsx
-msgctxt "jAiI6x"
-msgid "The tests, through this phone’s camera"
-msgstr "Bu telefonun kamerasından sınavlar"
+msgctxt "DNe6cU"
+msgid "The tests, through this device’s camera"
+msgstr "Bu cihazın kamerasından sınavlar"
 
 #: src/components/scan/shown-sheet.tsx
 msgctxt "FuaR0r"

@@ -442,7 +442,7 @@
     "Saved" : {
       "comment" : "[item-status] What someone just changed was saved."
     },
-    "Saved on this phone" : {},
+    "Saved on this device" : {},
     "Say more" : {},
     "See who’s missing" : {
       "comment" : "[button] Closes the camera and shows which students no card was seen of."
@@ -491,14 +491,14 @@
     "That didn’t save. Try again." : {},
     "The camera is off here. Turn it on to read the cards." : {},
     "The camera is off here. Turn it on to read the tests." : {},
-    "The class, through this phone’s camera" : {
+    "The class, through this device’s camera" : {
       "comment" : "Names the camera's picture for VoiceOver, while it reads the cards a class holds up."
     },
     "The note is still there. Try again." : {},
     "The row on the paper" : {},
     "The school keeps these messages." : {},
     "The school’s contact is told too" : {},
-    "The tests, through this phone’s camera" : {},
+    "The tests, through this device’s camera" : {},
     "The top of the sheet" : {},
     "Their OK, signed" : {
       "comment" : "What a message to families asks back."

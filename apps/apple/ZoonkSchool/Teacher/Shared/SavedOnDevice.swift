@@ -17,6 +17,6 @@ struct SavedOnDevice: View {
   }
 
   private var words: LocalizedStringResource {
-    LocalizedStringResource("Saved on this phone", table: "Teacher")
+    LocalizedStringResource("Saved on this device", table: "Teacher")
   }
 }

@@ -222,7 +222,7 @@ struct ReadAloudButton: View {
     )
     .announcesAlert(
       aloud.state == .failed
-        ? String(localized: "This phone can’t read it aloud", table: "Family") : nil
+        ? String(localized: "This device can’t read it aloud", table: "Family") : nil
     )
     .onDisappear { aloud.stop() }
   }
