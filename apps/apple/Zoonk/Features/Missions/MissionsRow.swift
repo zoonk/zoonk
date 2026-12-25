@@ -13,7 +13,7 @@ struct MissionsRow: View {
 
   var body: some View {
     SheetRow(title: Self.title, open: open) {
-      MissionsFace(missions: missions, size: markSize)
+      MissionsFace(done: missions.count(where: \.isDone), total: missions.count, size: markSize)
     } trailing: {
       Text(
         "\(missions.count(where: \.isDone)) of \(missions.count)", tableName: "DesignSystem")

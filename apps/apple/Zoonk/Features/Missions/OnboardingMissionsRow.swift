@@ -21,13 +21,7 @@ struct OnboardingMissionsRow: View {
             comment: "Under Today's Missions row: the next onboarding mission step to do")
         }
       ) {
-        MissionsRing(done: current?.done ?? 0, total: current?.total ?? 0, lineWidth: markSize / 16)
-        {
-          BuddyCharacter(
-            look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, crop: .face)
-        }
-        .frame(width: markSize, height: markSize)
-        .accessibilityHidden(true)
+        MissionsFace(done: current?.done ?? 0, total: current?.total ?? 0, size: markSize)
       } trailing: {
         if let current {
           Text("\(current.done) of \(current.total)", tableName: "DesignSystem")

@@ -51,16 +51,6 @@ struct StudyMission: OmittableAPIContent, Hashable, Sendable {
 }
 
 extension StudyMission {
-  init?(_ mission: Components.Schemas.StudyMission) {
-    guard let mission = try? StudyJSON.recode(mission, as: StudyMission.self) else {
-      return nil
-    }
-
-    self = mission
-  }
-}
-
-extension StudyMission {
   func name(buddy: String) -> String {
     switch kind {
     case .review:
@@ -117,10 +107,6 @@ struct MissionRow: View {
 
   let mission: StudyMission
   let buddyName: String
-  /// What the row is called when it isn't the mission's own name, as a first step's.
-  var name: String?
-  /// Its place among the missions a result just completed, which stamp in one after another.
-  var justDone: Int?
   var isBusy = false
   var failed = false
   var open: (() -> Void)?
@@ -135,15 +121,11 @@ struct MissionRow: View {
     } words: {
       text
     } value: {
-      if justDone != nil {
-        Text("Just done", tableName: "Today", comment: "A mission the result just completed")
-          .typeStyle(.meta.weight(.medium))
-          .foregroundStyle(.successText)
-      }
+      EmptyView()
     }
     .accessibilityElement(children: .combine)
     .accessibilityValue(
-      mission.isDone && justDone == nil
+      mission.isDone
         ? Text("Done", tableName: "Today", comment: "[completion-status] A mission that's done")
         : Text(""))
 
@@ -161,12 +143,12 @@ struct MissionRow: View {
   }
 
   private var text: some View {
-    let title = Text(name ?? mission.name(buddy: buddyName))
+    let title = Text(mission.name(buddy: buddyName))
     return VStack(alignment: .leading, spacing: 2) {
       title
         .layoutPart(.label, text: title)
         .typeStyle(.rowTitle)
-        .foregroundStyle(mission.isDone && justDone == nil ? .mutedForeground : Color(.foreground))
+        .foregroundStyle(mission.isDone ? .mutedForeground : Color(.foreground))
 
       if failed {
         FailureLine(
@@ -182,10 +164,7 @@ struct MissionRow: View {
 
   @ViewBuilder
   private var mark: some View {
-    if let justDone {
-      StatusMark(status: .done)
-        .settles(delay: .beat + Double(justDone) * .stagger)
-    } else if mission.isDone {
+    if mission.isDone {
       StatusMark(status: .done)
     } else if mission.kind == .askBuddy {
       BuddyCharacter(
