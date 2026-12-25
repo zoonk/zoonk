@@ -6,6 +6,7 @@ import {
   type LessonNotWritten,
   LessonNotWrittenNotice,
 } from "../_components/lesson-not-written-notice";
+import { type StopWritingProgress } from "../_components/stop-tile";
 import { FollowedRun, type FollowedRunProps } from "../generation/generation-follower";
 import { type GenerationRun, UNNAMED_RUN, toAwaitedRun } from "../generation/generation-run";
 import { GenerationFailureNotice } from "../generation/generation-wait";
@@ -15,7 +16,7 @@ import { LearnLink } from "../learn-link";
 import { MockWritingProgress } from "../mock/mock-preparing";
 import { PlayLessonNowButton } from "../ready-lessons/ready-lessons-sheet";
 import { type NextStopLesson } from "./next-stop-screen";
-import { type StopWritingKind, type StopWritingProgress, WritingSteps } from "./next-stop-steps";
+import { type StopWritingKind, WritingSteps } from "./next-stop-steps";
 
 /** A run is followed inside a render callback, so the report is a component of its own. */
 function ReportStopped(props: { onStopped: () => void; run: GenerationRun }) {
@@ -41,7 +42,7 @@ export function Waiting({
   onInterrupted?: () => void;
   onReady: () => void;
   onRunStopped: () => void;
-  /** How far the writing is, for the stop's mark to show as a ring. */
+  /** How far the writing is and how long is left, for the stop's mark to show. */
   onWriting: (writing: StopWritingProgress | null) => void;
   readRun?: FollowedRunProps["readGenerationId"];
   start: () => Promise<boolean>;

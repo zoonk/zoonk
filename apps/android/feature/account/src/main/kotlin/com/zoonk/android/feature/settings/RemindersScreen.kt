@@ -194,7 +194,7 @@ fun RemindersScreen(
                     newsletter.value?.let { subscribed ->
                         SwitchRow(
                             title = stringResource(R.string.reminders_newsletter),
-                            description = value.email.address,
+                            description = null,
                             checked = subscribed,
                             onCheckedChange = viewModel::setNewsletter,
                         )

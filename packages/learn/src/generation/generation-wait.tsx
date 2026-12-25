@@ -62,7 +62,10 @@ export function PhaseStatusText({ status }: { status: PhaseStatus }) {
 
 const ESTIMATE_STEP_SECONDS = 15;
 
-/** About how long a run has left, in steps of 15 seconds; nothing once it's done or nearly. */
+/**
+ * About how long a run has left, in steps of 15 seconds, on its own and in words; nothing once it's
+ * done or nearly.
+ */
 export function useTimeLeft({
   done,
   value,
@@ -71,7 +74,7 @@ export function useTimeLeft({
   done: boolean;
   value: number;
   weights: number[];
-}): string | null {
+}): { duration: string; words: string } | null {
   const locale = useAppLocale();
   const t = useExtracted();
   const remaining = sumOf(weights) * (1 - value / 100);
@@ -80,25 +83,37 @@ export function useTimeLeft({
     return null;
   }
 
-  return t("About {time} left", {
-    time: formatDuration({
-      locale,
-      totalSeconds: Math.round(remaining / ESTIMATE_STEP_SECONDS) * ESTIMATE_STEP_SECONDS,
-    }),
+  const duration = formatDuration({
+    locale,
+    totalSeconds: Math.round(remaining / ESTIMATE_STEP_SECONDS) * ESTIMATE_STEP_SECONDS,
   });
+
+  return { duration, words: t("About {time} left", { time: duration }) };
 }
 
-/**
- * The step a run is on, shimmering while it runs, over about how long is left. Every wait that
- * follows a run's steps says it this way.
- */
-export function WaitLine({
+/** The step a run is on, shimmering while it runs. */
+export function WaitStep({
+  children,
   className,
+  done,
+}: {
+  children: string;
+  className?: string;
+  done: boolean;
+}) {
+  return (
+    <span className={cn(!done && "shimmer", className)} data-slot="generation-activity">
+      {children}
+    </span>
+  );
+}
+
+/** The labels under a run's bar: the step it's on over about how long is left. */
+function WaitLine({
   done,
   step,
   time,
 }: {
-  className?: string;
   done: boolean;
   step: string | null;
   time: string | null;
@@ -108,12 +123,8 @@ export function WaitLine({
   }
 
   return (
-    <div className={cn("flex flex-col gap-0.5 text-sm", className)} data-slot="wait-line">
-      {step && (
-        <span className={cn(!done && "shimmer")} data-slot="generation-activity">
-          {step}
-        </span>
-      )}
+    <div className="flex flex-col gap-0.5 text-sm" data-slot="wait-line">
+      {step && <WaitStep done={done}>{step}</WaitStep>}
       {time && <span className="text-muted-foreground tabular-nums">{time}</span>}
     </div>
   );
@@ -151,7 +162,7 @@ export function WaitMeter({
         value={value}
         weights={weights}
       />
-      <WaitLine done={done} step={step} time={time} />
+      <WaitLine done={done} step={step} time={time?.words ?? null} />
     </div>
   );
 }

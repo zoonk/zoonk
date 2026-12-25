@@ -377,11 +377,11 @@ private fun InstrumentPicks(
 private const val OFFERED_INSTRUMENTS = 8
 
 @Composable
-internal fun GuestGoalGate(onAccount: () -> Unit) {
-    OutcomeIcon(R.drawable.ic_person_add)
-    OnboardingHeading(
-        stringResource(R.string.onboarding_understood_free_account_title),
-        stringResource(R.string.onboarding_guest_gate_description),
-    )
+internal fun GuestGoalGate(
+    heldGoals: List<LearnerSummaryGoal>?,
+    onAccount: () -> Unit,
+) {
+    OnboardingHeading(stringResource(R.string.onboarding_understood_free_account_title))
+    HeldGoalSlots(heldGoals, stringResource(R.string.onboarding_new_goal_slot), waitingName = null)
     OnboardingActions { AccountActions(onAccount) }
 }

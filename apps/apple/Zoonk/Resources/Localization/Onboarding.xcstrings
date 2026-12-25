@@ -1255,9 +1255,6 @@
     "Why are you learning it?" : {
       "comment" : "Onboarding question for a language goal"
     },
-    "Without an account, you can follow one goal. Your plan and progress come with you." : {
-      "comment" : "Why a guest needs an account to start another goal"
-    },
     "Without an account, you study one goal." : {
       "comment" : "A guest can't start another goal"
     },

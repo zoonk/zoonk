@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Main's `GoalSlots`: the learner's goals fill every slot they study at once, and what they tried
-/// to start is the dashed one that doesn't fit: `waitingName` gives it its letter, a new goal with
-/// no name yet a plus.
+/// to start is the dashed one that doesn't fit: `waitingName` gives it its letter over its label, a
+/// new goal with no name yet a plus, which says it alone.
 struct GoalSlots: View {
   let goals: [LearnerGoal]
   let waitingName: String?
@@ -13,7 +13,7 @@ struct GoalSlots: View {
 
   var body: some View {
     LazyVGrid(
-      columns: [GridItem(.adaptive(minimum: slot + 16), spacing: 12)], spacing: 16
+      columns: [GridItem(.adaptive(minimum: slot + 16), spacing: 12, alignment: .top)], spacing: 16
     ) {
       ForEach(goals) { goal in
         item(
@@ -27,8 +27,10 @@ struct GoalSlots: View {
       }
 
       item(letter: waitingName, flag: nil, dashed: true) {
-        label
-          .typeWeight(.medium)
+        if waitingName != nil {
+          label
+            .typeWeight(.medium)
+        }
       }
       .accessibilityLabel(spoken ?? label)
     }

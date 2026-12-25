@@ -70,6 +70,7 @@ import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.needsAccount
 import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.components.rememberMoveFocus
+import com.zoonk.android.ui.components.secondsLeft
 import com.zoonk.android.ui.components.taskOption
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -219,6 +220,8 @@ internal fun UpNextScreen(
                     else -> waitKind.label
                 },
             )
+        val writing =
+            writingRun?.let { run -> writingShare?.let { StopWriting(writingLabel, it, waitKind.secondsLeft(run, it)) } }
         val busy = viewModel.starting != null || viewModel.moving || skips.busy
         val lessons = lessonsFor(goalId.toString(), stop.lessonId?.toString())?.takeIf { waiting && !failed }
         if (waiting) {
@@ -364,7 +367,7 @@ internal fun UpNextScreen(
                             waiting -> NextStopState.Waiting
                             else -> NextStopState.Ready
                         }
-                    UpNextStop(shown.next, state, stop, writing = writingShare?.let { StopWriting(writingLabel, it) })
+                    UpNextStop(shown.next, state, stop, writing = writing)
                     if (wait == StopWait.Mock && waiting) {
                         val paper = stopRun ?: GenerationRun()
                         if (paper.status == GenerationRun.Status.Failed) {
@@ -441,7 +444,7 @@ internal fun UpNextScreen(
                             StopWritingLine(
                                 waitKind,
                                 writingRun,
-                                writing = writingShare?.let { StopWriting(writingLabel, it) },
+                                writing = writing,
                                 onReconnect = if (stopRun != null) viewModel::reconnectStop else null,
                                 barHasMainAction = alternative != null,
                                 modifier = Modifier.padding(top = 24.dp),
@@ -476,7 +479,7 @@ private fun StopWritingLine(
             barHasMainAction = barHasMainAction,
         )
     } else {
-        WritingSteps(kind, run, writing.share, writing.label, modifier)
+        WritingSteps(kind, run, writing.label, modifier)
     }
 }
 

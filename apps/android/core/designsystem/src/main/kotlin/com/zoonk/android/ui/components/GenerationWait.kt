@@ -129,58 +129,62 @@ fun WaitLine(
     remainingSeconds: Float,
     working: Boolean,
     modifier: Modifier = Modifier,
-    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
-    textAlign: TextAlign = TextAlign.Start,
 ) {
     val style = MaterialTheme.typography.bodyMedium
-    Column(
-        modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-        horizontalAlignment = horizontalAlignment,
-    ) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (step != null) {
             ShimmerText(
                 step,
                 color = MaterialTheme.colorScheme.onSurface,
-                style = style.copy(textAlign = textAlign),
+                style = style,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 active = working,
             )
         }
-        if (working && remainingSeconds >= TIME_STEP) {
-            val seconds = (remainingSeconds / TIME_STEP).roundToLong() * TIME_STEP
+        val seconds = secondsLeft(remainingSeconds)
+        if (working && seconds != null) {
             Text(
                 stringResource(R.string.mock_writing_time_left, formatDuration(seconds, currentLocale())),
                 style = style.withTabularFigures(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = textAlign,
             )
         }
     }
 }
 
+/** About how long is left, in steps of 15 seconds; null once it's done or nearly. */
+private fun secondsLeft(remainingSeconds: Float): Long? =
+    remainingSeconds.takeIf { it >= TIME_STEP }?.let { (it / TIME_STEP).roundToLong() * TIME_STEP }
+
+/** About how many seconds a run has left at [share], from [rememberGenerationProgress]; null once it's done or nearly. */
+fun GenerationKind.secondsLeft(
+    run: GenerationRun,
+    share: Float,
+): Long? {
+    val progress = progress(run)
+    return if (progress.share >= 1f) null else secondsLeft(progress.phases.sumOf { it.phase.seconds } * (1 - share))
+}
+
 /**
- * Main's `WritingSteps`: the next stop being written, under its title: the step it's on over about
- * how long is left. Its mark's ring ([share], from [rememberGenerationProgress]) shows how far it got.
+ * Main's `WritingSteps`: the next stop being written, under its title: the step it's on. Its mark's ring shows how far it
+ * got and about how long is left.
  */
 @Composable
 fun WritingSteps(
     kind: GenerationKind,
     run: GenerationRun,
-    share: Float,
     name: String,
     modifier: Modifier = Modifier,
 ) {
     val progress = kind.progress(run)
     val active = progress.phases.firstOrNull { it.status == PhaseStatus.Active }?.let { stringResource(it.phase.label) }
     val done = progress.share >= 1f
-    WaitLine(
-        step = if (done) stringResource(R.string.mock_writing_done) else active ?: name,
-        remainingSeconds = progress.phases.sumOf { it.phase.seconds } * (1 - share),
-        working = !done,
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        textAlign = TextAlign.Center,
+    ShimmerText(
+        if (done) stringResource(R.string.mock_writing_done) else active ?: name,
+        color = MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center),
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        active = !done,
     )
 }
 

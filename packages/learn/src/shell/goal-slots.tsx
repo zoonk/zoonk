@@ -46,21 +46,24 @@ function GoalSlot({
       >
         {children}
       </span>
-      <span
-        className={cn(
-          "line-clamp-2 max-w-full text-center text-sm text-balance wrap-break-word",
-          dashed ? "font-medium" : "text-muted-foreground",
-        )}
-      >
-        {label}
-      </span>
+      {label && (
+        <span
+          className={cn(
+            "line-clamp-2 max-w-full text-center text-sm text-balance wrap-break-word",
+            dashed ? "font-medium" : "text-muted-foreground",
+          )}
+        >
+          {label}
+        </span>
+      )}
     </li>
   );
 }
 
 /**
  * The learner's goals fill every slot they study at once, and what they tried to start is the dashed
- * one that doesn't fit: `waiting.name` gives it its letter, a new goal with no name yet a plus.
+ * one that doesn't fit: `waiting.name` gives it its letter over its label, a new goal with no name
+ * yet a plus, which says it alone.
  */
 export function GoalSlots({
   goals,
@@ -96,14 +99,18 @@ export function GoalSlots({
         </GoalSlot>
       ))}
 
-      <GoalSlot dashed label={waiting.label}>
+      <GoalSlot dashed label={waiting.name ? waiting.label : null}>
         {waiting.name ? (
           <GoalMark
             className={SLOT_MARK_CLASS}
             goal={{ displayName: waiting.name, languageFlag: null }}
           />
         ) : (
-          <PlusIcon aria-hidden="true" className="text-muted-foreground size-6" />
+          <PlusIcon
+            aria-label={waiting.label}
+            className="text-muted-foreground size-6"
+            role="img"
+          />
         )}
       </GoalSlot>
     </ul>

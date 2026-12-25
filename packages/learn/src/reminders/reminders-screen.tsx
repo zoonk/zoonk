@@ -50,11 +50,7 @@ function GuestEmailSetting({ signUpHref }: { signUpHref: string }) {
 
 type NewsletterProps = { onChange: (subscribed: boolean) => Promise<boolean>; subscribed: boolean };
 
-function NewsletterSetting({
-  address,
-  onChange,
-  subscribed,
-}: NewsletterProps & { address: string | null }) {
+function NewsletterSetting({ onChange, subscribed }: NewsletterProps) {
   const t = useExtracted();
   const [shown, setShown] = useOptimistic(subscribed);
   const { run } = useOptimisticSave();
@@ -63,10 +59,8 @@ function NewsletterSetting({
     <ListGroup>
       <SwitchSettingRow
         checked={shown}
-        description={address}
         label={t({
-          description:
-            "A switch on the Reminders page: Zoonk's newsletter, emailed to the address shown under it.",
+          description: "A switch on the Reminders page: Zoonk's newsletter, sent by email.",
           message: "News and offers",
         })}
         onCheckedChange={(next) =>
@@ -143,7 +137,7 @@ export function RemindersScreen({
         </NoticeCard>
       )}
 
-      {newsletter && <NewsletterSetting address={view.email.address} {...newsletter} />}
+      {newsletter && <NewsletterSetting {...newsletter} />}
     </div>
   );
 }

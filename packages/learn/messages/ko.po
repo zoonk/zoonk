@@ -3306,8 +3306,8 @@ msgstr "목록에서 바로 시작할 수 있는 코스"
 
 #. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/conversation/tutor-feature-offers.tsx
-#: src/onboarding/entry/goal-attachments.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
+#: src/onboarding/entry/new-goal-slots.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "새 목표"
@@ -9236,12 +9236,6 @@ msgctxt "XR04oI"
 msgid "More goals at once come with a free account"
 msgstr "무료 계정이 있으면 더 많은 목표를 동시에 학습할 수 있어요"
 
-#. The plan and progress a guest made come with them, whether they create an account or log in to one.
-#: src/onboarding/entry/guest-goal-gate.tsx
-msgctxt "LCl_qZ"
-msgid "Without an account, you can follow one goal. Your plan and progress come with you."
-msgstr "계정 없이도 목표 하나를 진행할 수 있어요. 계획과 진도는 그대로 유지돼요."
-
 #: src/onboarding/entry/material-goal.ts
 msgctxt "6dvkek"
 msgid "my notes"
@@ -11792,7 +11786,7 @@ msgctxt "QacXkK"
 msgid "Email reminders"
 msgstr "이메일 학습 알림"
 
-#. A switch on the Reminders page: Zoonk's newsletter, emailed to the address shown under it.
+#. A switch on the Reminders page: Zoonk's newsletter, sent by email.
 #: src/reminders/reminders-screen.tsx
 msgctxt "qu34d4"
 msgid "News and offers"

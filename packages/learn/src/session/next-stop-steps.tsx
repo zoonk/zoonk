@@ -4,11 +4,12 @@ import { GenerationTimelineStatus } from "@zoonk/ui/components/generation-timeli
 import { useExtracted } from "next-intl";
 import { useEffect } from "react";
 import { type LearnKind } from "../_components/kind-tile";
+import { type StopWritingProgress } from "../_components/stop-tile";
 import { getPhaseProgress } from "../generation/_utils/phase-progress";
 import { type GenerationKind, getGenerationKind } from "../generation/generation-kinds";
 import { type GenerationRun } from "../generation/generation-run";
 import { useGenerationStepLabel } from "../generation/generation-step-label";
-import { WaitLine, useGenerationProgress, useTimeLeft } from "../generation/generation-wait";
+import { WaitStep, useGenerationProgress, useTimeLeft } from "../generation/generation-wait";
 import { useGenerationCopy } from "../generation/use-generation-copy";
 
 /** What a stop that isn't a lesson can wait for before it starts. */
@@ -29,12 +30,9 @@ function useQuestionsName() {
   };
 }
 
-/** How far a stop being written got (0–100), and what its wait is called. */
-export type StopWritingProgress = { label: string; value: number };
-
 /**
- * The next stop being written, under its title: the step it's on over about how long is left. It
- * hands how far it got to `onWriting`, for the stop's mark to fill a ring with.
+ * The next stop being written, under its title: the step it's on. It hands how far it got and how
+ * long is left to `onWriting`, for the stop's mark to show as a ring around the time.
  */
 export function WritingSteps({
   kind,
@@ -56,20 +54,20 @@ export function WritingSteps({
   const time = useTimeLeft({ done, value, weights: progress.phases.map((phase) => phase.seconds) });
   const step = useGenerationStepLabel({ kind, run }) ?? name;
 
+  const duration = time?.duration;
+  const words = time?.words;
+
   useEffect(() => {
-    onWriting({ label: name, value });
-  }, [name, onWriting, value]);
+    onWriting({ label: name, time: duration && words ? { duration, words } : null, value });
+  }, [duration, name, onWriting, value, words]);
 
   useEffect(() => () => onWriting(null), [onWriting]);
 
   return (
     <div className="flex flex-col items-center" data-slot="writing-steps">
-      <WaitLine
-        className="items-center text-center lg:text-base"
-        done={done}
-        step={step}
-        time={time}
-      />
+      <WaitStep className="text-sm lg:text-base" done={done}>
+        {step}
+      </WaitStep>
       <GenerationTimelineStatus>{step}</GenerationTimelineStatus>
     </div>
   );

@@ -54,17 +54,26 @@ extension PlanAllowance {
   }
 }
 
+/// Main's `NewGoalSlots`: the learner's goals beside the new one there's no room for.
+private struct NewGoalSlots: View {
+  @Environment(LearnerSummaryStore.self) private var learner
+
+  var body: some View {
+    if let goals = learner.summary.value?.activeFollowedGoals {
+      Section {
+        GoalSlots(goals: goals, waitingName: nil, label: GoalSlots.newGoal)
+      }
+    }
+  }
+}
+
 private struct GuestGoalGate: View {
   @Environment(AppRouter.self) private var router
 
   var body: some View {
     ZoonkList {
-      OutcomeHeader(
-        systemImage: "person.crop.circle.badge.plus",
-        title: .moreGoalsWithAccount,
-        description: Text(
-          "Without an account, you can follow one goal. Your plan and progress come with you.",
-          tableName: "Onboarding", comment: "Why a guest needs an account to start another goal"))
+      StepHeader(title: .moreGoalsWithAccount)
+      NewGoalSlots()
     }
     .bottomBar {
       LogInButton()
@@ -234,11 +243,7 @@ private struct GoalStartFlow: View {
             StepHeader(title: gate.title, description: gate.line)
               .announcesAlert(gate.said)
 
-            if let goals = learner.summary.value?.activeFollowedGoals {
-              Section {
-                GoalSlots(goals: goals, waitingName: nil, label: GoalSlots.newGoal)
-              }
-            }
+            NewGoalSlots()
           } else {
             StepHeader(
               title: Text(

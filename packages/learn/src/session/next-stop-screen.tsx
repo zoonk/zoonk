@@ -10,12 +10,12 @@ import { type LessonNotWritten } from "../_components/lesson-not-written-notice"
 import { LessonSkeleton } from "../_components/lesson-skeleton";
 import { ChangeSaveError } from "../_components/save-error";
 import { Stage, StageObject } from "../_components/stage";
-import { StopTile } from "../_components/stop-tile";
+import { StopTile, type StopWritingProgress } from "../_components/stop-tile";
 import { QuestionSkeleton, TaskBody } from "../_components/task-layout";
 import { type FollowedRunProps } from "../generation/generation-follower";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { NextStopActionBar, useNextStopStart } from "./next-stop-bar";
-import { type StopWritingKind, type StopWritingProgress } from "./next-stop-steps";
+import { type StopWritingKind } from "./next-stop-steps";
 import { NotWritten, Waiting } from "./next-stop-wait";
 import { LockedWords, StopWords } from "./next-stop-words";
 import { type LessonReadiness } from "./session-types";

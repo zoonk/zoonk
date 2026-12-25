@@ -11,6 +11,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -28,13 +30,16 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.NextStopState
+import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StageTitle
@@ -42,6 +47,7 @@ import com.zoonk.android.ui.components.color
 import com.zoonk.android.ui.components.stageIsShort
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
@@ -92,15 +98,16 @@ fun UpNextStop(
     content?.invoke()
 }
 
-/** How far a stop being written got (0 to 1), and what the wait is called. */
+/** How far a stop being written got (0 to 1), what the wait is called and about how long is left, until it's nearly done. */
 data class StopWriting(
     val label: String,
     val share: Float,
+    val secondsLeft: Long?,
 )
 
 /**
  * Main's `StopTile`: one activity as a screen's object, its kind's mark large on its hue. While the activity is written
- * ([writing]), the mark sits small inside a ring that fills as it goes, and it turns to a warning when that failed.
+ * ([writing]), a ring fills around the time left, and the mark turns to a warning when that failed.
  * [label] names the kind where the screen's title doesn't.
  */
 @Composable
@@ -146,8 +153,8 @@ fun StopTile(
 }
 
 /**
- * Main's `WritingTile`: a stop being written, its mark smaller inside a ring that fills as the writing goes. It takes the
- * tile's room, so the tile that replaces it stands where it did.
+ * Main's `WritingTile`: a stop being written, about how long is left inside a ring that fills as the writing goes, and its
+ * mark for the last seconds. It takes the tile's room, so the tile that replaces it stands where it did.
  */
 @Composable
 private fun WritingRing(
@@ -161,6 +168,8 @@ private fun WritingRing(
     val fill = MaterialTheme.colorScheme.tertiary
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val share by animateFloatAsState(writing.share, label = "writing ring")
+    val duration = writing.secondsLeft?.let { formatDuration(it, currentLocale()) }
+    val words = duration?.let { stringResource(R.string.mock_writing_time_left, it) }
     Box(
         modifier
             .size(if (short) 64.dp else 88.dp)
@@ -174,18 +183,41 @@ private fun WritingRing(
                 drawArc(fill, -90f, if (rtl) -sweep else sweep, false, start, arc, style = Stroke(stroke, cap = StrokeCap.Round))
             }.clearAndSetSemantics {
                 contentDescription = writing.label
+                words?.let { stateDescription = it }
                 progressBarRangeInfo = ProgressBarRangeInfo(writing.share.coerceIn(0f, 1f), 0f..1f)
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (kind == StopKind.Trickster) {
-            Trickster(Modifier.size(if (short) 36.dp else 48.dp), face = true)
-        } else {
-            Icon(painterResource(learn.icon), null, Modifier.size(if (short) 24.dp else 32.dp), tint = learn.color)
+        when {
+            duration != null -> {
+                RingTime(duration, short)
+            }
+
+            kind == StopKind.Trickster -> {
+                Trickster(Modifier.size(if (short) 36.dp else 48.dp), face = true)
+            }
+
+            else -> {
+                Icon(painterResource(learn.icon), null, Modifier.size(if (short) 24.dp else 32.dp), tint = learn.color)
+            }
         }
     }
 }
 
+/** The ring keeps its size, so its time grows with the text only as far as it fits inside. */
+@Composable
+private fun RingTime(
+    duration: String,
+    short: Boolean,
+) {
+    val density = LocalDensity.current
+    val type = MaterialTheme.typography
+    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, RING_TEXT_SCALE))) {
+        Readout(duration, style = if (short) type.titleMedium else type.headlineSmall)
+    }
+}
+
+private const val RING_TEXT_SCALE = 1.2f
 private const val KIND_TINT = 0.15f
 private const val FAILED_TINT = 0.12f
 

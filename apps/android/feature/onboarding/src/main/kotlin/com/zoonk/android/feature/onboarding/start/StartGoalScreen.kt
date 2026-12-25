@@ -302,7 +302,7 @@ fun StartGoalScreen(
                     SetupColumn {
                         when {
                             upFront == GoalLimitReason.Guest && screen == StartScreen.Entry -> {
-                                GuestGoalGate(actions.createAccount)
+                                GuestGoalGate(heldGoals, actions.createAccount)
                             }
 
                             upFront == GoalLimitReason.ActiveGoals && screen == StartScreen.Entry -> {

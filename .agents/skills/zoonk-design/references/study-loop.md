@@ -32,7 +32,7 @@ Every task ends with one full screen per reward. `Story` draws each in turn, nev
 
 **A finished block** shows its chapter title, checks running on to the next stop, lessons done and Brain Power. A skipped stop stays an open ring. When the stage ends, show its number, lessons done and Brain Power with the next stage's number, first chapter and length if one follows. The buddy celebrates unless the showdown already shows the win. A chapter's end offers no mind map: one takes minutes, so it waits on Mind maps.
 
-**Up next** (`NextStopScreen`) shows one stop's tile, title and a line of facts. Keep Start in place and disabled while the stop is being written. Name what's being written. If writing fails, put Skip beside Try again. Show a [limit](limits.md#a-cap) in the stop's place.
+**Up next** (`NextStopScreen`) shows one stop's tile, title and a line of facts. While it's written, a ring holds the time left, one line names the step and Start stays put, disabled. If writing fails, put Skip beside Try again. Show a [limit](limits.md#a-cap) in the stop's place.
 
 ## The Trickster
 

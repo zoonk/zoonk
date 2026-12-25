@@ -45,7 +45,7 @@ internal fun List<LearnerSummaryGoal>.held(): List<LearnerSummaryGoal> =
 
 /**
  * Main's `GoalSlots`: the learner's goals fill every slot they study at once, and what they tried to start is the dashed one
- * that doesn't fit: [waitingName] gives it its letter, a new goal with no name yet a plus.
+ * that doesn't fit: [waitingName] gives it its letter over its label, a new goal with no name yet a plus, which says it alone.
  */
 @Composable
 internal fun GoalSlots(
@@ -105,7 +105,10 @@ private fun GoalSlot(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(Modifier.size(SLOT_SIZE * scale).then(tile).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(SLOT_SIZE * scale).then(tile).clearAndSetSemantics { if (letter == null) contentDescription = label },
+            contentAlignment = Alignment.Center,
+        ) {
             when {
                 company != null -> {
                     CompanyMark(company, size = companyMarkSize(32.dp))
@@ -136,6 +139,7 @@ private fun GoalSlot(
                 }
             }
         }
+        if (letter == null) return@Column
         Text(
             label,
             modifier = spoken?.let { Modifier.semantics { contentDescription = it } } ?: Modifier,
