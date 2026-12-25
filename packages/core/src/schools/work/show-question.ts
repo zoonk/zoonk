@@ -52,12 +52,21 @@ function toView(question: GivenQuestion, choices: readonly number[]) {
 }
 
 /** A recording's words answer its questions, so they stay out until the work is handed in. */
-function hideWords(set: GivenQuestion["set"]): GivenQuestion["set"] {
+function toShownSet({
+  isHandedIn,
+  set,
+}: {
+  isHandedIn: boolean;
+  set: GivenQuestion["set"];
+}): GivenQuestion["set"] {
   return (
     set &&
     withLearnerVisual({
       ...set,
-      listening: set.listening && { ...set.listening, transcript: null },
+      listening: set.listening && {
+        ...set.listening,
+        transcript: isHandedIn ? set.listening.transcript : null,
+      },
     })
   );
 }
@@ -68,9 +77,12 @@ function hideWords(set: GivenQuestion["set"]): GivenQuestion["set"] {
  */
 export function showQuestion({
   choices,
+  isHandedIn = false,
   question,
 }: {
   choices: readonly number[];
+  /** Its answers show beside it, and nobody who sees it can answer it again. */
+  isHandedIn?: boolean;
   question: GivenQuestion;
 }) {
   const { itemId: questionId, ...view } = toView(question, choices);
@@ -81,7 +93,7 @@ export function showQuestion({
     citation: question.citation,
     points: question.points,
     questionId,
-    set: hideWords(question.set),
+    set: toShownSet({ isHandedIn, set: question.set }),
     skillId: question.skillId,
   };
 }

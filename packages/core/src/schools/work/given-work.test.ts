@@ -8,6 +8,7 @@ import {
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { type z } from "zod";
+import { RECORDING_WORDS, askAboutRecording } from "../_test-utils/ask-about-recording";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
@@ -523,6 +524,43 @@ describe("work a teacher gives", () => {
     ).resolves.toStrictEqual({ finished: { right: 1, waiting: 0, wrong: 1 } });
 
     await expect(stateOf(assignmentId)).resolves.toMatchObject({ classSubjectId, isDone: true });
+  });
+
+  it("keeps a recording's words from a student until they've answered everything about it", async () => {
+    const skill = await skillFixture();
+
+    const items = await Promise.all(
+      [1, 2].map(() => itemFixture({ skillId: skill.id, stage: "youngTeens" })),
+    );
+
+    const { assignmentId } = await ready(
+      give({ itemIds: items.map(({ id }) => id), kind: "practice", skillId: skill.id }),
+    );
+
+    await inOwnSchool(({ db }) => askAboutRecording({ assignmentId, db }));
+    const { workId } = await ready(asAva(() => changeSchool(startPractice, { assignmentId })));
+    const see = () => asAva(() => ready(askSchool(seePractice, { assignmentId })));
+    const heard = [];
+
+    for (const { questionId } of (await see())?.questions ?? []) {
+      // oxlint-disable-next-line no-await-in-loop -- One after the other, as a student answers.
+      const { feedback } = await ready(
+        asAva(() =>
+          changeSchool(answerPractice, {
+            answer: { selectedIndex: 0 },
+            durationMs: 5000,
+            questionId,
+            submissionId: randomUUID(),
+            workId,
+          }),
+        ),
+      );
+
+      heard.push(feedback?.transcript);
+    }
+
+    expect(heard).toStrictEqual([null, RECORDING_WORDS]);
+    expect(JSON.stringify(await see())).not.toContain(RECORDING_WORDS[0]?.text);
   });
 
   it("answers a lesson's start sent again with the same key as the first time", async () => {
