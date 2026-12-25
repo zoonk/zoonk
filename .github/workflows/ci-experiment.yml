@@ -39,7 +39,8 @@ jobs:
           sizes "as restored"
           echo "== transforms by the day they were made (MB, entries)"
           for d in $transforms/*/; do echo "$(date -r $d +%m-%d) $(du -sk $d | cut -f1)"; done | awk '{s[$1]+=$2; n[$1]++} END{for (d in s) printf "%s %6d MB %6d\n", d, s[d]/1024, n[d]}' | sort
-          cat $journal/file-access.properties; ls -la $journal $home/*/gc.properties
+          echo "== the biggest, by what they hold"
+          du -sk $transforms/*/ | sort -rn | head -400 | while read -r size d; do echo "$size $(find $d/transformed -mindepth 1 -maxdepth 1 -printf '%f\n' 2>/dev/null | head -1)"; done | awk '{s[$2]+=$1; n[$2]++} END{for (k in s) printf "%6d MB %4d %s\n", s[k]/1024, n[k], k}' | sort -rn | head -25
           mkdir -p $HOME/.gradle/init.d
           cat > $HOME/.gradle/init.d/keep-a-day.gradle.kts <<'K'
           beforeSettings {
@@ -53,9 +54,9 @@ jobs:
           lint() {
             start=$(date +%s)
             ./gradlew --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC" -Dorg.gradle.jvmargs="$GRADLE_OPTS" \
-              -Pandroid.experimental.lint.reservedMemoryPerTask=512m :app:lintRelease > /tmp/$1.txt 2>&1 || echo "FAILED"
+              -Pandroid.experimental.lint.reservedMemoryPerTask=512m :app:lintRelease > /tmp/gradle.txt 2>&1 || { echo "FAILED"; tail -30 /tmp/gradle.txt; }
             echo "== $1: $(( $(date +%s) - start ))s"
-            grep -E "onfiguration cache|BUILD|actionable|went wrong|FileNotFound|NoClassDef|ClassNotFound|Download" /tmp/$1.txt | cut -c1-240 | head -20
+            grep -E "onfiguration cache|BUILD|actionable|went wrong|FileNotFound|NoClassDef|ClassNotFound|Download" /tmp/gradle.txt | cut -c1-240 | head -20
             sizes "after $1"
           }
           lint "first run, which stores the configuration"
@@ -71,6 +72,27 @@ jobs:
           lint "a new configuration"
           s=$(date +%s.%N); (cd $HOME && tar -cf - .gradle/caches .gradle/wrapper .m2/repository/org/robolectri* 2>/dev/null | zstd -T0 -q -o /tmp/home.tar.zst); echo "pack $(echo "$(date +%s.%N) - $s" | bc)s"; ls -l /tmp/home.tar.zst
           mkdir /tmp/out; s=$(date +%s.%N); zstd -dc /tmp/home.tar.zst | tar -xf - -C /tmp/out; echo "write $(echo "$(date +%s.%N) - $s" | bc)s"
+
+  checkout-lab:
+    if: contains(github.event.head_commit.message, 'checkout lab')
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
+    steps:
+      - name: Whole against without the evals' data
+        run: |
+          url=https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY
+          t() { s=$(date +%s.%N); "${@:2}" > /dev/null 2>&1; printf '   %-10s %.1fs\n' "$1" "$(echo "$(date +%s.%N) - $s" | bc)"; }
+          lscpu | grep "Model name"
+          for turn in 1 2 3; do
+            for kind in whole sparse; do
+              rm -rf work && mkdir work && cd work && git init -q . && git remote add origin "$url"
+              echo "== $kind, turn $turn"
+              filter=(); [ $kind = sparse ] && { filter=(--filter=blob:none); printf '/*\n!/apps/evals/*/\n' | git sparse-checkout set --no-cone --stdin; }
+              t fetch git -c protocol.version=2 fetch --no-tags --prune "${filter[@]}" --depth=1 origin "$GITHUB_SHA"
+              t checkout git checkout --force "$GITHUB_SHA"
+              cd ..
+            done
+          done
 
   mac-lab:
     if: contains(github.event.head_commit.message, 'mac lab')
