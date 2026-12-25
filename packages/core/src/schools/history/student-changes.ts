@@ -81,7 +81,8 @@ function sayFact({
     fact ? key === fact.value : meaning === "present",
   );
 
-  return isTaken && code ? code.label : "";
+  // One the school took out since is said as it was kept.
+  return isTaken && code ? code.label : (fact?.value ?? "");
 }
 
 function listChanges(row: Row, codes: Codes): Omit<StudentChange, "name">[] {

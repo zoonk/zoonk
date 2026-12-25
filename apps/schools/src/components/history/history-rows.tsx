@@ -87,15 +87,22 @@ function Changes({
   });
 }
 
+/** The test, when a change is all about one. */
+function findSharedTitle(students: HistoryRow["students"]): string | null {
+  const [title = null, ...others] = new Set(students.map((one) => one.title));
+  return others.length === 0 ? title : null;
+}
+
 /** Each student of a change saved for several at once. */
 function Students({ languages, students }: Pick<HistoryRow, "students"> & { languages: string[] }) {
   const say = useSaid(languages);
+  const isOneTest = findSharedTitle(students) !== null;
 
   return (
     <ul className="flex flex-col gap-1.5 ps-11 pb-3 text-sm">
       {students.map(({ after, before, id, name, title }) => (
         <li className="flex flex-wrap items-center gap-x-3" key={id}>
-          {[name, title].filter(Boolean).join(" · ")}
+          {[name, !isOneTest && title].filter(Boolean).join(" · ")}
           <Change after={say(after)} before={say(before)} />
         </li>
       ))}
@@ -118,7 +125,7 @@ function useRowTitle({ marks, row, school }: Omit<RowProps, "languages">): strin
   return [
     only?.name ?? personName ?? className ?? school,
     words[capability] ?? (isArea(area) ? areas[area] : area),
-    only?.title,
+    findSharedTitle(students),
     day && formatDay(day),
     students.length > 1 &&
       t("{count, plural, one {# student} other {# students}}", {
@@ -175,7 +182,7 @@ function Row(props: RowProps & { timeZone: string }) {
   }
 
   return (
-    <li>
+    <li className="list-none">
       <Collapsible>
         <CollapsibleTrigger className={cn(LIST_ROW_INTERACTIVE_CLASS, "items-center")}>
           <RowLine {...props} />
