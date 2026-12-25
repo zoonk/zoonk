@@ -71,10 +71,7 @@ async function checkOwedClip(input: {
   assetId: string;
 }): Promise<SpeechClipCheckStatus> {
   const ending = await checkSpeechClipEndingStep({
-    analytics: {
-      ...(input.analytics?.distinctId ? { distinctId: input.analytics.distinctId } : {}),
-      traceId: getWorkflowMetadata().workflowRunId,
-    },
+    analytics: { ...input.analytics, traceId: getWorkflowMetadata().workflowRunId },
     assetId: input.assetId,
   });
 
