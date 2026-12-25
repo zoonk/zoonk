@@ -380,9 +380,7 @@ private struct LessonPlayerContent: View {
 
   @ViewBuilder
   private var content: some View {
-    if store.holdsWritten, case .waiting(let outline, let writing) = store.screen,
-      writing != .notStarted
-    {
+    if holdsLessonOne, case .waiting(let outline, let writing) = store.screen {
       WaitHold(isReady: writing == .written, announcement: .lessonOneReady) { stage in
         switch stage {
         case .waiting(let holding):
@@ -710,10 +708,17 @@ private struct LessonPlayerContent: View {
     store.state?.phase == .completed && store.state?.completion?.status == .saved
   }
 
+  /// A goal's lesson 1 being written over the lessons to try. A limit and a set-aside lesson say
+  /// so on the lesson's own page.
+  private var holdsLessonOne: Bool {
+    guard store.holdsWritten, case .waiting(_, let writing) = store.screen else { return false }
+    return [.writing, .written, .failed].contains(writing)
+  }
+
   /// The lesson's own page while nobody has written it, whose stage has the title.
   private var isUnwritten: Bool {
-    guard case .waiting(_, let writing) = store.screen else { return false }
-    return !store.holdsWritten || writing == .notStarted
+    guard case .waiting = store.screen else { return false }
+    return !holdsLessonOne
   }
 
   private var endShowsTitle: Bool {

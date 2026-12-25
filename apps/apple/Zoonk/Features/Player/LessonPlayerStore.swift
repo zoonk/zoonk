@@ -184,6 +184,8 @@ final class LessonPlayerStore {
   /// lesson, as the run started.
   private let runStarting: @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void
   private var identity: AuthenticatedSession?
+  /// A visitor's Start, kept until the guest session it began opens the lesson again.
+  private var isAsked = false
   private(set) var openedAt = Date.now
   /// The lesson's example lines are written once, after the learner's first action.
   private var exampleLinesWriting: Task<Void, Never>?
@@ -391,7 +393,9 @@ final class LessonPlayerStore {
       return
     }
     self.identity = identity
-    screen = .loading
+    let isAsked = isAsked && identity != nil
+    self.isAsked = false
+    if !isAsked { screen = .loading }
 
     do {
       let revision = lessonResource.revision
@@ -422,6 +426,9 @@ final class LessonPlayerStore {
       switch load {
       case .sessionRequired(let outline):
         screen = .sessionRequired(outline)
+      case .notGenerated(let outline) where isAsked:
+        screen = .waiting(outline, .notStarted)
+        await writeLesson()
       case .notGenerated(let outline):
         await showWaiting(outline, identity: identity, refreshed: refresh)
       case .ready(let lesson):
@@ -899,11 +906,24 @@ final class LessonPlayerStore {
 
   /// Only on the learner's tap.
   func writeLesson() async {
-    guard case .waiting(let outline, _) = screen, let identity else {
+    guard case .waiting(let outline, _) = screen else {
       return
     }
 
     waitForWriting(outline)
+
+    // The session it starts loads the lesson again, which writes it.
+    guard let identity else {
+      isAsked = true
+
+      if await !session.continueAsGuest() {
+        isAsked = false
+        screen = .waiting(outline, .failed)
+      }
+
+      return
+    }
+
     let api = api
     let written = await write { token in try await api.writeLesson(id: outline.id, token: token) }
     guard isCurrent(identity) else { return }

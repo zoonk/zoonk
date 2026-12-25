@@ -47,7 +47,7 @@ final class SwitchingAccountAPI: AccountAPIClient, @unchecked Sendable {
   {
     throw APIError.unavailable
   }
-  func signInAsGuest() async throws -> String { throw APIError.unavailable }
+  func signInAsGuest() async throws -> String { "token-\(userID)" }
   func signInWithGoogle(idToken: String, guestToken: String?) async throws -> String {
     throw APIError.unavailable
   }
