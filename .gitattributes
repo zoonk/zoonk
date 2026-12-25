@@ -20,6 +20,7 @@ packages/*/messages/*.po linguist-generated=true
 
 # Apple catalogs, English only, extracted by Xcode.
 apps/apple/Zoonk/Resources/Localization/*.xcstrings linguist-generated=true
+apps/apple/ZoonkSchool/Resources/Localization/*.xcstrings linguist-generated=true
 
 # Android baseline and startup profiles recorded on a device (apps/android/setup.md, Startup profiles).
 apps/android/app/src/release/generated/baselineProfiles/*.txt linguist-generated=true
