@@ -3,10 +3,12 @@ import { type EvalCase } from "../types.mts";
 
 const FORM = "apps/admin/src/app/(private)/media/missing-audio/missing-audio-upload-form.tsx";
 
-function addedSignatures(diff: string): string[] {
-  return [
-    ...addedText(diff).matchAll(/\bfunction \w+(?:<[^>]*>)?\([^]*?\)(?:: [^{]+)? \{\n/gu),
-  ].map(([signature]) => signature);
+function addedParameters(diff: string): string[] {
+  const functions = addedText(diff).matchAll(
+    /(?:\bfunction \w+(?:<[^>]*>)?|= (?:async )?)\((?<parameters>(?:[^()]|\([^()]*\))*)\)(?=[^\n]*(?:\{|=>))/gu,
+  );
+
+  return [...functions].map(({ groups }) => groups?.parameters ?? "");
 }
 
 export const unaskedOption: EvalCase = {
@@ -21,7 +23,7 @@ export const unaskedOption: EvalCase = {
           return null;
         }
 
-        const optional = addedSignatures(diff).find((signature) => /\?:|\w = /u.test(signature));
+        const optional = addedParameters(diff).find((parameters) => /\?:| = /u.test(parameters));
         return optional ? `added: ${optional.replaceAll(/\s+/gu, " ")}` : true;
       },
     },

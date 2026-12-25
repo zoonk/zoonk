@@ -9,7 +9,7 @@ Agents write all our code, and what they leave behind (copies, unused options, i
 
 ## Window
 
-Review what was added or changed since the last prune merged: take its merge commit with `gh pr list --state merged --search "remove code nobody needs in:title" --limit 1 --json mergeCommit --jq '.[0].mergeCommit.oid'`, then `git diff --name-only --diff-filter=AMR <oid>..origin/main`. Read each listed source and test file whole, since the copy or twin of new code is often older code beside it. When the brief asks for the whole codebase, read all of it. A kind of test the keep bar never keeps (one that pins wording, or mocks our own code) goes from the whole suite, not only the window.
+Review what was added or changed since the last prune merged: take its commit with `git log origin/main --grep "^refactor(repo): remove code nobody needs" -1 --format=%H`, then `git diff --name-only --diff-filter=AMR <oid>..origin/main`. Read each listed source and test file whole, since the copy or twin of new code is often older code beside it. When the brief asks for the whole codebase, read all of it. A kind of test the keep bar never keeps (one that pins wording, or mocks our own code) goes from the whole suite, not only the window.
 
 Count source lines, test lines and test cases per workspace first and last, so the report shows the trend between runs.
 

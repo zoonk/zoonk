@@ -21,7 +21,7 @@ Run `pnpm verify:diff` (`--base <ref>` for a branch; for copy, run `pnpm i18n:ex
 
 - Answer every item in your report, by fixing the code or saying why it's right.
 - Its items on definitions, class lists and words that read alike are leads, never proof and never blocking. It can't find a rule restated in other words or a piece drawn from other classes: the search above does.
-- **Copied code blocks,** and `pnpm check` runs that part alone (`--copies`), so CI fails a PR that adds one. Search for the helper you were about to write first; when the block is already there, move both places onto one. Copies that must stay apart carry the reason in the code: `// copied-on-purpose: <why>`.
+- **A PR that copies code fails:** `pnpm check` runs that part alone (`--copies`), in CI too. Search for the helper you were about to write first; when the block is already there, move both places onto one. Copies that must stay apart carry the reason in the code: `// copied-on-purpose: <why>`. Moving, renaming or splitting a file adds none.
 - Credentials, env files, focused tests, a vulnerable dependency the change adds and, with `--base`, tests past half the change's source block too. When those tests are all owed, a `Test-Weight: <why>` trailer on a commit says so once.
 - `pnpm check` runs `pnpm verify:catalog`, which fails a debt, a miss or a shortfall in any catalog, and a paying word other than "Subscribe", a plan's name outside pricing and the subscription page, and a "none" option beside Skip in the web's catalogs, listing Apple's and Android's ([checks on the source](pages.md#checks-on-the-source)).
 
