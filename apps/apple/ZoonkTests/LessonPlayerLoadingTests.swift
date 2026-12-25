@@ -2026,8 +2026,9 @@ final class LessonPlayerLoadingTests: XCTestCase {
         lessonID: "lesson", studySessionID: nil, fromCatalog: firstAnswer != nil,
         dependencies: LessonPlayerDependencies(
           api: LessonPlayerAPI(clients: .test(transport)),
-          cache: cache, preferences: preferences, saveReadingScript: saveReadingScript,
-          blockFinished: { _, _ in }),
+          cache: cache, preferences: preferences, saveSounds: { _ in false },
+          saveReadingScript: saveReadingScript, blockFinished: { _, _ in },
+          runStarting: { _ in { _ in } }, startStop: { _ in .obsolete }),
         opensStop: opensStop, opensElsewhere: opensElsewhere),
       lessonResource: content, firstAnswer: firstAnswer, activated: activated, choices: choices,
       canRecord: canRecord, defaults: defaults ?? ownDefaults())

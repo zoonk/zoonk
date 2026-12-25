@@ -35,11 +35,12 @@ describe("a school's results in one picture", () => {
       place: "BR",
       timeZone: "America/Sao_Paulo",
     });
-
-    return () => vi.useRealTimers();
   });
 
-  beforeEach(() => school.signIn());
+  beforeEach(async () => {
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+    await school.signIn();
+  });
 
   type Result = Parameters<typeof writeResults>[1];
 

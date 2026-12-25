@@ -206,11 +206,10 @@ describe("a question about the school in somebody's own words", () => {
     await takeRoll({ away: [], className: "6A", slot: 2, students: SIX_A.slice(0, 1) });
     await takeRoll({ away: SEVEN_B.slice(0, 3), className: "7B", students: SEVEN_B });
     await takeRoll({ away: EIGHT.slice(0, 1), className: "8A", students: EIGHT });
-
-    return () => vi.useRealTimers();
   });
 
   beforeEach(() => {
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
     readSchoolQuestion.mockReset();
     return school.signIn();
   });

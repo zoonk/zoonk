@@ -1,4 +1,4 @@
-import { type AttendanceRoll, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type AttendanceRoll, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { MINUTES_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -115,12 +115,14 @@ async function saveChange({
   current,
   db,
   marks,
+  mayChangeEnds,
   now,
   roll,
   rules,
   said,
   school,
 }: Parameters<typeof saveMarks>[0] & {
+  mayChangeEnds: boolean;
   now: Date;
   roll: AttendanceRoll;
   /** Whoever disagrees next is told who said this, not who took it first. */
@@ -141,6 +143,7 @@ async function saveChange({
     classId: roll.classId,
     db,
     enrollmentIds: [...new Set([...roll.expected, ...said.expected])],
+    mayChangeEnds,
     now,
     school,
   });
@@ -160,6 +163,15 @@ function countAway({
   );
 
   return marks.filter(({ code }) => !isHere.has(code)).length;
+}
+
+/** Closing the year counts these days, so one waits for the other. */
+async function holdClass(place: { classId: string; db: SchoolsDb }): Promise<ClassDays> {
+  await place.db.execute(
+    sql`SELECT id FROM school_classes WHERE id = ${place.classId}::uuid FOR NO KEY UPDATE`,
+  );
+
+  return readClassDays(place);
 }
 
 function toFields({ day, marks, slot }: { day: string; marks: readonly RollMark[]; slot: number }) {
@@ -183,7 +195,7 @@ export const takeAttendance = defineSchoolChange({
   name: "takeAttendance",
   output: savedSchema,
   run: async (
-    { actor, db, now, school, target },
+    { actor, db, may, now, school, target },
     {
       by,
       classId,
@@ -207,7 +219,7 @@ export const takeAttendance = defineSchoolChange({
 
     const date = parseIsoDay(day);
     const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
-    const schoolClass = await readClassDays({ classId, db });
+    const schoolClass = await holdClass({ classId, db });
     const { grade, rules } = schoolClass;
     const classSubjectId = getTaken({ grade, rules }).every === "lesson" ? asked : null;
 
@@ -269,7 +281,19 @@ export const takeAttendance = defineSchoolChange({
 
     if (!isSame) {
       const next = { expected, revision, takenById: actor.personId };
-      await saveChange({ current, db, marks, now, roll, rules, said: next, school });
+
+      await saveChange({
+        current,
+        db,
+        marks,
+        // Who's here today is always said, whatever was closed early.
+        mayChangeEnds: isToday || may("see", "results"),
+        now,
+        roll,
+        rules,
+        said: next,
+        school,
+      });
     }
 
     const { isRinging } =

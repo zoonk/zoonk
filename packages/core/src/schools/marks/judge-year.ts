@@ -1,4 +1,5 @@
 import "server-only";
+import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { type CountedAttendance, readAttendanceCounts } from "../attendance/count-attendance";
@@ -26,6 +27,11 @@ const calculatedSchema = z.object({
     z.object({ key: z.string(), mark: z.number().nullable(), outcome: z.enum(SUBJECT_OUTCOMES) }),
   ),
 });
+
+/** Whether two results of a year say something else about the student, beyond the counts behind them. */
+export function endDifferently(one: unknown, other: unknown): boolean {
+  return !isDeepStrictEqual(calculatedSchema.parse(one), calculatedSchema.parse(other));
+}
 
 type YearDecision = z.infer<typeof decidedSchema>["outcome"];
 

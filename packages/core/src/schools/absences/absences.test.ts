@@ -1,6 +1,6 @@
 import { type Filter, eq, foundRow, matching, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { addPerson } from "../_test-utils/add-person";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { type SchoolsDb } from "../access/in-schools";
@@ -239,6 +239,10 @@ describe("an absence nobody explained", () => {
     open("email");
   }, 60_000);
 
+  beforeEach(() => {
+    vi.useFakeTimers({ now: DONE, toFake: ["Date"] });
+  });
+
   afterEach(async () => {
     await atHome(async (db) => {
       await db
@@ -261,12 +265,7 @@ describe("an absence nobody explained", () => {
         .where(eq(tables.guardians.adultId, motherId));
     });
 
-    vi.setSystemTime(DONE);
     open("email");
-  });
-
-  afterAll(() => {
-    vi.useRealTimers();
   });
 
   const addPhone = () =>
