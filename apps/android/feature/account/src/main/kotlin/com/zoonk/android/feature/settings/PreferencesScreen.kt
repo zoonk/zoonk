@@ -2,6 +2,7 @@ package com.zoonk.android.feature.settings
 
 import android.os.Build
 import androidx.annotation.DrawableRes
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,7 +11,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
@@ -56,10 +62,13 @@ import com.zoonk.android.ui.characters.StandingBuddy
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.ChoiceRow
+import com.zoonk.android.ui.components.ChoiceRows
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SelectRow
@@ -265,7 +274,6 @@ internal fun PreferenceRows(
 ) {
     val perAppLanguage = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     if (!perAppLanguage && profile == null) return
-    val context = LocalContext.current
 
     Column {
         profile?.let {
@@ -278,16 +286,38 @@ internal fun PreferenceRows(
             )
         }
         if (perAppLanguage) {
-            SelectRow(
-                icon = R.drawable.ic_translate,
-                label = stringResource(R.string.settings_preferences_app_language),
-                shown = appLanguageName(currentLocale().language),
-                options = AppLink.languages.toList(),
-                optionLabel = { appLanguageName(it) },
-                onPick = context::showAppIn,
-            )
+            AppLanguageRow()
         }
         profile?.let { HomeCountryRow(it, preferences) }
+    }
+}
+
+/** Zoonk's languages, each named in itself. A pick shows at once: the activity starts again in it. */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppLanguageRow() {
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val title = stringResource(R.string.settings_preferences_app_language)
+    val shown = currentLocale().language
+
+    SelectRow(icon = R.drawable.ic_translate, label = title, shown = appLanguageName(shown), onOpen = { choosing = true })
+    if (choosing) {
+        ModalBottomSheet(onDismissRequest = { choosing = false }) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = LIST_ITEM_INSET).padding(bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                ChoiceRows(AppLink.languages.toList(), selected = { it == shown }) { language ->
+                    ChoiceRow(appLanguageName(language), selected = language == shown, onSelect = {
+                        choosing = false
+                        context.showAppIn(language)
+                    })
+                }
+            }
+        }
     }
 }
 
