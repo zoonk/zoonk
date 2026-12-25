@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import { getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
+import { getCountryName, getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
 import {
   getTaughtRegion,
   getVarietyFlagCode,
@@ -211,7 +211,7 @@ export async function offerCountry({
   return {
     offer: {
       country: code,
-      countryName: new Intl.DisplayNames([goal.language], { type: "region" }).of(code) ?? code,
+      countryName: getCountryName({ country: code, userLanguage: goal.language }),
       goalId: goal.id,
       kind,
       languageFlag: code.toLowerCase(),
