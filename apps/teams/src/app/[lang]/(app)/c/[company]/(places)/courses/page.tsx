@@ -8,11 +8,11 @@ import { CertificatesRow } from "@/components/required/certificates-row";
 import { getMyPlace } from "@/lib/my-company";
 import { getMyCourses } from "@/lib/my-learning";
 import { leadsPeople } from "@/lib/places";
+import { missing } from "@/lib/ready-or-missing";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { BookOpenIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses">;
@@ -31,11 +31,11 @@ async function Courses({ params }: Pick<Props, "params">) {
   const seen = await getMyCourses(address);
 
   if (seen.status !== "ready") {
-    notFound();
+    return missing();
   }
 
-  const { given, open } = seen.data;
-  const isEmpty = given.length + open.length === 0;
+  const { given, open, saved } = seen.data;
+  const isEmpty = given.length + open.length + saved.length === 0;
   const writes = role !== "learns";
 
   return (

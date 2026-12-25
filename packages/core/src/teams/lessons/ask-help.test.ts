@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { streamLessonQuestionAnswer } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { prisma } from "@zoonk/db";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { answerScreen } from "../_test-utils/answer-screen";
 import { innerOwn } from "../_test-utils/capabilities";
@@ -10,6 +11,11 @@ import { startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { runOwnCapability } from "../access/run-own-capability";
 import { loadToPlay } from "./_utils/given-content";
+import { askHelp } from "./ask-help";
+
+vi.mock("@zoonk/ai/tasks/lessons/lesson-question", () => ({
+  streamLessonQuestionAnswer: vi.fn(() => ({ generation: { textStream: new ReadableStream() } })),
+}));
 
 const contextSchema = z.object({ context: z.custom<LessonScopeContext>() });
 
@@ -30,6 +36,7 @@ const readContext = async (world: TeamsWorld, more: object = {}) => {
       sent: {
         givenId: world.refunds.workOf("nina"),
         lessonId: lesson?.id,
+        requestId: randomUUID(),
         stepId: null,
         version: 1,
         ...more,
@@ -43,6 +50,25 @@ const readContext = async (world: TeamsWorld, more: object = {}) => {
 
   return outcome.status === "refused" ? outcome.reason : outcome.status;
 };
+
+const countHolds = ({ organizationId }: TeamsWorld) =>
+  prisma.brandHold.count({ where: { organizationId } });
+
+const ask = (world: TeamsWorld, requestId: string) =>
+  world.as("nina", () =>
+    askHelp({
+      company: world.address,
+      sent: {
+        earlier: [],
+        givenId: world.refunds.workOf("nina"),
+        lessonId: world.refunds.lessons[0]?.id,
+        question: "When can I refund?",
+        requestId,
+        stepId: null,
+        version: 1,
+      },
+    }),
+  );
 
 async function findQuestion(world: TeamsWorld) {
   const lessonId = world.refunds.lessons[0]?.id ?? "";
@@ -104,13 +130,23 @@ describe("help in a lesson", () => {
     });
   });
 
-  it("sets money aside for every answer, the same question sent twice included", async () => {
-    const count = () => prisma.brandHold.count({ where: { organizationId: world.organizationId } });
+  it("answers one question once and sets money aside once, however many times it arrives", async () => {
+    const before = await countHolds(world);
+    const requestId = randomUUID();
+    const answers = await Promise.all([ask(world, requestId), ask(world, requestId)]);
 
-    const before = await count();
-    await Promise.all([readContext(world), readContext(world)]);
+    expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
 
-    await expect(count()).resolves.toBe(before + 2);
+    await expect(ask(world, requestId)).resolves.toStrictEqual({
+      reason: "busy",
+      status: "refused",
+    });
+
+    expect(streamLessonQuestionAnswer).toHaveBeenCalledOnce();
+    await expect(countHolds(world)).resolves.toBe(before + 1);
+
+    await expect(ask(world, randomUUID())).resolves.toMatchObject({ status: "ready" });
+    await expect(countHolds(world)).resolves.toBe(before + 2);
   });
 
   it("never helps with a check, and starts nothing once the company turned it off", async () => {

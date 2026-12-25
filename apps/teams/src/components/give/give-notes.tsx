@@ -16,6 +16,7 @@ import {
   ClockIcon,
   LanguagesIcon,
   type LucideIcon,
+  PenLineIcon,
   UserCheckIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -198,6 +199,15 @@ export function GiveNotes({
           {t({
             description: "Under a date for a training: the law counts it as paid work.",
             message: "It has a date, so it’s done in work time",
+          })}
+        </Note>
+      )}
+      {preview && !preview.isReady && (
+        <Note icon={PenLineIcon}>
+          {t({
+            description:
+              "Under who gets a course: nobody can take it before its first lessons are written, which has just begun.",
+            message: "Its first lessons are being written. People get it once they’re there.",
           })}
         </Note>
       )}

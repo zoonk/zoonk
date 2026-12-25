@@ -18,6 +18,7 @@ import {
   startedListOutput,
 } from "../joining/_utils/dropped-list";
 import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
+import { findEveryRow } from "../people/_utils/every-row";
 import { getCompanyDay } from "../required/_utils/today";
 import { dropUnbegun } from "../work/_utils/drop-unbegun";
 import { lockPeople } from "../work/_utils/lock-people";
@@ -191,7 +192,7 @@ export const listPastLists = defineTeamsRead({
     const counts = await db.teamsProof.groupBy({
       _count: true,
       by: ["importId"],
-      where: { importId: { in: lists.map(({ id }) => id) } },
+      where: { correctedBy: { none: {} }, importId: { in: lists.map(({ id }) => id) } },
     });
 
     const recordsOf = new Map(counts.map(({ _count, importId }) => [importId, _count]));
@@ -290,11 +291,15 @@ export const undoPastTraining = defineTeamsChange({
 
     const proofs = await db.teamsProof.findMany({
       select: { personId: true, trainingId: true },
-      where: { importId: listId },
+      where: { correctedBy: { none: {} }, importId: listId },
     });
 
-    const personIds = proofs.map(({ personId }) => personId);
-    const { count } = await system.teamsProof.deleteMany({ where: { importId: listId } });
+    const personIds = await findEveryRow(
+      db,
+      proofs.map(({ personId }) => personId),
+    );
+
+    await system.teamsProof.deleteMany({ where: { importId: listId } });
 
     await db.teamsImport.updateMany({
       data: { rows: DbNull, undoneAt: now },
@@ -306,7 +311,11 @@ export const undoPastTraining = defineTeamsChange({
     await Promise.all(
       [...Map.groupBy(proofs, ({ trainingId }) => trainingId)].map(async ([trainingId, theirs]) => {
         if (trainingId) {
-          const whose = theirs.map(({ personId }) => personId);
+          const whose = await findEveryRow(
+            db,
+            theirs.map(({ personId }) => personId),
+          );
+
           await dropUnbegun(system, { personIds: whose, trainingId });
         }
       }),
@@ -317,8 +326,8 @@ export const undoPastTraining = defineTeamsChange({
     return {
       aboutId: listId,
       after: null,
-      before: { added: count, fileName: list.fileName },
-      output: { removed: count },
+      before: { added: proofs.length, fileName: list.fileName },
+      output: { removed: proofs.length },
     };
   },
   tool: false,

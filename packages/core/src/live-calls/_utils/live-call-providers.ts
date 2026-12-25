@@ -9,7 +9,6 @@ import {
 import { type LiveCallConnection } from "@zoonk/db";
 import { geminiLive } from "./gemini-live-provider";
 import { gptLive } from "./gpt-live-provider";
-import { gptRealtime } from "./gpt-realtime-provider";
 import { type LiveCallProvider } from "./live-call-provider";
 
 const PROVIDERS: Record<LiveConversationModel, LiveCallProvider> = {
@@ -22,8 +21,8 @@ const LANGUAGE_PROVIDERS: readonly LiveCallProvider[] = LIVE_CONVERSATION_MODELS
   (model) => PROVIDERS[model],
 );
 
-/** Only one voice does what practice asks of it, so with it down there's the chat. */
-const PRACTICE_PROVIDERS: readonly LiveCallProvider[] = [gptRealtime];
+/** Only GPT-Live keeps to what our rules decide, so with it down there's the chat. */
+const PRACTICE_PROVIDERS: readonly LiveCallProvider[] = [gptLive];
 
 export function getProvidersFor(purpose: LiveCallPurpose): readonly LiveCallProvider[] {
   return purpose === "practice" ? PRACTICE_PROVIDERS : LANGUAGE_PROVIDERS;
@@ -36,11 +35,7 @@ export function areLiveCallsAvailable(): boolean {
 
 /** By maker, so a call keeps its provider when its model's version moves on; null is an older row. */
 export function getLiveCallProvider(model: string | null): LiveCallProvider {
-  if (model?.startsWith("google/")) {
-    return geminiLive;
-  }
-
-  return model?.startsWith("openai/gpt-realtime") ? gptRealtime : gptLive;
+  return model?.startsWith("google/") ? geminiLive : gptLive;
 }
 
 /** Google lets only the app end a call it's on. */

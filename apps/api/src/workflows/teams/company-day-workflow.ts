@@ -16,6 +16,7 @@ import {
   oweNewPeopleNotesStep,
   oweRemindersStep,
   prepareFirstDaysStep,
+  removeForgottenFilesStep,
   renewStep,
 } from "./steps/company-day-steps";
 
@@ -55,25 +56,8 @@ async function openWeek({
   await oweLeadNotesStep({ monday, now, organizationId });
 }
 
-/** Run twice the same day, it changes nothing. */
-export async function companyDayWorkflow({
-  isClosed,
-  now,
-  organizationId,
-}: {
-  isClosed: boolean;
-  now: Date;
-  organizationId: string;
-}): Promise<void> {
-  "use workflow";
-
-  const company = { now, organizationId };
-  await closeLastDaysStep(company);
-
-  if (isClosed) {
-    return;
-  }
-
+async function openDay(company: { now: Date; organizationId: string }): Promise<void> {
+  const { organizationId } = company;
   await bringBackWhoIsDueStep(company);
 
   const lots = await listRenewalLotsStep(company);
@@ -100,4 +84,27 @@ export async function companyDayWorkflow({
   if (monday) {
     await openWeek({ ...company, monday });
   }
+}
+
+/** Run twice the same day, it changes nothing. */
+export async function companyDayWorkflow({
+  isClosed,
+  now,
+  organizationId,
+}: {
+  isClosed: boolean;
+  now: Date;
+  organizationId: string;
+}): Promise<void> {
+  "use workflow";
+
+  const company = { now, organizationId };
+  await closeLastDaysStep(company);
+
+  if (!isClosed) {
+    await openDay(company);
+  }
+
+  // Last, so nobody's day waits for our storage.
+  await removeForgottenFilesStep(organizationId);
 }

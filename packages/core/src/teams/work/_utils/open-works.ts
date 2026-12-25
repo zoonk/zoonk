@@ -99,7 +99,7 @@ export function findLastDay({
 
   const days = [
     ...parts.flatMap(({ doneAt }) => (doneAt ? [toDay(doneAt)] : [])),
-    ...(signed ? [toDay(new Date(signed.at))] : []),
+    ...(signed ? [new Date(signed.on)] : []),
     ...[work.practicedOn, work.taughtOn].flatMap((day) => day ?? []),
   ];
 

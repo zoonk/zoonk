@@ -13,10 +13,10 @@ import { getMyPlace } from "@/lib/my-company";
 import { getToday } from "@/lib/my-learning";
 import { runsCompany } from "@/lib/places";
 import { getDayOne } from "@/lib/reads";
+import { missing } from "@/lib/ready-or-missing";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]">;
@@ -61,7 +61,7 @@ async function Today({ params }: Pick<Props, "params">) {
   }
 
   if (mine?.status !== "ready" || (home && home.status !== "ready")) {
-    notFound();
+    return missing();
   }
 
   const { address, isClosed, name } = company;

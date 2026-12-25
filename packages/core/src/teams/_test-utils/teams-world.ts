@@ -51,7 +51,9 @@ const SUPPORT = ["leo", "marcus", "nina", "noah", "priya", "writer"] as const;
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of `SEATS`.
 export const PERSONAS = Object.keys(SEATS).toSorted() as Persona[];
 
-export async function makeCompany(attrs: { name?: string } = {}) {
+export async function makeCompany(
+  attrs: { country?: string; name?: string; timeZone?: string } = {},
+) {
   const organization = await organizationFixture({
     kind: "teams",
     name: attrs.name ?? "Finch Home",
@@ -64,10 +66,10 @@ export async function makeCompany(attrs: { name?: string } = {}) {
   await db.teamsCompany.create({
     data: {
       address,
-      country: "US",
+      country: attrs.country ?? "US",
       languages: ["en", "es"],
       region: "NY",
-      timeZone: "America/New_York",
+      timeZone: attrs.timeZone ?? "America/New_York",
     },
   });
 

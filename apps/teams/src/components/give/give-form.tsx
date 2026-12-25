@@ -27,7 +27,7 @@ import {
 import { useGiveIt } from "./use-give-it";
 import { usePreview } from "./use-preview";
 
-type What = Pick<NamedThing, "law" | "thing">;
+type What = Pick<NamedThing, "law" | "minutes" | "thing">;
 
 const YEAR = 12;
 const EVERY_MONTHS: readonly number[] = [3, 6, YEAR, 24, 36];
@@ -163,12 +163,15 @@ function GiveMore({
   );
 }
 
-function getFirstWhen({ law, thing, today }: What & { today: Date }): When {
+/** Nobody finishes more than this in a week beside their work. */
+const LONG_MINUTES = 120;
+
+function getFirstWhen({ law, minutes = 0, thing, today }: What & { today: Date }): When {
   if (typeof law?.days === "number") {
     return { days: law.days, kind: "daysIn" };
   }
 
-  return thing.kind === "language"
+  return thing.kind === "language" || minutes > LONG_MINUTES
     ? { kind: "none" }
     : { day: getFridays(today).next, kind: "day" };
 }
@@ -177,7 +180,7 @@ function getFirstWhen({ law, thing, today }: What & { today: Date }): When {
 function useDraft({
   from: { group, people },
   today,
-  what: { law, thing },
+  what: { law, minutes, thing },
 }: {
   from: GiveFrom;
   today: Date;
@@ -191,7 +194,7 @@ function useDraft({
       !group && !people && law?.everyone === true && mine !== undefined && runsCompany(mine),
     groupIds: [],
     showOne: false,
-    when: getFirstWhen({ law: people ? null : law, thing, today }),
+    when: getFirstWhen({ law: people ? null : law, minutes, thing, today }),
     whoeverJoins: true,
   }));
 }
@@ -214,7 +217,7 @@ export function GiveForm({
   what: NamedThing;
 }) {
   const t = useExtracted();
-  const { law, thing } = what;
+  const { law, minutes, thing } = what;
   const [draft, setDraft] = useDraft({ from, today, what });
   const { preview, read } = usePreview({ company, draft, from, thing });
 
@@ -222,12 +225,7 @@ export function GiveForm({
     .filter(({ state }) => state === "onItsWay")
     .reduce((sum, { people }) => sum + people, 0);
 
-  const { giveByLink, giveIt, link, pending } = useGiveIt({
-    company,
-    getting: preview?.people ?? null,
-    onDone,
-    waiting,
-  });
+  const { giveByLink, giveIt, link, pending } = useGiveIt({ company, onDone, preview, waiting });
 
   const giving = toGiving(draft, { from, thing });
   const isCourse = thing.kind === "training" || thing.kind === "situation";
@@ -237,7 +235,7 @@ export function GiveForm({
 
     // Days after somebody starts are only for whoever joins.
     const isLost = !changed.whoeverJoins && changed.when.kind === "daysIn";
-    setDraft(isLost ? { ...changed, when: getFirstWhen({ thing, today }) } : changed);
+    setDraft(isLost ? { ...changed, when: getFirstWhen({ minutes, thing, today }) } : changed);
 
     if ("everyone" in next || "groupIds" in next) {
       void read(changed);

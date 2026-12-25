@@ -1,29 +1,33 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { stripeClient } from "@zoonk/auth/stripe/client";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
-import { prisma } from "@zoonk/db";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
-import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { type TransactionClient, prisma } from "@zoonk/db";
+import { latest, toIsoDay } from "@zoonk/utils/calendar-day";
+import { safeAsync } from "@zoonk/utils/error";
+import { reportFailure } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";
-import { z } from "zod";
-import { openPeriod } from "../../brands/billing/_utils/period";
+import { lockBill } from "../../brands/billing/_utils/lock-bill";
+import { openContractMonths } from "../../brands/billing/_utils/period";
 import { syncCompanySubscription } from "../../brands/billing/handle-company-event";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { readContractRuns } from "../../companies/money/find-live-plan";
+import { ensureRate } from "../../companies/money/month-money";
 import { endContract } from "../../contracts/change-contract";
 import { contractInputSchema } from "../../contracts/contract-terms";
 import { type GiveContractResult, giveContract } from "../../contracts/give-contract";
-import { toDay, toMoments } from "../../contracts/shorten-contract";
-import { approveStaffWrite } from "../../staff/staff-write-approval";
+import { toDay } from "../../contracts/shorten-contract";
 import { writeZoonkHistory } from "../access/history";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { endAiCeiling } from "../money/_utils/ai-ceiling";
+import { getChargedDays, listCompanyPlans } from "../money/_utils/plan-days";
 import { fixTeamsCurrency } from "../money/_utils/teams-bill-settings";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 import { letWaitingIn } from "../people/let-waiting-in";
 import { findTeamsSigner } from "./teams-customers-db";
 
 const NO_AI = "Say if the AI they use is on their bill, or in the price up to an amount.";
+
+const NO_RATE = "We couldn't read today's exchange rate. Try again in a few minutes.";
 
 function findProblem(sent: unknown, signer: { country: string; currency: string | null }) {
   const { data } = contractInputSchema.safeParse(sent);
@@ -47,8 +51,53 @@ function findProblem(sent: unknown, signer: { country: string; currency: string 
   return null;
 }
 
+/** A day on a bill that's closed is paid for already, so nothing that starts now has it again. */
+async function findPaidUntil(
+  tx: TransactionClient,
+  { organizationId, timeZone }: { organizationId: string; timeZone: string },
+): Promise<Date | null> {
+  const [periods, plans] = await Promise.all([
+    tx.brandPeriod.findMany({ where: { closedAt: { not: null }, organizationId } }),
+    listCompanyPlans(tx, [organizationId]),
+  ]);
+
+  const days = periods
+    .map((period) => getChargedDays({ now: new Date(), period, plans, timeZone }).charged)
+    .filter(({ from, to }) => from <= to);
+
+  return days.length > 0 ? latest(...days.map(({ to }) => to)) : null;
+}
+
+/** Stripe's copy of a card's plan follows the contract. The hourly run does it when Stripe doesn't answer now. */
+async function followWithCard(organizationId: string): Promise<void> {
+  const cards = await prisma.subscription.findMany({
+    select: { stripeSubscriptionId: true },
+    where: {
+      endedAt: null,
+      plan: TEAMS_PLAN.name,
+      provider: "stripe",
+      referenceId: organizationId,
+      stripeSubscriptionId: { not: null },
+    },
+  });
+
+  // One at a time: each closes periods the next one reads.
+  for (const { stripeSubscriptionId } of cards) {
+    // oxlint-disable-next-line no-await-in-loop -- Two subscriptions of one company share its bills.
+    const { error } = await safeAsync(() => syncCompanySubscription(stripeSubscriptionId ?? ""));
+
+    if (error) {
+      reportFailure("A company's card doesn't follow its contract yet", {
+        error,
+        key: organizationId,
+      });
+    }
+  }
+}
+
 /**
- * It opens on its first day, paid or not, and its first month opens here when that day is today or passed.
+ * It opens on its first day, paid or not, and the months it already had open here. A card's plan ends the day
+ * before, by that same day and in this one press.
  */
 export async function giveTeamsPlan({
   approval,
@@ -71,8 +120,23 @@ export async function giveTeamsPlan({
     return { message: problem, status: "invalid" };
   }
 
+  const currency = signer.currency ?? getBillCurrency(signer.country);
+
+  // Its first month can't open without one, here or in our hourly job.
+  if (!(await ensureRate(currency))) {
+    return { message: NO_RATE, status: "invalid" };
+  }
+
   const given = await giveContract({
     approval,
+    endsCards: true,
+    findProblem: async (tx, { startsOn }) => {
+      const paidUntil = await findPaidUntil(tx, { organizationId, timeZone: signer.timeZone });
+
+      return paidUntil && toDay(startsOn) <= paidUntil
+        ? `It already has a bill for the days until ${toIsoDay(paidUntil)}. Start this one after that.`
+        : null;
+    },
     findSigner: findTeamsSigner,
     organizationId,
     product: "teams",
@@ -84,14 +148,12 @@ export async function giveTeamsPlan({
   }
 
   await prisma.$transaction(async (tx) => {
-    await fixTeamsCurrency(tx, {
-      currency: signer.currency ?? getBillCurrency(signer.country),
-      organizationId,
-    });
+    await lockBill(tx, organizationId);
+    await fixTeamsCurrency(tx, { currency, organizationId });
 
     // Our team knows who it is, so nothing of ours holds its AI anymore, before its first day too.
     await endAiCeiling(tx, { now: new Date(), organizationId });
-    await openPeriod(tx, { now: new Date(), organizationId });
+    await openContractMonths(tx, { now: new Date(), organizationId });
 
     await writeZoonkHistory(tx, {
       entry: { after: { plan: "contract" }, before: null, what: "givePlan" },
@@ -99,86 +161,35 @@ export async function giveTeamsPlan({
     });
   });
 
+  await followWithCard(organizationId);
   await letWaitingIn(organizationId);
   revalidateCourseContent([getTeamsTag(organizationId)]);
   return given;
 }
 
-async function isPastItsLastDay({
+/** Whether it's still to come or going on. Another one that began took its place for good. */
+async function isAhead({
   contractId,
   organizationId,
-  timeZone,
 }: {
   contractId: string;
   organizationId: string;
-  timeZone: string;
 }): Promise<boolean> {
-  const contract = isUuid(contractId)
-    ? await prisma.organizationContract.findFirst({
-        select: { endedAt: true, endsOn: true },
-        where: { id: contractId, organizationId, state: "agreed" },
-      })
-    : null;
+  const [contract, runs] = await Promise.all([
+    isUuid(contractId)
+      ? prisma.organizationContract.findFirst({
+          select: { subscriptionId: true },
+          where: { id: contractId, organizationId, state: "agreed" },
+        })
+      : null,
+    readContractRuns(prisma, { organizationId, planName: TEAMS_PLAN.name }),
+  ]);
 
-  const today = getIsoDay({ now: new Date(), timeZone });
-  return Boolean(contract?.endsOn && !contract.endedAt && contract.endsOn < toDay(today));
+  const run = runs.find(({ id }) => id === contract?.subscriptionId);
+  return run !== undefined && (run.endsAt === null || run.endsAt > new Date());
 }
 
-/**
- * A contract that went on after its last day, which closed nothing. It ran until the day our team says now.
- */
-async function endLateContract({
-  approval,
-  contractId,
-  lastDay,
-  timeZone,
-  why,
-}: {
-  approval?: PasskeyAssertion;
-  contractId: string;
-  lastDay: string;
-  timeZone: string;
-  why: string;
-}) {
-  const gate = await approveStaffWrite({
-    approval,
-    write: { contractId, kind: "endContract", lastDay, timeZone, why },
-  });
-
-  if (gate.status !== "ready") {
-    return gate;
-  }
-
-  if (
-    !why.trim() ||
-    !z.iso.date().safeParse(lastDay).success ||
-    lastDay < getIsoDay({ now: new Date(), timeZone })
-  ) {
-    return { status: "invalid" as const };
-  }
-
-  await prisma.$transaction(async (tx) => {
-    const { subscriptionId } = await tx.organizationContract.update({
-      data: {
-        endedAt: new Date(),
-        endedById: gate.userId,
-        endedWhy: why.trim(),
-        endsOn: toDay(lastDay),
-      },
-      where: { endedAt: null, id: contractId },
-    });
-
-    const { endsAt } = toMoments({ endsOn: lastDay, startsOn: lastDay, timeZone });
-
-    await tx.subscription.update({
-      data: { canceledAt: new Date(), periodEnd: endsAt },
-      where: { id: subscriptionId ?? undefined },
-    });
-  });
-
-  return { status: "done" as const };
-}
-
+/** After its last day nothing new starts. A card it was going to replace goes on when it never started. */
 export async function endTeamsPlan({
   approval,
   contractId,
@@ -194,69 +205,17 @@ export async function endTeamsPlan({
 }) {
   const signer = await findTeamsSigner(organizationId);
 
-  if (!signer) {
+  if (!signer || !(await isAhead({ contractId, organizationId }))) {
     return { status: "notFound" as const };
   }
 
-  const ending = { approval, contractId, lastDay, timeZone: signer.timeZone, why };
-
-  const ended = (await isPastItsLastDay({ contractId, organizationId, timeZone: signer.timeZone }))
-    ? await endLateContract(ending)
-    : await endContract(ending);
+  const { timeZone } = signer;
+  const ended = await endContract({ approval, contractId, goesOn: true, lastDay, timeZone, why });
 
   if (ended.status === "done") {
+    await followWithCard(organizationId);
     revalidateCourseContent([getTeamsTag(organizationId)]);
   }
 
   return ended;
-}
-
-/**
- * It stops paying there the day its contract starts. Stripe ends the plan at that moment, and its last people
- * and AI go on a last bill to the card.
- */
-export async function stopTeamsCard({
-  approval,
-  organizationId,
-  startsOn,
-}: {
-  approval?: PasskeyAssertion;
-  organizationId: string;
-  startsOn: string;
-}) {
-  const gate = await approveStaffWrite({
-    approval,
-    write: { kind: "stopTeamsCard", organizationId, startsOn },
-  });
-
-  if (gate.status !== "ready") {
-    return gate;
-  }
-
-  const signer = await findTeamsSigner(organizationId);
-
-  const plan = await prisma.subscription.findFirst({
-    where: {
-      endedAt: null,
-      plan: TEAMS_PLAN.name,
-      provider: "stripe",
-      referenceId: organizationId,
-    },
-  });
-
-  if (!signer || !plan?.stripeSubscriptionId || !z.iso.date().safeParse(startsOn).success) {
-    return { status: "notFound" as const };
-  }
-
-  const endsAt = getStartOfLocalDay({ localDate: toDay(startsOn), timeZone: signer.timeZone });
-
-  await (endsAt <= new Date()
-    ? stripeClient.subscriptions.cancel(plan.stripeSubscriptionId, { prorate: false })
-    : stripeClient.subscriptions.update(plan.stripeSubscriptionId, {
-        cancel_at: Math.floor(endsAt.getTime() / 1000),
-        proration_behavior: "none",
-      }));
-
-  await syncCompanySubscription(plan.stripeSubscriptionId);
-  return { status: "done" as const };
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import {
   type CapabilityRefusal,
@@ -13,13 +14,17 @@ import { seeBill } from "../money/see-bill";
 import { listRequired } from "../required/list-required";
 import { seeProgress } from "../results/see-progress";
 import { seeResults } from "../results/see-results";
+import { getTeamsUrl } from "../teams-url";
 import { listPoints } from "../trainings/list-points";
 import { listTrainings } from "../trainings/list-trainings";
 import { seeTraining } from "../trainings/see-training";
+import { billTextSchema, toBillText } from "./_utils/bill-text";
 import { askForTeam, getRequest, withdrawRequest } from "./request-tools";
 import { seeWorkplace } from "./see-workplace";
 
 const products = ["teams"] as const;
+
+const daySchema = z.iso.date();
 
 const REFUSALS = {
   forbidden: "This person's role at the company doesn't open that.",
@@ -83,15 +88,33 @@ const getTrainings = defineCapability({
   title: "Trainings",
 });
 
+function toProgressText({ dueOn, today, ...progress }: z.output<typeof seeProgress.output>) {
+  return { ...progress, dueOn: dueOn && toIsoDay(dueOn), today: toIsoDay(today) };
+}
+
 const getTraining = defineCapability({
   command: "training",
   description:
-    "One training: its courseId in each language, its lessons, its documents and what stands between it and a person's yes. How it goes is counted for the whole company or the teams this person leads, never by name.",
+    "One training: its courseId in each language, its lessons, its documents and what stands between it and a person's yes. How it goes is counted for the whole company or the teams this person leads, never by name: peopleAt is where the person sees who finished. What one person answered or got wrong is only theirs to see: nobody at the company can, in Zoonk either. progress.done counts who has nothing left to do: a course that comes back opens again while the last time still counts, so list_required can say more are done.",
   effect: "read",
   input: seeTraining.input,
   name: "get_training",
   open: true,
-  output: z.object({ progress: seeProgress.output.nullable(), training: seeTraining.output }),
+  output: z.object({
+    peopleAt: z
+      .url()
+      .nullable()
+      .describe("The page with who finished, for the person to open. null: it isn't theirs to see"),
+    progress: seeProgress.output
+      .extend({
+        dueOn: daySchema
+          .nullable()
+          .describe("The first day anybody left was given, which can have passed"),
+        today: daySchema,
+      })
+      .nullable(),
+    training: seeTraining.output.extend({ today: daySchema }),
+  }),
   path: "/trainings/{trainingId}",
   products,
   role: "member",
@@ -101,16 +124,22 @@ const getTraining = defineCapability({
       ask(seeProgress, actor, { trainingId }),
     ]);
 
-    return training.status === "ok"
-      ? {
-          data: {
-            // Whoever only writes sees nobody's progress, and neither does their AI.
-            progress: progress.status === "ok" ? progress.data : null,
-            training: training.data,
-          },
-          status: "ok",
-        }
-      : training;
+    if (training.status !== "ok") {
+      return training;
+    }
+
+    return {
+      data: {
+        peopleAt:
+          progress.status === "ok"
+            ? getTeamsUrl(`/c/${actor.slug}/courses/${trainingId}/people`)
+            : null,
+        // Whoever only writes sees nobody's progress, and neither does their AI.
+        progress: progress.status === "ok" ? toProgressText(progress.data) : null,
+        training: { ...training.data, today: toIsoDay(training.data.today) },
+      },
+      status: "ok",
+    };
   },
   summary: "One course, and how it goes",
   title: "Training",
@@ -189,16 +218,22 @@ const getRequired = defineCapability({
 const getResults = defineCapability({
   command: "results",
   description:
-    "What each team knows and what's hard for it, by subject, and how many people learned something this month. Only for five people or more, so it says nothing of anybody.",
+    "What each team knows and what's hard for it, by subject, and how many people learned something this month. Only for five people or more, so it says nothing of anybody. No rows means there's nothing to say yet, never that all is well.",
   effect: "read",
   input: seeResults.input,
   name: "get_results",
   open: true,
-  output: seeResults.output,
+  output: seeResults.output.extend({ today: daySchema }),
   path: "/results",
   products,
   role: "admin",
-  run: (actor) => ask(seeResults, actor, {}),
+  run: async (actor) => {
+    const answer = await ask(seeResults, actor, {});
+
+    return answer.status === "ok"
+      ? { data: { ...answer.data, today: toIsoDay(answer.data.today) }, status: "ok" }
+      : answer;
+  },
   summary: "What each team knows and what's hard",
   title: "Results",
 });
@@ -206,16 +241,19 @@ const getResults = defineCapability({
 const getTeamBill = defineCapability({
   command: "bill",
   description:
-    "What the company pays this month: its people and the AI it used. An owner changes the plan and the limit in Zoonk; no tool does.",
+    "What the company pays this month: its people and the AI it used. people.count is who's there today, and people.cents counts each person's days, whoever left this month too, so it's rarely a round number of people. offerCents is what one person costs a new company today. An owner changes the plan and the limit in Zoonk; no tool does.",
   effect: "read",
   input: seeBill.input,
   name: "get_team_bill",
   open: true,
-  output: seeBill.output,
+  output: billTextSchema,
   path: "/team-bill",
   products,
   role: "owner",
-  run: (actor) => ask(seeBill, actor, {}),
+  run: async (actor) => {
+    const answer = await ask(seeBill, actor, {});
+    return answer.status === "ok" ? { data: toBillText(answer.data), status: "ok" } : answer;
+  },
   summary: "What you pay for your team",
   title: "Bill",
 });

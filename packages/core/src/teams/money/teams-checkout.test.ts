@@ -13,6 +13,10 @@ vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
 }));
 
+const BANK_RATES = `<Cube time='2026-12-23'>
+  <Cube currency='USD' rate='1.10'/><Cube currency='BRL' rate='6.05'/>
+  <Cube currency='GBP' rate='0.85'/><Cube currency='MXN' rate='22.0'/></Cube>`;
+
 let fake: ReturnType<typeof createFakeStripe>;
 
 function ask(organizationId: string, page?: string) {
@@ -73,6 +77,51 @@ describe(openTeamsCheckout, () => {
     ]);
   });
 
+  it("reads the first exchange rate itself, in the hour before our job stored one", async () => {
+    // No other test bills in pounds, so there's no rate for them yet.
+    const { organizationId } = await makeCompany({ country: "GB", timeZone: "Europe/London" });
+    const bank = vi.spyOn(globalThis, "fetch");
+
+    bank.mockRejectedValueOnce(new Error("The bank didn't answer"));
+
+    await expect(ask(organizationId)).resolves.toStrictEqual({
+      problem: "unavailable",
+      status: "refused",
+    });
+
+    bank.mockResolvedValueOnce(new Response(BANK_RATES));
+
+    await expect(ask(organizationId)).resolves.toMatchObject({ status: "done" });
+    expect(fake.rows.checkouts).toMatchObject([{ currency: "gbp" }]);
+
+    bank.mockRestore();
+  });
+
+  it("leads a company whose card failed to its card, and never to a second plan", async () => {
+    const paying = await makeCompany();
+    const { organizationId } = paying;
+    const { id } = await startPaying(paying);
+
+    await prisma.organization.update({
+      data: { stripeCustomerId: "cus_failed" },
+      where: { id: organizationId },
+    });
+
+    await prisma.subscription.update({ data: { status: "past_due" }, where: { id } });
+
+    await prisma.brandPeriod.updateMany({
+      data: { pausedAt: new Date("2020-01-01") },
+      where: { organizationId },
+    });
+
+    await expect(ask(organizationId)).resolves.toStrictEqual({
+      returnTo: "https://portal.stripe.test/cus_failed",
+      status: "done",
+    });
+
+    expect(fake.rows.checkouts).toHaveLength(0);
+  });
+
   it("opens none beside a plan, or once the company closed", async () => {
     const paying = await makeCompany();
     await startPaying(paying);
@@ -101,12 +150,21 @@ describe(oweTeamsBillNotices, () => {
     ]);
 
     const read = () =>
-      readTeamsBillFacts({ now: new Date(), organizationId, what: "paymentFailed" });
+      readTeamsBillFacts(prisma, { now: new Date(), organizationId, what: "paymentFailed" });
 
     await expect(read()).resolves.toBeNull();
 
     await prisma.subscription.update({ data: { status: "past_due" }, where: { id } });
 
-    await expect(read()).resolves.toMatchObject({ currency: "usd", what: "paymentFailed" });
+    const closesAt = (pausedAt: Date) =>
+      prisma.brandPeriod.update({ data: { pausedAt }, where: { id: period.id } });
+
+    await closesAt(new Date("2999-01-01"));
+
+    await expect(read()).resolves.toMatchObject({ currency: "usd", isPaused: false });
+
+    await closesAt(new Date("2020-01-01"));
+
+    await expect(read()).resolves.toMatchObject({ isPaused: true, what: "paymentFailed" });
   });
 });

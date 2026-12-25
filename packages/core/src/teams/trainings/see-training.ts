@@ -172,9 +172,11 @@ export const seeTraining = defineTeamsRead({
         title: document.title,
       })),
       editions: editions.map(({ edition, lessons, naming, waiting, ...course }) => ({
+        chapters: course.chapters,
         courseId: edition.courseId,
         id: edition.id,
         isBehind: course.isBehind,
+        isCatalog: course.isCatalog,
         isGoing: course.isGoing,
         isReady: edition.readyAt !== null,
         isWhole: course.isWhole,

@@ -2,7 +2,6 @@ import "server-only";
 import { DbNull, type TeamsProof, type TransactionClient } from "@zoonk/db";
 import { addDays, latest } from "@zoonk/utils/calendar-day";
 import { toUTCMidnight } from "@zoonk/utils/date";
-import { deleteStoredFiles } from "../../files/delete-stored-files";
 import { findLawCard } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { KEPT_DAYS, findWhoIsGone } from "../people/forget-who-left";
@@ -10,6 +9,7 @@ import { listPossibleFacts, readPlacedCompany } from "../required/law-facts";
 import { getKeepUntil } from "../work/_utils/write-proof";
 import { signatureSchema } from "../work/work-facts";
 import { getProofFile } from "./_utils/proof-file";
+import { forgetFiles } from "./forgotten-files";
 
 async function readChains(db: SystemDb, chains: readonly TeamsProof[][]): Promise<TeamsProof[][]> {
   const ids = chains.flatMap((chain) => chain.at(-1)?.correctsId ?? []);
@@ -70,7 +70,10 @@ async function findUnusedFiles(db: SystemDb, proofs: readonly TeamsProof[]): Pro
   }
 
   const [standing, waiting] = await Promise.all([
-    db.teamsProof.findMany({ select: { fileUrl: true }, where: { fileUrl: { in: files } } }),
+    db.teamsProof.findMany({
+      select: { fileUrl: true },
+      where: { fileUrl: { in: files }, id: { notIn: proofs.map(({ id }) => id) } },
+    }),
     db.teamsWork.findMany({
       select: { signature: true },
       where: { doneOn: null, signature: { not: DbNull } },
@@ -147,6 +150,10 @@ export async function forgetProofs(
     return 0;
   }
 
+  const files = await findUnusedFiles(db, proofs);
+
+  await forgetFiles(db, files);
+
   const { count } = await db.teamsProof.deleteMany({
     where: { id: { in: proofs.map(({ id }) => id) } },
   });
@@ -157,8 +164,6 @@ export async function forgetProofs(
     where: { doneOn: { not: null }, id: { in: proofs.flatMap(({ workId }) => workId ?? []) } },
   });
 
-  const files = await findUnusedFiles(db, proofs);
-
   await Promise.all(
     files.map((file) =>
       db.teamsImport.updateMany({
@@ -167,11 +172,6 @@ export async function forgetProofs(
       }),
     ),
   );
-
-  // Last, so a file that couldn't be deleted leaves its records for another day.
-  if (files.length > 0) {
-    await deleteStoredFiles(files);
-  }
 
   return count;
 }

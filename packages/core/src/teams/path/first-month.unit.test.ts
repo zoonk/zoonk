@@ -91,6 +91,7 @@ const heldOn = (number: number, id: string, dueOn: string, kind: PathThing["kind
   startedOn: null,
   trainingId: null,
   trainingVersion: null,
+  validUntil: null,
 });
 
 describe("the days of a first month", () => {
@@ -204,6 +205,7 @@ describe("who gets a first month", () => {
       startedOn: null,
       trainingId: null,
       trainingVersion: null,
+      validUntil: null,
     }));
 
     const today = day("2026-06-10");
@@ -243,6 +245,7 @@ describe("who gets a first month", () => {
       startedOn: null,
       trainingId: null,
       trainingVersion: null,
+      validUntil: null,
     };
 
     expect(gets(noah({ works: [later] }), day("2026-06-12"), [row(10), row(12)])).toStrictEqual([
@@ -308,6 +311,7 @@ describe("a law's course in a first month", () => {
     startedOn: day("2026-06-05"),
     trainingId: "harassment",
     trainingVersion: 1,
+    validUntil: null,
   };
 
   const comes = (person: PlannedPerson, today = nextYear) =>
@@ -324,7 +328,12 @@ describe("a law's course in a first month", () => {
 
   it("comes as no part of the month for whoever took it somewhere else before", () => {
     const proofs = [
-      { doneOn: day("2025-06-01"), trainingId: "harassment", validUntil: day("2027-06-01") },
+      {
+        doneOn: day("2025-06-01"),
+        isOurs: false,
+        trainingId: "harassment",
+        validUntil: day("2027-06-01"),
+      },
     ];
 
     expect(comes(noah({ proofs }))).toStrictEqual([["course", "2027-06-01", 2]]);

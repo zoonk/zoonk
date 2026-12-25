@@ -8,6 +8,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
@@ -24,6 +25,7 @@ export function CourseFacts({
 }: Pick<SeenCourse, "doneOn" | "dueOn" | "excuse" | "givenBy" | "lessons" | "today">) {
   const t = useExtracted();
   const words = useDayWords(today);
+  const toLength = useFormatDuration();
   const minutes = lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
 
   return (
@@ -55,7 +57,7 @@ export function CourseFacts({
           })}
         </span>
       )}
-      {lessons.length > 0 && <span>{t("{minutes} min", { minutes: String(minutes) })}</span>}
+      {lessons.length > 0 && <span>{toLength(minutes)}</span>}
     </>
   );
 }

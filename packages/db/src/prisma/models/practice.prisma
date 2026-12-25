@@ -32,9 +32,10 @@ model TeamsOwnPart {
   /// What they read it in, fixed at the start.
   language       String           @db.VarChar(10)
   position       Int              @db.SmallInt
-  /// A plain id, and the version they started, which stays playable while it's pinned.
+  /// A plain id, and the version they started, which stays playable while it's pinned. Null for a lesson of one of
+  /// Zoonk's courses that nobody had written when they began: it's fixed the day they open it, and never after.
   lessonId       String           @map("lesson_id") @db.Uuid
-  lessonVersion  Int              @map("lesson_version")
+  lessonVersion  Int?             @map("lesson_version")
   /// The last lesson of a course with a mark.
   isCheck        Boolean          @default(false) @map("is_check")
   /// It isn't needed to finish, such as a lesson about what a practice showed.
@@ -62,6 +63,22 @@ model TeamsOwnPart {
   @@index([workId])
   @@index([lessonId, lessonVersion])
   @@map("teams_own_parts")
+}
+
+/// A lesson of something given or open that somebody kept for later. The company never knows.
+model TeamsSavedLesson {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Plain ids. Whether they may open it is asked of what they have there, every time.
+  trainingId     String   @map("training_id") @db.Uuid
+  lessonId       String   @map("lesson_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, organizationId, trainingId, lessonId], map: "teams_saved_lessons_key")
+  @@index([organizationId])
+  @@map("teams_saved_lessons")
 }
 
 /// One answer in a lesson something given or opened alone.

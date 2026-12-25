@@ -12,11 +12,15 @@ import { readDoneAlone } from "./count-alone";
 import { type Given, findGiven, getGivenId, openCourse } from "./given";
 import { readNeeds } from "./read-needs";
 import { readTimeZone } from "./returns";
+import { findGoing } from "./write-ahead";
 
 const lessonSchema = z.object({
+  chapterId: uuidSchema().nullable(),
   id: uuidSchema(),
   isCheck: z.boolean(),
   isDone: z.boolean(),
+  /** Being written now. When it's neither that nor written, somebody has to ask for it. */
+  isGoing: z.boolean(),
   isKnown: z.boolean(),
   isStarted: z.boolean(),
   isWritten: z.boolean(),
@@ -59,6 +63,7 @@ export const seeCourse = defineOwnRead({
   output: z.object({
     /** They took it alone before anybody gave it, so they're asked whether it counts. */
     canCountAlone: z.boolean(),
+    chapters: z.array(z.object({ id: uuidSchema(), title: z.string() })),
     doneOn: z.date().nullable(),
     dueOn: z.date().nullable(),
     excuse: excuseSchema.nullable(),
@@ -89,19 +94,22 @@ export const seeCourse = defineOwnRead({
       return notThere();
     }
 
-    const { language, lessons, training, work } = opened;
+    const { chapters, language, lessons, training, work } = opened;
 
     const assignment = work
       ? await db.teamsAssignment.findFirst({ where: { id: work.assignmentId } })
       : null;
 
-    const [names, needs, doneAlone, timeZone] = await Promise.all([
+    const unwritten = lessons.flatMap(({ id, version }) => (version === null ? [id] : []));
+
+    const [names, needs, doneAlone, timeZone, going] = await Promise.all([
       db.names.findMany({
         where: { id: { in: [assignment?.givenById, training.keeperId].flatMap((id) => id ?? []) } },
       }),
       readNeeds({ now, organizationId, works: work ? [work] : [] }),
       readDoneAlone(db, { ...opened, now }),
       readTimeZone(db),
+      findGoing(prisma, { lessonIds: unwritten, now, organizationId }),
     ]);
 
     const today = getDateInTimeZone({ date: now, timeZone });
@@ -109,6 +117,7 @@ export const seeCourse = defineOwnRead({
 
     return {
       canCountAlone: doneAlone !== null,
+      chapters,
       doneOn: work?.doneOn ?? null,
       dueOn: work?.dueOn ?? null,
       excuse:
@@ -120,16 +129,20 @@ export const seeCourse = defineOwnRead({
       isRequired: training.cardId !== null,
       keptBy: nameOf(training.keeperId),
       language,
-      lessons: lessons.map(({ id, isCheck, isKnown, minutes, part, title, version }) => ({
-        id,
-        isCheck,
-        isDone: Boolean(part?.doneAt),
-        isKnown: isKnown && !part?.doneAt,
-        isStarted: Boolean(part?.lastSeenAt ?? part?.place),
-        isWritten: version !== null,
-        minutes,
-        title,
-      })),
+      lessons: lessons.map(
+        ({ chapterId, id, isCheck, isKnown, minutes, part, title, version }) => ({
+          chapterId,
+          id,
+          isCheck,
+          isDone: Boolean(part?.doneAt),
+          isGoing: going.has(id),
+          isKnown: isKnown && !part?.doneAt,
+          isStarted: Boolean(part?.lastSeenAt ?? part?.place),
+          isWritten: version !== null,
+          minutes,
+          title,
+        }),
+      ),
       practice: await readPractice(db, {
         needs: (work && needs.get(work.id)) ?? [],
         training,

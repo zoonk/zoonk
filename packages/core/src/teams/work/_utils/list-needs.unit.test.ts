@@ -7,7 +7,7 @@ import { type NeedsInput, leastSeconds, listNeeds } from "./list-needs";
 const [CARD] = requirements;
 const BRAZIL: RequirementFacts = { place: { country: "BR" }, roles: [] };
 const from = [{ article: "1", text: "law" }];
-const SIGNED = { at: "2026-04-08T15:00:00.000Z", fileUrl: "https://files.example/sheet.jpg" };
+const SIGNED = { cameOn: "2026-04-08", fileUrl: "https://files.example/sheet.jpg" };
 
 function law(attrs: Partial<Requirement>): Requirement {
   if (!CARD) {

@@ -58,25 +58,39 @@ async function mayStart(
   return replaced > 0;
 }
 
+/** Whoever finds it fixed already keeps that one, so it never changes under them. */
+export async function fixVersion(
+  { db, now, tx }: Pick<Starting, "db" | "now" | "tx">,
+  { lesson, version }: { lesson: GivenLesson; version: number },
+): Promise<boolean> {
+  if (!lesson.part || !(await mayStart(tx, { lesson, now, version }))) {
+    return false;
+  }
+
+  // Before the part, in the order whoever begins the course takes them.
+  await pinLessons(tx, { lessons: [{ id: lesson.id, version }], now });
+
+  await db.teamsOwnPart.updateMany({
+    // Theirs begins now, whenever the course did: what was corrected since before is in it.
+    data: { createdAt: now, lessonVersion: version },
+    where: { id: lesson.part.id, lessonVersion: null },
+  });
+
+  return true;
+}
+
 type Starting = { db: OwnDb; now: Date; organizationId: string; tx: TransactionClient };
 
 async function fixCourse(
   { db, now, organizationId, tx }: Starting,
-  {
-    language,
-    training,
-    work,
-    written,
-  }: Pick<OpenedCourse, "language" | "training" | "work"> & {
-    written: readonly (GivenLesson & { version: number })[];
-  },
+  { language, lessons, training, work }: Omit<OpenedCourse, "isCatalog">,
 ): Promise<boolean> {
   if (work) {
     const isStarted = await startWork(tx, {
       language,
       now,
       organizationId,
-      plannedMinutes: countMinutes(written),
+      plannedMinutes: countMinutes(lessons),
       workId: work.id,
     });
 
@@ -90,7 +104,7 @@ async function fixCourse(
 
   // Two devices may answer their first question at once: the first one fixes the course for both.
   await db.teamsOwnPart.createMany({
-    data: written.map(({ id: lessonId, isCheck, version: lessonVersion }, position) => ({
+    data: lessons.map(({ id: lessonId, isCheck, version: lessonVersion }, position) => ({
       isCheck,
       language,
       lessonId,
@@ -102,7 +116,11 @@ async function fixCourse(
     skipDuplicates: true,
   });
 
-  await pinLessons(tx, { lessons: written, now });
+  await pinLessons(tx, {
+    lessons: lessons.flatMap(({ id, version }) => (version === null ? [] : [{ id, version }])),
+    now,
+  });
+
   return true;
 }
 
@@ -121,14 +139,13 @@ async function startCourse({
   tx: TransactionClient;
   version: number;
 }): Promise<TeamsOwnPart | null> {
-  const { lesson: onScreen, lessons, training, work } = opened;
+  const { isCatalog, lesson: onScreen, training, work } = opened;
 
-  const written = lessons.flatMap((lesson) => {
-    const taken = lesson.id === onScreen.id ? version : lesson.version;
-    return taken === null ? [] : [{ ...lesson, version: taken }];
-  });
+  const lessons = opened.lessons.map((lesson) =>
+    lesson.id === onScreen.id ? { ...lesson, version } : lesson,
+  );
 
-  if (written.length < lessons.length) {
+  if (!isCatalog && lessons.some((lesson) => lesson.version === null)) {
     return refuse("notWritten");
   }
 
@@ -138,7 +155,7 @@ async function startCourse({
 
   const { organizationId } = actor;
 
-  if (!(await fixCourse({ db, now, organizationId, tx }, { ...opened, written }))) {
+  if (!(await fixCourse({ db, now, organizationId, tx }, { ...opened, lessons }))) {
     return notThere();
   }
 
@@ -166,14 +183,11 @@ export async function startByPractice(starting: Starting, workId: string): Promi
     return;
   }
 
-  const written = course.lessons.flatMap((lesson) =>
-    lesson.version === null ? [] : [{ ...lesson, version: lesson.version }],
-  );
-
   const isStarted = course.lessons.some(({ part }) => part);
+  const isWritten = course.isCatalog || course.lessons.every(({ version }) => version !== null);
 
-  if (!isStarted && written.length > 0 && written.length === course.lessons.length) {
-    await fixCourse(starting, { ...course, written });
+  if (!isStarted && isWritten && course.lessons.length > 0) {
+    await fixCourse(starting, course);
   }
 
   await db.teamsOwnPart.updateMany({
@@ -221,6 +235,12 @@ async function findPart({
 }: Parameters<typeof startCourse>[0]): Promise<TeamsOwnPart | null> {
   const { gone, part, version } = opened.lesson;
 
+  if (part?.lessonVersion === null) {
+    return (await fixVersion(given, { lesson: opened.lesson, version: given.version }))
+      ? part
+      : null;
+  }
+
   if (part) {
     return part;
   }
@@ -232,17 +252,20 @@ async function findPart({
   return version === given.version ? beginAgain(given, { gone, version }) : null;
 }
 
+/** One they finished may show newer screens than theirs, once those are gone. */
+export function isOnScreen(
+  { part }: Pick<HeldPart, "part">,
+  { lesson, version }: { lesson: GivenLesson; version: number },
+): boolean {
+  return part.lessonVersion === version || (part.doneAt !== null && lesson.version === version);
+}
+
 export async function holdOpenedPart({
   opened,
   ...given
 }: Parameters<typeof startCourse>[0]): Promise<HeldPart> {
   const part = await findPart({ ...given, opened });
   const held = part && (await holdPart(given.tx, { db: given.db, partId: part.id }));
-
-  // One they finished may show newer screens than theirs, once those are gone.
-  const isTheirs =
-    held?.part.lessonVersion === given.version ||
-    (held?.part.doneAt && opened.lesson.version === given.version);
-
-  return held && isTheirs ? held : notThere();
+  const { lesson } = opened;
+  return held && isOnScreen(held, { lesson, version: given.version }) ? held : notThere();
 }

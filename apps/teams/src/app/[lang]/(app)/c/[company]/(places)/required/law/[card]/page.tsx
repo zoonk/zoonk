@@ -5,6 +5,7 @@ import { AddCity, NoCourseNote } from "@/components/required/no-course";
 import { SetUp } from "@/components/required/set-up";
 import { readWords } from "@/lib/laws";
 import { getMyPlace } from "@/lib/my-company";
+import { missing } from "@/lib/ready-or-missing";
 import { getRequiredPath, getRequirementPath } from "@/lib/required-paths";
 import { getLawList } from "@/lib/required-reads";
 import { getLibraryTitle } from "@/lib/required-words";
@@ -19,14 +20,13 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/required/law/[card]">;
 
 async function getCard(params: Props["params"]): Promise<LawCard> {
   const { card } = await params;
-  return findLawCard(card) ?? notFound();
+  return findLawCard(card) ?? (await missing());
 }
 
 async function getName(params: Props["params"]): Promise<string> {

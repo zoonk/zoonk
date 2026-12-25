@@ -1,9 +1,9 @@
 import "server-only";
-import { type BrandBillNoticeKind, prisma } from "@zoonk/db";
+import { type BrandBillNoticeKind, type TransactionClient } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
-import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { toCents, toMonthCents } from "../../brands/billing/_utils/bill-amounts";
 import { readBillTerms } from "../../brands/billing/_utils/bill-terms";
+import { isPausedAt } from "../../companies/money/card-pause";
 import { type ShownCeiling, readShownCeiling } from "./_utils/read-ceiling";
 
 const NOTICES = [
@@ -17,27 +17,24 @@ export type TeamsBillFacts = {
   aiCents: number;
   currency: string;
   limitCents: number | null;
-  /** The last day a card that failed still counts. */
-  until: Date;
+  isPaused: boolean;
+  /** When a card that failed closes the plan, or closed it. Null when none did. */
+  until: Date | null;
   what: (typeof NOTICES)[number];
 };
 
+type Asked = { now: Date; organizationId: string; what: string };
+
 /** Null when it isn't true anymore: a card that was paid, a limit that was raised or taken away. */
-export async function readTeamsBillFacts({
-  now,
-  organizationId,
-  what: asked,
-}: {
-  now: Date;
-  organizationId: string;
-  what: string;
-}): Promise<TeamsBillFacts | null> {
+export async function readTeamsBillFacts(
+  db: TransactionClient,
+  { now, organizationId, what: asked }: Asked,
+): Promise<TeamsBillFacts | null> {
   const what = NOTICES.find((notice) => notice === asked);
 
   const [terms, period] = await Promise.all([
-    readBillTerms(prisma, organizationId),
-    prisma.brandPeriod.findFirst({
-      include: { subscription: { select: { status: true } } },
+    readBillTerms(db, organizationId),
+    db.brandPeriod.findFirst({
       orderBy: { startsAt: "desc" },
       where: { closedAt: null, organizationId, startsAt: { lte: now } },
     }),
@@ -50,7 +47,7 @@ export async function readTeamsBillFacts({
   const isAboutLimit = what === "limitNear" || what === "limitReached";
 
   if (
-    (what === "paymentFailed" && period.subscription.status !== "past_due") ||
+    (what === "paymentFailed" && (!period.pausedAt || period.resumedAt)) ||
     (isAboutLimit && terms.limitMicros === null)
   ) {
     return null;
@@ -59,8 +56,9 @@ export async function readTeamsBillFacts({
   return {
     aiCents: toMonthCents(period.settledMicros, period),
     currency: period.currency ?? DEFAULT_CURRENCY,
+    isPaused: isPausedAt(period, now),
     limitCents: terms.limitMicros === null ? null : toCents(terms.limitMicros),
-    until: new Date(period.startsAt.getTime() + MS_PER_WEEK),
+    until: period.pausedAt,
     what,
   };
 }
@@ -69,16 +67,11 @@ export type TeamsCeilingFacts = Omit<ShownCeiling, "state"> & {
   state: NonNullable<ShownCeiling["state"]>;
 };
 
-export async function readTeamsCeilingFacts({
-  now,
-  organizationId,
-  what,
-}: {
-  now: Date;
-  organizationId: string;
-  what: string;
-}): Promise<TeamsCeilingFacts | null> {
-  const shown = await readShownCeiling(prisma, { now, organizationId });
+export async function readTeamsCeilingFacts(
+  db: TransactionClient,
+  { now, organizationId, what }: Asked,
+): Promise<TeamsCeilingFacts | null> {
+  const shown = await readShownCeiling(db, { now, organizationId });
   const state = shown?.state;
   const isStillSo = what === { near: "ceilingNear", reached: "ceilingReached" }[state ?? "near"];
   return shown && state && isStillSo ? { ...shown, state } : null;

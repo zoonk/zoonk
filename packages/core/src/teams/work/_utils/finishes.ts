@@ -1,9 +1,10 @@
+import { type CertifiedFinish } from "./find-next-day";
 import { type PlannedAssignment, type PlannedPerson, type PlannedWork } from "./planned";
 
-export type Finish = { doneOn: Date; validUntil: Date | null; version: number | null };
+export type Finish = CertifiedFinish & { version: number | null };
 
-function toFinish({ doneOn, trainingVersion }: PlannedWork): Finish[] {
-  return doneOn ? [{ doneOn, validUntil: null, version: trainingVersion }] : [];
+function toFinish({ doneOn, trainingVersion, validUntil }: PlannedWork): Finish[] {
+  return doneOn ? [{ doneOn, isOurs: true, validUntil, version: trainingVersion }] : [];
 }
 
 /** A course done for any reason answers it; a practice, only since it was given. */
@@ -24,7 +25,7 @@ export function finishesOf(
         .filter(({ version }) => (version ?? 0) >= least),
       ...person.proofs
         .filter((proof) => proof.trainingId === trainingId && (proof.version ?? least) >= least)
-        .map(({ doneOn, validUntil }) => ({ doneOn, validUntil, version: null })),
+        .map(({ doneOn, isOurs, validUntil }) => ({ doneOn, isOurs, validUntil, version: null })),
     ];
   }
 

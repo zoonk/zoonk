@@ -1,3 +1,5 @@
+import { type LiveCallPurpose } from "@zoonk/ai/tasks/live-calls/live-call-purpose";
+
 const SECONDS_PER_MINUTE = 60;
 
 /**
@@ -11,13 +13,8 @@ const GEMINI_SECOND_SQUARED_COST_MICROS = 0.7;
 const GPT_MINUTE_COST_MICROS = 50_000;
 const GPT_LEAST_BILLED_SECONDS = 15;
 
-/**
- * GPT Realtime bills by the token. Measured (24 Dec 2026) on whole calls: $0.11 a minute of both
- * sides talking, hearing included.
- */
-const GPT_REALTIME_MINUTE_COST_MICROS = 110_000;
-
-const CALL_CHECKS_COST_MICROS = 10_000;
+/** What checking a language call as it goes costs. Each line of a practice is marked, and paid for, by itself. */
+const CALL_CHECKS_COST_MICROS: Record<LiveCallPurpose, number> = { language: 10_000, practice: 0 };
 
 /** Connection overhead reserves money without reducing the learner's allowed talk time. */
 const LIVE_CALL_OVERHEAD_SECONDS = 15;
@@ -30,26 +27,28 @@ export const LIVE_CALL_WRAP_UP_SECONDS = 45;
 export const LIVE_CALL_ATTEMPTS_PER_DAY = 30;
 export const LIVE_CALL_CONNECT_WINDOW_SECONDS = 60;
 
-export function getGeminiLiveCostMicros(seconds: number): number {
+export function getGeminiLiveCostMicros(
+  seconds: number,
+  purpose: LiveCallPurpose = "language",
+): number {
   return (
-    CALL_CHECKS_COST_MICROS +
+    CALL_CHECKS_COST_MICROS[purpose] +
     Math.ceil(
       seconds * GEMINI_SECOND_COST_MICROS + seconds ** 2 * GEMINI_SECOND_SQUARED_COST_MICROS,
     )
   );
 }
 
-export function getGptLiveCostMicros(seconds: number): number {
+export function getGptLiveCostMicros(
+  seconds: number,
+  purpose: LiveCallPurpose = "language",
+): number {
   return (
-    CALL_CHECKS_COST_MICROS +
+    CALL_CHECKS_COST_MICROS[purpose] +
     Math.ceil(
       (Math.max(GPT_LEAST_BILLED_SECONDS, seconds) * GPT_MINUTE_COST_MICROS) / SECONDS_PER_MINUTE,
     )
   );
-}
-
-export function getGptRealtimeCostMicros(seconds: number): number {
-  return Math.ceil((seconds * GPT_REALTIME_MINUTE_COST_MICROS) / SECONDS_PER_MINUTE);
 }
 
 /**

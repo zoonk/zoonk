@@ -1,5 +1,6 @@
 import { sleep } from "workflow";
 import { endLiveCallStep } from "./steps/end-live-call-step";
+import { watchLiveCallStep } from "./steps/watch-live-call-step";
 
 async function settleOnceReleased(connectionId: string, wait: "1m" | "5m"): Promise<void> {
   if (await endLiveCallStep({ connectionId })) {
@@ -10,14 +11,30 @@ async function settleOnceReleased(connectionId: string, wait: "1m" | "5m"): Prom
   await settleOnceReleased(connectionId, "5m");
 }
 
+type Call = { connectionId: string; deadlineAt: Date };
+
+/** False once the call is over before its deadline. */
+async function isOnUntilDeadline(call: Call, seenAt: Date | null = null): Promise<boolean> {
+  const watched = await watchLiveCallStep({ ...call, seenAt });
+
+  if (watched.isOver) {
+    return false;
+  }
+
+  await sleep(watched.nextCheckAt);
+  return watched.isDue || isOnUntilDeadline(call, watched.seenAt);
+}
+
 /**
- * The app hangs up on time; Google lets nobody else end a call an app holds. So this settles a call
- * whose app vanished, which Google holds for under a minute, and keeps counting one whose app never
- * hangs up: it stays open, and blocks the learner's next call, until Google says it's over.
+ * A call whose app vanished ends as soon as its provider says nobody is on it, and never waits for its
+ * deadline. The app hangs up on time; Google lets nobody else end a call an app holds. So this keeps
+ * counting one whose app never hangs up: it stays open, and blocks the learner's next call, until
+ * Google says it's over.
  */
-export async function liveCallDeadlineWorkflow(input: { connectionId: string; deadlineAt: Date }) {
+export async function liveCallDeadlineWorkflow(input: Call) {
   "use workflow";
 
-  await sleep(input.deadlineAt);
-  await settleOnceReleased(input.connectionId, "1m");
+  if (await isOnUntilDeadline(input)) {
+    await settleOnceReleased(input.connectionId, "1m");
+  }
 }

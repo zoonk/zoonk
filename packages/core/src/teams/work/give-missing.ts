@@ -152,7 +152,7 @@ async function planPeople(
   const proofs = await db.teamsProof.findMany({
     where: {
       OR: [
-        { personId: { in: people.map(({ id }) => id) }, workId: null },
+        { personId: { in: people.map(({ id }) => id) } },
         // One from before they left counts until its date.
         {
           OR: [{ validUntil: null }, { validUntil: { gte: today } }],
@@ -163,6 +163,8 @@ async function planPeople(
       trainingId: { not: null },
     },
   });
+
+  const endOf = new Map(proofs.map(({ validUntil, workId }) => [workId, validUntil]));
 
   const plans = people.map((person) => {
     const stay = isArriving
@@ -178,11 +180,16 @@ async function planPeople(
         joinedOn,
       })),
       id: person.id,
-      proofs: proofs.flatMap(({ doneOn, personId, trainingId, trainingVersion, validUntil }) =>
-        (nowOf.get(personId) ?? personId) === person.id && trainingId
-          ? [{ doneOn, trainingId, validUntil, version: trainingVersion ?? undefined }]
-          : [],
-      ),
+      proofs: proofs.flatMap((proof) => {
+        const { doneOn, personId, source, trainingId, trainingVersion, validUntil, workId } = proof;
+        const isEarlier = nowOf.get(personId) === person.id;
+        const isTheirs = isEarlier || (personId === person.id && !workId);
+        const isOurs = source === "here" || source === "inPerson";
+
+        return trainingId && isTheirs
+          ? [{ doneOn, isOurs, trainingId, validUntil, version: trainingVersion ?? undefined }]
+          : [];
+      }),
       since: latest(stay?.fromDay ?? today, person.firstDay ?? new Date(0)),
       stay: stay ? { fromDay: stay.fromDay, openedAt: stay.createdAt } : null,
       stays: person.stays,
@@ -194,6 +201,7 @@ async function planPeople(
         ...work,
         language: assignment.language,
         row: work.round === IN_A_MONTH.round ? toHeldRow(rows.get(work.assignmentId)) : null,
+        validUntil: endOf.get(work.id) ?? null,
       })),
     };
 

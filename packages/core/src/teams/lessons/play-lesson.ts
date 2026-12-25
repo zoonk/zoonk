@@ -21,7 +21,7 @@ import { countTime, getRound, holdPart, readPlace } from "./_utils/own-part";
 import { toJson } from "./_utils/to-json";
 import { type OpenedLesson, getGivenId, openGivenLesson } from "./given";
 import { type OwnRun, toOwnRun } from "./own-run";
-import { holdOpenedPart, pinLessons } from "./start-course";
+import { fixVersion, holdOpenedPart, isOnScreen, pinLessons } from "./start-course";
 
 const lessonAt = { lessonId: uuidSchema(), version: z.int().positive() };
 const inGiven = { givenId: uuidSchema(), ...lessonAt };
@@ -52,25 +52,39 @@ export const openLesson = defineOwnChange({
   run: async ({ loaded, now, ...asking }, { version, ...named }) => {
     const { db, tx } = asking;
     const { lesson } = await openForChange(asking, { ...named, version });
+    const { part } = lesson;
 
-    if (!loaded || (lesson.part && lesson.version !== version)) {
+    if (!loaded) {
       return notThere();
     }
 
-    if (!lesson.part) {
+    if (!part) {
       return { run: null };
     }
 
-    // Before its part, as a first answer does, or the two wait for each other.
+    const isTheirs =
+      part.lessonVersion === null
+        ? await fixVersion({ db, now, tx }, { lesson, version })
+        : isOnScreen({ part }, { lesson, version });
+
+    if (!isTheirs) {
+      return notThere();
+    }
+
+    // A version is always held before the part that shows it, or two requests at once wait for each other.
     await pinLessons(tx, { lessons: [{ id: lesson.id, version }], now });
-    const held = await holdPart(tx, { db, partId: lesson.part.id });
+    const held = await holdPart(tx, { db, partId: part.id });
 
     if (!held) {
       return { run: null };
     }
 
+    if (!isOnScreen(held, { lesson, version })) {
+      return notThere();
+    }
+
     if (!held.part.doneAt) {
-      await db.teamsOwnPart.updateMany({ data: { lastSeenAt: now }, where: { id: held.part.id } });
+      await db.teamsOwnPart.updateMany({ data: { lastSeenAt: now }, where: { id: part.id } });
     }
 
     return { run: await toOwnRun({ held, loaded }) };

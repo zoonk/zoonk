@@ -33,10 +33,11 @@ type InCompany = { company: string; training: SeenTraining };
 /** In the order it's settled: reading comes after what rewrites lessons. */
 function findLeft({ editions, left, questions, situation, state }: SeenTraining) {
   const isDraft = state === "draft";
-  const lessons = editions[0]?.lessons ?? [];
+  const { isCatalog = false, lessons = [] } = editions[0] ?? {};
 
   return {
-    isWriting: lessons.length === 0 || left.unwritten > 0 || left.isUnchecked,
+    // One of Zoonk's is given while its first lessons are written.
+    isWriting: lessons.length === 0 || (left.unwritten > 0 && !isCatalog) || left.isUnchecked,
     points: left.isUnchecked ? 0 : left.openPoints,
     practice: isDraft && situation && !(situation.isRead && situation.isTested) ? situation : null,
     questions: questions.filter(({ answer }) => answer === null),
@@ -185,11 +186,12 @@ export function FinishDraft({
   const refusals = useCourseRefusals();
   const { change, pending } = useChange();
   const [held, setHeld] = useState<{ goOn: () => void } | null>(null);
-  const { id: trainingId, lawGiving: law, state, title, today } = training;
+  const { editions, id: trainingId, lawGiving: law, state, title, today } = training;
   const { isWriting, points, practice, questions, unread } = findLeft(training);
   const isDraft = state === "draft";
   const isLeft = points > 0 || questions.length > 0 || practice !== null || unread.length > 0;
-  const what = { law, thing: { kind: "training" as const, trainingId }, title };
+  const minutes = editions[0]?.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
+  const what = { law, minutes, thing: { kind: "training" as const, trainingId }, title };
 
   const finish = (goOn: () => void) => {
     if (isLeft) {

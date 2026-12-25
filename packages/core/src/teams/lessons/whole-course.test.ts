@@ -1,0 +1,221 @@
+import { prisma } from "@zoonk/db";
+import { describe, expect, it } from "vitest";
+import { settleHold } from "../../brands/billing/holds";
+import { ask, get } from "../_test-utils/ask-teams";
+import { makeCatalogCourse, takeLesson } from "../_test-utils/catalog-course";
+import { startPaying } from "../_test-utils/paying-team";
+import { readHolds } from "../_test-utils/teams-courses";
+import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { give } from "../giving/give";
+import { seeMyCourses } from "../today/see-my-courses";
+import { takeLibraryCourse } from "../trainings/take-library-course";
+import { settleLibraryEditions } from "../writing/settle-editions";
+import { seeCourse } from "./see-course";
+import { askForLesson } from "./write-ahead";
+
+const CHAPTERS = [
+  ["Cells", "Sums"],
+  ["Averages", "Dates", "Names"],
+  ["Charts", "Tables", "Filters"],
+];
+
+const EVERY = CHAPTERS.flat().length;
+const FIRST = 5;
+
+async function wholeCourse() {
+  const world = await makeTeamsWorld({ isPaid: false });
+  await startPaying(world);
+  const course = await makeCatalogCourse(CHAPTERS);
+
+  const { trainingId, writing } = await get(world, {
+    capability: takeLibraryCourse,
+    sent: { courseId: course.courseId, title: "Excel" },
+  });
+
+  const giveTo = (...personas: Persona[]) =>
+    get(world, {
+      capability: give,
+      sent: {
+        by: null,
+        to: { kind: "some", personIds: personas.map((persona) => world.people[persona].id) },
+        what: { kind: "training", trainingId },
+        whoeverJoins: false,
+      },
+    });
+
+  const workOf = async (persona: Persona) => {
+    const works = await world.db.teamsWork.findMany({
+      where: { personId: world.people[persona].id, trainingId },
+    });
+
+    return works.map(({ id }) => id);
+  };
+
+  /** As the workflow does once a run ends. */
+  const finishWriting = async (lessonIds: readonly string[]) => {
+    await course.write(lessonIds);
+    const holds = await readHolds(world.organizationId);
+    await Promise.all(holds.map(({ id }) => settleHold(id)));
+    await settleLibraryEditions(lessonIds);
+  };
+
+  return { ...course, finishWriting, giveTo, trainingId, workOf, world, writing };
+}
+
+async function listAsked({ organizationId }: TeamsWorld): Promise<(string | null)[]> {
+  const holds = await readHolds(organizationId);
+  return holds.map(({ lessonId }) => lessonId);
+}
+
+describe("a whole course of Zoonk's, given at once", () => {
+  it("has only its first lessons written, and reaches people once those are there", async () => {
+    const { chapterIds, finishWriting, giveTo, lessonIds, trainingId, workOf, world, writing } =
+      await wholeCourse();
+
+    const edition = await world.db.teamsEdition.findFirstOrThrow({ where: { trainingId } });
+    const first = lessonIds.slice(0, FIRST);
+
+    expect(edition).toMatchObject({ chapterIds, readyAt: null });
+    expect(writing).toBe(FIRST);
+    expect(new Set(await listAsked(world))).toStrictEqual(new Set(first));
+
+    await expect(giveTo("nina")).resolves.toMatchObject({ people: 1 });
+    await expect(workOf("nina")).resolves.toStrictEqual([]);
+
+    await finishWriting(first.slice(1));
+
+    await expect(workOf("nina")).resolves.toStrictEqual([]);
+
+    await finishWriting(first);
+    const works = await workOf("nina");
+
+    expect(works).toHaveLength(1);
+
+    const told = await prisma.teamsMessage.count({
+      where: { kind: "given", organizationId: world.organizationId },
+    });
+
+    expect(told).toBe(1);
+
+    // A step that runs again gives nothing twice.
+    await settleLibraryEditions(first);
+
+    await expect(workOf("nina")).resolves.toStrictEqual(works);
+
+    const { chapters, lessons } = await get(world, {
+      as: "nina",
+      capability: seeCourse,
+      sent: { givenId: works[0] },
+    });
+
+    expect(chapters.map(({ id }) => id)).toStrictEqual(chapterIds);
+    expect(lessons.map(({ id }) => id)).toStrictEqual(lessonIds);
+    expect(lessons.filter(({ isWritten }) => isWritten)).toHaveLength(FIRST);
+  });
+
+  it("has the next lessons written as somebody gets there, once for everybody, whatever the limit says", async () => {
+    const { finishWriting, giveTo, lessonIds, workOf, world } = await wholeCourse();
+    await finishWriting(lessonIds.slice(0, FIRST));
+    await giveTo("nina", "priya");
+    await world.db.teamsCompany.updateMany({ data: { aiLimitMicros: 1n }, where: {} });
+
+    const [[nina = ""], [priya = ""]] = [await workOf("nina"), await workOf("priya")];
+    const [one = "", two = ""] = lessonIds;
+
+    const take = (persona: Persona, givenId: string, lessonId: string) =>
+      takeLesson(world, { givenId, lessonId, persona });
+
+    await Promise.all([take("nina", nina, one), take("priya", priya, one)]);
+
+    const asked = await listAsked(world);
+
+    expect(asked).toHaveLength(FIRST + 1);
+    expect(asked).toContain(lessonIds[FIRST]);
+
+    // It failed: its hold ended and nothing was written. Whoever goes on asks again.
+    const holds = await readHolds(world.organizationId);
+    await Promise.all(holds.map(({ id }) => settleHold(id)));
+
+    await prisma.lesson.update({
+      data: { contentStatus: "failed" },
+      where: { id: lessonIds[FIRST] },
+    });
+
+    await take("nina", nina, two);
+    const again = await listAsked(world);
+
+    expect(new Set(again.slice(FIRST + 1))).toStrictEqual(
+      new Set(lessonIds.slice(FIRST, FIRST + 2)),
+    );
+  });
+
+  it("is done with its last lesson, and keeps the version each was opened in", async () => {
+    const { finishWriting, giveTo, lessonIds, trainingId, workOf, world } = await wholeCourse();
+    await finishWriting(lessonIds.slice(0, FIRST));
+    await giveTo("nina");
+    const [givenId = ""] = await workOf("nina");
+    const last = lessonIds.at(-1) ?? "";
+
+    for (const lessonId of lessonIds.slice(0, FIRST)) {
+      // oxlint-disable-next-line no-await-in-loop -- One lesson after the other, as somebody takes them.
+      await takeLesson(world, { givenId, lessonId, persona: "nina" });
+    }
+
+    const readPart = () =>
+      world.db.teamsOwnPart.findFirstOrThrow({ where: { lessonId: last, trainingId } });
+
+    const readWork = () => world.db.teamsWork.findFirstOrThrow({ where: { id: givenId } });
+
+    await expect(readPart()).resolves.toMatchObject({ doneAt: null, lessonVersion: null });
+    await expect(readWork()).resolves.toMatchObject({ doneOn: null });
+    await expect(world.db.teamsOwnPart.count({ where: { trainingId } })).resolves.toBe(EVERY);
+
+    await finishWriting(lessonIds);
+
+    for (const lessonId of lessonIds.slice(FIRST)) {
+      // oxlint-disable-next-line no-await-in-loop -- One lesson after the other, as somebody takes them.
+      await takeLesson(world, { givenId, lessonId, persona: "nina" });
+    }
+
+    const work = await readWork();
+
+    await expect(readPart()).resolves.toMatchObject({ lessonVersion: 1 });
+    expect(work.doneOn).not.toBeNull();
+  });
+
+  it("writes a lesson for whoever opens it, and for nobody it wasn't given to", async () => {
+    const { finishWriting, giveTo, lessonIds, workOf, world } = await wholeCourse();
+    await finishWriting(lessonIds.slice(0, FIRST));
+    await giveTo("nina");
+    const [givenId = ""] = await workOf("nina");
+    const lessonId = lessonIds.at(-1);
+
+    const askAs = (persona: Persona) =>
+      ask(world, { as: persona, capability: askForLesson, sent: { givenId, lessonId } });
+
+    const setLimit = (aiLimitMicros: bigint | null) =>
+      world.db.teamsCompany.updateMany({ data: { aiLimitMicros }, where: {} });
+
+    await setLimit(1n);
+
+    // Far from where they are, it waits for room on the bill.
+    await expect(askAs("nina")).resolves.toMatchObject({ reason: "limitFull", status: "refused" });
+
+    await setLimit(null);
+
+    await expect(askAs("priya")).resolves.toMatchObject({ status: "notFound" });
+
+    const twice = await Promise.all([askAs("nina"), askAs("nina")]);
+
+    expect(twice).toStrictEqual([
+      { data: { isWritten: false }, status: "ready" },
+      { data: { isWritten: false }, status: "ready" },
+    ]);
+
+    const asked = await listAsked(world);
+    const { given } = await get(world, { as: "nina", capability: seeMyCourses });
+
+    expect(asked.filter((id) => id === lessonId)).toHaveLength(1);
+    expect(given.find((course) => course.givenId === givenId)).toMatchObject({ lessons: EVERY });
+  });
+});

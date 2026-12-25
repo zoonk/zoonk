@@ -13,9 +13,9 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
+import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { DownloadIcon, SparklesIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useMoney } from "./use-money";
@@ -23,7 +23,8 @@ import { useMoney } from "./use-money";
 export function MonthLines({ company, month }: { company: string; month: BillMonth }) {
   const t = useExtracted();
   const money = useMoney(month.currency);
-  const { ai, people, personCents } = month;
+  const { ai, closedDays, people, personCents } = month;
+  const without = useDays(closedDays);
 
   return (
     <ListGroup>
@@ -37,12 +38,19 @@ export function MonthLines({ company, month }: { company: string; month: BillMon
           </ListRowTitle>
           {personCents !== null && (
             <ListRowDescription>
-              {t({
-                description:
-                  "Under “148 people” on a company's bill. {price} is for one person for a month. Somebody who came or left in the middle of it pays for their days.",
-                message: "{price} each, by the day",
-                values: { price: money(personCents) },
-              })}
+              {without
+                ? t({
+                    description:
+                      "Under “148 people” on a company's bill. {price} is for one person for a month, and {days} are days its card had failed, which nobody pays for, such as Feb 7 – Feb 9.",
+                    message: "{price} each, by the day, except {days}",
+                    values: { days: without, price: money(personCents) },
+                  })
+                : t({
+                    description:
+                      "Under “148 people” on a company's bill. {price} is for one person for a month. Somebody who came or left in the middle of it pays for their days.",
+                    message: "{price} each, by the day",
+                    values: { price: money(personCents) },
+                  })}
             </ListRowDescription>
           )}
         </ListRowContent>
@@ -61,34 +69,69 @@ export function MonthLines({ company, month }: { company: string; month: BillMon
   );
 }
 
+function useDays(days: { firstDay: Date; lastDay: Date } | null): string | null {
+  const t = useExtracted();
+  const day = useFormatIsoDate();
+
+  return (
+    days &&
+    t({
+      description: "The first and last day of a company's month, on a list of its bills.",
+      message: "{from} – {to}",
+      values: { from: day(toIsoDay(days.firstDay)), to: day(toIsoDay(days.lastDay)) },
+    })
+  );
+}
+
 function PastBill({ month, page }: { month: BillMonth; page?: string }) {
   const t = useExtracted();
   const money = useMoney(month.currency);
-  const day = useFormatMomentDate();
+  const { ai, closedDays, fixedCents, people, totalCents } = month;
+  const hasParts = fixedCents > 0 && totalCents > fixedCents;
 
-  const name = t({
-    description: "The first and last day of a company's month, on a list of its bills.",
-    message: "{from} – {to}",
-    values: { from: day(month.startsAt), to: day(new Date(month.endsAt.getTime() - MS_PER_DAY)) },
-  });
+  const name = useDays(month) ?? "";
+  const without = useDays(closedDays);
 
   return (
     <ListRow className="items-center">
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
+        {without && (
+          <ListRowDescription>
+            {t({
+              description:
+                "On a list of past bills. {days} are days a company's card had failed, which nobody pays for, such as Feb 7 – Feb 9.",
+              message: "Except {days}",
+              values: { days: without },
+            })}
+          </ListRowDescription>
+        )}
+        {hasParts && (
+          <ListRowDescription>
+            {t({
+              description:
+                "On a list of past bills. {fixed} is the price that was agreed, and {price} is what AI added to it.",
+              message: "{fixed} agreed, {price} of AI",
+              values: { fixed: money(fixedCents), price: money(ai.owedCents) },
+            })}
+          </ListRowDescription>
+        )}
       </ListRowContent>
       <ListRowTrailing>
-        {t("{count, plural, one {# person} other {# people}}", { count: month.people.count })}
+        {t("{count, plural, one {# person} other {# people}}", { count: people.count })}
       </ListRowTrailing>
-      <ListRowTrailing className="hidden min-w-28 justify-end sm:flex">
-        {t({
-          description: "On a list of past bills. {price} is the part of the bill that was for AI.",
-          message: "{price} of AI",
-          values: { price: money(month.ai.cents) },
-        })}
-      </ListRowTrailing>
+      {fixedCents === 0 && (
+        <ListRowTrailing className="hidden min-w-28 justify-end sm:flex">
+          {t({
+            description:
+              "On a list of past bills. {price} is the part of the bill that was for AI.",
+            message: "{price} of AI",
+            values: { price: money(ai.owedCents) },
+          })}
+        </ListRowTrailing>
+      )}
       <ListRowTrailing className="text-foreground min-w-16 justify-end">
-        {money(month.totalCents)}
+        {money(totalCents)}
       </ListRowTrailing>
       {page ? (
         <a

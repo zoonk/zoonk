@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { actWhileDeciding } from "../_test-utils/act-while";
 import { get } from "../_test-utils/ask-teams";
+import { startPaying } from "../_test-utils/paying-team";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
 import { digestToken } from "../joining/tokens";
 import { pickLanguage } from "../people/pick-language";
@@ -242,6 +243,43 @@ describe("messages of a company", () => {
     await expect(takeMessage({ id: message?.id ?? "", now: WORKING })).resolves.toBeNull();
     await expect(readMessages(world)).resolves.toStrictEqual([]);
   });
+
+  // The guard on second connections sees only what a test sends, so each kind about money leaves here.
+  it.each([
+    { about: "ceilingReached", facts: { state: "reached" }, isPaid: true, kind: "ceiling" },
+    { about: "paymentFailed", facts: { what: "paymentFailed" }, isPaid: true, kind: "bill" },
+    { about: "maya", facts: { from: "Maya Torres" }, isPaid: false, kind: "askedToPay" },
+  ] as const)(
+    "reads what $kind says on the connection that sends it",
+    async ({ about, facts, isPaid, kind }) => {
+      const world = await makeTeamsWorld({ isPaid: false });
+      const { maya, victor } = world.people;
+
+      if (isPaid) {
+        const { id } = await startPaying(world);
+        await prisma.subscription.update({ data: { status: "past_due" }, where: { id } });
+
+        await prisma.brandPeriod.updateMany({
+          data: { pausedAt: new Date("2999-01-01"), settledMicros: 500_000_000n },
+          where: { organizationId: world.organizationId },
+        });
+      }
+
+      await prisma.$transaction((tx) =>
+        oweMessage(tx, {
+          about: kind === "askedToPay" ? maya.id : about,
+          kind,
+          personId: victor.id,
+        }),
+      );
+
+      const [message] = await readMessages(world);
+
+      await expect(
+        takeMessage({ id: message?.id ?? "", now: message?.notBefore ?? new Date() }),
+      ).resolves.toMatchObject({ facts, kind });
+    },
+  );
 
   it("still counts whoever has a leave ahead, and not whoever is on it", async () => {
     const world = await makeTeamsWorld();

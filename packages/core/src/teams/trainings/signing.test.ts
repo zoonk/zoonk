@@ -1,15 +1,19 @@
 import { prisma } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { listEveryProof, listSignedWords } from "../data/take-out";
 import { give } from "../giving/give";
+import { readInspectorFile } from "../proof/inspector";
+import { getCompanyDay } from "../required/_utils/today";
 import { seeWhatsLeft, signPolicy } from "../required/finish-mine";
 import { listProgress } from "../results/see-progress";
 import { seeToday } from "../today/see-today";
 import { seeTraining } from "./see-training";
 import { askToSign, setCoursePolicy } from "./signing";
 
+const NEW_YORK = { timeZone: "America/New_York" };
 const FIRST = "Badges stay on inside. Visitors sign in at the desk.";
 const SECOND = "Badges stay on inside. Visitors sign in on the tablet.";
 
@@ -151,6 +155,38 @@ describe("a document people read and sign", () => {
       proofs.map(({ textHashes }) => texts.find(({ hash }) => hash === textHashes[0])?.words),
     ).toStrictEqual([FIRST, SECOND]);
 
+    const file = await get(world, {
+      capability: readInspectorFile,
+      sent: { shown: { trainingIds: [trainingId] } },
+    });
+
+    const wordsOf = new Map(file.words.map(({ hash, words }) => [hash, words]));
+
+    const signed = file.trainings[0]?.records.map(({ signed: how, trainingVersion }) => [
+      trainingVersion,
+      wordsOf.get(how?.textHash ?? ""),
+    ]);
+
+    expect(new Map(signed as [number, string][])).toStrictEqual(
+      new Map([
+        [1, FIRST],
+        [2, SECOND],
+      ]),
+    );
+
+    const { proofs: taken } = await get(world, { capability: listEveryProof });
+
+    const numbered = await Promise.all(
+      taken
+        .filter((proof) => proof.personId === world.people.nina.id && proof.signedText)
+        .map(async ({ signedText }) => {
+          const sentAfter = { after: (signedText ?? 0) - 1 };
+          return get(world, { capability: listSignedWords, sent: sentAfter });
+        }),
+    );
+
+    expect(numbered.map(({ text }) => text?.words)).toStrictEqual([FIRST, SECOND]);
+
     const { people } = await get(world, {
       as: "leo",
       capability: listProgress,
@@ -158,9 +194,43 @@ describe("a document people read and sign", () => {
     });
 
     expect(people.find(({ id }) => id === world.people.nina.id)?.signed).toStrictEqual({
-      on: expect.any(Date) as Date,
-      version: texts.find(({ words }) => words === SECOND)?.createdAt,
+      on: getCompanyDay(NEW_YORK, new Date()),
+      version: getCompanyDay(
+        NEW_YORK,
+        texts.find(({ words }) => words === SECOND)?.createdAt ?? new Date(0),
+      ),
     });
+  });
+
+  it("is signed on the company's day, whatever day it is by then elsewhere", async () => {
+    vi.useFakeTimers({ now: new Date("2026-06-02T02:30:00Z"), toFake: ["Date"] });
+    onTestFinished(() => void vi.useRealTimers());
+
+    const { documentId } = await addDocument(FIRST);
+    const { trainingId } = await get(world, { capability: askToSign, sent: { documentId } });
+
+    await get(world, {
+      capability: give,
+      sent: {
+        by: null,
+        everyMonths: null,
+        to: { groupIds: [], kind: "some", personIds: [world.people.priya.id] },
+        what: { kind: "training", trainingId },
+        whoeverJoins: true,
+      },
+    });
+
+    const work = await findOpen("priya", trainingId);
+    await sign("priya", work?.id ?? "");
+
+    const { trainings } = await get(world, {
+      capability: readInspectorFile,
+      sent: { shown: { trainingIds: [trainingId] } },
+    });
+
+    expect(trainings[0]?.records).toMatchObject([
+      { doneOn: "2026-06-01", signed: { how: "tap", on: "2026-06-01" } },
+    ]);
   });
 
   it("is signed once by whoever hadn't yet signed its new words when they changed again", async () => {

@@ -1,6 +1,7 @@
 import { type TeamsWork } from "@zoonk/db";
-import { addDays, addMonths, daysBetween, earliest, latest } from "@zoonk/utils/calendar-day";
+import { addDays, daysBetween, earliest, latest } from "@zoonk/utils/calendar-day";
 import { type HeldRow, findMonthStart, findRowDay } from "../../path/_utils/month-start";
+import { findNextDay } from "./find-next-day";
 import { type Finish, finishesOf, isNews } from "./finishes";
 import { type PlannedAssignment, type PlannedPerson, type PlannedWork } from "./planned";
 
@@ -66,7 +67,7 @@ function firstDue({ datedOn, dueInDays, dueOn }: PlannedAssignment, from: Date):
 /** The next time comes from each person's own finish, and is there a month before its day. */
 function nextOffer({
   assignment,
-  finish: { doneOn, validUntil },
+  finish,
   from,
   today,
 }: {
@@ -75,13 +76,9 @@ function nextOffer({
   from: Date;
   today: Date;
 }): Offer | null {
-  if (assignment.everyMonths === null) {
-    return null;
-  }
+  const next = findNextDay({ ...finish, everyMonths: assignment.everyMonths });
 
-  const next = validUntil ?? addMonths(doneOn, assignment.everyMonths);
-
-  if (addDays(next, -ROUND_AHEAD_DAYS) > today) {
+  if (!next || addDays(next, -ROUND_AHEAD_DAYS) > today) {
     return null;
   }
 

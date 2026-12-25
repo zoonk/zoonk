@@ -93,11 +93,12 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   readDocumentAgain: { can: WRITE, input: ({ draft }) => ({ documentId: draft.addressId }) },
   retireTraining: { can: RUN, input: ({ draft }) => ({ trainingId: draft.lawTrainingId }) },
-  searchLibrary: { can: WRITE, input: () => ({ words: "excel formulas" }) },
+  // Words no course has: the public library is every file's, and says nothing of anybody.
+  searchLibrary: { can: WRITE, input: () => ({ words: "zzqxv" }) },
   seeCourseChanges: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   seeDocumentFile: { can: WRITE, input: ({ draft }) => ({ documentId: draft.fileId }) },
   seeDocumentPage: { can: WRITE, input: ({ draft }) => ({ documentId: draft.addressId }) },
-  seeLibraryChapter: {
+  seeLibraryCourse: {
     can: WRITE,
     input: ({ draft }) => ({ chapterId: draft.library.chapterIds[0] }),
   },

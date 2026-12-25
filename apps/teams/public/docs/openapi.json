@@ -2911,7 +2911,7 @@
     },
     "/companies/{company}/trainings/{trainingId}": {
       "get": {
-        "description": "One training: its courseId in each language, its lessons, its documents and what stands between it and a person's yes. How it goes is counted for the whole company or the teams this person leads, never by name.",
+        "description": "One training: its courseId in each language, its lessons, its documents and what stands between it and a person's yes. How it goes is counted for the whole company or the teams this person leads, never by name: peopleAt is where the person sees who finished. What one person answered or got wrong is only theirs to see: nobody at the company can, in Zoonk either. progress.done counts who has nothing left to do: a course that comes back opens again while the last time still counts, so list_required can say more are done.",
         "operationId": "get_training",
         "security": [
           {
@@ -2951,6 +2951,18 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "peopleAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The page with who finished, for the person to open. null: it isn't theirs to see"
+                    },
                     "progress": {
                       "anyOf": [
                         {
@@ -2962,13 +2974,21 @@
                             "done": {
                               "type": "integer",
                               "minimum": -9007199254740991,
-                              "maximum": 9007199254740991
+                              "maximum": 9007199254740991,
+                              "description": "People with nothing of it left to do. One that comes back opens again before the last time stops counting, so list_required can say more are covered"
                             },
                             "dueOn": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The first day anybody left was given, which can have passed"
                             },
                             "hard": {
                               "type": "array",
@@ -3121,7 +3141,8 @@
                             "notYet": {
                               "type": "integer",
                               "minimum": -9007199254740991,
-                              "maximum": 9007199254740991
+                              "maximum": 9007199254740991,
+                              "description": "People who haven't started what they have of it now"
                             },
                             "people": {
                               "type": "integer",
@@ -3143,7 +3164,9 @@
                               "type": "string"
                             },
                             "today": {
-                              "type": "string"
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                             },
                             "trainingId": {
                               "type": "string",
@@ -3223,6 +3246,27 @@
                           "items": {
                             "type": "object",
                             "properties": {
+                              "chapters": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "title": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "title"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
                               "courseId": {
                                 "type": "string",
                                 "format": "uuid",
@@ -3234,6 +3278,9 @@
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                               },
                               "isBehind": {
+                                "type": "boolean"
+                              },
+                              "isCatalog": {
                                 "type": "boolean"
                               },
                               "isGoing": {
@@ -3253,6 +3300,11 @@
                                 "items": {
                                   "type": "object",
                                   "properties": {
+                                    "chapterId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
                                     "id": {
                                       "type": "string",
                                       "format": "uuid",
@@ -3275,6 +3327,7 @@
                                     "writing": {
                                       "type": "string",
                                       "enum": [
+                                        "asTheyGo",
                                         "failed",
                                         "notStarted",
                                         "written",
@@ -3283,6 +3336,7 @@
                                     }
                                   },
                                   "required": [
+                                    "chapterId",
                                     "id",
                                     "isRead",
                                     "isUnsure",
@@ -3324,9 +3378,11 @@
                               }
                             },
                             "required": [
+                              "chapters",
                               "courseId",
                               "id",
                               "isBehind",
+                              "isCatalog",
                               "isGoing",
                               "isReady",
                               "isWhole",
@@ -3761,6 +3817,7 @@
                                 "writing": {
                                   "type": "string",
                                   "enum": [
+                                    "asTheyGo",
                                     "failed",
                                     "notStarted",
                                     "written",
@@ -3788,7 +3845,9 @@
                           "type": "string"
                         },
                         "today": {
-                          "type": "string"
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                         },
                         "version": {
                           "type": "integer",
@@ -3825,6 +3884,7 @@
                     }
                   },
                   "required": [
+                    "peopleAt",
                     "progress",
                     "training"
                   ],
@@ -4576,7 +4636,8 @@
                           "done": {
                             "type": "integer",
                             "minimum": 0,
-                            "maximum": 9007199254740991
+                            "maximum": 9007199254740991,
+                            "description": "People it still counts for today"
                           },
                           "everyMonths": {
                             "anyOf": [
@@ -4689,7 +4750,7 @@
     },
     "/companies/{company}/results": {
       "get": {
-        "description": "What each team knows and what's hard for it, by subject, and how many people learned something this month. Only for five people or more, so it says nothing of anybody.",
+        "description": "What each team knows and what's hard for it, by subject, and how many people learned something this month. Only for five people or more, so it says nothing of anybody. No rows means there's nothing to say yet, never that all is well.",
         "operationId": "get_results",
         "security": [
           {
@@ -4722,12 +4783,14 @@
                     "learned": {
                       "type": "integer",
                       "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "maximum": 9007199254740991,
+                      "description": "People who started or finished something in the last 30 days"
                     },
                     "minutes": {
                       "type": "integer",
                       "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "maximum": 9007199254740991,
+                      "description": "Planned, of what a law or the company's own date asked, done in the last 30 days"
                     },
                     "rows": {
                       "type": "array",
@@ -4767,7 +4830,8 @@
                           "trainingId"
                         ],
                         "additionalProperties": false
-                      }
+                      },
+                      "description": "Empty while there's nothing to say yet, which never means that all is well"
                     },
                     "teams": {
                       "type": "array",
@@ -4793,10 +4857,13 @@
                     "toGo": {
                       "type": "integer",
                       "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "maximum": 9007199254740991,
+                      "description": "People with a course left that a law asks for. No other course counts"
                     },
                     "today": {
-                      "type": "string"
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                     }
                   },
                   "required": [
@@ -4857,7 +4924,7 @@
     },
     "/companies/{company}/team-bill": {
       "get": {
-        "description": "What the company pays this month: its people and the AI it used. An owner changes the plan and the limit in Zoonk; no tool does.",
+        "description": "What the company pays this month: its people and the AI it used. people.count is who's there today, and people.cents counts each person's days, whoever left this month too, so it's rarely a round number of people. offerCents is what one person costs a new company today. An owner changes the plan and the limit in Zoonk; no tool does.",
         "operationId": "get_team_bill",
         "security": [
           {
@@ -4923,22 +4990,70 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "owedCents": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "description": "The part that isn't inside a contract's price"
                               }
                             },
                             "required": [
                               "cents",
-                              "kinds"
+                              "kinds",
+                              "owedCents"
                             ],
                             "additionalProperties": false
+                          },
+                          "closedDays": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "firstDay": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                  },
+                                  "lastDay": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                  }
+                                },
+                                "required": [
+                                  "firstDay",
+                                  "lastDay"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Days a card that failed closed the plan, which nobody pays for"
                           },
                           "currency": {
                             "type": "string"
                           },
-                          "endsAt": {
-                            "type": "string"
+                          "firstDay": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "fixedCents": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991,
+                            "description": "What a contract has for everybody, due in these days"
                           },
                           "id": {
                             "type": "string"
+                          },
+                          "lastDay": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                           },
                           "people": {
                             "type": "object",
@@ -4946,7 +5061,8 @@
                               "cents": {
                                 "type": "integer",
                                 "minimum": 0,
-                                "maximum": 9007199254740991
+                                "maximum": 9007199254740991,
+                                "description": "By the day, for everybody who was there, so whoever left is in it too"
                               },
                               "count": {
                                 "type": "integer",
@@ -4972,9 +5088,6 @@
                               }
                             ]
                           },
-                          "startsAt": {
-                            "type": "string"
-                          },
                           "totalCents": {
                             "type": "integer",
                             "minimum": 0,
@@ -4983,12 +5096,14 @@
                         },
                         "required": [
                           "ai",
+                          "closedDays",
                           "currency",
-                          "endsAt",
+                          "firstDay",
+                          "fixedCents",
                           "id",
+                          "lastDay",
                           "people",
                           "personCents",
-                          "startsAt",
                           "totalCents"
                         ],
                         "additionalProperties": false
@@ -5022,9 +5137,15 @@
                               ]
                             },
                             "until": {
-                              "type": [
-                                "string",
-                                "null"
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
                               ]
                             },
                             "usedCents": {
@@ -5086,22 +5207,70 @@
                                       "type": "null"
                                     }
                                   ]
+                                },
+                                "owedCents": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991,
+                                  "description": "The part that isn't inside a contract's price"
                                 }
                               },
                               "required": [
                                 "cents",
-                                "kinds"
+                                "kinds",
+                                "owedCents"
                               ],
                               "additionalProperties": false
+                            },
+                            "closedDays": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "firstDay": {
+                                      "type": "string",
+                                      "format": "date",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                    },
+                                    "lastDay": {
+                                      "type": "string",
+                                      "format": "date",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                    }
+                                  },
+                                  "required": [
+                                    "firstDay",
+                                    "lastDay"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Days a card that failed closed the plan, which nobody pays for"
                             },
                             "currency": {
                               "type": "string"
                             },
-                            "endsAt": {
-                              "type": "string"
+                            "firstDay": {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                            },
+                            "fixedCents": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "description": "What a contract has for everybody, due in these days"
                             },
                             "id": {
                               "type": "string"
+                            },
+                            "lastDay": {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                             },
                             "people": {
                               "type": "object",
@@ -5109,7 +5278,8 @@
                                 "cents": {
                                   "type": "integer",
                                   "minimum": 0,
-                                  "maximum": 9007199254740991
+                                  "maximum": 9007199254740991,
+                                  "description": "By the day, for everybody who was there, so whoever left is in it too"
                                 },
                                 "count": {
                                   "type": "integer",
@@ -5135,9 +5305,6 @@
                                 }
                               ]
                             },
-                            "startsAt": {
-                              "type": "string"
-                            },
                             "totalCents": {
                               "type": "integer",
                               "minimum": 0,
@@ -5146,12 +5313,14 @@
                           },
                           "required": [
                             "ai",
+                            "closedDays",
                             "currency",
-                            "endsAt",
+                            "firstDay",
+                            "fixedCents",
                             "id",
+                            "lastDay",
                             "people",
                             "personCents",
-                            "startsAt",
                             "totalCents"
                           ],
                           "additionalProperties": false
@@ -5189,11 +5358,34 @@
                         {
                           "type": "object",
                           "properties": {
+                            "contractOn": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The first day of the contract that comes after it"
+                            },
                             "endsAt": {
-                              "type": [
-                                "string",
-                                "null"
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
                               ]
+                            },
+                            "isPaused": {
+                              "type": "boolean",
+                              "description": "The card failed for a week, so nothing new starts until it's paid"
                             },
                             "isTheirsToKeep": {
                               "type": "boolean"
@@ -5202,17 +5394,39 @@
                               "type": "string",
                               "const": "card"
                             },
-                            "paidBy": {
-                              "type": [
-                                "string",
-                                "null"
+                            "monthEndsAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
                               ]
+                            },
+                            "paidBy": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "When it closes, or closed, unless the card is paid"
                             }
                           },
                           "required": [
+                            "contractOn",
                             "endsAt",
+                            "isPaused",
                             "isTheirsToKeep",
                             "kind",
+                            "monthEndsAt",
                             "paidBy"
                           ],
                           "additionalProperties": false
@@ -5233,10 +5447,17 @@
                               ]
                             },
                             "endsOn": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Null once it passed: it goes on until our team ends it"
                             },
                             "kind": {
                               "type": "string",
@@ -5334,7 +5555,7 @@
     },
     "/companies/{company}/requests": {
       "post": {
-        "description": "Asks to give a course, a conversation or something to do to whole teams, to add a conversation to practice, or to write to whoever still has something to do. With batchId, the lessons propose_changes stored are read on the same page and approved with one passkey. Nobody gets anything until a person approves at approveAt: always give them that link.",
+        "description": "Asks to give a course, a conversation or something to do to whole teams, to add a conversation to practice, or to remind whoever still has something to do, in words you write. With batchId, the lessons propose_changes stored are read on the same page and approved with one passkey, so this approveAt is the only link to give. Nobody gets anything until a person approves at approveAt: always give them that link.",
         "operationId": "ask_for_team",
         "security": [
           {
@@ -5616,7 +5837,7 @@
                     "additionalProperties": false
                   },
                   "message": {
-                    "description": "Goes to whoever in those teams still has it to do, in their working hours",
+                    "description": "A reminder about one course or conversation. Goes to whoever in those teams still has it to do, in their working hours, so you never need to know who that is",
                     "type": "object",
                     "properties": {
                       "about": {

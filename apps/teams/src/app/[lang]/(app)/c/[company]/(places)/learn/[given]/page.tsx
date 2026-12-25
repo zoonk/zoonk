@@ -2,10 +2,10 @@ import { CourseFacts } from "@/components/given/course-facts";
 import { CourseBar, GivenCourse } from "@/components/given/given-course";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getGivenCourse } from "@/lib/my-learning";
+import { missing } from "@/lib/ready-or-missing";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/learn/[given]">;
@@ -34,7 +34,7 @@ async function CourseTaken({ params }: Pick<Props, "params">) {
   const [t, { company, seen }] = await Promise.all([getExtracted(), readCourse({ params })]);
 
   if (seen.status !== "ready") {
-    notFound();
+    return missing();
   }
 
   return (

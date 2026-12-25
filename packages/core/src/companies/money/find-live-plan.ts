@@ -1,70 +1,78 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { MS_PER_WEEK } from "@zoonk/utils/date";
+import { PAUSES, isPausedAt } from "./card-pause";
 import { getContractMonth } from "./contract-month";
+import {
+  CONTRACT_RUN_FIELDS,
+  type ContractRun,
+  isRunningAt,
+  listContractRuns,
+} from "./contract-runs";
 
-export type LivePlan = { endsAt: Date; id: string; provider: "stripe" | "zoonk"; startsAt: Date };
+/** By card, `month` is the one Stripe is in. A contract's is counted by `getPlanMonth`. */
+export type LivePlan =
+  | { id: string; month: { endsAt: Date; startsAt: Date }; provider: "stripe" }
+  | { id: string; provider: "zoonk"; startsAt: Date };
 
-type Asked = { now: Date; organizationId: string; planName: string };
+type Plans = Pick<TransactionClient, "subscription">;
+type Company = { organizationId: string; planName: string };
+type Asked = Company & { now: Date };
 
-/** Of two paid by card at once, the first is the one that stays. */
+/** One that failed goes on until `pauseCard` closes it. Of two at once, the first is the one that stays. */
 async function findCardPlan(
-  db: Pick<TransactionClient, "subscription">,
+  db: Plans,
   { now, organizationId, planName }: Asked,
 ): Promise<LivePlan | null> {
-  const plan = await db.subscription.findFirst({
+  const plans = await db.subscription.findMany({
     orderBy: { id: "asc" },
-    select: { id: true, periodEnd: true, periodStart: true },
+    select: { brandPeriods: PAUSES, id: true, periodEnd: true, periodStart: true },
     where: {
-      OR: [
-        { status: { in: ["active", "trialing"] } },
-        // A failed renewal keeps its plan for a week from the start of the unpaid month.
-        {
-          periodStart: { gt: new Date(now.getTime() - MS_PER_WEEK), lte: now },
-          status: "past_due",
-        },
-      ],
       endedAt: null,
       plan: planName,
       provider: "stripe",
       referenceId: organizationId,
+      status: { in: ["active", "past_due", "trialing", "unpaid"] },
     },
   });
+
+  const plan = plans.find(
+    ({ brandPeriods }) => !brandPeriods.some((month) => isPausedAt(month, now)),
+  );
 
   return plan?.periodStart && plan.periodEnd
-    ? { endsAt: plan.periodEnd, id: plan.id, provider: "stripe", startsAt: plan.periodStart }
+    ? {
+        id: plan.id,
+        month: { endsAt: plan.periodEnd, startsAt: plan.periodStart },
+        provider: "stripe",
+      }
     : null;
 }
 
-/**
- * A contract goes on after its last day until our team ends it, which writes `canceledAt`, or until another one
- * starts in its place.
- */
-async function findContractPlan(
-  db: Pick<TransactionClient, "subscription">,
-  { now, organizationId, planName }: Asked,
-): Promise<LivePlan | null> {
-  const plan = await db.subscription.findFirst({
-    orderBy: { periodStart: "desc" },
-    select: { id: true, periodStart: true },
-    where: {
-      OR: [{ canceledAt: null }, { periodEnd: { gt: now } }],
-      endedAt: null,
-      periodStart: { lte: now },
-      plan: planName,
-      provider: "zoonk",
-      referenceId: organizationId,
-    },
+export async function readContractRuns(
+  db: Plans,
+  { organizationId, planName }: Company,
+): Promise<ContractRun[]> {
+  const contracts = await db.subscription.findMany({
+    select: CONTRACT_RUN_FIELDS,
+    where: { plan: planName, provider: "zoonk", referenceId: organizationId },
   });
 
-  return plan?.periodStart
-    ? { ...getContractMonth({ now, startsAt: plan.periodStart }), id: plan.id, provider: "zoonk" }
-    : null;
+  return listContractRuns(contracts);
 }
 
-export async function findLivePlan(
-  db: Pick<TransactionClient, "subscription">,
-  asked: Asked,
-): Promise<LivePlan | null> {
-  return (await findContractPlan(db, asked)) ?? (await findCardPlan(db, asked));
+/** A contract comes before a card, which it ends. */
+export async function findLivePlan(db: Plans, asked: Asked): Promise<LivePlan | null> {
+  const runs = await readContractRuns(db, asked);
+  const run = runs.find((one) => isRunningAt(one, asked.now));
+
+  return run ? { id: run.id, provider: "zoonk", startsAt: run.startsAt } : findCardPlan(db, asked);
+}
+
+export function getPlanMonth(
+  plan: LivePlan,
+  { now, timeZone }: { now: Date; timeZone: string },
+): { endsAt: Date; startsAt: Date } {
+  return plan.provider === "stripe"
+    ? plan.month
+    : getContractMonth({ now, startsAt: plan.startsAt, timeZone });
 }

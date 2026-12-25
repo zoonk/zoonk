@@ -1,4 +1,5 @@
 import { checkTriedAnswerAction } from "@/components/try/try-actions";
+import { missing } from "@/lib/ready-or-missing";
 import { getReadyLawPath } from "@/lib/required-paths";
 import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
 import { openTriedLesson } from "@zoonk/core/teams/try/try-lesson";
@@ -7,7 +8,6 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/required/law/[card]/lessons/[place]">;
@@ -28,7 +28,7 @@ async function Lesson({ params }: Pick<Props, "params">) {
       check={checkTriedAnswerAction}
       exitHref={getReadyLawPath(company, card)}
       isHelp
-      preview={preview ?? notFound()}
+      preview={preview ?? (await missing())}
     />
   );
 }

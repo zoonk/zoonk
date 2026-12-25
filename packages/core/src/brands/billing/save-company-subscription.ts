@@ -5,8 +5,9 @@ import { isUnpaid, toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { openLateMonth, pauseCard, resumeCard } from "../../companies/money/card-pause";
 import { findLivePlan } from "../../companies/money/find-live-plan";
-import { claimPlanDays } from "../../contracts/claim-plan-days";
+import { lockPlanDays } from "../../contracts/claim-plan-days";
 import { getTeamsTag } from "../../teams/access/run-teams-capability";
 import { fixTeamsCurrency } from "../../teams/money/_utils/teams-bill-settings";
 import { PERSON_CENTS_KEY } from "../../teams/money/_utils/teams-plan";
@@ -106,23 +107,16 @@ function readPersonCents({ metadata }: Stripe.Subscription): number | undefined 
   return cents === undefined ? undefined : Number(cents);
 }
 
-/** Whether our team already agreed on these days, which leaves no room for a card. */
+/**
+ * Whether a contract runs now, which leaves no room for a card. One that's still to start does: the card pays
+ * until that day.
+ */
 async function isUnderContract(
   tx: TransactionClient,
-  { organizationId, startsAt, terms }: { organizationId: string; startsAt: Date; terms: BillTerms },
+  { organizationId, terms }: { organizationId: string; terms: BillTerms },
 ): Promise<boolean> {
-  const held = await claimPlanDays({
-    asked: { coveredIds: [], endsAt: null, referenceId: organizationId, startsAt },
-    family: { headId: organizationId, memberIds: [organizationId] },
-    product: terms.product,
-    tx,
-  });
+  await lockPlanDays(tx, { headId: organizationId, product: terms.product });
 
-  if (held.some((plan) => plan.provider === "zoonk")) {
-    return true;
-  }
-
-  // Past its last day a contract still counts, until our team ends it.
   const live = await findLivePlan(tx, {
     now: new Date(),
     organizationId,
@@ -151,7 +145,7 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
     where: { provider: "stripe", stripeSubscriptionId: subscription.id },
   });
 
-  if (!saved && (await isUnderContract(tx, { organizationId, startsAt: row.periodStart, terms }))) {
+  if (!saved && (await isUnderContract(tx, { organizationId, terms }))) {
     return row.endedAt ? ("alreadyEnded" as const) : ("underContract" as const);
   }
 
@@ -159,7 +153,7 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
     await fixTeamsCurrency(tx, { currency: subscription.currency, organizationId });
   }
 
-  await (saved
+  const { id: subscriptionId } = await (saved
     ? tx.subscription.update({ data: row, where: { id: saved.id } })
     : tx.subscription.create({
         data: {
@@ -172,13 +166,29 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
         },
       }));
 
+  const now = new Date();
+  const unpaid = isUnpaid(subscription);
+  const isTeams = terms.product === "teams";
+  const card = { now, startsAt: row.periodStart, status: row.status, subscriptionId };
+  const isPaid = row.status === "active" || row.status === "trialing";
+  const hasReopened = isTeams && isPaid && (await resumeCard(tx, card));
+
   const period = await openPeriod(tx, {
-    now: new Date(),
+    // It had the plan as the month began, however late we hear that it failed.
+    now: isTeams && unpaid ? row.periodStart : now,
     organizationId,
     personCents: readPersonCents(subscription),
   });
 
-  if (period && isUnpaid(subscription)) {
+  if (hasReopened) {
+    await openLateMonth(tx, card);
+  }
+
+  if (isTeams && unpaid) {
+    await pauseCard(tx, card);
+  }
+
+  if (period && unpaid) {
     await tx.brandBillNotice.createMany({
       data: [{ kind: "paymentFailed", periodId: period.id }],
       skipDuplicates: true,
@@ -187,8 +197,7 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
 
   return {
     // An unpaid plan stops counting a week later with no event to say so, so each hourly look counts.
-    changed:
-      !saved || saved.status !== row.status || row.endedAt !== null || isUnpaid(subscription),
+    changed: !saved || saved.status !== row.status || row.endedAt !== null || unpaid,
     organizationId,
     subscription,
   };

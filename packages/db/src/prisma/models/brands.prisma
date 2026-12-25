@@ -402,6 +402,11 @@ model BrandPeriod {
   /// The price of a person that month, in its currency's cents: copied as it opens from what was agreed at
   /// checkout or in the contract. Null where people aren't what's paid for.
   personCents    Int?              @map("person_cents")
+  /// When a card that failed closed the plan, a week after the month it didn't pay began. Written as it fails,
+  /// so it can be still to come, and gone when it's paid in time.
+  pausedAt       DateTime?         @map("paused_at")
+  /// When it was paid and the plan opened again. The days between the two are charged to nobody.
+  resumedAt      DateTime?         @map("resumed_at")
   /// When nothing more could be added to it.
   closedAt       DateTime?         @map("closed_at")
   /// When its invoice matched it and was sent, or it turned out to owe nothing.

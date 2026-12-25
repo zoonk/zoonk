@@ -1,6 +1,6 @@
 import "server-only";
 import { type TeamsOwnPart, type TeamsProof, type TransactionClient } from "@zoonk/db";
-import { addMonths } from "@zoonk/utils/calendar-day";
+import { MONTHS_PER_YEAR, addMonths } from "@zoonk/utils/calendar-day";
 import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
 import { type RequirementFacts, mayHoldFor, pickClause } from "../../../requirements/applies-to";
 import { type LawCard } from "../../../requirements/requirement-contract";
@@ -8,8 +8,6 @@ import { type SystemDb, systemDb } from "../../access/system-db";
 import { keepText } from "../texts";
 import { signatureSchema } from "../work-facts";
 import { countSeconds, leastSeconds } from "./list-needs";
-
-const MONTHS_PER_YEAR = 12;
 
 type Finished = NonNullable<Awaited<ReturnType<typeof readFinished>>>;
 

@@ -29,7 +29,7 @@ async function AiCost({ params }: Pick<Props, "params">) {
 
   return (
     <div className="flex flex-col gap-8">
-      <MonthTotal cents={ai.aiCents} currency={ai.currency} startsAt={ai.monthStartsAt} />
+      <MonthTotal cents={ai.aiCents} currency={ai.currency} startsOn={ai.monthStartsOn} />
       {ai.ceiling && <AiCeiling ceiling={ai.ceiling} />}
       <AiLines ai={ai} company={company} isOwner={role === "owns"} />
       <OwnAiSettings ai={ownAi} company={company} />

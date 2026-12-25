@@ -1,87 +1,32 @@
 import "server-only";
-import { type BrandPeriod, type Subscription, type TransactionClient } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
-import { toMicros } from "../../../brands/billing/_utils/bill-amounts";
+import { type BrandPeriod, type TransactionClient } from "@zoonk/db";
+import { MICROS_PER_CENT } from "../../../brands/billing/_utils/bill-amounts";
 import { countPersonDays, toPeopleCents } from "./people-days";
-import { type MonthStay, listStays, pickMonthStays } from "./teams-bill-settings";
-import { TEAMS_PLAN } from "./teams-plan";
-
-type Plan = Pick<Subscription, "canceledAt" | "endedAt" | "periodEnd" | "provider">;
-
-export const PLAN_END = {
-  canceledAt: true,
-  endedAt: true,
-  periodEnd: true,
-  provider: true,
-} as const satisfies Record<keyof Plan, true>;
-
-function getEnd({ canceledAt, endedAt, periodEnd, provider }: Plan): Date | undefined {
-  if (provider === "stripe") {
-    return endedAt ?? undefined;
-  }
-
-  // A contract stops at the first moment after its last day.
-  return canceledAt && periodEnd ? new Date(periodEnd.getTime() - MS_PER_DAY) : undefined;
-}
+import { getChargedDays, listCompanyPlans } from "./plan-days";
+import { type MonthStay, listStays, listTeamsBillSettings } from "./teams-bill-settings";
 
 export function toMonthPeople({
-  period,
-  plan,
+  days: { charged, closed, month },
+  period: { organizationId, personCents },
   stays,
 }: {
+  days: ReturnType<typeof getChargedDays>;
   period: BrandPeriod;
-  plan: Plan;
   stays: readonly MonthStay[];
-}): { cents: number; personDays: number } {
-  const { personCents } = period;
-
+}): number {
   if (personCents === null) {
-    return { cents: 0, personDays: 0 };
+    return 0;
   }
 
   const personDays = countPersonDays({
-    month: period,
-    stays: stays.map(({ fromDay, toDay }) => ({ from: fromDay, to: toDay })),
-    until: getEnd(plan),
+    closed,
+    days: charged,
+    stays: stays
+      .filter((stay) => stay.organizationId === organizationId)
+      .map(({ fromDay, toDay }) => ({ from: fromDay, to: toDay })),
   });
 
-  return { cents: toPeopleCents({ month: period, personCents, personDays }), personDays };
-}
-
-/** A card's plan stops the moment a contract starts, whose first day is that one: it's on the contract alone. */
-async function readPlan(tx: TransactionClient, period: BrandPeriod): Promise<Plan> {
-  const plan = await tx.subscription.findUniqueOrThrow({
-    select: PLAN_END,
-    where: { id: period.subscriptionId },
-  });
-
-  const { endedAt, provider } = plan;
-
-  const contract =
-    provider === "stripe" && endedAt
-      ? await tx.subscription.findFirst({
-          select: { periodStart: true },
-          where: {
-            OR: [{ periodEnd: null }, { periodEnd: { gt: endedAt } }],
-            periodStart: { gt: period.startsAt, lte: endedAt },
-            plan: TEAMS_PLAN.name,
-            provider: "zoonk",
-            referenceId: period.organizationId,
-          },
-        })
-      : null;
-
-  return contract?.periodStart
-    ? { ...plan, endedAt: new Date(contract.periodStart.getTime() - MS_PER_DAY) }
-    : plan;
-}
-
-async function countMonthPeople(
-  tx: TransactionClient,
-  { period }: { period: BrandPeriod },
-): Promise<{ cents: number; personDays: number }> {
-  const [stays, plan] = await Promise.all([listStays(tx, [period]), readPlan(tx, period)]);
-  return toMonthPeople({ period, plan, stays: pickMonthStays(stays, period) });
+  return toPeopleCents({ month, personCents, personDays });
 }
 
 /**
@@ -89,13 +34,30 @@ async function countMonthPeople(
  * toward the limit, which is of AI alone.
  */
 export async function chargePeople(tx: TransactionClient, period: BrandPeriod): Promise<void> {
-  const { cents } = await countMonthPeople(tx, { period });
+  if (period.personCents === null) {
+    return;
+  }
+
+  const [stays, plans, [company]] = await Promise.all([
+    listStays(tx, [period]),
+    listCompanyPlans(tx, [period.organizationId]),
+    listTeamsBillSettings(tx, [period.organizationId]),
+  ]);
+
+  const days = getChargedDays({
+    now: new Date(),
+    period,
+    plans,
+    timeZone: company?.timeZone ?? "UTC",
+  });
+
+  const cents = toMonthPeople({ days, period, stays });
 
   if (cents > 0) {
     await tx.brandCharge.createMany({
       data: [
         {
-          amountMicros: toMicros(cents),
+          amountMicros: BigInt(cents) * BigInt(MICROS_PER_CENT),
           kind: "people",
           occurredAt: period.endsAt,
           organizationId: period.organizationId,

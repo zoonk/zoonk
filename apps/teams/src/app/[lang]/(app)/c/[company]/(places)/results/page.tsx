@@ -4,12 +4,12 @@ import { Results, isEmpty } from "@/components/results/results";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getResults } from "@/lib/lead-reads";
 import { getMyPlace } from "@/lib/my-company";
+import { missing } from "@/lib/ready-or-missing";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/results">;
@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 async function readSeen(params: Props["params"]) {
   const { address } = await getMyPlace({ params, place: "results" });
   const seen = await getResults(address);
-  return { address, seen: seen.status === "ready" ? seen.data : notFound() };
+  return { address, seen: seen.status === "ready" ? seen.data : await missing() };
 }
 
 async function SeenResults({ params }: Pick<Props, "params">) {

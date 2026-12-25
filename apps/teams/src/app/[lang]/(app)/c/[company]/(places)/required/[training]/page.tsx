@@ -3,6 +3,7 @@ import { RequirementMenu } from "@/components/required/requirement-menu";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { runsCompany } from "@/lib/places";
+import { missing } from "@/lib/ready-or-missing";
 import { getRequiredPath } from "@/lib/required-paths";
 import { getRequirement } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
@@ -14,7 +15,6 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { DownloadIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/required/[training]">;
@@ -28,7 +28,7 @@ async function Requirement({ params }: Pick<Props, "params">) {
   const [t, mine, { training }] = await Promise.all([getExtracted(), getMyCompany(params), params]);
 
   if (!mine) {
-    notFound();
+    return missing();
   }
 
   const { address, role } = mine;

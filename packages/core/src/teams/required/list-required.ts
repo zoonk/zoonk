@@ -17,7 +17,7 @@ const rowSchema = z.object({
   all: z.int().nonnegative(),
   cardId: z.string().nullable(),
   changesOn: daySchema.nullable(),
-  done: z.int().nonnegative(),
+  done: z.int().nonnegative().describe("People it still counts for today"),
   everyMonths: z.int().nullable(),
   id: uuidSchema(),
   isCompanysChoice: z.boolean(),

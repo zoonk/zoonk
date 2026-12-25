@@ -1,14 +1,12 @@
-import { getLessonEditPath, getPointsPath } from "@/lib/training-paths";
+import { getPointsPath } from "@/lib/training-paths";
 import { type seeTraining } from "@zoonk/core/teams/trainings/see-training";
 import {
   ListGroup,
   ListRow,
   ListRowContent,
   ListRowIcon,
-  ListRowLeading,
   ListRowLink,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Surface } from "@zoonk/learn/_components/surface";
@@ -17,11 +15,11 @@ import { Spinner } from "@zoonk/ui/components/spinner";
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
-import { PartMark } from "./course-part";
 import { CoursePractice, type Situations } from "./course-practice";
 import { CourseQuestion } from "./course-question";
 import { CourseSigning, DocumentToSign, type SignableDocument } from "./course-signing";
 import { CourseTest } from "./course-test";
+import { DraftLessons } from "./draft-lessons";
 import { isOnItsWay } from "./is-on-its-way";
 import { NotChecked, waitsForCheck } from "./not-checked";
 import { OpenPointsWords } from "./open-points-words";
@@ -30,59 +28,6 @@ import { type WritingCost } from "./writing-price";
 
 export type SeenTraining = z.output<typeof seeTraining.output>;
 export type SeenEdition = SeenTraining["editions"][number];
-
-/**
- * Nobody can say yes to a lesson they didn't read, so until then each shows whether somebody did.
- */
-export function DraftLessons({
-  company,
-  edition: { isReady, lessons },
-  end,
-  start,
-  testId,
-  trainingId,
-}: {
-  company: string;
-  edition: SeenEdition;
-  end?: React.ReactNode;
-  start?: React.ReactNode;
-  /** Its test, whose own row is in `end`. */
-  testId?: string;
-  trainingId: string;
-}) {
-  const t = useExtracted();
-  const taught = lessons.filter(({ id }) => id !== testId);
-
-  return (
-    <ListGroup as="ol">
-      {start}
-      {taught.map((lesson, index) => (
-        <li key={lesson.id}>
-          <ListRowLink href={getLessonEditPath({ company, lessonId: lesson.id, trainingId })}>
-            <ListRowLeading>
-              {/* Whether somebody read it counts until the yes. After that a check would say people finished it. */}
-              <PartMark
-                isRead={lesson.isRead && (lesson.isUnsure || !isReady)}
-                isUnsure={lesson.isUnsure}
-                writing={lesson.writing}
-              >
-                <span className="text-muted-foreground font-mono text-xs">{index + 1}</span>
-              </PartMark>
-            </ListRowLeading>
-            <ListRowContent>
-              <ListRowTitle>{lesson.title}</ListRowTitle>
-            </ListRowContent>
-            <ListRowTrailing>
-              {lesson.writing === "written" &&
-                t("{minutes} min", { minutes: String(lesson.minutes) })}
-            </ListRowTrailing>
-          </ListRowLink>
-        </li>
-      ))}
-      {end}
-    </ListGroup>
-  );
-}
 
 function Naming({ hasDocuments }: { hasDocuments: boolean }) {
   const t = useExtracted();

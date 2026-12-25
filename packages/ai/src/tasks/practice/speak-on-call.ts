@@ -47,7 +47,7 @@ function toNote(mood: PracticeMoodName, text: string): string {
 export function getOpeningNote({ mood, words }: { mood: PracticeMoodName; words: string }): string {
   return toNote(
     mood,
-    `The call has just started and nobody spoke yet. Say exactly this, and nothing else: ${JSON.stringify(words)}`,
+    `The call has just started. Say exactly this now, then pause and listen: <say>${words}</say>`,
   );
 }
 
@@ -62,11 +62,12 @@ export function getMoodNote(mood: PracticeMoodName): string {
   return toNote(mood, "They're about to speak. Nothing is decided yet.");
 }
 
+/**
+ * Her mood and her words in one message. Measured (24 Dec 2026): all 25 said word for word, and one of 6 never
+ * said when a note that nothing is decided came right behind.
+ */
 export function getDoorNote({ mood, words }: { mood: PracticeMoodName; words: string }): string {
-  return toNote(
-    mood,
-    `Go on from your last words in the same breath. Say exactly this, every word of it to the end, however long, and nothing else: ${JSON.stringify(words)}`,
-  );
+  return `You have decided now. Your mood is ${MOODS[mood]} Read the following exactly, to the last word, without an introduction or explanation: <say>${words}</say> If the caller starts to speak while you are saying it, stop at once, in the middle of a word, and listen.`;
 }
 
 export const TYPED_REPLY_NOTE =

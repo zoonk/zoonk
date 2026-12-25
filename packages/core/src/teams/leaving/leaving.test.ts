@@ -1,3 +1,4 @@
+import { type TeamsProof } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listMyShown, takePracticeBack } from "../../practice/show-practice";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -7,11 +8,13 @@ import { approvePeople, listWaitingPeople } from "../joining/answer-people";
 import { joinWithLink } from "../joining/ask-to-join";
 import { makeJoinLink } from "../joining/join-links";
 import { takeOutPerson } from "../people/take-out";
+import { correctProof } from "../proof/correct-proof";
+import { undoPastTraining } from "../proof/past-training";
 import { readCertificate } from "../proof/read-certificate";
 import { seeMyCertificates } from "../proof/sent-certificates";
 import { excusePerson } from "../required/excuse";
 import { readRequired } from "../required/read-required";
-import { addSignedSheet } from "../required/record-taught";
+import { addSignedSheet, recordTaught } from "../required/record-taught";
 import { seePerson } from "../results/see-person";
 import { closeLastDays } from "../today/company-day";
 import { seeToday } from "../today/see-today";
@@ -23,12 +26,17 @@ const LAST_DAY = "2026-06-12";
 const ON_THE_DAY = new Date("2026-06-12T12:00:00Z");
 const THE_DAY_AFTER = new Date("2026-06-13T12:00:00Z");
 
-function giveCertificate(world: TeamsWorld, title: string, attrs: { keepUntil?: Date } = {}) {
+function giveCertificate(
+  world: TeamsWorld,
+  title: string,
+  attrs: Partial<
+    Pick<TeamsProof, "doneOn" | "importId" | "keepUntil" | "source" | "taughtOn" | "validUntil">
+  > = {},
+) {
   const { db, people, refunds } = world;
 
   return db.teamsProof.create({
     data: {
-      ...attrs,
       code: crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase(),
       doneOn: new Date("2026-05-20"),
       personId: people.nina.id,
@@ -36,6 +44,7 @@ function giveCertificate(world: TeamsWorld, title: string, attrs: { keepUntil?: 
       source: "here",
       title,
       trainingId: refunds.trainingId,
+      ...attrs,
     },
   });
 }
@@ -137,6 +146,60 @@ describe("somebody who leaves", () => {
     expect(open.map(({ title }) => title)).not.toContain("Refunds after 30 days");
     expect(missing.map(({ name }) => name)).not.toContain("Nina Park");
     expect(back.certificates).toMatchObject([{ code }]);
+  });
+
+  it("has their earlier classes corrected, sent again and taken back for who they are now", async () => {
+    const world = await makeTeamsWorld();
+    const { db, people, refunds } = world;
+    const { trainingId } = refunds;
+    const [taughtOn, listId] = [new Date("2026-05-20"), world.pastListId];
+
+    // Nina left with a class and a record from before, and Priya's row is who Nina is now.
+    await Promise.all([
+      db.teamsWork.deleteMany({ where: { personId: { in: [people.nina.id, people.priya.id] } } }),
+      db.teamsPerson.updateMany({ data: { userId: null }, where: { id: people.nina.id } }),
+    ]);
+
+    await db.teamsPerson.updateMany({
+      data: { leftOn: new Date("2026-05-25"), userId: people.priya.userId },
+      where: { id: people.nina.id },
+    });
+
+    const taught = await giveCertificate(world, "Refunds", {
+      doneOn: taughtOn,
+      source: "inPerson",
+      taughtOn,
+      validUntil: new Date("2027-05-20"),
+    });
+
+    const readOpen = async () => {
+      const where = { doneOn: null, personId: people.priya.id, trainingId };
+      const works = await db.teamsWork.findMany({ where });
+      return works.map(({ dueOn }) => dueOn);
+    };
+
+    const room = { at: "Albany", by: "Sam Okafor", personIds: [people.priya.id], trainingId };
+
+    // The same class, sent again.
+    await get(world, { capability: recordTaught, sent: { ...room, day: "2026-05-20" } });
+
+    await expect(db.teamsProof.count({ where: { personId: people.priya.id } })).resolves.toBe(0);
+    await expect(readOpen()).resolves.toStrictEqual([]);
+
+    // It was a year before, so it ended a year before too.
+    await get(world, {
+      capability: correctProof,
+      sent: { changes: { taughtOn: "2025-05-20" }, proofId: taught.id, why: "The wrong year" },
+    });
+
+    await expect(readOpen()).resolves.toHaveLength(1);
+
+    await db.teamsWork.deleteMany({ where: { personId: people.priya.id } });
+    await giveCertificate(world, "Refunds", { importId: listId, source: "beforeZoonk" });
+
+    await get(world, { capability: undoPastTraining, sent: { listId } });
+
+    await expect(readOpen()).resolves.toHaveLength(1);
   });
 
   it("signs nothing for the row they had before, now that they lead that team", async () => {

@@ -26,6 +26,29 @@ export async function findLanguagesOnTheirWay(
       });
 }
 
+/**
+ * Given while its first lessons are written, which only one of Zoonk's courses can be. Whatever somebody reads, there's
+ * nothing to begin yet, so they get it once it's there.
+ */
+export async function findNotReadyYet(
+  db: Pick<CompanyDb, "teamsEdition">,
+  trainingIds: readonly string[],
+): Promise<Set<string>> {
+  const waiting =
+    trainingIds.length === 0
+      ? []
+      : await db.teamsEdition.findMany({
+          select: { trainingId: true },
+          where: {
+            readyAt: null,
+            training: { editions: { none: { readyAt: { not: null } } }, state: "ready" },
+            trainingId: { in: [...trainingIds] },
+          },
+        });
+
+  return new Set(waiting.map(({ trainingId }) => trainingId));
+}
+
 export async function hasLateLanguage(
   db: Pick<CompanyDb, "teamsEdition">,
   now: Date,

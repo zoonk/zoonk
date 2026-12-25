@@ -2,12 +2,12 @@ import "server-only";
 import { getBrandLesson } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { getLessonPreview } from "@zoonk/core/brands/courses/lesson-preview";
 import { getMyCompanies } from "@zoonk/core/teams/company/my-companies";
-import { notFound } from "next/navigation";
+import { missing } from "./ready-or-missing";
 
 /** The shared editor names a company by its id, which only somebody who works there gets from its address. */
 async function getOrganizationId(address: string): Promise<string> {
   const mine = await getMyCompanies();
-  return mine?.companies.find((company) => company.address === address)?.id ?? notFound();
+  return mine?.companies.find((company) => company.address === address)?.id ?? missing();
 }
 
 type OfLesson = { company: string; lessonId: string };

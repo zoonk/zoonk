@@ -4,6 +4,7 @@ import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { cacheTag } from "next/cache";
 import { getUserSessionCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
+import { isSessionOpen } from "../../users/is-session-open";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { getNoticeVersion } from "../settings/notice-version";
 
@@ -52,14 +53,22 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
   const { email, id: userId, image, name } = session.user;
   cacheTag(getUserSessionCacheTag(userId));
 
-  const people = await prisma.teamsPerson.findMany({
-    include: {
-      company: { select: { address: true, closedAt: true, color: true, noticeLine: true } },
-      groups: { select: { groupId: true }, take: 1, where: { leads: true } },
-      stays: { select: { id: true }, take: 1, where: { toDay: null } },
-    },
-    where: { leftOn: null, userId },
-  });
+  const [open, people] = await Promise.all([
+    isSessionOpen(session.session.id),
+    prisma.teamsPerson.findMany({
+      include: {
+        company: { select: { address: true, closedAt: true, color: true, noticeLine: true } },
+        groups: { select: { groupId: true }, take: 1, where: { leads: true } },
+        stays: { select: { id: true }, take: 1, where: { toDay: null } },
+      },
+      where: { leftOn: null, userId },
+    }),
+  ]);
+
+  // Each page's read refuses a closed session too, so the frame and the page never disagree.
+  if (!open) {
+    return null;
+  }
 
   // Somebody else lets them in, takes them out and changes what they are there.
   cacheTag(...people.map(({ organizationId }) => getTeamsTag(organizationId)));

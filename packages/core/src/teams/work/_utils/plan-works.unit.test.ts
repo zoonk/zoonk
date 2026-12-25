@@ -54,6 +54,7 @@ function work(assignmentId: string, attrs: Partial<PlannedWork> = {}): PlannedWo
     startedOn: null,
     trainingId: "refunds",
     trainingVersion: null,
+    validUntil: null,
     ...attrs,
   };
 }
@@ -263,9 +264,33 @@ describe("next year", () => {
     ]);
   });
 
+  it.each([
+    [24, "2027-03-09", "2027-04-08"],
+    [null, "2027-03-09", "2027-04-08"],
+    [6, "2026-09-10", "2026-10-08"],
+  ])(
+    "comes at the sooner of its certificate's end and every %s months",
+    (everyMonths, today, dueOn) => {
+      const doneOn = day("2026-04-08");
+      const validUntil = day("2027-04-08");
+      const asks = [given("yearly", { everyMonths })];
+      const works = [{ ...done, validUntil }];
+      // The same one, once they left and joined again.
+      const proofs = [{ doneOn, isOurs: true, trainingId: "refunds", validUntil, version: 1 }];
+
+      expect(gets(asks, { today: day(today), works })).toStrictEqual([["yearly", dueOn, 2]]);
+      expect(gets(asks, { proofs, today: day(today) })).toStrictEqual([["yearly", dueOn, 1]]);
+    },
+  );
+
   it("counts from last year's training somewhere else, by the day it's good until", () => {
     const proofs = [
-      { doneOn: day("2025-06-01"), trainingId: "refunds", validUntil: day("2026-05-20") },
+      {
+        doneOn: day("2025-06-01"),
+        isOurs: false,
+        trainingId: "refunds",
+        validUntil: day("2026-05-20"),
+      },
     ];
 
     expect(gets([yearly], { proofs })).toStrictEqual([]);
@@ -276,7 +301,10 @@ describe("next year", () => {
   });
 
   it("counts one from before they left, unless everybody was asked again since", () => {
-    const proofs = [{ doneOn: GIVEN, trainingId: "refunds", validUntil: null, version: 1 }];
+    const proofs = [
+      { doneOn: GIVEN, isOurs: true, trainingId: "refunds", validUntil: null, version: 1 },
+    ];
+
     const back = day("2026-06-01");
 
     const again = {
@@ -298,7 +326,9 @@ describe("next year", () => {
   });
 
   it("gives time to whoever's day passed long ago", () => {
-    const proofs = [{ doneOn: day("2024-01-10"), trainingId: "refunds", validUntil: null }];
+    const proofs = [
+      { doneOn: day("2024-01-10"), isOurs: false, trainingId: "refunds", validUntil: null },
+    ];
 
     expect(gets([given("yearly", { everyMonths: 12 })], { proofs })).toStrictEqual([
       ["yearly", "2026-04-01", 1],

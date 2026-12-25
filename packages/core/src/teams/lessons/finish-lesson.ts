@@ -10,7 +10,7 @@ import { defineOwnChange } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
 import { findKeepGoing } from "../library/find-keep-going";
-import { finishWork } from "../work/finish-work";
+import { finishWork, holdWork } from "../work/finish-work";
 import { keepText } from "../work/texts";
 import { WORK_NEEDS } from "../work/work-facts";
 import { type PartTally, reachesMark, tallyPart } from "./_utils/finish-part";
@@ -22,6 +22,7 @@ import { toJson } from "./_utils/to-json";
 import { type GivenLesson, type OpenedLesson, isLeft, isStrict } from "./given";
 import { inRound, openForChange } from "./play-lesson";
 import { holdOpenedPart } from "./start-course";
+import { askAhead, dropGone } from "./write-ahead";
 
 const PASS_EVERYTHING = 100;
 
@@ -120,6 +121,10 @@ export const finishLesson = defineOwnChange({
       return notThere();
     }
 
+    if (work) {
+      await holdWork(tx, { organizationId, workId: work.id });
+    }
+
     const current = await holdOpenedPart({ actor, db, now, opened, tx, version });
 
     // The answer to their last finish may have been lost after a check that wasn't enough.
@@ -161,6 +166,8 @@ export const finishLesson = defineOwnChange({
       });
     }
 
+    await dropGone(db, opened);
+
     const answer = work
       ? await finishWork(tx, {
           facts: passed === null || isRepeat ? {} : { check: { passed } },
@@ -169,6 +176,14 @@ export const finishLesson = defineOwnChange({
           workId: work.id,
         })
       : null;
+
+    await askAhead(tx, {
+      after: lesson.id,
+      course: opened,
+      now,
+      organizationId,
+      userId: actor.userId,
+    });
 
     const next = findNext(lessons, lesson);
     const keepGoing = await whereNext(asking, { answer, next, now, opened, passed });

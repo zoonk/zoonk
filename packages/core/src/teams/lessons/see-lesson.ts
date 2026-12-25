@@ -23,6 +23,7 @@ export const seeLesson = defineOwnRead({
     lesson: z.custom<PlayableLibraryLesson>(),
     round: z.int(),
     run: z.custom<OwnRun>().nullable(),
+    saved: z.boolean(),
     situationId: uuidSchema().nullable(),
     version: z.int(),
   }),
@@ -43,6 +44,7 @@ export const seeLesson = defineOwnRead({
     }
 
     const { lesson, round, training } = opened;
+    const saved = await db.teamsSavedLesson.count({ where: { lessonId, trainingId: training.id } });
     const { part } = lesson;
 
     return {
@@ -61,6 +63,7 @@ export const seeLesson = defineOwnRead({
       round,
       run:
         part && (await toOwnRun({ held: { answers: await readAnswers(db, part), part }, loaded })),
+      saved: saved > 0,
       situationId: training.situationId,
       version,
     };

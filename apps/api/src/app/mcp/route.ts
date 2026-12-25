@@ -144,31 +144,6 @@ async function callTool(capability: BrandCapability, input: unknown, ctx: Server
     : answer(result.data);
 }
 
-/** A date leaves as text, and JSON Schema has no type for one, so listing any tool that answers with one failed. */
-function describeAnswer(output: z.ZodType) {
-  const standard = output["~standard"];
-
-  const libraryOptions: z.core.ToJSONSchemaParams = {
-    override: ({ jsonSchema, zodSchema }) => {
-      if (zodSchema instanceof z.ZodDate) {
-        Object.assign(jsonSchema, { format: "date-time", type: "string" });
-      }
-    },
-    unrepresentable: "any",
-  };
-
-  return {
-    "~standard": {
-      ...standard,
-      jsonSchema: {
-        ...standard.jsonSchema,
-        output: (asked: Parameters<typeof standard.jsonSchema.output>[0]) =>
-          standard.jsonSchema.output({ ...asked, libraryOptions }),
-      },
-    },
-  };
-}
-
 function registerTools(server: McpServer, capabilities: readonly BrandCapability[]) {
   for (const capability of capabilities) {
     const { description, destructive, effect, input, name, output, title } = capability;
@@ -185,7 +160,7 @@ function registerTools(server: McpServer, capabilities: readonly BrandCapability
         },
         description,
         inputSchema: input,
-        outputSchema: describeAnswer(output),
+        outputSchema: output,
         title,
       },
       (sent, ctx) => callTool(capability, sent, ctx),

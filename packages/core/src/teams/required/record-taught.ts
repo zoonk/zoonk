@@ -1,14 +1,18 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
+import { readToday } from "../people/_utils/read-today";
 import { toProofFile } from "../proof/proof-files";
+import { dropUnbegun } from "../work/_utils/drop-unbegun";
 import { lockPeople } from "../work/_utils/lock-people";
 import { type FinishedAnswer, finishWork } from "../work/finish-work";
+import { giveMissing } from "../work/give-missing";
 import { type WorkFacts } from "../work/work-facts";
 import { takesClass } from "./_utils/takes-class";
 import { refuseThemselves } from "./_utils/themselves";
@@ -27,26 +31,80 @@ type Room = {
   db: PeopleDb;
   giverId: string;
   personIds: readonly string[];
-  taughtOn: Date;
   training: { cardId: string | null; id: string };
 };
 
 /**
- * Whoever wasn't given it, or already had it, gets a round now. Not whoever has it from that same day: it's
- * the same class, sent again because its answer got lost. They're held already, so two at once are one class too.
+ * `once`: without whoever has it from that same day, since it's the same class, sent again because its answer got
+ * lost. They're held already, so two at once are one class too. `later`: whoever took it since, so what they have
+ * to do now is another time.
  */
-async function openRound({ db, giverId, personIds, taughtOn, training }: Room): Promise<void> {
+async function sortWhoWasThere(
+  db: PeopleDb,
+  {
+    personIds,
+    taughtOn,
+    trainingId,
+  }: { personIds: readonly string[]; taughtOn: Date; trainingId: string },
+): Promise<{ later: string[]; once: string[] }> {
+  const people = await db.teamsPerson.findMany({
+    select: { id: true, userId: true },
+    where: { id: { in: [...personIds] } },
+  });
+
+  const nowOf = await db.findEarlier(people);
+  const theirs = { personId: { in: [...personIds] }, trainingId };
+
+  const records = {
+    correctedBy: { none: {} },
+    personId: { in: [...personIds, ...nowOf.keys()] },
+    trainingId,
+  };
+
+  const [same, before, since] = await Promise.all([
+    db.teamsWork.findMany({
+      select: { personId: true },
+      where: { ...theirs, OR: [{ doneOn: taughtOn }, { doneOn: { not: null }, taughtOn }] },
+    }),
+    // Their work goes a month after they leave, and its record stays.
+    db.teamsProof.findMany({
+      select: { personId: true },
+      where: {
+        ...records,
+        OR: [{ doneOn: taughtOn }, { taughtOn }],
+        personId: { in: [...nowOf.keys()] },
+        source: { in: ["here", "inPerson"] },
+      },
+    }),
+    db.teamsProof.findMany({
+      select: { personId: true },
+      where: { ...records, doneOn: { gt: taughtOn } },
+    }),
+  ]);
+
+  const toNow = ({ personId }: { personId: string }) => nowOf.get(personId) ?? personId;
+  const has = new Set([...same, ...before].map((row) => toNow(row)));
+  const tookSince = new Set(since.map((row) => toNow(row)));
+  const once = personIds.filter((id) => !has.has(id));
+  return { later: once.filter((id) => tookSince.has(id)), once };
+}
+
+function findOpen(
+  db: PeopleDb,
+  { personIds, trainingId }: { personIds: readonly string[]; trainingId: string },
+): Promise<{ id: string; personId: string }[]> {
+  return db.teamsWork.findMany({
+    orderBy: { personId: "asc" },
+    select: { id: true, personId: true },
+    where: { doneOn: null, kind: "training", personId: { in: [...personIds] }, trainingId },
+  });
+}
+
+/** Whoever wasn't given it, or already had it, gets a round now. */
+async function openRound({ db, giverId, personIds, training }: Room): Promise<void> {
   const trainingId = training.id;
 
-  const have = await db.teamsWork.findMany({
-    select: { personId: true },
-    where: {
-      OR: [{ doneOn: null }, { taughtOn }],
-      kind: "training",
-      personId: { in: [...personIds] },
-      trainingId,
-    },
-  });
+  const have = await findOpen(db, { personIds, trainingId });
 
   const given = new Set(have.map(({ personId }) => personId));
   const without = personIds.filter((id) => !given.has(id));
@@ -118,6 +176,8 @@ export const recordTaught = defineTeamsChange({
   name: "recordTaught",
   needs: "leads",
   output: z.object({
+    /** Whoever took it since that day and began the next time: an older class can't be that one. */
+    began: z.array(uuidSchema()),
     done: z.int().nonnegative(),
     left: z.array(z.object({ personId: uuidSchema(), what: z.enum(WHATS_LEFT) })),
   }),
@@ -150,20 +210,22 @@ export const recordTaught = defineTeamsChange({
       return refuse("notInRoom");
     }
 
-    if (taughtOn > getCompanyDay(company, now)) {
+    const today = getCompanyDay(company, now);
+
+    if (taughtOn > today) {
       return refuse("notYet");
     }
 
     await lockPeople(tx, { organizationId, personIds: ids });
-    await openRound({ db, giverId: actor.personId, personIds: ids, taughtOn, training });
+    const { later, once } = await sortWhoWasThere(db, { personIds: ids, taughtOn, trainingId });
+    await dropUnbegun(db, { personIds: later, trainingId });
+    const began = await findOpen(db, { personIds: later, trainingId });
+    const nextTime = new Set(began.map(({ personId }) => personId));
+    const there = once.filter((id) => !nextTime.has(id));
+    await openRound({ db, giverId: actor.personId, personIds: there, training });
+    const works = await findOpen(db, { personIds: there, trainingId });
 
-    const works = await db.teamsWork.findMany({
-      orderBy: { personId: "asc" },
-      select: { id: true, personId: true },
-      where: { doneOn: null, kind: "training", personId: { in: ids }, trainingId },
-    });
-
-    const signature = file && { sheet: { at: now.toISOString(), fileUrl: file } };
+    const signature = file && { sheet: { cameOn: toIsoDay(today), fileUrl: file } };
 
     const answers = await finishAll(tx, {
       facts: { taught: { at, by, on: taughtOn }, ...(signature && { signature }) },
@@ -171,6 +233,9 @@ export const recordTaught = defineTeamsChange({
       organizationId,
       workIds: works.map(({ id }) => id),
     });
+
+    // Next time's was set aside for a moment, and it's there again by its own day.
+    await giveMissing(tx, { now, organizationId, personIds: later });
 
     const left = works.flatMap(({ personId }, index) => {
       const answer = answers[index];
@@ -185,9 +250,10 @@ export const recordTaught = defineTeamsChange({
 
     return {
       aboutId: trainingId,
-      after: { at, by, day, hasSheet: Boolean(file), people: ids.length },
+      after: { at, by, day, hasSheet: Boolean(file), people: works.length },
       before: null,
-      output: { done: countDone(answers), left },
+      isRepeat: works.length === 0,
+      output: { began: [...nextTime], done: countDone(answers), left },
     };
   },
   tool: false,
@@ -202,11 +268,14 @@ export const addSignedSheet = defineTeamsChange({
   run: async ({ actor, db, now, tx }, { sheet, workIds }) => {
     const { organizationId } = actor;
 
-    const works = await db.teamsWork.findMany({
-      orderBy: { personId: "asc" },
-      // An old row of whoever joined again counts for them now, their own included.
-      where: { doneOn: null, id: { in: workIds }, kind: "training", person: { leftOn: null } },
-    });
+    const [{ today }, works] = await Promise.all([
+      readToday(db, now),
+      db.teamsWork.findMany({
+        orderBy: { personId: "asc" },
+        // An old row of whoever joined again counts for them now, their own included.
+        where: { doneOn: null, id: { in: workIds }, kind: "training", person: { leftOn: null } },
+      }),
+    ]);
 
     const file = toProofFile(organizationId, sheet);
 
@@ -220,7 +289,7 @@ export const addSignedSheet = defineTeamsChange({
     );
 
     const answers = await finishAll(tx, {
-      facts: { signature: { sheet: { at: now.toISOString(), fileUrl: file } } },
+      facts: { signature: { sheet: { cameOn: toIsoDay(today), fileUrl: file } } },
       now,
       organizationId,
       workIds: works.map(({ id }) => id),

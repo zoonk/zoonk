@@ -3,6 +3,7 @@ import { DbNull, prisma } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import {
   defineOwnChange,
   defineOwnRead,
@@ -16,33 +17,11 @@ import { getLastDayReached } from "../required/_utils/today";
 import { getEditionTitles } from "../trainings/get-edition";
 import { lockPeople } from "../work/_utils/lock-people";
 import { addOutsideProofs } from "./_utils/outside-proof";
+import { type Sent, WAITING_CERTIFICATE, saidSchema, sentSchema } from "./_utils/sent-certificate";
 import { toOwnProofFile } from "./proof-files";
 
-const MAX_TEXT = 200;
 const MOST_WAITING = 20;
-const textSchema = z.string().trim().min(1).max(MAX_TEXT);
 const daySchema = z.iso.date();
-
-const saidSchema = z.strictObject({
-  doneOn: daySchema,
-  givenBy: textSchema.nullable(),
-  title: textSchema,
-  validUntil: daySchema.nullable(),
-});
-
-/** In the column that also holds a list. It counts for nothing until somebody says yes. */
-const sentSchema = z.object({
-  file: z.string(),
-  kind: z.literal("certificate"),
-  personId: uuidSchema(),
-  said: saidSchema,
-});
-
-type Sent = z.output<typeof sentSchema>;
-
-export function readSentFile(rows: unknown): string | null {
-  return sentSchema.safeParse(rows).data?.file ?? null;
-}
 
 function isInOrder({ doneOn, validUntil }: z.output<typeof saidSchema>): boolean {
   return validUntil === null || doneOn <= validUntil;
@@ -191,6 +170,7 @@ export const listSentCertificates = defineTeamsRead({
   output: z.array(
     saidSchema.extend({
       id: uuidSchema(),
+      isPicture: z.boolean(),
       person: z.object({ id: uuidSchema(), name: z.string() }),
     }),
   ),
@@ -198,7 +178,7 @@ export const listSentCertificates = defineTeamsRead({
   run: async ({ db }) => {
     const imports = await db.teamsImport.findMany({
       orderBy: { createdAt: "asc" },
-      where: { appliedAt: null, kind: "proofs", undoneAt: null },
+      where: WAITING_CERTIFICATE,
     });
 
     const sent = imports.flatMap(({ id, rows }) => {
@@ -211,9 +191,9 @@ export const listSentCertificates = defineTeamsRead({
       where: { id: { in: sent.map(({ personId }) => personId) }, leftOn: null },
     });
 
-    return sent.flatMap(({ id, personId, said }) => {
+    return sent.flatMap(({ file, id, personId, said }) => {
       const person = people.find((known) => known.id === personId);
-      return person ? [{ ...said, id, person }] : [];
+      return person ? [{ ...said, id, isPicture: !file.endsWith(".pdf"), person }] : [];
     });
   },
   tool: false,
@@ -228,7 +208,7 @@ export const answerCertificate = defineTeamsChange({
   }),
   name: "answerCertificate",
   needs: "runs",
-  output: z.object({ added: z.boolean(), unusedFile: z.string().nullable() }),
+  output: z.object({ added: z.boolean() }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { certificateId, counts }) => {
     const [claimed] = await db.teamsImport.updateManyAndReturn({
@@ -285,13 +265,21 @@ export const answerCertificate = defineTeamsChange({
       });
     } else {
       await db.teamsImport.updateMany({ data: { rows: DbNull }, where: { id: certificateId } });
+
+      await oweFollowUps({
+        db: tx,
+        followUps: [
+          { input: { files: [file], folders: [], publicFolders: [] }, kind: "removeFiles" },
+        ],
+        userId: actor.userId,
+      });
     }
 
     return {
       aboutId: personId,
       after: counts ? { ...pickSaid(counts.said), counts: true } : { counts: false },
       before: null,
-      output: { added: counts !== null, unusedFile: counts ? null : file },
+      output: { added: counts !== null },
     };
   },
   tool: false,

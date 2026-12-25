@@ -1,15 +1,18 @@
 import "server-only";
 import { type TeamsRead } from "@zoonk/core/teams/access/define-teams-capability";
 import { runTeamsCapability } from "@zoonk/core/teams/access/run-teams-capability";
-import { listCourseWords, listEveryProof } from "@zoonk/core/teams/data/take-out";
+import { listCourseWords, listEveryProof, listSignedWords } from "@zoonk/core/teams/data/take-out";
 import { toCsvLine } from "@zoonk/utils/csv";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type z } from "zod";
 import {
   PROOF_PAGES_END,
+  SIGNED_WORDS_END,
   getProofPageWords,
   startProofPages,
+  startSignedWords,
   writePersonPage,
+  writeSignedText,
 } from "./proof-pages";
 
 async function read<Input extends z.ZodObject, Output extends z.ZodType>(
@@ -49,7 +52,9 @@ const PROOF_COLUMNS: readonly [string, (proof: Proof) => string | null | undefin
   ["valid_until", ({ validUntil }) => validUntil],
   ["source", ({ source }) => source],
   ["signed", ({ signed }) => signed?.how],
+  ["signed_text", ({ signedText }) => signedText?.toString()],
   ["signed_on", ({ signed }) => signed?.on],
+  ["sheet_photo_added_on", ({ sheetCameOn }) => sheetCameOn],
   ["signed_in_with", ({ signedInWith }) => signedInWith],
   ["taught_by", ({ taught }) => taught?.by],
   ["taught_at", ({ taught }) => taught?.at],
@@ -58,6 +63,7 @@ const PROOF_COLUMNS: readonly [string, (proof: Proof) => string | null | undefin
   ["confirmed_by", ({ confirmedBy }) => confirmedBy],
   ["file", ({ fileName }) => fileName],
   ["corrected", ({ corrected }) => corrected],
+  ["counts", ({ isReplaced }) => toYes(!isReplaced)],
 ];
 
 function toYes(is: boolean): string {
@@ -105,6 +111,29 @@ async function* readPeople(company: string, first: Proofs) {
   yield person;
 }
 
+/** What the numbers beside the signatures lead to. */
+async function* writeSigned(
+  company: string,
+  words: Awaited<ReturnType<typeof getProofPageWords>>,
+): AsyncGenerator<string, void> {
+  const first = await read(listSignedWords, { company });
+
+  if (!first?.text) {
+    return;
+  }
+
+  yield startSignedWords(words);
+
+  for (let page: typeof first | null = first; page?.text;) {
+    yield writeSignedText(page.text, words);
+
+    // oxlint-disable-next-line no-await-in-loop -- Each text starts where the one before it ended.
+    page = page.next ? await read(listSignedWords, { company, sent: { after: page.next } }) : null;
+  }
+
+  yield SIGNED_WORDS_END;
+}
+
 async function* writePeople({
   company,
   first,
@@ -122,6 +151,7 @@ async function* writePeople({
     yield writePersonPage(proofs, { madeOn: first.madeOn, title, words });
   }
 
+  yield* writeSigned(company, words);
   yield PROOF_PAGES_END;
 }
 

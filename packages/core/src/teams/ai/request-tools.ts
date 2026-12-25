@@ -16,7 +16,7 @@ const NOT_THERE = { message: "Nothing of this company has that id.", status: "no
 export const askForTeam = defineCapability({
   command: "ask",
   description:
-    "Asks to give a course, a conversation or something to do to whole teams, to add a conversation to practice, or to write to whoever still has something to do. With batchId, the lessons propose_changes stored are read on the same page and approved with one passkey. Nobody gets anything until a person approves at approveAt: always give them that link.",
+    "Asks to give a course, a conversation or something to do to whole teams, to add a conversation to practice, or to remind whoever still has something to do, in words you write. With batchId, the lessons propose_changes stored are read on the same page and approved with one passkey, so this approveAt is the only link to give. Nobody gets anything until a person approves at approveAt: always give them that link.",
   effect: "propose",
   input: proposalInput,
   method: "POST",

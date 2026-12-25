@@ -8,20 +8,24 @@ import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
+import { lockContract } from "./contract-payments";
 import { contractFactsSchema, contractFileSchema } from "./contract-terms";
 import { shortenContract, toDay } from "./shorten-contract";
 
 type Changed = StaffSessionRefusal | { status: "done" | "invalid" | "notFound" };
 
+/** `goesOn` is for a product whose contracts run until our team ends them, which one past its last day still does. */
 export async function endContract({
   approval,
   contractId,
+  goesOn,
   lastDay,
   timeZone,
   why,
 }: {
   approval?: PasskeyAssertion;
   contractId: string;
+  goesOn?: boolean;
   lastDay: string;
   timeZone: string;
   why: string;
@@ -58,6 +62,7 @@ export async function endContract({
 
   const isShorter = await prisma.$transaction((tx) =>
     shortenContract({
+      goesOn,
       lastDay,
       staffId: gate.userId,
       subscriptionId,
@@ -101,7 +106,10 @@ export async function changeContractFacts({
   return { status: count === 1 ? "done" : "notFound" };
 }
 
-/** `paidOn` null takes it back. It opens and closes nothing. */
+/**
+ * `paidOn` null takes it back. It opens and closes nothing. One whose amount isn't known yet can't have come, and
+ * once it's received it never changes: what its months still add goes on another payment.
+ */
 export async function recordContractPayment({
   paidOn,
   paymentId,
@@ -119,14 +127,31 @@ export async function recordContractPayment({
     return { status: "invalid" };
   }
 
-  // Only from the other state, so a second tap keeps the first day and name.
-  await prisma.contractPayment.updateMany({
-    data: { paidOn: paidOn && toDay(paidOn), saidById: paidOn && staff.userId },
-    where: { id: paymentId, paidOn: paidOn ? null : { not: null } },
-  });
+  return prisma.$transaction(async (tx) => {
+    const payment = await tx.contractPayment.findUnique({
+      select: { contractId: true },
+      where: { id: paymentId },
+    });
 
-  const exists = await prisma.contractPayment.count({ where: { id: paymentId } });
-  return { status: exists === 1 ? "done" : "notFound" };
+    if (!payment) {
+      return { status: "notFound" as const };
+    }
+
+    await lockContract(tx, payment.contractId);
+
+    // Only from the other state, so a second tap keeps the first day and name.
+    await tx.contractPayment.updateMany({
+      data: { paidOn: paidOn && toDay(paidOn), saidById: paidOn && staff.userId },
+      where: { amount: { not: null }, id: paymentId, paidOn: paidOn ? null : { not: null } },
+    });
+
+    const now = await tx.contractPayment.findUnique({
+      select: { paidOn: true },
+      where: { id: paymentId },
+    });
+
+    return { status: now && Boolean(now.paidOn) === Boolean(paidOn) ? "done" : "invalid" };
+  });
 }
 
 export async function attachContractInvoice({

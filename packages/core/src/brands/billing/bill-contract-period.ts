@@ -1,39 +1,75 @@
 import "server-only";
-import { type BrandPeriod, type TransactionClient, prisma } from "@zoonk/db";
-import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import {
+  type BrandPeriod,
+  type OrganizationContract,
+  type TransactionClient,
+  prisma,
+} from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { countAiOwed } from "../../companies/money/count-ai-owed";
+import { readContractRuns } from "../../companies/money/find-live-plan";
+import { addToPayments, endPayments } from "../../contracts/contract-payments";
+import { getPersonPaymentDay } from "../../contracts/payment-days";
 import { type BillLine, readBillLines } from "./_utils/bill-lines";
+import { readBillTerms } from "./_utils/bill-terms";
 import { closePeriod } from "./_utils/close-period";
 import { lockBill } from "./_utils/lock-bill";
 import { listContractPeriodsToBill } from "./_utils/periods-to-bill";
 
-type Agreed = { aiInside: boolean | null; aiInsideUpTo: bigint | null; id: string };
-
 /** What the month adds to what was agreed: its people, and the AI that isn't inside the price. */
-function countOwed(lines: readonly BillLine[], contract: Agreed): bigint {
+function countOwed(
+  lines: readonly BillLine[],
+  contract: Pick<OrganizationContract, "aiInside" | "aiInsideUpTo">,
+): bigint {
   const ofKind = (kind: BillLine["kind"]) => lines.find((line) => line.kind === kind)?.cents ?? 0;
   return BigInt(ofKind("people") + countAiOwed(ofKind("ai"), contract));
 }
 
-/** The next payment nobody made yet, from the month's last day on. Past the contract's last one, a new one. */
-async function addToPayment(
-  tx: TransactionClient,
-  { contractId, owed, period }: { contractId: string; owed: bigint; period: BrandPeriod },
-): Promise<void> {
-  const lastDay = toUTCMidnight(new Date(period.endsAt.getTime() - MS_PER_DAY));
+/** An installment for everybody comes when it was agreed, and what a month adds goes with the next one. */
+function getPaymentDay(
+  {
+    endsOn,
+    payEveryMonths,
+    priceUnit,
+    startsOn,
+  }: Pick<OrganizationContract, "endsOn" | "payEveryMonths" | "priceUnit" | "startsOn">,
+  day: Date,
+): Date {
+  return priceUnit === "personMonth" && startsOn && endsOn
+    ? getPersonPaymentDay({ everyMonths: payEveryMonths, firstDay: startsOn, lastDay: endsOn }, day)
+    : day;
+}
 
-  const next = await tx.contractPayment.findFirst({
-    orderBy: { dueOn: "asc" },
-    where: { contractId, dueOn: { gte: lastDay }, paidOn: null },
+async function askForMonth(tx: TransactionClient, period: BrandPeriod): Promise<void> {
+  const { organizationId, subscriptionId } = period;
+  const contract = await tx.organizationContract.findUnique({ where: { subscriptionId } });
+
+  if (!contract) {
+    return;
+  }
+
+  const { planName, timeZone } = await readBillTerms(tx, organizationId);
+
+  const [lines, runs] = await Promise.all([
+    readBillLines(tx, period),
+    readContractRuns(tx, { organizationId, planName }),
+  ]);
+
+  const contractId = contract.id;
+  const { endsAt } = runs.find(({ id }) => id === subscriptionId) ?? { endsAt: null };
+  const isLast = endsAt !== null && endsAt <= period.endsAt;
+  const end = getDateInTimeZone({ date: isLast ? endsAt : period.endsAt, timeZone });
+  const lastDay = addDays(end, -1);
+
+  await addToPayments(tx, {
+    contractId,
+    day: getPaymentDay(contract, lastDay),
+    owed: countOwed(lines, contract),
   });
 
-  if (next) {
-    await tx.contractPayment.update({
-      data: { amount: (next.amount ?? 0n) + owed },
-      where: { id: next.id },
-    });
-  } else if (owed > 0n) {
-    await tx.contractPayment.create({ data: { amount: owed, contractId, dueOn: lastDay } });
+  if (isLast) {
+    await endPayments(tx, { contractId, hasMonths: false, lastDay });
   }
 }
 
@@ -47,20 +83,9 @@ async function billContractPeriod(period: BrandPeriod): Promise<void> {
       where: { billedAt: null, id: period.id },
     });
 
-    if (count === 0) {
-      return;
-    }
-
-    await closePeriod(tx, period);
-
-    const contract = await tx.organizationContract.findUnique({
-      select: { aiInside: true, aiInsideUpTo: true, id: true },
-      where: { subscriptionId: period.subscriptionId },
-    });
-
-    if (contract) {
-      const owed = countOwed(await readBillLines(tx, period), contract);
-      await addToPayment(tx, { contractId: contract.id, owed, period });
+    if (count > 0) {
+      await closePeriod(tx, period);
+      await askForMonth(tx, period);
     }
   });
 }

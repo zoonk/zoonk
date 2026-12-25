@@ -96,6 +96,7 @@ export async function requestWriting(
     now = new Date(),
     payer,
     pointIds,
+    started,
     userId,
   }: Asked & {
     again?: boolean;
@@ -103,6 +104,7 @@ export async function requestWriting(
     isTest?: boolean;
     lessons: readonly string[];
     pointIds?: readonly string[];
+    started?: boolean;
   },
 ): Promise<WritingRefusal | { lessonIds: string[]; status: "owed" } | { status: "notFound" }> {
   const freeCourseId = payer.kind === "free" ? await findFreeCourseId(tx, payer) : null;
@@ -117,12 +119,12 @@ export async function requestWriting(
 
   const states = await getLessonGenerationStates(lessons, tx);
 
-  // Left as "generating" by a run that died: whoever writes it next frees it.
+  // Left as "generating" by a run that died: whoever writes it next frees it, and waits for one that's alive.
   const isAbandoned =
     courseId !== null && !(await isAtWork(tx, { courseId, organizationId: payer.organizationId }));
 
   const wanted = new Set(
-    again ? ["ready"] : ["failed", "notStarted", ...(isAbandoned ? ["generating"] : [])],
+    again ? ["ready"] : ["failed", "notStarted", ...(isAbandoned || started ? ["generating"] : [])],
   );
 
   const lessonIds = [...states].flatMap(([id, { status }]) => (wanted.has(status) ? [id] : []));
@@ -139,7 +141,7 @@ export async function requestWriting(
   }
 
   const requestId = randomUUID();
-  const held = await holdLessons(tx, { lessonIds, now, payer, requestId });
+  const held = await holdLessons(tx, { lessonIds, now, payer, requestId, started });
 
   if (held.status !== "held") {
     return held;

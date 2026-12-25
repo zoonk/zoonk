@@ -1,4 +1,4 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { addDays, daysBetween } from "@zoonk/utils/calendar-day";
 
 type Stay = {
   from: Date;
@@ -6,40 +6,32 @@ type Stay = {
   to: Date | null;
 };
 
-type Month = { endsAt: Date; startsAt: Date };
+/** Both count, as every day here: UTC midnights of the company's own calendar. None when `to` comes first. */
+export type Days = { from: Date; to: Date };
 
-function toDayNumber(moment: Date): number {
-  return Math.floor(moment.getTime() / MS_PER_DAY);
+function listDays({ from, to }: Days): Date[] {
+  return Array.from({ length: Math.max(0, daysBetween(from, to) + 1) }, (_, index) =>
+    addDays(from, index),
+  );
 }
 
-/**
- * A month starts on the day it opens and ends the day before the next one opens, in UTC, so a renewal's
- * day is in one month alone.
- */
-function listDays({ endsAt, startsAt }: Month): number[] {
-  const first = toDayNumber(startsAt);
-  return Array.from({ length: toDayNumber(endsAt) - first }, (_, index) => first + index);
-}
-
-function countOn(day: number, stays: readonly Stay[]): number {
-  return stays.filter(
-    ({ from, to }) => toDayNumber(from) <= day && (to === null || day <= toDayNumber(to)),
-  ).length;
+function countOn(day: Date, stays: readonly Stay[]): number {
+  return stays.filter(({ from, to }) => from <= day && (to === null || day <= to)).length;
 }
 
 /** One person alone is free, so that day adds nothing. */
 export function countPersonDays({
-  month,
+  closed = null,
+  days,
   stays,
-  until = month.endsAt,
 }: {
-  month: Month;
+  /** Days among them that nobody could get in. */
+  closed?: Days | null;
+  days: Days;
   stays: readonly Stay[];
-  /** When the plan ended before its month did. That day counts. */
-  until?: Date;
 }): number {
-  return listDays(month)
-    .filter((day) => day <= toDayNumber(until))
+  return listDays(days)
+    .filter((day) => !closed || day < closed.from || day > closed.to)
     .map((day) => countOn(day, stays))
     .filter((people) => people > 1)
     .reduce((sum, people) => sum + people, 0);
@@ -51,7 +43,8 @@ export function toPeopleCents({
   personCents,
   personDays,
 }: {
-  month: Month;
+  /** The whole month, whatever part of it the plan had. */
+  month: Days;
   personCents: number;
   personDays: number;
 }): number {

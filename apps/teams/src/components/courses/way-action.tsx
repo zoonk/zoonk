@@ -72,7 +72,7 @@ export function WayAction({
       .filter(({ isWritten }) => !isWritten).length;
 
     return (
-      <BottomBar note={toWrite > 0 && toPrice(toWrite)}>
+      <BottomBar note={toWrite > 0 && toPrice(toWrite, { asTheyGo: sorted.chapters.length > 1 })}>
         <BottomBarActions>
           <EnterButton
             busy={pending}

@@ -1,6 +1,6 @@
 import "server-only";
 import { type BrandPeriod, type TransactionClient } from "@zoonk/db";
-import { toUTCMidnight } from "@zoonk/utils/date";
+import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
 import { everyCompanyDb, systemDb } from "../../access/system-db";
 
 /** Nothing else of the company, and nobody in it. */
@@ -17,6 +17,7 @@ export function listTeamsBillSettings(db: TransactionClient, organizationIds: re
       currency: true,
       helpOn: true,
       organizationId: true,
+      timeZone: true,
     },
     where: { organizationId: { in: [...organizationIds] } },
   });
@@ -32,42 +33,31 @@ export async function fixTeamsCurrency(
   });
 }
 
+/** A moment is never further than this from the start of its own day, wherever the company is. */
+const DAYS_AWAY = 2;
+
 export type MonthStay = { fromDay: Date; organizationId: string; toDay: Date | null };
 
-/** Nothing of who they are. `pickMonthStays` has each month's. */
+/** Nothing of who they are, and at least everybody there on a day of these months, wherever the company is. */
 export async function listStays(
   tx: TransactionClient,
   periods: readonly BrandPeriod[],
 ): Promise<MonthStay[]> {
-  const starts = periods.map(({ startsAt }) => startsAt.getTime());
-  const ends = periods.map(({ endsAt }) => endsAt.getTime());
-
   if (periods.length === 0) {
     return [];
   }
 
+  const start = earliest(...periods.map(({ startsAt }) => startsAt));
+  const end = latest(...periods.map(({ endsAt }) => endsAt));
+
   return everyCompanyDb(tx).teamsStay.findMany({
     select: { fromDay: true, organizationId: true, toDay: true },
     where: {
-      OR: [{ toDay: null }, { toDay: { gte: toUTCMidnight(new Date(Math.min(...starts))) } }],
-      fromDay: { lt: new Date(Math.max(...ends)) },
+      OR: [{ toDay: null }, { toDay: { gte: addDays(start, -DAYS_AWAY) } }],
+      fromDay: { lt: addDays(end, DAYS_AWAY) },
       organizationId: { in: periods.map(({ organizationId }) => organizationId) },
     },
   });
-}
-
-export function pickMonthStays(
-  stays: readonly MonthStay[],
-  { endsAt, organizationId, startsAt }: BrandPeriod,
-): MonthStay[] {
-  const firstDay = toUTCMidnight(startsAt);
-
-  return stays.filter(
-    (stay) =>
-      stay.organizationId === organizationId &&
-      stay.fromDay < endsAt &&
-      (stay.toDay === null || stay.toDay >= firstDay),
-  );
 }
 
 async function listIdsByRole(
