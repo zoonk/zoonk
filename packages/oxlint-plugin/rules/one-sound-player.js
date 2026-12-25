@@ -1,10 +1,7 @@
 import { defineRule } from "@oxlint/plugins";
+import { isTest } from "../utils/is-test.js";
 
 const AUDIO = new Set(["Audio", "AudioContext", "webkitAudioContext"]);
-
-function isTest(context) {
-  return /\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(context.filename);
-}
 
 export default defineRule({
   createOnce(context) {

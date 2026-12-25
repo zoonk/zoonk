@@ -1,4 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
+import { isTest } from "../utils/is-test.js";
 import { literalProp } from "../utils/jsx.js";
 
 export default defineRule({
@@ -7,7 +8,7 @@ export default defineRule({
       JSXOpeningElement(node) {
         const path = context.filename.replaceAll("\\", "/");
 
-        if (path.includes("/packages/ui/") || /\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(path)) {
+        if (path.includes("/packages/ui/") || isTest(context)) {
           return;
         }
 
