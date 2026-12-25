@@ -227,6 +227,13 @@ describe("opening a company", () => {
       });
     });
 
+    // Bills count their days by it, the ones already sent too.
+    const moved = { company, input: { timeZone: "Europe/London" } as object };
+
+    await expect(
+      signedInAs(user.id, () => changeTeams(changeCompanySettings, moved)),
+    ).resolves.toMatchObject({ status: "invalid" });
+
     const history = await everyCompanyDb(db).query.teamsHistories.findFirst({
       orderBy: { createdAt: "desc" },
       where: { company: { address: company }, what: "changeCompanySettings" },

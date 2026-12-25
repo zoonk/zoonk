@@ -38,7 +38,10 @@ export const readCompanySettings = defineTeamsRead({
   tool: false,
 });
 
-type Sent = Partial<z.output<typeof settingsSchema>>;
+/** Its time zone was set as it opened: every bill counts its days by it, the ones already sent too. */
+const changesSchema = settingsSchema.omit({ timeZone: true }).partial();
+
+type Sent = z.output<typeof changesSchema>;
 
 function pick(sent: Sent, from: Record<string, unknown>): HistoryFields {
   const saved = settingsSchema.partial().loose().parse(from);
@@ -49,7 +52,7 @@ function pick(sent: Sent, from: Record<string, unknown>): HistoryFields {
 }
 
 export const changeCompanySettings = defineTeamsChange({
-  input: settingsSchema.partial(),
+  input: changesSchema,
   name: "changeCompanySettings",
   needs: "runs",
   output: z.object({ saved: z.literal(true) }),
