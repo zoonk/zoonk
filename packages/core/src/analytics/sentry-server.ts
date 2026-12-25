@@ -25,14 +25,25 @@ const IGNORED_SPANS = [
 
 const SPAN_FAILED = 2;
 
+/** Sentry groups queries by name: the verb and the first table, such as `select "goals"`. */
+function nameQuery(sql: string) {
+  const verb = /\w+/u.exec(sql)?.[0] ?? "query";
+  const table = /\b(?:from|into|update)\s+(?<table>"\w+")/iu.exec(sql)?.groups?.table;
+  return { name: table ? `${verb} ${table}` : verb, verb };
+}
+
 const timeQuery: QueryTimer = (sql) => {
+  const { name, verb } = nameQuery(sql);
+
   const span = startInactiveSpan({
     attributes: {
+      "db.operation.name": verb,
+      "db.query.summary": name,
       "db.query.text": sql,
       "db.system.name": "postgresql",
       "sentry.origin": "auto.db.postgres",
     },
-    name: sql,
+    name,
     onlyIfParent: true,
     op: "db",
   });
