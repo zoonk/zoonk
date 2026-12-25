@@ -10,6 +10,7 @@ import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.GuessHook
 import com.zoonk.android.feature.player.model.GuessOption
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
@@ -18,13 +19,51 @@ import com.zoonk.android.feature.player.model.TypedAnswerStepContent
 import com.zoonk.android.feature.player.model.WorkedExampleStepContent
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ActivityCheck
+import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonMapIdeasInner
+import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.PlayableLibraryStepHookContentGuess
 import com.zoonk.api.models.PlayableLibraryStepSummaryContentIdeasInner
 import com.zoonk.api.models.PlayableLibraryStepWorkedExampleContentStepsInner
+import kotlinx.serialization.json.JsonPrimitive
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentExampleLineSlot as ExampleLineSlot
 import com.zoonk.api.models.TutorActivityLabeledDiagramFieldsPicture as OptionPicture
+
+const val LESSON_ID = "00000000-0000-4000-8000-0000000000aa"
+const val CHAPTER_ID = "00000000-0000-4000-8000-0000000000dd"
+
+fun playable(steps: List<LessonStep>) =
+    PlayableLesson(
+        id = LESSON_ID,
+        title = "Why clouds float",
+        description = "What keeps a cloud up.",
+        language = "en",
+        targetLanguage = null,
+        chapterId = CHAPTER_ID,
+        steps = steps,
+        map = null,
+        tutorSuggestions = emptyList(),
+    )
+
+fun checkResult(
+    isCorrect: Boolean,
+    feedback: String? = null,
+    checked: Boolean = true,
+    expected: ActivityExpected? = null,
+    correctAnswer: String? = null,
+): LessonStepCheckResult =
+    ApiJson.decodeFromString(
+        """
+        {"checked":$checked,"correctAnswer":${JsonPrimitive(correctAnswer)},"corrections":[],"expected":${expected?.let {
+            ApiJson.encodeToString(
+                ActivityExpected.serializer(),
+                it,
+            )
+        }},"feedback":${JsonPrimitive(feedback)},
+         "isCorrect":$isCorrect,"keyPoints":null,"savedMistake":false,"score":null,"spelling":null}
+        """.trimIndent(),
+    )
 
 fun explanationStep(
     id: String,

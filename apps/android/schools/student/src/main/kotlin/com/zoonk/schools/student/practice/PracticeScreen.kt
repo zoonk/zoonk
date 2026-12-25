@@ -4,7 +4,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.getOrNull
@@ -117,20 +116,19 @@ private fun PlayedPractice(
             if (isEnding) {
                 if (part.showsScreen) FinishReady()
             } else if (question != null) {
-                key(run.index) {
-                    RunQuestion(
-                        questions = questions,
-                        run = run,
-                        question = question,
-                        controls = model,
-                        words = WORDS,
-                        openLesson = {},
-                        part = part,
-                        inlineSet = inlineSet,
-                        draft = draft,
-                        onDraft = { answer -> saved = Draft(run.index, question.itemId, answer) },
-                    )
-                }
+                RunQuestion(
+                    questions = questions,
+                    run = run,
+                    question = question,
+                    controls = model,
+                    words = WORDS,
+                    speech = app.speech,
+                    openLesson = {},
+                    part = part,
+                    inlineSet = inlineSet,
+                    draft = draft,
+                    onDraft = { answer -> saved = Draft(run.index, question.itemId, answer) },
+                )
             }
         }
     }

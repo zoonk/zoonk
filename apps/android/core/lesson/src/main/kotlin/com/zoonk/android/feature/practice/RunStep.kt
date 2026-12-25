@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.player.steps.LocalStepMenuItem
 import com.zoonk.android.feature.player.steps.LocalStepViewHeight
 import com.zoonk.android.feature.player.steps.StepMenuItem
@@ -327,7 +328,10 @@ val PAGE_PADDING = 8.dp
 /** The gap between a run's parts on its page. */
 val PAGE_SPACING = 16.dp
 
-/** [part] says what of the question this page draws: the question, or the learner's turn and feedback. */
+/**
+ * [part] says what of the question this page draws: the question, or the learner's turn and feedback. A new question starts
+ * over, except a recording its set shares with the one before, which plays on unless each question [startsOver] with it.
+ */
 @Composable
 fun RunQuestion(
     questions: List<Question>,
@@ -335,12 +339,14 @@ fun RunQuestion(
     question: Question,
     controls: RunControls,
     words: TrueFalseWords,
+    speech: SpeechPlayer,
     openLesson: (lessonId: String) -> Unit,
     part: StepPart,
     inlineSet: Boolean,
     draft: Answer?,
     onDraft: (Answer?) -> Unit,
     netScore: NetTally? = null,
+    startsOver: Boolean = false,
 ) {
     val drill = question.drill
     val checked = run.phase as? RunPhase.Checked
@@ -352,38 +358,47 @@ fun RunQuestion(
         return
     }
 
+    val recording = question.set?.takeIf { it.listening != null }
     if (part.showsScreen) {
-        if (netScore != null) SwipeScore(netScore, words)
+        key(run.index) {
+            if (netScore != null) SwipeScore(netScore, words)
 
-        if (drill != null && !drill.isIdeaFirst && previous?.mistakeId != question.mistakeId) {
-            DrillNote(drill, openLesson)
+            if (drill != null && !drill.isIdeaFirst && previous?.mistakeId != question.mistakeId) {
+                DrillNote(drill, openLesson)
+            }
+            question.citation?.takeIf { question.quoted }?.let { QuotedSource(it) }
         }
-    }
-    if (part.showsScreen) {
-        question.citation?.takeIf { question.quoted }?.let { QuotedSource(it) }
-
-        question.set?.let { set ->
-            if (set.listening != null) {
-                ListeningSet(set)
-            } else if (inlineSet) {
-                ItemSetText(set, continued = previous?.set?.id == set.id)
+        recording?.let {
+            key(it.id) {
+                ListeningSet(
+                    it,
+                    speech,
+                    transcript = checked?.feedback?.transcript,
+                    playsFor = if (startsOver) question.itemId else it.id,
+                )
             }
         }
-
-        ItemSupport(question)
     }
 
-    QuestionAnswer(
-        question = question,
-        words = words,
-        allowBlank = netScore != null,
-        check = checked?.let { AnswerCheck(it.answer, it.feedback.correctAnswer, it.feedback.isCorrect) },
-        draft = draft,
-        enabled = run.canAnswer,
-        onAnswer = onDraft,
-        onSubmit = { controls.submit(question, it) },
-        part = part,
-    )
+    key(run.index) {
+        if (part.showsScreen) {
+            question.set?.takeIf { recording == null && inlineSet }?.let { ItemSetText(it, continued = previous?.set?.id == it.id) }
+
+            ItemSupport(question)
+        }
+
+        QuestionAnswer(
+            question = question,
+            words = words,
+            allowBlank = netScore != null,
+            check = checked?.let { AnswerCheck(it.answer, it.feedback.correctAnswer, it.feedback.isCorrect) },
+            draft = draft,
+            enabled = run.canAnswer,
+            onAnswer = onDraft,
+            onSubmit = { controls.submit(question, it) },
+            part = part,
+        )
+    }
 }
 
 /** A run's checked question, for its bar's verdict. */

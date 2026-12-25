@@ -39,7 +39,6 @@
     },
     "Leave blank" : {},
     "Left blank" : {},
-    "Listen again as often as you like." : {},
     "Matched with %@" : {
       "comment" : "VoiceOver value of a match card already paired, naming the card it is paired with."
     },
@@ -50,7 +49,6 @@
     "Play it again" : {},
     "Play the recording" : {},
     "Playing" : {},
-    "Playing. It doesn’t pause, like in the exam." : {},
     "Question %lld of %lld" : {
       "comment" : "VoiceOver label of a run's progress: the question in view and how many there are.",
       "localizations" : {
@@ -117,29 +115,6 @@
         }
       }
     },
-    "Questions on this recording (%lld)" : {
-      "comment" : "Folds the list of every question about a recording, to read before it plays.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Question on this recording (%lld)"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Questions on this recording (%lld)"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Read it all again" : {},
     "Right" : {
       "comment" : "[statement-option] Judging an exam statement as right (Cebraspe style)."
@@ -185,10 +160,6 @@
     "Wrong" : {
       "comment" : "[statement-option] Judging an exam statement as wrong (Cebraspe style)."
     },
-    "You can listen one more time." : {},
-    "You hear it once, like in the exam. Read the questions first." : {},
-    "You hear it twice, like in the exam. Read the questions first." : {},
-    "You’ve used every play. Answer from what you heard." : {},
     "Your answer" : {},
     "Your guess" : {
       "comment" : "[option-tag] Tags the learner's pick when it counts as neither right nor wrong."
@@ -205,7 +176,12 @@
     "Finish" : {
       "comment" : "[finish-button] Finishes a block opened with every answer in.\n[finish-button] Sends a test's answers to be graded."
     },
-    "You already answered this question." : {}
+    "You already answered this question." : {},
+    "Pause" : {},
+    "Recording" : {},
+    "You can’t play it again. A mock exam follows the real exam’s rules." : {
+      "comment" : "Under a mock exam's recording, once the learner asks for one play too many."
+    }
   },
   "version" : "1.0"
 }

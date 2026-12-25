@@ -16,10 +16,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.player.steps.StepPart
+import com.zoonk.android.feature.practice.AnsweredItemSet
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.ChoiceRows
-import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.NumericAnswerField
 import com.zoonk.android.feature.questions.Question
@@ -41,12 +42,13 @@ internal fun AskedQuestion(
     answer: Answer?,
     part: StepPart,
     inlineSet: Boolean,
+    speech: SpeechPlayer,
     onSay: (answer: Answer?, isTyped: Boolean) -> Unit,
     onNext: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         if (part.showsScreen) {
-            question.set?.takeIf { inlineSet }?.let { ItemSetText(it) }
+            question.set?.takeIf { inlineSet }?.let { AnsweredItemSet(it, speech, playsFor = question.itemId) }
             ItemSupport(question)
             QuestionTitle(question.question)
         }

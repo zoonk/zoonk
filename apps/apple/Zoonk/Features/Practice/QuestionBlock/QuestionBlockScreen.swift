@@ -292,7 +292,6 @@ struct QuestionBlockView: View {
       isLocked: !phase.acceptsAnswer,
       continuesSet: run.detail.continuesSet(at: run.state.index),
       askedIn: run.detail.block.id,
-      recordingQuestions: run.detail.recordingQuestions(for: question),
       transcript: graded(phase)?.feedback.transcript,
       draft: $run.draft,
       onSubmit: { answer in

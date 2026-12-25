@@ -317,6 +317,15 @@ internal fun DuelPlay(
     ) { part, _, asideShown ->
         when {
             question != null -> {
+                question.set?.takeIf { part.showsScreen && it.listening != null }?.let { set ->
+                    key(set.id) {
+                        ListeningSet(
+                            set,
+                            speech = app.speech,
+                            transcript = state.transcripts[set.id],
+                        )
+                    }
+                }
                 key(question.itemId) { QuestionCard(read, state, question, viewModel, part) }
             }
 
@@ -343,10 +352,7 @@ private fun QuestionCard(
 ) {
     val feedback = state.feedback?.takeIf { it.itemId == question.itemId }
 
-    if (part.showsScreen) {
-        question.set?.takeIf { it.listening != null }?.let { ListeningSet(it) }
-        ItemSupport(question)
-    }
+    if (part.showsScreen) ItemSupport(question)
     // A wrong pick never reveals the right one until the end.
     QuestionAnswer(
         question = question,
@@ -704,6 +710,20 @@ private fun Review(
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
         )
+        duel.read.questions
+            .filter { it.itemId in duel.state.verdicts }
+            .mapNotNull { it.set }
+            .filter { it.listening != null }
+            .distinctBy { it.id }
+            .forEach { set ->
+                Box(Modifier.padding(top = 16.dp)) {
+                    ListeningSet(
+                        set,
+                        speech = app.speech,
+                        transcript = duel.state.transcripts[set.id],
+                    )
+                }
+            }
         answers.forEachIndexed { index, answer ->
             val question = duel.read.questions.firstOrNull { it.itemId == answer.itemId.toString() } ?: return@forEachIndexed
             if (index > 0) HorizontalDivider()

@@ -22,14 +22,11 @@ import com.zoonk.android.feature.placementtest.TestStop
 import com.zoonk.android.feature.placementtest.TestWaysOut
 import com.zoonk.android.feature.placementtest.rememberWaysOut
 import com.zoonk.android.feature.questions.Answer
-import com.zoonk.android.feature.questions.ItemSet
 import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
-import com.zoonk.android.feature.questions.ListeningStimulus
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
-import com.zoonk.android.feature.questions.SetPlace
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
@@ -68,7 +65,7 @@ internal fun UndoButton(
  * Main's `ChoiceQuestionsRun`: one question at a time with no feedback until the end. "I don't know
  * yet" is an answer too. [onAnswer] takes each one as it's given and the host saves it while the next
  * shows; [answered] counts them. [onRetry] sends again what failed. Behind ✕, [stop] offers to end the
- * test with the answers given, beside leaving. A question's recording plays above it, kept apart by [askedIn].
+ * test with the answers given, beside leaving. A question's recording plays above it.
  */
 @Composable
 internal fun ChoiceQuestionsRun(
@@ -78,7 +75,6 @@ internal fun ChoiceQuestionsRun(
     words: TrueFalseWords,
     app: AppContainer,
     screen: String,
-    askedIn: String,
     pending: Boolean,
     failures: Int,
     onAnswer: (Question, Answer) -> Unit,
@@ -172,7 +168,7 @@ internal fun ChoiceQuestionsRun(
                 hint(question)?.let { Eyebrow(it) }
                 question.set?.let { set ->
                     if (set.listening != null) {
-                        ListeningSet(set, "$askedIn:${question.itemId}", app)
+                        ListeningSet(set, app.speech, playsFor = question.itemId)
                     } else if (inlineSet) {
                         ItemSetText(set)
                     }
@@ -206,21 +202,3 @@ private fun answeredSegments(
             else -> TaskSegment.Ahead
         }
     }
-
-@Composable
-private fun ListeningSet(
-    set: ItemSet,
-    playsKey: String,
-    app: AppContainer,
-) {
-    val listening = set.listening ?: return
-    val session = app.sessions.current ?: return
-    SetPlace(set)
-    ListeningStimulus(
-        listening = listening,
-        playsKey = "$playsKey:${set.id}",
-        session = session,
-        speech = app.speech,
-        plays = app.listeningPlays,
-    )
-}

@@ -257,9 +257,20 @@ msgstr "Bu ders hazırlanıyor…"
 
 #: src/lesson/content-blocks.tsx
 #: src/lesson/row-mark.tsx
+msgctxt "KJ6_eq"
+msgid "The step with the mistake"
+msgstr "Hatanın bulunduğu adım"
+
+#: src/lesson/content-blocks.tsx
+#: src/lesson/row-mark.tsx
 msgctxt "_g2zOj"
 msgid "Right answer"
 msgstr "Doğru cevap"
+
+#: src/lesson/content-blocks.tsx
+msgctxt "7B7RAP"
+msgid "Tap the circle beside the step with the mistake."
+msgstr "Hatanın olduğu adımın yanındaki daireyi seç."
 
 #: src/lesson/content-blocks.tsx
 msgctxt "qmYj4X"
@@ -408,11 +419,6 @@ msgstr "{count, number} soru değişti. Yayımla, sonra devam et."
 msgctxt "PmnsLm"
 msgid "Add a question"
 msgstr "Soru ekle"
-
-#: src/lesson/row-mark.tsx
-msgctxt "KJ6_eq"
-msgid "The step with the mistake"
-msgstr "Hatanın bulunduğu adım"
 
 #. An answer to a true or false question.
 #: src/lesson/row-mark.tsx
@@ -612,6 +618,16 @@ msgid "Page (optional)"
 msgstr "Sayfa (isteğe bağlı)"
 
 #: src/lesson/source-picker.tsx
+msgctxt "nhvNiV"
+msgid "Nothing in your sources has that name."
+msgstr "Kaynaklarında bu adda bir şey yok."
+
+#: src/lesson/source-picker.tsx
+msgctxt "DY9_Im"
+msgid "Add a source first, then type its name here."
+msgstr "Önce bir kaynak ekle, ardından adını buraya yaz."
+
+#: src/lesson/source-picker.tsx
 msgctxt "Cns1PS"
 msgid "Where does this screen come from?"
 msgstr "Bu ekran nereden geliyor?"
@@ -625,16 +641,6 @@ msgstr "Kaynaklarında ara"
 msgctxt "VcxM-8"
 msgid "Search…"
 msgstr "Ara…"
-
-#: src/lesson/source-picker.tsx
-msgctxt "nhvNiV"
-msgid "Nothing in your sources has that name."
-msgstr "Kaynaklarında bu adda bir şey yok."
-
-#: src/lesson/source-picker.tsx
-msgctxt "DY9_Im"
-msgid "Add a source first, then type its name here."
-msgstr "Önce bir kaynak ekle, ardından adını buraya yaz."
 
 #. Shows the picked source under the screen.
 #: src/lesson/source-picker.tsx

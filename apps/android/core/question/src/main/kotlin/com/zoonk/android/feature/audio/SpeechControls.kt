@@ -60,7 +60,7 @@ class SpokenAudio internal constructor(
         segments: List<SpokenText>,
         rate: Float = 1f,
         onDone: () -> Unit = {},
-    ) = player.speak(owner, language, segments, rate, onDone)
+    ) = player.speak(owner, language, segments, rate, onDone = onDone)
 
     fun cancel() = player.stop(owner)
 }

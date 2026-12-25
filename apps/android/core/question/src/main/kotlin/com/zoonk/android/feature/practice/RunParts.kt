@@ -26,9 +26,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.questions.ItemSet
-import com.zoonk.android.feature.questions.SetPlace
+import com.zoonk.android.feature.questions.ItemSetText
+import com.zoonk.android.feature.questions.ListeningStimulus
+import com.zoonk.android.feature.questions.TranscriptLine
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.ui.components.Button
@@ -224,18 +227,32 @@ fun RunLoadFailed(
     TaskScaffold(onClose = onClose) { padding -> LoadFailedMessage(onRetry, Modifier.padding(padding)) }
 }
 
-/** A recording set's place and task; its player comes with the listening milestone. */
+/**
+ * Main's `SetRecording` in practice: a recording its set's questions are about, with its [transcript] once that may show. A caller that goes
+ * on to the set's next question keys it by the set, so it keeps playing while the learner answers along; one that starts it over
+ * for each question passes the question's id as [playsFor].
+ */
 @Composable
-fun ListeningSet(set: ItemSet) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SetPlace(set)
-        set.listening?.title?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-        set.listening?.task?.let {
-            Text(
-                it,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    }
+fun ListeningSet(
+    set: ItemSet,
+    speech: SpeechPlayer,
+    transcript: List<TranscriptLine>? = null,
+    playsFor: String = set.id,
+) {
+    val listening = set.listening ?: return
+    ListeningStimulus(playsFor, if (transcript == null) listening else listening.copy(transcript = transcript), speech)
+}
+
+/**
+ * What a question was about where each stands on its own: in a mock's review, the mistakes notebook and a school's test. Rows
+ * about one recording each play their own, kept apart by [playsFor], so closing one never stops another.
+ */
+@Composable
+fun AnsweredItemSet(
+    set: ItemSet,
+    speech: SpeechPlayer,
+    playsFor: String,
+    continued: Boolean = false,
+) {
+    if (set.listening != null) ListeningSet(set, speech, playsFor = playsFor) else ItemSetText(set, continued = continued)
 }

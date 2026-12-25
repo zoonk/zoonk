@@ -61,11 +61,11 @@ import com.zoonk.android.feature.mock.mockQuestionPlace
 import com.zoonk.android.feature.mock.mockSectionTitle
 import com.zoonk.android.feature.mock.runner.UnsureMark
 import com.zoonk.android.feature.mock.runner.trueFalseWords
+import com.zoonk.android.feature.practice.AnsweredItemSet
 import com.zoonk.android.feature.questions.Citation
 import com.zoonk.android.feature.questions.ItemCitationNote
 import com.zoonk.android.feature.questions.ItemLine
 import com.zoonk.android.feature.questions.ItemSet
-import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.questions.TrueFalseWords
@@ -438,7 +438,7 @@ private fun ReviewEntry(
                     style = MaterialTheme.typography.bodySmall,
                 )
                 // A row opens on its own, so a passage shared with the question before it shows whole.
-                entry.set?.recodeOrNull<_, ItemSet>()?.let { ItemSetText(it, continued = false) }
+                entry.set?.recodeOrNull<_, ItemSet>()?.let { AnsweredItemSet(it, app.speech, playsFor = entry.itemId.toString()) }
                 ItemSupport(
                     context = entry.context,
                     image = entry.image?.recode(),

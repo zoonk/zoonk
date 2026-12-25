@@ -1,6 +1,9 @@
 package com.zoonk.android.feature.activities.reasoning
 
+import com.zoonk.android.feature.maps.BaseMapDrawing
+import com.zoonk.android.feature.maps.LabelKind
 import com.zoonk.android.feature.maps.MapPoint
+import com.zoonk.android.feature.maps.RegionTone
 import kotlin.math.hypot
 import kotlin.math.min
 
@@ -202,6 +205,23 @@ internal fun isMapLabelNamed(
 ): Boolean {
     val named = references.lowercase(java.util.Locale.ROOT)
     return listOf(source, text).any { it.isNotEmpty() && named.contains(it.lowercase(java.util.Locale.ROOT)) }
+}
+
+/**
+ * Main's `strayRegions`: the tinted regions to leave off the map. One whose name was left out and whose tint the legend doesn't
+ * explain would read as a stray shape.
+ */
+internal fun strayRegions(
+    drawing: BaseMapDrawing,
+    spots: List<MapLabelPlacement?>,
+): Set<String> {
+    val unnamed = drawing.labels.filterIndexed { index, label -> label.kind == LabelKind.Region && spots[index] == null }.map { it.text }
+    return drawing.regions
+        .filter { region ->
+            region.tone != RegionTone.Context && region.tone != RegionTone.Focus &&
+                drawing.legend.none { it.tone == region.tone } && region.name in unnamed
+        }.map { it.id }
+        .toSet()
 }
 
 internal fun placeMapLabels(

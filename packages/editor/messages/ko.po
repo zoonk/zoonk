@@ -257,9 +257,20 @@ msgstr "이 레슨을 만들고 있어요…"
 
 #: src/lesson/content-blocks.tsx
 #: src/lesson/row-mark.tsx
+msgctxt "KJ6_eq"
+msgid "The step with the mistake"
+msgstr "실수가 있는 단계"
+
+#: src/lesson/content-blocks.tsx
+#: src/lesson/row-mark.tsx
 msgctxt "_g2zOj"
 msgid "Right answer"
 msgstr "정답"
+
+#: src/lesson/content-blocks.tsx
+msgctxt "7B7RAP"
+msgid "Tap the circle beside the step with the mistake."
+msgstr "실수가 있는 단계 옆의 동그라미를 선택하세요."
 
 #: src/lesson/content-blocks.tsx
 msgctxt "qmYj4X"
@@ -408,11 +419,6 @@ msgstr "문제 {count, number}개가 변경됐어요. 게시한 다음 계속 �
 msgctxt "PmnsLm"
 msgid "Add a question"
 msgstr "문제 추가"
-
-#: src/lesson/row-mark.tsx
-msgctxt "KJ6_eq"
-msgid "The step with the mistake"
-msgstr "실수가 있는 단계"
 
 #. An answer to a true or false question.
 #: src/lesson/row-mark.tsx
@@ -612,6 +618,16 @@ msgid "Page (optional)"
 msgstr "페이지 (선택 사항)"
 
 #: src/lesson/source-picker.tsx
+msgctxt "nhvNiV"
+msgid "Nothing in your sources has that name."
+msgstr "해당 이름의 자료가 없어요."
+
+#: src/lesson/source-picker.tsx
+msgctxt "DY9_Im"
+msgid "Add a source first, then type its name here."
+msgstr "먼저 자료를 추가한 다음, 여기에 이름을 입력하세요."
+
+#: src/lesson/source-picker.tsx
 msgctxt "Cns1PS"
 msgid "Where does this screen come from?"
 msgstr "이 화면은 어디에서 가져왔나요?"
@@ -625,16 +641,6 @@ msgstr "자료 검색"
 msgctxt "VcxM-8"
 msgid "Search…"
 msgstr "검색…"
-
-#: src/lesson/source-picker.tsx
-msgctxt "nhvNiV"
-msgid "Nothing in your sources has that name."
-msgstr "해당 이름의 자료가 없어요."
-
-#: src/lesson/source-picker.tsx
-msgctxt "DY9_Im"
-msgid "Add a source first, then type its name here."
-msgstr "먼저 자료를 추가한 다음, 여기에 이름을 입력하세요."
 
 #. Shows the picked source under the screen.
 #: src/lesson/source-picker.tsx

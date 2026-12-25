@@ -263,6 +263,7 @@ private fun TakenTest(
                             answer = run.answers[question.itemId],
                             part = part,
                             inlineSet = inlineSet,
+                            speech = app.speech,
                             onSay = { answer, isTyped -> model.say(question, answer, isTyped) },
                             onNext = next,
                         )

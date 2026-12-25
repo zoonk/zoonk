@@ -8,10 +8,7 @@ import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentApi
 import com.zoonk.android.feature.goalcontent.goalChapter
 import com.zoonk.android.feature.player.model.LessonLoad
-import com.zoonk.android.feature.player.model.LessonStep
-import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.AreaPractice
 import com.zoonk.api.models.AreaPracticeInput
 import com.zoonk.api.models.LessonClockInput
@@ -29,46 +26,11 @@ import com.zoonk.api.models.PathChapterLesson
 import com.zoonk.api.models.PathGoalChapter
 import com.zoonk.api.models.SpokenAnswerGrade
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.serialization.json.JsonPrimitive
 import java.util.UUID
 
-const val LESSON_ID = "00000000-0000-4000-8000-0000000000aa"
 const val RUN_ID = "00000000-0000-4000-8000-0000000000bb"
 private const val NEXT_LESSON_ID = "00000000-0000-4000-8000-0000000000cc"
-const val CHAPTER_ID = "00000000-0000-4000-8000-0000000000dd"
 private const val DONE_LESSON_ID = "00000000-0000-4000-8000-0000000000ff"
-
-fun playable(steps: List<LessonStep>) =
-    PlayableLesson(
-        id = LESSON_ID,
-        title = "Why clouds float",
-        description = "What keeps a cloud up.",
-        language = "en",
-        targetLanguage = null,
-        chapterId = CHAPTER_ID,
-        steps = steps,
-        map = null,
-        tutorSuggestions = emptyList(),
-    )
-
-fun checkResult(
-    isCorrect: Boolean,
-    feedback: String? = null,
-    checked: Boolean = true,
-    expected: ActivityExpected? = null,
-    correctAnswer: String? = null,
-): LessonStepCheckResult =
-    ApiJson.decodeFromString(
-        """
-        {"checked":$checked,"correctAnswer":${JsonPrimitive(correctAnswer)},"corrections":[],"expected":${expected?.let {
-            ApiJson.encodeToString(
-                ActivityExpected.serializer(),
-                it,
-            )
-        }},"feedback":${JsonPrimitive(feedback)},
-         "isCorrect":$isCorrect,"keyPoints":null,"savedMistake":false,"score":null,"spelling":null}
-        """.trimIndent(),
-    )
 
 /** An answer from a sitting before the fake run's `startedAt`. */
 const val EARLIER_SITTING = "2026-10-28T09:59:00Z"

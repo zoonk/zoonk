@@ -20,7 +20,7 @@ import { type Edit, readText, takeTheirs } from "./content-paths";
 import { toQuestionPlace } from "./draft-answers";
 import { type LessonMissing } from "./draft-checks";
 import { type QuestionView } from "./draft-views";
-import { findUntold, isBlank } from "./layout";
+import { findUntold, isAbsent } from "./layout";
 import { readPracticeBlocks } from "./practice-layout";
 import { type AnswersEdit, SavedAnswers } from "./saved-answers";
 
@@ -65,7 +65,7 @@ function OpenQuestion({
   const untold = findUntold(readPracticeBlocks(view), conflicts);
 
   const blocks = readPracticeBlocks(view).filter(
-    (block) => !live || block.kind !== "line" || !block.line.isOptional || !isBlank(block.line),
+    (block) => !live || !isAbsent(block, live.content),
   );
 
   return (
@@ -83,7 +83,7 @@ function OpenQuestion({
         conflicts={conflicts}
         content={content}
         live={live?.content ?? null}
-        onEdit={(edit: Edit) => onEdit(() => edit(content))}
+        onEdit={onEdit}
       />
       <SavedAnswers
         {...answers}
@@ -117,6 +117,39 @@ function OpenQuestion({
   );
 }
 
+/**
+ * One question open at a time, besides what a refused Publish asks for, until it's closed, and what
+ * someone else changed, until that's settled. Filling either in closes nothing.
+ */
+function useOpenQuestions({
+  missingKey,
+  refusals,
+  theirs,
+}: {
+  missingKey: string | null;
+  refusals: number;
+  theirs: readonly string[];
+}) {
+  const [open, setOpen] = useState<readonly string[]>([]);
+  const [seen, setSeen] = useState(0);
+  const isRefused = refusals !== seen;
+  const asked = isRefused && missingKey !== null ? [...theirs, missingKey] : theirs;
+
+  if (isRefused) {
+    setSeen(refusals);
+  }
+
+  if (asked.some((key) => !open.includes(key))) {
+    setOpen([...new Set([...open, ...asked])]);
+  }
+
+  return {
+    close: (key: string) => setOpen(open.filter((other) => other !== key)),
+    open,
+    openOne: (key: string) => setOpen([key]),
+  };
+}
+
 /** What practice and review ask about the lesson, besides the questions its own screens ask. */
 export function PracticeQuestions({
   answers,
@@ -128,6 +161,7 @@ export function PracticeQuestions({
   onAdd,
   onDelete,
   onEdit,
+  refusals,
   room,
   views,
 }: Pick<BlocksProps, "canEdit" | "language"> & {
@@ -139,12 +173,21 @@ export function PracticeQuestions({
   onAdd: () => string;
   onDelete: (view: QuestionView) => void;
   onEdit: (view: QuestionView, edit: Edit) => void;
+  /** How many times Publish was refused, so each one shows what's missing. */
+  refusals: number;
   /** How many more questions one press takes. */
   room: number;
   views: readonly QuestionView[];
 }) {
   const t = useExtracted();
-  const [opened, setOpened] = useState<string | null>(null);
+
+  const { close, open, openOne } = useOpenQuestions({
+    missingKey: missing && "key" in missing ? missing.key : null,
+    refusals,
+    theirs: views
+      .filter((view) => view.isBack || view.conflicts.length > 0)
+      .map((view) => view.key),
+  });
 
   if (views.length === 0 && !canEdit) {
     return null;
@@ -164,15 +207,13 @@ export function PracticeQuestions({
               const answer =
                 missing?.kind === "answers" && missing.key === view.key ? missing.answer : null;
 
-              const isTheirs = view.isBack || view.conflicts.length > 0;
-
-              const isOpen = opened === view.key || lacks !== null || answer !== null || isTheirs;
+              const isOpen = open.includes(view.key);
 
               return (
                 <li key={view.key}>
                   <QuestionRow
                     isOpen={isOpen}
-                    onToggle={() => setOpened(isOpen ? null : view.key)}
+                    onToggle={() => (isOpen ? close(view.key) : openOne(view.key))}
                     view={view}
                   />
                   {isOpen && (
@@ -202,7 +243,7 @@ export function PracticeQuestions({
         {canEdit && room > 0 && (
           <Button
             icon={<PlusIcon aria-hidden="true" />}
-            onClick={() => setOpened(onAdd())}
+            onClick={() => openOne(onAdd())}
             size="lg"
             variant="outline"
           >

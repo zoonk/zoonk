@@ -257,9 +257,20 @@ msgstr "このレッスンを作成しています…"
 
 #: src/lesson/content-blocks.tsx
 #: src/lesson/row-mark.tsx
+msgctxt "KJ6_eq"
+msgid "The step with the mistake"
+msgstr "間違いがあったステップ"
+
+#: src/lesson/content-blocks.tsx
+#: src/lesson/row-mark.tsx
 msgctxt "_g2zOj"
 msgid "Right answer"
 msgstr "正解"
+
+#: src/lesson/content-blocks.tsx
+msgctxt "7B7RAP"
+msgid "Tap the circle beside the step with the mistake."
+msgstr "間違いのあるステップの横の丸を選んでください。"
 
 #: src/lesson/content-blocks.tsx
 msgctxt "qmYj4X"
@@ -408,11 +419,6 @@ msgstr "問題が{count, number}件変更されています。公開してから
 msgctxt "PmnsLm"
 msgid "Add a question"
 msgstr "問題を追加"
-
-#: src/lesson/row-mark.tsx
-msgctxt "KJ6_eq"
-msgid "The step with the mistake"
-msgstr "間違いがあったステップ"
 
 #. An answer to a true or false question.
 #: src/lesson/row-mark.tsx
@@ -612,6 +618,16 @@ msgid "Page (optional)"
 msgstr "ページ（任意）"
 
 #: src/lesson/source-picker.tsx
+msgctxt "nhvNiV"
+msgid "Nothing in your sources has that name."
+msgstr "該当する名前の資料はありません。"
+
+#: src/lesson/source-picker.tsx
+msgctxt "DY9_Im"
+msgid "Add a source first, then type its name here."
+msgstr "先に資料を追加し、ここに名前を入力してください。"
+
+#: src/lesson/source-picker.tsx
 msgctxt "Cns1PS"
 msgid "Where does this screen come from?"
 msgstr "この画面の出典はどこですか？"
@@ -625,16 +641,6 @@ msgstr "資料を検索"
 msgctxt "VcxM-8"
 msgid "Search…"
 msgstr "検索…"
-
-#: src/lesson/source-picker.tsx
-msgctxt "nhvNiV"
-msgid "Nothing in your sources has that name."
-msgstr "該当する名前の資料はありません。"
-
-#: src/lesson/source-picker.tsx
-msgctxt "DY9_Im"
-msgid "Add a source first, then type its name here."
-msgstr "先に資料を追加し、ここに名前を入力してください。"
 
 #. Shows the picked source under the screen.
 #: src/lesson/source-picker.tsx

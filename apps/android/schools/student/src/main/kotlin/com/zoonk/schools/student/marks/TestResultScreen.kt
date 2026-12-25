@@ -18,8 +18,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.feature.audio.SpeechPlayer
+import com.zoonk.android.feature.practice.AnsweredItemSet
 import com.zoonk.android.feature.questions.ItemLine
-import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.questions.Question
@@ -69,7 +70,7 @@ internal fun TestResultScreen(
                 }
             }
         } else {
-            DayRows(test.questions) { AnsweredQuestion(it) }
+            DayRows(test.questions) { AnsweredQuestion(it, app.speech) }
         }
     }
 }
@@ -107,7 +108,10 @@ private fun wentOf(went: SeeOwnTestOutputQuestionsInner.Went) =
     }
 
 @Composable
-private fun AnsweredQuestion(one: SeeOwnTestOutputQuestionsInner) {
+private fun AnsweredQuestion(
+    one: SeeOwnTestOutputQuestionsInner,
+    speech: SpeechPlayer,
+) {
     val isRight = one.went == SeeOwnTestOutputQuestionsInner.Went.RIGHT
     val isWrong = one.went == SeeOwnTestOutputQuestionsInner.Went.WRONG
     var isOpen by rememberSaveable(one.id) { mutableStateOf(isWrong || one.went == SeeOwnTestOutputQuestionsInner.Went.PARTLY) }
@@ -140,7 +144,7 @@ private fun AnsweredQuestion(one: SeeOwnTestOutputQuestionsInner) {
                     { DayDetail("${formatNumber(one.points, locale)}/${formatNumber(one.outOf, locale)}") }
                 },
         )
-        if (isOpen) Why(one, question, isRight)
+        if (isOpen) Why(one, question, isRight, speech)
     }
 }
 
@@ -149,13 +153,14 @@ private fun Why(
     one: SeeOwnTestOutputQuestionsInner,
     question: Question,
     isRight: Boolean,
+    speech: SpeechPlayer,
 ) {
     val say: @Composable (String) -> String = { savedAnswerText(it, TrueFalseWords.TrueFalse, one.asked.format.value) }
     // A right answer shows once, as the student gave it.
     val yours = one.yours?.takeIf { !isRight }
     val right = if (isRight) one.yours ?: one.right else one.right
     Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), Arrangement.spacedBy(12.dp)) {
-        question.set?.let { ItemSetText(it) }
+        question.set?.let { AnsweredItemSet(it, speech, playsFor = question.itemId) }
         ItemSupport(question)
         yours?.let { MistakeAnswer(right = false) { ItemLine(say(it)) } }
         right?.let { MistakeAnswer(right = true) { ItemLine(say(it)) } }

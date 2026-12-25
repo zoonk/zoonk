@@ -234,7 +234,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     fun runProgram() {
         if (isLocked || refused) return
         val source = readSource()
-        currentHints?.change(null, edited = false)
+        currentHints?.change(edited = false)
         if (server != null || interpreter == null) {
             server?.run(source, language.id)
             return
@@ -250,13 +250,13 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 
     fun resetInput() {
         if (isLocked) return
-        currentHints?.change(HintTarget.Input)
+        currentHints?.change()
         inputField.setTextAndPlaceCursorAtEnd(activityInput.joinToString("\n"))
     }
 
     fun reset() {
         if (isLocked || editorRun.isRunning || server?.isRunning == true) return
-        currentHints?.change(null, reset = true)
+        currentHints?.change()
         server?.clearResult()
         editors.forEach { (number, state) -> state.setTextAndPlaceCursorAtEnd(lines[number - 1]) }
         inputField.setTextAndPlaceCursorAtEnd(activityInput.joinToString("\n"))
@@ -303,16 +303,12 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     editors.forEach { (number, state) ->
         key(number) {
             LaunchedEffect(state) {
-                snapshotFlow { state.text.toString() }.drop(1).collect { currentHints?.change(HintTarget.Line, number) }
+                snapshotFlow { state.text.toString() }.drop(1).collect { currentHints?.change() }
             }
         }
     }
     LaunchedEffect(inputField) {
-        var before = inputLines(inputField.text.toString(), activityInput)
-        snapshotFlow { inputField.text.toString() }.drop(1).collect { text ->
-            currentHints?.editInput(before, text)
-            before = inputLines(text, activityInput)
-        }
+        snapshotFlow { inputField.text.toString() }.drop(1).collect { currentHints?.change() }
     }
 
     val summary = rememberSpokenCode().runnerSummary(language.name, program.lines().size, expected?.withoutLastLineEnding())

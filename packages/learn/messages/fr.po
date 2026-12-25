@@ -685,11 +685,11 @@ msgstr "Dans ton plan"
 
 #. Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.
 #: src/_components/lesson-not-written-notice.tsx
+#: src/_components/list-load-error.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
 #: src/checkpoints/checkpoint-duel-view.tsx
 #: src/completed-lessons/completed-lessons-view.tsx
-#: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
 #: src/generation/generation-wait.tsx
@@ -712,7 +712,6 @@ msgstr "Dans ton plan"
 #: src/session/next-stop-bar.tsx
 #: src/speech/speech-parts.tsx
 #: src/today/today-action.tsx
-#: src/today/today-week-added.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/wait/wait-strip.tsx
 #: src/writing/writing-start.tsx
@@ -865,6 +864,12 @@ msgstr "Exécutions de code"
 msgctxt "limits.ZMuAWH"
 msgid "Uploads"
 msgstr "Envois"
+
+#: src/_components/list-load-error.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
+msgctxt "eFuLTR"
+msgid "Couldn’t load the list."
+msgstr "Impossible de charger la liste."
 
 #: src/_components/match-board.tsx
 msgctxt "hu7rTE"
@@ -3162,13 +3167,6 @@ msgstr "Les leçons que tu termines s’affichent ici pour que tu puisses les re
 msgctxt "iFsDVR"
 msgid "Loading"
 msgstr "Chargement"
-
-#: src/completed-lessons/completed-lessons-view.tsx
-#: src/country/country-picker.tsx
-#: src/today/today-week-added.tsx
-msgctxt "eFuLTR"
-msgid "Couldn’t load the list."
-msgstr "Impossible de charger la liste."
 
 #. [feedback-topic] A question the learner can send.
 #. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
@@ -6841,34 +6839,9 @@ msgid "Saved"
 msgstr "Enregistrées"
 
 #: src/listening/listening-player.tsx
-msgctxt "jKT4no"
-msgid "Listen again as often as you like."
-msgstr "Réécoute l’enregistrement autant de fois que tu veux."
-
-#: src/listening/listening-player.tsx
-msgctxt "R9wLlc"
-msgid "The recording stopped before the end, so you can play it once more from the start."
-msgstr "L’enregistrement s’est arrêté avant la fin, tu peux donc le réécouter une fois depuis le début."
-
-#: src/listening/listening-player.tsx
-msgctxt "xszPTB"
-msgid "You’ve used every play. Answer from what you heard."
-msgstr "Tu as utilisé toutes tes écoutes. Réponds d’après ce que tu as entendu."
-
-#: src/listening/listening-player.tsx
-msgctxt "U8nTz3"
-msgid "You can listen one more time."
-msgstr "Tu peux écouter encore une fois."
-
-#: src/listening/listening-player.tsx
-msgctxt "GPsm_J"
-msgid "You hear it once, like in the exam. Read the questions first."
-msgstr "Tu l’entends une fois, comme à l’examen. Lis d’abord les questions."
-
-#: src/listening/listening-player.tsx
-msgctxt "ORdNHa"
-msgid "You hear it twice, like in the exam. Read the questions first."
-msgstr "Tu l’entends deux fois, comme à l’examen. Lis d’abord les questions."
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} sur {total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
@@ -6880,11 +6853,6 @@ msgstr "Réécouter"
 msgctxt "6s7dhh"
 msgid "Play the recording"
 msgstr "Écouter l’enregistrement"
-
-#: src/listening/listening-player.tsx
-msgctxt "JbOjXc"
-msgid "Playing"
-msgstr "Lecture en cours"
 
 #: src/listening/listening-player.tsx
 #: src/questions/item-set-stimulus.tsx
@@ -6899,9 +6867,9 @@ msgid "Pause"
 msgstr "Pause"
 
 #: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} sur {total}"
+msgctxt "JbOjXc"
+msgid "Playing"
+msgstr "Lecture en cours"
 
 #: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"
@@ -6909,19 +6877,14 @@ msgid "The recording didn’t load. Check your connection and try again."
 msgstr "L’enregistrement ne s’est pas chargé. Vérifie ta connexion et réessaie."
 
 #: src/listening/listening-player.tsx
-msgctxt "Qq4qMa"
-msgid "Playing. It doesn’t pause, like in the exam."
-msgstr "Lecture en cours. L’enregistrement ne peut pas être mis en pause, comme à l’examen."
+msgctxt "s3l7hx"
+msgid "You can’t play it again. A mock exam follows the real exam’s rules."
+msgstr "Tu ne peux pas le réécouter. Un examen blanc respecte les règles de l’examen réel."
 
 #: src/listening/listening-stimulus.tsx
 msgctxt "TztQA0"
 msgid "Transcript"
 msgstr "Transcription"
-
-#: src/listening/listening-stimulus.tsx
-msgctxt "IKiWjm"
-msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
-msgstr "{count, plural, =0 {Questions sur cet enregistrement (#)} one {Question sur cet enregistrement (#)} other {Questions sur cet enregistrement (#)}}"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
