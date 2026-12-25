@@ -8,7 +8,7 @@ import { findCountedGoals } from "../../lesson-player/_utils/lesson-runs";
 type FinishedBy = { organizationId?: string | null; userId: string };
 
 /** With a company, what was finished in the learner's goals with it. */
-async function findFinishedLessonIds({
+export async function listFinishedLessonIds({
   lessonIds,
   organizationId,
   userId,
@@ -38,13 +38,6 @@ async function findFinishedLessonIds({
   return new Set(rows.map((row) => row.lessonId));
 }
 
-export function listFinishedLessonIds({
-  organizationId,
-  userId,
-}: FinishedBy): Promise<Set<string>> {
-  return findFinishedLessonIds({ organizationId, userId });
-}
-
 export async function loadViewerFinishedLessons(
   lessonIds: readonly string[],
 ): Promise<{ finishedLessonIds: Set<string>; signedIn: boolean }> {
@@ -57,7 +50,7 @@ export async function loadViewerFinishedLessons(
   cacheTag(getUserProgressCacheTag(learner.userId));
 
   return {
-    finishedLessonIds: await findFinishedLessonIds({ ...learner, lessonIds }),
+    finishedLessonIds: await listFinishedLessonIds({ ...learner, lessonIds }),
     signedIn: true,
   };
 }

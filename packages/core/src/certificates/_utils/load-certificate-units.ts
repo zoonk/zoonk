@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Plan, type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type PlanGetPayload, type TransactionClient, prisma } from "@zoonk/db";
 import { loadSkillConfirmations } from "../../learner/_utils/load-skill-claims";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
@@ -26,22 +26,6 @@ export type UnitGoal = Pick<
   | "userId"
 >;
 
-export type UnitPlan = Pick<Plan, "createdAt" | "graph" | "settings"> & {
-  items: readonly Pick<
-    PlanItem,
-    | "chapterId"
-    | "id"
-    | "completedAt"
-    | "kind"
-    | "lessonId"
-    | "lessons"
-    | "minutes"
-    | "skillId"
-    | "stage"
-    | "status"
-  >[];
-};
-
 export const UNIT_PLAN_SELECT = {
   createdAt: true,
   graph: true,
@@ -62,6 +46,8 @@ export const UNIT_PLAN_SELECT = {
   },
   settings: true,
 } as const;
+
+export type UnitPlan = PlanGetPayload<{ select: typeof UNIT_PLAN_SELECT }>;
 
 /** A level counts only the chapters this learner can see, so another learner's private chapter in a shared level never blocks it. */
 async function loadPrimaryCourse(db: TransactionClient, goal: UnitGoal) {

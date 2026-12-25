@@ -1,6 +1,6 @@
 import "server-only";
 import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
-import { type Goal, type PlanItem, type TransactionClient } from "@zoonk/db";
+import { type PlanItem, type TransactionClient } from "@zoonk/db";
 import { CourseLevel as COURSE_LEVELS } from "@zoonk/db/enums";
 import { isValidCategory } from "@zoonk/utils/categories";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -19,8 +19,6 @@ import {
   type UnitPlan,
   loadCertificateUnits,
 } from "./load-certificate-units";
-
-type CertificateGoal = UnitGoal & Pick<Goal, "language" | "timezone">;
 
 const GOAL_SELECT = {
   examBlueprintId: true,
@@ -113,7 +111,7 @@ function buildDetails({
  */
 export async function writeFinishedUnits(
   tx: TransactionClient,
-  { goal, plan }: { goal: CertificateGoal; plan: UnitPlan },
+  { goal, plan }: { goal: UnitGoal; plan: UnitPlan },
 ) {
   const loaded = await loadCertificateUnits({ goal, plan }, tx);
   const { due } = loaded;
