@@ -17,7 +17,6 @@ enum LiveCallEvent: Equatable, Sendable {
   case closed
 }
 
-/// What the call hears, and what the model gets.
 struct LiveCallWireStep: Equatable {
   var events: [LiveCallEvent] = []
   var replies: [Data] = []

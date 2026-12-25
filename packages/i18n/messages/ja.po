@@ -2831,7 +2831,6 @@ msgid "Touch and hold a step to move it."
 msgstr "手順を長押しすると移動できます。"
 
 #. [system-settings] Opens the system's notification settings for the app
-#. [system-settings] Opens the app's page in iOS Settings to manage microphone access.
 #. [system-settings] Opens the app’s page in iOS Settings to manage microphone access.
 #. [system-settings] Opens Android's app settings so the learner can allow microphone access.
 #. [system-settings] Opens Android's notification settings for Zoonk.

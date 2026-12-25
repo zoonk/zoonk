@@ -127,13 +127,8 @@ struct ConversationResultView: View {
   }
 
   /// The paper's next task when this one stands alone: a mock's tasks go back to the mock.
-  private var nextTask: (key: String, number: Int)? {
-    guard let task = conversation.speakingTask, task.sectionId == nil, let next = task.nextTask
-    else {
-      return nil
-    }
-
-    return (next, task.number + 1)
+  private var nextTask: String? {
+    conversation.speakingTask.flatMap { $0.sectionId == nil ? $0.nextTask : nil }
   }
 
   private var mainAction: some View {
@@ -144,7 +139,7 @@ struct ConversationResultView: View {
         : LocalizedStringResource("Continue", table: "Voice", comment: "Leaves a call’s result")
     ) {
       if let nextTask, let goalId = conversation.goalId {
-        openNextTask(.examSpeaking(goalId: goalId, task: nextTask.key))
+        openNextTask(.examSpeaking(goalId: goalId, task: nextTask))
       } else {
         dismiss()
       }

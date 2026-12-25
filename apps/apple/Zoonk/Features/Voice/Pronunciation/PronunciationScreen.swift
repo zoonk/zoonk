@@ -7,8 +7,6 @@ struct PronunciationScreen: View {
 
   /// Nil for the active goal.
   var goalId: String? = nil
-  /// A round already under way on these sentences, as a test shows one.
-  var round: PronunciationRound? = nil
 
   var body: some View {
     NavigationStack {
@@ -25,7 +23,7 @@ struct PronunciationScreen: View {
 
   @ViewBuilder private var content: some View {
     if let resolved = goalId ?? learner.summary.value?.activeGoalID {
-      PronunciationReviewsView(goalId: resolved, round: round)
+      PronunciationReviewsView(goalId: resolved)
         .id(resolved)
         .id(session.authenticatedSession)
     } else {
@@ -47,7 +45,6 @@ private struct PronunciationReviewsView: View {
   @State private var reviews: Resource<Components.Schemas.PronunciationReviews>?
 
   let goalId: String
-  let round: PronunciationRound?
 
   var body: some View {
     if let reviews {
@@ -74,7 +71,7 @@ private struct PronunciationReviewsView: View {
     case .failed:
       PronunciationLoadFailure { await reviews.refresh() }
     case .loaded(let value):
-      PronunciationRoundView(reviews: value, round: round)
+      PronunciationRoundView(reviews: value)
     }
   }
 }
@@ -107,11 +104,6 @@ private struct PronunciationRoundView: View {
   @State private var listenPace = ListenPace.normal
 
   let reviews: Components.Schemas.PronunciationReviews
-
-  init(reviews: Components.Schemas.PronunciationReviews, round: PronunciationRound?) {
-    self.reviews = reviews
-    _round = State(initialValue: round)
-  }
 
   var body: some View {
     Group {
@@ -510,7 +502,6 @@ extension PronunciationRound.Grade {
       .joinedSentences()
   }
 
-  /// The bar's verdict as one line.
   fileprivate func announcement(word: String) -> String {
     let label = String(localized: PracticeVerdict(isCorrect: isCorrect).label)
     return [label, answerLine(word: word)].compactMap { $0 }.joinedSentences()

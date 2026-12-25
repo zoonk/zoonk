@@ -40,4 +40,24 @@ enum SharedAudioSession {
 
     try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
   }
+
+  /// Runs `action` each time a call, Siri or the like takes the audio, until the caller removes the
+  /// observer.
+  static func onInterruption(
+    _ action: @escaping @MainActor () -> Void
+  ) -> any NSObjectProtocol {
+    NotificationCenter.default.addObserver(
+      forName: AVAudioSession.interruptionNotification,
+      object: AVAudioSession.sharedInstance(),
+      queue: .main
+    ) { notification in
+      let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+
+      guard type == AVAudioSession.InterruptionType.began.rawValue else {
+        return
+      }
+
+      MainActor.assumeIsolated { action() }
+    }
+  }
 }

@@ -5,7 +5,8 @@ import Foundation
 /// always there.
 struct DroppedCall: Equatable {
   enum Reason: Equatable {
-    case callInProgress, callsPaused, ended, limit, microphone, plusRequired
+    case microphone
+    case refused(LiveCall.Failure)
   }
 
   enum Retry: Equatable {
@@ -37,17 +38,15 @@ extension DroppedCall {
 
     switch failure {
     case .connect, .dropped: self.init(reason: nil, retry: .callAgain)
-    // Paused for everyone: calling again now can't work.
-    case .callsPaused: self.init(reason: .callsPaused, retry: nil)
-    case .callInProgress: self.init(reason: .callInProgress, retry: .callAgain)
-    case .ended: self.init(reason: .ended, retry: nil)
-    case .limit: self.init(reason: .limit, retry: nil)
-    case .plusRequired: self.init(reason: .plusRequired, retry: nil)
+    case .callInProgress: self.init(reason: .refused(failure), retry: .callAgain)
+    // Calls are paused for everyone, so calling again now can't work either.
+    case .callsPaused, .ended, .limit, .plusRequired:
+      self.init(reason: .refused(failure), retry: nil)
     }
   }
 
   /// A call the cap stopped can be called again once the cap's day has come: the server decides.
   func retryNow(limit: HelpLimit?, at now: Date) -> Retry? {
-    retry ?? (reason == .limit && limit?.isOpen(at: now) == true ? .callAgain : nil)
+    retry ?? (reason == .refused(.limit) && limit?.isOpen(at: now) == true ? .callAgain : nil)
   }
 }

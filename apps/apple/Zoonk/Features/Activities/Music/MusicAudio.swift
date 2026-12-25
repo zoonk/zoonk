@@ -199,13 +199,7 @@ final class MusicAudio {
     let session = AVAudioSession.sharedInstance()
 
     observers = [
-      center.addObserver(
-        forName: AVAudioSession.interruptionNotification, object: session, queue: .main
-      ) { [weak self] notification in
-        let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
-        let began = type == AVAudioSession.InterruptionType.began.rawValue
-        MainActor.assumeIsolated { if began { self?.interrupted() } }
-      },
+      SharedAudioSession.onInterruption { [weak self] in self?.interrupted() },
       center.addObserver(
         forName: AVAudioSession.routeChangeNotification, object: session, queue: .main
       ) { [weak self] notification in
