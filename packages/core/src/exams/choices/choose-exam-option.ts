@@ -148,8 +148,7 @@ async function applyPathChoices({
   context,
 }: ChoicesWithContext): Promise<ExamChoiceResult> {
   if (!isPlanReady(context)) {
-    const saved = await applyChoices({ choices, context });
-    return saved.status === "applied" ? { change: null, status: "applied" } : saved;
+    return applyChoices({ choices, context });
   }
 
   const outcome = await applyPathEdit({
@@ -172,10 +171,7 @@ async function applyPathChoices({
   return { change: outcome.status === "applied" ? outcome.change : null, status: "applied" };
 }
 
-async function withOfferedChoice<Result>(
-  { goalId, input }: ChoiceRequest,
-  save: (data: ChoicesWithContext) => Promise<Result>,
-): Promise<Result | ExamChoiceRefusal> {
+async function applyOfferedChoice({ goalId, input }: ChoiceRequest): Promise<ExamChoiceResult> {
   const owned = await findOwnedGoal(goalId);
 
   if (owned.status !== "ready") {
@@ -201,7 +197,7 @@ async function withOfferedChoice<Result>(
       return { error: "unknownOption", status: "invalid" };
     }
 
-    return save({ choices: offered, context });
+    return applyPathChoices({ choices: offered, context });
   });
 }
 
@@ -209,6 +205,6 @@ export function choosePathExamOption(request: ChoiceRequest) {
   return withOnboardingMissions({
     done: ["applied"],
     goalId: request.goalId,
-    write: (): Promise<ExamChoiceResult> => withOfferedChoice(request, applyPathChoices),
+    write: () => applyOfferedChoice(request),
   });
 }

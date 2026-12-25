@@ -181,16 +181,11 @@ export function findLearnerSitting<Day extends SittingDay>({
 
   const month = goalDate.slice(0, MONTH_LENGTH);
 
-  const nearest = ahead
-    .filter((sitting) => sitting.some((day) => day.date.slice(0, MONTH_LENGTH) === month))
-    .map((sitting) => ({
-      distance: Math.min(...sitting.map((day) => distanceInDays({ date: day.date, to: goalDate }))),
-      sitting,
-    }))
-    .toSorted((first, second) => first.distance - second.distance)
-    .at(0);
+  const inMonth = ahead.filter((sitting) =>
+    sitting.some((day) => day.date.slice(0, MONTH_LENGTH) === month),
+  );
 
-  return nearest?.sitting ?? null;
+  return findNearestSitting({ date: goalDate, days: inMonth.flat() });
 }
 
 export function findClosestSittings<Day extends SittingDay>({
@@ -204,10 +199,7 @@ export function findClosestSittings<Day extends SittingDay>({
 }): Day[] {
   const month = goalDate.slice(0, MONTH_LENGTH);
 
-  const firstDays = getSittingsAhead({ days, from })
-    .filter((sitting) => isOpenSitting(sitting))
-    .flatMap((sitting) => sitting.slice(0, 1));
-
+  const firstDays = listOpenSittings({ count: Infinity, days, from });
   const before = firstDays.findLast((day) => day.date.slice(0, MONTH_LENGTH) < month);
   const after = firstDays.find((day) => day.date.slice(0, MONTH_LENGTH) > month);
 

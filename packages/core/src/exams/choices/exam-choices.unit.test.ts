@@ -8,11 +8,14 @@ import {
   CHEMISTRY,
   EXANI_STRUCTURE,
   EXPERIMENTAL,
+  FOREIGN,
+  LANGUAGES,
   LAW,
   MODULES,
   PREMED,
   SOCIAL,
 } from "./_test-utils/choice-blueprint";
+import { citation, enem, subject } from "./_test-utils/enem-structure";
 import { findChosenOptions, listChoiceGroups, listCountedSubjects } from "./choice-groups";
 import { listExamChoiceViews } from "./exam-choice-views";
 import {
@@ -22,26 +25,6 @@ import {
   listUnchosenSubjects,
   toChosenStructure,
 } from "./exam-choices";
-
-const citation = { passage: "…", sourceId: "notice" };
-const LANGUAGES = "Linguagens, Códigos e suas Tecnologias";
-const FOREIGN = "Língua Estrangeira";
-
-function subject(name: string, questions: number | null, extra: object = {}) {
-  return { citation, name, questions, topics: [], weight: null, ...extra };
-}
-
-const enem: ExamStructure = {
-  formats: [{ citation, description: "Cinco alternativas", kind: "multipleChoice", options: 5 }],
-  mock: null,
-  rules: [],
-  subjects: [
-    subject(LANGUAGES, 45),
-    subject("Língua Inglesa", 5, { choiceGroup: FOREIGN, partOf: LANGUAGES, shortName: "Inglês" }),
-    subject("Língua Espanhola", 5, { choiceGroup: FOREIGN, partOf: LANGUAGES }),
-    subject("Matemática e suas Tecnologias", 45),
-  ],
-};
 
 const SPANISH = { group: FOREIGN, subjects: ["Língua Espanhola"] };
 const spanish = [SPANISH];

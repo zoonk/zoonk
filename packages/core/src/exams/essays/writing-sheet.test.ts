@@ -441,7 +441,6 @@ describe("criterion score precision", () => {
       points,
     })),
     grading: { criteria, language: null, rounding: null, zeroing: [] },
-    handwritten: true,
     keySource: "practiceKey",
     lines: null,
     points: 70,

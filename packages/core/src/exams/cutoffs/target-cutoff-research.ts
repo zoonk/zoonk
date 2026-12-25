@@ -4,15 +4,11 @@ import { prisma } from "@zoonk/db";
 import { requireExamWording } from "../../library/exams/words/exam-publication";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { formatExamName } from "../exam-name";
-import { getCutoffTarget } from "./cutoff-target";
+import { type CutoffTarget, getCutoffTarget } from "./cutoff-target";
 
-export type TargetCutoffLookup = {
-  course: string | null;
+export type TargetCutoffLookup = CutoffTarget & {
   exam: string;
   examBlueprintId: string;
-  institution: string | null;
-  key: string;
-  position: string | null;
   year: number;
 };
 

@@ -84,7 +84,6 @@ function planLesson({ goal, stop: { item } }: StopInput & { stop: PathStop }) {
         chapterId: item.chapterId,
         planItemId: item.id,
         planItemKey: item.key,
-        planSkillId: item.skillId,
         skillIds: lesson.skills.map((skill) => skill.skillId),
         title: lesson.title,
       }),

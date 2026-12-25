@@ -17,14 +17,13 @@ import { choosePathExamOption } from "./choose-exam-option";
 const NOW = new Date("2020-09-28T12:00:00Z");
 const TIME_ZONE = "America/Sao_Paulo";
 
-async function setup({
-  areas = [LANGUAGES, ENGLISH, MATH],
-  lessons = 2,
-}: { areas?: string[]; lessons?: number } = {}) {
+async function setup() {
   const [user, blueprint, library] = await Promise.all([
     userFixture(),
     choiceBlueprintFixture(),
-    planLibraryFixture({ skills: areas.map((area) => ({ area, lessons })) }),
+    planLibraryFixture({
+      skills: [LANGUAGES, ENGLISH, MATH].map((area) => ({ area, lessons: 2 })),
+    }),
   ]);
 
   const { goal } = await unplannedGoalFixture({

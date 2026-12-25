@@ -10,17 +10,10 @@ type WrittenItem = z.infer<typeof writtenItemSchema>;
 export type ScoringSheetExample = Pick<
   WrittenItem,
   "aspects" | "grading" | "keySource" | "lines" | "points"
-> & { handwritten: boolean };
+>;
 
 export const SCORING_SHEET_EXAMPLES = {
-  ap: {
-    aspects: [],
-    grading: AP_GRADING,
-    handwritten: true,
-    keySource: "notice",
-    lines: null,
-    points: 6,
-  },
+  ap: { aspects: [], grading: AP_GRADING, keySource: "notice", lines: null, points: 6 },
   cebraspe: {
     aspects: [
       {
@@ -49,35 +42,19 @@ export const SCORING_SHEET_EXAMPLES = {
       },
     ],
     grading: CEBRASPE_GRADING,
-    handwritten: true,
     keySource: "practiceKey",
     lines: 30,
     points: 30,
   },
-  enem: {
-    aspects: [],
-    grading: ENEM_GRADING,
-    handwritten: true,
-    keySource: "notice",
-    lines: 30,
-    points: 1000,
-  },
+  enem: { aspects: [], grading: ENEM_GRADING, keySource: "notice", lines: 30, points: 1000 },
   holistic: {
     aspects: [],
     grading: HOLISTIC_GRADING,
-    handwritten: true,
     keySource: "notice",
     lines: null,
     points: 25,
   },
-  ielts: {
-    aspects: [],
-    grading: IELTS_GRADING,
-    handwritten: false,
-    keySource: "notice",
-    lines: null,
-    points: 9,
-  },
+  ielts: { aspects: [], grading: IELTS_GRADING, keySource: "notice", lines: null, points: 9 },
   oab: {
     aspects: [
       {
@@ -104,7 +81,6 @@ export const SCORING_SHEET_EXAMPLES = {
       },
     ],
     grading: OAB_GRADING,
-    handwritten: true,
     keySource: "publishedStandard",
     lines: 30,
     points: 1.25,
