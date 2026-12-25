@@ -15,7 +15,6 @@ import {
   viewScreens,
 } from "./draft-views";
 
-/** What someone changes on a screen in one go. */
 export type ScreenChange = Partial<
   Pick<ScreenDraft, "beside" | "content" | "isDrawn" | "picture" | "sourceTitle">
 >;
