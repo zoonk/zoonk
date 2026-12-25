@@ -6,7 +6,6 @@ import manifest from "./pieces.json";
 
 const SHARE_CARDS: Readonly<Record<string, string>> = manifest.shareCards;
 
-/** A page's metadata with its address in every language and the site's share card. */
 export async function getPageMetadata({
   href,
   ...page
