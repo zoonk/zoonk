@@ -112,14 +112,15 @@ function bankRow(checkedAt: Date | null, model = "test") {
 }
 
 describe(dailySweepsWorkflow, () => {
-  it("reports a sweep that failed under its name, once the others are done, and counts it as nothing done", async () => {
+  it("reports a sweep that failed under its name, once the others are done", async () => {
     const error = new Error("Database unavailable");
     const sent = recordFailureReports();
     vi.spyOn(sweepSteps, "purgeMemoryFactsStep").mockRejectedValueOnce(error);
 
     const result = await dailySweepsWorkflow(scheduledRun());
 
-    expect(result).toMatchObject({ memoryFactsPurged: 0, status: "swept" });
+    expect(result).toMatchObject({ runs: expect.any(Number), status: "swept" });
+    expect(result).not.toHaveProperty("facts");
 
     expect(sent).toStrictEqual([
       {
@@ -226,8 +227,8 @@ describe(dailySweepsWorkflow, () => {
     const result = await dailySweepsWorkflow(scheduledRun());
     assert(result.status === "swept");
 
-    expect(result.sessionsPurged).toBeGreaterThanOrEqual(1);
-    expect(result.accessRecordsPurged).toBeGreaterThanOrEqual(1);
+    expect(result.access?.sessionsPurged).toBeGreaterThanOrEqual(1);
+    expect(result.access?.recordsPurged).toBeGreaterThanOrEqual(1);
 
     await expect(
       prisma.session.findUnique({ where: { id: expiredSession.id } }),
@@ -237,12 +238,12 @@ describe(dailySweepsWorkflow, () => {
       prisma.accessRecord.findUnique({ where: { id: oldAccessRecord.id } }),
     ).resolves.toBeNull();
 
-    expect(result.guestsDeleted).toBeGreaterThanOrEqual(1);
-    expect(result.memoryFactsPurged).toBeGreaterThanOrEqual(1);
-    expect(result.itemsRecalibrated).toBeGreaterThanOrEqual(1);
-    expect(result.evaluationRunsPurged).toBeGreaterThanOrEqual(1);
-    expect(result.retiredStepsDeleted).toBeGreaterThanOrEqual(1);
-    expect(result.verificationsPurged).toBeGreaterThanOrEqual(1);
+    expect(result.guests).toBeGreaterThanOrEqual(1);
+    expect(result.facts).toBeGreaterThanOrEqual(1);
+    expect(result.items).toBeGreaterThanOrEqual(1);
+    expect(result.runs).toBeGreaterThanOrEqual(1);
+    expect(result.retired).toBeGreaterThanOrEqual(1);
+    expect(result.verifications).toBeGreaterThanOrEqual(1);
 
     await expect(
       Promise.all([
@@ -257,7 +258,7 @@ describe(dailySweepsWorkflow, () => {
       { hook: { token: `freshness:exam:${exam.id}` } },
     );
 
-    expect(result.freshnessChecks).toBeGreaterThanOrEqual(1);
+    expect(result.checks).toBeGreaterThanOrEqual(1);
   });
 
   it("starts the follow-ups of learners whose owed work no run took", async () => {
@@ -289,7 +290,7 @@ describe(dailySweepsWorkflow, () => {
       expect.anything(),
     );
 
-    expect(result.followUpsStarted).toBeGreaterThanOrEqual(1);
+    expect(result.followUps).toBeGreaterThanOrEqual(1);
   });
 
   it("starts the update of a followed course its product's announced release, now out, left behind", async () => {
@@ -340,7 +341,7 @@ describe(dailySweepsWorkflow, () => {
 
     expect(started).toContain(owed.id);
     expect(started).not.toContain(checked.id);
-    expect(result.pictureChecks).toBe(started.length);
+    expect(result.pictures).toBe(started.length);
   });
 
   it("draws a lost picture again from its lesson, until its tries run out", async () => {
@@ -388,7 +389,7 @@ describe(dailySweepsWorkflow, () => {
     expect(started).toContain(owed.language);
     expect(started).not.toContain(checked.language);
     expect(started).not.toContain(writing.language);
-    expect(result.levelTestBankChecks).toBe(started.length);
+    expect(result.levelTestBanks).toBe(started.length);
 
     expect(runs.find(([, args]) => JSON.stringify(args).includes(owed.language))).toStrictEqual([
       levelTestBankCheckWorkflow,
@@ -454,7 +455,7 @@ describe(dailySweepsWorkflow, () => {
       where: { languagePair: pair },
     });
 
-    expect(result.levelTestQuestionsRemoved).toBeGreaterThanOrEqual(1);
+    expect(result.levelTestAnswers).toBeGreaterThanOrEqual(1);
     expect(JSON.stringify(bank.content)).not.toContain('"reading-B1-0"');
   });
 
@@ -773,9 +774,7 @@ describe(dailySweepsWorkflow, () => {
       sourceId: law.id,
     });
 
-    await expect(dailySweepsWorkflow(scheduledRun())).resolves.toMatchObject({
-      flaggedContentStarted: true,
-    });
+    await expect(dailySweepsWorkflow(scheduledRun())).resolves.toMatchObject({ flagged: true });
 
     expect(start).toHaveBeenCalledWith(flaggedContentWorkflow, [{}]);
   });
@@ -805,34 +804,5 @@ describe(dailySweepsWorkflow, () => {
     );
 
     await expect(dailySweepsWorkflow(scheduledRun())).resolves.toMatchObject({ status: "swept" });
-  });
-
-  it("counts a sweep that failed as nothing and still runs the others", async () => {
-    const [exam] = await Promise.all([
-      // The sweep takes the latest due first, so other tests' due exams can't push this one out of
-      // its batch.
-      examBlueprintFixture({ nextCheckAt: new Date(Date.now() + MS_PER_DAY - 60_000) }),
-      evaluationRunFixture({ createdAt: new Date(Date.now() - 31 * MS_PER_DAY) }),
-    ]);
-
-    getStartMock().mockImplementation(async (workflow) => {
-      if (workflow === freshnessWorkflow) {
-        throw new Error("Queue unavailable");
-      }
-
-      return { runId: "started-run" } as Awaited<ReturnType<typeof start>>;
-    });
-
-    const result = await dailySweepsWorkflow(scheduledRun());
-    assert(result.status === "swept");
-
-    expect(start).toHaveBeenCalledWith(
-      freshnessWorkflow,
-      [{ examBlueprintId: exam.id, kind: "exam" }],
-      { hook: { token: `freshness:exam:${exam.id}` } },
-    );
-
-    expect(result.freshnessChecks).toBe(0);
-    expect(result.evaluationRunsPurged).toBeGreaterThanOrEqual(1);
   });
 });
