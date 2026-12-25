@@ -5,9 +5,9 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { holdLearnerLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
-import { createPathGoals } from "../goals/create-goals";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
+import { createPathGoals } from "./create-goals";
 import { updatePathGoal } from "./update-path-goal";
 
 const MONDAY = new Date("2020-09-28T12:00:00Z");
