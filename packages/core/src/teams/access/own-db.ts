@@ -176,11 +176,11 @@ function refuse(name: string): never {
 
 /** The condition comes as a filter, and a filter on a column that isn't shown is refused. */
 function findBy<Change extends OwnChange>(name: TeamsTable, change: Change): Change {
-  const put = change.where.bind(change);
+  const narrow = change.where.bind(change);
   const shown = new Set(listShown(name));
 
   return Object.assign(change, {
-    where: (filter: unknown) => put(toCondition(name, keepToColumns(filter, shown))),
+    where: (filter: unknown) => narrow(toCondition(name, keepToColumns(filter, shown))),
   });
 }
 

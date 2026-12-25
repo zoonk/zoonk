@@ -159,15 +159,15 @@ type Filtered = { where: (condition: SQL | undefined) => unknown };
 
 /** On before anybody can run it, and still on under whatever they add. */
 function keepTo<Query extends Filtered>(query: Query, filter: SQL): Query {
-  const put = query.where.bind(query);
-  put(filter);
+  const narrow = query.where.bind(query);
+  narrow(filter);
 
   query.where = (condition) => {
     if (!condition) {
       throw new TypeError("This condition is empty. Leave `where` out to change every row.");
     }
 
-    return put(and(filter, condition));
+    return narrow(and(filter, condition));
   };
 
   return query;
