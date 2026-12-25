@@ -1,5 +1,4 @@
 import { type ChangedFile, type Flag } from "./diff-audit.mts";
-import { SOURCE } from "./rules/shared.mts";
 
 type Token = { line: number; text: string };
 type Copy = { end: number; path: string; start: number };
@@ -9,18 +8,32 @@ const MIN_TOKENS = 50;
 const MIN_LINES = 6;
 const HASH_BASE = 1_000_003;
 
+const CODE = /^(?:apps|packages|scripts)\/.*\.(?:[cm]?[jt]sx?|kts?|swift)$/u;
+
 /**
- * Code that repeats on purpose: one file per AI task and per API route, fixtures, eval cases and
- * generated output.
+ * Code that repeats on purpose: one file per AI task and per API route, table definitions, fixtures,
+ * seeds, eval cases and generated output.
  */
 const SCAFFOLDING =
-  /(?:^|\/)(?:generated|fixtures|_browser-tests)\/|\/test-(?:cases|inputs)\.ts$|^(?:packages\/ai|apps\/evals)\/src\/tasks\/|^apps\/api\/src\/app\/.*\/route\.ts$/u;
+  /(?:^|\/)(?:generated|fixtures|seed|testFixtures)\/|Fixtures?\.(?:kt|swift)$|-(?:cases?|inputs)\.ts$|^packages\/db\/src\/tables\/|^(?:packages\/ai|apps\/evals)\/src\/tasks\/|^apps\/api\/src\/app\/.*\/route\.ts$/u;
+
+/** Swift and Kotlin end an import with its line, where TypeScript ends one with a semicolon. */
+const NATIVE = /\.(?:kts?|swift)$/u;
+const NATIVE_IMPORT = /^(?:@\w+ )?(?:import|package) .*$/gmu;
+
+/** How much of a block the change must have written, so touching up an old copy isn't adding one. */
+const WRITTEN = 0.8;
+
+/** Rewriting two old copies the same way can leave them sharing slightly more than before. */
+const REWRITE_DRIFT = 1.25;
+
+const ON_PURPOSE = /(?:\/\/|\/\*)\s*copied-on-purpose:\s*\S+\s+\S+/u;
 
 const LEXEME =
   /\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[\p{L}_$][\p{L}\p{N}_$]*|\d[\w.]*|\S/gu;
 
 function isCode(path: string): boolean {
-  return SOURCE.test(path) && !SCAFFOLDING.test(path);
+  return CODE.test(path) && !SCAFFOLDING.test(path);
 }
 
 export function lex(source: string): Token[] {
@@ -73,8 +86,17 @@ function withoutImports(tokens: Token[]): Token[] {
   return kept;
 }
 
-function tokensOf(source: string): Token[] {
-  return withoutImports(lex(source));
+function tokensOf(path: string, source: string): Token[] {
+  return NATIVE.test(path)
+    ? lex(source.replaceAll(NATIVE_IMPORT, ""))
+    : withoutImports(lex(source));
+}
+
+function isOnPurpose({ end, start }: Copy, source: string): boolean {
+  return source
+    .split("\n")
+    .slice(Math.max(0, start - 2), end)
+    .some((line) => ON_PURPOSE.test(line));
 }
 
 function power(base: number, exponent: number): number {
@@ -122,6 +144,26 @@ function runs(starts: [number, number][]): [number, number][][] {
 
 function lineSpan(tokens: Token[], first: number, last: number): { end: number; start: number } {
   return { end: tokens[last + MIN_TOKENS - 1]?.line ?? 0, start: tokens[first]?.line ?? 0 };
+}
+
+/** How many blocks two files share, or how many one file holds twice. */
+function sharedBlocks(path: string, other: string, read: (path: string) => string): number {
+  const blocks = (name: string) => {
+    const tokens = tokensOf(name, read(name)).map(({ text }) => text);
+
+    return Array.from({ length: Math.max(0, tokens.length - MIN_TOKENS + 1) }, (_, start) =>
+      tokens.slice(start, start + MIN_TOKENS).join("\n"),
+    );
+  };
+
+  const mine = blocks(path);
+
+  if (path === other) {
+    return mine.length - new Set(mine).size;
+  }
+
+  const theirs = new Set(blocks(other));
+  return mine.filter((block) => theirs.has(block)).length;
 }
 
 const LISTED_COPIES = 3;
@@ -179,8 +221,9 @@ function render(clones: Clone[]): Flag[] {
       lines: [added.start],
       path: added.path,
       rule: {
-        name: "Near-duplicate code",
-        question: `Lines ${added.start}-${added.end} repeat ${listed}${more}. If they draw the same piece or state the same rule, keep one where every copy can import it and move each copy onto it; otherwise say what differs.`,
+        blocks: true,
+        name: "Copied code",
+        question: `Lines ${added.start}-${added.end} repeat ${listed}${more}. Keep one where every copy can import it and move each copy onto it. When the copies must stay apart, say why in a comment on one of them: \`// copied-on-purpose: <why>\`.`,
         role: "engineering",
       },
       sample: "",
@@ -190,13 +233,15 @@ function render(clones: Clone[]): Flag[] {
 
 /**
  * Blocks of at least `MIN_TOKENS` tokens and `MIN_LINES` lines that the change adds and that also
- * appear elsewhere in the tree, ignoring whitespace, comments and imports. Another added block
- * counts too, so two parallel changes that wrote the same thing are caught when combined.
+ * appear elsewhere in the tree, tests and native code included, ignoring whitespace, comments and
+ * imports. Another added block counts too, so two parallel changes that wrote the same thing are
+ * caught when combined. Two files that shared as much before the change are left out: rewriting old
+ * copies isn't adding one.
  */
 export function auditClones(
   files: ChangedFile[],
   paths: string[],
-  read: (path: string) => string,
+  { read, readBase }: { read: (path: string) => string; readBase: (path: string) => string },
 ): Flag[] {
   const changed = files.filter((file) => isCode(file.path) && file.added.length > 0);
 
@@ -214,15 +259,14 @@ export function auditClones(
     });
 
   const added = changed.map((file) => {
-    const tokens = tokensOf(read(file.path));
+    const tokens = tokensOf(file.path, read(file.path));
     const lines = new Set(file.added.map(({ line }) => line));
     const ids = encode(tokens);
 
-    const windows = windowHashes(ids).flatMap((hash, start) =>
-      tokens.slice(start, start + MIN_TOKENS).some((token) => lines.has(token.line))
-        ? [{ hash, start }]
-        : [],
-    );
+    const windows = windowHashes(ids).flatMap((hash, start) => {
+      const written = tokens.slice(start, start + MIN_TOKENS).filter(({ line }) => lines.has(line));
+      return written.length >= MIN_TOKENS * WRITTEN ? [{ hash, start }] : [];
+    });
 
     return { ids, path: file.path, tokens, windows };
   });
@@ -240,7 +284,7 @@ export function auditClones(
   const clones = [...new Set(paths)]
     .filter((path) => isCode(path))
     .flatMap((path): Clone[] => {
-      const tokens = tokensOf(read(path));
+      const tokens = tokensOf(path, read(path));
       const ids = encode(tokens);
       const matches = new Map<string, [number, number][]>();
 
@@ -277,5 +321,13 @@ export function auditClones(
       });
     });
 
-  return render(clones);
+  return render(
+    clones.filter(
+      ({ added: mine, copy }) =>
+        !isOnPurpose(mine, read(mine.path)) &&
+        !isOnPurpose(copy, read(copy.path)) &&
+        sharedBlocks(mine.path, copy.path, read) >
+          sharedBlocks(mine.path, copy.path, readBase) * REWRITE_DRIFT,
+    ),
+  );
 }

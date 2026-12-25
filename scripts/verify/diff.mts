@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { getString, isJsonObject } from "../../packages/utils/src/json.ts";
+import { auditClones } from "./clones.mts";
 import { addsVulnerability, auditDependencies } from "./dependencies.mts";
 import {
   type ChangedFile,
@@ -21,7 +22,7 @@ import { planChecks } from "./plan.mts";
 import { auditStrings } from "./strings.mts";
 import { auditWaterfalls } from "./waterfalls.mts";
 
-const USAGE = `Usage: pnpm verify:diff [--base <ref>] [--plan] [--json]
+const USAGE = `Usage: pnpm verify:diff [--base <ref>] [--plan] [--json] [--copies]
 
 Reads uncommitted work against HEAD, or the branch against its merge base with --base.
 
@@ -32,6 +33,7 @@ Reads uncommitted work against HEAD, or the branch against its merge base with -
   --json        the same as JSON: { base, mergeBase, files, items, dependencies, blocking } with
                 --plan's { checks, questions } as "plan"; each item has a stable id, its file and
                 lines, whether it blocks, and its question
+  --copies      only the code the branch copied, as \`pnpm check\` runs it
   --base <ref>  compare with the merge base of HEAD and <ref> (HEAD by default)`;
 
 const repository = resolve(import.meta.dirname, "../..");
@@ -40,7 +42,8 @@ const OUTPUT_LIMIT = OUTPUT_LIMIT_MB * 1024 * 1024;
 
 const { values } = parseArgs({
   options: {
-    base: { default: "HEAD", type: "string" },
+    base: { type: "string" },
+    copies: { default: false, type: "boolean" },
     help: { default: false, short: "h", type: "boolean" },
     json: { default: false, type: "boolean" },
     plan: { default: false, type: "boolean" },
@@ -57,7 +60,20 @@ function git(args: string[]): string {
   return execFileSync("git", args, { cwd: repository, encoding: "utf8", maxBuffer: OUTPUT_LIMIT });
 }
 
-const base = git(["merge-base", "--", "HEAD", values.base]).trim();
+/**
+ * A pull request's checkout in CI is GitHub's merge of it, whose first parent is the base branch's
+ * tip. Other CI runs check commits a pull request already answered for.
+ */
+function copiesBase(): string {
+  if (!process.env.CI) {
+    return "origin/main";
+  }
+
+  return process.env.GITHUB_EVENT_NAME === "pull_request" ? "HEAD^1" : "HEAD";
+}
+
+const baseRef = values.base ?? (values.copies ? copiesBase() : "HEAD");
+const base = git(["merge-base", "--", "HEAD", baseRef]).trim();
 
 function read(path: string): string {
   try {
@@ -112,7 +128,16 @@ const files = [
 ];
 
 const tracked = lines(
-  git(["ls-files", "--cached", "--others", "--exclude-standard", "--", "apps", "packages"]),
+  git([
+    "ls-files",
+    "--cached",
+    "--others",
+    "--exclude-standard",
+    "--",
+    "apps",
+    "packages",
+    "scripts",
+  ]),
 );
 
 const testWeightReason = git([
@@ -121,13 +146,15 @@ const testWeightReason = git([
   `${base}..HEAD`,
 ]).trim();
 
-const flags = [
-  ...auditDiff(files, (path) => /^\s*["']use client["']/mu.test(read(path))),
-  ...auditTestWeight(files, { isBranch: values.base !== "HEAD", reason: testWeightReason }),
-  ...auditWaterfalls(files, read),
-  ...auditDuplication(files, tracked, read),
-  ...auditStrings(files, { read, readBase }),
-];
+const flags = values.copies
+  ? auditClones(files, tracked, { read, readBase })
+  : [
+      ...auditDiff(files, (path) => /^\s*["']use client["']/mu.test(read(path))),
+      ...auditTestWeight(files, { isBranch: baseRef !== "HEAD", reason: testWeightReason }),
+      ...auditWaterfalls(files, read),
+      ...auditDuplication(files, tracked, { read, readBase }),
+      ...auditStrings(files, { read, readBase }),
+    ];
 
 function workspaces(): Workspace[] {
   return ["apps", "packages"]
@@ -157,22 +184,23 @@ function workspaces(): Workspace[] {
 const plan =
   values.plan &&
   planChecks({
-    base: values.base,
+    base: baseRef,
     deleted: lines(git(["diff", "--name-only", "--no-renames", "--diff-filter=D", base, "--"])),
     files,
     flags,
-    tracked: [...tracked, ...lines(git(["ls-files", "--", "scripts", "apps/apple/scripts"]))],
+    tracked,
     workspaces: workspaces(),
   });
 
-const heading = `${files.length} changed files against ${values.base} (merge base ${base.slice(0, 12)})`;
+const heading = `${files.length} changed files against ${baseRef} (merge base ${base.slice(0, 12)})`;
 
 // What production installs changes only through the lockfile or the workspace's overrides.
 const installsChanged = files.some((file) =>
   ["pnpm-lock.yaml", "pnpm-workspace.yaml"].includes(file.path),
 );
 
-const dependencies = installsChanged && !values.plan ? auditDependencies(repository, base) : [];
+const dependencies =
+  installsChanged && !values.plan && !values.copies ? auditDependencies(repository, base) : [];
 
 const blocking =
   flags.filter((flag) => flag.rule.blocks).length + Number(addsVulnerability(dependencies));
@@ -192,7 +220,7 @@ if (values.json) {
   console.log(
     JSON.stringify(
       {
-        base: values.base,
+        base: baseRef,
         blocking,
         dependencies,
         files: files.map((file) => file.path),

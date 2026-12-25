@@ -40,8 +40,15 @@ function added(path: string, source: string, lines?: number[]): ChangedFile {
   };
 }
 
-function audit(files: ChangedFile[], sources: Record<string, string>) {
-  return auditClones(files, Object.keys(sources), (path) => sources[path] ?? "");
+function audit(
+  files: ChangedFile[],
+  sources: Record<string, string>,
+  base: Record<string, string> = {},
+) {
+  return auditClones(files, Object.keys(sources), {
+    read: (path) => sources[path] ?? "",
+    readBase: (path) => base[path] ?? "",
+  });
 }
 
 describe("finding near-duplicate code", () => {
@@ -73,6 +80,27 @@ describe("finding near-duplicate code", () => {
     );
 
     assert.equal(flags.length, 1);
+  });
+
+  it.each([
+    ["with its reason", "// copied-on-purpose: Next splits only an import written in the app.", 0],
+    ["with no reason", "// copied-on-purpose:", 1],
+  ])("reads a copy's comment %s", (_, comment, found) => {
+    const sources = {
+      "apps/main/src/a.test.tsx": NOTICE,
+      "apps/main/src/b.test.tsx": `${comment}\n${NOTICE}`,
+    };
+
+    assert.equal(audit([added("apps/main/src/a.test.tsx", NOTICE)], sources).length, found);
+  });
+
+  it("leaves alone two old copies the change rewrote alike", () => {
+    const base = { "apps/main/src/a.tsx": NOTICE, "apps/main/src/b.tsx": NOTICE };
+    const rewritten = NOTICE.replaceAll("Sign in again", "Log in");
+    const sources = { "apps/main/src/a.tsx": rewritten, "apps/main/src/b.tsx": rewritten };
+    const files = Object.entries(sources).map(([path, source]) => added(path, source));
+
+    assert.deepEqual(audit(files, sources, base), []);
   });
 
   it("ignores blocks the change didn't touch, short repeats, imports and scaffolding", () => {
