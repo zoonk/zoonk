@@ -12,18 +12,23 @@ async function leaveBrand(
 ): Promise<void> {
   await lockTeam(tx, organizationId);
 
-  const next = await passOnPage(tx, { leaverId: userId, organizationId });
+  const membership = { organizationId, userId };
+
+  const leaver = await tx.query.members.findFirst({ columns: { role: true }, where: membership });
+
+  const next =
+    leaver?.role === "owner" ? await passOnPage(tx, { leaverId: userId, organizationId }) : null;
 
   // They stay until the account goes, so a deletion that fails after this leaves them their page.
-  if (!next) {
+  if (leaver?.role === "owner" && !next) {
     after(() => endLostPlan(organizationId));
     return;
   }
 
   // Now, so a teammate deleting theirs at the same moment never leaves the page to this one.
-  await tx.delete(tables.members).where(matching.members({ organizationId, userId }));
+  await tx.delete(tables.members).where(matching.members(membership));
 
-  if (next.isNew) {
+  if (next?.isNew) {
     after(() => startFollowUps(next.userId));
   }
 }
