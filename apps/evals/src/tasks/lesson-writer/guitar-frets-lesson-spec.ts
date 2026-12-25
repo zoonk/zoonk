@@ -1,5 +1,6 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { screen } from "./plan-screen";
 
 /**
  * A production plan (11 Dec 2026) whose briefs and pictures put an open guitar string's ringing
@@ -21,17 +22,13 @@ export const GUITAR_FRETS_LESSON: Pick<
       "Play the thickest guitar string with and without pressing it down to hear how its sound changes.",
     estimatedMinutes: 4,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "Trevor plucks a guitar string, then holds it against the neck and plucks again; a different sound comes out. How can one string make two different notes?",
         kind: "hook",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Plucking the thickest string—the low E string—without holding it down lets its full length ring. Show the length that moves, from the end near the tuning pegs to where the string attaches on the body.",
         kind: "explanation",
@@ -39,9 +36,8 @@ export const GUITAR_FRETS_LESSON: Pick<
         visual:
           "An angled view of a whole guitar with its thickest string highlighted and labeled “low E”; a double-ended arrow follows that string from its support near the tuning pegs to its attachment on the body, labeled “length that rings.”",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "What will happen if you hold this string firmly against the neck near the tuning pegs and pluck just as gently? Options: “A higher note” (correct), “A lower note” (tempting), “The same note.”",
         kind: "guess",
@@ -49,9 +45,8 @@ export const GUITAR_FRETS_LESSON: Pick<
         visual:
           "An angled view of a guitar with the thickest string highlighted; a fingertip presses it just behind the first metal strip nearest the tuning pegs, while another hand is ready to pluck that string above the body; no vibration arrows or answer labels.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Holding the string down makes the part that rings shorter, so the note becomes higher. The added pressure does not make a deeper note: the shorter ringing length decides the change.",
         kind: "explanation",
@@ -59,18 +54,16 @@ export const GUITAR_FRETS_LESSON: Pick<
         visual:
           "An angled view of a whole guitar with a fingertip pressing the thickest string just behind the first metal strip nearest the tuning pegs; highlight only the string from that strip to its attachment on the body, with an arrow labeled “shorter length that rings.”",
         visualKind: "picture",
-      },
-      {
+      }),
+      screen({
         activityTemplate: "keyboardFretboard",
         brief:
           "A string played without holding it down is called an open string. Show a guitar-only model with the open low E selected and playable so the learner can hear its starting sound.",
         kind: "explanation",
         skills: [0],
-        visual: null,
         visualKind: "template",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "The metal strips across the neck are frets; to play at the first fret, press the string just behind the first strip nearest the tuning pegs. Place your fingertip close to the strip, not on top of it.",
         kind: "explanation",
@@ -78,9 +71,8 @@ export const GUITAR_FRETS_LESSON: Pick<
         visual:
           "A close-up of the guitar neck near the tuning pegs, with all six strings visible and the thickest string highlighted; label the first metal strip “first fret,” show a fingertip pressing immediately on its tuning-peg side, and mark the directions “toward tuning pegs” and “toward guitar body.”",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Demonstrate one move at a time: leave the low E string open and pluck; press just behind its first fret; keep pressing and pluck the same string again. The second note is higher, even with an equally gentle pluck.",
         kind: "workedExample",
@@ -88,18 +80,16 @@ export const GUITAR_FRETS_LESSON: Pick<
         visual:
           "A close-up of the guitar neck near the tuning pegs, with all six strings visible and the thickest string highlighted; label the first metal strip “first fret,” show a fingertip pressing immediately on its tuning-peg side, and mark the directions “toward tuning pegs” and “toward guitar body.”",
         visualKind: "picture",
-      },
-      {
+      }),
+      screen({
         activityTemplate: "keyboardFretboard",
         brief:
           "Use a guitar-only model starting with open low E selected and sounded; ask the learner to change that same string to its first fret and hear the new note. Set start to E and target to F at the low E string’s first fret; feedback redirects a tap on another string.",
         kind: "activity",
         skills: [0],
-        visual: null,
         visualKind: "template",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "A fingertip is pressing directly on top of the first metal strip; where should it move for the position you practiced? Options: “Just behind the strip” (correct), “Past the strip toward the body” (tempting), “Leave it on the strip.”",
         kind: "check",
@@ -107,16 +97,15 @@ export const GUITAR_FRETS_LESSON: Pick<
         visual:
           "A close-up of the first metal strip on a guitar neck with a fingertip centered directly on top of it on the thickest string; label the strip “first fret” and show the directions “toward tuning pegs” and “toward guitar body,” without indicating a correct destination.",
         visualKind: "picture",
-      },
-      {
+      }),
+      screen({
         activityTemplate: "keyboardFretboard",
         brief:
           "You are making a two-note guitar part: the first-fret sound has just played, and you want the original lower sound next without changing strings. In the guitar-only model, start with F selected at the low E string’s first fret and have the learner produce open E; grade that open-string position.",
         kind: "application",
         skills: [0],
-        visual: null,
         visualKind: "template",
-      },
+      }),
     ],
     skills: [
       {

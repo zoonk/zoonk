@@ -1,5 +1,6 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { screen } from "./plan-screen";
 
 /**
  * A production lesson plan (8 Nov 2026). Screen 2 gives a generic example (80 of 100 new places to
@@ -59,114 +60,82 @@ export const DISTRIBUTIVE_LESSON: Pick<
       "Analisar a distribuição de benefícios, custos e acesso para avaliar se uma política reduz ou reforça desigualdades.",
     estimatedMinutes: 5,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "Um programa de cursos gratuitos dobrou suas vagas, mas o atendimento às famílias de baixa renda não aumentou. Como uma expansão pode deixar justamente esse grupo para trás?",
         kind: "hook",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "O efeito distributivo mostra como benefícios e custos se repartem entre grupos: de 100 novas vagas gratuitas, por exemplo, 80 podem chegar a pessoas de renda alta.",
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Dois grupos têm rendas mensais por pessoa de R$ 1.000 e R$ 5.000; todos receberão R$ 100. A distância proporcional entre as rendas vai diminuir, ficar igual ou aumentar? Resposta: diminuir.",
         kind: "guess",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Mostrar em etapas: R$ 100 ÷ R$ 1.000 = 10%; R$ 100 ÷ R$ 5.000 = 2%. A transferência é progressiva porque aumenta proporcionalmente mais a renda de quem tem menos.",
         kind: "workedExample",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Julgar: receber R$ 200 sobre renda de R$ 1.000 é proporcionalmente menos vantajoso que receber R$ 500 sobre R$ 5.000. Errado: são 20% contra 10%; a armadilha é comparar apenas os valores recebidos.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Uma transferência progressiva pode manter a diferença absoluta, medida em reais: ela continua em R$ 4.000 neste caso. Tabela de renda mensal por pessoa: menor renda, R$ 1.000 antes e R$ 1.100 depois; maior renda, R$ 5.000 antes e R$ 5.100 depois.",
         kind: "explanation",
         skills: [0],
-        visual: null,
         visualKind: "table",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "O benefício líquido desconta do benefício recebido o custo suportado para financiar a política. Quem recebe R$ 200, mas paga R$ 250 adicionais no seu financiamento, fica com R$ 200 − R$ 250 = −R$ 50.",
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Tabela mensal por pessoa, com colunas renda, benefício e custo adicional: R$ 1.000 | R$ 200 | R$ 150; R$ 5.000 | R$ 400 | R$ 100. Julgar se o ganho líquido proporcional favorece a menor renda: Errado, são 5% contra 6%; a armadilha é ignorar o financiamento.",
         kind: "check",
         skills: [0],
-        visual: null,
         visualKind: "table",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "A elegibilidade, isto é, cumprir os critérios para receber, não garante acesso efetivo. Um auxílio com inscrição apenas por aplicativo pode excluir pessoas que têm direito, mas não têm internet.",
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Um auxílio exclusivo para famílias de baixa renda exige conta bancária, que parte delas não possui. Julgar: o critério de renda basta para assegurar atendimento a todo o público previsto; Errado, pois o pagamento cria uma barreira de acesso.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "O crescimento total pode esconder a concentração dos novos benefícios: as vagas ocupadas passaram de 40 para 100, sem avanço na baixa renda. Mostrar barras por grupo, antes/depois: baixa renda, 20/20; renda alta, 20/80.",
         kind: "explanation",
         skills: [0],
-        visual: null,
         visualKind: "chart",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Um auxílio exige aplicativo; tabela mensal por pessoa, com renda | recebem/elegíveis | auxílio | custo adicional: R$ 1.000 | 40/100 | R$ 300 | R$ 100; R$ 5.000 | 100/100 | R$ 300 | R$ 0. Pedir uma conclusão técnica e uma mudança de acesso: o ganho líquido entre recebedores é 20% contra 6%, mas a cobertura é 40% contra 100%; propor inscrição presencial, rejeitando que valores iguais garantam efeitos iguais.",
         kind: "application",
         skills: [0],
-        visual: null,
         visualKind: "table",
-      },
+      }),
     ],
     skills: [
       {

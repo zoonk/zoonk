@@ -1,5 +1,6 @@
 import { type OptionalCountry } from "@/lib/types";
 import { type FixLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
+import { screen } from "../lesson-writer/plan-screen";
 
 export const RECORDED_SCIENTIFIC_NOTATION_FIX = {
   activityTemplates: [],
@@ -306,105 +307,72 @@ export const RECORDED_SCIENTIFIC_NOTATION_FIX = {
       "Write very large and very small measurements compactly, then compare their sizes using powers of ten.",
     estimatedMinutes: 5,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "A physics reference lists an atom’s width as about 0.0000000001 m. How can you write that without a string of zeros?",
         kind: "hook",
         skills: [],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Scientific notation writes a positive number as a number from 1 up to—but not including—10, multiplied by a power of ten: 4,200,000 = 4.2 × 10^6.",
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Which measurement will turn out to be longer: 7 × 10^-8 m or 2 × 10^-7 m? Offer those two options; reveal 2 × 10^-7 m as correct, countering the temptation to choose the larger front number.",
         kind: "guess",
         skills: [1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "For positive numbers in scientific notation, a larger exponent means a larger value: −7 is greater than −8, so 2 × 10^-7 m is longer than 7 × 10^-8 m.",
         kind: "explanation",
         skills: [1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Compare 3.2 × 10^0 m with 3.8 × 10^0 m: the powers match, so compare 3.2 with 3.8; the second length is greater. Reveal these short moves in order, recalling that 10^0 = 1.",
         kind: "workedExample",
         skills: [1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Ask which is longer: 4.12 × 10^-6 m or 4.9 × 10^-6 m; the answer is 4.9 × 10^-6 m. Include the first as the tempting choice from treating more decimal digits as a larger value.",
         kind: "check",
         skills: [1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Write 58,000 m in scientific notation: 58,000 → 5.8; move the decimal left 4 places; write 5.8 × 10^4 m. Reveal one move at a time, explaining that the positive power restores the larger original value.",
         kind: "workedExample",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Ask the learner to write 7,200,000 m in scientific notation; accept 7.2 × 10^6 m. Include 7.2 × 10^5 m as the tempting answer from counting written zeros instead of decimal moves.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Write 0.000406 m compactly: keep the internal zero to make 4.06; the decimal moved right 4 places; write 4.06 × 10^-4 m. Reveal one move at a time, explaining that the negative power restores the small original value.",
         kind: "workedExample",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Ask the learner to write 0.0000702 m in scientific notation; accept 7.02 × 10^-5 m. Include 7.02 × 10^5 m for reversing the sign and 7.02 × 10^-4 m for counting leading zeros instead of moves.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "For a reference card, rewrite an atom’s approximate width, 0.0000000001 m, and the mean Earth–Sun distance, 149,600,000,000 m; accept 1 × 10^-10 m and 1.496 × 10^11 m. Then ask whether an object 8 × 10^-11 m wide is smaller than the listed atom: yes, despite its larger front number.",
         kind: "application",
         skills: [0, 1],
-        visual: null,
-        visualKind: "none",
-      },
+      }),
     ],
     skills: [
       {

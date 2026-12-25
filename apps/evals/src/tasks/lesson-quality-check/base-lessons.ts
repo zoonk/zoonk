@@ -1,6 +1,7 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { LESSON_SPECS } from "../lesson-writer/lesson-specs";
+import { screen } from "../lesson-writer/plan-screen";
 import { VISUAL_LESSON_SPECS } from "../lesson-writer/visual-lesson-specs";
 import { openOnScene } from "./scene-first";
 
@@ -769,71 +770,51 @@ const RECORDED = {
       description: "Add a rise to a temperature below zero, the way thermometers do.",
       estimatedMinutes: 4,
       screens: [
-        {
-          activityTemplate: null,
+        screen({
           brief: "Guess the temperature after a 5 degree rise from −3 °C.",
           kind: "hook",
           skills: [],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
+        }),
+        screen({
           brief:
             "A rise moves up the thermometer, even below zero: from −3 °C, 3 degrees reach zero.",
           kind: "explanation",
           skills: [0],
           visual: "A thermometer from −5 °C to 5 °C with an arrow going up.",
           visualKind: "picture",
-        },
-        {
-          activityTemplate: null,
+        }),
+        screen({
           brief: "From −3 °C, rise 5 degrees: climb to zero, then keep going.",
           kind: "workedExample",
           skills: [0],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
+        }),
+        screen({
           brief: "Calculate a rise from −4 °C; tempting wrong answer: subtracting.",
           kind: "check",
           skills: [0],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
+        }),
+        screen({
           brief: "Zero is just a mark on the way up: count to zero, then past it.",
           kind: "explanation",
           skills: [0],
-          visual: null,
-          visualKind: "none",
-        },
-        {
+        }),
+        screen({
           activityTemplate: "numberLine",
           brief: "Move the dot from −3 °C by two rises and read the noon temperature.",
           kind: "activity",
           skills: [0],
-          visual: null,
           visualKind: "template",
-        },
-        {
-          activityTemplate: null,
+        }),
+        screen({
           brief: "Find the final temperature after a 5 degree rise from −3 °C.",
           kind: "check",
           skills: [0],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
+        }),
+        screen({
           brief: "A winter morning in Chicago warming up 9 degrees from −6 °C.",
           kind: "application",
           skills: [0],
-          visual: null,
-          visualKind: "none",
-        },
+        }),
       ],
       skills: [
         {

@@ -1,4 +1,5 @@
 import { type LessonQualityCheckInput } from "./lesson-quality-check/test-cases";
+import { screen } from "./lesson-writer/plan-screen";
 
 export function activityReviewCase({
   brief,
@@ -49,30 +50,15 @@ export function activityReviewCase({
       description: goal,
       estimatedMinutes: 2,
       screens: [
-        {
-          activityTemplate: null,
-          brief: hook,
-          kind: "hook",
-          skills: [],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
-          brief: text,
-          kind: "explanation",
-          skills: [0],
-          visual: null,
-          visualKind: "none",
-        },
-        {
+        screen({ brief: hook, kind: "hook", skills: [] }),
+        screen({ brief: text, kind: "explanation", skills: [0] }),
+        screen({
           activityTemplate: template,
           brief,
           kind: "application",
           skills: [0],
-          visual: null,
           visualKind: "template",
-        },
+        }),
       ],
       skills: [
         {

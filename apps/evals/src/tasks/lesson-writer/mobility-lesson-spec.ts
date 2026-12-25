@@ -1,5 +1,6 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { screen } from "./plan-screen";
 
 /**
  * A production lesson (8 Nov 2026) whose guess is right under one measure only: the ratio of the
@@ -74,123 +75,86 @@ export const MOBILITY_LESSON: Pick<
       "Diferenciar mudanças de posição social da redução das vantagens de origem, comparando gerações e trajetórias ao longo da vida.",
     estimatedMinutes: 5,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "Leandro conseguiu uma ocupação melhor que a dos pais, mas percebe que os cargos mais disputados continuam nas mesmas famílias. Mais gente subir significa oportunidades mais iguais?",
         kind: "hook",
         skills: [],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Mobilidade absoluta é a proporção de pessoas que mudam de posição social: se 30 de 100 filhos ocupam uma posição diferente da dos pais, ela é de 30%. A mudança pode ser para cima ou para baixo.",
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Tabela fictícia, colunas período/origem/destino baixo/destino alto: A/baixa/90/10; A/alta/50/50; B/baixa/75/25; B/alta/25/75. Perguntar como muda a vantagem da origem alta para alcançar o topo: diminui, permanece igual ou aumenta; correta: permanece igual.",
         kind: "guess",
         skills: [0],
-        visual: null,
         visualKind: "table",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "A vantagem de origem permaneceu igual, apesar de mais pessoas chegarem ao topo. A mobilidade relativa compara a facilidade de alcançar uma posição conforme a origem social: quanto menor essa dependência, maior a mobilidade relativa.",
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Para comparar essa facilidade, usamos a razão entre quem alcança a posição e quem não alcança, chamada odds. Na origem baixa do período A, são 10 para 90: 10/90 = 1/9.",
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Mostrar em etapas a vantagem de origem no período A: origem alta, 50/50 = 1; origem baixa, 10/90 = 1/9; comparação, 1 ÷ (1/9) = 9. A origem alta tem nove vezes as odds da origem baixa.",
         kind: "workedExample",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "No período B, mostrar origem baixa: 75 no destino baixo e 25 no alto; origem alta: 25 no baixo e 75 no alto. Pedir a vantagem da origem alta: correta 9; incluir 3, erro de usar apenas 75/25 sem comparar as origens.",
         kind: "check",
         skills: [0],
-        visual: null,
         visualKind: "table",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "A abertura de mais posições superiores pode aumentar as subidas sem reduzir a vantagem de origem. Entre A e B, os filhos de origem baixa que chegaram ao topo passaram de 10 para 25, mas a vantagem continuou em nove vezes.",
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Julgar: “Uma pesquisa registrou mais mudanças de posição; logo, comprovou menor desigualdade de oportunidades”. Gabarito: Errado; incluir Certo como resposta tentadora por confundir quantidade de mudanças com menor dependência da origem.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Comparar a posição de filhos com a dos pais é analisar mobilidade intergeracional. Uma filha na direção de uma empresa e sua mãe em trabalho de baixa posição, ambas observadas aos 40 anos, exemplificam essa comparação.",
         kind: "explanation",
         skills: [1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Comparar posições da mesma pessoa ao longo da vida é analisar mobilidade intrageracional. Uma trabalhadora que passa de auxiliar a gerente apresenta essa trajetória, mesmo sem informação sobre seus pais.",
         kind: "explanation",
         skills: [1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Julgar: “Uma pesquisa que compara a ocupação de cada participante aos 25 e aos 50 anos mede mobilidade intergeracional”. Gabarito: Errado; a armadilha é confundir duas idades da mesma pessoa com duas gerações familiares.",
         kind: "check",
         skills: [1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Um relatório traz mobilidade absoluta de 20% para 35%, vantagem de origem fixa em nove vezes, Valéria promovida de auxiliar a gerente e Danilo gerente, filho de auxiliar. Pedir um parecer: não houve redução da vantagem de origem; Valéria exemplifica mobilidade intrageracional e Danilo, intergeracional; incluir a conclusão tentadora de oportunidades mais iguais.",
         kind: "application",
         skills: [0, 1],
-        visual: null,
-        visualKind: "none",
-      },
+      }),
     ],
     skills: [
       {
