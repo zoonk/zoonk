@@ -50,3 +50,14 @@ export async function getFreeQuestion(): Promise<MarketingQuestion> {
     question: t("Is it free?"),
   };
 }
+
+/** The button a learner presses when stuck in a practice, by the name it wears there. */
+export async function getShowMeName(): Promise<string> {
+  const t = await getExtracted();
+
+  return t({
+    description:
+      "Button that appears when the learner is stuck in a lesson's practice: the app does this step for them.",
+    message: "Show me",
+  });
+}

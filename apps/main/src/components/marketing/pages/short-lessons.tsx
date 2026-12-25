@@ -8,7 +8,7 @@ import { getFeatureNames } from "../marketing-names";
 import { Cast, Piece } from "../poster-art";
 import { CenterIdea } from "./center-idea";
 import { Bubble } from "./drawings";
-import { getAiLessonsQuestion } from "./shared-questions";
+import { getAiLessonsQuestion, getShowMeName } from "./shared-questions";
 
 /** Lessons on five subjects, side by side across the page. */
 async function LessonStrip() {
@@ -29,8 +29,8 @@ async function LessonStrip() {
         phone={[-196, 90, 250]}
       />
       <Piece
-        alt={t("A lesson on the layers of Earth, with names to place on a diagram.")}
-        at={[570, 60, 300]}
+        alt={t("A lesson asks which layer of Earth number 3 is, with three names to pick from.")}
+        at={[550, 90, 340]}
         eager
         name="earth"
         phone={[70, 30, 250]}
@@ -53,7 +53,11 @@ async function LessonStrip() {
 
 /** What a lesson gives a learner to do: a question among the tools lessons are played with. */
 async function ToolsSection() {
-  const [t, names] = await Promise.all([getExtracted("marketing"), getFeatureNames()]);
+  const [t, names, showMe] = await Promise.all([
+    getExtracted("marketing"),
+    getFeatureNames(),
+    getShowMeName(),
+  ]);
 
   return (
     <CenterIdea
@@ -63,9 +67,12 @@ async function ToolsSection() {
         message: "Then it’s <em>your turn.</em>",
         values: { em },
       })}
-      lead={t(
-        "After the example, it’s your turn. Change the discount and watch the price of the bike change. If you get stuck, a hint appears.",
-      )}
+      lead={t({
+        description: "{button} is the name of a button in a lesson, such as “Show me”.",
+        message:
+          "After the example, it’s your turn. Change the discount and watch the price of the bike change. If you get stuck, press “{button}” and the lesson does that step for you.",
+        values: { button: showMe },
+      })}
       link={{ name: names["hands-on-practice"].name, slug: "hands-on-practice" }}
       tone="violet"
     >

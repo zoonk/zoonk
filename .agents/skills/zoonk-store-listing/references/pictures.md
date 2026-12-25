@@ -35,10 +35,10 @@ Find pictures in `<folder>/<apple|play>/<store locale>/<listing>/<device>/`. Nar
 
 Make two previews each for iPhone and iPad. Leave Duo previews empty. Use [app footage](https://developer.apple.com/app-store/app-previews/) with the stills’ captions and background. No device frames. Record portrait at standard text size on simulators (`iphone` 1320 × 2868, `ipad` 13-inch 2064 × 2752) and an Android emulator (`phone` 1080 × 2400).
 
-Run `pnpm --filter studio store:fixtures en-US` for the market. Match the app language. Point debug builds at `http://localhost:47638` (Apple `ZOONK_API_BASE_URL`, Android `apiBaseUrl` in `local-development.properties` with port 47638 reversed). Sign in with `alex@zoonk.test` and `123456`. Open printed paths via `-ZOONK_DEBUG_LINK` or Android links on www.zoonk.com. The [server](../../../../scripts/marketing/store/preview/server.mts) grades locally. Open the prewritten tutor answer without sending prompts. Restore settings and stop the server afterward.
+Run `pnpm --filter studio store:fixtures en-US` for the market. Match the app language. Point debug builds at `http://localhost:47638` (Apple `ZOONK_API_BASE_URL`, Android `apiBaseUrl` in `local-development.properties` with port 47638 reversed). Sign in with `alex@zoonk.test` and `123456`. Open printed paths via `-ZOONK_DEBUG_LINK` or Android links on www.zoonk.com. The [server](../../../../scripts/marketing/store/preview/server.mts) grades locally. Press past a practice’s story first. Open the prewritten tutor answer without sending prompts. Restore settings and stop the server afterward.
 
-- Algebra — `plan` reveal, `balance` both sides, `check` 3 kg, `tutor` explanation. Posters at 14 s on iPhone and iPad.
-- Practice — `lesson` change C major to minor, `earth` label layers, `chem` build CO₂, `exam` local lesson check. Posters at 9 / 13 s.
+- Algebra — `plan` reveal, `balance` what to do to both sides, `check` 3 kg, `tutor` explanation. Posters at 14 s on iPhone and iPad.
+- Practice — `lesson` change C major to minor, `earth` name number 3, `chem` build CO₂ atom by atom, `exam` local lesson check. Posters at 9 / 13 s.
 - Play — `lesson`, `plan`, `earth`, `chem`, `exam` (28 s, 1080 × 1920).
 
 Beside the recordings, extend `{"market":"en-US","device":"ipad","shots":{"lesson":["take.mp4",0.462,6.388]}}` with every shot for that device. Use in/out seconds or a hold like `["plan.png",0,1]`. Start iPad `check` after the keyboard closes. Check the [crops](../../../../scripts/marketing/store/preview/layout.mts) remove only blank space above feedback.

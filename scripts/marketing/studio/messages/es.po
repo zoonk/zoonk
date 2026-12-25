@@ -1191,21 +1191,6 @@ msgid "Brazil covers much of eastern South America, along the Atlantic coast."
 msgstr "Brasil abarca gran parte del este de Sudamérica, a lo largo de la costa atlántica."
 
 #: src/demo/demo-hands-on.ts
-msgctxt "marketing.PtKVcn"
-msgid "Follow the east coast to the widest part of the continent."
-msgstr "Sigue la costa este hasta la parte más ancha del continente."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.CqICx6"
-msgid "Use the shape of the coastline to find a country."
-msgstr "Usa la forma de la costa para encontrar un país."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.TJJm7W"
-msgid "Tap a country to mark it."
-msgstr "Toca un país para marcarlo."
-
-#: src/demo/demo-hands-on.ts
 msgctxt "marketing.5XWJCO"
 msgid "Find Brazil."
 msgstr "Encuentra Brasil."
@@ -1216,39 +1201,9 @@ msgid "Chile is the long, narrow country on the west coast."
 msgstr "Chile es el país largo y angosto de la costa oeste."
 
 #: src/demo/demo-hands-on.ts
-msgctxt "marketing._bzdJb"
-msgid "Major and minor chords"
-msgstr "Acordes mayores y menores"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.eaGQHG"
-msgid "Lowering E to E flat changes C major to C minor. C and G stay the same."
-msgstr "Al bajar mi a mi bemol, do mayor se convierte en do menor. Do y sol siguen igual."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.awXWId"
-msgid "Which note is in the middle of the chord?"
-msgstr "¿Qué nota está en medio del acorde?"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.2Cwc-7"
-msgid "Listen to the chord, then change one note and hear the difference."
-msgstr "Escucha el acorde, luego cambia una nota y escucha la diferencia."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.QDmmHa"
-msgid "Tap a marked key to lift that note."
-msgstr "Toca una tecla marcada para subir esa nota."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.7foncv"
-msgid "Change one note to turn C major into C minor."
-msgstr "Cambia una nota para convertir do mayor en do menor."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.ugI4-c"
-msgid "In D major, lower F sharp to F to get D minor."
-msgstr "En re mayor, baja fa sostenido a fa para obtener re menor."
+msgctxt "marketing.PtKVcn"
+msgid "Follow the east coast to the widest part of the continent."
+msgstr "Sigue la costa este hasta la parte más ancha del continente."
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.vMX_Si"
@@ -1261,9 +1216,9 @@ msgid "With the fan off, only the charged rod pulls the paper closer."
 msgstr "Con el ventilador apagado, solo la varilla cargada atrae el papel."
 
 #: src/demo/demo-hands-on.ts
-msgctxt "marketing.hTQTRj"
-msgid "Compare each strip with its position when the rods were far away."
-msgstr "Compara la posición de cada tira con la que tenía cuando las varillas estaban lejos."
+msgctxt "marketing.rG9AFP"
+msgid "Test the rods and mark the charged one."
+msgstr "Prueba las varillas y marca la que tiene carga."
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.Hwl7IS"
@@ -1308,24 +1263,14 @@ msgid "Rod B"
 msgstr "Varilla B"
 
 #: src/demo/demo-hands-on.ts
-msgctxt "marketing.mYjXbV"
-msgid "One rod is charged. Watch the paper strips to find out which one."
-msgstr "Una varilla tiene carga. Observa las tiras de papel para descubrir cuál."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.KimIc4"
-msgid "The fan can move the paper too."
-msgstr "El ventilador también puede mover el papel."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.rG9AFP"
-msgid "Test the rods and mark the charged one."
-msgstr "Prueba las varillas y marca la que tiene carga."
-
-#: src/demo/demo-hands-on.ts
 msgctxt "marketing.XkOXNF"
 msgid "A balloon rubbed on your hair can pick up tiny pieces of paper."
 msgstr "Un globo frotado contra el cabello puede atraer pedacitos de papel."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.hTQTRj"
+msgid "Compare each strip with its position when the rods were far away."
+msgstr "Compara la posición de cada tira con la que tenía cuando las varillas estaban lejos."
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.9iy0Dv"
@@ -1434,9 +1379,9 @@ msgid "The light blinked twice. I hadn’t seen a ship in eleven years."
 msgstr "La luz parpadeó dos veces. No había visto un barco en once años."
 
 #: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.qHPEq3"
-msgid "Set the discount so the bike costs {price}."
-msgstr "Ajusta el descuento para que la bicicleta cueste {price}."
+msgctxt "marketing.4xrELi"
+msgid "The bike costs {price}. What do you pay with {discount} off?"
+msgstr "La bicicleta cuesta {price}. ¿Cuánto pagas con {discount} de descuento?"
 
 #: src/demo/demo-lesson-practice.ts
 msgctxt "marketing.ZS6c9x"
@@ -1454,24 +1399,9 @@ msgid "Discount"
 msgstr "Descuento"
 
 #: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.DetRyc"
-msgid "The bike normally costs 200. You have 140. Find the discount that brings the price down to your budget."
-msgstr "La bicicleta normalmente cuesta 200. Tienes 140. Encuentra el descuento que baje el precio hasta tu presupuesto."
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.-aAMFG"
-msgid "Your turn at the bike shop"
-msgstr "Tu turno en la tienda de bicicletas"
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.2fRQ76"
-msgid "Move the slider to change the discount."
-msgstr "Mueve el control deslizante para cambiar el descuento."
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.ds2A8V"
-msgid "If the bike still costs too much, try a bigger discount."
-msgstr "Si la bicicleta todavía cuesta demasiado, prueba con un descuento mayor."
+msgctxt "marketing.j1HQ_m"
+msgid "Split {total} between a stall and ads."
+msgstr "Reparte {total} entre un puesto y anuncios."
 
 #: src/demo/demo-lesson-practice.ts
 msgctxt "marketing.IX6GrX"
@@ -1487,31 +1417,6 @@ msgstr "Puesto de mercado"
 msgctxt "marketing.Pl8TKp"
 msgid "Ads"
 msgstr "Anuncios"
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.G5ZPRH"
-msgid "You’re selling cakes at a local fair. Decide how much to spend on a stall and how much to spend on ads. There’s no single right answer."
-msgstr "Estás vendiendo pasteles en una feria local. Decide cuánto gastar en un puesto y cuánto en anuncios. No hay una sola respuesta correcta."
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.2LGIbJ"
-msgid "Your first market stall"
-msgstr "Tu primer puesto de mercado"
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.NcH4lH"
-msgid "Use plus and minus to change either amount."
-msgstr "Usa los signos de más y menos para cambiar cualquiera de las cantidades."
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.4UGVce"
-msgid "The gap in the bar shows how much you have left to spend."
-msgstr "El espacio vacío en la barra muestra cuánto te queda para gastar."
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.j1HQ_m"
-msgid "Split {total} between a stall and ads."
-msgstr "Reparte {total} entre un puesto y anuncios."
 
 #. A lesson's title in an example study plan on a public page.
 #: src/demo/demo-lesson-practice.ts

@@ -3403,9 +3403,9 @@ msgstr "最後まで終えられるレッスン。"
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.3gPL0I"
-msgid "A lesson on the layers of Earth, with names to place on a diagram."
-msgstr "地球の層を学ぶレッスン。図に名前を入れます。"
+msgctxt "marketing.R8dIMT"
+msgid "A lesson asks which layer of Earth number 3 is, with three names to pick from."
+msgstr "レッスンで、地球の3番目の層を3つの名前から選ぶ問題が出ています。"
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.h_s6L2"
@@ -4392,10 +4392,11 @@ msgctxt "marketing.f3PWfc"
 msgid "learn to play the piano"
 msgstr "ピアノの弾き方を学ぶ"
 
+#. {button} is the name of a button in a lesson, such as “Show me”.
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.u_vUlq"
-msgid "A hint shows you where to start. Ask for another if you need it, then try again."
-msgstr "ヒントを読むと、どこから始めればよいかわかります。必要ならもう1つヒントをもらって、もう一度試してみましょう。"
+msgctxt "marketing.cB-goa"
+msgid "Press “{button}” and the lesson does that step for you. Then you carry on with the next one."
+msgstr "「{button}」を選ぶと、レッスンがその手順を代わりに進めてくれます。そのあと、次の手順に進みます。"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.4WU9I8"
@@ -4447,6 +4448,7 @@ msgstr "どの角度で投げるとボールが最も遠くまで飛ぶ？スラ
 
 #: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.WNQ21J"
 msgid "A slider changes the discount and shows the bike’s new price."
 msgstr "スライダーを動かすと割引率が変わり、自転車の新しい価格が表示されます。"
@@ -4534,10 +4536,11 @@ msgctxt "marketing.JG-BXO"
 msgid "Sheet music"
 msgstr "楽譜"
 
+#. On a card about pictures in lessons: the learner picks the right name for each numbered part.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.-qygnO"
-msgid "Put each name in its place"
-msgstr "名前を正しい場所に入れる"
+msgctxt "marketing.f-g5oC"
+msgid "Name each part"
+msgstr "各部分の名前を選ぶ"
 
 #. A lesson tool: pictures with parts to name.
 #: src/components/marketing/pages/hands-on-tools.tsx
@@ -5035,6 +5038,12 @@ msgctxt "marketing.VFDRxL"
 msgid "Is it free?"
 msgstr "無料で使えますか？"
 
+#. Button that appears when the learner is stuck in a lesson's practice: the app does this step for them.
+#: src/components/marketing/pages/shared-questions.ts
+msgctxt "3eR8iC"
+msgid "Show me"
+msgstr "やってみせる"
+
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.lh3zun"
 msgid "A lesson screen with a bar chart of sales by month."
@@ -5051,10 +5060,11 @@ msgctxt "marketing.meWquW"
 msgid "Then it’s <em>your turn.</em>"
 msgstr "次は<em>あなたの番です。</em>"
 
+#. {button} is the name of a button in a lesson, such as “Show me”.
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.dzszI2"
-msgid "After the example, it’s your turn. Change the discount and watch the price of the bike change. If you get stuck, a hint appears."
-msgstr "例を見たら、次は自分でやってみましょう。割引率を変えて、自転車の価格がどう変わるか見てみます。行き詰まったらヒントが表示されます。"
+msgctxt "marketing.jnmC0R"
+msgid "After the example, it’s your turn. Change the discount and watch the price of the bike change. If you get stuck, press “{button}” and the lesson does that step for you."
+msgstr "お手本のあと、次は自分でやってみましょう。割引率を変えて、自転車の価格がどう変わるか見てみましょう。困ったら「{button}」を選ぶと、レッスンがその手順を代わりに進めてくれます。"
 
 #. The closing goal box's example on the Ask a question page, after “I want to”.
 #: src/components/marketing/pages/short-lessons.tsx
@@ -6168,11 +6178,6 @@ msgstr "例題に取り組んでから、試験に出る問題に似た問題を
 msgctxt "marketing.L74rlu"
 msgid "A worked example that finds a percent change in three steps."
 msgstr "割合の変化を3つのステップで求める例題。"
-
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.MlLVai"
-msgid "A practice question on percent change, with three answers to choose from."
-msgstr "変化率についての練習問題です。3つの選択肢から答えを選びます。"
 
 #. On the Exam prep page, over the notebook of mistakes the learner fixed. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx

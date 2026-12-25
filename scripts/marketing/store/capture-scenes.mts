@@ -4,20 +4,25 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
-import { z } from "zod";
 import { DARK_PIECE_SURFACE, type Theme, loadCapture } from "../still-capture.mts";
 import { type StoreMarket } from "../studio/src/store/store-frames.ts";
 import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
-import { pick } from "./capture-demos.mts";
-import { SCALE, captureLayouts, spreadOnly } from "./capture-layouts.mts";
+import { SCALE, captureLayouts, closeGap, spreadOnly } from "./capture-layouts.mts";
+
+/** How tall a practice's screen is where its drawing ends just above its bar. */
+export const LESSON_HEIGHT = 600;
+export const EARTH_HEIGHT = 620;
+/** A phone tall enough to draw the diagram large, which leaves empty rows over the answers. */
+const EARTH_PAGE_HEIGHT = 810;
+export const SQL_HEIGHT = 780;
 
 const samples = [
   ["goal.plan", 692],
   ["ready.plan", 692],
-  ["lesson", 726],
+  ["lesson", LESSON_HEIGHT],
   ["tutor", 692],
   ["call", 620],
-  ["earth", 810],
+  ["earth", EARTH_PAGE_HEIGHT],
   ["goal.earth", 692],
   ["goal.languagePlan", 692],
   ["ready.languagePlan", 692],
@@ -33,7 +38,7 @@ function marketScenes(id: StoreMarket): [string, number][] {
     [`ready.${id}`, 692],
     [`exam.${id}`, 961],
     [`retry.${id}`, 961],
-    [`work.${id}`, MARKET_SAMPLES[id].practice ? 790 : 1020],
+    [`work.${id}`, MARKET_SAMPLES[id].practice ? 790 : SQL_HEIGHT],
   ];
 }
 
@@ -55,28 +60,6 @@ export async function settle(page: Page) {
 async function interact(page: Page, name: string) {
   if (name === "duelWide") {
     await page.getByRole("radio").first().click();
-  }
-
-  if (name === "earth") {
-    const labels = z
-      .array(z.string())
-      .length(2)
-      .parse(
-        JSON.parse((await page.locator("[data-store-scene]").getAttribute("data-layers")) ?? "[]"),
-      );
-
-    for (const label of labels) {
-      await pick(page, label);
-    }
-  }
-
-  const sql = page.locator("[data-slot=activity-code-editor] textarea");
-
-  if (name.startsWith("work.") && (await sql.count())) {
-    await sql.fill("SELECT id, price\nFROM orders\nWHERE price > 50;");
-    await sql.press("Control+Enter");
-    await page.locator("[data-slot=activity-canvas] table").nth(1).waitFor({ timeout: 9000 });
-    await page.locator("[data-slot=question-main-action]:visible").click();
   }
 
   await page.evaluate(() => {
@@ -140,19 +123,46 @@ export async function saveCaptions(page: Page, out: string) {
   await writeFile(join(out, "captions.json"), JSON.stringify(Object.fromEntries(entries)));
 }
 
-async function saveSection(page: Page, image: Buffer, out: string) {
-  const box = await page.locator("[data-slot=activity-canvas]").boundingBox();
+/** One part of a scene on its own, by the app's own `data-slot`, with some room around it. */
+async function savePart(
+  page: Page,
+  { image, path, room, slot }: { image: Buffer; path: string; room: number; slot: string },
+) {
+  const box = await page.locator(`[data-slot=${slot}]:visible`).first().boundingBox();
 
   if (!box) {
-    throw new Error("Missing diagram labels");
+    throw new Error(`Missing ${slot}`);
   }
 
-  const top = Math.floor(box.y + box.height - 168);
-
   await sharp(image)
-    .extract({ height: SCALE * 155, left: SCALE * 28, top: top * SCALE, width: SCALE * 304 })
-    .toFile(join(out, "layers.png"));
+    .extract({
+      height: Math.round((box.height + 2 * room) * SCALE),
+      left: Math.round((box.x - room) * SCALE),
+      top: Math.round((box.y - room) * SCALE),
+      width: Math.round((box.width + 2 * room) * SCALE),
+    })
+    .toFile(path);
 }
+
+/** The diagram without the empty rows over its answers: all of them, or as many as a store's frame doesn't fill. */
+async function saveEarth(
+  page: Page,
+  image: Buffer,
+  { out, tight }: { out: string; tight: boolean },
+) {
+  const drawing = await page.locator("[data-slot=interactive-step-layout]").boundingBox();
+  const bar = await page.locator("[data-slot=bottom-bar]").boundingBox();
+
+  if (!drawing || !bar) {
+    throw new Error("Missing diagram answers");
+  }
+
+  const foot = Math.floor(bar.y);
+  const empty = foot - Math.ceil(drawing.y + drawing.height);
+  const height = tight ? empty : EARTH_PAGE_HEIGHT - EARTH_HEIGHT;
+  await writeFile(join(out, "earth.png"), await closeGap(image, { height, y: foot - height }));
+}
+
 export async function captureScenes({
   base,
   browser,
@@ -162,6 +172,7 @@ export async function captureScenes({
   only,
   layouts = false,
   theme = "light",
+  tight = false,
 }: {
   base: string;
   browser: Browser;
@@ -171,6 +182,8 @@ export async function captureScenes({
   only?: string[];
   layouts?: boolean;
   theme?: Theme;
+  /** Ends the diagram's drawing right over its answers, for a page that crops it short. */
+  tight?: boolean;
 }) {
   await mkdir(out, { recursive: true });
 
@@ -233,20 +246,25 @@ export async function captureScenes({
         });
 
         if (name === "earth") {
-          await saveSection(page, image, out);
+          await savePart(page, {
+            image,
+            path: join(out, "layers.png"),
+            room: 10,
+            slot: "guide-choices",
+          });
+
+          await saveEarth(page, image, { out, tight });
         }
 
         if (name === "lesson" && locale === "en") {
           await mkdir(join(out, "..", "art"), { recursive: true });
 
-          await sharp(image)
-            .extract({
-              height: 144 * SCALE,
-              left: 32 * SCALE,
-              top: 284 * SCALE,
-              width: 296 * SCALE,
-            })
-            .toFile(join(out, "..", "art", "keys.png"));
+          await savePart(page, {
+            image,
+            path: join(out, "..", "art", "keys.png"),
+            room: 0,
+            slot: "piano-keyboard",
+          });
         }
       }
 

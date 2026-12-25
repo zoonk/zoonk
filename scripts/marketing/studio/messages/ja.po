@@ -1191,21 +1191,6 @@ msgid "Brazil covers much of eastern South America, along the Atlantic coast."
 msgstr "ブラジルは大西洋沿岸にあり、南アメリカ東部の大部分を占めています。"
 
 #: src/demo/demo-hands-on.ts
-msgctxt "marketing.PtKVcn"
-msgid "Follow the east coast to the widest part of the continent."
-msgstr "大陸で最も幅の広い場所まで、東海岸に沿って進みましょう。"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.CqICx6"
-msgid "Use the shape of the coastline to find a country."
-msgstr "海岸線の形を手がかりに、国を見つけましょう。"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.TJJm7W"
-msgid "Tap a country to mark it."
-msgstr "国を選んで印を付けましょう。"
-
-#: src/demo/demo-hands-on.ts
 msgctxt "marketing.5XWJCO"
 msgid "Find Brazil."
 msgstr "ブラジルを見つけましょう。"
@@ -1216,39 +1201,9 @@ msgid "Chile is the long, narrow country on the west coast."
 msgstr "チリは西海岸にある、細長い国です。"
 
 #: src/demo/demo-hands-on.ts
-msgctxt "marketing._bzdJb"
-msgid "Major and minor chords"
-msgstr "メジャーコードとマイナーコード"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.eaGQHG"
-msgid "Lowering E to E flat changes C major to C minor. C and G stay the same."
-msgstr "ミをミ♭に下げると、CメジャーがCマイナーに変わります。ドとソはそのままです。"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.awXWId"
-msgid "Which note is in the middle of the chord?"
-msgstr "コードの真ん中にある音はどれですか？"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.2Cwc-7"
-msgid "Listen to the chord, then change one note and hear the difference."
-msgstr "コードを聴いてから、音を1つ変えて違いを聴いてみましょう。"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.QDmmHa"
-msgid "Tap a marked key to lift that note."
-msgstr "印の付いた鍵盤を選んで、その音を高くしましょう。"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.7foncv"
-msgid "Change one note to turn C major into C minor."
-msgstr "音を1つ変えて、CメジャーをCマイナーにしましょう。"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.ugI4-c"
-msgid "In D major, lower F sharp to F to get D minor."
-msgstr "Dメジャーのファ♯をファに下げると、Dマイナーになります。"
+msgctxt "marketing.PtKVcn"
+msgid "Follow the east coast to the widest part of the continent."
+msgstr "大陸で最も幅の広い場所まで、東海岸に沿って進みましょう。"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.vMX_Si"
@@ -1261,9 +1216,9 @@ msgid "With the fan off, only the charged rod pulls the paper closer."
 msgstr "扇風機を止めると、電荷を帯びた棒だけが紙を引き寄せます。"
 
 #: src/demo/demo-hands-on.ts
-msgctxt "marketing.hTQTRj"
-msgid "Compare each strip with its position when the rods were far away."
-msgstr "棒が離れていたときの位置と、それぞれの紙片の位置を比べましょう。"
+msgctxt "marketing.rG9AFP"
+msgid "Test the rods and mark the charged one."
+msgstr "棒を試して、電荷を帯びたほうに印を付けましょう。"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.Hwl7IS"
@@ -1308,24 +1263,14 @@ msgid "Rod B"
 msgstr "棒B"
 
 #: src/demo/demo-hands-on.ts
-msgctxt "marketing.mYjXbV"
-msgid "One rod is charged. Watch the paper strips to find out which one."
-msgstr "1本の棒が電荷を帯びています。紙片を見て、どちらか確かめましょう。"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.KimIc4"
-msgid "The fan can move the paper too."
-msgstr "扇風機でも紙が動きます。"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.rG9AFP"
-msgid "Test the rods and mark the charged one."
-msgstr "棒を試して、電荷を帯びたほうに印を付けましょう。"
-
-#: src/demo/demo-hands-on.ts
 msgctxt "marketing.XkOXNF"
 msgid "A balloon rubbed on your hair can pick up tiny pieces of paper."
 msgstr "風船を髪にこすると、小さな紙片を引き寄せることがあります。"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.hTQTRj"
+msgid "Compare each strip with its position when the rods were far away."
+msgstr "棒が離れていたときの位置と、それぞれの紙片の位置を比べましょう。"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.9iy0Dv"
@@ -1434,9 +1379,9 @@ msgid "The light blinked twice. I hadn’t seen a ship in eleven years."
 msgstr "光が二度またたいた。船を見るのは、十一年ぶりだった。"
 
 #: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.qHPEq3"
-msgid "Set the discount so the bike costs {price}."
-msgstr "自転車の価格が{price}になるように、割引率を設定する。"
+msgctxt "marketing.4xrELi"
+msgid "The bike costs {price}. What do you pay with {discount} off?"
+msgstr "自転車の価格は{price}です。{discount}割引なら、支払額はいくらですか？"
 
 #: src/demo/demo-lesson-practice.ts
 msgctxt "marketing.ZS6c9x"
@@ -1454,24 +1399,9 @@ msgid "Discount"
 msgstr "割引率"
 
 #: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.DetRyc"
-msgid "The bike normally costs 200. You have 140. Find the discount that brings the price down to your budget."
-msgstr "自転車の通常価格は200です。予算は140です。予算内に収まる割引率を見つけましょう。"
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.-aAMFG"
-msgid "Your turn at the bike shop"
-msgstr "自転車店でやってみよう"
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.2fRQ76"
-msgid "Move the slider to change the discount."
-msgstr "スライダーを動かして割引率を変えます。"
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.ds2A8V"
-msgid "If the bike still costs too much, try a bigger discount."
-msgstr "自転車がまだ高いときは、割引率を上げてみましょう。"
+msgctxt "marketing.j1HQ_m"
+msgid "Split {total} between a stall and ads."
+msgstr "{total}を屋台と広告に分ける。"
 
 #: src/demo/demo-lesson-practice.ts
 msgctxt "marketing.IX6GrX"
@@ -1487,31 +1417,6 @@ msgstr "屋台"
 msgctxt "marketing.Pl8TKp"
 msgid "Ads"
 msgstr "広告"
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.G5ZPRH"
-msgid "You’re selling cakes at a local fair. Decide how much to spend on a stall and how much to spend on ads. There’s no single right answer."
-msgstr "地元のお祭りでケーキを売ります。屋台と広告にいくら使うか決めましょう。正解は一つではありません。"
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.2LGIbJ"
-msgid "Your first market stall"
-msgstr "初めての屋台"
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.NcH4lH"
-msgid "Use plus and minus to change either amount."
-msgstr "プラスとマイナスを使って、どちらかの金額を変えます。"
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.4UGVce"
-msgid "The gap in the bar shows how much you have left to spend."
-msgstr "棒の空きが、あといくら使えるかを示しています。"
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.j1HQ_m"
-msgid "Split {total} between a stall and ads."
-msgstr "{total}を屋台と広告に分ける。"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/demo/demo-lesson-practice.ts

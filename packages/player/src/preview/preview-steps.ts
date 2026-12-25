@@ -105,6 +105,11 @@ export function diagramPicture(content: ActivityContent): PlayableStepImage | nu
     : null;
 }
 
+/** A sample practice whose lesson opens past its first screen, the only one that tells the story. */
+export function practiceOf(prompt: string) {
+  return { bridge: { text: prompt, title: prompt }, hints: [] };
+}
+
 /** An activity screen, its diagram drawn unless `image` is null. */
 export function activityStep({
   content,

@@ -1,6 +1,8 @@
 import "server-only";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { practiceOf } from "@zoonk/player/preview/preview-steps";
 import { getFormattingLocale } from "@zoonk/utils/locale";
+import { formatWithUnit } from "@zoonk/utils/math-answer";
 import { getExtracted } from "next-intl/server";
 import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";
 import { getCustomersLesson } from "./demo-lesson-stories";
@@ -9,11 +11,18 @@ import { BIKE_PRICE } from "./demo-percent-story";
 const SALE = { discount: 30, price: 140 };
 
 export async function getDiscountLesson(): Promise<DemoLessonStory> {
-  const [t, { title, tutor }] = await Promise.all([getExtracted("marketing"), getExamLesson()]);
-  const prompt = t("Set the discount so the bike costs {price}.", { price: String(SALE.price) });
+  const [t, locale, { title, tutor }] = await Promise.all([
+    getExtracted("marketing"),
+    getAppLocale(),
+    getExamLesson(),
+  ]);
+
+  const question = t("The bike costs {price}. What do you pay with {discount} off?", {
+    discount: formatWithUnit({ locale, unit: "%", value: SALE.discount }),
+    price: String(BIKE_PRICE.before),
+  });
 
   return {
-    presses: 1,
     steps: [
       {
         content: {
@@ -23,7 +32,7 @@ export async function getDiscountLesson(): Promise<DemoLessonStory> {
             inputs: [{ name: "discount", value: SALE.discount }],
             kind: "numeric",
             output: "price",
-            question: prompt,
+            question,
             tolerance: { kind: "absolute", value: 0.01 },
           },
           fields: {
@@ -46,25 +55,15 @@ export async function getDiscountLesson(): Promise<DemoLessonStory> {
               },
             ],
           },
-          practice: {
-            bridge: {
-              text: t(
-                "The bike normally costs 200. You have 140. Find the discount that brings the price down to your budget.",
-              ),
-              title: t("Your turn at the bike shop"),
-            },
-            hints: [
-              { text: t("Move the slider to change the discount.") },
-              { text: t("If the bike still costs too much, try a bigger discount.") },
-            ],
-          },
-          prompt,
+          practice: practiceOf(question),
+          prompt: question,
           template: "formulaModel",
         },
         kind: "activity",
       },
     ],
     title,
+    turn: { at: String(SALE.discount), id: "set:discount" },
     tutor,
   };
 }
@@ -86,8 +85,9 @@ export async function getBudgetLesson(): Promise<DemoLessonStory> {
     style: "currency",
   }).format(BUDGET.max);
 
+  const prompt = t("Split {total} between a stall and ads.", { total });
+
   return {
-    presses: 1,
     steps: [
       {
         content: {
@@ -105,25 +105,15 @@ export async function getBudgetLesson(): Promise<DemoLessonStory> {
             total: BUDGET.max,
             unit: currency,
           },
-          practice: {
-            bridge: {
-              text: t(
-                "You’re selling cakes at a local fair. Decide how much to spend on a stall and how much to spend on ads. There’s no single right answer.",
-              ),
-              title: t("Your first market stall"),
-            },
-            hints: [
-              { text: t("Use plus and minus to change either amount.") },
-              { text: t("The gap in the bar shows how much you have left to spend.") },
-            ],
-          },
-          prompt: t("Split {total} between a stall and ads.", { total }),
+          practice: practiceOf(prompt),
+          prompt,
           template: "sheet",
         },
         kind: "activity",
       },
     ],
     title: t("Finding your first customers"),
+    turn: { id: "tool" },
     tutor,
   };
 }
