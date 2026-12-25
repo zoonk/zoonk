@@ -46,8 +46,8 @@ describe("auth hrefs", () => {
       `/auth/pt/setup?redirectTo=${encoded}`,
     );
 
-    expect(getOtpHref({ email: "ana@zoonk.test", locale: "pt", redirectTo: APP_CALLBACK })).toBe(
-      `/auth/pt/otp?email=ana%40zoonk.test&redirectTo=${encoded}`,
+    expect(getOtpHref({ codeId: "a1b2", locale: "pt", redirectTo: APP_CALLBACK })).toBe(
+      `/auth/pt/otp?code=a1b2&redirectTo=${encoded}`,
     );
   });
 });

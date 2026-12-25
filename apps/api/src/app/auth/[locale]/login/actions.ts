@@ -11,6 +11,7 @@ import { getAppProtocol } from "@zoonk/utils/origin";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getOtpHref } from "../../_utils/auth-redirect";
+import { saveCodeEmail } from "../../_utils/code-email";
 
 export type VerificationOTPState = {
   email?: string;
@@ -85,5 +86,6 @@ export async function sendVerificationOTPAction(
     throw error;
   }
 
-  redirect(getOtpHref({ email, locale, redirectTo: parseFormField(formData, "redirectTo") }));
+  const codeId = await saveCodeEmail(email);
+  redirect(getOtpHref({ codeId, locale, redirectTo: parseFormField(formData, "redirectTo") }));
 }
