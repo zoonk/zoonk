@@ -210,22 +210,15 @@ class UpNextViewModel(
         writtenWhileWaiting = stopKey
     }
 
-    /**
-     * Asks [lessonId]'s readiness now and every few seconds, following the run that writes it, [generationId]'s first: the
-     * lesson can read as not started until the run a tap [asked] for takes it. It ends once the lesson is written, or nothing
-     * is on its way: a lesson nobody writes, or one its checks set aside.
-     */
+    /** Asks [lessonId]'s readiness now and every few seconds while a run writes it, following [generationId]'s first. */
     suspend fun followLesson(
         lessonId: UUID,
-        asked: Boolean,
         generationId: String?,
     ) {
         lessonReadiness.followRun(generationId)
         lessonReadiness.follow(read = { cache.request(shows = null) { readiness(it, lessonId) } }) { answer ->
-            val waiting = asked && answer.status == LessonReadiness.Status.NOT_STARTED
-            if (!waiting) lesson = answer.toState(lessonId)
-            !answer.setAside &&
-                (waiting || answer.status == LessonReadiness.Status.GENERATING || answer.status == LessonReadiness.Status.FAILED)
+            lesson = answer.toState(lessonId)
+            answer.status == LessonReadiness.Status.GENERATING
         }
     }
 
@@ -290,9 +283,10 @@ private fun endOf(
         else -> null
     }
 
+/** Read only while it's awaited, and readiness names a run from its start, so a lesson with none couldn't be written. */
 private fun LessonReadiness.toState(lessonId: UUID) =
     LessonState(
         lessonId,
-        status,
+        status.takeUnless { it == LessonReadiness.Status.NOT_STARTED } ?: LessonReadiness.Status.FAILED,
         setAside,
     )

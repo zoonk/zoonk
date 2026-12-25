@@ -1,16 +1,18 @@
 package com.zoonk.android.feature.session
 
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
@@ -42,7 +44,7 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class UpNextTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = createAndroidComposeRule<ComponentActivity>()
 
     /** Answered in order, then [settled]. */
     private val answers = mutableListOf<() -> LessonReadiness.Status>()
@@ -88,29 +90,33 @@ class UpNextTest {
         rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotFocused()
     }
 
-    /** The run a start asked for can take the lesson a moment after the answer. */
+    /** Readiness names a run from its start, so none means the lesson was never written, as a restored screen's old run. */
     @Test
-    fun aLessonJustAskedForWaitsThoughItReadsAsNotStarted() {
-        answer(LessonReadiness.Status.NOT_STARTED, LessonReadiness.Status.GENERATING)
+    fun aLessonAskedForThatNothingWritesOffersAnotherTryInsteadOfWaiting() {
+        settled = LessonReadiness.Status.NOT_STARTED
         val next = studyNext("first-block")
         show(ShownStop(TODAY_GOAL, next, next.next!!, asked = true, generationId = "run-1"))
-        rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotEnabled()
 
-        after(6_000)
-        rule.onNodeWithContentDescription(appString(GenerationKind.Lesson.label)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_lesson_failed)).assertExists()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertIsEnabled()
 
-        after(5_000)
-        rule.onNodeWithText(appString(R.string.session_next_start)).assertExists()
+        after(60_000)
+        assertEquals(1, reads)
     }
 
     @Test
-    fun aLessonWhoseWriterStoppedSaysSoUntilItsWrittenAgainElsewhere() {
+    fun aLessonWhoseWriterStoppedIsReadAgainOnlyOnComingBackWhichFollowsAnotherDevicesRetry() {
         answer(LessonReadiness.Status.FAILED, LessonReadiness.Status.GENERATING)
         show()
         rule.onNodeWithText(appString(R.string.session_next_lesson_failed)).assertExists()
         rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
 
-        after(5_000)
+        after(60_000)
+        assertEquals(1, reads)
+
+        rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        after(100)
         rule.onNodeWithContentDescription(appString(GenerationKind.Lesson.label)).assertExists()
 
         after(5_000)

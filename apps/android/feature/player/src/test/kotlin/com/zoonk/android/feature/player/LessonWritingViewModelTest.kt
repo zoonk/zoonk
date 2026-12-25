@@ -239,7 +239,7 @@ class LessonWritingViewModelTest {
         }
 
     @Test
-    fun aFailedLessonKeepsAskingSoAnotherDevicesRetryIsFollowed() =
+    fun aFailedLessonIsReadAgainOnlyOnComingBackWhichFollowsAnotherDevicesRetry() =
         runTest(dispatcher) {
             api.readinessStates += "failed"
             events += GenerationEvent(status = "completed", step = "lessonReady")
@@ -251,12 +251,36 @@ class LessonWritingViewModelTest {
 
             api.readinessStates += "generating"
             api.readinessGenerationId = "gen-2"
-            advanceTimeBy(LESSON_CHECK_MILLIS)
+            advanceTimeBy(LESSON_CHECK_MILLIS * 12)
             runCurrent()
+
+            assertEquals(LessonWriting.Failed, writing.writing.value)
+
+            open(writing)
+            settle()
 
             assertEquals(LessonWriting.Writing, writing.writing.value)
             assertEquals("gen-2", writing.run.value.id)
             assertEquals(GenerationRun.Status.Ready, writing.run.value.status)
             assertEquals(0, api.writes)
+        }
+
+    @Test
+    fun aWaitWhoseRunIsGoneOffersAnotherTryInsteadOfGoingOn() =
+        runTest(dispatcher) {
+            api.readinessStates += "notStarted"
+            val writing = writing()
+
+            open(writing)
+            settle()
+            writing.start()
+            settle()
+            assertEquals(LessonWriting.Writing, writing.writing.value)
+
+            api.readinessStates += "notStarted"
+            advanceTimeBy(LESSON_CHECK_MILLIS)
+            runCurrent()
+
+            assertEquals(LessonWriting.Failed, writing.writing.value)
         }
 }
