@@ -172,7 +172,8 @@ export function MessageView({
   const sent = showSchoolMoment({ at: message.sentAt, locale, timeZone: message.timeZone });
   const isOver = !message.mayAnswer || (kind === "absence" && state === "closed");
 
-  const save = async (said: Said & { file?: StoredFile }) => {
+  /** Whether the school has it. */
+  const save = async (said: Said & { file?: StoredFile }): Promise<boolean> => {
     const { data: answer } = await safeAsync(() =>
       askMessage<typeof answerMessage>("answerMessage", address, said, crypto.randomUUID()),
     );
@@ -180,9 +181,11 @@ export function MessageView({
     // One that ended while the page was open says so there.
     if (answer?.status === "ready" || answer?.status === "linkEnded") {
       await safeAsync(onAnswered);
-    } else {
-      showErrorToast(t("That didn’t get through. Try again."));
+      return true;
     }
+
+    showErrorToast(t("That didn’t get through. Try again."));
+    return false;
   };
 
   const send = (said: Said) => {

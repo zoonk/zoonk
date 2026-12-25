@@ -102,6 +102,13 @@ internal fun QuestionView(
         if (message.answer != null || isAlarm) AfterAnswer(message, isAlarm)
         if (!isOver) Answers(message, messages, model)
         model.problem?.let { InlineFailure(stringResource(it.words())) }
+        if (model.unsent.isNotEmpty()) {
+            OutlinedButton(
+                onClick = model::sendAgain,
+                enabled = model.busy == null,
+                leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_refresh) },
+            ) { Text(stringResource(ZoonkR.string.load_failed_try_again)) }
+        }
         Text(
             listOf(message.sender, showSchoolMoment(message.sentAt.toJavaInstant(), message.timeZone)).factsLine(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,

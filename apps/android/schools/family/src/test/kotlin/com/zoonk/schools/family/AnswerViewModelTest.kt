@@ -44,6 +44,8 @@ private class FakeAnswers : FamilyMessagesApi {
     var next = AnswerMessageOutput.Next.KNOWN
     var failure: ApiException? = null
     var gate = CompletableDeferred(Unit)
+    var isLineUp = true
+    var stored = 0
 
     override suspend fun answer(
         session: AuthenticatedSession,
@@ -82,7 +84,10 @@ private class FakeAnswers : FamilyMessagesApi {
         session: AuthenticatedSession,
         deliveryId: UUID,
         file: FileToSend,
-    ): SendAnswerFileOutput = error("Not asked")
+    ): SendAnswerFileOutput {
+        if (!isLineUp) throw ApiException(ApiError.Network)
+        return SendAnswerFileOutput("paper-${stored++}", "webp")
+    }
 
     override suspend fun hear(
         session: AuthenticatedSession,
@@ -189,5 +194,29 @@ class AnswerViewModelTest {
                     .last()
                     .first.words,
             )
+        }
+
+    @Test
+    fun `a page that didn't get through stays to go again, as the one the school may have already`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val model = model()
+            val page = FileToSend("page.jpg", "image/jpeg", byteArrayOf(1))
+            api.isLineUp = false
+            model.sendPaper(UnsentPaper(page))
+            assertEquals(AnswerProblem.FileNotSent, model.problem)
+            assertEquals(listOf(page), model.unsent.map { it.file })
+
+            // Kept by the school this time, but the answer that names it got lost.
+            api.isLineUp = true
+            api.failure = ApiException(ApiError.Network)
+            model.sendAgain()
+            assertEquals(1, model.unsent.size)
+
+            api.failure = null
+            model.sendAgain()
+            assertEquals(emptyList<UnsentPaper>(), model.unsent)
+            assertNull(model.problem)
+            assertEquals(1, api.stored)
+            assertEquals(1, api.answered.map { it.first.file }.distinct().size)
         }
 }

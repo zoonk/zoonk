@@ -37,6 +37,13 @@ data class HeardAnswer(
     val voice: SendAnswerFileOutput?,
 )
 
+/** A page that didn't get through and can go again. */
+class UnsentPaper(
+    val file: FileToSend,
+    /** Where the school put it, when only the answer that names it got lost. */
+    val stored: SendAnswerFileOutput? = null,
+)
+
 /** Why something they did isn't done, said where they are. */
 enum class AnswerProblem { NotSent, FileNotSent, FileTooBig, FileUnreadable, TimeTaken, MicrophoneOff }
 
@@ -59,6 +66,10 @@ class AnswerViewModel(
     var busy by mutableStateOf<String?>(null)
         private set
     var problem by mutableStateOf<AnswerProblem?>(null)
+        private set
+
+    /** A photo taken here is in nobody's gallery, so it waits on the page until the school has it. */
+    var unsent by mutableStateOf(emptyList<UnsentPaper>())
         private set
 
     val visit = Visit()
@@ -94,7 +105,7 @@ class AnswerViewModel(
             picked.forEach { one ->
                 one.use { read ->
                     when (read) {
-                        is ReadToSend.Ready -> sendPaper(read.file)
+                        is ReadToSend.Ready -> sendPaper(UnsentPaper(read.file))
                         ReadToSend.TooBig -> problem = AnswerProblem.FileTooBig
                         ReadToSend.Unreadable -> problem = AnswerProblem.FileUnreadable
                     }
@@ -102,18 +113,36 @@ class AnswerViewModel(
             }
         }
 
-    private suspend fun sendPaper(file: FileToSend) {
-        when (val stored = messages.sendFile(deliveryId, file)) {
-            is MutationResult.Done -> {
-                save(AnswerMessageInput(choice = null, deliveryId = deliveryId, words = null, file = stored.value))
-            }
-
-            is MutationResult.Failed -> {
-                problem = if (stored.refusal == "unreadable") AnswerProblem.FileUnreadable else AnswerProblem.FileNotSent
-            }
-
-            MutationResult.Obsolete -> {}
+    fun sendAgain() =
+        ask(FILE) {
+            val left = unsent
+            unsent = emptyList()
+            left.forEach { sendPaper(it) }
         }
+
+    internal suspend fun sendPaper(paper: UnsentPaper) {
+        val stored =
+            paper.stored ?: when (val sent = messages.sendFile(deliveryId, paper.file)) {
+                is MutationResult.Done -> {
+                    sent.value
+                }
+
+                is MutationResult.Failed -> {
+                    if (sent.refusal == "unreadable") problem = AnswerProblem.FileUnreadable else keep(paper)
+                    return
+                }
+
+                MutationResult.Obsolete -> {
+                    return
+                }
+            }
+        val isIn = save(AnswerMessageInput(choice = null, deliveryId = deliveryId, words = null, file = stored))
+        if (!isIn) keep(UnsentPaper(paper.file, stored))
+    }
+
+    private fun keep(paper: UnsentPaper) {
+        unsent += paper
+        problem = AnswerProblem.FileNotSent
     }
 
     /** Null gives the time they had back. */
