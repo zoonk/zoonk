@@ -76,7 +76,7 @@ describe(mergeSkillTwins, () => {
     expect(merged.extraSkills).toStrictEqual([{ ...extra, phase: 1 }]);
   });
 
-  it("merges a twin into the earlier graphSkill, which takes its edges, topics and outcome", () => {
+  it("merges a twin into the earlier skill, which takes its edges, topics and outcome", () => {
     const merged = mergeSkillTwins({ graph, twins: new Map([["ler", "graficos"]]) });
 
     expect(merged.skills.map((item) => [item.key, item.prerequisites])).toStrictEqual([
@@ -85,7 +85,7 @@ describe(mergeSkillTwins, () => {
       ["resumo", ["graficos"]],
     ]);
 
-    // The twin needed the graphSkill that needs it: that edge would close a loop, so it goes.
+    // The twin needed the skill that needs it: that edge would close a loop, so it goes.
     expect(merged.skills[0]).toMatchObject({ outcome: true, topics: ["1 Gráficos", "2 Tabelas"] });
     expect(merged.estimatedHours).toBe(0.9);
   });

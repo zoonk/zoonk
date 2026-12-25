@@ -67,15 +67,15 @@ describe("catalog formatting", () => {
     const t = createTranslator({ ...settings, timeZone: "UTC" });
 
     expect(t("mainNumber", { count: 2, minimum: 12_345.67 })).toBe(
-      `2 respuestas, se necesitan 12,345.67 para detectar un patrón`,
+      "2 respuestas, se necesitan 12,345.67 para detectar un patrón",
     );
 
-    expect(t("mainPlural", { count: 12_345.67 })).toBe(`12,345.67 lecciones`);
+    expect(t("mainPlural", { count: 12_345.67 })).toBe("12,345.67 lecciones");
 
-    expect(t("learnNumber", { done: 12_345.67, total: 12_345.67 })).toBe(`12,345.67 de 12,345.67`);
+    expect(t("learnNumber", { done: 12_345.67, total: 12_345.67 })).toBe("12,345.67 de 12,345.67");
 
     expect(t("learnPlural", { done: 12_345.67, total: 12_345.67 })).toBe(
-      `12,345.67 de 12,345.67 lecciones completadas`,
+      "12,345.67 de 12,345.67 lecciones completadas",
     );
 
     expect(createFormatter(settings).number(12_345.67)).toBe("12,345.67");

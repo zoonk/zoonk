@@ -70,7 +70,7 @@ describe("ensureGuestSession", () => {
   });
 
   it("puts a visitor's usage data choice on the new guest before any learning", async () => {
-    vi.stubGlobal("document", { cookie: `ZOONK_USAGE_DATA=off` });
+    vi.stubGlobal("document", { cookie: "ZOONK_USAGE_DATA=off" });
     auth.getSession.mockResolvedValue(NO_SESSION);
     auth.signInAnonymously.mockResolvedValue(GUEST);
     api.sendFromBrowser.mockResolvedValue(new Response(null, { status: 200 }));

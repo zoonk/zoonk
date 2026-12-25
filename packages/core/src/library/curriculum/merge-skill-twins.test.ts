@@ -53,12 +53,12 @@ describe(mergeGraphSkillTwins, () => {
     expect(merged.estimatedHours).toBe(0.9);
   });
 
-  it("keeps both skills when the decision fails or names a graphSkill it wasn't asked about", async () => {
+  it("keeps both skills when the decision fails or names a skill it wasn't asked about", async () => {
     vi.mocked(decideLibraryIdentity).mockReset();
     vi.mocked(decideLibraryIdentity).mockRejectedValueOnce(new Error("Jev is down"));
 
     vi.mocked(decideLibraryIdentity).mockResolvedValueOnce({
-      match: { id: "a-library-graphSkill", model: "test/jev", probability: 0.9 },
+      match: { id: "a-library-skill", model: "test/jev", probability: 0.9 },
       verdicts: [],
     });
 

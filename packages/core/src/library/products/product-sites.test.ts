@@ -579,7 +579,7 @@ describe(isOfficialPage, () => {
   });
 
   it("refuses an issue page even when the product page links straight to it", () => {
-    const link = `https://code.example/lumen/orbit/issues/123`;
+    const link = "https://code.example/lumen/orbit/issues/123";
     const linked = { ...sites, product: { ...sites.product, links: [link] } };
 
     expect(isOfficialPage({ sites: linked, url: link })).toBe(false);
