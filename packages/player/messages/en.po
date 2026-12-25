@@ -4170,26 +4170,6 @@ msgid "About this task"
 msgstr "About this task"
 
 #: src/questions/ask-tutor.tsx
-msgctxt "H7C1B-"
-msgid "Ask {name} about this chapter"
-msgstr "Ask {name} about this chapter"
-
-#: src/questions/ask-tutor.tsx
-msgctxt "BL_-O3"
-msgid "Ask {name} about this mock exam"
-msgstr "Ask {name} about this mock exam"
-
-#: src/questions/ask-tutor.tsx
-msgctxt "VgQdYo"
-msgid "Ask {name} about this module"
-msgstr "Ask {name} about this module"
-
-#: src/questions/ask-tutor.tsx
-msgctxt "dHV3p3"
-msgid "Ask {name} about this subject"
-msgstr "Ask {name} about this subject"
-
-#: src/questions/ask-tutor.tsx
 #: src/questions/lesson-question-turn.tsx
 msgctxt "xY7fiy"
 msgid "About this chapter"

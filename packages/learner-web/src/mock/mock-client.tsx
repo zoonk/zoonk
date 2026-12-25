@@ -114,7 +114,7 @@ function MockVisit({ againHref, answersHrefs, continueHref, mock, tutor }: MockP
     // screen as it was.
     <MockScreen
       actions={actions}
-      ask={<LearnerAskTutor {...tutor} size="task" target={target} />}
+      ask={<LearnerAskTutor {...tutor} target={target} />}
       buddy={tutor.buddy}
       hrefs={hrefs}
       key={`${bfcacheId}:${mock.status === "expired"}`}

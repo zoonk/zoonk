@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
 import {
+  answerRightAndContinue,
   buildAdapters,
   renderLessonPlayer,
   runAnswer,
@@ -12,16 +13,9 @@ import { buildLesson } from "../preview/preview-lesson";
 import { explanationStep, teachingStep } from "../preview/preview-steps";
 
 const PHONE = { height: 844, width: 390 };
-const RIGHT_OPTION = "Where the electron is most likely to be found";
 
 function verdict(text: string) {
   return page.getByRole("status").filter({ hasText: text });
-}
-
-async function answerRight() {
-  await page.getByRole("radio", { name: RIGHT_OPTION }).click();
-  await page.getByRole("button", { name: /^Check/u }).click();
-  await page.getByRole("button", { name: /^Continue/u }).click();
 }
 
 async function continueFromMap() {
@@ -57,8 +51,8 @@ describe("lesson screens", () => {
         lesson,
       });
 
-      await answerRight();
-      await answerRight();
+      await answerRightAndContinue();
+      await answerRightAndContinue();
       await continueFromMap();
 
       await page.getByRole("button", { name: "Screen options" }).click();

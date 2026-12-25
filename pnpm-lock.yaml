@@ -1893,9 +1893,6 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
-      '@zoonk/testing':
-        specifier: workspace:*
-        version: link:../testing
       '@zoonk/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -2024,9 +2021,6 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
-      recharts:
-        specifier: 'catalog:'
-        version: 3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
       rehype-katex:
         specifier: 7.0.1
         version: 7.0.1
@@ -2076,9 +2070,6 @@ importers:
       remark-parse:
         specifier: 11.0.0
         version: 11.0.0(supports-color@10.2.2)
-      tsx:
-        specifier: 'catalog:'
-        version: 4.23.16
       typescript:
         specifier: 'catalog:'
         version: 7.1.2

@@ -116,7 +116,6 @@ function findBarres(presses: readonly (Press | null)[]): Barre[] {
   });
 }
 
-/** One finger across several strings. */
 function BarreMark({ barre, layout }: { barre: Barre; layout: NeckLayout }) {
   const x = layout.xOf(barre.fret);
   const low = layout.yOf(barre.low);
@@ -216,7 +215,6 @@ export function NeckDrawing({
 }: {
   hasFrets: boolean;
   isFlipped: boolean;
-  /** Whether help lights up the place that makes this sound. */
   isHinted: (midi: number) => boolean;
   names: readonly string[];
   openMidis: readonly number[];

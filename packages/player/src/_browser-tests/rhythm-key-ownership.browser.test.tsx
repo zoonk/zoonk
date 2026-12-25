@@ -18,25 +18,10 @@ function openRhythm() {
           Buddy question
           <input />
         </label>
-        <div role="dialog" aria-label="Popup">
-          <button type="button">Popup action</button>
-        </div>
       </>
     ),
     lesson: buildLesson([activityStep({ content: activityContentFixtures.rhythmTapper })]),
   });
-}
-
-function space(target: EventTarget, options: KeyboardEventInit = {}) {
-  const event = new KeyboardEvent("keydown", {
-    bubbles: true,
-    cancelable: true,
-    key: " ",
-    ...options,
-  });
-
-  target.dispatchEvent(event);
-  return event;
 }
 
 describe("rhythm key ownership", () => {
@@ -50,6 +35,10 @@ describe("rhythm key ownership", () => {
     await userEvent.keyboard("two words");
 
     await expect.element(buddy).toHaveValue("two words");
-    expect(space(globalThis).defaultPrevented).toBe(false);
+
+    const space = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key: " " });
+    globalThis.dispatchEvent(space);
+
+    expect(space.defaultPrevented).toBe(false);
   });
 });

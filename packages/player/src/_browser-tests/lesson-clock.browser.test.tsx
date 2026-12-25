@@ -303,52 +303,21 @@ describe("lesson clock", () => {
       .toStrictEqual([{ clockId, runId, sequence: 1, state: "paused" }]);
   });
 
-  it("sends a change that didn't get through again under its sequence when the connection returns", async () => {
-    const lesson = buildLesson([teachingStep("check")]);
-    const clockId = crypto.randomUUID();
-    const runId = crypto.randomUUID();
-    const updateLessonClock = clockServer([true, false]);
-
-    renderLessonPlayer({
-      adapters: buildAdapters(lesson, {
-        startLesson: () => Promise.resolve(startedRun({ clockId, runId })),
-        updateLessonClock,
-      }),
-      lesson,
-      takeNavigationStart: () => true,
-    });
-
-    setVisibility("hidden");
-
-    await expect.poll(() => transitions(updateLessonClock)).toHaveLength(1);
-
-    setVisibility("visible");
-
-    await expect.poll(() => transitions(updateLessonClock)).toHaveLength(2);
-
-    globalThis.dispatchEvent(new Event("online"));
-
-    await expect.poll(() => transitions(updateLessonClock)).toHaveLength(3);
-
-    globalThis.dispatchEvent(new Event("online"));
-
-    expect(transitions(updateLessonClock)).toStrictEqual([
-      { clockId, runId, sequence: 1, state: "paused" },
-      { clockId, runId, sequence: 2, state: "running" },
-      { clockId, runId, sequence: 2, state: "running" },
-    ]);
-  });
-
   it.each([
     {
-      moment: "step",
-      steps: [teachingStep("explanation"), teachingStep("check")],
-      take: () => page.getByRole("button", { name: /^Continue/u }).click(),
+      moment: "when the connection returns",
+      reach: async () => {
+        globalThis.dispatchEvent(new Event("online"));
+      },
+    },
+    {
+      moment: "at the learner's next step",
+      reach: () => page.getByRole("button", { name: /^Continue/u }).click(),
     },
   ])(
-    "sends a change that didn't get through again at the learner's next $moment",
-    async ({ steps, take }) => {
-      const lesson = buildLesson(steps);
+    "sends a change that didn't get through again under its sequence $moment",
+    async ({ reach }) => {
+      const lesson = buildLesson([teachingStep("explanation"), teachingStep("check")]);
       const clockId = crypto.randomUUID();
       const runId = crypto.randomUUID();
       const updateLessonClock = clockServer([true, false]);
@@ -370,15 +339,17 @@ describe("lesson clock", () => {
 
       await expect.poll(() => transitions(updateLessonClock)).toHaveLength(2);
 
-      await take();
+      await reach();
 
-      await expect
-        .poll(() => transitions(updateLessonClock))
-        .toStrictEqual([
-          { clockId, runId, sequence: 1, state: "paused" },
-          { clockId, runId, sequence: 2, state: "running" },
-          { clockId, runId, sequence: 2, state: "running" },
-        ]);
+      await expect.poll(() => transitions(updateLessonClock)).toHaveLength(3);
+
+      globalThis.dispatchEvent(new Event("online"));
+
+      expect(transitions(updateLessonClock)).toStrictEqual([
+        { clockId, runId, sequence: 1, state: "paused" },
+        { clockId, runId, sequence: 2, state: "running" },
+        { clockId, runId, sequence: 2, state: "running" },
+      ]);
     },
   );
 

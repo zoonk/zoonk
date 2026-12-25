@@ -1,5 +1,4 @@
 import { act } from "@testing-library/react";
-import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -14,7 +13,7 @@ import { useLessonPlayer } from "../lesson/lesson-player-context";
 import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import { type LessonPlayerState } from "../lesson/lesson-player-state";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
-import { buildLesson } from "../preview/preview-lesson";
+import { buildLesson, localAdapters } from "../preview/preview-lesson";
 import {
   contentStep,
   explanationStep,
@@ -237,21 +236,7 @@ describe("picture loss during a lesson", () => {
 
       const resolveCheck = async () => {
         await act(async () => {
-          check.resolve({
-            result: {
-              checked: true,
-              correctAnswer: null,
-              corrections: [],
-              expected: null,
-              feedback: null,
-              isCorrect: true,
-              keyPoints: [],
-              savedMistake: false,
-              score: 1,
-              spelling: null,
-            },
-            status: "checked",
-          });
+          check.resolve({ result: runAnswer({ stepId: current.id }).result, status: "checked" });
 
           await check.promise;
         });
@@ -286,25 +271,7 @@ describe("picture loss during a lesson", () => {
     const completeLesson = vi
       .fn<LessonPlayerAdapters["completeLesson"]>()
       .mockResolvedValueOnce({ status: "incomplete" })
-      .mockResolvedValue({
-        completion: {
-          brainPower: 10,
-          ceremony: null,
-          certificates: [],
-          correctCount: 1,
-          energyDelta: 1,
-          finishedChapter: null,
-          incorrectCount: 0,
-          isFirstCompletion: true,
-          onboardingMissions: null,
-          planReveal: null,
-          reached: NOTHING_REACHED,
-          seconds: 60,
-          studyBlock: null,
-          totalBrainPower: 10,
-        },
-        status: "completed",
-      });
+      .mockImplementation(localAdapters(buildLesson([])).completeLesson);
 
     const getLessonPictures = vi
       .fn<NonNullable<LessonPlayerAdapters["getLessonPictures"]>>()
@@ -367,21 +334,6 @@ describe("picture loss during a lesson", () => {
       expect(adapters.completeLesson).toHaveBeenCalledOnce();
     },
   );
-
-  it("asks the now-pictured question in the next run", async () => {
-    const picture = numberedCheckStep({ drawn: true });
-    const lesson = buildLesson([picture]);
-
-    const adapters = buildAdapters(lesson, {
-      startLesson: vi.fn(async () => startedRun({ optionalStepIds: [] })),
-    });
-
-    renderLessonPlayer({ adapters, lesson, takeNavigationStart: () => true });
-
-    await expect.poll(() => adapters.startLesson).toHaveBeenCalledOnce();
-    await expect.element(page.getByText(picture.content.question)).toBeVisible();
-    expect(adapters.completeLesson).not.toHaveBeenCalled();
-  });
 
   it("recovers an on-time picture missed while offline after a pause longer than the resume window", async () => {
     const run = startedRun();

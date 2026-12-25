@@ -34,7 +34,6 @@ export function InstrumentDrawing({
   );
 }
 
-/** A finger down, with its number. */
 export function FingerMark({
   finger,
   radius = MARK_RADIUS,

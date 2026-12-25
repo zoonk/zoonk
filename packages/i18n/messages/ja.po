@@ -454,6 +454,10 @@ msgctxt "6Y2Jze"
 msgid "{arg1} selected."
 msgstr "{arg1}を選択しました。"
 
+msgctxt "6ddy7_"
+msgid "Ask {arg1} about this chapter"
+msgstr "この章について{arg1}に質問する"
+
 #. VoiceOver: the program printed something else
 msgctxt "6hGMij"
 msgid "Doesn’t match the expected output"
@@ -2012,6 +2016,10 @@ msgctxt "XwHqEc"
 msgid "Your goals didn’t load. Try again"
 msgstr "目標を読み込めませんでした。もう一度試す"
 
+msgctxt "Y3arZF"
+msgid "Ask {arg1} about this module"
+msgstr "{arg1}にこのモジュールについて質問する"
+
 #. Loading the pronunciation round failed
 msgctxt "Y3mzAt"
 msgid "The sentences didn’t load"
@@ -2148,6 +2156,10 @@ msgstr "「Pictures」に保存しました"
 msgctxt "_CE3z5"
 msgid "Wrong"
 msgstr "誤り"
+
+msgctxt "_DI1lf"
+msgid "Ask {arg1} about this subject"
+msgstr "この科目について{arg1}に質問する"
 
 #. [public-notice] Labels an exam's optional study, such as its strategy, which the exam's public notice doesn't list
 #. [public-notice] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital").

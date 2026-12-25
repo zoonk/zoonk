@@ -1,6 +1,6 @@
 import { defineRule } from "@oxlint/plugins";
 import { isTest } from "../utils/is-test.js";
-import { attribute, elementName } from "../utils/jsx.js";
+import { elementName } from "../utils/jsx.js";
 
 const BUDDY_BUTTON = /^(?:TutorAskButton|AskTutor|AskTutorEntry|MainAskTutor|AskBuddy)$/u;
 
@@ -17,11 +17,7 @@ export default defineRule({
       JSXElement(node) {
         const opening = node.openingElement;
 
-        if (
-          !BUDDY_BUTTON.test(elementName(opening)) ||
-          attribute(opening, "appearance") ||
-          isTest(context)
-        ) {
+        if (!BUDDY_BUTTON.test(elementName(opening)) || isTest(context)) {
           return;
         }
 

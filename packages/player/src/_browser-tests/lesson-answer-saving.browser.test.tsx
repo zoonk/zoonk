@@ -235,11 +235,7 @@ describe("saving answers", () => {
 
     await expect.poll(() => checkStep.mock.calls.length).toBe(2);
 
-    const kinds = checkStep.mock.calls.map(([input]) =>
-      input.answer.kind === "check" ? input.answer.optionId : null,
-    );
-
-    expect(kinds).toStrictEqual(["path", "likely"]);
+    expect(sentOptions(checkStep)).toStrictEqual(["path", "likely"]);
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 

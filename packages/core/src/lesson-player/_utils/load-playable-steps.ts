@@ -22,7 +22,6 @@ const NO_RESOURCES: LessonPairResources = {
   distractorWords: [],
   lessonSentences: [],
   lessonWords: [],
-  sentenceWords: [],
   wordHints: new Map(),
 };
 
@@ -158,7 +157,6 @@ async function loadExerciseResources({
       translationDistractors: link.translationDistractors,
     })),
     lessonWords: words,
-    sentenceWords: words,
     wordHints: new Map(
       lessonWords.flatMap((link): [string, PlayableWordHints][] => {
         const note = link.note ?? null;
@@ -182,7 +180,6 @@ function isOwnLanguage(lesson: ExerciseLesson) {
 
 export type CompletionStep = Pick<PlayableLibraryStep, "id" | "kind"> & {
   dictation: boolean;
-  isInteractiveTimeline: boolean;
   isMatch: boolean;
   explore?: boolean;
   skillId?: string | null;
@@ -212,8 +209,6 @@ function completionStep({
       dictation: false,
       explore: activity?.check.kind === "explore",
       id,
-      isInteractiveTimeline:
-        activity?.template === "timeline" && activity.check.kind === "interaction",
       isMatch: activity?.template === "matchPairs",
       kind,
       skillId: row.skillId,
@@ -231,7 +226,6 @@ function completionStep({
     ? {
         dictation: kind === "listening" && exercise.sentence?.readsItself === true,
         id,
-        isInteractiveTimeline: false,
         isMatch: kind === "matchColumns",
         kind: row.kind,
       }

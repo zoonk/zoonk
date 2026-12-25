@@ -13,19 +13,9 @@ import {
   PlacementWaiting,
   useWaitLeave,
 } from "../../../learn/src/onboarding/steps/placement-waiting";
+import { LEARN_ADAPTERS } from "../_test-utils/learn-screen";
 import { LESSON_NEXT, LESSON_STOP } from "../_test-utils/next-set";
 import { render } from "../_test-utils/render";
-
-const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
-  analytics: { track: vi.fn() },
-  linkComponent: ({ children, className, href }) => (
-    <a className={className} href={href}>
-      {children}
-    </a>
-  ),
-  loadCountries: async () => [],
-  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
-};
 
 const RUNNING: GenerationRun = {
   failure: null,
@@ -69,7 +59,7 @@ function WaitingUpNext({
   };
 
   return (
-    <LearnProvider adapters={ADAPTERS}>
+    <LearnProvider adapters={LEARN_ADAPTERS}>
       <GenerationFollowerProvider follower={FakeFollower}>
         <RunContext value={run}>
           <UpNext
@@ -107,7 +97,7 @@ function OnboardingPlacementWait({ run }: { run: GenerationRun }) {
 
 function Placement({ run }: { run: GenerationRun }) {
   return (
-    <LearnProvider adapters={ADAPTERS}>
+    <LearnProvider adapters={LEARN_ADAPTERS}>
       <OnboardingPlacementWait run={run} />
     </LearnProvider>
   );

@@ -1,3 +1,4 @@
+import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-contract";
 import {
   type PlayableLibraryLesson,
   type PlayableTeachingStepOf,
@@ -7,6 +8,7 @@ import { SpeechPlayerProvider, type VoiceText } from "@zoonk/learn/speech/speech
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { type ComponentProps, type ReactNode } from "react";
 import { vi } from "vitest";
+import { page } from "vitest/browser";
 import {
   LessonPlayerProvider,
   type LessonPlayerProviderProps,
@@ -55,6 +57,12 @@ export function runAnswer({
   };
 }
 
+type LessonPlace = LessonPlaceInput["place"];
+
+export function lessonPlace(place: Pick<LessonPlace, "draft" | "stepId" | "view">): LessonPlace {
+  return { atMap: false, examples: [], guesses: [], missing: [], round: 0, samples: [], ...place };
+}
+
 export const LEARNER_ID = "learner";
 
 export function startedRun({
@@ -94,6 +102,50 @@ export function buildAdapters(
     startLesson: vi.fn(() => Promise.resolve(startedRun())),
     ...overrides,
   };
+}
+
+export function completeWithMilestone(
+  lesson: PlayableLibraryLesson,
+  milestone: { key: string; kind: "belt" | "glasses" },
+) {
+  const local = localAdapters(lesson);
+
+  return vi.fn<LessonPlayerAdapters["completeLesson"]>(async (input) => {
+    const outcome = await local.completeLesson(input);
+
+    return outcome.status === "completed"
+      ? {
+          ...outcome,
+          completion: {
+            ...outcome.completion,
+            story: {
+              beats: [
+                {
+                  brainPower: 10,
+                  correct: 1,
+                  id: "done",
+                  kind: "done",
+                  netScore: null,
+                  stage: null,
+                  taskKind: "learn",
+                  total: 1,
+                },
+                {
+                  id: "milestone",
+                  key: milestone.key,
+                  kind: "milestone",
+                  milestoneId: "story-milestone",
+                  milestoneKind: milestone.kind,
+                  shownAt: null,
+                },
+              ],
+              completionId: "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff",
+              version: 1,
+            },
+          },
+        }
+      : outcome;
+  });
 }
 
 export function acceptedAnswerCheck(
@@ -136,7 +188,7 @@ export function lessonPlayerElement({
   children = <LessonPlayerShell />,
   lesson,
   mathMarkup = {},
-  voice = speechClips().voice,
+  voice = speechClips(),
   ...props
 }: LessonPlayerTestProps) {
   return (
@@ -193,4 +245,12 @@ export function renderLessonPlayer(props: LessonPlayerTestProps) {
   });
 
   return { ...view, onExit };
+}
+
+/** Answers the teaching check right and goes on to the next screen. */
+export async function answerRightAndContinue() {
+  await page.getByRole("radio", { name: "Where the electron is most likely to be found" }).click();
+
+  await page.getByRole("button", { name: /^Check/u }).click();
+  await page.getByRole("button", { name: /^Continue/u }).click();
 }

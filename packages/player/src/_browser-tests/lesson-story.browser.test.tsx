@@ -1,62 +1,14 @@
 import { StoryHostProvider } from "@zoonk/learn/session/story/story-host";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
-import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
-import { buildLesson, localAdapters } from "../preview/preview-lesson";
+import {
+  answerRightAndContinue,
+  buildAdapters,
+  completeWithMilestone,
+  renderLessonPlayer,
+} from "../_test-utils/render-lesson-player";
+import { buildLesson } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
-
-const RIGHT_OPTION = "Where the electron is most likely to be found";
-
-function completeWithMilestone(
-  lesson: ReturnType<typeof buildLesson>,
-  milestone: { key: string; kind: "belt" | "glasses" },
-) {
-  const local = localAdapters(lesson);
-
-  return vi.fn<LessonPlayerAdapters["completeLesson"]>(async (input) => {
-    const outcome = await local.completeLesson(input);
-
-    return outcome.status === "completed"
-      ? {
-          ...outcome,
-          completion: {
-            ...outcome.completion,
-            story: {
-              beats: [
-                {
-                  brainPower: 10,
-                  correct: 1,
-                  id: "done",
-                  kind: "done",
-                  netScore: null,
-                  stage: null,
-                  taskKind: "learn",
-                  total: 1,
-                },
-                {
-                  id: "milestone",
-                  key: milestone.key,
-                  kind: "milestone",
-                  milestoneId: "story-milestone",
-                  milestoneKind: milestone.kind,
-                  shownAt: null,
-                },
-              ],
-              completionId: "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff",
-              version: 1,
-            },
-          },
-        }
-      : outcome;
-  });
-}
-
-async function finishLesson() {
-  await page.getByRole("radio", { name: RIGHT_OPTION }).click();
-  await page.getByRole("button", { name: /^Check/u }).click();
-  await page.getByRole("button", { name: /^Continue/u }).click();
-}
 
 describe("a lesson's end", () => {
   it("gives a belt its own screen, focuses its title and goes back to the lesson's result", async () => {
@@ -69,7 +21,7 @@ describe("a lesson's end", () => {
       lesson,
     });
 
-    await finishLesson();
+    await answerRightAndContinue();
 
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
@@ -117,7 +69,7 @@ describe("a lesson's end", () => {
         },
       });
 
-      await finishLesson();
+      await answerRightAndContinue();
       await page.getByRole("button", { name: /^Continue/u }).click();
       const wear = page.getByRole("button", { name: /^Wear them/u });
       await wear.click();

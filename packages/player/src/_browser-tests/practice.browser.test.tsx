@@ -17,6 +17,7 @@ import {
 } from "../_test-utils/activity-player";
 import {
   buildAdapters,
+  lessonPlace,
   renderLessonPlayer,
   runAnswer,
   startedRun,
@@ -35,17 +36,7 @@ function resumePractice(
   lesson: ReturnType<typeof buildLesson>,
   saved: ReturnType<typeof runAnswer>,
 ) {
-  const place: LessonPlaceInput["place"] = {
-    atMap: false,
-    examples: [],
-    guesses: [],
-    missing: [],
-    round: 0,
-    samples: [],
-    stepId: saved.stepId,
-    view: "debrief",
-  };
-
+  const place = lessonPlace({ stepId: saved.stepId, view: "debrief" });
   const resume = [saved];
 
   const adapters = buildAdapters(lesson, {
@@ -151,8 +142,7 @@ describe("Hands-on practice", () => {
     const step = activityStep({ content: activityContentFixtures.sketch });
     const lesson = buildLesson([step]);
 
-    const place: LessonPlaceInput["place"] = {
-      atMap: false,
+    const place = lessonPlace({
       draft: {
         answer: {
           kind: "sketch",
@@ -171,14 +161,9 @@ describe("Hands-on practice", () => {
         shown: 0,
         work: {},
       },
-      examples: [],
-      guesses: [],
-      missing: [],
-      round: 0,
-      samples: [],
       stepId: step.id,
       view: "exercise",
-    };
+    });
 
     const adapters = buildAdapters(lesson, {
       startLesson: async () => ({ ...startedRun({ answers: [] }), place }),
@@ -803,22 +788,16 @@ describe("Hands-on practice", () => {
     const lesson = buildLesson([check, sheet]);
     const resume = [runAnswer({ answer: { kind: "check", optionId: "likely" }, stepId: check.id })];
 
-    const place: LessonPlaceInput["place"] = {
-      atMap: false,
+    const place = lessonPlace({
       draft: {
         answer: { inputs: [{ name: "savings", value: 100 }], kind: "inputs" },
         revision: 3,
         shown: 0,
         work: {},
       },
-      examples: [],
-      guesses: [],
-      missing: [],
-      round: 0,
-      samples: [],
       stepId: sheet.id,
       view: "exercise",
-    };
+    });
 
     const adapters = buildAdapters(lesson, {
       startLesson: async () => ({ ...startedRun({ answers: resume }), place }),
@@ -890,16 +869,7 @@ describe("Hands-on practice", () => {
     renderLessonPlayer({
       adapters,
       lesson,
-      place: {
-        atMap: false,
-        examples: [],
-        guesses: [],
-        missing: [],
-        round: 0,
-        samples: [],
-        stepId: step.id,
-        view: "exercise",
-      },
+      place: lessonPlace({ stepId: step.id, view: "exercise" }),
     });
 
     await expect

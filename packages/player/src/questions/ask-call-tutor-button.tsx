@@ -24,5 +24,5 @@ export function AskCallTutorButton({
     task: t("About this task"),
   }[getCallAbout(call)];
 
-  return <AskTutorButton identity={identity} about={about} onClick={onClick} size="task" />;
+  return <AskTutorButton identity={identity} about={about} onClick={onClick} />;
 }

@@ -9,7 +9,7 @@
   },
   "ignoreWorkspaces": ["packages/e2e!", "packages/testing!"],
   "ignoreBinaries": ["make", "oxfmt!", "psql", "turbo!", "vm_stat"],
-  "ignoreDependencies": ["next", "tsx"],
+  "ignoreDependencies": ["next"],
   "includeEntryExports": true,
   "tags": ["-lintignore"],
   "workspaces": {

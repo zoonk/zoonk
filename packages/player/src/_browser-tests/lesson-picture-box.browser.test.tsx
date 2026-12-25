@@ -1,20 +1,14 @@
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { heldPicture } from "../_test-utils/held-pictures";
+import { PICTURE_POLL_MS, pollPictures } from "../_test-utils/poll-pictures";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
-import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
-import { contentStep } from "../preview/preview-steps";
+import { contentStep, inlineImage } from "../preview/preview-steps";
 
 const PHONE = { height: 667, width: 375 };
-const PICTURE_POLL_MS = 4000;
-
-function picture({ alt, shape, url }: { alt: string; shape: "option" | "scene"; url: string }) {
-  const height = 1024;
-  return { alt, height, id: crypto.randomUUID(), url, width: shape === "scene" ? 1536 : height };
-}
 
 function imageOf(alt: string): HTMLImageElement {
   const image = document.querySelector(`img[alt="${alt}"]`);
@@ -29,16 +23,6 @@ function imageOf(alt: string): HTMLImageElement {
 function boxOf(element: Element) {
   const { height, top, width } = element.getBoundingClientRect();
   return { height, top, width };
-}
-
-function pollPictures() {
-  vi.useFakeTimers({ shouldAdvanceTime: true });
-
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
-
-  return vi.fn<NonNullable<LessonPlayerAdapters["getLessonPictures"]>>().mockResolvedValue([]);
 }
 
 function topOf(text: string): number {
@@ -71,7 +55,7 @@ describe("a drawn lesson picture", () => {
       await expect.element(option).toBeChecked();
 
       getLessonPictures.mockResolvedValue([
-        { image: picture({ alt, shape: "scene", url: held.url }), stepId: step.id },
+        { image: { ...inlineImage({ alt, kind: "scene" }), url: held.url }, stepId: step.id },
       ]);
 
       await vi.advanceTimersByTimeAsync(PICTURE_POLL_MS);

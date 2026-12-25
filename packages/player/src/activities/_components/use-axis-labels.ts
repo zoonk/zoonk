@@ -71,7 +71,6 @@ export function useAxisLabels<T extends SVGGElement | HTMLDivElement = SVGGEleme
 
       const shown = fittingTicks({
         count: data.length,
-        domain: [min, max],
         frame: (value) => {
           const tick = data.flat().find((candidate) => candidate.value === value);
           node.textContent = tick?.text ?? String(value);

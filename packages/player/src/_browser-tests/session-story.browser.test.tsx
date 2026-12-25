@@ -1,4 +1,3 @@
-import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { LevelCheckOfferCard } from "@zoonk/learn/session/level-check-offer";
 import { type StoryMoment } from "@zoonk/learn/session/session-types";
 import { SessionStory } from "@zoonk/learn/session/story/session-story";
@@ -6,8 +5,7 @@ import { type StoryBeat } from "@zoonk/learn/session/story/story-beats";
 import { StoryHostProvider } from "@zoonk/learn/session/story/story-host";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "../_test-utils/render";
-import { PreviewLink } from "../preview/preview-link";
+import { renderLearnScreen } from "../_test-utils/learn-screen";
 
 const DONE: StoryBeat = {
   brainPower: 12,
@@ -25,19 +23,6 @@ const ENDED: StoryMoment = {
   goalNext: { datedMock: null, mistakes: null, stage: null, status: "preparing", writing: false },
 };
 
-const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
-  analytics: { track: vi.fn() },
-  linkComponent: PreviewLink,
-  loadCountries: () => Promise.resolve([]),
-  routes: {
-    buddy: "/buddy",
-    journey: "/plan",
-    signUp: "/login",
-    today: "/today",
-    upgrade: "/subscription",
-  },
-};
-
 describe("a lesson's story", () => {
   it("lets the learner return to glasses left for now and wear them once", async () => {
     const wearGlasses = vi.fn(async () => true);
@@ -51,25 +36,23 @@ describe("a lesson's story", () => {
       shownAt: null,
     };
 
-    render(
-      <LearnProvider adapters={ADAPTERS}>
-        <StoryHostProvider
-          host={{
-            certificatePath: () => "/certificate",
-            markCertificateShown: vi.fn(),
-            markMilestoneShown: vi.fn(),
-            soundsEnabled: false,
-            wearGlasses,
-          }}
-        >
-          <SessionStory
-            beats={[DONE, glasses, { id: "energy", kind: "energy", reached: 100 }]}
-            buddy={null}
-            exitHref="/today"
-            moment={ENDED}
-          />
-        </StoryHostProvider>
-      </LearnProvider>,
+    renderLearnScreen(
+      <StoryHostProvider
+        host={{
+          certificatePath: () => "/certificate",
+          markCertificateShown: vi.fn(),
+          markMilestoneShown: vi.fn(),
+          soundsEnabled: false,
+          wearGlasses,
+        }}
+      >
+        <SessionStory
+          beats={[DONE, glasses, { id: "energy", kind: "energy", reached: 100 }]}
+          buddy={null}
+          exitHref="/today"
+          moment={ENDED}
+        />
+      </StoryHostProvider>,
     );
 
     const back = page.getByRole("button", { name: "Previous screen" });
@@ -94,23 +77,21 @@ describe("a lesson's story", () => {
     const dismiss = vi.fn(() => Promise.resolve(true));
     const next = vi.fn(() => Promise.resolve(true));
 
-    render(
-      <LearnProvider adapters={ADAPTERS}>
-        <SessionStory
-          beats={[DONE]}
-          buddy={null}
-          exitHref="/today"
-          moment={ENDED}
-          offer={
-            <LevelCheckOfferCard
-              href="/level-check"
-              offer={{ goalId: "goal", kind: "quick" }}
-              onDismiss={dismiss}
-            />
-          }
-          onContinue={next}
-        />
-      </LearnProvider>,
+    renderLearnScreen(
+      <SessionStory
+        beats={[DONE]}
+        buddy={null}
+        exitHref="/today"
+        moment={ENDED}
+        offer={
+          <LevelCheckOfferCard
+            href="/level-check"
+            offer={{ goalId: "goal", kind: "quick" }}
+            onDismiss={dismiss}
+          />
+        }
+        onContinue={next}
+      />,
     );
 
     await expect.element(page.getByRole("link", { name: "Take the test" })).toBeVisible();

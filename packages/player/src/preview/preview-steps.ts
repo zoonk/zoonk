@@ -183,12 +183,7 @@ type PairWord = Omit<typeof RENT, "audioUrl"> & { audioUrl: string | null };
 type Sentence = Omit<typeof HOW_MUCH, "audioUrl"> & { audioUrl: string | null };
 
 function pairWith(word: PairWord, sentence: Sentence): ExerciseResources {
-  return {
-    distractorWords: [],
-    lessonSentences: [sentence],
-    lessonWords: [word],
-    sentenceWords: [word],
-  };
+  return { distractorWords: [], lessonSentences: [sentence], lessonWords: [word] };
 }
 
 const RENT_HINTS = {

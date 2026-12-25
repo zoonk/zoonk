@@ -4,11 +4,11 @@ import {
   LESSON_QUESTION_SAVED_ANSWER_PART,
   LESSON_QUESTION_TOOL_OFFER_PART,
 } from "@zoonk/core/lesson-questions/contract";
-import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { type ReactNode, useState, useTransition } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { OFFERED_CALL } from "../_test-utils/offered-call";
 import { render } from "../_test-utils/render";
 import { TUTOR_ANSWER, stubTutorApi, tutorAnswerStream } from "../_test-utils/tutor-api";
 import { buildTutor } from "../_test-utils/tutor-config";
@@ -34,21 +34,6 @@ const PROPOSED_CHANGE: PlanChangeView = {
   reason: "Saturdays are off.",
   source: "planEdit",
   status: "proposed",
-};
-
-const OFFERED_CALL: TutorToolOffer = {
-  call: {
-    character: { name: "Ana", role: "recruiter" },
-    defaultMinutes: 2,
-    limit: null,
-    minutes: [1, 2, 3, 5],
-    paused: false,
-    plusMinutes: [],
-  },
-  chapterId: "01a11014-0000-7000-8000-000000000002",
-  goalId: "01a11014-0000-7000-8000-00000000000a",
-  kind: "conversationCall",
-  unitTitle: "Talking about your projects",
 };
 
 function renderConversation({

@@ -290,24 +290,22 @@ export function tickCounts(count = DEFAULT_TICK_COUNT): number[] {
 }
 
 export function fittingTicks({
-  domain,
+  count,
   frame,
-  ticks = (count) => niceTicks(domain, count),
-  count = DEFAULT_TICK_COUNT,
-  gap = TICK_LABEL_GAP,
+  ticks,
 }: {
-  domain: NumericDomain;
+  count: number;
   frame: (value: number) => { left: number; right: number };
-  ticks?: (count: number) => number[];
-  count?: number;
-  gap?: number;
+  ticks: (count: number) => number[];
 }): number[] {
   for (const density of tickCounts(count)) {
     const values = ticks(density);
     const boxes = values.map((value) => frame(value));
 
     if (
-      boxes.every((box, index) => index === 0 || box.left >= (boxes[index - 1]?.right ?? 0) + gap)
+      boxes.every(
+        (box, index) => index === 0 || box.left >= (boxes[index - 1]?.right ?? 0) + TICK_LABEL_GAP,
+      )
     ) {
       return values;
     }
