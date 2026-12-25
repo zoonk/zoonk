@@ -101,6 +101,9 @@ class StudentStore(
             api.ask(session) { learning.pickBuddy(PickBuddyInput(buddy, session.person), UUID.randomUUID()) }.data.buddy
         }
 
+    private val signs = mutableMapOf<UUID, Boolean>()
+    private val mathSubjects = mutableSetOf<UUID>()
+
     /** Signs their lessons, or stops, on any device of theirs. */
     suspend fun switchSigning(
         signing: Signing,
@@ -108,8 +111,17 @@ class StudentStore(
     ): MutationResult<SwitchSigningOutput> =
         cache.mutate { session ->
             val sent = SwitchSigningInput(classSubjectId = signing.classSubjectId, isOn = isOn, personId = signing.personId)
-            api.ask(session) { learning.switchSigning(sent, UUID.randomUUID()) }.data
+            api.ask(session) { learning.switchSigning(sent, UUID.randomUUID()) }.data.also {
+                signs[signing.personId] = it.isOn
+                if (it.isMath) mathSubjects += signing.classSubjectId
+            }
         }
+
+    /** [read] as they have it now: a page read before they switched it still says what it was. */
+    fun latestSigning(read: Signing): Signing {
+        val isOn = signs[read.personId] ?: return read
+        return read.copy(isOn = isOn, isMath = isOn && (read.isMath || read.classSubjectId in mathSubjects))
+    }
 
     /** One press, with no reason asked. The page then says who knows. */
     suspend fun askForPerson(): MutationResult<Unit> =

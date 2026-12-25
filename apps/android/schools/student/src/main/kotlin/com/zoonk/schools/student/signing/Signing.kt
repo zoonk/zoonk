@@ -15,11 +15,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,11 +65,12 @@ internal class SigningChoice(
     private val students: StudentStore,
     private val snackbars: AppSnackbars,
     private val scope: CoroutineScope,
+    open: MutableState<Boolean>,
 ) {
     val name get() = signing.name
     var isOn by mutableStateOf(signing.isOn)
         private set
-    var isOpen by mutableStateOf(false)
+    var isOpen by open
     private var isMath by mutableStateOf(signing.isMath)
 
     fun switchTo(next: Boolean) {
@@ -106,7 +109,9 @@ internal fun rememberSigning(
     val scope = rememberCoroutineScope()
     // A place that signs with a translator this build doesn't have.
     if (signing == null || signing.translator != Signing.Translator.VLIBRAS) return null
-    return remember(signing.personId, signing.classSubjectId) { SigningChoice(signing, app.students, app.snackbars, scope) }
+    // Open is this page's own, and stays when a tablet is turned.
+    val open = rememberSaveable { mutableStateOf(false) }
+    return remember(signing) { SigningChoice(app.students.latestSigning(signing), app.students, app.snackbars, scope, open) }
 }
 
 /** In the menu of a lesson, practice and a test. */
