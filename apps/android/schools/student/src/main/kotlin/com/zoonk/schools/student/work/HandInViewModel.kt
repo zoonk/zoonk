@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -46,6 +46,14 @@ import com.zoonk.android.R as ZoonkR
 internal data class UnsentFile(
     val id: Int,
     val file: FileToSend,
+)
+
+/** What's written and not at the school yet. */
+@Serializable
+internal data class UnsavedText(
+    val text: String,
+    /** What the school had then. Once it has something else, they wrote on somewhere else since, and that's the newer one. */
+    val over: String,
 )
 
 /** What a press led to that the page says in passing. */
@@ -96,7 +104,7 @@ internal class HandInViewModel(
         private set
     var isMicrophoneOff by mutableStateOf(false)
 
-    private val draft = sessions.current?.let { drafts.open(it, "handIn.$assignmentId", String.serializer()) }
+    private val draft = sessions.current?.let { drafts.open(it, "handIn.$assignmentId", UnsavedText.serializer()) }
     private val paste = PasteWatch()
     private var saved = ""
     private val uploads = Mutex()
@@ -104,14 +112,16 @@ internal class HandInViewModel(
 
     val isOpen get() = task?.let { it.state == State.OPEN && it.isYearOpen } == true
     val isEmpty get() = text.text.isBlank() && task?.files.isNullOrEmpty()
-    val mayHandIn get() = !isEmpty && uploading == 0 && unsent.isEmpty() && reading == 0
+    private var isRecording by mutableStateOf(false)
+    val mayHandIn get() = !isEmpty && uploading == 0 && unsent.isEmpty() && reading == 0 && !isRecording
 
     init {
+        viewModelScope.launch { recorder.state.collect { isRecording = it is VoiceRecorder.Status.Recording } }
         viewModelScope.launch {
             snapshotFlow { text.text.toString() }.drop(1).collectLatest { now ->
                 paste.note(now)
                 if (now == saved || !isOpen) return@collectLatest
-                draft?.saveDebounced(now)
+                draft?.saveDebounced(UnsavedText(now, over = saved))
                 delay(SAVED_AFTER)
                 keep(now)
             }
@@ -126,7 +136,7 @@ internal class HandInViewModel(
         val unsaved = if (before == null && read.state == State.OPEN) draft?.value?.first() else null
         if (task !== before) return
         task = read
-        val shown = unsaved ?: read.text
+        val shown = unsaved?.takeIf { it.over == read.text }?.text ?: read.text
         if (text.text.toString() != shown) text.setTextAndPlaceCursorAtEnd(shown)
         paste.note(shown)
     }
@@ -138,10 +148,14 @@ internal class HandInViewModel(
 
     private suspend fun keep(now: String) {
         val pastes = paste.pastes
-        if (store.keepDraft(assignmentId, now, paste.hasPasted) !is MutationResult.Done) return
-        paste.tell(pastes)
-        saved = now
-        draft?.replace(now, null)
+        store.keepDraft(assignmentId, now, paste.hasPasted) {
+            paste.tell(pastes)
+            saved = now
+            draft?.flush()
+            val left = draft?.value?.first()
+            // They may have gone on writing meanwhile.
+            draft?.replace(left, left?.copy(over = now)?.takeIf { it.text != now })
+        }
     }
 
     /** The app is leaving the screen, and what's written goes to the school now. */

@@ -47,13 +47,21 @@ export function tallyLessonTry({
   openedAt,
   screens,
   skippedWritingStepIds,
+  unplayableStepIds,
 }: {
   answers: readonly LessonAnswerRow[];
   openedAt: Date;
   screens: GivenScreens;
   skippedWritingStepIds?: string[];
+  /** Screens an app older than the lesson can't show. */
+  unplayableStepIds?: string[];
 }): { finished: FinishedLesson; isComplete: boolean } | null {
-  const toFinish = findScreensToFinish({ runStartedAt: openedAt, screens, skippedWritingStepIds });
+  const toFinish = findScreensToFinish({
+    runStartedAt: openedAt,
+    screens,
+    skippedWritingStepIds,
+    unplayableStepIds,
+  });
 
   if (!toFinish) {
     return null;
@@ -97,6 +105,7 @@ export async function finishGivenLesson({
   now,
   screens,
   skippedWritingStepIds,
+  unplayableStepIds,
   workId,
 }: {
   db: WorkDb;
@@ -105,6 +114,8 @@ export async function finishGivenLesson({
   now: Date;
   screens: GivenScreens;
   skippedWritingStepIds?: string[];
+  /** Screens an app older than the lesson can't show. */
+  unplayableStepIds?: string[];
   workId: string;
 }): Promise<FinishLessonOutcome> {
   const held = await holdLessonWork(db, workId);
@@ -116,7 +127,14 @@ export async function finishGivenLesson({
   const { answers, work } = held;
   const sitting = readWorkPlace(work);
   const { openedAt } = sitting;
-  const tallied = tallyLessonTry({ answers, openedAt, screens, skippedWritingStepIds });
+
+  const tallied = tallyLessonTry({
+    answers,
+    openedAt,
+    screens,
+    skippedWritingStepIds,
+    unplayableStepIds,
+  });
 
   if (!tallied) {
     return { status: "incomplete" };

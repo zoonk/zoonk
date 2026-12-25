@@ -84,6 +84,8 @@ data class TestBeat(
     val now: Instant,
     /** Only after an answer: what the year's first test asks next. */
     val after: AfterAnswer? = null,
+    /** It ended with something said on this phone that never got there. */
+    val hasLost: Boolean = false,
 ) {
     /** [next] is null when that was the last one, and in any other test. */
     data class AfterAnswer(
@@ -379,9 +381,11 @@ class OwnTestStore(
         return listUnsent(workId).isEmpty()
     }
 
-    suspend fun beat(workId: String) {
-        val beat = cache.request(shows = null) { api.beat(it, workId) } as? MutationResult.Done ?: return
+    /** Null when the line is down. */
+    suspend fun beat(workId: String): TestBeat? {
+        val beat = cache.request(shows = null) { api.beat(it, workId) } as? MutationResult.Done ?: return null
         hear(workId, beat.value)
+        return beat.value
     }
 
     suspend fun handIn(workId: String): MutationResult<Unit> =
@@ -392,12 +396,12 @@ class OwnTestStore(
         beat: TestBeat,
     ) {
         clock.hear(beat.now)
+        val hasLost = beat.isOver && waiting.turnDown(kind) { place -> place.startsWith("$workId:") }
         if (beat.isOver) {
-            waiting.drop(kind) { place -> place.startsWith("$workId:") }
             forgetOnPhone(workId)
             cache.invalidate(setOf(SchoolDomain.OwnWork))
         }
-        beats.tryEmit(workId to beat)
+        beats.tryEmit(workId to beat.copy(hasLost = hasLost))
     }
 
     private companion object {

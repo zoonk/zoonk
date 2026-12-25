@@ -12071,6 +12071,26 @@
       "FinishLessonInput": {
         "type": "object",
         "properties": {
+          "skippedWritingStepIds": {
+            "description": "Typed-answer screens skipped in this run with \"I don't know yet\" or \"Can't write now\", in any lesson. Recorded on completion without grading or an answer verdict; does not skip other screens or future runs",
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "unplayableStepIds": {
+            "description": "Screens this app version can't show, such as a step kind or a code language added after it was built, that the learner passed with Continue. They aren't needed for completion and get no grade, answer or mistake",
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
           "workId": {
             "type": "string",
             "format": "uuid",
@@ -12086,14 +12106,6 @@
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991
-          },
-          "skippedWritingStepIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
           }
         },
         "required": [

@@ -70,6 +70,10 @@ internal class OwnTestViewModel(
     var isOver by mutableStateOf(false)
         private set
 
+    /** It ended with something they said that never got there, so it isn't all handed in. */
+    var hasLost by mutableStateOf(false)
+        private set
+
     /** Handing in, or waiting for the year's first test to say what it asks next. */
     var isMoving by mutableStateOf(false)
         private set
@@ -134,6 +138,7 @@ internal class OwnTestViewModel(
     private fun hear(beat: TestBeat) {
         val now = run ?: return
         if (beat.isOver) {
+            hasLost = hasLost || beat.hasLost
             isOver = true
             return
         }
@@ -225,8 +230,16 @@ internal class OwnTestViewModel(
 
     fun handIn() = end(saysFailure = true)
 
-    /** The server ends it by itself for someone whose line is down. */
-    fun timeUp() = end(saysFailure = false)
+    /** The school gives back time nobody was here for, so it's asked first. It ends it by itself for someone whose line is down. */
+    fun timeUp() {
+        val now = run ?: return
+        if (isMoving || isOver) return
+        viewModelScope.launch {
+            flush()
+            store.sendAll(now.workId)
+            if (store.beat(now.workId)?.leftMs == 0L) end(saysFailure = false)
+        }
+    }
 
     private fun end(saysFailure: Boolean) {
         val now = run ?: return

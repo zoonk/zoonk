@@ -146,3 +146,15 @@ export async function holdOpenHandIn({
     ? db.work.update({ data: { fileUrls: latest.fileUrls, words: latest.words }, where: { id } })
     : held.work;
 }
+
+/**
+ * The same, or what they handed in and nobody has read yet: that's still theirs to change, and a press whose
+ * answer never reached them is pressed again.
+ */
+export async function holdHandIn(asked: Parameters<typeof holdOpenHandIn>[0]): Promise<Work> {
+  const { assignmentId, db, student } = asked;
+  const tries = await db.work.findMany({ where: { assignmentId, enrollmentId: student.id } });
+  const latest = findLatestTry(tries);
+  const held = latest?.state === "handedIn" ? await holdWork(db, latest.id) : null;
+  return held?.work.state === "handedIn" ? held.work : holdOpenHandIn(asked);
+}

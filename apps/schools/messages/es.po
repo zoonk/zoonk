@@ -1990,6 +1990,7 @@ msgstr "La cámara se detuvo"
 #: src/components/attention/talks.tsx
 #: src/components/family/linked-message.tsx
 #: src/components/family/meeting-times.tsx
+#: src/components/family/send-papers.tsx
 #: src/components/library/own-lesson-list.tsx
 #: src/components/marks/own-test-review.tsx
 #: src/components/marks/use-mark-saver.ts
@@ -7294,6 +7295,11 @@ msgstr "Este examen aún no abre"
 msgctxt "zDR51u"
 msgid "See how it went"
 msgstr "Ver cómo te fue"
+
+#: src/components/own-test/test-stops.tsx
+msgctxt "jl2Gv0"
+msgid "Your last answers couldn’t be saved."
+msgstr "No se pudieron guardar tus últimas respuestas."
 
 #: src/components/own-test/test-stops.tsx
 msgctxt "vBrQxZ"

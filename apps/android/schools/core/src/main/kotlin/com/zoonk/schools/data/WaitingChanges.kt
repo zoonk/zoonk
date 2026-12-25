@@ -188,11 +188,22 @@ class WaitingChanges(
         }
     }
 
-    /** Takes back what the school no longer needs, such as the answers of a test that's over. */
-    fun drop(
+    /** What waited about something that's over never gets there, and its person hears so once. False when nothing did. */
+    fun turnDown(
         kind: WaitingKind<*>,
         isGone: (place: String) -> Boolean,
-    ) = all.value.filter { it.kind == kind.name && isGone(it.place) }.forEach(::remove)
+    ): Boolean {
+        val gone = all.value.filter { it.kind == kind.name && isGone(it.place) }
+        gone.firstOrNull()?.let(::noteRefused)
+        gone.forEach(::remove)
+        return gone.isNotEmpty()
+    }
+
+    private fun noteRefused(one: Waiting<*>) {
+        val refused = RefusedChange(one.key, one.kind, one.accountId, one.place, one.label)
+        mutableRefused.value += refused
+        onDisk { kept.keep(nameOf(refused), refused.accountId, RefusedChange.serializer(), refused) }
+    }
 
     val hasSomethingToSend: Boolean get() = all.value.any(::canGo)
 
@@ -243,9 +254,7 @@ class WaitingChanges(
             }
 
             Sent.Refused -> {
-                val refused = RefusedChange(one.key, one.kind, one.accountId, one.place, one.label)
-                mutableRefused.value += refused
-                onDisk { kept.keep(nameOf(refused), refused.accountId, RefusedChange.serializer(), refused) }
+                noteRefused(one)
                 remove(one)
             }
 

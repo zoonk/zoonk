@@ -234,6 +234,15 @@ describe("work a teacher gives", () => {
       asAva(() => changeSchool(handIn, { assignmentId, text: "The one in the dark is pale." })),
     );
 
+    // The answer to that press got lost, so they wrote on and pressed again.
+    await expect(
+      ready(asAva(() => changeSchool(handIn, { assignmentId, text: "It's pale." }))),
+    ).resolves.toMatchObject({ workId });
+
+    await expect(asAva(() => ready(askSchool(seeHandIn, { assignmentId })))).resolves.toMatchObject(
+      { files: [page], state: "handedIn", text: "It's pale." },
+    );
+
     // Changing their mind is fine until it's read.
     await ready(asAva(() => changeSchool(takeBackHandIn, { workId })));
     await ready(asAva(() => changeSchool(handIn, { assignmentId, text: "It went pale." })));

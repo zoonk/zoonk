@@ -160,15 +160,19 @@ class OwnWorkStore(
 
     fun work(assignmentId: String): Resource<OwnWork> = works[assignmentId]
 
-    /** Quiet: the text stays on the phone, sealed, and goes again. */
+    /** Quiet: the text stays on the phone, sealed, and goes again. [onKept] runs once the school has it, though they left meanwhile. */
     suspend fun keepDraft(
         assignmentId: String,
         text: String,
         pasted: Boolean,
-    ): MutationResult<Unit> =
-        cache.mutate(replacing = { kept(assignmentId) { it.copy(text = text) } }, shows = null) {
-            api.keepDraft(it, assignmentId, text, pasted)
-        }
+        onKept: suspend () -> Unit,
+    ) = cache.save {
+        val kept =
+            cache.mutate(replacing = { kept(assignmentId) { it.copy(text = text) } }, shows = null) {
+                api.keepDraft(it, assignmentId, text, pasted)
+            }
+        if (kept is MutationResult.Done) onKept()
+    }
 
     /** What went wrong is said beside the file. */
     suspend fun send(

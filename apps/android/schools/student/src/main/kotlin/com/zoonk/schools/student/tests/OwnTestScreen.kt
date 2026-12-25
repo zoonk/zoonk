@@ -108,7 +108,7 @@ internal fun OwnTestScreen(
     val run = model.run
     val results = { navigator.open(TestResultPage(page.assignmentId, read?.shown?.title.orEmpty())) }
     when {
-        model.isOver -> Stopped(State.DONE, seesResults = read?.shown?.seesResults == true, navigator, close, results)
+        model.isOver -> Stopped(if (model.hasLost) State.CLOSED else State.DONE, seesResults = read?.shown?.seesResults == true, navigator, close, results)
         run != null -> TakenTest(run, read?.shown?.signed, model, app, navigator, close)
         read == null -> NotRead(state, model.test, navigator, close)
         read.shown.state != State.OPEN -> Stopped(read.shown.state, read.shown.seesResults, navigator, close, results)
@@ -313,14 +313,18 @@ private fun TestClock(
 ) {
     if (endsAt == null) return
     val timeUp by rememberUpdatedState(onTimeUp)
-    val left by produceState(leftUntil(endsAt), endsAt) {
-        while (true) {
-            value = leftUntil(endsAt)
-            if (value == 0L) break
-            // On the clock's own second, however long the frame took.
-            delay((value - 1) % 1000 + 1)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val left by produceState(leftUntil(endsAt), endsAt, lifecycle) {
+        // The school's clock waits for a phone that's locked or in another app, so nothing ends meanwhile.
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                value = leftUntil(endsAt)
+                if (value == 0L) break
+                // On the clock's own second, however long the frame took.
+                delay((value - 1) % 1000 + 1)
+            }
+            timeUp()
         }
-        timeUp()
     }
     if (left > SHOWN_FOR) return
     val label = stringResource(ZoonkR.string.mock_time_left_label)

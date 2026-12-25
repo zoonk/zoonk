@@ -1990,6 +1990,7 @@ msgstr "카메라가 멈췄어요"
 #: src/components/attention/talks.tsx
 #: src/components/family/linked-message.tsx
 #: src/components/family/meeting-times.tsx
+#: src/components/family/send-papers.tsx
 #: src/components/library/own-lesson-list.tsx
 #: src/components/marks/own-test-review.tsx
 #: src/components/marks/use-mark-saver.ts
@@ -7294,6 +7295,11 @@ msgstr "아직 열리지 않은 시험이에요"
 msgctxt "zDR51u"
 msgid "See how it went"
 msgstr "결과 보기"
+
+#: src/components/own-test/test-stops.tsx
+msgctxt "jl2Gv0"
+msgid "Your last answers couldn’t be saved."
+msgstr "마지막 답을 저장하지 못했어요."
 
 #: src/components/own-test/test-stops.tsx
 msgctxt "vBrQxZ"

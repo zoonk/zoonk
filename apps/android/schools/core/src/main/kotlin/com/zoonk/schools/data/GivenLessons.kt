@@ -106,6 +106,8 @@ interface GivenLessonApi {
         given: GivenLesson,
         workId: UUID,
         skippedWriting: List<UUID>,
+        /** Screens this app couldn't show, which came after it was built. */
+        unplayable: List<UUID>,
     ): LessonAfter?
 }
 
@@ -191,8 +193,16 @@ class LiveGivenLessonApi(
         given: GivenLesson,
         workId: UUID,
         skippedWriting: List<UUID>,
+        unplayable: List<UUID>,
     ): LessonAfter? {
-        val sent = FinishLessonInput(workId, given.lessonId, given.version, skippedWriting.takeIf { it.isNotEmpty() })
+        val sent =
+            FinishLessonInput(
+                lessonId = given.lessonId,
+                version = given.version,
+                workId = workId,
+                skippedWritingStepIds = skippedWriting.takeIf { it.isNotEmpty() },
+                unplayableStepIds = unplayable.takeIf { it.isNotEmpty() },
+            )
         val finished = api.ask(session) { learning.finishLesson(sent, UUID.randomUUID()) }.data.finished ?: return null
         return LessonAfter(finished).after(session, given)
     }

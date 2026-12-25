@@ -122,7 +122,9 @@ class SchoolLessonViewModel(
         skippedWriting: List<String>,
         unplayable: List<String>,
     ): LibraryLessonCompletion? {
-        val done = lessons.api.finish(session, given, UUID.fromString(runId), skippedWriting.map(UUID::fromString)) ?: return null
+        val skipped = skippedWriting.map(UUID::fromString)
+        val unshown = unplayable.map(UUID::fromString)
+        val done = lessons.api.finish(session, given, UUID.fromString(runId), skipped, unshown) ?: return null
         after = done
         return done.finished.toCompletion()
     }

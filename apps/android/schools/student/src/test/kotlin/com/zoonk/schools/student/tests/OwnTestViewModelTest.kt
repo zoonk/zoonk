@@ -28,6 +28,7 @@ import com.zoonk.schools.data.asQuestion
 import com.zoonk.schools.data.who
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -57,6 +58,7 @@ private class FakeOwnTest(
 ) : OwnTestApi {
     var isOffline = false
     var isOver = false
+    var leftMs = 1_700_000L
     var handedIn = 0
     val said = mutableListOf<Pair<String, Answer>>()
     private val keys = mutableSetOf<String>()
@@ -92,7 +94,7 @@ private class FakeOwnTest(
     ) = reach()
 
     private fun beat(after: TestBeat.AfterAnswer?) =
-        TestBeat(isOver, if (isOver) 0 else 1_700_000, Instant.parse("2026-03-02T10:01:40Z"), after)
+        TestBeat(isOver, if (isOver) 0 else leftMs, Instant.parse("2026-03-02T10:01:40Z"), after)
 
     override suspend fun answer(
         session: AuthenticatedSession,
@@ -228,7 +230,7 @@ class OwnTestViewModelTest {
     }
 
     @Test
-    fun `a test whose time ended while they were away stops, and leaves nothing on the phone`() {
+    fun `a test that ended before an answer got there says so, once, and never that it's handed in`() {
         val api = FakeOwnTest()
         open(api) { model, waiting ->
             api.isOffline = true
@@ -237,7 +239,26 @@ class OwnTestViewModelTest {
             api.isOver = true
             model.beat()
             assertTrue(model.isOver)
+            assertTrue(model.hasLost)
             assertEquals(emptyList<Waiting<*>>(), waiting.listOwn())
+            assertEquals(listOf("Planets"), waiting.refused.first().map { it.label })
+        }
+    }
+
+    @Test
+    fun `time the school gives back is theirs, and only its own end hands the test in`() {
+        val api = FakeOwnTest()
+        open(api) { model, _ ->
+            model.pick(0)
+            model.timeUp()
+            assertFalse(model.isOver)
+            assertEquals(0, api.handedIn)
+
+            api.leftMs = 0
+            model.timeUp()
+            assertTrue(model.isOver)
+            assertFalse(model.hasLost)
+            assertEquals(1, api.handedIn)
         }
     }
 }

@@ -228,7 +228,7 @@ class SchoolsContainer(
             onWaiting = { SendWaitingJob.follow(context, it) },
         )
     val ownTests: OwnTestStore = OwnTestStore(ownTestApi, cache, kept, waiting, testAnswerKind, ServerClock(SystemClock::elapsedRealtime))
-    private val keptOwnDay = KeptOwnDay(kept, sessions, today)
+    private val keptOwnDay = KeptOwnDay(kept, sessions, today, students.talk)
     private val keptDay: KeptDay =
         KeptDay(
             { session -> api.ask(session) { tasks.openKeptDay(NOTHING_SENT) }.data },
