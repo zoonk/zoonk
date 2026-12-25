@@ -5,7 +5,7 @@ import { lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { EVERYONE, onlyLearner } from "../private-to";
-import { blankIcon, drawnIcon } from "./_test-utils/icon-images";
+import { blankIcon, drawnIcon, drawnImage } from "./_test-utils/icon-images";
 import {
   claimLessonIcons,
   drawLessonIcon,
@@ -29,19 +29,6 @@ async function claimOne(need: ReturnType<typeof needFor>, runId: string = random
   }
 
   return claim;
-}
-
-async function drawnImage(image: Buffer) {
-  return {
-    data: { image: { mediaType: "image/png", uint8Array: new Uint8Array(image) } },
-    prompt: "test",
-    provenance: {
-      generatedAt: "2026-11-05T12:00:00.000Z",
-      model: "openai/gpt-image-2.5-flare",
-      promptVersion: "icon-style-v1-test",
-      runId: "test",
-    },
-  };
 }
 
 describe(searchIconCandidates, () => {
@@ -110,9 +97,7 @@ describe(drawLessonIcon, () => {
     const need = needFor(`${randomWord()} bank`);
     const { iconId } = await claimOne(need);
 
-    vi.mocked(generateLessonIconImage).mockResolvedValue(
-      (await drawnImage(await drawnIcon())) as never,
-    );
+    vi.mocked(generateLessonIconImage).mockResolvedValue(drawnImage(await drawnIcon()) as never);
 
     await drawLessonIcon({ iconId, need });
     await drawLessonIcon({ iconId, need });
@@ -134,9 +119,7 @@ describe(drawLessonIcon, () => {
     const need = needFor(`${randomWord()} glass`);
     const { iconId } = await claimOne(need);
 
-    vi.mocked(generateLessonIconImage).mockResolvedValue(
-      (await drawnImage(await blankIcon())) as never,
-    );
+    vi.mocked(generateLessonIconImage).mockResolvedValue(drawnImage(await blankIcon()) as never);
 
     await expect(drawLessonIcon({ iconId, need })).rejects.toThrow("no drawing");
 
