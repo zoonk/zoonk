@@ -4,32 +4,25 @@ import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { type RefObject, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useShortcut } from "./use-keyboard";
 
-const DEFAULT_SEARCH_DEBOUNCE_MS = 300;
+export const MIN_QUERY_LENGTH = 2;
+const SEARCH_DEBOUNCE_MS = 300;
 
-export function useCommandPaletteSearch<TResults>(options: {
-  debounceMs?: number;
+export function useCommandPaletteSearch<TResults>({
+  emptyResults,
+  onSearch,
+}: {
   emptyResults: TResults;
-  minQueryLength?: number;
   onSearch: (query: string) => Promise<TResults>;
 }): {
   closePalette: () => void;
   isOpen: boolean;
   isPending: boolean;
-  onSelectItem: () => void;
   open: () => void;
   query: string;
   returnFocusRef: RefObject<HTMLElement | null>;
   results: TResults;
   setQuery: (query: string) => void;
-  toggle: () => void;
 } {
-  const {
-    debounceMs = DEFAULT_SEARCH_DEBOUNCE_MS,
-    emptyResults,
-    minQueryLength = 2,
-    onSearch,
-  } = options;
-
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<TResults>(emptyResults);
@@ -52,12 +45,12 @@ export function useCommandPaletteSearch<TResults>(options: {
     (value: string) => {
       setQuery(value);
 
-      if (value.trim().length < minQueryLength) {
+      if (value.trim().length < MIN_QUERY_LENGTH) {
         requestIdRef.current += 1;
         setResults(emptyResults);
       }
     },
-    [emptyResults, minQueryLength],
+    [emptyResults],
   );
 
   const closePalette = useCallback(() => {
@@ -78,15 +71,11 @@ export function useCommandPaletteSearch<TResults>(options: {
 
   useShortcut("search", toggle);
 
-  const onSelectItem = useCallback(() => {
-    closePalette();
-  }, [closePalette]);
-
   useEffect(() => {
     const trimmedQuery = query.trim();
     requestIdRef.current += 1;
 
-    if (trimmedQuery.length < minQueryLength) {
+    if (trimmedQuery.length < MIN_QUERY_LENGTH) {
       return;
     }
 
@@ -110,21 +99,19 @@ export function useCommandPaletteSearch<TResults>(options: {
           }
         }
       });
-    }, debounceMs);
+    }, SEARCH_DEBOUNCE_MS);
 
     return () => globalThis.clearTimeout(timeoutId);
-  }, [query, debounceMs, minQueryLength, onSearch, emptyResults]);
+  }, [query, onSearch, emptyResults]);
 
   return {
     closePalette,
     isOpen,
     isPending,
-    onSelectItem,
     open,
     query,
-    results: query.trim().length < minQueryLength ? emptyResults : results,
+    results: query.trim().length < MIN_QUERY_LENGTH ? emptyResults : results,
     returnFocusRef,
     setQuery: handleQueryChange,
-    toggle,
   };
 }
