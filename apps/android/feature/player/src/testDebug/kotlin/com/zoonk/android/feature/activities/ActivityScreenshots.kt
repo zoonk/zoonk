@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.R
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ANA
@@ -62,6 +63,7 @@ import com.zoonk.android.feature.player.steps.activityRenderers
 import com.zoonk.android.feature.player.testTutor
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -160,6 +162,9 @@ class ActivityScreenshots {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
+    val folds = WindowLayoutInfoPublisherRule()
+
+    @get:Rule
     val temporary = TemporaryFolder()
 
     private val folder = System.getProperty("zoonk.shots").orEmpty()
@@ -236,6 +241,10 @@ class ActivityScreenshots {
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun practicesTablet() = capture("tablet", practices())
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-xhdpi")
+    fun practicesBook() = capture("book", practices(), isBook = true)
 
     /** Every turn of core's practices as it opens and after each press of its plays. */
     private fun practices(): List<Screen> =
@@ -342,6 +351,7 @@ class ActivityScreenshots {
         dark: Boolean = false,
         moreContrast: Boolean = false,
         filter: String = "",
+        isBook: Boolean = false,
     ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
@@ -399,6 +409,7 @@ class ActivityScreenshots {
                 }
             }
         }
+        if (isBook) compose.unfoldBook(folds)
         screens.indices.forEach { screen ->
             index = screen
             compose.waitForIdle()
