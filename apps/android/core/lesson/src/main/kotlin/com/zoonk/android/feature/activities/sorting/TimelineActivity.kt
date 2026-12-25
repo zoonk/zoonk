@@ -73,11 +73,8 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -103,7 +100,6 @@ import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.android.ui.theme.layoutEnd
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityExpectedAnswer
@@ -414,7 +410,6 @@ private fun TimelineTrack(
                     .clearAndSetSemantics {},
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall.withTabularFigures(),
-                textAlign = layoutEnd(),
                 maxLines = 1,
             )
         }
@@ -561,8 +556,10 @@ private fun AnchorCard(
     ) {
         Text(
             formatYear(anchor.year),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelSmall.withTabularFigures(),
+            style =
+                MaterialTheme.typography.labelSmall
+                    .withTabularFigures()
+                    .copy(fontWeight = FontWeight.SemiBold),
         )
         Text(anchor.label, style = MaterialTheme.typography.bodyMedium)
     }
@@ -853,24 +850,28 @@ private fun TimelineGaps(
                         .size(10.dp)
                         .background(if (index % 2 == 0) highlight else secondary, CircleShape),
                 )
-                Text(
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(gap) }
-                        append(" ")
-                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)) {
-                            append(
-                                stringResource(
-                                    R.string.activities_sorting_gap_between,
-                                    earlier.label,
-                                    formatYear(earlier.year),
-                                    later.label,
-                                    formatYear(later.year),
-                                ),
-                            )
-                        }
-                    },
-                    style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val style = MaterialTheme.typography.bodyMedium.withTabularFigures()
+                    Text(
+                        gap.replaceFirstChar { it.titlecase(locale) },
+                        style = style.copy(fontWeight = FontWeight.SemiBold),
+                    )
+                    val spoken =
+                        stringResource(
+                            R.string.activities_sorting_gap_between,
+                            earlier.label,
+                            formatYear(earlier.year),
+                            later.label,
+                            formatYear(later.year),
+                        )
+                    // An event's label is a title, not a clause, so the two are shown side by side, never in a sentence.
+                    Text(
+                        "${earlier.label} (${formatYear(earlier.year)}) → ${later.label} (${formatYear(later.year)})",
+                        Modifier.semantics { contentDescription = spoken },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = style,
+                    )
+                }
             }
         }
     }

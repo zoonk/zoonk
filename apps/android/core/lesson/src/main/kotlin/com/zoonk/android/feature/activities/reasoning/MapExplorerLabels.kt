@@ -100,15 +100,11 @@ internal fun mapLabelLayout(
 
 @Composable
 internal fun MapLabels(
-    map: BaseMap,
-    layout: MapLayout,
-    references: String,
-    question: String,
+    layoutLabels: MapLabelsLayout,
     modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val regionLabel = colors.onSurface.copy(alpha = REGION_LABEL_ALPHA)
-    val layoutLabels = mapLabelLayout(map, layout, references, question)
     Canvas(modifier.clearAndSetSemantics {}) {
         val halo = Stroke(LABEL_HALO.toPx(), join = StrokeJoin.Round)
         layoutLabels.texts.forEachIndexed { index, (label, text) ->
