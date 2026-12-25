@@ -16,7 +16,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -32,7 +31,10 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpeechState
@@ -45,7 +47,6 @@ import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 /** A mock counts plays on the server. [record] is false when it had none left. */
 class ServedPlays(
@@ -54,9 +55,17 @@ class ServedPlays(
     val record: suspend () -> Boolean,
 )
 
+/** Where a recording got to, kept for the screen's visit: turning the phone lays the player out anew elsewhere. */
+internal class ListeningPlace : ViewModel() {
+    var elapsedMs by mutableLongStateOf(0)
+    var counted = false
+    var refused by mutableStateOf(false)
+}
+
 /** Main's `ListeningStimulus`: a recording and its transcript, once that may show. What the exam says about it shows only in a mock. */
 @Composable
 fun ListeningStimulus(
+    setId: String,
     listening: ItemSet.Listening,
     speech: SpeechPlayer,
     modifier: Modifier = Modifier,
@@ -70,7 +79,7 @@ fun ListeningStimulus(
                 mock != null
             }?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
 
-        ListeningPlayer(url = audio.url, totalMs = audio.durationMs ?: 0, title = listening.title, speech = speech, mock = mock)
+        ListeningPlayer(setId, url = audio.url, totalMs = audio.durationMs ?: 0, title = listening.title, speech = speech, mock = mock)
 
         listening.transcript?.let { transcript ->
             var open by rememberSaveable { mutableStateOf(false) }
@@ -99,20 +108,18 @@ fun ListeningStimulus(
  */
 @Composable
 private fun ListeningPlayer(
+    setId: String,
     url: String,
     totalMs: Long,
     title: String?,
     speech: SpeechPlayer,
     mock: ServedPlays?,
 ) {
-    val owner = rememberSaveable { UUID.randomUUID().toString() }
+    val owner = "listening:$setId"
+    val place = viewModel(key = owner) { ListeningPlace() }
     val activity = LocalActivity.current
-    val scope = rememberCoroutineScope()
     val playback by speech.playback.collectAsStateWithLifecycle()
     val state = playback?.takeIf { it.owner == owner }?.state ?: SpeechState.Idle
-    var elapsedMs by rememberSaveable { mutableLongStateOf(0) }
-    var counted by rememberSaveable { mutableStateOf(false) }
-    var refused by rememberSaveable { mutableStateOf(false) }
     val playing = state == SpeechState.Playing
     val pauses = playing && mock == null
     val replays = mock != null && mock.played > 0
@@ -123,39 +130,39 @@ private fun ListeningPlayer(
 
     LaunchedEffect(playing) {
         if (!playing) {
-            if (totalMs - elapsedMs < END_MS) elapsedMs = totalMs
+            if (totalMs - place.elapsedMs < END_MS) place.elapsedMs = totalMs
             return@LaunchedEffect
         }
 
-        if (mock != null && !counted) {
-            counted = true
-            scope.launch {
+        if (mock != null && !place.counted) {
+            place.counted = true
+            place.viewModelScope.launch {
                 if (!mock.record()) {
                     speech.stop(owner)
-                    refused = true
+                    place.refused = true
                 }
             }
         }
 
         while (true) {
-            speech.positionMs(owner)?.let { elapsedMs = it }
+            speech.positionMs(owner)?.let { place.elapsedMs = it }
             delay(TICK_MS)
         }
     }
 
     fun play() {
         if (mock != null && mock.played >= mock.limit) {
-            refused = true
+            place.refused = true
             return
         }
 
-        if (mock != null || elapsedMs >= totalMs) elapsedMs = 0
-        counted = false
-        speech.speak(owner, language = "", segments = listOf(SpokenText(text = null, recording = url)), fromMs = elapsedMs)
+        if (mock != null || place.elapsedMs >= totalMs) place.elapsedMs = 0
+        place.counted = false
+        speech.speak(owner, language = "", segments = listOf(SpokenText(text = null, recording = url)), fromMs = place.elapsedMs)
     }
 
     fun pause() {
-        speech.positionMs(owner)?.let { elapsedMs = it }
+        speech.positionMs(owner)?.let { place.elapsedMs = it }
         speech.stop(owner)
     }
 
@@ -196,11 +203,11 @@ private fun ListeningPlayer(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Meter(if (totalMs > 0) elapsedMs / totalMs.toFloat() else 0f)
+                    Meter(if (totalMs > 0) place.elapsedMs / totalMs.toFloat() else 0f, color = MaterialTheme.colorScheme.onSurface)
                     Text(
                         stringResource(
                             R.string.listening_elapsed,
-                            formatClock(nearestSecond(elapsedMs)),
+                            formatClock(nearestSecond(place.elapsedMs)),
                             formatClock(nearestSecond(totalMs)),
                         ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -210,7 +217,7 @@ private fun ListeningPlayer(
             }
 
             if (state is SpeechState.Failed) PlayerNote(stringResource(R.string.listening_failed))
-            if (refused) PlayerNote(stringResource(R.string.listening_mock_refused))
+            if (place.refused) PlayerNote(stringResource(R.string.listening_mock_refused))
         }
     }
 }

@@ -1,8 +1,11 @@
 package com.zoonk.android.feature.questions
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -46,6 +49,7 @@ class ListeningPlayerTest {
 
     private val output = HeldOutput()
     private var played by mutableIntStateOf(0)
+    private var wide by mutableStateOf(false)
     private val asked = mutableListOf<Unit>()
 
     @Test
@@ -54,6 +58,19 @@ class ListeningPlayerTest {
         tap(R.string.listening_play)
         output.positionMs = 1_200
         tap(R.string.listening_pause)
+        tap(R.string.listening_play)
+
+        assertEquals(listOf(0L, 1_200L), output.starts)
+    }
+
+    @Test
+    fun aTurnedPhoneKeepsThePlaceInItsOtherLayout() {
+        show(mock = false)
+        tap(R.string.listening_play)
+        output.positionMs = 1_200
+        tap(R.string.listening_pause)
+        wide = true
+        compose.waitForIdle()
         tap(R.string.listening_play)
 
         assertEquals(listOf(0L, 1_200L), output.starts)
@@ -77,18 +94,27 @@ class ListeningPlayerTest {
         val speech = speech()
         compose.setContent {
             ZoonkTheme {
-                ListeningStimulus(
-                    listening = ItemSet.Listening(playsValue = 1.0, audio = ItemSet.Listening.Audio("https://zoonk.test/hall.mp3", 3_000)),
-                    speech = speech,
-                    mock =
-                        ServedPlays(limit = 1, played = played) {
-                            asked += Unit
-                            played++
-                            true
-                        }.takeIf { mock },
-                )
+                if (wide) Row { Recording(speech, mock) } else Recording(speech, mock)
             }
         }
+    }
+
+    @Composable
+    private fun Recording(
+        speech: SpeechPlayer,
+        mock: Boolean,
+    ) {
+        ListeningStimulus(
+            setId = "hall",
+            listening = ItemSet.Listening(playsValue = 1.0, audio = ItemSet.Listening.Audio("https://zoonk.test/hall.mp3", 3_000)),
+            speech = speech,
+            mock =
+                ServedPlays(limit = 1, played = played) {
+                    asked += Unit
+                    played++
+                    true
+                }.takeIf { mock },
+        )
     }
 
     private fun node(label: Int) = compose.onNodeWithContentDescription(appString(label))

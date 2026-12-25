@@ -244,7 +244,7 @@ fun ListeningSet(
     transcript: List<TranscriptLine>? = null,
 ) {
     val listening = set.listening ?: return
-    ListeningStimulus(listening = if (transcript == null) listening else listening.copy(transcript = transcript), speech = app.speech)
+    ListeningStimulus(set.id, if (transcript == null) listening else listening.copy(transcript = transcript), app.speech)
 }
 
 /** What a question already answered was about, its recording free to hear again: a mock's review and the mistakes notebook. */

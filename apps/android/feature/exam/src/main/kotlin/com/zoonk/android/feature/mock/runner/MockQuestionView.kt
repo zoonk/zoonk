@@ -275,6 +275,7 @@ internal fun MockRecording(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SetPlace(set)
         ListeningStimulus(
+            setId = set.id,
             listening = listening,
             speech = speech,
             mock = ServedPlays(limit = listening.plays, played = run.played(set.id)) { viewModel.play(set.id) },
