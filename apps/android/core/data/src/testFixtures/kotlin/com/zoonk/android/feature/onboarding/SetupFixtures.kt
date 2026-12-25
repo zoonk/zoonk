@@ -3,7 +3,6 @@ package com.zoonk.android.feature.onboarding
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.PathGoal
-import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementAttempt
 import com.zoonk.api.models.PlacementCompletion
@@ -30,26 +29,23 @@ fun trueFalseQuestion(itemId: String = ITEM_ID) =
      "options":null,"question":"A contract needs consideration to be binding."}
     """.trimIndent()
 
-fun orderQuestion(
-    question: String = "Put a civil case's stages in order.",
-    options: List<String> = listOf("Complaint", "Answer", "Discovery", "Trial"),
-) = """
+fun orderQuestion() =
+    """
     {"context":null,"image":null,"itemId":"$ITEM_ID","skillId":"$SKILL_ID","visual":null,"format":"order",
-     "options":[${options.joinToString(",") { "\"$it\"" }}],"question":"$question"}
+     "options":["Complaint","Answer","Discovery","Trial"],"question":"Put a civil case's stages in order."}
     """.trimIndent()
 
 fun placementOf(
     status: String = "asking",
     next: String? = choiceQuestion(),
     answered: Int = 0,
-    started: Boolean = false,
     complete: Boolean = false,
     focusTest: String? = null,
 ): Placement =
     ApiJson.decodeFromString(
         """
         {"answered":$answered,"areas":[],"complete":$complete,
-         "knownSkillIds":[],"needsItems":[],"next":${next ?: "null"},"started":$started,"status":"$status",
+         "knownSkillIds":[],"needsItems":[],"next":${next ?: "null"},"started":false,"status":"$status",
          "trueFalseLabels":"trueFalse","focusTest":${focusTest ?: "null"}}
         """.trimIndent(),
     )
@@ -114,138 +110,90 @@ fun focusSittingOf(
     answered: Int = 0,
     questions: Int = 15,
     subject: String? = "Administrative law",
-    hint: String? = null,
 ) = """
     {"id":"0198a6c4-2f6e-7c1a-9b1e-3f2d4c5b6a77","questions":$questions,"answered":$answered,"minutes":${maxOf(1, questions - answered)},
-     "subject":${subject?.let(::subjectRef) ?: "null"},"hint":${hint?.let { "\"$it\"" } ?: "null"}}
+     "subject":${subject?.let(::subjectRef) ?: "null"},"hint":null}
     """.trimIndent()
 
-/** A course test's open attempt: a search of at most [questions] for where the learner starts. */
-fun placementAttemptOf(
-    answered: Long = 0,
-    questions: Long = 8,
-    chapter: String? = "Civil procedure",
-): PlacementAttempt =
+/** A course test's open attempt: a search of at most 8 questions for where the learner starts. */
+fun placementAttemptOf(answered: Long = 0): PlacementAttempt =
     PlacementAttempt(
         answered = answered,
-        chapter = chapter,
+        chapter = "Civil procedure",
         estimatedMinutes = 4,
         id = java.util.UUID.fromString("0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d"),
         length = PlacementAttempt.Length.QUICK,
         part = PlacementAttempt.Part._1,
         partComplete = false,
-        questions = questions,
+        questions = 8,
     )
 
-/**
- * A course test's result: where it starts the learner, the course's bar (4 of 9 lessons started past) and the lesson that's next. [course] null is a result from before the plan existed.
- */
-fun placementResultOf(
-    lessonsSkipped: Long = 4,
-    chapter: String? = "Why prices move",
-    course: PlacementResultCourse? =
-        PlacementResultCourse(done = 0, lessons = 9, skipped = 4),
-    changeId: java.util.UUID? = java.util.UUID.fromString("5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b"),
-) = PlacementResult(
-    attemptId = java.util.UUID.fromString("0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d"),
-    finishedAt = kotlin.time.Instant.parse("2026-11-27T10:00:00Z"),
-    lessonsSkipped = lessonsSkipped,
-    course = course,
-    stage = 1,
-    nextLesson =
-        PlacementResultNextLesson(
-            id = java.util.UUID.fromString("6f7a8b9c-0d1e-4f2a-8b3c-4d5e6f7a8b9c"),
-            title = "News, results and expectations",
-            chapter = chapter,
-        ),
-    changeId = changeId,
-)
+/** A course test's result: where it starts the learner, the course's bar (4 of 9 lessons started past) and the lesson that's next. */
+fun placementResultOf() =
+    PlacementResult(
+        attemptId = java.util.UUID.fromString("0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d"),
+        finishedAt = kotlin.time.Instant.parse("2026-11-27T10:00:00Z"),
+        lessonsSkipped = 4,
+        course = PlacementResultCourse(done = 0, lessons = 9, skipped = 4),
+        stage = 1,
+        nextLesson =
+            PlacementResultNextLesson(
+                id = java.util.UUID.fromString("6f7a8b9c-0d1e-4f2a-8b3c-4d5e6f7a8b9c"),
+                title = "News, results and expectations",
+                chapter = "Why prices move",
+            ),
+        changeId = java.util.UUID.fromString("5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b"),
+    )
 
-fun focusOfferOf(
-    minutes: Int = 6,
-    questions: Int = 6,
-) = """{"minutes":$minutes,"questions":$questions}"""
+fun focusOfferOf(minutes: Int = 6) = """{"minutes":$minutes,"questions":6}"""
 
 /** Suggested focus rows, the most needed first. */
-fun focusOf(
-    state: String = "suggested",
-    proposal: String? = null,
-) = """
-    {"state":"$state","proposal":${proposal ?: "null"},"rows":[
+private fun focusOf() =
+    """
+    {"state":"suggested","proposal":null,"rows":[
      {"subject":${subjectRef("Administrative law")},"areas":["Administrative law"]},
      {"subject":${subjectRef("Portuguese")},"areas":["Portuguese"]},
      {"subject":{"colorKey":"languages","key":"essay","name":"Essay","shortName":null},"areas":["Essay"]}]}
     """.trimIndent()
 
-fun focusCheckpointOf(
-    lessonsSkipped: Int = 14,
-    focus: String? = focusOf(),
-    fromEarlierAnswers: Boolean = false,
-) = """{"fromEarlierAnswers":$fromEarlierAnswers,"lessonsSkipped":$lessonsSkipped,"focus":${focus ?: "null"}}"""
+fun focusCheckpointOf() = """{"fromEarlierAnswers":false,"lessonsSkipped":14,"focus":${focusOf()}}"""
 
 fun focusTestOf(
     asked: Int = 0,
     sitting: String? = null,
     offer: String? = focusOfferOf(),
     checkpoint: String? = null,
-    suggestsFocus: Boolean = true,
 ) = """
-    {"suggestsFocus":$suggestsFocus,"subjects":[${focusSubjects(asked).joinToString(",")}],
+    {"suggestsFocus":true,"subjects":[${focusSubjects(asked).joinToString(",")}],
      "sitting":${sitting ?: "null"},"offer":${offer ?: "null"},"checkpoint":${checkpoint ?: "null"}}
     """.trimIndent()
 
-fun stageOf(
+private fun stageOf(
     number: Int,
     state: String,
-    chapters: String = "[]",
-) = """{"chapters":$chapters,"end":null,"lessonsDone":0,"lessonsTotal":12,"number":$number,"state":"$state"}"""
-
-fun chapterOf(title: String) =
-    """
-    {"cells":null,"chapterId":null,"closers":[],"far":false,"key":"$title","lessonsDone":0,"lessonsTotal":4,"skillId":null,
-     "skills":[],"state":"upcoming","subject":null,"title":"$title","unitCall":null,"writing":false}
-    """.trimIndent()
-
-private fun examStages(): List<String> = listOf(stageOf(1, "current"), stageOf(2, "upcoming"), stageOf(3, "upcoming"))
+) = """{"chapters":[],"end":null,"lessonsDone":0,"lessonsTotal":12,"number":$number,"state":"$state"}"""
 
 fun planOf(
     ready: Boolean = true,
-    stages: List<String> = examStages(),
-    targetDate: LocalDate? = LocalDate.now().plusDays(53),
     notice: String? = null,
-    examChoices: String = "[]",
 ): Plan {
-    val examDate =
-        targetDate?.let {
-            """{"date":"$it","earlierNotice":false,"estimated":false,"namedMonth":false,"noSitting":null,"noticeDay":null,"over":false}"""
-        }
+    val examDate = LocalDate.now().plusDays(53)
+
     return ApiJson.decodeFromString(
         """
         {"access":{"mocksRequirePlus":false},"areas":[],"changes":[],"bases":null,
-         "examChoices":$examChoices,"examDocument":"notice","goalId":"$GOAL_ID","skipped":{"lessons":0,"rows":[]},"stages":[${stages.joinToString(
-            ",",
-        )}],
+         "examChoices":[],"examDocument":"notice","goalId":"$GOAL_ID","skipped":{"lessons":0,"rows":[]},
+         "stages":[${stageOf(1, "current")},${stageOf(2, "upcoming")},${stageOf(3, "upcoming")}],
          "planId":"$PLAN_ID","ready":$ready${notice?.let { ""","notice":"$it"""" }.orEmpty()},
-         "keepsStudying":false,"next":null,"pendingRedos":[],"examDate":$examDate,
-         "state":null,"numbers":{"known":0,"studied":0,"total":${12 * stages.size}},
+         "keepsStudying":false,"next":null,"pendingRedos":[],
+         "examDate":{"date":"$examDate","earlierNotice":false,"estimated":false,"namedMonth":false,"noSitting":null,"noticeDay":null,"over":false},
+         "state":null,"numbers":{"known":0,"studied":0,"total":36},
          "steering":{"difficultyBias":"standard","lessonsStudied":0,"practice":{"amount":"usual","until":null},
                  "review":{"off":false,"until":null},"mocks":null,"skippedActivities":[]},
          "languageAim":null}
         """.trimIndent(),
     )
 }
-
-fun syllabusOf(
-    subjects: List<String>,
-    kind: String = "notice",
-): PathSyllabus =
-    ApiJson.decodeFromString(
-        """
-        {"examDocument":"notice","fromMaterial":false,"goal":{"id":"$GOAL_ID","kind":"exam","title":"Pass the bar exam","displayName":"Pass the bar exam"},
-         "kind":"$kind","knownTopicsReturn":"practice","lessons":{"done":0,"known":0,"total":40},
-         "sharedExams":[],"subjects":[${subjects.joinToString(",")}],"topicCount":0,"topicsMapped":true}
-        """.trimIndent(),
-    )
 
 fun examGoal(): PathGoal = goalCreated().goals.single()
 
@@ -258,11 +206,10 @@ private fun readingQuestion() =
 fun listeningQuestion(
     audioUrl: String? = null,
     audioPending: Boolean = false,
-    durationMs: Long? = null,
 ): String {
     val audio =
         audioUrl?.let {
-            """{"checking":false,"durationMs":$durationMs,"id":"00000000-0000-4000-8000-0000000000c1","language":"it","url":"$it"}"""
+            """{"checking":false,"durationMs":null,"id":"00000000-0000-4000-8000-0000000000c1","language":"it","url":"$it"}"""
         }
             ?: "null"
     return """
@@ -273,24 +220,17 @@ fun listeningQuestion(
 
 const val DONE_NEXT = """{"kind":"done"}"""
 
-fun skillLevelOf(
-    skill: String,
-    label: String,
-    score: Double,
-) = """{"label":"$label","score":$score,"skill":"$skill"}"""
-
 /** [attemptId] is an open test's: a start answers with it, and a read of a test left open. [canStop]: stopping would save a level. */
 fun levelTestOf(
     next: String = readingQuestion(),
     answered: Int = 0,
     total: Int = 12,
-    levels: List<String> = emptyList(),
     attemptId: String? = null,
     canStop: Boolean = false,
 ): LanguageLevelTest =
     ApiJson.decodeFromString(
         """
-        {"answered":$answered,"canStop":$canStop,"lastCorrect":null,"levels":[${levels.joinToString(",")}],"next":$next,"status":"ready",
+        {"answered":$answered,"canStop":$canStop,"lastCorrect":null,"levels":[],"next":$next,"status":"ready",
          "showAlphabetNote":false,"targetLanguage":"it","total":$total,"estimatedMinutes":6${attemptJson(attemptId)}}
         """.trimIndent(),
     )
@@ -306,11 +246,3 @@ fun preparingTestOf(
     )
 
 private fun attemptJson(attemptId: String?) = attemptId?.let { ""","attemptId":"$it"""" }.orEmpty()
-
-/** CGU 2026's specialty choice, with [subject] the option the plan follows or null until the learner picks. */
-fun specialtyChoice(subject: String? = null) =
-    """
-    [{"group":"Especialidade","leftOut":{"examPoints":360,"examQuestions":null,"name":"Conhecimentos específicos (P3)","points":180,"questions":null},
-      "options":[{"fixedPick":null,"name":"Auditoria","shortName":null},{"fixedPick":null,"name":"Tecnologia da Informação – Desenvolvimento de Sistemas","shortName":"Desenvolvimento de Sistemas"}],
-      "subjects":[${subject?.let { "\"$it\"" }.orEmpty()}],"take":1,"required":false}]
-    """.trimIndent()

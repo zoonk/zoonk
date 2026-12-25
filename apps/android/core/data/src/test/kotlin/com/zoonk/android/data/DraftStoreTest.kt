@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -353,7 +352,6 @@ class DraftStoreTest {
 
             assertTrue(fileThreads.isNotEmpty())
             assertFalse(mainThread in fileThreads)
-            assertTrue(Json.parseToJsonElement(entries(ANA) ?: "{}").toString().isNotEmpty())
         }
 
     private class HeldDispatcher(

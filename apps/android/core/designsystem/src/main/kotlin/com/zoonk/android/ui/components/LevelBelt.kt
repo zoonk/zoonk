@@ -20,8 +20,7 @@ import com.zoonk.android.ui.theme.zoonk
 
 /**
  * Main's `LevelBelt`: the belt tied and stitched, with one white stripe on its rank bar per level
- * reached. [marked] rings the newest stripe where the screen is about it, and [share] fills the
- * next stripe by how close it is.
+ * reached, the newest one ringed. [share] fills the next stripe by how close it is.
  * Decorative: the words beside it say the belt and level.
  */
 @Composable
@@ -29,7 +28,6 @@ fun LevelBelt(
     belt: Belt,
     level: Int,
     modifier: Modifier = Modifier,
-    marked: Boolean = false,
     share: Float? = null,
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < HALF
@@ -67,7 +65,7 @@ fun LevelBelt(
             rankEdge?.let { drawRect(it, Offset(RANK_LEFT, STRAP_TOP), Size(RANK_WIDTH, STRAP_HEIGHT), style = Stroke(1f)) }
 
             repeat(LEVELS_PER_BELT) { index ->
-                stripe(index, level, marked, share, brain)
+                stripe(index, level, share, brain)
             }
 
             drawRoundRect(color, Offset(KNOT_LEFT, KNOT_TOP), Size(KNOT_WIDTH, KNOT_HEIGHT), CornerRadius(KNOT_RADIUS))
@@ -96,7 +94,6 @@ private fun DrawScope.stitches(
 private fun DrawScope.stripe(
     index: Int,
     level: Int,
-    marked: Boolean,
     share: Float?,
     brain: Color,
 ) {
@@ -111,8 +108,7 @@ private fun DrawScope.stripe(
         return
     }
 
-    val newest = index == level - 1
-    if (newest && marked) {
+    if (index == level - 1) {
         drawRoundRect(
             Color.White.copy(alpha = HALO_ALPHA),
             Offset(x - HALO, STRIPE_TOP - HALO),

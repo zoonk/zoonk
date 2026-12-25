@@ -45,9 +45,4 @@ class FakeSavedLessonsApi(
     }
 }
 
-fun savedLesson(
-    lessonId: UUID,
-    title: String = "Lesson",
-    chapterTitle: String? = "Cells",
-    available: Boolean = true,
-) = SavedLesson(available = available, chapterTitle = chapterTitle, lessonId = lessonId, title = title)
+private fun savedLesson(lessonId: UUID) = SavedLesson(available = true, chapterTitle = "Cells", lessonId = lessonId, title = "Lesson")

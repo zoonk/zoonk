@@ -21,9 +21,7 @@ import com.zoonk.api.models.LearnerSummary
 data class TutorIdentity(
     val name: String,
     val look: BuddyLook?,
-) {
-    val prompt: TutorPrompt get() = TutorPrompt(name.takeIf { look != null })
-}
+)
 
 @Composable
 fun tutorIdentity(summary: LearnerSummary?): TutorIdentity {
@@ -35,7 +33,7 @@ fun tutorIdentity(summary: LearnerSummary?): TutorIdentity {
 @Composable
 fun TutorIdentity.askText(
     @StringRes named: Int = R.string.tutor_ask,
-): String = if (prompt.asksForHelp) stringResource(R.string.tutor_ask_for_help) else stringResource(named, name)
+): String = if (look == null) stringResource(R.string.tutor_ask_for_help) else stringResource(named, name)
 
 /** Its face, still: the conversation only illustrates it here. */
 @Composable

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -70,7 +69,6 @@ import com.zoonk.android.ui.components.stageFigure
 import com.zoonk.android.ui.components.stageIsShort
 import com.zoonk.android.ui.components.stageIsWide
 import com.zoonk.android.ui.components.stageSize
-import com.zoonk.android.ui.components.startBrainPower
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.formatNumber
@@ -208,7 +206,6 @@ internal fun ColumnScope.LevelScreen(beat: StoryBeat.Level) {
             beat.belt,
             beat.level,
             Modifier.widthIn(max = stageSize(short = 192.dp, phone = 300.dp, wide = 416.dp)).fillMaxWidth(),
-            marked = true,
         )
     }
     StageTitle(stringResource(R.string.belt_level_words, formatNumber(beat.level.toDouble(), currentLocale())))
@@ -365,7 +362,7 @@ internal fun ColumnScope.MilestoneScreen(
     if (glasses != null && worn == true) {
         GlassesWorn()
     } else {
-        StageText(milestoneDetail(beat, belt, glasses, buddy.name))
+        StageText(milestoneDetail(beat, glasses, buddy.name))
     }
 }
 
@@ -403,19 +400,14 @@ private fun milestoneTitle(
 @Composable
 private fun milestoneDetail(
     beat: StoryBeat.Milestone,
-    belt: Belt?,
     glasses: BuddyGlasses?,
     buddyName: String,
 ): String =
     when (beat.kind) {
         MilestoneKind.Belt -> {
-            belt?.let {
-                stringResource(
-                    R.string.story_level_brain_power,
-                    formatNumber((beat.beltStartBrainPower ?: it.startBrainPower).toDouble(), currentLocale()),
-                )
-            }
-                ?: stringResource(R.string.ceremony_belt_detail)
+            beat.beltStartBrainPower?.let {
+                stringResource(R.string.story_level_brain_power, formatNumber(it.toDouble(), currentLocale()))
+            } ?: stringResource(R.string.ceremony_belt_detail)
         }
 
         MilestoneKind.BuddyStage -> {
@@ -470,17 +462,13 @@ internal fun ColumnScope.ChapterScreen(
     beat: StoryBeat.Chapter,
     arrives: Boolean,
 ) {
-    StageObject { ChapterLine(lessons = null, arrives) }
+    StageObject { ChapterLine(arrives) }
     StageTitle(stringResource(R.string.mindmaps_chapter_finished))
     StageText(beat.title)
 }
 
 @Composable
-internal fun ChapterLine(
-    lessons: Int?,
-    arrives: Boolean,
-) {
-    val checks = (lessons ?: 0).coerceAtMost(MOST_CHECKS)
+private fun ChapterLine(arrives: Boolean) {
     val success = MaterialTheme.colorScheme.tertiary
     val settle = remember { Animatable(if (arrives) SETTLE_FROM else 1f) }
     LaunchedEffect(Unit) { if (arrives) settle.animateTo(1f, tween(SETTLE_MILLIS, ZoonkMotion.BEAT_MILLIS, ZoonkMotion.EaseSpring)) }
@@ -488,27 +476,14 @@ internal fun ChapterLine(
         Modifier.widthIn(max = 320.dp).fillMaxWidth().clearAndSetSemantics {},
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        repeat(checks) {
-            Box(Modifier.size(28.dp).background(success, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.ic_check), null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.background)
-            }
-            Box(
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = 2.dp)
-                    .height(2.dp)
-                    .background(success),
-            )
-        }
-        if (checks == 0) Box(Modifier.weight(1f).height(2.dp).background(success))
+        Box(Modifier.weight(1f).height(2.dp).background(success))
         Icon(painterResource(R.drawable.ic_flag), null, Modifier.size(36.dp).scale(settle.value), tint = success)
-        if (checks == 0) Box(Modifier.weight(1f))
+        Box(Modifier.weight(1f))
     }
 }
 
 private const val PERCENT = 100f
 private const val ROOMY_MISSIONS = 3
-private const val MOST_CHECKS = 6
 private const val OUTLINE_ALPHA = 0.4f
 private const val HALO_ALPHA = 0.22f
 internal const val SETTLE_FROM = 0.6f

@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
 import com.zoonk.api.models.ActivityBaseMap
 import com.zoonk.api.models.ActivityCheck
-import com.zoonk.api.models.ActivityCheckChoice
 import com.zoonk.api.models.ActivityCheckNumeric
 import com.zoonk.api.models.ActivityData
 import com.zoonk.api.models.ActivityExpected
@@ -37,7 +36,6 @@ import kotlinx.serialization.json.JsonElement
 // The contract's names for each screen's content, so code reads by meaning, not by union position.
 typealias ActivityStepContent = PlayableLibraryStepActivityContent
 typealias ActivityAnswer = LessonStepAnswerActivityAnswer
-typealias ChoiceCheck = ActivityCheckChoice
 typealias NumericCheck = ActivityCheckNumeric
 typealias ActivityTolerance = PlayableLibraryStepActivityMinTolerance
 typealias CheckStepContent = PlayableLibraryStepCheckContent

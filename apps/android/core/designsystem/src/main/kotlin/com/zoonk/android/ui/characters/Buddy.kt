@@ -55,16 +55,10 @@ fun StandingBuddy(
     height: Dp,
     modifier: Modifier = Modifier,
     expression: BuddyExpression = look.everydayExpression,
-    reaction: ActReaction<BuddyAct>? = null,
-    label: String? = null,
 ) {
     val ink = look.bodyInk
     val frame = modifier.size(height * (ink.width / BODY_BOX_HEIGHT), height * (ink.height / BODY_BOX_HEIGHT))
-    if (reaction == null) {
-        Buddy(look, frame, expression, crop = BuddyCrop.Ink, label = label)
-    } else {
-        BuddyActor(look, frame, expression, crop = BuddyCrop.Ink, reaction = reaction, label = label)
-    }
+    Buddy(look, frame, expression, crop = BuddyCrop.Ink)
 }
 
 /**
@@ -94,9 +88,8 @@ fun BuddyActor(
     crop: BuddyCrop = BuddyCrop.Whole,
     reaction: ActReaction<BuddyAct>? = null,
     state: BuddyActorState = rememberBuddyActorState(),
-    label: String? = null,
 ) {
-    CharacterActor(rememberBuddyDrawing(look, crop), expression, reaction, state, label, modifier)
+    CharacterActor(rememberBuddyDrawing(look, crop), expression, reaction, state, modifier)
 }
 
 @Composable

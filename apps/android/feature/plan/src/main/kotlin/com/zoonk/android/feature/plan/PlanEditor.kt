@@ -676,7 +676,7 @@ private fun KeepStudyingRow(
                 value = on,
                 role = Role.Switch,
                 enabled = !edits.isPending(PlanPart.FullCourse),
-                onValueChange = { edits.change(PlanPart.FullCourse, keepStudying(it), null) },
+                onValueChange = { edits.change(PlanPart.FullCourse, listOf(PlanOp.FullCourse(it)), null) },
             ),
     )
 }

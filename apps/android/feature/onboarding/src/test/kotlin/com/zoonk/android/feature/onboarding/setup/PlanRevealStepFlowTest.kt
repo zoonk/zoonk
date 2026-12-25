@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -37,7 +36,6 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.draftGuide
 import com.zoonk.android.feature.onboarding.examGoal
 import com.zoonk.android.feature.onboarding.planOf
-import com.zoonk.android.feature.onboarding.syllabusOf
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.FakeGoalStopApi
@@ -78,11 +76,7 @@ class PlanRevealStepFlowTest {
     @get:Rule
     val rule: ComposeContentTestRule = createComposeRule()
 
-    private val planApi =
-        FakePlanApi().apply {
-            shownPlan = planOf()
-            shownSyllabus = syllabusOf(emptyList(), kind = "modules")
-        }
+    private val planApi = FakePlanApi().apply { shownPlan = planOf() }
     private val stopApi = FakeGoalStopApi()
     private lateinit var navigator: AppNavigator
 

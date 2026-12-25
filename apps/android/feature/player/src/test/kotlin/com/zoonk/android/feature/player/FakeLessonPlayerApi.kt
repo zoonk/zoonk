@@ -155,24 +155,22 @@ class FakeLessonPlayerApi(
         studySessionId: String?,
         runId: String?,
         goalId: String?,
-    ): LessonStart {
+    ): LibraryLessonRun {
         startRunIds += runId
         startGate?.await()
         if (startFailures > 0) {
             startFailures--
             throw ApiException(ApiError.Network)
         }
-        return LessonStart.Started(
-            ApiJson.decodeFromString(
-                """
-                {"place":${runPlace?.let { ApiJson.encodeToString(LessonPlace.serializer(), it) }},"clockId":${clockId?.let {
-                    "\"$it\""
-                } ?: "null"},"sessionId":${runSessionId?.let {
-                    "\"$it\""
-                }},"answers":$runAnswers,"hyperdrive":{"knownStepIds":[],"streak":0},"optionalStepIds":$optionalStepIds,"runId":"$RUN_ID",
-                 "replay":false,"saved":false,"startedAt":"2026-10-28T10:00:00Z","support":$support}
-                """.trimIndent(),
-            ),
+        return ApiJson.decodeFromString(
+            """
+            {"place":${runPlace?.let { ApiJson.encodeToString(LessonPlace.serializer(), it) }},"clockId":${clockId?.let {
+                "\"$it\""
+            } ?: "null"},"sessionId":${runSessionId?.let {
+                "\"$it\""
+            }},"answers":$runAnswers,"hyperdrive":{"knownStepIds":[],"streak":0},"optionalStepIds":$optionalStepIds,"runId":"$RUN_ID",
+             "replay":false,"saved":false,"startedAt":"2026-10-28T10:00:00Z","support":$support}
+            """.trimIndent(),
         )
     }
 

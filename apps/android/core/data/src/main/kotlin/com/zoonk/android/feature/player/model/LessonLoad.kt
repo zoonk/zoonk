@@ -94,12 +94,9 @@ data class PlayableLesson(
     val readingScript: ReadingScript? = null,
     /** The scripts the learner can switch to from the lesson's menu; empty for a language written one way. */
     val scriptChoices: List<ScriptChoice> = emptyList(),
-    /**
-     * Set when the signed-up learner's goal asks one narrow question and this lesson settles part of it: its tutor then
-     * also offers to say why they're studying it. The lesson's screens never show it.
-     */
     val appliedFigures: List<AppliedFigure> = emptyList(),
     val pendingChangeId: UUID? = null,
+    /** What this lesson settles in the learner's narrow goal, for its tutor only. */
     val goalConnection: String? = null,
     val place: LessonPlace? = null,
     val deferredPractice: com.zoonk.api.models.ExplanationLessonDeferredPractice? = null,

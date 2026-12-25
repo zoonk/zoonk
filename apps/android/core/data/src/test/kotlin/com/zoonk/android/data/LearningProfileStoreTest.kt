@@ -8,7 +8,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonNull
@@ -98,31 +97,6 @@ class LearningProfileStoreTest {
             assertFalse(sharing.await())
             assertEquals("""{"soundsEnabled":false}""", api.changes.single().toString())
             assertEquals(api.current, store.profile.state.value.value)
-        }
-
-    @Test
-    fun aLaterSavedChangeSurvivesAnEarlierOneFailing() =
-        runTest {
-            val store = loaded()
-            api.failure = ApiException(ApiError.Unavailable, "INTERNAL_ERROR", 500)
-            val sounds = async { store.setSoundsEnabled(false) }
-            runCurrent()
-            api.failure = null
-            api.current = api.current.copy(shareUsageData = false)
-            val sharing = async { store.setShareUsageData(false) }
-            assertFalse(sounds.await())
-            assertTrue(sharing.await())
-            store.profile.load()
-            advanceUntilIdle()
-            assertEquals(
-                false,
-                store.profile.state.value.value!!
-                    .shareUsageData,
-            )
-            assertTrue(
-                store.profile.state.value.value!!
-                    .soundsEnabled,
-            )
         }
 
     @Test

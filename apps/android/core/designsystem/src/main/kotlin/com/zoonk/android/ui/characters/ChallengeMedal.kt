@@ -60,7 +60,6 @@ fun ChallengeMedal(
     }
 }
 
-/** The Trickster's face, beaten, in the medal's middle. */
 private fun DrawScope.drawBeatenTrickster() {
     val source = MedalFace.viewBox
 
@@ -114,7 +113,6 @@ private val Metals =
         MedalTier.Gold to Metal(Color(0xFFA8690C), Color(0xFFFFF6DC), Color(0xFFFFE9A8), Color(0xFFF2B53C), Color(0xFFC27D12)),
     )
 
-/** Sixteen scallops around the gold rim. */
 private val Scallops: Path =
     svg(
         "M41.51 7.34 Q50 -1.2 58.49 7.34 Q69.59 2.7 74.17 13.83 Q86.2 13.8 86.17 25.83 Q97.3 30.41 92.66 41.51 " +

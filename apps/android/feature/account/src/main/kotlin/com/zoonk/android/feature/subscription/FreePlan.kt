@@ -2,15 +2,12 @@ package com.zoonk.android.feature.subscription
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -45,7 +42,6 @@ import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.glyphInk
-import com.zoonk.android.ui.components.largeButtonHeight
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.spaceAfterSentence
@@ -163,14 +159,14 @@ internal fun CommonQuestions(
             }
             Question(stringResource(R.string.subscription_question_unlimited)) {
                 Answer(stringResource(R.string.subscription_answer_unlimited))
-                AnswerAction(stringResource(R.string.subscription_answer_fair_use)) { navigator.open(AppRoute.FairUse) }
+                LinkButton(stringResource(R.string.subscription_answer_fair_use), onClick = { navigator.open(AppRoute.FairUse) })
             }
             Question(stringResource(R.string.subscription_question_cancel)) {
                 Answer(stringResource(R.string.subscription_answer_cancel))
             }
             Question(stringResource(R.string.subscription_question_refund)) {
                 Answer(stringResource(R.string.subscription_answer_refund))
-                AnswerAction(stringResource(R.string.subscription_contact_support)) { navigator.open(AppRoute.Help) }
+                LinkButton(stringResource(R.string.subscription_contact_support), onClick = { navigator.open(AppRoute.Help) })
             }
             HorizontalDivider()
         }
@@ -252,14 +248,6 @@ private fun Question(
     if (open) {
         Column(Modifier.padding(bottom = 16.dp)) { answer() }
     }
-}
-
-@Composable
-private fun AnswerAction(
-    label: String,
-    onClick: () -> Unit,
-) {
-    LinkButton(label, onClick)
 }
 
 @Composable

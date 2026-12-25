@@ -166,7 +166,6 @@ fun <Expression, Act> CharacterActor(
     expression: Expression,
     reaction: ActReaction<Act>?,
     state: ActorState<Expression, Act>,
-    label: String?,
     modifier: Modifier,
 ) {
     val celebrates = celebrates()
@@ -178,7 +177,7 @@ fun <Expression, Act> CharacterActor(
         LaunchedEffect(state, reaction) { state.react(reaction) }
     }
 
-    Canvas(modifier.characterFrame(label)) {
+    Canvas(modifier.size(DEFAULT_SIZE)) {
         val playing = state.playing
 
         if (playing == null) drawCharacter(drawing, state.landed ?: resting) else drawAct(drawing, playing, state.frame)

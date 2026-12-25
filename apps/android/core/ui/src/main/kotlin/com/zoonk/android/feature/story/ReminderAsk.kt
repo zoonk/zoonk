@@ -55,7 +55,6 @@ import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.util.TimeZone
 
-/** The daily reminder's ask while the learner hasn't answered it. */
 @Stable
 internal class ReminderAsk(
     val time: String,
@@ -143,9 +142,6 @@ internal fun rememberReminderAsk(
     if (editing) {
         TimeOfDayDialog(
             initial = LocalTime.parse(time),
-            title = stringResource(R.string.reminders_time_title),
-            confirmLabel = stringResource(R.string.reminders_save),
-            dismissLabel = stringResource(R.string.reminders_cancel),
             onPick = { time = it.nearestQuarterHour().toString() },
             onDismiss = { editing = false },
         )

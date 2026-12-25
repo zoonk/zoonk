@@ -3,14 +3,10 @@ package com.zoonk.android.feature.settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,15 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -37,7 +30,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.app.openWebPage
 import com.zoonk.android.data.LearningProfileStore
 import com.zoonk.android.data.LoadState
@@ -46,6 +38,7 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.AccountFailure
+import com.zoonk.android.feature.account.AuthStatus
 import com.zoonk.android.feature.account.VerificationCodeInput
 import com.zoonk.android.feature.subscription.deletionPlusNotices
 import com.zoonk.android.navigation.AppNavigator
@@ -62,10 +55,7 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageLoading
-import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.scaffold.PAGE_GAP
-import com.zoonk.android.ui.scaffold.PageScaffold
 import kotlinx.coroutines.launch
 
 /** A switch that didn't save is put back, and the page says so in the app's snackbars, on the visit that flipped it. */
@@ -74,7 +64,6 @@ class PrivacyViewModel(
 ) : ViewModel() {
     val visit = Visit()
 
-    /** A switch that didn't save on this visit. */
     val saveFailed = visit.outcome<Unit>()
 
     fun setShareUsageData(share: Boolean) {
@@ -101,50 +90,31 @@ fun PrivacyScreen(
     ActOn(privacy.saveFailed) { app.snackbars.show(R.string.settings_preferences_save_failed) }
     val scope = rememberCoroutineScope()
 
-    PageScaffold(onBack = {
-        navigator.back()
-    }, title = { Text(stringResource(R.string.settings_privacy)) }, columnWidth = SETTINGS_COLUMN_WIDTH) { padding ->
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState()),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Column(
-                modifier =
-                    Modifier.settingsColumn(),
-                verticalArrangement = Arrangement.spacedBy(PAGE_GAP),
-            ) {
-                PageTitleRow(stringResource(R.string.settings_privacy), Modifier.padding(horizontal = LIST_ITEM_INSET))
-
-                when (val state = profile) {
-                    is LoadState.Loaded -> {
-                        // The learner's own choice, or with none yet what the summary resolved for where they are.
-                        SwitchRow(
-                            title = stringResource(R.string.settings_preferences_share_usage_data),
-                            description = stringResource(R.string.settings_preferences_share_usage_data_description),
-                            checked = state.value.shareUsageData ?: (summary.value?.analytics?.usageDataSharing == true),
-                            onCheckedChange = privacy::setShareUsageData,
-                        )
-                    }
-
-                    is LoadState.Failed -> {
-                        LoadFailedMessage(onRetry = { scope.launch { app.learningProfile.profile.refresh() } })
-                    }
-
-                    LoadState.Loading -> {
-                        PageLoading()
-                    }
-
-                    LoadState.Idle, LoadState.Empty -> {}
-                }
-
-                SharedCompanies(app)
-                signedIn?.let { YourData(app, navigator, it) }
+    SettingsPageScaffold(stringResource(R.string.settings_privacy), onBack = { navigator.back() }) {
+        when (val state = profile) {
+            is LoadState.Loaded -> {
+                // The learner's own choice, or with none yet what the summary resolved for where they are.
+                SwitchRow(
+                    title = stringResource(R.string.settings_preferences_share_usage_data),
+                    description = stringResource(R.string.settings_preferences_share_usage_data_description),
+                    checked = state.value.shareUsageData ?: (summary.value?.analytics?.usageDataSharing == true),
+                    onCheckedChange = privacy::setShareUsageData,
+                )
             }
+
+            is LoadState.Failed -> {
+                LoadFailedMessage(onRetry = { scope.launch { app.learningProfile.profile.refresh() } })
+            }
+
+            LoadState.Loading -> {
+                PageLoading()
+            }
+
+            LoadState.Idle, LoadState.Empty -> {}
         }
+
+        SharedCompanies(app)
+        signedIn?.let { YourData(app, navigator, it) }
     }
 }
 
@@ -182,7 +152,7 @@ private fun YourData(
                 }
             },
         )
-        if (data.exportFailed) Failure(stringResource(R.string.settings_download_failed), Modifier.padding(horizontal = LIST_ITEM_INSET))
+        if (data.exportFailed) AuthStatus(stringResource(R.string.settings_download_failed), Modifier.padding(horizontal = LIST_ITEM_INSET))
         ListRow(
             headline = { Text(stringResource(R.string.settings_your_account)) },
             trailing = {
@@ -230,7 +200,7 @@ private fun DeletionDialogs(
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(stringResource(R.string.settings_delete_confirm_description))
                         plusNotices.forEach { Text(it) }
-                        failure?.let { Failure(it) }
+                        failure?.let { AuthStatus(it) }
                     }
                 },
                 confirmButton = { DeleteButton(R.string.settings_delete_my_account, data.isDeleting, data::delete) },
@@ -262,7 +232,7 @@ private fun DeletionDialogs(
                             lineLimits = TextFieldLineLimits.SingleLine,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         )
-                        failure?.let { Failure(it) }
+                        failure?.let { AuthStatus(it) }
                     }
                 },
                 confirmButton = {
@@ -338,19 +308,6 @@ private fun deletionFailureMessage(failure: AccountFailure): String =
             else -> R.string.settings_delete_failed
         },
     )
-
-@Composable
-private fun Failure(
-    message: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text = message,
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
 
 private const val EXPORT_FILE_NAME = "zoonk-data.json"
 private const val APPLE_ID_MANAGE_URL = "https://account.apple.com/account/manage"

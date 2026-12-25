@@ -23,11 +23,10 @@ fun rememberTricksterActorState(): TricksterActorState = rememberActorState(Tric
 fun Trickster(
     modifier: Modifier = Modifier,
     expression: TricksterExpression = TricksterExpression.Sly,
-    label: String? = null,
     face: Boolean = false,
 ) {
     val drawing = remember(face) { TricksterDrawing(faceOnly = face) }
-    CharacterStill(drawing, expression, label, modifier)
+    CharacterStill(drawing, expression, label = null, modifier)
 }
 
 /**
@@ -45,7 +44,6 @@ fun TricksterArt(
     reacts: Boolean = false,
     cracks: Int = 0,
     state: TricksterActorState = rememberTricksterActorState(),
-    label: String? = null,
     /** What he does at once when he [reacts], in place of the ending's beat (a duel's answer: a flinch or a smug look). */
     act: TricksterAct? = null,
 ) {
@@ -65,7 +63,7 @@ fun TricksterArt(
         }
 
     val reaction = ActReaction(shown, if (act == null) ZoonkMotion.BEAT_MILLIS else 0).takeIf { reacts }
-    CharacterActor(drawing, expression, reaction, state, label, modifier)
+    CharacterActor(drawing, expression, reaction, state, modifier)
 }
 
 /** One mark once a right answer lands, the second from half the pass mark on; the last one breaks it. */

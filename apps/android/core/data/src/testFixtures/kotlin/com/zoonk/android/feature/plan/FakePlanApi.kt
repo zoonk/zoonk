@@ -47,9 +47,6 @@ class FakePlanApi : PlanApi {
     var decisionGate: CompletableDeferred<Unit>? = null
     var decisionFailure: ApiException? = null
 
-    /** What a change answers in place of applying, such as core's unchanged. */
-    var changeAnswer: PathChangeResult? = null
-    var previewFailure: ApiException? = null
     var planFailure: ApiException? = null
 
     /** Holds a change asking for one of these operations until its gate opens. */
@@ -61,7 +58,6 @@ class FakePlanApi : PlanApi {
     var planGate: CompletableDeferred<Unit>? = null
     val changes = mutableListOf<List<PlanOp>>()
     val decisions = mutableListOf<PathPlanChangeDecisionInput.Status>()
-    val decisionQuotes = mutableListOf<String?>()
 
     /** The next accept's answer when its numbers moved: still proposed, with a new quote. */
     var repriced: PlanChange? = null
@@ -203,7 +199,6 @@ class FakePlanApi : PlanApi {
         operations.firstNotNullOfOrNull { gates[it] }?.await()
         changeFailure?.let { throw it }
         changes += operations
-        changeAnswer?.let { return it }
         return PathChangeResult(
             change = pathPlanChange(createdAt = createdAt(operations), id = changeId(operations)),
             onboardingMissions = null,
@@ -217,7 +212,6 @@ class FakePlanApi : PlanApi {
         operations: List<PlanOp>,
     ): PathPlanChangePreview {
         previewGate?.await()
-        previewFailure?.let { throw it }
         return preview
     }
 
@@ -229,7 +223,6 @@ class FakePlanApi : PlanApi {
         quote: String?,
     ): PlanChange {
         decisions += status
-        decisionQuotes += quote
         decisionGate?.await()
         decisionFailure?.let { throw it }
         return repriced?.takeIf { status == PathPlanChangeDecisionInput.Status.APPLIED }?.also { repriced = null }
@@ -288,15 +281,11 @@ class FakePlanApi : PlanApi {
         return writeOutline()
     }
 
-    val addedBack = mutableListOf<String>()
-
     override suspend fun addBack(
         session: AuthenticatedSession,
         goalId: UUID,
         key: String,
-    ) {
-        addedBack += key
-    }
+    ) {}
 
     override suspend fun end(
         session: AuthenticatedSession,

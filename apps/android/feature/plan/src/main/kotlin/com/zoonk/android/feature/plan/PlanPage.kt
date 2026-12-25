@@ -654,7 +654,7 @@ private fun ExamOverBar(
             keeping = edits.isPending(PlanPart.FullCourse),
             archiving = archiving,
             onArchive = onArchive,
-            onKeepStudying = { edits.change(PlanPart.FullCourse, keepStudying(true), PlanAsker.SaysFailure) },
+            onKeepStudying = { edits.change(PlanPart.FullCourse, listOf(PlanOp.FullCourse(true)), PlanAsker.SaysFailure) },
         )
     }
 }

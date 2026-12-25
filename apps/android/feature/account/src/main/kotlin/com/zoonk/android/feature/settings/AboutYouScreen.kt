@@ -543,7 +543,6 @@ internal class ProfileQuestionViewModel(
     var saving by mutableStateOf(false)
         private set
 
-    /** The save on its way is Skip's. */
     var skipping by mutableStateOf(false)
         private set
 
@@ -561,7 +560,6 @@ internal class ProfileQuestionViewModel(
 
     private val failure = visit.outcome<Unit>()
 
-    /** The answer didn't save, on this visit. */
     val failed get() = failure.value != null
 
     fun read(question: ProfileQuestionView) {
@@ -644,16 +642,13 @@ internal fun ProfilePage(
                     }
                 }
                 if (bar != null) {
-                    BottomBar(columnWidth = PAGE_WIDTH, content = bar)
+                    BottomBar(columnWidth = SETTINGS_COLUMN_WIDTH, content = bar)
                 }
             }
         }
     }
 }
 
-private val PAGE_WIDTH = 640.dp
-
-/** An About-you answer saved, with the missions it finished. */
 internal class Answered(
     val missions: OnboardingMissions?,
 )

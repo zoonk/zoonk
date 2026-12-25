@@ -22,7 +22,6 @@ import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
 import com.zoonk.api.models.OnboardingDraftSource
-import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.OnboardingResume
 import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathOnboarding
@@ -60,11 +59,9 @@ fun understoodDraft(
     prompt: String = "pass the bar exam",
     understanding: String = goalsUnderstanding(),
     activeGoalsLeft: Int? = null,
-    opening: String = "null",
-    guide: String = draftGuide(),
 ): PathOnboardingDraft =
     ApiJson.decodeFromString(
-        """{"activeGoalsLeft":$activeGoalsLeft,"opening":$opening,"guide":$guide,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understood","timeZone":"UTC","understanding":$understanding}""",
+        """{"activeGoalsLeft":$activeGoalsLeft,"opening":null,"guide":${draftGuide()},"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understood","timeZone":"UTC","understanding":$understanding}""",
     )
 
 /** A reading that asks the learner [question]; no [choices] asks for their own words. */
@@ -73,31 +70,13 @@ fun clarifyingUnderstanding(
     choices: List<String> = emptyList(),
 ): String = """{"status":"unclear","question":"$question","choices":[${choices.joinToString { "\"$it\"" }}]}"""
 
-/**
- * A goal's guide: lesson 1 written when [preparationMinutes] is null. [steps] are the four steps' states, goal first; a
- * later goal passes [firstGoal] false.
- */
-fun draftGuide(
-    preparationMinutes: Int? = 2,
-    planQuestions: Int = 2,
-    aboutYouQuestions: Int = 0,
-    testMinutes: Int? = null,
-    firstGoal: Boolean = true,
-    steps: List<String> = listOf("done", "current", "todo", "todo"),
-    lessonState: String = if (preparationMinutes == null) "ready" else "writing",
-    lessonTitle: String? = null,
-    goalAnswers: List<String> = emptyList(),
-    questionsLater: Boolean = false,
-): String {
-    val shown =
-        listOf("goal", "personalize", "lesson", "plan")
-            .zip(steps)
-            .joinToString(",") { (key, state) -> """{"key":"$key","state":"$state"}""" }
-    val title = lessonTitle?.let { "\"$it\"" } ?: "null"
-    val answers = goalAnswers.joinToString(",") { "\"$it\"" }
-    return """{"aboutYouQuestions":$aboutYouQuestions,"firstGoal":$firstGoal,"goalAnswers":[$answers],""" +
-        """"lesson":{"preparationMinutes":$preparationMinutes,"state":"$lessonState","title":$title},""" +
-        """"planQuestions":$planQuestions,"questionsLater":$questionsLater,"steps":[$shown],"testMinutes":$testMinutes}"""
+/** A goal's guide: lesson 1 written when [preparationMinutes] is null. */
+fun draftGuide(preparationMinutes: Int? = 2): String {
+    val lessonState = if (preparationMinutes == null) "ready" else "writing"
+    return """{"aboutYouQuestions":0,"firstGoal":true,"goalAnswers":[],""" +
+        """"lesson":{"preparationMinutes":$preparationMinutes,"state":"$lessonState","title":null},""" +
+        """"planQuestions":2,"questionsLater":false,"steps":[{"key":"goal","state":"done"},{"key":"personalize","state":"current"},""" +
+        """{"key":"lesson","state":"todo"},{"key":"plan","state":"todo"}],"testMinutes":null}"""
 }
 
 fun failedDraft(): PathOnboardingDraft =
@@ -115,10 +94,9 @@ fun goalsUnderstanding(
     details: String = """{"onboardingId":"$DRAFT_ID"}""",
     examDates: String = "[]",
     targetDate: String? = null,
-    contentCountry: String = "null",
 ) = """
     {"status":"goals",
-     "goals":[{"cutoff":null,"examDates":$examDates,"contentCountry":$contentCountry,"subjectIsDiscipline":false,
+     "goals":[{"cutoff":null,"examDates":$examDates,"contentCountry":null,"subjectIsDiscipline":false,
        "draft":{"kind":"exam","language":"en","prompt":"pass the bar exam","title":"$title","displayName":"$title","details":$details${targetDate?.let {
     ""","targetDate":"$it""""
 } ?: ""}}}]}
@@ -167,28 +145,26 @@ fun setupView(
     details: String = """{"answered":[]}""",
     targetDate: String? = null,
     targetLanguage: String? = null,
-    examChoices: String = "[]",
     planReady: Boolean = true,
     firstLesson: String = "null",
     planRevealed: Boolean = false,
-    canTailor: Boolean = false,
-    bookedExam: Boolean = false,
-    languageAim: String = if (kind == "language") languageAimOf(targetLanguage = targetLanguage) else "null",
     placement: String = "null",
     decidesWhatFollows: List<String> = emptyList(),
-    guide: String = draftGuide(preparationMinutes = null),
     required: List<String> = emptyList(),
-): PathOnboarding =
-    ApiJson.decodeFromString(
+): PathOnboarding {
+    val guide = draftGuide(preparationMinutes = null)
+    val languageAim = if (kind == "language") languageAimOf(targetLanguage) else "null"
+
+    return ApiJson.decodeFromString(
         """
-        {"bookedExam":$bookedExam,"decidesWhatFollows":[${decidesWhatFollows.joinToString(
+        {"bookedExam":false,"decidesWhatFollows":[${decidesWhatFollows.joinToString(
             ",",
         ) {
             "\"$it\""
-        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"generationId":null,"goalIds":["$goalId"],"guide":$guide,"required":[${required.joinToString(
+        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":[],"examDays":null,"examSubjects":[],"generationId":null,"goalIds":["$goalId"],"guide":$guide,"required":[${required.joinToString(
             ",",
         ) { "\"$it\"" }}],
-         "canTailor":$canTailor,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"steps":[${steps.joinToString(
+         "canTailor":false,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"steps":[${steps.joinToString(
             ",",
         ) { "\"$it\"" }}],
          "goal":{"createdAt":"2026-10-28T12:00:00Z","details":$details,"examBlueprintId":null,"id":"$goalId",
@@ -200,6 +176,7 @@ fun setupView(
         } ?: "null"},"targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"rebuild":"none","contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"timezone":null,"title":"Learn statistics","displayName":"Statistics"}}
         """.trimIndent(),
     )
+}
 
 private fun planLinkOf(): PlanLink =
     ApiJson.decodeFromString(
@@ -366,16 +343,11 @@ class FakeOnboardingApi : OnboardingApi {
     /** Holds every answer until it completes. */
     var answerGate: CompletableDeferred<Unit>? = null
 
-    val tailored = mutableListOf<String>()
-
     override suspend fun onboarding(
         session: AuthenticatedSession,
         goalId: String,
         tailor: Boolean,
-    ): PathOnboarding {
-        if (tailor) tailored += goalId
-        return setup(goalId)
-    }
+    ): PathOnboarding = setup(goalId)
 
     override suspend fun answer(
         session: AuthenticatedSession,
@@ -383,7 +355,6 @@ class FakeOnboardingApi : OnboardingApi {
         input: PathOnboardingAnswerInput,
         tailor: Boolean,
     ): PathOnboarding {
-        if (tailor) tailored += goalId
         answers += goalId to input
         answerGate?.await()
         refusal?.let { throw it }
@@ -393,12 +364,10 @@ class FakeOnboardingApi : OnboardingApi {
     var generationId: (String) -> String? = { null }
     val generationReads = mutableListOf<String>()
 
-    var revealedMissions: OnboardingMissions? = null
-
     override suspend fun markPlanRevealed(
         session: AuthenticatedSession,
         goalId: String,
-    ) = revealedMissions
+    ) = null
 
     override suspend fun goalGenerationRun(
         session: AuthenticatedSession,
@@ -525,15 +494,11 @@ class FakeOnboardingApi : OnboardingApi {
     var placementReads = 0
     val placementAnswers = mutableListOf<PlacementAnswerInput>()
 
-    /** Holds the placement's reads until it completes. */
-    var placementGate: CompletableDeferred<Unit>? = null
-
     override suspend fun placement(
         session: AuthenticatedSession,
         goalId: String,
     ): Placement {
         placementReads++
-        placementGate?.await()
         return placement
     }
 
@@ -561,7 +526,6 @@ class FakeOnboardingApi : OnboardingApi {
         return placement
     }
 
-    var placementFinishGate: CompletableDeferred<Unit>? = null
     var completion: PlacementCompletion = completionOf()
 
     /** The attempt each close named; null for onboarding's, which has none. */
@@ -579,7 +543,6 @@ class FakeOnboardingApi : OnboardingApi {
     ): PlacementCompletion {
         finishedAttempts += attemptId
         finishedAnswered += answered
-        placementFinishGate?.await()
         writeFailure?.let { throw it }
         return completion
     }
@@ -656,13 +619,9 @@ class FakeOnboardingApi : OnboardingApi {
     }
 }
 
-fun languageAimOf(
-    aim: String? = null,
-    targetLanguage: String?,
-): String =
+fun languageAimOf(targetLanguage: String?): String =
     """
-    {"aim":${aim?.let { "\"$it\"" } ?: "null"},
-     "label":${aim?.let { "\"$it\"" } ?: "null"},
+    {"aim":null,"label":null,
      "targetLanguage":${targetLanguage?.let { "\"$it\"" } ?: "null"},
      "choices":[{"aim":"A2","hours":190},{"aim":"B1","hours":375},{"aim":"B2","hours":550},{"aim":"C1","hours":750}],
      "reasons":[{"reason":"travel","aim":"A2","hours":190},{"reason":"talk","aim":"B1","hours":375},

@@ -9,9 +9,6 @@ import kotlinx.serialization.descriptors.buildClassSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonDecoder
-import kotlinx.serialization.json.JsonEncoder
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -181,18 +178,7 @@ internal object LessonVisualSerializer : KSerializer<LessonVisual> {
     override fun serialize(
         encoder: Encoder,
         value: LessonVisual,
-    ) {
-        val output = encoder as JsonEncoder
-        val (kind, element) =
-            when (value) {
-                is LessonVisual.Chart -> "chart" to output.json.encodeToJsonElement(LessonVisual.Chart.serializer(), value)
-                is LessonVisual.Timeline -> "timeline" to output.json.encodeToJsonElement(LessonVisual.Timeline.serializer(), value)
-                is LessonVisual.Plot -> "plot" to output.json.encodeToJsonElement(LessonVisual.Plot.serializer(), value)
-                is LessonVisual.Map -> "map" to output.json.encodeToJsonElement(LessonVisual.Map.serializer(), value)
-                LessonVisual.Unknown -> null to JsonObject(emptyMap())
-            }
-        output.encodeJsonElement(kind?.let { JsonObject(mapOf("kind" to JsonPrimitive(it)) + element.jsonObject) } ?: element)
-    }
+    ): Unit = throw UnsupportedOperationException("A visual is only read")
 
     private val KINDS: Map<String?, KSerializer<out LessonVisual>> =
         mapOf(

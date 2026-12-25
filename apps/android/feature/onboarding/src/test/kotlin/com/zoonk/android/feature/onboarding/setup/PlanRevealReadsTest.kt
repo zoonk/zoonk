@@ -21,10 +21,9 @@ import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.examGoal
 import com.zoonk.android.feature.onboarding.planOf
-import com.zoonk.android.feature.onboarding.syllabusOf
 import com.zoonk.android.feature.plan.LivePlanApi
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.feature.plan.syllabus
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -49,7 +48,7 @@ class PlanRevealReadsTest {
         CountingApi(
             mapOf(
                 plan to ApiJson.encodeToString(planOf()),
-                syllabus to ApiJson.encodeToString(syllabusOf(emptyList(), kind = "modules")),
+                syllabus to ApiJson.encodeToString(syllabus()),
             ),
         )
 

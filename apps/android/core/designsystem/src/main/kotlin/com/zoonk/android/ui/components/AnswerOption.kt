@@ -77,7 +77,6 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
-import kotlinx.coroutines.launch
 import kotlin.math.max
 
 /** A question's options, read by TalkBack as one group of choices. */
@@ -103,8 +102,7 @@ fun AnswerOptionGroup(
  * [Role.Checkbox] and ends with a checkbox, one of a pick-one question a [Role.RadioButton] with a radio, so their shape
  * says which before a tap; one that acts at once is a [Role.Button], and one shown after the fact has no role and
  * nothing to press, and neither has a mark. With a keyboard, Space picks a checkbox or radio option and Enter goes on
- * to the screen's main action, as in main's forms, unless the option [keepsEnter] (a warm-up's guess, final at once),
- * where Enter picks it too. [tag] gives an order step's place. A [glyph] marks the option in
+ * to the screen's main action, as in main's forms. [tag] gives an order step's place. A [glyph] marks the option in
  * place of a number key, on every device, as main's review does (✓, ✗). The key and the mark sit on the words' first
  * line; a [stacked] card, a picture's, takes them over its picture's top corners. [readingContent] supplies a picture's
  * caption for intrinsic sizing without placing a second copy.
@@ -118,7 +116,6 @@ fun AnswerOption(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     role: Role? = Role.RadioButton,
-    keepsEnter: Boolean = false,
     tag: (@Composable () -> Unit)? = null,
     glyph: Painter? = null,
     stacked: Boolean = false,
@@ -197,11 +194,7 @@ fun AnswerOption(
                                 } else {
                                     Modifier.selectable(picked, interactions, indication, enabled, role, onClick = press)
                                 }
-                            if (keepsEnter) {
-                                pick
-                            } else {
-                                Modifier.passingEnter(enabled, interactions, inputModes::inputMode, press).then(pick)
-                            }
+                            Modifier.passingEnter(enabled, interactions, inputModes::inputMode, press).then(pick)
                         }
                     },
                 ).then(if (spokenResult == null) Modifier else Modifier.semantics { stateDescription = spokenResult })
@@ -557,7 +550,6 @@ private val STACKED_PADDING = 8.dp
 /** Main's key over a picture, `top-3 left-3` on a `p-2` card: just inside the picture's corner. */
 private val STACKED_CORNER_INSET = 4.dp
 
-/** The disc under a mark over a picture. */
 private val MARK_DISC = 28.dp
 
 /** How far words on a stacked card's picture keep from its top, clear of the key and the mark. */
