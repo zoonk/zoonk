@@ -1,5 +1,5 @@
-import { db, foundRow, tables } from "@zoonk/db";
-import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { db } from "@zoonk/db";
+import { languageConversationFixture, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { trackServerEvent } from "../../analytics/server";
@@ -17,24 +17,15 @@ async function finishLesson({ lessonId, userId }: { lessonId: string; userId: st
 }
 
 function renting({ renting: unit, user }: Setup, { won }: { won: boolean }) {
-  return db
-    .insert(tables.languageConversations)
-    .values({
-      chapterId: unit.id,
-      endedAt: new Date(),
-      kind: "checkpoint",
-      language: "pt",
-      level: "A2",
-      minutes: 1,
-      scenario: RENTING_SCENARIO,
-      status: "completed",
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      unitEvidence: won,
-      userId: user.id,
-    })
-    .returning()
-    .then(foundRow);
+  return languageConversationFixture({
+    chapterId: unit.id,
+    endedAt: new Date(),
+    kind: "checkpoint",
+    minutes: 1,
+    status: "completed",
+    unitEvidence: won,
+    userId: user.id,
+  });
 }
 
 function sentCanDos() {

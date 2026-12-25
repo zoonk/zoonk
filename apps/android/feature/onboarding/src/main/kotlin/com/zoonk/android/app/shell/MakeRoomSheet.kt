@@ -19,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -30,6 +29,7 @@ import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.GoalMark
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -129,12 +129,7 @@ internal fun MakeRoomContent(
 
         Column(Modifier.padding(horizontal = LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (failed) {
-                Text(
-                    stringResource(R.string.goal_switcher_start_failed),
-                    Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                InlineFailure(stringResource(R.string.goal_switcher_start_failed), politeness = LiveRegionMode.Assertive)
             }
             Text(
                 stringResource(R.string.goal_switcher_make_room_subscribe),

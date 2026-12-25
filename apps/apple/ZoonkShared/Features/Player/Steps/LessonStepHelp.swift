@@ -116,13 +116,12 @@ struct LessonAskBuddyOffer: View {
   @Environment(\.lessonBuddy) private var buddy
   @State private var isDismissed = false
 
-  let reason: Reason
   let store: LessonPlayerStore
 
   var body: some View {
     if tutor.panel != nil, !isDismissed {
       VStack(alignment: .leading, spacing: 8) {
-        Text(Self.message(reason, buddyName: buddyName))
+        Text(Self.message(.pause, buddyName: buddyName))
           .typeStyle(.body)
 
         ButtonRow {
@@ -216,7 +215,7 @@ struct LessonPauseOffer: View {
     // A stack rather than a group, so the timer runs while nothing shows yet.
     VStack(alignment: .leading, spacing: 0) {
       if isShown {
-        LessonAskBuddyOffer(reason: .pause, store: store)
+        LessonAskBuddyOffer(store: store)
       }
     }
     .announcesBuddyOffer(.pause, isShown: isShown)

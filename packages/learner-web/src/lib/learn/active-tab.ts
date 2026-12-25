@@ -1,4 +1,4 @@
-import { type LearnTab } from "@zoonk/learn/shell/learn-navigation";
+import { type LearnTab } from "@zoonk/learn/shell/learn-tabs";
 
 /**
  * A tab is current on its own page and on the pages that lead back to it (a subject, a chapter, a

@@ -1,6 +1,7 @@
-import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { z } from "zod";
+import { isFile } from "../verify/third-party-skills.mts";
 
 const PACKAGES = resolve(import.meta.dirname, "../../packages");
 
@@ -45,10 +46,6 @@ export function exportListProblems(
       ? []
       : [`${name}: "${key}" points at ${target}, which doesn't exist. Remove the export.`];
   });
-}
-
-function isFile(path: string): boolean {
-  return statSync(path, { throwIfNoEntry: false })?.isFile() === true;
 }
 
 /** Sorted by key, so two branches rarely add an export at the same line. */

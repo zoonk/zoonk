@@ -4,7 +4,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { classifySkillLevels } from "./skill-levels";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./skill-levels.prompt.md", () => ({ default: "Place skills in {{TARGET_LANGUAGE}}." }));
 
 vi.mock("ai", async (importOriginal) => {
@@ -59,21 +58,5 @@ describe(classifySkillLevels, () => {
     expect(systemPrompt).toMatch(/US English/u);
     expect(userPrompt).toContain("TARGET_LANGUAGE: US English");
     expect(userPrompt).toContain("2. B1 or B2 | Meetings: Follow a meeting");
-  });
-
-  it("falls back to Gemini 4 Neon at low reasoning while Luna reasons at medium", async () => {
-    vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ skills: [] }));
-
-    await classifySkillLevels({ skills: SKILLS, targetLanguage: "en" });
-
-    expect(vi.mocked(generateText).mock.calls[0]?.[0]).toMatchObject({
-      model: "openai/gpt-6-luna",
-      providerOptions: {
-        gateway: { models: ["google/gemini-helium"] },
-        google: { thinkingConfig: { thinkingLevel: "low" } },
-        openai: { reasoningEffort: "medium" },
-      },
-      reasoning: "medium",
-    });
   });
 });

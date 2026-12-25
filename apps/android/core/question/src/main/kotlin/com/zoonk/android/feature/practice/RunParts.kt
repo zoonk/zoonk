@@ -32,7 +32,6 @@ import com.zoonk.android.feature.questions.SetPlace
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SavingProgressTitle
@@ -167,16 +166,12 @@ fun RunColumn(
 fun RunIntro(
     title: String,
     detail: String? = null,
-    facts: List<String> = emptyList(),
     titleFocus: FocusRequester? = null,
 ) {
     val titleModifier = titleFocus?.let { Modifier.focusRequester(it).focusable() } ?: Modifier
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            StepTitle(text = title, modifier = titleModifier)
-            detail?.let { Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
-        }
-        if (facts.isNotEmpty()) Facts(facts)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        StepTitle(text = title, modifier = titleModifier)
+        detail?.let { Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
     }
 }
 
@@ -189,17 +184,14 @@ fun RunFinished(
     detail: String? = null,
     headerTitle: String? = null,
     actions: (@Composable () -> Unit)? = null,
-    onAction: () -> Unit = onClose,
     /** Why the run isn't over yet (its end didn't get through), under the title as main's save error. */
     error: String? = null,
-    note: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     ResultScreen {
         TaskScaffold(
             onClose = onClose,
             title = { headerTitle?.let { LessonTitle(it) } },
-            note = note,
             bottomBar = {
                 TaskActionBar {
                     if (actions != null) {
@@ -208,7 +200,7 @@ fun RunFinished(
                         TaskActions { width ->
                             Button(
                                 busy = saving,
-                                onClick = onAction,
+                                onClick = onClose,
                                 modifier = if (saving) width.focusOnShow() else width,
                             ) { Text(action) }
                         }

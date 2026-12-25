@@ -138,37 +138,21 @@ export function CallProblem({
     );
   }
 
-  if (error === "ended") {
+  if (error === "ended" || error === "callsPaused") {
     return (
       <ProblemWithBack exitHref={exitHref} title={title}>
-        <ProblemMessage {...copy.ended} />
+        <ProblemMessage {...copy[error]} />
       </ProblemWithBack>
     );
   }
 
-  if (error === "callsPaused") {
-    return (
-      <ProblemWithBack exitHref={exitHref} title={title}>
-        <ProblemMessage {...copy.callsPaused} />
-      </ProblemWithBack>
-    );
-  }
-
-  if (error === "callInProgress") {
-    return (
-      <TaskFrame
-        exitHref={exitHref}
-        footer={
-          <TaskActions>
-            <TaskMainButton onClick={onRetry}>{t("Try again")}</TaskMainButton>
-          </TaskActions>
-        }
-        headerTitle={title}
-      >
-        <ProblemMessage {...copy.callInProgress} />
-      </TaskFrame>
-    );
-  }
+  const problem =
+    error === "callInProgress"
+      ? copy.callInProgress
+      : {
+          text: t("This happens sometimes. Try again in a moment."),
+          title: t("The call didn’t connect"),
+        };
 
   return (
     <TaskFrame
@@ -180,10 +164,7 @@ export function CallProblem({
       }
       headerTitle={title}
     >
-      <ProblemMessage
-        text={t("This happens sometimes. Try again in a moment.")}
-        title={t("The call didn’t connect")}
-      />
+      <ProblemMessage {...problem} />
     </TaskFrame>
   );
 }

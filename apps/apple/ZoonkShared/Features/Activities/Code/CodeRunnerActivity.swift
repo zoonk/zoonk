@@ -252,10 +252,6 @@ private struct CodeRunnerCanvas: View {
     _runtime = State(initialValue: language.interpreter == .python ? .loading : .ready)
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-
   private var isExploring: Bool {
     context.phase == .explore
   }
@@ -265,7 +261,7 @@ private struct CodeRunnerCanvas: View {
       && (hints != nil || context.answer?.kind == "revealed")
   }
 
-  private var revealed: Bool { isChecked && context.answer?.kind == "revealed" }
+  private var revealed: Bool { context.phase.isChecked && context.answer?.kind == "revealed" }
 
   private var showsWorkingCode: Bool {
     get { canRevealSolution && (revealed != toggled) }
@@ -273,10 +269,11 @@ private struct CodeRunnerCanvas: View {
   }
 
   private var ownLines: [String] {
-    if isChecked, case .string(let source) = context.answer?.value["source"] {
+    if context.phase.isChecked, case .string(let source) = context.answer?.value["source"] {
       return source.components(separatedBy: "\n")
     }
-    let reopenedRight = isChecked && context.answer?.kind == "output" && matches && edits.isEmpty
+    let reopenedRight =
+      context.phase.isChecked && context.answer?.kind == "output" && matches && edits.isEmpty
     return (isExploring || reopenedRight ? fields.solution : fields.starterCode)
       .components(separatedBy: "\n").enumerated()
       .map { edits[$0.offset + 1]?.text ?? $0.element }
@@ -292,7 +289,6 @@ private struct CodeRunnerCanvas: View {
 
   private var isStale: Bool { editorRun.isStale }
 
-  /// The lines the field holds.
   private var typedInput: [String] {
     inputText.map(ProgramInput.lines) ?? fields.inputLines
   }
@@ -374,8 +370,9 @@ private struct CodeRunnerCanvas: View {
           text: Binding(
             get: { (showsWorkingCode ? nil : inputText) ?? ProgramInput.text(fields.inputLines) },
             set: { editInput($0) }),
-          isEditable: !isChecked, canReset: !isChecked && isOwnInput, isFocused: $isEditingInput,
-          reset: { editInput(nil) }, focusedLine: isChecked ? nil : hints?.focused(.input))
+          isEditable: !context.phase.isChecked, canReset: !context.phase.isChecked && isOwnInput,
+          isFocused: $isEditingInput, reset: { editInput(nil) },
+          focusedLine: context.phase.isChecked ? nil : hints?.focused(.input))
       }
 
       runControls(refusal: isRefusalLifted ? nil : refusal)
@@ -429,7 +426,7 @@ private struct CodeRunnerCanvas: View {
       showsPhase = true
     }
     // A run still going at Check ends unseen, so the answer keeps the output it was graded on.
-    .onChange(of: isChecked) {
+    .onChange(of: context.phase.isChecked) {
       activeRun = nil
     }
     .onDisappear {
@@ -467,12 +464,11 @@ private struct CodeRunnerCanvas: View {
     return CodeRunBar(
       status: needsRetry ? .failed : runtime,
       hasRun: run != nil, isExploring: isExploring, isRunning: activeRun != nil,
-      canRun: !isChecked && limit == nil,
+      canRun: !context.phase.isChecked && limit == nil,
       run: { startRun() },
       retry: retry,
-      canRetry: !isChecked,
       reset: resetAction,
-      checked: isChecked,
+      checked: context.phase.isChecked,
       showsWorkingCode: isExploring
         ? nil : Binding(get: { showsWorkingCode }, set: { showsWorkingCode = $0 }),
       offersWorkingCode: canRevealSolution,
@@ -515,8 +511,8 @@ private struct CodeRunnerCanvas: View {
           Text("Edit lines \(lines)", tableName: "ActivitiesCode")
         }
       }
-      .opacity(isChecked ? 0 : 1)
-      .accessibilityHidden(isChecked)
+      .opacity(context.phase.isChecked ? 0 : 1)
+      .accessibilityHidden(context.phase.isChecked)
     }
   }
 
@@ -533,12 +529,12 @@ private struct CodeRunnerCanvas: View {
         let number = index + 1
 
         let isYours = fields.editableLines.contains(number)
-        let isEditable = isYours && !isChecked
+        let isEditable = isYours && !context.phase.isChecked
 
         let highlighted =
           isWorkingCode
           ? isYours && original.indices.contains(index) && !original[index].isSameProgram(as: line)
-          : !isChecked && hints?.focused(.line) == number
+          : !context.phase.isChecked && hints?.focused(.line) == number
         CodeLine(
           number: number, digits: digits,
           tone: errorLine == number && !highlighted ? .error : isEditable ? .editable : .plain,
@@ -567,7 +563,7 @@ private struct CodeRunnerCanvas: View {
               deepest: deepest,
               onSubmit: startRun
             )
-            .disabled(isChecked)
+            .disabled(context.phase.isChecked)
           } else {
             CodeText(
               tokens: colored.indices.contains(index) ? colored[index] : [], deepest: deepest)
@@ -583,7 +579,7 @@ private struct CodeRunnerCanvas: View {
   private func edit(_ number: Int, _ value: String) {
     let line = value.filter { !$0.isNewline }
 
-    guard !isChecked, !line.isSameProgram(as: lines[number - 1]) else {
+    guard !context.phase.isChecked, !line.isSameProgram(as: lines[number - 1]) else {
       return
     }
 
@@ -614,7 +610,7 @@ private struct CodeRunnerCanvas: View {
   private func editInput(_ text: String?) {
     let lines = text.map(ProgramInput.lines) ?? fields.inputLines
 
-    guard !isChecked, !EditorSource.sameInput(lines, typedInput) else {
+    guard !context.phase.isChecked, !EditorSource.sameInput(lines, typedInput) else {
       return
     }
 
@@ -629,7 +625,7 @@ private struct CodeRunnerCanvas: View {
   }
 
   private func startRun() {
-    guard !isChecked, activeRun == nil, refusal == nil || isRefusalLifted else {
+    guard !context.phase.isChecked, activeRun == nil, refusal == nil || isRefusalLifted else {
       return
     }
 
@@ -705,7 +701,9 @@ private struct CodeRunnerCanvas: View {
     if result.stop == .unavailable, language.interpreter == .python {
       runtime = .failed
     }
-    guard !isStale, result.stop != .unavailable, !isExploring, !isChecked else { return }
+    guard !isStale, result.stop != .unavailable, !isExploring, !context.phase.isChecked else {
+      return
+    }
     let comparable = result.stop == .done && !isOwnInput
     if comparable && ProgramOutput.same(result.output, fields.expectedOutput) {
       context.complete(.output(result.output, runID: result.runID, source: program))
@@ -801,8 +799,8 @@ private struct CodeRunnerOutput: View {
         problem
 
         if let run, !isStale {
-          if problem == nil {
-            stopNotice(run)
+          if problem == nil, let message = stopMessage(run) {
+            RunFailure(message, tone: .error)
           }
 
           // The marked line and its message already say what a compiler error with a line says.
@@ -822,7 +820,6 @@ private struct CodeRunnerOutput: View {
     .announcesStatus(outputAnnouncement)
   }
 
-  /// A divider between them runs down beside a row and across under a stacked cell.
   @ViewBuilder
   private func cells(_ difference: CodeOutputDifference?) -> some View {
     cell(status: status) {
@@ -924,13 +921,6 @@ private struct CodeRunnerOutput: View {
 
   private static let nothingPrinted = LocalizedStringResource(
     "Nothing printed", table: "ActivitiesCode")
-
-  @ViewBuilder
-  private func stopNotice(_ run: CodeProgramRun) -> some View {
-    if let message = stopMessage(run) {
-      RunFailure(message, tone: .error)
-    }
-  }
 
   private func stopMessage(_ run: CodeProgramRun) -> AttributedString? {
     switch run.stop {

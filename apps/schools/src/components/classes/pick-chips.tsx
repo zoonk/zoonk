@@ -34,7 +34,6 @@ export function PickChips({
               onChange(options.map((option) => option.key).filter((one) => next.has(one)));
             }}
             pressed={picked.includes(key)}
-            size="sm"
             type="button"
             variant="outline"
           >

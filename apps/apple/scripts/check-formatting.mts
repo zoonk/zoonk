@@ -2,28 +2,27 @@ import path from "node:path";
 import { SOURCE_FOLDERS } from "./app-sources.mts";
 import {
   FORMATTING_MODULE,
-  FORMATTING_SEVERITY,
-  scanCorePurity,
-  scanFormatting,
+  corePurityViolations,
+  formattingViolations,
+  scanSwift,
 } from "./formatting-rules.mts";
 
 const root = path.join(import.meta.dirname, "..");
 
-const [formattingViolations, purityViolations] = await Promise.all([
-  Promise.all(
-    [...SOURCE_FOLDERS, "ZoonkCore/Sources"].map(async (prefix) => {
-      const found = await scanFormatting(path.join(root, prefix));
-      return found.map((violation) => ({ ...violation, prefix }));
-    }),
-  ),
-  scanCorePurity(path.join(root, "ZoonkCore/Sources")),
-]);
+const coreSources = path.join(root, "ZoonkCore/Sources");
 
-const violations = formattingViolations.flat();
+const violations = [...SOURCE_FOLDERS, "ZoonkCore/Sources"].flatMap((prefix) =>
+  scanSwift(path.join(root, prefix), formattingViolations).map((violation) => ({
+    ...violation,
+    prefix,
+  })),
+);
+
+const purityViolations = scanSwift(coreSources, corePurityViolations);
 
 for (const violation of violations) {
   process.stderr.write(
-    `${violation.prefix}/${violation.file}:${violation.line}: ${FORMATTING_SEVERITY}: CentralizedFormatting: ${violation.call} belongs in ${FORMATTING_MODULE}\n`,
+    `${violation.prefix}/${violation.file}:${violation.line}: error: CentralizedFormatting: ${violation.call} belongs in ${FORMATTING_MODULE}\n`,
   );
 }
 
@@ -33,10 +32,8 @@ for (const violation of purityViolations) {
   );
 }
 
-process.stdout.write(
-  `CentralizedFormatting: ${violations.length} Apple violations (${FORMATTING_SEVERITY})\n`,
-);
+process.stdout.write(`CentralizedFormatting: ${violations.length} Apple violations\n`);
 
-if ((FORMATTING_SEVERITY === "error" && violations.length > 0) || purityViolations.length > 0) {
+if (violations.length > 0 || purityViolations.length > 0) {
   process.exitCode = 1;
 }

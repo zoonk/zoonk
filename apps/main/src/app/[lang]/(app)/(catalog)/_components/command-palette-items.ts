@@ -308,15 +308,11 @@ export function getPaletteItemSearchValue(item: PaletteItem) {
 
 /** Accent-insensitive, as the catalog search is. */
 export function matchesPaletteSearch({ query, value }: { query: string; value: string }) {
-  const normalizedQuery = normalizePaletteSearchText(query.trim());
+  const normalizedQuery = normalizeForSearch(query.trim());
 
   if (!normalizedQuery) {
     return true;
   }
 
-  return normalizePaletteSearchText(value).includes(normalizedQuery);
-}
-
-function normalizePaletteSearchText(value: string) {
-  return normalizeForSearch(value);
+  return normalizeForSearch(value).includes(normalizedQuery);
 }

@@ -4,6 +4,7 @@ import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { db, foundRow } from "@zoonk/db";
 import { executeTestDdl } from "@zoonk/db/test-database";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   cleanupTestCalls,
@@ -12,42 +13,11 @@ import {
 } from "../../_test-utils/connect-test-call";
 import { mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
+import { CALL_FEEDBACK, CALL_REVIEW } from "./_test-utils/call-feedback";
 import { EXAM_TASK_PARTS, liveCallFixture } from "./_test-utils/live-call-fixture";
 import { claimConversationReview } from "./claim-conversation-review";
 import { completeLanguageConversation } from "./complete-language-conversation";
 import { startLanguageConversation } from "./start-language-conversation";
-
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 1,
-  model: "openai/gpt-6-luna",
-  promptVersion: "v-test",
-  provider: "openai",
-  requestedModel: "openai/gpt-6-luna",
-  runId: "run-test",
-  usage: {},
-};
-
-const FEEDBACK = {
-  communication: "Você perguntou se o apartamento estava livre.",
-  corrections: [
-    {
-      occurrences: [{ better: "Is it available?", said: "It is available?" }],
-      why: "Em perguntas, o verbo vem antes do sujeito.",
-    },
-  ],
-  pronunciation: [],
-  strength: null,
-};
-
-/** The review names each quote's line; what a call keeps doesn't. */
-const REVIEW = {
-  ...FEEDBACK,
-  corrections: FEEDBACK.corrections.map((correction) => ({
-    ...correction,
-    occurrences: correction.occurrences.map((occurrence) => ({ ...occurrence, line: 2 })),
-  })),
-};
 
 const TURNS = [
   { speaker: "character" as const, text: "Hi! Are you calling about the apartment?" },
@@ -55,16 +25,6 @@ const TURNS = [
   { speaker: "character" as const, text: "Yes! Do you want to see it?" },
   { speaker: "learner" as const, text: "Yes, I can go Saturday." },
 ];
-
-function modelAnswer<T>(data: T) {
-  return {
-    data,
-    provenance: PROVENANCE,
-    systemPrompt: "",
-    usage: undefined as never,
-    userPrompt: "",
-  };
-}
 
 async function connectedCall() {
   const { renting, user } = await languageGoalFixture();
@@ -134,9 +94,9 @@ async function failSettling({ failures, userId }: { failures: number; userId: st
 
 describe("a completed call's review", () => {
   beforeEach(async () => {
-    vi.mocked(writeConversationFeedback)
-      .mockClear()
-      .mockResolvedValue(modelAnswer({ ...REVIEW, understood: 1 }));
+    vi.mocked(writeConversationFeedback).mockResolvedValue(
+      taskResult({ ...CALL_REVIEW, understood: 1 }),
+    );
   });
 
   afterEach(cleanupTestCalls);
@@ -242,10 +202,10 @@ describe("a completed call's review", () => {
       db.query.languageConversations
         .findFirst({ where: { id: call.conversationId } })
         .then(foundRow),
-    ).resolves.toMatchObject({ feedback: FEEDBACK, status: "ready" });
+    ).resolves.toMatchObject({ feedback: CALL_FEEDBACK, status: "ready" });
 
     await expect(complete(call)).resolves.toMatchObject({
-      conversation: { result: { feedback: FEEDBACK }, status: "completed" },
+      conversation: { result: { feedback: CALL_FEEDBACK }, status: "completed" },
       status: "completed",
     });
 

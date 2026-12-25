@@ -27,14 +27,13 @@ fun RunMeter(
     index: Int,
     total: Int,
     segments: List<TaskSegment>,
-    done: Int = index,
 ) {
     val current = minOf(index + 1, total)
     val label = stringResource(R.string.practice_progress, current, total)
     RunHeader {
         if (total > 40) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Meter(done.toFloat() / total, Modifier.weight(1f), height = 4.dp, contentDescription = label)
+                Meter(index.toFloat() / total, Modifier.weight(1f), height = 4.dp, contentDescription = label)
                 Text(
                     "$current / $total",
                     modifier = Modifier.clearAndSetSemantics {},
@@ -43,20 +42,17 @@ fun RunMeter(
                 )
             }
         } else {
-            TaskSegments(segments, contentDescription = label, done = done)
+            TaskSegments(segments, contentDescription = label, done = index)
         }
     }
 }
 
 /** A run's progress over its question, on the question's edges. */
 @Composable
-fun RunHeader(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
+fun RunHeader(content: @Composable () -> Unit) {
     val alignment = if (spreadShows()) Alignment.CenterEnd else Alignment.Center
     Box(Modifier.fillMaxWidth(), contentAlignment = alignment) {
         val column = if (passageBeside()) Modifier.fillMaxWidth().padding(horizontal = pageMargin()) else Modifier.taskColumn()
-        Box(column.padding(bottom = 8.dp).then(modifier)) { content() }
+        Box(column.padding(bottom = 8.dp)) { content() }
     }
 }

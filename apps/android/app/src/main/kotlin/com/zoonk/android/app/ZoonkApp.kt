@@ -37,7 +37,6 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.PermanentDrawerSheet
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -206,7 +205,6 @@ fun ZoonkApp(
 
     val pictures = remember(session) { PrivatePictures(app.images, (session as? SessionState.SignedIn)?.session) }
 
-    // Search opens over any page, so it shares the frame's snackbars.
     val context = LocalContext.current
     // Text links with no handler of their own open through the same opener as every other link.
     val links =
@@ -243,7 +241,6 @@ fun ZoonkApp(
                     sendFeedback::open,
                     summary = summary.value.takeIf { signedIn },
                     visitor = visitor,
-                    snackbarHostState = snackbars,
                 )
             }
         }
@@ -354,10 +351,8 @@ fun AppShell(
     navigator: AppNavigator,
     entryProvider: (NavKey) -> NavEntry<NavKey>,
     onSendFeedback: () -> Unit,
-    modifier: Modifier = Modifier,
     summary: LearnerSummary? = null,
     visitor: Boolean = false,
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     FollowsActiveGoal(navigator, summary)
 
@@ -378,12 +373,11 @@ fun AppShell(
         }
 
     CompositionLocalProvider(
-        LocalSnackbarHostState provides snackbarHostState,
         LocalSnackbarAnchors provides snackbarAnchors,
         LocalNavigationSuiteType provides navigationSuiteType,
         LocalNotFoundSearch provides notFoundSearch,
     ) {
-        Surface(modifier = modifier.layoutAppFrame()) {
+        Surface(modifier = Modifier.layoutAppFrame()) {
             NavigationSuiteScaffoldLayout(
                 navigationSuite = {
                     AppNavigationSuite(navigator, navigationSuiteType, summary, visitor, onSendFeedback)
@@ -416,7 +410,7 @@ fun AppShell(
 
                     // A task's scaffold shows them over its action bar instead.
                     if (!navigator.isTaskOpen) {
-                        ShellSnackbarHost(snackbarHostState, snackbarAnchors, { contentBottom }, Modifier.align(Alignment.BottomCenter))
+                        ShellSnackbarHost(snackbarAnchors, { contentBottom }, Modifier.align(Alignment.BottomCenter))
                     }
                 }
             }

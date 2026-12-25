@@ -1,12 +1,12 @@
 "use client";
 
-import {
-  LoginSocial,
-  LoginWithApple,
-  LoginWithGoogle,
-  LoginWithMicrosoft,
-} from "@/components/login";
+import { LoginSocial, LoginWithProvider } from "@/components/login";
 import { authClient } from "@zoonk/auth/client";
+import {
+  AppleBrandIcon,
+  GoogleBrandIcon,
+  MicrosoftBrandIcon,
+} from "@zoonk/ui/components/brand-icons";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { reportFailure } from "@zoonk/utils/logger";
 import { useExtracted } from "next-intl";
@@ -37,18 +37,30 @@ export function SocialLogin({ hasMicrosoft }: { hasMicrosoft: boolean }) {
 
   return (
     <LoginSocial>
-      <LoginWithGoogle isLoading={opening === "google"} onClick={() => signIn("google")}>
+      <LoginWithProvider
+        icon={GoogleBrandIcon}
+        isLoading={opening === "google"}
+        onClick={() => signIn("google")}
+      >
         {t("Continue with Google")}
-      </LoginWithGoogle>
+      </LoginWithProvider>
 
-      <LoginWithApple isLoading={opening === "apple"} onClick={() => signIn("apple")}>
+      <LoginWithProvider
+        icon={AppleBrandIcon}
+        isLoading={opening === "apple"}
+        onClick={() => signIn("apple")}
+      >
         {t("Continue with Apple")}
-      </LoginWithApple>
+      </LoginWithProvider>
 
       {hasMicrosoft && (
-        <LoginWithMicrosoft isLoading={opening === "microsoft"} onClick={() => signIn("microsoft")}>
+        <LoginWithProvider
+          icon={MicrosoftBrandIcon}
+          isLoading={opening === "microsoft"}
+          onClick={() => signIn("microsoft")}
+        >
           {t("Continue with Microsoft")}
-        </LoginWithMicrosoft>
+        </LoginWithProvider>
       )}
     </LoginSocial>
   );

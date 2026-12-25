@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { appSources } from "./app-sources.mts";
+import { bracesAt, codeOnly } from "./request-owners.mts";
 
 /** The ways into a goal, whose bars draw their other action one way (zoonk-design's other-action.md). */
 const FOLDERS = ["Onboarding", "PlanLink", "PlacementTest", "FocusTest"];
@@ -7,13 +8,6 @@ const FOLDERS = ["Onboarding", "PlanLink", "PlacementTest", "FocusTest"];
 const LOUD = /\.buttonStyle\(\s*\.(?:outline|secondary)\s*\)/u;
 
 type Source = { file: string; text: string };
-
-/** Comments and string literals blanked, so a brace or a style inside them counts for nothing. */
-function code(text: string) {
-  return text
-    .replaceAll(/\/\/.*$/gmu, (comment) => " ".repeat(comment.length))
-    .replaceAll(/"(?:\\.|[^"\\\n])*"/gu, (literal) => `"${" ".repeat(literal.length - 2)}"`);
-}
 
 /** The text between the first `{` at or after `from` and the brace that closes it. */
 function block(text: string, from: number) {
@@ -23,21 +17,7 @@ function block(text: string, from: number) {
     return "";
   }
 
-  let depth = 0;
-
-  for (let index = open; index < text.length; index += 1) {
-    if (text[index] === "{") {
-      depth += 1;
-    } else if (text[index] === "}") {
-      depth -= 1;
-
-      if (depth === 0) {
-        return text.slice(open, index + 1);
-      }
-    }
-  }
-
-  return text.slice(open);
+  return bracesAt(text, open);
 }
 
 /** Past a call's parenthesized arguments, where its trailing closure starts. */
@@ -112,7 +92,7 @@ describe("a bar's other action on the way into a goal", () => {
     const sources = FOLDERS.flatMap((folder) =>
       appSources(`Features/${folder}/**/*.swift`).map(({ file, source }) => ({
         file,
-        text: code(source),
+        text: codeOnly(source),
       })),
     );
 

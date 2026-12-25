@@ -287,7 +287,7 @@ class StartGoalFlowTest {
         show()
         rule.runOnUiThread {
             val vm = ViewModelProvider(requireNotNull(owner))[StartGoalViewModel::class.java]
-            vm.setAttached(listOf(photo))
+            vm.composer.show(listOf(photo))
         }
         rule.waitForIdle()
 
@@ -879,21 +879,6 @@ class StartGoalFlowTest {
         assertEquals(MaterialKind.Text, held.kind)
         assertEquals(url, held.text)
         assertTrue(api.attachRequests.isEmpty())
-    }
-
-    @Test
-    fun aFileKeepsTheNameItWasPickedWith() {
-        show()
-        addFile()
-
-        assertEquals(
-            "Notes.pdf",
-            vm()
-                .composer.chips
-                .single()
-                .title,
-        )
-        rule.onNodeWithText("Notes.pdf").assertExists()
     }
 
     @Test
@@ -1501,10 +1486,3 @@ private fun twoGoals() =
         "]}",
         """,{"cutoff":null,"examDates":[],"subjectIsDiscipline":true,"draft":{"kind":"learn","language":"en","prompt":"learn statistics","title":"Learn statistics","details":{}}}]}""",
     )
-
-private fun activeGoalsLimit() =
-    buildJsonObject {
-        put("period", "total")
-        put("resource", "activeGoals")
-        put("tier", "free")
-    }

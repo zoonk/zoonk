@@ -19,15 +19,6 @@ public enum CourseCategory: String, CaseIterable, Codable, Equatable, Sendable {
   case tech
 }
 
-/// After a content reset, a course can be listed before its chapters exist, and a chapter before
-/// its lessons. Pending outlines are written when the first learner starts them.
-public enum CatalogGenerationStatus: String, Codable, Equatable, Sendable {
-  case completed
-  case failed
-  case pending
-  case running
-}
-
 public enum CourseLevel: String, CaseIterable, Codable, Equatable, Sendable {
   case overview
   case beginner
@@ -35,16 +26,10 @@ public enum CourseLevel: String, CaseIterable, Codable, Equatable, Sendable {
   case advanced
 }
 
-public struct CourseOrganization: Codable, Equatable, Identifiable, Sendable {
-  public let id: String
-  public let logoURL: URL?
-  public let name: String
+public struct CourseOrganization: Codable, Equatable, Sendable {
   public let slug: String
 
-  public init(id: String, logoURL: URL?, name: String, slug: String) {
-    self.id = id
-    self.logoURL = logoURL
-    self.name = name
+  public init(slug: String) {
     self.slug = slug
   }
 }
@@ -56,12 +41,9 @@ public struct CourseSummary: Codable, Equatable, Identifiable, Sendable {
   public let description: String?
   public let id: String
   public let imageURL: URL?
-  public let language: String
   public let languageFlag: String?
-  public let organization: CourseOrganization
   /// The line the course's page leads with; the server falls back to the description.
   public let promise: String?
-  public let slug: String
   public let subject: CourseCategory?
   public let targetLanguage: String?
   public let title: String
@@ -72,11 +54,8 @@ public struct CourseSummary: Codable, Equatable, Identifiable, Sendable {
     description: String?,
     id: String,
     imageURL: URL?,
-    language: String,
     languageFlag: String?,
-    organization: CourseOrganization,
     promise: String?,
-    slug: String,
     subject: CourseCategory?,
     targetLanguage: String?,
     title: String
@@ -86,11 +65,8 @@ public struct CourseSummary: Codable, Equatable, Identifiable, Sendable {
     self.description = description
     self.id = id
     self.imageURL = imageURL
-    self.language = language
     self.languageFlag = languageFlag
-    self.organization = organization
     self.promise = promise
-    self.slug = slug
     self.subject = subject
     self.targetLanguage = targetLanguage
     self.title = title
@@ -124,7 +100,6 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
   public var isExam = false
   /// Set when it teaches to play an instrument, or to sing.
   public var instrument: CourseInstrument? = nil
-  public let generationStatus: CatalogGenerationStatus
   public let id: String
   public let imageURL: URL?
   /// The page's copy; nil until the course's details are written.
@@ -157,7 +132,6 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     examplePlan: CoursePlanExample?,
     isExam: Bool = false,
     instrument: CourseInstrument? = nil,
-    generationStatus: CatalogGenerationStatus,
     id: String,
     imageURL: URL?,
     landingPage: CourseLandingPage?,
@@ -182,7 +156,6 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     self.examplePlan = examplePlan
     self.isExam = isExam
     self.instrument = instrument
-    self.generationStatus = generationStatus
     self.id = id
     self.imageURL = imageURL
     self.landingPage = landingPage
@@ -241,10 +214,7 @@ public struct CourseLandingPage: Codable, Equatable, Sendable {
 public struct CourseChapter: Codable, Equatable, Identifiable, Sendable {
   public let courseID: String
   public let description: String
-  public let generationStatus: CatalogGenerationStatus
   public let id: String
-  public let language: String
-  public let lessonCount: Int?
   /// The chapter's lessons as its course's outline lists them; empty when read on its own.
   public let lessons: [CourseOutlineLesson]
   public let level: CourseLevel
@@ -258,10 +228,7 @@ public struct CourseChapter: Codable, Equatable, Identifiable, Sendable {
   public init(
     courseID: String,
     description: String,
-    generationStatus: CatalogGenerationStatus,
     id: String,
-    language: String,
-    lessonCount: Int?,
     lessons: [CourseOutlineLesson],
     level: CourseLevel,
     objectives: [String],
@@ -272,10 +239,7 @@ public struct CourseChapter: Codable, Equatable, Identifiable, Sendable {
   ) {
     self.courseID = courseID
     self.description = description
-    self.generationStatus = generationStatus
     self.id = id
-    self.language = language
-    self.lessonCount = lessonCount
     self.lessons = lessons
     self.level = level
     self.objectives = objectives
@@ -296,47 +260,26 @@ public struct CourseOutlineLesson: Codable, Equatable, Identifiable, Sendable {
   }
 }
 
-/// Lessons can be shared by several chapters, so `chapterID`, `courseID` and `position` describe the
-/// listing, not the lesson's only parent.
+/// Lessons can be shared by several chapters: `position` is the lesson's place in the one listed.
 public struct CourseLesson: Codable, Equatable, Identifiable, Sendable {
-  public let chapterID: String
-  public let courseID: String
-  public let description: String?
   public let estimatedMinutes: Int
-  public let generationStatus: CatalogGenerationStatus
   public let id: String
-  public let language: String
   public let position: Int
   public let slug: String
   public let title: String?
 
   public init(
-    chapterID: String,
-    courseID: String,
-    description: String?,
     estimatedMinutes: Int,
-    generationStatus: CatalogGenerationStatus,
     id: String,
-    language: String,
     position: Int,
     slug: String,
     title: String?
   ) {
-    self.chapterID = chapterID
-    self.courseID = courseID
-    self.description = description
     self.estimatedMinutes = estimatedMinutes
-    self.generationStatus = generationStatus
     self.id = id
-    self.language = language
     self.position = position
     self.slug = slug
     self.title = title
-  }
-
-  /// An unwritten lesson is written when someone opens it.
-  public var isWritten: Bool {
-    generationStatus == .completed
   }
 }
 
@@ -450,11 +393,9 @@ public struct CatalogLesson: Decodable, Equatable, Sendable {
 
 public struct CourseCategoryCounts: Equatable, Sendable {
   public let counts: [CourseCategory: Int]
-  public let total: Int
 
-  public init(counts: [CourseCategory: Int], total: Int) {
+  public init(counts: [CourseCategory: Int]) {
     self.counts = counts
-    self.total = total
   }
 }
 
@@ -499,48 +440,32 @@ public struct CatalogCourseSearchResult: Codable, Equatable, Identifiable, Senda
   public let description: String?
   public let id: String
   public let imageURL: URL?
-  public let language: String
-  public let organizationSlug: String
-  public let slug: String
   public let title: String
 
   public init(
-    description: String?, id: String, imageURL: URL?, language: String,
-    organizationSlug: String, slug: String, title: String
+    description: String?, id: String, imageURL: URL?, title: String
   ) {
     self.description = description
     self.id = id
     self.imageURL = imageURL
-    self.language = language
-    self.organizationSlug = organizationSlug
-    self.slug = slug
     self.title = title
   }
 }
 
 public struct CatalogChapterSearchResult: Codable, Equatable, Identifiable, Sendable {
   public let courseID: String
-  public let courseSlug: String
   public let courseTitle: String
   public let description: String
   public let id: String
-  public let language: String
-  public let organizationSlug: String
-  public let slug: String
   public let title: String
 
   public init(
-    courseID: String, courseSlug: String, courseTitle: String, description: String, id: String,
-    language: String, organizationSlug: String, slug: String, title: String
+    courseID: String, courseTitle: String, description: String, id: String, title: String
   ) {
     self.courseID = courseID
-    self.courseSlug = courseSlug
     self.courseTitle = courseTitle
     self.description = description
     self.id = id
-    self.language = language
-    self.organizationSlug = organizationSlug
-    self.slug = slug
     self.title = title
   }
 }
@@ -563,18 +488,15 @@ public struct CourseCatalogQuery: Equatable, Sendable {
   public let category: CourseCategory?
   public let cursor: String?
   public let language: String
-  public let limit: Int?
 
   public init(
     category: CourseCategory? = nil,
     cursor: String? = nil,
-    language: String,
-    limit: Int? = nil
+    language: String
   ) {
     self.category = category
     self.cursor = cursor
     self.language = language
-    self.limit = limit
   }
 }
 

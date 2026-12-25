@@ -1,12 +1,11 @@
 import "server-only";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type ServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import { getVerbForm } from "../_utils/verb-form";
 import { toSkillNameKey } from "./_utils/skill-name-keys";
 import systemPrompt from "./member-coverage.prompt.md";
@@ -155,21 +154,18 @@ ${formatUntrustedInput({ GOAL: params.goal })}
 export async function checkMemberCoverage(params: MemberCoverageParams) {
   const { analytics, model = defaultModel, serviceTier, useFallback = true } = params;
   const userPrompt = buildUserPrompt(params);
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    schema,
+    serviceTier,
     systemPrompt,
     task: "member-coverage",
+    useFallback,
+    userPrompt,
   });
 
   const data = normalizeMemberCoverage({ output: result.output, skills: params.skills });

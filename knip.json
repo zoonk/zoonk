@@ -4,12 +4,13 @@
   "ignoreIssues": {
     "**/.next/**/types/routes.d.ts": ["types"],
     "packages/ai/src/**/_test-utils/**": ["exports"],
+    "packages/core/src/exams/mocks/_test-utils/cgu-written.ts": ["exports"],
     "packages/core/src/schools/_test-utils/**": ["exports", "types"],
     "packages/db/src/test-{database,environment}.ts": ["exports"]
   },
   "ignoreWorkspaces": ["packages/e2e!", "packages/testing!"],
   "ignoreBinaries": ["make", "oxfmt!", "psql", "turbo!", "vm_stat"],
-  "ignoreDependencies": ["next", "tsx"],
+  "ignoreDependencies": ["next"],
   "includeEntryExports": true,
   "tags": ["-lintignore"],
   "workspaces": {
@@ -86,6 +87,7 @@
       "entry": [".eloqnt/config.ts"],
       "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts"]
     },
+    "packages/e2e": { "entry": ["src/pronunciation-grader.ts"] },
     "packages/i18n": {
       "entry": [
         ".eloqnt/config.ts",

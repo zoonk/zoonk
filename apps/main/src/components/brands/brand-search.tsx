@@ -27,7 +27,6 @@ export function BrandSearch({ children }: { children: ReactNode }) {
   return <SearchContext value={{ query, setQuery }}>{children}</SearchContext>;
 }
 
-/** "I use" and a thing or a brand. Each letter filters the list, and the press goes down to it. */
 export function BrandSearchBox() {
   const t = useExtracted();
   const { query, setQuery } = use(SearchContext);

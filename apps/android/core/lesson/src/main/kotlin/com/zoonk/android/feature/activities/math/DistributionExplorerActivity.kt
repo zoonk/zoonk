@@ -276,31 +276,18 @@ private fun DistributionPlot(
             }
 
         Canvas(Modifier.matchParentSize().clearAndSetSemantics {}) {
-            // The shading starts and ends on the handles, not on the nearest drawn point inside them.
-            val inside =
-                listOf(from to densityAt(distribution, from)) +
-                    curve.filter { it.first > from && it.first < to } +
-                    (to to densityAt(distribution, to))
-            if (inside.isNotEmpty()) {
-                val shaded =
-                    Path().apply {
-                        inside.forEachIndexed { index, point ->
-                            at(point).let {
-                                if (index ==
-                                    0
-                                ) {
-                                    moveTo(it.x, it.y)
-                                } else {
-                                    lineTo(it.x, it.y)
-                                }
-                            }
-                        }
-                        lineTo(x.toPixel(inside.last().first), axis)
-                        lineTo(x.toPixel(inside.first().first), axis)
-                        close()
-                    }
-                drawPath(shaded, soft)
+            val trace = { points: List<Pair<Double, Double>> ->
+                Path().apply {
+                    points.map(at).forEachIndexed { index, spot -> if (index == 0) moveTo(spot.x, spot.y) else lineTo(spot.x, spot.y) }
+                }
             }
+            val shaded =
+                trace(densityCurve(distribution, from..to)).apply {
+                    lineTo(x.toPixel(to), axis)
+                    lineTo(x.toPixel(from), axis)
+                    close()
+                }
+            drawPath(shaded, soft)
             if (distribution is NormalValue) {
                 val mean = x.toPixel(distribution.value.mean)
                 val dash = MEAN_DASH.toPx()
@@ -311,23 +298,7 @@ private fun DistributionPlot(
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
                 )
             }
-            drawPath(
-                Path().apply {
-                    curve.forEachIndexed { index, point ->
-                        at(point).let {
-                            if (index ==
-                                0
-                            ) {
-                                moveTo(it.x, it.y)
-                            } else {
-                                lineTo(it.x, it.y)
-                            }
-                        }
-                    }
-                },
-                accent,
-                style = Stroke(CURVE_WIDTH.toPx()),
-            )
+            drawPath(trace(curve), accent, style = Stroke(CURVE_WIDTH.toPx()))
             drawLine(axisColor, Offset(x.range.first, axis), Offset(x.range.second, axis), AXIS_WIDTH.toPx())
             listOf(from to pillCenter, to to upperCenter).forEach { (value, center) ->
                 val edge = x.toPixel(value)
@@ -431,7 +402,6 @@ private val PILL_GAP = 6.dp
 private val TARGET_RISE = 4.dp
 private val TICK_GAP = 4.dp
 private val PILL_PADDING = 10.dp
-private val HALO = 4.dp
 private val MEAN_DASH = 3.dp
 private val TARGET_DASH = 4.dp
 private val CURVE_WIDTH = 2.dp

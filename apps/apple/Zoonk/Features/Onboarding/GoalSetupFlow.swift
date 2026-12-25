@@ -97,7 +97,6 @@ final class GoalSetupFlow {
     sendNext()
   }
 
-  /// A touch began on setup's screen.
   func touched(
     at beganAt: ContinuousClock.Instant = .now, receivedAt: ContinuousClock.Instant? = nil
   ) {

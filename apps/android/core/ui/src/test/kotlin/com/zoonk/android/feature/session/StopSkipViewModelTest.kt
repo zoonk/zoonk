@@ -30,7 +30,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.io.File
-import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class StopSkipViewModelTest {

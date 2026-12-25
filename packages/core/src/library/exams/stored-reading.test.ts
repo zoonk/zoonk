@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type BlueprintContent, examStructureSchema } from "./blueprint-contract";
 import { type ExamIdentity } from "./exam-identity";
 import { previewExamBlueprintChanges, saveExamBlueprint } from "./save-exam-blueprint";
 
-const PROVENANCE = {
+const PROVENANCE = generatedProvenance({
   generatedAt: new Date("2026-11-24T12:00:00.000Z"),
-  model: "test/model",
-  promptVersion: "test-v1",
   runId: "run-1",
-};
+});
 
 const ESSAY_PASSAGE = "zawierające – odpowiednio – test oraz wypracowanie";
 
@@ -25,32 +25,38 @@ function identity(): ExamIdentity {
   };
 }
 
-function stored({ sourceHash, sourceId }: { sourceHash: string; sourceId: string }) {
+function stored({
+  annexHashes = {},
+  sourceHash,
+  sourceId,
+}: {
+  annexHashes?: Record<string, string>;
+  sourceHash: string;
+  sourceId: string;
+}) {
   const citation = { passage: ESSAY_PASSAGE, sourceId };
 
   return {
     edition: {
-      annexHashes: {},
+      annexHashes,
       check: null,
       citations: [],
       dates: [{ citation, date: "2027-05-04", kind: "exam", label: "Pisemna", startTime: null }],
       noticeUrl: "https://example.org/notice.pdf",
       questionCount: null,
       sourceHash,
-      sourceIds: [sourceId],
+      sourceIds: [sourceId, ...Object.keys(annexHashes)],
       timeZone: "Europe/Warsaw",
       year: 2027,
     },
-    structure: {
+    structure: blueprintStructure({
       formats: [
         { citation, description: "Test historycznoliteracki", kind: "other", options: null },
         { citation, description: "Wypracowanie", kind: "essay", options: null },
         { citation, description: "Ustna", kind: "oral", options: null },
       ],
       mock: {
-        adaptive: false,
         citations: [citation],
-        order: null,
         scoring: { description: "Punkty", method: "raw" },
         sections: [
           { day: null, kind: "objective", minutes: 60, name: "Test", questions: 38 },
@@ -69,11 +75,10 @@ function stored({ sourceHash, sourceId }: { sourceHash: string; sourceId: string
         timeLimitMinutes: 110,
         totalQuestions: 38,
       },
-      rules: [],
       subjects: [
         { citation, name: "Język polski", questions: null, topics: ["Lektury"], weight: null },
       ],
-    },
+    }),
     topicFrequency: [],
   } satisfies BlueprintContent;
 }
@@ -179,18 +184,12 @@ describe("a reading saved over a stored one", () => {
       sourceFixture({ language: "pl" }),
     ]);
 
-    const reading = (annexHash: string) => {
-      const content = stored({ sourceHash: notice.contentHash, sourceId: notice.id });
-
-      return {
-        ...content,
-        edition: {
-          ...content.edition,
-          annexHashes: { [annex.id]: annexHash },
-          sourceIds: [notice.id, annex.id],
-        },
-      };
-    };
+    const reading = (annexHash: string) =>
+      stored({
+        annexHashes: { [annex.id]: annexHash },
+        sourceHash: notice.contentHash,
+        sourceId: notice.id,
+      });
 
     const [same, changed] = await Promise.all([
       saveTwice({
@@ -219,18 +218,12 @@ describe("a reading saved over a stored one", () => {
       sourceFixture({ language: "pl" }),
     ]);
 
-    const reading = (annexHash: string) => {
-      const content = stored({ sourceHash: notice.contentHash, sourceId: notice.id });
-
-      return {
-        ...content,
-        edition: {
-          ...content.edition,
-          annexHashes: { [annex.id]: annexHash },
-          sourceIds: [notice.id, annex.id],
-        },
-      };
-    };
+    const reading = (annexHash: string) =>
+      stored({
+        annexHashes: { [annex.id]: annexHash },
+        sourceHash: notice.contentHash,
+        sourceId: notice.id,
+      });
 
     const examIdentity = identity();
     const changed = reading("changed-annex");

@@ -28,8 +28,7 @@ export type RedeemLiveCallSdpResult =
         | "plusRequired"
         | "connectionExpired"
         | "connectionUsed"
-        | "previousConnectionClosing"
-        | "retryable";
+        | "previousConnectionClosing";
     }
   /** `error` carries the failure it holds, for the route to report. */
   | { error: Error; status: "retryable" };

@@ -18,7 +18,7 @@ export async function optimizeImage({
   maxEdge?: number;
   quality?: number;
 }): Promise<SafeReturn<Buffer>> {
-  const { data, error } = await safeAsync(() => {
+  return safeAsync(() => {
     const pipeline = sharp(image, { limitInputPixels });
 
     if (maxEdge !== undefined) {
@@ -44,10 +44,4 @@ export async function optimizeImage({
         return pipeline.webp({ quality }).toBuffer();
     }
   });
-
-  if (error) {
-    return { data: null, error };
-  }
-
-  return { data, error: null };
 }

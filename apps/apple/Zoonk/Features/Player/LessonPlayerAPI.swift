@@ -231,7 +231,7 @@ struct LessonPlayerAPI: Sendable {
       }
 
       let block = completion.studyBlock.flatMap {
-        try? StudyJSON.recode($0, as: BlockMoment.self)
+        try? PracticeJSON.recode($0, as: BlockMoment.self)
       }
 
       var day = block?.day ?? DayResult(completion)
@@ -242,9 +242,6 @@ struct LessonPlayerAPI: Sendable {
       return .completed(
         LessonCompletionSummary(
           brainPower: block?.brainPower ?? completion.brainPower,
-          totalBrainPower: completion.totalBrainPower,
-          correctCount: completion.correctCount, incorrectCount: completion.incorrectCount,
-          energyDelta: completion.energyDelta,
           isFirstCompletion: completion.isFirstCompletion,
           day: day, block: block,
           finishedChapter: completion.finishedChapter?.value1,
@@ -510,7 +507,7 @@ struct LessonPlayerAPI: Sendable {
       let limit = (details?["limit"] ?? nil) as? [String: (any Sendable)?]
       let tierName = (limit?["tier"] ?? nil) as? String
       let periodName = (limit?["period"] ?? nil) as? String
-      let tier: LessonRunRefusal.Tier =
+      let tier: LearnerTier =
         switch tierName ?? (status == 403 ? "guest" : status == 402 ? "free" : "plus") {
         case "guest": .guest
         case "free": .free

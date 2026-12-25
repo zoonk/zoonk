@@ -14,6 +14,7 @@ import {
   movedLine,
   shiftAxis,
 } from "./line-crossing-model";
+import { shiftOffset } from "./line-crossing-shift";
 
 const supply = { intercept: 1, slope: 0.5 };
 const demand = { intercept: 10, slope: -1 };
@@ -168,10 +169,7 @@ function problemsIn({ fields, name }: { fields: Fields; name: string }): string[
     return [`${name} has no two lines`];
   }
 
-  const real = moveLine(
-    fields.shift.line,
-    direction === "right" || direction === "up" ? amount : -amount,
-  );
+  const real = moveLine(fields.shift.line, shiftOffset(fields.shift));
 
   const { domain, slides } = chartSlides({ amount, axis, lines: [first, second], real });
   const crossing = crossingPoint(first, second);

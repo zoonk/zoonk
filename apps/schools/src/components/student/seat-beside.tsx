@@ -57,8 +57,6 @@ export function SeatBeside({
           shown={beside?.name.short ?? t("Choose")}
         />
       }
-    >
-      {null}
-    </ChoicePicker>
+    />
   );
 }

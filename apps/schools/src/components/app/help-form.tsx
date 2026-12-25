@@ -42,7 +42,6 @@ export function HelpForm({
         defaultMessage={draft}
         key={draft}
         onSent={helpDraft.drop}
-        topics
       >
         <AccountRows accountUrl={accountUrl} />
       </FeedbackForm>

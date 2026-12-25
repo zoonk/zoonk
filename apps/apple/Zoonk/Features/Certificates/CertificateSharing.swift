@@ -60,7 +60,6 @@ extension Certificate {
     return fitting
   }
 
-  /// The suggested text, then the link, as one message.
   var shareMessage: String {
     "\(facts.suggestedText) \(url.absoluteString)"
   }

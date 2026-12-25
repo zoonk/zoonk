@@ -1,14 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure, subject } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listMockOptions } from "./mock-options";
 import { getMockSizeSource } from "./mock-size-source";
 import { toMockStructure } from "./mock-structure";
-
-const CITATION = { passage: "From the notice.", sourceId: "notice" };
-
-function subject(name: string, questions: number | null) {
-  return { citation: CITATION, name, questions, shortName: null, topics: [], weight: null };
-}
 
 const MOCK = {
   adaptive: false,
@@ -22,12 +17,13 @@ const MOCK = {
   totalQuestions: 80,
 };
 
-const STATED: ExamStructure = {
-  formats: [],
+const STATED: ExamStructure = blueprintStructure({
   mock: MOCK,
-  rules: [],
-  subjects: [subject("Direito Civil", 40), subject("Direito Penal", 40)],
-};
+  subjects: [
+    subject("Direito Civil", { questions: 40 }),
+    subject("Direito Penal", { questions: 40 }),
+  ],
+});
 
 const PAST = {
   checkedAt: "2026-10-01T00:00:00.000Z",
@@ -70,7 +66,7 @@ describe(getMockSizeSource, () => {
     const structure = {
       ...STATED,
       pastQuestions: PAST,
-      subjects: [subject("Direito Civil", null), subject("Direito Penal", null)],
+      subjects: [subject("Direito Civil"), subject("Direito Penal")],
     };
 
     expect(
@@ -97,7 +93,7 @@ describe(toMockStructure, () => {
       ...STATED,
       mock: null,
       pastQuestions: PAST,
-      subjects: [subject("Direito Civil", null), subject("Direito Penal", null)],
+      subjects: [subject("Direito Civil"), subject("Direito Penal")],
     };
 
     const structure = toMockStructure({ noticeQuestions: null, ownerId: null, structure: cold });
@@ -107,7 +103,7 @@ describe(toMockStructure, () => {
   });
 
   it("sits a class test as long as its material says, and a short test only when it says nothing", () => {
-    const material = { ...STATED, mock: null, subjects: [subject("Biologia", null)] };
+    const material = { ...STATED, mock: null, subjects: [subject("Biologia")] };
 
     const stated = toMockStructure({
       noticeQuestions: 20,
@@ -148,7 +144,7 @@ describe(toMockStructure, () => {
         timeLimitMinutes: null,
         totalQuestions: 600,
       },
-      subjects: [subject("Medicine", 300), subject("Surgery", 300)],
+      subjects: [subject("Medicine", { questions: 300 }), subject("Surgery", { questions: 300 })],
     };
 
     expect(listSizes({ structure })).toStrictEqual([
@@ -167,7 +163,10 @@ describe(toMockStructure, () => {
         sections: MOCK.sections.map((section) => ({ ...section, questions: 50_000 })),
         totalQuestions: 50_000,
       },
-      subjects: [subject("Direito Civil", 25_000), subject("Direito Penal", 25_000)],
+      subjects: [
+        subject("Direito Civil", { questions: 25_000 }),
+        subject("Direito Penal", { questions: 25_000 }),
+      ],
     };
 
     const sized = toMockStructure({ noticeQuestions: 50_000, ownerId: null, structure });
@@ -187,7 +186,10 @@ describe(toMockStructure, () => {
   it("never sits one subject longer than a real sitting, even when the day's count is real", () => {
     const structure: ExamStructure = {
       ...STATED,
-      subjects: [subject("Direito Civil", 40), subject("Direito Penal", 40_000)],
+      subjects: [
+        subject("Direito Civil", { questions: 40 }),
+        subject("Direito Penal", { questions: 40_000 }),
+      ],
     };
 
     expect(listSizes({ structure }).map((option) => option.questions)).toStrictEqual([45, 20, 20]);
@@ -208,7 +210,7 @@ describe(toMockStructure, () => {
         timeLimitMinutes: null,
         totalQuestions: null,
       },
-      subjects: [subject("Direito Civil", null), subject("Direito Penal", null)],
+      subjects: [subject("Direito Civil"), subject("Direito Penal")],
     };
 
     expect(listSizes({ structure })).toStrictEqual([

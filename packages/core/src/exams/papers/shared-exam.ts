@@ -10,7 +10,7 @@ import {
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
 import { parsePlanGraph } from "../../plans/path/plan-state";
-import { findAreaSubject } from "../mocks/mock-options";
+import { findAreaSubject } from "../_utils/match-areas";
 import { toMockStructure } from "../mocks/mock-structure";
 
 export type SharedExam = {

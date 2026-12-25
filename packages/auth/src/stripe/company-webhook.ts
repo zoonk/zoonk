@@ -30,9 +30,9 @@ async function readEvent({ request, secret }: { request: Request; secret: string
 }
 
 /**
- * Takes a company's and a school's events before Better Auth sees them: it would save their subscription
- * as a learner's Plus. An event it can't read goes on to Better Auth, which refuses it. A failure
- * fails the webhook, so Stripe delivers the event again.
+ * Takes a company's and a school's events before Better Auth sees them: it would write their new
+ * subscription over the row of their old one. An event it can't read goes on to Better Auth, which
+ * refuses it. A failure fails the webhook, so Stripe delivers the event again.
  */
 export function companyWebhook(secret: string) {
   return {

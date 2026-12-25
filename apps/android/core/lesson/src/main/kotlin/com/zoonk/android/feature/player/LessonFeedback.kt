@@ -397,8 +397,7 @@ fun resultNext(
 /**
  * The lesson's verdict for the bottom bar's band (main's `LessonVerdict`): the small label, the right answer on a miss as its
  * heaviest line, one reason, and the row that opens Explain ([onExplain]) when Explain says more, which takes focus back when
- * Explain closes ([explainFocus]). With [whole], what Explain holds follows it on the same card, so it keeps only its line and
- * what Explain doesn't say. A wrong spoken take that can still be disputed ([dispute]) ends the label's line with "I said it
+ * Explain closes ([explainFocus]). A wrong spoken take that can still be disputed ([dispute]) ends the label's line with "I said it
  * right"; once disputed, the bar is "Not counted" and its ask for the recording.
  */
 @Composable
@@ -409,7 +408,6 @@ fun LessonVerdict(
     language: String,
     onExplain: (() -> Unit)?,
     explainFocus: FocusRequester? = null,
-    whole: Boolean = false,
     listenAgain: Boolean = false,
     visibleAnswer: String? = null,
     dispute: TakeDispute? = null,
@@ -424,10 +422,10 @@ fun LessonVerdict(
     }
     val comesBack = if (next?.willReturn == true && !shown.fixing) stringResource(R.string.player_comes_back_at_end) else null
     if (shown.isSolution) {
-        SolutionVerdict(shown, comesBack, language, onExplain, explainFocus, whole)
+        SolutionVerdict(shown, comesBack, language, onExplain, explainFocus)
         return
     }
-    val answer = if (whole) null else shown.barAnswer()
+    val answer = shown.barAnswer()
     val unchecked =
         when {
             result.checked || result.answerText == null || result.waitsForTeacher -> null
@@ -435,8 +433,8 @@ fun LessonVerdict(
             result.correctAnswer == null -> stringResource(R.string.player_unchecked_updated)
             else -> stringResource(R.string.player_unchecked_already_checked)
         }
-    val feedback = if (whole) null else shown.barReason(language)
-    val reason = feedback?.reason
+    val feedback = shown.barReason(language)
+    val reason = feedback.reason
     val revealed = shown.step.kind == StepKind.Hook && answer is BarAnswer.Text && reason?.reveals(answer.text) == true
     val count = shown.verdictCount()
     val save = next?.save.takeUnless { shown.fixing }
@@ -507,9 +505,8 @@ private fun SolutionVerdict(
     language: String,
     onExplain: (() -> Unit)?,
     explainFocus: FocusRequester?,
-    whole: Boolean,
 ) {
-    val reason = verdictReason(shown.result.feedback.takeUnless { whole }, language).reason
+    val reason = verdictReason(shown.result.feedback, language).reason
     VerdictBar(FeedbackTone.Neutral) {
         // TalkBack hears that the screen comes back where the bar has no word to carry it.
         reason?.let {

@@ -109,12 +109,6 @@ enum HelpLimit: Hashable, Sendable {
   }
 }
 
-enum LearnerTier: String, Decodable, Equatable, Sendable {
-  case free
-  case guest
-  case plus
-}
-
 extension LessonRunRefusal {
   /// The refusal as the limit every limit notice reads; a lesson that failed or is gone has none.
   var limit: HelpLimit? {
@@ -122,21 +116,11 @@ extension LessonRunRefusal {
     case .slowDown(let until):
       .slowDown(until: until)
     case .limitReached(let tier, .last30Days(let availableAt, _)):
-      .usedUp(tier: tier.learnerTier, availableAt: availableAt)
+      .usedUp(tier: tier, availableAt: availableAt)
     case .limitReached(let tier, let period):
-      .limitReached(period: period.helpPeriod, tier: tier.learnerTier)
+      .limitReached(period: period.helpPeriod, tier: tier)
     case .failed, .notFound:
       nil
-    }
-  }
-}
-
-extension LessonRunRefusal.Tier {
-  fileprivate var learnerTier: LearnerTier {
-    switch self {
-    case .guest: .guest
-    case .free: .free
-    case .plus: .plus
     }
   }
 }

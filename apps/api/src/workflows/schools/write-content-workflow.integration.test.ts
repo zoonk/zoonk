@@ -18,6 +18,7 @@ import { db, eq, matching, tables } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { makeCurriculum } from "../../../../../packages/core/src/schools/_test-utils/followed-items";
@@ -27,7 +28,6 @@ import {
   readWritingSamples,
   toWrittenTask,
 } from "../../../../../packages/core/src/schools/seed/writing-samples";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { wakeUntilEnded } from "../_test-utils/wake-until-ended";
 import { writeContentWorkflow } from "./write-content-workflow";
 

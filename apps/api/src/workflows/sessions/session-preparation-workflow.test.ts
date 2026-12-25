@@ -2,7 +2,12 @@ import { generateExampleLines } from "@zoonk/ai/tasks/variants/example-lines";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { markPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -13,6 +18,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
@@ -134,17 +140,10 @@ describe("session preparation records admission for its children", () => {
           .update(tables.plans)
           .set({
             graph: {
-              skills: [
-                {
-                  area: null,
-                  courseIds: [course.id],
-                  lessons: 2,
-                  name: skill.name,
-                  round: 0,
-                  skillId: skill.id,
-                  weight: null,
-                },
-              ],
+              skills: plannedSkills([{ ...skill, lessons: 2 }]).map((entry) => ({
+                ...entry,
+                courseIds: [course.id],
+              })),
             },
           })
           .where(eq(tables.plans.id, plan.id))
@@ -327,22 +326,9 @@ describe("session preparation records admission for its children", () => {
       memoryFactFixture({ category: "routine", statement: "Cooks dinner", userId: user.id }),
     ]);
 
-    vi.mocked(generateExampleLines).mockResolvedValueOnce({
-      data: { lines: ["While the pasta water boils, you keep chopping."] },
-      provenance: {
-        generatedAt: new Date().toISOString(),
-        latencyMs: 1,
-        model: "openai/gpt-6.1-terra",
-        promptVersion: "test",
-        provider: "test",
-        requestedModel: "openai/gpt-6.1-terra",
-        runId: "run",
-        usage: {},
-      },
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(generateExampleLines).mockResolvedValueOnce(
+      taskResult({ lines: ["While the pasta water boils, you keep chopping."] }),
+    );
 
     await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
 
@@ -359,7 +345,6 @@ describe("session preparation records admission for its children", () => {
 
   it("publishes one parent manifest for the selected children without a planner entry", async () => {
     const { goal, item, lesson, plan, user } = await sessionWithLesson();
-    vi.mocked(buildPath).mockClear();
 
     const result = await sessionPreparationWorkflow({
       goalId: goal.id,

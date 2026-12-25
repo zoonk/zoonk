@@ -3,16 +3,8 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { settle } from "../_shared/workflow-report";
 import { preparePartSet } from "../listening/steps/listening-sets-steps";
 import { voiceListeningRecording } from "../listening/voice-listening-recording";
-import { type PlacementItemsWritten } from "./placement-items";
 import { prepareSkillExamFormatItems } from "./steps/exam-format-items-step";
 import { loadMockWritingSkillsStep } from "./steps/mock-question-steps";
-
-function countItemWrites(results: readonly PromiseSettledResult<number>[]): PlacementItemsWritten {
-  return {
-    failed: results.filter((result) => result.status === "rejected").length,
-    written: results.filter((result) => result.status === "fulfilled" && result.value > 0).length,
-  };
-}
 
 type WriteContext = {
   analytics?: ContentAnalytics;
@@ -90,9 +82,10 @@ async function writeSkillBatches({
 
 /* oxlint-enable no-await-in-loop */
 
+/** Whether any question was written. */
 export async function writeMockQuestions(
   input: MockQuestionWrites & WriteContext,
-): Promise<PlacementItemsWritten> {
+): Promise<boolean> {
   const skills = new Set(input.writes.flatMap((write) => write.skillIds));
 
   const results = await settle(
@@ -100,7 +93,7 @@ export async function writeMockQuestions(
     [...skills].map((skillId) => writeSkillBatches({ ...input, skillId })),
   );
 
-  return countItemWrites(results);
+  return results.some((result) => result.status === "fulfilled" && result.value > 0);
 }
 
 export async function prepareMockRecordings({

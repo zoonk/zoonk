@@ -44,7 +44,7 @@ async function readAppleCatalog(catalog: string) {
 }
 
 async function readAndroidCatalog(catalog: string) {
-  const content = await readFile(androidEnglishPath({ catalog }), "utf8");
+  const content = await readFile(androidEnglishPath(catalog), "utf8");
 
   return toCatalog({
     content,

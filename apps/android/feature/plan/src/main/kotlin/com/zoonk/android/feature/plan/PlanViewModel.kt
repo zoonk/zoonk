@@ -59,7 +59,6 @@ enum class PlanPart {
     Steering,
     FullCourse,
     Focus,
-    Suggestion,
 }
 
 /** [Started] stays: the new goal becomes the active one, which the Plan then shows. */
@@ -70,7 +69,6 @@ data class RenameDialog(
     val failed: Boolean = false,
 )
 
-/** The editor's latest applied change, which it shows with Undo. */
 data class EditorChange(
     val change: PlanChange,
     val undone: Boolean = change.status == PlanChange.Status.UNDONE,
@@ -85,7 +83,7 @@ data class EditorChange(
 class PlanViewModel(
     private val store: PlanStore,
     private val goalId: UUID,
-    private val navigation: PlanNavigationModel? = null,
+    private val navigation: PlanNavigationModel,
     private val scripts: ReadingScriptStore? = null,
 ) : ViewModel() {
     private val saving = MutableStateFlow(false)
@@ -95,7 +93,6 @@ class PlanViewModel(
     private val editorChangeIds = MutableStateFlow(emptySet<UUID>())
     private val sheetAnswersState = MutableStateFlow(emptyMap<UUID, PathChangeResult?>())
     private val sheetRefusalsState = MutableStateFlow(emptySet<UUID>())
-    private val previewState = MutableStateFlow<PlanPreviewState>(PlanPreviewState.Idle)
     private val renameDialog = MutableStateFlow<RenameDialog?>(null)
 
     /** Counts the editor's openings, so a change saved in one doesn't show its answer in the next. */
@@ -111,19 +108,14 @@ class PlanViewModel(
     /** Why the bar's Resume didn't save on this visit, said over the bar until the next try. */
     val resumeFailure: ResumeFailure? get() = resumeFailed.value
 
-    /** What a write did that the screen acts on, while the visit that made it lasts. */
-    val event get() = checkNotNull(navigation).event
-
     /** What the editor's and the slot's saves and searches lead to, while the visit that asked lasts. */
     internal val outcomes = PlanOutcomes(visit)
 
-    /** Parts whose change is saving, which take no other tap meanwhile. */
     val pending: StateFlow<Set<PlanPart>> = savingParts.asStateFlow()
 
     /** What each saving part asked for, shown over the plan meanwhile: a tap shows at once and survives turning the device. */
     val asked: StateFlow<Map<PlanPart, List<PlanOp>>> = askedOperations.asStateFlow()
 
-    /** The editor's parts whose change didn't save, while the editor opening that asked lasts. */
     val failed: Set<PlanPart> get() = outcomes.failedParts.value.orEmpty()
 
     /** Every change made here, so a sheet or the slot keeps its own, with its Undo, after a newer one or the editor reopening. */
@@ -145,9 +137,6 @@ class PlanViewModel(
 
     /** The suggestion slot's state, kept here so a save's answer, with its Undo, survives turning the device. */
     internal val slotState = SlotState(visit = visit)
-
-    /** Read it with [of]: it's the operations and plan it was asked of. */
-    val preview: StateFlow<PlanPreviewState> = previewState.asStateFlow()
 
     private var nextLevelStart by mutableStateOf(NextLevelStart.Idle)
 
@@ -180,7 +169,6 @@ class PlanViewModel(
 
     fun setStatus(status: LearnerSummaryGoal.Status) {
         if (saving.value) return
-        val navigation = checkNotNull(navigation)
         saving.value = true
         val resuming = status == LearnerSummaryGoal.Status.ACTIVE
         if (resuming) resumeFailed.clear()
@@ -400,13 +388,11 @@ class PlanViewModel(
         }
     }
 
-    /** The skipped rows on their way back to the path, which take no other tap meanwhile. */
     var addingBack by mutableStateOf(emptySet<String>())
         private set
 
     private val addBackFailed = visit.outcome<String>()
 
-    /** The skipped row whose Add back didn't save on this visit. */
     val addBackFailure: String? get() = addBackFailed.value
 
     /** Main's `addBack`: exactly that row back to its place on the path; it stays busy until the plan shows it gone. */
@@ -467,22 +453,10 @@ class PlanViewModel(
                 sheetAnswersState.update { it + (asker.opening to result) }
             }
 
-            is PlanAsker.Suggestion -> {
-                if (result == null) slotState.failed = asker.item.key
-                applied?.let { showInSlot(asker.item, it.change?.asPlanChange()) }
-            }
-
             is PlanAsker.SuggestedChoice -> {
                 applied?.change?.let { slotState.result = SlotResult(asker.item, it.asPlanChange()) }
             }
         }
-    }
-
-    private fun showInSlot(
-        item: SlotItem,
-        change: PlanChange?,
-    ) {
-        slotState.result = SlotResult(item, change)
     }
 
     private fun report(
@@ -497,37 +471,6 @@ class PlanViewModel(
         id: UUID,
         transform: EditorChange.() -> EditorChange,
     ) = trackedChanges.update { all -> all[id]?.let { all + (id to it.transform()) } ?: all }
-
-    private fun shownPlan() =
-        store.plan[goalId]
-            .state.value.value
-            ?.plan
-
-    /** What [operations] would do to [plan], from the learner's tap: it saves nothing. */
-    fun requestPreview(
-        plan: Plan,
-        operations: List<PlanOp>,
-    ) = ask(previewState, plan, operations)
-
-    private fun ask(
-        state: MutableStateFlow<PlanPreviewState>,
-        plan: Plan,
-        operations: List<PlanOp>,
-    ) {
-        val request = PlanPreviewState.Loading(operations, plan)
-        state.value = request
-        viewModelScope.launch {
-            val result = store.preview(goalId, operations)
-            if (result is MutationResult.Obsolete) return@launch
-            state.update {
-                when {
-                    it !== request -> it
-                    !request.matchesPlan(shownPlan()) -> PlanPreviewState.Idle
-                    else -> it.resolve(request, (result as? MutationResult.Done)?.value)
-                }
-            }
-        }
-    }
 
     /** Main's "Keep going": a course's next level is a new goal, a language's a higher aim. */
     fun keepGoing(offer: NextLevel) {
@@ -562,7 +505,6 @@ class PlanViewModel(
 
     private companion object {
         const val TOO_MANY_REQUESTS = 429
-        const val UNPROCESSABLE = 422
     }
 }
 

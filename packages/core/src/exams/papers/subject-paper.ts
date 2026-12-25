@@ -1,7 +1,8 @@
 import { type ItemFormat } from "@zoonk/db";
+import { findAreaSubject } from "../_utils/match-areas";
 import { getMockFormatMix, getShapeFormatKey } from "../mocks/mock-format-mix";
 import { planOptionMock } from "../mocks/mock-option-plan";
-import { type MockOption, findAreaSubject, listMockOptions } from "../mocks/mock-options";
+import { type MockOption, listMockOptions } from "../mocks/mock-options";
 import { type SharedExam } from "./shared-exam";
 
 type Candidate = {

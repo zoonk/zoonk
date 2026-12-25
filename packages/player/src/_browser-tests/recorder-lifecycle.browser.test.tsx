@@ -84,7 +84,6 @@ describe("recorder ownership", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-    vi.useRealTimers();
   });
 
   it("opens the microphone only on Record, and invites speech only once the recorder starts", async () => {

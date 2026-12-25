@@ -16,13 +16,7 @@ final class BaseMapStore {
   }
 
   func map(_ id: String) -> Resource<BaseMapGeometry> {
-    if let resource = maps[id] {
-      return resource
-    }
-
-    let resource = read(id)
-    maps[id] = resource
-    return resource
+    maps.kept(id) { read(id) }
   }
 
   func load(_ ids: Set<String>) async {

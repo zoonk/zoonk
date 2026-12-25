@@ -21,7 +21,6 @@ import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.play.toPlaySet
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
-import com.zoonk.android.feature.player.BlockStory
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
@@ -52,7 +51,10 @@ import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.blockTitle
 import com.zoonk.android.feature.session.studyBlockSkip
+import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryTask
+import com.zoonk.android.feature.story.storyBeats
+import com.zoonk.android.feature.story.storyNext
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -83,8 +85,7 @@ fun QuestionBlockScreen(
 
 /**
  * A session's practice or review block played one question at a time (main's `QuestionBlock`), for
- * its own route or a session screen hosting it. [finished] takes the whole screen once the block is
- * done, as main's day moment does.
+ * its own route or a session screen hosting it.
  */
 @Composable
 fun QuestionBlock(
@@ -94,7 +95,6 @@ fun QuestionBlock(
     navigator: AppNavigator,
     onClose: () -> Unit,
     onLeave: (AppRoute) -> Unit,
-    finished: (@Composable (StudyBlockCompletion) -> Unit)? = null,
 ) {
     val key = remember(sessionId, blockId) { blockKey(sessionId, blockId) }
     if (key == null) {
@@ -108,7 +108,7 @@ fun QuestionBlock(
         ) { QuestionBlockViewModel(key, app.questionBlocks, app.todayChoices, app.sessions) }
     val skip = studyBlockSkip(app, navigator) { it.blockId == key.blockId }
     CompositionLocalProvider(LocalStudyBlockSkip provides skip) {
-        QuestionBlockContent(viewModel, app, navigator, onClose, onLeave, finished)
+        QuestionBlockContent(viewModel, app, navigator, onClose, onLeave)
     }
 }
 
@@ -119,7 +119,6 @@ internal fun QuestionBlockContent(
     navigator: AppNavigator,
     onClose: () -> Unit,
     onLeave: (AppRoute) -> Unit,
-    finished: (@Composable (StudyBlockCompletion) -> Unit)? = null,
 ) {
     val loaded by viewModel.block.collectShown()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
@@ -134,14 +133,11 @@ internal fun QuestionBlockContent(
         is LoadState.Loaded -> {
             val set = remember(state.value.play) { state.value.play?.toPlaySet() }
             val session = app.sessions.current
+            val blockFinished: @Composable (StudyBlockCompletion) -> Unit = { completion ->
+                BlockFinished(completion, state.value.isReview, close, onLeave, navigator::open)
+            }
             if (set != null && session != null) {
-                PlayBlock(viewModel.key, state.value.block, set, session, app, close) { completion ->
-                    if (finished != null) {
-                        finished(completion)
-                    } else {
-                        BlockFinished(completion, state.value.isReview, close, onLeave, navigator::open)
-                    }
-                }
+                PlayBlock(viewModel.key, state.value.block, set, session, app, close, blockFinished)
                 return
             }
 
@@ -151,24 +147,10 @@ internal fun QuestionBlockContent(
             val read = shownRead ?: return
             run?.let { shown ->
                 val phase = shown.phase
-                when {
-                    phase !is RunPhase.Finished -> {
-                        Runner(read, shown, viewModel, app, navigator, close)
-                    }
-
-                    finished != null -> {
-                        finished(phase.completion)
-                    }
-
-                    else -> {
-                        BlockFinished(
-                            phase.completion,
-                            read.detail.isReview,
-                            close,
-                            onLeave,
-                            navigator::open,
-                        )
-                    }
+                if (phase is RunPhase.Finished) {
+                    blockFinished(phase.completion)
+                } else {
+                    Runner(read, shown, viewModel, app, navigator, close)
                 }
             }
         }
@@ -215,12 +197,15 @@ internal fun BlockFinished(
         return
     }
 
-    BlockStory(
-        completion = completion,
-        task = if (review) StoryTask.Review else StoryTask.Practice,
-        onLeave = onLeave,
+    val beats = remember(completion, review) { completion.storyBeats(if (review) StoryTask.Review else StoryTask.Practice) }
+    val next = remember(completion) { completion.storyNext }
+    Story(
+        beats = beats,
+        live = true,
         onClose = onClose,
         navigate = navigate,
+        next = next,
+        onDone = { onLeave(next.route) },
     )
 }
 

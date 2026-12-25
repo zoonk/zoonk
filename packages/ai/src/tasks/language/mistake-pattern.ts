@@ -1,13 +1,12 @@
 import "server-only";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { normalizeMistakePattern } from "./mistake-pattern-rules";
 import promptTemplate from "./mistake-pattern.prompt.md";
 
@@ -95,26 +94,17 @@ export async function findMistakePattern(params: FindMistakePatternParams) {
 
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema: output,
     serviceTier: taskServiceTier("mistake-pattern"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: output }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "mistake-pattern",
+    useFallback,
+    userPrompt,
   });
 
   const pattern = result.output;

@@ -11,11 +11,6 @@ msgctxt "-8iIYU"
 msgid "Reasoning: {arg1}"
 msgstr "Gerekçe: {arg1}"
 
-#. What the buddy wears: diamond glasses
-msgctxt "-FQPSA"
-msgid "Diamond glasses"
-msgstr "Elmas gözlük"
-
 #. Reports a save that keeps failing
 msgctxt "-MRAvz"
 msgid "Report"
@@ -48,11 +43,6 @@ msgstr "YKS'ye hazırlanmak"
 msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "Planın bu branşların temel konularını atlar. Kısa bir testle diğer branşlardaki seviyeni belirleriz."
-
-#. What the buddy wears: cat-eye
-msgctxt "-v070s"
-msgid "Cat-eye glasses"
-msgstr "Kedi gözü gözlük"
 
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
@@ -204,11 +194,6 @@ msgctxt "1wt-om"
 msgid "The wrong step"
 msgstr "Yanlış adım"
 
-#. What the buddy wears: aviators
-msgctxt "26cOD4"
-msgid "Aviator glasses"
-msgstr "Pilot gözlüğü"
-
 msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
 msgstr "Konuşma pratiği için Plus’a göre daha az sohbet"
@@ -224,11 +209,6 @@ msgstr "Konuşma pratiği için daha fazla sohbet"
 msgctxt "2Vj2p8"
 msgid "Go to the chapter"
 msgstr "Üniteye git"
-
-#. What the buddy wears: heart glasses
-msgctxt "2bwvfr"
-msgid "Heart glasses"
-msgstr "Kalp şeklinde gözlük"
 
 #. After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number.
 msgctxt "2meBAa"
@@ -480,6 +460,10 @@ msgctxt "6Y2Jze"
 msgid "{arg1} selected."
 msgstr "{arg1} seçildi."
 
+msgctxt "6ddy7_"
+msgid "Ask {arg1} about this chapter"
+msgstr "{arg1} ile bu ünite hakkında konuş"
+
 #. VoiceOver: the program printed something else
 msgctxt "6hGMij"
 msgid "Doesn’t match the expected output"
@@ -622,12 +606,6 @@ msgstr "Veli"
 msgctxt "8_Dykl"
 msgid "**{arg1}** of **{arg2}** right"
 msgstr "**{arg1}** / **{arg2}** doğru"
-
-#. The buddy's first stage
-#. The buddy's first growth stage
-msgctxt "8e8lRB"
-msgid "Baby"
-msgstr "Bebek"
 
 msgctxt "8eSOVL"
 msgid "10 files is the most"
@@ -994,11 +972,6 @@ msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
 msgstr "{count, plural, one {{arg1} galibiyet} other {{arg1} galibiyet}}"
 
-#. What the buddy wears: retro glasses
-msgctxt "GCD-go"
-msgid "Retro glasses"
-msgstr "Retro gözlük"
-
 #. VoiceOver: a filled square of a grid, its row and column values, then its value
 #. A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple".
 msgctxt "GMeyNC"
@@ -1148,16 +1121,6 @@ msgstr "Resmî kılavuzu yükle"
 msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "{arg1} için temel konulardan başlanıyor."
-
-#. What the buddy wears: flip-up glasses
-msgctxt "IzOtG5"
-msgid "Flip-up glasses"
-msgstr "Kaldırılabilir camlı gözlük"
-
-#. What the buddy wears: star glasses
-msgctxt "JBPL-w"
-msgid "Star glasses"
-msgstr "Yıldız çerçeveli gözlük"
 
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
@@ -1364,11 +1327,6 @@ msgctxt "MFT025"
 msgid "{count, plural, one {Leaving the ones you weren’t sure of blank would have added {arg1} point.} other {Leaving the ones you weren’t sure of blank would have added {arg1} points.}}"
 msgstr "{count, plural, one {Emin olmadığın cevapları boş bıraksaydın {arg1} puan daha kazanırdın.} other {Emin olmadığın cevapları boş bıraksaydın {arg1} puan daha kazanırdın.}}"
 
-#. Guidance when a course request returns no content.
-msgctxt "MLsDHv"
-msgid "Please return to the catalog and choose another course."
-msgstr "Kataloğa dönüp başka bir kurs seç."
-
 #. Answers whether Plus can be refunded; the argument is the link “Write to us”
 msgctxt "MQuD5W"
 msgid "{arg1} and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules."
@@ -1450,12 +1408,6 @@ msgctxt "NPLhCP"
 msgid "Pause another goal to start one of these."
 msgstr "Bunlardan birine başlamak için başka bir hedefi duraklat."
 
-#. The buddy's grown stage
-#. The buddy's last growth stage
-msgctxt "NQXURN"
-msgid "Adult"
-msgstr "Yetişkin"
-
 #. How many goals the free plan has at a time
 #. %d is the number as a digit, at the start: "1 goal".
 msgctxt "NcrnJd"
@@ -1505,11 +1457,6 @@ msgctxt "O1L5Ru"
 msgid "It’s a record of completion on Zoonk, not academic credit."
 msgstr "Zoonk’ta kursun tamamlandığını gösterir; akademik kredi yerine geçmez."
 
-#. A mission the result just completed
-msgctxt "O7X9ak"
-msgid "Just done"
-msgstr "Az önce tamamlandı"
-
 #. An item once checked, for TalkBack, like "Melting ice, wrong group".
 msgctxt "O9Mbwq"
 msgid "{arg1}, wrong group"
@@ -1528,11 +1475,6 @@ msgstr "Daha fazlası **yarın**"
 msgctxt "OUSaRf"
 msgid "Nothing you did was lost."
 msgstr "Yaptıkların kaybolmadı."
-
-#. What the buddy wears: round glasses
-msgctxt "OXejof"
-msgid "Round glasses"
-msgstr "Yuvarlak gözlük"
 
 #. For TalkBack once checked, after a source's text: the passages the learner marked by mistake, separated by semicolons.
 msgctxt "ObW7Wg"
@@ -1992,10 +1934,6 @@ msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
 msgstr "Güvenliğin için {arg1} adresine gönderdiğimiz kodu gir."
 
-msgctxt "W76ufh"
-msgid "Other options"
-msgstr "Diğer seçenekleri gör"
-
 #. On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line.
 msgctxt "W7Pp5B"
 msgid "What you missed now comes sooner"
@@ -2086,6 +2024,10 @@ msgctxt "XwHqEc"
 msgid "Your goals didn’t load. Try again"
 msgstr "Hedeflerin yüklenemedi. Tekrar dene"
 
+msgctxt "Y3arZF"
+msgid "Ask {arg1} about this module"
+msgstr "Bu modül hakkında {arg1} ile konuş"
+
 #. Loading the pronunciation round failed
 msgctxt "Y3mzAt"
 msgid "The sentences didn’t load"
@@ -2135,9 +2077,9 @@ msgctxt "Z3bV8z"
 msgid "Previous week"
 msgstr "Önceki haftaya git"
 
-msgctxt "Z7WZxf"
-msgid "Resume your {arg1} goal?"
-msgstr "{arg1} hedefine devam etmek ister misin?"
+msgctxt "Z77HOL"
+msgid "Ask {arg1} about this mock exam"
+msgstr "{arg1} ile bu deneme sınavı hakkında konuş"
 
 #. In the goal box's paperclip menu: picks photos to add as material
 msgctxt "ZAWOGu"
@@ -2226,6 +2168,10 @@ msgstr "Resimler klasörüne kaydedildi"
 msgctxt "_CE3z5"
 msgid "Wrong"
 msgstr "Yanlış"
+
+msgctxt "_DI1lf"
+msgid "Ask {arg1} about this subject"
+msgstr "Bu branş hakkında {arg1} ile konuş"
 
 #. [public-notice] Labels an exam's optional study, such as its strategy, which the exam's public notice doesn't list
 #. [public-notice] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital").
@@ -2620,11 +2566,6 @@ msgctxt "eyD_ha"
 msgid "Half of day {arg1}"
 msgstr "{arg1}. günün yarısı"
 
-#. [year-estimate] Read by TalkBack for an estimated year, such as about 2031.
-msgctxt "f2I5Iv"
-msgid "About {arg1}"
-msgstr "{arg1} civarında"
-
 #. A minimum share of points this mock couldn't check
 #. A minimum this mock couldn't check. %1$s is the percent of their points the objective tests need together, such as "50%".
 msgctxt "f3cOYP"
@@ -2725,10 +2666,6 @@ msgctxt "gUyQwO"
 msgid "{arg1} and {arg2}: {arg3}."
 msgstr "{arg1} ve {arg2}: {arg3}."
 
-msgctxt "gVTl59"
-msgid "Your plan is updated."
-msgstr "Planın güncellendi."
-
 #. For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G."
 msgctxt "gXK4zI"
 msgid "A piano keyboard from {arg1} to {arg2}. Pressed: {arg3}."
@@ -2797,12 +2734,6 @@ msgctxt "hfsjQ3"
 msgid "Start this lesson"
 msgstr "Bu derse başla"
 
-#. The buddy's second stage
-#. The buddy's second growth stage
-msgctxt "hkgIYC"
-msgid "Young"
-msgstr "Genç"
-
 msgctxt "hly6uN"
 msgid "Edit lines {arg1}"
 msgstr "{arg1} numaralı satırları düzenle"
@@ -2832,11 +2763,6 @@ msgctxt "iWhv8i"
 msgid "{count, plural, one {{arg1} of {arg2}} other {{arg1} of {arg2}}}"
 msgstr "{count, plural, one {{arg1} / {arg2}} other {{arg1} / {arg2}}}"
 
-#. [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027.
-msgctxt "ifwM3J"
-msgid "About {arg1}"
-msgstr "{arg1} civarı"
-
 msgctxt "igjdKc"
 msgid "Opens the chat"
 msgstr "Sohbeti açar"
@@ -2861,8 +2787,8 @@ msgid "Touch and hold a step to move it."
 msgstr "Bir adımı taşımak için üzerine basılı tut."
 
 #. [system-settings] Opens the system's notification settings for the app
-#. [system-settings] Opens the app's page in iOS Settings to manage microphone access.
 #. [system-settings] Opens the app’s page in iOS Settings to manage microphone access.
+#. [system-settings] Opens the app's page in iOS Settings to manage microphone access.
 #. [system-settings] Opens Android's app settings so the learner can allow microphone access.
 #. [system-settings] Opens Android's notification settings for Zoonk.
 msgctxt "jG0RT8"
@@ -2931,6 +2857,10 @@ msgctxt "kj0qlC"
 msgid "Speaking practice calls, fewer than with Plus (exam speaking tasks come with Plus)"
 msgstr "Konuşma pratiği için Plus’tan daha az sohbet (sınavların konuşma bölümleri Plus’a dahildir)"
 
+msgctxt "kt4Drn"
+msgid "{count, plural, one {Fix # mistake} other {Fix # mistakes}}"
+msgstr "{count, plural, one {# yanlışını düzelt} other {# yanlışını düzelt}}"
+
 #. Estimated points on a written answer or part, the range in bold drawn large and the words small, like “54–61 of 100”.
 msgctxt "kycF45"
 msgid "**{arg1}** of {arg2}"
@@ -2973,11 +2903,6 @@ msgstr "Çalışma hatırlatıcısı"
 msgctxt "m1MxQW"
 msgid "Lessons on the way"
 msgstr "Dersleri hazırlıyoruz"
-
-#. What the buddy wears: a monocle
-msgctxt "m57uBA"
-msgid "A monocle"
-msgstr "Monokl"
 
 msgctxt "mRR9-l"
 msgid "The mind map didn’t save. Try again."
@@ -3132,11 +3057,6 @@ msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "Sertifikalarında bu ad görünür. Ders arkadaşın da sana bu adla seslenir."
 
-#. What the buddy wears: hexagon glasses
-msgctxt "qAXAfY"
-msgid "Hexagon glasses"
-msgstr "Altıgen gözlük"
-
 #. Read by TalkBack after the Buddy tab's name, for the ring of today's missions around the buddy's face: how many of today's missions are done. %1$s is the number done, %2$s the number of today's missions. The noun counts all of today's missions (%2$s), so it stays plural, as in "1 of 3 missions done today".
 msgctxt "qCrLet"
 msgid "{count, plural, one {{arg1} of {arg2} missions today} other {{arg1} of {arg2} missions today}}"
@@ -3185,10 +3105,6 @@ msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "Web sitesinden yönet"
 
-msgctxt "rHPLsX"
-msgid "Your plan picks up from today, starting with the lessons planned for the days you paused."
-msgstr "Planın, ara verdiğin günler için planlanan derslerden başlayarak bugünden itibaren devam eder."
-
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"
 msgid "right"
@@ -3236,11 +3152,6 @@ msgctxt "sY5rHa"
 msgid "Practiced every {arg1} lessons in your plan, each draft graded."
 msgstr "Planında her {arg1} derste bir kompozisyon pratiği yaptın; her taslağın puanlandı."
 
-#. Opens the Focus test for a learner whose time doesn't cover the exam
-msgctxt "slmYqX"
-msgid "Take the Focus test"
-msgstr "Odak testini çöz"
-
 #. Title shown when a subject failed to load
 msgctxt "svMqus"
 msgid "Couldn’t load this subject"
@@ -3257,10 +3168,6 @@ msgstr "Satın alma işlemleri geri yüklendi"
 msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "Sen: {arg1}"
-
-msgctxt "t5T2Hv"
-msgid "Your plan, from what you told us"
-msgstr "Anlattıklarına göre hazırladığımız planın"
 
 #. Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own.
 msgctxt "tH9twC"
@@ -3642,11 +3549,6 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "Satın alınanları geri yükle"
 
-#. What the buddy wears: half-moon reading glasses
-msgctxt "xv6_Ce"
-msgid "Half-moon glasses"
-msgstr "Yarım ay okuma gözlüğü"
-
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
 msgid "Right answer: {arg1}"
@@ -3656,11 +3558,6 @@ msgstr "Doğru cevap: {arg1}"
 msgctxt "xz5njP"
 msgid "{count, plural, one {These #} other {These #}}"
 msgstr "{count, plural, one {# konu} other {# konu}}"
-
-#. What the buddy wears: shutter shades
-msgctxt "y-cFex"
-msgid "Shutter glasses"
-msgstr "Panjur gözlük"
 
 #. Asked when the learner goes back or closes the screen during a call.
 msgctxt "y12lGQ"
@@ -3678,10 +3575,6 @@ msgstr "Haftalık puan eğilimi: {arg1}. {arg2}"
 msgctxt "yAfRmv"
 msgid "Line {arg1}. Check the punctuation and matching quotes on this line. {arg2}"
 msgstr "{arg1}. satır. Bu satırdaki noktalama işaretlerini ve tırnakların eşleşip eşleşmediğini kontrol et. {arg2}"
-
-msgctxt "yEE1eI"
-msgid "Reading the official documents"
-msgstr "Resmî belgeleri okuyoruz"
 
 #. The label is a test's title. Its time had ended when the answer arrived.
 #. %1$s is the test's title. Its time had ended when the answer arrived.

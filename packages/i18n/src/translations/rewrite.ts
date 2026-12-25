@@ -62,7 +62,6 @@ function namedEdit({
   return nameEdit({ element, message, name });
 }
 
-/** Removes the exact plural branches `keep` lacks, for a catalog that can't store them. */
 function sliceOf({
   message,
   location,

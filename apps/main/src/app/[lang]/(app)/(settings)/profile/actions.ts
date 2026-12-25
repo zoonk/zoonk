@@ -7,7 +7,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { reportFailure } from "@zoonk/utils/logger";
 
-type ProfileFormStatus = "error" | "idle" | "nameTooLong" | "success" | "usernameTaken";
+export type ProfileFormStatus = "error" | "idle" | "nameTooLong" | "success" | "usernameTaken";
 
 export async function profileFormAction(_prevState: unknown, formData: FormData) {
   const name = parseFormField(formData, "name");

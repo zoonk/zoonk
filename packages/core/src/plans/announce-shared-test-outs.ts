@@ -26,10 +26,6 @@ export async function announceSharedTestOuts({
     with: { goal: true, items: { columns: { id: true }, where: testedOut } },
   });
 
-  if (plans.length === 0) {
-    return;
-  }
-
   await Promise.all(
     plans.map((plan) =>
       unlessPlanConflict(() =>

@@ -18,7 +18,6 @@ export function DemoMindMaps({ mindMaps }: { mindMaps: MindMapsPage }) {
     <MindMapsScreen
       actions={ACTIONS}
       hrefs={HREFS}
-      listed={false}
       mindMaps={mindMaps}
       subject={null}
       tab="lessons"

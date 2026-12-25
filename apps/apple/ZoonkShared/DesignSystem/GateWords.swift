@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Main's `GateWords`: what stopped, and at most one line under it.
 struct GateWords: View {
   var title: Text?
   var line: Text?

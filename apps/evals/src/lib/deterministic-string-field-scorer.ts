@@ -1,6 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type ClassificationOutcome, type TaskScorer } from "@/lib/types";
-import { getString, isJsonObject } from "@zoonk/utils/json";
+import { getString } from "@zoonk/utils/json";
 
 type StringFieldScorerConfig<TExpected> = {
   field: string;
@@ -19,23 +19,13 @@ function getGeneratedStringField({
   otherOutputFields: readonly string[];
   output: string;
 }): { extraKeys: string[]; value: string | null } {
-  try {
-    const parsed: unknown = JSON.parse(output);
+  const parsed = JSON.parse(output) as Record<string, unknown>;
 
-    if (!isJsonObject(parsed)) {
-      return { extraKeys: [], value: null };
-    }
+  const extraKeys = Object.keys(parsed).filter(
+    (key) => key !== field && !otherOutputFields.includes(key),
+  );
 
-    const value = getString(parsed, field);
-
-    const extraKeys = Object.keys(parsed).filter(
-      (key) => key !== field && !otherOutputFields.includes(key),
-    );
-
-    return { extraKeys, value };
-  } catch {
-    return { extraKeys: [], value: null };
-  }
+  return { extraKeys, value: getString(parsed, field) };
 }
 
 function getClassificationOutcome({

@@ -1,27 +1,32 @@
 import { type Filter, db, eq, foundRow, matching, sameAs, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { itemFixture, mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  TWO_AREAS,
+  TWO_AREA_MOCK_STRUCTURE,
+  examBlueprintFixture,
+  sourceFixture,
+} from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { buildExamIdentityKey } from "../../library/exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/save-exam-blueprint";
 import { awardMilestonesIn } from "../../milestones/award-milestones";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { SESSION_NOW, daysAgo } from "../../sessions/_test-utils/session-goal";
-import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { mockLearnerFixture } from "./_test-utils/mock-learner";
+import { readMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { finishAndSettle } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
 import { mockPaperKey } from "./_utils/mock-supply-request";
 import { adaptPlanFromMock } from "./adapt-plan-from-mock";
 import { finishMock } from "./finish-mock";
-import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
-import { type MockShape, type MockView, mockConditionsSchema } from "./mock-contract";
+import { type MockShape, mockConditionsSchema } from "./mock-contract";
 import { checkMockSupply, listDueMockGoals, listMockPrepWrites } from "./prepare-mock-questions";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
@@ -31,45 +36,16 @@ vi.mock(import("../../milestones/award-milestones"), async (importOriginal) => {
   return { ...actual, awardMilestonesIn: vi.fn(actual.awardMilestonesIn) };
 });
 
-const CITATION = { passage: "From the notice.", sourceId: "source" };
-const AREAS = ["Mathematics", "Languages"] as const;
 const SKILLS_PER_AREA = 2;
 const UTC = "UTC";
-
-const STRUCTURE = {
-  formats: [],
-  mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
-    scoring: { description: "", method: "raw" },
-    sections: AREAS.map((name) => ({
-      day: null,
-      kind: "objective",
-      minutes: 12,
-      name,
-      questions: 8,
-    })),
-    timeLimitMinutes: 24,
-    totalQuestions: 16,
-  },
-  rules: [],
-  subjects: AREAS.map((name) => ({
-    citation: CITATION,
-    name,
-    questions: 8,
-    topics: [],
-    weight: null,
-  })),
-};
 
 const MATH_SHAPE = { area: "Mathematics", day: null, kind: "area" } as const;
 
 async function anytimeSetup({
-  areas = AREAS,
+  areas = TWO_AREAS,
   itemsPerSkill = 4,
   plus = true,
-  structure = STRUCTURE,
+  structure = TWO_AREA_MOCK_STRUCTURE,
 }: { areas?: readonly string[]; itemsPerSkill?: number; plus?: boolean; structure?: object } = {}) {
   const [user, blueprint, skills] = await Promise.all([
     userFixture(),
@@ -85,63 +61,20 @@ async function anytimeSetup({
 
   const areaOf = (index: number) => areas[Math.floor(index / SKILLS_PER_AREA)] ?? "";
 
-  const goal = await goalFixture({
-    examBlueprintId: blueprint.id,
-    kind: "exam",
-    timezone: UTC,
+  const { goal, plan } = await mockLearnerFixture({
+    blueprintId: blueprint.id,
+    plus,
+    skills: skills.map((skill, index) => ({ area: areaOf(index), skill })),
     userId: user.id,
   });
 
-  const plan = await planFixture({
-    goalId: goal.id,
-    graph: {
-      skills: skills.map((skill, index) => ({
-        area: areaOf(index),
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
-    },
-  });
-
-  await Promise.all([
-    ...skills.map((skill, position) =>
-      planItemFixture({ kind: "lesson", planId: plan.id, position, skillId: skill.id }),
+  await Promise.all(
+    skills.map((skill) =>
+      mockQuestionFixtures({ blueprintId: blueprint.id, count: itemsPerSkill, skillId: skill.id }),
     ),
-    ...skills.flatMap((skill) =>
-      Array.from({ length: itemsPerSkill }, () =>
-        itemFixture({
-          content: choiceItemContent(),
-          examBlueprintId: blueprint.id,
-          mockOnly: true,
-          skillId: skill.id,
-        }),
-      ),
-    ),
-    plus
-      ? db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-          .returning()
-          .then(foundRow)
-      : null,
-  ]);
-
-  mockSession(user.id);
+  );
 
   return { goal, plan, skills, user };
-}
-
-async function readMock(id: string): Promise<MockView> {
-  const result = await getMock(id);
-
-  if (result.status !== "ready") {
-    throw new Error("Expected the mock");
-  }
-
-  return result.mock;
 }
 
 async function answerSection({ id, rightOn }: { id: string; rightOn: ReadonlySet<string> }) {
@@ -209,17 +142,13 @@ describe("mocks taken any time", () => {
     vi.setSystemTime(SESSION_NOW);
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("prepares the other exam day even when the first day is already ready", async () => {
     const { goal, skills, user } = await anytimeSetup({
       structure: {
-        ...STRUCTURE,
+        ...TWO_AREA_MOCK_STRUCTURE,
         mock: {
-          ...STRUCTURE.mock,
-          sections: STRUCTURE.mock.sections.map((section, index) => ({
+          ...TWO_AREA_MOCK_STRUCTURE.mock,
+          sections: TWO_AREA_MOCK_STRUCTURE.mock.sections.map((section, index) => ({
             ...section,
             day: index + 1,
           })),
@@ -289,14 +218,17 @@ describe("mocks taken any time", () => {
     const { goal } = await anytimeSetup({
       itemsPerSkill: 0,
       structure: {
-        ...STRUCTURE,
+        ...TWO_AREA_MOCK_STRUCTURE,
         mock: {
-          ...STRUCTURE.mock,
-          sections: [{ ...STRUCTURE.mock.sections[0], questions: 100 }],
+          ...TWO_AREA_MOCK_STRUCTURE.mock,
+          sections: [{ ...TWO_AREA_MOCK_STRUCTURE.mock.sections[0], questions: 100 }],
           timeLimitMinutes: 200,
           totalQuestions: 100,
         },
-        subjects: STRUCTURE.subjects.map((subject) => ({ ...subject, questions: 600 })),
+        subjects: TWO_AREA_MOCK_STRUCTURE.subjects.map((subject) => ({
+          ...subject,
+          questions: 600,
+        })),
       },
     });
 
@@ -312,7 +244,7 @@ describe("mocks taken any time", () => {
 
     expect(
       papers.filter(({ key }) =>
-        AREAS.some((area) => key === mockPaperKey({ area, day: null, kind: "area" })),
+        TWO_AREAS.some((area) => key === mockPaperKey({ area, day: null, kind: "area" })),
       ),
     ).toHaveLength(1);
 
@@ -554,12 +486,7 @@ describe("mocks taken any time", () => {
         },
       },
       identity,
-      provenance: {
-        generatedAt: new Date(),
-        model: "test/fixture",
-        promptVersion: "test",
-        runId: crypto.randomUUID(),
-      },
+      provenance: generatedProvenance({ generatedAt: new Date() }),
       sourceId: source.id,
     });
 

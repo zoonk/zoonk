@@ -1,4 +1,5 @@
 import { libraryLessonRunSchema } from "@zoonk/core/lesson-player/contract";
+import { itemSetViewSchema } from "@zoonk/core/library/items/item-set-view";
 import { type Shapes } from "@zoonk/core/schools/access/shaped";
 import { z } from "zod";
 import {
@@ -8,7 +9,6 @@ import {
   questionUnitSchema,
   questionVisualSchema,
 } from "../../src/lib/openapi/schemas/common";
-import { itemSetSchema } from "../../src/lib/openapi/schemas/item-set";
 import { playableLessonSchema } from "../../src/lib/openapi/schemas/library-lessons";
 import { studyAnswerFeedbackResponseSchema } from "../../src/lib/openapi/schemas/study-sessions";
 
@@ -41,7 +41,7 @@ const shownQuestionSchema = z.object({
   questionId: z.string(),
   right: z.array(z.string()).nullable(),
   select: questionSelectSchema.nullable(),
-  set: itemSetSchema.nullable(),
+  set: itemSetViewSchema.nullable(),
   skillId: z.string().nullable(),
   unit: questionUnitSchema,
 });

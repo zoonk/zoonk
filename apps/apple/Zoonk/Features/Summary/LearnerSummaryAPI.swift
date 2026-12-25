@@ -77,6 +77,10 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
   /// The company whose plan it is; nil for a goal of the learner's own.
   var company: GoalCompany? = nil
 
+  func chapterRoute(_ chapterId: String) -> AppRoute {
+    kind == .language ? .languageUnit(chapterId: chapterId) : .chapter(chapterId: chapterId)
+  }
+
   func opens(for courseID: String) -> Bool {
     status == .active && kind != .explain
       && (startCourseIDs?.contains(courseID) ?? (self.courseID == courseID))
@@ -137,7 +141,6 @@ struct LearnerLevel: Equatable, Sendable {
 }
 
 struct LearnerPlaces: Equatable, Sendable {
-  let certificates: Bool
   let exam: Bool
   /// The learner has lessons to list for their current selection, including no goal.
   let lessons: Bool
@@ -148,7 +151,6 @@ struct LearnerPlaces: Equatable, Sendable {
 
 struct LearnerIdentity: Equatable, Sendable {
   let isAnonymous: Bool
-  let signedInAt: Date
   let userID: String
 }
 
@@ -336,7 +338,6 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
     homeCountry: summary.homeCountry,
     identity: LearnerIdentity(
       isAnonymous: summary.identity.isAnonymous,
-      signedInAt: dateFromEpochMilliseconds(summary.identity.signedInAt),
       userID: summary.identity.userId),
     level: summary.level.map { level in
       LearnerLevel(
@@ -351,7 +352,6 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
     },
     nextChangeAt: dateFromEpochMilliseconds(summary.nextChangeAt),
     places: LearnerPlaces(
-      certificates: summary.places.certificates,
       exam: summary.places.exam,
       lessons: summary.places.lessons,
       mindMaps: summary.places.mindMaps,

@@ -27,12 +27,6 @@ export const pl: LanguageWords = {
   families: {
     bowed: {
       lessons: {
-        concert: {
-          body: {
-            text: "Jeśli coś ci umknie, graj dalej. Mało kto to zauważy.",
-            title: "Weź oddech",
-          },
-        },
         "first-sound": {
           body: {
             picture: "Zaokrąglona dłoń na końcu smyczka",
@@ -89,12 +83,6 @@ export const pl: LanguageWords = {
     },
     brass: {
       lessons: {
-        concert: {
-          body: {
-            text: "Jeśli coś ci umknie, graj dalej. Mało kto to zauważy.",
-            title: "Weź oddech",
-          },
-        },
         "fifth-note": {
           body: {
             text: "Zmęczone usta to na początku normalne. Zrób krótką przerwę, gdy trzeba.",
@@ -143,12 +131,6 @@ export const pl: LanguageWords = {
     },
     frets: {
       lessons: {
-        concert: {
-          body: {
-            text: "Jeśli coś ci umknie, graj dalej. Mało kto to zauważy.",
-            title: "Weź oddech",
-          },
-        },
         "first-chord": {
           body: {
             text: "Stawiaj je na czubkach. Wrażliwe opuszki to na początku normalne, ból nie.",
@@ -200,12 +182,6 @@ export const pl: LanguageWords = {
     },
     keys: {
       lessons: {
-        concert: {
-          body: {
-            text: "Jeśli coś ci umknie, graj dalej. Mało kto to zauważy.",
-            title: "Weź oddech",
-          },
-        },
         "first-chord": {
           body: {
             text: "Naciśnij klawisze w tej samej chwili, jakby były jednym.",
@@ -245,7 +221,6 @@ export const pl: LanguageWords = {
             title: "Raz, dwa, trzy, cztery",
           },
           skill: "Akordy w rytmie",
-          title: "Trzymaj rytm",
         },
         "strum-twice": {
           bridge: { text: "Zostań blisko klawiszy i lekko sprężynuj.", title: "Luźny nadgarstek" },
@@ -322,12 +297,6 @@ export const pl: LanguageWords = {
     },
     woodwind: {
       lessons: {
-        concert: {
-          body: {
-            text: "Jeśli coś ci umknie, graj dalej. Mało kto to zauważy.",
-            title: "Weź oddech",
-          },
-        },
         "fifth-note": {
           body: {
             text: "Zmęczone usta to na początku normalne. Zrób krótką przerwę, gdy trzeba.",
@@ -446,6 +415,7 @@ export const pl: LanguageWords = {
       title: "Akordy do melodii",
     },
     concert: {
+      body: { text: "Jeśli coś ci umknie, graj dalej. Mało kto to zauważy.", title: "Weź oddech" },
       bridge: {
         text: "Zaproś kogoś do słuchania, jeśli chcesz.",
         title: "Cztery melodie pod rząd",
@@ -483,10 +453,6 @@ export const pl: LanguageWords = {
         title: "Postaw ekran tak, żeby był dobrze widoczny",
       },
       canDo: "Zagrać trzy dźwięki i początek melodii",
-      newThing: {
-        text: "Każdy ma swoje miejsce. Najpierw posłuchaj, potem go znajdź.",
-        title: "Trzy dźwięki",
-      },
       result: "Te trzy dźwięki to początek prawdziwej melodii.",
       skill: "Pierwsze dźwięki",
       title: "Twoje pierwsze dźwięki",

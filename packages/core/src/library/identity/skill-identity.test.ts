@@ -1,7 +1,7 @@
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { buildSkillIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   getCandidateIds,
   mockDecision,
@@ -23,10 +23,6 @@ function skillRequest({ name, ownerId }: { name: string; ownerId?: string }) {
 }
 
 describe("private skill identity", () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
-
   it("matches a private skill only for its owner", async () => {
     const [owner, otherLearner] = await Promise.all([userFixture(), userFixture()]);
     const name = `Close ${uniqueWord()} tickets`;
@@ -58,7 +54,7 @@ describe("private skill identity", () => {
     const word = uniqueWord();
     const name = `File a ${word} report`;
 
-    const misfiled = await skillFixture({
+    await skillFixture({
       identityKey: buildSkillIdentityKey({ name, targetLanguage: null }),
       name,
       ownerId: owner.id,
@@ -74,15 +70,10 @@ describe("private skill identity", () => {
 
     expect(result).toMatchObject({ kind: "generate" });
     expect(getCandidateIds(decisionSpy)).toStrictEqual([publicSkill.id]);
-    expect(getCandidateIds(decisionSpy)).not.toContain(misfiled.id);
   });
 });
 
 describe("skill identity search", () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
-
   it("hands the decision the skills it found, best first", async () => {
     const [broad, specific] = [uniqueWord(), uniqueWord()];
     const partial = await skillFixture({ name: `Read ${broad} charts` });

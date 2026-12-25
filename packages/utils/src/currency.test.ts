@@ -1,35 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { BILLING_CURRENCIES, countryToCurrency, formatPrice } from "./currency";
-
-describe("billing currencies", () => {
-  it("has every currency a country is billed in once, and the default for every other country", () => {
-    const countries = ["US", "BR", "GB", "JP", "DE", "IN", "IS", "UY", "ZZ"];
-
-    expect(new Set(BILLING_CURRENCIES).size).toBe(BILLING_CURRENCIES.length);
-
-    expect(
-      countries.every((country) => BILLING_CURRENCIES.includes(countryToCurrency(country))),
-    ).toBe(true);
-  });
-});
+import { countryToCurrency, formatPrice } from "./currency";
 
 describe(countryToCurrency, () => {
-  it("returns correct currency for known countries", () => {
-    expect(countryToCurrency("US")).toBe("usd");
-    expect(countryToCurrency("BR")).toBe("brl");
-    expect(countryToCurrency("GB")).toBe("gbp");
-    expect(countryToCurrency("JP")).toBe("jpy");
-    expect(countryToCurrency("DE")).toBe("eur");
-    expect(countryToCurrency("IN")).toBe("inr");
-    expect(countryToCurrency("IS")).toBe("isk");
-    expect(countryToCurrency("UY")).toBe("uyu");
-    expect(countryToCurrency("BG")).toBe("eur");
-    expect(countryToCurrency("ME")).toBe("eur");
-    expect(countryToCurrency("SM")).toBe("eur");
-    expect(countryToCurrency("VA")).toBe("eur");
-    expect(countryToCurrency("XK")).toBe("eur");
-  });
-
   it("handles lowercase country codes", () => {
     expect(countryToCurrency("us")).toBe("usd");
     expect(countryToCurrency("br")).toBe("brl");

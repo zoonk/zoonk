@@ -347,10 +347,6 @@ private fun CodeRunnerActivity(props: ActivityProps) {
                 hint.feedback
             }
 
-            is RunHint.InputPartlyRead -> {
-                stringResource(R.string.activities_code_hint_input_partly_read, hint.read, hint.count)
-            }
-
             is RunHint.Message -> {
                 stringResource(hint.resource, *hint.arguments.toTypedArray())
             }
@@ -448,7 +444,6 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 private const val MAX_HINT_TEXT = 2000
 private const val MAX_HINT_OUTPUT = 10_000
 
-/** How a run ended, as the hint request says it; a run that never ran sends none. */
 private fun ProgramStop.hintStop(): ActivityHintRequestWorkCodeRun.Stop? =
     when (this) {
         ProgramStop.Done -> ActivityHintRequestWorkCodeRun.Stop.DONE
@@ -880,7 +875,6 @@ private fun PrintedOutput(
 @Composable
 private fun outputNoteStyle() = MaterialTheme.typography.bodyMedium.copy(lineHeight = MaterialTheme.zoonkType.code.lineHeight)
 
-/** Main's `StopNotice`: the error and its line, or why the run was stopped. */
 @Composable
 private fun StopNotice(
     language: ProgramLanguage,

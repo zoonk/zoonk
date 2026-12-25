@@ -184,9 +184,7 @@ private struct MockChooser: View {
           onStarted(running.id)
         } label: {
           Label {
-            VStack(alignment: .leading, spacing: 2) {
-              Text("Continue your mock exam", tableName: "Mock", comment: "A running mock")
-            }
+            Text("Continue your mock exam", tableName: "Mock", comment: "A running mock")
           } icon: {
             KindDot(kind: .mock)
           }

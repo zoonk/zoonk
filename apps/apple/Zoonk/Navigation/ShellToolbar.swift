@@ -365,29 +365,6 @@ struct GoalSwitcher: View {
     followed > 0 || waiting > 0
   }
 
-  enum Trigger: Equatable {
-    case goal
-    case yourGoals
-    case startGoal
-    case explanations
-  }
-
-  /// What the menu's button says: the goal shown, or the quick explanations it lists when they're
-  /// all the learner has.
-  static func trigger(hasShownGoal: Bool, followed: Int, waiting: Int, explanations: Int)
-    -> Trigger
-  {
-    if hasShownGoal {
-      return .goal
-    }
-
-    if listsGoals(followed: followed, waiting: waiting) {
-      return .yourGoals
-    }
-
-    return followed == 0 && explanations > 1 ? .explanations : .startGoal
-  }
-
   /// A failure is said in an alert, since the menu the learner chose from has closed.
   enum Outcome: Equatable {
     case started(OnboardingStore.CreatedGoals)
@@ -615,18 +592,15 @@ struct GoalSwitcher: View {
   }
 
   private var triggerTitle: Text {
-    let trigger = GoalSwitcher.trigger(
-      hasShownGoal: shownGoal != nil, followed: summary.followedGoals.count,
-      waiting: summary.waitingGoals.count, explanations: summary.openExplanations.count)
-
-    return switch trigger {
-    case .goal: Text(shownGoal?.displayName ?? "")
-    case .startGoal: startGoalTitle
-    case .yourGoals:
+    if let shownGoal {
+      Text(shownGoal.displayName)
+    } else if GoalSwitcher.listsGoals(
+      followed: summary.followedGoals.count, waiting: summary.waitingGoals.count)
+    {
       Text(
         "Your goals", tableName: "Navigation",
         comment: "Heading over the learner's goals in the goal switcher")
-    case .explanations:
+    } else {
       Text(
         "Quick explanations", tableName: "Navigation",
         comment: "Heading over the quick explanations the learner hasn't finished")

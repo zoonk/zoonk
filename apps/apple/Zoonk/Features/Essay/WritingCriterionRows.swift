@@ -60,11 +60,9 @@ struct WritingCriterionRows: View {
 }
 
 extension WritingResult.Criterion {
-  /// Its row on the full feedback, open or not.
   var rowKey: String { "criterion-\(id)" }
 }
 
-/// A criterion's name over where it stands, and a mark where a rewrite improved it.
 private struct CriterionLabel: View {
   let name: String
   let level: WritingResult.Level
@@ -101,8 +99,6 @@ private struct CriterionLabel: View {
   }
 }
 
-/// Where a criterion stands, on one line: its meter and points, or its level (main's
-/// `CriterionStanding`).
 struct CriterionStanding: View {
   let level: WritingResult.Level
   let score: WritingScore?
@@ -112,8 +108,10 @@ struct CriterionStanding: View {
   var body: some View {
     HStack(spacing: 12) {
       if let score {
-        ScoreMeter(score: score)
-          .frame(width: horizontalSizeClass == .compact ? 64 : 80)
+        RangeBar(
+          range: score.range, max: score.max, tint: Color(.foreground), uncertainOpacity: 0.3
+        )
+        .frame(width: horizontalSizeClass == .compact ? 64 : 80)
         Text(score.label)
           .typeStyle(.data)
       } else {
@@ -395,25 +393,6 @@ struct WritingScore: Hashable {
   }
 
   var label: String { WritingLabels.range(range, of: max, decimals: decimals) }
-}
-
-private struct ScoreMeter: View {
-  let score: WritingScore
-
-  var body: some View {
-    let low = max(0, min(1, score.range.low / score.max))
-    let high = max(low, min(1, score.range.high / score.max))
-    let ink = Color(.foreground)
-
-    MeterParts(
-      parts: [
-        low > 0 ? .init(weight: low, fill: .color(ink)) : nil,
-        high > low ? .init(weight: high - low, fill: .color(ink.opacity(0.3))) : nil,
-        high < 1 ? .init(weight: 1 - high, fill: .track) : nil,
-      ].compactMap { $0 }
-    )
-    .accessibilityHidden(true)
-  }
 }
 
 private struct LevelCells: View {

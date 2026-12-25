@@ -27,7 +27,7 @@ struct LessonPlayerView: View {
           return .ignored
         }
         // Main's task header: the title in the bar, the lesson's segments under it.
-        .taskSegmentsBar(
+        .taskProgressBar(
           segments.map {
             TaskSegments(
               segments: $0,

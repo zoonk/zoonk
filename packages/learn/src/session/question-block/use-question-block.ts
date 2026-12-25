@@ -14,7 +14,6 @@ import {
   type SentAnswer,
   countSlots,
   createQuestionBlockState,
-  getQuestionAt,
   questionBlockReducer,
 } from "./question-block-state";
 
@@ -46,7 +45,7 @@ export function useQuestionBlock({
   );
 
   const clock = useQuestionClock();
-  const question = getQuestionAt({ index: state.index, questions: detail.questions, sayIt });
+  const question = detail.questions[state.index] ?? null;
   const sayingIt = sayIt?.index === state.index && state.phase.kind === "answering";
 
   const finish = useEffectEvent(async () => {

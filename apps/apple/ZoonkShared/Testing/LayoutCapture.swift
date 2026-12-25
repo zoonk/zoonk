@@ -168,9 +168,8 @@
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
       if let first = layout.first {
-        let typeRuns = first.filter { $0[LayoutDecoration.self] == nil }
         LayoutRuns.shared.record(
-          DrawnLine(ascents: typeRuns.map(\.typographicBounds.ascent), lines: layout.count),
+          DrawnLine(ascents: first.map(\.typographicBounds.ascent), lines: layout.count),
           key: "\(first.typographicBounds.rect)", part: part, setting: setting)
       }
 
@@ -462,7 +461,7 @@
     @Environment(\.layoutFlowRowID) private var flowRow
     @Environment(\.layoutRowID) private var row
     @Environment(\.layoutSurfaceID) private var surface
-    @Environment(\.layoutTypeStyle) private var inherited
+    @Environment(\.typeStyle) private var inherited
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.legibilityWeight) private var legibility
     @State private var id = UUID()
@@ -697,7 +696,7 @@
         "picture": [
           "file": pictureURL.lastPathComponent,
           "sha256": SHA256.hash(data: png).map { String(format: "%02x", $0) }.joined(),
-          "pixels": [picture.pixelWidth, picture.pixelHeight],
+          "pixels": [picture.width, picture.height],
         ],
         "version": 2,
         "measuredRules": ["one-height"],
@@ -752,13 +751,9 @@
   struct LayoutViewports {
     let window: CGRect
 
-    init(window: CGRect) {
-      self.window = window
-    }
-
     @MainActor
     init(window: UIWindow) {
-      self.init(window: window.bounds.inset(by: window.safeAreaInsets))
+      self.window = window.bounds.inset(by: window.safeAreaInsets)
     }
 
     /// What clips `view`: each of its superviews that clips, by what it shows in the window.
@@ -803,12 +798,9 @@
     let png: Data?
     private let viewports: LayoutViewports
     private let window: UIWindow
-    private let width: Int
-    private let height: Int
+    let width: Int
+    let height: Int
     private let pixels: [UInt8]
-
-    var pixelWidth: Int { width }
-    var pixelHeight: Int { height }
 
     init(window: UIWindow) {
       let format = UIGraphicsImageRendererFormat(for: window.traitCollection)
@@ -1781,8 +1773,7 @@
           x: contentEnd + 1, y: row.frame.minY, width: cell.contentEnd - contentEnd + 1,
           height: row.frame.height)
         let read = LayoutSystemEnd.read(
-          room: room, shown: true,
-          ink: picture.ink(in: room), glyphLimit: glyphLimit,
+          room: room, ink: picture.ink(in: room), glyphLimit: glyphLimit,
           rightToLeft: cell.view.effectiveUserInterfaceLayoutDirection == .rightToLeft)
 
         var element: [String: Any] = [
@@ -1797,12 +1788,9 @@
         case .glyph(let ink):
           element["bounds"] = Self.bounds(ink)
           element["ink"] = Self.bounds(ink)
-        case .unreadable(let clipped):
+        case .unreadable:
           element["bounds"] = Self.bounds(room)
           element["ink"] = "not measured"
-          if clipped {
-            element["clipped"] = true
-          }
         case .mirrored:
           element["bounds"] = Self.bounds(cell.frame)
           element["ink"] = "not measured"
@@ -1874,23 +1862,20 @@
     case none
     /// A glyph, such as a chevron or a checkmark.
     case glyph(CGRect)
-    /// Something is drawn there that can't be read as one glyph, or the row is cut, so whether it
-    /// has one can't be told.
-    case unreadable(clipped: Bool)
+    /// Something is drawn there that can't be read as one glyph.
+    case unreadable
     /// A right-to-left row, whose end the right-side read doesn't see.
     case mirrored
 
-    /// `shown`: the whole row is on screen.
     static func read(
-      room: CGRect, shown: Bool, ink: CGRect?, glyphLimit: CGFloat, rightToLeft: Bool = false
+      room: CGRect, ink: CGRect?, glyphLimit: CGFloat, rightToLeft: Bool = false
     ) -> LayoutSystemEnd {
       guard !rightToLeft else { return .mirrored }
-      guard shown else { return .unreadable(clipped: true) }
       // A scroll indicator's sliver isn't an accessory.
       guard room.width > 1, let ink, ink.width >= 3 else { return .none }
       // Larger than one glyph: the accessory runs into something else.
       guard ink.width <= glyphLimit, ink.height <= glyphLimit else {
-        return .unreadable(clipped: false)
+        return .unreadable
       }
       return .glyph(ink)
     }

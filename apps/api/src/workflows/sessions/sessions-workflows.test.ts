@@ -2,9 +2,14 @@ import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
 import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
-import { db, eq, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   courseChapterFixture,
@@ -17,12 +22,18 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { taskResult } from "@zoonk/testing/task-result";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createHook, sleep } from "workflow";
 import { start } from "workflow/api";
+import {
+  acceptCompany,
+  payingCompany,
+  setAiPrice,
+} from "../../../../../packages/core/src/_test-utils/company-learner";
 import { mockHookConflict } from "../../../mocks/workflow";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { callContentWorkflow } from "../calls/call-content-workflow";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
@@ -261,17 +272,10 @@ describe(sessionPreparationWorkflow, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        skills: [
-          {
-            area: null,
-            courseIds: [course.id],
-            lessons: 4,
-            name: skill.name,
-            round: 0,
-            skillId: skill.id,
-            weight: null,
-          },
-        ],
+        skills: plannedSkills([{ ...skill, lessons: 4 }]).map((entry) => ({
+          ...entry,
+          courseIds: [course.id],
+        })),
       },
     });
 
@@ -296,97 +300,85 @@ describe(sessionPreparationWorkflow, () => {
     expect(JSON.stringify(vi.mocked(start).mock.calls)).not.toContain(later.id);
   });
 
-  it.each([{ background: false, when: "today" }])(
-    "outlines the next chapter of a language skill whose stand-in is due $when",
-    async ({ background }) => {
-      const user = await userFixture();
+  it("outlines the next chapter of a language skill whose stand-in is due today", async () => {
+    const user = await userFixture();
 
-      const [course, skill, chapter, lesson] = await Promise.all([
-        courseFixture({ language: "pt", outlineStatus: "completed", targetLanguage: "en" }),
-        skillFixture({ language: "pt", targetLanguage: "en" }),
-        libraryChapterFixture({ language: "pt", targetLanguage: "en" }),
-        libraryLessonFixture({ language: "pt", targetLanguage: "en" }),
-      ]);
+    const [course, skill, chapter, lesson] = await Promise.all([
+      courseFixture({ language: "pt", outlineStatus: "completed", targetLanguage: "en" }),
+      skillFixture({ language: "pt", targetLanguage: "en" }),
+      libraryChapterFixture({ language: "pt", targetLanguage: "en" }),
+      libraryLessonFixture({ language: "pt", targetLanguage: "en" }),
+    ]);
 
-      const goal = await goalFixture({
-        kind: "language",
-        language: "pt",
-        primaryCourseId: course.id,
-        targetLanguage: "en",
-        userId: user.id,
-      });
+    const goal = await goalFixture({
+      kind: "language",
+      language: "pt",
+      primaryCourseId: course.id,
+      targetLanguage: "en",
+      userId: user.id,
+    });
 
-      const plan = await planFixture({
-        goalId: goal.id,
-        graph: {
-          skills: [
-            {
-              area: null,
-              courseIds: [course.id],
-              lessons: 12,
-              name: skill.name,
-              round: 0,
-              skillId: skill.id,
-              weight: null,
-            },
-          ],
-        },
-      });
+    const plan = await planFixture({
+      goalId: goal.id,
+      graph: {
+        skills: plannedSkills([{ ...skill, lessons: 12 }]).map((entry) => ({
+          ...entry,
+          courseIds: [course.id],
+        })),
+      },
+    });
 
-      await Promise.all([
-        courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
-        db.insert(tables.chapterSkills).values({ chapterId: chapter.id, skillId: skill.id }),
-        chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
-        planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, skillId: skill.id }),
-        planItemFixture({ planId: plan.id, position: 1, skillId: skill.id }),
-      ]);
+    await Promise.all([
+      courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
+      db.insert(tables.chapterSkills).values({ chapterId: chapter.id, skillId: skill.id }),
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
+      planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, skillId: skill.id }),
+      planItemFixture({ planId: plan.id, position: 1, skillId: skill.id }),
+    ]);
 
-      await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
+    await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
 
-      const ref = {
-        area: null,
-        description: skill.description,
-        id: skill.id,
-        key: skill.id,
-        name: skill.name,
-      };
+    const ref = {
+      area: null,
+      description: skill.description,
+      id: skill.id,
+      key: skill.id,
+      name: skill.name,
+    };
 
-      expect(start).toHaveBeenCalledWith(courseOutlineWorkflow, [
-        {
-          analytics: { distinctId: user.id, goalId: goal.id },
-          background,
-          ...(background ? {} : { waitedSkillId: skill.id }),
-          bands: [
-            {
-              extend: [{ afterChapterId: chapter.id, lessons: 11, skill: ref }],
-              level: "beginner",
-              skills: [],
-              withToolChapters: true,
-            },
-          ],
-          courseId: course.id,
-          forGuest: false,
-          scope: {
-            exams: [],
-            // Named by the language it teaches, never the goal's title.
-            generalGoal: "Inglês",
-            language: course.language,
-            ownerId: null,
-            targetLanguage: course.targetLanguage,
-            teamId: null,
+    expect(start).toHaveBeenCalledWith(courseOutlineWorkflow, [
+      {
+        analytics: { distinctId: user.id, goalId: goal.id },
+        background: false,
+        bands: [
+          {
+            extend: [{ afterChapterId: chapter.id, lessons: 11, skill: ref }],
+            level: "beginner",
+            skills: [],
+            withToolChapters: true,
           },
+        ],
+        courseId: course.id,
+        forGuest: false,
+        scope: {
+          exams: [],
+          // Named by the language it teaches, never the goal's title.
+          generalGoal: "Inglês",
+          language: course.language,
+          ownerId: null,
+          targetLanguage: course.targetLanguage,
+          teamId: null,
         },
-      ]);
-    },
-  );
+        waitedSkillId: skill.id,
+      },
+    ]);
+  });
 
   it("starts the writing of a Plus learner's next checkpoint call ahead, so opening it never waits", async () => {
     const { checkpoints, goal, items, renting, user } = await languageGoalFixture();
 
     await Promise.all([
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+      subscriptionFixture({ referenceId: user.id }),
       db
         .update(tables.planItems)
         .set({ status: "done" })
@@ -452,7 +444,36 @@ describe(sessionPreparationWorkflow, () => {
     ).resolves.toBe(3);
   });
 
-  it("leaves a claim's questions to the preparation already writing the goal's", async () => {
+  it("puts a claim's questions on the hold of the company that pays, and ends it", async () => {
+    setAiPrice();
+
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    const { organizationId } = await payingCompany();
+    const { goal, user } = await passedOverTopic({ organizationId });
+    await acceptCompany({ goalId: goal.id, organizationId, userId: user.id });
+
+    await sessionPreparationWorkflow({
+      goalId: goal.id,
+      lessonsAskedAt: null,
+      platform: "ios",
+      userId: user.id,
+    });
+
+    const hold = await db.query.brandHolds.findFirst({ where: { organizationId } }).then(foundRow);
+
+    expect(generatePlacementItems).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        analytics: expect.objectContaining({ holdId: hold.id, platform: "ios" }),
+      }),
+    );
+
+    expect(hold.settledAt).toStrictEqual(expect.any(Date));
+  });
+
+  it("leaves a claim's questions to the preparation already writing the goal's, claiming nothing", async () => {
     const { goal, user } = await passedOverTopic();
 
     mockHookConflict(
@@ -463,5 +484,9 @@ describe(sessionPreparationWorkflow, () => {
     await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
 
     expect(generatePlacementItems).not.toHaveBeenCalled();
+
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(0);
   });
 });

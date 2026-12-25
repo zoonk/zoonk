@@ -91,7 +91,6 @@ export function createTimedPhase({
     return heard.has(index) ? "heard" : "missed";
   }
 
-  /** When a step can't be heard anymore. */
   function closesAt(index: number): number {
     const next = (isAlong ? timeline.starts : timeline.opens)[index + 1] ?? Infinity;
     return !isAlong && steps[index]?.kind === "chord" ? next + CHORD_VERDICT_MS : next;

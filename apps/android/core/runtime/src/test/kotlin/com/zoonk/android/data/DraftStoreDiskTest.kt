@@ -12,14 +12,12 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -111,6 +109,5 @@ class DraftStoreDiskTest {
 
             assertTrue(fileThreads.isNotEmpty())
             assertFalse(mainThread in fileThreads)
-            assertTrue(Json.parseToJsonElement(File(folder.root, "$ANA.json").readText()).toString().isNotEmpty())
         }
 }

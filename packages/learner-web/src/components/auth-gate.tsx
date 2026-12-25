@@ -91,12 +91,10 @@ async function GateMessage({
   children,
   className,
   gate,
-  heading: Heading = "h2",
 }: {
   children?: React.ReactNode;
   className?: string;
   gate: Gate;
-  heading?: "h1" | "h2";
 }) {
   const words = await getGateWords(gate);
 
@@ -108,7 +106,7 @@ async function GateMessage({
           <LockIcon aria-hidden="true" />
         </EmptyMedia>
         <EmptyTitle>
-          <Heading>{words.title}</Heading>
+          <h2>{words.title}</h2>
         </EmptyTitle>
         {words.description && <EmptyDescription>{words.description}</EmptyDescription>}
       </EmptyHeader>
@@ -121,37 +119,21 @@ async function GateMessage({
  * The gate inside a page's own content, such as a step of onboarding, with its links under it; as
  * the page's whole content (`bar`), its links are the bottom bar's.
  */
-export async function AuthGate({
-  bar,
-  className,
-  ended,
-  heading,
-  next,
-}: {
-  bar?: boolean;
-  className?: string;
-  ended?: boolean;
-  heading?: "h1" | "h2";
-  next: AppHref;
-}) {
+export async function AuthGate({ bar, next }: { bar?: boolean; next: AppHref }) {
   const t = await getExtracted();
-  const gate = await readGate({ ended, next });
+  const gate = await readGate({ next });
 
   if (bar) {
     return (
       <>
-        <GateMessage
-          className={cn("flex-1", GATE_UNDER_BAR_CLASS, className)}
-          gate={gate}
-          heading={heading}
-        />
+        <GateMessage className={cn("flex-1", GATE_UNDER_BAR_CLASS)} gate={gate} />
         <GateBar gate={gate} />
       </>
     );
   }
 
   return (
-    <GateMessage className={className} gate={gate} heading={heading}>
+    <GateMessage gate={gate}>
       {gate.kind === "account" ? (
         <div className="flex flex-wrap gap-2">
           <PendingLink

@@ -7,13 +7,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -73,6 +71,7 @@ import com.zoonk.android.feature.practice.IdeasAskButton
 import com.zoonk.android.feature.practice.NotSure
 import com.zoonk.android.feature.practice.PAGE_PADDING
 import com.zoonk.android.feature.practice.PAGE_SPACING
+import com.zoonk.android.feature.practice.PracticeExplainSheet
 import com.zoonk.android.feature.practice.RunFrame
 import com.zoonk.android.feature.practice.RunMeter
 import com.zoonk.android.feature.practice.RunPhase
@@ -98,8 +97,6 @@ import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
-import com.zoonk.android.ui.components.VerdictExplainActions
-import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.VerdictSave
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusOnShow
@@ -404,24 +401,7 @@ internal fun practiceVerdict(
         }
 
     if (explains && explaining == index) {
-        val close: () -> Unit = {
-            explaining = null
-            row.requestFocus()
-        }
-        VerdictExplainSheet(
-            onDismiss = close,
-            actions = {
-                VerdictExplainActions(onBack = close, ask = ask) { width ->
-                    Button(
-                        onClick = {
-                            explaining = null
-                            onContinue()
-                        },
-                        modifier = width,
-                    ) { Text(stringResource(R.string.practice_continue)) }
-                }
-            },
-        ) {
+        PracticeExplainSheet(row, onHide = { explaining = null }, onContinue = onContinue, ask = ask) {
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 LessonExplain(shown, boardMisses, recap = {}, explainAnswer = {}, targetLanguage = targetLanguage)
                 notes?.invoke()

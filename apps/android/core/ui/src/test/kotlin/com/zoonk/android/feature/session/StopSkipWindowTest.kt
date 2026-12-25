@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.session
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,6 +15,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.rememberWindowSnackbars
 import com.zoonk.android.ui.components.SnackbarHost
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.MainScope
@@ -26,7 +26,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
@@ -40,13 +39,8 @@ class StopSkipWindowTest {
 
     @Before
     fun open() {
+        registerTestActivity<StopSkipTestActivity>()
         val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = StopSkipTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
         StopSkipWindow.app = AppContainer.preview(application)
         StopSkipWindow.ask = HeldStopSkip(scope)
         StopSkipWindow.visible.value = true

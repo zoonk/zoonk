@@ -1,11 +1,10 @@
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { fillStageRules } from "../_utils/stage";
 import {
   type LessonProblem,
@@ -117,13 +116,6 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
 
   const model = params.model ?? models.model;
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels: models.fallbackModels,
-    model,
-    serviceTier,
-    useFallback,
-  });
-
   const { curriculum } = params.spec;
   const practice = lesson.screens.some((screen) => screen.kind === "activity");
 
@@ -165,22 +157,18 @@ LESSON:
 ${formatLesson(lesson)}
 ${params.earlier ? `EARLIER:\n${formatLessonProblems(params.earlier)}\n` : ""}`;
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({
-          schema: getReviewSchema({ curriculum: Boolean(curriculum), practice }),
-        }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels: models.fallbackModels,
     libraryInput: !params.lens?.length && !params.material,
+    model,
+    reasoning,
+    schema: getReviewSchema({ curriculum: Boolean(curriculum), practice }),
+    serviceTier,
     systemPrompt,
     task: "lesson-quality-check",
+    useFallback,
+    userPrompt,
   });
 
   const issues = result.output.issues.map((issue) =>

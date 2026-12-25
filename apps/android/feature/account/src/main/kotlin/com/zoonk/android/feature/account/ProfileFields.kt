@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.then
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,7 +35,6 @@ import com.zoonk.android.ui.components.submitOnEnter
 @Composable
 fun ProfileFields(
     form: ProfileFormViewModel,
-    modifier: Modifier = Modifier,
     setupAction: (@Composable () -> Unit)? = null,
 ) {
     val isSetup = setupAction != null
@@ -54,7 +51,7 @@ fun ProfileFields(
     val nameHint = if (form.isNameTooLong) stringResource(R.string.account_name_too_long) else null
     LaunchedEffect(Unit) { if (isSetup) nameFocus.requestFocus() }
 
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         OutlinedTextField(
             state = form.nameField,
             modifier =
@@ -146,7 +143,7 @@ private fun usernameHint(form: ProfileFormViewModel): String? =
 
 @Composable
 fun ProfileSaveFailure(form: ProfileFormViewModel) {
-    profileSaveError(form)?.let { FailureText(it) }
+    profileSaveError(form)?.let { AuthStatus(it) }
 }
 
 @Composable
@@ -156,16 +153,3 @@ private fun profileSaveError(form: ProfileFormViewModel): String? =
         AccountFailure.Network -> stringResource(R.string.account_failure_network)
         else -> stringResource(R.string.account_save_failed)
     }
-
-@Composable
-internal fun FailureText(
-    message: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text = message,
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}

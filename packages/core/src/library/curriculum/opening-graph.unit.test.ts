@@ -39,10 +39,6 @@ describe(keepOpeningFirst, () => {
         { countrySpecific: false, key: "immunology", levels: ["beginner"], title: "Immunology" },
       ],
       estimatedHours: 10,
-      phases: [
-        { estimatedHours: 5, milestone: "", title: "First steps" },
-        { estimatedHours: 5, milestone: "", title: "Going further" },
-      ],
       skills: [
         skill({ key: "antigens", name: "Explain antigens", prerequisites: ["pathogens"] }),
         skill({
@@ -85,7 +81,6 @@ describe(keepOpeningFirst, () => {
     const graph: GoalSkillGraph = {
       courses: [{ countrySpecific: false, key: "biology", levels: ["beginner"], title: "Biology" }],
       estimatedHours: 5,
-      phases: [{ estimatedHours: 5, milestone: "", title: "First steps" }],
       skills: [skill({ course: "biology", key: "cells", name: "Describe a cell" })],
     };
 
@@ -105,10 +100,6 @@ describe(keepOpeningFirst, () => {
         { countrySpecific: false, key: "immunology", levels: ["beginner"], title: "Immunology" },
       ],
       estimatedHours: 10,
-      phases: [
-        { estimatedHours: 5, milestone: "", title: "First steps" },
-        { estimatedHours: 5, milestone: "", title: "Going further" },
-      ],
       skills: [
         skill({ key: "pathogens", name: "Spot pathogens", prerequisites: ["cells"] }),
         skill({ key: "vaccines", name: "Explain vaccines", prerequisites: ["pathogens"] }),
@@ -138,7 +129,6 @@ describe(openCurriculum, () => {
     graph: {
       courses: [{ countrySpecific: false, key: "travel", levels: ["beginner"], title: "Travel" }],
       estimatedHours: 5,
-      phases: [{ estimatedHours: 5, milestone: "", title: "First steps" }],
       skills: [
         skill({ course: "travel", key: "menus", name: "Read a menu" }),
         skill({ course: "travel", key: "greet", name: "Greet someone", phase: 2, topics: ["Hi"] }),

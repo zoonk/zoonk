@@ -27,15 +27,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -80,27 +76,20 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.GoalBox
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.ListDivider
-import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.QuestionPanel
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
-import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageScaffold
-import com.zoonk.android.ui.scaffold.pageMargin
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.Buddy
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -332,12 +321,10 @@ fun StartGoalScreen(
 
                             screen is StartScreen.Sending -> {
                                 UnderstandingWait(
+                                    vm,
                                     screen.goal,
                                     GenerationRun(),
                                     onRetry = null,
-                                    since = vm.flow.waitStartedAt,
-                                    attemptId = vm.flow.attemptId,
-                                    onboardingId = (vm.flow.screen as? StartScreen.Draft)?.id,
                                 )
                             }
 
@@ -356,7 +343,6 @@ fun StartGoalScreen(
     }
 }
 
-/** Draws the open job a goal names, with the way to put it aside. */
 internal typealias DrawJob = @Composable ColumnScope.(NamedOpening, onChange: () -> Unit) -> Unit
 
 internal class StartActions(
@@ -508,12 +494,7 @@ private fun MaterialSyncNotice(
     if (!loadFailed && material.failure == null) return
     val message = if (loadFailed) R.string.onboarding_material_load_failed else R.string.onboarding_material_save_failed
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            stringResource(message),
-            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        InlineFailure(stringResource(message), Modifier.weight(1f))
         if (material.failure != UnsentMaterial.Failure.Conflict) {
             TextButton(onClick = material::retry) { Text(stringResource(R.string.load_failed_try_again)) }
         }
@@ -568,17 +549,19 @@ private fun ColumnScope.IntentChoice(
 
 @Composable
 private fun ColumnScope.UnderstandingWait(
+    vm: StartGoalViewModel,
     goal: String?,
     run: GenerationRun,
     onRetry: (() -> Unit)?,
-    since: Long? = null,
-    attemptId: String? = null,
-    onboardingId: String? = null,
 ) {
-    com.zoonk.android.data
-        .TrackVisibleWait("understanding", "curriculum", onboardingId = onboardingId, attemptId = attemptId)
+    com.zoonk.android.data.TrackVisibleWait(
+        "understanding",
+        "curriculum",
+        onboardingId = (vm.flow.screen as? StartScreen.Draft)?.id,
+        attemptId = vm.flow.attemptId,
+    )
     goal?.let { TypedGoal(it) }
-    GenerationWait(kind = GenerationKind.Understanding, run = run, onRetry = onRetry, since = since) {
+    GenerationWait(kind = GenerationKind.Understanding, run = run, onRetry = onRetry, since = vm.flow.waitStartedAt) {
         OnboardingHeading(
             stringResource(R.string.onboarding_understanding_title),
         )
@@ -627,12 +610,10 @@ private fun ColumnScope.Draft(
             // Only a signed-in learner's own draft can be read; anyone else starts from their words.
             if (!hasSession) LaunchedEffect(id) { vm.backToEntry("") }
             UnderstandingWait(
+                vm,
                 goal = null,
                 run = GenerationRun(),
                 onRetry = null,
-                since = vm.flow.waitStartedAt,
-                attemptId = vm.flow.attemptId,
-                onboardingId = (vm.flow.screen as? StartScreen.Draft)?.id,
             )
         }
     }
@@ -701,11 +682,10 @@ private fun ColumnScope.DraftContent(
 
                 vm.readFailed -> {
                     UnderstandingWait(
+                        vm,
                         draft.prompt,
                         failedRun(GenerationFailure.Connection),
                         onRetry = vm::reloadRead,
-                        attemptId = vm.flow.attemptId,
-                        onboardingId = draft.id.toString(),
                     )
                 }
 
@@ -713,17 +693,13 @@ private fun ColumnScope.DraftContent(
                     val run by vm.follower.run.collectAsStateWithLifecycle()
                     val canRetry = run.failure == GenerationFailure.Connection || vm.follower.canRestart
                     UnderstandingWait(
+                        vm,
                         draft.prompt,
                         run,
                         onRetry =
                             vm::retryRun.takeIf {
                                 canRetry
                             },
-                        since = vm.flow.waitStartedAt,
-                        attemptId = vm.flow.attemptId,
-                        onboardingId =
-                            (vm.flow.screen as? StartScreen.Draft)
-                                ?.id,
                     )
                 }
 
@@ -738,20 +714,17 @@ private fun ColumnScope.DraftContent(
                         }
                     if (vm.isRetrying) {
                         UnderstandingWait(
+                            vm,
                             draft.prompt,
                             GenerationRun(),
                             onRetry = null,
-                            since = vm.flow.waitStartedAt,
-                            attemptId = vm.flow.attemptId,
-                            onboardingId = (vm.flow.screen as? StartScreen.Draft)?.id,
                         )
                     } else {
                         UnderstandingWait(
+                            vm,
                             draft.prompt,
                             failedRun(failure),
                             onRetry = vm::retryRead,
-                            attemptId = vm.flow.attemptId,
-                            onboardingId = draft.id.toString(),
                         )
                     }
                 }
@@ -973,12 +946,9 @@ private fun ColumnScope.MaterialQuestions(
         label = label,
         placeholder = label,
         askLabel = stringResource(R.string.onboarding_ask),
-        maxLength = MAX_QUESTION_LENGTH,
+        maxLength = MAX_GOAL_LENGTH,
     )
 }
-
-/** Core's `MAX_MATERIAL_QUESTION_LENGTH`: as long as a goal, so the words a goal was sent with can be asked. */
-private const val MAX_QUESTION_LENGTH = 2000
 
 /** The goals a draft offers the choice for, read as the scaffold needs them; null for the card. */
 private fun PathOnboardingDraft.choiceGoals(): List<com.zoonk.api.models.PathUnderstoodGoal>? =

@@ -49,7 +49,6 @@ import androidx.navigation3.ui.defaultPopTransitionSpec
 import androidx.navigation3.ui.defaultTransitionSpec
 import com.zoonk.android.app.LocalNavigationSuiteType
 import com.zoonk.android.app.LocalSnackbarAnchors
-import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.app.SnackbarAnchors
 import com.zoonk.android.data.WithPageReads
 import com.zoonk.android.ui.components.WholeWordsText
@@ -104,12 +103,7 @@ internal fun SchoolShell(
                         onBack = { navigator.back() },
                     )
                     if (!navigator.isTaskOpen) {
-                        ShellSnackbarHost(
-                            LocalSnackbarHostState.current,
-                            anchors,
-                            { contentBottom },
-                            Modifier.align(Alignment.BottomCenter),
-                        )
+                        ShellSnackbarHost(anchors, { contentBottom }, Modifier.align(Alignment.BottomCenter))
                     }
                 }
             }

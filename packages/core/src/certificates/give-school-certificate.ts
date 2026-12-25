@@ -1,8 +1,8 @@
 import "server-only";
 import { foundRow, tables } from "@zoonk/db";
+import { createRandomCode } from "../_utils/random-code";
 import { type ReadsOf } from "../schools/access/in-schools";
-import { createCertificateCode } from "./_utils/certificate-code";
-import { type CourseCertificateDetails } from "./certificate-contract";
+import { CERTIFICATE_CODE_LENGTH, type CourseCertificateDetails } from "./certificate-contract";
 
 type SchoolCertificate = {
   completedOn: Date;
@@ -30,7 +30,7 @@ export async function giveSchoolCertificate(
   { completedOn, course, details, holder, issuer, now }: SchoolCertificate,
 ): Promise<GivenCertificate> {
   const row = {
-    code: createCertificateCode(),
+    code: createRandomCode(CERTIFICATE_CODE_LENGTH),
     completedOn,
     courseId: course.id,
     details: { ...details, lessonsTestedOut: 0 } satisfies CourseCertificateDetails,

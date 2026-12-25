@@ -3,7 +3,7 @@ import { sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type OwnFile } from "../../files/read-own-file";
-import { servePrivateFile } from "../../files/serve-private-file";
+import { readPrivateFile } from "../../files/read-private-file";
 import {
   changeSchool,
   mayChangeSchool,
@@ -188,12 +188,12 @@ export async function readWorkFile({
     return { status: "notFound" };
   }
 
-  return servePrivateFile({ ifNoneMatch, pathname });
+  return readPrivateFile({ file: pathname, ifNoneMatch });
 }
 
 /** A photo's own bytes, for a step that already asked who may see it. */
 export async function readStoredPhoto(pathname: string): Promise<Uint8Array | null> {
-  const file = await servePrivateFile({ ifNoneMatch: null, pathname });
+  const file = await readPrivateFile({ file: pathname, ifNoneMatch: null });
 
   return file.status === "ready"
     ? new Uint8Array(await new Response(file.stream).arrayBuffer())

@@ -1,5 +1,6 @@
 import { sameAs } from "@zoonk/db";
 import { COMPANY_WRITER, STAFF_WRITER } from "../../library/courses/whole-course";
+import { PRIVATE_CONTENT } from "./resolved-change";
 
 /**
  * Whose content a change may touch and who reviews it: Zoonk's staff or one company's team. Without
@@ -36,6 +37,15 @@ export function isPrivateTo(
   row: { ownerId: string | null; visibility: string },
 ): boolean {
   return row.ownerId !== null || (scope.kind === "staff" && row.visibility !== "public");
+}
+
+type OwnedRow = Parameters<typeof isPrivateTo>[1];
+
+export function privateProblem(
+  scope: FixScope,
+  ...rows: readonly (OwnedRow | null)[]
+): string | undefined {
+  return rows.some((row) => row && isPrivateTo(scope, row)) ? PRIVATE_CONTENT : undefined;
 }
 
 /** Whether a new row is for the team alone, before it exists to be asked. */

@@ -1,22 +1,19 @@
-import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getMock } from "@zoonk/core/exams/mocks/get-mock";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
-import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
 import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
 import { StoryHostView } from "../components/session/story-host-view";
-import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
 import { getAnswersHref } from "../lib/essays/answers-href";
 import { getTutorViewer } from "../lib/learn/tutor-viewer";
 import { MOCK_ENTRY_HREFS } from "../lib/mocks/mock-entry-hrefs";
 import { getSessionBlockReturn } from "../lib/session/session-block-return";
+import { tagStudyRead } from "../lib/session/tag-study-read";
 import { MockClient } from "./mock-client";
 import { MockSkeleton } from "./mock-skeleton";
 
@@ -34,17 +31,13 @@ export async function getMockMetadata(): Promise<Metadata> {
 async function loadMock(blockId: string) {
   "use cache: private";
 
-  const session = await getLearnerSession();
-
-  if (session) {
-    cacheTag(getUserProgressCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
-  }
+  await tagStudyRead();
 
   return getMock(blockId);
 }
 
 async function MockContent({ params, searchParams }: Props) {
-  const [{ blockId, lang }, query] = await Promise.all([params, searchParams]);
+  const [{ blockId }, query] = await Promise.all([params, searchParams]);
 
   const [result, tutor, currentGoalId] = await Promise.all([
     loadMock(blockId),
@@ -62,20 +55,9 @@ async function MockContent({ params, searchParams }: Props) {
 
   const { mock } = result;
 
-  const sessionReturn = mock.sessionId
-    ? getSessionBlockReturn({ query, sessionId: mock.sessionId })
-    : { continueHref: "/today", query: {}, search: "" };
-
-  if (mock.status === "ready") {
-    if (!mock.planItemId) {
-      return <TaskNotFound />;
-    }
-
-    redirect({
-      href: { pathname: `/challenge/${mock.planItemId}`, query: sessionReturn.query },
-      locale: lang,
-    });
-  }
+  const continueHref = mock.sessionId
+    ? getSessionBlockReturn({ query, sessionId: mock.sessionId }).continueHref
+    : "/today";
 
   const answersHrefs = Object.fromEntries(
     mock.essays.map(({ itemId, writing }) => [
@@ -91,7 +73,7 @@ async function MockContent({ params, searchParams }: Props) {
           <MockClient
             againHref={MOCK_ENTRY_HREFS.choose}
             answersHrefs={answersHrefs}
-            continueHref={sessionReturn.continueHref}
+            continueHref={continueHref}
             mock={mock}
             tutor={{ ...tutor, goalId: mock.goalId ?? tutor.goalId }}
           />

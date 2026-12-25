@@ -10,7 +10,7 @@ enum PlanDate {
     return calendar
   }()
 
-  static func date(_ isoDate: String) -> Date? {
+  static func date(_ isoDate: String, calendar: Calendar = PlanDate.calendar) -> Date? {
     let parts = isoDate.split(separator: "-").compactMap { Int($0) }
 
     guard parts.count == 3 else {
@@ -71,22 +71,8 @@ enum PlanDate {
   }
 
   /// "Nov 20", with the year when it isn't this year's, as main's plan dates.
-  static func text(
-    _ isoDate: String, today: String, month: Bool = false, weekday: Bool = false
-  ) -> String {
-    text(isoDate, today: today, grain: month ? .month : .day, weekday: weekday)
-  }
-
-  /// "Nov 20", "Nov 2027" or "2031", a day with its year when it isn't this year's (main's
-  /// `useFormatPlanDate`): an estimate names only what it can tell.
-  static func text(
-    _ isoDate: String, today: String, grain: DateGrain, weekday: Bool = false
-  ) -> String {
-    switch grain {
-    case .day: format(isoDate, .row, today: today, weekday: weekday)
-    case .month: format(isoDate, .rowMonth, today: today, year: .always)
-    case .year: format(isoDate, .year, today: today, year: .never)
-    }
+  static func text(_ isoDate: String, today: String, weekday: Bool = false) -> String {
+    format(isoDate, .row, today: today, weekday: weekday)
   }
 
   /// Main's "long" date: "May 5", with the year when it isn't this year's.
@@ -97,16 +83,6 @@ enum PlanDate {
   /// The learner's own calendar day, for a screen whose response carries no `today`.
   static func today(_ now: Date = .now, in timeZone: TimeZone = .current) -> String {
     LessonTodayChoices.day(of: now, in: timeZone)
-  }
-
-  /// A moment's day in the learner's zone, such as when a mock was finished: `style` without the
-  /// year, which it gets when the day isn't in this year (main's `useFormatMomentDay`).
-  static func momentDay(
-    _ moment: Date, style: Date.FormatStyle = .dateTime.month(.abbreviated).day(),
-    now: Date = .now, calendar: Calendar = .current
-  ) -> String {
-    let thisYear = calendar.component(.year, from: moment) == calendar.component(.year, from: now)
-    return moment.formatted((thisYear ? style : style.year()).locale(.appLanguage))
   }
 
   /// A chart's axis (main's `axis` role): the day in figures ("3/28", "28/03"), so it fits under a
@@ -413,13 +389,6 @@ enum DateRole {
       return style.year()
     }
   }
-}
-
-/// How finely a date is said: an estimate far away names its month, or only its year.
-enum DateGrain {
-  case day
-  case month
-  case year
 }
 
 /// Whether a date names its year: by default only in another year than today's (main's rule).

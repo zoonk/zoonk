@@ -136,7 +136,6 @@ export function WritingToRead({
                 key={id ?? "now"}
                 onPressedChange={() => setShownId(id)}
                 pressed={shownId === id}
-                size="sm"
                 variant="outline"
               >
                 {t({

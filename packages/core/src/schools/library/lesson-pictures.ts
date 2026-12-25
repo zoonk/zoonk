@@ -6,7 +6,7 @@ import {
   withFileUrls,
 } from "@zoonk/utils/user-blobs";
 import { type OwnFile } from "../../files/read-own-file";
-import { servePrivateFile } from "../../files/serve-private-file";
+import { readPrivateFile } from "../../files/read-private-file";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
 import { isSignedPicture, signPicture } from "./picture-proof";
 
@@ -50,6 +50,6 @@ export async function readLessonPicture({
   const pathname = `${folder}${name}`;
 
   return isFileInFolder({ folder, pathname }) && isSignedPicture({ pathname, proof })
-    ? servePrivateFile({ ifNoneMatch, pathname })
+    ? readPrivateFile({ file: pathname, ifNoneMatch })
     : { status: "notFound" };
 }

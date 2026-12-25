@@ -11,7 +11,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     /// A part of another area, listed under it.
     let partOf: String?
     let pastBasics: Bool
-    let reduced: Bool
     let skipped: Bool
 
     var id: String { name }
@@ -20,7 +19,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   struct Course: Decodable, Equatable, Sendable {
     let brandSlug: String?
     let courseId: String
-    let courseSlug: String
     let planChapterCount: Int
     let title: String
   }
@@ -117,7 +115,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
 
   /// A change made to the plan, or one it proposes: what it does in lessons and topics.
   struct Change: Decodable, Equatable, Identifiable, Sendable {
-    let canApply: Bool
     let canUndo: Bool
     let effect: PlanEffect?
     let id: String
@@ -125,7 +122,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     /// Lessons a test or a placement found known.
     let lessonsKnown: Int
     var skippedLessons: [String]?
-    let source: String
     let status: String
   }
 
@@ -490,12 +486,6 @@ struct PlanStage: Decodable, Equatable, Identifiable, Sendable {
 }
 
 struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
-  enum State: String, Decodable, Sendable {
-    case current
-    case done
-    case upcoming
-  }
-
   /// A lesson of the current chapter: done, known, the one that comes next, still to come, or not
   /// written yet.
   enum Cell: String, Decodable, Sendable {
@@ -524,7 +514,7 @@ struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
   /// Skills placement tested out before their lessons were written, named by the row instead of
   /// its course.
   let skills: [String]
-  let state: State
+  let state: PlanStage.State
   /// An exam's subject the chapter belongs to.
   var subject: String?
   let title: String
@@ -539,19 +529,13 @@ struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
 
 /// A unit's call on the Plan: tappable only while a study day holds its block.
 struct PlanUnitCall: Decodable, Equatable, Sendable {
-  enum State: String, Decodable, Sendable {
-    case done
-    case skipped
-    case todo
-  }
-
   struct Block: Decodable, Equatable, Sendable {
     let blockId: String
     let sessionId: String
   }
 
   let minutes: Int
-  let state: State
+  let state: PathStageEnd.State
   let planItemId: String?
   /// Who the learner calls, once the unit's scenario is written.
   let characterName: String?
@@ -805,7 +789,7 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
     let plannedLessons: Int?
     let position: Int
     let skillId: String?
-    let state: PlanChapter.State
+    let state: PlanStage.State
     let title: String
     let writing: Bool
 
@@ -895,12 +879,12 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
   /// Main's `getCoverage`: its lessons studied, those the learner already knew and the new ones.
   var coverage: CoverageLegend.Shares {
     guard lessonsTotal > 0 else {
-      return .init(studied: 0, known: 0, new: 1)
+      return .init(studied: 0, known: 0)
     }
 
     let studied = min(1, Double(lessonsDone) / Double(lessonsTotal))
     let known = min(1 - studied, Double(lessonsKnown) / Double(lessonsTotal))
-    return .init(studied: studied, known: known, new: max(0, 1 - studied - known))
+    return .init(studied: studied, known: known)
   }
 }
 

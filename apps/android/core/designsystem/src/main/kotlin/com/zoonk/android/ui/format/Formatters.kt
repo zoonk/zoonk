@@ -168,7 +168,7 @@ fun formatDuration(
     return if (minutes == 0L) hours else "$hours$separator${unit(minutes, MeasureUnit.MINUTE)}"
 }
 
-/** Main's `getTotalDuration`: minutes under an hour, rounded hours ("~3 hr") after. */
+/** Main's `getTotalDurationLabel`: minutes under an hour, rounded hours ("~3 hr") after. */
 fun formatTotalDuration(
     minutes: Long,
     locale: Locale,
@@ -247,8 +247,6 @@ enum class DateStyle(
 
     Short("yMMMd"),
 
-    Weekday("EEEE"),
-
     WeekdayDay("MMMMEEEEd", yearWhenAnotherYear = true),
 
     /** "Sunday, November 14, 2027": an exam's day, whose edition may be years ahead. */
@@ -259,9 +257,6 @@ enum class DateStyle(
 
     /** "Sun, Jan 3": the same for a day that's always soon, so its year says nothing. */
     WeekdayDayNoYear("MMMEEEd"),
-
-    /** "Wed 28": a day of a plan's first week, which never needs its month (main's weekday and day). */
-    WeekdayDayOfMonth("EEEd"),
 }
 
 fun formatDate(

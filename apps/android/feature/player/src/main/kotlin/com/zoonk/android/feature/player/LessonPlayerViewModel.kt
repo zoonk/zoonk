@@ -144,9 +144,7 @@ class LessonPlayerViewModel(
         runId: String?,
     ): LibraryLessonRun? =
         try {
-            when (val started = store.api.start(session, lessonId, studySessionId, runId, startsForGoalId)) {
-                is LessonStart.Started -> started.run
-            }
+            store.api.start(session, lessonId, studySessionId, runId, startsForGoalId)
         } catch (e: ApiException) {
             if (e.status != 409 || e.code != "SETUP_REQUIRED") throw e
             if (runId == null) {

@@ -14,50 +14,27 @@ import {
 
 export function SettingRow({
   children,
-  className,
   description,
   descriptionId,
   label,
   leading,
-  stacked = false,
-  wide = false,
 }: {
   children: React.ReactNode;
-  className?: string;
   description?: React.ReactNode;
   descriptionId?: string;
   label: React.ReactNode;
   /** The row's mark, such as an icon, before its label. */
   leading?: React.ReactNode;
-  /** On a phone the control goes under the label; `wide` also gives it a fixed width beside it. */
-  stacked?: boolean;
-  wide?: boolean;
 }) {
-  const stacks = stacked || wide;
-
   return (
-    <ListRow
-      className={cn(
-        // Its control has an outline or a fill of its own, so no hairline is drawn over it too.
-        "items-center border-t-0!",
-        stacks && "flex-col items-stretch gap-y-0 pb-3 sm:flex-row sm:items-center sm:pb-0",
-        className,
-      )}
-    >
+    // Its control has an outline or a fill of its own, so no hairline is drawn over it too.
+    <ListRow className="items-center border-t-0!">
       {leading && <ListRowLeading>{leading}</ListRowLeading>}
-      <ListRowContent className={cn(stacks && "sm:py-3")}>
+      <ListRowContent>
         <ListRowTitle>{label}</ListRowTitle>
         {description && <ListRowDescription id={descriptionId}>{description}</ListRowDescription>}
       </ListRowContent>
-      <div
-        className={cn(
-          "flex shrink-0 items-center py-2",
-          stacks && "py-0 sm:py-2",
-          wide && "sm:w-75",
-        )}
-      >
-        {children}
-      </div>
+      <div className="flex shrink-0 items-center py-2">{children}</div>
     </ListRow>
   );
 }

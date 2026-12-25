@@ -1,8 +1,9 @@
 import "server-only";
 import { type ImageBoard } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { escapeHtml } from "@zoonk/utils/escape-html";
 import sharp from "sharp";
 import { loadBundledFonts } from "../../../images/text-fonts";
-import { PICTURE_FONT, escapeText } from "./render-diagram";
+import { PICTURE_FONT } from "./render-diagram";
 
 type Square = ImageBoard["rows"][number][number];
 type Corner = { x: number; y: number };
@@ -37,7 +38,7 @@ const TEXT_ROOM = 0.86;
 const LETTER_WIDTH = 0.62;
 
 function writeText({ size, text, x, y }: Corner & { size: number; text: string }): string {
-  return `<text x="${String(x)}" y="${String(y)}" font-family="${PICTURE_FONT}" font-size="${String(size)}" font-weight="600" fill="${INK}" text-anchor="middle" dominant-baseline="central">${escapeText(text)}</text>`;
+  return `<text x="${String(x)}" y="${String(y)}" font-family="${PICTURE_FONT}" font-size="${String(size)}" font-weight="600" fill="${INK}" text-anchor="middle" dominant-baseline="central">${escapeHtml(text)}</text>`;
 }
 
 function fitText({ room, size, text }: { room: number; size: number; text: string }): number {

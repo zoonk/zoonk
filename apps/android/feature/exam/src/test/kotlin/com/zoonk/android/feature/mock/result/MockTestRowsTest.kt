@@ -26,20 +26,18 @@ class MockTestRowsTest {
         qualifying = false,
     )
 
-    private fun points(
-        vararg parts: MockPointsPartsInner,
-        minimum: PointsMinimum? = null,
-    ) = MockPoints(
-        asked = 40.0,
-        earned = 24.0,
-        max = 40.0,
-        met = null,
-        minimum = minimum,
-        projected = null,
-        short = null,
-        parts = parts.toList(),
-        unjudged = emptyList(),
-    )
+    private fun points(vararg parts: MockPointsPartsInner) =
+        MockPoints(
+            asked = 40.0,
+            earned = 24.0,
+            max = 40.0,
+            met = null,
+            minimum = null,
+            projected = null,
+            short = null,
+            parts = parts.toList(),
+            unjudged = emptyList(),
+        )
 
     @Test
     fun aWrittenMinimumNeverLetsTheResultSayEveryMinimumWasReached() {

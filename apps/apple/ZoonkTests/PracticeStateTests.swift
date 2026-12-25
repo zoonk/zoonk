@@ -159,10 +159,9 @@ final class CheckpointDuelTests: XCTestCase {
     XCTAssertEqual(state.currentQuestion?.itemId, "b")
     XCTAssertFalse(state.isResult)
 
-    state.confirm()
+    state.sending()
     state.answered(
-      .choice(0), isCorrect: true, itemId: "b", reinforcementLessons: nil, transcript: nil,
-      setId: nil)
+      .choice(0), isCorrect: true, itemId: "b", transcript: nil, setId: nil)
     XCTAssertEqual(
       state.currentQuestion?.itemId, "b", "the verdict stays on its question until Next")
     XCTAssertEqual(state.decision, .won)
@@ -175,7 +174,7 @@ final class CheckpointDuelTests: XCTestCase {
   func testAFailedAnswerSaysSoAndKeepsTheQuestion() throws {
     var state = CheckpointDuelState(load: try makeCheckpoint(passMark: 2, answered: [:]))
 
-    state.confirm()
+    state.sending()
     state.failed(.answer)
 
     XCTAssertEqual(state.failure, .answer)
@@ -189,10 +188,9 @@ final class CheckpointDuelTests: XCTestCase {
     XCTAssertEqual(fight.chances, 2, "three questions, two to win: the second miss loses")
 
     for itemId in ["a", "b"] {
-      fight.confirm()
+      fight.sending()
       fight.answered(
-        .choice(0), isCorrect: false, itemId: itemId, reinforcementLessons: nil, transcript: nil,
-        setId: nil)
+        .choice(0), isCorrect: false, itemId: itemId, transcript: nil, setId: nil)
     }
     XCTAssertEqual(fight.decision, .lost)
     XCTAssertEqual(fight.misses, 2)
@@ -250,7 +248,7 @@ final class CheckpointDuelTests: XCTestCase {
       Components.Schemas.StudyBlockCompletion.self,
       from: JSONSerialization.data(withJSONObject: payload))
     state.finished(completion)
-    let moment: BlockMoment = try StudyJSON.recode(completion)
+    let moment: BlockMoment = try PracticeJSON.recode(completion)
 
     XCTAssertEqual(
       state.resultBeats(for: load.checkpoint, moment: moment),
@@ -329,8 +327,7 @@ private func makeEntry(
 private func makeGrade(isCorrect: Bool) -> MistakePracticeGrade {
   MistakePracticeGrade(
     answerId: UUID().uuidString, correctAnswer: .choice(0), explanation: nil, fixed: false,
-    fixedMistakeIds: [], isCorrect: isCorrect, reached: .nothing,
-    trap: nil)
+    fixedMistakeIds: [], isCorrect: isCorrect, trap: nil)
 }
 
 final class PracticeAnswerTests: XCTestCase {
@@ -349,9 +346,7 @@ extension MistakePracticeStateTests {
   func testTheNextMistakeAnswerWaitsForTheDispute() async throws {
     let accountAPI = SwitchingAccountAPI()
     let session = await accountAPI.signedIn(as: "learner-a")
-    let api = PracticeAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: OfflineTransport()))
+    let api = PracticeAPI(clients: .test(OfflineTransport()))
     let store = PracticeStore(api: api, cache: AppCache(session: session))
     let held = HeldDispute()
     let dispute = SpokenTakeDispute(takeId: "take", audio: Data([1]), requests: held.requests)

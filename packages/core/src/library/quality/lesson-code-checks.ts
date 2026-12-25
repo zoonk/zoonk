@@ -9,7 +9,7 @@ import {
   type WrittenScreen,
   getWrittenKinds,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
-import { type ContentStage, type CourseLevel } from "@zoonk/db";
+import { type ContentStage } from "@zoonk/db";
 import { removeCodeFences } from "@zoonk/utils/code-fence";
 import { getContentFormattingLocale } from "@zoonk/utils/content-place";
 import { removeMarkdownTables } from "@zoonk/utils/markdown-table";
@@ -66,7 +66,6 @@ type ScreenCheckInput = {
   fallbackScreens: readonly number[];
   index: number;
   language: string;
-  level: CourseLevel;
   numberLocale: string;
   screen: DrawnScreen;
   specScreen: LessonScreen;
@@ -115,7 +114,7 @@ function getTextProblems({
   numberLocale,
   screen,
   stage,
-}: Pick<ScreenCheckInput, "language" | "level" | "numberLocale" | "stage"> & {
+}: Pick<ScreenCheckInput, "language" | "numberLocale" | "stage"> & {
   screen: WrittenScreen;
 }): Problem[] {
   const texts = getScreenTexts(screen);
@@ -259,7 +258,6 @@ export function checkWrittenLesson({
   data = [],
   language,
   lesson,
-  level,
   material,
   sources,
   spec,
@@ -272,7 +270,6 @@ export function checkWrittenLesson({
   data?: DataTables;
   language: string;
   lesson: WrittenLesson;
-  level: CourseLevel;
   material?: string;
   sources?: string;
   spec: LessonSpec;
@@ -280,7 +277,7 @@ export function checkWrittenLesson({
   shortAnswers?: boolean;
 }): { problems: LessonCheckProblem[]; screens: ConvertedScreen[] } {
   const numberLocale = getContentFormattingLocale({ country, language });
-  const lessonInput = { fallbackScreens, language, level, numberLocale, shortAnswers, stage };
+  const lessonInput = { fallbackScreens, language, numberLocale, shortAnswers, stage };
   const { drawings, lesson: drawn } = drawLessonScreens({ lesson, tables: data });
 
   const checked = drawn.screens.flatMap((screen, index) => {

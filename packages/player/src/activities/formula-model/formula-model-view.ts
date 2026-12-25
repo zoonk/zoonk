@@ -137,28 +137,6 @@ export function changeFormat(change: Change, unit?: string) {
   return { maximumFractionDigits: change.digits, signed: true, unit };
 }
 
-function readoutBaselineValues({
-  baseline,
-  events,
-  fields,
-  sliders,
-}: {
-  baseline: Baseline | null;
-  events: ModelValues;
-  fields: Fields;
-  sliders: ModelValues;
-}): Baseline | null {
-  if (baseline?.kind === "whatIf") {
-    return baseline;
-  }
-
-  const moved = fields.variables.some((variable) => sliders[variable.name] !== variable.initial);
-
-  return moved
-    ? { kind: "start", values: { ...startingValues(fields.variables), ...events } }
-    : null;
-}
-
 export type ModelView = {
   activeLabels: string[];
   baseline: Baseline | null;
@@ -168,7 +146,6 @@ export type ModelView = {
   compared: { x: number; y: number } | null;
   current: PlotPoint[];
   delta: Change | null;
-  readoutBaseline: Baseline | null;
   readouts: Readout[];
   x: number;
   yDomain: NumericDomain;
@@ -207,8 +184,6 @@ export function modelView({
     (combination) => curveAt({ ...sliders, ...combination }),
   );
 
-  const readoutBaseline = readoutBaselineValues({ baseline, events, fields, sliders });
-
   const readouts = fields.outputs.map((output) => {
     const value = outputAt(output, now);
     const before = baseline?.kind === "whatIf" ? outputAt(output, baseline.values) : null;
@@ -238,7 +213,6 @@ export function modelView({
       baseline?.kind === "whatIf"
         ? shownChange({ before: chartedBefore, output: charted, places, value: chartedNow })
         : null,
-    readoutBaseline,
     readouts,
     x,
     yDomain: stableDomain([...everyCurve, baselineCurve ?? []]),

@@ -41,7 +41,7 @@ async function Help() {
 export default async function HelpPage() {
   return (
     <SchoolRootPage measure="column" title={await getTitle()}>
-      <Suspense fallback={<FeedbackFormSkeleton topics />}>
+      <Suspense fallback={<FeedbackFormSkeleton />}>
         <Help />
       </Suspense>
     </SchoolRootPage>

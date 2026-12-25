@@ -63,7 +63,6 @@ function toMindMapRow(chapter: MindMapChapterRow): MindMapRow | null {
   };
 }
 
-/** The goal's learner-visible mind map scope, in its order, with what each map row needs. */
 function readChapterRows({
   chapterIds,
   goalId,

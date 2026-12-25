@@ -1,21 +1,17 @@
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
-  chapterSkillFixture,
-  courseChapterFixture,
-  libraryChapterFixture,
-} from "@zoonk/testing/fixtures/library-chapters";
-import {
-  chapterLessonFixture,
-  lessonSkillFixture,
-  libraryLessonFixture,
-} from "@zoonk/testing/fixtures/library-lessons";
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { toPlanCourseScope } from "./plan-course-scope";
-import { listPlanOutlineNeeds, listTaughtStandInSkills } from "./plan-outline-needs";
+import { listPlanOutlineNeeds } from "./plan-outline-needs";
 
 describe(listPlanOutlineNeeds, () => {
   it("lists the bands a copied plan's courses still need, the course reached first first", async () => {
@@ -44,15 +40,12 @@ describe(listPlanOutlineNeeds, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        skills: [notes, written, basics, advanced].map((skill) => ({
-          area: null,
-          courseIds: [courseOf.get(skill.id) ?? ""],
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
+        skills: plannedSkills(
+          [notes, written, basics, advanced].map((skill) => ({
+            ...skill,
+            courseIds: [courseOf.get(skill.id) ?? ""],
+          })),
+        ),
       },
     });
 
@@ -123,18 +116,7 @@ describe(listPlanOutlineNeeds, () => {
 
     const plan = await planFixture({
       goalId: goal.id,
-      graph: {
-        skills: [
-          {
-            area: "Inglês",
-            lessons: 8,
-            name: topic.name,
-            round: 0,
-            skillId: topic.id,
-            weight: null,
-          },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...topic, area: "Inglês", lessons: 8 }]) },
     });
 
     await planItemFixture({ planId: plan.id, position: 0, skillId: topic.id });
@@ -181,26 +163,17 @@ describe(listPlanOutlineNeeds, () => {
             weight: 2,
           },
         ],
-        skills: [
+        skills: plannedSkills([
+          { ...skill, area: "Ética Profissional", courseIds: [course.id], lessons: 4, weight: 3 },
           {
-            area: "Ética Profissional",
-            courseIds: [course.id],
-            lessons: 4,
-            name: skill.name,
-            round: 0,
-            skillId: skill.id,
-            weight: 3,
-          },
-          {
+            ...otherSkill,
             area: "Direito Constitucional",
             courseIds: [otherCourse.id],
             lessons: 4,
-            name: otherSkill.name,
             round: 1,
-            skillId: otherSkill.id,
             weight: 3,
           },
-        ],
+        ]),
       },
     });
 
@@ -226,61 +199,6 @@ describe(listPlanOutlineNeeds, () => {
       [otherSkill.id]: "Direito Constitucional",
       [skill.id]: "Ética Profissional",
     });
-  });
-});
-
-function standInItem(skillId: string) {
-  return {
-    chapterId: null,
-    kind: "lesson" as const,
-    lessonId: null,
-    skillId,
-    status: "todo" as const,
-  };
-}
-
-describe(listTaughtStandInSkills, () => {
-  it("lists the stand-ins' skills a chapter of their course already teaches", async () => {
-    const user = await userFixture();
-    const other = await courseFixture();
-
-    const [goal, course, chapter, lesson, partly, alongside, fresh] = await Promise.all([
-      goalFixture({ userId: user.id }),
-      courseFixture(),
-      libraryChapterFixture(),
-      libraryLessonFixture(),
-      skillFixture(),
-      skillFixture(),
-      skillFixture(),
-    ]);
-
-    await Promise.all([
-      courseChapterFixture({ chapterId: chapter.id, courseId: course.id }),
-      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id }),
-      chapterSkillFixture({ chapterId: chapter.id, skillId: partly.id }),
-      lessonSkillFixture({ lessonId: lesson.id, skillId: alongside.id }),
-      lessonSkillFixture({ lessonId: lesson.id, skillId: fresh.id }),
-    ]);
-
-    const graph = {
-      skills: [partly, alongside, fresh].map((skill) => ({
-        area: null,
-        courseIds: [skill.id === fresh.id ? other.id : course.id],
-        lessons: 10,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
-    };
-
-    const taught = await listTaughtStandInSkills({
-      goal,
-      graph,
-      items: [standInItem(partly.id), standInItem(alongside.id), standInItem(fresh.id)],
-    });
-
-    expect([...taught].toSorted()).toStrictEqual([partly.id, alongside.id].toSorted());
   });
 });
 

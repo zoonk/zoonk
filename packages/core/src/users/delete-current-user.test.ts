@@ -40,21 +40,24 @@ const appleCredentials = {
 
 const emailCredentials = { email: "learner@example.com", otp: "123456" };
 
+function mockDeletionCleanup(appleAuthorizationRevoked: boolean | null) {
+  mocks.captureDeletionCleanup.mockImplementation(
+    async ({ operation }: { operation: () => Promise<unknown> }) => ({
+      appleAuthorizationRevoked,
+      result: await operation(),
+    }),
+  );
+}
+
 describe(deleteCurrentUser, () => {
   let currentUserId: string;
 
   beforeEach(async () => {
-    vi.clearAllMocks();
     const currentUser = await userFixture();
     currentUserId = currentUser.id;
     mocks.deleteUser.mockResolvedValue({ success: true });
 
-    mocks.captureDeletionCleanup.mockImplementation(
-      async ({ operation }: { operation: () => Promise<unknown> }) => ({
-        appleAuthorizationRevoked: null,
-        result: await operation(),
-      }),
-    );
+    mockDeletionCleanup(null);
 
     mocks.getRequestHeaders.mockResolvedValue(
       new Headers({ authorization: "Bearer current-token", cookie: "session=stale-cookie" }),
@@ -99,12 +102,7 @@ describe(deleteCurrentUser, () => {
   it("keeps deletion available without fresh Apple credentials", async () => {
     await appleAccountFixture({ userId: currentUserId });
 
-    mocks.captureDeletionCleanup.mockImplementation(
-      async ({ operation }: { operation: () => Promise<unknown> }) => ({
-        appleAuthorizationRevoked: true,
-        result: await operation(),
-      }),
-    );
+    mockDeletionCleanup(true);
 
     await expect(deleteCurrentUser({})).resolves.toStrictEqual({ appleAuthorizationRevoked: true });
 
@@ -115,12 +113,7 @@ describe(deleteCurrentUser, () => {
   it("deletes with the fresh session returned after native Apple revocation", async () => {
     await appleAccountFixture({ userId: currentUserId });
 
-    mocks.captureDeletionCleanup.mockImplementation(
-      async ({ operation }: { operation: () => Promise<unknown> }) => ({
-        appleAuthorizationRevoked: true,
-        result: await operation(),
-      }),
-    );
+    mockDeletionCleanup(true);
 
     await expect(deleteCurrentUser({ appleCredentials })).resolves.toStrictEqual({
       appleAuthorizationRevoked: true,
@@ -156,12 +149,7 @@ describe(deleteCurrentUser, () => {
   it("reports failure when either fresh or stored Apple revocation is unavailable", async () => {
     await appleAccountFixture({ userId: currentUserId });
 
-    mocks.captureDeletionCleanup.mockImplementation(
-      async ({ operation }: { operation: () => Promise<unknown> }) => ({
-        appleAuthorizationRevoked: false,
-        result: await operation(),
-      }),
-    );
+    mockDeletionCleanup(false);
 
     await expect(deleteCurrentUser({ appleCredentials })).resolves.toStrictEqual({
       appleAuthorizationRevoked: false,

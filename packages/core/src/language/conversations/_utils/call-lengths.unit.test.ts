@@ -12,7 +12,7 @@ function lengths({
   usedToday?: number;
 }) {
   return toPracticeCallLengths({
-    left: getCallTimeLeft({ kind: "conversation", tier, usedLast30Days, usedToday }),
+    left: getCallTimeLeft({ tier, usedLast30Days, usedToday }),
     tier,
   });
 }

@@ -34,7 +34,7 @@ private struct BoardCanvas: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      if case .checked = context.phase {
+      if context.phase.isChecked {
         BoardSections(count: 2, spacing: 12, words: fields.cards.map(\.label)) {
           HStack(alignment: .top, spacing: 12) {
             if let previous = run.previous {
@@ -259,8 +259,7 @@ private struct PlacementBoard: View {
   let context: ActivityCanvasContext
   let fields: BoardFields.Placement
   @ActivityState("picked") private var picked: Int? = nil
-  private var checked: Bool { if case .checked = context.phase { true } else { false } }
-  private var editable: Bool { !checked && !context.preview }
+  private var editable: Bool { !context.phase.isChecked && !context.preview }
   private var pairs: [String: String] { context.answer?.pairs ?? [:] }
   private func move(_ stage: BoardFields.Stage) {
     guard let picked else { return }
@@ -274,7 +273,7 @@ private struct PlacementBoard: View {
     let stage = pairs[String(index)]
     return BoardCard(
       label: item.label, state: stage == nil ? item.state : nil,
-      correct: checked ? item.accepts.contains { $0.rawValue == stage } : nil,
+      correct: context.phase.isChecked ? item.accepts.contains { $0.rawValue == stage } : nil,
       selected: editable && picked == index,
       pick: editable ? { picked = picked == index ? nil : index } : nil)
   }

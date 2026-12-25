@@ -5,6 +5,7 @@
   "scripts": {
     "build": "next build",
     "build:clear": "node ../../scripts/dev/build-output.mts .next",
+    "check:types": "node ../../scripts/check/package-types.mts",
     "dev": "node ../../scripts/dev/run-service.mts playground",
     "dev:app": "next dev",
     "dev:direct": "next dev -p 3202",
@@ -30,6 +31,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@zoonk/i18n": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
     "typescript": "catalog:"
   }

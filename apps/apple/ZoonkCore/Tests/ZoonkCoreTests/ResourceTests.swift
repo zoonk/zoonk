@@ -67,7 +67,7 @@ final class ResourceTests: XCTestCase {
   }
 
   func testAScreenShowingAnotherSessionsResourceSeesItChange() async throws {
-    let session = SessionStore.preview(account: .resourceTestAccount)
+    let session = SessionStore.preview(account: .testFixture)
     let resource = makeResource(requests: Requests(results: [.success(1)]), session: session)
     await resource.load()
     await session.expire(try XCTUnwrap(session.authenticatedSession))
@@ -196,7 +196,7 @@ final class ResourceTests: XCTestCase {
   }
 
   func testAFailureStaysUntilSomethingAsksAgain() async {
-    let cache = AppCache(session: .preview(account: .resourceTestAccount))
+    let cache = AppCache(session: .preview(account: .testFixture))
     let requests = Requests(results: Array(repeating: .failure(APIError.unavailable), count: 20))
     let resource: Resource<Int> = cache.resource(
       audience: .signedIn, domains: [.userProgress], fetch: requests.fetch)
@@ -280,7 +280,7 @@ final class ResourceTests: XCTestCase {
   }
 
   func testAnExpiredSessionSignsOutAndDropsTheData() async {
-    let session = SessionStore.preview(account: .resourceTestAccount)
+    let session = SessionStore.preview(account: .testFixture)
     let requests = Requests(results: [.success(1), .failure(APIError.unauthorized)])
     let resource = makeResource(requests: requests, session: session)
 
@@ -292,7 +292,7 @@ final class ResourceTests: XCTestCase {
   }
 
   func testAResponseForAnEndedSessionIsDiscarded() async throws {
-    let session = SessionStore.preview(account: .resourceTestAccount)
+    let session = SessionStore.preview(account: .testFixture)
     let requests = Requests(suspends: true)
     let resource = makeResource(requests: requests, session: session)
 
@@ -307,7 +307,7 @@ final class ResourceTests: XCTestCase {
   }
 
   func testASessionChangeHidesAndDropsTheLearnersData() async throws {
-    let session = SessionStore.preview(account: .resourceTestAccount)
+    let session = SessionStore.preview(account: .testFixture)
     let cache = AppCache(session: session)
     let requests = Requests(results: [.success(1)])
     let resource: Resource<Int> = cache.resource(audience: .signedIn, fetch: requests.fetch)
@@ -323,7 +323,7 @@ final class ResourceTests: XCTestCase {
   }
 
   func testPublicDataSurvivesASessionChange() async throws {
-    let session = SessionStore.preview(account: .resourceTestAccount)
+    let session = SessionStore.preview(account: .testFixture)
     let cache = AppCache(session: session)
     let requests = Requests(results: [.success(1)])
     let resource: Resource<Int> = cache.resource(audience: .everyone, fetch: requests.fetch)
@@ -338,7 +338,7 @@ final class ResourceTests: XCTestCase {
   }
 
   func testAMutationRevalidatesTheResourcesOnScreenThatReadItsDomain() async {
-    let cache = AppCache(session: .preview(account: .resourceTestAccount))
+    let cache = AppCache(session: .preview(account: .testFixture))
     let progressRequests = Requests(results: [.success(1), .success(2)])
     let goalRequests = Requests(results: [.success(10)])
     let progress: Resource<Int> = cache.resource(
@@ -359,7 +359,7 @@ final class ResourceTests: XCTestCase {
   }
 
   func testAMutationMarksAResourceOffScreenStaleUntilItsShown() async {
-    let cache = AppCache(session: .preview(account: .resourceTestAccount))
+    let cache = AppCache(session: .preview(account: .testFixture))
     let requests = Requests(results: [.success(1), .success(2)])
     let resource: Resource<Int> = cache.resource(
       audience: .signedIn, domains: [.userProgress], fetch: requests.fetch)
@@ -375,7 +375,7 @@ final class ResourceTests: XCTestCase {
   }
 
   func testALoadAMutationInterruptsWaitsForTheNewRead() async {
-    let cache = AppCache(session: .preview(account: .resourceTestAccount))
+    let cache = AppCache(session: .preview(account: .testFixture))
     let requests = Requests(suspends: true)
     let resource: Resource<Int> = cache.resource(
       audience: .signedIn, domains: [.userProgress], fetch: requests.fetch)
@@ -393,7 +393,7 @@ final class ResourceTests: XCTestCase {
   }
 
   func testALoadAMutationInterruptsKeepsTheNewReadsFailure() async {
-    let cache = AppCache(session: .preview(account: .resourceTestAccount))
+    let cache = AppCache(session: .preview(account: .testFixture))
     let requests = Requests(results: [.failure(APIError.unavailable)], suspends: true)
     let resource: Resource<Int> = cache.resource(
       audience: .signedIn, domains: [.userProgress], fetch: requests.fetch)
@@ -413,7 +413,7 @@ final class ResourceTests: XCTestCase {
   }
 
   func testALoadAMutationInterruptsDoesntUndoALaterUpdate() async {
-    let cache = AppCache(session: .preview(account: .resourceTestAccount))
+    let cache = AppCache(session: .preview(account: .testFixture))
     let requests = Requests(results: [.success(1), .success(2)])
     let resource: Resource<Int> = cache.resource(
       audience: .signedIn, domains: [.userProgress], fetch: requests.fetch)
@@ -436,7 +436,7 @@ final class ResourceTests: XCTestCase {
   }
 
   func testACancelledLoadAMutationInterruptsDoesntReadAgain() async {
-    let cache = AppCache(session: .preview(account: .resourceTestAccount))
+    let cache = AppCache(session: .preview(account: .testFixture))
     let requests = Requests(results: [.success(2)], suspends: true)
     let resource: Resource<Int> = cache.resource(
       audience: .viewer, domains: [.goals], fetch: requests.fetch)
@@ -454,7 +454,7 @@ final class ResourceTests: XCTestCase {
   }
 
   func testACoveredScreenRevalidatesOnceWhenUncovered() async {
-    let cache = AppCache(session: .preview(account: .resourceTestAccount))
+    let cache = AppCache(session: .preview(account: .testFixture))
     let requests = Requests(results: [.success(1), .success(2)])
     let resource: Resource<Int> = cache.resource(
       audience: .signedIn, domains: [.userProgress], fetch: requests.fetch)
@@ -493,7 +493,7 @@ final class ResourceTests: XCTestCase {
   }
 
   func testAResponseThatPredatesAMutationIsDiscarded() async {
-    let cache = AppCache(session: .preview(account: .resourceTestAccount))
+    let cache = AppCache(session: .preview(account: .testFixture))
     let requests = Requests(results: [.success(1)])
     let resource: Resource<Int> = cache.resource(
       audience: .signedIn, domains: [.userProgress], fetch: requests.fetch)
@@ -565,7 +565,7 @@ final class ResourceTests: XCTestCase {
 
   private func makeResource(
     requests: Requests,
-    session: SessionStore = .preview(account: .resourceTestAccount),
+    session: SessionStore = .preview(account: .testFixture),
     clock: TestClock = TestClock(),
     isEmpty: @escaping (Int) -> Bool = { _ in false }
   ) -> Resource<Int> {
@@ -621,19 +621,6 @@ private final class TestClock {
   func advance(by duration: Duration) {
     now += duration
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let resourceTestAccount = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false),
-      subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test",
-      id: "resource-test-user",
-      image: nil,
-      name: "Learner",
-      username: "learner"))
 }
 
 private final class ObservationFlag: @unchecked Sendable {

@@ -11,7 +11,6 @@ import { useExtracted } from "next-intl";
 import { useViewerDay } from "../use-viewer-day";
 import { usePrice } from "./use-price";
 
-/** What the running month adds up to, line by line. */
 export function MonthLines({ month }: { month: CompanyMonth }) {
   const t = useExtracted();
   const price = usePrice();
@@ -41,7 +40,6 @@ export function MonthLines({ month }: { month: CompanyMonth }) {
   );
 }
 
-/** The month so far, against its limit when there is one. */
 export function MonthTotal({ month }: { month: CompanyMonth }) {
   const t = useExtracted();
   const day = useViewerDay();

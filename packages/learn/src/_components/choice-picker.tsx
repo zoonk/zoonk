@@ -23,18 +23,14 @@ import { ChangeSaveError } from "./save-error";
 import { SheetHeader } from "./sheet-header";
 
 export function ChoicePicker<Value extends string>({
-  children,
   renderChoices,
   current,
-  onOpen,
   onPick,
   title,
   trigger,
 }: {
-  children: React.ReactNode;
   renderChoices: (input: { pending: boolean; pick: (value: Value) => void }) => React.ReactNode;
   current: Value | null;
-  onOpen?: () => void;
   /** False when it couldn't be saved, which keeps the choices open. */
   onPick: (value: Value) => Promise<boolean>;
   title: string;
@@ -45,14 +41,6 @@ export function ChoicePicker<Value extends string>({
   const { visit, isCurrent } = usePageVisit(open);
   const [failed, setFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
-
-  const changeOpen = (next: boolean) => {
-    setOpen(next);
-
-    if (next) {
-      onOpen?.();
-    }
-  };
 
   const pick = (value: Value) => {
     if (value === current) {
@@ -85,8 +73,8 @@ export function ChoicePicker<Value extends string>({
 
   if (isPhone) {
     return (
-      <Drawer onOpenChange={changeOpen} open={open}>
-        <DrawerTrigger render={trigger}>{children}</DrawerTrigger>
+      <Drawer onOpenChange={setOpen} open={open}>
+        <DrawerTrigger render={trigger} />
         <DrawerPopup>
           <SheetHeader>
             <DrawerTitle>{title}</DrawerTitle>
@@ -98,8 +86,8 @@ export function ChoicePicker<Value extends string>({
   }
 
   return (
-    <Popover onOpenChange={changeOpen} open={open}>
-      <PopoverTrigger render={trigger}>{children}</PopoverTrigger>
+    <Popover onOpenChange={setOpen} open={open}>
+      <PopoverTrigger render={trigger} />
       <PopoverContent align="end" className="max-h-(--available-height) w-96 gap-3 overflow-y-auto">
         <PopoverHeader>
           <PopoverTitle>{title}</PopoverTitle>

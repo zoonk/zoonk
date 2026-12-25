@@ -2,8 +2,6 @@
 
 import { Label } from "@zoonk/ui/components/label";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type VariantProps, cva } from "class-variance-authority";
-import { useMemo } from "react";
 
 function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -18,30 +16,21 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-const fieldVariants = cva(
-  "group/field data-[invalid=true]:text-destructive-text flex w-full gap-3",
-  {
-    defaultVariants: { orientation: "vertical" },
-    variants: {
-      orientation: {
-        horizontal:
-          "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
-        responsive:
-          "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
-        vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
-      },
-    },
-  },
-);
-
+/** `horizontal` puts a checkbox beside its words. */
 function Field({
   className,
   orientation = "vertical",
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
+}: React.ComponentProps<"div"> & { orientation?: "horizontal" | "vertical" }) {
   return (
     <div
-      className={cn(fieldVariants({ orientation }), className)}
+      className={cn(
+        "group/field data-[invalid=true]:text-destructive-text flex w-full gap-3",
+        orientation === "horizontal"
+          ? "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px"
+          : "flex-col *:w-full [&>.sr-only]:w-auto",
+        className,
+      )}
       data-orientation={orientation}
       data-slot="field"
       role="group"
@@ -89,37 +78,8 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   );
 }
 
-function FieldError({
-  className,
-  children,
-  errors,
-  ...props
-}: React.ComponentProps<"div"> & { errors?: ({ message?: string } | undefined)[] }) {
-  const content = useMemo(() => {
-    if (children) {
-      return children;
-    }
-
-    if (!errors || errors?.length === 0) {
-      return null;
-    }
-
-    const uniqueErrors = [...new Map(errors.map((error) => [error?.message, error])).values()];
-
-    if (uniqueErrors?.length === 1) {
-      return uniqueErrors[0]?.message;
-    }
-
-    return (
-      <ul className="ml-4 flex list-disc flex-col gap-1">
-        {uniqueErrors.map(
-          (error) => error?.message && <li key={error.message}>{error.message}</li>,
-        )}
-      </ul>
-    );
-  }, [children, errors]);
-
-  if (!content) {
+function FieldError({ className, children, ...props }: React.ComponentProps<"div">) {
+  if (!children) {
     return null;
   }
 
@@ -130,7 +90,7 @@ function FieldError({
       role="alert"
       {...props}
     >
-      {content}
+      {children}
     </div>
   );
 }

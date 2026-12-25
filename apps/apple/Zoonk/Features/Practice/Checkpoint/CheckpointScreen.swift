@@ -8,7 +8,6 @@ struct CheckpointScreen: View {
   @Environment(PracticeStore.self) private var practice
   @Environment(\.practiceHooks) private var hooks
   @Environment(SettingsStore.self) private var settings
-  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.dismiss) private var dismiss
   @State private var load: PracticeLoad<CheckpointLoad> = .loading
   @State private var call = CallRead.none
@@ -277,7 +276,7 @@ struct CheckpointScreen: View {
       let answer = draft?.complete, state?.isPending == false, state?.feedback == nil
     else { return }
 
-    state?.confirm()
+    state?.sending()
     let durationMs = Int(Date.now.timeIntervalSince(shownAt) * 1000)
 
     switch await practice.write(
@@ -291,8 +290,7 @@ struct CheckpointScreen: View {
     case .done(.answered(let feedback)):
       state?.answered(
         answer, isCorrect: feedback.isCorrect, itemId: question.itemId,
-        reinforcementLessons: feedback.reinforcementLessons, transcript: feedback.transcript,
-        setId: question.set?.id)
+        transcript: feedback.transcript, setId: question.set?.id)
     case .done(.alreadyAnswered), .done(.blockNotActive):
       await read()
     case .refused, .failed:
@@ -320,7 +318,7 @@ struct CheckpointScreen: View {
   private func finish() async {
     guard case .loaded(let loaded) = load else { return }
 
-    state?.finishing()
+    state?.sending()
 
     switch await practice.write(
       .finished,
@@ -391,7 +389,7 @@ struct CheckpointResultView: View {
   }
 
   var body: some View {
-    let moment = state.completion.flatMap { try? StudyJSON.recode($0, as: BlockMoment.self) }
+    let moment = state.completion.flatMap { try? PracticeJSON.recode($0, as: BlockMoment.self) }
 
     Group {
       if checkpoint.endedWithoutQuestions == true {

@@ -17,7 +17,10 @@ import {
   CommandKeyHints,
   CommandList,
 } from "@zoonk/ui/components/command";
-import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
+import {
+  MIN_QUERY_LENGTH,
+  useCommandPaletteSearch,
+} from "@zoonk/ui/hooks/use-command-palette-search";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { useExtracted } from "next-intl";
@@ -37,7 +40,6 @@ import { usePageTasks } from "./use-page-tasks";
 import { type Known, useSearchStart } from "./use-search-start";
 import { WordsOption, type WordsRow } from "./words-option";
 
-const SHORTEST = 2;
 const PAUSE_MS = 120;
 const LONG_MS = 600;
 /** From here on it's a sentence, and our team may be who answers it. */
@@ -91,7 +93,7 @@ function addWordsRows({
 }): Group[] {
   const isSentence = text.split(/\s+/u).length >= SENTENCE_WORDS;
 
-  if (text.length < SHORTEST || !(isUnknown || isSentence)) {
+  if (text.length < MIN_QUERY_LENGTH || !(isUnknown || isSentence)) {
     return groups;
   }
 
@@ -160,7 +162,7 @@ type Shown = { library: LibrarySaid; results: Results; typed: string };
  * as they were, so none moves under a finger, and Enter waits for them.
  */
 function useSettledText({ library, results, typed }: Shown) {
-  const isSettled = typed.length < SHORTEST || results.typed === typed;
+  const isSettled = typed.length < MIN_QUERY_LENGTH || results.typed === typed;
   const isLong = useTakingLong({ active: !isSettled, afterMs: LONG_MS });
   // A plan goes over every page, so they wait for each other.
   const isShown = (isSettled || isLong) && !(library.plan && library.isLooking);
@@ -198,7 +200,6 @@ function Palette({ known, menu, onOpen: onOpened, school }: Props) {
     useCommandPaletteSearch<Results>({
       debounceMs: isStudent ? 0 : PAUSE_MS,
       emptyResults: EMPTY,
-      minQueryLength: SHORTEST,
       onSearch: search,
     });
 

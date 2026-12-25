@@ -91,7 +91,7 @@ export function PatternsContentSkeleton() {
     <ProgressContent aria-hidden="true">
       <Skeleton className="h-12 w-64 max-w-full" />
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
-        <PatternChartSkeleton columns={7} titleClassName="w-36" />
+        <PatternChartSkeleton />
         <Skeleton className="h-45 w-full rounded-lg" />
       </div>
     </ProgressContent>

@@ -80,8 +80,8 @@ describe(estimateSpeakingSection, () => {
     ];
 
     const estimate = estimateSpeakingSection({ format: dele, grades });
-    const holistic = estimate.criteria.find((item) => item.criterion === "holistic");
 
-    expect(holistic).toMatchObject({ bandHigh: 2, bandLow: 2, task: null });
+    expect(estimate.high).toBeCloseTo(13.67, 2);
+    expect(estimate.low).toBeCloseTo(13.67, 2);
   });
 });

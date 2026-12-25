@@ -12,11 +12,12 @@ import { readTeacherFile, writeOwnLessons } from "@zoonk/core/schools/library/te
 import { giveWork } from "@zoonk/core/schools/work/give-work";
 import { startLesson } from "@zoonk/core/schools/work/play-lesson";
 import { db, eq, tables } from "@zoonk/db";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { makeMathTeacher } from "../../../../../packages/core/src/schools/_test-utils/math-teacher";
 import { signInWithSchoolSession } from "../../../../../packages/core/src/schools/_test-utils/sign-in";
-import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
+import { recordedOutput } from "../_test-utils/recorded-outputs";
 import { writeContentWorkflow } from "./write-content-workflow";
 
 vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));

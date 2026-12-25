@@ -1,33 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { appSources } from "./app-sources.mts";
+import { bracesAt } from "./request-owners.mts";
 
 const TOP_BAR = /\.safeAreaBar\(edge:\s*\.top\b[^{]*\{/gu;
 const LINE = /\b(?:Row)?Divider\(\)/u;
 /** The hard edge draws its line at rest, before anything scrolls under the bar. */
 const HARD_TOP_EDGE = /\.scrollEdgeEffectStyle\([^)]*\.hard[^)]*for:\s*\.top/gu;
 
-/** The closure that opens at `start` (its `{`), up to the brace that closes it. */
-function closure(source: string, start: number) {
-  let depth = 0;
-
-  for (let index = start; index < source.length; index += 1) {
-    if (source[index] === "{") {
-      depth += 1;
-    } else if (source[index] === "}") {
-      depth -= 1;
-
-      if (depth === 0) {
-        return source.slice(start, index + 1);
-      }
-    }
-  }
-
-  return source.slice(start);
-}
-
 export function barLines(source: string, file: string) {
   return [...source.matchAll(TOP_BAR)].flatMap((match) => {
-    const body = closure(source, match.index + match[0].length - 1);
+    const body = bracesAt(source, match.index + match[0].length - 1);
 
     return LINE.test(body) ? [`${file}:${source.slice(0, match.index).split("\n").length}`] : [];
   });

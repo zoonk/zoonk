@@ -356,9 +356,7 @@ struct MistakeLessonQuestionView: View {
         target: SpokenMistakeTarget(
           mistakeId: entry.mistakeId, attemptId: attemptId,
           run: run, onStale: onStale, questionStartedAt: shownAt)
-      ) { feedback in
-        if let result = try? MistakePracticeGrade(feedback) { show(result) }
-      }
+      ) { show(MistakePracticeGrade($0)) }
     )
     .environment(\.lessonLanguage, replay.targetLanguage)
   }

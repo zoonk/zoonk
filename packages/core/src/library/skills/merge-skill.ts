@@ -14,11 +14,7 @@ import {
 } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import {
-  getLearnerModelCacheTag,
-  getLibraryLessonCacheTag,
-  getSkillCacheTag,
-} from "../../cache/tags";
+import { getLearnerModelCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { SECOND_TAKE_KEY_WHERE, getSecondTakeSkillId } from "../second-takes/second-take-identity";
@@ -324,26 +320,24 @@ export async function mergeSkillForAdmin({
     return { status: "notFound" };
   }
 
-  const [duplicate, found] = await Promise.all([
+  const [duplicate, survivor] = await Promise.all([
     db.query.skills.findFirst({ where: { id: duplicateId } }),
     findSurvivingSkill(survivorId),
   ]);
 
-  if (!duplicate || !found) {
+  if (!duplicate || !survivor) {
     return { status: "notFound" };
   }
 
-  const pair = { duplicate, survivor: found.skill };
+  const pair = { duplicate, survivor };
 
-  if (found.visitedIds.includes(duplicate.id) || !canMerge(pair)) {
+  if (!canMerge(pair)) {
     return { status: "invalid" };
   }
 
   const { lessonIds, userIds } = await mergeInto(pair);
 
   revalidateCourseContent([
-    getSkillCacheTag(duplicate.id),
-    getSkillCacheTag(pair.survivor.id),
     ...userIds.map((userId) => getLearnerModelCacheTag(userId)),
     ...lessonIds.map((lessonId) => getLibraryLessonCacheTag(lessonId)),
   ]);

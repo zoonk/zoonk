@@ -1,11 +1,7 @@
 import "server-only";
 import { type Lesson, type PlanItem } from "@zoonk/db";
 import { readLessonMapSentences } from "../../../library/lessons/lesson-map";
-import {
-  type GoalConnections,
-  NO_CONNECTIONS,
-  findGoalConnection,
-} from "../../../plans/goal-connections";
+import { type GoalConnections, findGoalConnection } from "../../../plans/goal-connections";
 import { buildPlanLessonRows } from "../../_utils/plan-lesson-rows";
 import { type ChapterView } from "../chapter-contract";
 
@@ -33,7 +29,7 @@ function findExplainedLesson(states: readonly ChapterView["lessons"][number]["st
 /** Every lesson of the chapter, split as the Plan counts them, with next selection shared with Today. */
 export function buildChapterLessons({
   chapterId,
-  connections = NO_CONNECTIONS,
+  connections,
   finishedLessonIds,
   items,
   lessons,
@@ -42,7 +38,7 @@ export function buildChapterLessons({
 }: {
   chapterId: string;
   /** A narrow goal's sentences on what each skill settles in its question. */
-  connections?: GoalConnections;
+  connections: GoalConnections;
   finishedLessonIds: ReadonlySet<string>;
   /** The plan's items, in its order. */
   items: readonly ChapterItem[];

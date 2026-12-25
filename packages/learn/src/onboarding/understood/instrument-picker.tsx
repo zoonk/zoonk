@@ -3,9 +3,8 @@
 import { type InstrumentChoice } from "@zoonk/core/goals/instrument-choice-contract";
 import { type InstrumentId } from "@zoonk/core/library/instruments/play-contract";
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { Button } from "@zoonk/ui/components/button";
-import { ChevronDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { ChoiceChevron } from "../../_components/choice-chevron";
 import { ChoicePicker } from "../../_components/choice-picker";
 import { type Choice, SettingChoiceList } from "../choice-list";
 import { InstrumentMark } from "../instrument-mark";
@@ -54,11 +53,10 @@ export function InstrumentRowPicker({
   label: string;
   onSave: (value: string) => Promise<boolean>;
 }) {
-  const t = useExtracted();
-
   return (
     <ChoicePicker<InstrumentId>
       current={picked.id}
+      trigger={<ChoiceChevron label={label} />}
       onPick={onSave}
       renderChoices={({ pending, pick }) => (
         <SettingChoiceList
@@ -70,17 +68,6 @@ export function InstrumentRowPicker({
         />
       )}
       title={label}
-      trigger={
-        <Button
-          aria-label={t("Edit {field}", { field: label })}
-          className="text-muted-foreground -my-2 shrink-0"
-          edge="end"
-          size="icon"
-          variant="ghost"
-        />
-      }
-    >
-      <ChevronDownIcon aria-hidden="true" />
-    </ChoicePicker>
+    />
   );
 }

@@ -188,7 +188,7 @@ struct LessonCompletionView: View {
       triedWaitView
     }
     .taskProgressBar(end.dots)
-    .bottomBar(note: seeFailed ? BarNote(SetupNote.notSaved) : nil) {
+    .bottomBar(note: seeFailed ? BarNote(.didntSave) : nil) {
       // As on main, "See plan" is the bar's one action.
       if planReveal == nil, let back = end.back {
         StepBackButton(
@@ -849,13 +849,7 @@ private struct TriedInWaitLead: View {
   }
 
   private func label(_ lesson: GenerationWait.FirstLesson?) -> Text {
-    lesson == nil
-      ? Text(
-        "Getting lesson 1 ready", tableName: "Onboarding",
-        comment: "The strip over a wait while the learner's first lesson is prepared")
-      : Text(
-        "Writing lesson 1", tableName: "Onboarding",
-        comment: "The strip over a wait while the learner's first lesson is written")
+    Text(lesson == nil ? LocalizedStringResource.preparingLessonOne : .writingLessonOne)
   }
 }
 
@@ -982,7 +976,7 @@ struct FirstLessonWaitView: View {
   var body: some View {
     WaitScreen(
       tried: goalID.map { .wait(goalId: $0) } ?? .entry,
-      stepsTitle: Text(Self.writing),
+      stepsTitle: Text(LocalizedStringResource.writingLessonOne),
       ready: holding.map { WaitReady(label: Text(LessonWaitWords.start), action: $0.moveOn) }
     ) {
       WaitPanel {
@@ -992,7 +986,8 @@ struct FirstLessonWaitView: View {
           StoppedStrip(failure: .generation, retry: write)
         } else {
           WaitStrip(
-            label: Text(Self.writing), seconds: GenerationWait.usualSeconds(progress.kind),
+            label: Text(LocalizedStringResource.writingLessonOne),
+            seconds: GenerationWait.usualSeconds(progress.kind),
             since: progress.runStartedAt ?? openedAt
           ) {
             progress.shownShare(at: $0)
@@ -1008,12 +1003,6 @@ struct FirstLessonWaitView: View {
     }
     .measuresWait(
       surface: "lessonWait", contentKind: "lesson", isActive: holding == nil, goalID: goalID)
-  }
-
-  static var writing: LocalizedStringResource {
-    LocalizedStringResource(
-      "Writing lesson 1", table: "Onboarding",
-      comment: "The strip over a wait while the learner's first lesson is written")
   }
 }
 

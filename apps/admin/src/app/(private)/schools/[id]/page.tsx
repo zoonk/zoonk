@@ -218,20 +218,18 @@ async function SchoolDetail({ params, searchParams }: PageProps<"/schools/[id]">
 
 export default function SchoolPage(props: PageProps<"/schools/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense
-        fallback={
-          <>
-            <AdminDetailHeaderSkeleton actions="buttons" parents={PARENTS} />
-            <AdminDetailBody>
-              <AdminSectionSkeleton rows={6} />
-              <AdminSectionSkeleton />
-            </AdminDetailBody>
-          </>
-        }
-      >
-        <SchoolDetail {...props} />
-      </Suspense>
+    <AdminDetailPage
+      fallback={
+        <>
+          <AdminDetailHeaderSkeleton actions="buttons" parents={PARENTS} />
+          <AdminDetailBody>
+            <AdminSectionSkeleton rows={6} />
+            <AdminSectionSkeleton />
+          </AdminDetailBody>
+        </>
+      }
+    >
+      <SchoolDetail {...props} />
     </AdminDetailPage>
   );
 }

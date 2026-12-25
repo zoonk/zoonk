@@ -139,34 +139,24 @@ describe(buildReadingPromptWords, () => {
     ]);
   });
 
-  it.each([
-    {
-      expected: [
-        { translation: null, word: "Quanto" },
-        { translation: null, word: "eu" },
-        { translation: null, word: "pago" },
-        { translation: "upfront", word: "antecipadamente?" },
-      ],
-      prompt: "Quanto eu pago antecipadamente?",
-      sentence: "How much do I pay upfront?",
-      words: [
-        ["pay", "pagar"],
-        ["upfront", "antecipadamente"],
-      ],
-    },
-  ] satisfies {
-    expected: { translation: string | null; word: string }[];
-    prompt: string;
-    sentence: string;
-    words: [string, string][];
-  }[])(
-    "shows nothing on a word no sentence word translates: $prompt",
-    ({ expected, prompt, sentence, words }) => {
-      expect(
-        buildReadingPromptWords({ ...pt, prompt, sentence, vocabulary: vocabulary(words) }),
-      ).toStrictEqual(expected);
-    },
-  );
+  it("shows nothing on a word no sentence word translates", () => {
+    expect(
+      buildReadingPromptWords({
+        ...pt,
+        prompt: "Quanto eu pago antecipadamente?",
+        sentence: "How much do I pay upfront?",
+        vocabulary: vocabulary([
+          ["pay", "pagar"],
+          ["upfront", "antecipadamente"],
+        ]),
+      }),
+    ).toStrictEqual([
+      { translation: null, word: "Quanto" },
+      { translation: null, word: "eu" },
+      { translation: null, word: "pago" },
+      { translation: "upfront", word: "antecipadamente?" },
+    ]);
+  });
 
   it("splits a prompt without spaces at the words a dictionary finds", () => {
     expect(

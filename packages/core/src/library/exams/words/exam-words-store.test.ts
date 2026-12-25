@@ -72,7 +72,6 @@ describe(addExamWords, () => {
           localDate: new Date("2026-12-01"),
           studySessionId,
           userId,
-          weekday: 1,
         })
         .returning()
         .then(foundRow);
@@ -264,12 +263,7 @@ describe(addExamWords, () => {
       userId,
     });
 
-    const plan = await planFixture({
-      goalId: goal.id,
-      settings: {
-        writingSchedule: [{ tasks: [{ title: "Часть 1" }], test: { title: "Часть 1 / Алгебра" } }],
-      },
-    });
+    const plan = await planFixture({ goalId: goal.id });
 
     const [applied, thread] = await Promise.all([
       db
@@ -304,12 +298,6 @@ describe(addExamWords, () => {
       requestedMock: {
         papers: [JSON.stringify(["area", null, "Algebra"])],
         shape: { area: "Algebra" },
-      },
-    });
-
-    await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
-      settings: {
-        writingSchedule: [{ tasks: [{ title: "Part 1" }], test: { title: "Part 1 / Algebra" } }],
       },
     });
 

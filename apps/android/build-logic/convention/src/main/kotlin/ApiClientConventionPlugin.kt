@@ -94,7 +94,6 @@ class ApiClientConventionPlugin : Plugin<Project> {
                             "AccountDataExport",
                             // Its `level` is null for a quick test and absent to ask it in the setup, which the model can't tell apart.
                             "CourseGoalStartInput",
-                            "ExamTopicFrequency",
                             // Its `targetRegion: null` clears a language goal's country, which the model can't tell from absent.
                             "GoalUpdateInput",
                             // Its explicit nulls mean "clear it" (no active goal), which the model can't tell from absent.
@@ -111,9 +110,7 @@ class ApiClientConventionPlugin : Plugin<Project> {
                             // The app reads a visual itself, so a kind it doesn't know yet draws nothing instead of failing the response.
                             "LessonVisual",
                             *inlineVisuals.values.toTypedArray(),
-                        ).associateWith { "kotlinx.serialization.json.JsonElement" } +
-                            // A new reason still means outside the plan; the UI gives it the plain label.
-                            mapOf("NotPlannedReason" to "kotlin.String")
+                        ).associateWith { "kotlinx.serialization.json.JsonElement" }
                     // A lesson is the same lesson at a school, and one player reads both: its types are the learners' client's.
                     schemaMappings.set(
                         client.contract.map { contract ->

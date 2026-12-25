@@ -1,6 +1,7 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { findAreaSubject } from "../_utils/match-areas";
 import { listAreaParts } from "./exam-parts";
-import { type MockOption, findAreaSubject, getSubjectShares, isOptionArea } from "./mock-options";
+import { type MockOption, getSubjectShares, isOptionArea } from "./mock-options";
 import { type MockCandidate, type MockPlan, getMockDays, planMock } from "./mock-plan";
 import { type MockEssayCandidate } from "./written-parts";
 import { isQuestionSubject } from "./written-subject";

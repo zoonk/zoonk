@@ -1,7 +1,7 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { db } from "@zoonk/db";
-import { findContentFeedbackHrefs, toContentKey } from "./_utils/content-feedback-hrefs";
+import { findContentFeedbackHref } from "./_utils/content-feedback-href";
 import { parseFeedbackMessageContext } from "./_utils/feedback-message-context";
 
 export async function getFeedbackMessage(id: string) {
@@ -21,13 +21,14 @@ export async function getFeedbackMessage(id: string) {
 
   const context = parseFeedbackMessageContext(feedback.context);
   const { contentId, contentKind, schoolId } = context;
-  const content = contentId && contentKind ? { contentId, contentKind } : null;
-  const hrefs = content ? await findContentFeedbackHrefs([content]) : new Map<string, string>();
-  const schoolHref = schoolId && `/schools/${schoolId}`;
+  const schoolHref = schoolId ? `/schools/${schoolId}` : null;
 
   return {
     ...feedback,
-    contentHref: content ? (hrefs.get(toContentKey(content)) ?? null) : schoolHref,
+    contentHref:
+      contentId && contentKind
+        ? await findContentFeedbackHref({ contentId, contentKind })
+        : schoolHref,
     context,
   };
 }

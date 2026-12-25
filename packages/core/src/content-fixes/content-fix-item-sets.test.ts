@@ -8,10 +8,10 @@ import {
 } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import {
-  approve,
+  applyFix,
   proposeFix,
+  proposedFix,
   revertFix,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
@@ -51,12 +51,7 @@ describe("whole ItemSet fixes", () => {
     const { set, item, input } = await setup();
     await signInProposer();
     const fix = await proposeFix(input);
-    const approver = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key: approver.key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-      status: "decided",
-    });
+    await applyFix(fix.id);
 
     const original = foundRow(
       await db.query.itemSets.findFirst({ where: { id: set.id }, with: { items: true } }),
@@ -88,17 +83,8 @@ describe("whole ItemSet fixes", () => {
     expect(copy.items[0]?.id).not.toBe(item.id);
 
     await signInProposer();
-    const reverted = await revertFix({ fixId: fix.id, reason: "Restore original" });
-
-    if (reverted.status !== "proposed") {
-      throw new Error(JSON.stringify(reverted));
-    }
-
-    const nextApprover = await signInApprover();
-
-    await expect(approve({ fixId: reverted.fix.id, key: nextApprover.key })).resolves.toMatchObject(
-      { fix: { status: "applied" }, status: "decided" },
-    );
+    const reverted = proposedFix(await revertFix({ fixId: fix.id, reason: "Restore original" }));
+    await applyFix(reverted.id);
 
     await expect(
       db.query.items.findFirst({ where: { id: item.id } }).then(foundRow),

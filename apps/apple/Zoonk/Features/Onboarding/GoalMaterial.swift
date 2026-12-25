@@ -64,7 +64,7 @@ struct MaterialBox<Send: View>: View {
       if showsWords {
         // Tops rather than first baselines, as the field reports no baseline of its own. Both are
         // the same role, so their first lines still share a baseline.
-        let font = style.uiFont(dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+        let font = style.uiFont(dynamicTypeSize, legibility: legibility)
         let space = (" " as NSString).size(withAttributes: [.font: font]).width
         AccessibilityStack(alignment: .top, spacing: space, stackedSpacing: 8) {
           if let lead {
@@ -1072,7 +1072,6 @@ struct MaterialBoxNotes: View {
       )
   }
 
-  /// The bold words read as main's link.
   private static func linked(_ line: AttributedString) -> AttributedString {
     var line = line
 
@@ -1085,7 +1084,6 @@ struct MaterialBoxNotes: View {
   }
 }
 
-/// Main's uploads left: the cells, then the count, in data type.
 private struct UploadsLeft: View {
   let allowance: Allowance
 
@@ -1225,7 +1223,6 @@ extension LocalizedStringResource {
 }
 
 extension LearnerSummaryStore {
-  /// Only accounts add material.
   var canAttachMaterial: Bool {
     summary.value.map { !$0.identity.isAnonymous } ?? false
   }

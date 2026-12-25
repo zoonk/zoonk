@@ -1,6 +1,5 @@
 package com.zoonk.android.app
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,6 +20,7 @@ import com.zoonk.android.feature.feedback.FeedbackSender
 import com.zoonk.android.feature.feedback.FeedbackSheet
 import com.zoonk.android.feature.feedback.rememberSendFeedback
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
@@ -30,7 +30,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
@@ -45,13 +44,8 @@ class AppSnackbarsTest {
     fun close() = scenario.close()
 
     private fun launchWindow(answer: CompletableDeferred<Unit>) {
+        registerTestActivity<SnackbarTestActivity>()
         val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = SnackbarTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
         SnackbarTest.app = AppContainer.preview(application)
         SnackbarTest.sender = FeedbackSender({ _, _ -> answer.await() }, FakeSession(null))
         scenario = ActivityScenario.launch(SnackbarTestActivity::class.java)

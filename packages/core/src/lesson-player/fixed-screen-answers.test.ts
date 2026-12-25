@@ -7,13 +7,12 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { appliedFixFixture } from "../content-fixes/_test-utils/applied-fix";
 import { type Json, toJson } from "../content-fixes/_utils/resolved-change";
+import { answerStep } from "./_test-utils/answer-step";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
-import { checkLessonStep } from "./check-lesson-step";
+import { startRun } from "./_test-utils/start-run";
 import { completeLibraryLesson } from "./complete-library-lesson";
-import { type LessonStepAnswer } from "./contract";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
-import { startLibraryLesson } from "./start-library-lesson";
 
 const TIME_ZONE = "UTC";
 
@@ -61,29 +60,12 @@ async function fixScreen({
   });
 }
 
-function answer({
-  runId,
-  stepId,
-  value,
-}: {
-  runId: string;
-  stepId: string;
-  value: LessonStepAnswer;
-}) {
-  return checkLessonStep({
-    input: { answer: value, durationMs: 5000, runId, timeZone: TIME_ZONE },
-    stepId,
-  });
-}
+async function languageRunFixture() {
+  const [user, fixture] = await Promise.all([userFixture(), languageLessonFixture()]);
+  const run = await lessonRunFixture({ lessonId: fixture.lesson.id, userId: user.id });
+  mockSession(user.id);
 
-async function startRun(lessonId: string) {
-  const outcome = await startLibraryLesson({ input: { timeZone: TIME_ZONE }, lessonId });
-
-  if (outcome.status !== "started") {
-    throw new Error(`Expected a started run, got ${outcome.status}`);
-  }
-
-  return outcome.run;
+  return { ...fixture, run, user };
 }
 
 async function savedAnswers({ stepId, userId }: { stepId: string; userId: string }) {
@@ -104,7 +86,7 @@ describe("answers to a screen fixed during the run", () => {
     await fixScreen({ content: movedKey, step });
 
     await expect(
-      answer({ runId: run.id, stepId: step.id, value: { kind: "check", optionId: "likely" } }),
+      answerStep({ runId: run.id, stepId: step.id, value: { kind: "check", optionId: "likely" } }),
     ).resolves.toMatchObject(EXCUSED);
 
     await expect(savedAnswers({ stepId: step.id, userId: user.id })).resolves.toStrictEqual({
@@ -113,7 +95,7 @@ describe("answers to a screen fixed during the run", () => {
     });
 
     await expect(
-      answer({ runId: run.id, stepId: step.id, value: { kind: "check", optionId: "path" } }),
+      answerStep({ runId: run.id, stepId: step.id, value: { kind: "check", optionId: "path" } }),
     ).resolves.toMatchObject({ result: { checked: true, isCorrect: true }, status: "checked" });
 
     await expect(savedAnswers({ stepId: step.id, userId: user.id })).resolves.toMatchObject({
@@ -137,7 +119,7 @@ describe("answers to a screen fixed during the run", () => {
         step,
       });
 
-      const outcome = await answer({
+      const outcome = await answerStep({
         runId: run.id,
         stepId: step.id,
         value: { kind: "check", optionId: "likely" },
@@ -153,56 +135,47 @@ describe("answers to a screen fixed during the run", () => {
     },
   );
 
-  it.each(["reading"] as const)(
-    "excuses an arrangement of a sentence a fix changed, on a %s screen",
-    async (kind) => {
-      const [user, { lesson, sentence, steps }] = await Promise.all([
-        userFixture(),
-        languageLessonFixture(),
-      ]);
+  it("excuses an arrangement of a sentence a fix changed", async () => {
+    const { lesson, run, sentence, steps, user } = await languageRunFixture();
 
-      const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-      mockSession(user.id);
+    await db
+      .update(tables.sentences)
+      .set({ sentence: "How much is the monthly rent?" })
+      .where(eq(tables.sentences.id, sentence.id));
 
-      await db
-        .update(tables.sentences)
-        .set({ sentence: "How much is the monthly rent?" })
-        .where(eq(tables.sentences.id, sentence.id));
+    await appliedFixFixture({
+      changes: [
+        {
+          fields: [
+            {
+              after: "How much is the monthly rent?",
+              before: sentence.sentence,
+              field: "sentence",
+            },
+          ],
+          id: sentence.id,
+          model: "Sentence",
+          op: "set",
+        },
+      ],
+      unitId: lesson.id,
+    });
 
-      await appliedFixFixture({
-        changes: [
-          {
-            fields: [
-              {
-                after: "How much is the monthly rent?",
-                before: sentence.sentence,
-                field: "sentence",
-              },
-            ],
-            id: sentence.id,
-            model: "Sentence",
-            op: "set",
-          },
-        ],
-        unitId: lesson.id,
-      });
+    const step = stepOfKind(steps, "reading");
 
-      const step = stepOfKind(steps, kind);
+    await expect(
+      answerStep({
+        runId: run.id,
+        stepId: step.id,
+        value: { arrangedWords: ["How", "much", "is", "the", "rent?"], kind: "reading" },
+      }),
+    ).resolves.toMatchObject(EXCUSED);
 
-      await expect(
-        answer({
-          runId: run.id,
-          stepId: step.id,
-          value: { arrangedWords: ["How", "much", "is", "the", "rent?"], kind },
-        }),
-      ).resolves.toMatchObject(EXCUSED);
-
-      await expect(savedAnswers({ stepId: step.id, userId: user.id })).resolves.toStrictEqual({
-        attempts: 0,
-        mistakes: 0,
-      });
-    },
-  );
+    await expect(savedAnswers({ stepId: step.id, userId: user.id })).resolves.toStrictEqual({
+      attempts: 0,
+      mistakes: 0,
+    });
+  });
 
   it("excuses retired translation screens when the lesson no longer teaches their word", async () => {
     const [user, { lesson, steps, word }] = await Promise.all([
@@ -224,7 +197,7 @@ describe("answers to a screen fixed during the run", () => {
       .where(matching.lessonWords({ lessonId: lesson.id, wordId: word.id }));
 
     await expect(
-      answer({
+      answerStep({
         runId: run.runId,
         stepId: translation.id,
         value: { kind: "translation", selectedOptionId: word.id },
@@ -233,14 +206,8 @@ describe("answers to a screen fixed during the run", () => {
   });
 
   it("excuses a pick on a translation screen whose lesson word a fix changed, but not after another word's fix", async () => {
-    const [user, { lesson, steps, word }] = await Promise.all([
-      userFixture(),
-      languageLessonFixture(),
-    ]);
-
+    const { lesson, run, steps, word } = await languageRunFixture();
     const step = stepOfKind(steps, "translation");
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-    mockSession(user.id);
 
     const other = foundRow(
       await db
@@ -277,7 +244,7 @@ describe("answers to a screen fixed during the run", () => {
       });
 
     const wrongPick = () =>
-      answer({
+      answerStep({
         runId: run.id,
         stepId: step.id,
         value: { kind: "translation", selectedOptionId: crypto.randomUUID() },
@@ -296,13 +263,7 @@ describe("answers to a screen fixed during the run", () => {
   });
 
   it("excuses an arrangement on a listening screen whose lesson sentence a fix changed", async () => {
-    const [user, { lesson, sentence, steps }] = await Promise.all([
-      userFixture(),
-      languageLessonFixture(),
-    ]);
-
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-    mockSession(user.id);
+    const { lesson, run, sentence, steps } = await languageRunFixture();
 
     await appliedFixFixture({
       changes: [
@@ -327,7 +288,7 @@ describe("answers to a screen fixed during the run", () => {
     const step = stepOfKind(steps, "listening");
 
     await expect(
-      answer({
+      answerStep({
         runId: run.id,
         stepId: step.id,
         value: { arrangedWords: ["How", "much", "the", "rent?"], kind: "listening" },
@@ -344,7 +305,11 @@ describe("answers to a screen fixed during the run", () => {
     await fixScreen({ content: movedKey, step: fixed });
 
     await expect(
-      answer({ runId: run.runId, stepId: fixed.id, value: { kind: "check", optionId: "likely" } }),
+      answerStep({
+        runId: run.runId,
+        stepId: fixed.id,
+        value: { kind: "check", optionId: "likely" },
+      }),
     ).resolves.toMatchObject(EXCUSED);
 
     const resumed = await startRun(lesson.id);
@@ -362,7 +327,7 @@ describe("answers to a screen fixed during the run", () => {
 
     expect(shownFixed).toHaveProperty("content.options.length", movedKey.options.length);
 
-    await answer({
+    await answerStep({
       runId: run.runId,
       stepId: blank.id,
       value: { kind: "fillBlank", userAnswers: playableStepContent.fillBlank.answers },

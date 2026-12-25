@@ -28,7 +28,6 @@ import { MAX_ONBOARDING_ANSWER_LENGTH } from "./onboarding-limits";
 import { type OnboardingPlacement } from "./onboarding-placement-contract";
 import { type GoalUnderstandingView } from "./understood-goal-contract";
 
-export { onboardingPlacementSchema } from "./onboarding-placement-contract";
 export type {
   GoalUnderstandingView,
   OnboardingExamDate,
@@ -334,6 +333,6 @@ export const onboardingAnswerInputSchema = z
           "The learner goes to lesson 1 before the questions that shape the plan: the plan is built from what the goal already says, and answering one of them later takes this back. Required questions stay",
       }),
   ])
-  .meta({ id: "OnboardingAnswerInput" });
+  .meta({ id: "PathOnboardingAnswerInput" });
 
 export type OnboardingAnswerInput = z.infer<typeof onboardingAnswerInputSchema>;

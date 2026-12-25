@@ -19,7 +19,7 @@ import {
   PIECES as SCHOOLS_PIECES,
 } from "../../apps/schools/src/lib/pieces.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
-import { type Theme, openScreen, save } from "./still-capture.mts";
+import { type Theme, openScreen, runJobs, save, sorted } from "./still-capture.mts";
 
 const SITES = {
   brands: { cast: BRANDS_CAST, pieces: BRANDS_PIECES, shareCard: "brand-share-card" },
@@ -51,10 +51,6 @@ const { values } = parseArgs({
     site: { type: "string" },
   },
 });
-
-function sorted<Value>(record: Record<string, Value>): Record<string, Value> {
-  return Object.fromEntries(Object.entries(record).toSorted(([a], [b]) => a.localeCompare(b)));
-}
 
 async function capture({
   size,
@@ -142,14 +138,7 @@ async function main() {
 
   const jobs = [...screens, ...shareCards];
 
-  await Promise.all(
-    Array.from({ length: AT_ONCE }, async () => {
-      for (let job = jobs.shift(); job; job = jobs.shift()) {
-        // oxlint-disable-next-line no-await-in-loop -- A fixed number of browser pages at once.
-        await job();
-      }
-    }),
-  );
+  await runJobs({ atOnce: AT_ONCE, jobs, run: (job) => job() });
 
   await browser.close();
 

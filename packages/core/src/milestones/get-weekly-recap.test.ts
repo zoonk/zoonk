@@ -7,19 +7,17 @@ import {
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
-import { getStudiedWeeklyRecap, getWeeklyRecap } from "./get-weekly-recap";
+import { describe, expect, it, vi } from "vitest";
+import { signInLearner } from "../_test-utils/sign-in-learner";
+import { getWeeklyRecap } from "./get-weekly-recap";
 
 const MONDAY = new Date("2026-10-12T00:00:00Z");
 const TUESDAY = new Date("2026-10-13T00:00:00Z");
 const LAST_WEDNESDAY = new Date("2026-10-07T00:00:00Z");
 
 async function learnerWithGoals() {
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
 
   const [goal, other] = await Promise.all([
     goalFixture({ timezone: "UTC", userId: user.id }),
@@ -35,11 +33,8 @@ function at(day: number, time: string) {
 }
 
 describe(getWeeklyRecap, () => {
-  afterEach(() => vi.useRealTimers());
-
   it("counts the challenges won by the week's end, never a later win, for the week's medal", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const win = (earnedAt: string, key = `trapHunter:${crypto.randomUUID()}`) =>
       milestoneFixture({ earnedAt: new Date(earnedAt), key, userId: user.id });
@@ -100,8 +95,7 @@ describe(getWeeklyRecap, () => {
   });
 
   it("keeps another goal's topics, reviews, fixes and wins out of a goal's week", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const [studied, started, skill] = await Promise.all([
       goalFixture({ timezone: "UTC", userId: user.id }),
@@ -179,7 +173,7 @@ describe(getWeeklyRecap, () => {
     await learningEventFixture({ goalId: goal.id, localDate: MONDAY, userId: user.id });
 
     const { result, writes } = await countDatabaseStatements(() =>
-      getStudiedWeeklyRecap({ goalId: goal.id, weekStart: "2026-10-12" }),
+      getWeeklyRecap({ goalId: goal.id, weekStart: "2026-10-12" }),
     );
 
     const days = result.status === "ready" ? result.recap.days : [];

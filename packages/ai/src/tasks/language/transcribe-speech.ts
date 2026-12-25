@@ -31,24 +31,16 @@ export const TRANSCRIPTION_MODELS = [
 export type TranscriptionModelId = (typeof TRANSCRIPTION_MODELS)[number];
 
 /**
- * No expected words: as keywords they hid three more mistakes. MAI Transcribe 2.5 (#3798)
- * read MP4 but rejected WebM. Its 40-clip pronunciation baseline kept 39 of 66 understandable
- * readings right against GPT's 45. Gemini Transcribe 1 (10 Dec 2026) graded 12 more of GPT's 123 runs on
- * those clips right, but as the default on 171 real WebM and MP4 recordings (2 runs) it marked 22 of
- * 220 right readings wrong against 13: Azure's recognizer mishears the same words, so fewer get
- * cleared.
+ * No expected words: as keywords they hid three more mistakes. In the `transcribe-speech` eval, MAI
+ * Transcribe 2.5 kept fewer right readings and rejects WebM (#3798), and Gemini Transcribe 1 marked
+ * more right readings wrong on real recordings (10 Dec 2026).
  */
 const defaultModel: TranscriptionModelId = "openai/gpt-transcribe";
 
 /**
  * Says whether anyone spoke when the default model's transcript has none of the expected words; its
- * text is never graded. On synthetic clips (27 Nov 2026) Gemini 3.5 Transcribe and gpt-transcribe
- * both wrote "" for all 27 silent, noisy or coughing WebM and AAC clips, but gpt-transcribe also
- * wrote "" for real one-syllable words ("vin" 5 of 5, "pão" 4 of 5, "un" 2 of 2) that Gemini heard.
- * Gemini Transcribe 1, its successor at about 40% less per call, heard every one-word clip and, like
- * 3.5, wrote no words for any of 20 silent, humming, noisy, coughing or clicking WebM and AAC clips
- * (10 Dec 2026, 4 languages, 3 runs). Grading 171 real recordings with it matched grading with 3.5
- * within run-to-run noise (15 of 220 right readings marked wrong against 13).
+ * text is never graded. The default also writes "" for real one-syllable words ("vin", "pão"),
+ * which this one heard in the `transcribe-speech` eval while staying silent on noise (10 Dec 2026).
  */
 export const NO_SPEECH_CHECK_MODEL: TranscriptionModelId = "google/gemini-transcribe-1";
 

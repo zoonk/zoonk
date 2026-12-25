@@ -139,10 +139,6 @@ function shrinkUntil({
   });
 }
 
-function toSheetCovered(view: CertificateView): SheetCovered {
-  return view.covered && { topics: view.covered.topics };
-}
-
 export type FittedSheet = {
   covered: SheetCovered;
   moreTopics: string | null;
@@ -202,18 +198,17 @@ export async function fitSheet({
       titleHeight: parts.title.blockHeight / shaping.scale,
     });
 
-  const all = toSheetCovered(view);
-
   const keptName = view.keepsTopics
     ? await shapeText({
         ...name,
-        fits: (shaped) => overflow({ covered: all, name: shaped, title: titleShaped }) <= 0,
+        fits: (shaped) =>
+          overflow({ covered: view.covered, name: shaped, title: titleShaped }) <= 0,
         sizes: getSizes({ largest: SHEET.name.largest, scale, smallest: SHEET.name.smallest }),
       })
     : nameShaped;
 
   const covered =
-    getCoveredFallbacks(all).find(
+    getCoveredFallbacks(view.covered).find(
       (option) => overflow({ covered: option, name: keptName, title: titleShaped }) <= 0,
     ) ?? null;
 

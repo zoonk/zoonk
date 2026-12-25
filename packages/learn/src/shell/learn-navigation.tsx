@@ -8,9 +8,8 @@ import { MapIcon, SunIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useAppLocale } from "../_utils/locale";
 import { BuddyArt } from "../buddies/buddy-art";
-import { BuddyTabName } from "../buddies/buddy-labels";
 import { type MissionsCount, MissionsRing } from "../buddies/missions-ring";
-import { type LearnBuddy } from "../buddies/use-buddy-name";
+import { type LearnBuddy, useBuddyName } from "../buddies/use-buddy-name";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { LEARN_TABS, type LearnTab } from "./learn-tabs";
@@ -23,8 +22,6 @@ import {
   TabBarTitle,
 } from "./tab-bar";
 import { TabBarSearch } from "./tab-bar-search";
-
-export type { LearnTab } from "./learn-tabs";
 
 /** Undefined until the learner’s own buddy is known. */
 type TabBuddy = LearnBuddy | null | undefined;
@@ -39,6 +36,7 @@ type LearnNavigationProps = {
 
 function TabLabel({ buddy, tab }: Pick<LearnNavigationProps, "buddy"> & { tab: LearnTab }) {
   const t = useExtracted();
+  const buddyName = useBuddyName(buddy ?? null);
 
   if (tab === "today") {
     return t("Today");
@@ -48,7 +46,7 @@ function TabLabel({ buddy, tab }: Pick<LearnNavigationProps, "buddy"> & { tab: L
     return t("Plan");
   }
 
-  return buddy === undefined ? t("Buddy") : <BuddyTabName buddy={buddy} />;
+  return buddy === undefined ? t("Buddy") : buddyName;
 }
 
 /**

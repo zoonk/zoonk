@@ -92,12 +92,6 @@ describe(shuffleAnswerOptions, () => {
 
 describe(findOptionPositionReferences, () => {
   it.each([
-    "Você compara as razões: o primeiro tipo tem 0,6 kg/L e o segundo, 0,75 kg/L. Com o segundo tipo, 80 L comportam 60 kg.",
-  ])("keeps conjunctions introducing content ordinals: %s", (reason) => {
-    expect(findOptionPositionReferences(reason)).toStrictEqual([]);
-  });
-
-  it.each([
     "É o segundo.",
     "A resposta e\u0301 a u\u0301ltima.",
     "La respuesta es el segundo.",
@@ -113,6 +107,7 @@ describe(findOptionPositionReferences, () => {
     "This is the second law of thermodynamics.",
     "O conflito foi a segunda guerra mundial.",
     "José o segundo, chamado assim por seu pai, chegou.",
+    "Você compara as razões: o primeiro tipo tem 0,6 kg/L e o segundo, 0,75 kg/L. Com o segundo tipo, 80 L comportam 60 kg.",
   ])("keeps ordinals and verb-like word endings in content: %s", (reason) => {
     expect(findOptionPositionReferences(reason)).toStrictEqual([]);
   });

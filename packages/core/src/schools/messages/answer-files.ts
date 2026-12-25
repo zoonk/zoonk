@@ -3,7 +3,7 @@ import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type OwnFile } from "../../files/read-own-file";
-import { servePrivateFile } from "../../files/serve-private-file";
+import { readPrivateFile } from "../../files/read-private-file";
 import { readStory } from "../absences/absence-story";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { runSchoolCapability } from "../access/run-school-capability";
@@ -73,5 +73,5 @@ export async function readAnswerFile({
   const pathname =
     found.status === "ready" ? seeAnswerFile.output.parse(found.data).pathname : null;
 
-  return pathname ? servePrivateFile({ ifNoneMatch, pathname }) : { status: "notFound" };
+  return pathname ? readPrivateFile({ file: pathname, ifNoneMatch }) : { status: "notFound" };
 }

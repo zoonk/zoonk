@@ -1,9 +1,4 @@
-import {
-  AppleBrandIcon,
-  type BrandIconComponent,
-  GoogleBrandIcon,
-  MicrosoftBrandIcon,
-} from "@zoonk/ui/components/brand-icons";
+import { type BrandIconComponent } from "@zoonk/ui/components/brand-icons";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
@@ -32,7 +27,7 @@ type LoginWithProviderProps = React.ComponentProps<"button"> & {
   icon?: BrandIconComponent;
 };
 
-function LoginWithProvider({
+export function LoginWithProvider({
   children,
   className,
   icon: Icon,
@@ -50,30 +45,6 @@ function LoginWithProvider({
     >
       {children}
     </Button>
-  );
-}
-
-export function LoginWithGoogle({ children, ...props }: LoginWithProviderProps) {
-  return (
-    <LoginWithProvider icon={GoogleBrandIcon} {...props}>
-      {children}
-    </LoginWithProvider>
-  );
-}
-
-export function LoginWithApple({ children, ...props }: LoginWithProviderProps) {
-  return (
-    <LoginWithProvider icon={AppleBrandIcon} {...props}>
-      {children}
-    </LoginWithProvider>
-  );
-}
-
-export function LoginWithMicrosoft({ children, ...props }: LoginWithProviderProps) {
-  return (
-    <LoginWithProvider icon={MicrosoftBrandIcon} {...props}>
-      {children}
-    </LoginWithProvider>
   );
 }
 

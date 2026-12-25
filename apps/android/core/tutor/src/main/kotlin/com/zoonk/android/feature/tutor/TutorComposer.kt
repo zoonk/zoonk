@@ -157,7 +157,6 @@ private fun SendButton(
         enabled = enabled,
         busy = asking,
         modifier = modifier.size(SEND_SIZE),
-        shape = RoundedCornerShape(ZoonkRadius.lg),
         colors = sendButtonColors(),
     ) {
         Icon(

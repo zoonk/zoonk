@@ -37,10 +37,7 @@ final class TestUpdateTests: XCTestCase {
   private func expectUpdate(asked: String, @ViewBuilder flow: () -> some View) async throws {
     try await readsWhatVoiceOverReads()
     let server = NewQuestionServer(goalID: goalID)
-    let dependencies = AppDependencies(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live())
+    let dependencies = AppDependencies.hosted(transport: server)
     let window = try show(
       NavigationStack { flow().appDependencies(dependencies) }
         .environment(AppRouter())
@@ -82,10 +79,7 @@ private actor NewQuestionServer: ClientTransport {
     default: return (HTTPResponse(status: .notFound), nil)
     }
 
-    return (
-      HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-      HTTPBody(payload)
-    )
+    return jsonResponse(payload)
   }
 
   private func placement(answered: Int, format: String) -> String {

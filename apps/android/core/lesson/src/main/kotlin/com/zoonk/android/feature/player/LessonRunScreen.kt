@@ -71,7 +71,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
@@ -164,7 +163,6 @@ import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.LocalTaskBarKeys
-import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
@@ -177,6 +175,7 @@ import com.zoonk.android.ui.components.TaskBarKeys
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.TooltipBox
 import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.enterHint
@@ -521,11 +520,7 @@ fun LessonRunScreen(
                     }.screenKeys { event ->
                         state != null && screen != null &&
                             handleKey(event.key, state, screen, viewModel, actions, stepKeys, barKeys, leave) {
-                                if (ownEnd == null) {
-                                    completionMainAction(state, viewModel)
-                                } else {
-                                    ownEnd.done.takeIf { state.completion?.status == CompletionStatus.Saved }
-                                }
+                                completionMainAction(state, viewModel)
                             }
                     },
             // A lesson that isn't there has no name or options to show, only the way out; a host's own end
@@ -559,7 +554,7 @@ fun LessonRunScreen(
                     }
 
                     state.phase == LessonPhase.Completed && ownEnd != null -> {
-                        { TaskActionBar { DoneAction(ownEnd, saving = state.completion?.status == CompletionStatus.Saving) } }
+                        { TaskActionBar { SavingDone() } }
                     }
 
                     state.phase == LessonPhase.Completed -> {
@@ -1348,26 +1343,17 @@ private fun AiNote() {
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LessonMapSheet(
     map: StepContent.Map,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        LessonColumn(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-            Text(stringResource(R.string.player_lesson_map), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-            LessonMapView(map)
-        }
-    }
+    TitledSheet(stringResource(R.string.player_lesson_map), onDismiss) { LessonMapView(map) }
 }
 
 @Composable
-private fun DoneAction(
-    end: LessonEndSlot,
-    saving: Boolean,
-) {
+private fun SavingDone() {
     TaskActions { width ->
-        Button(onClick = end.done, enabled = !saving, modifier = width) { Text(stringResource(R.string.player_done)) }
+        Button(onClick = {}, enabled = false, modifier = width) { Text(stringResource(R.string.player_done)) }
     }
 }

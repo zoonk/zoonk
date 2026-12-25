@@ -76,7 +76,7 @@ export function tallyLessonTry({
     return null;
   }
 
-  const { tally } = tallyCompletion({
+  const tally = tallyCompletion({
     attempts: answers
       .filter((answer) => isScored(answer))
       .map((answer) => ({ isCorrect: answer.verdict === "right", stepId: answer.questionKey })),

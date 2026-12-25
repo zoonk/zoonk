@@ -16,7 +16,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
-import { appNow } from "./column-types";
+import { appNow, unused } from "./column-types";
 import {
   cefrLevel,
   contentAudience,
@@ -181,7 +181,6 @@ export const items = pgTable(
     content: jsonb().notNull(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     difficulty: doublePrecision(),
-    discrimination: doublePrecision(),
     examBlueprintId: uuid("exam_blueprint_id"),
     field: text(),
     format: itemFormat().notNull(),
@@ -226,6 +225,7 @@ export const items = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    ...unused({ discrimination: doublePrecision() }),
   },
   (t) => [
     foreignKey({

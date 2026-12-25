@@ -71,7 +71,6 @@ type StudyBlockSkipProperties = {
 };
 
 type DailyEvents = {
-  "Study Block Put Back": StudyBlockSkipProperties;
   "Study Block Skipped": StudyBlockSkipProperties;
   "Block Completed": {
     block_kind: StudyBlockKind;
@@ -196,7 +195,6 @@ type MemoryEvents = {
 type MechanicsEvents = {
   "Boss Finished": { boss: "final" | "language" | "stage"; passed: boolean };
   "Capsule Opened": { days_since_sealed: number; lesson_id: string | null };
-  "Ceremony Shown": { ceremony: "belt" | "buddy_stage" | "glasses" };
   "Hyperdrive Reached": { multiplier: number };
   "Milestone Earned": { key: string; milestone: "badge" | "belt" | "glasses" | "buddy_stage" };
   "Mission Completed": { mission: MissionKind | "new" };
@@ -211,10 +209,6 @@ type MechanicsEvents = {
       | "block"
       | "certificate"
       | "chapter"
-      | "dayDone"
-      | "dayGoal"
-      | "dayStopped"
-      | "dayTomorrow"
       | "done"
       | "duelOutcome"
       | "energy"
@@ -244,7 +238,6 @@ type AccountEvents = {
 type QualityEvents = {
   "Content Reported": { content_id: string; content_kind: string; reason: string };
   "Feedback Sent": { content_kind: string | null };
-  "Writing Prompt Wait Shown": { block_id: string; run_id: string };
   "Generation Failed": { content_kind: string; model: string | null; task: string };
   "Generation Waited": {
     content_kind: string;

@@ -42,7 +42,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
-import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Limit
@@ -209,7 +208,6 @@ fun VoiceAnswerButton(
 fun VoiceAnswerLimit(
     model: VoiceAnswerModel,
     navigator: LimitNavigator,
-    modifier: Modifier = Modifier,
 ) {
     val status by model.recorder.state.collectAsStateWithLifecycle()
     val issue = model.issue.value.takeUnless { status is VoiceRecorder.Status.Recording }
@@ -220,7 +218,6 @@ fun VoiceAnswerLimit(
         LimitSubject.Help,
         onCreateAccount = { navigator.openSignIn() },
         onSubscribe = { navigator.openSubscription() },
-        modifier = modifier,
     )
 }
 

@@ -67,7 +67,6 @@ struct ProgramInputTests {
     #expect(fields.firstStep == 0)
   }
 
-  /// A trace whose first line reads input opens before that line, so the learner sees it read.
   @Test func aTraceOpensBeforeAFirstLineThatReadsInput() throws {
     #expect(try tracer().firstStep == -1)
 

@@ -3,7 +3,7 @@ import { sql } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type z } from "zod";
 import { toOwnFileResponse } from "../../files/read-own-file";
-import { servePrivateFile } from "../../files/serve-private-file";
+import { readPrivateFile } from "../../files/read-private-file";
 import {
   changeSchool,
   mayChangeSchool,
@@ -89,7 +89,7 @@ export async function openBoardPhoto({
     return null;
   }
 
-  const file = await servePrivateFile({ ifNoneMatch: headers.get("if-none-match"), pathname });
+  const file = await readPrivateFile({ file: pathname, ifNoneMatch: headers.get("if-none-match") });
 
   return file.status === "notFound"
     ? null

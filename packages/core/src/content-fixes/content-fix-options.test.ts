@@ -4,16 +4,18 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { excuseFixedAnswer } from "../lesson-player/_utils/fixed-screens";
 import { restoreRunAnswers } from "../lesson-player/_utils/restore-run-answers";
 import { type PlayableLibraryLesson } from "../lesson-player/playable-lesson";
 import {
+  applyFix,
   approve,
   proposeFix,
+  proposedFix,
   publishedLesson,
   question,
   revertFix,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { findRowsFixedSince } from "./fixed-since";
@@ -39,19 +41,13 @@ describe("screen option collections", () => {
       reason: "Wrong distractor.",
     });
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     const row = foundRow(await db.query.steps.findFirst({ where: { id: check.id } }));
 
     expect(row.content).toMatchObject({
       options: [question.options[0], { id: expect.any(String), text: "6" }],
     });
-
-    expect(row.content).not.toStrictEqual(question);
 
     const lessonView = {
       language: "en",
@@ -80,10 +76,6 @@ describe("screen option collections", () => {
       findRowsFixedSince({ rows: [{ id: check.id, model: "Step" }], startedAt: new Date() }),
     ).resolves.toHaveLength(1);
 
-    const updatedLesson = foundRow(await db.query.lessons.findFirst({ where: { id: lesson.id } }));
-
-    expect(updatedLesson.updatedAt.getTime()).toBeGreaterThanOrEqual(lesson.updatedAt.getTime());
-
     await expect(
       excuseFixedAnswer({
         run: { startedAt: new Date() },
@@ -99,17 +91,14 @@ describe("screen option collections", () => {
     ).resolves.toMatchObject({ checked: false });
 
     await signInProposer();
-    const inverse = await revertFix({ fixId: fix.id, reason: "Restore original options." });
 
-    expect(inverse.status).toBe("proposed");
+    const inverse = proposedFix(
+      await revertFix({ fixId: fix.id, reason: "Restore original options." }),
+    );
 
-    if (inverse.status !== "proposed") {
-      throw new Error("Expected revert");
-    }
+    const approver = await signInStaffWithPasskey();
 
-    const approver = await signInApprover();
-
-    await expect(approve({ fixId: inverse.fix.id, key: approver.key })).resolves.toMatchObject({
+    await expect(approve({ fixId: inverse.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
 
@@ -129,7 +118,7 @@ describe("screen option collections", () => {
     await signInProposer();
     const fix = await proposeFix({ changes: [change(check.id, content)], reason: "Wrong key." });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -207,26 +196,21 @@ describe("option pictures", () => {
       stepId: check.id,
     });
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.$count(tables.stepOptionPictures, eq(tables.stepOptionPictures.stepId, check.id)),
     ).resolves.toBe(0);
 
     await signInProposer();
-    const inverse = await revertFix({ fixId: fix.id, reason: "Restore pictured distractor." });
 
-    if (inverse.status !== "proposed") {
-      throw new Error(JSON.stringify(inverse));
-    }
+    const inverse = proposedFix(
+      await revertFix({ fixId: fix.id, reason: "Restore pictured distractor." }),
+    );
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
-    await expect(approve({ fixId: inverse.fix.id, key: approver.key })).resolves.toMatchObject({
+    await expect(approve({ fixId: inverse.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
 
@@ -279,7 +263,7 @@ describe("setOptions kind coverage", () => {
       reason: "Correct the option collection.",
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },

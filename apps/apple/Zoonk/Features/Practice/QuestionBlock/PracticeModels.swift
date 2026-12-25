@@ -7,7 +7,6 @@ enum AnswerSender: Sendable {
 
 struct PracticeFeedback: Hashable, Sendable, Decodable {
   struct Hyperdrive: Hashable, Sendable, Decodable {
-    let level: Int
     let streak: Int
   }
 
@@ -20,7 +19,6 @@ struct PracticeFeedback: Hashable, Sendable, Decodable {
   var hyperdrive: Hyperdrive
   var isCorrect: Bool
   var mistakeFixed: Bool
-  var reinforcementLessons: Int?
   var savedToNotebook: Bool
   var transcript: [PracticeTranscriptLine]?
   var trap: String?
@@ -39,8 +37,6 @@ struct PracticeBlockCheckpoint: Hashable, Sendable, Decodable {
   enum Kind: String, Decodable, Sendable { case boss, finalBoss, weekly }
 
   let kind: Kind
-  let passMark: Int
-  let rematch: Bool
 }
 
 struct PracticeBlock: Hashable, Sendable, Decodable {
@@ -48,18 +44,12 @@ struct PracticeBlock: Hashable, Sendable, Decodable {
 
   let capsules: [PracticeCapsule]
   let checkpoint: PracticeBlockCheckpoint?
-  let estimatedMinutes: Int
   let fullReview: Bool
   let id: String
   let kind: Kind
   let mistakesOnly: Bool
   let netScored: Bool
-  let questions: Int
-  let status: Status
   let title: String?
-  let topics: [String]
-
-  enum Status: String, Decodable, Sendable { case active, completed, skipped }
 }
 
 extension PracticeBlock {
@@ -94,7 +84,6 @@ extension PracticeBlock {
   }
 }
 
-/// Questions never come with their answers.
 struct QuestionBlockDetail: Hashable, Sendable, Decodable {
   var block: PracticeBlock
   /// False in checkpoints: a duel without hints.

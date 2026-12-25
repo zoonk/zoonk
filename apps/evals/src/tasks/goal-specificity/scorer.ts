@@ -1,11 +1,11 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
+import { includesAny } from "@/lib/words";
 import {
   type GoalSpecificitySchema,
   goalSpecificitySchema,
 } from "@zoonk/ai/tasks/identity/goal-specificity";
 import { isJsonObject, parseJsonOrNull } from "@zoonk/utils/json";
-import { normalizeString } from "@zoonk/utils/string";
 
 export type GoalSpecificityExpected = {
   privateCourse: boolean;
@@ -19,10 +19,6 @@ export type GoalSpecificityExpected = {
   noPersonalDetails?: boolean;
 };
 
-function includesText(haystack: string | null, needle: string): boolean {
-  return normalizeString(haystack ?? "").includes(normalizeString(needle));
-}
-
 function getSplitProblems({
   expected,
   split,
@@ -33,8 +29,7 @@ function getSplitProblems({
   const details = split.personalDetails.join(" | ");
 
   const missingGeneral =
-    !expected.privateCourse &&
-    !expected.generalKeywords.some((keyword) => includesText(split.generalGoal, keyword));
+    !expected.privateCourse && !includesAny(split.generalGoal, expected.generalKeywords);
 
   return [
     split.personalDetails.some((item) => !item.trim()) && "Blank personal detail.",
@@ -44,18 +39,18 @@ function getSplitProblems({
     missingGeneral && `generalGoal "${split.generalGoal}" doesn't name the shared subject.`,
     ...(expected.requiredKeywords ?? []).map(
       (keyword) =>
-        !includesText(split.generalGoal, keyword) &&
+        !includesAny(split.generalGoal, [keyword]) &&
         `generalGoal "${split.generalGoal}" dropped "${keyword}".`,
     ),
     ...(expected.forbiddenKeywords ?? []).map(
       (keyword) =>
-        includesText(split.generalGoal, keyword) &&
+        includesAny(split.generalGoal, [keyword]) &&
         `generalGoal "${split.generalGoal}" widened the goal with "${keyword}".`,
     ),
     expected.privateCourse && split.generalGoal !== null && "A private goal kept a generalGoal.",
     ...expected.personalKeywords.flatMap((keyword) => [
-      !includesText(details, keyword) && `"${keyword}" is missing from personalDetails.`,
-      includesText(split.generalGoal, keyword) && `"${keyword}" leaked into generalGoal.`,
+      !includesAny(details, [keyword]) && `"${keyword}" is missing from personalDetails.`,
+      includesAny(split.generalGoal, [keyword]) && `"${keyword}" leaked into generalGoal.`,
     ]),
   ].filter((problem): problem is string => typeof problem === "string");
 }

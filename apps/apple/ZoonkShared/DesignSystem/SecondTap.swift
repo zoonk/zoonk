@@ -9,12 +9,8 @@ enum SecondTap {
   static let pressLength = Duration.seconds(2)
 
   static func isTouchPress(
-    receivedAt: ContinuousClock.Instant?, at now: ContinuousClock.Instant
+    receivedAt: ContinuousClock.Instant, at now: ContinuousClock.Instant
   ) -> Bool {
-    guard let receivedAt else {
-      return false
-    }
-
-    return now - receivedAt < pressLength
+    now - receivedAt < pressLength
   }
 }

@@ -3,7 +3,7 @@
 import { type CheckpointQuestion } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { playSound, preloadSounds } from "@zoonk/ui/lib/sounds";
 import { useExtracted } from "next-intl";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { type AnswerFeel, AnswerFeelContext, useCheckSound } from "../_components/answer-feel";
 import { QuestionActions, QuestionMainAction } from "../_components/question-actions";
 import { QuestionLead } from "../_components/question-title";
@@ -205,10 +205,7 @@ function useDuelFeel(): AnswerFeel {
     sound: getAnswerBeat(feedback?.isCorrect ?? false).sound,
   });
 
-  return useMemo(
-    () => ({ arrives: true, onPick: () => playSound("select", { silent }) }),
-    [silent],
-  );
+  return { arrives: true, onPick: () => playSound("select", { silent }) };
 }
 
 function DuelOver() {

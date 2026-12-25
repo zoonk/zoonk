@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 
 const STUDY_DAY = new Date("2026-09-20T00:00:00Z");
 const STUDY_HOUR = 10;
@@ -20,6 +21,16 @@ export async function createLearner({ isAnonymous }: { isAnonymous: boolean }) {
   await db.insert(tables.userProgress).values({ userId: id });
 
   return id;
+}
+
+export async function createAccountWithGuests() {
+  const [accountId, firstGuestId, secondGuestId] = await Promise.all([
+    createLearner({ isAnonymous: false }),
+    createLearner({ isAnonymous: true }),
+    createLearner({ isAnonymous: true }),
+  ]);
+
+  return { accountId, firstGuestId, secondGuestId };
 }
 
 /** This package can't depend on the shared fixtures. */
@@ -93,7 +104,7 @@ export async function seedLearnerData({
 }) {
   const goal = await createGoal(userId);
 
-  const studyTime = { hour: STUDY_HOUR, localDate: STUDY_DAY, weekday: STUDY_WEEKDAY };
+  const studyTime = { hour: STUDY_HOUR, localDate: STUDY_DAY };
 
   await Promise.all([
     db.insert(tables.plans).values({ goalId: goal.id }),
@@ -139,19 +150,15 @@ export async function seedLearnerData({
         task: "test-task",
         userId,
       }),
-    db
-      .insert(tables.languageConversations)
-      .values({
-        goalId: goal.id,
-        kind: "practice",
-        language: "en",
-        level: "A2",
-        minutes: 5,
-        scenario: {},
-        targetLanguage: "es",
-        titleSnapshot: "At the market",
-        userId,
-      }),
+    languageConversationFixture({
+      goalId: goal.id,
+      language: "en",
+      minutes: 5,
+      scenario: {},
+      targetLanguage: "es",
+      titleSnapshot: "At the market",
+      userId,
+    }),
     db
       .insert(tables.mistakePatterns)
       .values({

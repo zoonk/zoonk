@@ -5,7 +5,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.feature.exam.ExamChecklist
@@ -71,7 +70,6 @@ internal class TodayNoticeTicks(
 internal fun TodayNotice(
     state: TodayNoticeState,
     layout: SuggestionLayout,
-    modifier: Modifier = Modifier,
     onDismissed: () -> Unit = {},
 ) {
     val read = state.read
@@ -85,30 +83,30 @@ internal fun TodayNotice(
 
     when (hold?.kind ?: picked) {
         Today.Notice.EXAM -> {
-            read.today.exam?.let { ExamMomentNotice(it, state, layout, modifier) }
+            read.today.exam?.let { ExamMomentNotice(it, state, layout) }
         }
 
         Today.Notice.EXAM_CHOICE -> {
-            ExamChoiceNotice(state, layout, modifier)
+            ExamChoiceNotice(state, layout)
         }
 
         Today.Notice.REBUILD -> {
-            TodayRebuildRow(state, modifier)
+            TodayRebuildRow(state)
         }
 
         Today.Notice.FOCUS_TEST -> {
             val dismissed = viewModel.focusTestDismissed?.takeIf { it.visit == read.noticeVisit() }
-            (read.today.focusTest ?: dismissed?.test)?.let { FocusTestNotice(it, dismissed != null, state, layout, modifier) }
+            (read.today.focusTest ?: dismissed?.test)?.let { FocusTestNotice(it, dismissed != null, state, layout) }
         }
 
         Today.Notice.PRACTICE -> {
             state.language?.let {
-                LanguagePracticeNotice(read.today.goal.id, it.pronunciation, layout, state.navigate, modifier)
+                LanguagePracticeNotice(read.today.goal.id, it.pronunciation, layout, state.navigate)
             }
         }
 
         Today.Notice.SOURCE_CHANGE -> {
-            read.today.sourceChange?.let { SourceChangeNotice(it, layout, modifier) }
+            read.today.sourceChange?.let { SourceChangeNotice(it, layout) }
         }
 
         Today.Notice.UPLOAD_REQUEST -> {
@@ -121,7 +119,6 @@ internal fun TodayNotice(
                     layout,
                     onCreateAccount = { state.navigate(AppRoute.Login) },
                     onSubscribe = { state.navigate(AppRoute.Subscription) },
-                    modifier = modifier,
                     onDismissed = onDismissed,
                     onAnswering = { viewModel.holdNotice(read, Today.Notice.UPLOAD_REQUEST, opens = true) },
                     allowance = read.today.allowance,
@@ -139,7 +136,6 @@ private fun ExamMomentNotice(
     moment: ExamMoment,
     state: TodayNoticeState,
     layout: SuggestionLayout,
-    modifier: Modifier,
 ) {
     val words = examMomentWords(moment)
     val title = examMomentTitle(moment)
@@ -151,7 +147,6 @@ private fun ExamMomentNotice(
         label = stringResource(R.string.today_notice_exam),
         summary = title,
         layout = layout,
-        modifier = modifier,
         mark = SuggestionMark.Symbol(moment.stage.icon),
         lineAction = { SuggestionOpen(action) },
     ) {
@@ -175,7 +170,6 @@ private fun ExamMomentNotice(
 private fun ExamChoiceNotice(
     state: TodayNoticeState,
     layout: SuggestionLayout,
-    modifier: Modifier,
 ) {
     val viewModel = state.viewModel
     val label = stringResource(R.string.today_notice_exam_choice)
@@ -204,7 +198,6 @@ private fun ExamChoiceNotice(
             label = label,
             summary = sentence,
             layout = layout,
-            modifier = modifier,
             mark = mark,
             answered = true,
             failed = viewModel.examChoiceFailedOn == state.read.noticeVisit(),
@@ -225,7 +218,6 @@ private fun ExamChoiceNotice(
         label = label,
         summary = question,
         layout = layout,
-        modifier = modifier,
         mark = mark,
         lineAction = { SuggestionOpen(stringResource(R.string.today_exam_choice_choose)) },
     ) {
@@ -257,7 +249,6 @@ private fun FocusTestNotice(
     dismissed: Boolean,
     state: TodayNoticeState,
     layout: SuggestionLayout,
-    modifier: Modifier,
 ) {
     val viewModel = state.viewModel
     val result = if (dismissed) stringResource(R.string.focustest_suggestion_dismissed) else null
@@ -267,7 +258,6 @@ private fun FocusTestNotice(
         label = stringResource(R.string.focustest_title),
         summary = result ?: stringResource(R.string.focustest_suggestion_line),
         layout = layout,
-        modifier = modifier,
         mark = SuggestionMark.Symbol(R.drawable.ic_my_location),
         answered = result != null,
         lineAction = if (result != null) null else ({ SuggestionOpen() }),

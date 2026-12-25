@@ -9,22 +9,8 @@ import { listItemLessons } from "../schools/library/item-lessons";
 import { listItemNames, listItemPlans } from "../schools/library/shared-items";
 import { listItemTasks } from "../schools/library/shared-tasks";
 import { storeWritingTask } from "../schools/library/store-writing-task";
-import {
-  approve,
-  proposeFix,
-  revertFix,
-  signInApprover,
-  signInProposer,
-} from "./_test-utils/content-fix-steps";
+import { applyChanges, applyFix, revertFix, signInProposer } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
-
-async function applyFix(changes: object[]) {
-  await signInProposer();
-  const fix = await proposeFix({ changes, reason: "A teacher said so." });
-  const { key } = await signInApprover();
-  await approve({ fixId: fix.id, key });
-  return fix.id;
-}
 
 async function undo(fixId: string) {
   await signInProposer();
@@ -34,8 +20,7 @@ async function undo(fixId: string) {
     throw new Error(`Expected an undo, got ${JSON.stringify(reverted)}`);
   }
 
-  const { key } = await signInApprover();
-  await approve({ fixId: reverted.fix.id, key });
+  await applyFix(reverted.fix.id);
 }
 
 describe("fixing what schools get", () => {
@@ -48,11 +33,13 @@ describe("fixing what schools get", () => {
       return names.map(({ title }) => title);
     };
 
-    const fixId = await applyFix([{ id, model: "CurriculumItem", set: { shortTitle: "Clearer" } }]);
+    const { fix } = await applyChanges([
+      { id, model: "CurriculumItem", set: { shortTitle: "Clearer" } },
+    ]);
 
     await expect(readTitles()).resolves.toStrictEqual(["Clearer"]);
 
-    await undo(fixId);
+    await undo(fix.id);
 
     await expect(readTitles()).resolves.toStrictEqual(["Item 1"]);
   });
@@ -83,12 +70,12 @@ describe("fixing what schools get", () => {
 
     await expect(readLessons()).resolves.toStrictEqual([lesson.id]);
 
-    const fixId = await applyFix([{ id, model: "CurriculumItemLesson", setTeaches: false }]);
+    const { fix } = await applyChanges([{ id, model: "CurriculumItemLesson", setTeaches: false }]);
 
     await expect(readLessons()).resolves.toStrictEqual([]);
     await expect(db.$count(tables.lessons, eq(tables.lessons.id, lesson.id))).resolves.toBe(1);
 
-    await undo(fixId);
+    await undo(fix.id);
 
     await expect(readLessons()).resolves.toStrictEqual([lesson.id]);
   });
@@ -105,13 +92,13 @@ describe("fixing what schools get", () => {
 
     const [goal = ""] = await readGoals();
 
-    const fixId = await applyFix([
+    const { fix } = await applyChanges([
       { correct: { from: goal, to: "Say which is smaller." }, id, model: "TeachingPlan" },
     ]);
 
     await expect(readGoals()).resolves.toStrictEqual(["Say which is smaller.", goal]);
 
-    await undo(fixId);
+    await undo(fix.id);
 
     await expect(readGoals()).resolves.toStrictEqual([goal, "Say which is smaller.", goal]);
   });
@@ -141,7 +128,7 @@ describe("fixing what schools get", () => {
     const [task] = await listItemTasks(itemId);
     const swap = { from: "four pitchers", to: "one pitcher" };
 
-    await applyFix([{ correct: swap, id: task?.id, model: "WritingTask" }]);
+    await applyChanges([{ correct: swap, id: task?.id, model: "WritingTask" }]);
 
     const readTexts = async () => {
       const [newest] = await listItemTasks(itemId);

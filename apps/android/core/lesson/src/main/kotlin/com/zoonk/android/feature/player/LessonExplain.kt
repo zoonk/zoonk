@@ -18,7 +18,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
-import com.zoonk.android.data.value
 import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.language.ReplyConversation
 import com.zoonk.android.feature.player.language.WordHintsView
@@ -47,7 +46,6 @@ import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.android.ui.theme.zoonkType
-import kotlinx.coroutines.flow.first
 
 private fun LessonStep.question(): String? {
     if (isLanguageStep) return null
@@ -66,8 +64,7 @@ private const val TITLE_LENGTH = 40
 /**
  * Everything a verdict leaves out of the bar, for Explain (main's `LessonExplain`): the question, the answer in full, the whole
  * reason, the points a written answer made and missed, the pairs first confused ([boardMisses]), the word's hints, why this
- * answer misses ([explainAnswer]), a conversation's lines in [targetLanguage], the lesson's own screen ([recap]) and its source. The buddy's ask stays the bar's. [asked] is
- * the question in sight right above it, which it then doesn't repeat.
+ * answer misses ([explainAnswer]), a conversation's lines in [targetLanguage], the lesson's own screen ([recap]) and its source. The buddy's ask stays the bar's.
  */
 @Composable
 fun LessonExplain(
@@ -77,7 +74,6 @@ fun LessonExplain(
     /** Null for a learner whose answers no model explains. */
     explainAnswer: (@Composable () -> Unit)?,
     targetLanguage: String,
-    asked: Boolean = false,
 ) {
     val result = shown.result
     val step = shown.step
@@ -85,7 +81,7 @@ fun LessonExplain(
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         val asks = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-        step.question()?.takeUnless { asked }?.let { RichInlineText(it, style = asks) }
+        step.question()?.let { RichInlineText(it, style = asks) }
 
         val answer = shown.barAnswer()
         val right = result.correctAnswer.takeIf { result.checked && !result.isCorrect }

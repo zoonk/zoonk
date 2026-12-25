@@ -8,8 +8,6 @@ import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes
 import { startLibraryLesson } from "@zoonk/core/lesson-player/start-library-lesson";
 import { type NextRequest, NextResponse } from "next/server";
 
-const CREATED = 201;
-
 async function createLibraryLessonStart(
   request: NextRequest,
   context: RouteContext<"/v1/library/lessons/[lessonId]/starts">,
@@ -22,7 +20,7 @@ async function createLibraryLessonStart(
   const outcome = await startLibraryLesson({ input: body, lessonId: path.lessonId });
 
   if (outcome.status === "started") {
-    return NextResponse.json(outcome.run, { status: CREATED });
+    return NextResponse.json(outcome.run, { status: httpStatus.created });
   }
 
   if (outcome.status === "retryable") {

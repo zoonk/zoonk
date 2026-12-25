@@ -10,9 +10,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { type Browser, type Page, chromium } from "@playwright/test";
 import { type Lang, openPhone } from "../../../social/pieces.mts";
-import { loadCapture } from "../../../still-capture.mts";
+import { blurFocus, runJobs } from "../../../still-capture.mts";
 import { pick } from "../../../store/capture-demos.mts";
-import { settle } from "../../../store/capture-scenes.mts";
 import { addGoalButton } from "../../goal-button.mts";
 
 const WORKERS = 4;
@@ -189,12 +188,7 @@ async function capture(browser: Browser, { cut, lang, screen }: Job) {
   try {
     await screen.act?.(page, lang);
 
-    await page.evaluate(() => {
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
-    });
-
+    await blurFocus(page);
     await page.waitForTimeout(SETTLE_MS);
 
     if (screen.circle) {
@@ -227,19 +221,17 @@ async function buttonClasses(browser: Browser, lang: Lang) {
 async function captureGoal(browser: Browser, lang: Lang) {
   const classes = await buttonClasses(browser, lang);
 
-  const page = await browser.newPage({
-    colorScheme: "light",
-    deviceScaleFactor: GOAL_PHONE.scale,
-    hasTouch: true,
-    isMobile: true,
-    reducedMotion: "reduce",
-    viewport: { height: GOAL_PHONE.height, width: GOAL_PHONE.width },
+  const { page, screenshot } = await openPhone({
+    base: studio,
+    browser,
+    height: GOAL_PHONE.height,
+    lang,
+    scale: GOAL_PHONE.scale,
+    view: `store#goal.${PLAN[lang]}`,
+    width: GOAL_PHONE.width,
   });
 
   try {
-    const screenshot = await loadCapture(page, `${studio}/${lang}/demo/store#goal.${PLAN[lang]}`);
-    await settle(page);
-
     await page.addStyleTag({
       content: `body { padding-top: ${GOAL_PHONE.top}px } textarea { caret-animation: manual }`,
     });
@@ -272,13 +264,7 @@ const browser = await chromium.launch();
 try {
   await Promise.all(langs.map((lang) => captureGoal(browser, lang)));
 
-  await Promise.all(
-    Array.from({ length: WORKERS }, async () => {
-      for (let job = jobs.shift(); job; job = jobs.shift()) {
-        await capture(browser, job);
-      }
-    }),
-  );
+  await runJobs({ atOnce: WORKERS, jobs, run: (job) => capture(browser, job) });
 } finally {
   await browser.close();
 }

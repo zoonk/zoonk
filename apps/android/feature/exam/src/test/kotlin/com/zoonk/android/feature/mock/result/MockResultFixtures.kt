@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.mock.result
 
-import com.zoonk.android.feature.mock.runner.ITEM_THREE
 import com.zoonk.android.feature.mock.runner.runningMock
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.MockExam
@@ -8,60 +7,31 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 
 private const val ESSAY_ONE = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b31"
-internal const val ESSAY_TWO = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b32"
-private const val IRT_SCALE = """{"max":1000,"min":0}"""
 
 /** Two areas, one right of three: Mathematics went 1 of 2, Languages 0 of 1. */
-internal fun result(
-    scoring: String = "raw",
-    extra: String = "",
-): String {
-    val mathScore = if (scoring == "irt") """{"high":710,"low":620,"scale":$IRT_SCALE,"score":660}""" else "null"
-    val languagesScore = if (scoring == "irt") """{"high":650,"low":570,"scale":$IRT_SCALE,"score":610}""" else "null"
+internal fun result(extra: String = ""): String {
     val fields =
-        """"areas":[{"correct":1,"name":"Mathematics","colorKey":"math","score":$mathScore,"secondsPerQuestion":95,"targetSecondsPerQuestion":60,"total":2},
-        {"correct":0,"name":"Languages","colorKey":"languages","score":$languagesScore,"secondsPerQuestion":30,"targetSecondsPerQuestion":null,"total":1}],
+        """"areas":[{"correct":1,"name":"Mathematics","colorKey":"math","score":null,"secondsPerQuestion":95,"targetSecondsPerQuestion":60,"total":2},
+        {"correct":0,"name":"Languages","colorKey":"languages","score":null,"secondsPerQuestion":30,"targetSecondsPerQuestion":null,"total":1}],
         "blank":0,"calibration":null,"coherence":null,"correct":1,"irt":null,"minutesUsed":20,"net":null,"plannedMinutes":60,
-        "preparation":null,"previous":null,"scoring":"$scoring",
+        "preparation":null,"previous":null,"scoring":"raw",
         "topics":[{"area":"Mathematics","correct":1,"name":"Addition","skillId":"s1","total":2},
         {"area":"Languages","correct":0,"name":"Nouns","skillId":"s2","total":1}],"total":3,"unansweredAtTimeout":0"""
     val more = if (extra.isEmpty()) emptyMap() else ApiJson.parseToJsonElement("{$extra}").jsonObject
     return JsonObject(ApiJson.parseToJsonElement("{$fields}").jsonObject + more).toString()
 }
 
-internal const val NET =
-    """"net":{"blank":10,"max":120,"net":41.5,"partial":0,"penalty":1,"right":58,"wrong":52},"previous":35"""
-
-/** A scaled exam's primary points (ЕГЭ physics: 12 tasks at 1 point, 8 at 2), before the real exam converts them. */
-internal const val RAW_POINTS =
-    """"points":{"asked":28,"earned":16,"max":28,"met":null,"minimum":null,"projected":null,"short":null,"parts":[],"unjudged":[]},
-    "areas":[{"correct":6,"name":"Mechanics","colorKey":"math","points":{"asked":14,"earned":9},"score":null,"secondsPerQuestion":95,"targetSecondsPerQuestion":null,"total":10},
-    {"correct":5,"name":"Electrodynamics","colorKey":"science","points":{"asked":14,"earned":7},"score":null,"secondsPerQuestion":80,"targetSecondsPerQuestion":null,"total":10}],
-    "topics":[{"area":"Mechanics","correct":6,"name":"Kinematics","points":{"asked":14,"earned":9},"skillId":"s1","total":10},
-    {"area":"Electrodynamics","correct":5,"name":"Circuits","points":{"asked":14,"earned":7},"skillId":"s2","total":10}],"correct":11,"total":20"""
-
-internal const val IRT = """"irt":{"high":680,"low":610,"scale":$IRT_SCALE,"score":645,"se":18,"theta":0.4},"previous":612"""
-
-internal const val MISSED =
-    """{"area":"Languages","citation":null,"context":null,"correctAnswer":"house","explanation":"A noun names a thing.",
-    "format":"multipleChoice","itemId":"$ITEM_THREE","learnerAnswer":"run","number":3,"outcome":"wrong",
-    "question":"Which word is a noun?","options":null,"seconds":0,"set":null,"topic":null,"unsure":false}"""
-
 private const val ESSAY_WRITING =
     """{"charactersPerLine":87,"keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,"minimumWords":30,"points":null,
     "taskKey":"essay","title":"Cities and transport","criteria":[{"id":"c1","name":"Argument","points":null},
     {"id":"c2","name":"Cohesion","points":null}]}"""
 
-internal fun pendingEssay(
-    item: String = ESSAY_ONE,
-    unsure: Boolean = false,
-    grading: Boolean = false,
-) =
-    """{"area":"Writing","context":null,"grade":null,"grading":$grading,"itemId":"$item","question":"Write about cities.","status":"pending","text":"Cities grow.","unsure":$unsure,
+internal fun pendingEssay(grading: Boolean = false) =
+    """{"area":"Writing","context":null,"grade":null,"grading":$grading,"itemId":"$ESSAY_ONE","question":"Write about cities.","status":"pending","text":"Cities grow.","unsure":false,
     "writing":$ESSAY_WRITING}"""
 
-internal fun gradedEssay(unsure: Boolean = false) =
-    """{"area":"Writing","context":null,"itemId":"$ESSAY_ONE","question":"Write about cities.","status":"graded","unsure":$unsure,
+internal fun gradedEssay() =
+    """{"area":"Writing","context":null,"itemId":"$ESSAY_ONE","question":"Write about cities.","status":"graded","unsure":false,
     "text":"Cities grow and that is it. Transport must follow them.",
     "writing":$ESSAY_WRITING,
     "grade":{"kind":"levels","guide":{"steps":[{"kind":"fix"}]},"errors":[],"ignoredFrom":null,"progress":null,
@@ -70,15 +40,6 @@ internal fun gradedEssay(unsure: Boolean = false) =
      "nextStep":{"criterionId":"c1","kind":"criterion","title":"Tie your argument to the thesis",
       "example":"Because cities grow, transport must too.","quote":"Cities grow and that is it.",
       "text":"Say why each point supports what you claim about cities."}}}"""
-
-internal const val SPEAKING =
-    """{"exam":"dele","language":"es","level":"B2","paper":"Prueba 4","source":"https://examenes.cervantes.es/dele-b2","title":"DELE B2",
-    "estimate":{"complete":true,"high":17,"low":14,"total":25,"typed":false},"id":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b41",
-    "pass":{"kind":"group","min":30,"of":50},"prepMinutes":20,"prepTasks":["1","2"],
-    "tasks":[{"activity":"weighProposals","key":"1","minutes":{"min":6,"max":7},"mode":"monologueThenInteraction","name":"Valorar propuestas","options":2,"prepMinutes":10,
-      "prepShared":null,"role":"examiner","stimulus":"text","conversationId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b51","status":"completed"},
-     {"activity":"imaginePhoto","key":"2","minutes":{"min":5,"max":5},"mode":"monologue","name":"Describir una situación","options":1,"prepMinutes":0,
-      "prepShared":null,"role":"partner","stimulus":"photos","conversationId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b52","status":"completed"}]}"""
 
 /** A finished mock; [extra]'s top-level fields replace the defaults. */
 internal fun finishedMock(

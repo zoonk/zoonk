@@ -23,7 +23,6 @@ struct PickedImage: Transferable {
   }
 }
 
-/// The system camera, for a photo of notes or a page.
 struct CameraPicker: UIViewControllerRepresentable {
   let onTaken: (UIImage) -> Void
 

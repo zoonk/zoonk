@@ -44,14 +44,12 @@ struct PlanFact: Identifiable, Equatable {
   let value: String
   var note: String?
 
-  /// `today` is the goal's today, `YYYY-MM-DD`.
-  static func all(
-    of goal: Components.Schemas.PathGoal, played: PlayedLevel = .notPlayed, today: String,
-    locale: Locale = .current
-  ) -> [PlanFact] {
+  static func all(of goal: Components.Schemas.PathGoal, played: PlayedLevel = .notPlayed)
+    -> [PlanFact]
+  {
     let details = try? PracticeJSON.recode(goal.details, as: Details.self)
     let understood = (try? UnderstoodFacts(goal)).map {
-      UnderstoodRows.languageRows(facts: $0, locale: locale)
+      UnderstoodRows.languageRows(facts: $0, locale: .current)
         + UnderstoodRows.detailRows(facts: $0, cutoff: nil)
     }
 

@@ -26,7 +26,6 @@ enum PrintSheet {
   }
 }
 
-/// The view the print popover points at.
 @MainActor
 final class PrintAnchor {
   weak var view: UIView?

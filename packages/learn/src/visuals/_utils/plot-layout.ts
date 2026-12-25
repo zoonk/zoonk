@@ -38,7 +38,6 @@ export type PlotLayout = {
   key: KeyEntry[];
   labels: PointLabel[];
   left: number;
-  plotBottom: number;
   plotRight: number;
   references: ReferenceMark[];
   series: Pixel[][];
@@ -319,7 +318,6 @@ export function getPlotLayout({
     key: [...plan.key, ...points.key],
     labels: points.labels,
     left,
-    plotBottom,
     plotRight,
     references: plan.marks.map(({ offset, ...mark }) => ({
       ...mark,

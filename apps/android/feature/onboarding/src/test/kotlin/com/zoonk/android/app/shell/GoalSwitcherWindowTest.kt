@@ -1,6 +1,5 @@
 package com.zoonk.android.app.shell
 
-import android.content.pm.ActivityInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.SnackbarHostState
@@ -30,6 +29,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -60,12 +60,7 @@ class GoalSwitcherWindowTest {
 
     @Before
     fun registerWindow() {
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = GoalSwitcherTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
+        registerTestActivity<GoalSwitcherTestActivity>()
     }
 
     @Test

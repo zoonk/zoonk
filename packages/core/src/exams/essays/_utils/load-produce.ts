@@ -89,7 +89,6 @@ async function rankWritingTasks({
 export async function loadProduce({
   blueprint: knownBlueprint,
   goal,
-  keepsTask,
   planGraph,
   planSettings,
   taskKey,
@@ -100,7 +99,6 @@ export async function loadProduce({
   planGraph?: PlanGraph;
   planSettings: unknown;
   taskKey?: string;
-  keepsTask?: (task: Task) => boolean;
   userId: string;
 }): Promise<PlannedProduce | null> {
   if (goal.kind !== "exam" || !goal.examBlueprintId) {
@@ -108,12 +106,7 @@ export async function loadProduce({
   }
 
   const blueprint =
-    knownBlueprint === undefined
-      ? await loadLearnerBlueprint({
-          examBlueprintId: goal.examBlueprintId,
-          language: goal.language,
-        })
-      : knownBlueprint;
+    knownBlueprint === undefined ? await loadLearnerBlueprint(goal) : knownBlueprint;
 
   if (!blueprint || (blueprint.ownerId !== userId && blueprint.visibility !== "public")) {
     return null;
@@ -128,7 +121,7 @@ export async function loadProduce({
 
   const ordered = await rankWritingTasks({
     examBlueprintId: blueprint.id,
-    keepsTask: keepsTask ?? scope?.keepsTask,
+    keepsTask: scope?.keepsTask,
     picks: readExamPicks(planSettings),
     privateExam: Boolean(blueprint.ownerId),
     structure,
@@ -138,5 +131,5 @@ export async function loadProduce({
   const picked =
     taskKey === undefined ? ordered[0] : ordered.find((task) => task.taskKey === taskKey);
 
-  return picked ? { ...picked, placement: false } : null;
+  return picked ?? null;
 }

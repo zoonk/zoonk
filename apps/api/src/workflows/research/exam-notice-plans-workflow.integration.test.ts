@@ -8,16 +8,14 @@ import * as logger from "@zoonk/utils/logger";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { getWorld } from "workflow/runtime";
+import { blueprintStructure } from "../../../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { examNoticePlansWorkflow } from "./exam-notice-plans-workflow";
 
 describe(examNoticePlansWorkflow, () => {
   it("retries a failed goal, logs its failure and repairs the next goal", async () => {
     const [blueprint, firstUser, secondUser, official, outside] = await Promise.all([
       examBlueprintFixture({
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
+        structure: blueprintStructure({
           subjects: [
             {
               citation: { passage: "", sourceId: "notice" },
@@ -27,7 +25,7 @@ describe(examNoticePlansWorkflow, () => {
               weight: 1,
             },
           ],
-        },
+        }),
       }),
       userFixture(),
       userFixture(),
@@ -103,10 +101,7 @@ describe(examNoticePlansWorkflow, () => {
   it("drops the skills an approved graph correction removed from every active plan", async () => {
     const [blueprint, user, budgets, taxes] = await Promise.all([
       examBlueprintFixture({
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
+        structure: blueprintStructure({
           subjects: [
             {
               citation: { passage: "", sourceId: "notice" },
@@ -116,7 +111,7 @@ describe(examNoticePlansWorkflow, () => {
               weight: 1,
             },
           ],
-        },
+        }),
       }),
       userFixture(),
       skillFixture(),

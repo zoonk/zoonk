@@ -7,7 +7,7 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { buildImageReuseKey } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it } from "vitest";
-import { listCourses } from "../../courses/list-courses";
+import { listCoursesPage } from "../../courses/list-courses";
 import { LIBRARY_OWNER } from "../_utils/content-organization";
 import { LIBRARY_BANK, getBankFilter, lessonBank } from "../items/question-bank";
 import { uniqueWord } from "./_test-utils/identity-mocks";
@@ -77,7 +77,7 @@ describe("content written for an age", () => {
     await expect(lessonSearch.findExact()).resolves.toBeNull();
     await expect(lessonSearch.findCandidateIds(search)).resolves.not.toContain(lesson.id);
 
-    const listed = await listCourses({ language: "en", limit: 100 });
+    const { courses: listed } = await listCoursesPage({ language: "en", limit: 100 });
 
     expect(listed.map(({ id }) => id)).not.toContain(course.id);
 

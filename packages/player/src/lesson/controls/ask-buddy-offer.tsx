@@ -6,7 +6,7 @@ import { useExtracted } from "next-intl";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useTutorBuddy } from "../../questions/tutor-buddy";
 import { getLessonFocusTarget } from "../_utils/lesson-focus";
-import { type ExplainingStep } from "../_utils/lesson-struggle";
+import { type ExplainingStep } from "../_utils/lesson-steps";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { DidntGetItButton, hasDidntGetIt } from "./didnt-get-it-button";
 import { useStrugglePause } from "./use-struggle-pause";

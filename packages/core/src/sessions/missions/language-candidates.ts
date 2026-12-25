@@ -4,7 +4,7 @@ import { type UsageTotals, getUsageCounts } from "../../entitlements/_utils/usag
 import { type EntitlementTier } from "../../entitlements/contract";
 import { findDuePronunciationReviews } from "../../language/pronunciation/get-pronunciation-reviews";
 import { MAX_PRONUNCIATION_ROUND_SENTENCES } from "../../language/pronunciation/pronunciation-rules";
-import { type SessionPlanItem } from "../_utils/session-plan-item";
+import { type PathItem } from "../../plans/path/path-item";
 import { hasMissionAllowance } from "./candidate-allowance";
 import { type MissionPick } from "./catalog";
 
@@ -19,7 +19,7 @@ export async function languageCandidates({
   userId,
 }: {
   goal: Goal;
-  items: readonly Pick<SessionPlanItem, "chapterId" | "kind" | "status" | "titleSnapshot">[];
+  items: readonly Pick<PathItem, "chapterId" | "kind" | "status" | "title">[];
   now: Date;
   tier: EntitlementTier;
   usage: UsageTotals;
@@ -54,7 +54,7 @@ export async function languageCandidates({
 
   const chapterTitle = items.find(
     (item) => item.chapterId === chapterId && item.kind === "chapter",
-  )?.titleSnapshot;
+  )?.title;
 
   return [
     ...(pronunciationAllowed

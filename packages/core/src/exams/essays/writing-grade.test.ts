@@ -244,21 +244,20 @@ describe("writing grades", () => {
     });
   });
 
-  it.each([{ quote: "em áreas rurais", text: "Em áreas rurais e em áreas rurais." }])(
-    "credits $quote, which $text repeats, and highlights neither passage",
-    ({ quote, text }) => {
-      const result = assess(
-        {
-          ...evidence,
-          awards: [{ award: 1, quote, row: 0 }],
-          criteria: [{ ...evidence.criteria[0]!, quote }],
-        },
-        { text },
-      );
+  it("credits a quote the text repeats, and highlights neither passage", () => {
+    const quote = "em áreas rurais";
 
-      expect(result).toMatchObject({ criteria: [{ quote: null }], rows: [{ earned: 0.3 }] });
-    },
-  );
+    const result = assess(
+      {
+        ...evidence,
+        awards: [{ award: 1, quote, row: 0 }],
+        criteria: [{ ...evidence.criteria[0]!, quote }],
+      },
+      { text: "Em áreas rurais e em áreas rurais." },
+    );
+
+    expect(result).toMatchObject({ criteria: [{ quote: null }], rows: [{ earned: 0.3 }] });
+  });
 
   it.each([
     { quote: "existe uma interação", text: "existindo uma interação" },
@@ -825,8 +824,8 @@ describe(countWritingLines, () => {
     expect(ignoredFrom).toBeLessThan(cacd2025HistoryQ4.length * 2);
   });
 
-  it.each([55])("reads a task saved at %i characters a line at today's widths", (width) => {
-    expect(readWritingPrompt({ ...basis, charactersPerLine: width })).toMatchObject({
+  it("reads a task saved at 55 characters a line at today's widths", () => {
+    expect(readWritingPrompt({ ...basis, charactersPerLine: 55 })).toMatchObject({
       charactersPerLine: WRITING_CHARACTERS_PER_LINE,
       maxCharactersPerLine: WRITING_MAX_CHARACTERS_PER_LINE,
     });

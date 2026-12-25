@@ -21,18 +21,16 @@ const DETAIL = {
  * Energy as a battery on its side that fills in amber. `size="object"` is the battery as a screen's
  * object, five cells with the last one part full; `size="mark"` is the same battery small enough for
  * a row, one fill. `share` and `from` run 0 to 1: with `from`, the charge it gained fills in once,
- * cell by cell. As wide as its `className` says. Decorative unless it has a `label`.
+ * cell by cell. As wide as its `className` says.
  */
 export function EnergyBattery({
   className,
   from,
-  label,
   share,
   size = "mark",
 }: {
   className?: string;
   from?: number;
-  label?: string;
   share: number;
   size?: keyof typeof DETAIL;
 }) {
@@ -45,11 +43,9 @@ export function EnergyBattery({
 
   return (
     <svg
-      aria-hidden={label ? undefined : true}
-      aria-label={label}
+      aria-hidden
       className={cn("h-auto shrink-0 overflow-visible rtl:-scale-x-100", className)}
       data-slot="energy-battery"
-      role={label ? "img" : undefined}
       viewBox={`0 0 ${BOX.width} ${BOX.height}`}
     >
       <g className={size === "mark" ? "text-foreground/55" : "text-foreground"}>

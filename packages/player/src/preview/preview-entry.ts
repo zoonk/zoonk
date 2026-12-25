@@ -2,7 +2,7 @@ import {
   type PlayableLibraryLesson,
   type PlayableLibraryStep,
 } from "@zoonk/core/lesson-player/playable-lesson";
-import { missedAnswer, rightAnswer } from "./preview-answers";
+import { previewAnswer } from "./preview-answers";
 
 export type PreviewState = "answering" | "checked" | "explore" | "missed" | "reading";
 
@@ -25,8 +25,10 @@ function previewId(entryId: string): string {
 }
 
 function statesOf(screen: PlayableLibraryStep): readonly PreviewState[] {
-  if (rightAnswer(screen)) {
-    return missedAnswer(screen) ? ["answering", "checked", "missed"] : ["answering", "checked"];
+  if (previewAnswer({ missed: false, step: screen })) {
+    return previewAnswer({ missed: true, step: screen })
+      ? ["answering", "checked", "missed"]
+      : ["answering", "checked"];
   }
 
   const asks = "exercise" in screen || screen.kind === "activity" || screen.kind === "spokenAnswer";

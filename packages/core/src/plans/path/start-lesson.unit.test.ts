@@ -61,15 +61,6 @@ function listLessons(input: BuildPathInput): string[] {
   );
 }
 
-function saveItems(input: BuildPathInput): ExistingPlanItem[] {
-  return buildPath(input).items.map((item, position) => ({
-    ...item,
-    id: `item-${position}`,
-    position,
-    titleSnapshot: item.title,
-  }));
-}
-
 function findNextLesson(input: BuildPathInput): string | null | undefined {
   return buildPath(input).items.find((item) => item.kind === "lesson" && item.status === "todo")
     ?.lessonId;
@@ -142,7 +133,7 @@ function refreshes(input: BuildPathInput, times = 2): string[][] {
 }
 
 /** Saves a build with each row's key as its id, so a test can name a row it starts. */
-function key(input: BuildPathInput): ExistingPlanItem[] {
+function saveItems(input: BuildPathInput): ExistingPlanItem[] {
   return buildPath(input).items.map((item, position) => ({
     ...item,
     id: item.key,
@@ -335,7 +326,7 @@ describe("the first lesson a goal opens on", () => {
       const prerequisites = new Map([["B", ["A"]]]);
       const before = plan({ A0: "A", A1: "A", B0: "B" }, { prerequisites });
 
-      const items = key(before).map((item) =>
+      const items = saveItems(before).map((item) =>
         item.lessonId === "A0" ? { ...item, status: "done" as const } : item,
       );
 
@@ -360,7 +351,7 @@ describe("the first lesson a goal opens on", () => {
       const input = {
         ...before,
         graph: inOrder(before, ["C", "D", "E", "A", "B"]),
-        items: key({ ...before, startLessonId: null }),
+        items: saveItems({ ...before, startLessonId: null }),
         startLessonId: "B0",
         startedItemIds: new Set(["lesson:B0"]),
       };
@@ -377,7 +368,7 @@ describe("the first lesson a goal opens on", () => {
         { prerequisites: new Map([["F", ["D"]]]) },
       );
 
-      const items = key(before).map((item) =>
+      const items = saveItems(before).map((item) =>
         item.lessonId === "A0" ? { ...item, status: "done" as const } : item,
       );
 
@@ -394,7 +385,7 @@ describe("the first lesson a goal opens on", () => {
     });
 
     it("keeps untouched lessons behind a topic they now build on", () => {
-      const items = key(plan({ A0: "A", B0: "B", C0: "C", D0: "D", E0: "E" }));
+      const items = saveItems(plan({ A0: "A", B0: "B", C0: "C", D0: "D", E0: "E" }));
 
       const added = plan(
         { A0: "A", B0: "B", C0: "C", D0: "D", E0: "E", X0: "X" },
@@ -412,7 +403,7 @@ describe("the first lesson a goal opens on", () => {
     it("holds still when a started lesson shares its title", () => {
       const before = plan({ A0: "A", B0: "B" });
       const lessons = before.lessons.map((lesson) => ({ ...lesson, title: "Same" }));
-      const items = key({ ...before, lessons, startLessonId: null });
+      const items = saveItems({ ...before, lessons, startLessonId: null });
 
       const input = {
         ...before,

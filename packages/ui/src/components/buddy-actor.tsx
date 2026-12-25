@@ -6,7 +6,7 @@ import { type BuddyExpression } from "./_buddy/buddy-face";
 import { preloadEarnedGlasses } from "./_buddy/buddy-glasses";
 import { type Act } from "./_character/acting";
 import { type ActorHandle, type AfterBlink, type Reaction, useActor } from "./_character/use-actor";
-import { BuddyFigure, type BuddyProps, getBuddyEnergyExpression } from "./buddy";
+import { Buddy, type BuddyProps, getBuddyEnergyExpression } from "./buddy";
 
 export { BUDDY_ACTS, type BuddyActName } from "./_buddy/buddy-acts";
 export type { ActorHandle, Reaction } from "./_character/use-actor";
@@ -47,7 +47,5 @@ export function BuddyActor({
     svg,
   });
 
-  return (
-    <BuddyFigure {...props} expression={actor.expression} ref={svg} swapFaces={actor.swapFaces} />
-  );
+  return <Buddy {...props} expression={actor.expression} ref={svg} swapFaces={actor.swapFaces} />;
 }

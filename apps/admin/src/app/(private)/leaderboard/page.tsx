@@ -1,10 +1,16 @@
 import { AdminPage, AdminPageBody, AdminPageHeader, AdminToolbar } from "@/components/admin-page";
+import { AdminTabs } from "@/components/admin-tabs";
+import { buildAdminHref } from "@/lib/admin-href";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { Suspense } from "react";
 import { BrainPowerLeaderboard, BrainPowerLeaderboardSkeleton } from "./brain-power-leaderboard";
-import { parseLeaderboardPeriod } from "./leaderboard-period";
-import { LeaderboardPeriodFilter } from "./leaderboard-period-filter";
+import {
+  DEFAULT_LEADERBOARD_PERIOD,
+  leaderboardPeriodLabels,
+  leaderboardPeriods,
+  parseLeaderboardPeriod,
+} from "./leaderboard-period";
 
 export const metadata: Metadata = { title: "Leaderboard" };
 
@@ -34,5 +40,17 @@ async function LeaderboardFilters({
   const params = await searchParams;
   const period = parseLeaderboardPeriod(params.period);
 
-  return <LeaderboardPeriodFilter period={period} />;
+  return (
+    <AdminTabs
+      label="Period"
+      options={leaderboardPeriods.map((item) => ({
+        href: buildAdminHref({
+          params: { period: item === DEFAULT_LEADERBOARD_PERIOD ? undefined : item },
+          path: "/leaderboard",
+        }),
+        isActive: period === item,
+        label: leaderboardPeriodLabels[item],
+      }))}
+    />
+  );
 }

@@ -1,5 +1,5 @@
 import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-rules";
-import { type Source, type Step, type StepKind } from "@zoonk/db";
+import { type Step, type StepKind } from "@zoonk/db";
 import { getActivityAnswerRules } from "../../library/activities/activity-answers";
 import { getExploreExpected } from "../../library/activities/activity-expected";
 import { scorePlay } from "../../library/instruments/score-play";
@@ -25,17 +25,12 @@ import {
 } from "../playable-lesson";
 import { reportUnplayableStep } from "./report-unplayable-step";
 import { getScreenPictures } from "./screen-pictures";
-import { getStepCitation, markExplanationsNotInMaterial } from "./step-citation";
+import { type CitedRow, getStepCitation, markExplanationsNotInMaterial } from "./step-citation";
 
 export type ScreenRow = Omit<Step, "marks" | "stagedItem"> &
   Parameters<typeof getScreenPictures>[0]["row"];
 
-export type PlayableStepRow = ScreenRow & {
-  source: Pick<
-    Source,
-    "fetchedAt" | "kind" | "mimeType" | "publisher" | "structure" | "title" | "url" | "visibility"
-  > | null;
-};
+export type PlayableStepRow = ScreenRow & CitedRow;
 
 export type LessonPairResources = ExerciseResources & {
   wordHints: ReadonlyMap<string, PlayableWordHints>;
@@ -335,7 +330,6 @@ export function toPlayableSteps({
   languages: LessonLanguages;
   resources: LessonPairResources;
   rows: PlayableStepRow[];
-  /** The lesson is in the learner's own language, such as English for English readers. */
   sameLanguage: boolean;
 }): PlayableLibraryStep[] {
   const exercises = toExerciseSteps({ languages, resources, rows, sameLanguage });

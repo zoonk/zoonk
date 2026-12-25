@@ -3,21 +3,11 @@ import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-
-/** One certificate per CEFR level and language. */
-export const CERTIFIED_LEVELS = CEFR_LEVELS;
-
-export type CertifiedLevel = (typeof CERTIFIED_LEVELS)[number];
-
-/** Crockford base32: no I, L, O or U, so a code typed from paper reads one way. */
-export const CERTIFICATE_CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+import { CODE_ALPHABET } from "../_utils/code-alphabet";
 
 export const CERTIFICATE_CODE_LENGTH = 12;
 
-const CERTIFICATE_CODE = new RegExp(
-  `^[${CERTIFICATE_CODE_ALPHABET}]{${CERTIFICATE_CODE_LENGTH}}$`,
-  "u",
-);
+const CERTIFICATE_CODE = new RegExp(`^[${CODE_ALPHABET}]{${CERTIFICATE_CODE_LENGTH}}$`, "u");
 
 /** Reads a code as people type it: any case, with dashes or spaces, I or L for 1 and O for 0. */
 export function normalizeCertificateCode(input: string): string | null {
@@ -31,8 +21,6 @@ export function normalizeCertificateCode(input: string): string | null {
 }
 
 const countSchema = z.int().min(0);
-
-const certifiedLevelSchema = z.enum(CERTIFIED_LEVELS);
 
 export const courseCertificateDetailsSchema = z.object({
   category: z.enum(COURSE_CATEGORIES).nullable(),
@@ -84,9 +72,7 @@ const certificateFactsShape = {
   language: z.string().meta({ description: "The locale the certificate's own words are in" }),
   lessonsStudied: countSchema.nullable().meta({ description: "Course and language level" }),
   lessonsTestedOut: countSchema.nullable().meta({ description: "Course: lessons passed by test" }),
-  level: certifiedLevelSchema
-    .nullable()
-    .meta({ description: "Language level: the level finished" }),
+  level: z.enum(CEFR_LEVELS).nullable().meta({ description: "Language level: the level finished" }),
   minutes: countSchema
     .nullable()
     .meta({

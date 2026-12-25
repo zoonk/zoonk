@@ -18,6 +18,7 @@ import {
 } from "@zoonk/ui/components/chart-inspector";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { CrownIcon } from "lucide-react";
 import { getExtracted, getFormatter } from "next-intl/server";
 
@@ -240,19 +241,13 @@ function PatternColumnSkeleton() {
   );
 }
 
-export function PatternChartSkeleton({
-  columns,
-  titleClassName,
-}: {
-  columns: number;
-  titleClassName: string;
-}) {
+export function PatternChartSkeleton() {
   return (
     <div className="flex flex-col gap-3">
-      <Skeleton className={cn("my-1 h-4", titleClassName)} />
+      <Skeleton className="my-1 h-4 w-36" />
 
-      <div className={CHART_CLASS} style={getColumnsStyle(columns)}>
-        {Array.from({ length: columns }, (_, index) => (
+      <div className={CHART_CLASS} style={getColumnsStyle(DAYS_PER_WEEK)}>
+        {Array.from({ length: DAYS_PER_WEEK }, (_, index) => (
           <PatternColumnSkeleton key={index} />
         ))}
       </div>

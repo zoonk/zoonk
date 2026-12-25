@@ -100,7 +100,7 @@ export function toSubjectQuestionsFinding({
   const url = raw.sourceUrl?.trim();
   const counted = questions.some((count) => count !== null && count > 0);
 
-  if (!counted || !url || !URL.canParse(url) || !isSearched(url)) {
+  if (!counted || !url || !isSearched(url)) {
     return UNKNOWN;
   }
 

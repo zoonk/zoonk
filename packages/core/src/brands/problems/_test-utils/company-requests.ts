@@ -12,7 +12,9 @@ import { writeOpeningPath } from "@zoonk/ai/tasks/brands/write-opening-path";
 import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
+import { taskResult } from "@zoonk/testing/task-result";
 import { vi } from "vitest";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 import { resolveScopeLessons } from "../../../library/curriculum/resolve-lesson-skills";
 import {
   attachOutlineChapter,
@@ -31,17 +33,7 @@ import { claimAnswer, finishAnswerCourse, planAnswerChapter } from "../write-ans
 
 const RUN = "answering";
 
-export const PROVENANCE = {
-  generatedAt: new Date(),
-  model: "test/fixture",
-  promptVersion: "test-v1",
-  runId: "test-run",
-};
-
-/** What every mocked AI call returns beside its data. */
-export function toRun<T>(data: T) {
-  return { data, provenance: PROVENANCE, systemPrompt: "", usage: {}, userPrompt: "" };
-}
+export const PROVENANCE = generatedProvenance({ generatedAt: new Date() });
 
 /** `organizationId` puts the person on that company's own site; without it, they're at zoonk.com. */
 export function mockVisitor({
@@ -61,7 +53,7 @@ export function mockVisitor({
 export function mockNeed(need: Partial<UnderstoodBrandNeed> = {}): void {
   vi.mocked(understandBrandNeed).mockResolvedValue(
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads the answer and its provenance, never the token usage.
-    toRun({
+    taskResult({
       fileLine: "",
       isPersonal: false,
       outcome: "helps",
@@ -77,7 +69,7 @@ export function mockNeed(need: Partial<UnderstoodBrandNeed> = {}): void {
 
 /** A path as any of its writers returns it, each lesson with a skill of its own. */
 function toPath({ lessons, title }: { lessons: readonly string[]; title: string }) {
-  return toRun({
+  return taskResult({
     description: "Send reminders that get invoices paid.",
     lessons: lessons.map((lesson) => ({
       canDo: `Do ${lesson}`,
@@ -95,34 +87,23 @@ function toPath({ lessons, title }: { lessons: readonly string[]; title: string 
 
 /** Every lesson is new to the library. */
 function mockNewLessons(): void {
-  vi.mocked(generateSearchTerms).mockImplementation(
-    async ({ subjects }) =>
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only the terms are read.
-      toRun({ subjects: subjects.map(() => ({ terms: [] })) }) as unknown as Awaited<
-        ReturnType<typeof generateSearchTerms>
-      >,
+  vi.mocked(generateSearchTerms).mockImplementation(async ({ subjects }) =>
+    taskResult({ subjects: subjects.map(() => ({ terms: [] })) }),
   );
 
   vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
 }
 
 export function mockJobPath(): void {
-  vi.mocked(writeBrandCulture).mockImplementation(
-    async () =>
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads the answer and its provenance, never the token usage.
-      toPath({
-        lessons: ["Tell a mistake early", "Say no kindly"],
-        title: "How Halden works",
-      }) as unknown as Awaited<ReturnType<typeof writeBrandCulture>>,
+  vi.mocked(writeBrandCulture).mockImplementation(async () =>
+    toPath({ lessons: ["Tell a mistake early", "Say no kindly"], title: "How Halden works" }),
   );
 
-  vi.mocked(writeOpeningPath).mockImplementation(
-    async () =>
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads the answer and its provenance, never the token usage.
-      toPath({
-        lessons: ["Find a worn chain", "Answer an upset rider", "Practice interview"],
-        title: "Ready for the workshop",
-      }) as unknown as Awaited<ReturnType<typeof writeOpeningPath>>,
+  vi.mocked(writeOpeningPath).mockImplementation(async () =>
+    toPath({
+      lessons: ["Find a worn chain", "Answer an upset rider", "Practice interview"],
+      title: "Ready for the workshop",
+    }),
   );
 
   mockNewLessons();
@@ -132,10 +113,7 @@ export function mockJobPath(): void {
 export function mockAcademyLessons(): void {
   vi.mocked(writeAcademyLessons).mockImplementation(
     async ({ lessons, title }: WriteAcademyLessonsParams) =>
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads the answer and its provenance, never the token usage.
-      toPath({ lessons: lessons.map((lesson) => lesson.title), title }) as unknown as Awaited<
-        ReturnType<typeof writeAcademyLessons>
-      >,
+      toPath({ lessons: lessons.map((lesson) => lesson.title), title }),
   );
 }
 

@@ -1,4 +1,5 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { screen } from "./plan-screen";
 
 /**
  * A production plan (7 Dec 2026) whose application asks for a subtotal, its limit and what can't go
@@ -11,105 +12,76 @@ export const STACKED_APPLICATION_SPEC: LessonSpec = {
     "Spot missing sales amounts and customer regions, and explain what incomplete records let you conclude.",
   estimatedMinutes: 3,
   screens: [
-    {
-      activityTemplate: null,
+    screen({
       brief:
         "Carlos's sales report lists three orders but leaves one amount blank: S81, $24.00; S82, blank; S83, $36.00. Can adding the displayed amounts tell him the day's full sales?",
       kind: "hook",
       skills: [],
-      visual: null,
       visualKind: "table",
-    },
-    {
-      activityTemplate: null,
+    }),
+    screen({
       brief:
         "A missing value is an entry whose value is not recorded: the blank amount for order S82 leaves that order's sales amount unknown.",
       kind: "explanation",
       skills: [0],
-      visual: null,
-      visualKind: "none",
-    },
-    {
-      activityTemplate: null,
+    }),
+    screen({
       brief:
         "One report skips the blank when adding $24.00, blank, and $36.00; another replaces it with $0.00 first—which report displays a larger total? Options: 'The first,' 'The second,' 'Neither'; correct: 'Neither'; tempting: 'The first,' because entering zero seems to reduce the total.",
       kind: "guess",
       skills: [1],
-      visual: null,
-      visualKind: "none",
-    },
-    {
-      activityTemplate: null,
+    }),
+    screen({
       brief:
         "Skipping the blank and replacing it with zero both produce $60.00: adding zero changes nothing. That is the known subtotal, not a confirmed total for all three orders.",
       kind: "explanation",
       skills: [1],
-      visual: null,
-      visualKind: "none",
-    },
-    {
-      activityTemplate: null,
+    }),
+    screen({
       brief:
         "Zero is a recorded amount, not a missing value: a promotional order recorded as $0.00 tells you its amount, while a blank leaves it unknown.",
       kind: "explanation",
       skills: [0],
-      visual: null,
-      visualKind: "none",
-    },
-    {
-      activityTemplate: null,
+    }),
+    screen({
       brief:
         "Missing values can appear as text rather than empty cells: if a file's guide defines 'NA' as 'not recorded,' an NA in Region means the customer's region is missing.",
       kind: "explanation",
       skills: [0],
-      visual: null,
-      visualKind: "none",
-    },
-    {
-      activityTemplate: null,
+    }),
+    screen({
       brief:
         "Show columns Order, Amount, Region with rows R91/$0.00/West, R92/blank/East, R93/$18.00/NA, R94/$12.00/West; the file guide says NA means not recorded. Ask which cells are missing: correct R92 Amount and R93 Region; include the tempting choice that also flags R91 Amount.",
       kind: "check",
       skills: [0],
-      visual: null,
       visualKind: "table",
-    },
-    {
-      activityTemplate: null,
+    }),
+    screen({
       brief:
         "A record can still help one summary when it cannot help another: an order with $44.00 recorded but no region contributes to overall sales, though you cannot assign it to a region.",
       kind: "explanation",
       skills: [1],
-      visual: null,
-      visualKind: "none",
-    },
-    {
-      activityTemplate: null,
+    }),
+    screen({
       brief:
         "Which records are missing matters: if every online order lacks a region, counting only recorded regions describes in-store customers rather than all customers.",
       kind: "explanation",
       skills: [1],
-      visual: null,
-      visualKind: "none",
-    },
-    {
-      activityTemplate: null,
+    }),
+    screen({
       brief:
         "Show customer counts: East 4, West 3, Region not recorded 3; every customer belongs to East or West. Ask which conclusion is supported: 'East definitely leads,' 'West definitely leads,' or 'The leader is uncertain' (correct); the tempting answer ignores the three missing regions.",
       kind: "check",
       skills: [1],
-      visual: null,
       visualKind: "table",
-    },
-    {
-      activityTemplate: null,
+    }),
+    screen({
       brief:
         "Show Order/Amount/Region: J61/$45.00/East, J62/blank/West, J63/$25.00/blank, J64/$0.00/West; ask for a report note giving the known sales subtotal and limits on reporting sales by region. Expect $70.00 in known sales, one unknown amount preventing a confirmed full total, and $25.00 that cannot be assigned to a region; reject treating the blank as zero or deleting J63.",
       kind: "application",
       skills: [0, 1],
-      visual: null,
       visualKind: "table",
-    },
+    }),
   ],
   skills: [
     {

@@ -265,9 +265,9 @@ struct MistakePracticeScreen: View {
     }
   }
 
-  private var graded: (answer: PracticeAnswer, grade: MistakePracticeGrade, sender: AnswerSender)? {
-    if case .feedback(let answer, let grade, let sender) = state.phase {
-      (answer, grade, sender)
+  private var graded: (answer: PracticeAnswer, grade: MistakePracticeGrade)? {
+    if case .feedback(let answer, let grade) = state.phase {
+      (answer, grade)
     } else {
       nil
     }

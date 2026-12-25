@@ -1,35 +1,16 @@
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type VariantProps, cva } from "class-variance-authority";
-import * as React from "react";
 
-const markerVariants = cva(
-  "group/marker text-muted-foreground [a]:hover:text-foreground [a]:soft-link relative flex min-h-4 w-full items-center gap-2 text-left text-sm [&_svg:not([class*='size-'])]:size-4",
-  {
-    variants: {
-      variant: {
-        border: "border-border border-b pb-2",
-        default: "",
-        separator:
-          "before:bg-border after:bg-border before:mr-1 before:h-px before:min-w-0 before:flex-1 after:ml-1 after:h-px after:min-w-0 after:flex-1",
-      },
-    },
-  },
-);
-
-function Marker({
-  className,
-  variant = "default",
-  render,
-  ...props
-}: useRender.ComponentProps<"div"> & VariantProps<typeof markerVariants>) {
-  return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">({ className: cn(markerVariants({ className, variant })) }, props),
-    render,
-    state: { slot: "marker", variant },
-  });
+function Marker({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      className={cn(
+        "text-muted-foreground relative flex min-h-4 w-full items-center gap-2 text-left text-sm [&_svg:not([class*='size-'])]:size-4",
+        className,
+      )}
+      data-slot="marker"
+      {...props}
+    />
+  );
 }
 
 function MarkerContent({ className, ...props }: React.ComponentProps<"span">) {
@@ -37,7 +18,7 @@ function MarkerContent({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="marker-content"
       className={cn(
-        "*:[a]:hover:text-foreground *:[a]:soft-link min-w-0 wrap-break-word group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center",
+        "*:[a]:hover:text-foreground *:[a]:soft-link min-w-0 wrap-break-word",
         className,
       )}
       {...props}

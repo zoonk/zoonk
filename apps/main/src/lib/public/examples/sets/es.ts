@@ -5,19 +5,10 @@ const WRITING_GOAL = "sacar buena nota en el TOEFL";
 export const es: ExampleSet = {
   career: {
     goal: "convertirme en analista de datos",
-    name: "Analista de datos",
-    skipped: "SQL básico",
-    topics: [
-      { lessons: 6, title: "JOINs en SQL" },
-      { lessons: 8, title: "Agregaciones y GROUP BY" },
-      { lessons: 20, title: "Python para análisis de datos" },
-      { lessons: 10, title: "Dashboards en Power BI" },
-      { lessons: 6, title: "Portafolio y entrevistas técnicas" },
-    ],
+    topics: ["JOINs en SQL", "Python para análisis de datos"],
   },
   exam: {
     goal: "estudiar para el EXANI-II",
-    headline: "Pasar el EXANI-II",
     label: "EXANI-II",
     lessons: {
       next: "Porcentajes",
@@ -25,22 +16,6 @@ export const es: ExampleSet = {
       titles: ["Qué es una razón", "Regla de tres directa", "Regla de tres inversa"],
     },
     more: [WRITING_GOAL, "aprobar las oposiciones a maestro"],
-    topics: [
-      "Ecuaciones",
-      "Inferencias",
-      "Proporciones",
-      "Concordancia",
-      "Estequiometría",
-      "Fracciones",
-      "Probabilidad",
-      "Sinónimos",
-      "Funciones",
-      "Ortografía",
-      "Porcentajes",
-      "Sucesiones",
-      "Idea principal",
-      "Geometría",
-    ],
   },
   exams: "el EXANI-II, el examen de la UNAM, el del IPN, el EGEL o un examen de la escuela",
   goals: {
@@ -58,9 +33,7 @@ export const es: ExampleSet = {
       "El principio de incertidumbre",
       "El entrelazamiento cuántico",
     ],
-    laterChapters: 7,
     name: "Física cuántica desde cero",
-    subjects: "Física cuántica, historia del arte, cómo funciona la bolsa de valores",
   },
   writing: {
     goal: WRITING_GOAL,
