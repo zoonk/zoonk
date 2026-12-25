@@ -114,7 +114,6 @@ describe("an activity done from Today before the learner starts the day", () => 
           kind,
           total: 1,
         })),
-        source: "path",
         version: 1,
       },
       userId: user.id,

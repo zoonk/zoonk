@@ -327,73 +327,16 @@ describe("missions completed outside a study block", () => {
     ).resolves.toMatchObject({ completed: ["askBuddy"] });
   });
 
-  it.each([
-    [false, false],
-    [true, true],
-  ])(
-    "announces the linked checkpoint mission, including retries (last: %s, won: %s)",
-    async (last, won) => {
-      const { goal, user } = await signedInLearner();
-
-      const day = await studySessionFixture({
-        goalId: goal.id,
-        localDate: TODAY,
-        missions: {
-          picks: [
-            { anchor: { blockKind: "checkpoint" }, kind: "challenge", total: 1 },
-            ...(last ? [] : [{ anchor: {}, kind: "askBuddy", total: 1 }]),
-          ],
-          version: 1,
-        },
-        userId: user.id,
-      });
-
-      const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: day.id });
-
-      const row = await connectedCall({ goalId: goal.id, studyBlockId: block.id, userId: user.id });
-
-      const input = testCallCompletionInput(row.id, {
-        spokenSeconds: 30,
-        timeZone: TIME_ZONE,
-        turns: won ? VISIT : [],
-      });
-
-      const completed = await completeLanguageConversation({
-        conversationId: row.id,
-        input,
-        runs: reviewRunsInline,
-      });
-
-      expect(completed).toMatchObject({
-        missionMoment: won ? { completed: ["challenge"] } : null,
-        status: "completed",
-      });
-
-      const beforeRetry = foundRow(
-        await db.query.userProgress.findFirst({ where: { userId: user.id } }),
-      );
-
-      await expect(
-        completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
-      ).resolves.toMatchObject({
-        missionMoment: won ? { completed: ["challenge"] } : null,
-        status: "completed",
-      });
-
-      await expect(
-        db.query.userProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
-      ).resolves.toMatchObject({ totalBrainPower: beforeRetry.totalBrainPower });
-    },
-  );
-
-  it("repairs linked mission attribution after its day expires", async () => {
+  it("repairs a call mission's credit after its day expires", async () => {
     const { goal, user } = await signedInLearner();
+
+    const chapter = await libraryChapterFixture();
 
     const day = await studySessionFixture({
       goalId: goal.id,
       localDate: TODAY,
       missions: {
-        picks: [{ anchor: { blockKind: "checkpoint" }, kind: "challenge", total: 1 }],
+        picks: [{ anchor: { chapterId: chapter.id }, kind: "call", total: 1 }],
         version: 1,
       },
       userId: user.id,
@@ -401,7 +344,12 @@ describe("missions completed outside a study block", () => {
 
     const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: day.id });
 
-    const row = await connectedCall({ goalId: goal.id, studyBlockId: block.id, userId: user.id });
+    const row = await connectedCall({
+      chapterId: chapter.id,
+      goalId: goal.id,
+      studyBlockId: block.id,
+      userId: user.id,
+    });
 
     const input = testCallCompletionInput(row.id, {
       spokenSeconds: 30,
@@ -432,7 +380,7 @@ describe("missions completed outside a study block", () => {
     });
 
     expect(completed).toMatchObject({
-      missionMoment: { completed: ["challenge"] },
+      missionMoment: { completed: ["call"] },
       status: "completed",
     });
 
@@ -443,57 +391,6 @@ describe("missions completed outside a study block", () => {
     const after = foundRow(await db.query.userProgress.findFirst({ where: { userId: user.id } }));
 
     expect(after.totalBrainPower - before.totalBrainPower).toBe(0n);
-  });
-
-  it("a checkpoint call never claims an unrelated challenge that was already done", async () => {
-    const { goal, user } = await signedInLearner();
-
-    const day = await studySessionFixture({
-      goalId: goal.id,
-      localDate: TODAY,
-      missions: {
-        picks: [
-          { anchor: { blockKind: "checkpoint" }, kind: "challenge", total: 1 },
-          { anchor: {}, kind: "askBuddy", total: 1 },
-        ],
-        version: 1,
-      },
-      userId: user.id,
-    });
-
-    await studySessionBlockFixture({
-      completedAt: new Date(NOW.getTime() - 60_000),
-      kind: "checkpoint",
-      position: 0,
-      sessionId: day.id,
-      status: "completed",
-    });
-
-    const linked = await studySessionBlockFixture({
-      kind: "checkpoint",
-      position: 1,
-      sessionId: day.id,
-    });
-
-    const row = await connectedCall({ goalId: goal.id, studyBlockId: linked.id, userId: user.id });
-
-    const input = testCallCompletionInput(row.id, {
-      spokenSeconds: 30,
-      timeZone: TIME_ZONE,
-      turns: [],
-    });
-
-    await expect(
-      completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
-    ).resolves.toMatchObject({ missionMoment: null, status: "completed" });
-
-    await expect(
-      loadMissionMoment({
-        source: { id: row.id, kind: "conversation" },
-        timeZone: TIME_ZONE,
-        userId: user.id,
-      }),
-    ).resolves.toBeNull();
   });
 
   it("completes the last call mission and repairs a completed call retry without reviewing it again", async () => {

@@ -96,7 +96,6 @@ export async function studied({
             total: 1,
           },
         ],
-        source: "path",
         version: 1,
       },
       userId,

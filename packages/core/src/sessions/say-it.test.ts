@@ -18,7 +18,7 @@ import { z } from "zod";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
 import { judgeHears } from "../_test-utils/pronunciation-judge";
-import { gradingTranscriptions } from "../_test-utils/transcriptions";
+import { gradingTranscriptions, transcribed } from "../_test-utils/transcriptions";
 import { asStoredJson } from "../_utils/stored-json";
 import { trackServerEvent } from "../analytics/server";
 import { findPlayableStepRows } from "../lesson-player/_utils/lesson-rows";
@@ -36,19 +36,21 @@ vi.mock("@zoonk/ai/tasks/language/azure-speech-transcript", () => ({
 const AUDIO = { bytes: ONE_SECOND_RECORDING, mediaType: "audio/webm" };
 const DAY_MS = 86_400_000;
 
-function heard(text: string) {
+function takeOf({
+  block,
+  screen,
+  session,
+}: Pick<Awaited<ReturnType<typeof practiceWithSayIt>>, "block" | "screen" | "session">) {
   return {
-    data: { text },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-transcribe",
-      promptVersion: "test",
-      provider: "openai",
-      requestedModel: "openai/gpt-transcribe",
-      runId: crypto.randomUUID(),
-      usage: {},
+    audio: AUDIO,
+    fields: {
+      attemptId: crypto.randomUUID(),
+      blockId: block.id,
+      durationMs: 2400,
+      studySessionId: session.id,
+      timeZone: "UTC",
     },
+    stepId: screen.stepId,
   };
 }
 
@@ -197,19 +199,9 @@ describe("answering a say-it", () => {
       getStudyBlock({ blockId: block.id, sessionId: session.id }),
     ).resolves.toMatchObject({ detail: { block: { answered: 1 }, sayIt: null }, status: "ready" });
 
-    await expect(
-      gradeSpokenAnswer({
-        audio: AUDIO,
-        fields: {
-          attemptId: crypto.randomUUID(),
-          blockId: block.id,
-          durationMs: 2400,
-          studySessionId: session.id,
-          timeZone: "UTC",
-        },
-        stepId: screen.stepId,
-      }),
-    ).resolves.toStrictEqual({ status: "notFound" });
+    await expect(gradeSpokenAnswer(takeOf({ block, screen, session }))).resolves.toStrictEqual({
+      status: "notFound",
+    });
 
     await expect(countAssist(user.id)).resolves.toBe(0);
   });
@@ -260,19 +252,9 @@ describe("answering a say-it", () => {
 
   it("grades a recording once, credits the skill's review, and gives a second take the saved grade without a help check", async () => {
     const { block, screen, session, skill, user } = await practiceWithSayIt();
-    vi.mocked(transcribeSpeech).mockResolvedValue(heard("How much is the rent?"));
+    vi.mocked(transcribeSpeech).mockResolvedValue(transcribed("How much is the rent?"));
 
-    const input = {
-      audio: AUDIO,
-      fields: {
-        attemptId: crypto.randomUUID(),
-        blockId: block.id,
-        durationMs: 2400,
-        studySessionId: session.id,
-        timeZone: "UTC",
-      },
-      stepId: screen.stepId,
-    };
+    const input = takeOf({ block, screen, session });
 
     const first = await gradeSpokenAnswer(input);
 
@@ -308,20 +290,10 @@ describe("answering a say-it", () => {
     vi.mocked(transcribeSpeech).mockImplementation(async () => {
       started.resolve(null);
       await release.promise;
-      return heard("How much is the rent?");
+      return transcribed("How much is the rent?");
     });
 
-    const input = {
-      audio: AUDIO,
-      fields: {
-        attemptId: crypto.randomUUID(),
-        blockId: block.id,
-        durationMs: 2400,
-        studySessionId: session.id,
-        timeZone: "UTC",
-      },
-      stepId: screen.stepId,
-    };
+    const input = takeOf({ block, screen, session });
 
     const first = gradeSpokenAnswer(input);
     await started.promise;
@@ -360,20 +332,10 @@ describe("answering a say-it", () => {
     vi.mocked(transcribeSpeech).mockImplementation(async () => {
       started.resolve(null);
       await release.promise;
-      return heard("How much is the rent?");
+      return transcribed("How much is the rent?");
     });
 
-    const input = {
-      audio: AUDIO,
-      fields: {
-        attemptId: crypto.randomUUID(),
-        blockId: block.id,
-        durationMs: 2400,
-        studySessionId: session.id,
-        timeZone: "UTC",
-      },
-      stepId: screen.stepId,
-    };
+    const input = takeOf({ block, screen, session });
 
     const grading = gradeSpokenAnswer(input);
     await started.promise;
@@ -417,19 +379,9 @@ describe("answering a say-it", () => {
   it("records a charged silent take with its session even though it saves no answer", async () => {
     const flush = runDeferredWork();
     const { block, screen, session, user } = await practiceWithSayIt();
-    vi.mocked(transcribeSpeech).mockResolvedValue(heard(""));
+    vi.mocked(transcribeSpeech).mockResolvedValue(transcribed(""));
 
-    const input = {
-      audio: AUDIO,
-      fields: {
-        attemptId: crypto.randomUUID(),
-        blockId: block.id,
-        durationMs: 2400,
-        studySessionId: session.id,
-        timeZone: "UTC",
-      },
-      stepId: screen.stepId,
-    };
+    const input = takeOf({ block, screen, session });
 
     await expect(gradeSpokenAnswer(input)).resolves.toMatchObject({ status: "noSpeech" });
 
@@ -470,7 +422,7 @@ describe("answering a say-it", () => {
     } as Awaited<ReturnType<typeof transcribeWithAzureSpeech>>);
 
     const { block, screen, session, user } = await practiceWithSayIt();
-    vi.mocked(transcribeSpeech).mockResolvedValue(heard("How much is the rain?"));
+    vi.mocked(transcribeSpeech).mockResolvedValue(transcribed("How much is the rain?"));
 
     judgeHears({
       transcript: "How much is the rain?",
@@ -486,23 +438,13 @@ describe("answering a say-it", () => {
 
     vi.mocked(explainSpokenAnswer).mockResolvedValue({
       data: { explanation: "Say rent." },
-      provenance: heard("").provenance,
+      provenance: transcribed("").provenance,
       systemPrompt: "",
       usage: {} as never,
       userPrompt: "",
     });
 
-    const input = {
-      audio: AUDIO,
-      fields: {
-        attemptId: crypto.randomUUID(),
-        blockId: block.id,
-        durationMs: 2400,
-        studySessionId: session.id,
-        timeZone: "UTC",
-      },
-      stepId: screen.stepId,
-    };
+    const input = takeOf({ block, screen, session });
 
     const result = await gradeSpokenAnswer(input);
 
@@ -543,28 +485,18 @@ describe("answering a say-it", () => {
     const { block, screen, session, user } = await practiceWithSayIt();
     const foreign = await userFixture();
 
-    const input = {
-      audio: AUDIO,
-      fields: {
-        attemptId: crypto.randomUUID(),
-        blockId: block.id,
-        durationMs: 2400,
-        studySessionId: session.id,
-        timeZone: "UTC",
-      },
-      stepId: crypto.randomUUID(),
-    };
+    const input = takeOf({ block, screen, session });
 
-    await expect(gradeSpokenAnswer(input)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(
+      gradeSpokenAnswer({ ...input, stepId: crypto.randomUUID() }),
+    ).resolves.toStrictEqual({ status: "notFound" });
 
     await db
       .update(tables.studySessionBlocks)
       .set({ status: "skipped" })
       .where(eq(tables.studySessionBlocks.id, block.id));
 
-    await expect(gradeSpokenAnswer({ ...input, stepId: screen.stepId })).resolves.toStrictEqual({
-      status: "notFound",
-    });
+    await expect(gradeSpokenAnswer(input)).resolves.toStrictEqual({ status: "notFound" });
 
     await db
       .update(tables.studySessionBlocks)
@@ -573,9 +505,7 @@ describe("answering a say-it", () => {
 
     mockSession(foreign.id);
 
-    await expect(gradeSpokenAnswer({ ...input, stepId: screen.stepId })).resolves.toStrictEqual({
-      status: "notFound",
-    });
+    await expect(gradeSpokenAnswer(input)).resolves.toStrictEqual({ status: "notFound" });
 
     expect(transcribeSpeech).not.toHaveBeenCalled();
     await expect(countAssist(user.id)).resolves.toBe(0);
@@ -605,19 +535,9 @@ describe("answering a say-it", () => {
       }),
     ).resolves.toStrictEqual({ status: "alreadyAnswered" });
 
-    await expect(
-      gradeSpokenAnswer({
-        audio: AUDIO,
-        fields: {
-          attemptId: crypto.randomUUID(),
-          blockId: block.id,
-          durationMs: 2400,
-          studySessionId: session.id,
-          timeZone: "UTC",
-        },
-        stepId: screen.stepId,
-      }),
-    ).resolves.toStrictEqual({ status: "notFound" });
+    await expect(gradeSpokenAnswer(takeOf({ block, screen, session }))).resolves.toStrictEqual({
+      status: "notFound",
+    });
 
     const [assist, mistakes] = await Promise.all([
       countAssist(user.id),

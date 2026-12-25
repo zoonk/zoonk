@@ -1,8 +1,7 @@
 import "server-only";
-import { type StaffJobItemStatus, type TransactionClient } from "@zoonk/db";
+import { type StaffJobItemStatus, count, db, eq, sum, tables } from "@zoonk/db";
 import { MAX_BATCH_FIXES } from "../../content-fixes/batches";
 import { type LessonDraftKind } from "../../library/lessons/add-lesson-activities";
-import { readStaffJob } from "./staff-job";
 
 export const TIP_JOB_PREFIX = "tip:";
 
@@ -23,17 +22,26 @@ export type LessonActivitiesJob = {
 const EMPTY_COUNTS: Counts = { drafted: 0, failed: 0, queued: 0, running: 0, skipped: 0 };
 
 /** A job's progress, for a caller that already checked who may read it. */
-export async function readJob(
-  jobId: string,
-  db?: TransactionClient,
-): Promise<LessonActivitiesJob | null> {
-  const data = await readStaffJob(jobId, db);
+export async function readJob(jobId: string): Promise<LessonActivitiesJob | null> {
+  const job = await db.query.staffJobs.findFirst({
+    columns: { createdAt: true, endedAt: true, id: true, key: true },
+    where: { id: jobId },
+  });
 
-  if (!data) {
+  if (!job) {
     return null;
   }
 
-  const { job, groups, costUsd, targets } = data;
+  const groups = await db
+    .select({
+      costUsd: sum(tables.staffJobItems.costUsd).mapWith(Number),
+      count: count(),
+      status: tables.staffJobItems.status,
+    })
+    .from(tables.staffJobItems)
+    .where(eq(tables.staffJobItems.jobId, jobId))
+    .groupBy(tables.staffJobItems.status);
+
   const counts = { ...EMPTY_COUNTS };
 
   for (const group of groups) {
@@ -41,13 +49,13 @@ export async function readJob(
   }
 
   return {
-    costUsd,
+    costUsd: groups.reduce((total, group) => total + (group.costUsd ?? 0), 0),
     counts,
     createdAt: job.createdAt,
     endedAt: job.endedAt,
     id: job.id,
     kind: job.key.startsWith(TIP_JOB_PREFIX) ? "tip" : "activities",
-    lessons: targets,
+    lessons: groups.reduce((total, group) => total + group.count, 0),
     proposals: job.endedAt ? Math.ceil(counts.drafted / MAX_BATCH_FIXES) : 0,
   };
 }

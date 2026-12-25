@@ -63,8 +63,8 @@ describe("challenge recovery after question removal", () => {
       .set({
         missions: {
           picks: [
-            { anchor: { blockKind: "practice" }, done: 1, kind: "practice", total: 1 },
-            { anchor: { planItemId: boss.id }, kind: "challenge", total: 1 },
+            { anchor: {}, done: 1, kind: "practice", total: 1 },
+            { anchor: {}, kind: "challenge", total: 1 },
           ],
           version: 1,
         },

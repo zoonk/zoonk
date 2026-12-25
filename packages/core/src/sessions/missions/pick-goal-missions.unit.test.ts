@@ -94,6 +94,20 @@ describe(pickGoalMissions, () => {
     ]);
   });
 
+  it("orders the kinds already offered by the least recent", () => {
+    const found = kinds("preparing", {
+      outside: [
+        outside("askBuddy"),
+        outside("call"),
+        outside("practice"),
+        outside("pronunciation"),
+      ],
+      recentPicks: [["practice"], ["pronunciation"]],
+    });
+
+    expect(found).toStrictEqual(["call", "askBuddy", "pronunciation"]);
+  });
+
   it("never offers the block's practice and a weak topic's on the same day", () => {
     const found = kinds("lesson-under-way", { outside: [outside("weakSpot")] });
 

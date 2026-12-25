@@ -2,7 +2,6 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -23,6 +22,7 @@ import { getMistakePractice } from "../mistakes/get-mistake-practice";
 import { daysAgo, dueSkillFixture } from "../sessions/_test-utils/session-goal";
 import { type StudyBlockOpening } from "../sessions/block-opening-contract";
 import { getStudyBlock } from "../sessions/get-study-block";
+import { mockBlueprintFixture } from "./_test-utils/mock-blueprint";
 import {
   PATH_NOW,
   PATH_TODAY,
@@ -120,21 +120,10 @@ async function examGoal(studied: number) {
     },
   ];
 
-  const blueprint = await examBlueprintFixture({
-    structure: {
-      formats: [],
-      mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
-        scoring: { description: "How it's scored", method: "raw" },
-        sections: studied === FIRST_LONG_TASK ? sections.slice(0, 1) : sections,
-        timeLimitMinutes: 100,
-        totalQuestions: 19,
-      },
-      rules: [],
-      subjects: [],
-    },
+  const blueprint = await mockBlueprintFixture({
+    sections: studied === FIRST_LONG_TASK ? sections.slice(0, 1) : sections,
+    timeLimitMinutes: 100,
+    totalQuestions: 19,
   });
 
   const fixture = await pathGoalFixture({

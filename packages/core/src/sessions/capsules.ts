@@ -157,9 +157,3 @@ export function pickCapsuleItems({
     itemIds: inTurn.slice(0, CAPSULE_QUESTIONS).map((item) => item.id),
   };
 }
-
-/** Returns the earliest skill due date, or null until any skill has been answered. */
-
-/** Always includes the first capsule even if it exceeds maxQuestions. */
-
-/** maxQuestions permits at least one capsule, but room is a hard limit that may exclude even the first. */

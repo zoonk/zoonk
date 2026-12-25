@@ -6,9 +6,6 @@ import { skipAfterTimeout } from "@zoonk/testing/skip-after-timeout";
 import { afterAll, beforeEach, vi } from "vitest";
 import { boundaries, resetBoundaries } from "./src/_test-utils/test-boundaries";
 
-// Shared workers keep their pools between files; label connections before the first one opens.
-process.env.PGAPPNAME = `zoonk-core-test:${process.pid}:${process.env.VITEST_POOL_ID ?? "main"}`;
-
 vi.mock("next/cache", () =>
   import("./src/_test-utils/test-boundaries").then((testBoundaries) => testBoundaries.nextCache),
 );

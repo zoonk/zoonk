@@ -1,5 +1,4 @@
 import { db, foundRow, matching, tables } from "@zoonk/db";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -9,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { writingPromptRunFixture } from "../exams/essays/_test-utils/writing-prompt-run";
 import { readBlockPayload } from "../sessions/block-payload";
+import { mockBlueprintFixture } from "./_test-utils/mock-blueprint";
 import {
   PATH_NOW,
   PATH_TODAY,
@@ -46,21 +46,10 @@ async function essayGoalFixture({ writes }: { writes: boolean }) {
 
   const sections = writes ? [objective, written] : [objective];
 
-  const blueprint = await examBlueprintFixture({
-    structure: {
-      formats: [],
-      mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
-        scoring: { description: "How it's scored", method: "raw" },
-        sections,
-        timeLimitMinutes: sections.reduce((sum, section) => sum + section.minutes, 0),
-        totalQuestions: sections.reduce((sum, section) => sum + section.questions, 0),
-      },
-      rules: [],
-      subjects: [],
-    },
+  const blueprint = await mockBlueprintFixture({
+    sections,
+    timeLimitMinutes: sections.reduce((sum, section) => sum + section.minutes, 0),
+    totalQuestions: sections.reduce((sum, section) => sum + section.questions, 0),
   });
 
   const fixture = await pathGoalFixture({

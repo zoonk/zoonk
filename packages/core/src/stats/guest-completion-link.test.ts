@@ -1,7 +1,11 @@
 import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import {
+  holdTransaction,
+  waitForBlocked,
+} from "../../../auth/src/guests/_test-utils/blocked-sessions";
 import {
   createExistingAccount,
   signInAsGuest,
@@ -24,28 +28,6 @@ async function createLinkOwners() {
   return { account, guest };
 }
 
-async function waitForBlocked(pid: number) {
-  return vi.waitFor(
-    async () => {
-      const waiting = (
-        await db.execute<{ pid: number }>(sql`
-        SELECT pid FROM pg_stat_activity
-        WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-      `)
-      ).rows;
-
-      const [first] = waiting;
-
-      if (!first) {
-        throw new Error(`Expected a writer blocked by database session ${pid}.`);
-      }
-
-      return first.pid;
-    },
-    { interval: 10, timeout: 4000 },
-  );
-}
-
 /** Hold linking after it owns the guest, so a settlement must wait for the ownership decision. */
 async function linkBeforeSettlement({
   account,
@@ -57,26 +39,11 @@ async function linkBeforeSettlement({
   rejection: object;
   settle: () => Promise<unknown>;
 }) {
-  const release = Promise.withResolvers<null>();
-  const ready = Promise.withResolvers<number>();
-
-  const held = db.transaction(
-    async (transaction) => {
-      await transaction.execute(sql`
-        SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
-      `);
-
-      const [session] = (
-        await transaction.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)
-      ).rows;
-
-      ready.resolve(session?.pid ?? 0);
-      await release.promise;
-    },
-    { timeoutMs: 12_000 },
+  const { blocker, held, release } = await holdTransaction((transaction) =>
+    transaction.execute(sql`
+      SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
+    `),
   );
-
-  const pid = await ready.promise;
 
   const linking = Promise.allSettled([
     signInWithPassword({ email: account.email, headers: guest.headers }),
@@ -84,14 +51,14 @@ async function linkBeforeSettlement({
 
   const writing = (async () => {
     try {
-      const linkPid = await waitForBlocked(pid);
+      await waitForBlocked({ blocker, count: 1 });
       const result = Promise.allSettled([settle()]);
-      await waitForBlocked(linkPid);
-      release.resolve(null);
+      await waitForBlocked({ blocker, count: 2 });
+      release();
       await held;
       return await result;
     } finally {
-      release.resolve(null);
+      release();
       await held;
     }
   })();
@@ -204,7 +171,7 @@ describe("guest completion during account linking", () => {
       ]);
 
       try {
-        await waitForBlocked(pid);
+        await waitForBlocked({ blocker: pid, count: 1 });
 
         // Wait beyond PostgreSQL's one-second deadlock detector before resuming completion.
         await new Promise((resolve) => {

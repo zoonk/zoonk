@@ -245,7 +245,7 @@ async function loadActiveBlocks({
 /**
  * Reads fresh, for a write, a worker or a read that already authorized the goal. Null until the
  * goal has a plan with items. Inside a transaction the plan's path must be saved already
- * (`savePathFor`), since an unsaved one is worked out on connections of its own.
+ * (`loadSavedFacts`), since an unsaved one is worked out on connections of its own.
  */
 export async function loadPathFacts({
   client = db,

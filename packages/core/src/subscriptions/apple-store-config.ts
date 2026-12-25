@@ -4,14 +4,12 @@ import {
   SignedDataVerifier,
 } from "@apple/app-store-server-library";
 import { z } from "zod";
-import { AppleStoreError } from "./apple-store-error";
+import { AppleSubscriptionError } from "./apple-subscription-error";
 import { APPLE_ROOT_CERTIFICATES } from "./resources/apple-root-certificates";
 
 export type AppleSubscriptionEnvironment = "production" | "sandbox" | "xcode";
 
 type SignedDataKind = "notification" | "transaction";
-
-type AppStoreServerConfiguration = { issuerId: string; keyId: string; privateKey: string };
 
 const recordSchema = z.record(z.string(), z.unknown());
 
@@ -27,16 +25,13 @@ function getUnverifiedPayload(signedData: string) {
   const payload = signedData.split(".")[1];
 
   if (!payload) {
-    throw new AppleStoreError("invalidTransaction");
+    throw new AppleSubscriptionError("invalidTransaction");
   }
 
   try {
-    const decoded: unknown = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    const result = recordSchema.safeParse(decoded);
-
-    return result.success ? result.data : null;
+    return getRecord(JSON.parse(Buffer.from(payload, "base64url").toString("utf8")));
   } catch (error) {
-    throw new AppleStoreError("invalidTransaction", { cause: error });
+    throw new AppleSubscriptionError("invalidTransaction", { cause: error });
   }
 }
 
@@ -62,7 +57,7 @@ function getClaimedEnvironment({ kind, signedData }: { kind: SignedDataKind; sig
     case Environment.XCODE:
       return Environment.XCODE;
     default:
-      throw new AppleStoreError("invalidTransaction");
+      throw new AppleSubscriptionError("invalidTransaction");
   }
 }
 
@@ -71,7 +66,7 @@ function getProductionAppId() {
   const appId = value ? Number(value) : Number.NaN;
 
   if (!Number.isSafeInteger(appId) || appId <= 0) {
-    throw new AppleStoreError("configuration");
+    throw new AppleSubscriptionError("configuration");
   }
 
   return appId;
@@ -81,7 +76,7 @@ function assertXcodeTransactionsAllowed() {
   const isTestRuntime = process.env.NODE_ENV !== "production" || process.env.E2E_TESTING === "true";
 
   if (!isTestRuntime || process.env.APPLE_IAP_ALLOW_XCODE_TRANSACTIONS !== "true") {
-    throw new AppleStoreError("invalidTransaction");
+    throw new AppleSubscriptionError("invalidTransaction");
   }
 }
 
@@ -122,21 +117,12 @@ function getServerConfiguration() {
   const issuerId = process.env.APPLE_IAP_ISSUER_ID?.trim();
   const keyId = process.env.APPLE_IAP_KEY_ID?.trim();
   const privateKey = process.env.APPLE_IAP_PRIVATE_KEY?.trim();
-  const configuredValues = [issuerId, keyId, privateKey].filter(Boolean);
-
-  if (configuredValues.length === 0) {
-    throw new AppleStoreError("configuration");
-  }
 
   if (!issuerId || !keyId || !privateKey) {
-    throw new AppleStoreError("configuration");
+    throw new AppleSubscriptionError("configuration");
   }
 
-  return {
-    issuerId,
-    keyId,
-    privateKey: privateKey.replaceAll(String.raw`\n`, "\n"),
-  } satisfies AppStoreServerConfiguration;
+  return { issuerId, keyId, privateKey: privateKey.replaceAll(String.raw`\n`, "\n") };
 }
 
 /** Xcode has no App Store Server API state; live environments must use Apple as the current-chain authority. */
@@ -172,5 +158,5 @@ export function normalizeAppleEnvironment(
     return "xcode";
   }
 
-  throw new AppleStoreError("invalidTransaction");
+  throw new AppleSubscriptionError("invalidTransaction");
 }

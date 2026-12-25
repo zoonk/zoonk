@@ -77,7 +77,7 @@ describe("the day's missions of a goal on a path", () => {
 
     await expect(
       db.query.studySessions.findMany({ where: { goalId: goal.id } }),
-    ).resolves.toMatchObject([{ missions: { source: "path" } }]);
+    ).resolves.toMatchObject([{ missions: { version: 1 } }]);
   });
 });
 

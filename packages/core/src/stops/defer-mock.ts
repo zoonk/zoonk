@@ -13,7 +13,7 @@ import { owePreparation } from "./_utils/finish-facts";
 import { loadGoalNext } from "./_utils/goal-agenda";
 import { canDeferMock, loadMockPaper } from "./_utils/long-task-size";
 import { type PathFacts, loadPathFacts } from "./_utils/path-facts";
-import { savePathFor } from "./_utils/save-path";
+import { loadSavedFacts } from "./_utils/save-path";
 import { unstartedPaper, writeMockStop } from "./_utils/write-mock-stop";
 import { changedStop, writeStop } from "./_utils/write-stop";
 import { type GoalNext } from "./goal-next-contract";
@@ -139,9 +139,7 @@ export async function deferMock(input: DeferMockInput): Promise<Result> {
 
   const now = new Date();
   const goal = await studyGoalAt({ goal: saved, now, timeZone });
-  const load = () => loadPathFacts({ goal, now, timeZone });
-  const read = await load();
-  const facts = read && (await savePathFor({ facts: read, goalId })) ? await load() : read;
+  const facts = await loadSavedFacts({ goal, now, timeZone });
 
   if (!facts || goal.kind !== "exam") {
     return { status: "notFound" };

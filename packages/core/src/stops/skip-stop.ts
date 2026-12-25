@@ -25,7 +25,7 @@ import { ensureDayRecord, loadNewDayMissions } from "./_utils/day-record";
 import { type FinishFacts, owePreparation, settleFinishedStop } from "./_utils/finish-facts";
 import { loadGoalNext } from "./_utils/goal-agenda";
 import { type PathFacts, loadPathFacts } from "./_utils/path-facts";
-import { savePathFor } from "./_utils/save-path";
+import { loadSavedFacts } from "./_utils/save-path";
 import { type SkipOffer, toMistakesSkipOffer, toSkipOffer } from "./_utils/skip-offer";
 import { type MistakesInputs, loadStartMistakesInputs } from "./_utils/stage-mistakes";
 import { type StopTarget, findStopTarget } from "./_utils/stop-target";
@@ -293,9 +293,7 @@ async function skipOwnedStop({
   const now = new Date();
   const { stopKey, timeZone } = input;
   const goal = await studyGoalAt({ goal: saved, now, timeZone });
-  const load = () => loadPathFacts({ goal, now, timeZone });
-  const read = await load();
-  const facts = read && (await savePathFor({ facts: read, goalId: goal.id })) ? await load() : read;
+  const facts = await loadSavedFacts({ goal, now, timeZone });
 
   if (!facts) {
     return { status: "notFound" };

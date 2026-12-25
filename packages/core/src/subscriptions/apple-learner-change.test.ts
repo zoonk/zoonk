@@ -1,13 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import {
-  LEARNER_LOCK,
-  holdLearnerLock,
-  waitForBlockedStatement,
-} from "../_test-utils/learner-lock";
 import { type VerifiedAppleSubscription } from "./apple-store-payload";
 import { reconcileAppleSubscription } from "./reconcile-apple-subscription";
 
@@ -91,39 +86,6 @@ describe("Apple entitlement writes", () => {
     ]);
 
     expect(first.id).toBe(second.id);
-
-    await expect(versions({ planId: plan.id, userId: user.id })).resolves.toStrictEqual({
-      inputs: before.inputs + 1,
-    });
-  });
-
-  it("marks before inserting the subscription", async () => {
-    const { plan, user } = await learner();
-    const state = verified(user.id);
-    const before = await versions({ planId: plan.id, userId: user.id });
-    const holder = holdLearnerLock({ userId: user.id });
-    const pid = await holder.pid;
-
-    const writing = reconcileAppleSubscription({
-      product: PRODUCT,
-      referenceId: user.id,
-      verifiedSubscription: state,
-    });
-
-    try {
-      await waitForBlockedStatement(pid, LEARNER_LOCK);
-
-      await expect(
-        db.$count(
-          tables.subscriptions,
-          eq(tables.subscriptions.providerSubscriptionId, state.originalTransactionId),
-        ),
-      ).resolves.toBe(0);
-    } finally {
-      holder.release();
-      await holder.done;
-      await writing;
-    }
 
     await expect(versions({ planId: plan.id, userId: user.id })).resolves.toStrictEqual({
       inputs: before.inputs + 1,

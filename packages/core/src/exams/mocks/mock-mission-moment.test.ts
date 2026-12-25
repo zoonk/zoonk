@@ -16,21 +16,10 @@ import { speakingSittingFixture } from "./_test-utils/speaking-sitting";
 import { startMock } from "./_test-utils/start-mock-block";
 import { getMock } from "./get-mock";
 
-async function setDayMissions({
-  planItemId,
-  sessionId,
-}: {
-  planItemId: string;
-  sessionId: string;
-}) {
+async function setDayMissions(sessionId: string) {
   await db
     .update(tables.studySessions)
-    .set({
-      missions: {
-        picks: [{ anchor: { blockKind: "checkpoint", planItemId }, kind: "mock", total: 1 }],
-        version: 1,
-      },
-    })
+    .set({ missions: { picks: [{ anchor: {}, kind: "mock", total: 1 }], version: 1 } })
     .where(eq(tables.studySessions.id, sessionId));
 }
 
@@ -59,9 +48,9 @@ describe("a mock's mission moment", () => {
   });
 
   it("says the mock completed the day's mission on every read that day", async () => {
-    const { blockId, planItemId, user } = await scheduledMockSetup();
+    const { blockId, user } = await scheduledMockSetup();
     const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
-    await setDayMissions({ planItemId, sessionId: block.sessionId });
+    await setDayMissions(block.sessionId);
 
     await sitMock(blockId);
 

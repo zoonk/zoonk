@@ -45,18 +45,13 @@ describe(settleMock, () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
 
-    const { blockId, planItemId, user } = await scheduledMockSetup();
+    const { blockId, user } = await scheduledMockSetup();
 
     const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
 
     await db
       .update(tables.studySessions)
-      .set({
-        missions: {
-          picks: [{ anchor: { blockKind: "checkpoint", planItemId }, kind: "mock", total: 1 }],
-          version: 1,
-        },
-      })
+      .set({ missions: { picks: [{ anchor: {}, kind: "mock", total: 1 }], version: 1 } })
       .where(eq(tables.studySessions.id, block.sessionId));
 
     await startMock({ blockId, input: {} });

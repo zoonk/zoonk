@@ -194,23 +194,6 @@ describe(startStop, () => {
     expect(next.nextKey).toBe(`lesson:${pick(lessons, 0).id}`);
   });
 
-  it("saves a path from before stages before it starts anything on it", async () => {
-    setClock();
-    const { goal, lessons, plan } = await pathGoalFixture({ saved: false });
-    const { next } = await startedStop({ goalId: goal.id, stopKey: `lesson:${lessons[0]?.id}` });
-
-    expect(next.block.stops.map(({ kind }) => kind)).toStrictEqual([
-      "lesson",
-      "lesson",
-      "lesson",
-      "practice",
-    ]);
-
-    await expect(
-      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
-    ).resolves.toMatchObject({ inputsKey: expect.stringMatching(/^stages:/u) });
-  });
-
   it("answers changed with what's there for a stop the goal no longer holds", async () => {
     setClock();
     const { goal, items, lessons } = await pathGoalFixture();
@@ -500,7 +483,7 @@ describe("a day's record", () => {
     );
 
     expect(first.localDate).toStrictEqual(PATH_TODAY);
-    expect(first.missions).toMatchObject({ source: "path", version: 1 });
+    expect(first.missions).toMatchObject({ version: 1 });
 
     vi.setSystemTime(new Date(PATH_NOW.getTime() + 24 * 60 * 60 * 1000));
 
@@ -519,7 +502,7 @@ describe("a day's record", () => {
 
     expect(block).toMatchObject({ finishedOn: tomorrow, sessionId: first.id, status: "completed" });
     expect(records.map((record) => record.localDate)).toStrictEqual([PATH_TODAY, tomorrow]);
-    expect(records[1]?.missions).toMatchObject({ source: "path", version: 1 });
+    expect(records[1]?.missions).toMatchObject({ version: 1 });
   });
 });
 

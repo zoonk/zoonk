@@ -266,52 +266,6 @@ describe("a block's closing practice", () => {
     );
   });
 
-  it("opens with nothing answered when an earlier practice that day asked about the same skill", async () => {
-    setClock();
-    const fixture = await pathGoalFixture({ ownQuestionsOnly: true });
-    const { goal, items, lessons, skills } = fixture;
-
-    await lessonSkillFixture({ lessonId: pick(lessons, 3).id, skillId: pick(skills, 0).id });
-    await studyFirstBlock(fixture);
-
-    const first = await startedStop({ goalId: goal.id, stopKey: practiceKey(fixture) });
-
-    if (first.opening.kind !== "session" || !first.opening.blockId) {
-      throw new Error("Expected the first practice to open on the session screen");
-    }
-
-    await playBlock({ blockId: first.opening.blockId, sessionId: first.opening.sessionId });
-
-    const second = pick(
-      items.filter(({ kind }) => kind === "practice"),
-      1,
-    );
-
-    await settleItems({
-      ids: items.flatMap(({ id, kind, position }) =>
-        kind === "lesson" && position < second.position ? [id] : [],
-      ),
-    });
-
-    const { nextKey } = await readNext(goal.id);
-
-    expect(nextKey).toBe(`practice:lesson:${pick(lessons, 3).id}`);
-
-    const { opening } = await startedStop({ goalId: goal.id, stopKey: nextKey ?? "" });
-
-    const read =
-      opening.kind === "session" && opening.blockId
-        ? await getStudyBlock({ blockId: opening.blockId, sessionId: opening.sessionId })
-        : null;
-
-    if (read?.status !== "ready") {
-      throw new Error("Expected the second practice to open on the session screen");
-    }
-
-    expect(read.detail.block.answered).toBe(0);
-    expect(read.detail.questions.length).toBeGreaterThan(0);
-  });
-
   it("asks again what an earlier practice that day answered when its skill has nothing else", async () => {
     setClock();
     const fixture = await pathGoalFixture({ ownQuestionsOnly: true });
