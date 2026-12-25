@@ -2648,6 +2648,11 @@ msgctxt "bkiDXi"
 msgid "We can’t open that address. Check it and try again."
 msgstr "そのアドレスを開けません。確認してもう一度お試しください。"
 
+#: src/components/dashboard/sources/use-refusal-words.ts
+msgctxt "20YxK_"
+msgid "That’s all the files we can take today. Try again tomorrow."
+msgstr "今日はこれ以上ファイルを追加できません。明日もう一度お試しください。"
+
 #. When a company that is still setting up its academy adds more files or websites than we read before it goes live.
 #: src/components/dashboard/sources/use-refusal-words.ts
 msgctxt "GFazdK"

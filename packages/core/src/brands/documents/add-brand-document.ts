@@ -49,7 +49,13 @@ export async function createDocumentUpload({
 }: {
   fileName: string;
   organizationId?: string;
-}): Promise<EditorRefusal | SetupFull | { status: "ready"; upload: DocumentUpload }> {
+}): Promise<
+  | EditorRefusal
+  | SetupFull
+  /** A company setting up sent enough files today. */
+  | { status: "limited" }
+  | { status: "ready"; upload: DocumentUpload }
+> {
   const actor = await getSourceEditor({ organizationId: asked });
 
   if (actor.status !== "ready") {
@@ -58,13 +64,16 @@ export async function createDocumentUpload({
 
   const { inSetup, organizationId } = actor;
 
-  const isFull =
-    inSetup &&
-    (!(await hasSetupRoom(organizationId)) ||
-      !(await db.transaction((tx) => claimSetupUse(tx, { limit: "uploadsADay", organizationId }))));
-
-  if (isFull) {
+  if (inSetup && !(await hasSetupRoom(organizationId))) {
     return { status: "setupFull" };
+  }
+
+  const hasUploadsLeft =
+    !inSetup ||
+    (await db.transaction((tx) => claimSetupUse(tx, { limit: "uploadsADay", organizationId })));
+
+  if (!hasUploadsLeft) {
+    return { status: "limited" };
   }
 
   const pathname = getSourceUploadPathname({ fileName, userId: organizationId });

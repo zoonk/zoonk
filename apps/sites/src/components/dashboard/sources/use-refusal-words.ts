@@ -18,7 +18,10 @@ export function useRefusalWords() {
     const words: Record<string, string | undefined> = {
       invalid:
         kind === "address" ? t("We can’t open that address. Check it and try again.") : undefined,
-      limited,
+      limited:
+        kind === "address"
+          ? limited
+          : t("That’s all the files we can take today. Try again tomorrow."),
       setupFull: t({
         description:
           "When a company that is still setting up its academy adds more files or websites than we read before it goes live.",
