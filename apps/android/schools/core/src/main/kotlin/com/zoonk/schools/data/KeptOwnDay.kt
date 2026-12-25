@@ -2,6 +2,7 @@ package com.zoonk.schools.data
 
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
+import com.zoonk.android.data.hasContent
 import com.zoonk.schools.api.models.OpenMyDayOutput
 import com.zoonk.schools.api.models.SeeTalkOutput
 import kotlinx.coroutines.coroutineScope
@@ -35,7 +36,7 @@ class KeptOwnDay(
     suspend fun follow() =
         coroutineScope {
             launch { lines.follow() }
-            day.follow(onKept = { talk.prepare() })
+            day.follow(onKept = { if (!talk.state.value.hasContent) talk.load() })
         }
 }
 
