@@ -7,8 +7,8 @@ import { GoalBox } from "@zoonk/learn/onboarding/entry/goal-box";
 import { useGoalFieldAction } from "@zoonk/learn/onboarding/entry/goal-field";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { RevealBody } from "@zoonk/learn/onboarding/steps/reveal-body";
-import { BuddyFigure } from "@zoonk/ui/components/buddy";
-import { TricksterFigure } from "@zoonk/ui/components/trickster";
+import { Buddy } from "@zoonk/ui/components/buddy";
+import { Trickster } from "@zoonk/ui/components/trickster";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { DemoCall } from "../../../../demo/demo-call";
@@ -53,38 +53,38 @@ function Artwork() {
   return (
     <>
       <div data-art="kind">
-        <BuddyFigure kind="zu" energy={0.8} studiedToday beltColor="yellow" expression="kind" />
+        <Buddy kind="zu" energy={0.8} studiedToday beltColor="yellow" expression="kind" />
       </div>
       <div data-art="cheer">
-        <BuddyFigure kind="zu" energy={0.8} studiedToday beltColor="blue" expression="cheer" />
+        <Buddy kind="zu" energy={0.8} studiedToday beltColor="blue" expression="cheer" />
       </div>
       <div data-art="happy">
-        <BuddyFigure kind="zu" energy={0.8} studiedToday beltColor="green" expression="happy" />
+        <Buddy kind="zu" energy={0.8} studiedToday beltColor="green" expression="happy" />
       </div>
       {CAST.map((pose) => (
         <div data-art={`site-${getCastName(pose)}`} key={getCastName(pose)}>
           {pose.kind === "trickster" ? (
-            <TricksterFigure expression={pose.expression} />
+            <Trickster expression={pose.expression} />
           ) : (
-            <BuddyFigure {...pose} energy={0.8} studiedToday />
+            <Buddy {...pose} energy={0.8} studiedToday />
           )}
         </div>
       ))}
       {POST_MOODS.map((mood) => (
         <div data-art={`zu-${mood}`} key={mood}>
-          <BuddyFigure kind="zu" energy={0.8} studiedToday beltColor="blue" expression={mood} />
+          <Buddy kind="zu" energy={0.8} studiedToday beltColor="blue" expression={mood} />
         </div>
       ))}
       {COVER_BUDDIES.map((kind) => (
         <div data-art={`${kind}-happy`} key={kind}>
-          <BuddyFigure kind={kind} energy={0.8} studiedToday beltColor="blue" expression="happy" />
+          <Buddy kind={kind} energy={0.8} studiedToday beltColor="blue" expression="happy" />
         </div>
       ))}
       <div data-art="trickster-sly">
-        <TricksterFigure expression="sly" />
+        <Trickster expression="sly" />
       </div>
       <div data-art="trickster-defeated">
-        <TricksterFigure cracks={2} expression="defeated" />
+        <Trickster cracks={2} expression="defeated" />
       </div>
     </>
   );

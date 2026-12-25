@@ -167,14 +167,12 @@ function RankStripe({
 /**
  * A belt with its levels on it: tied, stitched, and one white stripe on its rank bar per level
  * reached. `marked` rings the newest stripe where the screen is about it, `arrives` is the one beat
- * that stripe lands on, and `share` fills the next stripe by how close it is. Decorative unless it
- * has a `label`.
+ * that stripe lands on, and `share` fills the next stripe by how close it is.
  */
 export function LevelBelt({
   arrives = null,
   className,
   color,
-  label,
   level,
   marked = false,
   share,
@@ -182,7 +180,6 @@ export function LevelBelt({
   arrives?: { delayMs: number } | null;
   className?: string;
   color: BeltColor;
-  label?: string;
   level: number;
   marked?: boolean;
   share?: number;
@@ -194,11 +191,9 @@ export function LevelBelt({
 
   return (
     <svg
-      aria-hidden={label ? undefined : true}
-      aria-label={label}
+      aria-hidden
       className={cn("h-auto shrink-0 overflow-visible", className)}
       data-slot="level-belt"
-      role={label ? "img" : undefined}
       style={{ color: color === "black" ? "black" : `var(--belt-${color})` }}
       viewBox="0 0 300 136"
     >

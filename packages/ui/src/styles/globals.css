@@ -5,7 +5,7 @@
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @import "./math.css";
 
-/* What `scroll-fade` and `shimmer` animate, and `shimmer`'s still version. They sit here, since every sheet that generates classes imports `theme.css` and would repeat them. */
+/* What `scroll-fade` animates, and `shimmer`'s still version. They sit here, since every sheet that generates classes imports `theme.css` and would repeat them. */
 @property --scroll-fade-b {
   syntax: "<length-percentage>";
   inherits: false;
@@ -35,22 +35,6 @@
   syntax: "<length>";
   inherits: false;
   initial-value: 0px;
-}
-
-@property --shimmer-angle {
-  syntax: "<angle>";
-  inherits: true;
-  initial-value: 20deg;
-}
-
-@property --shimmer-image {
-  syntax: "*";
-  inherits: false;
-}
-
-@property --shimmer-text-fill {
-  syntax: "*";
-  inherits: false;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -195,12 +179,8 @@
 
 @media (prefers-color-scheme: light) and (prefers-contrast: more) {
   :root {
-    --radius: 0.625rem;
-    --background: var(--color-white);
     --foreground: var(--color-black);
-    --card: var(--color-white);
     --card-foreground: var(--color-black);
-    --popover: var(--color-white);
     --popover-foreground: var(--color-black);
     --primary: var(--color-black);
     --primary-foreground: var(--color-white);
@@ -222,11 +202,9 @@
     --ground: var(--color-neutral-100);
     --border: var(--color-neutral-950);
     --input: var(--color-neutral-950);
-    --ring: var(--color-primary);
     --energy: var(--color-amber-700);
     --brain: var(--color-violet-800);
     --brain-text: var(--brain);
-    --score: var(--success);
     --kind-review: var(--color-amber-800);
     --kind-mock: var(--color-orange-800);
     --kind-conversation: var(--color-teal-800);
@@ -277,11 +255,8 @@
     --ground: oklch(0.16 0.003 286);
     --border: oklch(1 0 0 / 7.5%);
     --input: oklch(1 0 0 / 13%);
-    --ring: var(--color-primary);
-    --energy: oklch(0.782 0.158 72.3);
     --brain: oklch(0.75 0.13 293);
     --brain-text: oklch(0.83 0.09 293);
-    --score: var(--success);
     --kind-review: oklch(0.83 0.11 80);
     --kind-mock: oklch(0.8 0.11 55);
     --kind-conversation: oklch(0.83 0.09 182);
@@ -337,11 +312,9 @@
       --ground: var(--color-neutral-900);
       --border: var(--color-neutral-50);
       --input: var(--color-neutral-50);
-      --ring: var(--color-primary);
       --energy: var(--color-amber-200);
       --brain: var(--color-violet-200);
       --brain-text: var(--color-violet-50);
-      --score: var(--success);
       --kind-review: var(--color-amber-300);
       --kind-mock: var(--color-orange-300);
       --kind-conversation: var(--color-teal-300);
@@ -649,18 +622,6 @@
   :lang(ko) {
     word-break: keep-all;
     overflow-wrap: break-word;
-  }
-}
-
-@keyframes breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-  50% {
-    transform: scale(1.3);
-    opacity: 0.3;
   }
 }
 

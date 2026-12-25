@@ -312,7 +312,8 @@ export type TricksterProps = Omit<React.ComponentProps<"svg">, "children"> & {
 /** As the buddy's: a view's picture holds everything that view draws, in every expression. */
 const BODY_BOX = "0 0 160 160";
 
-export function TricksterFigure({
+/** Omit `label` only when adjacent text already names him. */
+export function Trickster({
   className,
   cracks = 0,
   expression = "sly",
@@ -393,10 +394,3 @@ export function TricksterFigure({
     </svg>
   );
 }
-
-/** Omit `label` only when adjacent text already names him. */
-function Trickster(props: TricksterProps) {
-  return <TricksterFigure {...props} />;
-}
-
-export { Trickster };

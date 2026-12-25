@@ -18,30 +18,10 @@ export const BOTTOM_BAR_ROOM_CLASS =
 export type { BottomBarTone } from "./bottom-bar-band";
 
 /**
- * The one home of a screen's main action, on a phone and a computer: pinned to the bottom of its
- * frame while the screen scrolls under it. Its hairline is drawn only while the screen goes on under
- * it: a screen that ends above the bar leaves it on the page's own white. Its buttons never move: what the last action couldn't do
- * goes in `note`, which is drawn over the screen above the bar instead of pushing the bar taller,
- * and read to screen readers as it appears: pass its words (an error that must interrupt keeps
- * `role="alert"`).
- *
- * It reaches the frame's edges by the frame's own padding (`--page-gutter`, `--page-bottom`) and
- * rests on what the frame docks under it (`--page-dock`), so it's the same piece in the app's
- * shell and in a full-screen task. The frame's gutter is the room at its sides and over and under
- * its buttons alike (`BOTTOM_BAR_ROOM_CLASS`), so the main action's corner is even. On a phone and a tablet its
- * buttons fill the content's measure; on a computer the main action sits at the bar's end (only the
- * buddy's button follows it), one gutter in from its edge, wherever the content's column ends, and the note ends on that edge too.
- * `className` is for the frame's wrapper, to give the row the frame's gutter; a screen passes none.
- *
- * After a check the bar is the verdict: `band` grows it upward, in the layout, in `tone`'s tint, so
- * the screen above gets shorter and the buttons stay where they were. `arrives` plays that rise,
- * for the verdict a press just earned; a verdict shown again is still. The band is drawn over the
- * buttons and comes after them in the page, so Tab goes from the main action to what the band
- * offers. Where the bar is wide enough to hold the task's column between its corners, the band
- * sits in that column and the buttons stay in the corners beside it: the main action alone, or with
- * what follows it while a task's aside doesn't hold that. As the bar grows, the screen above scrolls
- * by as much, so the answer the learner just gave stays in sight. A screen that checks its answer
- * away from the bar places the band instead (`BottomBarBand`).
+ * `note` is read to screen readers as it appears, so pass its words (an error that must interrupt
+ * keeps `role="alert"`); `className` is for the frame's wrapper. `band` comes after the buttons in
+ * the page, so Tab goes from the main action to it, and `arrives` is only for a verdict a press just
+ * earned. A screen that checks its answer away from the bar places a `BottomBarBand` instead.
  */
 function BottomBar({
   arrives = false,

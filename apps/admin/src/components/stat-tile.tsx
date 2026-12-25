@@ -215,7 +215,7 @@ export function StatTileSkeleton({
   trend?: boolean | "periods";
 }) {
   return (
-    <StatSkeleton detailLines={detail ? 1 : 0}>
+    <StatSkeleton detail={detail}>
       {trend ? <span className={cn("block", trend === "periods" ? "h-13" : "h-9")} /> : null}
     </StatSkeleton>
   );

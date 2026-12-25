@@ -10,11 +10,7 @@ const toggleVariants = cva(
   {
     defaultVariants: { size: "default", variant: "default" },
     variants: {
-      size: {
-        default: "h-9 min-w-9 rounded-lg px-2.5",
-        lg: "h-10 min-w-10 px-2.5",
-        sm: "h-8 min-w-8 px-3",
-      },
+      size: { default: "h-9 min-w-9 rounded-lg px-2.5", lg: "h-10 min-w-10 px-2.5" },
       variant: {
         default: "bg-transparent data-[held=unchecked]:text-inherit!",
         // Off, a line and a quiet label; on, the pick's fill takes the line's place.

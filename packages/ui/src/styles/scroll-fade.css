@@ -1,10 +1,7 @@
 @theme inline {
   @keyframes scroll-fade-reveal-b {
     from {
-      --scroll-fade-b: var(
-        --_scroll-fade-size-b,
-        var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
-      );
+      --scroll-fade-b: var(--_scroll-fade-size-b);
     }
 
     to {
@@ -14,10 +11,7 @@
 }
 
 @utility scroll-fade-b {
-  --_scroll-fade-size-b: var(
-    --scroll-fade-b-size,
-    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
-  );
+  --_scroll-fade-size-b: min(12%, calc(var(--spacing) * 10));
   --scroll-fade-mask: linear-gradient(
     to bottom,
     #000 0,
@@ -71,10 +65,7 @@
  * it, such as a program's line numbers.
  */
 @utility scroll-fade-x {
-  --_scroll-fade-size-x: var(
-    --scroll-fade-x-size,
-    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
-  );
+  --_scroll-fade-size-x: var(--scroll-fade-x-size, min(12%, calc(var(--spacing) * 10)));
   --_scroll-fade-x-inset: var(--scroll-fade-x-inset, 0px);
   --_scroll-fade-x-direction: to right;
   --scroll-fade-mask: linear-gradient(
