@@ -26,6 +26,7 @@ import {
   skilledLanguageLesson,
 } from "./_test-utils/content-fix-steps";
 import { recordFixClip } from "./_test-utils/mock-fix-voice";
+import { type ContentFixMediaNeed } from "./media-schema";
 import {
   checkFixPicture,
   drawFixPicture,
@@ -37,6 +38,22 @@ import {
 import { proposeContentFix } from "./propose-content-fix";
 
 const heart = activityContentFixtures.labeledDiagram;
+
+async function recordPicture(fixId: string, need: ContentFixMediaNeed | undefined) {
+  if (!need) {
+    throw new Error("Expected a pending picture");
+  }
+
+  const asset = await mediaAssetFixture({ checkOwedAt: null });
+
+  await recordFixMedia({
+    fixId,
+    key: need.key,
+    result: { key: need.key, kind: "picture", mediaAssetId: asset.id, url: asset.url },
+  });
+
+  return asset;
+}
 
 describe("resources reviewed with a screen list", () => {
   it.each([false, true])(
@@ -81,17 +98,7 @@ describe("resources reviewed with a screen list", () => {
 
       expect(need).toMatchObject({ kind: "picture", request: picture.prompt });
 
-      if (!need) {
-        throw new Error("Expected a pending picture");
-      }
-
-      const asset = await mediaAssetFixture({ checkOwedAt: null });
-
-      await recordFixMedia({
-        fixId: fix.id,
-        key: need.key,
-        result: { key: need.key, kind: "picture", mediaAssetId: asset.id, url: asset.url },
-      });
+      const asset = await recordPicture(fix.id, need);
 
       const { key } = await signInStaffWithPasskey();
 
@@ -177,17 +184,7 @@ describe("resources reviewed with a screen list", () => {
     expect(needs).toHaveLength(1);
     expect(need).toMatchObject({ kind: "picture", request: picture.prompt });
 
-    if (!need) {
-      throw new Error("Expected a pending picture");
-    }
-
-    const asset = await mediaAssetFixture({ checkOwedAt: null });
-
-    await recordFixMedia({
-      fixId: fix.id,
-      key: need.key,
-      result: { key: need.key, kind: "picture", mediaAssetId: asset.id, url: asset.url },
-    });
+    const asset = await recordPicture(fix.id, need);
 
     const { key } = await signInStaffWithPasskey();
 
@@ -304,17 +301,7 @@ describe("resources reviewed with a screen list", () => {
       request: picture.prompt,
     });
 
-    if (!need) {
-      throw new Error("Expected a pending picture");
-    }
-
-    const asset = await mediaAssetFixture({ checkOwedAt: null });
-
-    await recordFixMedia({
-      fixId: fix.id,
-      key: need.key,
-      result: { key: need.key, kind: "picture", mediaAssetId: asset.id, url: asset.url },
-    });
+    const asset = await recordPicture(fix.id, need);
 
     const { key } = await signInStaffWithPasskey();
 

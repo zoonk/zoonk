@@ -232,12 +232,6 @@ describe("rolling request openings", () => {
           }).items.find((item) => item.kind === "conversation");
 
           expect(at).toStrictEqual(allowance?.availableAt ?? new Date("2026-12-02T00:00:00Z"));
-          expect(at).toBeInstanceOf(Date);
-
-          if (!at) {
-            throw new Error("A call opens when recorded time and money age out.");
-          }
-
           expect(decide(at)).toStrictEqual({ status: "allowed" });
           expect(decide(new Date(at.getTime() - 1)).status).not.toBe("allowed");
         },

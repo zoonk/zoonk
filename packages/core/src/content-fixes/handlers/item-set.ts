@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
 import { z } from "zod";
+import { STAFF_SCOPE, privateProblem } from "../_utils/fix-scope";
 import { PRIVATE_CONTENT, type Resolution, refuse, toJson } from "../_utils/resolved-change";
 import { defineFixHandler, idSchema } from "./fix-handler";
 import { checkReplacement } from "./item-set-content-rules";
@@ -29,12 +30,9 @@ type Proposed = {
   identities?: Pick<Stored, "replacementId" | "copies">;
 };
 
-const privateRow = (row: { ownerId: string | null; visibility: string } | null) =>
-  row && (row.ownerId || row.visibility !== "public");
-
-async function resolve(db: TransactionClient, proposed: Proposed): Promise<Resolution<Stored>> {
-  const set = await db.query.itemSets.findFirst({
-    where: { id: proposed.id },
+function findWithMaterials(db: TransactionClient, id: string) {
+  return db.query.itemSets.findFirst({
+    where: { id },
     with: {
       examBlueprint: true,
       items: {
@@ -44,23 +42,28 @@ async function resolve(db: TransactionClient, proposed: Proposed): Promise<Resol
       mediaAsset: true,
     },
   });
+}
+
+function materialsProblem(set: NonNullable<Awaited<ReturnType<typeof findWithMaterials>>>) {
+  return privateProblem(
+    STAFF_SCOPE,
+    set.examBlueprint,
+    set.mediaAsset,
+    ...set.items.flatMap((item) => [item.skill, item.source, item.mediaAsset, item.examBlueprint]),
+  );
+}
+
+async function resolve(db: TransactionClient, proposed: Proposed): Promise<Resolution<Stored>> {
+  const set = await findWithMaterials(db, proposed.id);
 
   if (!set || set.items.length === 0) {
     return refuse("An ItemSet must exist and have questions.");
   }
 
-  if (
-    privateRow(set.examBlueprint) ||
-    privateRow(set.mediaAsset) ||
-    set.items.some(
-      (item) =>
-        privateRow(item.skill) ||
-        privateRow(item.source) ||
-        privateRow(item.mediaAsset) ||
-        privateRow(item.examBlueprint),
-    )
-  ) {
-    return refuse(PRIVATE_CONTENT);
+  const problem = materialsProblem(set);
+
+  if (problem) {
+    return refuse(problem);
   }
 
   if (set.items.some((item) => item.retiredAt !== null || item.skill.mergedIntoId)) {
@@ -122,71 +125,20 @@ async function restore(
   db: TransactionClient,
   stored: Stored,
 ): Promise<Resolution<z.infer<typeof restoreSchema>>> {
-  const [replacement, old, publicOriginal] = await Promise.all([
+  const [replacement, old] = await Promise.all([
     db.query.itemSets.findFirst({
       where: { id: stored.replacementId },
       with: { items: { orderBy: { setPosition: "asc" } } },
     }),
-    db.query.itemSets.findFirst({
-      where: { id: stored.id },
-      with: { items: { orderBy: { setPosition: "asc" } } },
-    }),
-    db.$count(
-      tables.itemSets,
-      matching.itemSets({
-        AND: [
-          {
-            OR: [
-              { examBlueprintId: { isNull: true } },
-              { examBlueprint: { ownerId: { isNull: true }, visibility: "public" } },
-            ],
-          },
-          {
-            OR: [
-              { mediaAssetId: { isNull: true } },
-              { mediaAsset: { ownerId: { isNull: true }, visibility: "public" } },
-            ],
-          },
-          {
-            NOT: {
-              items: {
-                NOT: {
-                  AND: [
-                    {
-                      OR: [
-                        { sourceId: { isNull: true } },
-                        { source: { ownerId: { isNull: true }, visibility: "public" } },
-                      ],
-                    },
-                    {
-                      OR: [
-                        { mediaAssetId: { isNull: true } },
-                        { mediaAsset: { ownerId: { isNull: true }, visibility: "public" } },
-                      ],
-                    },
-                  ],
-                  skill: {
-                    mergedIntoId: { isNull: true },
-                    ownerId: { isNull: true },
-                    visibility: "public",
-                  },
-                },
-              },
-            },
-          },
-        ],
-        id: stored.id,
-      }),
-    ),
+    findWithMaterials(db, stored.id),
   ]);
 
-  if (!publicOriginal) {
+  if (!old || materialsProblem(old) || old.items.some((item) => item.skill.mergedIntoId)) {
     return refuse(PRIVATE_CONTENT);
   }
 
   if (
     !replacement ||
-    !old ||
     !isDeepStrictEqual(replacement.content, stored.after.content) ||
     !isDeepStrictEqual(old.content, stored.before.content) ||
     old.items.length !== stored.before.questions.length ||

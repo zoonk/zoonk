@@ -11,12 +11,10 @@ const LIST_COURSES_LIMIT = 20;
 
 type ListCoursesInput = {
   category?: CourseCategory;
-  cursor?: string;
   language: string;
   limit?: number;
+  offset?: number;
 };
-
-type ListCoursesPageInput = Omit<ListCoursesInput, "cursor"> & { offset?: number };
 
 type CourseListRow = Awaited<ReturnType<typeof findCourseCards>>[number];
 
@@ -71,13 +69,11 @@ async function findAudienceTwins({
 
 function findCourseCards({
   category,
-  cursor,
   language,
   offset,
   take,
 }: {
   category?: CourseCategory;
-  cursor?: string;
   language: string;
   offset?: number;
   take: number;
@@ -98,14 +94,7 @@ function findCourseCards({
     limit: take,
     orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     ...(offset !== undefined && { offset: Math.max(Math.trunc(offset), 0) }),
-    where: getListedCourseWhere({
-      language,
-      ...(category && { categories: { category } }),
-      ...(cursor && {
-        RAW: (row, { sql }) =>
-          sql`(${row.createdAt}, ${row.id}) < (SELECT last.created_at, last.id FROM courses AS last WHERE last.id = ${cursor}::uuid)`,
-      }),
-    }),
+    where: getListedCourseWhere({ language, ...(category && { categories: { category } }) }),
     with: {
       categories: MAIN_SUBJECT,
       listsCourses: { columns: { title: true } },
@@ -127,24 +116,11 @@ async function findCourses(page: Parameters<typeof findCourseCards>[0]) {
     }));
 }
 
-export async function listCourses(params: ListCoursesInput) {
-  "use cache";
-  cacheLife("catalog");
-  cacheTag(COURSE_LIST_CACHE_TAG);
-
-  const limit = clampQueryItems(params.limit ?? LIST_COURSES_LIMIT);
-
-  return findCourses({
-    category: params.category,
-    cursor: params.cursor,
-    language: params.language,
-    take: limit,
-  });
-}
+export type CourseWithOrg = Awaited<ReturnType<typeof findCourses>>[number];
 
 /** Returns at most 100 courses; hasMore indicates another page. */
 export async function listCoursesPage(
-  params: ListCoursesPageInput,
+  params: ListCoursesInput,
 ): Promise<{ courses: CourseWithOrg[]; hasMore: boolean }> {
   "use cache";
   cacheLife("catalog");
@@ -161,5 +137,3 @@ export async function listCoursesPage(
 
   return { courses: courses.slice(0, limit), hasMore: courses.length > limit };
 }
-
-export type CourseWithOrg = Awaited<ReturnType<typeof listCourses>>[number];

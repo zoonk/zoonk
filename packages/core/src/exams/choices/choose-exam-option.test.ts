@@ -285,110 +285,85 @@ describe("exam option choices", () => {
   });
 
   it.each([
-    {
-      case: "a pick on a started day",
-      pickFirst: false,
-      picks: [SPANISH],
-      started: true,
-      undo: false,
-    },
-    {
-      case: "a day opened after the pick, while its lessons are pending",
-      pickFirst: true,
-      picks: [SPANISH],
-      started: true,
-      undo: false,
-    },
+    { case: "a pick while its lessons are pending", picks: [SPANISH], undo: false },
     {
       case: "a second pick while the first one's are pending",
-      pickFirst: false,
       picks: [ENGLISH, SPANISH],
-      started: false,
       undo: false,
     },
-    {
-      case: "an undo while the pick's are pending",
-      pickFirst: false,
-      picks: [SPANISH],
-      started: true,
-      undo: true,
-    },
-  ])(
-    "brings the newly written lessons onto the current path: $case",
-    async ({ pickFirst, picks, undo }) => {
-      const [user, blueprint, course] = await Promise.all([
-        userFixture(),
-        choiceBlueprintFixture(),
-        courseFixture({ outlineStatus: "completed" }),
-      ]);
+    { case: "an undo while the pick's are pending", picks: [SPANISH], undo: true },
+  ])("brings the newly written lessons onto the current path: $case", async ({ picks, undo }) => {
+    const [user, blueprint, course] = await Promise.all([
+      userFixture(),
+      choiceBlueprintFixture(),
+      courseFixture({ outlineStatus: "completed" }),
+    ]);
 
-      const library = await planLibraryFixture({
-        skills: [
-          { area: LANGUAGES, lessons: 2 },
-          { area: MATH, lessons: 0, size: 4 },
-          { area: ENGLISH, lessons: 2 },
-          { area: SPANISH, lessons: 2 },
-          { area: MATH, lessons: 12 },
-        ],
-      });
+    const library = await planLibraryFixture({
+      skills: [
+        { area: LANGUAGES, lessons: 2 },
+        { area: MATH, lessons: 0, size: 4 },
+        { area: ENGLISH, lessons: 2 },
+        { area: SPANISH, lessons: 2 },
+        { area: MATH, lessons: 12 },
+      ],
+    });
 
-      const { goal } = await unplannedGoalFixture({
-        examBlueprintId: blueprint.id,
-        kind: "exam",
-        language: blueprint.language,
-        primaryCourseId: course.id,
-        settings: { startDate: TODAY },
-        userId: user.id,
-      });
+    const { goal } = await unplannedGoalFixture({
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      language: blueprint.language,
+      primaryCourseId: course.id,
+      settings: { startDate: TODAY },
+      userId: user.id,
+    });
 
-      await createGoalPath({ goalId: goal.id, graph: library.graph });
-      mockSession(user.id);
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
+    mockSession(user.id);
 
-      const pickAll = async (): Promise<string> => {
-        let changeId = "";
+    const pickAll = async (): Promise<string> => {
+      let changeId = "";
 
-        for (const subject of picks) {
-          // oxlint-disable-next-line no-await-in-loop -- The second pick comes while the first one's lessons are pending.
-          const result = await choosePathExamOption({
-            goalId: goal.id,
-            input: { ...spanish, subjects: [subject] },
-          });
-
-          changeId = result.status === "applied" ? (result.change?.id ?? "") : "";
-        }
-
-        return changeId;
-      };
-
-      const pickedFirst = pickFirst ? await pickAll() : "";
-      const changeId = pickFirst ? pickedFirst : await pickAll();
-
-      if (undo) {
-        await decidePathChange({
-          changeId,
-          decision: { status: "undone", timeZone: TIME_ZONE },
+      for (const subject of picks) {
+        // oxlint-disable-next-line no-await-in-loop -- The second pick comes while the first one's lessons are pending.
+        const result = await choosePathExamOption({
           goalId: goal.id,
+          input: { ...spanish, subjects: [subject] },
         });
+
+        changeId = result.status === "applied" ? (result.change?.id ?? "") : "";
       }
 
-      const written = await writeStandInLessons(library);
+      return changeId;
+    };
 
-      await replanWaitingGoal(goal.id);
+    const changeId = await pickAll();
 
-      const current = foundRow(
-        await db.query.plans.findFirst({
-          where: { goalId: goal.id },
-          with: { items: { orderBy: { position: "asc" }, where: { status: "todo" } } },
-        }),
-      );
+    if (undo) {
+      await decidePathChange({
+        changeId,
+        decision: { status: "undone", timeZone: TIME_ZONE },
+        goalId: goal.id,
+      });
+    }
 
-      expect(current.items.map((item) => item.lessonId)).toStrictEqual(
-        expect.arrayContaining(written),
-      );
+    const written = await writeStandInLessons(library);
 
-      expect(current.inputsKey).toMatch(/^stages:/u);
-    },
-  );
+    await replanWaitingGoal(goal.id);
+
+    const current = foundRow(
+      await db.query.plans.findFirst({
+        where: { goalId: goal.id },
+        with: { items: { orderBy: { position: "asc" }, where: { status: "todo" } } },
+      }),
+    );
+
+    expect(current.items.map((item) => item.lessonId)).toStrictEqual(
+      expect.arrayContaining(written),
+    );
+
+    expect(current.inputsKey).toMatch(/^stages:/u);
+  });
 
   it("changes one choice of an exam with several and keeps the others", async () => {
     const user = await userFixture();

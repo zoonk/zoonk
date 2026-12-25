@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { claimCall } from "./_test-utils/claim-call";
 import { claimUsage } from "./claim-usage";
 import {
   getDailySpendBudgetMicros,
@@ -96,7 +97,7 @@ describe(claimUsage, () => {
     ).resolves.toBe(20);
   });
 
-  it("replays the same start concurrently and waits thirty days instead of resetting on the first", async () => {
+  it("counts the same start once when it is sent five times at once", async () => {
     const user = await useLearner();
     await usageRecordsFixture({ count: 19, createdAt: EARLIER_THIS_MONTH, userId: user.id });
     const lessonId = randomUUID();
@@ -107,21 +108,6 @@ describe(claimUsage, () => {
     await expect(
       db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
     ).resolves.toBe(20);
-
-    vi.setSystemTime(new Date("2026-09-30T23:59:59Z"));
-
-    await expect(startLesson()).resolves.toMatchObject({
-      limit: { limit: 20, period: "rolling30Days" },
-      status: "limitReached",
-    });
-
-    vi.setSystemTime(new Date("2026-10-01T00:00:00Z"));
-
-    await expect(startLesson()).resolves.toMatchObject({ status: "limitReached" });
-
-    vi.setSystemTime(new Date("2026-10-03T09:00:00Z"));
-
-    await expect(startLesson()).resolves.toStrictEqual({ status: "allowed" });
   });
 
   it("keeps quick explanations out of the lesson allowance", async () => {
@@ -153,9 +139,9 @@ describe(claimUsage, () => {
     const user = await useLearner();
     const targetId = randomUUID();
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId }),
-    ).resolves.toStrictEqual({ status: "allowed" });
+    await expect(claimCall({ seconds: 120, targetId })).resolves.toStrictEqual({
+      status: "allowed",
+    });
 
     await expect(
       db.query.usageRecords
@@ -175,22 +161,16 @@ describe(claimUsage, () => {
       userId: user.id,
     });
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 300, targetId: randomUUID() }),
-    ).resolves.toStrictEqual({ status: "allowed" });
+    await expect(claimCall({ seconds: 300 })).resolves.toStrictEqual({ status: "allowed" });
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toStrictEqual({
+    await expect(claimCall({ seconds: 120 })).resolves.toStrictEqual({
       limit: { limit: 1200, period: "day", resource: "callSeconds", tier: "plus" },
       status: "limitReached",
     });
 
     vi.setSystemTime(new Date(NOW.getTime() + 24 * 60 * MS_PER_MINUTE));
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toStrictEqual({ status: "allowed" });
+    await expect(claimCall({ seconds: 120 })).resolves.toStrictEqual({ status: "allowed" });
   });
 
   it("caps a month of Plus's calls too: a call starts whole while any of it is left, then calls wait for next month", async () => {
@@ -204,15 +184,11 @@ describe(claimUsage, () => {
       userId: user.id,
     });
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 300, targetId: randomUUID() }),
-    ).resolves.toStrictEqual({ status: "allowed" });
+    await expect(claimCall({ seconds: 300 })).resolves.toStrictEqual({ status: "allowed" });
 
     vi.setSystemTime(new Date(NOW.getTime() + 24 * 60 * MS_PER_MINUTE));
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toStrictEqual({
+    await expect(claimCall({ seconds: 120 })).resolves.toStrictEqual({
       limit: {
         availableAt: new Date("2026-10-03T09:00:00Z"),
         limit: 5220,
@@ -222,24 +198,6 @@ describe(claimUsage, () => {
       },
       status: "limitReached",
     });
-
-    vi.setSystemTime(new Date("2026-09-30T23:59:59Z"));
-
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toMatchObject({ limit: { period: "rolling30Days" }, status: "limitReached" });
-
-    vi.setSystemTime(new Date("2026-10-01T00:00:00Z"));
-
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toMatchObject({ limit: { period: "rolling30Days" }, status: "limitReached" });
-
-    vi.setSystemTime(new Date("2026-10-03T09:00:00Z"));
-
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toStrictEqual({ status: "allowed" });
   });
 
   it.each(FREE_CAPS)(

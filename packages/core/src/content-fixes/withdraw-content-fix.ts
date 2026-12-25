@@ -1,9 +1,8 @@
 import "server-only";
 import { STAFF_PROPOSE_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { type ContentFixStatus, type Filter, db } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
 import { getStaffActor } from "../staff/get-staff-actor";
-import { StaffInputError, parseStaffInput } from "../staff/input";
+import { readStaffInput } from "../staff/input";
 import { closeProposed } from "./_utils/close-proposed";
 import { logContentFix } from "./_utils/content-fix-view";
 import { STAFF_SCOPE, ofScope } from "./_utils/fix-scope";
@@ -117,20 +116,6 @@ function withdrawOutcome(result: Withdrawal): string {
   return result.withdrawn > 0 ? "withdrawn" : "unchanged";
 }
 
-async function readTarget(input: unknown): Promise<Target | { message: string }> {
-  const { data, error } = await safeAsync(() => parseStaffInput(contentFixWithdrawalSchema, input));
-
-  if (error instanceof StaffInputError) {
-    return { message: error.message };
-  }
-
-  if (error || !data) {
-    throw error;
-  }
-
-  return data;
-}
-
 /**
  * Takes back a proposal nobody approved yet, from the CLI login of the staff person who proposed
  * it: one fix, or every fix of a batch still waiting for review. Nothing changes in the content.
@@ -150,7 +135,7 @@ export async function withdrawContentFixes(input: unknown): Promise<WithdrawResu
     return { status: actor.status };
   }
 
-  const target = await readTarget(input);
+  const target = await readStaffInput(contentFixWithdrawalSchema, input);
 
   const result: Withdrawal =
     "message" in target

@@ -1,7 +1,7 @@
 import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
-import { PRIVATE_CONTENT } from "../_utils/resolved-change";
+import { privateProblem } from "../_utils/fix-scope";
 import { idSchema } from "./fix-handler";
 import { sharedRowHandler } from "./shared-row";
 import { sourcePageSchema } from "./source-page";
@@ -11,7 +11,7 @@ const sourceFields = { publisher: text.nullable(), title: text, url: webUrlSchem
 
 export const sourceSet = sharedRowHandler({
   fields: sourceFields,
-  load: async (db, id) => {
+  load: async (db, id, scope) => {
     const row = await db.query.sources.findFirst({
       columns: { ownerId: true, publisher: true, title: true, url: true, visibility: true },
       where: { id },
@@ -19,7 +19,7 @@ export const sourceSet = sharedRowHandler({
 
     return (
       row && {
-        problem: row.ownerId || row.visibility !== "public" ? PRIVATE_CONTENT : undefined,
+        problem: privateProblem(scope, row),
         row: { publisher: row.publisher, title: row.title, url: row.url },
         unit: { id, kind: "source" },
       }
@@ -40,7 +40,7 @@ export const sourceSet = sharedRowHandler({
 
 export const sourceNoticeSet = sharedRowHandler({
   fields: { fields: z.array(text), message: text },
-  load: async (db, id) => {
+  load: async (db, id, scope) => {
     const row = await db.query.sourceChangeNotices.findFirst({
       where: { id },
       with: {
@@ -51,13 +51,7 @@ export const sourceNoticeSet = sharedRowHandler({
 
     return (
       row && {
-        problem:
-          row.source.ownerId ||
-          row.source.visibility !== "public" ||
-          row.examBlueprint?.ownerId ||
-          (row.examBlueprint && row.examBlueprint.visibility !== "public")
-            ? PRIVATE_CONTENT
-            : undefined,
+        problem: privateProblem(scope, row.source, row.examBlueprint),
         row: { fields: row.fields, message: row.message },
         unit: { id: row.sourceId, kind: "source" },
       }
@@ -83,7 +77,7 @@ export const sourceNoticeSet = sharedRowHandler({
 
 export const stepCitationSet = sharedRowHandler({
   fields: { sourcePage: sourcePageSchema },
-  load: async (db, id) => {
+  load: async (db, id, scope) => {
     const row = await db.query.steps.findFirst({
       where: { id },
       with: {
@@ -95,12 +89,7 @@ export const stepCitationSet = sharedRowHandler({
     return (
       row && {
         problem:
-          (row.lesson.ownerId ||
-          row.lesson.visibility !== "public" ||
-          row.source?.ownerId ||
-          (row.source && row.source.visibility !== "public")
-            ? PRIVATE_CONTENT
-            : undefined) ||
+          privateProblem(scope, row.lesson, row.source) ||
           (row.retiredAt || row.staged || !row.sourceId
             ? "A current screen with a source is required."
             : undefined),
@@ -144,7 +133,7 @@ async function publicCitations(db: TransactionClient, ids: string[]) {
 
 export const lessonSourcesSet = sharedRowHandler({
   fields: { citations: lessonCitations },
-  load: async (db, id) => {
+  load: async (db, id, scope) => {
     const row = await db.query.lessons.findFirst({
       where: { id },
       with: {
@@ -157,7 +146,7 @@ export const lessonSourcesSet = sharedRowHandler({
 
     return (
       row && {
-        problem: row.ownerId || row.visibility !== "public" ? PRIVATE_CONTENT : undefined,
+        problem: privateProblem(scope, row),
         row: { citations: row.sources },
         unit: { id, kind: "lesson" },
       }
@@ -186,7 +175,7 @@ export const lessonSourcesSet = sharedRowHandler({
 
 export const stepSourcesSet = sharedRowHandler({
   fields: { citations: stepCitations },
-  load: async (db, id) => {
+  load: async (db, id, scope) => {
     const row = await db.query.steps.findFirst({
       where: { id },
       with: {
@@ -198,9 +187,7 @@ export const stepSourcesSet = sharedRowHandler({
     return (
       row && {
         problem:
-          (row.lesson.ownerId || row.lesson.visibility !== "public"
-            ? PRIVATE_CONTENT
-            : undefined) ||
+          privateProblem(scope, row.lesson) ||
           (row.retiredAt || row.staged ? "Only current screens can be fixed." : undefined),
         row: { citations: row.sources },
         unit: { id: row.lessonId, kind: "lesson" },

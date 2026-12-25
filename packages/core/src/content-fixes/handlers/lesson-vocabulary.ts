@@ -187,31 +187,17 @@ async function resolveLessonRow<Model extends LessonRowModel>(
   };
 }
 
-function writeData(fields: readonly FieldChange[]) {
-  return z
-    .object({
-      distractors: z.array(z.string()).optional(),
-      explanation: z.string().optional(),
-      note: z.string().nullable().optional(),
-      pronunciation: z.string().nullable().optional(),
-      pronunciationTip: z.string().nullable().optional(),
-      translation: z.string().optional(),
-      translationDistractors: z.array(z.string()).optional(),
-    })
-    .parse(Object.fromEntries(fields.map((field) => [field.field, field.after])));
-}
-
 async function applyLessonRow(
   tx: TransactionClient,
   { fields, id, lessonId, model }: LessonRowStored<LessonRowModel>,
 ): Promise<void> {
-  const data = writeData(fields);
+  const values = Object.fromEntries(fields.map((field) => [field.field, field.after]));
 
   if (model === "LessonWord") {
     foundRow(
       await tx
         .update(tables.lessonWords)
-        .set(data)
+        .set(z.object(FIELDS.LessonWord).partial().parse(values))
         .where(matching.lessonWords({ lessonId, wordId: id }))
         .returning({ lessonId: tables.lessonWords.lessonId }),
     );
@@ -222,7 +208,7 @@ async function applyLessonRow(
   foundRow(
     await tx
       .update(tables.lessonSentences)
-      .set(data)
+      .set(z.object(FIELDS.LessonSentence).partial().parse(values))
       .where(matching.lessonSentences({ lessonId, sentenceId: id }))
       .returning({ lessonId: tables.lessonSentences.lessonId }),
   );

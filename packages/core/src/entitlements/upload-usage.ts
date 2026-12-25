@@ -88,11 +88,8 @@ async function admitUpload({
       where: { kind: "upload", targetId, userId },
     });
 
-    // A token signed by the preceding release already counted under the file's path.
-    const legacy = held && !held.expiresAt && !expiresAt && !held.countedAt && !held.releasedAt;
-
-    if (legacy || (held?.expiresAt && held.expiresAt > now && !held.releasedAt)) {
-      if (expiresAt && held.expiresAt) {
+    if (held?.expiresAt && held.expiresAt > now && !held.releasedAt) {
+      if (expiresAt) {
         foundRow(
           await transaction
             .update(tables.usageRecords)

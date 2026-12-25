@@ -1,13 +1,8 @@
 import { isExampleQuote, isUnderlineQuote } from "@zoonk/ai/tasks/lesson-marks/mark-quotes";
 import { z } from "zod";
 import { type SavedLessonMapIdea, readSavedLessonMap } from "../../../library/lessons/lesson-map";
-import {
-  type SavedStepMarks,
-  canShowIcon,
-  readSavedStepMarks,
-} from "../../../library/marks/step-marks";
-import { safeParseStepContent } from "../../../library/steps/contract/step-contract";
-import { toMarksNeedScreen } from "../../_utils/screen-marks";
+import { type SavedStepMarks, readSavedStepMarks } from "../../../library/marks/step-marks";
+import { fittingQuotes, toMarksNeedScreen } from "../../_utils/screen-marks";
 import { type Screen, type ScreenList } from "./schema";
 import { type ScreenLesson } from "./snapshot";
 
@@ -84,34 +79,15 @@ function fitEditedMarks(screen: Screen, marks: SavedStepMarks | null) {
     return null;
   }
 
-  const explanation =
-    screen.kind === "explanation" && safeParseStepContent("explanation", screen.content);
-
-  const example =
-    screen.kind === "workedExample" && safeParseStepContent("workedExample", screen.content);
-
-  const text =
-    (explanation && explanation.success ? explanation.data.text : null) ??
-    (example && example.success ? example.data.problem : null);
-
-  const iconVisible =
-    explanation &&
-    explanation.success &&
-    canShowIcon({ content: explanation.data, kind: "explanation" });
+  const target = toMarksNeedScreen(screen);
 
   return {
     ...marks,
-    example:
-      marks.example && text && isExampleQuote({ quote: marks.example, text })
-        ? marks.example
-        : null,
-    underline:
-      marks.underline && text && isUnderlineQuote({ quote: marks.underline, text })
-        ? marks.underline
-        : null,
-    ...(!iconVisible && { iconId: null, iconNeed: null, iconPending: false }),
+    ...(target ? fittingQuotes(marks, target.text) : { example: null, underline: null }),
+    ...((!target || target.hasVisual) && { iconId: null, iconNeed: null, iconPending: false }),
   };
 }
+
 /** The sentences the proposer picked, when the screen says them. */
 function readHighlight({
   highlight,

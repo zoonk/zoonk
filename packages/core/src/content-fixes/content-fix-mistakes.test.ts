@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
+import { asStoredJson } from "../_utils/stored-json";
 import { gradeChoiceAnswer, parseChoiceItem } from "../learner/_utils/choice-items";
 import { checkLessonStep } from "../lesson-player/check-lesson-step";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
@@ -66,6 +67,42 @@ async function missedCheck() {
 
   const mistake = foundRow(await db.query.mistakes.findFirst({ where: { userId: user.id } }));
   return { check, lesson, mistake, reading, user };
+}
+
+async function missedItem({
+  answer,
+  content,
+  saveReplay = true,
+}: {
+  answer: Parameters<typeof gradeChoiceAnswer>[0]["answer"];
+  content: ReturnType<typeof choiceItemContent>;
+  saveReplay?: boolean;
+}) {
+  const skill = await skillFixture();
+
+  const [item, user] = await Promise.all([
+    itemFixture({ content, skillId: skill.id }),
+    userFixture(),
+  ]);
+
+  const parsed = parseChoiceItem(item);
+
+  if (!parsed) {
+    throw new Error("Expected a choice item");
+  }
+
+  const { replay, ...legacy } = gradeChoiceAnswer({ answer, item: parsed }).snapshot;
+
+  const mistake = await mistakeFixture({
+    itemId: item.id,
+    skillId: skill.id,
+    snapshot: z
+      .record(z.string(), z.json())
+      .parse(asStoredJson(saveReplay ? { ...legacy, replay } : legacy)),
+    userId: user.id,
+  });
+
+  return { item, mistake };
 }
 
 describe("an open mistake after staff correct its question", () => {
@@ -183,29 +220,7 @@ describe("an open mistake after staff correct its question", () => {
       throw new Error("Expected two options");
     }
 
-    const skill = await skillFixture();
-
-    const [item, user] = await Promise.all([
-      itemFixture({ content: choice, skillId: skill.id }),
-      userFixture(),
-    ]);
-
-    const parsed = parseChoiceItem(item);
-
-    if (!parsed) {
-      throw new Error("Expected a choice item");
-    }
-
-    const { snapshot } = gradeChoiceAnswer({ answer: { selectedIndex: 1 }, item: parsed });
-    const serialized = JSON.stringify(snapshot);
-    const recorded: unknown = JSON.parse(serialized);
-
-    const mistake = await mistakeFixture({
-      itemId: item.id,
-      skillId: skill.id,
-      snapshot: z.record(z.string(), z.json()).parse(recorded),
-      userId: user.id,
-    });
+    const { item, mistake } = await missedItem({ answer: { selectedIndex: 1 }, content: choice });
 
     const reworded = {
       ...choice,
@@ -242,32 +257,11 @@ describe("an open mistake after staff correct its question", () => {
     }
 
     const choice = { ...base, options: [right, { ...wrong, text: "Stop; then retry" }, ...others] };
-    const skill = await skillFixture();
 
-    const [item, user] = await Promise.all([
-      itemFixture({ content: choice, skillId: skill.id }),
-      userFixture(),
-    ]);
-
-    const parsed = parseChoiceItem(item);
-
-    if (!parsed) {
-      throw new Error("Expected a choice item");
-    }
-
-    const { replay: _replay, ...legacy } = gradeChoiceAnswer({
+    const { item, mistake } = await missedItem({
       answer: { selectedIndex: 1 },
-      item: parsed,
-    }).snapshot;
-
-    const serialized = JSON.stringify(legacy);
-    const recorded: unknown = JSON.parse(serialized);
-
-    const mistake = await mistakeFixture({
-      itemId: item.id,
-      skillId: skill.id,
-      snapshot: z.record(z.string(), z.json()).parse(recorded),
-      userId: user.id,
+      content: choice,
+      saveReplay: false,
     });
 
     const reworded = { ...choice, question: "Which step comes first here?" };
@@ -304,28 +298,9 @@ describe("an open mistake after staff correct its question", () => {
       select: 2,
     };
 
-    const skill = await skillFixture();
-
-    const [item, user] = await Promise.all([
-      itemFixture({ content: choice, skillId: skill.id }),
-      userFixture(),
-    ]);
-
-    const parsed = parseChoiceItem(item);
-
-    if (!parsed) {
-      throw new Error("Expected a choice item");
-    }
-
-    const { snapshot } = gradeChoiceAnswer({ answer: { selectedIndexes: [0, 2] }, item: parsed });
-    const serialized = JSON.stringify(snapshot);
-    const recorded: unknown = JSON.parse(serialized);
-
-    const mistake = await mistakeFixture({
-      itemId: item.id,
-      skillId: skill.id,
-      snapshot: z.record(z.string(), z.json()).parse(recorded),
-      userId: user.id,
+    const { item, mistake } = await missedItem({
+      answer: { selectedIndexes: [0, 2] },
+      content: choice,
     });
 
     const reworded = { ...choice, question: "Which steps come first here?" };

@@ -138,5 +138,5 @@ export async function loadProduce({
   const picked =
     taskKey === undefined ? ordered[0] : ordered.find((task) => task.taskKey === taskKey);
 
-  return picked ? { ...picked, placement: false } : null;
+  return picked ?? null;
 }

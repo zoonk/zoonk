@@ -25,12 +25,14 @@ import {
 import { companyAnswersSchema } from "./lesson-screens/schema";
 import { readQuestionAnswers } from "./question-answers";
 
-type ExplanationStored = {
-  fields: FieldChange[];
-  id: string;
-  model: "AnswerExplanation";
-  op: "set";
-};
+const explanationStored = z.object({
+  fields: z.array(fieldChangeSchema).min(1),
+  id: idSchema,
+  model: z.literal("AnswerExplanation"),
+  op: z.literal("set"),
+});
+
+type ExplanationStored = z.infer<typeof explanationStored>;
 
 async function resolveExplanation(
   db: TransactionClient,
@@ -205,12 +207,7 @@ export const explanationSet = defineFixHandler({
   },
   resolve: resolveExplanation,
   revert: (db, stored, _context, scope) => resolveExplanation(db, toRevertedSet(stored), scope),
-  stored: z.object({
-    fields: z.array(fieldChangeSchema).min(1),
-    id: idSchema,
-    model: z.literal("AnswerExplanation"),
-    op: z.literal("set"),
-  }),
+  stored: explanationStored,
   table: "answer_explanations",
   targets: (stored) => fieldTargets(stored),
   toProposed: (stored) => toSetProposal(stored),

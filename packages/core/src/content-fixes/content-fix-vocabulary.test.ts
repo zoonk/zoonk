@@ -28,6 +28,14 @@ import { proposeContentFix } from "./propose-content-fix";
 import { retryContentFixMedia } from "./retry-content-fix-media";
 import { updateLessonsShowing } from "./update-lessons-showing";
 
+const OLD_CLIP = {
+  audioGeneratedAt: new Date("2026-01-01T00:00:00.000Z"),
+  audioModel: "old-voice",
+  audioPromptVersion: "v1",
+  audioRunId: "old-run",
+  audioUrl: "https://blob.test/original.mp3",
+};
+
 const SERBIAN_LETTERS = "абвгдђежзијклљмнњопрстћуфхцчџш";
 
 function randomCyrillic(): string {
@@ -320,15 +328,7 @@ describe("word and sentence fixes", () => {
   it("puts the original clip back when a re-recording is reverted", async () => {
     const { word } = await languageLessonFixture();
 
-    const original = {
-      audioGeneratedAt: new Date("2026-01-01T00:00:00.000Z"),
-      audioModel: "old-voice",
-      audioPromptVersion: "v1",
-      audioRunId: "old-run",
-      audioUrl: "https://blob.test/original-rent.mp3",
-    };
-
-    await db.update(tables.words).set(original).where(eq(tables.words.id, word.id));
+    await db.update(tables.words).set(OLD_CLIP).where(eq(tables.words.id, word.id));
 
     const { fix } = await proposeVoiceAndApprove({
       changes: [{ id: word.id, model: "Word", revoice: true }],
@@ -351,7 +351,7 @@ describe("word and sentence fixes", () => {
 
     await expect(
       db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
-    ).resolves.toMatchObject(original);
+    ).resolves.toMatchObject(OLD_CLIP);
   });
 
   it("goes stale when the clip changed after a re-recording was proposed", async () => {
@@ -385,15 +385,7 @@ describe("word and sentence fixes", () => {
   it("puts the original text and its clip back when a text fix is reverted", async () => {
     const { word } = await languageLessonFixture({ wordText: uniqueWordText() });
 
-    const original = {
-      audioGeneratedAt: new Date("2026-01-01T00:00:00.000Z"),
-      audioModel: "old-voice",
-      audioPromptVersion: "v1",
-      audioRunId: "old-run",
-      audioUrl: "https://blob.test/original-rent.mp3",
-    };
-
-    await db.update(tables.words).set(original).where(eq(tables.words.id, word.id));
+    await db.update(tables.words).set(OLD_CLIP).where(eq(tables.words.id, word.id));
 
     const { fix } = await proposeVoiceAndApprove({
       changes: [{ id: word.id, model: "Word", set: { word: "rental" } }],
@@ -417,7 +409,7 @@ describe("word and sentence fixes", () => {
 
     await expect(
       db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
-    ).resolves.toMatchObject({ ...original, word: word.word });
+    ).resolves.toMatchObject({ ...OLD_CLIP, word: word.word });
   });
 
   it("goes stale when the clip changed after a text fix was proposed", async () => {
@@ -449,16 +441,8 @@ describe("word and sentence fixes", () => {
   });
 
   it("keeps a sentence's clip when its new text says what the clip says, and its revert keeps it too", async () => {
-    const clip = {
-      audioGeneratedAt: new Date("2026-01-01T00:00:00.000Z"),
-      audioModel: "old-voice",
-      audioPromptVersion: "v1",
-      audioRunId: "old-run",
-      audioUrl: "https://blob.test/rent-12.mp3",
-    };
-
     const { sentence } = await languageLessonFixture({ sentenceText: "The rent is 12 dollars" });
-    await db.update(tables.sentences).set(clip).where(eq(tables.sentences.id, sentence.id));
+    await db.update(tables.sentences).set(OLD_CLIP).where(eq(tables.sentences.id, sentence.id));
 
     await signInProposer();
 
@@ -485,7 +469,7 @@ describe("word and sentence fixes", () => {
 
     await expect(
       db.query.sentences.findFirst({ where: { id: sentence.id } }).then(foundRow),
-    ).resolves.toMatchObject({ ...clip, sentence: "The rent is twelve dollars" });
+    ).resolves.toMatchObject({ ...OLD_CLIP, sentence: "The rent is twelve dollars" });
 
     await signInProposer();
     const revert = proposedFix(await revertFix({ fixId: fix.id, reason: "Put it back." }));
@@ -500,7 +484,7 @@ describe("word and sentence fixes", () => {
 
     await expect(
       db.query.sentences.findFirst({ where: { id: sentence.id } }).then(foundRow),
-    ).resolves.toMatchObject({ ...clip, sentence: "The rent is 12 dollars" });
+    ).resolves.toMatchObject({ ...OLD_CLIP, sentence: "The rent is 12 dollars" });
   });
 
   it("refuses to keep a clip a sentence doesn't have, or one whose text stays", async () => {

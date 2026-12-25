@@ -151,22 +151,18 @@ const blockPayloadSchema = z.object({
     .nullable()
     .default(null),
   mistakeIds: z.array(z.string()).default([]),
-  mockPreparationReview: z.literal(true).optional(),
   /** Wrong answers cancel right ones and blanks are allowed; swipe capsules score net separately. */
   netScored: z.boolean().default(false),
   /** Counts only the answers it recorded, as a fight does: it may ask again what its session already answered. */
   ownsAnswers: z.literal(true).optional(),
   planItemId: z.string().nullable().default(null),
   planItemKey: z.string().nullable().default(null),
-  /** Retain the subject when re-planning removes the original plan item. */
-  planSkillId: z.string().nullable().default(null),
   /** An instrument course's practice, Review or stage end: one set in place of questions. Its attempts hold what was played. */
   play: playFieldsSchema.optional(),
   /** Content's "Review" of the goal's fading and due skills, so a second tap finds it. */
   refresh: z.boolean().default(false),
   /** A short lesson before a boss rematch, on the skills the lost duel missed. */
   reinforcement: z.boolean().default(false),
-  replacedOnlyLesson: z.literal(true).optional(),
   returning: returningLessonSchema.nullable().default(null),
   sayIt: sayItSchema.optional(),
   separatesMatches: z.literal(true).optional(),
@@ -174,7 +170,6 @@ const blockPayloadSchema = z.object({
   /** Lays out its questions' options in an order of its own. Unset on blocks made before that, whose answers point into the stored order. */
   shufflesOptions: z.literal(true).optional(),
   skillIds: z.array(z.string()).default([]),
-  skipRevision: uuidSchema().optional(),
   skippedAt: z.iso.datetime().optional(),
   sortsOptions: z.literal(true).optional(),
   story: orNone(completionStorySchema),
@@ -186,8 +181,6 @@ const blockPayloadSchema = z.object({
   topics: z.array(z.string()).default([]),
   /** Mistakes a run served today that couldn't be checked (no model grade left): served, never answered. */
   uncheckedMistakeIds: z.array(z.string()).default([]),
-  /** Nothing is due; use weak studied topics rather than leaving the day empty. */
-  weakest: z.boolean().default(false),
   wordBoard: z
     .object({
       id: uuidSchema(),
@@ -212,7 +205,6 @@ const blockPayloadSchema = z.object({
     .optional(),
   writing: writingBlockSchema.optional(),
   writingPacing: writingPacingSchema.shape.source.optional(),
-  writingPlacement: z.boolean().optional(),
 });
 
 export type BlockPayload = z.infer<typeof blockPayloadSchema>;

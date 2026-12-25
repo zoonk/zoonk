@@ -22,14 +22,16 @@ export const setFieldsSchema = z
 /** One thing a stored change writes, such as a row's field, its retirement or its picture. */
 export type FixTarget = { id: string; model: string; part: string };
 
-export type PlanRoots = {
-  courseIds?: string[];
-  skillIds?: string[];
-  blueprintIds?: string[];
-  chapterIds?: string[];
-  itemIds?: string[];
-  lessonIds?: string[];
-};
+export const planRootsSchema = z.object({
+  blueprintIds: z.array(idSchema).optional(),
+  chapterIds: z.array(idSchema).optional(),
+  courseIds: z.array(idSchema).optional(),
+  itemIds: z.array(idSchema).optional(),
+  lessonIds: z.array(idSchema).optional(),
+  skillIds: z.array(idSchema).optional(),
+});
+
+export type PlanRoots = z.infer<typeof planRootsSchema>;
 
 export type FixContext = {
   /** Who approved it, whom the work it leads to is owed to. Absent while an undo is prepared. */

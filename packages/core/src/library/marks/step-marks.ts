@@ -66,7 +66,7 @@ function showsTableOrCode(text: string): boolean {
 }
 
 /** Icons add to a screen's visuals and never compete with one, a table or code in its text included. */
-export function canShowIcon(screen: MarkedScreen): boolean {
+function canShowIcon(screen: MarkedScreen): boolean {
   return (
     screen.kind === "explanation" &&
     !screen.content.image &&

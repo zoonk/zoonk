@@ -12,7 +12,7 @@ import { mockUploadedFile } from "../../_test-utils/blob-uploads";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { getAllowance } from "../../entitlements/get-allowance";
-import { createSourceUploadToken, getUploadClaimId } from "./create-upload-token";
+import { createSourceUploadToken } from "./create-upload-token";
 import { answerGoalUploadRequest, recordGoalResearchOutcome } from "./goal-upload-request";
 import { loadSourceDocuments } from "./load-source-documents";
 import { hashDocument } from "./parse-document";
@@ -24,6 +24,11 @@ import { refreshWebSource } from "./web-sources";
 const PRIVATE_STORE = { storeId: "store_test" };
 
 const NOTICE_TEXT = "ENEM 2026: 180 questoes objetivas e uma redacao.";
+
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADElEQVQImWP4//8/AAX+Av5Y8msOAAAAAElFTkSuQmCC",
+  "base64",
+);
 
 async function uploadAllowance() {
   const allowance = await getAllowance();
@@ -53,6 +58,20 @@ function shareNotice(sourceId: string) {
     sourceId,
     title: "Edital",
     url: "https://www.example.com/edital.txt",
+  });
+}
+
+function holdUntilBothRead() {
+  const bothReading = Promise.withResolvers<null>();
+  const readBlob = vi.mocked(get).getMockImplementation();
+
+  vi.mocked(get).mockImplementation(async (...args) => {
+    if (vi.mocked(get).mock.calls.length === 2) {
+      bothReading.resolve(null);
+    }
+
+    await bothReading.promise;
+    return readBlob?.(...args) ?? null;
   });
 }
 
@@ -227,16 +246,11 @@ describe(registerSourceUpload, () => {
     const user = await userFixture();
     mockSession(user.id);
 
-    const bytes = Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADElEQVQImWP4//8/AAX+Av5Y8msOAAAAAElFTkSuQmCC",
-      "base64",
-    );
-
     const pathname = `sources/${user.id}/${randomUUID()}-notes.png`;
-    const contentHash = hashDocument({ bytes, text: null });
+    const contentHash = hashDocument({ bytes: PNG, text: null });
 
     const source = await sourceFixture({
-      blobUrl: mockUploadedFile({ bytes, contentType: "image/png", pathname }),
+      blobUrl: mockUploadedFile({ bytes: PNG, contentType: "image/png", pathname }),
       contentHash,
       identityKey: `private:${user.id}:upload:${contentHash}`,
       kind: "upload",
@@ -267,12 +281,7 @@ describe(registerSourceUpload, () => {
     const user = await userFixture();
     mockSession(user.id);
 
-    const bytes = Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADElEQVQImWP4//8/AAX+Av5Y8msOAAAAAElFTkSuQmCC",
-      "base64",
-    );
-
-    const contentHash = hashDocument({ bytes, text: null });
+    const contentHash = hashDocument({ bytes: PNG, text: null });
 
     const source = await sourceFixture({
       blobUrl: `https://store.private.blob.vercel-storage.com/sources/${user.id}/old-notes.png`,
@@ -286,18 +295,8 @@ describe(registerSourceUpload, () => {
     });
 
     const pathname = `sources/${user.id}/${randomUUID()}-notes.png`;
-    const newUrl = mockUploadedFile({ bytes, contentType: "image/png", pathname });
-    const bothReading = Promise.withResolvers<null>();
-    const readBlob = vi.mocked(get).getMockImplementation();
-
-    vi.mocked(get).mockImplementation(async (...args) => {
-      if (vi.mocked(get).mock.calls.length === 2) {
-        bothReading.resolve(null);
-      }
-
-      await bothReading.promise;
-      return readBlob?.(...args) ?? null;
-    });
+    const newUrl = mockUploadedFile({ bytes: PNG, contentType: "image/png", pathname });
+    holdUntilBothRead();
 
     await Promise.all([
       registerSourceUpload({ kind: "file", language: "en", pathname }),
@@ -595,17 +594,7 @@ describe(registerSourceUpload, () => {
     mockSession(user.id);
     const { pathname } = uploadNotice({ text: uniqueText(), userId: user.id });
     await createSourceUploadToken({ pathname });
-    const bothReading = Promise.withResolvers<null>();
-    const readBlob = vi.mocked(get).getMockImplementation();
-
-    vi.mocked(get).mockImplementation(async (...args) => {
-      if (vi.mocked(get).mock.calls.length === 2) {
-        bothReading.resolve(null);
-      }
-
-      await bothReading.promise;
-      return readBlob?.(...args) ?? null;
-    });
+    holdUntilBothRead();
 
     const results = await Promise.all([
       registerSourceUpload({ kind: "file", language: "pt", pathname }),
@@ -912,23 +901,6 @@ describe(registerSourceUpload, () => {
     ).resolves.toStrictEqual(
       [first.id, second.id].toSorted().map((goalId) => ({ goalId, origin: "upload" })),
     );
-  });
-
-  it("registers a file signed before expiring holds without asking for a fourth upload", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-    const { pathname } = uploadNotice({ text: uniqueText(), userId: user.id });
-    await usageRecordsFixture({ count: 2, kind: "upload", userId: user.id });
-
-    await db
-      .insert(tables.usageRecords)
-      .values({ kind: "upload", targetId: getUploadClaimId(pathname), userId: user.id });
-
-    await expect(
-      registerSourceUpload({ kind: "file", language: "pt", pathname }),
-    ).resolves.toMatchObject({ status: "ready" });
-
-    await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 0, usedLast30Days: 3 });
   });
 
   it("rechecks the cap before reading a file registered after its token expired", async () => {

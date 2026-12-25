@@ -52,6 +52,25 @@ async function markedLesson() {
   return { check, lesson, reading };
 }
 
+function proposeRewrite({ check, lesson, reading }: Awaited<ReturnType<typeof markedLesson>>) {
+  return proposeFix({
+    changes: [
+      {
+        id: lesson.id,
+        model: "Lesson",
+        setScreens: {
+          screens: [
+            { content: { text: after, title: "Adding" }, id: reading.id },
+            { id: check.id },
+          ],
+          version: 1,
+        },
+      },
+    ],
+    reason,
+  });
+}
+
 function markedAs(quotes: { example: string | null; underline: string | null }) {
   vi.mocked(tagLesson).mockImplementationOnce(async ({ screens }) => ({
     data: { ideas: [], screens: screens.map(() => ({ ...quotes, icon: null, ideaIndex: null })) },
@@ -91,25 +110,10 @@ function explanationMarks(lessonId: string) {
 
 describe("marks on screens a fix rewrites", () => {
   it("marks the example a rewritten explanation lost before review, keeping its idea and the underline that still fits", async () => {
-    const { check, lesson, reading } = await markedLesson();
+    const marked = await markedLesson();
     await signInProposer();
 
-    const fix = await proposeFix({
-      changes: [
-        {
-          id: lesson.id,
-          model: "Lesson",
-          setScreens: {
-            screens: [
-              { content: { text: after, title: "Adding" }, id: reading.id },
-              { id: check.id },
-            ],
-            version: 1,
-          },
-        },
-      ],
-      reason,
-    });
+    const fix = await proposeRewrite(marked);
 
     const { changes } = foundRow(
       await db.query.contentFixes.findFirst({ columns: { changes: true }, where: { id: fix.id } }),
@@ -123,13 +127,13 @@ describe("marks on screens a fix rewrites", () => {
 
     expect(need).toMatchObject({
       kept: [{ example: null, underline: "joins numbers" }],
-      lessonTitle: lesson.title,
+      lessonTitle: marked.lesson.title,
       screens: [{ kind: "explanation", text: after }],
     });
 
     await approveFix(fix.id);
 
-    await expect(explanationMarks(lesson.id)).resolves.toStrictEqual({
+    await expect(explanationMarks(marked.lesson.id)).resolves.toStrictEqual({
       marks: { ...savedMarks, example, iconNeed: null },
     });
   });
@@ -171,25 +175,10 @@ describe("marks on screens a fix rewrites", () => {
   });
 
   it("keeps the quotes that still fit when marking fails", async () => {
-    const { check, lesson, reading } = await markedLesson();
+    const marked = await markedLesson();
     await signInProposer();
 
-    const fix = await proposeFix({
-      changes: [
-        {
-          id: lesson.id,
-          model: "Lesson",
-          setScreens: {
-            screens: [
-              { content: { text: after, title: "Adding" }, id: reading.id },
-              { id: check.id },
-            ],
-            version: 1,
-          },
-        },
-      ],
-      reason,
-    });
+    const fix = await proposeRewrite(marked);
 
     const [need] = await listPendingFixMedia(fix.id);
 
@@ -200,7 +189,7 @@ describe("marks on screens a fix rewrites", () => {
     await failFixMedia({ fixId: fix.id, need });
     await approveFix(fix.id);
 
-    await expect(explanationMarks(lesson.id)).resolves.toStrictEqual({
+    await expect(explanationMarks(marked.lesson.id)).resolves.toStrictEqual({
       marks: { ...savedMarks, example: null, iconNeed: null },
     });
   });
