@@ -89,8 +89,6 @@ jobs:
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: false
-          cache: true
-          save-cache: ${{ github.ref == 'refs/heads/main' }}
       - name: Cancel superseded remote preview builds
         run: pnpm deploy cancel-previews
       - name: Confirm the PR is still open
@@ -159,7 +157,5 @@ jobs:
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: false
-          cache: true
-          save-cache: ${{ github.ref == 'refs/heads/main' }}
       - name: Clean up the closed PR
         run: pnpm deploy:cleanup
