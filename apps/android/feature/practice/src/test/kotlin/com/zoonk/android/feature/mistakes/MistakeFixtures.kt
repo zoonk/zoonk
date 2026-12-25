@@ -181,7 +181,7 @@ internal fun practiceViewModel(
             com.zoonk.android.feature.audio
                 .SpokenTakes(it, cache)
         }
-    return MistakePracticeViewModel(key, store, choices, sessions, saved, clock, spokenTakes = spokenTakes)
+    return MistakePracticeViewModel(key, store, choices, sessions, saved, clock, takes = spokenTakes)
 }
 
 /** A mistake made on a spoken screen, replayed as the learner said it. */
