@@ -154,6 +154,25 @@ describe("a document people read and sign", () => {
       proofs.map(({ textHashes }) => texts.find(({ hash }) => hash === textHashes[0])?.words),
     ).toStrictEqual([FIRST, SECOND]);
 
+    const file = await get(world, {
+      capability: readInspectorFile,
+      sent: { shown: { trainingIds: [trainingId] } },
+    });
+
+    const wordsOf = new Map(file.words.map(({ hash, words }) => [hash, words]));
+
+    const signed = file.trainings[0]?.records.map(({ signed: how, trainingVersion }) => [
+      trainingVersion,
+      wordsOf.get(how?.textHash ?? ""),
+    ]);
+
+    expect(new Map(signed as [number, string][])).toStrictEqual(
+      new Map([
+        [1, FIRST],
+        [2, SECOND],
+      ]),
+    );
+
     const { people } = await get(world, {
       as: "leo",
       capability: listProgress,

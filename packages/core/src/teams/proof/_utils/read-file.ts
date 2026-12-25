@@ -97,7 +97,7 @@ async function readKept(db: PeopleDb, { now, shown }: { now: Date; shown: Shown 
   ]);
 
   const texts = await db.teamsText.findMany({
-    orderBy: [{ title: "asc" }, { hash: "asc" }],
+    orderBy: [{ title: "asc" }, { createdAt: "asc" }, { hash: "asc" }],
     where: {
       hash: { in: [...new Set(proofs.flatMap(({ textHashes }) => textHashes))] },
       kind: { in: ["lesson", "policy"] },

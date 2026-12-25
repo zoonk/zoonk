@@ -118,6 +118,7 @@
     "./_utils/learner-clock": "./src/_utils/learner-clock.tsx",
     "./_utils/locale": "./src/_utils/locale.ts",
     "./_utils/narrow-unspaced": "./src/_utils/narrow-unspaced.ts",
+    "./_utils/range": "./src/_utils/range.ts",
     "./_utils/time-format": "./src/_utils/time-format.ts",
     "./_utils/use-activity-clock": "./src/_utils/use-activity-clock.ts",
     "./_utils/use-answer-attempts": "./src/_utils/use-answer-attempts.ts",

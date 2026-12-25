@@ -23,9 +23,13 @@ export const proofRecordSchema = z.object({
   passed: z.boolean().nullable(),
   /** The day its photo came to us, whenever they signed it. */
   sheetCameOn: daySchema.nullable(),
-  /** Nobody says the day of one on paper. */
+  /** Nobody says the day of one on paper, which is of the class and of no text. */
   signed: z
-    .object({ how: z.enum(["drawn", "paper", "tap", "typed"]), on: daySchema.nullable() })
+    .object({
+      how: z.enum(["drawn", "paper", "tap", "typed"]),
+      on: daySchema.nullable(),
+      textHash: z.string().nullable(),
+    })
     .nullable(),
   signedInWith: z.string().nullable(),
   source: z.enum(["here", "inPerson", "elsewhere", "beforeZoonk"]),
@@ -33,6 +37,8 @@ export const proofRecordSchema = z.object({
   taught: z
     .object({ at: z.string().nullable(), by: z.string().nullable(), on: daySchema.nullable() })
     .nullable(),
+  /** Of the words they were taught or signed, as the file has them. */
+  textHashes: z.array(z.string()),
   trainingVersion: z.int().nullable(),
   validUntil: daySchema.nullable(),
   withoutPractice: z.boolean(),
@@ -46,10 +52,13 @@ function readSigned({
   const { policy, sheet } = signatureSchema.safeParse(signature).data ?? {};
 
   if (sheet) {
-    return { sheetCameOn: sheet.cameOn, signed: { how: "paper", on: null } };
+    return { sheetCameOn: sheet.cameOn, signed: { how: "paper", on: null, textHash: null } };
   }
 
-  return { sheetCameOn: null, signed: policy ? { how: policy.how, on: policy.on } : null };
+  return {
+    sheetCameOn: null,
+    signed: policy ? { how: policy.how, on: policy.on, textHash: policy.textHash } : null,
+  };
 }
 
 export function toProofRecord(proof: TeamsProof): ProofRecord {
