@@ -4,18 +4,15 @@ import { learnMessages } from "@zoonk/learn/messages";
 import { mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";
 import { learnerWebMessages } from "@zoonk/learner-web/messages";
 import { playerMessages } from "@zoonk/player/messages";
-import { isJsonObject } from "@zoonk/utils/json";
+import { readCatalog } from "@zoonk/utils/message-catalog";
 
 type Messages = Record<string, unknown>;
 
 async function appMessages(locale: string): Promise<Messages> {
-  const translations: unknown = await import(`../../messages/${locale}.po`);
-
-  if (!isJsonObject(translations) || !isJsonObject(translations.default)) {
-    throw new Error(`Could not load app messages for locale "${locale}".`);
-  }
-
-  return translations.default;
+  return readCatalog(
+    await import(`../../messages/${locale}.po`),
+    `app messages for locale "${locale}"`,
+  );
 }
 
 async function loadAllMessages(locale: string): Promise<Messages> {

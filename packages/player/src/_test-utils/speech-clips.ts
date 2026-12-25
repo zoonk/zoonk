@@ -37,18 +37,11 @@ export function wavClip(seconds: number): Blob {
   return new Blob([bytes], { type: "audio/wav" });
 }
 
-export function speechClips({ seconds = 0.15 }: { seconds?: number } = {}) {
-  const texts = new Map<string, string>();
-
-  const clipFor = (text: string) => {
-    const url = URL.createObjectURL(wavClip(seconds));
-    texts.set(url, text);
-    return url;
-  };
-
-  const voice = vi.fn<VoiceText>(async ({ text }) => ({ status: "ready", url: clipFor(text) }));
-
-  return { textOf: (url: string) => texts.get(url), voice };
+export function speechClips() {
+  return vi.fn<VoiceText>(async () => ({
+    status: "ready",
+    url: URL.createObjectURL(wavClip(0.15)),
+  }));
 }
 
 type PlayedClip = { preservesPitch: boolean; rate: number; src: string };
@@ -70,4 +63,18 @@ export function recordPlayedClips(): PlayedClip[] {
 
   onTestFinished(() => spy.mockRestore());
   return played;
+}
+
+export function countPlays() {
+  const plays = vi.fn();
+
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function play(
+    this: HTMLMediaElement,
+  ) {
+    plays();
+    setTimeout(() => this.dispatchEvent(new Event("ended")), 0);
+    return Promise.resolve();
+  });
+
+  return plays;
 }

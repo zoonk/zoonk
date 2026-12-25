@@ -151,7 +151,6 @@ export function checkCatalogs(catalogs: Catalog[]) {
   const groups = groupsOf(catalogs);
 
   return {
-    groups,
     notices: notices(groups),
     problems: [
       ...occurrences

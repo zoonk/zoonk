@@ -13,7 +13,7 @@ import { type ActivityHintOutcome } from "../../lesson/lesson-player-types";
 import { AskTutorFace } from "../../questions/ask-tutor-face";
 import { ActivityHintRow } from "../_components/activity-hint";
 
-type Problem = Exclude<ActivityHintOutcome, { status: "hinted" | "alreadyAsked" }>;
+export type Problem = Exclude<ActivityHintOutcome, { status: "hinted" | "alreadyAsked" }>;
 
 export function HintNote({
   action,

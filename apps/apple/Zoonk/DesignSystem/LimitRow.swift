@@ -95,14 +95,3 @@ struct LimitRow<Action: View>: View {
     }
   }
 }
-
-extension LimitRow where Action == EmptyView {
-  init(
-    mark: String = "lock", label: Text? = nil, said: Text? = nil, allowance: Allowance? = nil,
-    when: Text? = nil
-  ) {
-    self.init(mark: mark, label: label, said: said, allowance: allowance, when: when) {
-      EmptyView()
-    }
-  }
-}

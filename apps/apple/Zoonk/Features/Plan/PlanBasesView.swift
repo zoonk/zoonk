@@ -64,7 +64,6 @@ struct PlanBasesView: View {
             "All prerequisites", tableName: "Plan",
             comment: "Picks one choice for every prerequisite")
         }
-        .pickerStyle(.inline)
         .disabled(editor.isSaving)
       } header: {
         Text("What your topics build on. Choose how much to study.", tableName: "Plan")
@@ -134,6 +133,10 @@ struct PlanBasesView: View {
             PlanEffectDiff(effect: previewed.effect)
           }
 
+          if let refusal = editor.refusal {
+            Text(refusal)
+          }
+
           BusyButton(isBusy: editor.isSaving) {
             saving = Task { await save(changed) }
           } label: {
@@ -150,6 +153,11 @@ struct PlanBasesView: View {
     )
     .toolbarTitleDisplayMode(.inline)
     .loads(store.basesAdvice(goalId: goal.id), refreshable: false, retriesAFailure: true)
+    .saveFailedAlert(
+      isPresented: Binding(get: { editor.failed }, set: { editor.failed = $0 })
+    )
+    .announcesStatus(editor.refusal)
+    .onChange(of: choices, initial: true) { editor.forgetUnsaved() }
     .onDisappear { saving?.cancel() }
     .task(
       id: PreviewKey(
@@ -226,7 +234,8 @@ struct PlanBasesView: View {
   }
 
   private func edit(_ changed: [GoalPlan.Bases.Item]) -> PlanEdit {
-    .baseChoices(changed.map { (skillId: $0.skillId, choice: choices[$0.skillId] ?? $0.choice) })
+    .baseChoices(
+      changed.map { .init(choice: choices[$0.skillId] ?? $0.choice, skillId: $0.skillId) })
   }
 }
 

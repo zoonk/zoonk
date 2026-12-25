@@ -3,12 +3,11 @@ import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag, getUserSubscriptionCacheTag } from "../../cache/tags";
 import { readExamPicks, toChosenStructure } from "../../exams/choices/exam-choices";
 import { loadGoalEstimates } from "../../exams/estimates/load-goal-estimates";
-import { type OwnedGoal } from "../../learner/_utils/owned-goal";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { countSkillStates } from "../../learner/mastery-state";
-import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
 import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
 import { getAreaPreparations } from "../area-preparation";
@@ -26,7 +25,7 @@ export async function loadGoalPreparation({
 }: {
   goalId: string;
 }): Promise<PathGoalPreparationResult> {
-  const [owned, dateContext] = await Promise.all([
+  const [owned, { currentInstant: now }] = await Promise.all([
     getOwnedGoal(goalId),
     getRequestProgressDateContext(),
   ]);
@@ -35,16 +34,6 @@ export async function loadGoalPreparation({
     return owned;
   }
 
-  return loadOwnedGoalPreparation({ dateContext, owned });
-}
-
-async function loadOwnedGoalPreparation({
-  dateContext: { currentInstant: now },
-  owned,
-}: {
-  dateContext: Awaited<ReturnType<typeof getRequestProgressDateContext>>;
-  owned: Extract<OwnedGoal, { status: "ready" }>;
-}): Promise<PathGoalPreparationResult> {
   if (owned.goal.kind === "explain") {
     return { status: "notFound" };
   }
@@ -52,14 +41,11 @@ async function loadOwnedGoalPreparation({
   cacheTag(getLearnerModelCacheTag(owned.userId), getUserSubscriptionCacheTag(owned.userId));
 
   const { goal, userId } = owned;
-  const goalId = goal.id;
 
   const [inputs, savedPlan, blueprint] = await Promise.all([
-    readPreparationInputs(userId, goalId),
-    readSavedPlan(userId, goalId),
-    goal.examBlueprintId
-      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
-      : null,
+    readPreparationInputs(userId, goal.id),
+    readSavedPlan(userId, goal.id),
+    readGoalBlueprint(goal),
   ]);
 
   const { components, sections, stage, value } = measurePreparation({ ...inputs, asOf: now });
@@ -85,27 +71,22 @@ async function loadOwnedGoalPreparation({
           userId,
         });
 
-  const preparation = {
-    areas: areas.areas,
-    components: {
-      ...components,
-      mocks: { ...components.mocks, activity: PREPARATION_ACTIVITY[components.mocks.kind] },
-    },
-    estimatedScore,
-    estimatesScore: inputs.testKind !== "weeklyChallenges" && !inputs.examPart,
-    goalId,
-    sections,
-    skills: countSkillStates(inputs.skills),
-    stage,
-    value,
-    weakestAreaId: areas.weakestAreaId,
-    ...(writtenProjection && { writtenProjection }),
-  };
-
   return {
     preparation: {
-      ...preparation,
-      areas: areas.areas.map(({ weekGain: _weekGain, ...area }) => area),
+      areas: areas.areas,
+      components: {
+        ...components,
+        mocks: { ...components.mocks, activity: PREPARATION_ACTIVITY[components.mocks.kind] },
+      },
+      estimatedScore,
+      estimatesScore: inputs.testKind !== "weeklyChallenges" && !inputs.examPart,
+      goalId: goal.id,
+      sections,
+      skills: countSkillStates(inputs.skills),
+      stage,
+      value,
+      weakestAreaId: areas.weakestAreaId,
+      ...(writtenProjection && { writtenProjection }),
     },
     status: "ready",
   };

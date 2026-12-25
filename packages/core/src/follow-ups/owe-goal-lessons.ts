@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { oweLessonFigures } from "../lesson-questions/figures/claim-figures";
-import { askForLessons } from "../lookahead/lessons-ask";
+import { markLessonsAsked } from "../lookahead/_utils/lessons-asked";
 import { type FollowUp } from "./follow-up-contract";
 import { getFirstLessonWrite } from "./owe-asked-lessons";
 import { oweFollowUps, recordFollowUps } from "./owe-follow-ups";
@@ -9,33 +9,21 @@ import { oweFollowUps, recordFollowUps } from "./owe-follow-ups";
 /**
  * A plan write can bring in topics whose lessons nobody started writing: the day reads as getting
  * them from now on, and the preparation that ends the ask runs after the response. `also` is other
- * work the same write owes. Pass the write's transaction when it has one, so a request that fails
- * after the write still owes the work.
+ * work the same write owes. `db` is the write's transaction, so a request that fails after the write
+ * still owes the work.
  */
 export async function oweGoalLessons({
   also = [],
   db: client,
   goalId,
-  requirePlan = false,
   userId,
 }: {
   also?: readonly FollowUp[];
-  db?: TransactionClient;
+  db: TransactionClient;
   goalId: string;
-  requirePlan?: boolean;
   userId: string;
 }): Promise<void> {
-  if (!client) {
-    await db.transaction((tx) => oweGoalLessons({ also, db: tx, goalId, requirePlan, userId }));
-
-    return;
-  }
-
-  const lessonsAskedAt = await askForLessons({ db: client, goalId });
-
-  if (requirePlan && lessonsAskedAt === null) {
-    return;
-  }
+  const lessonsAskedAt = await markLessonsAsked(client, { goalId, now: new Date() });
 
   await oweLessonFigures({ goalId, tx: client, userId });
 
@@ -116,7 +104,7 @@ export async function recordPlannedGoalLessons(
 
   for (const goal of goals) {
     // oxlint-disable-next-line no-await-in-loop -- Each goal's ask is written in turn on the transaction's one connection.
-    const lessonsAskedAt = await askForLessons({ db: client, goalId: goal.id });
+    const lessonsAskedAt = await markLessonsAsked(client, { goalId: goal.id, now: new Date() });
 
     if (lessonsAskedAt !== null) {
       followUps.push({ input: { goalId: goal.id, lessonsAskedAt }, kind: "prepareGoalLessons" });

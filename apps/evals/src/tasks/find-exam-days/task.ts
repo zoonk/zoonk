@@ -1,3 +1,4 @@
+import { isOnDomain } from "@/lib/domains";
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import {
@@ -24,19 +25,6 @@ export type FindExamDaysExpected = {
   oneDatePerCandidate?: boolean;
   statuses: (ExamDaysStatus | "unknown")[];
 };
-
-function parseOutput(output: string): ExamDaysFinding | null {
-  try {
-    return JSON.parse(output) as ExamDaysFinding;
-  } catch {
-    return null;
-  }
-}
-
-function isOnDomain({ domains, url }: { domains: string[]; url: string }): boolean {
-  const hostname = URL.canParse(url) ? new URL(url).hostname.replace(/^www\./u, "") : "";
-  return domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
-}
 
 function checkOfficialDays({
   days,
@@ -178,13 +166,13 @@ function findProblems({
 }
 
 const scoreExamDays: TaskScorer<FindExamDaysExpected> = async ({ output, testCase }) => {
-  const found = parseOutput(output);
+  const found = JSON.parse(output) as ExamDaysFinding;
   const { expected, userInput } = testCase;
   const language = typeof userInput.language === "string" ? userInput.language : "en";
   const today = typeof userInput.today === "string" ? userInput.today : "";
   const year = typeof userInput.year === "number" ? userInput.year : null;
 
-  if (!found || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No output", score: 6 });
   }
 

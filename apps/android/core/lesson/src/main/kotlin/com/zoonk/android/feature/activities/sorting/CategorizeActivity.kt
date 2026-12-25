@@ -122,7 +122,10 @@ private fun CategorizeActivity(props: ActivityProps) {
     var announcement by remember { mutableStateOf("") }
     val resources = LocalResources.current
     val expected = props.expected.assignmentPairs.takeIf { props.isChecked }
-    val unsorted = unplacedItems(items, placements) { it.id }
+
+    fun unplaced(placed: Map<String, String>) = items.filter { it.id !in placed }
+
+    val unsorted = unplaced(placements)
     val card = unsorted.firstOrNull()
     val sorted = items.size - unsorted.size
     val editable = !props.isChecked && !props.isLocked
@@ -138,14 +141,14 @@ private fun CategorizeActivity(props: ActivityProps) {
 
     fun sort(group: Group): Boolean {
         // The state as it is now, not as this frame drew it, so two presses in one frame sort two cards.
-        val item = unplacedItems(items, placements) { it.id }.firstOrNull()
+        val item = unplaced(placements).firstOrNull()
         if (!editable || item == null) return false
         val next = placements + (item.id to group.id)
         place(next)
         history = history + item.id
         val name = cardNames.getValue(item.id)
         val groupName = groupNames.getValue(group.id)
-        val following = unplacedItems(items, next) { it.id }.firstOrNull()
+        val following = unplaced(next).firstOrNull()
         announcement =
             if (following != null) {
                 resources.getString(R.string.activities_sorting_is_in_next, name, groupName, cardNames.getValue(following.id))
@@ -193,7 +196,7 @@ private fun CategorizeActivity(props: ActivityProps) {
         groupId: String,
     ) {
         val group = groups.firstOrNull { it.id == groupId } ?: return
-        val inHand = unplacedItems(items, placements) { it.id }.firstOrNull()
+        val inHand = unplaced(placements).firstOrNull()
         when {
             inHand != null -> if (inHand.id == itemId) sort(group)
             placements[itemId] != groupId -> items.firstOrNull { it.id == itemId }?.let { move(it, group) }

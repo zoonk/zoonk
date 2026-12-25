@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Page } from "@playwright/test";
+import { escapeHtml } from "../../../packages/utils/src/escape-html.ts";
 import { type StoreFrame, type StoreMarket } from "../studio/src/store/store-frames.ts";
 import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
 import { deviceLayout } from "./device-layout.mts";
@@ -74,9 +75,6 @@ export type Request = {
   source: string;
 };
 
-export const escape = (text: string) =>
-  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-
 export function at(x: number, y: number, spanWidth: number, rotation = 0) {
   return `left:${x}px;top:${y}px;width:${spanWidth}px;transform:rotate(${rotation}deg);`;
 }
@@ -134,7 +132,7 @@ export function headline(
   rows: readonly [string, string | null],
   position: string,
 ) {
-  return `<h1 style="${position}color:${color}"><span>${escape(rows[0])}</span><span style="color:${accent}">${escape(rows[1] ?? "")}</span></h1>`;
+  return `<h1 style="${position}color:${color}"><span>${escapeHtml(rows[0])}</span><span style="color:${accent}">${escapeHtml(rows[1] ?? "")}</span></h1>`;
 }
 
 function elements({ market, scene, source, featureTitle }: Request) {
@@ -159,7 +157,9 @@ function elements({ market, scene, source, featureTitle }: Request) {
       ? ""
       : headline(palette(scene), rows, `${at(x, y, width)}font-size:${size}px;`);
 
-    return title + (plus ? `<p style="${at(x, y, width)}color:${color}">${escape(plus)}</p>` : "");
+    return (
+      title + (plus ? `<p style="${at(x, y, width)}color:${color}">${escapeHtml(plus)}</p>` : "")
+    );
   }
 
   function buddy(pose: string, x: number, y: number, spanWidth: number, rotation = 0) {

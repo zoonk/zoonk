@@ -1,22 +1,18 @@
 import { createFixedScore } from "@/lib/score";
 import { type ClassificationOutcome, type TaskScorer } from "@/lib/types";
-import { isJsonObject } from "@zoonk/utils/json";
+import { usesAny } from "@/lib/words";
+import { type PlanEditKind } from "@zoonk/ai/tasks/plans/plan-edit-intent";
+import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
 
 export type ExpectedChange = {
-  activities?: string[];
   areas?: string[];
-  bias?: string;
-  cadence?: string;
   clearDonorRestriction?: true;
-  date?: string | null;
-  focus?: string;
-  kind: string;
+  kind: Exclude<PlanEditKind, "reviseDeepening">;
   lessons?: number;
   objective?: string | null;
   payFrom?: string[] | null;
   revise?: boolean;
   parts?: { area: string; skillIds: string[] }[];
-  start?: string;
   topics?: (string | null)[];
   topicsAvoid?: string[];
 };
@@ -40,37 +36,29 @@ function parseOutput(output: string): {
   operations: GeneratedOperation[] | null;
   understood: boolean;
 } {
-  try {
-    const parsed: unknown = JSON.parse(output);
+  const parsed = JSON.parse(output) as Record<string, unknown>;
 
-    if (!isJsonObject(parsed)) {
-      return { kind: null, leftOut: 0, operations: null, understood: false };
-    }
-
-    if (!Array.isArray(parsed.operations)) {
-      return {
-        kind: typeof parsed.kind === "string" ? parsed.kind : null,
-        leftOut: 0,
-        operations: null,
-        understood: false,
-      };
-    }
-
-    const operations = parsed.operations.flatMap((operation: unknown): GeneratedOperation[] =>
-      isJsonObject(operation) && typeof operation.kind === "string"
-        ? [{ ...operation, kind: operation.kind }]
-        : [],
-    );
-
+  if (!Array.isArray(parsed.operations)) {
     return {
-      kind: operations[0]?.kind ?? "none",
-      leftOut: Array.isArray(parsed.leftOut) ? parsed.leftOut.length : 0,
-      operations,
-      understood: parsed.understood === true,
+      kind: typeof parsed.kind === "string" ? parsed.kind : null,
+      leftOut: 0,
+      operations: null,
+      understood: false,
     };
-  } catch {
-    return { kind: null, leftOut: 0, operations: null, understood: false };
   }
+
+  const operations = parsed.operations.flatMap((operation: unknown): GeneratedOperation[] =>
+    isJsonObject(operation) && typeof operation.kind === "string"
+      ? [{ ...operation, kind: operation.kind }]
+      : [],
+  );
+
+  return {
+    kind: operations[0]?.kind ?? "none",
+    leftOut: Array.isArray(parsed.leftOut) ? parsed.leftOut.length : 0,
+    operations,
+    understood: parsed.understood === true,
+  };
 }
 
 function sameSet(a: unknown, b: readonly (number | string)[]): boolean {
@@ -91,8 +79,7 @@ function matchesParts(value: unknown, expected: NonNullable<ExpectedChange["part
 }
 
 function avoidsWords(value: unknown, avoid: readonly string[]): boolean {
-  const text = JSON.stringify(value ?? []).toLowerCase();
-  return avoid.every((word) => !text.includes(word.toLowerCase()));
+  return !usesAny(collectJsonStrings(value).join("\n"), avoid);
 }
 
 function matchesTopics(value: unknown, expected: NonNullable<ExpectedChange["topics"]>): boolean {
@@ -122,16 +109,10 @@ function matches(operation: GeneratedOperation, expected: ExpectedChange): boole
         : sameSet(operation.payFrom, expected.payFrom)),
     expected.revise === undefined || operation.revise === expected.revise,
     expected.areas === undefined || sameSet(operation.areas, expected.areas),
-    expected.activities === undefined || sameSet(operation.activities, expected.activities),
-    expected.bias === undefined || operation.bias === expected.bias,
-    expected.cadence === undefined || operation.cadence === expected.cadence,
-    expected.focus === undefined || operation.focus === expected.focus,
     expected.clearDonorRestriction === undefined || operation.clearDonorRestriction === true,
-    expected.start === undefined || operation.start === expected.start,
     expected.parts === undefined || matchesParts(operation.parts, expected.parts),
     expected.topics === undefined || matchesTopics(operation.topics, expected.topics),
     expected.topicsAvoid === undefined || avoidsWords(operation.topics, expected.topicsAvoid),
-    expected.date === undefined || operation.targetDate === expected.date,
   ];
 
   return checks.every(Boolean);

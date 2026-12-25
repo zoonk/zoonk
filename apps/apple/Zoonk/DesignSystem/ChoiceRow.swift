@@ -7,8 +7,6 @@ import SwiftUI
 struct ChoiceRow<Words: View>: View {
   var picks: ChoiceMark.Kind = .one
   let isPicked: Bool
-  /// A choice the learner can't pick yet shows a lock where its ring would be.
-  var isLocked = false
   /// A choice that can't be picked now, such as one past its list's limit, dims, as main's
   /// `CheckList` rows do.
   var canPick = true
@@ -21,13 +19,13 @@ struct ChoiceRow<Words: View>: View {
 
   var body: some View {
     let button = Button(action: action) {
-      ChoiceRowLabel(picks: picks, isPicked: isPicked, isLocked: isLocked) {
+      ChoiceRowLabel(picks: picks, isPicked: isPicked) {
         words
       }
       .opacity(dims && !isCard ? 0.5 : 1)
       .paddedAsDividedRow()
     }
-    .disabled(isLocked || !canPick)
+    .disabled(!canPick)
     .choiceTraits(picks, isPicked: isPicked)
 
     if isCard {
@@ -63,7 +61,6 @@ extension ChoiceRow where Words == ChoiceWords {
 struct ChoiceRowLabel<Words: View>: View {
   var picks: ChoiceMark.Kind = .one
   let isPicked: Bool
-  var isLocked = false
   @ViewBuilder let words: Words
 
   var body: some View {
@@ -72,16 +69,8 @@ struct ChoiceRowLabel<Words: View>: View {
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
 
-      Group {
-        if isLocked {
-          Image(systemName: "lock")
-            .foregroundStyle(.mutedForeground)
-            .accessibilityHidden(true)
-        } else {
-          ChoiceMark(kind: picks, isPicked: isPicked)
-        }
-      }
-      .layoutPart(.end)
+      ChoiceMark(kind: picks, isPicked: isPicked)
+        .layoutPart(.end)
     }
     .contentShape(.rect)
     .layoutRow(.choiceList)

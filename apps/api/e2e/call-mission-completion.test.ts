@@ -1,6 +1,6 @@
 import { db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { languageConversationFixture, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { callCompletionResponseSchema } from "../src/lib/openapi/schemas/language";
@@ -17,25 +17,16 @@ test("a completed call's HTTP retry returns the same mission moment and studied 
     const { goal, renting } = await languageGoalFixture({ userId: learner.userId });
 
     const [call, day] = await Promise.all([
-      db
-        .insert(tables.languageConversations)
-        .values({
-          chapterId: renting.id,
-          endedAt: new Date(),
-          goalId: goal.id,
-          kind: "practice",
-          language: "en",
-          level: "A2",
-          minutes: 2,
-          scenario: RENTING_SCENARIO,
-          spokenSeconds: 30,
-          status: "completed",
-          targetLanguage: "en",
-          titleSnapshot: "A renting call",
-          userId: learner.userId,
-        })
-        .returning()
-        .then(foundRow),
+      languageConversationFixture({
+        chapterId: renting.id,
+        endedAt: new Date(),
+        goalId: goal.id,
+        language: "en",
+        spokenSeconds: 30,
+        status: "completed",
+        titleSnapshot: "A renting call",
+        userId: learner.userId,
+      }),
       studySessionFixture({
         goalId: goal.id,
         missions: {

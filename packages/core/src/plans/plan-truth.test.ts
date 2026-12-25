@@ -7,13 +7,12 @@ import {
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
-import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
+import { topicExamFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createSetUpGoalPlan } from "./_test-utils/set-up-plan";
 import { changeGoalPath } from "./change-goal-plan";
 import { type PlanOperation } from "./plan-contract";
@@ -24,8 +23,6 @@ const NOW = new Date("2020-09-28T12:00:00Z");
 
 const AREAS = ["Matemática", "Direito", "Inglês"] as const;
 
-const citation = { passage: "Conteúdo programático", sourceId: "notice" };
-
 const SKILLS = AREAS.flatMap((area, index) => [
   { area, lessons: 6, round: 0, topic: `${area}: fundamentos` },
   { area, builds: index * 2, lessons: 6, round: 1, topic: `${area}: aplicação` },
@@ -34,35 +31,12 @@ const SKILLS = AREAS.flatMap((area, index) => [
 async function setup() {
   const user = await userFixture();
 
-  const blueprint = await examBlueprintFixture({
-    structure: {
-      formats: [],
-      mock: null,
-      rules: [],
-      subjects: AREAS.map((area) => ({
-        citation,
-        name: area,
-        questions: 10,
-        topics: SKILLS.filter((skill) => skill.area === area).map((skill) => skill.topic),
-        weight: null,
-      })),
-    },
-  });
-
-  const library = await planLibraryFixture({ rounds: ["Basics", "Further"], skills: SKILLS });
+  const { blueprint, graph, library } = await topicExamFixture(SKILLS);
 
   await db
     .update(tables.lessons)
     .set({ estimatedMinutes: 6 })
     .where(matching.lessons({ id: { in: library.lessons.map((lesson) => lesson.id) } }));
-
-  const graph = {
-    ...library.graph,
-    skills: library.graph.skills.map((skill, index) => ({
-      ...skill,
-      topics: [SKILLS[index]?.topic ?? ""],
-    })),
-  };
 
   const { goal } = await unplannedGoalFixture({
     examBlueprintId: blueprint.id,
@@ -102,15 +76,7 @@ describe("a plan's headline and its topics tell one truth", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: new Date("2020-09-28T00:00:00Z"),
-      currentInstant: NOW,
-      timeZone: "UTC",
-    });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
+    mockProgressDay(NOW);
   });
 
   it("says a subject's basics are past once harder lessons skip them", async () => {

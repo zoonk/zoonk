@@ -12,9 +12,12 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { buildSkillIdentityKey } from "@zoonk/utils/identity-key";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
+import { EMPTY_BLUEPRINT_CONTENT } from "../library/exams/empty-blueprint-content";
 import {
   mockDecision,
   mockSearchTerms,
@@ -25,11 +28,11 @@ import { loadPlanChangeView } from "../plans/_utils/owned-plan";
 import { changeGoalPath } from "../plans/change-goal-plan";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { decidePathChange } from "../plans/path/decide-path-change";
+import { askBuddy } from "./_test-utils/ask-buddy";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { planRequest } from "./_test-utils/plan-request";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
-import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
-import { createLessonQuestion } from "./create-lesson-question";
+import { completeLessonQuestionAnswer } from "./answer-lifecycle";
 import { getLessonQuestionThread } from "./get-lesson-question-thread";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
 
@@ -46,41 +49,13 @@ const ANSWER_RUN = {
 };
 
 function mockWords(data: Awaited<ReturnType<typeof interpretPlanEdit>>["data"]) {
-  vi.mocked(interpretPlanEdit).mockResolvedValue({
-    data,
-    provenance: {
-      generatedAt: NOW.toISOString(),
-      latencyMs: 1,
-      model: "google/gemini-3.5-flash-lite",
-      promptVersion: "test",
-      provider: "google",
-      requestedModel: "google/gemini-3.5-flash-lite",
-      runId: "run-plan-words",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(interpretPlanEdit).mockResolvedValue(taskResult(data));
 }
 
 function mockSkillNames(name: (topic: { description: string; name: string }) => TopicSkillName) {
-  vi.mocked(nameTopicSkills).mockImplementation(async ({ topics }) => ({
-    data: topics.map((topic) => name(topic)),
-    provenance: {
-      generatedAt: NOW.toISOString(),
-      latencyMs: 1,
-      model: "google/gemini-3.5-flash-lite",
-      promptVersion: "test",
-      provider: "google",
-      requestedModel: "google/gemini-3.5-flash-lite",
-      runId: "run-topic-skill-names",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  }));
+  vi.mocked(nameTopicSkills).mockImplementation(async ({ topics }) =>
+    taskResult(topics.map((topic) => name(topic))),
+  );
 }
 
 async function setup() {
@@ -102,29 +77,6 @@ async function setup() {
   mockSession(user.id);
 
   return { goal, library, plan, user };
-}
-
-async function askBuddy({ goalId, question }: { goalId: string; question: string }) {
-  const created = await createLessonQuestion({
-    input: { context: { kind: "plan" }, question, requestId: randomUUID() },
-    target: buddyTarget(goalId),
-  });
-
-  if (created.status !== "created") {
-    throw new Error(`Expected a created question, received ${created.status}`);
-  }
-
-  const claimed = await claimLessonQuestionAnswer({ questionId: created.question.id });
-
-  if (claimed.status !== "ready") {
-    throw new Error(`Expected a claimed answer, received ${claimed.status}`);
-  }
-
-  return {
-    analytics: claimed.claim.analytics,
-    questionId: created.question.id,
-    revision: claimed.claim.revision,
-  };
 }
 
 async function readThread(goalId: string) {
@@ -161,6 +113,60 @@ async function proposalQuote(changeId: string) {
   return change.quote;
 }
 
+async function applyProposal({ changeId, goalId }: { changeId: string; goalId: string }) {
+  await expect(
+    decidePathChange({
+      changeId,
+      decision: { quote: await proposalQuote(changeId), status: "applied" },
+      goalId,
+    }),
+  ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
+}
+
+async function planBeforeBiologyLessons({
+  focusAreas = [],
+  minutes,
+}: {
+  focusAreas?: string[];
+  minutes: number;
+}) {
+  const user = await userFixture();
+
+  const library = await planLibraryFixture({
+    skills: [
+      { area: "Math", lessons: 8 },
+      { area: "Biology", lessons: 0, size: 6 },
+    ],
+  });
+
+  const { goal, plan } = await unplannedGoalFixture({
+    settings: { focusAreas, startDate: "2020-09-28" },
+    userId: user.id,
+  });
+
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
+  mockSession(user.id);
+
+  const chapterId = library.chapters[0]?.id ?? "";
+
+  await Promise.all(
+    Array.from({ length: 6 }, async (_, index) => {
+      const lesson = await libraryLessonFixture({
+        estimatedMinutes: minutes,
+        homeChapterId: chapterId,
+        title: `Biology lesson ${index} ${randomUUID()}`,
+      });
+
+      await Promise.all([
+        chapterLessonFixture({ chapterId, lessonId: lesson.id, position: 900 + index }),
+        lessonSkillFixture({ lessonId: lesson.id, skillId: library.skills[1]?.id ?? "" }),
+      ]);
+    }),
+  );
+
+  return { goal, plan };
+}
+
 async function readStatuses(ids: string[]) {
   const changes = await db.query.planChanges.findMany({
     columns: { id: true, status: true },
@@ -175,10 +181,6 @@ describe("plan changes the buddy proposes", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     mockSkillNames((topic) => topic);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("adds a topic asked for with personal details as a shared skill named without them", async () => {
@@ -212,26 +214,13 @@ describe("plan changes the buddy proposes", () => {
       understood: true,
     });
 
-    const asked = await askBuddy({ goalId: goal.id, question: "add the organelles table" });
-
-    const result = await proposeTutorPlanChange({
-      ...asked,
-      requests: [planRequest({ kind: "addTopics", words: "add Ms. Ana's table" })],
+    const changeId = await proposeInAnswer({
+      goalId: goal.id,
+      question: "add the organelles table",
+      request: { kind: "addTopics", words: "add Ms. Ana's table" },
     });
 
-    if (result.status !== "proposed") {
-      throw new Error(`Expected an offer, got ${result.status}`);
-    }
-
-    expect(result.change.canApply).toBe(true);
-
-    await expect(
-      decidePathChange({
-        changeId: result.change.id,
-        decision: { quote: result.change.quote, status: "applied" },
-        goalId: goal.id,
-      }),
-    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
+    await applyProposal({ changeId, goalId: goal.id });
 
     const skill = foundRow(await db.query.skills.findFirst({ where: { name: canonical } }));
     const stored = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
@@ -286,24 +275,13 @@ describe("plan changes the buddy proposes", () => {
       understood: true,
     });
 
-    const asked = await askBuddy({ goalId: goal.id, question: "add the organelles table" });
-
-    const result = await proposeTutorPlanChange({
-      ...asked,
-      requests: [planRequest({ kind: "addTopics", words: "add the organelles table" })],
+    const changeId = await proposeInAnswer({
+      goalId: goal.id,
+      question: "add the organelles table",
+      request: { kind: "addTopics", words: "add the organelles table" },
     });
 
-    if (result.status !== "proposed") {
-      throw new Error(`Expected an offer, got ${result.status}`);
-    }
-
-    await expect(
-      decidePathChange({
-        changeId: result.change.id,
-        decision: { quote: result.change.quote, status: "applied" },
-        goalId: goal.id,
-      }),
-    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
+    await applyProposal({ changeId, goalId: goal.id });
 
     const stored = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
     const graph = stored.graph as { skills: { skillId: string }[] };
@@ -348,27 +326,13 @@ describe("plan changes the buddy proposes", () => {
       understood: true,
     });
 
-    const asked = await askBuddy({
+    const changeId = await proposeInAnswer({
       goalId: goal.id,
       question: "add SQL, dashboards, stakeholders",
+      request: { kind: "addTopics", words: "add SQL, dashboards, stakeholders" },
     });
 
-    const result = await proposeTutorPlanChange({
-      ...asked,
-      requests: [planRequest({ kind: "addTopics", words: "add SQL, dashboards, stakeholders" })],
-    });
-
-    if (result.status !== "proposed") {
-      throw new Error(`Expected an offer, got ${result.status}`);
-    }
-
-    await expect(
-      decidePathChange({
-        changeId: result.change.id,
-        decision: { quote: result.change.quote, status: "applied" },
-        goalId: goal.id,
-      }),
-    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
+    await applyProposal({ changeId, goalId: goal.id });
 
     const stored = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
     const graph = stored.graph as { skills: { name: string }[] };
@@ -427,13 +391,7 @@ describe("plan changes the buddy proposes", () => {
       },
     ]);
 
-    await expect(
-      decidePathChange({
-        changeId,
-        decision: { quote: await proposalQuote(changeId), status: "applied" },
-        goalId: goal.id,
-      }),
-    ).resolves.toMatchObject({ status: "updated" });
+    await applyProposal({ changeId, goalId: goal.id });
 
     await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
       settings: { difficultyBias: "harder" },
@@ -500,21 +458,9 @@ describe("plan changes the buddy proposes", () => {
       { id: biology, status: "proposed" },
     ]);
 
-    await expect(
-      decidePathChange({
-        changeId: harder,
-        decision: { quote: await proposalQuote(harder), status: "applied" },
-        goalId: goal.id,
-      }),
-    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
+    await applyProposal({ changeId: harder, goalId: goal.id });
 
-    await expect(
-      decidePathChange({
-        changeId: biology,
-        decision: { quote: await proposalQuote(biology), status: "applied" },
-        goalId: goal.id,
-      }),
-    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
+    await applyProposal({ changeId: biology, goalId: goal.id });
   });
 
   it("replaces a waiting proposal when the learner changes the same thing themselves", async () => {
@@ -546,40 +492,7 @@ describe("plan changes the buddy proposes", () => {
   });
 
   it("never offers a no-op while the Library outlines lessons the plan hasn't taken in yet", async () => {
-    const user = await userFixture();
-
-    const library = await planLibraryFixture({
-      skills: [
-        { area: "Math", lessons: 8 },
-        { area: "Biology", lessons: 0, size: 6 },
-      ],
-    });
-
-    const { goal, plan } = await unplannedGoalFixture({
-      settings: { focusAreas: ["Math"], startDate: "2020-09-28" },
-      userId: user.id,
-    });
-
-    await createGoalPath({ goalId: goal.id, graph: library.graph });
-    mockSession(user.id);
-
-    const chapterId = library.chapters[0]?.id ?? "";
-
-    await Promise.all(
-      Array.from({ length: 6 }, async (_, index) => {
-        const lesson = await libraryLessonFixture({
-          estimatedMinutes: 4,
-          homeChapterId: chapterId,
-          title: `Biology outlined ${index} ${randomUUID()}`,
-        });
-
-        await Promise.all([
-          chapterLessonFixture({ chapterId, lessonId: lesson.id, position: 900 + index }),
-          lessonSkillFixture({ lessonId: lesson.id, skillId: library.skills[1]?.id ?? "" }),
-        ]);
-      }),
-    );
-
+    const { goal, plan } = await planBeforeBiologyLessons({ focusAreas: ["Math"], minutes: 4 });
     const asked = await askBuddy({ goalId: goal.id, question: "Put math first" });
 
     await expect(
@@ -599,40 +512,7 @@ describe("plan changes the buddy proposes", () => {
   });
 
   it("keeps unrelated Library additions out of a focus proposal’s lesson counts", async () => {
-    const user = await userFixture();
-
-    const library = await planLibraryFixture({
-      skills: [
-        { area: "Math", lessons: 8 },
-        { area: "Biology", lessons: 0, size: 6 },
-      ],
-    });
-
-    const { goal } = await unplannedGoalFixture({
-      settings: { startDate: "2020-09-28" },
-      userId: user.id,
-    });
-
-    await createGoalPath({ goalId: goal.id, graph: library.graph });
-    mockSession(user.id);
-
-    const chapterId = library.chapters[0]?.id ?? "";
-
-    await Promise.all(
-      Array.from({ length: 6 }, async (_, index) => {
-        const lesson = await libraryLessonFixture({
-          estimatedMinutes: 3,
-          homeChapterId: chapterId,
-          title: `Biology written ${index} ${randomUUID()}`,
-        });
-
-        await Promise.all([
-          chapterLessonFixture({ chapterId, lessonId: lesson.id, position: 900 + index }),
-          lessonSkillFixture({ lessonId: lesson.id, skillId: library.skills[1]?.id ?? "" }),
-        ]);
-      }),
-    );
-
+    const { goal } = await planBeforeBiologyLessons({ minutes: 3 });
     const asked = await askBuddy({ goalId: goal.id, question: "Put Biology first" });
 
     const result = await proposeTutorPlanChange({
@@ -655,8 +535,7 @@ describe("plan changes the buddy proposes", () => {
     const [blueprint, library] = await Promise.all([
       examBlueprintFixture({
         edition: {
-          check: null,
-          citations: [],
+          ...EMPTY_BLUEPRINT_CONTENT.edition,
           dates: [
             {
               citation,
@@ -669,20 +548,16 @@ describe("plan changes the buddy proposes", () => {
           ],
           noticeUrl: "https://exam.test/notice.pdf",
           questionCount: 80,
-          sourceHash: null,
-          timeZone: null,
           year: 2020,
         },
         name: "Bar exam",
-        structure: {
-          formats: [],
-          mock: null,
+        structure: blueprintStructure({
           rules: [{ citation, text: "Passing takes 40 of the 80 questions." }],
           subjects: [
             { citation, name: "Ethics", questions: 8, topics: [], weight: null },
             { citation, name: "Constitutional law", questions: 6, topics: [], weight: null },
           ],
-        },
+        }),
       }),
       planLibraryFixture({
         skills: [
@@ -770,25 +645,17 @@ describe("plan changes the buddy proposes", () => {
     const [material, library] = await Promise.all([
       examBlueprintFixture({
         edition: {
-          check: null,
-          citations: [],
+          ...EMPTY_BLUEPRINT_CONTENT.edition,
           dates: [
             { citation, date: "2020-10-02", kind: "exam", label: "Biology test", startTime: null },
           ],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: null,
           year: 2020,
         },
         name: "Biology test",
         ownerId: user.id,
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
+        structure: blueprintStructure({
           subjects: [{ citation, name: "Cells", questions: null, topics: [], weight: null }],
-        },
+        }),
         visibility: "private",
       }),
       planLibraryFixture({ skills: [{ area: "Cells", lessons: 4 }] }),
@@ -830,7 +697,7 @@ describe("plan changes the buddy proposes", () => {
       examBlueprintFixture({
         name: "Biology test",
         ownerId: user.id,
-        structure: { formats: [], mock: null, rules: [], subjects: [] },
+        structure: blueprintStructure(),
         visibility: "private",
       }),
       planLibraryFixture({
@@ -900,7 +767,7 @@ describe("plan changes the buddy proposes", () => {
         language: "pt",
         name: "Teste de biologia",
         ownerId: user.id,
-        structure: { formats: [], mock: null, rules: [], subjects: [] },
+        structure: blueprintStructure(),
         visibility: "private",
       }),
       planLibraryFixture({
@@ -987,15 +854,7 @@ describe("plan changes the buddy proposes", () => {
       status: "proposed",
     });
 
-    const offer = await loadPlanChangeView(changeId);
-
-    await expect(
-      decidePathChange({
-        changeId,
-        decision: { quote: offer.quote, status: "applied" },
-        goalId: goal.id,
-      }),
-    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
+    await applyProposal({ changeId, goalId: goal.id });
 
     const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
@@ -1084,15 +943,7 @@ describe("plan changes the buddy proposes", () => {
     const changeId = result.status === "proposed" ? result.change.id : "";
     await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
 
-    const offer = await loadPlanChangeView(changeId);
-
-    await expect(
-      decidePathChange({
-        changeId,
-        decision: { quote: offer.quote, status: "applied" },
-        goalId: goal.id,
-      }),
-    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
+    await applyProposal({ changeId, goalId: goal.id });
 
     const [planAfter, todo] = await Promise.all([
       db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
@@ -1127,10 +978,7 @@ describe("plan changes the buddy proposes", () => {
     const user = await userFixture();
 
     const blueprint = await examBlueprintFixture({
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: ["Math", "Biology"].map((name) => ({
           citation: { passage: "Conteúdo programático", sourceId: "notice" },
           name,
@@ -1138,7 +986,7 @@ describe("plan changes the buddy proposes", () => {
           topics: [],
           weight: null,
         })),
-      },
+      }),
     });
 
     const library = await planLibraryFixture({

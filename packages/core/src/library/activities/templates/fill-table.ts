@@ -1,4 +1,8 @@
-import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
+import {
+  getNumberFormatter,
+  parseLocalizedNumber,
+  readLocalizedNumber,
+} from "@zoonk/utils/localized-number";
 import { z } from "zod";
 import { type ActivityAnswer } from "../activity-answer-schema";
 import { defineActivityTemplate } from "../define-activity-template";
@@ -11,10 +15,23 @@ type Pairs = Record<string, string>;
 export function tableAmountText(value: string | undefined, locale: string) {
   return value === undefined
     ? ""
-    : (Number(value) / SCALE).toLocaleString(locale, {
-        maximumFractionDigits: 2,
-        useGrouping: false,
-      });
+    : getNumberFormatter(locale, { maximumFractionDigits: 2, useGrouping: false }).format(
+        Number(value) / SCALE,
+      );
+}
+
+const AMOUNT_FRACTION_DIGITS = 2;
+
+/** The amount a learner typed, thousands marks included, in hundredths; undefined until it reads as one. */
+export function readTableAmount(text: string, locale: string): string | undefined {
+  const amount = readLocalizedNumber({ locale, text });
+
+  if (!amount || amount.fractionDigits > AMOUNT_FRACTION_DIGITS) {
+    return undefined;
+  }
+
+  const minor = Math.round(amount.value * SCALE);
+  return Math.abs(minor) <= MAX_MINOR ? String(minor) : undefined;
 }
 
 export function visibleTable(fields: z.infer<typeof tableKey> | TableView, language: string) {

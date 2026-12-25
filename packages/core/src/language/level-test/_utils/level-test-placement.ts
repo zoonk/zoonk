@@ -9,16 +9,14 @@ export async function skipConfirmedLanguageLessons({
   through,
   goalId,
   now,
-  topicIds,
   tx,
 }: {
   through: CefrLevel | null;
-  topicIds?: ReadonlySet<string>;
   goalId: string;
   now: Date;
   tx: TransactionClient;
 }): Promise<string[]> {
-  if (!through || topicIds?.size === 0) {
+  if (!through) {
     return [];
   }
 
@@ -28,9 +26,7 @@ export async function skipConfirmedLanguageLessons({
     with: {
       lesson: {
         columns: {},
-        with: {
-          skills: { columns: {}, with: { skill: { columns: { cefrLevel: true, id: true } } } },
-        },
+        with: { skills: { columns: {}, with: { skill: { columns: { cefrLevel: true } } } } },
       },
     },
   });
@@ -40,10 +36,7 @@ export async function skipConfirmedLanguageLessons({
 
     return topics.length > 0 &&
       topics.every(
-        ({ skill }) =>
-          skill.cefrLevel !== null &&
-          getBand(skill.cefrLevel) <= getBand(through) &&
-          (topicIds === undefined || topicIds.has(skill.id)),
+        ({ skill }) => skill.cefrLevel !== null && getBand(skill.cefrLevel) <= getBand(through),
       )
       ? [id]
       : [];

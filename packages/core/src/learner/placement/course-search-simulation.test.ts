@@ -19,18 +19,10 @@ function chain(count: number, bank: number, areas = 1): CourseSearchTopic[] {
   }));
 }
 
-type Profile = "calibrated" | "novice" | "overclaim" | "guessable" | "cue" | "islands";
+type Profile = "calibrated" | "novice" | "overclaim";
 
 function openingPosition(position: number | null) {
-  if (position === null) {
-    return courseOpeningPosition(null);
-  }
-
-  if (position === 0.25) {
-    return courseOpeningPosition("basic");
-  }
-
-  return position;
+  return position ?? courseOpeningPosition(null);
 }
 
 const SEEDS = [42, 8506, 29_009, 71_455, 98_179];
@@ -58,10 +50,6 @@ function sample(
     ready.has(i) ? topic : { ...topic, itemIds: [] },
   );
 
-  let learnersWithKnowledge = 0,
-    missedAll = 0,
-    recoveredPerLearner = 0;
-
   function draw() {
     seed = (seed * 1_664_525 + 1_013_904_223) % 2 ** 32;
     return seed / 2 ** 32;
@@ -86,19 +74,16 @@ function sample(
     const boundary =
       profile === "novice" ? 0 : Math.min(count, Math.max(0, Math.round(count * fraction)));
 
-    const island = profile === "islands" ? 0.08 : 0.03;
-
     const skills = topics.map(
-      (_, i) => draw() < (i < boundary ? 0.9 : island) && profile !== "novice",
+      (_, i) => draw() < (i < boundary ? 0.9 : 0.03) && profile !== "novice",
     );
 
-    const guess = profile === "guessable" || profile === "cue" ? 0.12 : null;
-
     const responses = skills.flatMap((learned, i) => {
-      const first = draw() < (learned ? 0.85 : (guess ?? GUESS_RATES[i % 3]!));
-      const second = draw() < (learned ? 0.85 : (guess ?? GUESS_RATES[(i + 1) % 3]!));
-      const cue = draw() < 0.3 && profile === "cue" && !learned && first;
-      return [first, second || cue];
+      const first = draw() < (learned ? 0.85 : GUESS_RATES[i % 3]!);
+      const second = draw() < (learned ? 0.85 : GUESS_RATES[(i + 1) % 3]!);
+      // The seeds were gated with three draws a topic; two would give other learners.
+      draw();
+      return [first, second];
     });
 
     const answers: CourseSearchAnswer[] = [];
@@ -117,17 +102,8 @@ function sample(
         high += Number(start >= boundary + 3);
         short += Number(start === 0 && answers.length <= 3);
         longest = Math.max(longest, answers.length);
-        const knownCount = skills.slice(0, boundary).filter(Boolean).length;
-        const recoveredCount = skills.slice(0, Math.min(start, boundary)).filter(Boolean).length;
-        known += knownCount;
-        found += recoveredCount;
-
-        if (knownCount > 0) {
-          learnersWithKnowledge += 1;
-          recoveredPerLearner += recoveredCount / knownCount;
-          missedAll += Number(recoveredCount === 0);
-        }
-
+        known += skills.slice(0, boundary).filter(Boolean).length;
+        found += skills.slice(0, Math.min(start, boundary)).filter(Boolean).length;
         break;
       }
 
@@ -141,14 +117,7 @@ function sample(
     }
   }
 
-  return {
-    found: known ? found / known : 0,
-    high: high / draws,
-    learnerFound: recoveredPerLearner / (learnersWithKnowledge || 1),
-    longest,
-    missedAll: missedAll / (learnersWithKnowledge || 1),
-    short: short / draws,
-  };
+  return { found: known ? found / known : 0, high: high / draws, longest, short: short / draws };
 }
 
 function estimate(values: number[]) {
@@ -168,57 +137,37 @@ function simulate(count: number, bank: number, profile: Profile, position: numbe
   const rows = SEEDS.map((seed) => sample(count, bank, profile, position, seed));
   const stat = (key: keyof (typeof rows)[number]) => estimate(rows.map((row) => row[key]));
 
-  const result = {
+  return {
     found: stat("found").mean,
     foundMargin: stat("found").margin,
     high: stat("high").mean,
     highMargin: stat("high").margin,
-    learnerFound: stat("learnerFound").mean,
     longest: Math.max(...rows.map((row) => row.longest)),
-    missedAll: stat("missedAll").mean,
     short: stat("short").mean,
     shortMargin: stat("short").margin,
   };
-
-  process.stdout.write(`${JSON.stringify({ bank, count, position, profile, ...result })}\n`);
-  return result;
 }
 
 describe("course search on a frozen bank", () => {
-  const courses = [12, 40].map((count) => ({ count, position: null }));
+  it.each([
+    { count: 12, recovered: 0 },
+    { count: 40, recovered: 0.75 },
+  ])("measures calibrated learners on $count topics", ({ count, recovered }) => {
+    const measured = simulate(count, 16, "calibrated", null);
 
-  it.each(courses)(
-    "measures calibrated learners on $count topics at $position",
-    ({ count, position }) => {
-      simulate(count, 4, "calibrated", position);
-      simulate(count, 8, "calibrated", position);
-      const measured = simulate(count, 16, "calibrated", position);
+    expect(measured.longest).toBeLessThanOrEqual(8);
+    expect(measured.high + measured.highMargin).toBeLessThanOrEqual(0.03);
+    expect(measured.found - measured.foundMargin).toBeGreaterThanOrEqual(recovered);
+  });
 
-      expect(measured.longest).toBeLessThanOrEqual(Math.min(8, count * 2));
-
-      const overshootGate = new Map([
-        [12, 0.03],
-        [40, 0.03],
-      ]).get(count);
-
-      if (overshootGate !== undefined) {
-        assertOvershoot(measured.high + measured.highMargin, overshootGate);
-      }
-
-      if (count === 40) {
-        assertRecovery(measured.found - measured.foundMargin);
-      }
-    },
-  );
-
-  it.each([8])("ends at lesson one for novices with a %i-topic bank", (bank) => {
-    const measured = simulate(40, bank, "novice", 0.75);
+  it("ends at lesson one for novices with an 8-topic bank", () => {
+    const measured = simulate(40, 8, "novice", 0.75);
 
     expect(measured.short - measured.shortMargin).toBeGreaterThanOrEqual(0.85);
   });
 
-  it.each(["overclaim"] as const)("protects a %s learner", (profile) => {
-    const measured = simulate(40, 16, profile, profile === "overclaim" ? 0.75 : 0.5);
+  it("protects an overclaim learner", () => {
+    const measured = simulate(40, 16, "overclaim", 0.75);
 
     expect(measured.high + measured.highMargin).toBeLessThanOrEqual(0.08);
   });
@@ -300,164 +249,101 @@ describe("every stopping point", () => {
   );
 });
 
-function assertRecovery(found: number) {
-  expect(found).toBeGreaterThanOrEqual(0.75);
-}
-
-function assertOvershoot(value: number, limit: number) {
-  expect(value).toBeLessThanOrEqual(limit);
-}
-
-const areaCases = [{ areas: 3, count: 40, layout: "sequential", profile: "uneven" }];
-
 describe("knowledge across syllabus modules", () => {
-  it.each(areaCases)(
-    "measures $profile learners on $count topics in $areas $layout areas",
-    ({ count, areas, layout, profile }) => {
-      const topics = chain(count, 16, areas).map((topic, index) => ({
-        ...topic,
-        sectionTitle: layout === "interleaved" ? String(index % areas) : topic.sectionTitle,
-      }));
+  it("measures uneven learners on 40 topics in 3 areas", () => {
+    const areas = 3;
+    const topics = chain(40, 16, areas);
+    const groups = [...Map.groupBy(topics, (topic) => topic.sectionTitle).values()];
+    const states = new Map<number, ReturnType<typeof courseSearch>>();
+    let seed = 0;
 
-      const groups = [...Map.groupBy(topics, (topic) => topic.sectionTitle).values()];
-      const states = new Map<number, ReturnType<typeof courseSearch>>();
-      let seed = 0;
+    const draw = () => {
+      seed = (seed * 1_664_525 + 1_013_904_223) % 2 ** 32;
+      return seed / 2 ** 32;
+    };
 
-      const draw = () => {
-        seed = (seed * 1_664_525 + 1_013_904_223) % 2 ** 32;
-        return seed / 2 ** 32;
-      };
+    const highBySeed: number[] = [];
 
-      let learnerFound = 0,
-        missedAll = 0,
-        withKnowledge = 0;
+    let found = 0;
 
-      const highBySeed: number[] = [];
-
-      let found = 0,
-        high = 0,
-        known = 0;
-
-      for (let trial = 0; trial < SEEDS.length * 10_000; trial += 1) {
-        if (trial % 10_000 === 0) {
-          seed = SEEDS[trial / 10_000]!;
-        }
-
-        const fraction = Math.max(
-          0,
-          Math.min(
-            1,
-            0.5 + 0.2 * Math.sqrt(-2 * Math.log(1 - draw())) * Math.cos(2 * Math.PI * draw()),
-          ),
-        );
-
-        const strong = Math.floor(draw() * areas),
-          weak = (strong + 1) % areas;
-
-        const ends = groups.map((group, area) => {
-          if (profile === "prefix") {
-            return group.filter((topic) => Number(topic.id) < Math.round(count * fraction)).length;
-          }
-
-          const extent = area === strong ? 0.75 + draw() * 0.25 : fraction;
-
-          if (area === weak) {
-            return Math.round(group.length * draw() * 0.25);
-          }
-
-          return Math.round(group.length * extent);
-        });
-
-        const prefix = new Set(
-          groups.flatMap((group, area) => group.slice(0, ends[area]).map((topic) => topic.id)),
-        );
-
-        const learned = topics.map((topic) => draw() < (prefix.has(topic.id) ? 0.9 : 0.03));
-
-        const responses = learned.flatMap((learnedTopic, i) => [
-          draw() < (learnedTopic ? 0.85 : GUESS_RATES[i % 3]!),
-          draw() < (learnedTopic ? 0.85 : GUESS_RATES[(i + 1) % 3]!),
-        ]);
-
-        const answers: CourseSearchAnswer[] = [];
-        let path = 1;
-
-        for (;;) {
-          const state =
-            states.get(path) ?? courseSearch({ answers, ceiling: 8, position: 0.5, topics });
-
-          states.set(path, state);
-
-          if (!state.itemId) {
-            const overshot = Number(
-              groups.some(
-                (group, i) =>
-                  group.filter((topic) => state.startedPast.has(topic.id)).length >= ends[i]! + 3,
-              ),
-            );
-
-            high += overshot;
-            const seedIndex = Math.floor(trial / 10_000);
-            highBySeed[seedIndex] = (highBySeed[seedIndex] ?? 0) + overshot;
-
-            const knownTopics = topics.filter(
-              (topic) => prefix.has(topic.id) && learned[Number(topic.id)],
-            );
-
-            known += knownTopics.length;
-            const recovered = knownTopics.filter((topic) => state.startedPast.has(topic.id)).length;
-            found += recovered;
-
-            if (knownTopics.length > 0) {
-              withKnowledge += 1;
-              learnerFound += recovered / knownTopics.length;
-              missedAll += Number(recovered === 0);
-            }
-
-            break;
-          }
-
-          if (answers.length >= 8) {
-            throw new Error("Question ceiling exceeded");
-          }
-
-          const correct = responses[Number(state.itemId)]!;
-          answers.push({ correct, itemId: state.itemId });
-          path = path * 2 + Number(correct);
-        }
+    for (let trial = 0; trial < SEEDS.length * 10_000; trial += 1) {
+      if (trial % 10_000 === 0) {
+        seed = SEEDS[trial / 10_000]!;
       }
 
-      const gate =
-        profile === "prefix"
-          ? new Map([
-              [12, 0.03],
-              [40, 0.03],
-              [150, 0.05],
-            ]).get(count)
-          : new Map([
-              [12, 0.08],
-              [40, 0.08],
-            ]).get(count);
-
-      process.stdout.write(
-        `${JSON.stringify({
-          areas,
-          count,
-          found: found / known,
-          high: high / (SEEDS.length * 10_000),
-          layout,
-          learnerFound: learnerFound / withKnowledge,
-          missedAll: missedAll / withKnowledge,
-          profile,
-        })}\n`,
+      const fraction = Math.max(
+        0,
+        Math.min(
+          1,
+          0.5 + 0.2 * Math.sqrt(-2 * Math.log(1 - draw())) * Math.cos(2 * Math.PI * draw()),
+        ),
       );
 
-      expect(found).toBeGreaterThan(0);
+      const strong = Math.floor(draw() * areas),
+        weak = (strong + 1) % areas;
 
-      if (gate !== undefined) {
-        const estimateHigh = estimate(highBySeed.map((total) => total / 10_000));
-        assertOvershoot(estimateHigh.mean + estimateHigh.margin, gate);
+      const ends = groups.map((group, area) => {
+        const extent = area === strong ? 0.75 + draw() * 0.25 : fraction;
+
+        if (area === weak) {
+          return Math.round(group.length * draw() * 0.25);
+        }
+
+        return Math.round(group.length * extent);
+      });
+
+      const prefix = new Set(
+        groups.flatMap((group, area) => group.slice(0, ends[area]).map((topic) => topic.id)),
+      );
+
+      const learned = topics.map((topic) => draw() < (prefix.has(topic.id) ? 0.9 : 0.03));
+
+      const responses = learned.flatMap((learnedTopic, i) => [
+        draw() < (learnedTopic ? 0.85 : GUESS_RATES[i % 3]!),
+        draw() < (learnedTopic ? 0.85 : GUESS_RATES[(i + 1) % 3]!),
+      ]);
+
+      const answers: CourseSearchAnswer[] = [];
+      let path = 1;
+
+      for (;;) {
+        const state =
+          states.get(path) ?? courseSearch({ answers, ceiling: 8, position: 0.5, topics });
+
+        states.set(path, state);
+
+        if (!state.itemId) {
+          const overshot = Number(
+            groups.some(
+              (group, i) =>
+                group.filter((topic) => state.startedPast.has(topic.id)).length >= ends[i]! + 3,
+            ),
+          );
+
+          const seedIndex = Math.floor(trial / 10_000);
+          highBySeed[seedIndex] = (highBySeed[seedIndex] ?? 0) + overshot;
+
+          const knownTopics = topics.filter(
+            (topic) => prefix.has(topic.id) && learned[Number(topic.id)],
+          );
+
+          found += knownTopics.filter((topic) => state.startedPast.has(topic.id)).length;
+          break;
+        }
+
+        if (answers.length >= 8) {
+          throw new Error("Question ceiling exceeded");
+        }
+
+        const correct = responses[Number(state.itemId)]!;
+        answers.push({ correct, itemId: state.itemId });
+        path = path * 2 + Number(correct);
       }
-    },
-  );
+    }
+
+    const high = estimate(highBySeed.map((total) => total / 10_000));
+
+    expect(found).toBeGreaterThan(0);
+    expect(high.mean + high.margin).toBeLessThanOrEqual(0.08);
+  });
 });

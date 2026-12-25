@@ -8,17 +8,19 @@ import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { asStoredJson } from "../_utils/stored-json";
+import { COMPANY_WRITER } from "../library/courses/whole-course";
 import { toStoredItem } from "../library/items/item-content";
 import { toScreenQuestion } from "../library/lessons/_utils/screen-question-item";
 import { writtenTemperatureLesson } from "../library/quality/_test-utils/written-lessons";
 import { toCheckQuestion } from "../library/steps/_utils/check-question";
 import { toStepContent } from "../library/steps/written-screens";
 import {
+  applyFix,
   approve,
   proposeFix,
   question,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
@@ -95,7 +97,7 @@ describe("banked lesson checks", () => {
       reason: "Clarify the question.",
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
 
     const updated = foundRow(
@@ -126,7 +128,7 @@ describe("banked lesson checks", () => {
       reason: "Clarify the question.",
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
 
     await expect(
@@ -160,11 +162,7 @@ describe("banked lesson checks", () => {
       reason: "Clarify the question.",
     });
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.query.steps.findMany({ where: { lessonId: step.lessonId, version: step.version + 1 } }),
@@ -210,7 +208,7 @@ describe("language exercise screens", () => {
       ]),
     );
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
 
     await expect(
@@ -316,7 +314,12 @@ async function numericScreen() {
 describe("numeric screens", () => {
   it("fixes a screen's numbers with its practice question in one fix", async () => {
     const { item, lesson, step } = await numericScreen();
-    await answerExplanationFixture({ itemId: item.id });
+
+    const [, companys] = await Promise.all([
+      answerExplanationFixture({ itemId: item.id }),
+      answerExplanationFixture({ itemId: item.id, model: COMPANY_WRITER }),
+    ]);
+
     await signInProposer();
 
     const original = mathScreen();
@@ -355,7 +358,7 @@ describe("numeric screens", () => {
       expect.objectContaining({ id: step.id, kind: "questionChanged" }),
     );
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
 
     await expect(
@@ -365,6 +368,10 @@ describe("numeric screens", () => {
     await expect(
       db.query.items.findFirst({ where: { id: item.id } }).then(foundRow),
     ).resolves.toMatchObject({ content: fixed.item, retiredAt: null });
+
+    await expect(
+      db.query.answerExplanations.findMany({ columns: { id: true }, where: { itemId: item.id } }),
+    ).resolves.toStrictEqual([{ id: companys.id }]);
   });
 
   it("refuses the screen or its question changed alone, showing the screen the question draws", async () => {

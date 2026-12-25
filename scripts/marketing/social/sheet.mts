@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { escapeHtml } from "../../../packages/utils/src/escape-html.ts";
 import {
   GROUNDS,
   type Ground,
   at,
   data,
-  escape,
   grid,
   headline,
   storeStyle,
@@ -86,7 +86,10 @@ export function title(
   { plus, size, width, x, y }: { plus?: string; size: number; width: number; x: number; y: number },
 ) {
   const look = GROUNDS[ground];
-  const note = plus ? `<p style="${at(x, y, width)}color:${look.color}">${escape(plus)}</p>` : "";
+
+  const note = plus
+    ? `<p style="${at(x, y, width)}color:${look.color}">${escapeHtml(plus)}</p>`
+    : "";
 
   return headline(look, rows, `${at(x, y, width)}font-size:${size}px;`) + note;
 }

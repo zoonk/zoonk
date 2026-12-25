@@ -30,7 +30,7 @@ async function loadReferences(db: TransactionClient, model: VocabularyModel, id:
 
   const [steps, links, reviews, learners, guides, meanings] = await Promise.all([
     db.query.steps.findMany({
-      columns: { ...select.columns, id: true, kind: true },
+      columns: { ...select.columns, id: true },
       orderBy: { id: "asc" },
       where,
     }),
@@ -53,7 +53,6 @@ async function loadReferences(db: TransactionClient, model: VocabularyModel, id:
     lessonIds: [...new Set([...steps, ...links].map((row) => row.lessonId))].toSorted(),
     links: links.length,
     reviews: reviews + meanings,
-    spokenStepIds: steps.filter((step) => step.kind === "spokenAnswer").map((step) => step.id),
     stepIds: steps.map((step) => step.id),
   };
 }
@@ -61,11 +60,11 @@ async function loadReferences(db: TransactionClient, model: VocabularyModel, id:
 function defineMerge<Model extends VocabularyModel>(model: Model) {
   const schema = z.strictObject({ id: idSchema, mergeInto: idSchema, model: z.literal(model) });
 
-  const storedSchema = schema.extend({
+  const storedSchema = z.object({
+    ...schema.shape,
     lessonIds: z.array(idSchema),
     op: z.literal("mergeInto"),
     sourceText: z.string(),
-    spokenStepIds: z.array(idSchema),
     stepIds: z.array(idSchema),
     targetText: z.string(),
   });
@@ -141,8 +140,11 @@ function defineMerge<Model extends VocabularyModel>(model: Model) {
         }
       }
 
-      const { guides, learners, lessonIds, links, reviews, spokenStepIds, stepIds } =
-        await loadReferences(db, model, id);
+      const { guides, learners, lessonIds, links, reviews, stepIds } = await loadReferences(
+        db,
+        model,
+        id,
+      );
 
       return {
         effects: [
@@ -163,7 +165,6 @@ function defineMerge<Model extends VocabularyModel>(model: Model) {
           lessonIds,
           op: "mergeInto" as const,
           sourceText: source.text,
-          spokenStepIds,
           stepIds,
           targetText: target.text,
         },

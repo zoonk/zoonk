@@ -104,7 +104,6 @@ function isTitleCase(words: readonly string[]): boolean {
   return long.length > 1 && capitalized.length * 2 > long.length;
 }
 
-/** "IDs" is the plural of an "ID" a lesson names. */
 /** Whole numbers, so a map's "$33" doesn't pass on a lesson's "$1,331". */
 function numbersIn(text: string): Set<string> {
   return new Set(

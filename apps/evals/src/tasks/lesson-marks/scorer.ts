@@ -35,21 +35,6 @@ function iconProblem({
   return toIconNeed(asked) ? repeated : "no usable icon";
 }
 
-/** Normalizing drops an idea in the map's range only when it would go back in the map's order. */
-function findHiddenIdea({
-  asked,
-  ideaCount,
-  kept,
-}: {
-  asked: number | null | undefined;
-  ideaCount: number;
-  kept: number | null | undefined;
-}): number | null {
-  return typeof asked === "number" && asked >= 1 && asked <= ideaCount && kept === null
-    ? asked - 1
-    : null;
-}
-
 function ideaProblem({
   asked,
   ideaCount,
@@ -63,9 +48,10 @@ function ideaProblem({
     return null;
   }
 
-  return findHiddenIdea({ asked, ideaCount, kept }) === null
-    ? "idea number out of range"
-    : "idea goes back in the map's order";
+  // Normalizing drops an idea in the map's range only when it would go back in the map's order.
+  return asked >= 1 && asked <= ideaCount
+    ? "idea goes back in the map's order"
+    : "idea number out of range";
 }
 
 function screenProblems({

@@ -1,13 +1,16 @@
 import { type Transfer } from "./compose-regions";
 
-export type Continent =
-  | "africa"
-  | "antarctica"
-  | "asia"
-  | "europe"
-  | "northAmerica"
-  | "oceania"
-  | "southAmerica";
+export const CONTINENTS = [
+  "africa",
+  "antarctica",
+  "asia",
+  "europe",
+  "northAmerica",
+  "oceania",
+  "southAmerica",
+] as const;
+
+export type Continent = (typeof CONTINENTS)[number];
 
 // Countries spanning continents are assigned where most people live, then split where needed.
 const CONTINENT_COUNTRIES: Record<Continent, string> = {
@@ -30,30 +33,10 @@ function countryList(text: string): string[] {
 }
 
 const CONTINENT_BY_COUNTRY: ReadonlyMap<string, Continent> = new Map(
-  Object.entries(CONTINENT_COUNTRIES).flatMap(([continent, countries]) =>
-    countryList(countries).map((country) => [country, toContinent(continent)] as const),
+  CONTINENTS.flatMap((continent) =>
+    countriesOf(continent).map((country) => [country, continent] as const),
   ),
 );
-
-function toContinent(value: string): Continent {
-  const continents: readonly Continent[] = [
-    "africa",
-    "antarctica",
-    "asia",
-    "europe",
-    "northAmerica",
-    "oceania",
-    "southAmerica",
-  ];
-
-  const match = continents.find((continent) => continent === value);
-
-  if (!match) {
-    throw new Error(`Unknown continent ${value}`);
-  }
-
-  return match;
-}
 
 const ALSO_ON: Readonly<Record<string, readonly Continent[]>> = {
   Cyprus: ["europe"],

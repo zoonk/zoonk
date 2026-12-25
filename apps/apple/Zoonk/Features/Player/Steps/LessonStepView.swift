@@ -56,6 +56,8 @@ struct LessonStepView: View {
         \.highlightsLessonTerms, step.isExplaining && store.lesson?.targetLanguage == nil
       )
       .environment(\.lessonLanguage, store.lesson?.targetLanguage)
+      .environment(
+        \.contentLocale, store.lesson.map { formattingLocale($0.language) } ?? .appLanguage)
   }
 
   @ViewBuilder

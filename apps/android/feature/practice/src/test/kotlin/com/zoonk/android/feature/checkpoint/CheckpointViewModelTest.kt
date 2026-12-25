@@ -8,6 +8,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.feature.practice.studyFeedback
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.models.Checkpoint
@@ -16,22 +17,18 @@ import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.util.UUID
 
@@ -41,6 +38,7 @@ class CheckpointViewModelTest {
     private val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
     private val sent = mutableListOf<StudyAnswerInput>()
     private var read: Checkpoint = checkpoint()
+    private var readFailure: ApiException? = null
     private var answer: (StudyAnswerInput) -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) }
     private var finishes = 0
     private var finish: suspend () -> StudyBlockCompletion = {
@@ -48,11 +46,8 @@ class CheckpointViewModelTest {
         throw ApiException(ApiError.Network)
     }
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun reset() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private fun store(): CheckpointStore {
         val api =
@@ -60,7 +55,7 @@ class CheckpointViewModelTest {
                 override suspend fun checkpoint(
                     session: AuthenticatedSession,
                     blockId: UUID,
-                ) = read
+                ) = readFailure?.let { throw it } ?: read
 
                 override suspend fun answer(
                     session: AuthenticatedSession,
@@ -169,6 +164,23 @@ class CheckpointViewModelTest {
 
             val duel = requireNotNull(next.duel.value)
             assertEquals(Q2, duel.state.current(duel.read)?.itemId)
+        }
+
+    @Test
+    fun aDuelEndedElsewhereKeepsItsPlaceAndItsErrorWhenItCantBeReadAgain() =
+        runTest(dispatcher) {
+            val viewModel = started()
+            viewModel.confirm(Answer.Choice(0))
+            advanceUntilIdle()
+            viewModel.next()
+
+            answer = { throw ApiException(ApiError.Unavailable, "BLOCK_NOT_ACTIVE", 409) }
+            readFailure = ApiException(ApiError.Network)
+            viewModel.confirm(Answer.Choice(0))
+            advanceUntilIdle()
+
+            assertEquals(setOf(Q1), viewModel.state.verdicts.keys)
+            assertEquals(DuelError.Answer, viewModel.state.error)
         }
 
     @Test

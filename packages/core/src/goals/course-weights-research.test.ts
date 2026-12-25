@@ -6,12 +6,14 @@ import { describe, expect, it } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { holdLearnerLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
+import { blueprintStructure, subject } from "../library/exams/_test-utils/exam-structure";
 import { recordGoalNoticeFormats } from "../library/exams/notice-formats";
 import { planLibraryFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { readCourseWeights } from "../plans/path/course-weights";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
 import { type OnboardingAnswerInput } from "../view-models/onboarding/onboarding-contract";
+import { FIVE_CHOICES_NOTICE } from "./_test-utils/five-choices-notice";
 import {
   copyStoredCourseWeights,
   findCourseWeightsLookup,
@@ -20,16 +22,14 @@ import {
 
 const citation = { passage: "…", sourceId: "notice" };
 
-function subject(name: string) {
-  return { citation, group: null, name, questions: 45, shortName: null, topics: [], weight: null };
-}
-
-const structure = {
+const structure = blueprintStructure({
   formats: [{ citation, description: "Cinco opções", kind: "multipleChoice", options: 5 }],
-  mock: null,
-  rules: [],
-  subjects: [subject("Ciências da Natureza"), subject("Matemática"), subject("Redação")],
-};
+  subjects: [
+    subject("Ciências da Natureza", { questions: 45 }),
+    subject("Matemática", { questions: 45 }),
+    subject("Redação", { questions: 45 }),
+  ],
+});
 
 const SUBJECTS = ["Ciências da Natureza", "Matemática", "Redação"];
 
@@ -287,26 +287,7 @@ describe("background plan inputs", () => {
     const userLock = /FROM users[\s\S]*FOR (?:NO KEY )?UPDATE/u;
     await waitForBlockedStatement(pid, userLock);
 
-    const formats = recordGoalNoticeFormats({
-      documents: [{ sourceId: "notice", text: "The exam has five options per question." }],
-      formats: [
-        {
-          count: null,
-          countPassage: null,
-          description: "Five choices",
-          document: 1,
-          entry: null,
-          kind: "multipleChoice",
-          markingPassage: null,
-          options: 5,
-          partialCredit: null,
-          passage: "five options per question",
-          sections: [],
-          select: null,
-        },
-      ],
-      goalId: goal.id,
-    });
+    const formats = recordGoalNoticeFormats({ ...FIVE_CHOICES_NOTICE, goalId: goal.id });
 
     await waitForBlockedStatement(pid, userLock, 2);
     const saving = answerPathOnboardingQuestion({ goalId: goal.id, input });

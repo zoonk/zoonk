@@ -1,5 +1,6 @@
 import { type BlueprintContent } from "@zoonk/core/library/exams/blueprint-contract";
 import { coversConvention } from "@zoonk/core/library/exams/stored-tasks";
+import { isJsonObject } from "@zoonk/utils/json";
 import { ITEM_NUMBER } from "@zoonk/utils/string";
 
 type Mock = NonNullable<BlueprintContent["structure"]["mock"]>;
@@ -27,10 +28,6 @@ const VALUE_LENGTH = 80;
 function show(value: unknown): string {
   const text = JSON.stringify(value) ?? "nothing";
   return text.length > VALUE_LENGTH ? `${text.slice(0, VALUE_LENGTH)}…` : text;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isNameList(value: unknown[]): value is string[] {
@@ -88,11 +85,11 @@ function diffStored({
     );
   }
 
-  if (isRecord(stored) && !isRecord(saved)) {
+  if (isJsonObject(stored) && !isJsonObject(saved)) {
     return [`${path.join(".")}: missing`];
   }
 
-  if (isRecord(stored) && isRecord(saved)) {
+  if (isJsonObject(stored) && isJsonObject(saved)) {
     const fields = saved;
 
     return Object.entries(stored)

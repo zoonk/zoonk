@@ -2,8 +2,10 @@ import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { shouldOmitNumberedPicture } from "../../lesson-player/picture-policy";
 import { PICTURE_REDRAWS } from "../../library/media/removed-pictures";
+import { type FixScope } from "../_utils/fix-scope";
 import { NOT_CURRENT_SCREEN, type Resolution, refuse } from "../_utils/resolved-change";
 import { defineFixHandler, idSchema } from "./fix-handler";
+import { readableByItsLearners } from "./lesson-screens/references";
 
 type PictureStored<Op extends "attachPicture" | "detachPicture"> = {
   id: string;
@@ -60,20 +62,19 @@ async function resolvePictureDetach(
 async function resolvePictureAttach(
   db: TransactionClient,
   { id, mediaAssetId }: { id: string; mediaAssetId: string },
+  scope: FixScope,
 ): Promise<Resolution<PictureStored<"attachPicture">>> {
-  const [step, asset] = await Promise.all([
-    db.query.steps.findFirst({
-      columns: {
-        lessonId: true,
-        mediaAssetId: true,
-        pictureRemovedAt: true,
-        retiredAt: true,
-        staged: true,
-      },
-      where: { id },
-    }),
-    db.query.mediaAssets.findFirst({ columns: { visibility: true }, where: { id: mediaAssetId } }),
-  ]);
+  const step = await db.query.steps.findFirst({
+    columns: {
+      lessonId: true,
+      mediaAssetId: true,
+      pictureRemovedAt: true,
+      retiredAt: true,
+      staged: true,
+    },
+    where: { id },
+    with: { lesson: { columns: { visibility: true } } },
+  });
 
   if (!step) {
     return refuse(`No Step with id ${id}.`);
@@ -87,7 +88,15 @@ async function resolvePictureAttach(
     return refuse("This screen's picture is no longer detached.");
   }
 
-  if (asset?.visibility !== "public") {
+  const asset = await db.query.mediaAssets.findFirst({
+    columns: { id: true },
+    where: {
+      ...readableByItsLearners({ scope, teamOnly: step.lesson.visibility === "private" }),
+      id: mediaAssetId,
+    },
+  });
+
+  if (!asset) {
     return refuse("The picture this screen showed no longer exists.");
   }
 
@@ -118,8 +127,8 @@ export const stepAttachPicture = defineFixHandler({
   model: "Step",
   named: ({ id }: { id: string }) => id,
   op: "attachPicture",
-  resolve: (db, proposed: { id: string; mediaAssetId: string }) =>
-    resolvePictureAttach(db, proposed),
+  resolve: (db, proposed: { id: string; mediaAssetId: string }, scope) =>
+    resolvePictureAttach(db, proposed, scope),
   revert: (db, stored) => resolvePictureDetach(db, stored.id),
   stored: pictureStored("attachPicture"),
   table: "library_steps",
@@ -155,8 +164,8 @@ export const stepDetachPicture = defineFixHandler({
     }),
   },
   resolve: (db, proposed) => resolvePictureDetach(db, proposed.id),
-  revert: (db, stored) =>
-    resolvePictureAttach(db, { id: stored.id, mediaAssetId: stored.mediaAssetId }),
+  revert: (db, stored, _context, scope) =>
+    resolvePictureAttach(db, { id: stored.id, mediaAssetId: stored.mediaAssetId }, scope),
   stored: pictureStored("detachPicture"),
   table: "library_steps",
   targets: pictureTarget,

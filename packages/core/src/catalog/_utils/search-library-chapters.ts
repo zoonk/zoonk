@@ -2,6 +2,7 @@ import "server-only";
 import { type Filter, db, desc, getListedCourseWhere } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 
 const searchResultInclude = {
   with: {
@@ -33,12 +34,6 @@ function getDescriptionWhere({
   const terms = [...new Set([query.trim(), normalizedSearch].filter(Boolean))];
 
   return { OR: terms.map((term) => ({ description: { ilike: `%${escapeLike(term)}%` } })) };
-}
-
-function keepFirstPerId(chapters: ChapterMatch[]) {
-  return chapters.filter(
-    (chapter, index) => chapters.findIndex((item) => item.id === chapter.id) === index,
-  );
 }
 
 export async function searchLibraryChapters({
@@ -74,5 +69,5 @@ export async function searchLibraryChapters({
     }),
   ]);
 
-  return keepFirstPerId(ranks.flat()).slice(0, limit);
+  return uniqueBy(ranks.flat(), (chapter) => chapter.id).slice(0, limit);
 }

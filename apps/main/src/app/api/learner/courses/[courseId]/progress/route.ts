@@ -16,17 +16,14 @@ export async function GET(
   context: RouteContext<"/api/learner/courses/[courseId]/progress">,
 ) {
   const { courseId } = await context.params;
-  const lessonId = new URL(request.url).searchParams.get("lesson");
+  const lessonId = idSchema.safeParse(new URL(request.url).searchParams.get("lesson"));
 
-  if (
-    !idSchema.safeParse(courseId).success ||
-    (lessonId && !idSchema.safeParse(lessonId).success)
-  ) {
+  if (!idSchema.safeParse(courseId).success || !lessonId.success) {
     return new Response(null, { status: 400 });
   }
 
-  const { data: lessonStarted, error } = await safeAsync(async () =>
-    lessonId ? hasStartedLesson({ lessonId }) : false,
+  const { data: lessonStarted, error } = await safeAsync(() =>
+    hasStartedLesson({ lessonId: lessonId.data }),
   );
 
   if (error) {

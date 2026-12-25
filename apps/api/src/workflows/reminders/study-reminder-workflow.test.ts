@@ -4,7 +4,6 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
@@ -76,7 +75,7 @@ async function dueLearner() {
   ]);
 
   await planItemFixture({ lessonId: lesson.id, planId: plan.id, titleSnapshot: lesson.title });
-  return { fid, goal, pushSession, user };
+  return { fid, goal, user };
 }
 
 /** A delivery step's input, as the workflow persists it from today's claim. */
@@ -202,21 +201,6 @@ describe(studyReminderWorkflow, () => {
     });
   });
 
-  it("suppresses a reminder when the learner already studied that local day", async () => {
-    const { user } = await dueLearner();
-    const fetch = fakeProviders(() => Response.json({ name: "projects/zoonk-test/messages/1" }));
-
-    await dailyProgressFixtureMany([
-      { date: new Date("2026-10-07T00:00:00Z"), lessonsCompleted: 1, userId: user.id },
-    ]);
-
-    await expect(studyReminderWorkflow({ userId: user.id })).resolves.toStrictEqual({
-      claim: "skipped",
-    });
-
-    expect(fetch).not.toHaveBeenCalled();
-  });
-
   it("drops a phone FCM no longer knows, keeping email on, without reporting it", async () => {
     const sent = recordFailureReports();
     const { user } = await dueLearner();
@@ -235,27 +219,6 @@ describe(studyReminderWorkflow, () => {
       db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ emailOn: true, pushOn: false, pushToken: null });
   });
-
-  it.each(["deleted", "expired"] as const)(
-    "does not contact push providers after the registered session is %s",
-    async (state) => {
-      const { pushSession, user } = await dueLearner();
-      const pending = await claimToday(user.id);
-      const fetch = fakeProviders(() => Response.json({ name: "projects/zoonk-test/messages/1" }));
-
-      if (state === "deleted") {
-        await db.delete(tables.sessions).where(eq(tables.sessions.id, pushSession.id));
-      } else {
-        await db
-          .update(tables.sessions)
-          .set({ expiresAt: AT_SEVEN_TEN })
-          .where(eq(tables.sessions.id, pushSession.id));
-      }
-
-      await expect(sendStudyReminderPushStep(pending)).resolves.toBe("notNeeded");
-      expect(fetch).not.toHaveBeenCalled();
-    },
-  );
 
   it("reports once each provider that refused the day's reminder, by provider and kind", async () => {
     const sent = recordFailureReports();

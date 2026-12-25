@@ -1,10 +1,11 @@
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { estimateNumbersFixture } from "../../catalog/_test-utils/estimate-numbers-fixture";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { getPathSyllabusView } from "./get-syllabus-view";
 
 describe("complete displayed exam weights", () => {
@@ -57,18 +58,15 @@ describe("complete displayed exam weights", () => {
     const [user, blueprint, skills] = await Promise.all([
       userFixture(),
       examBlueprintFixture({
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
+        structure: blueprintStructure({
           subjects: names.map((name, index) => ({
             citation: { passage: "Stated subject weight", sourceId: "notice" },
             name,
             questions: null,
             topics: [],
-            weight: shares[index],
+            weight: shares[index] ?? null,
           })),
-        },
+        }),
       }),
       Promise.all(names.map((name) => skillFixture({ name }))),
     ]);
@@ -82,13 +80,9 @@ describe("complete displayed exam weights", () => {
     await planFixture({
       goalId: goal.id,
       graph: {
-        skills: skills.map((skill, index) => ({
-          area: names[index],
-          lessons: 2,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-        })),
+        skills: plannedSkills(
+          skills.map((skill, index) => ({ ...skill, area: names[index], lessons: 2 })),
+        ),
       },
     });
 

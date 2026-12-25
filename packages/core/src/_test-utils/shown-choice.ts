@@ -1,4 +1,7 @@
 import { db, foundRow } from "@zoonk/db";
+import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { type MockShowing, showMockChoice } from "../exams/mocks/_utils/mock-items";
 import { mockConditionsSchema } from "../exams/mocks/mock-contract";
 import { showLevelTestOptions } from "../language/level-test/_utils/level-test-shown-order";
@@ -130,6 +133,45 @@ export async function pickInMistake({
   ...input
 }: MistakeShowingInput & { right?: boolean }): Promise<{ selectedIndex: number }> {
   return pickIn(await showMistakeChoice(input), right);
+}
+
+/** A missed question with eight options, and a time whose miss would move its right answer. */
+export async function eightOptionMistake({ skillId, userId }: { skillId: string; userId: string }) {
+  const content = choiceItemContent();
+
+  const extras = ["Fifth", "Sixth", "Seventh", "Eighth"].map((text) => ({
+    isCorrect: false,
+    misconception: null,
+    reason: `${text} isn't it.`,
+    text,
+  }));
+
+  const options = [...content.options, ...extras];
+  const item = await itemFixture({ content: { ...content, options }, skillId });
+
+  const mistake = await mistakeFixture({
+    cause: "gap",
+    createdAt: new Date("2026-11-11T12:00:00Z"),
+    itemId: item.id,
+    skillId,
+    userId,
+  });
+
+  const layout = (missedAt: Date) =>
+    shownOptionTexts({ blockId: getMistakeShowing({ id: mistake.id, missedAt }), item });
+
+  const before = layout(mistake.missedAt);
+
+  const missedAt = Array.from(
+    { length: 60 },
+    (_, minute) => new Date(Date.parse("2026-11-12T14:00:00Z") + minute * MS_PER_MINUTE),
+  ).find((time) => layout(time).indexOf("Right answer") !== before.indexOf("Right answer"));
+
+  if (!missedAt) {
+    throw new Error("Expected a miss time that moves the right answer");
+  }
+
+  return { before, item, layout, missedAt, mistake, stored: options.map((option) => option.text) };
 }
 
 /** The tap a learner gives a placement or test-out question (shown in a context of its own) known by id. */

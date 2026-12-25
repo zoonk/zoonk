@@ -33,17 +33,6 @@ import {
   useRebuildWords,
 } from "./plan-rebuild-notice";
 
-/** The section's title, which Plan's row also opens it by. */
-function useAudienceSectionTitle(): string {
-  const t = useExtracted();
-
-  return t({
-    description:
-      "Title of a choice between lessons written for someone who works in the goal's field or for someone new to it",
-    message: "Who your lessons are for",
-  });
-}
-
 function ChangeAudienceDialog({
   asking,
   onCancel,
@@ -90,7 +79,7 @@ function usePickedLine() {
   if (audience?.switching && rebuild === "preparing") {
     return (
       <span className="flex items-center gap-1.5">
-        <Spinner className="size-3" />
+        <Spinner aria-hidden="true" className="size-3" />
         {words.preparing.title}
       </span>
     );
@@ -195,7 +184,13 @@ export function PlanAudienceChoice({
   const t = useExtracted();
   const labelId = useId();
   const names = useAudienceNames();
-  const title = useAudienceSectionTitle();
+
+  const title = t({
+    description:
+      "Title of a choice between lessons written for someone who works in the goal's field or for someone new to it",
+    message: "Who your lessons are for",
+  });
+
   const { audience, rebuild: owed } = usePlanScreen().goal;
   const rebuild = owed?.state ?? "none";
   const pickedLine = usePickedLine();

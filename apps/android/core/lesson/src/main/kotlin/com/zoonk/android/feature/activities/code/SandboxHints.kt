@@ -127,12 +127,12 @@ internal class HintsModel(
     var previous by mutableStateOf<String?>(null)
         private set
 
-    /** Whether [previous] still describes the work on the screen, so it shows. */
-    var showsPrevious by mutableStateOf(false)
+    /** The hint on the screen, while it still describes the work there. */
+    var hint by mutableStateOf<ActivityHint?>(null)
         private set
 
-    var focus by mutableStateOf<HintFocus?>(null)
-        private set
+    /** The place the shown hint is about: it's marked only while its hint is there to say why. */
+    val focus get() = hint?.focus?.shown()
 
     var solution by mutableStateOf(false)
         private set
@@ -149,7 +149,6 @@ internal class HintsModel(
     var offered by mutableStateOf(false)
         private set
 
-    private var savedHint: ActivityHint? = null
     private var written = 0
     private var failures = 0
     private var stale = false
@@ -163,15 +162,13 @@ internal class HintsModel(
     fun restore(ladder: HintLadder) {
         written = ladder.written.coerceIn(0, MAX_HINTS)
         failures = if (ladder.failed) 1 else 0
-        savedHint = ladder.hint
+        hint = ladder.hint
         previous = ladder.previous
-        showsPrevious = ladder.hint != null
-        focus = ladder.hint?.focus?.shown()
         solution = ladder.solution
         asked = solution || written > 0 || failures > 0
     }
 
-    fun ladder() = HintLadder(failures > 0, savedHint.takeIf { showsPrevious }, previous, solution, written)
+    fun ladder() = HintLadder(failures > 0, hint, previous, solution, written)
 
     fun ask(work: ActivityHintRequestWork) {
         if (loading) return
@@ -195,10 +192,8 @@ internal class HintsModel(
                         solution = written == MAX_HINTS
                         if (stale) return@launch
                         tracker.track(AnalyticsEvent.ActivityHintShown(lessonId, template.id, number))
-                        savedHint = result.value
+                        hint = result.value
                         previous = result.value.text
-                        showsPrevious = true
-                        focus = result.value.focus?.shown()
                     }
 
                     is MutationResult.Failed -> {
@@ -221,29 +216,12 @@ internal class HintsModel(
 
     /**
      * Main's `change`: the work changed, so a hint on its way is dropped when it lands, a failure's note goes and, unless only a
-     * new run started on the same work ([edited] false), the shown hint goes too. The mark goes when its own place changed
-     * ([target], at [index] when given) or on a start over ([reset]).
+     * new run started on the same work ([edited] false), the shown hint goes too, with its mark.
      */
-    fun change(
-        target: HintTarget?,
-        index: Int? = null,
-        reset: Boolean = false,
-        edited: Boolean = true,
-    ) {
+    fun change(edited: Boolean = true) {
         stale = true
         problem = null
-        if (edited) showsPrevious = false
-        val mark = focus ?: return
-        if (reset || (mark.target == target && (index == null || mark.index == index))) focus = null
-    }
-
-    /** Main's `editInput`: typing in the input moves the mark only when the line it's on changed. */
-    fun editInput(
-        input: List<String>,
-        text: String,
-    ) {
-        val index = focus?.takeIf { it.target == HintTarget.Input }?.index?.minus(1) ?: 0
-        change(if (text.split("\n").getOrNull(index) == input.getOrNull(index)) null else HintTarget.Input)
+        if (edited) hint = null
     }
 
     /** Main's `finish`: a run that ended without a match, for the stuck offer. */
@@ -279,10 +257,8 @@ internal class HintsModel(
 
     private fun clear() {
         job?.cancel()
-        savedHint = null
+        hint = null
         previous = null
-        showsPrevious = false
-        focus = null
         solution = false
         problem = null
         loading = false
@@ -420,7 +396,7 @@ private fun HintNote(
     navigator: AppNavigator?,
 ) {
     val problem = model?.problem
-    val hint = model?.previous?.takeIf { model.showsPrevious } ?: runHint
+    val hint = model?.hint?.text ?: runHint
     val limit = liveLimit((problem as? HintProblem.Refused)?.limit)
     val failed = problem == HintProblem.Failed
     if (hint == null && !failed && limit == null) return

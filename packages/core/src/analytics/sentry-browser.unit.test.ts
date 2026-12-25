@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sentryHandlers = vi.hoisted(() => ({ onerror: vi.fn(), onunhandledrejection: vi.fn() }));
 
@@ -43,12 +43,6 @@ describe("Sentry in the browser", () => {
     vi.stubGlobal("requestIdleCallback", (callback: () => void) => setTimeout(callback, 0));
     vi.stubGlobal("navigator", { onLine: true });
     vi.stubEnv("NODE_ENV", "production");
-  });
-
-  afterEach(() => {
-    vi.clearAllMocks();
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
   });
 
   it("waits for the page to load", async () => {

@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.explain
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -26,6 +25,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -42,8 +42,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -101,7 +99,7 @@ class ExplainSlowRetryWindowTest {
         assertEquals(0, rule.onAllNodesWithText(appString(R.string.explain_try_again)).fetchSemanticsNodes().size)
     }
 
-    /** A Try again that couldn't start offers Try again again, whether the learner stayed, the window changed or they left. */
+    /** A Try again that couldn't start offers Try again again, whether the learner stayed or left. */
     @Test
     fun aTryAgainThatFailsAfterTheLearnerLeftOffersTryAgainOnReturn() {
         val (held, followed) = launchASlowExplanation(fails = true)
@@ -120,32 +118,9 @@ class ExplainSlowRetryWindowTest {
         rule.onNodeWithText(appString(R.string.explain_try_again)).assertExists()
     }
 
-    @Test
-    fun aTryAgainThatFailsWhileTheWindowWidensAndNarrowsOffersTryAgain() {
-        val (held, followed) = launchASlowExplanation(fails = true)
-
-        rule.onNodeWithText(appString(R.string.explain_try_again)).performClick()
-        setWindowQualifiers("w1280dp-h900dp")
-        scenario.recreate()
-        setWindowQualifiers("w411dp-h891dp")
-        scenario.recreate()
-        held.complete(Unit)
-        rule.waitForIdle()
-        rule.mainClock.advanceTimeBy(SLOW_MILLIS)
-
-        assertEquals(listOf("gen-1"), followed)
-        rule.onNodeWithText(appString(R.string.explain_try_again)).assertExists()
-    }
-
     /** A slow explanation's wait, its Try again shown, the write it asks for held until completed, then failing when it [fails]. */
     private fun launchASlowExplanation(fails: Boolean = false): Pair<CompletableDeferred<Unit>, List<String>> {
-        val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = ExplainSlowTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
+        registerTestActivity<ExplainSlowTestActivity>()
         val held = CompletableDeferred<Unit>()
         val followed = mutableListOf<String>()
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))

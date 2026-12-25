@@ -4,9 +4,9 @@ import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { readPathItems } from "../../plans/path/path-items";
 import { isPathLesson } from "../../plans/path/path-stages";
 import { getLearnerSession } from "../../users/get-session";
-import { type GoalPathView, type GoalView } from "../goal-contract";
+import { type GoalView } from "../goal-contract";
 
-export async function readGoalPathView(projected: GoalView): Promise<GoalPathView> {
+export async function readGoalPathView(projected: GoalView): Promise<GoalView> {
   const session = await getLearnerSession();
 
   if (!session || !projected.plan) {

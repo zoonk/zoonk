@@ -19,7 +19,6 @@ function revalidateFailures() {
   revalidatePath("/", "layout");
 }
 
-/** One record's attempt, as the row or the record's page showed it. */
 export async function dismissGenerationFailureAction(formData: FormData): Promise<void> {
   await assertAdmin();
 

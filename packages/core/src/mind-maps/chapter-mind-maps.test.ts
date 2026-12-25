@@ -10,17 +10,21 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import {
   approve,
   proposeFix,
+  proposedFix,
   revertFix,
-  signInApprover,
   signInProposer,
 } from "../content-fixes/_test-utils/content-fix-steps";
 import { listFollowUps } from "../follow-ups/follow-up-rows";
@@ -72,16 +76,7 @@ const structure: MindMapStructure = {
   title: "The very small world",
 };
 
-const provenance = {
-  generatedAt: "2026-10-07T12:00:00.000Z",
-  latencyMs: 1000,
-  model: "anthropic/claude-haiku-5.5",
-  promptVersion: "test",
-  provider: "anthropic",
-  requestedModel: "anthropic/claude-haiku-5.5",
-  runId: "test-run",
-  usage: {},
-};
+const { provenance } = taskResult(null, { model: "anthropic/claude-haiku-5.5" });
 
 const passed = {
   data: { missing: [], passed: true, problems: [], transcript: [], unknown: [] },
@@ -137,7 +132,7 @@ function runsAlive(...runIds: string[]) {
 }
 
 async function drawnSharedMap() {
-  const { finished, goal } = await finishedChapter();
+  const { finished, goal, user } = await finishedChapter();
   const analytics = runAnalytics();
   await requestChapterMindMap({ chapterId: finished, goalId: goal.id });
   await holdChapterMindMap({ chapterId: finished, runId: analytics.runId });
@@ -149,27 +144,21 @@ async function drawnSharedMap() {
     await db.query.chapterMindMaps.findFirst({ where: { chapterId: finished } }),
   );
 
-  return { analytics, finished, map };
+  return { analytics, finished, goal, map, user };
 }
 
-function titleFix(mapId: string) {
+function titleFix(mapId: string, title = "Corrected outline") {
   return {
-    changes: [
-      {
-        id: mapId,
-        model: "ChapterMindMap",
-        set: { structure: { ...structure, title: "Corrected outline" } },
-      },
-    ],
+    changes: [{ id: mapId, model: "ChapterMindMap", set: { structure: { ...structure, title } } }],
     reason: "Fix the map title.",
   };
 }
 
-async function applyTitleFix(mapId: string) {
+async function applyTitleFix(mapId: string, title?: string) {
   await signInProposer();
-  const fix = await proposeFix(titleFix(mapId));
+  const fix = await proposeFix(titleFix(mapId, title));
 
-  const approver = await signInApprover();
+  const approver = await signInStaffWithPasskey();
   await approve({ fixId: fix.id, key: approver.key });
   return fix;
 }
@@ -180,12 +169,9 @@ describe("chapter mind maps", () => {
   beforeEach(async () => {
     const image = new Uint8Array(await drawTestImage());
 
-    vi.mocked(generateMindMapStructure).mockResolvedValue({
-      data: structure,
-      provenance,
-      systemPrompt: "",
-      userPrompt: "",
-    });
+    vi.mocked(generateMindMapStructure).mockResolvedValue(
+      taskResult(structure, { model: "anthropic/claude-haiku-5.5" }),
+    );
 
     vi.mocked(generateMindMapImage).mockResolvedValue({
       data: { image, mediaType: "image/webp" },
@@ -278,8 +264,7 @@ describe("chapter mind maps", () => {
       status: "ready",
     });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(
       getChapterMindMap({ chapterId: finished, goalId: goal.id }),
@@ -482,18 +467,13 @@ describe("chapter mind maps", () => {
 
     const claimedAt = new Date();
 
-    await db
-      .insert(tables.usageRecords)
-      .values(
-        Array.from({ length: 19 }, () => ({
-          countedAt: claimedAt,
-          createdAt: claimedAt,
-          generated: true,
-          kind: "lessonStart" as const,
-          targetId: randomUUID(),
-          userId: user.id,
-        })),
-      );
+    await usageRecordsFixture({
+      count: 19,
+      createdAt: claimedAt,
+      generated: true,
+
+      userId: user.id,
+    });
 
     await expect(
       requestChapterMindMap({ chapterId: current, goalId: goal.id }),
@@ -567,16 +547,7 @@ describe("chapter mind maps", () => {
     const { finished, goal, user } = await finishedChapter();
     const owed = { chapterId: finished, goalId: goal.id, userId: user.id };
 
-    await db
-      .insert(tables.usageRecords)
-      .values(
-        Array.from({ length: 3 }, () => ({
-          generated: true,
-          kind: "mindMap" as const,
-          targetId: randomUUID(),
-          userId: user.id,
-        })),
-      );
+    await usageRecordsFixture({ count: 3, generated: true, kind: "mindMap", userId: user.id });
 
     await expect(requestChapterMindMapFor(owed)).resolves.toMatchObject({ status: "refused" });
 
@@ -617,20 +588,10 @@ describe("chapter mind maps", () => {
   });
 
   it("keeps the corrected outline ready and uncharged while one shared redraw owns the map", async () => {
-    const { finished, goal, user } = await finishedChapter();
-    const analytics = runAnalytics();
-    await requestChapterMindMap({ chapterId: finished, goalId: goal.id });
-    await holdChapterMindMap({ chapterId: finished, runId: analytics.runId });
-    await writeChapterMindMapStructure({ analytics, chapterId: finished });
-    const drawn = await drawChapterMindMap({ analytics, chapterId: finished });
-    await showChapterMindMap({ chapterId: finished, drawn, runId: analytics.runId });
+    const { finished, goal, map, user } = await drawnSharedMap();
 
     await db.delete(tables.followUps).where(eq(tables.followUps.userId, user.id));
     await db.delete(tables.usageRecords).where(eq(tables.usageRecords.userId, user.id));
-
-    const map = foundRow(
-      await db.query.chapterMindMaps.findFirst({ where: { chapterId: finished } }),
-    );
 
     const before = await getChapterMindMap({ chapterId: finished });
 
@@ -640,19 +601,8 @@ describe("chapter mind maps", () => {
     );
 
     await signInProposer();
-
-    const fix = await proposeFix({
-      changes: [
-        {
-          id: map.id,
-          model: "ChapterMindMap",
-          set: { structure: { ...structure, title: "Corrected outline" } },
-        },
-      ],
-      reason: "Fix the map title.",
-    });
-
-    const approver = await signInApprover();
+    const fix = await proposeFix(titleFix(map.id));
+    const approver = await signInStaffWithPasskey();
     const decided = await approve({ fixId: fix.id, key: approver.key });
 
     mockSession(user.id);
@@ -794,21 +744,7 @@ describe("chapter mind maps", () => {
     const exhausted = foundRow(await db.query.chapterMindMaps.findFirst({ where: { id: map.id } }));
     const owedAfterExhausted = await listOwedMindMapRedraws();
 
-    await signInProposer();
-
-    const fix = await proposeFix({
-      changes: [
-        {
-          id: map.id,
-          model: "ChapterMindMap",
-          set: { structure: { ...structure, title: "Corrected again" } },
-        },
-      ],
-      reason: "Fix the map title again.",
-    });
-
-    const approver = await signInApprover();
-    await approve({ fixId: fix.id, key: approver.key });
+    await applyTitleFix(map.id, "Corrected again");
 
     expect({
       claims,
@@ -866,18 +802,13 @@ describe("chapter mind maps", () => {
     const fix = await applyTitleFix(map.id);
 
     await signInProposer();
-    const revert = await revertFix({ fixId: fix.id, reason: "Put it back." });
-
-    if (revert.status !== "proposed") {
-      throw new Error(`Expected a revert, got ${revert.status}`);
-    }
-
-    const approver = await signInApprover();
-    const decided = await approve({ fixId: revert.fix.id, key: approver.key });
+    const revert = proposedFix(await revertFix({ fixId: fix.id, reason: "Put it back." }));
+    const approver = await signInStaffWithPasskey();
+    const decided = await approve({ fixId: revert.id, key: approver.key });
 
     expect({
       decided: "fix" in decided ? decided.fix?.status : decided.status,
-      effects: revert.fix.effects,
+      effects: revert.effects,
       owed: await listOwedMindMapRedraws(),
       row: foundRow(await db.query.chapterMindMaps.findFirst({ where: { id: map.id } })),
     }).toMatchObject({

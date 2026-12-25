@@ -3,28 +3,15 @@ import { db, matching, tables } from "@zoonk/db";
 import { programInputFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
-import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../../_test-utils/guest-out-of-help";
-import { mockSession } from "../../../_test-utils/mock-session";
-import { generatedProvenance } from "../../items/_test-utils/generated-items";
+import { signInLearner } from "../../../_test-utils/sign-in-learner";
 import { type ActivityHintInput } from "./activity-hint-contract";
 import { hintActivityStep } from "./hint-activity-step";
 
 function mockHint(text: string, focus: { index: number; kind: "input" | "line" } | null) {
-  vi.mocked(activityHint).mockResolvedValueOnce({
-    data: { focus, text },
-    provenance: {
-      ...generatedProvenance(),
-      latencyMs: 1,
-      provider: "test",
-      requestedModel: "test",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(activityHint).mockResolvedValueOnce(taskResult({ focus, text }));
 }
 
 async function createCodeRunnerStep() {
@@ -58,8 +45,7 @@ function countAssists(userId: string) {
 
 describe(hintActivityStep, () => {
   it("hints at the learner's own program and charges one assist", async () => {
-    const learner = await userFixture();
-    mockSession(learner.id);
+    const learner = await signInLearner();
     const step = await createCodeRunnerStep();
 
     mockHint("The order prints the product first. Which value should come first?", {
@@ -84,8 +70,7 @@ describe(hintActivityStep, () => {
   });
 
   it("hints on a replaced version the learner is still playing, from that version's teaching", async () => {
-    const learner = await userFixture();
-    mockSession(learner.id);
+    await signInLearner();
     const lesson = await libraryLessonFixture({ language: "en" });
     const replacedAt = new Date();
 
@@ -124,8 +109,7 @@ describe(hintActivityStep, () => {
   });
 
   it("asks the model once per request id, so a repeat can't buy a free hint", async () => {
-    const learner = await userFixture();
-    mockSession(learner.id);
+    await signInLearner();
     const step = await createCodeRunnerStep();
     const input = codeWork("print(quantity)");
     mockHint("Look at what the last line prints.", null);
@@ -140,8 +124,7 @@ describe(hintActivityStep, () => {
   });
 
   it("shows nothing when the hint writes the fixed line, and still charges the call", async () => {
-    const learner = await userFixture();
-    mockSession(learner.id);
+    const learner = await signInLearner();
     const step = await createCodeRunnerStep();
 
     mockHint('Write print(f"{quantity}  x {product}") on the last line.', {
@@ -156,20 +139,25 @@ describe(hintActivityStep, () => {
     await expect(countAssists(learner.id)).resolves.toBe(1);
   });
 
-  it("drops a focus that points past the exercise", async () => {
-    const learner = await userFixture();
-    mockSession(learner.id);
+  it.each([
+    [["tea", "3", "milk", "1"], { index: 4, kind: "input" as const }],
+    [["tea"], null],
+  ])("points only at an input line the learner has in %j", async (lines, focus) => {
+    await signInLearner();
     const step = await createCodeRunnerStep();
-    mockHint("Check what your program reads.", { index: 9, kind: "input" });
+    mockHint("Check what your program reads here.", { index: 4, kind: "input" });
 
-    await expect(
-      hintActivityStep({ input: codeWork("print(product)"), stepId: step.id }),
-    ).resolves.toMatchObject({ focus: null, status: "hinted" });
+    const { requestId, work } = codeWork("print(product)");
+    const input = { requestId, work: { ...work, input: lines, run: null } } as ActivityHintInput;
+
+    await expect(hintActivityStep({ input, stepId: step.id })).resolves.toMatchObject({
+      focus,
+      status: "hinted",
+    });
   });
 
   it("refuses edits to lines the learner can't change", async () => {
-    const learner = await userFixture();
-    mockSession(learner.id);
+    await signInLearner();
     const step = await createCodeRunnerStep();
     const input = codeWork("print(product)");
 
@@ -187,8 +175,7 @@ describe(hintActivityStep, () => {
   });
 
   it("refuses work too large to be a real run before charging anything", async () => {
-    const learner = await userFixture();
-    mockSession(learner.id);
+    const learner = await signInLearner();
     const step = await createCodeRunnerStep();
     const input = codeWork("print(product)");
 

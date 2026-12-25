@@ -3,6 +3,7 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
 import { stepOfKind } from "../../lesson-player/_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
@@ -16,8 +17,7 @@ import { setReadingScript } from "./set-reading-script";
 const CYRILLIC = /\p{Script=Cyrillic}/u;
 
 async function readAs({ lessonId, script }: { lessonId: string; script: "Cyrl" | "Latn" }) {
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
 
   const saved = await setReadingScript({ input: { readingScript: script }, language: "sr" });
 
@@ -147,8 +147,7 @@ describe("reading Serbian in Latin", () => {
   });
 
   it("saves the same script again without a change and refuses a language read one way", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const first = await setReadingScript({ input: { readingScript: "Latn" }, language: "sr" });
     const again = await setReadingScript({ input: { readingScript: "Latn" }, language: "sr" });
@@ -165,8 +164,7 @@ describe("reading Serbian in Latin", () => {
   });
 
   it("saves a first choice of Cyrillic, the default, so it stays the learner's", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await setReadingScript({ input: { readingScript: "Cyrl" }, language: "sr" });
 

@@ -543,7 +543,7 @@ private struct BuddyContent: View {
         Group {
           if let current = status.energy.current {
             Text(
-              (current / 100).formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
+              (current / 100).formatted(.share())
             )
           } else {
             Text(verbatim: "–").foregroundStyle(.faint)
@@ -565,7 +565,7 @@ private struct BuddyContent: View {
     )
     .accessibilityValue(
       status.energy.current.map {
-        Text(($0 / 100).formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage)))
+        Text(($0 / 100).formatted(.share()))
       }
         ?? Text(
           "Not yet", tableName: "Progress", comment: "[stat-placeholder] A stat without a value yet"
@@ -670,7 +670,6 @@ private struct BuddyContent: View {
   }
 }
 
-/// Reads the list only for a learner who has one.
 private struct LoadsList: ViewModifier {
   let list: Resource<BuddyConversations>?
 

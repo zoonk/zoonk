@@ -22,14 +22,13 @@ export function tickLabels({
 }: {
   format: (value: number, isShort: boolean) => string;
   ticks: readonly number[];
-}): { format: (value: number) => string; isShort: boolean; room: number } {
+}): { format: (value: number) => string; room: number } {
   const longest = Math.max(0, ...ticks.map((tick) => format(tick, false).length));
   const isShort = longest > LONGEST_FULL_LABEL;
   const formatTick = (value: number) => format(value, isShort);
 
   return {
     format: formatTick,
-    isShort,
     room: Math.max(
       PLOT_TICK_ROOM,
       ...ticks.map((tick) => estimatedLabelWidth(formatTick(tick)) + TICK_GAP),

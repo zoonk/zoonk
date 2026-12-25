@@ -22,10 +22,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,7 +63,7 @@ val beforeAfterRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_badge_before_after, R.drawable.ic_compare_arrows) },
         canvas = { BeforeAfterActivity(it) },
-        numericQuestionAsTitle = { (it as BeforeAfterContent).value.practice == null },
+        asksFirst = { (it as BeforeAfterContent).value.check is NumericCheckValue },
     )
 
 @Composable
@@ -73,6 +73,9 @@ private fun BeforeAfterActivity(props: ActivityProps) {
     val locale = currentLocale()
     var revealed by rememberWork("isRevealed") { mutableStateOf(false) }
     val showsAfter = revealed || props.isChecked
+    // The number compares both states, so it's asked once both show.
+    val question = LocalCanvasQuestion.current
+    SideEffect { question?.value = if (showsAfter) CanvasQuestion.Ready else CanvasQuestion.Waiting }
     val highlightId =
         (content.check as? NumericCheckValue)?.let {
             it.value.output ?: fields.before.facts

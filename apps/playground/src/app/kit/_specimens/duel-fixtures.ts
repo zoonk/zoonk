@@ -1,11 +1,11 @@
-import { type CheckpointProvider } from "@zoonk/learn/checkpoints/checkpoint-context";
+import { type CheckpointContext } from "@zoonk/learn/checkpoints/checkpoint-context";
 import { type CheckpointScreen } from "@zoonk/learn/checkpoints/checkpoint-screen";
 
 type ScreenProps = React.ComponentProps<typeof CheckpointScreen>;
 export type DuelCheckpoint = ScreenProps["checkpoint"];
 export type DuelActions = ScreenProps["actions"];
 export type DuelCompletion = NonNullable<Awaited<ReturnType<DuelActions["finish"]>>>;
-export type DuelState = React.ComponentProps<typeof CheckpointProvider>["value"]["duel"]["state"];
+export type DuelState = NonNullable<React.ContextType<typeof CheckpointContext>>["duel"]["state"];
 type Question = DuelCheckpoint["questions"][number];
 
 /** Every question's right answer is its second option, so a specimen can be played to either end. */
@@ -54,22 +54,10 @@ const ASKED: readonly { options: string[]; question: string }[] = [
     options: ["Its speed", "Its wavelength", "Its brightness", "Its direction"],
     question: "Which property of a photon sets its color?",
   },
-  {
-    options: ["Three", "Two", "One", "Any number"],
-    question: "How many electrons fit in one orbital?",
-  },
-  {
-    options: ["Its mass", "Its position and momentum", "Its charge", "Its spin alone"],
-    question: "Which pair can't both be known exactly?",
-  },
-  {
-    options: ["It stays put", "It can pass through", "It always bounces back", "It vanishes"],
-    question: "What can an electron do at a thin barrier?",
-  },
 ];
 
 function question(index: number, answered: boolean | undefined): Question {
-  const asked = ASKED[index % ASKED.length];
+  const asked = ASKED[index];
 
   return {
     answered: answered === undefined ? null : { blank: false, isCorrect: answered },

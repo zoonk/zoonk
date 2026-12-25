@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fixtures from "../../../fixtures/goal-next.json";
-import { type PathItem } from "../../plans/path/path-items";
+import { type PathItem } from "../../plans/path/path-item";
 import { goalNextSchema } from "../../stops/goal-next-contract";
 import { type MissionKind, type MissionPick } from "./catalog";
 import { toGoalMission } from "./goal-mission-view";
@@ -92,6 +92,20 @@ describe(pickGoalMissions, () => {
       "practice",
       "askBuddy",
     ]);
+  });
+
+  it("orders the kinds already offered by the least recent", () => {
+    const found = kinds("preparing", {
+      outside: [
+        outside("askBuddy"),
+        outside("call"),
+        outside("practice"),
+        outside("pronunciation"),
+      ],
+      recentPicks: [["practice"], ["pronunciation"]],
+    });
+
+    expect(found).toStrictEqual(["call", "askBuddy", "pronunciation"]);
   });
 
   it("never offers the block's practice and a weak topic's on the same day", () => {

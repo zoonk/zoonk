@@ -1,6 +1,5 @@
 import Foundation
 
-/// A question of an open sitting, with the sitting it counts in.
 struct FocusTestQuestion: Equatable {
   let question: PracticeQuestion
   let labels: PracticeTrueFalseLabels

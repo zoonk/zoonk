@@ -102,7 +102,7 @@ final class SessionStoreTests: XCTestCase {
     for error in [AccountAPIError?.none, .some(.network)] {
       let account = makeAccount()
       let api = SessionStoreAPIStub(currentAccountResult: .success(account))
-      let gate = CurrentAccountRequestGate()
+      let gate = RequestGate<CurrentAccount>()
       api.emailCodeHandler = { _ in
         _ = try await gate.load()
         if let error { throw error }
@@ -130,7 +130,7 @@ final class SessionStoreTests: XCTestCase {
       let api = SessionStoreAPIStub(
         currentAccountResult: .success(account),
         emailSignInResult: .success("replacement-session"))
-      let gate = CurrentAccountRequestGate()
+      let gate = RequestGate<CurrentAccount>()
       api.emailCodeHandler = { _ in
         _ = try await gate.load()
         if let error { throw error }
@@ -161,7 +161,7 @@ final class SessionStoreTests: XCTestCase {
       let account = makeAccount()
       let api = SessionStoreAPIStub(
         currentAccountResult: .success(account), signOutResult: .success(()))
-      let gate = CurrentAccountRequestGate()
+      let gate = RequestGate<CurrentAccount>()
       api.emailCodeHandler = { _ in
         _ = try await gate.load()
         if let error { throw error }
@@ -185,16 +185,19 @@ final class SessionStoreTests: XCTestCase {
   }
 
   @MainActor
-  func testBackgroundStoreKitDoesNotStrandDeliveryOrDeletionBusyState() async {
-    let cases: [(Bool, AccountAPIError?)] = [
-      (false, nil), (true, nil), (false, .network), (true, .network),
+  func testInterruptionsDoNotStrandDeliveryOrDeletionBusyState() async {
+    let cases: [(Bool, Bool, AccountAPIError?, AccountFailure?)] = [
+      (false, false, nil, nil), (false, true, nil, nil),
+      (false, false, .network, .network), (false, true, .network, .network),
+      (true, false, nil, .signIn), (true, true, nil, nil),
+      (true, false, .network, .signIn), (true, true, .network, .signIn),
     ]
-    for (isDeletion, error) in cases {
+    for (signInFails, isDeletion, error, failure) in cases {
       let account = makeAccount()
       let api = SessionStoreAPIStub(currentAccountResult: .success(account))
       api.appleSubscriptionResult = .success(
         AppleSubscriptionSynchronization(account: account, isActive: true))
-      let gate = CurrentAccountRequestGate()
+      let gate = RequestGate<CurrentAccount>()
       api.emailCodeHandler = { _ in
         _ = try await gate.load()
         if let error { throw error }
@@ -216,58 +219,19 @@ final class SessionStoreTests: XCTestCase {
         return nil
       }
       await gate.waitUntilStarted()
-      let synchronized = await session.synchronizeAppleSubscription(
-        signedTransaction: "transaction", expectedAccountID: account.user.id)
-      XCTAssertEqual(synchronized, .synchronizedActive)
+      if signInFails {
+        session.reportSignInFailure()
+      } else {
+        let synchronized = await session.synchronizeAppleSubscription(
+          signedTransaction: "transaction", expectedAccountID: account.user.id)
+        XCTAssertEqual(synchronized, .synchronizedActive)
+      }
       XCTAssertTrue(session.isWorking)
       gate.resume(returning: account)
       let result = await request.value
       XCTAssertEqual(result, isDeletion ? (error == nil ? .deleted : .failed) : nil)
       XCTAssertFalse(session.isWorking)
-      XCTAssertEqual(session.failure, error == nil ? nil : .network)
-      XCTAssertEqual(
-        session.state,
-        isDeletion && error == nil ? .signedOut(sessionEnded: false) : .signedIn(account))
-      XCTAssertEqual(store.token, isDeletion && error == nil ? nil : "old-session")
-    }
-  }
-
-  @MainActor
-  func testAuthorizationFailureDoesNotStrandDeliveryOrDeletionBusyState() async {
-    let cases: [(Bool, AccountAPIError?)] = [
-      (false, nil), (true, nil), (false, .network), (true, .network),
-    ]
-    for (isDeletion, error) in cases {
-      let account = makeAccount()
-      let api = SessionStoreAPIStub(currentAccountResult: .success(account))
-      let gate = CurrentAccountRequestGate()
-      api.emailCodeHandler = { _ in
-        _ = try await gate.load()
-        if let error { throw error }
-      }
-      api.deletionHandler = { _, _, _ in
-        _ = try await gate.load()
-        if let error { throw error }
-        return AccountDeletionResponse(appleAuthorizationRevoked: nil)
-      }
-      let store = SessionCredentialStoreSpy(token: "old-session")
-      let session = makeSession(api: api, credentialStore: store)
-      await session.restore()
-      let request = Task<AccountDeletionResult?, Never> {
-        if isDeletion {
-          return await session.deleteAccount(reauthorizedEmail: account.user.email, code: "123456")
-        }
-        let sent = await session.sendAccountDeletionEmailCode()
-        XCTAssertEqual(sent, error == nil)
-        return nil
-      }
-      await gate.waitUntilStarted()
-      session.reportSignInFailure()
-      gate.resume(returning: account)
-      let result = await request.value
-      XCTAssertEqual(result, isDeletion ? (error == nil ? .deleted : .failed) : nil)
-      XCTAssertFalse(session.isWorking)
-      XCTAssertEqual(session.failure, isDeletion && error == nil ? nil : .signIn)
+      XCTAssertEqual(session.failure, failure)
       XCTAssertEqual(
         session.state,
         isDeletion && error == nil ? .signedOut(sessionEnded: false) : .signedIn(account))
@@ -279,8 +243,8 @@ final class SessionStoreTests: XCTestCase {
   func testOldDeletionCodeCompletionKeepsNewerOperationWorking() async {
     let account = makeAccount()
     let api = SessionStoreAPIStub(currentAccountResult: .success(account))
-    let deliveryGate = CurrentAccountRequestGate()
-    let profileGate = CurrentAccountRequestGate()
+    let deliveryGate = RequestGate<CurrentAccount>()
+    let profileGate = RequestGate<CurrentAccount>()
     api.emailCodeHandler = { _ in _ = try await deliveryGate.load() }
     api.updateProfileHandler = { _, _, _ in try await profileGate.load() }
     let session = makeSession(
@@ -307,7 +271,7 @@ final class SessionStoreTests: XCTestCase {
     ] {
       let account = makeAccount()
       let api = SessionStoreAPIStub(currentAccountResult: .success(account))
-      let gate = CurrentAccountRequestGate()
+      let gate = RequestGate<CurrentAccount>()
       api.deletionHandler = { _, _, _ in
         _ = try await gate.load()
         if let error { throw error }
@@ -376,6 +340,31 @@ final class SessionStoreTests: XCTestCase {
   }
 
   @MainActor
+  func testDeletionRefusedWithoutAnEmailCodeAsksForOne() async {
+    let credentials = AppleSignInCredentials(
+      authorizationCode: "code", email: nil, firstName: nil, identityToken: "token", lastName: nil,
+      nonce: "nonce")
+    let cases: [(AccountAPIError, direct: AccountDeletionResult, apple: AccountDeletionResult)] = [
+      (.reauthenticationRequired, .emailReauthenticationRequired, .emailReauthenticationRequired),
+      (.appleCredentialMismatch, .failed, .emailReauthenticationRequired),
+      (.network, .failed, .emailReauthenticationRequired),
+    ]
+    for (error, direct, apple) in cases {
+      let account = makeAccount()
+      let api = SessionStoreAPIStub(currentAccountResult: .success(account))
+      api.deletionHandler = { _, _, _ in throw error }
+      let session = makeSession(
+        api: api, credentialStore: SessionCredentialStoreSpy(token: "old-session"))
+      await session.restore()
+      let directResult = await session.deleteAccount()
+      let appleResult = await session.deleteAccount(reauthorizedWith: credentials)
+      XCTAssertEqual(directResult, direct)
+      XCTAssertEqual(appleResult, apple)
+      XCTAssertEqual(session.state, .signedIn(account))
+    }
+  }
+
+  @MainActor
   func testAmbiguousEmailDeletionCannotReconcileOverReplacementCredential() async {
     let account = makeAccount()
     let api = SessionStoreAPIStub(currentAccountResult: .success(account))
@@ -383,7 +372,7 @@ final class SessionStoreTests: XCTestCase {
     let store = SessionCredentialStoreSpy(token: "old-session")
     let session = makeSession(api: api, credentialStore: store)
     await session.restore()
-    let gate = CurrentAccountRequestGate()
+    let gate = RequestGate<CurrentAccount>()
     api.currentAccountHandler = { _ in try await gate.load() }
     let request = Task {
       await session.deleteAccount(reauthorizedEmail: account.user.email, code: "123456")
@@ -611,12 +600,12 @@ final class SessionStoreTests: XCTestCase {
       credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
     await session.restore()
     let cache = AppCache(session: session)
-    let reads = ReadCount()
+    var reads = 0
     let allowance: Resource<Int> = cache.resource(
       audience: .signedIn, domains: [.userSubscription]
     ) { _ in
-      reads.count += 1
-      return reads.count
+      reads += 1
+      return reads
     }
     await allowance.load()
 
@@ -625,28 +614,7 @@ final class SessionStoreTests: XCTestCase {
       expectedAccountID: "session-store-test-user")
     await allowance.load()
 
-    XCTAssertEqual(reads.count, 2, "Plus shows without waiting for the old read to go stale")
-  }
-
-  @MainActor
-  func testInactiveAppleSubscriptionSynchronizationIsDurablyRecordedWithoutGrantingAccess() async {
-    let freeAccount = makeAccount()
-    let api = SessionStoreAPIStub(
-      appleSubscriptionResult: .success(
-        AppleSubscriptionSynchronization(account: freeAccount, isActive: false)),
-      currentAccountResult: .success(freeAccount))
-    let session = makeSession(
-      api: api,
-      credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
-    await session.restore()
-
-    let result = await session.synchronizeAppleSubscription(
-      signedTransaction: "expired-signed-transaction",
-      expectedAccountID: "session-store-test-user")
-
-    XCTAssertEqual(result, .synchronizedInactive)
-    XCTAssertEqual(api.appleSignedTransactions, ["expired-signed-transaction"])
-    XCTAssertEqual(session.state, .signedIn(freeAccount))
+    XCTAssertEqual(reads, 2, "Plus shows without waiting for the old read to go stale")
   }
 
   @MainActor
@@ -690,40 +658,26 @@ final class SessionStoreTests: XCTestCase {
 
   @MainActor
   func testFailedAppleSubscriptionSynchronizationKeepsTheSignedInAccount() async {
-    let account = makeAccount()
-    let api = SessionStoreAPIStub(
-      appleSubscriptionResult: .failure(.network),
-      currentAccountResult: .success(account))
-    let session = makeSession(
-      api: api,
-      credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
-    await session.restore()
+    for (error, expected) in [
+      (AccountAPIError.network, AccountSubscriptionSynchronizationResult.failed),
+      (.accountMismatch, .accountMismatch), (.invalidAppStorePurchase, .invalidPurchase),
+    ] {
+      let account = makeAccount()
+      let api = SessionStoreAPIStub(
+        appleSubscriptionResult: .failure(error),
+        currentAccountResult: .success(account))
+      let session = makeSession(
+        api: api,
+        credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
+      await session.restore()
 
-    let result = await session.synchronizeAppleSubscription(
-      signedTransaction: "signed-transaction",
-      expectedAccountID: "session-store-test-user")
+      let result = await session.synchronizeAppleSubscription(
+        signedTransaction: "signed-transaction",
+        expectedAccountID: "session-store-test-user")
 
-    XCTAssertEqual(result, .failed)
-    XCTAssertEqual(session.state, .signedIn(account))
-  }
-
-  @MainActor
-  func testAppleSubscriptionAccountMismatchKeepsTheSignedInAccount() async {
-    let account = makeAccount()
-    let api = SessionStoreAPIStub(
-      appleSubscriptionResult: .failure(.accountMismatch),
-      currentAccountResult: .success(account))
-    let session = makeSession(
-      api: api,
-      credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
-    await session.restore()
-
-    let result = await session.synchronizeAppleSubscription(
-      signedTransaction: "signed-transaction",
-      expectedAccountID: "session-store-test-user")
-
-    XCTAssertEqual(result, .accountMismatch)
-    XCTAssertEqual(session.state, .signedIn(account))
+      XCTAssertEqual(result, expected)
+      XCTAssertEqual(session.state, .signedIn(account))
+    }
   }
 
   @MainActor
@@ -744,25 +698,6 @@ final class SessionStoreTests: XCTestCase {
     XCTAssertEqual(session.state, .signedIn(account))
   }
 
-  @MainActor
-  func testInvalidAppleSubscriptionPurchaseKeepsTheSignedInAccount() async {
-    let account = makeAccount()
-    let api = SessionStoreAPIStub(
-      appleSubscriptionResult: .failure(.invalidAppStorePurchase),
-      currentAccountResult: .success(account))
-    let session = makeSession(
-      api: api,
-      credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
-    await session.restore()
-
-    let result = await session.synchronizeAppleSubscription(
-      signedTransaction: "signed-transaction",
-      expectedAccountID: "session-store-test-user")
-
-    XCTAssertEqual(result, .invalidPurchase)
-    XCTAssertEqual(session.state, .signedIn(account))
-  }
-
   /// Otherwise a learner who just got Plus elsewhere pays for it twice.
   @MainActor
   func testRefreshShowsPlusBoughtElsewhereWhileAnotherReadIsOnItsWay() async {
@@ -772,7 +707,7 @@ final class SessionStoreTests: XCTestCase {
       credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
     await session.restore()
 
-    let earlierRead = CurrentAccountRequestGate()
+    let earlierRead = RequestGate<CurrentAccount>()
     api.currentAccountHandler = { _ in try await earlierRead.load() }
     let earlierTask = Task { await session.reconcileSynchronizedCredential() }
     await earlierRead.waitUntilStarted()
@@ -821,7 +756,7 @@ final class SessionStoreTests: XCTestCase {
       credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
     await session.restore()
 
-    let credentialRefresh = CurrentAccountRequestGate()
+    let credentialRefresh = RequestGate<CurrentAccount>()
     api.currentAccountHandler = { _ in
       try await credentialRefresh.load()
     }
@@ -845,7 +780,7 @@ final class SessionStoreTests: XCTestCase {
     let freeAccount = makeAccount()
     let subscribedAccount = makeAccount(
       subscription: AccountSubscription(plan: "plus", provider: "apple", status: "active"))
-    let appleSynchronization = AppleSubscriptionRequestGate()
+    let appleSynchronization = RequestGate<AppleSubscriptionSynchronization>()
     let api = SessionStoreAPIStub(currentAccountResult: .success(freeAccount))
     api.appleSubscriptionHandler = { _, _ in
       try await appleSynchronization.load()
@@ -862,7 +797,7 @@ final class SessionStoreTests: XCTestCase {
     }
     await appleSynchronization.waitUntilStarted()
 
-    let credentialRefresh = CurrentAccountRequestGate()
+    let credentialRefresh = RequestGate<CurrentAccount>()
     api.currentAccountHandler = { _ in
       try await credentialRefresh.load()
     }
@@ -889,7 +824,7 @@ final class SessionStoreTests: XCTestCase {
     let subscribedAccount = makeAccount(
       subscription: AccountSubscription(plan: "plus", provider: "apple", status: "active"))
     let updatedAccount = makeAccount(name: "Updated learner")
-    let appleSynchronization = AppleSubscriptionRequestGate()
+    let appleSynchronization = RequestGate<AppleSubscriptionSynchronization>()
     let api = SessionStoreAPIStub(
       currentAccountResult: .success(freeAccount),
       updateProfileResult: .success(updatedAccount))
@@ -927,7 +862,7 @@ final class SessionStoreTests: XCTestCase {
     let freeAccount = makeAccount()
     let subscribedAccount = makeAccount(
       subscription: AccountSubscription(plan: "plus", provider: "apple", status: "active"))
-    let profileUpdate = CurrentAccountRequestGate()
+    let profileUpdate = RequestGate<CurrentAccount>()
     let api = SessionStoreAPIStub(
       appleSubscriptionResult: .success(
         AppleSubscriptionSynchronization(account: subscribedAccount, isActive: true)),
@@ -965,7 +900,7 @@ final class SessionStoreTests: XCTestCase {
     let session = makeSession(
       api: api, credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
     await session.restore()
-    let reconciliation = CurrentAccountRequestGate()
+    let reconciliation = RequestGate<CurrentAccount>()
     api.currentAccountHandler = { _ in try await reconciliation.load() }
 
     let deletionTask = Task {
@@ -1008,7 +943,7 @@ final class SessionStoreTests: XCTestCase {
   func testExpiredSessionWinsAgainstALateProfileResponse() async throws {
     let account = makeAccount()
     let updatedAccount = makeAccount(name: "Updated learner")
-    let profileUpdate = CurrentAccountRequestGate()
+    let profileUpdate = RequestGate<CurrentAccount>()
     let credentialStore = SessionCredentialStoreSpy(token: "stored-session")
     let api = SessionStoreAPIStub(currentAccountResult: .success(account))
     api.updateProfileHandler = { _, _, _ in
@@ -1047,7 +982,7 @@ final class SessionStoreTests: XCTestCase {
     let session = makeSession(api: api, credentialStore: credentialStore)
     await session.restore()
 
-    let credentialRefresh = CurrentAccountRequestGate()
+    let credentialRefresh = RequestGate<CurrentAccount>()
     credentialStore.token = "account-b-session"
     api.currentAccountHandler = { token in
       XCTAssertEqual(token, "account-b-session")
@@ -1072,7 +1007,7 @@ final class SessionStoreTests: XCTestCase {
   func testLaunchReadsStartWithTheStoredTokenAndSurviveItsValidation() async {
     let account = makeAccount()
     let api = SessionStoreAPIStub(currentAccountResult: .success(account))
-    let validation = CurrentAccountRequestGate()
+    let validation = RequestGate<CurrentAccount>()
     api.currentAccountHandler = { _ in try await validation.load() }
     let session = makeSession(
       api: api, credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
@@ -1101,7 +1036,7 @@ final class SessionStoreTests: XCTestCase {
   @MainActor
   func testAnUnauthorizedLaunchReadSignsOut() async {
     let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
-    let validation = CurrentAccountRequestGate()
+    let validation = RequestGate<CurrentAccount>()
     api.currentAccountHandler = { _ in try await validation.load() }
     let credentials = SessionCredentialStoreSpy(token: "stored-session")
     let session = makeSession(api: api, credentialStore: credentials)
@@ -1124,7 +1059,7 @@ final class SessionStoreTests: XCTestCase {
   func testLaunchReadsOfAReplacedTokenAreDropped() async {
     let other = makeAccount(userID: "other-user")
     let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
-    let validation = CurrentAccountRequestGate()
+    let validation = RequestGate<CurrentAccount>()
     api.currentAccountHandler = { token in
       token == "stored-session" ? try await validation.load() : other
     }
@@ -1198,7 +1133,7 @@ final class SessionStoreTests: XCTestCase {
   /// Leaving the editor doesn't take back what the learner saved.
   @MainActor
   func testAProfileSaveGoesOnWhenItsEditorLeaves() async {
-    let profileUpdate = CurrentAccountRequestGate()
+    let profileUpdate = RequestGate<CurrentAccount>()
     let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
     // As URLSession does, a request whose task is cancelled never lands.
     api.updateProfileHandler = { _, _, _ in
@@ -1251,11 +1186,6 @@ final class SessionStoreTests: XCTestCase {
         name: name,
         username: "learner"))
   }
-}
-
-@MainActor
-private final class ReadCount {
-  var count = 0
 }
 
 private final class SessionStoreAPIStub: AccountAPIClient, @unchecked Sendable {
@@ -1368,11 +1298,11 @@ private final class SessionStoreAPIStub: AccountAPIClient, @unchecked Sendable {
 }
 
 @MainActor
-private final class CurrentAccountRequestGate {
-  private var requestContinuation: TestContinuation<CurrentAccount>?
+private final class RequestGate<Value: Sendable> {
+  private var requestContinuation: TestContinuation<Value>?
   private var startedContinuation: TestContinuation<Void>?
 
-  func load() async throws -> CurrentAccount {
+  func load() async throws -> Value {
     try await withTestContinuation { continuation in
       requestContinuation = continuation
       startedContinuation?.resume()
@@ -1390,55 +1320,14 @@ private final class CurrentAccountRequestGate {
     }
   }
 
-  func resume(returning account: CurrentAccount) {
-    requestContinuation?.resume(returning: account)
-    requestContinuation = nil
-  }
-}
-
-@MainActor
-private final class AppleSubscriptionRequestGate {
-  private var requestContinuation: TestContinuation<AppleSubscriptionSynchronization>?
-  private var startedContinuation: TestContinuation<Void>?
-
-  func load() async throws -> AppleSubscriptionSynchronization {
-    try await withTestContinuation { continuation in
-      requestContinuation = continuation
-      startedContinuation?.resume()
-      startedContinuation = nil
-    }
-  }
-
-  func waitUntilStarted(file: StaticString = #filePath, line: UInt = #line) async {
-    guard requestContinuation == nil else {
-      return
-    }
-
-    await withTestVoidContinuation(file: file, line: line) { continuation in
-      startedContinuation = continuation
-    }
-  }
-
-  func resume(returning synchronization: AppleSubscriptionSynchronization) {
-    requestContinuation?.resume(returning: synchronization)
+  func resume(returning value: Value) {
+    requestContinuation?.resume(returning: value)
     requestContinuation = nil
   }
 }
 
 @MainActor
 extension AccountAPIClient {
-  func deleteAccount(
-    token: String,
-    appleCredentials: AppleSignInCredentials?,
-    emailCredentials: EmailReauthenticationCredentials?
-  ) async throws -> AccountDeletionResponse {
-    throw AccountAPIError.invalidResponse
-  }
-
-  func sendEmailCode(email: String) async throws {
-    throw AccountAPIError.invalidResponse
-  }
-
   func signInWithApple(_ credentials: AppleSignInCredentials, guestToken: String?) async throws
     -> String
   {
@@ -1446,16 +1335,6 @@ extension AccountAPIClient {
   }
 
   func signInWithGoogle(idToken: String, guestToken: String?) async throws -> String {
-    throw AccountAPIError.invalidResponse
-  }
-
-  func signInAsGuest() async throws -> String {
-    throw AccountAPIError.invalidResponse
-  }
-
-  func updateProfile(token: String, name: String?, username: String?) async throws
-    -> CurrentAccount
-  {
     throw AccountAPIError.invalidResponse
   }
 

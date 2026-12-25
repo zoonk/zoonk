@@ -8,8 +8,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { type PriceInfo, formatPrice } from "@zoonk/utils/currency";
 import { getExtracted } from "next-intl/server";
-import { getMonthlyEquivalent, getYearlyPriceComparison } from "./billing-prices";
-import { PlanNextStep } from "./for-viewer";
+import { type ComponentType } from "react";
+import { getMonthlyEquivalent, getYearlySavings } from "./billing-prices";
 import {
   PLAN_CARD_CLASS,
   PLAN_CARD_ROWS_CLASS,
@@ -28,22 +28,22 @@ export type PlusViewerState =
   | { status: "subscribed" }
   | { status: "visitor" };
 
-export const BILLING_PERIODS = ["monthly", "yearly"] as const;
+const BILLING_PERIODS = ["monthly", "yearly"] as const;
 
-/**
- * Not the tab piece: two joined outlined buttons, the chosen one on the pick's fill, so both plainly
- * press.
- */
 /** Where a long language's yearly saving doesn't fit beside "Yearly", it drops under it inside the option. */
 const BILLING_SWITCH_CLASS = "flex max-w-full";
 
+/** Not the tab piece: it has to look pressable. */
 const BILLING_OPTION_CLASS =
   "text-compact border-input bg-background text-muted-foreground has-checked:bg-selected-tint has-checked:text-foreground has-focus-visible:ring-ring/50 hit-area not-has-checked:hover:bg-muted flex min-h-8 flex-wrap items-center gap-x-1.5 border px-3 py-1 font-medium whitespace-nowrap transition-colors first:rounded-l-lg last:-ml-px last:rounded-r-lg has-focus-visible:z-10 has-focus-visible:ring-[3px]";
 
-export const DEFAULT_PERIOD = "monthly";
+const DEFAULT_PERIOD = "monthly";
 const PLUS_PLAN_ID = "plus-plan";
 
 export type BillingPeriod = (typeof BILLING_PERIODS)[number];
+
+/** `note` is the monthly equivalent of a yearly price. */
+export type PriceWords = { amount: string; note?: string; per?: string };
 
 export const BILLING_PERIOD_PARAM = "period";
 
@@ -132,13 +132,28 @@ export async function PlusAction({
   );
 }
 
-async function PlusPrices({
+function CardPrice({ amount, note, per }: PriceWords) {
+  return (
+    <>
+      <PlanPrice amount={amount} per={per} />
+      {note && <p className="text-muted-foreground text-compact">{note}</p>}
+    </>
+  );
+}
+
+export async function PlusPrices({
   billingSwitch,
   monthlyPrice,
+  noteClassName,
+  price: Price,
+  variantClassName,
   yearlyPrice,
 }: {
   billingSwitch: string;
   monthlyPrice: PriceInfo | null;
+  noteClassName: string;
+  price: ComponentType<PriceWords>;
+  variantClassName: string;
   yearlyPrice: PriceInfo | null;
 }) {
   const t = await getExtracted();
@@ -146,11 +161,11 @@ async function PlusPrices({
   const monthlyEquivalent = getMonthlyEquivalent({ yearlyPrice });
 
   if (!monthlyPrice) {
-    return <p className="text-muted-foreground text-sm">{t("Price shown at checkout")}</p>;
+    return <p className={noteClassName}>{t("Price shown at checkout")}</p>;
   }
 
   const monthly = (
-    <PlanPrice
+    <Price
       amount={formatPrice(monthlyPrice.amount, monthlyPrice.currency, locale)}
       per={t("per month")}
     />
@@ -162,36 +177,70 @@ async function PlusPrices({
 
   return (
     <div className="grid">
-      <Variant
-        className="col-start-1 row-start-1 flex flex-col gap-2"
-        name={billingSwitch}
-        stacked
-        value="monthly"
-      >
+      <Variant className={variantClassName} name={billingSwitch} stacked value="monthly">
         {monthly}
       </Variant>
 
-      <Variant
-        className="col-start-1 row-start-1 flex flex-col gap-2"
-        name={billingSwitch}
-        stacked
-        value="yearly"
-      >
-        <PlanPrice
+      <Variant className={variantClassName} name={billingSwitch} stacked value="yearly">
+        <Price
           amount={formatPrice(yearlyPrice.amount, yearlyPrice.currency, locale)}
-          per={t("per year")}
-        />
-        <p className="text-muted-foreground text-compact">
-          {t("That’s {amount} a month.", {
+          note={t("That’s {amount} a month.", {
             amount: formatPrice(monthlyEquivalent.amount, monthlyEquivalent.currency, locale),
           })}
-        </p>
+          per={t("per year")}
+        />
       </Variant>
     </div>
   );
 }
 
-/** `billingSwitch` must be unique: the router may keep the pricing and subscription pages in the document together. */
+/** `name` must be unique: the router may keep the pricing and subscription pages in the document together. */
+export async function BillingSwitch({
+  className,
+  defaultPeriod = DEFAULT_PERIOD,
+  monthlyPrice,
+  name,
+  optionClassName,
+  yearlyPrice,
+}: {
+  className: string;
+  defaultPeriod?: BillingPeriod;
+  monthlyPrice: PriceInfo | null;
+  name: string;
+  optionClassName?: string;
+  yearlyPrice: PriceInfo | null;
+}) {
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+  const savings = getYearlySavings({ monthlyPrice, yearlyPrice });
+  const option = { className: optionClassName, defaultValue: defaultPeriod, name };
+
+  return (
+    <VariantSwitch
+      aria-label={t("Billing period")}
+      className={className}
+      defaultValue={defaultPeriod}
+      name={name}
+      values={BILLING_PERIODS}
+    >
+      <VariantSwitchOption {...option} value="monthly">
+        {t({
+          description: "[billing-period] Paying every month, beside “Yearly”.",
+          message: "Monthly",
+        })}
+      </VariantSwitchOption>
+
+      <VariantSwitchOption {...option} value="yearly">
+        {t("Yearly")}
+        {savings && (
+          <span className="font-normal">
+            {t("save {amount}", { amount: formatPrice(savings.amount, savings.currency, locale) })}
+          </span>
+        )}
+      </VariantSwitchOption>
+    </VariantSwitch>
+  );
+}
+
 export async function PlusPlan({
   billingSwitch,
   defaultPeriod = DEFAULT_PERIOD,
@@ -202,12 +251,10 @@ export async function PlusPlan({
   billingSwitch: string;
   defaultPeriod?: BillingPeriod;
   monthlyPrice: PriceInfo | null;
-  viewerState?: PlusViewerState;
+  viewerState: PlusViewerState;
   yearlyPrice: PriceInfo | null;
 }) {
   const [t, summaries] = await Promise.all([getExtracted(), getPlanSummaries()]);
-  const locale = await getAppLocale();
-  const comparison = getYearlyPriceComparison({ monthlyPrice, yearlyPrice });
   const hasChoice = Boolean(monthlyPrice && yearlyPrice);
 
   return (
@@ -221,45 +268,14 @@ export async function PlusPlan({
         </h2>
 
         {hasChoice && (
-          <VariantSwitch
-            aria-label={t("Billing period")}
+          <BillingSwitch
             className={BILLING_SWITCH_CLASS}
-            defaultValue={defaultPeriod}
+            defaultPeriod={defaultPeriod}
+            monthlyPrice={monthlyPrice}
             name={billingSwitch}
-            values={BILLING_PERIODS}
-          >
-            <VariantSwitchOption
-              className={BILLING_OPTION_CLASS}
-              defaultValue={defaultPeriod}
-              name={billingSwitch}
-              value="monthly"
-            >
-              {t({
-                description: "[billing-period] Paying every month, beside “Yearly”.",
-                message: "Monthly",
-              })}
-            </VariantSwitchOption>
-
-            <VariantSwitchOption
-              className={BILLING_OPTION_CLASS}
-              defaultValue={defaultPeriod}
-              name={billingSwitch}
-              value="yearly"
-            >
-              {t("Yearly")}
-              {comparison && (
-                <span className="font-normal">
-                  {t("save {amount}", {
-                    amount: formatPrice(
-                      comparison.savings.amount,
-                      comparison.savings.currency,
-                      locale,
-                    ),
-                  })}
-                </span>
-              )}
-            </VariantSwitchOption>
-          </VariantSwitch>
+            optionClassName={BILLING_OPTION_CLASS}
+            yearlyPrice={yearlyPrice}
+          />
         )}
       </div>
 
@@ -267,25 +283,23 @@ export async function PlusPlan({
         <PlusPrices
           billingSwitch={billingSwitch}
           monthlyPrice={monthlyPrice}
+          noteClassName="text-muted-foreground text-sm"
+          price={CardPrice}
+          variantClassName="col-start-1 row-start-1 flex flex-col gap-2"
           yearlyPrice={yearlyPrice}
         />
       </div>
 
-      <PlanNextStep
-        render={(reader) => (
-          <>
-            <PlusAction billingSwitch={billingSwitch} hasChoice={hasChoice} viewerState={reader} />
-            <p className={PLAN_ACTION_NOTE_CLASS}>
-              {t({
-                description:
-                  "Reassurance next to the subscribe button: the learner can cancel whenever they want.",
-                message: "Cancel anytime.",
-              })}
-            </p>
-          </>
-        )}
-        viewerState={viewerState}
-      />
+      <div className="mt-5 flex flex-col gap-2.5">
+        <PlusAction billingSwitch={billingSwitch} hasChoice={hasChoice} viewerState={viewerState} />
+        <p className={PLAN_ACTION_NOTE_CLASS}>
+          {t({
+            description:
+              "Reassurance next to the subscribe button: the learner can cancel whenever they want.",
+            message: "Cancel anytime.",
+          })}
+        </p>
+      </div>
 
       <div className="mt-6 border-t pt-5">
         <PlusBenefits />

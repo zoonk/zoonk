@@ -4,7 +4,7 @@ import { type FixScope } from "../../_utils/fix-scope";
 import { type ScreenSnapshot, type StoredScreens } from "./schema";
 
 /** What a lesson may show: public material, and a company's private material in its team's lessons. */
-function readableByItsLearners({ scope, teamOnly }: { scope: FixScope; teamOnly: boolean }) {
+export function readableByItsLearners({ scope, teamOnly }: { scope: FixScope; teamOnly: boolean }) {
   return scope.kind === "company" && teamOnly
     ? { OR: [{ visibility: "public" as const }, { organizationId: scope.organizationId }] }
     : { visibility: "public" as const };

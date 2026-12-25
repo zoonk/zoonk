@@ -1,4 +1,4 @@
-import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
+import { findAreaSubject } from "../../exams/_utils/match-areas";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPartQuestions } from "../../library/exams/part-questions";
 import { sharedWrittenNames } from "../../library/exams/words/written-part-word";
@@ -18,19 +18,6 @@ import { isQuestionSubject, namesObjectiveSitting } from "./written-subject";
 export type MockOption = MockOptionView;
 
 type Subject = ExamStructure["subjects"][number];
-
-export function findAreaSubject({
-  area,
-  structure,
-}: {
-  area: string;
-  structure: ExamStructure | null;
-}): Subject | undefined {
-  const subjects = structure?.subjects ?? [];
-  const index = matchAreasToSubjects({ areas: [area], subjects }).get(area);
-
-  return index === undefined ? undefined : subjects[index];
-}
 
 export function isOptionArea({
   area,

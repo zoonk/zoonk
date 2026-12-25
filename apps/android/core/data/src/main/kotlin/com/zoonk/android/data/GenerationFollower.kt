@@ -69,6 +69,14 @@ interface GenerationSource {
     suspend fun status(id: String): Generation.Status
 }
 
+/** Asks [current] again at each read, so it reads as whoever is signed in by then. */
+fun generationSource(current: () -> GenerationSource): GenerationSource =
+    object : GenerationSource {
+        override fun events(id: String) = current().events(id)
+
+        override suspend fun status(id: String) = current().status(id)
+    }
+
 /**
  * Follows one run for a screen, as main's `useWorkflowRun` does: it waits for the run's id, follows
  * its events (moving to a run it joined), reads its status when the stream ends, and never gives up

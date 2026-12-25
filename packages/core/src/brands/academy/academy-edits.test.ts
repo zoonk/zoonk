@@ -3,6 +3,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { publishEdits } from "../changes/publish-edits";
 import { getAcademyCourse } from "./get-academy";
@@ -104,7 +105,7 @@ async function write({
         ...place,
         group,
         products: new Map([[product.name, product.id]]),
-        provenance: { generatedAt: new Date(), model: "test", promptVersion: "test", runId: "x" },
+        provenance: generatedProvenance({ generatedAt: new Date() }),
       }),
     );
 

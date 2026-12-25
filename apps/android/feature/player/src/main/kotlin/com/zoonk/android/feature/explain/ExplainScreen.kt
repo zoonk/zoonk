@@ -354,7 +354,7 @@ private fun DeeperRow(
     navigator: AppNavigator,
 ) {
     val course = explanation.goFurther.course
-    val goal = stringResource(R.string.explain_deeper_goal, topicOf(explanation.title))
+    val goal = stringResource(R.string.explain_deeper_goal, explanation.title)
 
     GoFurtherRow(
         icon = R.drawable.ic_school,
@@ -375,13 +375,6 @@ private fun DeeperRow(
             startGoal(goal, navigator)
         }
     }
-}
-
-/** Main's `toTopic`: the title as a topic mid-sentence, keeping an acronym's capitals. */
-internal fun topicOf(title: String): String {
-    val topic = title.trim().trimEnd('?', '!', '.')
-    val acronym = topic.take(2).let { it.length == 2 && it.all(Char::isUpperCase) }
-    return if (acronym) topic else topic.replaceFirstChar { it.lowercase() }
 }
 
 @Composable

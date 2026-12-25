@@ -3,23 +3,12 @@ import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters"
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
+import { MAP_STRUCTURE } from "../_test-utils/map-structure";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { signedInCourseGoal } from "../view-models/_test-utils/course-goal";
 import { getChapterMindMap } from "./get-chapter-mind-map";
 import { getChapterMindMapStatus } from "./get-chapter-mind-map-status";
-
-const STRUCTURE = {
-  branches: ["Atom", "Nucleus", "Electron"].map((title) => ({
-    drawing: title,
-    explanation: `What ${title} means`,
-    points: [title],
-    title,
-  })),
-  centralIdea: "Matter is made of atoms",
-  comparison: null,
-  summary: "Atoms have a nucleus and electrons",
-  title: "Atoms",
-};
 
 describe(getChapterMindMapStatus, () => {
   it("reads a map on its way, run or owed, without writing", async () => {
@@ -112,7 +101,7 @@ describe(getChapterMindMapStatus, () => {
           chapterId,
           language: "en",
           status: state.status,
-          structure: state.name === "ready" ? STRUCTURE : undefined,
+          structure: state.name === "ready" ? MAP_STRUCTURE : undefined,
           updatedAt: state.stale ? new Date("2020-01-01T00:00:00Z") : new Date(),
         })
         .returning(),
@@ -174,8 +163,7 @@ describe(getChapterMindMapStatus, () => {
       getChapterMindMapStatus({ chapterId: unrelated.id, goalId: goal.id }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getChapterMindMapStatus({ chapterId, goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",

@@ -1,15 +1,11 @@
 "use client";
 
 import { GainMeter } from "@zoonk/learn/_components/gain-meter";
-import { StageObject, StageTitle } from "@zoonk/learn/_components/stage";
-import { StageGoal } from "@zoonk/learn/_components/stage-objects";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Button } from "@zoonk/ui/components/button";
 import { useState } from "react";
-import { StageScreen } from "./stage-screen";
+import { SpecimenPage } from "./specimen-page";
 
-const BEFORE = 0.38;
-const GAINED = 0.03;
 const PLAN_BEFORE = 0.14;
 const PLAN_GAINED = 0.04;
 const PERCENT = 100;
@@ -24,29 +20,6 @@ const SHARES = [
   { before: 1, gained: 0 },
 ] as const;
 
-function Page({ children }: { children: React.ReactNode }) {
-  return <div className="max-w-column mx-auto flex w-full flex-col gap-6 p-6">{children}</div>;
-}
-
-function Goal({ arrives }: { arrives: boolean }) {
-  return (
-    <StageScreen
-      current={0}
-      shot={{
-        body: (
-          <>
-            <StageObject>
-              <StageGoal arrives={arrives} before={BEFORE} gained={GAINED} />
-            </StageObject>
-            <StageTitle>ENEM preparation</StageTitle>
-          </>
-        ),
-      }}
-      total={1}
-    />
-  );
-}
-
 function PlanStep({ arrives = false }: { arrives?: boolean }) {
   return (
     <div className="flex flex-col gap-2">
@@ -59,52 +32,46 @@ function PlanStep({ arrives = false }: { arrives?: boolean }) {
           +{Math.round(PLAN_GAINED * PERCENT)}
         </span>
       </p>
-      <GainMeter arrives={arrives} before={PLAN_BEFORE} gained={PLAN_GAINED} size="line" />
+      <GainMeter arrives={arrives} before={PLAN_BEFORE} gained={PLAN_GAINED} />
     </div>
   );
 }
 
-/** Both sizes with the gain arriving on each press, so its one fill plays. */
+/** The gain arrives on each press, so its one fill plays. */
 function Live() {
   const [run, setRun] = useState(0);
 
   return (
-    <Page>
-      <GainMeter arrives={run > 0} before={BEFORE} gained={0.12} key={`stage-${run}`} />
-      <PlanStep arrives={run > 0} key={`line-${run}`} />
+    <SpecimenPage>
+      <PlanStep arrives={run > 0} key={run} />
       <Button className="self-center" onClick={() => setRun(run + 1)} variant="outline">
         Gain
       </Button>
-    </Page>
+    </SpecimenPage>
   );
 }
 
 function Edges() {
   return (
-    <Page>
+    <SpecimenPage>
       {SHARES.map(({ before, gained }) => (
         <div className="flex flex-col gap-2" key={`${before}-${gained}`}>
           <span className="text-muted-foreground font-mono text-xs tabular-nums">
             {Math.round(before * PERCENT)} + {gained * PERCENT}
           </span>
           <GainMeter before={before} gained={gained} />
-          <GainMeter before={before} gained={gained} size="line" />
         </div>
       ))}
-    </Page>
+    </SpecimenPage>
   );
 }
 
 export function GainMeterSpecimen({ state }: { state: string }) {
-  if (state === "stage") {
-    return <Goal arrives={false} />;
-  }
-
   if (state === "line") {
     return (
-      <Page>
+      <SpecimenPage>
         <PlanStep />
-      </Page>
+      </SpecimenPage>
     );
   }
 

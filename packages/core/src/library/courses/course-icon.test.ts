@@ -9,17 +9,14 @@ import { drawCourseIcon, saveCourseIcon } from "./course-icon";
 
 const ICON_URL = "https://blob.test/library/courses/immunology.webp";
 
-function drawnIcon(
-  image: Buffer,
-  runId = "icon-run",
-): Awaited<ReturnType<typeof generateCourseIcon>> {
+function drawnIcon(image: Buffer): Awaited<ReturnType<typeof generateCourseIcon>> {
   const result = {
     data: { image: { mediaType: "image/webp", uint8Array: new Uint8Array(image) } },
     provenance: {
       generatedAt: "2026-09-27T12:00:00.000Z",
       model: "openai/gpt-image-2.5-flare",
       promptVersion: "icon-v1",
-      runId,
+      runId: "icon-run",
     },
   };
 
@@ -36,16 +33,13 @@ describe(drawCourseIcon, () => {
     storeBlobUploads({ url: ICON_URL });
   });
 
-  it("draws, stores and links the icon of a shared course, drawing again after a blank frame", async () => {
-    const [course, blank, icon] = await Promise.all([
+  it("draws, stores and links the icon of a shared course", async () => {
+    const [course, icon] = await Promise.all([
       courseFixture({ description: "How the body fights germs", title: "Immunology" }),
-      drawBlankImage(),
       drawTestImage(),
     ]);
 
-    vi.mocked(generateCourseIcon)
-      .mockResolvedValueOnce(drawnIcon(blank, "blank-run"))
-      .mockResolvedValueOnce(drawnIcon(icon, "kept-run"));
+    vi.mocked(generateCourseIcon).mockResolvedValueOnce(drawnIcon(icon));
 
     await expect(createCourseIcon({ courseId: course.id })).resolves.toBe(ICON_URL);
 
@@ -55,11 +49,11 @@ describe(drawCourseIcon, () => {
       iconGeneratedAt: new Date("2026-09-27T12:00:00.000Z"),
       iconModel: "openai/gpt-image-2.5-flare",
       iconPromptVersion: "icon-v1",
-      iconRunId: "kept-run",
+      iconRunId: "icon-run",
       imageUrl: ICON_URL,
     });
 
-    expect(generateCourseIcon).toHaveBeenCalledTimes(2);
+    expect(generateCourseIcon).toHaveBeenCalledOnce();
 
     expect(vi.mocked(generateCourseIcon).mock.calls[0]?.[0]).toMatchObject({
       description: "How the body fights germs",
@@ -90,16 +84,12 @@ describe(drawCourseIcon, () => {
     expect(generateCourseIcon).toHaveBeenCalledOnce();
   });
 
-  it("goes without an icon when every drawing is blank", async () => {
+  it("fails on a blank drawing, so its step draws another", async () => {
     const [course, blank] = await Promise.all([courseFixture(), drawBlankImage()]);
     vi.mocked(generateCourseIcon).mockResolvedValue(drawnIcon(blank));
 
-    await expect(createCourseIcon({ courseId: course.id })).resolves.toBeNull();
-
-    const stored = foundRow(await db.query.courses.findFirst({ where: { id: course.id } }));
-
-    expect(stored).toMatchObject({ iconRunId: null, imageUrl: null });
-    expect(put).not.toHaveBeenCalled();
+    await expect(drawCourseIcon({ courseId: course.id })).rejects.toThrow("blank frame");
+    expect(generateCourseIcon).toHaveBeenCalledOnce();
   });
 
   it("keeps an existing icon and never draws one for private or language courses", async () => {

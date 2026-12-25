@@ -7,10 +7,8 @@ import {
   loadLearnerBlueprint,
   readLearnerExamStructure,
 } from "../../library/exams/words/learner-exam";
-import {
-  renameGraphNames,
-  renameSettingNames,
-} from "../../library/exams/words/rename-stored-names";
+import { renameSettingNames } from "../../library/exams/words/rename-named-values";
+import { renameGraphNames } from "../../library/exams/words/rename-stored-names";
 import { getPlanState } from "../../plans/_utils/plan-context";
 import { applyPlanOperations } from "../../plans/path/plan-operations";
 import { readExamPicks } from "./exam-choices";
@@ -34,13 +32,8 @@ export async function saveNamedChoices(
   const picks = readExamPicks(plan.settings);
 
   const previous =
-    moving &&
-    goal.examBlueprintId &&
-    (picks.examChoices.length > 0 || picks.examSubjects.length > 0)
-      ? await loadLearnerBlueprint(
-          { examBlueprintId: goal.examBlueprintId, language: goal.language },
-          tx,
-        )
+    moving && (picks.examChoices.length > 0 || picks.examSubjects.length > 0)
+      ? await loadLearnerBlueprint(goal, tx)
       : null;
 
   const names = linkedExamRenames({

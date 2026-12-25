@@ -5,24 +5,20 @@ import {
   type OnboardingAnswer,
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { safeAsync } from "@zoonk/utils/error";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { getPageLanguage } from "../../i18n/page-language";
 import { sendFromBrowser } from "../api/browser-api";
 
 /** Past this, a stalled connection says it didn't save instead of spinning: the API answers in about 3 s at worst. */
 const ANSWER_DEADLINE_MS = 15_000;
 
-const BAD_REQUEST = 400;
-const UNAUTHORIZED = 401;
-const TOO_MANY_REQUESTS = 429;
-const SERVER_ERROR = 500;
-
 /** Sending these again can't change the answer: they're refusals, not lost requests. */
 function isRefusal(status: number): boolean {
   return (
-    status >= BAD_REQUEST &&
-    status < SERVER_ERROR &&
-    status !== UNAUTHORIZED &&
-    status !== TOO_MANY_REQUESTS
+    status >= httpStatus.badRequest &&
+    status < httpStatus.internalError &&
+    status !== httpStatus.unauthorized &&
+    status !== httpStatus.tooManyRequests
   );
 }
 

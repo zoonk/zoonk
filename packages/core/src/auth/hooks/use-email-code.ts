@@ -196,7 +196,6 @@ export function useCodeEntry({
   };
 }
 
-/** Entering the code that signs `email` in to Zoonk. */
 export function useEmailCode({
   email,
   ...entry

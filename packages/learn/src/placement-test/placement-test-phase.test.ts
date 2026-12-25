@@ -58,7 +58,6 @@ const RESULT_PHASE = {
   attemptId: ATTEMPT_ID,
   changeId: CHANGE_ID,
   course: COURSE,
-  heldUntilTomorrow: false,
   kind: "result",
   lessonsSkipped: 5,
   nextLesson: NEXT_LESSON,
@@ -236,25 +235,11 @@ describe(toFinishedPhase, () => {
       attemptId: ATTEMPT_ID,
       changeId: CHANGE_ID,
       course: null,
-      heldUntilTomorrow: false,
       kind: "result",
       lessonsSkipped: 2,
       nextLesson: null,
       stage: null,
     });
-  });
-
-  it("carries a skip held until tomorrow", () => {
-    const phase = toFinishedPhase({
-      attemptId: ATTEMPT_ID,
-      finished: finished({
-        heldUntilTomorrow: true,
-        lessonsSkipped: 0,
-        result: { ...RESULT, heldUntilTomorrow: true, lessonsSkipped: 0 },
-      }),
-    });
-
-    expect(phase).toMatchObject({ changeId: null, heldUntilTomorrow: true, lessonsSkipped: 0 });
   });
 });
 

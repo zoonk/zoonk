@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   brandMemberFixture,
   signBrandChanges,
@@ -86,8 +86,6 @@ function readHolds(organizationId: string) {
 
 describe("a picture an AI tool asks for", () => {
   beforeEach(() => setAiPrice());
-
-  afterEach(() => vi.unstubAllEnvs());
 
   it("costs nothing until someone who may approve asks for it, then once", async () => {
     const world = await payingWorld();

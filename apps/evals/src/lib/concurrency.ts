@@ -1,12 +1,5 @@
 type IndexedResult<TResult> = { index: number; result: PromiseSettledResult<TResult> };
 
-function settle<TResult>(promise: Promise<TResult>): Promise<PromiseSettledResult<TResult>> {
-  return promise.then(
-    (value): PromiseFulfilledResult<TResult> => ({ status: "fulfilled", value }),
-    (error: unknown): PromiseRejectedResult => ({ reason: error, status: "rejected" }),
-  );
-}
-
 export async function settleWithConcurrency<TItem, TResult>({
   concurrency,
   items,
@@ -25,7 +18,7 @@ export async function settleWithConcurrency<TItem, TResult>({
       return [];
     }
 
-    const result = await settle(run(next.item));
+    const [result] = await Promise.allSettled([run(next.item)]);
     return [{ index: next.index, result }, ...(await drain())];
   }
 

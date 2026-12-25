@@ -37,7 +37,7 @@ export async function getCourseCurriculum(courseId: string) {
     where: { courseId },
     with: {
       chapter: {
-        columns: { id: true, outlineStatus: true, title: true, visibility: true },
+        columns: { id: true, title: true },
         with: {
           homeCourse: { columns: { id: true, title: true } },
           lessons: {
@@ -45,7 +45,13 @@ export async function getCourseCurriculum(courseId: string) {
             orderBy: { position: "asc" },
             with: {
               lesson: {
-                columns: { contentStatus: true, homeChapterId: true, id: true, title: true },
+                columns: {
+                  contentStatus: true,
+                  homeChapterId: true,
+                  id: true,
+                  setAsideAt: true,
+                  title: true,
+                },
               },
             },
           },

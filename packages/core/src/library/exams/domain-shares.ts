@@ -2,6 +2,7 @@ import {
   type DomainShareFinding,
   type DomainShareSubject,
 } from "@zoonk/ai/tasks/research/find-domain-shares";
+import { sumOf } from "@zoonk/utils/number";
 import { normalizeString } from "@zoonk/utils/string";
 import {
   type BlueprintContent,
@@ -116,21 +117,17 @@ function midpoint(range: Range): number {
   return (range.min + range.max) / 2;
 }
 
-function sum(values: readonly number[]): number {
-  return values.reduce((total, value) => total + value, 0);
-}
-
 function fitsWhole(percents: readonly Range[]): boolean {
-  const low = sum(percents.map((range) => range.min)) - PERCENT_SLACK;
-  const high = sum(percents.map((range) => range.max)) + PERCENT_SLACK;
+  const low = sumOf(percents.map((range) => range.min)) - PERCENT_SLACK;
+  const high = sumOf(percents.map((range) => range.max)) + PERCENT_SLACK;
   return low <= WHOLE && WHOLE <= high;
 }
 
 function fitsCount({ counts, total }: { counts: readonly Range[]; total: number | null }): boolean {
   return (
     total === null ||
-    (sum(counts.map((range) => range.min)) <= total &&
-      total <= sum(counts.map((range) => range.max)))
+    (sumOf(counts.map((range) => range.min)) <= total &&
+      total <= sumOf(counts.map((range) => range.max)))
   );
 }
 
@@ -228,7 +225,7 @@ function readUnitShares({
   const unchecked = headingCount - shares.length;
   const scale = unchecked === 0 ? chooseScale({ shares, total: unit.total }) : null;
   const weights = scale ? shares.map((share) => toWeight({ scale, share })) : [];
-  const total = sum(weights);
+  const total = sumOf(weights);
 
   if (scale && total > 0) {
     return {

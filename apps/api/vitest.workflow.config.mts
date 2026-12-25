@@ -26,15 +26,15 @@ export default defineConfig({
     environment: "node",
     globalSetup: ["../../packages/db/src/test-database.ts", "./workflow-test-bundle.ts"],
     include: ["src/**/*.integration.test.ts"],
-    // On CI's 4-vCPU runners, 3 files at once took a third of the time of 1, and 4 no less; 6 or
-    // more starved steps past their inline lease, so they ran twice and tests failed.
-    maxWorkers: 3,
+    // On CI's 4-core runners, 4 files at once take a fifth less time than 3, and 5 no less than 4.
+    // More starved steps past their inline lease on slower ones, so they ran twice and tests failed.
+    maxWorkers: 4,
     server: { deps: { inline: [/@workflow\/vitest/u] } },
     setupFiles: ["../../packages/ai/setup-test-provider.ts", "./setup-workflow-tests.ts"],
     silent: "passed-only",
     // The Workflow runtime waits at least 1 s before each step retry, so a step that uses all 3 of
     // its retries holds its test for 3 s. A file's first run also loads the workflow bundle, which
-    // with 3 files at once on CI took a first test up to 15 s.
+    // with 4 files at once on CI took a first test up to 18 s.
     testTimeout: 30_000,
   },
 });

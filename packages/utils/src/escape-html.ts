@@ -1,4 +1,4 @@
-/** Escapes text and attribute values in HTML written by hand: a route's documents and our emails. */
+/** Escapes text and attribute values in HTML or XML written by hand, such as an email or a sitemap. */
 export function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")

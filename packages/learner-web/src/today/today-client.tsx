@@ -30,7 +30,6 @@ import { useRefreshOnPlanChange } from "../lib/learn/use-refresh-on-plan-change"
 import { getLessonAgainHref } from "../lib/lessons/lesson-origin";
 import { getMenu } from "../lib/menu";
 import { MOCK_ENTRY_HREFS } from "../lib/mocks/mock-entry-hrefs";
-import { getTodayQuestionHref } from "../lib/profile/today-question";
 import { readLessonReadiness } from "../lib/session/read-lesson-readiness";
 import { readWeeklyRecap } from "../lib/session/read-weekly-recap";
 import { answerHere, openingHere } from "../lib/session/tap-answer";
@@ -129,13 +128,10 @@ function keepStage({ next, read }: { next: GoalNext; read: GoalNext }): GoalNext
 function useShownNext({ read, refresh }: { read: GoalNext; refresh: () => void }) {
   const [came, setCame] = useState<{ from: GoalNext; next: GoalNext } | null>(null);
 
-  const onNext = useCallback(
-    (next: GoalNext) => {
-      setCame({ from: read, next: keepStage({ next, read }) });
-      refresh();
-    },
-    [read, refresh],
-  );
+  const onNext = (next: GoalNext) => {
+    setCame({ from: read, next: keepStage({ next, read }) });
+    refresh();
+  };
 
   return { next: came?.from === read ? came.next : read, onNext };
 }
@@ -263,7 +259,6 @@ export function TodayClient({
           mistakesHref: "/mistakes",
           open: (stop) => toStopOpen({ start: taps.start, stop, today }),
           prepare: taps.prepare,
-          profileQuestionHref: getTodayQuestionHref,
           readLesson: readLessonReadiness,
           readWeeklyRecap: company
             ? undefined

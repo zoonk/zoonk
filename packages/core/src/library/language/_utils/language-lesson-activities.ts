@@ -194,7 +194,6 @@ function build(content: object | null, issues: string[]): BuiltActivity {
       };
 }
 
-/** The lesson's pattern table and conversation as activity screens, each null when absent or rejected. */
 export function buildLanguageActivities({
   content,
   targetLanguage,
@@ -225,7 +224,6 @@ export function buildLanguageActivities({
   };
 }
 
-/** Why each activity the writer wrote was left out of its lesson. */
 export function listDroppedLanguageActivities(
   input: Parameters<typeof buildLanguageActivities>[0],
 ) {

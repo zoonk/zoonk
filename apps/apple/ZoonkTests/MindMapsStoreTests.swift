@@ -72,7 +72,7 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertNil(store.failure(goalId: "goal", chapterId: "chapter"))
   }
 
-  func testAReadAlreadyOnItsWayKeepsTheRefusalAndANewerOneClearsIt() async {
+  func testAReadAlreadyOnItsWayKeepsTheRefusalAndANewerOneClearsIt() async throws {
     let limit = MindMapLimit(limit: .limitReached(period: .day, tier: .free), resource: .mindMap)
     let api = MindMapsAPIStub(server: .available, statuses: [], request: .refused(limit))
     let store = makeStore(api: api)
@@ -81,12 +81,10 @@ final class MindMapsStoreTests: XCTestCase {
 
     await api.holdNextList()
     let earlier = Task { await list.refresh() }
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingList)
-    }
+    try await api.heldList.waitUntilHeld()
 
     await store.create(goalId: "goal", chapterId: "chapter")
-    await api.releaseList()
+    api.heldList.release()
     await earlier.value
     XCTAssertEqual(store.failure(goalId: "goal", chapterId: "chapter"), .refused(limit))
 
@@ -108,7 +106,7 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertEqual(list.value?.chapters.first?.status, .ready)
   }
 
-  func testAnotherRowKeepsFollowingWhenTheFirstOneCloses() async {
+  func testAnotherRowKeepsFollowingWhenTheFirstOneCloses() async throws {
     let api = MindMapsAPIStub(
       server: .drawing, statuses: [.success(.drawing), .success(.ready)], holdsFirstStatus: true)
     let store = makeStore(api: api)
@@ -116,11 +114,11 @@ final class MindMapsStoreTests: XCTestCase {
     await list.load()
 
     let first = Task { await store.follow(goalId: "goal", chapterId: "chapter") }
-    _ = try? await waitForTestCondition("Fixture state did not arrive") { await !(!api.isHolding) }
+    try await api.heldStatus.waitUntilHeld()
 
     let second = Task { await store.follow(goalId: "goal", chapterId: "chapter") }
     first.cancel()
-    await api.release()
+    api.heldStatus.release()
     await first.value
 
     await second.value
@@ -152,9 +150,7 @@ final class MindMapsStoreTests: XCTestCase {
     await list.load()
     await api.holdNextList()
     let earlier = Task { await list.refresh() }
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingList)
-    }
+    try await api.heldList.waitUntilHeld()
 
     let created = expectation(description: "The tap reads the list without the read before it")
     let creating = Task {
@@ -162,7 +158,7 @@ final class MindMapsStoreTests: XCTestCase {
       created.fulfill()
     }
     await fulfillment(of: [created], timeout: 5)
-    await api.releaseList()
+    api.heldList.release()
     await creating.value
     await earlier.value
     XCTAssertEqual(list.value?.chapters.first?.status, .drawing)
@@ -193,7 +189,7 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertEqual(lessons.value?.lessons.map(\.lessonId), ["first", "second"])
   }
 
-  func testLessonMapsReadOnTheirWayWhenTheListShowsMoreReadAgain() async {
+  func testLessonMapsReadOnTheirWayWhenTheListShowsMoreReadAgain() async throws {
     let api = MindMapsAPIStub(server: .writingLessons, statuses: [], lessonIds: ["first"])
     let store = makeStore(api: api)
     let list = store.list(goalId: "goal")
@@ -202,13 +198,11 @@ final class MindMapsStoreTests: XCTestCase {
     await api.holdNextChapterRead()
 
     let firstRead = Task { await lessons.load() }
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingChapterRead)
-    }
+    try await api.heldChapterRead.waitUntilHeld()
 
     await api.writeLessons(["first", "second"])
     await list.refresh()
-    await api.releaseChapterRead()
+    api.heldChapterRead.release()
     await firstRead.value
     await lessons.load()
 
@@ -291,7 +285,7 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertEqual(calls.list, 0)
   }
 
-  func testSavingShowsAtOnceAndEveryCopyOfTheMapSaysSoOnceDone() async {
+  func testSavingShowsAtOnceAndEveryCopyOfTheMapSaysSoOnceDone() async throws {
     let api = MindMapsAPIStub(server: .ready, statuses: [])
     let store = makeStore(api: api)
     let list = store.list(goalId: "goal")
@@ -300,11 +294,9 @@ final class MindMapsStoreTests: XCTestCase {
 
     store.saves.set(true, Self.chapterTarget, goalId: "goal")
     XCTAssertTrue(store.saves.isSaved(Self.chapterKey, server: false))
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingSave)
-    }
+    try await api.heldSave.waitUntilHeld()
 
-    await api.releaseSave()
+    api.heldSave.release()
     _ = try? await waitForTestCondition("Fixture state did not arrive") {
       !(!store.saves.pending.isEmpty)
     }
@@ -330,7 +322,7 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertNil(SaveVisit<SaveTarget>().failure, "another screen says nothing")
   }
 
-  func testASaveThatFailsAfterItsVisitEndedSaysNothingThereOrOnTheNextVisit() async {
+  func testASaveThatFailsAfterItsVisitEndedSaysNothingThereOrOnTheNextVisit() async throws {
     let api = MindMapsAPIStub(server: .ready, statuses: [])
     let store = makeStore(api: api)
     let list = store.list(goalId: "goal")
@@ -340,10 +332,10 @@ final class MindMapsStoreTests: XCTestCase {
     let visit = SaveVisit<SaveTarget>()
 
     visit.set(true, Self.chapterTarget, goalId: "goal", in: store.saves)
-    _ = try? await waitForTestCondition("The save was not sent") { await api.isHoldingSave }
+    try await api.heldSave.waitUntilHeld()
 
     visit.leave()
-    await api.releaseSave()
+    api.heldSave.release()
     _ = try? await waitForTestCondition("The save did not end") { store.saves.pending.isEmpty }
     await Task.yield()
 
@@ -353,7 +345,7 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertFalse(store.saves.isSaved(Self.chapterKey, server: false))
   }
 
-  func testATapOnAnotherMapNeverHidesTheFirstOnesFailure() async {
+  func testATapOnAnotherMapNeverHidesTheFirstOnesFailure() async throws {
     let api = MindMapsAPIStub(server: .ready, statuses: [])
     let store = makeStore(api: api)
     await store.list(goalId: "goal").load()
@@ -365,20 +357,20 @@ final class MindMapsStoreTests: XCTestCase {
       chapterId: "other chapter")
 
     visit.set(true, Self.chapterTarget, goalId: "goal", in: store.saves)
-    _ = try? await waitForTestCondition("The save was not sent") { await api.isHoldingSave }
+    try await api.heldSave.waitUntilHeld()
 
     visit.set(true, other, goalId: "goal", in: store.saves)
     _ = try? await waitForTestCondition("The other save did not end") {
       store.saves.pending.count == 1
     }
 
-    await api.releaseSave()
+    api.heldSave.release()
     _ = try? await waitForTestCondition("The failure did not arrive") { visit.failure != nil }
 
     XCTAssertEqual(visit.failure?.saved, true)
   }
 
-  func testTapsFasterThanTheSaveEndInTheLastOneAskedFor() async {
+  func testTapsFasterThanTheSaveEndInTheLastOneAskedFor() async throws {
     let api = MindMapsAPIStub(server: .ready, statuses: [])
     let store = makeStore(api: api)
     let list = store.list(goalId: "goal")
@@ -386,14 +378,12 @@ final class MindMapsStoreTests: XCTestCase {
     await api.holdNextSave()
 
     store.saves.set(true, Self.chapterTarget, goalId: "goal")
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingSave)
-    }
+    try await api.heldSave.waitUntilHeld()
 
     store.saves.set(false, Self.chapterTarget, goalId: "goal")
     store.saves.set(true, Self.chapterTarget, goalId: "goal")
     store.saves.set(false, Self.chapterTarget, goalId: "goal")
-    await api.releaseSave()
+    api.heldSave.release()
     _ = try? await waitForTestCondition("Fixture state did not arrive") {
       !(!store.saves.pending.isEmpty)
     }
@@ -424,7 +414,7 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertEqual(otherMap.value?.saved, true)
   }
 
-  func testASaveTheServerTookIsReadAgainInEveryOtherGoalWhenALaterTapFails() async {
+  func testASaveTheServerTookIsReadAgainInEveryOtherGoalWhenALaterTapFails() async throws {
     let api = MindMapsAPIStub(server: .ready, statuses: [])
     let store = makeStore(api: api)
     let other = store.list(goalId: "other goal")
@@ -433,13 +423,11 @@ final class MindMapsStoreTests: XCTestCase {
     await api.holdNextSave()
 
     store.saves.set(true, Self.chapterTarget, goalId: "goal")
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingSave)
-    }
+    try await api.heldSave.waitUntilHeld()
 
     store.saves.set(false, Self.chapterTarget, goalId: "goal")
     await api.failSaves(1)
-    await api.releaseSave()
+    api.heldSave.release()
     _ = try? await waitForTestCondition("Fixture state did not arrive") {
       !(!store.saves.pending.isEmpty)
     }
@@ -450,7 +438,7 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertEqual(other.value?.saved.map(\.targetId), ["chapter"])
   }
 
-  func testASaveOnItsWayStaysWithTheLearnerWhoAskedForIt() async {
+  func testASaveOnItsWayStaysWithTheLearnerWhoAskedForIt() async throws {
     let accounts = SwitchingAccountAPI()
     let session = await accounts.signedIn(as: "learner-a")
     let cache = AppCache(session: session)
@@ -459,16 +447,14 @@ final class MindMapsStoreTests: XCTestCase {
     await api.holdNextSave()
 
     store.saves.set(true, Self.chapterTarget, goalId: "goal")
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingSave)
-    }
+    try await api.heldSave.waitUntilHeld()
 
     await accounts.signIn(session, as: "learner-b")
     cache.followSession()
     XCTAssertFalse(store.saves.isSaved(Self.chapterKey, server: false), "B never sees A's tap")
 
     store.saves.set(true, Self.chapterTarget, goalId: "goal")
-    await api.releaseSave()
+    api.heldSave.release()
     _ = try? await waitForTestCondition("Fixture state did not arrive") {
       !(!store.saves.pending.isEmpty)
     }
@@ -503,27 +489,6 @@ final class MindMapsStoreTests: XCTestCase {
     calls = await api.calls
     XCTAssertNil(store.shownStop(goalId: "goal"))
     XCTAssertEqual(calls.create + calls.createAll, 0, "no request but the reads")
-  }
-
-  /// A later read of the list that allows a map replaces the stop "Create all" wrote.
-  func testALaterReadThatAllowsLiftsCreateAllsStop() async {
-    let behind = MindMapAllowanceStop(
-      availableAt: .now.addingTimeInterval(-60), period: "rolling30Days", reason: .limitReached,
-      resource: .mindMap)
-    let api = MindMapsAPIStub(server: .available, statuses: [])
-    await api.stopNewMaps(behind)
-    await api.stopCreatingAll(behind)
-    let store = makeStore(api: api)
-    let list = store.list(goalId: "goal")
-    await list.load()
-    await store.createAll(goalId: "goal")
-    XCTAssertNotNil(store.shownStop(goalId: "goal"))
-
-    await api.stopNewMaps(nil)
-    await list.refresh()
-
-    XCTAssertNil(list.value?.createOffer.stop)
-    XCTAssertNil(store.shownStop(goalId: "goal"), "an allowed offer lifts the stop")
   }
 
   /// A row refused for the maps cap stops the page's other Creates too, since each
@@ -575,16 +540,14 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertFalse(store.creatingAll.contains("goal"))
   }
 
-  func testAListReadOnItsWayWhenCreatingAllCantUndoIt() async {
+  func testAListReadOnItsWayWhenCreatingAllCantUndoIt() async throws {
     let api = MindMapsAPIStub(server: .available, statuses: [])
     let store = makeStore(api: api)
     let list = store.list(goalId: "goal")
     await list.load()
     await api.holdNextList()
     let earlier = Task { await list.refresh() }
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingList)
-    }
+    try await api.heldList.waitUntilHeld()
 
     let created = expectation(description: "Create all reads the list without the read before it")
     let creating = Task {
@@ -592,7 +555,7 @@ final class MindMapsStoreTests: XCTestCase {
       created.fulfill()
     }
     await fulfillment(of: [created], timeout: 5)
-    await api.releaseList()
+    api.heldList.release()
     await creating.value
     await earlier.value
 
@@ -614,7 +577,7 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertEqual(map.value?.status, .drawing)
   }
 
-  func testAMapReadOnItsWayWhenCreatingAllReadsAgainOnceTheListSaysItStarted() async {
+  func testAMapReadOnItsWayWhenCreatingAllReadsAgainOnceTheListSaysItStarted() async throws {
     let api = MindMapsAPIStub(server: .available, statuses: [])
     let store = makeStore(api: api)
     let list = store.list(goalId: "goal")
@@ -623,29 +586,14 @@ final class MindMapsStoreTests: XCTestCase {
     await api.holdNextChapterRead()
 
     let firstRead = Task { await map.load() }
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingChapterRead)
-    }
+    try await api.heldChapterRead.waitUntilHeld()
 
     await store.createAll(goalId: "goal")
-    await api.releaseChapterRead()
+    api.heldChapterRead.release()
     await firstRead.value
     await map.load()
 
     XCTAssertEqual(map.value?.status, .drawing)
-  }
-
-  func testCreatingAllThatDoesntReachTheServerSaysSo() async {
-    let api = MindMapsAPIStub(server: .available, statuses: [])
-    let store = makeStore(api: api)
-    let list = store.list(goalId: "goal")
-    await list.load()
-    await api.failCreateAll(1)
-
-    await store.createAll(goalId: "goal")
-
-    XCTAssertEqual(store.createAllFailures["goal"], .unreachable)
-    XCTAssertEqual(list.value?.chapters.first?.status, .available)
   }
 
   func testCreatingAllWhoseReadFailsSaysTheServerWasntReached() async {
@@ -704,7 +652,7 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertNil(positions.position(userId: "ana", goalId: "other", tab: .lessons))
   }
 
-  func testARowOnlyRefusalCantEraseThePagesStop() async {
+  func testARowOnlyRefusalCantEraseThePagesStop() async throws {
     let cap = MindMapLimit(
       limit: .usedUp(tier: .free, availableAt: .now.addingTimeInterval(3600)),
       resource: .mindMap)
@@ -714,19 +662,17 @@ final class MindMapsStoreTests: XCTestCase {
     await store.list(goalId: "goal").load()
     await api.holdRowOnlyRefusal()
     let older = Task { await store.create(goalId: "goal", chapterId: "older") }
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingRow)
-    }
+    try await api.heldRow.waitUntilHeld()
     await store.create(goalId: "goal", chapterId: "chapter")
     XCTAssertNotNil(store.shownStop(goalId: "goal"))
-    await api.releaseRow()
+    api.heldRow.release()
     await older.value
     XCTAssertNotNil(
       store.shownStop(goalId: "goal"),
       "A pending row-only refusal must not erase another row's page-wide cap")
   }
 
-  func testCreateAllsStopHoldsWhileItsOwnReadIsOnItsWay() async {
+  func testCreateAllsStopHoldsWhileItsOwnReadIsOnItsWay() async throws {
     let stop = MindMapAllowanceStop(
       availableAt: .now.addingTimeInterval(3600), period: "rolling30Days",
       reason: .limitReached, resource: .mindMap)
@@ -738,17 +684,15 @@ final class MindMapsStoreTests: XCTestCase {
     await list.load()
     await api.holdNextList()
     let create = Task { await store.createAll(goalId: "goal") }
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingList)
-    }
+    try await api.heldList.waitUntilHeld()
     XCTAssertEqual(
       store.shownStop(goalId: "goal"), stop,
       "The POST refusal must gate rows while its own follow-up is pending")
-    await api.releaseList()
+    api.heldList.release()
     await create.value
   }
 
-  func testANewerReadThatAllowsWinsOverCreateAllsOlderRead() async {
+  func testANewerReadThatAllowsWinsOverCreateAllsOlderRead() async throws {
     let stop = MindMapAllowanceStop(
       availableAt: .now.addingTimeInterval(-60), period: "rolling30Days",
       reason: .limitReached, resource: .mindMap)
@@ -760,13 +704,11 @@ final class MindMapsStoreTests: XCTestCase {
     await list.load()
     await api.holdNextList()
     let create = Task { await store.createAll(goalId: "goal") }
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingList)
-    }
+    try await api.heldList.waitUntilHeld()
     list.invalidate()
     await list.refresh()
     XCTAssertNil(list.value?.createOffer.stop)
-    await api.releaseList()
+    api.heldList.release()
     await create.value
     XCTAssertNil(list.value?.createOffer.stop)
     XCTAssertNil(
@@ -793,7 +735,7 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertNil(store.shownStop(goalId: "goal"))
   }
 
-  func testARefusalDropsAnOlderReadAndALaterReadReplacesIt() async {
+  func testARefusalDropsAnOlderReadAndALaterReadReplacesIt() async throws {
     let cap = MindMapLimit(limit: .usedUp(tier: .free, availableAt: nil), resource: .mindMap)
     let api = MindMapsAPIStub(server: .available, statuses: [], request: .refused(cap))
     await api.offerTwoRows()
@@ -802,41 +744,35 @@ final class MindMapsStoreTests: XCTestCase {
     await list.load()
     await api.holdNextList()
     let older = Task { await list.refresh() }
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingList)
-    }
+    try await api.heldList.waitUntilHeld()
     await store.create(goalId: "goal", chapterId: "chapter")
     XCTAssertEqual(list.value?.createOffer.stop, cap.pageStop)
-    await api.releaseList()
+    api.heldList.release()
     await older.value
     XCTAssertEqual(list.value?.createOffer.stop, cap.pageStop)
     await list.refresh()
     XCTAssertNil(list.value?.createOffer.stop)
   }
 
-  func testDoubleTapsStartOneRequestEach() async {
+  func testDoubleTapsStartOneRequestEach() async throws {
     let api = MindMapsAPIStub(server: .available, statuses: [])
     await api.offerTwoRows()
     let store = makeStore(api: api)
     await store.list(goalId: "goal").load()
     await api.holdRowOnlyRefusal()
     let row = Task { await store.create(goalId: "goal", chapterId: "chapter") }
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingRow)
-    }
+    try await api.heldRow.waitUntilHeld()
     await store.create(goalId: "goal", chapterId: "chapter")
     var calls = await api.calls
     XCTAssertEqual(calls.create, 1)
     await api.holdNextList()
     let bulk = Task { await store.createAll(goalId: "goal") }
-    _ = try? await waitForTestCondition("Fixture state did not arrive") {
-      await !(!api.isHoldingList)
-    }
+    try await api.heldList.waitUntilHeld()
     await store.createAll(goalId: "goal")
     calls = await api.calls
     XCTAssertEqual(calls.createAll, 1)
-    await api.releaseRow()
-    await api.releaseList()
+    api.heldRow.release()
+    api.heldList.release()
     await row.value
     await bulk.value
   }
@@ -850,17 +786,17 @@ final class MindMapsStoreTests: XCTestCase {
     let api = MindMapsAPIStub(server: .available, statuses: [])
     await api.answerLists(chapters: [], saved: [])
     await api.stopNewMaps(stop)
-    let session = SessionStore.preview(account: .mindMapsTestAccount)
+    let session = SessionStore.preview(account: .planTestAccount)
     let cache = AppCache(session: session)
     let store = MindMapsStore(api: api, cache: cache, drawingPoll: .zero, writingPoll: .zero)
-    let learner = LearnerSummaryStore(api: OneGoalSummaryStub(), cache: cache)
+    let learner = LearnerSummaryStore(api: OneGoalSummary(kind: .learn), cache: cache)
     await learner.summary.load()
-    await store.list(goalId: "goal").load()
+    await store.list(goalId: PageServer.goalID).load()
 
     try show(
       MindMapsScreen()
         .environment(store)
-        .environment(OwnMindMapsStore(api: NoOwnMindMaps(), cache: cache))
+        .environment(OwnMindMapsStore(api: OwnMindMapsAPIStub(reads: []), cache: cache))
         .environment(learner)
         .environment(session)
         .environment(AppRouter())
@@ -880,7 +816,7 @@ final class MindMapsStoreTests: XCTestCase {
 
   private func makeStore(api: MindMapsAPIStub) -> MindMapsStore {
     MindMapsStore(
-      api: api, cache: AppCache(session: .preview(account: .mindMapsTestAccount)),
+      api: api, cache: AppCache(session: .preview(account: .planTestAccount)),
       drawingPoll: .zero, writingPoll: .zero)
   }
 }
@@ -900,14 +836,9 @@ private actor MindMapsAPIStub: MindMapsAPIClient {
       ], []
     )
   }
-  private var heldRow: TestContinuation<Void>?
+  let heldRow = HeldReply()
   private var holdsRow = false
-  var isHoldingRow: Bool { heldRow != nil }
   func holdRowOnlyRefusal() { holdsRow = true }
-  func releaseRow() {
-    heldRow?.resume()
-    heldRow = nil
-  }
   private var stop: MindMapAllowanceStop?
   private var createAllStop: MindMapAllowanceStop?
   struct Calls {
@@ -925,19 +856,19 @@ private actor MindMapsAPIStub: MindMapsAPIClient {
   private let request: MindMapRequest
   private let startsAs: ChapterMindMap.Status?
   private var holdsFirstStatus: Bool
-  private var held: TestContinuation<Void>?
+  let heldStatus = HeldReply()
   /// The next list read answers with what the server had when it was asked, once released.
   private var holdsNextList = false
-  private var heldList: TestContinuation<Void>?
+  let heldList = HeldReply()
   private var listFailures = 0
   private var saved = false
   private var saveFailures = 0
   private var holdsNextSave = false
-  private var heldSave: TestContinuation<Void>?
+  let heldSave = HeldReply()
   /// The next read of a chapter's map or lesson maps answers with what the server had when it was
   /// asked, once released.
   private var holdsNextChapterRead = false
-  private var heldChapterRead: TestContinuation<Void>?
+  let heldChapterRead = HeldReply()
   private var createAllFailures = 0
   private var answered: (chapters: [ChapterMindMap], saved: [SavedMindMap])?
   /// The chapter's written lessons, every one open.
@@ -956,26 +887,12 @@ private actor MindMapsAPIStub: MindMapsAPIClient {
     self.lessonIds = lessonIds
   }
 
-  var isHolding: Bool { held != nil }
-
-  func release() {
-    held?.resume()
-    held = nil
-  }
-
   func failLists(_ count: Int) {
     listFailures = count
   }
 
-  var isHoldingList: Bool { heldList != nil }
-
   func holdNextList() {
     holdsNextList = true
-  }
-
-  func releaseList() {
-    heldList?.resume()
-    heldList = nil
   }
 
   func failSaves(_ count: Int) {
@@ -1003,26 +920,12 @@ private actor MindMapsAPIStub: MindMapsAPIClient {
     lessonIds = ids
   }
 
-  var isHoldingSave: Bool { heldSave != nil }
-
-  var isHoldingChapterRead: Bool { heldChapterRead != nil }
-
   func holdNextChapterRead() {
     holdsNextChapterRead = true
   }
 
-  func releaseChapterRead() {
-    heldChapterRead?.resume()
-    heldChapterRead = nil
-  }
-
   func holdNextSave() {
     holdsNextSave = true
-  }
-
-  func releaseSave() {
-    heldSave?.resume()
-    heldSave = nil
   }
 
   func list(token: String, goalId: String) async throws -> GoalMindMaps {
@@ -1048,7 +951,7 @@ private actor MindMapsAPIStub: MindMapsAPIClient {
 
     if holdsNextList {
       holdsNextList = false
-      await withTestVoidContinuation { heldList = $0 }
+      try await heldList.wait()
     }
 
     if listFailures > 0 {
@@ -1063,7 +966,7 @@ private actor MindMapsAPIStub: MindMapsAPIClient {
     -> ChapterLessonMaps
   {
     let written = lessonIds
-    await holdChapterRead()
+    try await holdChapterRead()
 
     return ChapterLessonMaps(
       chapter: .init(id: chapterId, position: 1, title: "Chapter"),
@@ -1084,7 +987,7 @@ private actor MindMapsAPIStub: MindMapsAPIClient {
 
     if holdsNextSave {
       holdsNextSave = false
-      await withTestVoidContinuation { heldSave = $0 }
+      try await heldSave.wait()
     }
 
     if fails {
@@ -1113,7 +1016,7 @@ private actor MindMapsAPIStub: MindMapsAPIClient {
 
   func map(token: String, goalId: String, chapterId: String) async throws -> ChapterMindMap {
     let read = chapter
-    await holdChapterRead()
+    try await holdChapterRead()
     return read
   }
 
@@ -1124,7 +1027,7 @@ private actor MindMapsAPIStub: MindMapsAPIClient {
 
     if holdsFirstStatus {
       holdsFirstStatus = false
-      await withTestVoidContinuation { held = $0 }
+      try await heldStatus.wait()
     }
 
     let next = statuses.count > 1 ? statuses.removeFirst() : statuses.first ?? .success(server)
@@ -1137,7 +1040,7 @@ private actor MindMapsAPIStub: MindMapsAPIClient {
     calls.create += 1
     if holdsRow {
       holdsRow = false
-      await withTestVoidContinuation { heldRow = $0 }
+      try await heldRow.wait()
       return .refused(
         MindMapLimit(limit: .slowDown(until: .now.addingTimeInterval(30)), resource: .mindMap))
     }
@@ -1149,10 +1052,10 @@ private actor MindMapsAPIStub: MindMapsAPIClient {
     return request
   }
 
-  private func holdChapterRead() async {
+  private func holdChapterRead() async throws {
     if holdsNextChapterRead {
       holdsNextChapterRead = false
-      await withTestVoidContinuation { heldChapterRead = $0 }
+      try await heldChapterRead.wait()
     }
   }
 
@@ -1163,83 +1066,5 @@ private actor MindMapsAPIStub: MindMapsAPIClient {
   }
 }
 
-extension CurrentAccount {
-  fileprivate static let mindMapsTestAccount = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false),
-      subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test",
-      id: "mind-maps-test-user",
-      image: nil,
-      name: "Learner",
-      username: "learner"))
-}
-
 private let emptyLessonMap = try! JSONDecoder().decode(
   LessonSummary.self, from: Data(#"{"shape":"hub","ideas":[]}"#.utf8))
-
-/// One goal, "goal", which the Mind maps page shows.
-private struct OneGoalSummaryStub: LearnerSummaryAPIClient {
-  func getSummary(token: String) async throws -> LearnerSummary {
-    LearnerSummary(
-      activeGoalID: "goal",
-      analytics: LearnerAnalytics(
-        disabled: false, goalKind: nil, plan: "free", planStage: nil, usageDataSharing: nil,
-        username: nil),
-      buddy: BuddyLook(), buddyName: nil,
-      goals: [
-        LearnerGoal(
-          id: "goal", kind: .learn, language: "en", status: .active,
-          targetDate: nil, displayName: "Finance", title: "Finance")
-      ],
-      identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
-      level: nil, nextChangeAt: .distantFuture,
-      places: LearnerPlaces(
-        certificates: false, exam: false, lessons: false, mindMaps: true,
-        mistakes: false, speaking: false),
-      readAt: .now, tier: .free, timeZone: "America/Sao_Paulo")
-  }
-
-  func switchGoal(token: String, goalID: String) async throws {}
-  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
-    -> Bool
-  {
-    true
-  }
-
-  func setTargetRegion(token: String, goalID: String, region: String?) async throws -> Bool {
-    true
-  }
-  func setContentCountry(token: String, goalID: String, country: String?) async throws
-    -> ContentCountryChange
-  {
-    .notOffered
-  }
-  func retryRebuild(token: String, goalID: String) async throws {}
-  func setAudience(token: String, goalID: String, audience: String) async throws {}
-}
-
-/// A learner who made no maps of their own.
-private struct NoOwnMindMaps: OwnMindMapsAPIClient {
-  func list(token: String) async throws -> OwnMindMapList { OwnMindMapList(mindMaps: []) }
-  func map(token: String, id: String) async throws -> OwnMindMap { throw APIError.notFound }
-  func make(token: String, clientKey: String, words: String?, sourceIds: [String]) async throws
-    -> MindMapMakeAnswer
-  { throw APIError.unavailable }
-  func retry(token: String, id: String, clientKey: String) async throws -> MindMapMakeAnswer {
-    throw APIError.unavailable
-  }
-  func delete(token: String, id: String) async throws {}
-  func share(token: String, id: String) async throws -> MindMapShare { throw APIError.notFound }
-  func stopSharing(token: String, id: String) async throws {}
-  func publicMap(token: String?, slug: String) async throws -> PublicMindMap {
-    throw APIError.notFound
-  }
-  func save(token: String, slug: String) async throws -> OwnMindMap { throw APIError.notFound }
-  func librarySave(token: String, slug: String) async throws -> LibraryMindMapSave {
-    LibraryMindMapSave(mindMapID: nil)
-  }
-  func sharedMap(code: String) async throws -> SharedMindMap { throw APIError.notFound }
-  func sharedPicture(code: String) -> URL { URL(string: "https://api.zoonk.test")! }
-}

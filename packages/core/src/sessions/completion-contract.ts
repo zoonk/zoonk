@@ -2,54 +2,20 @@ import { type Milestone } from "@zoonk/db";
 import { BELT_COLORS_ORDER, getBeltStartBrainPower } from "@zoonk/utils/belt-level";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import {
-  type OwnedCertificateFacts,
-  unshownCertificatesSchema,
-} from "../certificates/certificate-contract";
-import { type CheckpointOutcome } from "../checkpoints/_utils/checkpoint-outcome";
-import {
-  type OnboardingMissionsView,
-  onboardingMissionsSchema,
-} from "../onboarding-missions/onboarding-missions-contract";
-import { type GoalNext, goalNextSchema } from "../stops/goal-next-contract";
-import { type CompletionStory, completionStorySchema } from "./completion-story-contract";
+import { unshownCertificatesSchema } from "../certificates/certificate-contract";
+import { onboardingMissionsSchema } from "../onboarding-missions/onboarding-missions-contract";
+import { goalNextSchema } from "../stops/goal-next-contract";
+import { completionStorySchema } from "./completion-story-contract";
 import { missionSchema } from "./mission-contract";
-import { type Mission } from "./missions";
 import { MISSION_KINDS } from "./missions/catalog";
-import { type HeldStart, studyNextHoldSchema } from "./next-hold-contract";
-import { type Reached } from "./reached";
+import { studyNextHoldSchema } from "./next-hold-contract";
 import { reachedSchema } from "./reached-schema";
 
 export type CheckpointReviewAnswer = z.infer<typeof checkpointReviewAnswerSchema>;
 
-type CheckpointResultView = CheckpointOutcome & { answers: CheckpointReviewAnswer[] };
-
-export type StudyBlockCompletion = {
-  blockId: string;
-  brainPower: number;
-  capsulesOpened: number;
-  /** The one milestone the learner hasn't been shown yet, usually one the block earned, for a full-screen moment right after it. */
+export type StudyBlockCompletion = Omit<StudyBlockCompletionView, "ceremony" | "milestones"> & {
   ceremony: Milestone | null;
-  certificates: OwnedCertificateFacts[];
-  checkpoint: CheckpointResultView | null;
-  completedMissions: Mission["kind"][];
-  correct: number;
-  finishedChapter: FinishedChapter | null;
-  /** Null for a block outside a goal. */
-  goalId: string | null;
-  goalNext?: GoalNext;
-  held: HeldStart | null;
   milestones: Milestone[];
-  missions: Mission[];
-  onboardingMissions: OnboardingMissionsView | null;
-  /** Right minus wrong for net-scored swipe capsules; null for other blocks. */
-  netScore: number | null;
-  /** Only the settling request reports newly reached levels; retries report none. */
-  reached: Reached;
-  sessionId: string;
-  topHyperdrive: number;
-  story?: CompletionStory;
-  total: number;
 };
 
 const idSchema = uuidSchema();
@@ -234,7 +200,6 @@ export function serializeMilestone(milestone: Milestone): MilestoneView {
   };
 }
 
-/** Serializes instants as ISO timestamps and learner-local days as dates. */
 export function serializeStudyBlockCompletion(
   completion: StudyBlockCompletion,
 ): StudyBlockCompletionView {

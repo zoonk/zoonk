@@ -1,4 +1,5 @@
-import { normalizeString } from "@zoonk/utils/string";
+import { getSiteHost } from "@zoonk/utils/site-host";
+import { toLettersAndDigits } from "@zoonk/utils/string";
 
 export type SourceLookupKind = "law" | "guideline";
 
@@ -25,20 +26,14 @@ export type SourceSearchPlan = Pick<SourceRequest, "officialDomains" | "searchTe
 
 export type SourceToLookUp = SourceRequest & { queries: readonly string[] };
 
-function normalizeKeyPart(value: string): string {
-  return normalizeString(value)
-    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-}
-
 export function toSourceLookupKey(
   source: Pick<SourceRequest, "issuer" | "kind" | "language" | "name">,
 ) {
   return {
-    issuer: source.kind === "law" ? source.issuer : normalizeKeyPart(source.issuer),
+    issuer: source.kind === "law" ? source.issuer : toLettersAndDigits(source.issuer),
     kind: source.kind,
     language: source.language,
-    name: normalizeKeyPart(source.name),
+    name: toLettersAndDigits(source.name),
   };
 }
 
@@ -69,11 +64,7 @@ export function isOfficialSite({
   domains: readonly string[];
   url: string | null;
 }): boolean {
-  const host = url
-    ? URL.parse(url)
-        ?.hostname.toLowerCase()
-        .replace(/^www\./u, "")
-    : null;
+  const host = getSiteHost(url);
 
   return Boolean(host) && domains.some((domain) => host === domain || host?.endsWith(`.${domain}`));
 }

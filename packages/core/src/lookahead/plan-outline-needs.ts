@@ -1,4 +1,4 @@
-import { type Course, type Goal, type Skill, db } from "@zoonk/db";
+import { type Course, type Skill, db } from "@zoonk/db";
 import "server-only";
 import { findTaughtSkills } from "../library/curriculum/course-outline-state";
 import {
@@ -6,11 +6,9 @@ import {
   type CourseOutlineNeed,
   toExamSkillAreas,
 } from "../library/curriculum/curriculum-scope";
-import { type LearnerExamBlueprint, toLearnerExamGoal } from "../library/exams/words/learner-exam";
+import { toLearnerExamGoal } from "../library/exams/words/learner-exam";
 import { goalUsesTools } from "../plans/_utils/goal-uses-tools";
 import { joinOptionSkills } from "../plans/path/option-skills";
-import { isStandIn } from "../plans/path/plan-item-rules";
-import { type ExistingPlanItem } from "../plans/path/plan-items";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { PLAN_COURSE_SCOPE_SELECT, toPlanCourseScope } from "./plan-course-scope";
 
@@ -196,48 +194,6 @@ async function toOutlineNeeds(standIns: StandIns): Promise<CourseOutlineNeed[]> 
   return courseIds.flatMap((courseId) =>
     needs.filter((need) => need.courseId === courseId && need.bands.length > 0),
   );
-}
-
-/** Includes partially taught skills; they need extensions rather than an early outline request. */
-export async function listTaughtStandInSkills({
-  blueprint,
-  goal,
-  graph,
-  items,
-}: {
-  /** The exam's blueprint a GET already read, so it isn't read again. */
-  blueprint?: Pick<LearnerExamBlueprint, "officialName" | "officialRole" | "structure"> | null;
-  goal: Pick<Goal, "examBlueprintId" | "kind" | "language" | "primaryCourseId">;
-  graph: unknown;
-  items: readonly Pick<
-    ExistingPlanItem,
-    "chapterId" | "kind" | "lessonId" | "skillId" | "status"
-  >[];
-}): Promise<Set<string>> {
-  const skillIds = [
-    ...new Set(
-      items.flatMap((item) =>
-        isStandIn(item) && item.status === "todo" && item.skillId ? [item.skillId] : [],
-      ),
-    ),
-  ];
-
-  if (skillIds.length === 0) {
-    return new Set();
-  }
-
-  const courseOf = readSkillCourses({ graph, primaryCourseId: goal.primaryCourseId });
-  const courseIds = [...new Set(skillIds.flatMap((id) => courseOf.get(id) ?? []))];
-
-  const [courses, withToolChapters] = await Promise.all([
-    db.query.courses.findMany({
-      columns: { id: true, userId: true, visibility: true },
-      where: { id: { in: [...courseIds] } },
-    }),
-    goalUsesTools(goal, blueprint),
-  ]);
-
-  return taughtInPlanCourses({ courseOf, courses, skillIds, withToolChapters });
 }
 
 /** Workflow bridge: authorize goalId first. Null means no stand-in; taught means nothing needs writing. */

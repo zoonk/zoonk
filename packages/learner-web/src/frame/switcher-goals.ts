@@ -6,35 +6,10 @@ import { hasNothingToSwitch } from "@zoonk/learn/shell/goal-switch-options";
 import { useFrameLearner } from "../components/learner/learner-seed-provider";
 
 export function toSwitcherGoals(goals: readonly LearnerSummaryGoal[]) {
-  return goals.flatMap(
-    ({
-      company,
-      daysLeft,
-      displayName,
-      id,
-      kind,
-      languageFlag,
-      status,
-      targetDateEstimated,
-      targetLanguage,
-      targetRegion,
-    }) =>
-      status === "archived" || (kind === "explain" && status === "completed")
-        ? []
-        : [
-            {
-              company,
-              daysLeft,
-              displayName,
-              id,
-              kind,
-              languageFlag,
-              status,
-              targetDateEstimated,
-              targetLanguage,
-              targetRegion,
-            },
-          ],
+  return goals.flatMap(({ status, ...goal }) =>
+    status === "archived" || (goal.kind === "explain" && status === "completed")
+      ? []
+      : [{ ...goal, status }],
   );
 }
 

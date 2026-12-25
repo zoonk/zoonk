@@ -98,22 +98,10 @@ function GuideStep({ detail, icon, share, state, title }: GuideStepRow) {
  * thin line, the current one large. The overview, the waits and lesson 1's end draw the same steps.
  * The marks sit in `BuddySays`'s face column and the names start where its sentence does.
  */
-export function GuideSteps({
-  className,
-  label,
-  steps,
-}: {
-  className?: string;
-  label?: string;
-  steps: readonly GuideStepRow[];
-}) {
+export function GuideSteps({ steps }: { steps: readonly GuideStepRow[] }) {
   return (
     <ol
-      aria-label={label}
-      className={cn(
-        "before:bg-border relative flex flex-col gap-4 before:absolute before:inset-y-7 before:inset-s-5.5 before:w-px before:-translate-x-1/2",
-        className,
-      )}
+      className="before:bg-border relative flex flex-col gap-4 before:absolute before:inset-y-7 before:inset-s-5.5 before:w-px before:-translate-x-1/2"
       data-slot="guide-steps"
     >
       {steps.map(({ key, ...step }) => (

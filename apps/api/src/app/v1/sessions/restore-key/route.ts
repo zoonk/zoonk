@@ -1,3 +1,4 @@
+import { respondOrThrow } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { restoreKeySessionRequestBodySchema } from "@/lib/openapi/schemas/sessions";
 import { readBody } from "@/lib/request-input";
@@ -21,13 +22,7 @@ async function createRestoreKeySessionRoute(request: NextRequest) {
   );
 
   if (error) {
-    const errorResponse = getRestoreKeySessionErrorResponse(error);
-
-    if (errorResponse) {
-      return errorResponse;
-    }
-
-    throw error;
+    return respondOrThrow(error, getRestoreKeySessionErrorResponse(error));
   }
 
   return NextResponse.json(session);

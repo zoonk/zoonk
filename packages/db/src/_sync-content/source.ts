@@ -4,7 +4,7 @@ import {
   CATALOG_ROWS,
   type ContentTable,
   NOT_SEEDED,
-  PUBLIC_ROWS,
+  getPublicItems,
 } from "./metadata";
 import { type TableRows, getColumnValues, getRowIds, readRows } from "./rows";
 
@@ -50,18 +50,20 @@ async function readSkills(read: Reader) {
     skillIds,
   );
 
-  // Items made from a learner's private upload, for a private exam or for a company's team stay private.
+  // A question whose picture or recording isn't copied can't be answered without it.
   const items = await read(
     `SELECT * FROM items
-      WHERE skill_id = ANY($1::uuid[]) AND NOT team_only
-        AND (source_id IS NULL OR source_id IN (SELECT id FROM sources WHERE ${PUBLIC_ROWS}))
-        AND (exam_blueprint_id IS NULL
-             OR exam_blueprint_id IN (SELECT id FROM exam_blueprints WHERE ${PUBLIC_ROWS}))
+      WHERE skill_id = ANY($1::uuid[]) AND ${getPublicItems({ media: CATALOG_ROWS })}
       ORDER BY id`,
     skillIds,
   );
 
-  return { items, prerequisites, skills };
+  const itemSets = await read(
+    "SELECT * FROM item_sets WHERE id = ANY($1::uuid[]) ORDER BY id",
+    getColumnValues(items, "set_id"),
+  );
+
+  return { itemSets, items, prerequisites, skills };
 }
 
 async function readVocabulary({ organizationId, read }: { organizationId: string; read: Reader }) {
@@ -184,6 +186,7 @@ export async function readSourceCatalog({
     }),
     course_families: course.families,
     courses: course.courses,
+    item_sets: skill.itemSets,
     items: skill.items,
     lesson_sentences: await readLinks({
       parents: [lessonIds, ["sentence_id", getRowIds(vocabulary.sentences)]],
@@ -202,6 +205,11 @@ export async function readSourceCatalog({
     }),
     library_chapters: chapters,
     library_lessons: lessons,
+    library_step_option_pictures: await readLinks({
+      parents: [stepIds, ["media_asset_id", getRowIds(media)]],
+      read,
+      table: "library_step_option_pictures",
+    }),
     library_steps: steps,
     media_assets: media,
     organizations,

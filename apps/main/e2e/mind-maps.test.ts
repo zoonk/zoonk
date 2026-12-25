@@ -10,9 +10,9 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { drawnMindMapFixture } from "@zoonk/testing/fixtures/mind-maps";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { normalizeString } from "@zoonk/utils/string";
 import { expect, test } from "./fixtures";
 import { openAs } from "./study-flow";
 
@@ -88,30 +88,16 @@ async function createLearner() {
 /** A finished map the learner made from their own notes, which only they can open. */
 async function createOwnMap(userId: string) {
   const title = `My atom notes ${uniqueTag(6)}`;
-  const key = `${userId}:${normalizeString(title)}`;
 
-  const map = foundRow(
-    await db
-      .insert(tables.mindMaps)
-      .values({
-        generatedAt: new Date(),
-        identityKey: key,
-        imageCheckedAt: new Date(),
-        imageHeight: 1,
-        imageUrl: PICTURE,
-        imageWidth: 1,
-        language: "en",
-        normalizedTitle: normalizeString(title),
-        ownerId: userId,
-        scope: title,
-        status: "completed",
-        structure: STRUCTURE,
-        thumbnailUrl: PICTURE,
-        title,
-        visibility: "private",
-      })
-      .returning(),
-  );
+  const map = await drawnMindMapFixture({
+    imageHeight: 1,
+    imageUrl: PICTURE,
+    imageWidth: 1,
+    ownerId: userId,
+    structure: STRUCTURE,
+    thumbnailUrl: PICTURE,
+    title,
+  });
 
   const row = foundRow(
     await db

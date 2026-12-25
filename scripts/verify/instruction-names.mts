@@ -26,12 +26,13 @@ function markdownFiles(root: string): string[] {
   );
 }
 
+/** One pattern for every name: `git grep` goes through the code again for each pattern it gets. */
 function namesInCode({ names, root }: { names: string[]; root: string }): Set<string> {
-  const patterns = names.flatMap((name) => ["-e", name]);
+  const anyName = `\\b(?:${names.join("|")})\\b`;
 
   const found = spawnSync(
     "git",
-    ["grep", "--untracked", "-I", "-h", "-o", "-w", "-F", ...patterns, "--", ...SOURCE_FILES],
+    ["grep", "--untracked", "-I", "-h", "-o", "-P", "-e", anyName, "--", ...SOURCE_FILES],
     { cwd: root, encoding: "utf8", maxBuffer: Infinity },
   );
 

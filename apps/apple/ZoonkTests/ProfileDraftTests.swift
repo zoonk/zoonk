@@ -74,7 +74,7 @@ final class ProfileDraftTests: XCTestCase {
       try sent(draft.skipInput),
       try decode(#"{"question":"addressForm","answer":{"declined":true}}"#))
     XCTAssertEqual(
-      try sent(ProfileDraft(declined.view).declining(.ratherNotSay).input), declined.answer)
+      try sent(ProfileDraft(declined.view).declining().input), declined.answer)
   }
 
   /// Saved favorites split as core splits them, each once, and save again joined by commas.
@@ -170,7 +170,6 @@ final class ProfileDraftTests: XCTestCase {
     XCTAssertEqual(emoji.typedTools.last, "\u{1F3A8}")
   }
 
-  /// What the field does as each word lands in it.
   private func enter(_ text: String, into draft: inout ProfileDraft) {
     let old = draft.text
     draft.text = text

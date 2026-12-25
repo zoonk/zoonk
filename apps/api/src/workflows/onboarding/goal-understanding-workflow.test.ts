@@ -10,11 +10,12 @@ import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understan
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../../../../packages/core/src/library/exams/empty-blueprint-content";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { levelTestBankWorkflow } from "../language/level-test-bank-workflow";
 import { goalUnderstandingWorkflow } from "./goal-understanding-workflow";
 
@@ -35,7 +36,10 @@ function mockModels({
   understanding = LEARN,
   unsafe = false,
 }: { unsafe?: boolean; understanding?: GoalUnderstanding } = {}) {
-  vi.mocked(understandGoal).mockResolvedValue(taskResult(understanding, "openai/gpt-6-luna"));
+  vi.mocked(understandGoal).mockResolvedValue(
+    taskResult(understanding, { model: "openai/gpt-6-luna" }),
+  );
+
   vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe } as never);
 }
 
@@ -62,13 +66,8 @@ async function storedExam(examName: string, { label = "Day 1", language = "en" }
 
   const blueprint = await examBlueprintFixture({
     edition: {
-      check: null,
-      citations: [],
+      ...EMPTY_BLUEPRINT_CONTENT.edition,
       dates: [{ citation, date: "2099-11-08", kind: "exam", label, startTime: null }],
-      noticeUrl: null,
-      questionCount: null,
-      sourceHash: null,
-      timeZone: null,
       year: 2099,
     },
     identityKey: buildExamIdentityKey({ country: "BR", name: examName, ownerId: null, role: null }),

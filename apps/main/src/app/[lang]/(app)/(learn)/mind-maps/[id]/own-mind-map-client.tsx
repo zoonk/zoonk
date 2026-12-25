@@ -1,78 +1,52 @@
 "use client";
 
-import { GoalForm } from "@/components/public/goal-form";
 import { MapMaker, MapRetry } from "@/components/tools/lazy-tool-boxes";
 import { OWN_MIND_MAP_ACTIONS } from "@/lib/mind-maps/own-mind-map-actions";
 import { type OwnMindMapView } from "@zoonk/core/mind-maps/own-map-contract";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { type OwnMindMapLinks, OwnMindMapScreen } from "@zoonk/learn/mind-maps/own-mind-map-screen";
+import { type OwnMindMapLinks } from "@zoonk/learn/mind-maps/own-mind-map-actions";
+import { OwnMindMapScreen } from "@zoonk/learn/mind-maps/own-mind-map-screen";
+import { getCarryingPaste } from "@zoonk/learn/onboarding/entry/carried-material";
+import { ComposerBox } from "@zoonk/learn/onboarding/entry/goal-box";
+import { GoalFieldSubmit, useGoalFieldAction } from "@zoonk/learn/onboarding/entry/goal-field";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
-import { getPathname, useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useSendGoal } from "@zoonk/learner-web/lib/goals/use-send-goal";
 import { useExtracted } from "next-intl";
-import { useMemo } from "react";
 
 function useLinks(): OwnMindMapLinks {
   const signUp = useSignUpHref();
 
-  return useMemo(() => {
-    const whole = (href: string) => `${globalThis.location.origin}${href}`;
-    const publicPage = (slug: string) => `/map/${slug}`;
-
-    return {
-      list: "/mind-maps",
-      publicPage,
-      publicUrl: (slug) => whole(publicPage(slug)),
-      sharedUrl: (code) => whole(`/m/${code}`),
-      signUp,
-    };
-  }, [signUp]);
+  return {
+    list: "/mind-maps",
+    publicPage: (slug) => `/map/${slug}`,
+    sharedPage: (code) => `/m/${code}`,
+    signUp,
+  };
 }
 
-/**
- * A title read mid-sentence: no closing mark, and its first capital lowered unless it starts a
- * name like "DNA", or German, which capitalizes every noun.
- */
-function inSentence({ locale, title }: { locale: string; title: string }) {
-  const words = title.replace(/[.?!]+$/u, "");
-  const lower = locale !== "de" && /^\p{Lu}\p{Ll}/u.test(words);
-  return lower ? words.charAt(0).toLocaleLowerCase(locale) + words.slice(1) : words;
-}
-
-/** A title asked as a question can't follow a verb in a sentence, so the goal quotes it whole. */
-function isQuestion(title: string) {
-  return /[?？¿]/u.test(title);
-}
-
+/** The goal quotes the title as it's written: no rule can tell a name's capital from a sentence's. */
 function UnderstandBox({ title }: { title: string }) {
   const t = useExtracted("mindMapMaker");
-  const locale = useAppLocale();
-
-  const goal = isQuestion(title)
-    ? t({
-        description:
-          "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.",
-        message: "learn about “{title}”",
-        values: { title },
-      })
-    : t({
-        description:
-          "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.",
-        message: "understand {title}",
-        values: { title: inSentence({ locale, title }) },
-      });
+  const tGoal = useExtracted("publicGoal");
+  const router = useRouter();
+  const goal = useGoalFieldAction({ onSend: useSendGoal() });
 
   return (
-    <GoalForm
-      action={getPathname({ href: "/start", locale })}
-      defaultValue={goal}
+    <ComposerBox
+      defaultValue={t({
+        description:
+          "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, quoted whole: “I want to learn about “How small is an atom?””.",
+        message: "learn about “{title}”",
+        values: { title },
+      })}
       example={title}
-      id="understand-map"
-    />
+      goal={goal}
+      label={tGoal("I want to")}
+      onPaste={getCarryingPaste(() => router.push("/start"))}
+    >
+      <GoalFieldSubmit>{tGoal("Build my plan")}</GoalFieldSubmit>
+    </ComposerBox>
   );
-}
-
-function EmptyMaker() {
-  return <MapMaker />;
 }
 
 export function OwnMindMapClient({ guest, map }: { guest: boolean; map: OwnMindMapView }) {
@@ -86,7 +60,7 @@ export function OwnMindMapClient({ guest, map }: { guest: boolean; map: OwnMindM
       guest={guest}
       initial={map}
       links={links}
-      maker={EmptyMaker}
+      maker={MapMaker}
       onDeleted={() => router.push("/mind-maps")}
       retry={MapRetry}
     />

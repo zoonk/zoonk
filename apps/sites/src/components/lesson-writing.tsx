@@ -20,7 +20,6 @@ export async function LessonWriting({
 }: {
   backHref: string;
   courseId: string;
-  /** The lesson's. */
   name: string;
   site: LiveSite;
   startedAt: Date | null;

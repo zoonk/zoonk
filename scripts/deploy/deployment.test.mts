@@ -1,19 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { PROJECTS } from "./config.mts";
-import { assertPullRequestOpen, cancelBuilds, deploy, getAppUrl } from "./deployment.mts";
+import { cancelBuilds, deploy } from "./deployment.mts";
 import { sandboxManifest } from "./sandbox-manifest.mts";
+import { stubVercelEnvironment } from "./stub-vercel-environment.mts";
 
 type Call = { url: URL; body: Record<string, unknown>; method: string };
 
 beforeEach(() => {
-  vi.stubEnv("VERCEL_TOKEN", "test-vercel-token");
-  vi.stubEnv("VERCEL_ORG_ID", "test-team");
-  vi.stubEnv("VERCEL_PROJECT_ID_API", "api-project");
-  vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
-  vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
-  vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
-  vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
+  stubVercelEnvironment();
   vi.stubEnv("GH_TOKEN", "test-github-token");
   vi.stubEnv("GITHUB_REPOSITORY", "zoonk/zoonk");
   vi.stubEnv("GITHUB_REPOSITORY_ID", "924786497");
@@ -520,29 +515,5 @@ describe(cancelBuilds, () => {
 
     expect(canceled).toHaveLength(PROJECTS.length * 3);
     expect(canceled.every((path) => /\/old(?:-preview|-page-2)?\/cancel$/u.test(path))).toBe(true);
-  });
-});
-
-describe(assertPullRequestOpen, () => {
-  it("rejects a closed PR but not one with newer commits", async () => {
-    intercept(() => ({ head: { sha: "newer-sha" }, state: "open" }));
-
-    await expect(assertPullRequestOpen()).resolves.toBeUndefined();
-
-    intercept(() => ({ state: "closed" }));
-
-    await expect(assertPullRequestOpen()).rejects.toThrow("closed");
-  });
-});
-
-describe(getAppUrl, () => {
-  it("uses each app's own domain in production and staging", () => {
-    expect(getAppUrl({ app: "admin", target: "production", teamSlug: "" })).toBe(
-      "https://admin.zoonk.com",
-    );
-
-    expect(getAppUrl({ app: "api", target: "staging", teamSlug: "" })).toBe(
-      "https://api.zoonk.dev",
-    );
   });
 });

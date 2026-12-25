@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
 import com.zoonk.api.models.ActivityBaseMap
 import com.zoonk.api.models.ActivityCheck
-import com.zoonk.api.models.ActivityCheckChoice
 import com.zoonk.api.models.ActivityCheckNumeric
 import com.zoonk.api.models.ActivityData
 import com.zoonk.api.models.ActivityExpected
@@ -21,7 +20,6 @@ import com.zoonk.api.models.PlayableLibraryStepActivityMinTolerance
 import com.zoonk.api.models.PlayableLibraryStepCheckContent
 import com.zoonk.api.models.PlayableLibraryStepCheckContentOptionsInner
 import com.zoonk.api.models.PlayableLibraryStepExplanationContent
-import com.zoonk.api.models.PlayableLibraryStepExplanationContentTip
 import com.zoonk.api.models.PlayableLibraryStepHookContentGuess
 import com.zoonk.api.models.PlayableLibraryStepHookContentGuessOptionsInner
 import com.zoonk.api.models.PlayableLibraryStepHookContentText
@@ -37,14 +35,12 @@ import kotlinx.serialization.json.JsonElement
 // The contract's names for each screen's content, so code reads by meaning, not by union position.
 typealias ActivityStepContent = PlayableLibraryStepActivityContent
 typealias ActivityAnswer = LessonStepAnswerActivityAnswer
-typealias ChoiceCheck = ActivityCheckChoice
 typealias NumericCheck = ActivityCheckNumeric
 typealias ActivityTolerance = PlayableLibraryStepActivityMinTolerance
 typealias CheckStepContent = PlayableLibraryStepCheckContent
 typealias CheckOption = PlayableLibraryStepCheckContentOptionsInner
 typealias ExplanationStepContent = PlayableLibraryStepExplanationContent
 
-typealias GrammarTip = PlayableLibraryStepExplanationContentTip
 typealias GrammarTipStep = LanguageUnitGrammarTipsInnerTipStepsInner
 typealias GuessHook = PlayableLibraryStepHookContentGuess
 typealias GuessOption = PlayableLibraryStepHookContentGuessOptionsInner

@@ -15,9 +15,7 @@ export function readEditLimit(field: EditableField): number {
 }
 
 const DRAFT_KEYS = [
-  "contentCountry",
   "displayName",
-  "instrument",
   "readingScript",
   "targetRegion",
 ] as const satisfies (EditableField["key"] & keyof GoalDraft)[];
@@ -33,10 +31,6 @@ export function readEditValue({ draft, row }: { draft: GoalDraft; row: Understoo
 
   if (draftKey) {
     return draft[draftKey] ?? "";
-  }
-
-  if (field.key === "languageFocus") {
-    return row.focus?.value ?? "";
   }
 
   if (field.key === "targetDate") {

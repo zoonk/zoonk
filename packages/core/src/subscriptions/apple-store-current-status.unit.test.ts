@@ -5,15 +5,14 @@ import {
   type JWSRenewalInfoDecodedPayload,
   type JWSTransactionDecodedPayload,
   NotificationTypeV2,
+  type ResponseBodyV2DecodedPayload,
   type SignedDataVerifier,
   Status,
   Type,
 } from "@apple/app-store-server-library";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  getAppleSubscriptionFromNotification,
-  getAppleSubscriptionFromTransaction,
-} from "./apple-store";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getAppleSubscriptionFromNotification } from "./apple-store";
 import type * as AppleStoreConfig from "./apple-store-config";
 
 const storeMocks = vi.hoisted(() => ({
@@ -38,11 +37,6 @@ describe(getAppleSubscriptionFromNotification, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(OUTER_SIGNED_DATE);
-  });
-
-  afterEach(() => {
-    vi.clearAllMocks();
-    vi.useRealTimers();
   });
 
   it("prefers the current App Store status while retaining notification ordering", async () => {
@@ -151,42 +145,18 @@ describe(getAppleSubscriptionFromNotification, () => {
     });
 
     expect(getAllSubscriptionStatuses).toHaveBeenCalledExactlyOnceWith("notification-transaction");
-  });
-});
 
-describe(getAppleSubscriptionFromTransaction, () => {
-  afterEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("refuses a production transaction snapshot when the current subscription chain is unavailable", async () => {
-    const accountToken = randomUUID();
-    const originalTransactionId = randomUUID();
-
-    const transaction = makeTransaction({
-      accountToken,
-      expirationDate: new Date("2026-08-18T12:00:00.000Z"),
-      originalTransactionId,
-      productId: "com.zoonk.plus.monthly",
-      revocationDate: OUTER_SIGNED_DATE,
-      signedDate: OUTER_SIGNED_DATE,
-      transactionId: "refunded-old-transaction",
-    });
-
-    const verifier = {
-      verifyAndDecodeTransaction: vi.fn().mockResolvedValue(transaction),
-    } as unknown as SignedDataVerifier;
-
-    storeMocks.getSignedDataVerifier.mockReturnValue({
-      environment: Environment.SANDBOX,
-      verifier,
-    });
-
-    storeMocks.getAppStoreServerClient.mockReturnValue(null);
+    // Dated a day from now, it would hide every renewal and refund until then.
+    vi.spyOn(verifier, "verifyAndDecodeNotification").mockResolvedValue({
+      data: { signedTransactionInfo: "notification-transaction" },
+      notificationType: NotificationTypeV2.DID_RENEW,
+      notificationUUID,
+      signedDate: Date.now() + MS_PER_DAY,
+    } as ResponseBodyV2DecodedPayload);
 
     await expect(
-      getAppleSubscriptionFromTransaction({ signedTransaction: "refunded-old-transaction" }),
-    ).rejects.toMatchObject({ reason: "unavailable" });
+      getAppleSubscriptionFromNotification({ signedPayload: "forged-notification" }),
+    ).rejects.toMatchObject({ reason: "invalidTransaction" });
   });
 });
 
@@ -195,7 +165,6 @@ function makeTransaction({
   expirationDate,
   originalTransactionId,
   productId,
-  revocationDate,
   signedDate,
   transactionId,
 }: {
@@ -203,7 +172,6 @@ function makeTransaction({
   expirationDate: Date;
   originalTransactionId: string;
   productId: string;
-  revocationDate?: Date;
   signedDate: Date;
   transactionId: string;
 }): JWSTransactionDecodedPayload {
@@ -215,7 +183,6 @@ function makeTransaction({
     originalTransactionId,
     productId,
     purchaseDate: new Date("2026-08-01T12:00:00.000Z").getTime(),
-    revocationDate: revocationDate?.getTime(),
     signedDate: signedDate.getTime(),
     transactionId,
     type: Type.AUTO_RENEWABLE_SUBSCRIPTION,

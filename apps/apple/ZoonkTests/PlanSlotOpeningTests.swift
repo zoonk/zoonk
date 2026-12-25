@@ -26,12 +26,12 @@ final class PlanSlotOpeningTests: XCTestCase {
         .zoonkStyles())
 
     try await activate(Self.claim, in: window)
-    try await claims.waitUntilAsked()
+    try await claims.held.waitUntilHeld()
     pages.showsPlan = false
     try await waitForTestCondition("The other page did not appear") {
       spoken(in: window) == ["Elsewhere"]
     }
-    await claims.answer()
+    claims.held.release()
     try await waitForTestCondition("The claim did not answer") { await claims.hasAnswered }
     // The dropped claim's answer has no sign of its own to wait for.
     try await Task.sleep(for: .milliseconds(300))
@@ -40,7 +40,6 @@ final class PlanSlotOpeningTests: XCTestCase {
 
   private static let claim = String(localized: "Get your certificate", table: "Plan")
 
-  /// A finished plan whose certificate the learner hasn't claimed yet.
   private func finishedPlan() async throws -> PlanAPIStub {
     let api = PlanAPIStub()
     await api.setPlan(try goalPlanFixture(state: "finished"))
@@ -77,33 +76,19 @@ private struct PlanOrElsewhere: View {
 /// A claim that answers when the test says, with two certificates already shown before, so the
 /// Plan opens the learner's certificates.
 private actor HeldClaims: CertificatesAPIClient {
-  private var asked: TestContinuation<Void>?
+  let held = HeldReply()
   private(set) var hasAnswered = false
 
-  func waitUntilAsked(file: StaticString = #filePath, line: UInt = #line) async throws {
-    try await waitForTestCondition("The fixture request never arrived", file: file, line: line) {
-      await self.isHeld
-    }
-  }
-
-  private var isHeld: Bool { asked != nil }
-
-  func answer() {
-    asked?.resume()
-    asked = nil
-  }
-
   func claim(token: String, goalID: String) async throws -> [ClaimedCertificate] {
-    await withTestVoidContinuation { continuation in
-      asked = continuation
-    }
+    try await held.wait()
     hasAnswered = true
 
     return ["COURSE000001", "COURSE000002"].map {
       ClaimedCertificate(
         facts: CertificateFacts(
           code: $0, kind: .course, recipientName: "Ana Souza", completedOn: "2026-11-03",
-          title: "Finance", courseLevel: nil, targetLanguage: nil, level: nil, topics: [],
+          title: "Finance", courseLevel: nil, audience: nil, targetLanguage: nil, level: nil,
+          topics: [],
           canDo: [], lessonsStudied: 10, lessonsTestedOut: 0, minutes: 120, locked: false),
         wasShown: true)
     }

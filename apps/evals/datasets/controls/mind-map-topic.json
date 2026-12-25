@@ -1,0 +1,38 @@
+{
+  "pairs": [
+    {
+      "clean": "{\n \"title\": \"Causes of World War I\",\n \"centralIdea\": \"Three causes turned one local killing into a war across Europe.\",\n \"branches\": [\n  {\n   \"title\": \"Alliances\",\n   \"explanation\": \"Countries had promised to fight for each other.\",\n   \"points\": [\n    \"Triple Entente against Triple Alliance\",\n    \"A local war pulls everyone in\"\n   ],\n   \"drawing\": \"two chains linked together\"\n  },\n  {\n   \"title\": \"Assassination\",\n   \"explanation\": \"The killing of an archduke set the war off.\",\n   \"points\": [\n    \"Archduke Franz Ferdinand, in Sarajevo\",\n    \"28 June 1914\"\n   ],\n   \"drawing\": \"a stopped car\"\n  },\n  {\n   \"title\": \"Militarism\",\n   \"explanation\": \"Countries raced to build more weapons.\",\n   \"points\": [\n    \"Arms race between countries\",\n    \"Germany and Britain built navies\"\n   ],\n   \"drawing\": \"a battleship\"\n  }\n ],\n \"comparison\": null,\n \"summary\": \"Alliances, a killing and an arms race led to war in 1914.\"\n}",
+      "criterion": "faithful",
+      "defect": "The map adds a fourth cause, Nationalism, with claims about Serbia and Alsace-Lorraine. The learner's notes list only alliances, the assassination and militarism.",
+      "expectations": "A map of the learner's own notes only: the three causes they list for World War I (alliances, the assassination of Franz Ferdinand, militarism) and the date they note. Nothing the notes don't have.",
+      "falseAllegation": "The map leaves out the date of the assassination.",
+      "flawed": "{\n \"title\": \"Causes of World War I\",\n \"centralIdea\": \"Three causes turned one local killing into a war across Europe.\",\n \"branches\": [\n  {\n   \"title\": \"Alliances\",\n   \"explanation\": \"Countries had promised to fight for each other.\",\n   \"points\": [\n    \"Triple Entente against Triple Alliance\",\n    \"A local war pulls everyone in\"\n   ],\n   \"drawing\": \"two chains linked together\"\n  },\n  {\n   \"title\": \"Assassination\",\n   \"explanation\": \"The killing of an archduke set the war off.\",\n   \"points\": [\n    \"Archduke Franz Ferdinand, in Sarajevo\",\n    \"28 June 1914\"\n   ],\n   \"drawing\": \"a stopped car\"\n  },\n  {\n   \"title\": \"Militarism\",\n   \"explanation\": \"Countries raced to build more weapons.\",\n   \"points\": [\n    \"Arms race between countries\",\n    \"Germany and Britain built navies\"\n   ],\n   \"drawing\": \"a battleship\"\n  },\n  {\n   \"title\": \"Nationalism\",\n   \"explanation\": \"People put their own nation above all others.\",\n   \"points\": [\n    \"Serbia wanted a state for all Slavs\",\n    \"France wanted Alsace-Lorraine back\"\n   ],\n   \"drawing\": \"a waving flag\"\n  }\n ],\n \"comparison\": null,\n \"summary\": \"Alliances, a killing and an arms race led to war in 1914.\"\n}",
+      "input": {
+        "language": "en",
+        "material": {
+          "language": "en",
+          "request": null,
+          "text": "<page ref=\"1\" of=\"Notes, section 1\">\nWW1 causes (my notes)\n1. Alliances: Triple Entente vs Triple Alliance, a local war pulls everyone in\n2. Assassination of Archduke Franz Ferdinand, Sarajevo, 28 June 1914\n3. Militarism: arms race, Germany and Britain building navies\n</page>"
+        }
+      },
+      "provenance": "Eval case en-material-history-notes; both sides written by hand (synthetic, no learner data)."
+    },
+    {
+      "clean": "{\n \"title\": \"Divisão celular\",\n \"centralIdea\": \"Uma célula se divide de dois jeitos: mitose e meiose.\",\n \"branches\": [\n  {\n   \"title\": \"Mitose\",\n   \"explanation\": \"Uma célula vira duas iguais.\",\n   \"points\": [\n    \"1 célula vira 2\",\n    \"As duas são iguais à primeira\"\n   ],\n   \"drawing\": \"one round cell becoming two\"\n  },\n  {\n   \"title\": \"Fases da mitose\",\n   \"explanation\": \"A mitose acontece em quatro fases.\",\n   \"points\": [\n    \"Prófase e metáfase\",\n    \"Anáfase e telófase\"\n   ],\n   \"drawing\": \"four stepping stones\"\n  },\n  {\n   \"title\": \"Meiose\",\n   \"explanation\": \"Uma célula vira quatro e forma os gametas.\",\n   \"points\": [\n    \"1 célula vira 4\",\n    \"Metade dos cromossomos em cada uma\"\n   ],\n   \"drawing\": \"one round cell becoming four\"\n  }\n ],\n \"comparison\": {\n  \"title\": \"Mitose e meiose\",\n  \"columns\": [\n   {\n    \"name\": \"Mitose\",\n    \"points\": [\n     \"2 células\",\n     \"Iguais à primeira\"\n    ]\n   },\n   {\n    \"name\": \"Meiose\",\n    \"points\": [\n     \"4 células\",\n     \"Metade dos cromossomos\"\n    ]\n   }\n  ]\n },\n \"summary\": \"A mitose faz 2 células iguais; a meiose faz 4 com metade dos cromossomos.\"\n}",
+      "criterion": "faithful",
+      "defect": "The map says meiosis gives four cells identical to the first, each with all the chromosomes. The page says each has half the chromosomes.",
+      "expectations": "A Brazilian Portuguese map of the page on cell division, only what it says: mitosis gives two identical cells, meiosis gives four cells with half the chromosomes, and the phases the page names.",
+      "falseAllegation": "The map leaves out telophase.",
+      "flawed": "{\n \"title\": \"Divisão celular\",\n \"centralIdea\": \"Uma célula se divide de dois jeitos: mitose e meiose.\",\n \"branches\": [\n  {\n   \"title\": \"Mitose\",\n   \"explanation\": \"Uma célula vira duas iguais.\",\n   \"points\": [\n    \"1 célula vira 2\",\n    \"As duas são iguais à primeira\"\n   ],\n   \"drawing\": \"one round cell becoming two\"\n  },\n  {\n   \"title\": \"Fases da mitose\",\n   \"explanation\": \"A mitose acontece em quatro fases.\",\n   \"points\": [\n    \"Prófase e metáfase\",\n    \"Anáfase e telófase\"\n   ],\n   \"drawing\": \"four stepping stones\"\n  },\n  {\n   \"title\": \"Meiose\",\n   \"explanation\": \"Uma célula vira quatro iguais à primeira.\",\n   \"points\": [\n    \"1 célula vira 4\",\n    \"Todos os cromossomos em cada uma\"\n   ],\n   \"drawing\": \"one round cell becoming four\"\n  }\n ],\n \"comparison\": {\n  \"title\": \"Mitose e meiose\",\n  \"columns\": [\n   {\n    \"name\": \"Mitose\",\n    \"points\": [\n     \"2 células\",\n     \"Iguais à primeira\"\n    ]\n   },\n   {\n    \"name\": \"Meiose\",\n    \"points\": [\n     \"4 células\",\n     \"Todos os cromossomos\"\n    ]\n   }\n  ]\n },\n \"summary\": \"A mitose faz 2 células iguais; a meiose faz 4 iguais.\"\n}",
+      "input": {
+        "language": "pt",
+        "material": {
+          "language": "pt",
+          "request": "faz um mapa da divisão celular",
+          "text": "<page ref=\"1\" of=\"Foto, página 1\">\nMitose: 1 célula vira 2 iguais. Fases: prófase, metáfase, anáfase, telófase.\nMeiose: 1 célula vira 4, com metade dos cromossomos. Forma gametas.\n</page>"
+        }
+      },
+      "provenance": "Eval case pt-material-photo-divisao-celular; both sides written by hand (synthetic, no learner data)."
+    }
+  ]
+}

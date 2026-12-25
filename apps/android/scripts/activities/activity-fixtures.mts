@@ -38,7 +38,6 @@ function missedResult({ correctAnswer, feedback, readings }: GradedStepAnswer) {
   return { correctAnswer, feedback, ...(readings?.kind === "setup" && { readings }) };
 }
 
-/** Main's activity fixtures, as the API sends them: with core's expected end state, answer rules (rounding and minimum tolerance), value and screen picture, the miss main's board sweep checks and core's grade of it, a map activity's base map, and, for a template an explanation can explore, its explore's end state and picture. */
 export async function activityFixtures() {
   const modes = Object.entries(engineModeFixtures).flatMap(([template, byMode]) =>
     Object.entries(byMode).map(([mode, fixture]) => [`${template}.${mode}`, fixture] as const),

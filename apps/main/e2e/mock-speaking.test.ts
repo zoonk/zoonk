@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { createAnytimeMockLearner } from "./anytime-mock-fixtures";
 import { expect, test } from "./fixtures";
 import { CHARACTER_REPLY, answerLiveCalls } from "./live-peer";
@@ -88,13 +89,7 @@ async function createSpeakingMock() {
       .insert(tables.mockExams)
       .values({
         conditions: {
-          day: null,
-          examQuestions: null,
-          fullLength: true,
-          partialCredit: "allOrNothing",
-          purpose: "practice",
-          reused: 0,
-          scoring: "raw",
+          ...MOCK_CONDITIONS,
           sections: [
             {
               essays: [],
@@ -108,9 +103,6 @@ async function createSpeakingMock() {
             },
           ],
           shape: { area: null, day: null, kind: "full" },
-          startTime: null,
-          timeZone: null,
-          timedOutSections: [],
           wrongPenalty: 1,
         },
         goalId: goal.id,

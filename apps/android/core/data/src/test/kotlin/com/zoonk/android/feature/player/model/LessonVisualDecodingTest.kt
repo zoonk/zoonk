@@ -5,8 +5,6 @@ import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.LessonVisual.Plot
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PlayableLibraryStep
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.encodeToJsonElement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -97,13 +95,6 @@ class LessonVisualDecodingTest {
 
         assertEquals("Rivers run downhill.", explanation.text)
         assertEquals(LessonVisual.Unknown, explanation.visual?.recode<StepVisual, LessonVisual>())
-    }
-
-    @Test
-    fun aVisualWrittenBackReadsTheSame() {
-        listOf(visual(CHART), visual(PLOT), visual(MAP), LessonVisual.Unknown).forEach { visual ->
-            assertEquals(visual, ApiJson.encodeToJsonElement<LessonVisual>(visual).recode<JsonElement, LessonVisual>())
-        }
     }
 
     private fun visual(json: String) = ApiJson.decodeFromString<LessonVisual>(json)

@@ -1,11 +1,12 @@
-import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
+import { examSkillGraphFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { MASTERY_LEVELS } from "../library/courses/course-levels";
+import { examEdition } from "./_test-utils/exam-edition";
 import { startCoursePath } from "./start-course-goal";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -24,51 +25,28 @@ async function primaryAndNamedCourse() {
       { date: "2020-10-18", primaryCourseId: other.id },
     ].map(async ({ date, primaryCourseId }, index) => {
       const blueprint = await examBlueprintFixture({
-        edition: {
-          check: null,
-          citations: [],
-          dates: [
-            {
-              citation: { passage: "Exam day", sourceId: "notice" },
-              date,
-              kind: "exam",
-              label: "Exam",
-              startTime: null,
-            },
-          ],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: "UTC",
-          year: 2020,
-        },
+        edition: examEdition(date),
         examDate: new Date(date),
         name: `Public exam ${index}`,
       });
 
-      await db
-        .insert(tables.examSkillGraphs)
-        .values({
-          examBlueprintId: blueprint.id,
-          generatedAt: NOW,
-          graph: {
-            skills: bands.map((band) => ({
-              area: shared.title,
-              courseIds: [shared.id],
-              lessons: 1,
-              name: band.skill.name,
-              round: 0,
-              skillId: band.skill.id,
-              topics: [band.skill.name],
-              weight: 1,
-            })),
-          },
-          language: blueprint.language,
-          model: "fixture",
-          primaryCourseId,
-          promptVersion: "fixture",
-          runId: "fixture",
-        });
+      await examSkillGraphFixture({
+        blueprint,
+        generatedAt: NOW,
+        graph: {
+          skills: bands.map((band) => ({
+            area: shared.title,
+            courseIds: [shared.id],
+            lessons: 1,
+            name: band.skill.name,
+            round: 0,
+            skillId: band.skill.id,
+            topics: [band.skill.name],
+            weight: 1,
+          })),
+        },
+        primaryCourseId,
+      });
 
       return blueprint;
     }),
@@ -82,8 +60,6 @@ describe("an exam course one exam owns and another names", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("starts the course as the owning exam's goal, with its date", async () => {
     const [{ exams, shared }, user] = await Promise.all([primaryAndNamedCourse(), userFixture()]);

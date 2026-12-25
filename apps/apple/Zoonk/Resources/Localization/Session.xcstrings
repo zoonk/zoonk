@@ -354,17 +354,8 @@
     "Back" : {
       "comment" : "Goes to the story's previous screen"
     },
-    "Black belt" : {
-      "comment" : "A belt"
-    },
-    "Blue belt" : {
-      "comment" : "A belt"
-    },
     "Brain Power" : {
       "comment" : "Beside the Brain Power a task earned"
-    },
-    "Brown belt" : {
-      "comment" : "A belt"
     },
     "Call" : {
       "comment" : "A kind of study step"
@@ -438,12 +429,6 @@
     "Goggles!" : {
       "comment" : "Glasses earned"
     },
-    "Gray belt" : {
-      "comment" : "A belt"
-    },
-    "Green belt" : {
-      "comment" : "A belt"
-    },
     "Half-moon glasses!" : {
       "comment" : "Glasses earned"
     },
@@ -513,9 +498,6 @@
     "Not now" : {
       "comment" : "Moves on from an offer after a task: new glasses for the buddy, a daily reminder or the next level of a finished goal."
     },
-    "Orange belt" : {
-      "comment" : "A belt"
-    },
     "Practice" : {
       "comment" : "[noun] A kind of study step"
     },
@@ -524,9 +506,6 @@
     },
     "Practice instead" : {
       "comment" : "A button beside Start on a unit's call: starts the unit's practice in the call's place."
-    },
-    "Purple belt" : {
-      "comment" : "A belt"
     },
     "putOffMock" : {
       "comment" : "[button] Moves a mock exam the learner asked for on a day to their next day.",
@@ -539,9 +518,6 @@
           }
         }
       }
-    },
-    "Red belt" : {
-      "comment" : "A belt"
     },
     "Related courses" : {
       "comment" : "Title over a few courses the learner could study after finishing their goal."
@@ -641,9 +617,6 @@
     "Wearing them" : {
       "comment" : "Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark."
     },
-    "White belt" : {
-      "comment" : "A belt"
-    },
     "Writing" : {
       "comment" : "A kind of study step"
     },
@@ -661,9 +634,6 @@
     },
     "Writing your test" : {
       "comment" : "Up next, while a test's questions are being written"
-    },
-    "Yellow belt" : {
-      "comment" : "A belt"
     },
     "You already knew this" : {
       "comment" : "A lesson's end, when the learner tested out of it."

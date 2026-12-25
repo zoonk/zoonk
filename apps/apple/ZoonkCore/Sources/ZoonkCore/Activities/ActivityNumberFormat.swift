@@ -9,9 +9,10 @@ public enum ActivityNumberFormat {
     format(value, unit: currencyUnit(unit), digits: digits, locale: locale)
   }
 
+  /// Main's `CURRENCY_MARKS`.
   private static let currencies: [String: String] = [
-    "$": "USD", "A$": "AUD", "C$": "CAD", "R$": "BRL", "US$": "USD", "£": "GBP", "¥": "JPY",
-    "€": "EUR", "₹": "INR",
+    "$": "USD", "A$": "AUD", "C$": "CAD", "R$": "BRL", "US$": "USD", "zł": "PLN", "£": "GBP",
+    "¥": "JPY", "￥": "JPY", "₩": "KRW", "€": "EUR", "₹": "INR", "₺": "TRY",
   ]
 
   private static let attachedUnits: Set<String> = ["%", "°", "‰"]
@@ -38,19 +39,18 @@ public enum ActivityNumberFormat {
     minimumFractionDigits: Int? = nil,
     grouping: Bool = true,
     compact: Bool = false,
-    rounding: FloatingPointRoundingRule = .toNearestOrEven,
     locale: Locale
   ) -> String {
     if let money = money(unit) {
       let amount = formatMoney(
         value, currency: money.currency, signed: signed, digits: digits, compact: compact,
-        minimumFractionDigits: minimumFractionDigits, rounding: rounding, locale: locale)
+        minimumFractionDigits: minimumFractionDigits, locale: locale)
       return money.rest.isEmpty ? amount : "\(amount) \(money.rest)"
     }
 
     var style = FloatingPointFormatStyle<Double>.number.locale(locale)
       .precision(.fractionLength(0...min(max(digits ?? fractionDigits(value), 0), 20)))
-      .rounded(rule: rounding)
+      .rounded(rule: halfUp)
       .sign(strategy: signed ? .always(includingZero: false) : .automatic)
       .grouping(grouping ? .automatic : .never)
 
@@ -61,7 +61,7 @@ public enum ActivityNumberFormat {
       }
     }
 
-    let number = display(value, style)
+    let number = display(value) { $0.formatted(style) }
 
     guard let unit, !unit.isEmpty else {
       return number
@@ -70,19 +70,30 @@ public enum ActivityNumberFormat {
     return isAttached(unit) ? number + unit : "\(number)\u{00A0}\(unit)"
   }
 
+  /// As the web and Android round: 1.125 reads 1.13, where the system's default reads 1.12.
+  public static let halfUp = FloatingPointRoundingRule.toNearestOrAwayFromZero
+
+  /// A share as a percentage with at most `digits` decimals.
+  public static func share(digits: Int, locale: Locale)
+    -> FloatingPointFormatStyle<Double>.Percent
+  {
+    .percent.precision(.fractionLength(0...digits)).rounded(rule: halfUp).locale(locale)
+  }
+
   /// Main's `formatLocalizedNumber` with `percent`.
   public static func percent(_ ratio: Double, digits: Int, locale: Locale) -> String {
-    display(ratio, .percent.precision(.fractionLength(0...digits)).locale(locale))
+    display(ratio) { $0.formatted(share(digits: digits, locale: locale)) }
   }
 
   public static func displayDigits(_ value: Double, unit: String? = nil) -> Int {
     money(unit) == nil ? fractionDigits(value) : moneyDigits(value)
   }
 
-  /// Rounded by a format style, as `format` rounds: ties to even, so 1.125 reads 1.12.
+  /// Rounded by a format style, as `format` rounds.
   public static func roundedForDisplay(_ value: Double, unit: String? = nil) -> Double {
     let style = FloatingPointFormatStyle<Double>.number.locale(Locale(identifier: "en_US_POSIX"))
       .precision(.fractionLength(0...displayDigits(value, unit: unit)))
+      .rounded(rule: halfUp)
       .grouping(.never)
 
     return Double(value.formatted(style)) ?? value
@@ -101,14 +112,14 @@ public enum ActivityNumberFormat {
   /// Main's `formatMoney`, unless the caller asks for digits.
   private static func formatMoney(
     _ value: Double, currency: String, signed: Bool, digits: Int?, compact: Bool,
-    minimumFractionDigits: Int?, rounding: FloatingPointRoundingRule, locale: Locale
+    minimumFractionDigits: Int?, locale: Locale
   ) -> String {
     let maximum = digits ?? moneyDigits(value)
     let minimum = minimumFractionDigits ?? (isWhole(value, places: maximum) ? 0 : min(maximum, 2))
 
-    var style = FloatingPointFormatStyle<Double>.Currency(code: currency, locale: locale)
+    var style = currencyStyle(currency, locale: locale)
       .precision(.fractionLength(minimum...max(maximum, minimum)))
-      .rounded(rule: rounding)
+      .rounded(rule: halfUp)
       .sign(strategy: signed ? .always(showZero: false) : .automatic)
 
     if compact {
@@ -118,27 +129,39 @@ public enum ActivityNumberFormat {
       }
     }
 
-    return display(value, style)
+    return display(value) { number in
+      var text = number.formatted(style.attributed)
+
+      if currencies[currency] != nil,
+        let symbol = text.runs.first(where: { $0.numberSymbol == .currency })?.range
+      {
+        text.characters.replaceSubrange(symbol, with: currency)
+      }
+
+      return String(text.characters)
+    }
   }
 
-  /// The money part of a unit and what follows it: "R$ por metro" is money per meter, so it reads
-  /// "R$ 7 por metro".
+  /// A sign keeps the narrow form the unit writes: by its code alone, "$" would read "USD" in
+  /// Spanish and "₺" "TRY" in English.
+  private static func currencyStyle(_ currency: String, locale: Locale)
+    -> FloatingPointFormatStyle<Double>.Currency
+  {
+    let code = currencies[currency]
+    let style = FloatingPointFormatStyle<Double>.Currency(code: code ?? currency, locale: locale)
+    return code == nil ? style : style.presentation(.narrow)
+  }
+
+  /// The money part of a unit, as the unit writes it, and what follows it: "R$ por metro" is money
+  /// per meter, so it reads "R$ 7 por metro".
   public static func money(_ unit: String?) -> (currency: String, rest: String)? {
-    guard let unit, !unit.isEmpty else {
+    let words = (unit ?? "").split(separator: " ", maxSplits: 1).map(String.init)
+
+    guard let currency = words.first, isCurrency(currency) else {
       return nil
     }
 
-    if let currency = currency(for: unit) {
-      return (currency, "")
-    }
-
-    let words = unit.split(separator: " ", maxSplits: 1).map(String.init)
-
-    guard words.count == 2, let currency = currency(for: words[0]) else {
-      return nil
-    }
-
-    return (currency, words[1])
+    return (currency, words.count == 2 ? words[1] : "")
   }
 
   /// Main's `getUnitPosition`: money goes where the language writes its sign ("R$ 52", "52 €").
@@ -150,11 +173,11 @@ public enum ActivityNumberFormat {
   /// in Portuguese, "R$52" in English). Nil for a sign that isn't money, or a language that writes
   /// money after the amount ("52 €").
   public static func moneySignGap(_ sign: String, locale: Locale) -> String? {
-    guard let currency = currency(for: sign) else {
+    guard isCurrency(sign) else {
       return nil
     }
 
-    let one = 1.formatted(.currency(code: currency).locale(locale).attributed)
+    let one = 1.0.formatted(currencyStyle(sign, locale: locale).attributed)
 
     guard let symbol = one.runs.first(where: { $0.numberSymbol == .currency })?.range,
       let amount = one.runs.first(where: { $0.numberPart == .integer })?.range,
@@ -166,19 +189,18 @@ public enum ActivityNumberFormat {
     return String(one[symbol.upperBound..<amount.lowerBound].characters)
   }
 
-  private static func currency(for unit: String) -> String? {
-    currencies[unit]
-      ?? (unit.count == 3 && unit.allSatisfy { $0.isASCII && $0.isUppercase } ? unit : nil)
+  private static func isCurrency(_ unit: String) -> Bool {
+    currencies[unit] != nil
+      || (unit.count == 3 && unit.allSatisfy { $0.isASCII && $0.isUppercase })
   }
 
   /// Main's `signDisplay: "negative"`, which Swift's sign strategies lack: a number that reads as
   /// zero, like -0 or -0.0001 at two decimals, takes no sign, and a minus is typographic.
-  private static func display<Style: FormatStyle>(_ value: Double, _ style: Style) -> String
-  where Style.FormatInput == Double, Style.FormatOutput == String {
-    let text = value.formatted(style)
+  private static func display(_ value: Double, _ formatted: (Double) -> String) -> String {
+    let text = formatted(value)
     let readsAsZero =
       value.isFinite && !text.contains { (1...9).contains($0.wholeNumberValue ?? 0) }
-    let shown = readsAsZero ? 0.0.formatted(style) : text
+    let shown = readsAsZero ? formatted(0) : text
     return shown.replacingOccurrences(of: "-", with: "\u{2212}")
   }
 

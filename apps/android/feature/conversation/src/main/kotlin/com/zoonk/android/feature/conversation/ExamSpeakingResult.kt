@@ -4,11 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,12 +26,14 @@ import com.zoonk.android.feature.result.ResultStep
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.BandScale
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.ModalBottomSheet
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.StepTitle
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.joinSentences
+import com.zoonk.android.ui.format.rangeText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.ExamSpeakingFeedback
 import com.zoonk.api.models.ExamSpeakingFeedbackCriteriaInner
@@ -48,7 +46,6 @@ import kotlinx.serialization.Serializable
 
 /** Where a result's last step can go. */
 internal class ResultActions(
-    val onContinue: () -> Unit,
     val onClose: () -> Unit,
     val nextTask: (() -> Unit)?,
 )
@@ -74,13 +71,14 @@ internal fun ExamSpeakingResult(
                 }
             }.orEmpty()
     val focus = graded.firstOrNull { it.first.key == feedback?.focus }
+    val focusTitle = stringResource(R.string.conversation_work_on_first)
     val steps =
         buildList {
             if (feedback != null && graded.isNotEmpty()) {
                 add(ResultStep("criteria") { CriteriaStep(task, feedback) })
                 focus?.let { (criterion, grade) ->
                     add(
-                        ResultStep("focus") {
+                        ResultStep("focus", title = focusTitle) {
                             FocusStep(criterionGloss(criterion.key, criterion.name), grade.evidence, grade.tip)
                         },
                     )
@@ -95,7 +93,7 @@ internal fun ExamSpeakingResult(
         page = page,
         onClose = actions.onClose,
         wayOn = stringResource(if (nextTask != null) R.string.conversation_next_task else R.string.steps_continue),
-        onWayOn = nextTask ?: actions.onContinue,
+        onWayOn = nextTask ?: actions.onClose,
         ask = ask,
     ) {
         if (feedback != null && graded.isNotEmpty()) {
@@ -136,7 +134,7 @@ private fun CriteriaStep(
             } else {
                 R.string.conversation_typed_note
             }
-        Note(if (feedback.heard) estimate else joinSentences(stringResource(typedNote), estimate))
+        MutedText(if (feedback.heard) estimate else joinSentences(stringResource(typedNote), estimate))
     }
     Column {
         task.criteria.forEachIndexed { index, criterion ->
@@ -225,7 +223,7 @@ private fun NoGradeStep(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         StepTitle(stringResource(title))
-        text?.let { Note(stringResource(it)) }
+        text?.let { MutedText(stringResource(it)) }
     }
 }
 
@@ -236,7 +234,6 @@ internal class CriterionDetail(
 )
 
 /** Main's "See every criterion" drawer, as a bottom sheet. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EveryCriterion(
     details: List<CriterionDetail>,
@@ -245,27 +242,13 @@ private fun EveryCriterion(
     var open by rememberSaveable { mutableStateOf(false) }
     OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.conversation_every_criterion)) }
     if (!open) return
-    ModalBottomSheet(onDismissRequest = { open = false }) {
-        Column(
-            Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 24.dp)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(
-                stringResource(R.string.conversation_by_criterion),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleLarge,
-            )
-            notes?.invoke()
-            details.forEach { detail ->
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(detail.title, style = MaterialTheme.typography.titleSmall)
-                    Text(detail.evidence, style = MaterialTheme.typography.bodyMedium)
-                    Text(detail.tip, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                }
+    TitledSheet(stringResource(R.string.conversation_by_criterion), onDismiss = { open = false }) {
+        notes?.invoke()
+        details.forEach { detail ->
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(detail.title, style = MaterialTheme.typography.titleSmall)
+                Text(detail.evidence, style = MaterialTheme.typography.bodyMedium)
+                Text(detail.tip, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -325,7 +308,7 @@ internal fun bandRange(
     val locale = currentLocale()
 
     fun band(value: Double) = String.format(locale, "%.1f", value)
-    return if (low == high) band(low) else "${band(low)}–${band(high)}"
+    return rangeText(band(low), band(high))
 }
 
 /** Main's `SpeakingMockResult`: the overall band, the band per criterion, then what to work on first. */
@@ -344,7 +327,9 @@ internal fun SpeakingMockResult(
             null -> null
         }
     val focus = feedback?.criteria?.firstOrNull { it.criterion == feedback.focus }
-    val title = conversationTitle(conversation)
+    val title = callTitle(conversation.exam, conversation.examTask)
+    val criteriaTitle = stringResource(R.string.conversation_by_criterion)
+    val focusTitle = stringResource(R.string.conversation_work_on_first)
     val steps =
         buildList {
             if (feedback == null) {
@@ -353,11 +338,19 @@ internal fun SpeakingMockResult(
             }
             add(ResultStep("band") { BandStep(title, feedback) })
             if (feedback.criteria.isNotEmpty()) {
-                add(ResultStep("criteria") { MockCriteriaStep(feedback, typed = conversation.result?.spokenSeconds == 0L) })
+                add(
+                    ResultStep("criteria", title = criteriaTitle) {
+                        MockCriteriaStep(
+                            feedback,
+                            typed =
+                                conversation.result?.spokenSeconds == 0L,
+                        )
+                    },
+                )
             }
             focus?.let {
                 add(
-                    ResultStep("focus") { FocusStep(mockCriterionName(it.criterion), it.evidence, it.tip) },
+                    ResultStep("focus", title = focusTitle) { FocusStep(mockCriterionName(it.criterion), it.evidence, it.tip) },
                 )
             }
         }
@@ -366,7 +359,7 @@ internal fun SpeakingMockResult(
         page = page,
         onClose = actions.onClose,
         wayOn = stringResource(R.string.steps_continue),
-        onWayOn = actions.onContinue,
+        onWayOn = actions.onClose,
         ask = ask,
     ) {
         if (feedback != null && feedback.criteria.isNotEmpty()) {
@@ -405,7 +398,7 @@ private fun BandStep(
             page = true,
         )
     }
-    Note(stringResource(R.string.conversation_mock_estimate))
+    MutedText(stringResource(R.string.conversation_mock_estimate))
 }
 
 /** Main's mock `CriteriaStep`: each of the exam's criteria in its order, with its band or "Not rated". */
@@ -417,7 +410,7 @@ private fun MockCriteriaStep(
     val rows = MOCK_CRITERIA[feedback.exam].orEmpty().map { key -> key to feedback.criteria.firstOrNull { it.criterion == key } }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         StepTitle(stringResource(R.string.conversation_by_criterion))
-        if (typed) Note(stringResource(R.string.conversation_typed_note))
+        if (typed) MutedText(stringResource(R.string.conversation_typed_note))
     }
     Column {
         rows.forEachIndexed { index, (key, graded) ->
@@ -443,9 +436,4 @@ private fun MockCriteriaStep(
             }
         }
     }
-}
-
-@Composable
-private fun Note(text: String) {
-    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }

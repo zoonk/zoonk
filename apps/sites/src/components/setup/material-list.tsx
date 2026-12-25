@@ -4,7 +4,6 @@ import {
   type AcademyMaterial,
   type AcademySource,
 } from "@zoonk/core/brands/pages/get-academy-material";
-import { SOURCE_UPLOAD_CONTENT_TYPES } from "@zoonk/core/library/sources/source-limits";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
@@ -24,9 +23,10 @@ import {
 } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState, useTransition } from "react";
+import { BeingReadSpinner } from "../being-read-spinner";
 import { ORIGIN_ICONS, usePageCount } from "../dashboard/sources/document-words";
 import { useAddDocument } from "../dashboard/sources/use-add-document";
-import { useReadableFiles } from "../dashboard/sources/use-readable-files";
+import { ACCEPTED, useReadableFiles } from "../dashboard/sources/use-readable-files";
 import { type Company } from "../dashboard/sources/website-mark";
 import { AddQuestions } from "./add-questions";
 import { KnownSoFar } from "./known-so-far";
@@ -34,7 +34,6 @@ import { AddRow, SourceRow } from "./material-rows";
 import { SourceSheet } from "./source-sheet";
 import { SuggestedRow } from "./suggested-row";
 
-const ACCEPTED = [...SOURCE_UPLOAD_CONTENT_TYPES, ".md"].join(",");
 const MAX_ADDRESS = 2000;
 /** Past this, a count says more than the names. */
 const MAX_NAMED = 2;
@@ -88,15 +87,7 @@ function SourceMark({ source }: { source: AcademySource }) {
   const t = useExtracted();
 
   if (source.reading) {
-    return (
-      <Spinner
-        aria-label={t({
-          description: "[being-read] Our AI is reading the document or jobs page.",
-          id: "beingRead",
-          message: "Reading",
-        })}
-      />
-    );
+    return <BeingReadSpinner />;
   }
 
   return source.problem || needsProof(source) ? (
@@ -151,24 +142,31 @@ export function useSendFiles() {
   const router = useRouter();
   const addDocument = useAddDocument();
   const readFiles = useReadableFiles();
-  const [sending, setSending] = useState<string[]>([]);
+  const [sending, setSending] = useState<{ id: string; name: string }[]>([]);
   const [, startTransition] = useTransition();
 
   const send = (files: readonly File[]) => {
-    const materials = readFiles(files);
-    const names = files.map((file) => file.name);
-    setSending((current) => [...current, ...names]);
+    const picked = readFiles(files).map((material) => ({ id: crypto.randomUUID(), material }));
+    const ids = new Set(picked.map(({ id }) => id));
+
+    setSending((current) => [
+      ...current,
+      ...picked.map(({ id, material }) => ({ id, name: material.file.name })),
+    ]);
 
     startTransition(async () => {
       await safeAsync(() =>
-        Promise.all(materials.map((material) => addDocument(material, "product"))),
+        Promise.all(
+          picked.map(async ({ id, material }) => {
+            if (!(await addDocument(material, "product"))) {
+              setSending((current) => current.filter((file) => file.id !== id));
+            }
+          }),
+        ),
       );
 
       router.refresh();
-
-      startTransition(() =>
-        setSending((current) => current.filter((name) => !names.includes(name))),
-      );
+      startTransition(() => setSending((current) => current.filter(({ id }) => !ids.has(id))));
     });
   };
 
@@ -299,8 +297,8 @@ export function MaterialList({
           {sources.map((read) => (
             <Source key={read.id} onOpen={setOpened} source={read} />
           ))}
-          {sending.map((name) => (
-            <SourceRow icon={FileTextIcon} key={name} title={name}>
+          {sending.map(({ id, name }) => (
+            <SourceRow icon={FileTextIcon} key={id} title={name}>
               <Spinner aria-label={t("Sending")} />
             </SourceRow>
           ))}

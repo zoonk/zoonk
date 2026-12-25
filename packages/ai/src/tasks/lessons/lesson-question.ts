@@ -114,19 +114,10 @@ export type LessonQuestionAnswerCompletion = {
   runId: string;
 };
 
-type StreamLessonQuestionAnswerParams = {
-  /** Left out for an answer shared across learners, which stays neutral. */
-  addressForm?: AddressForm;
-  analytics?: AiGenerationContext;
-  contextSnapshot: LessonTutorContextSnapshot;
-  /** Only when memory is on. */
-  learnerMemory?: readonly string[];
-  learnerNeeds?: LearnerNeeds;
-  /** The learner works in the field the screen teaches. A shared answer sets it from the course alone. */
-  practitioner?: boolean;
-  priorTurns: readonly LessonQuestionPriorTurn[];
-  question: string;
-};
+type StreamLessonQuestionAnswerParams = Omit<
+  GenerateLessonQuestionAnswerParams,
+  "model" | "reasoning" | "useFallback"
+>;
 
 export type GenerateLessonQuestionAnswerParams = {
   addressForm?: AddressForm;

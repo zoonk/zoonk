@@ -2,7 +2,9 @@ import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it } from "vitest";
-import { BETTER_AUTH_BASE_PATH, SESSION_EXPIRES_IN_DAYS } from "../config";
+import { browserRequest } from "../_test-utils/browser-request";
+import { plainPasswords } from "../_test-utils/plain-passwords";
+import { SESSION_EXPIRES_IN_DAYS } from "../config";
 import { baseAuthConfig, baseAuthPlugins, fullPlugins } from "../server";
 import { SESSION_HINT_COOKIE } from "../session-hint";
 
@@ -15,13 +17,7 @@ const PASSWORD = "session-hint-password";
 const auth = betterAuth({
   ...baseAuthConfig,
   baseURL: ORIGIN,
-  emailAndPassword: {
-    enabled: true,
-    password: {
-      hash: async (password) => password,
-      verify: async ({ hash, password }) => hash === password,
-    },
-  },
+  emailAndPassword: plainPasswords,
   plugins: [...baseAuthPlugins, ...fullPlugins],
   rateLimit: { enabled: false },
   secret: SECRET,
@@ -52,36 +48,10 @@ function toCookieHeader(response: Response): string {
     .join("; ");
 }
 
-function request({
-  body,
-  cookie,
-  method = "POST",
-  path,
-}: {
-  body?: unknown;
-  cookie?: string;
-  method?: "GET" | "POST";
-  path: string;
-}): Promise<Response> {
-  const headers = new Headers({ "content-type": "application/json", origin: ORIGIN });
-
-  if (cookie) {
-    headers.set("cookie", cookie);
-  }
-
-  return auth.handler(
-    new Request(`${ORIGIN}${BETTER_AUTH_BASE_PATH}${path}`, {
-      body: method === "POST" ? JSON.stringify(body ?? {}) : undefined,
-      headers,
-      method,
-    }),
-  );
-}
-
 async function signUp() {
   const email = `session-hint-${randomUUID()}@example.test`;
 
-  const response = await request({
+  const response = await browserRequest(auth, {
     body: { email, name: "Learner", password: PASSWORD },
     path: "/sign-up/email",
   });
@@ -118,10 +88,14 @@ describe("session hint", () => {
       SESSION_MAX_AGE,
     );
 
-    const again = await request({ body: { email, password: PASSWORD }, path: "/sign-in/email" });
+    const again = await browserRequest(auth, {
+      body: { email, password: PASSWORD },
+      path: "/sign-in/email",
+    });
+
     expectHintBesideSession(again);
 
-    const brief = await request({
+    const brief = await browserRequest(auth, {
       body: { email, password: PASSWORD, rememberMe: false },
       path: "/sign-in/email",
     });
@@ -134,7 +108,7 @@ describe("session hint", () => {
   it("says nobody when signing out deletes the session cookie", async () => {
     const { cookie } = await signUp();
 
-    const response = await request({ cookie, path: "/sign-out" });
+    const response = await browserRequest(auth, { cookie, path: "/sign-out" });
     const cookies = readSetCookies(response);
 
     expect(cookies.get(SESSION_COOKIE)?.attributes.get("max-age")).toBe("0");
@@ -151,7 +125,7 @@ describe("session hint", () => {
       .set({ expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 20) })
       .where(eq(tables.sessions.userId, userId));
 
-    const response = await request({
+    const response = await browserRequest(auth, {
       cookie: `${SESSION_COOKIE}=${session?.value}`,
       method: "GET",
       path: "/get-session",
@@ -166,13 +140,17 @@ describe("session hint", () => {
     const { cookie } = await signUp();
 
     const responses = await Promise.all([
-      request({
+      browserRequest(auth, {
         cookie,
         method: "GET",
         path: "/get-session?disableCookieCache=true&disableRefresh=true",
       }),
-      request({ method: "GET", path: "/get-session" }),
-      request({ cookie: `${SESSION_HINT_COOKIE}=0`, method: "GET", path: "/get-session" }),
+      browserRequest(auth, { method: "GET", path: "/get-session" }),
+      browserRequest(auth, {
+        cookie: `${SESSION_HINT_COOKIE}=0`,
+        method: "GET",
+        path: "/get-session",
+      }),
     ]);
 
     for (const response of responses) {
@@ -184,7 +162,7 @@ describe("session hint", () => {
     const { cookie, userId } = await signUp();
     await db.delete(tables.sessions).where(eq(tables.sessions.userId, userId));
 
-    const response = await request({
+    const response = await browserRequest(auth, {
       cookie,
       method: "GET",
       path: "/get-session?disableCookieCache=true&disableRefresh=true",
@@ -196,27 +174,24 @@ describe("session hint", () => {
     expect(cookies.get(SESSION_HINT_COOKIE)?.value).toBe("0");
   });
 
-  it.each([["a hint saying a session", "1"]])(
-    "drops %s kept without a session when a session read finds none, never saying nobody",
-    async (_, hint) => {
-      const response = await request({
-        cookie: `${SESSION_HINT_COOKIE}=${hint}`,
-        method: "GET",
-        path: "/get-session?disableCookieCache=true&disableRefresh=true",
-      });
+  it("drops a hint saying a session kept without one when a session read finds none, never saying nobody", async () => {
+    const response = await browserRequest(auth, {
+      cookie: `${SESSION_HINT_COOKIE}=1`,
+      method: "GET",
+      path: "/get-session?disableCookieCache=true&disableRefresh=true",
+    });
 
-      expect(readSetCookies(response).has(SESSION_COOKIE)).toBe(false);
-      expect(getHint(response)).toMatchObject({ value: "" });
-      expect(getHint(response)?.attributes.get("max-age")).toBe("0");
-    },
-  );
+    expect(readSetCookies(response).has(SESSION_COOKIE)).toBe(false);
+    expect(getHint(response)).toMatchObject({ value: "" });
+    expect(getHint(response)?.attributes.get("max-age")).toBe("0");
+  });
 
   it("leaves the hint alone when a response doesn't touch the session cookie", async () => {
     const { cookie, email } = await signUp();
 
     const [failed, unrelated] = await Promise.all([
-      request({ body: { email, password: "wrong-password" }, path: "/sign-in/email" }),
-      request({ cookie, method: "GET", path: "/ok" }),
+      browserRequest(auth, { body: { email, password: "wrong-password" }, path: "/sign-in/email" }),
+      browserRequest(auth, { cookie, method: "GET", path: "/ok" }),
     ]);
 
     expect(failed.status).toBe(401);

@@ -20,20 +20,13 @@ import { StatusRegion } from "../_components/status-region";
 import { useHeldSlot } from "../_utils/use-held-slot";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
-import { type MindMapCopyInput, type MindMapRowPlace, useStateLines } from "./mind-map-copy";
+import { type MindMapCopyInput, type MindMapRowPlace, useRowWords } from "./mind-map-copy";
 import { MindMapViewer } from "./mind-map-viewer";
 import { type MindMapRequest, type MindMapShown, useLiveRefusal } from "./use-mind-map-request";
 
 const ACTION_CLASS = buttonVariants({ size: "sm", variant: "outline" });
 
-/**
- * Room for a title and the two lines a map being made shows, so pressing Create moves nothing
- * under it. A chapter's row is one line: it's the last of its list, so the lines it grows when
- * Create is pressed move nothing.
- */
-const MIND_MAP_ROW_CLASS = "min-h-20";
-
-function isMaking(shown: MindMapShown): boolean {
+export function isMaking(shown: MindMapShown): boolean {
   return shown === "drawing" || shown === "writingLessons";
 }
 
@@ -46,7 +39,7 @@ function RowLeading({ shown }: { shown: MindMapShown }) {
   return (
     <ListRowLeading>
       {isMaking(shown) ? (
-        <Spinner className="text-muted-foreground size-4" role="presentation" />
+        <Spinner aria-hidden="true" className="text-muted-foreground size-4" />
       ) : (
         <KindIcon kind="mindMap" />
       )}
@@ -55,21 +48,17 @@ function RowLeading({ shown }: { shown: MindMapShown }) {
 }
 
 function RowText({ input, titleId }: { input: MindMapCopyInput; titleId: string }) {
-  const t = useExtracted();
-  const { hint, line } = useStateLines(input);
-  const { place, view } = input;
+  const { line, title } = useRowWords(input);
   // The Mind maps page's list shows a map on its way by its spinner, and says it once under the list.
-  const quiet = place === "library" && isMaking(input.shown);
+  const quiet = input.place === "library" && isMaking(input.shown);
 
   return (
     <ListRowContent aria-live="polite">
       <ListRowTitle className="wrap-break-word" id={titleId}>
-        {place === "chapter" ? t("Mind map") : view.title}
+        {title}
       </ListRowTitle>
 
       {line && <ListRowDescription className={cn(quiet && "sr-only")}>{line}</ListRowDescription>}
-
-      {hint && !quiet && <ListRowDescription>{hint}</ListRowDescription>}
     </ListRowContent>
   );
 }
@@ -98,7 +87,7 @@ function RowAction({
   if (compact && isMaking(shown)) {
     return (
       <span className="flex size-7.5 items-center justify-center">
-        <Spinner className="text-muted-foreground size-4" role="presentation" />
+        <Spinner aria-hidden="true" className="text-muted-foreground size-4" />
       </span>
     );
   }
@@ -186,7 +175,7 @@ export function MindMapRowView({
       {ready && (
         <button
           aria-haspopup="dialog"
-          className={cn(LIST_ROW_INTERACTIVE_CLASS, place !== "chapter" && MIND_MAP_ROW_CLASS)}
+          className={LIST_ROW_INTERACTIVE_CLASS}
           onClick={() => setOpen(true)}
           type="button"
         >
@@ -198,7 +187,7 @@ export function MindMapRowView({
       )}
 
       {!ready && (
-        <div className={cn(LIST_ROW_CLASS, !compact && place !== "chapter" && MIND_MAP_ROW_CLASS)}>
+        <div className={LIST_ROW_CLASS}>
           {body}
           <span className="flex shrink-0 items-center empty:hidden">
             <RowAction

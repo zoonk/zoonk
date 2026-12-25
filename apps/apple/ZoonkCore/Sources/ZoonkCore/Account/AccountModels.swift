@@ -182,6 +182,7 @@ public enum AccountFailure: Equatable, Sendable {
   /// Sign in with Apple needs an Apple Account on the device, which Apple's own prompt asks for.
   case appleAccountRequired
   case emailCodeDelivery
+  case profileSave
   case accountDeletion
   case accountMismatch
   case disposableEmail

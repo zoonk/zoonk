@@ -1,15 +1,11 @@
 import "server-only";
+import { db, eq, matching, sum, tables } from "@zoonk/db";
 import {
   type ProgressHistoryOptions,
   readLifetimeDailyProgress,
 } from "./_utils/daily-progress-rows";
 import { getProgressSession } from "./_utils/progress-cache";
-import {
-  getTotalLearningDays,
-  getTotalLearningTime,
-  getTotalLessonsCompleted,
-  isLearningDay,
-} from "./progress-metrics";
+import { LEARNING_DAY_WHERE, isLearningDay } from "./progress-metrics";
 
 export type LearningActivityTotals = {
   learningDays: number;
@@ -26,21 +22,28 @@ async function findLearningActivityTotals({
 
     return {
       learningDays: rows.filter((row) => isLearningDay(row)).length,
-      totalLearningSeconds: rows.reduce((sum, row) => sum + row.timeSpentSeconds, 0),
-      totalLessonCompletions: rows.reduce((sum, row) => sum + row.lessonsCompleted, 0),
+      totalLearningSeconds: rows.reduce((seconds, row) => seconds + row.timeSpentSeconds, 0),
+      totalLessonCompletions: rows.reduce((lessons, row) => lessons + row.lessonsCompleted, 0),
     };
   }
 
-  const [learningDays, learningTime, lessonsCompleted] = await Promise.all([
-    getTotalLearningDays({ userId }),
-    getTotalLearningTime({ userId }),
-    getTotalLessonsCompleted({ userId }),
+  const { dailyProgress } = tables;
+
+  const [learningDays, [total]] = await Promise.all([
+    db.$count(dailyProgress, matching.dailyProgress({ ...LEARNING_DAY_WHERE, userId })),
+    db
+      .select({
+        lessons: sum(dailyProgress.lessonsCompleted).mapWith(Number),
+        seconds: sum(dailyProgress.timeSpentSeconds).mapWith(Number),
+      })
+      .from(dailyProgress)
+      .where(eq(dailyProgress.userId, userId)),
   ]);
 
   return {
-    learningDays: learningDays.learningDays,
-    totalLearningSeconds: learningTime.totalLearningSeconds,
-    totalLessonCompletions: lessonsCompleted.totalLessonCompletions,
+    learningDays,
+    totalLearningSeconds: total?.seconds ?? 0,
+    totalLessonCompletions: total?.lessons ?? 0,
   };
 }
 

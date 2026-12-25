@@ -2,32 +2,15 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
-import { vi } from "vitest";
-import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type PlanGraph } from "../path/plan-state";
+import { planClock } from "./plan-clock";
 import { planLibraryFixture, unplannedGoalFixture } from "./plan-library";
 
-const TODAY = new Date("2026-10-09T00:00:00Z");
-
-export function day(offset: number): Date {
-  return new Date(TODAY.getTime() + offset * MS_PER_DAY);
-}
+export const { day, setClock } = planClock(new Date("2026-10-09T00:00:00Z"));
 
 export function isoDay(offset: number): string {
   return day(offset).toISOString().slice(0, 10);
-}
-
-export function setClock(offset: number) {
-  const now = new Date(day(offset).getTime() + 12 * 60 * 60 * 1000);
-
-  vi.setSystemTime(now);
-
-  vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-    currentDate: day(offset),
-    currentInstant: now,
-    timeZone: "UTC",
-  });
 }
 
 export const TOPICS = ["Células", "Seres vivos", "Ecologia", "Água"];
@@ -45,10 +28,7 @@ function frequency({ level, topic }: { level: "high" | "low"; topic: string }) {
 
 const ENEM_BIOLOGY = {
   name: "ENEM",
-  structure: {
-    formats: [],
-    mock: null,
-    rules: [],
+  structure: blueprintStructure({
     subjects: [
       {
         citation: { passage: "Biologia", sourceId: "notice" },
@@ -58,7 +38,7 @@ const ENEM_BIOLOGY = {
         weight: null,
       },
     ],
-  },
+  }),
   topicFrequency: [
     frequency({ level: "high", topic: "Células" }),
     frequency({ level: "low", topic: "Seres vivos" }),

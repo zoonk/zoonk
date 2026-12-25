@@ -158,8 +158,6 @@ describe(listLessonImageSteps, () => {
 
 describe(createStepImage, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
-
     storeBlobUploads();
   });
 
@@ -489,8 +487,6 @@ describe(createStepImage, () => {
       expect.any(Buffer),
       expect.objectContaining({ access: "public" }),
     );
-
-    vi.unstubAllEnvs();
   });
 
   it("draws no picture for a private lesson while the private store isn't set up", async () => {
@@ -524,15 +520,11 @@ describe(createStepImage, () => {
     await expect(db.query.steps.findFirst({ where: { id: step.id } })).resolves.toMatchObject({
       mediaAssetId: null,
     });
-
-    vi.unstubAllEnvs();
   });
 });
 
 describe("pictures questions are asked about", () => {
   beforeEach(() => {
-    vi.resetAllMocks();
-
     storeBlobUploads();
   });
 

@@ -12,7 +12,6 @@ function ContrastLabel({ label }: { label: string }) {
   );
 }
 
-/** A rule's forms, each over an example. */
 export function RuleContrast({ contrast }: Pick<MistakeRule, "contrast">) {
   if (contrast.length === 0) {
     return null;

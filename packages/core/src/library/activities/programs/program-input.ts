@@ -98,7 +98,3 @@ export function inputReadByStep({
 export function stdinText(lines: readonly string[]): string {
   return lines.map((line) => `${line}\n`).join("");
 }
-
-export function sameInput(first: readonly string[], second: readonly string[]): boolean {
-  return first.length === second.length && first.every((line, index) => line === second[index]);
-}

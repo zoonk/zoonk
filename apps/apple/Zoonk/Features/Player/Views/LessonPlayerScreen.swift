@@ -16,16 +16,11 @@ final class LessonPlayerDependencies {
 
   init(
     api: LessonPlayerAPI, cache: AppCache, preferences: Resource<LearningPreferences>,
-    saveSounds: @escaping @MainActor (Bool) async -> Bool = { _ in false },
-    saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false
-    },
+    saveSounds: @escaping @MainActor (Bool) async -> Bool,
+    saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool,
     blockFinished: @escaping @MainActor (_ sessionID: String, BlockMoment) -> Void,
-    runStarting: @escaping @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void = {
-      _ in { _ in }
-    },
-    startStop: @escaping @MainActor (StopPlace) async -> MutationResult<StudyDestination> = {
-      _ in .obsolete
-    }
+    runStarting: @escaping @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void,
+    startStop: @escaping @MainActor (StopPlace) async -> MutationResult<StudyDestination>
   ) {
     self.api = api
     self.cache = cache
@@ -51,27 +46,22 @@ final class LessonPlayerDependencies {
   /// suggestions still come with the lesson.
   func lesson(id: String, hostedAs host: LessonHost? = nil) -> Resource<LessonLoad> {
     let key = host.map { "\($0.title):\(id)" } ?? id
-    if let lesson = lessons[key] {
-      return lesson
-    }
-
-    let api = api
     // A lesson follows the learner's goals and active goal: a language plan's skipped activities, and
     // the active goal's versions for a lesson in no plan.
-    let lesson = cache.resource(
-      audience: .viewer, domains: [.goals, .learningProfile, .lessonProgress(id)]
-    ) { session in
-      let load = try await api.getLesson(id: id, token: session?.bearerToken)
-      guard let host, case .ready(let lesson) = load else { return load }
-      return .ready(
-        PlayableLesson(
-          id: lesson.id, title: host.title, language: lesson.language,
-          targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapterTitle,
-          steps: host.steps, summary: lesson.summary, tutorSuggestions: lesson.tutorSuggestions,
-          appliedFigures: lesson.appliedFigures, pendingChangeId: lesson.pendingChangeId))
+    return lessons.kept(key) {
+      cache.resource(
+        audience: .viewer, domains: [.goals, .learningProfile, .lessonProgress(id)]
+      ) { [api] session in
+        let load = try await api.getLesson(id: id, token: session?.bearerToken)
+        guard let host, case .ready(let lesson) = load else { return load }
+        return .ready(
+          PlayableLesson(
+            id: lesson.id, title: host.title, language: lesson.language,
+            targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapterTitle,
+            steps: host.steps, summary: lesson.summary, tutorSuggestions: lesson.tutorSuggestions,
+            appliedFigures: lesson.appliedFigures, pendingChangeId: lesson.pendingChangeId))
+      }
     }
-    lessons[key] = lesson
-    return lesson
   }
 }
 
@@ -184,14 +174,14 @@ private struct LessonPlayerContent: View {
           return .ignored
         }
         // Main's task header: the title in the bar, the lesson's segments under it.
-        .taskSegmentsBar(
+        .taskProgressBar(
           segments.map {
             TaskSegments(
               segments: $0,
               label: Text(
                 "Lesson progress", tableName: "Player"),
               value: Text(
-                store.state?.progress ?? 0, format: .percent.precision(.fractionLength(0))))
+                store.state?.progress ?? 0, format: .share()))
           }
         )
         // A story's dots take the bar's middle, as main's story frame has them.
@@ -706,7 +696,6 @@ private struct LessonPlayerContent: View {
     }
   }
 
-  /// A host's end titles the screen with the lesson's own name, as main's `completionTitled`.
   /// Main's story bar holds only the way out and the story's dots.
   private var isInStory: Bool {
     store.state?.phase == .completed && store.state?.completion?.status == .saved

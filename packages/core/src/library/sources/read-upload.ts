@@ -2,6 +2,7 @@ import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
+import { decodeRouteParam } from "../../navigation/decode-route-param";
 import { fetchDocument, toSourceUrl } from "./fetch-document";
 import { findGuestMaterialBound } from "./guest-material-bounds";
 import { type ParsedDocument, hashDocument, parseDocument } from "./parse-document";
@@ -29,7 +30,7 @@ const UPLOAD_ID_PREFIX = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}-/iu;
 
 function getTitleFromUrl(value: string): string {
   const url = new URL(value);
-  const path = decodeURIComponent(url.pathname).replace(/\/+$/u, "");
+  const path = decodeRouteParam(url.pathname).replace(/\/+$/u, "");
 
   return `${url.hostname.replace(/^www\./u, "")}${path}`;
 }
@@ -142,10 +143,6 @@ export async function readUploadedFile(pathname: string): Promise<ReadContent> {
 
   if (error) {
     logWarning("A learner's upload couldn't be parsed", { contentType: blob.contentType, error });
-    return { status: "unsupported" };
-  }
-
-  if (!parsed) {
     return { status: "unsupported" };
   }
 

@@ -9,7 +9,6 @@ import { StatusRegion } from "../../_components/status-region";
 import { TaskActions } from "../../_components/task-layout";
 import { TaskMainButton } from "../../shell/task-frame";
 import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
-import { CallReason } from "./call-reason";
 import { loadLiveCallSession } from "./load-live-call-session";
 import { useCallLeave } from "./use-call-leave";
 import { type CallAudio, openCallAudio, openTypedCallAudio } from "./use-call-microphone";
@@ -185,9 +184,10 @@ function MicrophoneOff({ name, problem }: { name: string; problem: MicrophonePro
   const words = useMicrophoneOffWords({ name, problem });
 
   return (
-    <CallReason className="pb-1" title={words.title}>
+    <div className="flex flex-col gap-1 pb-1">
+      <p className="font-medium">{words.title}</p>
       <p className="text-muted-foreground text-sm">{words.text}</p>
-    </CallReason>
+    </div>
   );
 }
 

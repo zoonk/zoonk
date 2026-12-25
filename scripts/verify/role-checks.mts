@@ -1,6 +1,6 @@
 import { type Finding } from "./checks.mts";
 
-export type RoleFacts = { backLinksWithoutText: number; gates: number; unmarkedEyebrows: string[] };
+type RoleFacts = { backLinksWithoutText: number; gates: number; unmarkedEyebrows: string[] };
 
 export function readRoleFacts(): RoleFacts {
   const { shown } = globalThis.zoonkPage;

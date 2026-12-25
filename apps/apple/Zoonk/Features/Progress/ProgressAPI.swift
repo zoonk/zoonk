@@ -115,8 +115,7 @@ private func makeEnergyProgress(
 
   return EnergyProgress(
     currentEnergy: energy.currentEnergy,
-    days: try energy.days.map(makeEnergyProgressDay),
-    insights: energy.insights.map(makeEnergyInsights))
+    days: try energy.days.map(makeEnergyProgressDay))
 }
 
 private func makeEnergyProgressDay(
@@ -125,14 +124,6 @@ private func makeEnergyProgressDay(
   EnergyProgressDay(
     date: try makeProgressDate(payload.date),
     energy: payload.energy)
-}
-
-private func makeEnergyInsights(
-  _ payload: Components.Schemas.CurrentUserEnergyResponse.EnergyPayload.InsightsPayload
-) -> EnergyInsights {
-  EnergyInsights(
-    averageEnergy: payload.averageEnergy,
-    fullEnergyDays: payload.fullEnergyDays)
 }
 
 private func makeLevelProgress(
@@ -153,7 +144,6 @@ private func makeDetailedLevelProgress(
     nextBelt: try payload.nextBelt.map { next in
       NextBelt(
         belt: try makeDomainValue(next.belt),
-        brainPowerToGo: next.brainPowerToGo,
         startBrainPower: next.startBrainPower)
     },
     progressInLevel: payload.progressInLevel,
@@ -169,14 +159,11 @@ private func makeScoreProgress(
 
   return ScoreProgress(
     dataPoints: try score.dataPoints.map(makeScoreProgressPoint),
-    performance: makeScorePerformance(
-      .init(
-        correctAnswers: score.correctAnswers,
-        incorrectAnswers: score.incorrectAnswers,
-        score: score.score,
-        totalAnswers: score.totalAnswers)),
-    periodEnd: try makeProgressDate(score.periodEnd),
-    periodStart: try makeProgressDate(score.periodStart))
+    performance: ScorePerformance(
+      correctAnswers: score.correctAnswers,
+      incorrectAnswers: score.incorrectAnswers,
+      score: score.score,
+      totalAnswers: score.totalAnswers))
 }
 
 private func makeScoreProgressPoint(
@@ -184,12 +171,11 @@ private func makeScoreProgressPoint(
 ) throws -> ScoreProgressPoint {
   ScoreProgressPoint(
     date: try makeProgressDate(payload.date),
-    performance: makeScorePerformance(
-      .init(
-        correctAnswers: payload.correctAnswers,
-        incorrectAnswers: payload.incorrectAnswers,
-        score: payload.score,
-        totalAnswers: payload.totalAnswers)))
+    performance: ScorePerformance(
+      correctAnswers: payload.correctAnswers,
+      incorrectAnswers: payload.incorrectAnswers,
+      score: payload.score,
+      totalAnswers: payload.totalAnswers))
 }
 
 private func makeScorePatterns(
@@ -230,40 +216,23 @@ private func makeDaypartScorePattern(
 ) throws -> DaypartScorePattern {
   DaypartScorePattern(
     daypart: try makeDomainValue(payload.period),
-    performance: makeScorePerformance(
-      .init(
-        correctAnswers: payload.correctAnswers,
-        incorrectAnswers: payload.incorrectAnswers,
-        score: Double(payload.percent),
-        totalAnswers: payload.totalAnswers)))
+    performance: ScorePerformance(
+      correctAnswers: payload.correctAnswers,
+      incorrectAnswers: payload.incorrectAnswers,
+      score: Double(payload.percent),
+      totalAnswers: payload.totalAnswers))
 }
 
 private func makeWeekdayScorePattern(
   _ payload: GeneratedScorePatterns.WeekdaysPayloadPayload
 ) throws -> WeekdayScorePattern {
   WeekdayScorePattern(
-    performance: makeScorePerformance(
-      .init(
-        correctAnswers: payload.correctAnswers,
-        incorrectAnswers: payload.incorrectAnswers,
-        score: Double(payload.percent),
-        totalAnswers: payload.totalAnswers)),
+    performance: ScorePerformance(
+      correctAnswers: payload.correctAnswers,
+      incorrectAnswers: payload.incorrectAnswers,
+      score: Double(payload.percent),
+      totalAnswers: payload.totalAnswers),
     weekday: try makeDomainValue(payload.dayOfWeek))
-}
-
-private struct ScorePerformanceValues {
-  let correctAnswers: Int
-  let incorrectAnswers: Int
-  let score: Double
-  let totalAnswers: Int
-}
-
-private func makeScorePerformance(_ values: ScorePerformanceValues) -> ScorePerformance {
-  ScorePerformance(
-    correctAnswers: values.correctAnswers,
-    incorrectAnswers: values.incorrectAnswers,
-    score: values.score,
-    totalAnswers: values.totalAnswers)
 }
 
 private func makeProgressDate(_ rawValue: String) throws -> ProgressDate {

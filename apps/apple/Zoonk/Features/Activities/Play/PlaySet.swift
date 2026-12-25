@@ -27,13 +27,16 @@ final class PlaySet {
   @ObservationIgnored private var opening: Task<Void, Never>?
   @ObservationIgnored private var clock: Task<Void, Never>?
   @ObservationIgnored private var saved: (work: PlayWork, isMidPart: Bool)?
-  @ObservationIgnored private var isReported = false
+  /// A set opened already done has nothing new to report.
+  @ObservationIgnored private var isReported: Bool
 
   init(score: PlayScore, work: PlayWork?) {
     let sound = InstrumentSound(score.instrument)
     self.score = score
     self.sound = sound
-    session = Self.session(score, work.flatMap { $0.fits(score) ? $0 : nil }, sound)
+    let session = Self.session(score, work.flatMap { $0.fits(score) ? $0 : nil }, sound)
+    self.session = session
+    isReported = session.stage == .done
   }
 
   /// Takes newer work that came after the set was opened, unless the learner already started.
@@ -41,6 +44,7 @@ final class PlaySet {
     guard session.stage == .idle, !isOpening, let work, work.fits(score), work != session.work
     else { return false }
     session = Self.session(score, work, sound)
+    isReported = session.stage == .done
     return true
   }
 
@@ -54,7 +58,7 @@ final class PlaySet {
 
   /// The tune being played, which names the screen in place of the lesson.
   var tune: String? { session.part.title }
-  var hasStrings: Bool { TunedStrings.apply(to: score.instrument) }
+  var hasStrings: Bool { score.instrument.drawing.strings != nil }
   var canTune: Bool { hasStrings && !session.isAlong && session.stage == .playing }
   /// The steady pitch now, for a singer's dot.
   var pitch: Double? { microphone.reading?.midi }
@@ -270,16 +274,10 @@ enum TunedStrings {
     "tunedStrings:\(instrument.id)"
   }
 
-  static func apply(to instrument: PlayScore.Instrument) -> Bool {
-    switch instrument.drawing {
-    case .frets, .string: true
-    default: false
-    }
-  }
-
   static func areDue(_ instrument: PlayScore.Instrument) -> Bool {
     let tunedAt = UserDefaults.standard.double(forKey: key(instrument))
-    return apply(to: instrument) && Date.now.timeIntervalSince1970 - tunedAt > holds
+    return instrument.drawing.strings != nil
+      && Date.now.timeIntervalSince1970 - tunedAt > holds
   }
 
   static func keep(_ instrument: PlayScore.Instrument) {

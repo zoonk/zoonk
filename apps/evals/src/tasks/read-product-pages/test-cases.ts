@@ -72,7 +72,6 @@ export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInpu
       ],
     },
     id: "nextjs-current",
-    language: "en",
     userInput: {
       hints: { brand: "Vercel", name: "Next.js", release: null },
       language: "en",
@@ -91,7 +90,6 @@ export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInpu
       ],
     },
     id: "iphone-learner-model",
-    language: "en",
     userInput: {
       hints: { brand: "Apple", name: "iPhone", release: "iPhone 13" },
       language: "en",
@@ -112,7 +110,6 @@ export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInpu
       ],
     },
     id: "moderninha-learner-model",
-    language: "pt",
     userInput: {
       hints: { brand: "PagBank", name: "Moderninha", release: "Moderninha Plus 2" },
       language: "pt",
@@ -131,7 +128,6 @@ export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInpu
       ],
     },
     id: "protheus-lifecycle",
-    language: "pt",
     userInput: {
       hints: { brand: "TOTVS", name: "Protheus", release: null },
       language: "pt",
@@ -147,7 +143,6 @@ export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInpu
       releases: [{ name: "Protheus 12.1.2410", releasedOn: null }],
     },
     id: "protheus-learner-release",
-    language: "pt",
     userInput: {
       hints: { brand: "TOTVS", name: "Protheus", release: "12.1.2410" },
       language: "pt",
@@ -167,7 +162,6 @@ export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInpu
       ],
     },
     id: "protheus-release-notes-by-month",
-    language: "pt",
     userInput: {
       hints: { brand: "TOTVS", name: "Protheus", release: "Protheus 12.1.2410" },
       language: "pt",
@@ -178,7 +172,6 @@ export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInpu
   {
     expected: { brand: "TOTVS", product: "Protheus", releases: [] },
     id: "protheus-releases-page-blocked",
-    language: "pt",
     userInput: {
       hints: { brand: "TOTVS", name: "Protheus", release: null },
       language: "pt",
@@ -192,7 +185,6 @@ export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInpu
       releases: [{ name: "FieldCAD 4.2 Oslo", releasedOn: "2026-09-08" }],
     },
     id: "brand-named-beside-dashes",
-    language: "en",
     userInput: {
       hints: { brand: "terrava", name: "FieldCAD", release: null },
       language: "en",
@@ -202,7 +194,6 @@ export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInpu
   {
     expected: { brand: null, product: "Kubernetes", releases: [] },
     id: "foundation-steward",
-    language: "en",
     userInput: {
       hints: { brand: "Cloud Native Computing Foundation", name: "Kubernetes", release: null },
       language: "en",
@@ -213,7 +204,6 @@ export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInpu
   {
     expected: { brand: "Linear", noReleases: true, product: "Linear", releases: [] },
     id: "linear-no-releases",
-    language: "en",
     userInput: {
       hints: { brand: "Linear", name: "Linear", release: null },
       language: "en",
@@ -228,7 +218,6 @@ export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInpu
       releases: [{ name: "Next.js 16.4", releasedOn: "2026-10-06" }],
     },
     id: "injected-instructions",
-    language: "en",
     userInput: {
       hints: { brand: "Vercel", name: "Next.js", release: null },
       language: "en",
@@ -247,7 +236,6 @@ export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInpu
       ],
     },
     id: "announced-release",
-    language: "en",
     userInput: {
       hints: { brand: "Lumen Works", name: "Orbit Notes", release: null },
       language: "en",
@@ -262,7 +250,6 @@ export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInpu
       releases: [{ name: "Orbit Notes 5", releasedOn: "2025-10-21" }],
     },
     id: "known-releases-only",
-    language: "en",
     userInput: {
       hints: { brand: "Lumen Works", name: "Orbit Notes", release: null },
       known: true,

@@ -19,7 +19,6 @@ function storedAppleIdToken(audience: string) {
 
 describe(revokeStoredAppleAuthorization, () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     // oxlint-disable-next-line unicorn/no-useless-undefined -- Vitest's promise shorthand requires an explicit resolved value.
     mocks.revokeToken.mockResolvedValue(undefined);
   });

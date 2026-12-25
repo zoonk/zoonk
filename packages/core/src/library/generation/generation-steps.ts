@@ -1,62 +1,47 @@
-const LESSON_CONTENT_STEPS = [
-  "joinRunningLesson",
-  "planLesson",
-  "writeLesson",
-  "markLesson",
-  "drawPictures",
-  "lessonReady",
-] as const;
-
-export type LessonContentStepName = (typeof LESSON_CONTENT_STEPS)[number];
+export type LessonContentStepName =
+  | "joinRunningLesson"
+  | "planLesson"
+  | "writeLesson"
+  | "markLesson"
+  | "drawPictures"
+  | "lessonReady";
 
 export const LESSON_READY_STEP: LessonContentStepName = "lessonReady";
 
-const GOAL_CONTENT_STEPS = [
-  "joinRunningGoal",
-  "understandGoal",
-  "readExamNotice",
-  "buildSkillGraph",
-  "saveSkills",
-  "preparePlacement",
-  "createPlan",
-  "outlineCourses",
-  "prepareFirstLessons",
-  "writeFirstLesson",
-  "firstLessonReady",
-  "goalReady",
-] as const;
-
-export type GoalContentStepName = (typeof GOAL_CONTENT_STEPS)[number];
+export type GoalContentStepName =
+  | "joinRunningGoal"
+  | "understandGoal"
+  | "readExamNotice"
+  | "buildSkillGraph"
+  | "saveSkills"
+  | "preparePlacement"
+  | "createPlan"
+  | "outlineCourses"
+  | "prepareFirstLessons"
+  | "writeFirstLesson"
+  | "firstLessonReady"
+  | "goalReady";
 
 export const GOAL_READY_STEP: GoalContentStepName = "goalReady";
 
-const COURSE_OUTLINE_STEPS = [
-  "joinCourseOutline",
-  "writeCourseOutline",
-  "courseOutlineReady",
-] as const;
-
-export type CourseOutlineStepName = (typeof COURSE_OUTLINE_STEPS)[number];
+export type CourseOutlineStepName =
+  | "joinCourseOutline"
+  | "writeCourseOutline"
+  | "courseOutlineReady";
 
 export const COURSE_OUTLINE_READY_STEP: CourseOutlineStepName = "courseOutlineReady";
 
-const LEVEL_TEST_BANK_STEPS = [
-  "joinLevelTestBank",
-  "writeLevelTestBank",
-  "levelTestBankReady",
-] as const;
-
-export type LevelTestBankStepName = (typeof LEVEL_TEST_BANK_STEPS)[number];
+export type LevelTestBankStepName =
+  | "joinLevelTestBank"
+  | "writeLevelTestBank"
+  | "levelTestBankReady";
 
 export const LEVEL_TEST_BANK_READY_STEP: LevelTestBankStepName = "levelTestBankReady";
 
-const TEST_OUT_QUESTIONS_STEPS = [
-  "joinTestOutQuestions",
-  "writeTestOutQuestions",
-  "testOutQuestionsReady",
-] as const;
-
-export type TestOutQuestionsStepName = (typeof TEST_OUT_QUESTIONS_STEPS)[number];
+export type TestOutQuestionsStepName =
+  | "joinTestOutQuestions"
+  | "writeTestOutQuestions"
+  | "testOutQuestionsReady";
 
 export const TEST_OUT_QUESTIONS_READY_STEP: TestOutQuestionsStepName = "testOutQuestionsReady";
 
@@ -66,52 +51,38 @@ export const WRITING_PROMPT_STEPS = ["ready", "signUpRequired", "writeWritingPro
 
 export type WritingPromptStepName = (typeof WRITING_PROMPT_STEPS)[number];
 
-const CHALLENGE_QUESTIONS_STEPS = [
-  "joinChallengeQuestions",
-  "writeChallengeQuestions",
-  "challengeQuestionsReady",
-] as const;
-
-export type ChallengeQuestionsStepName = (typeof CHALLENGE_QUESTIONS_STEPS)[number];
+export type ChallengeQuestionsStepName =
+  | "joinChallengeQuestions"
+  | "writeChallengeQuestions"
+  | "challengeQuestionsReady";
 
 export const CHALLENGE_QUESTIONS_READY_STEP: ChallengeQuestionsStepName = "challengeQuestionsReady";
 
-const EXPLANATION_STEPS = [
-  "joinRunningExplanation",
-  "classifyQuestion",
-  "findExplanation",
-  "writeExplanation",
-  "explanationReady",
-] as const;
-
-export type ExplanationStepName = (typeof EXPLANATION_STEPS)[number];
+export type ExplanationStepName =
+  | "joinRunningExplanation"
+  | "classifyQuestion"
+  | "findExplanation"
+  | "writeExplanation"
+  | "explanationReady";
 
 export const EXPLANATION_READY_STEP: ExplanationStepName = "explanationReady";
 
-const GOAL_UNDERSTANDING_STEPS = [
-  "joinRunningUnderstanding",
-  "readGoal",
-  "findExamDates",
-  "understandingReady",
-] as const;
-
-export type GoalUnderstandingStepName = (typeof GOAL_UNDERSTANDING_STEPS)[number];
+export type GoalUnderstandingStepName =
+  | "joinRunningUnderstanding"
+  | "readGoal"
+  | "findExamDates"
+  | "understandingReady";
 
 export const GOAL_UNDERSTANDING_READY_STEP: GoalUnderstandingStepName = "understandingReady";
 
-const CALL_WRITING_STEPS = ["joinRunningCall", "writeCall", "callReady"] as const;
-
-export type CallWritingStepName = (typeof CALL_WRITING_STEPS)[number];
+export type CallWritingStepName = "joinRunningCall" | "writeCall" | "callReady";
 
 export const CALL_READY_STEP: CallWritingStepName = "callReady";
 
-const MOCK_PAPER_STEPS = [
-  "writeMockTexts",
-  "writeMockQuestions",
-  "recordMockListening",
-  "mockPaperReady",
-] as const;
-
-export type MockPaperStepName = (typeof MOCK_PAPER_STEPS)[number];
+export type MockPaperStepName =
+  | "writeMockTexts"
+  | "writeMockQuestions"
+  | "recordMockListening"
+  | "mockPaperReady";
 
 export const MOCK_PAPER_READY_STEP: MockPaperStepName = "mockPaperReady";

@@ -41,8 +41,7 @@ type ExamTaskCallReview = {
 
 /**
  * A call the learner finished, as its result shows it; the call's audio and transcript are never
- * kept. `examTask` the
- * exam task an `examSpeaking` call practiced. `review` is null when the call has none.
+ * kept.
  */
 export type CallScopeContext = {
   call: {

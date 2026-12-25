@@ -8,8 +8,8 @@ import {
   textSetContent,
 } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
-import { taskResult } from "../../_test-utils/recorded-outputs";
 import { screenMockSet } from "./mock-set-overlap";
 
 describe(screenMockSet, () => {

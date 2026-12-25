@@ -1,3 +1,4 @@
+import { isPlainObject } from "@zoonk/utils/json";
 import { type ReadingScript, getStoredScript, inReadingScript } from "@zoonk/utils/reading-script";
 import { isRomanizationOf } from "../../../library/language/_utils/romanization";
 
@@ -30,15 +31,6 @@ function toLearnerTextTest(learnerText: LearnerText): Walk["isLearnerText"] {
 
   const keys = new Set(learnerText);
   return (key) => keys.has(key);
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return false;
-  }
-
-  const prototype: unknown = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
 }
 
 /** An alphabet screen's glyphs are what it teaches, so it reads as stored for everyone. */
@@ -158,7 +150,6 @@ function convertValue(value: unknown, walk: Walk): unknown {
   return isPlainObject(value) ? convertObject(value, walk) : value;
 }
 
-/** Whether `reader` reads `language` in a script other than the one it's stored in. */
 function convertsFor(reader: Pick<Reader, "language" | "script">): boolean {
   const stored = reader.language ? getStoredScript(reader.language) : null;
   return stored !== null && reader.script !== null && reader.script !== stored;

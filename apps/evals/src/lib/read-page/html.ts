@@ -1,3 +1,5 @@
+import { escapeHtml } from "@zoonk/utils/escape-html";
+
 /**
  * Markup that is already escaped, so `html` inserts it as is. Only `raw` and `html` make one, so no
  * value parsed from a model's output can pass as trusted markup.
@@ -11,18 +13,6 @@ export class Html {
 }
 
 type Value = Html | string | number | false | null | undefined | readonly Value[];
-
-const ESCAPES: Record<string, string> = {
-  '"': "&quot;",
-  "&": "&amp;",
-  "'": "&#39;",
-  "<": "&lt;",
-  ">": "&gt;",
-};
-
-function escapeHtml(text: string): string {
-  return text.replaceAll(/["&'<>]/gu, (character) => ESCAPES[character] ?? character);
-}
 
 /** Anything else a renderer was handed, such as an object where a model wrote the wrong shape, is shown as escaped JSON. */
 function toMarkup(value: unknown): string {

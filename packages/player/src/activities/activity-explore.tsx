@@ -4,7 +4,6 @@ import { getExploreExpected } from "@zoonk/core/library/activities/activity-expe
 import { type ExploreActivityContent } from "@zoonk/core/library/activities/activity-templates";
 import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import { type ActivityBadgeKind, isExploreBadge } from "./_components/activity-badge";
-import { ExplorePanel } from "./_components/explore-panel";
 import { noAnswer, toCanvasContent } from "./_utils/explore-canvas";
 import { activityRenderers } from "./activity-registry";
 import { BrowserCanvas, CanvasBoundary } from "./browser-canvas";
@@ -15,6 +14,7 @@ export function exploreBadge(content: ExploreActivityContent): ActivityBadgeKind
   return kind && isExploreBadge(kind) ? kind : null;
 }
 
+/** The panel's tint is see-through, so on a reading screen's dotted paper it gets a plain ground. */
 export function ActivityExplore({
   content,
   fallback,
@@ -27,7 +27,7 @@ export function ActivityExplore({
   score?: PlayScore;
 }) {
   return (
-    <ExplorePanel>
+    <div className="bg-background w-full rounded-xl" data-slot="activity-explore">
       <CanvasBoundary fallback={fallback}>
         <BrowserCanvas
           answer={null}
@@ -39,6 +39,6 @@ export function ActivityExplore({
           score={score}
         />
       </CanvasBoundary>
-    </ExplorePanel>
+    </div>
   );
 }

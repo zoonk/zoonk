@@ -220,9 +220,6 @@
     "Have a conversation" : {
       "comment" : "Onboarding mission step: a practice call in the language"
     },
-    "Just done" : {
-      "comment" : "A mission the result just completed"
-    },
     "Languages" : {
       "comment" : "[language-subject] Onboarding mission: learning a language"
     },
@@ -450,9 +447,6 @@
     "Take the test" : {},
     "Thanks. We’re reading it now, and your plan will update in a few minutes." : {
       "comment" : "After the learner uploaded the document research asked for"
-    },
-    "That didn’t save. Try again." : {
-      "comment" : "A change couldn't be saved"
     },
     "The Focus test shows what to study most." : {
       "comment" : "Today's suggestion of the Focus test, in one line"

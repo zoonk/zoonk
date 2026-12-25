@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { acceptedResponse } from "./responses";
 
 const contentWritingSchema = z
   .object({
@@ -13,13 +14,5 @@ const contentWritingSchema = z
   .meta({ id: "ContentWriting" });
 
 export function contentWritingResponse(description: string) {
-  return {
-    content: { "application/json": { schema: contentWritingSchema } },
-    description,
-    headers: z.object({
-      Location: z
-        .string()
-        .meta({ description: "The run's status URL: GET /generations/{generationId}" }),
-    }),
-  };
+  return acceptedResponse(contentWritingSchema, description);
 }

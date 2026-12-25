@@ -8,13 +8,14 @@ import { uploadImage } from "@zoonk/core/images/upload-image";
 import { findOwedMediaCheck } from "@zoonk/core/library/media/media-checks";
 import { db, foundRow } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { taskResult } from "@zoonk/testing/task-result";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import {
   BLANK_IMAGE,
   TEST_IMAGE,
-  imageProvenance,
+  drawnImage,
   passedCheck,
   sceneFor,
 } from "./_test-utils/image-results";
@@ -86,17 +87,13 @@ describe("picture check durability", () => {
 
     vi.mocked(checkLessonImage).mockImplementation(async ({ scene }) =>
       scene.focalObject === original.focalObject
-        ? ({ data: { ...passedCheck.data, passed: false, problems: ["no hand"] } } as never)
-        : (passedCheck as never),
+        ? taskResult({ ...passedCheck.data, passed: false, problems: ["no hand"] })
+        : passedCheck,
     );
 
-    vi.mocked(generateImageScene).mockResolvedValue({ data: replanned } as never);
+    vi.mocked(generateImageScene).mockResolvedValue(taskResult(replanned));
 
-    vi.mocked(generateLessonImage).mockResolvedValue({
-      data: { image: { mediaType: "image/webp", uint8Array: TEST_IMAGE } },
-      prompt: "test prompt",
-      provenance: imageProvenance,
-    } as never);
+    vi.mocked(generateLessonImage).mockResolvedValue(drawnImage());
 
     const storedUrl = `${STORED}${randomUUID()}-redraw.webp`;
 
@@ -126,19 +123,15 @@ describe("picture check durability", () => {
 
     serveStoredPictures();
 
-    vi.mocked(checkLessonImage).mockResolvedValue({
-      data: { ...passedCheck.data, passed: false, problems: ["no hand"] },
-    } as never);
+    vi.mocked(checkLessonImage).mockResolvedValue(
+      taskResult({ ...passedCheck.data, passed: false, problems: ["no hand"] }),
+    );
 
-    vi.mocked(generateImageScene).mockResolvedValue({
-      data: sceneFor(`a hand with a small cut ${randomUUID()}`),
-    } as never);
+    vi.mocked(generateImageScene).mockResolvedValue(
+      taskResult(sceneFor(`a hand with a small cut ${randomUUID()}`)),
+    );
 
-    vi.mocked(generateLessonImage).mockResolvedValue({
-      data: { image: { mediaType: "image/webp", uint8Array: BLANK_IMAGE } },
-      prompt: "test prompt",
-      provenance: imageProvenance,
-    } as never);
+    vi.mocked(generateLessonImage).mockResolvedValue(drawnImage(BLANK_IMAGE));
 
     const run = await start(pictureChecksWorkflow, [{ assetIds: [asset.id] }]);
 
@@ -153,7 +146,7 @@ describe("picture check durability", () => {
   it.each([
     [
       "fails its own check",
-      async () => ({ data: { ...passedCheck.data, passed: false, problems: ["still no hand"] } }),
+      async () => taskResult({ ...passedCheck.data, passed: false, problems: ["still no hand"] }),
     ],
     [
       "has a check that runs out of retries",
@@ -173,20 +166,16 @@ describe("picture check durability", () => {
       serveStoredPictures();
 
       vi.mocked(checkLessonImage)
-        .mockResolvedValueOnce({
-          data: { ...passedCheck.data, passed: false, problems: ["no hand"] },
-        } as never)
-        .mockImplementation(recheck as never);
+        .mockResolvedValueOnce(
+          taskResult({ ...passedCheck.data, passed: false, problems: ["no hand"] }),
+        )
+        .mockImplementation(recheck);
 
-      vi.mocked(generateImageScene).mockResolvedValue({
-        data: sceneFor(`a hand with a small cut ${randomUUID()}`),
-      } as never);
+      vi.mocked(generateImageScene).mockResolvedValue(
+        taskResult(sceneFor(`a hand with a small cut ${randomUUID()}`)),
+      );
 
-      vi.mocked(generateLessonImage).mockResolvedValue({
-        data: { image: { mediaType: "image/webp", uint8Array: TEST_IMAGE } },
-        prompt: "test prompt",
-        provenance: imageProvenance,
-      } as never);
+      vi.mocked(generateLessonImage).mockResolvedValue(drawnImage());
 
       const redrawUrl = `${STORED}${randomUUID()}-redraw.webp`;
       vi.mocked(uploadImage).mockResolvedValue({ data: redrawUrl, error: null });
@@ -216,7 +205,7 @@ describe("picture check durability", () => {
     vi.mocked(checkLessonImage).mockImplementation(async () => {
       checking.resolve(null);
       await release.promise;
-      return passedCheck as never;
+      return passedCheck;
     });
 
     const first = await start(pictureChecksWorkflow, [{ assetIds: [asset.id] }]);
@@ -256,7 +245,7 @@ describe("picture check durability", () => {
       db.query.mediaAssets.findFirst({ where: { id: asset.id } }).then(foundRow),
     ).resolves.toMatchObject({ checkFailures: 1, checkOwedAt: expect.any(Date) });
 
-    vi.mocked(checkLessonImage).mockResolvedValue(passedCheck as never);
+    vi.mocked(checkLessonImage).mockResolvedValue(passedCheck);
     const later = await start(pictureChecksWorkflow, [{ assetIds: [asset.id] }]);
 
     await expect(later.returnValue).resolves.toStrictEqual({ passed: 1, removed: 0, replaced: 0 });

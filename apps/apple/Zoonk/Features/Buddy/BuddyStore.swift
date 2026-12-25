@@ -67,67 +67,25 @@ final class BuddyStore {
 
   /// The goal's conversations, the latest asked in first, with the one a visit opens.
   func conversations(goalId: String) -> Resource<BuddyConversations> {
-    if let list = conversationLists[goalId] {
-      return list
-    }
+    conversationLists.kept(goalId) {
+      cache.resource(
+        audience: .signedIn, domains: [.buddyConversations], isEmpty: \.conversations.isEmpty
+      ) { [api] session in
+        guard let session else {
+          return nil
+        }
 
-    let api = api
-    let list: Resource<BuddyConversations> = cache.resource(
-      audience: .signedIn, domains: [.buddyConversations], isEmpty: \.conversations.isEmpty
-    ) { session in
-      guard let session else {
-        return nil
+        return try await api.conversations(goalId: goalId, cursor: nil, token: session.bearerToken)
       }
-
-      return try await api.conversations(goalId: goalId, cursor: nil, token: session.bearerToken)
     }
-
-    conversationLists[goalId] = list
-    return list
   }
 
-  /// A conversation asked in since the first page moved to its top, so one already shown isn't
-  /// added again.
   func loadMoreConversations(goalId: String) async {
-    let list = conversations(goalId: goalId)
-
-    guard case .loaded(let page) = list.state, let cursor = page.nextCursor,
-      nextConversations[goalId] != .loading, let session = cache.session.authenticatedSession
-    else {
-      return
-    }
-
-    let revision = list.revision
-    nextConversations[goalId] = .loading
-    defer {
-      if nextConversations[goalId] == .loading {
-        nextConversations[goalId] = nil
-      }
-    }
-
-    do {
-      let next = try await api.conversations(
-        goalId: goalId, cursor: cursor, token: session.bearerToken)
-
-      guard list.revision == revision else {
-        return
-      }
-
-      list.update { current in
-        var shown = Set(current.conversations.map(\.id))
-        var page = current
-        page.conversations += next.conversations.filter { shown.insert($0.id).inserted }
-        page.nextCursor = next.nextCursor
-        return page
-      }
-    } catch APIError.unauthorized {
-      await cache.session.expire(session)
-    } catch {
-      guard list.revision == revision, !(error is CancellationError) else {
-        return
-      }
-
-      nextConversations[goalId] = .failed
+    await loadMore(
+      of: conversations(goalId: goalId), into: \.conversations, id: \.id, cursor: \.nextCursor,
+      progress: \.nextConversations[goalId]
+    ) { [api] cursor, token in
+      try await api.conversations(goalId: goalId, cursor: cursor, token: token)
     }
   }
 
@@ -154,44 +112,47 @@ final class BuddyStore {
     }
   }
 
-  /// Earlier wins, after the ones shown; one already listed isn't added again.
   func loadMoreWins() async {
-    guard case .loaded(let page) = wins.state, let cursor = page.nextCursor, nextWins != .loading,
-      let session = cache.session.authenticatedSession
+    await loadMore(
+      of: wins, into: \.wins, id: \.id, cursor: \.nextCursor, progress: \.nextWins
+    ) { [api] cursor, token in
+      try await api.wins(cursor: cursor, token: token)
+    }
+  }
+
+  /// A conversation asked in since the first page moved to its top, so an item already shown isn't
+  /// added again.
+  private func loadMore<Page, Item>(
+    of list: Resource<Page>, into items: WritableKeyPath<Page, [Item]>,
+    id: KeyPath<Item, String>, cursor: WritableKeyPath<Page, String?>,
+    progress: ReferenceWritableKeyPath<BuddyStore, NextPageLoad?>,
+    read: @MainActor (_ cursor: String, _ token: String) async throws -> Page
+  ) async {
+    guard case .loaded(let page) = list.state, let nextCursor = page[keyPath: cursor],
+      self[keyPath: progress] != .loading, let session = cache.session.authenticatedSession
     else {
       return
     }
 
-    let revision = wins.revision
-    nextWins = .loading
+    self[keyPath: progress] = .loading
     defer {
-      if nextWins == .loading {
-        nextWins = nil
+      if self[keyPath: progress] == .loading {
+        self[keyPath: progress] = nil
       }
     }
 
-    do {
-      let next = try await api.wins(cursor: cursor, token: session.bearerToken)
-
-      guard wins.revision == revision else {
-        return
+    let failure = await list.addPage(expiring: session) {
+      try await read(nextCursor, session.bearerToken)
+    } append: { page, next in
+      var shown = Set(page[keyPath: items].map { $0[keyPath: id] })
+      page[keyPath: items] += next[keyPath: items].filter {
+        shown.insert($0[keyPath: id]).inserted
       }
+      page[keyPath: cursor] = next[keyPath: cursor]
+    }
 
-      wins.update { current in
-        var shown = Set(current.wins.map(\.id))
-        var page = current
-        page.wins += next.wins.filter { shown.insert($0.id).inserted }
-        page.nextCursor = next.nextCursor
-        return page
-      }
-    } catch APIError.unauthorized {
-      await cache.session.expire(session)
-    } catch {
-      guard wins.revision == revision, !(error is CancellationError) else {
-        return
-      }
-
-      nextWins = .failed
+    if failure != nil {
+      self[keyPath: progress] = .failed
     }
   }
 

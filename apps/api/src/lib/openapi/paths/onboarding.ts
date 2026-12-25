@@ -1,18 +1,16 @@
 import { onboardingMissionsResponseSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import {
   goalUnderstandingInputSchema,
+  onboardingAnswerInputSchema,
   startMaterialInputSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { pathOnboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import {
+  onboardingDraftViewSchema,
   onboardingResumeSchema,
-  pathOnboardingDraftViewSchema,
   startMaterialSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
-import {
-  pathOnboardingAnswerInputSchema,
-  releaseConfirmedSetupInputSchema,
-} from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
+import { releaseConfirmedSetupInputSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { z } from "zod";
 import {
   explanationResponseSchema,
@@ -49,12 +47,12 @@ export const onboardingPaths = {
       requestBody: jsonBody(goalUnderstandingInputSchema),
       responses: {
         "201": {
-          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
+          content: { "application/json": { schema: onboardingDraftViewSchema } },
           description: "Understood at once",
           headers: location,
         },
         "202": {
-          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
+          content: { "application/json": { schema: onboardingDraftViewSchema } },
           description: "Saved; a run is reading it",
           headers: location,
         },
@@ -77,7 +75,7 @@ export const onboardingPaths = {
       operationId: "getGoalUnderstanding",
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
-        "200": jsonResponse(pathOnboardingDraftViewSchema, "The typed goal"),
+        "200": jsonResponse(onboardingDraftViewSchema, "The typed goal"),
         ...authenticatedResourceErrors,
       },
       summary: "Get a goal understanding",
@@ -89,7 +87,7 @@ export const onboardingPaths = {
       requestBody: jsonBody(pathOnboardingDraftEditSchema),
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
-        "200": jsonResponse(pathOnboardingDraftViewSchema, "The card with the fix"),
+        "200": jsonResponse(onboardingDraftViewSchema, "The card with the fix"),
         ...authenticatedResourceErrors,
         "409": conflictResponse,
         "422": errorResponse(
@@ -106,8 +104,8 @@ export const onboardingPaths = {
       operationId: "createGoalUnderstandingGeneration",
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
-        "200": jsonResponse(pathOnboardingDraftViewSchema, "Already understood"),
-        "202": jsonResponse(pathOnboardingDraftViewSchema, "A run is reading it"),
+        "200": jsonResponse(onboardingDraftViewSchema, "Already understood"),
+        "202": jsonResponse(onboardingDraftViewSchema, "A run is reading it"),
         ...authenticatedErrors,
         "402": errorResponse("The free plan's small AI calls are used up for now"),
         "403": guestRefusalResponse,
@@ -166,7 +164,7 @@ export const onboardingPaths = {
       description:
         "Saves an answer and returns the remaining setup, as GET with the same `tailor` does. An exam date can be null when it is unknown. An `examChoice` naming an option the goal's exam doesn't offer, such as one from the notice the goal read before research moved it to another, saves nothing, and the setup returned carries the exam's current `examChoices`. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
       operationId: "answerOnboardingQuestion",
-      requestBody: jsonBody(pathOnboardingAnswerInputSchema),
+      requestBody: jsonBody(onboardingAnswerInputSchema),
       requestParams: { path: goalPathParamsSchema, query: onboardingQuerySchema },
       responses: {
         ...authenticatedResourceErrors,

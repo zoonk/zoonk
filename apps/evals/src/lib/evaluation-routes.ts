@@ -2,6 +2,8 @@ import { classify } from "@zoonk/ai/evaluate/classify";
 import { decideBoolean } from "@zoonk/ai/evaluate/decisions";
 import { evaluateQuestions } from "@zoonk/ai/evaluate/evaluate-questions";
 import { type Experimental_DecisionQuestion } from "ai";
+import { createFixedScore } from "./score";
+import { type TaskScorer } from "./types";
 
 type EvaluationInput<TInput> = TInput & { model: string };
 type BooleanQuestion = Extract<Experimental_DecisionQuestion, { type: "boolean" }>;
@@ -71,6 +73,35 @@ export function createBooleanEvaluation<TInput, TOutput>({
       systemPrompt: classifier.question.instructions,
       usage: run.usage,
       userPrompt: run.state,
+    };
+  };
+}
+
+export function createBooleanScorer<TField extends string>({
+  field,
+  labels,
+  missedScore = { no: 6, yes: 6 },
+}: {
+  field: TField;
+  labels: { no: string; yes: string };
+  missedScore?: { no: number; yes: number };
+}): TaskScorer<Record<TField, boolean>> {
+  return ({ output, testCase }) => {
+    const predicted = (JSON.parse(output) as Record<TField, boolean>)[field];
+    const expected = testCase.expected?.[field];
+    const answer = expected ? "yes" : "no";
+
+    const classification = {
+      expected: labels[answer],
+      predicted: labels[predicted ? "yes" : "no"],
+    };
+
+    return {
+      ...createFixedScore({
+        conclusion: `Expected ${classification.expected}; got ${classification.predicted}.`,
+        score: predicted === expected ? 10 : missedScore[answer],
+      }),
+      classification,
     };
   };
 }

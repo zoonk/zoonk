@@ -72,10 +72,6 @@ function isChanged(section: Section): boolean {
   return !section.isEmpty && !isSame(section.before, section.after);
 }
 
-function pick<T>({ changed, current, next }: { changed: boolean; current: T; next: T }): T {
-  return changed ? next : current;
-}
-
 export function keepOmittedDays({ current, next }: { current: ExamEdition; next: ExamEdition }) {
   const confirmed = new Set(next.dates.filter((day) => day.kind === "exam").map((day) => day.date));
 
@@ -154,26 +150,16 @@ function mergeEdition(input: EditionMergeInput): ExamEdition {
     check: next.check,
     citations: hasNewCount ? next.citations : current.citations,
     ...mergeSchedule(input),
-    noticeUrl: pick({
-      changed: changedFields.has("edition.noticeUrl"),
-      current: current.noticeUrl,
-      next: next.noticeUrl,
-    }),
-    questionCount: pick({
-      changed: changedFields.has("edition.questionCount"),
-      current: current.questionCount,
-      next: next.questionCount,
-    }),
+    noticeUrl: changedFields.has("edition.noticeUrl") ? next.noticeUrl : current.noticeUrl,
+    questionCount: changedFields.has("edition.questionCount")
+      ? next.questionCount
+      : current.questionCount,
     sourceHash: next.sourceHash ?? current.sourceHash,
     sourceIds: next.sourceIds ?? current.sourceIds,
     timeZone: changedFields.has("edition.dates")
       ? (next.timeZone ?? current.timeZone)
       : (current.timeZone ?? next.timeZone),
-    year: pick({
-      changed: changedFields.has("edition.year"),
-      current: current.year,
-      next: next.year,
-    }),
+    year: changedFields.has("edition.year") ? next.year : current.year,
   };
 }
 
@@ -302,11 +288,9 @@ export function mergeBlueprintContent({
       field,
     }));
 
-  const subjects = pick({
-    changed: sections.some((section) => section.field === "subjects"),
-    current: current.structure.subjects,
-    next: next.structure.subjects,
-  });
+  const subjects = sections.some((section) => section.field === "subjects")
+    ? next.structure.subjects
+    : current.structure.subjects;
 
   const counts = mergeChoiceCounts({
     current: current.structure,
@@ -326,16 +310,8 @@ export function mergeBlueprintContent({
       edition: mergeEdition({ changedFields, current: current.edition, next: next.edition }),
       structure: {
         ...(choiceGroups.length > 0 && { choiceGroups }),
-        formats: pick({
-          changed: has("formats"),
-          current: current.structure.formats,
-          next: next.structure.formats,
-        }),
-        mock: pick({
-          changed: has("mock"),
-          current: current.structure.mock,
-          next: next.structure.mock,
-        }),
+        formats: has("formats") ? next.structure.formats : current.structure.formats,
+        mock: has("mock") ? next.structure.mock : current.structure.mock,
         ...withLookups({
           current: current.structure,
           merged: subjects,
@@ -346,11 +322,7 @@ export function mergeBlueprintContent({
         subjects,
         testedLanguage: next.structure.testedLanguage ?? current.structure.testedLanguage ?? null,
       },
-      topicFrequency: pick({
-        changed: has("topicFrequency"),
-        current: current.topicFrequency,
-        next: next.topicFrequency,
-      }),
+      topicFrequency: has("topicFrequency") ? next.topicFrequency : current.topicFrequency,
     },
   };
 }

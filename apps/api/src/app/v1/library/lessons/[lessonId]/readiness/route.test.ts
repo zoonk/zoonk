@@ -174,25 +174,22 @@ describe("GET lesson readiness", () => {
     });
   });
 
-  it.each(["pending"] as const)(
-    "follows the live token holder before it claims a %s lesson",
-    async (contentStatus) => {
-      const lesson = await libraryLessonFixture({ contentStatus });
-      getHookByToken.mockResolvedValueOnce({ runId: OWNER });
-      observeStatus("pending");
+  it("follows the live token holder before it claims a pending lesson", async () => {
+    const lesson = await libraryLessonFixture({ contentStatus: "pending" });
+    getHookByToken.mockResolvedValueOnce({ runId: OWNER });
+    observeStatus("pending");
 
-      const response = await read(lesson.id);
+    const response = await read(lesson.id);
 
-      expect(response.status).toBe(200);
+    expect(response.status).toBe(200);
 
-      await expect(response.json()).resolves.toMatchObject({
-        generationId: OWNER,
-        status: "generating",
-      });
+    await expect(response.json()).resolves.toMatchObject({
+      generationId: OWNER,
+      status: "generating",
+    });
 
-      expect(getHookByToken).toHaveBeenCalledWith(getLessonContentHookToken(lesson.id));
-    },
-  );
+    expect(getHookByToken).toHaveBeenCalledWith(getLessonContentHookToken(lesson.id));
+  });
 
   it("puts set-aside ahead of both a row owner and a token holder", async () => {
     const lesson = await libraryLessonFixture({

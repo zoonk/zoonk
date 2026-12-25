@@ -1,10 +1,13 @@
+import { summarizeChecks } from "@/lib/score";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
+import { usesAny } from "@/lib/words";
 import {
   type UnderstandBrandNeedParams,
   type UnderstoodBrandNeed,
   understandBrandNeed,
 } from "@zoonk/ai/tasks/brands/understand-brand-need";
 import { toCheckedFileLine } from "@zoonk/core/brands/problems/file-numbers";
+import { collectJsonStrings } from "@zoonk/utils/json";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { TEST_CASES, type UnderstandBrandNeedExpected } from "./test-cases";
 
@@ -16,12 +19,12 @@ const checkNeed: TaskCodeChecks<UnderstandBrandNeedExpected> = ({ output, testCa
   const { absent = [], fileLine, outcome, products, sameAs } = testCase.expected ?? {};
   const asks = outcome === "helps" || outcome === "beyond";
 
-  const shared = JSON.stringify([
+  const shared = collectJsonStrings([
     need.title,
     need.summary,
     need.searchTerms,
     need.products,
-  ]).toLowerCase();
+  ]).join("\n");
 
   const checks = [
     { passed: need.outcome === outcome, problem: `Said "${need.outcome}", not "${outcome}"` },
@@ -47,18 +50,10 @@ const checkNeed: TaskCodeChecks<UnderstandBrandNeedExpected> = ({ output, testCa
       problem: `The file doesn't say "${need.fileLine}"`,
     },
     { passed: !fileLine || need.fileLine !== "", problem: "Said nothing about the file" },
-    ...absent.map((word) => ({
-      passed: !shared.includes(word.toLowerCase()),
-      problem: `Shares "${word}"`,
-    })),
+    ...absent.map((word) => ({ passed: !usesAny(shared, [word]), problem: `Shares "${word}"` })),
   ];
 
-  return {
-    judgedOutput: output,
-    passed: checks.filter((check) => check.passed).length,
-    problems: checks.filter((check) => !check.passed).map((check) => check.problem),
-    total: checks.length,
-  };
+  return summarizeChecks(checks);
 };
 
 const CRITERIA = [

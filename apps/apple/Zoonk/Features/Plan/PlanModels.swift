@@ -11,7 +11,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     /// A part of another area, listed under it.
     let partOf: String?
     let pastBasics: Bool
-    let reduced: Bool
     let skipped: Bool
 
     var id: String { name }
@@ -20,7 +19,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   struct Course: Decodable, Equatable, Sendable {
     let brandSlug: String?
     let courseId: String
-    let courseSlug: String
     let planChapterCount: Int
     let title: String
   }
@@ -117,7 +115,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
 
   /// A change made to the plan, or one it proposes: what it does in lessons and topics.
   struct Change: Decodable, Equatable, Identifiable, Sendable {
-    let canApply: Bool
     let canUndo: Bool
     let effect: PlanEffect?
     let id: String
@@ -125,7 +122,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     /// Lessons a test or a placement found known.
     let lessonsKnown: Int
     var skippedLessons: [String]?
-    let source: String
     let status: String
   }
 
@@ -231,11 +227,12 @@ struct GoalPlan: Decodable, Equatable, Sendable {
         scale ?? (points.range != nil || answers.contains { $0.range != nil } ? .points : .levels)
       }
 
-      /// When every task's grading is used up for today, the first day one returns.
+      /// When grading is used up for today on every task that waits for no exam choice, the first
+      /// day one returns.
       var returnsOn: String? {
-        guard let writeActions, !writeActions.isEmpty else { return nil }
-        let days = writeActions.compactMap(\.availability.returnsOn)
-        return days.count == writeActions.count ? days.min() : nil
+        let ready = (writeActions ?? []).filter { $0.availability.choiceGroups == nil }
+        let days = ready.compactMap(\.availability.returnsOn)
+        return days.count == ready.count ? days.min() : nil
       }
 
       /// The exam choices some tasks wait for, whether every task does, and the one waiting task's
@@ -490,12 +487,6 @@ struct PlanStage: Decodable, Equatable, Identifiable, Sendable {
 }
 
 struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
-  enum State: String, Decodable, Sendable {
-    case current
-    case done
-    case upcoming
-  }
-
   /// A lesson of the current chapter: done, known, the one that comes next, still to come, or not
   /// written yet.
   enum Cell: String, Decodable, Sendable {
@@ -524,7 +515,7 @@ struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
   /// Skills placement tested out before their lessons were written, named by the row instead of
   /// its course.
   let skills: [String]
-  let state: State
+  let state: PlanStage.State
   /// An exam's subject the chapter belongs to.
   var subject: String?
   let title: String
@@ -539,19 +530,13 @@ struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
 
 /// A unit's call on the Plan: tappable only while a study day holds its block.
 struct PlanUnitCall: Decodable, Equatable, Sendable {
-  enum State: String, Decodable, Sendable {
-    case done
-    case skipped
-    case todo
-  }
-
   struct Block: Decodable, Equatable, Sendable {
     let blockId: String
     let sessionId: String
   }
 
   let minutes: Int
-  let state: State
+  let state: PathStageEnd.State
   let planItemId: String?
   /// Who the learner calls, once the unit's scenario is written.
   let characterName: String?
@@ -578,6 +563,7 @@ struct PlanEnd: Decodable, Equatable, Sendable {
     struct Unclaimed: Decodable, Equatable, Sendable {
       /// Nil for the plan's own certificate.
       let courseLevel: CourseLevel?
+      let audience: String?
     }
 
     /// Level order, the plan's last, with a level certified in another goal.
@@ -805,7 +791,7 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
     let plannedLessons: Int?
     let position: Int
     let skillId: String?
-    let state: PlanChapter.State
+    let state: PlanStage.State
     let title: String
     let writing: Bool
 
@@ -895,12 +881,12 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
   /// Main's `getCoverage`: its lessons studied, those the learner already knew and the new ones.
   var coverage: CoverageLegend.Shares {
     guard lessonsTotal > 0 else {
-      return .init(studied: 0, known: 0, new: 1)
+      return .init(studied: 0, known: 0)
     }
 
     let studied = min(1, Double(lessonsDone) / Double(lessonsTotal))
     let known = min(1 - studied, Double(lessonsKnown) / Double(lessonsTotal))
-    return .init(studied: studied, known: known, new: max(0, 1 - studied - known))
+    return .init(studied: studied, known: known)
   }
 }
 
@@ -995,7 +981,7 @@ enum PlanDate {
     return calendar
   }()
 
-  static func date(_ isoDate: String) -> Date? {
+  static func date(_ isoDate: String, calendar: Calendar = PlanDate.calendar) -> Date? {
     let parts = isoDate.split(separator: "-").compactMap { Int($0) }
 
     guard parts.count == 3 else {
@@ -1056,22 +1042,8 @@ enum PlanDate {
   }
 
   /// "Nov 20", with the year when it isn't this year's, as main's plan dates.
-  static func text(
-    _ isoDate: String, today: String, month: Bool = false, weekday: Bool = false
-  ) -> String {
-    text(isoDate, today: today, grain: month ? .month : .day, weekday: weekday)
-  }
-
-  /// "Nov 20", "Nov 2027" or "2031", a day with its year when it isn't this year's (main's
-  /// `useFormatPlanDate`): an estimate names only what it can tell.
-  static func text(
-    _ isoDate: String, today: String, grain: DateGrain, weekday: Bool = false
-  ) -> String {
-    switch grain {
-    case .day: format(isoDate, .row, today: today, weekday: weekday)
-    case .month: format(isoDate, .rowMonth, today: today, year: .always)
-    case .year: format(isoDate, .year, today: today, year: .never)
-    }
+  static func text(_ isoDate: String, today: String, weekday: Bool = false) -> String {
+    format(isoDate, .row, today: today, weekday: weekday)
   }
 
   /// Main's "long" date: "May 5", with the year when it isn't this year's.
@@ -1082,16 +1054,6 @@ enum PlanDate {
   /// The learner's own calendar day, for a screen whose response carries no `today`.
   static func today(_ now: Date = .now, in timeZone: TimeZone = .current) -> String {
     LessonTodayChoices.day(of: now, in: timeZone)
-  }
-
-  /// A moment's day in the learner's zone, such as when a mock was finished: `style` without the
-  /// year, which it gets when the day isn't in this year (main's `useFormatMomentDay`).
-  static func momentDay(
-    _ moment: Date, style: Date.FormatStyle = .dateTime.month(.abbreviated).day(),
-    now: Date = .now, calendar: Calendar = .current
-  ) -> String {
-    let thisYear = calendar.component(.year, from: moment) == calendar.component(.year, from: now)
-    return moment.formatted((thisYear ? style : style.year()).locale(.appLanguage))
   }
 
   /// A chart's axis (main's `axis` role): the day in figures ("3/28", "28/03"), so it fits under a
@@ -1392,13 +1354,6 @@ extension String {
   fileprivate var withFullSpaces: String {
     replacingOccurrences(of: "\u{202F}", with: "\u{00A0}")
   }
-}
-
-/// How finely a date is said: an estimate far away names its month, or only its year.
-enum DateGrain {
-  case day
-  case month
-  case year
 }
 
 /// Whether a date names its year: by default only in another year than today's (main's rule).

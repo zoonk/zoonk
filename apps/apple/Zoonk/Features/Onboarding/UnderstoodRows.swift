@@ -30,7 +30,6 @@ struct UnderstoodRow: Identifiable, Equatable {
   let id: String
   let label: LocalizedStringResource
   let value: String
-  var valueFacts: [String] = []
   var badge: LocalizedStringResource?
   var note: String?
   var noteFacts: [String] = []
@@ -567,7 +566,9 @@ enum UnderstoodRows {
 
   /// A reference, never a promise.
   private static func cutoffRow(_ cutoff: Components.Schemas.TargetCutoff) -> UnderstoodRow {
-    let number = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...1)).locale(
+    let number = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...1)).rounded(
+      rule: ActivityNumberFormat.halfUp
+    ).locale(
       .appLanguage)
     let detail = [
       cutoff.course, cutoff.position, cutoff.course == nil ? nil : cutoff.institution,
@@ -818,13 +819,6 @@ enum UnderstoodRows {
   }
 
   static func day(_ isoDate: String) -> Date? {
-    let parts = isoDate.split(separator: "-").compactMap { Int($0) }
-
-    guard parts.count == 3 else {
-      return nil
-    }
-
-    return Calendar.isoLocal.date(
-      from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+    PlanDate.date(isoDate, calendar: .isoLocal)
   }
 }

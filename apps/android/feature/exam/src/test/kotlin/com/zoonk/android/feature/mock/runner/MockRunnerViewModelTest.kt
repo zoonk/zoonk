@@ -11,29 +11,25 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.HeldRuns
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.data.WritingRuns
 import com.zoonk.android.data.writingWaits
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.models.MockExam
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -52,11 +48,8 @@ class MockRunnerViewModelTest {
     private var rereads = 0
     private val runs = WritingRuns()
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun reset() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private suspend fun store(): MockRunStore {
         val scope = CoroutineScope(SupervisorJob() + dispatcher)
@@ -245,6 +238,50 @@ class MockRunnerViewModelTest {
             assertEquals(0, run.moves.changesLeft)
             assertTrue(run.moves.canChange(0))
             assertFalse(run.moves.canChange(1))
+        }
+
+    @Test
+    fun aReviewOpensAgainPastItsLastQuestionsOwnTime() =
+        runTest(dispatcher) {
+            val twoMinutesOnTheLast =
+                currentSection(
+                    drafts = """{"answer":{"selectedIndex":0},"durationMs":120000,"flagged":false,"itemId":"$ITEM_TWO"}""",
+                    resume = 1,
+                )
+            val store = store()
+
+            api.mock = navigatedMock(A_MINUTE_EACH, twoMinutesOnTheLast)
+            assertTrue(
+                store
+                    .runner()
+                    .state.value.timeUp,
+            )
+
+            api.mock = navigatedMock(A_MINUTE_EACH.replace("\"answerChanges\":null", "\"answerChanges\":3"), twoMinutesOnTheLast)
+            assertFalse(
+                store
+                    .runner()
+                    .state.value.timeUp,
+            )
+        }
+
+    @Test
+    fun doneOnATypedAnswerSavesItOnceAndLaterTypingStillCounts() =
+        runTest(dispatcher) {
+            api.mock = runningMock(current = currentSection(questions = question(ITEM_ONE, 1, "What is 6 + 6?", format = "typed")))
+            val viewModel = store().runner()
+            runCurrent()
+
+            viewModel.write(Answer.Text("12"))
+            viewModel.answer(Answer.Text("12"))
+            advanceTimeBy(2_000)
+            assertEquals(listOf("12"), api.saved.map { (it.answer as Answer.Text).text })
+
+            viewModel.write(Answer.Text("123"))
+            advanceTimeBy(2_000)
+            assertEquals("123", (api.saved.last().answer as Answer.Text).text)
+            val orders = api.saved.map { it.edit?.order ?: -1 }
+            assertEquals("the server refuses an edit older than the one it has", orders.sorted().distinct(), orders)
         }
 
     @Test

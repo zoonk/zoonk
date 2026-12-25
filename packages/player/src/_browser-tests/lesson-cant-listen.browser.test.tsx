@@ -1,53 +1,20 @@
-import {
-  type PlayableLanguageStep,
-  type PlayableSpokenAnswerStep,
-} from "@zoonk/core/lesson-player/playable-lesson";
-import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
+import { type PlayableSpokenAnswerStep } from "@zoonk/core/lesson-player/playable-lesson";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { chooseScreenOption, openScreenOptions } from "../_test-utils/screen-options";
+import { countPlays } from "../_test-utils/speech-clips";
 import { startTodayAtNoon } from "../_test-utils/today-at-noon";
 import { type PlayableLibraryStep } from "../lesson/lesson-player-types";
 import { CANT_LISTEN_TODAY, setChosenToday } from "../lesson/use-today-choice";
 import { buildLesson } from "../preview/preview-lesson";
 import { languageStep, spokenAnswerStep, teachingStep } from "../preview/preview-steps";
 
-function withSentenceAudio(exercise: SerializedStep): SerializedStep {
-  if (!exercise.sentence) {
-    throw new Error("The listening step has no sentence");
-  }
-
-  return {
-    ...exercise,
-    sentence: { ...exercise.sentence, audioUrl: "https://audio.zoonk.test/sentence.mp3" },
-  };
-}
-
-function listeningStep(): PlayableLanguageStep {
-  const step = languageStep("listening");
-  return { ...step, exercise: withSentenceAudio(step.exercise) };
-}
-
 function spokenStepWithListening() {
   return {
     ...spokenAnswerStep(),
-    listening: withSentenceAudio(languageStep("listening").exercise),
+    listening: languageStep("listening", {}, { sound: true }).exercise,
   } satisfies PlayableSpokenAnswerStep;
-}
-
-function countPlays() {
-  const plays = vi.fn();
-
-  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function play(
-    this: HTMLMediaElement,
-  ) {
-    plays();
-    setTimeout(() => this.dispatchEvent(new Event("ended")), 0);
-    return Promise.resolve();
-  });
-
-  return plays;
 }
 
 function openLesson(step: PlayableLibraryStep) {
@@ -65,7 +32,7 @@ describe("a learner who can't listen now", () => {
 
   it("moves past a sentence that is its own answer instead of showing it", async () => {
     countPlays();
-    const step = listeningStep();
+    const step = languageStep("listening", {}, { sound: true });
     const sentence = step.exercise.sentence;
 
     if (!sentence) {
@@ -88,7 +55,7 @@ describe("a learner who can't listen now", () => {
 
   it("reads a listening sentence instead of hearing it, for the rest of the day", async () => {
     const plays = countPlays();
-    const first = openLesson(listeningStep());
+    const first = openLesson(languageStep("listening", {}, { sound: true }));
 
     await expect.element(page.getByText("What do you hear?")).toBeVisible();
     await expect.poll(() => plays.mock.calls.length).toBeGreaterThan(0);
@@ -101,7 +68,7 @@ describe("a learner who can't listen now", () => {
 
     first.unmount();
     const playedBefore = plays.mock.calls.length;
-    openLesson(listeningStep());
+    openLesson(languageStep("listening", {}, { sound: true }));
 
     await expect.element(page.getByText("How much is the rent?")).toBeVisible();
     expect(plays).toHaveBeenCalledTimes(playedBefore);

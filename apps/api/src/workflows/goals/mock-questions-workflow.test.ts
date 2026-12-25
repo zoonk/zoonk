@@ -16,7 +16,7 @@ import {
 
 vi.mock("@sentry/nextjs", () => ({ flush: vi.fn() }));
 
-vi.mock("../research/steps/exam-words-steps", () => ({ ensureGoalExamWordsStep: vi.fn() }));
+vi.mock("../research/steps/exam-words-steps", () => ({ ensureExamWords: vi.fn() }));
 
 vi.mock("./mock-question-writes", () => ({
   prepareMockRecordings: vi.fn(),
@@ -109,12 +109,10 @@ describe(mockSupplyWorkflow, () => {
     const otherDay = paper("other day", { alternative: true });
     const written: string[] = [];
 
-    vi.mocked(writeMockQuestions)
-      .mockClear()
-      .mockImplementation(async ({ key }) => {
-        written.push(key);
-        return { failed: 0, written: 1 };
-      });
+    vi.mocked(writeMockQuestions).mockImplementation(async ({ key }) => {
+      written.push(key);
+      return true;
+    });
 
     vi.mocked(listMockPrepWritesStep).mockImplementation(async ({ only }) => ({
       papers: only
@@ -163,7 +161,7 @@ describe(mockSupplyWorkflow, () => {
       .mockReset()
       .mockImplementation(async ({ key }) => {
         written.push(key);
-        return { failed: 0, written: 1 };
+        return true;
       });
 
     await expect(mockSupplyWorkflow(waitedRequest())).resolves.toBeUndefined();
@@ -185,7 +183,7 @@ describe(mockSupplyWorkflow, () => {
 
   describe("the learner waiting for a paper", () => {
     beforeEach(() => {
-      vi.mocked(writeMockQuestions).mockReset().mockResolvedValue({ failed: 0, written: 1 });
+      vi.mocked(writeMockQuestions).mockReset().mockResolvedValue(true);
     });
 
     it("streams its texts, questions and listening, then says it's written", async () => {
@@ -293,7 +291,7 @@ describe(mockSupplyWorkflow, () => {
           releasesAtNextPaper = claim ? vi.mocked(claim.value.dispose).mock.calls.length : 0;
         }
 
-        return { failed: 0, written: 1 };
+        return true;
       });
 
       await mockSupplyWorkflow({ ...waitedRequest(), later: true });
@@ -392,7 +390,7 @@ describe(mockSupplyWorkflow, () => {
       });
 
       vi.mocked(listExamSupplyGoalsStep).mockResolvedValueOnce([GOAL_ID]);
-      vi.mocked(writeMockQuestions).mockResolvedValue({ failed: 0, written: 1 });
+      vi.mocked(writeMockQuestions).mockResolvedValue(true);
       plan([short], [after]);
 
       await mockSupplyWorkflow(

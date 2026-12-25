@@ -1,6 +1,7 @@
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { day, enemBiologyGoal, setClock } from "./_test-utils/enem-biology";
 import { unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
@@ -10,10 +11,6 @@ describe(getPathBasesAdvice, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     setClock(0);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("recommends for the learner's own plan only", async () => {
@@ -26,8 +23,7 @@ describe(getPathBasesAdvice, () => {
       status: "ready",
     });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getPathBasesAdvice(built.goal.id)).resolves.toStrictEqual({ status: "notFound" });
   });

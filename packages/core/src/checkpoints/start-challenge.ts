@@ -18,7 +18,7 @@ export async function startChallenge({
   input: StudyBlockStartInput;
   planItemId: string;
 }): Promise<StartChallengeResult> {
-  const owned = await findOwnedChallenge({ planItemId, timeZone: input.timeZone });
+  const owned = await findOwnedChallenge({ planItemId });
 
   if (owned.status !== "ready") {
     return owned;

@@ -1,13 +1,11 @@
 package com.zoonk.android.feature.player
 
-import androidx.lifecycle.SavedStateHandle
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
-import com.zoonk.android.data.DraftStore
-import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.feature.language.ReadingScriptApi
 import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.player.engine.LessonAction
@@ -17,19 +15,14 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -46,29 +39,11 @@ class ReadingScriptReloadTest {
             .copy(targetLanguage = "sr", readingScript = ReadingScript.CYRL)
     private val api = FakeLessonPlayerApi(LessonLoad.Ready(cyrillic))
 
-    @Before fun main() = Dispatchers.setMain(dispatcher)
-
-    @After fun reset() = Dispatchers.resetMain()
+    @get:Rule val mainDispatcher = MainDispatcherRule(dispatcher)
 
     @Test fun checkedScreensKeepTheirAnswersAndTheOpenOneStartsCleanInTheNewLetters() =
         runTest(dispatcher) {
-            val cache = AppCache(session, backgroundScope)
-            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
-            drafts.follow { DraftsChange("ana") }
-            val vm =
-                LessonPlayerViewModel(
-                    lessonId = LESSON_ID,
-                    studySessionId = null,
-                    firstAnswer = null,
-                    tapped = true,
-                    store = LessonPlayerStore(api, cache),
-                    cache = cache,
-                    sessions = session,
-                    choices = TodayChoices(drafts),
-                    drafts = drafts,
-                    saved = SavedStateHandle(),
-                )
-            vm.open(cyrillic)
+            val vm = openPlayer(api, cyrillic, session, folder)
             advanceUntilIdle()
             vm.act()
             vm.select(LessonAnswer.Check("right"))
@@ -122,23 +97,7 @@ class ReadingScriptReloadTest {
 
     @Test fun aRefusedResumeKeepsTheLearnersScreenAndAnswersInTheOldLetters() =
         runTest(dispatcher) {
-            val cache = AppCache(session, backgroundScope)
-            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
-            drafts.follow { DraftsChange("ana") }
-            val vm =
-                LessonPlayerViewModel(
-                    lessonId = LESSON_ID,
-                    studySessionId = null,
-                    firstAnswer = null,
-                    tapped = true,
-                    store = LessonPlayerStore(api, cache),
-                    cache = cache,
-                    sessions = session,
-                    choices = TodayChoices(drafts),
-                    drafts = drafts,
-                    saved = SavedStateHandle(),
-                )
-            vm.open(cyrillic)
+            val vm = openPlayer(api, cyrillic, session, folder)
             advanceUntilIdle()
             vm.act()
             vm.select(LessonAnswer.Check("right"))
@@ -160,23 +119,7 @@ class ReadingScriptReloadTest {
 
     @Test fun aSwitchOnARetryKeepsTheLearnerOnTheRetry() =
         runTest(dispatcher) {
-            val cache = AppCache(session, backgroundScope)
-            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
-            drafts.follow { DraftsChange("ana") }
-            val vm =
-                LessonPlayerViewModel(
-                    lessonId = LESSON_ID,
-                    studySessionId = null,
-                    firstAnswer = null,
-                    tapped = true,
-                    store = LessonPlayerStore(api, cache),
-                    cache = cache,
-                    sessions = session,
-                    choices = TodayChoices(drafts),
-                    drafts = drafts,
-                    saved = SavedStateHandle(),
-                )
-            vm.open(cyrillic)
+            val vm = openPlayer(api, cyrillic, session, folder)
             advanceUntilIdle()
             vm.act()
             vm.select(LessonAnswer.Check("wrong"))
@@ -208,8 +151,6 @@ class ReadingScriptReloadTest {
     @Test fun aSavedAlphabetTheLessonDoesntComeBackInFreesTheSwitchToTryAgain() =
         runTest(dispatcher) {
             val cache = AppCache(session, backgroundScope)
-            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
-            drafts.follow { DraftsChange("ana") }
             val saves =
                 object : ReadingScriptApi {
                     override suspend fun set(
@@ -219,21 +160,7 @@ class ReadingScriptReloadTest {
                     ) = Unit
                 }
             val summary = cache.resource<LearnerSummary>(Audience.SignedIn, setOf(DataDomain.Goals)) { null }
-            val vm =
-                LessonPlayerViewModel(
-                    lessonId = LESSON_ID,
-                    studySessionId = null,
-                    firstAnswer = null,
-                    tapped = true,
-                    store = LessonPlayerStore(api, cache),
-                    cache = cache,
-                    sessions = session,
-                    choices = TodayChoices(drafts),
-                    drafts = drafts,
-                    saved = SavedStateHandle(),
-                    readingScripts = ReadingScriptStore(saves, cache, summary),
-                )
-            vm.open(cyrillic)
+            val vm = openPlayer(api, cyrillic, session, folder, cache, ReadingScriptStore(saves, cache, summary))
             advanceUntilIdle()
 
             vm.setReadingScript(ReadingScript.LATN)
@@ -246,8 +173,6 @@ class ReadingScriptReloadTest {
     @Test fun aCheckWaitsForAPendingSwitch() =
         runTest(dispatcher) {
             val cache = AppCache(session, backgroundScope)
-            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
-            drafts.follow { DraftsChange("ana") }
             val saving = CompletableDeferred<Unit>()
             val saves =
                 object : ReadingScriptApi {
@@ -258,21 +183,7 @@ class ReadingScriptReloadTest {
                     ) = saving.await()
                 }
             val summary = cache.resource<LearnerSummary>(Audience.SignedIn, setOf(DataDomain.Goals)) { null }
-            val vm =
-                LessonPlayerViewModel(
-                    lessonId = LESSON_ID,
-                    studySessionId = null,
-                    firstAnswer = null,
-                    tapped = true,
-                    store = LessonPlayerStore(api, cache),
-                    cache = cache,
-                    sessions = session,
-                    choices = TodayChoices(drafts),
-                    drafts = drafts,
-                    saved = SavedStateHandle(),
-                    readingScripts = ReadingScriptStore(saves, cache, summary),
-                )
-            vm.open(cyrillic)
+            val vm = openPlayer(api, cyrillic, session, folder, cache, ReadingScriptStore(saves, cache, summary))
             advanceUntilIdle()
             vm.act()
             vm.select(LessonAnswer.Check("right"))

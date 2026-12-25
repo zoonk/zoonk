@@ -117,7 +117,6 @@ internal fun TeachingCard(
             OutlinedButton(
                 onClick = onDecide,
                 busy = busy,
-                enabled = !busy,
                 leadingIcon = { ButtonIcon(R.drawable.ic_undo) },
                 size = ButtonSize.Small,
             ) {
@@ -130,8 +129,6 @@ internal fun TeachingCard(
                 label = stringResource(R.string.tutor_apply_here_lessons),
                 modifier = Modifier.fillMaxWidth(),
                 busy = busy,
-                enabled = !busy,
-                filled = true,
                 onClick = onDecide,
             )
         }
@@ -143,12 +140,7 @@ internal fun TeachingCard(
             )
         }
         if (change.id in state.failedDecisions) {
-            Text(
-                stringResource(R.string.tutor_plan_change_failed),
-                Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            OfferFailure(stringResource(R.string.tutor_plan_change_failed))
         }
     }
 }

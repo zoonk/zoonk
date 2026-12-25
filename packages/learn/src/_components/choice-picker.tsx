@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
   DrawerContent,
@@ -17,42 +18,34 @@ import {
 import { useIsMobile } from "@zoonk/ui/hooks/use-mobile";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
+import { ChevronDownIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { usePageVisit } from "../_utils/use-page-visit";
 import { ChangeSaveError } from "./save-error";
 import { SheetHeader } from "./sheet-header";
 
 export function ChoicePicker<Value extends string>({
-  children,
+  label,
   renderChoices,
   current,
-  onOpen,
   onPick,
   title,
-  trigger,
 }: {
-  children: React.ReactNode;
+  /** What the choice sets, named by the button that opens it. */
+  label: string;
   renderChoices: (input: { pending: boolean; pick: (value: Value) => void }) => React.ReactNode;
   current: Value | null;
-  onOpen?: () => void;
   /** False when it couldn't be saved, which keeps the choices open. */
   onPick: (value: Value) => Promise<boolean>;
   title: string;
-  trigger: React.ReactElement;
 }) {
+  const t = useExtracted();
   const isPhone = useIsMobile();
   const [open, setOpen] = useState(false);
   const { visit, isCurrent } = usePageVisit(open);
   const [failed, setFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
-
-  const changeOpen = (next: boolean) => {
-    setOpen(next);
-
-    if (next) {
-      onOpen?.();
-    }
-  };
 
   const pick = (value: Value) => {
     if (value === current) {
@@ -76,6 +69,18 @@ export function ChoicePicker<Value extends string>({
     });
   };
 
+  const trigger = (
+    <Button
+      aria-label={t("Edit {field}", { field: label })}
+      className="text-muted-foreground -my-2 shrink-0"
+      edge="end"
+      size="icon"
+      variant="ghost"
+    >
+      <ChevronDownIcon aria-hidden="true" />
+    </Button>
+  );
+
   const body = (
     <>
       {renderChoices({ pending: isSaving, pick })}
@@ -85,8 +90,8 @@ export function ChoicePicker<Value extends string>({
 
   if (isPhone) {
     return (
-      <Drawer onOpenChange={changeOpen} open={open}>
-        <DrawerTrigger render={trigger}>{children}</DrawerTrigger>
+      <Drawer onOpenChange={setOpen} open={open}>
+        <DrawerTrigger render={trigger} />
         <DrawerPopup>
           <SheetHeader>
             <DrawerTitle>{title}</DrawerTitle>
@@ -98,8 +103,8 @@ export function ChoicePicker<Value extends string>({
   }
 
   return (
-    <Popover onOpenChange={changeOpen} open={open}>
-      <PopoverTrigger render={trigger}>{children}</PopoverTrigger>
+    <Popover onOpenChange={setOpen} open={open}>
+      <PopoverTrigger render={trigger} />
       <PopoverContent align="end" className="max-h-(--available-height) w-96 gap-3 overflow-y-auto">
         <PopoverHeader>
           <PopoverTitle>{title}</PopoverTitle>

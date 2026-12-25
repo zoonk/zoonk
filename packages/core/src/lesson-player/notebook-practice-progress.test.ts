@@ -5,25 +5,15 @@ import { describe, expect, it } from "vitest";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { type MistakePracticeAnswerInput } from "../mistakes/contract";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
+import { startRun } from "./_test-utils/start-run";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
 import { type LessonStepAnswer } from "./contract";
 import { getLessonVisit } from "./get-lesson-progress";
-import { startLibraryLesson } from "./start-library-lesson";
 
 const LESSON = ["hook", "explanation", "check", "typedAnswer", "summary"] as const;
 const RIGHT_TYPED = "It shows where the electron is likely to be";
 const YESTERDAY = new Date(Date.now() - 86_400_000);
-
-async function start(lessonId: string) {
-  const outcome = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId });
-
-  if (outcome.status !== "started") {
-    throw new Error(`Expected a started run, got ${outcome.status}`);
-  }
-
-  return outcome.run;
-}
 
 async function openLessonWithMistake() {
   const setup = await setupPlayableLesson({ steps: [...LESSON] });
@@ -37,7 +27,7 @@ async function openLessonWithMistake() {
     userId: setup.user.id,
   });
 
-  const run = await start(setup.lesson.id);
+  const run = await startRun(setup.lesson.id);
 
   const practice = async (
     answer: Extract<MistakePracticeAnswerInput, { stepId: string }>["answer"],
@@ -83,7 +73,7 @@ describe("practicing a lesson's mistake in the notebook while the lesson is open
 
     const [visit, resumed] = await Promise.all([
       getLessonVisit({ lessonId: lesson.id }),
-      start(lesson.id),
+      startRun(lesson.id),
     ]);
 
     expect(visit.resume).toStrictEqual([]);

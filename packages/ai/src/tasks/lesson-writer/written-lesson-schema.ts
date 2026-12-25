@@ -134,18 +134,6 @@ export const lessonMapSchema = z.object({
 
 /* oxlint-enable eslint/sort-keys */
 
-/** One schema per written kind, so variants can ask for exactly the kind they rewrite. */
-export const WRITTEN_SCREEN_SCHEMAS = {
-  activity: activityScreen,
-  check: checkScreen,
-  explanation: explanationScreen,
-  hookGuess: hookGuessScreen,
-  hookText: hookTextScreen,
-  mathCheck: mathCheckScreen,
-  typedAnswer: typedAnswerScreen,
-  workedExample: workedExampleScreen,
-} as const;
-
 /**
  * What a lesson call can write: a chart or plot drawn from a table only with `DATA`, and a typed
  * answer only for exams that ask short written answers, so a call never reads shapes core rejects.

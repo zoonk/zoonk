@@ -30,14 +30,6 @@ const MAX_HOLD_SECONDS = 2_147_483;
 
 const SIMULATOR_HOST_ARCH = process.arch === "arm64" ? "arm64" : "x86_64";
 
-function getNewestIphones() {
-  return getNewestSimulators({ catalog: listSimulators(), family: "iphone" }).devices;
-}
-
-function listNames(simulators: Simulator[]) {
-  return simulators.map(({ name }) => name).join(", ");
-}
-
 function cleanUpAfterAppCrashes({ device, reportsBefore }: Lease) {
   const crashes = findSimulatorAppCrashes({ reportsBefore, udid: device.udid });
 
@@ -215,11 +207,13 @@ async function test({
 }
 
 function getNamedIphone(named: string) {
-  const iphones = getNewestIphones();
+  const iphones = getNewestSimulators({ catalog: listSimulators(), family: "iphone" }).devices;
+
   const matches = iphones.filter(({ name, udid }) => named === name || named === udid);
 
   if (matches.length === 0) {
-    throw new Error(`${named} isn't one of Xcode's own iPhone simulators: ${listNames(iphones)}.`);
+    const names = iphones.map(({ name }) => name).join(", ");
+    throw new Error(`${named} isn't one of Xcode's own iPhone simulators: ${names}.`);
   }
 
   return matches;
