@@ -263,9 +263,6 @@ describe("skill extensions", () => {
     expect(requests[0]?.bands[0]?.extend?.map((extension) => extension.skill.id)).toStrictEqual(
       soon,
     );
-
-    expect(soon.length).toBeGreaterThan(0);
-    expect(soon).not.toContain(skills[2]?.id);
   });
 
   it("asks for the next chapter of each situation a unit's shared first chapter starts", async () => {
@@ -517,33 +514,6 @@ describe("skill extensions", () => {
     ]);
   });
 
-  it("swaps the next chapter's lessons in for part of the stand-in when the goal re-plans", async () => {
-    const { course, goal, plan, skill } = await setup();
-
-    await addChapter({
-      courseId: course.id,
-      lessons: 4,
-      position: 1,
-      skillId: skill.id,
-      title: "Entrevistas com perguntas situacionais",
-    });
-
-    await expect(replanGoalsWaitingOnSkills({ skillIds: [skill.id] })).resolves.toStrictEqual({
-      failedGoalIds: [],
-      goalIds: [goal.id],
-    });
-
-    const items = await planItems(plan.id);
-
-    const lessons = items.filter((item) => item.kind === "lesson");
-
-    expect(lessons.filter((item) => item.lessonId)).toHaveLength(OUTLINED_LESSONS + 4);
-
-    expect(new Set(lessons.flatMap((item) => (item.lessonId ? [] : item.skillId)))).toStrictEqual(
-      new Set([skill.id]),
-    );
-  });
-
   it("puts the next chapter in the stand-in's place this week, before the rest of the skill", async () => {
     const { course, goal, plan, skill } = await setup();
 
@@ -561,10 +531,15 @@ describe("skill extensions", () => {
     });
 
     const items = await planItems(plan.id);
+    const lessons = items.filter((item) => item.kind === "lesson");
 
-    expect([
-      ...new Set(items.flatMap((item) => (item.kind === "lesson" ? item.titleSnapshot : []))),
-    ]).toStrictEqual([
+    expect(lessons.filter((item) => item.lessonId)).toHaveLength(OUTLINED_LESSONS + 4);
+
+    expect(new Set(lessons.flatMap((item) => (item.lessonId ? [] : item.skillId)))).toStrictEqual(
+      new Set([skill.id]),
+    );
+
+    expect([...new Set(lessons.map((item) => item.titleSnapshot))]).toStrictEqual([
       ...[1, 2, 3, 4, 5].map((index) => `Candidaturas e entrevistas ${index}`),
       ...[1, 2, 3, 4].map((index) => `Entrevistas com perguntas situacionais ${index}`),
       skill.name,

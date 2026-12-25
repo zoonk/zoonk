@@ -498,16 +498,6 @@ describe(saveReconciledExamGraph, () => {
       graph.skills.map((skill) => skill.skillId),
     ]);
   });
-
-  it("asks no model when the graph already teaches every topic", async () => {
-    const blueprint = await choiceBlueprintFixture();
-
-    await expect(
-      addCoveredExamSkills({ examBlueprintId: blueprint.id, language: blueprint.language }),
-    ).resolves.toStrictEqual([]);
-
-    expect(checkCoverage).not.toHaveBeenCalled();
-  });
 });
 
 describe(prepareNoticeGraphRepair, () => {

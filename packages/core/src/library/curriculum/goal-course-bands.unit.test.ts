@@ -92,23 +92,18 @@ describe(orderGoalCourses, () => {
     ]);
   });
 
-  it.each([["a", "b", "c"]])(
-    "keeps the first studied course primary when catalog order is %s, %s, %s",
-    (...keys) => {
-      const courses = keys.flatMap((key) => graph.courses.filter((course) => course.key === key));
+  it("keeps the first studied course primary, whatever the catalog order", () => {
+    const skills = [
+      skill({ course: "b", key: "subject-core" }),
+      skill({ course: "a", key: "supporting-foundation" }),
+      skill({ course: "b", key: "subject-mechanism" }),
+    ];
 
-      const skills = [
-        skill({ course: "b", key: "subject-core" }),
-        skill({ course: "a", key: "supporting-foundation" }),
-        skill({ course: "b", key: "subject-mechanism" }),
-      ];
-
-      expect(orderGoalCourses({ ...graph, courses, skills })).toStrictEqual([
-        { countrySpecific: false, key: "b", title: "Course B" },
-        { countrySpecific: false, key: "a", title: "Course A" },
-      ]);
-    },
-  );
+    expect(orderGoalCourses({ ...graph, skills })).toStrictEqual([
+      { countrySpecific: false, key: "b", title: "Course B" },
+      { countrySpecific: false, key: "a", title: "Course A" },
+    ]);
+  });
 });
 
 describe(toGoalCourses, () => {

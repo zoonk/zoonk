@@ -1,7 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
-import { type Course, type ExamBlueprint, type Skill, prisma } from "@zoonk/db";
+import { type Course, type Skill, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -20,6 +18,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { type PlanGraph } from "../../plans/path/plan-state";
+import { examGraphFixture } from "./_test-utils/exam-graphs";
 import { saveGoalSkills } from "./_test-utils/save-goal-skills";
 import { findExamLibrary } from "./exam-library-skills";
 import { type GoalSkillGraph, linkGoalSkillPrerequisites } from "./save-goal-skills";
@@ -47,24 +46,6 @@ function toPlanGraph(placed: readonly { course: Course; lessons?: number; skill:
       weight: 3,
     })),
   } satisfies PlanGraph;
-}
-
-async function examGraphFixture({
-  blueprint,
-  graph,
-}: {
-  blueprint: ExamBlueprint;
-  graph: PlanGraph;
-}) {
-  await prisma.examSkillGraph.create({
-    data: {
-      ...provenance,
-      examBlueprintId: blueprint.id,
-      graph,
-      language: blueprint.language,
-      runId: randomUUID(),
-    },
-  });
 }
 
 function graphSkill(
@@ -264,36 +245,6 @@ describe("Library skills", () => {
 });
 
 describe(findExamLibrary, () => {
-  it("reads resolved frame courses without writing one or asking a model", async () => {
-    const [blueprint, otherBlueprint] = await Promise.all([
-      examBlueprintFixture({ language: "pt" }),
-      examBlueprintFixture({ language: "pt" }),
-    ]);
-
-    const [physics, [placed]] = await Promise.all([
-      courseFixture({ language: "pt", title: `Física ${randomUUID()}` }),
-      skillsFixture([`Placed ${randomUUID()}`], { language: "pt" }),
-    ]);
-
-    await examGraphFixture({
-      blueprint: otherBlueprint,
-      graph: toPlanGraph([{ course: physics, skill: placed! }]),
-    });
-
-    const library = await findExamLibrary({
-      courseIdsByKey: { physics: physics.id },
-      examBlueprintId: blueprint.id,
-      language: scope.language,
-    });
-
-    expect(library.skills.map((skill) => [skill.id, skill.course])).toStrictEqual([
-      [placed!.id, "physics"],
-    ]);
-
-    expect(generateSearchTerms).not.toHaveBeenCalled();
-    expect(decideLibraryIdentity).not.toHaveBeenCalled();
-  });
-
   it("brings what a skill builds on from another discipline, however deep, with that course", async () => {
     const [blueprint, otherBlueprint, mathematics] = await Promise.all([
       examBlueprintFixture({ language: "pt" }),

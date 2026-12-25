@@ -16,6 +16,7 @@ import {
   type RawSkillGraph,
   normalizeSkillGraph,
 } from "../../../../ai/src/tasks/curriculum/_utils/normalize-skill-graph";
+import { saveExamGraph } from "./_test-utils/exam-graphs";
 import { applyGraphCoverage } from "./add-coverage-skills";
 import { findExamLibrary } from "./exam-library-skills";
 import { findOrCreateGoalCourse } from "./find-or-create-goal-course";
@@ -46,31 +47,6 @@ function rawSkill(
     topics: [],
     ...attrs,
   };
-}
-
-async function saveExamGraph(placed: readonly { courseId: string; skillId: string }[]) {
-  const blueprint = await examBlueprintFixture({ language: "pt" });
-
-  await prisma.examSkillGraph.create({
-    data: {
-      ...provenance,
-      examBlueprintId: blueprint.id,
-      graph: {
-        skills: placed.map(({ courseId, skillId }) => ({
-          area: "Matemática",
-          courseIds: [courseId],
-          lessons: 4,
-          name: "Fixture skill",
-          round: 0,
-          skillId,
-          topics: [],
-          weight: 3,
-        })),
-      },
-      language: blueprint.language,
-      runId: randomUUID(),
-    },
-  });
 }
 
 describe("an exam's Library courses and prerequisites", () => {

@@ -1,40 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { aiOrganizationFixture, organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it } from "vitest";
+import { saveExamGraph } from "./_test-utils/exam-graphs";
 import { listExamCourses } from "./exam-library-skills";
-
-const provenance = { generatedAt: new Date(), model: "test", promptVersion: "test", runId: "test" };
-
-async function saveExamGraph(placed: readonly { courseId: string; skillId: string }[]) {
-  const blueprint = await examBlueprintFixture({ language: "pt" });
-
-  await prisma.examSkillGraph.create({
-    data: {
-      ...provenance,
-      examBlueprintId: blueprint.id,
-      graph: {
-        skills: placed.map(({ courseId, skillId }) => ({
-          area: "Área",
-          courseIds: [courseId],
-          lessons: 4,
-          name: "Fixture skill",
-          round: 0,
-          skillId,
-          topics: [],
-          weight: 3,
-        })),
-      },
-      language: blueprint.language,
-      runId: randomUUID(),
-    },
-  });
-}
 
 describe(listExamCourses, () => {
   it("lists each discipline other exams teach once, with the skills they teach in it, never a course they don't use", async () => {

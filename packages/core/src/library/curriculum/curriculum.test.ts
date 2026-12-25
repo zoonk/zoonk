@@ -31,6 +31,7 @@ import {
   uniqueWord,
 } from "../identity/_test-utils/identity-mocks";
 import { saveGoalSkills } from "./_test-utils/save-goal-skills";
+import { outlineSkill, waitingGoal } from "./_test-utils/waiting-goals";
 import {
   claimCourseOutline,
   findUntaughtSkills,
@@ -790,75 +791,17 @@ describe(replanGoalsWaitingOnSkills, () => {
   });
 
   it("replaces a skill's stand-in with its outlined lessons, in chapter order, leaving today's session in place", async () => {
-    const user = await userFixture();
-
-    const [goal, first, second] = await Promise.all([
-      goalFixture({
-        details: { answered: ["purpose", "level", "targetDate", "buddy", "placement", "schedule"] },
-        userId: user.id,
-      }),
-      skillFixture(),
-      skillFixture(),
-    ]);
-
+    const [first, second] = await Promise.all([skillFixture(), skillFixture()]);
+    const { goal } = await waitingGoal(first, second);
     const today = getDateInTimeZone({ date: new Date(), timeZone: "UTC" });
-
-    await prisma.plan.create({
-      data: { goalId: goal.id, settings: { startDate: today.toISOString().slice(0, 10) } },
-    });
-
-    await createGoalPath({
-      goalId: goal.id,
-      graph: {
-        skills: [
-          {
-            area: "Physics",
-            lessons: 2,
-            name: first.name,
-            round: 0,
-            skillId: first.id,
-            weight: null,
-          },
-          {
-            area: "Physics",
-            lessons: 2,
-            name: second.name,
-            round: 0,
-            skillId: second.id,
-            weight: null,
-          },
-        ],
-      },
-    });
 
     const planned = await studySessionFixture({
       goalId: goal.id,
       localDate: today,
-      userId: user.id,
+      userId: goal.userId,
     });
 
-    const course = await courseFixture({ outlineStatus: "running" });
-    const word = uniqueWord();
-
-    const saved = await saveOutlineChapter({
-      chapter: outlineChapter({
-        lessons: [
-          outlineLesson(`Part one ${word}`, [`Skill one ${word}`]),
-          outlineLesson(`Part two ${word}`, [`Skill two ${word}`]),
-        ],
-        skillKeys: ["first"],
-        title: `Chapter ${word}`,
-      }),
-      courseId: course.id,
-      goalSkills: [
-        { description: first.description, id: first.id, key: "first", name: first.name },
-      ],
-      level: "beginner",
-      position: 0,
-      provenance,
-      scope,
-      workflowRunId: randomUUID(),
-    });
+    const lessonIds = await outlineSkill(first);
 
     await expect(replanGoalsWaitingOnSkills({ skillIds: [first.id] })).resolves.toStrictEqual({
       failedGoalIds: [],
@@ -873,8 +816,8 @@ describe(replanGoalsWaitingOnSkills, () => {
     const ofSkill = (skillId: string) =>
       items.flatMap((item) => (item.skillId === skillId ? [item.lessonId ?? item.skillId] : []));
 
-    expect(items).toHaveLength(saved.lessonIds.length + 1);
-    expect(ofSkill(first.id)).toStrictEqual(saved.lessonIds);
+    expect(items).toHaveLength(lessonIds.length + 1);
+    expect(ofSkill(first.id)).toStrictEqual(lessonIds);
     expect(ofSkill(second.id)).toStrictEqual([second.id]);
     expect(items.slice(0, 2).every((item) => item.skillId === first.id)).toBe(true);
 
@@ -884,42 +827,14 @@ describe(replanGoalsWaitingOnSkills, () => {
   });
 
   it("keeps today's session and the plan's version when re-planning a goal changes nothing", async () => {
-    const user = await userFixture();
-
-    const [goal, skill] = await Promise.all([
-      goalFixture({
-        details: { answered: ["purpose", "level", "targetDate", "buddy", "placement", "schedule"] },
-        userId: user.id,
-      }),
-      skillFixture(),
-    ]);
-
+    const skill = await skillFixture();
+    const { goal } = await waitingGoal(skill);
     const today = getDateInTimeZone({ date: new Date(), timeZone: "UTC" });
-
-    await prisma.plan.create({
-      data: { goalId: goal.id, settings: { startDate: today.toISOString().slice(0, 10) } },
-    });
-
-    await createGoalPath({
-      goalId: goal.id,
-      graph: {
-        skills: [
-          {
-            area: "Physics",
-            lessons: 2,
-            name: skill.name,
-            round: 0,
-            skillId: skill.id,
-            weight: null,
-          },
-        ],
-      },
-    });
 
     const planned = await studySessionFixture({
       goalId: goal.id,
       localDate: today,
-      userId: user.id,
+      userId: goal.userId,
     });
 
     const before = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
