@@ -6,10 +6,8 @@ struct PlacementAttempt: Decodable, Equatable, Sendable {
   let answered: Int
   /// The chapter the next question asks about.
   let chapter: String?
-  /// About how long the test takes.
   let estimatedMinutes: Int
   let id: String
-  /// The test's ceiling, fixed when it started.
   let questions: Int
 }
 
@@ -44,7 +42,6 @@ struct PlacementTestResult: Decodable, Equatable, Sendable {
   struct NextLesson: Decodable, Equatable, Sendable {
     let id: String
     let title: String
-    /// A course's next lesson's chapter.
     var chapter: String?
   }
 
@@ -62,32 +59,6 @@ struct PlacementTestResult: Decodable, Equatable, Sendable {
   /// The course as the result draws it; nil when the result came before the plan.
   var course: PlacementCourse?
   var ranges: [String: LevelRange]?
-
-  init(finishedAt: Date, lessonsSkipped: Int) {
-    self.finishedAt = finishedAt
-    self.lessonsSkipped = lessonsSkipped
-  }
-
-  init(from decoder: any Decoder) throws {
-    let container = try decoder.container(keyedBy: CodingKeys.self)
-    attemptId = try container.decodeIfPresent(String.self, forKey: .attemptId)
-    changeId = try container.decodeIfPresent(String.self, forKey: .changeId)
-    heldUntilTomorrow = try container.decodeIfPresent(Bool.self, forKey: .heldUntilTomorrow)
-    finishedAt = try container.decode(Date.self, forKey: .finishedAt)
-    lessonsSkipped = try container.decodeIfPresent(Int.self, forKey: .lessonsSkipped) ?? 0
-    startLevel = try container.decodeIfPresent(String.self, forKey: .startLevel)
-    startingSkill = try container.decodeIfPresent(String.self, forKey: .startingSkill)
-    levelsSkipped = try container.decodeIfPresent([String].self, forKey: .levelsSkipped)
-    nextLesson = try container.decodeIfPresent(NextLesson.self, forKey: .nextLesson)
-    course = try container.decodeIfPresent(PlacementCourse.self, forKey: .course)
-    ranges = try container.decodeIfPresent([String: LevelRange].self, forKey: .ranges)
-    stage = try container.decodeIfPresent(Int.self, forKey: .stage)
-  }
-
-  private enum CodingKeys: String, CodingKey {
-    case attemptId, changeId, course, finishedAt, heldUntilTomorrow, lessonsSkipped,
-      levelsSkipped, nextLesson, ranges, stage, startLevel, startingSkill
-  }
 
   struct SkillRange: Hashable, Sendable {
     let skill: LevelTest.Skill
@@ -126,12 +97,10 @@ struct PlanPlacementTest: Decodable, Equatable, Sendable {
   /// A language's open level test: its answers and its ceiling.
   var answered: Int?
   var total: Int?
-  /// About how long the test takes.
   let estimatedMinutes: Int
   let kind: Kind
   /// A language course's next level the learner can test out of; nil when none is left.
   var nextTestOutLevel: String?
-  /// A course's test before it starts.
   var offer: CoursePlacementOffer?
   let result: PlacementTestResult?
   let state: State

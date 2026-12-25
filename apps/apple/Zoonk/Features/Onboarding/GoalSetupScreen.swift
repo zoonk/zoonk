@@ -768,7 +768,7 @@ private struct StepScreen: View {
           LevelTestFlow(
             goalID: view.goal.id, targetLanguage: targetLanguage, testOutLevel: nil,
             opening: view.testStep?.mode == .direct ? .start : .read,
-            appLanguage: view.goal.language, firstLesson: view.firstLesson?.value1.title,
+            appLanguage: view.goal.language,
             onFirstLesson: { try await onPlacementDone(nil) },
             onOnboardingDone: onPlacementDone
           ) {

@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The most pressing first, in main's order. Being behind is the Schedule tile's, not a
-/// suggestion: there's nothing to answer.
+/// The most pressing first, in main's order.
 enum PlanSlotItem: Hashable {
   case choice(GoalPlan.ExamChoice)
   case courseComplete
@@ -23,16 +22,14 @@ enum PlanSlotItem: Hashable {
 }
 
 extension PlanContext {
-  /// The suggestions the plan offers now, without those put off, and the one paged to.
+  /// The suggestions the plan offers now, and the one paged to.
   func suggestions(in store: PlanStore) -> (items: [PlanSlotItem], index: Int, shown: PlanSlotItem?)
   {
-    let state = store.suggestionState(goalId: goal.id)
     let unclaimed =
       goal.kind == .exam ? store.planEnd(goalId: goal.id).value?.certificates?.unclaimed ?? [] : []
     let items = PlanSlotItem.items(plan: plan, courseComplete: !unclaimed.isEmpty)
-      .filter { !state.dismissed.contains($0) }
 
-    let index = min(state.position, max(items.count - 1, 0))
+    let index = min(store.suggestionState(goalId: goal.id).position, max(items.count - 1, 0))
     return (items, index, items.indices.contains(index) ? items[index] : nil)
   }
 }
@@ -50,8 +47,7 @@ struct PlanSlotAnswer {
   var isOver: Bool { until.map { $0 <= .now } ?? false }
 }
 
-/// One thing at a time, with "{count} more" bringing up the next, as main's slot does: "Not now"
-/// puts one off for as long as the app runs.
+/// One thing at a time, with "{count} more" bringing up the next, as main's slot does.
 /// An answer that changes the plan says what it did, with Undo, for a moment. In the page's column
 /// each is main's suggestion line, its summary with its own action, or an exam choice's "Choose"
 /// opening its options in a sheet, which the screen presents (`sheetChoice`); beside the page
@@ -100,7 +96,7 @@ struct PlanSuggestionSection: View {
     return (items, index, applied)
   }
 
-  /// The sheet closes once its suggestion stops showing: answered, put off or paged past.
+  /// The sheet closes once its suggestion stops showing: answered or paged past.
   private func sheet(_ item: PlanSlotItem) -> some View {
     let shown = shown
     let isShowing =
@@ -219,11 +215,6 @@ struct PlanSuggestionSection: View {
       SuggestionHeader(
         Text.examChoiceQuestion(
           group: choice.group, take: choice.take, unavailable: choice.unavailable)
-      )
-      .accessibilityFocused($focus, equals: .item)
-    } else {
-      SuggestionHeader(
-        Text("Plan updated", tableName: "Plan", comment: "Title once a plan suggestion is applied")
       )
       .accessibilityFocused($focus, equals: .item)
     }
@@ -405,8 +396,7 @@ struct PlanSuggestionSection: View {
     case .choice(let choice):
       PlanSlotCard(
         title: Text.examChoiceQuestion(
-          group: choice.group, take: choice.take, unavailable: choice.unavailable),
-        description: nil
+          group: choice.group, take: choice.take, unavailable: choice.unavailable)
       ) {
         ExamChoiceAnswers(
           group: choice.group, options: choice.options, take: choice.take,
@@ -432,7 +422,7 @@ struct PlanSuggestionSection: View {
         }
       }
     case .courseComplete:
-      PlanSlotCard(title: completeTitle, description: nil) {
+      PlanSlotCard(title: completeTitle) {
         CertificateClaimButton(context: context, item: .courseComplete)
           .mainActionUnlessBarHoldsOne()
       }
@@ -480,36 +470,19 @@ struct PlanSuggestionSection: View {
     }
   }
 
-  private func notNow(_ item: PlanSlotItem) {
-    store.setSuggestionState(store.suggestionKey(goalId: context.goal.id)) {
-      $0.dismissed.insert(item)
-    }
-  }
-
   private func draft(_ choice: GoalPlan.ExamChoice) -> [String] {
     store.suggestionState(goalId: context.goal.id).choiceDrafts[choice.group] ?? []
   }
 
-  private func choose(_ subjects: [String], in choice: GoalPlan.ExamChoice, item: PlanSlotItem) {
-    apply(item) { editor in
-      await editor.chooseExamOptions(subjects, in: choice.group)
-    } saved: {
-      $0.choiceDrafts[choice.group] = nil
-    }
-  }
-
   /// A new editor for each answer, so the last answer's result never shows as this one's.
-  private func apply(
-    _ item: PlanSlotItem, _ write: @escaping (PlanEditor) async -> Bool,
-    saved: @escaping (inout PlanStore.SuggestionState) -> Void = { _ in }
-  ) {
+  private func choose(_ subjects: [String], in choice: GoalPlan.ExamChoice, item: PlanSlotItem) {
     let key = store.suggestionKey(goalId: context.goal.id)
     let editor = PlanEditor(goalId: context.goal.id, store: store)
     answer = PlanSlotAnswer(key: key, item: item, editor: editor)
 
     editor.run {
-      if await write(editor) {
-        store.setSuggestionState(key, saved)
+      if await editor.chooseExamOptions(subjects, in: choice.group) {
+        store.setSuggestionState(key) { $0.choiceDrafts[choice.group] = nil }
       }
     }
   }

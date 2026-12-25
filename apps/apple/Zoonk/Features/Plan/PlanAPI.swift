@@ -34,7 +34,6 @@ protocol PlanAPIClient: Sendable {
   func change(token: String, goalId: String, edits: [PlanEdit]) async throws -> PlanChangeOutcome
   /// Nil when the plan can't take the change.
   func preview(token: String, goalId: String, edits: [PlanEdit]) async throws -> PlanChangePreview?
-  /// False when the change is out of date: answered elsewhere, or the plan moved on.
   /// The change as it stands after the answer; nil when it can't take that answer anymore.
   func decide(
     token: String, goalId: String, changeId: String, decision: PlanChangeDecision,
@@ -277,8 +276,8 @@ struct PlanAPI: PlanAPIClient {
   func chooseExamOption(token: String, goalId: String, group: String, subjects: [String])
     async throws -> PlanChangeOutcome
   {
-    let body: Components.Schemas.ExamChoiceInput = try PracticeJSON.recode(
-      ExamChoiceRequest(group: group, subjects: subjects, timeZone: timeZone))
+    let body = Components.Schemas.ExamChoiceInput(
+      group: group, subjects: subjects, timeZone: timeZone)
 
     return try await clients.perform(token: token) { client in
       switch try await client.createPlanExamChoice(path: .init(goalId: goalId), body: .json(body)) {

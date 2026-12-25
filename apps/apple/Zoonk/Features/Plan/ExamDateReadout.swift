@@ -5,6 +5,9 @@ import SwiftUI
 struct ExamDateReadout: View {
   let examDate: GoalPlan.ExamDate
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibilityWeight
+
   var body: some View {
     if let date = examDate.date {
       HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -17,11 +20,12 @@ struct ExamDateReadout: View {
             Text(verbatim: "~").typeStyle(.readout)
           }
 
-          if examDate.namedMonth {
-            MonthYear(isoDate: date, style: .readout)
-          } else {
-            DayYear(isoDate: date, style: .readout)
-          }
+          Text(
+            smallYear(
+              examDate.namedMonth ? PlanDate.monthAndYear(date) : PlanDate.dayAndYear(date),
+              dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight)
+          )
+          .typeStyle(.readout)
         }
         .foregroundStyle(examDate.estimated ? Color.mutedForeground : Color(.foreground))
         .lineLimit(1)
@@ -48,43 +52,7 @@ struct ExamDateReadout: View {
   }
 }
 
-/// The month big, its year small with its own unit ("2026년"), in the locale's order: one text, so
-/// the gap beside the year is as small as a quantity's before its unit.
-struct MonthYear: View {
-  let isoDate: String
-  var style: TypeStyle = .readout
-
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
-  var body: some View {
-    Text(
-      smallYear(
-        PlanDate.monthAndYear(isoDate), dynamicTypeSize: dynamicTypeSize,
-        legibilityWeight: legibilityWeight)
-    )
-    .typeStyle(style)
-  }
-}
-
-/// The day and month big, the year small, in the locale's order: "Nov 14 2027".
-struct DayYear: View {
-  let isoDate: String
-  var style: TypeStyle = .readout
-
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
-  var body: some View {
-    Text(
-      smallYear(
-        PlanDate.dayAndYear(isoDate), dynamicTypeSize: dynamicTypeSize,
-        legibilityWeight: legibilityWeight)
-    )
-    .typeStyle(style)
-  }
-}
-
+/// One text, so the gap beside the year is as small as a quantity's before its unit.
 @MainActor
 private func smallYear(
   _ parts: (text: String, year: Range<String.Index>?), dynamicTypeSize: DynamicTypeSize,
