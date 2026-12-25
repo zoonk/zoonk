@@ -1,3 +1,4 @@
+import { firstValue } from "@zoonk/utils/query-param";
 import { OWN_FILES_WEB_PATH, getPrivateBlobPathname, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { isUuid } from "@zoonk/utils/uuid";
 
@@ -45,10 +46,6 @@ export function buildSubjectMindMapsHref({
 
 /** The map a deck opens on: a chapter's map, or one of its lesson maps. */
 export type MindMapPlace = { chapterId: string; lessonId?: string | null };
-
-function firstValue(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
 
 export function readMindMapPlace(
   query: Record<string, string | string[] | undefined>,

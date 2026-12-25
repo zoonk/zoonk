@@ -3,6 +3,7 @@ import { mistakeListInputSchema } from "@zoonk/core/mistakes/contract";
 import { listCurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-mistakes";
 import { MistakesNotebookBar } from "@zoonk/learn/mistakes/mistakes-notebook";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
+import { firstValue } from "@zoonk/utils/query-param";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -21,16 +22,12 @@ export async function getMistakesMetadata(): Promise<Metadata> {
   return { title: t("Mistakes notebook") };
 }
 
-function first(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value;
-}
-
 function readQuery(query: Awaited<Props["searchParams"]>) {
   // A page holds as many as the list allows, so a skill's count is rarely split across pages.
   const parsed = mistakeListInputSchema.safeParse({
     limit: NOTEBOOK_PAGE_SIZE,
-    offset: first(query.offset),
-    status: first(query.status) ?? "open",
+    offset: firstValue(query.offset),
+    status: firstValue(query.status) ?? "open",
   });
 
   return parsed.success

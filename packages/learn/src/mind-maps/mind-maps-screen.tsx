@@ -45,7 +45,6 @@ import { MindMapsTitle, OwnMindMapsList } from "./own-mind-maps-list";
 import { toSavedMapKey } from "./use-mind-map-saves";
 import { type MindMapsLibrary, useMindMapsLibrary } from "./use-mind-maps-library";
 
-export type { MindMapLimit } from "../_components/help-limit-notice";
 export { type MindMapsPageTab, type YoursTab, readMindMapsPageTab } from "./_utils/mind-maps-tabs";
 export type {
   MindMapActions,
