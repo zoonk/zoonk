@@ -2,15 +2,8 @@ import { randomUUID } from "node:crypto";
 import { type APIResponse, request } from "@playwright/test";
 import { db } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { unsignedJwt } from "@zoonk/testing/unsigned-jwt";
 import { createAuthenticatedApiContext } from "./helpers/auth";
-
-function encode(value: unknown) {
-  return Buffer.from(JSON.stringify(value)).toString("base64url");
-}
-
-function makeUnsignedXcodePayload(payload: unknown) {
-  return `${encode({ alg: "none" })}.${encode(payload)}.`;
-}
 
 function makeAppleTransaction({ accountToken }: { accountToken: string }) {
   const now = Date.now();
@@ -28,7 +21,7 @@ function makeAppleTransaction({ accountToken }: { accountToken: string }) {
     type: "Auto-Renewable Subscription",
   };
 
-  return { signedTransaction: makeUnsignedXcodePayload(transaction), transaction };
+  return { signedTransaction: unsignedJwt(transaction), transaction };
 }
 
 async function expectApiError({
@@ -151,7 +144,7 @@ test.describe("Apple subscription API", () => {
     expect(invalidResponse.status()).toBe(204);
     expect(await invalidResponse.text()).toBe("");
 
-    const signedPayload = makeUnsignedXcodePayload({
+    const signedPayload = unsignedJwt({
       data: { bundleId: "com.zoonk.dev", environment: "Xcode" },
       notificationType: "TEST",
       notificationUUID: randomUUID(),

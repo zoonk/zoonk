@@ -4,6 +4,7 @@ import { db, eq, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { unsignedJwt } from "@zoonk/testing/unsigned-jwt";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { processAppleSubscriptionNotification } from "./process-apple-subscription-notification";
 import { endWebPlusBesideStore } from "./settle-store-plus";
@@ -27,14 +28,6 @@ vi.mock("@zoonk/auth/stripe/client", () => ({
 
 vi.mock("@zoonk/mailer", () => ({ sendEmail: vi.fn().mockResolvedValue({ error: null }) }));
 
-function encode(value: unknown) {
-  return Buffer.from(JSON.stringify(value)).toString("base64url");
-}
-
-function makeUnsignedXcodePayload(payload: unknown) {
-  return `${encode({ alg: "none" })}.${encode(payload)}.`;
-}
-
 function makeTransaction({
   accountToken,
   expirationDate,
@@ -52,7 +45,7 @@ function makeTransaction({
   revocationDate?: Date;
   signedDate: Date;
 }) {
-  return makeUnsignedXcodePayload({
+  return unsignedJwt({
     appAccountToken: accountToken,
     bundleId: "com.zoonk.dev",
     environment: "Xcode",
@@ -80,7 +73,7 @@ function makeRenewalInfo({
   renewalDate: Date;
   signedDate: Date;
 }) {
-  return makeUnsignedXcodePayload({
+  return unsignedJwt({
     appAccountToken: accountToken,
     autoRenewStatus: AutoRenewStatus.ON,
     environment: "Xcode",
@@ -102,7 +95,7 @@ function makeNotification({
   signedRenewalInfo: string;
   signedTransactionInfo: string;
 }) {
-  return makeUnsignedXcodePayload({
+  return unsignedJwt({
     data: {
       bundleId: "com.zoonk.dev",
       environment: "Xcode",
