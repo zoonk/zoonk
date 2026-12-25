@@ -476,6 +476,10 @@ msgctxt "6Y2Jze"
 msgid "{arg1} selected."
 msgstr "{arg1} ausgewählt."
 
+msgctxt "6ddy7_"
+msgid "Ask {arg1} about this chapter"
+msgstr "Frag {arg1} zu diesem Kapitel"
+
 #. VoiceOver: the program printed something else
 msgctxt "6hGMij"
 msgid "Doesn’t match the expected output"
@@ -2070,6 +2074,10 @@ msgctxt "XwHqEc"
 msgid "Your goals didn’t load. Try again"
 msgstr "Deine Ziele konnten nicht geladen werden. Versuch es noch einmal"
 
+msgctxt "Y3arZF"
+msgid "Ask {arg1} about this module"
+msgstr "Frag {arg1} etwas zu diesem Modul"
+
 #. Loading the pronunciation round failed
 msgctxt "Y3mzAt"
 msgid "The sentences didn’t load"
@@ -2118,6 +2126,10 @@ msgstr "{count, plural, one {{arg1} Lektion} other {{arg1} Lektionen}}"
 msgctxt "Z3bV8z"
 msgid "Previous week"
 msgstr "Vorherige Woche"
+
+msgctxt "Z77HOL"
+msgid "Ask {arg1} about this mock exam"
+msgstr "Frag {arg1} zu dieser Probeprüfung"
 
 msgctxt "Z7WZxf"
 msgid "Resume your {arg1} goal?"
@@ -2210,6 +2222,10 @@ msgstr "Unter „Bilder“ gespeichert"
 msgctxt "_CE3z5"
 msgid "Wrong"
 msgstr "Falsch"
+
+msgctxt "_DI1lf"
+msgid "Ask {arg1} about this subject"
+msgstr "Frag {arg1} etwas zu diesem Fach"
 
 #. [public-notice] Labels an exam's optional study, such as its strategy, which the exam's public notice doesn't list
 #. [public-notice] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital").

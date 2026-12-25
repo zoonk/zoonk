@@ -10,12 +10,6 @@ const PASSES_THROUGH = new Set([
   "LogicalExpression",
 ]);
 
-function isRow(opening) {
-  return opening.attributes.some(
-    (attribute) => attribute.type === "JSXAttribute" && attribute.name.name === "appearance",
-  );
-}
-
 export default defineRule({
   createOnce(context) {
     return {
@@ -24,7 +18,6 @@ export default defineRule({
 
         if (
           !BUDDY_BUTTON.test(elementName(opening)) ||
-          isRow(opening) ||
           /\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(context.filename)
         ) {
           return;
