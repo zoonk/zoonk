@@ -28,8 +28,8 @@ import kotlinx.coroutines.delay
 
 /**
  * Main's `RecordNote` for [model]'s take, the bar's note right over its Record. This is where the take's screen composes it, so it
- * also stands for the take's visit there. A limit shows in the screen's column instead
- * ([VoiceAnswerLimit]). A microphone the learner turned off says how to turn it on, and Record stays to try again.
+ * also stands for the take's visit there. A limit shows in the screen's column instead ([VoiceAnswerLimit]). A microphone the
+ * learner turned off says how to turn it on, and Record stays to try again.
  */
 @Composable
 fun recordNote(model: VoiceAnswerModel): (@Composable () -> Unit)? {

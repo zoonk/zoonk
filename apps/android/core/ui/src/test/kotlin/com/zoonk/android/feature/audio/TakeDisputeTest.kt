@@ -54,7 +54,7 @@ class TakeDisputeTest {
         }
 
     @Test
-    fun aTakeThatCountedKeepsItsVerdictAndLetsTheBytesGo() =
+    fun aTakeThatCountedKeepsItsVerdict() =
         runTest(dispatcher) {
             api.dispute = { DisputeAnswer.Counted }
 
