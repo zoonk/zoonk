@@ -19,6 +19,9 @@ import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import "../base.css";
 
+/** Each link still loads its own page ahead. Without this, a server draws the shell they share for each of them too. */
+export const ensureStatic = "shell";
+
 /** What a page may read from a request, for the check `next dev` makes. No build of this app makes it. */
 export const instant = {
   unstable_samples: [
