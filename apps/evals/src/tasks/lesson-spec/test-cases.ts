@@ -230,7 +230,6 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       ${SHARED_EXPECTATIONS}
     `,
     id: "es-job-press-lead-color-drift",
-    language: "es",
     userInput: {
       activityTemplates: ACTIVITY_TEMPLATES,
       chapterTitle: "Al frente del taller de offset",

@@ -89,7 +89,6 @@ export const TEST_CASES: PartNumbersCase[] = [
       },
     },
     id: "tr-yks-2025-ayt-science",
-    language: "tr",
     userInput: {
       documents: [
         { text: YKS_TABLES, title: "2025 Yükseköğretim Kurumları Sınavı (YKS) Kılavuzu" },
@@ -108,7 +107,6 @@ export const TEST_CASES: PartNumbersCase[] = [
       "Linguagens e suas Tecnologias": { [UNESP_SECOND]: { maxPoints: null, questions: 12 } },
     },
     id: "pt-unesp-2026-second-phase",
-    language: "pt",
     userInput: {
       documents: [UNESP_2026_MANUAL],
       exam: "Vestibular Unesp 2026",
@@ -163,7 +161,6 @@ export const TEST_CASES: PartNumbersCase[] = [
       },
     },
     id: "en-two-papers-written-marks",
-    language: "en",
     userInput: {
       documents: [
         { text: TWO_PAPERS_NOTICE, title: "National Science Certificate regulations 2027" },

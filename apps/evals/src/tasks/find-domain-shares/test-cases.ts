@@ -201,7 +201,6 @@ export const TEST_CASES: DomainSharesCase[] = [
   {
     expected: EXANI_SHARES,
     id: "es-exani-ii-merged-cells",
-    language: "es",
     origin: "production",
     userInput: {
       documents: EXANI_DOCUMENTS,
@@ -238,7 +237,6 @@ export const TEST_CASES: DomainSharesCase[] = [
   {
     expected: SAT_SHARES,
     id: "sat-content-domains",
-    language: "en",
     origin: "production",
     userInput: {
       documents: SAT_DOCUMENTS,
@@ -250,7 +248,6 @@ export const TEST_CASES: DomainSharesCase[] = [
   {
     expected: SAT_SHARES,
     id: "sat-domains-as-subjects",
-    language: "en",
     origin: "production",
     userInput: {
       documents: SAT_DOCUMENTS,
@@ -262,7 +259,6 @@ export const TEST_CASES: DomainSharesCase[] = [
   {
     expected: Object.fromEntries(FE_DISCIPLINES.map(([name, ranges]) => [name, toWeights(ranges)])),
     id: "fe-knowledge-areas",
-    language: "en",
     origin: "production",
     userInput: {
       documents: FE_DOCUMENTS,
@@ -276,14 +272,12 @@ export const TEST_CASES: DomainSharesCase[] = [
   {
     expected: { Mechanical: toWeights(FE_MECHANICAL) },
     id: "fe-stored-reading",
-    language: "en",
     origin: "production",
     userInput: { documents: FE_DOCUMENTS, exam: "FE Exam", language: "en", reading: FE_READING },
   },
   {
     expected: SPLIT_POINTS_SHARES,
     id: "pt-points-split-one-test",
-    language: "pt",
     userInput: {
       documents: [{ text: SPLIT_POINTS_NOTICE, title: "Edital nº 2/2027 – TCE Serra Azul" }],
       exam: "Concurso TCE Serra Azul, Auditor de Controle Externo",
