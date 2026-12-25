@@ -93,7 +93,9 @@ private fun AnswerField(
         }
 
         else -> {
-            WrittenAnswer((answer as? Answer.Text)?.text.orEmpty()) { text -> onSay(text.takeIf(String::isNotBlank)?.let { Answer.Text(it) }, true) }
+            WrittenAnswer(
+                (answer as? Answer.Text)?.text.orEmpty(),
+            ) { text -> onSay(text.takeIf(String::isNotBlank)?.let { Answer.Text(it) }, true) }
         }
     }
 }

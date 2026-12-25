@@ -34,8 +34,8 @@ import com.zoonk.schools.navigation.CatchUpPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.student.buddy.PickBuddyCard
 import com.zoonk.schools.student.buddy.look
-import com.zoonk.schools.student.buddy.ownBuddy
 import com.zoonk.schools.student.buddy.named
+import com.zoonk.schools.student.buddy.ownBuddy
 import com.zoonk.schools.student.work.ItemOpener
 import com.zoonk.schools.student.work.ItemRow
 import com.zoonk.schools.student.work.StartButton
@@ -126,7 +126,15 @@ private fun WithBuddy(
             content()
         }
         if (buddy != null && hasCard) {
-            StandingBuddy(buddy.look, STANDING_HEIGHT, Modifier.align(Alignment.TopEnd).padding(end = 20.dp).above().named(buddy))
+            StandingBuddy(
+                buddy.look,
+                STANDING_HEIGHT,
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(end = 20.dp)
+                    .above()
+                    .named(buddy),
+            )
         }
     }
 }
