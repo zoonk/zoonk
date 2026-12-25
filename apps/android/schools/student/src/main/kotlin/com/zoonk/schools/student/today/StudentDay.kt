@@ -173,7 +173,9 @@ private fun CatchUpCard(
         Text(stringResource(R.string.school_today_away), style = MaterialTheme.typography.headlineSmall)
         DayDetail(days)
         val modifier = Modifier.padding(top = 8.dp).fillMaxWidth()
-        val label: @Composable () -> Unit = { Text(stringResource(if (hasToDo) R.string.school_study_start else R.string.school_today_open_missed)) }
+        val label: @Composable () -> Unit = {
+            Text(stringResource(if (hasToDo) R.string.school_study_start else R.string.school_today_open_missed))
+        }
         if (isFirst) {
             Button(onClick = onOpen, modifier = modifier, size = ButtonSize.Large) { label() }
         } else {
