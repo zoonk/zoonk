@@ -131,7 +131,7 @@ const nameColumns = ({ change, job, next, now, stripe, when }: PlanCase) => [
 export const namePlanCase = (one: PlanCase) => nameColumns(one).join(", ");
 
 /** A prime, so it falls on another value of each column every time. */
-const STEP = 401;
+const STEP = 701;
 
 /** What reviews found, whose way of going wrong is gone: they're always walked. */
 const FOUND: PlanCase[] = [
