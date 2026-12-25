@@ -181,6 +181,26 @@ class LessonWritingViewModelTest {
         }
 
     @Test
+    fun aFreeLimitCanBeStartedAgainOnceItRenews() =
+        runTest(dispatcher) {
+            api.readinessStates += "notStarted"
+            val limit = Json.parseToJsonElement("""{"limit":{"tier":"free","period":"rolling30Days","resource":"lessonStart"}}""")
+            api.writeResponse = { throw ApiException(ApiError.Unavailable, "USAGE_LIMIT_REACHED", 402, limit) }
+            val writing = writing()
+
+            open(writing)
+            settle()
+            writing.start()
+            settle()
+
+            api.writeResponse =
+                { Json.decodeFromString(LessonGeneration.serializer(), """{"generationId":"gen-1","status":"generating"}""") }
+            writing.start()
+            settle()
+            assertEquals(LessonWriting.Writing, writing.writing.value)
+        }
+
+    @Test
     fun aSlowDownCanBeTriedAgainOnceItsWaitIsOver() =
         runTest(dispatcher) {
             api.readinessStates += "notStarted"

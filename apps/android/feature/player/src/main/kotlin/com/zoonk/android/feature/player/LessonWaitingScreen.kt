@@ -70,8 +70,8 @@ import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.ReadyAlternative
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.seconds
 
 /** The lesson read can lag readiness by a moment, so it's read again, for about 20 s, until it shows. */
 private val OPEN_RETRY = 2.seconds
