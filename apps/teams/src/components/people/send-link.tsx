@@ -8,6 +8,7 @@ import { makeLinkAction } from "@/lib/actions/company-actions";
 import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { runsCompany } from "@/lib/places";
+import { LINK_PEOPLE_PATH } from "@/lib/send-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
@@ -34,6 +35,8 @@ function LinkReady({ company, made }: { company: MyCompany; made: MadeLink }) {
 
   return (
     <MessageReady
+      // Whoever leads a team has no page of people, and Today says who asked.
+      backTo={runsCompany(company) ? LINK_PEOPLE_PATH : undefined}
       company={company}
       send={t("Send it")}
       title={t("Your link is ready")}

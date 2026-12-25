@@ -2,6 +2,7 @@ import { CompanyRootPage } from "@/components/app/company-page";
 import { EmptyPlace } from "@/components/app/empty-place";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { AddPeopleLink } from "@/components/people/add-people-link";
+import { LinkOpen } from "@/components/people/link-open";
 import { ListRowsSkeleton } from "@/components/people/list-rows-skeleton";
 import { MovingList, UndoList } from "@/components/people/people-lists";
 import { PeopleSearch } from "@/components/people/people-search";
@@ -17,6 +18,7 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getGroups, getPeople, getWaitingPeople, getWhoLeft } from "@/lib/reads";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { LINK_PARAM } from "@/lib/send-paths";
 import { getPeopleLists } from "@zoonk/core/teams/joining/import-people";
 import { PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -74,6 +76,7 @@ async function People({ params, searchParams }: Props) {
               state === "added" ? null : <MovingList key={list.id} list={{ ...list, state }} />,
             )}
             {waiting.length > 0 && <WaitingRow company={address} people={waiting} />}
+            {query[LINK_PARAM] && <LinkOpen isQuiet={waiting.length > 0} />}
             <PlanWaitsRow company={address} offer={offer} />
             {(people.length > 0 || search) && (
               <div className="flex items-center gap-3">
