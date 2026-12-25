@@ -197,11 +197,10 @@
   padding: 0 4px;
 }
 
-.st-mfoot-tools {
+.st-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-inline-start: auto;
 }
 
 .st-chip {

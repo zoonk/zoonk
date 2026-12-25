@@ -1,16 +1,17 @@
-import { type MarketingSlug } from "@/lib/public/marketing-pages";
+import { type MarketingPlace } from "@/lib/public/marketing-place";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { SiteSheet } from "@zoonk/ui/components/site-sheet";
 import { ChevronRightIcon, MinusIcon, PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import {
-  type MarketingSection,
   type MenuItem,
   getMenuGroups,
   getMenuSolutions,
   getMenuTools,
+  getSolutionsMenuPages,
 } from "./marketing-menu-data";
+import { MenuChips } from "./menu-chips";
 import { ArtImage } from "./poster-art";
 
 function SheetHead({ children }: { children: ReactNode }) {
@@ -51,11 +52,12 @@ function SheetRow({ item, lead }: { item: MenuItem; lead?: string }) {
 }
 
 /** The six solutions, each with the sentence its page starts from. */
-async function SheetSolutions({ current }: { current?: MarketingSlug }) {
-  const [t, tGoal, solutions] = await Promise.all([
+async function SheetSolutions({ current }: Pick<MarketingPlace, "current">) {
+  const [t, tGoal, solutions, pages] = await Promise.all([
     getExtracted("marketing"),
     getExtracted("publicGoal"),
     getMenuSolutions(current),
+    getSolutionsMenuPages(current),
   ]);
 
   const lead = tGoal("I want to");
@@ -66,11 +68,12 @@ async function SheetSolutions({ current }: { current?: MarketingSlug }) {
         <SheetRow item={item} key={item.href} lead={lead} />
       ))}
       <SheetAll href="/solutions">{t("All solutions")}</SheetAll>
+      <MenuChips className="mt-4" links={pages} />
     </div>
   );
 }
 
-async function SheetFeatures({ current }: { current?: MarketingSlug }) {
+async function SheetFeatures({ current }: Pick<MarketingPlace, "current">) {
   const [t, groups, tools] = await Promise.all([
     getExtracted("marketing"),
     getMenuGroups(current),
@@ -93,20 +96,15 @@ async function SheetFeatures({ current }: { current?: MarketingSlug }) {
 }
 
 /**
- * The phone's sheet: Solutions, Features, Courses, Brands and Pricing as big rows, one list open at a time, and
- * the two ways in pinned at the foot for a visitor.
+ * The phone's sheet: Solutions, Features and Pricing as big rows, one list open at a time, and the
+ * two ways in pinned at the foot for a visitor.
  */
 export async function MarketingSheet({
   current,
   foot,
   logo,
   section,
-}: {
-  current?: MarketingSlug;
-  foot?: ReactNode;
-  logo: ReactNode;
-  section?: MarketingSection;
-}) {
+}: MarketingPlace & { foot?: ReactNode; logo: ReactNode }) {
   const t = await getExtracted("marketing");
   const pageKey = current ?? section ?? "page";
 
@@ -122,18 +120,6 @@ export async function MarketingSheet({
           <SheetHead>{t("Features")}</SheetHead>
           <SheetFeatures current={current} />
         </details>
-
-        <div className="st-acc">
-          <Link className="st-acc-link" href="/courses">
-            {t("Courses")}
-          </Link>
-        </div>
-
-        <div className="st-acc">
-          <Link className="st-acc-link" href="/brands">
-            {t("Brands")}
-          </Link>
-        </div>
 
         <div className="st-acc">
           <Link className="st-acc-link" href="/pricing">

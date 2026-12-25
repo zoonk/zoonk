@@ -2,14 +2,15 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import {
   FEATURE_GROUPS,
   type FeatureSlug,
-  type MarketingSlug,
   SOLUTION_SLUGS,
   TOOL_SLUGS,
   getFeatureHref,
   getSolutionHref,
   isToolPage,
 } from "@/lib/public/marketing-pages";
+import { type MarketingPlace } from "@/lib/public/marketing-place";
 import { FEATURE_LOOKS, SOLUTION_LOOKS } from "@/lib/public/tones";
+import { getExtracted } from "next-intl/server";
 import {
   getFeatureGroupNames,
   getFeatureNames,
@@ -17,8 +18,6 @@ import {
   getToolGroupName,
   getToolNames,
 } from "./marketing-names";
-
-export type MarketingSection = "brands" | "courses" | "features" | "pricing" | "solutions";
 
 /** A page in the menus: its name, its line, and the color and picture its poster has. */
 export type MenuItem = {
@@ -33,7 +32,7 @@ export type MenuItem = {
 export type MenuGroup = { id: string; rows: MenuItem[]; title: string };
 
 /** The tools a visitor can use right away, by their tool names. */
-export async function getMenuTools(current?: MarketingSlug): Promise<MenuGroup> {
+export async function getMenuTools(current?: MarketingPlace["current"]): Promise<MenuGroup> {
   const [title, tools] = await Promise.all([getToolGroupName(), getToolNames()]);
 
   return {
@@ -50,7 +49,7 @@ export async function getMenuTools(current?: MarketingSlug): Promise<MenuGroup> 
 }
 
 /** The features' three groups, which the laptop panel, the phone sheet and the footer draw. */
-export async function getMenuGroups(current?: MarketingSlug): Promise<MenuGroup[]> {
+export async function getMenuGroups(current?: MarketingPlace["current"]): Promise<MenuGroup[]> {
   const [features, groups] = await Promise.all([getFeatureNames(), getFeatureGroupNames()]);
 
   return FEATURE_GROUPS.map((group) => ({
@@ -67,7 +66,7 @@ export async function getMenuGroups(current?: MarketingSlug): Promise<MenuGroup[
 }
 
 /** The six solutions, each with the example goal its page starts from. */
-export async function getMenuSolutions(current?: MarketingSlug): Promise<MenuItem[]> {
+export async function getMenuSolutions(current?: MarketingPlace["current"]): Promise<MenuItem[]> {
   const [names, goals] = await Promise.all([getSolutionNames(), getExampleGoals()]);
 
   return SOLUTION_SLUGS.map((slug) => ({
@@ -77,4 +76,22 @@ export async function getMenuSolutions(current?: MarketingSlug): Promise<MenuIte
     look: SOLUTION_LOOKS[slug],
     name: names[slug].name,
   }));
+}
+
+/** What the Solutions menu lists under its solutions: the catalog, the companies and the apps. */
+export async function getSolutionsMenuPages(current?: MarketingPlace["current"]) {
+  const t = await getExtracted("marketing");
+
+  return [
+    { current: current === "courses", href: "/courses", name: t("Courses") },
+    { current: current === "brands", href: "/brands", name: t("Brands") },
+    {
+      current: current === "download",
+      href: "/download",
+      name: t({
+        description: "In the site's menu: opens the page to download the iPhone and Android apps.",
+        message: "Download",
+      }),
+    },
+  ] as const;
 }
