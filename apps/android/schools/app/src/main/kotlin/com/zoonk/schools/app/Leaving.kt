@@ -15,7 +15,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
-import com.zoonk.android.R as ZoonkR
 
 /** On a line that carries nothing, whoever has the phone next would find the app still open. */
 private val MOST_WAIT = 3.seconds
@@ -36,6 +35,10 @@ internal class Leaving(
     /** Every device is told, and none is left until the school hears it. */
     var isLeaving by mutableStateOf(false)
         private set
+
+    /** The school didn't hear it, so every device is still in. */
+    var hasFailed by mutableStateOf(false)
+        private set
     private var isEverywhere by everywhere
 
     fun sendThenLeave(isEverywhere: Boolean = false) {
@@ -52,11 +55,12 @@ internal class Leaving(
         unsent = emptyList()
         if (!isEverywhere) return app.sessions.signOut(session)
         isLeaving = true
+        hasFailed = false
         scope.launch {
             try {
                 app.sessions.signOutEverywhere(session)
             } catch (_: ApiException) {
-                app.snackbars.show(ZoonkR.string.account_sign_out_failed)
+                hasFailed = true
             } finally {
                 isLeaving = false
             }
