@@ -10,9 +10,8 @@ import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
 import { getSkill } from "@/data/skills/get-skill";
 import { toWords } from "@/lib/format";
 import { languagePairName } from "@/lib/language-filter";
-import { isUuid } from "@zoonk/utils/uuid";
+import { readRecord } from "@/lib/read-record";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SkillActionsMenu } from "./skill-actions-menu";
 import { SkillGraph } from "./skill-graph";
@@ -43,15 +42,7 @@ export default function SkillDetailPage({ params, searchParams }: PageProps<"/sk
 async function SkillDetailContent({ params, searchParams }: PageProps<"/skills/[id]">) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const skill = await getSkill(id);
-
-  if (!skill) {
-    notFound();
-  }
+  const skill = await readRecord({ id, load: getSkill });
 
   const tab = readAdminTab({ tabs: SKILL_TABS, value: query.tab });
 

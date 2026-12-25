@@ -11,9 +11,8 @@ import { STAT_TILES_CLASS, StatTileSkeleton } from "@/components/stat-tile";
 import { getExam } from "@/data/exams/get-exam";
 import { countryName } from "@/lib/country-name";
 import { languageName } from "@/lib/language-filter";
-import { isUuid } from "@zoonk/utils/uuid";
+import { readRecord } from "@/lib/read-record";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ExamActions } from "./exam-actions";
 import { ExamBlueprint } from "./exam-blueprint";
@@ -52,15 +51,7 @@ export default function ExamDetailPage({ params, searchParams }: PageProps<"/exa
 async function ExamDetailContent({ params, searchParams }: PageProps<"/exams/[id]">) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const exam = await getExam(id);
-
-  if (!exam) {
-    notFound();
-  }
+  const exam = await readRecord({ id, load: getExam });
 
   const tab = readAdminTab({ tabs: EXAM_TABS, value: query.tab });
 

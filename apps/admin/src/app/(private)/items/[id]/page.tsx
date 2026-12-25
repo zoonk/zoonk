@@ -11,9 +11,8 @@ import { ReviewFlagNotice } from "@/components/review-flag-notice";
 import { getItem } from "@/data/items/get-item";
 import { ITEM_FORMAT_LABELS, getItemLabel } from "@/lib/item-label";
 import { languageName } from "@/lib/language-filter";
-import { isUuid } from "@zoonk/utils/uuid";
+import { readRecord } from "@/lib/read-record";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ItemAnswers } from "./item-answers";
 import { ItemExplanations } from "./item-explanations";
@@ -42,15 +41,7 @@ export default function ItemDetailPage({ params, searchParams }: PageProps<"/ite
 async function ItemDetailContent({ params, searchParams }: PageProps<"/items/[id]">) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const item = await getItem(id);
-
-  if (!item) {
-    notFound();
-  }
+  const item = await readRecord({ id, load: getItem });
 
   const tab = readAdminTab({ tabs: ITEM_TABS, value: query.tab });
 

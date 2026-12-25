@@ -11,10 +11,9 @@ import { type AdminMediaAsset, getMedia } from "@/data/media/get-media";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
+import { readRecord } from "@/lib/read-record";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { formatMediaUsage } from "../_utils/media-format";
 import { MediaPreview } from "../media-preview";
@@ -53,15 +52,7 @@ async function MediaDetailContent({ params, searchParams }: PageProps<"/media/[i
   const timeZone = await getAdminTimeZone();
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const asset = await getMedia(id);
-
-  if (!asset) {
-    notFound();
-  }
+  const asset = await readRecord({ id, load: getMedia });
 
   const tab = readAdminTab({ tabs: MEDIA_TABS, value: query.tab });
 

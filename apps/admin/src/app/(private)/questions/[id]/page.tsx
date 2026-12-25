@@ -14,11 +14,10 @@ import { getLessonQuestion } from "@/data/questions/get-lesson-question";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
+import { readRecord } from "@/lib/read-record";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DismissAiFailureButton } from "../../ai/dismiss-ai-failure-button";
 import { QuestionAskedIn, QuestionWrittenBy } from "./question-details";
@@ -64,15 +63,7 @@ async function QuestionDetailContent({ params, searchParams }: PageProps<"/quest
   const timeZone = await getAdminTimeZone();
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const question = await getLessonQuestion(id);
-
-  if (!question) {
-    notFound();
-  }
+  const question = await readRecord({ id, load: getLessonQuestion });
 
   const { user } = question.thread;
   const tab = readAdminTab({ tabs: QUESTION_TABS, value: query.tab });

@@ -15,9 +15,8 @@ import { formatMinutes } from "@/lib/format-duration";
 import { languagePairName } from "@/lib/language-filter";
 import { libraryLessonStatusLabels } from "@/lib/library-lesson-filters";
 import { readQueryParam } from "@/lib/query-param";
-import { isUuid } from "@zoonk/utils/uuid";
+import { readRecord } from "@/lib/read-record";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LessonLanguageResources } from "./lesson-language-resources";
 import { LessonScreens } from "./lesson-screens";
@@ -48,15 +47,7 @@ async function LessonContent({ params, searchParams }: PageProps<"/lessons/[id]"
   const timeZone = await getAdminTimeZone();
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const detail = await getLibraryLesson(id);
-
-  if (!detail) {
-    notFound();
-  }
+  const detail = await readRecord({ id, load: getLibraryLesson });
 
   const { lesson } = detail;
   const tab = readAdminTab({ tabs: LESSON_TABS, value: query.tab });
