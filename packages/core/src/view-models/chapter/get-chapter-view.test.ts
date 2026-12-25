@@ -190,6 +190,19 @@ describe(getChapterView, () => {
     ).toStrictEqual([...chapters.slice(1).map((chapter) => chapter.id), null]);
   });
 
+  it("finishes a chapter without its skipped lesson, and goes on past a skipped chapter", async () => {
+    const { chapters } = await signedInCourseGoal({
+      statuses: ["done", "skipped", "skipped", "skipped"],
+    });
+
+    const result = await getChapterView({ chapterId: chapters[0]?.id ?? "" });
+
+    expect(result).toMatchObject({
+      chapter: { chapter: { state: "done" }, nextChapterId: null },
+      status: "ready",
+    });
+  });
+
   it("marks next the lesson today's session opens next, then the plan's next one", async () => {
     const { chapters, goal, items, lessons, user } = await signedInCourseGoal();
     const chapterId = chapters[0]?.id ?? "";

@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient, sql } from "@zoonk/db";
+import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 
 export async function findLessonFinishes({
   lessonIds,
@@ -21,6 +22,7 @@ export async function findLessonFinishes({
     JOIN plans AS p ON p.goal_id = g.id
     WHERE p.id = ${planId}::uuid
       AND e.kind IN ('lesson', 'review')
+      AND e.lesson_kind IS DISTINCT FROM ${CAPSULE_LEDGER_KIND}
       AND e.ended_at IS NOT NULL
       AND e.content_ids->>'lessonId' = ANY(${sql.param(lessonIds)}::text[])
     GROUP BY 1`);

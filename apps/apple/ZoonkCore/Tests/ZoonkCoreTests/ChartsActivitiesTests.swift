@@ -411,6 +411,8 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertEqual(rows[0].value ?? .nan, 120, accuracy: 1e-10)
     XCTAssertTrue(rows.allSatisfy(\.passes))
     XCTAssertFalse(PatternFormula.test("A1*B1", formula: formula).allSatisfy(\.passes))
+    XCTAssertEqual(PatternFormula.test("=LOG(A1)", formula: formula)[0].value, 2)
+    XCTAssertEqual(PatternFormula.test("=log(A1,10)", formula: formula)[0].value, 2)
 
     for source in ["A1(1+B1)", "A1×(1+B1)", "A1·B1", "A1⋅B1", "A1÷B1", "A1−B1", "π", "A1²", "A1B1"]
     {

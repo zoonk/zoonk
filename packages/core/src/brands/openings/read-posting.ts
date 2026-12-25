@@ -106,23 +106,24 @@ async function savePosting(input: Posting): Promise<"closed" | "saved" | "unchan
       return "saved";
     }
 
-    const sourceHash = hash(posting.text);
-    const isSame = opening.sourceHash === sourceHash;
+    const { place, text, title } = posting;
+    const sourceHash = hash(text);
+    const isSameText = opening.sourceHash === sourceHash;
+
+    const isShown =
+      opening.editedAt !== null || (opening.place === place && opening.title === title);
 
     foundRow(
       await tx
         .update(tables.brandOpenings)
-        .set({ sourceHash, sourceId: source.id, ...(!isSame && { asks: [] }) })
+        .set({ sourceHash, sourceId: source.id, ...(!isSameText && { asks: [] }) })
         .where(eq(tables.brandOpenings.id, opening.id))
         .returning({ id: tables.brandOpenings.id }),
     );
 
-    await writeUneditedOpening(tx, {
-      data: { place: posting.place, status: "open", title: posting.title },
-      id: opening.id,
-    });
+    await writeUneditedOpening(tx, { data: { place, status: "open", title }, id: opening.id });
 
-    return isSame && opening.status === "open" ? "unchanged" : "saved";
+    return isSameText && isShown && opening.status === "open" ? "unchanged" : "saved";
   });
 }
 

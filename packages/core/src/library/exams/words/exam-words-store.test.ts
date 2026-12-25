@@ -265,6 +265,12 @@ describe(addExamWords, () => {
 
     const plan = await planFixture({ goalId: goal.id });
 
+    const waiting = { examBlueprintId, goalId: goal.id, later: false, paper };
+
+    await db
+      .insert(tables.followUps)
+      .values({ input: waiting, key: goal.id, kind: "prepareMockSupply", userId });
+
     const [applied, thread] = await Promise.all([
       db
         .insert(tables.planChanges)
@@ -299,6 +305,13 @@ describe(addExamWords, () => {
         papers: [JSON.stringify(["area", null, "Algebra"])],
         shape: { area: "Algebra" },
       },
+    });
+
+    await expect(
+      db.query.followUps.findFirst({ where: { key: goal.id, kind: "prepareMockSupply" } }),
+    ).resolves.toMatchObject({
+      input: { ...waiting, paper: JSON.stringify(["area", null, "Algebra"]) },
+      revision: 1,
     });
 
     await expect(

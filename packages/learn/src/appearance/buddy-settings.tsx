@@ -24,7 +24,12 @@ import { SIDE_DETAIL_PANE_CLASS } from "../_components/side-detail";
 import { SURFACE_CLASS } from "../_components/surface";
 import { BuddyGlassesPicker } from "../buddies/buddy-glasses-picker";
 import { BUDDY_GLASSES } from "../buddies/buddy-labels";
-import { type BuddyChoice, type BuddyLook, BuddyPicker } from "../buddies/buddy-picker";
+import {
+  type BuddyChoice,
+  type BuddyLook,
+  BuddyPicker,
+  useSavedBuddyName,
+} from "../buddies/buddy-picker";
 import { useBuddyName, useDefaultBuddyName } from "../buddies/use-buddy-name";
 
 export type AppearanceBuddy = { glasses: BuddyGlasses; kind: BuddyKind; name: string | null };
@@ -44,6 +49,7 @@ type BuddyLooks = { glasses?: BuddyGlasses[]; look: BuddyLook };
 
 function useBuddyDraft({ initial, picked }: SavedBuddy) {
   const defaultName = useDefaultBuddyName();
+  const savedName = useSavedBuddyName();
 
   const fromSaved = (saved: BuddyChoice) => ({
     ...saved,
@@ -52,8 +58,7 @@ function useBuddyDraft({ initial, picked }: SavedBuddy) {
 
   const [choice, setChoice] = useState(() => fromSaved(initial));
 
-  const trimmedName = choice.name.trim();
-  const name = initial.name || trimmedName !== defaultName(choice.kind) ? trimmedName : "";
+  const name = savedName(choice) ?? "";
 
   const changed =
     !picked ||

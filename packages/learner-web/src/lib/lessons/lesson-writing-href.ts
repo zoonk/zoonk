@@ -26,9 +26,13 @@ export function getLessonWritingHref({
   return answer.status === "ready" ? href : (`${href}?${WRITING_PARAM}=${answer.status}` as const);
 }
 
-export function readLessonWritingRequest(
-  query: Record<string, string | string[] | undefined>,
-): LessonRequest {
+export function readLessonWritingRequest({
+  isGuest,
+  query,
+}: {
+  isGuest: boolean;
+  query: Record<string, string | string[] | undefined>;
+}): LessonRequest {
   const generationId = query[LESSON_GENERATION_PARAM];
 
   if (typeof generationId === "string" && generationId.length > 0) {
@@ -36,7 +40,7 @@ export function readLessonWritingRequest(
   }
 
   const status = query[WRITING_PARAM];
-  const limit = readLessonLimitParam(query.limit);
+  const limit = readLessonLimitParam({ isGuest, value: query.limit });
 
   if (status === "refused" && limit) {
     return { limit, status };
