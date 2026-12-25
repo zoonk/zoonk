@@ -9,7 +9,7 @@ A Zoonk post sounds like a person showing a friend something cool: what it is, w
 
 Read [voice](references/voice.md) before drafting and [platforms](references/platforms.md) before choosing lengths, sizes and link placement. Follow [copywriting](../copywriting/SKILL.md) for copy craft and run its [AI tells](../copywriting/references/ai-tells.md) self-check on every draft; this skill only adds what is Zoonk's own.
 
-A post about a gain we measured in our own code (faster, smaller, lighter to run) speaks to other developers, not learners: write it as [performance posts](references/performance-posts.md) says.
+A post about a gain we measured in our own code (faster, smaller, lighter to run) speaks to other developers, not learners, and its numbers come from the measurements: write it as [performance posts](references/performance-posts.md) says.
 
 A profile's cover, bio and other fields follow [profiles](references/profiles.md) instead of the workflow below.
 
@@ -43,7 +43,7 @@ The media is drawn again from the Zoonk commit its README names, so a post the s
 
 - Engagement bait: "comment X and I'll send you", polls asking for a reaction, "you won't believe", countdowns, giveaways.
 - Criticism of other tools or apps, by name or by hint.
-- A personal fact, quote or feeling the owner hasn't said, or a number the app doesn't show.
+- A personal fact, quote or feeling the owner hasn't said, or a number neither the app nor a measurement shows.
 - An example goal most people won't recognize, such as a niche exam.
 - A whole phone screen, small text carried over from one, or a second idea in the same picture.
 - A real learner's data, name or goal; sample learners only.
