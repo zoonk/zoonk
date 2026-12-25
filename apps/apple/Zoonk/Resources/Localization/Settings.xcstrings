@@ -12,12 +12,6 @@
         }
       }
     },
-    "A monocle" : {
-      "comment" : "What the buddy wears: a monocle"
-    },
-    "Adult" : {
-      "comment" : "The buddy's last growth stage"
-    },
     "and %lld more changes" : {
       "localizations" : {
         "en" : {
@@ -43,17 +37,8 @@
     "App language" : {
       "comment" : "Row opening the language the app shows"
     },
-    "Aviator glasses" : {
-      "comment" : "What the buddy wears: aviators"
-    },
-    "Baby" : {
-      "comment" : "The buddy's first growth stage"
-    },
     "Beep" : {
       "comment" : "Name of the robot study buddy"
-    },
-    "Cat-eye glasses" : {
-      "comment" : "What the buddy wears: cat-eye"
     },
     "Change" : {
       "comment" : "Opens the buddy editor"
@@ -69,9 +54,6 @@
     "Delete" : {
       "comment" : "Deletes one of the learner's own sentences, such as a remembered fact"
     },
-    "Diamond glasses" : {
-      "comment" : "What the buddy wears: diamond glasses"
-    },
     "Download" : {
       "comment" : "Downloads a file of the learner's data"
     },
@@ -84,25 +66,10 @@
     "Explain with football examples" : {
       "comment" : "An example the learner could write about how they learn best."
     },
-    "Flip-up glasses" : {
-      "comment" : "What the buddy wears: flip-up glasses"
-    },
     "From a call" : {
       "comment" : "Where a remembered fact came from: a live practice call. Use the word the app uses for these calls, and keep it apart from “From a chat”, a typed chat with the tutor."
     },
     "From a chat" : {},
-    "Goggles" : {
-      "comment" : "What the buddy wears: goggles"
-    },
-    "Half-moon glasses" : {
-      "comment" : "What the buddy wears: half-moon reading glasses"
-    },
-    "Heart glasses" : {
-      "comment" : "What the buddy wears: heart glasses"
-    },
-    "Hexagon glasses" : {
-      "comment" : "What the buddy wears: hexagon glasses"
-    },
     "How you learn" : {
       "comment" : "The About you group with what helps the learner learn, how the app addresses them and the conditions lessons adapt to."
     },
@@ -128,25 +95,13 @@
       "comment" : "Switch that turns memory on or off"
     },
     "Removed from memory" : {},
-    "Retro glasses" : {
-      "comment" : "What the buddy wears: retro glasses"
-    },
-    "Round glasses" : {
-      "comment" : "What the buddy wears: round glasses"
-    },
     "Say it the way it’s true for you." : {
       "comment" : "\"It\" is the note Zoonk keeps about the learner, edited in this dialog."
     },
     "Share usage data" : {},
     "Shows us how you use Zoonk, so we can improve it" : {},
-    "Shutter glasses" : {
-      "comment" : "What the buddy wears: shutter shades"
-    },
     "Sounds" : {
       "comment" : "Switch for the lessons' sounds"
-    },
-    "Star glasses" : {
-      "comment" : "What the buddy wears: star glasses"
     },
     "That didn’t save. Try again." : {},
     "Try again" : {
@@ -161,9 +116,6 @@
       "comment" : "Row with the country the learner lives in, which they tell us"
     },
     "You told us" : {},
-    "Young" : {
-      "comment" : "The buddy's second growth stage"
-    },
     "Your buddy" : {
       "comment" : "Preferences: over the buddy's name"
     },

@@ -61,7 +61,6 @@ extension Certificate {
     return fitting
   }
 
-  /// The suggested text, then the link, as one message.
   var shareMessage: String {
     "\(facts.suggestedText) \(url.absoluteString)"
   }
@@ -145,7 +144,6 @@ enum CertificatePrinting {
   }
 }
 
-/// The view the print popover points at.
 @MainActor
 final class PrintAnchor {
   weak var view: UIView?

@@ -271,9 +271,6 @@
     "pass my linear algebra exam" : {
       "comment" : "The goal box's example after “I want to” on the Math courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “passar na prova de álgebra linear”."
     },
-    "Please return to the catalog and choose another course." : {
-      "comment" : "Guidance when a course request returns no content."
-    },
     "Please try again in a moment." : {
       "comment" : "Recovery guidance when catalog content is temporarily unavailable."
     },

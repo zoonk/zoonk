@@ -670,7 +670,6 @@ private struct BuddyContent: View {
   }
 }
 
-/// Reads the list only for a learner who has one.
 private struct LoadsList: ViewModifier {
   let list: Resource<BuddyConversations>?
 

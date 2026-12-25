@@ -188,12 +188,10 @@ func courseCardFacts(_ course: CourseSummary) -> [FactSegments.Fact] {
   let audience: GoalAudience.Audience? =
     course.audience == "practitioner" ? .practitioner : course.audienceTwin ? .general : nil
 
-  return audience.map { [audienceFact($0)] } ?? []
-}
-
-/// Two public courses can share a title: this tells whom each is written for, in the catalog and on
-/// its page.
-func audienceFact(_ audience: GoalAudience.Audience) -> FactSegments.Fact {
-  FactSegments.Fact(
-    text: AudienceWords.name(audience), face: .sans, symbol: AudienceWords.symbol(audience))
+  return audience.map {
+    [
+      FactSegments.Fact(
+        text: AudienceWords.name($0), face: .sans, symbol: AudienceWords.symbol($0))
+    ]
+  } ?? []
 }

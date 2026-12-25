@@ -15,7 +15,7 @@ struct CatalogLessonView: View {
 
     Group {
       switch resource.state {
-      case .idle, .loading:
+      case .idle, .loading, .empty:
         PageLoading()
       case .loaded(let value):
         CatalogLessonList(
@@ -24,10 +24,6 @@ struct CatalogLessonView: View {
         )
         .onAppear {
           UsageAnalytics.track(.publicPageViewed(contentID: lesson.id, page: .lesson))
-        }
-      case .empty:
-        CatalogFailureRecoveryView(context: .lesson, failure: .notFound) {
-          await resource.refresh()
         }
       case .failed(let failure):
         CatalogFailureRecoveryView(context: .lesson, failure: failure) {

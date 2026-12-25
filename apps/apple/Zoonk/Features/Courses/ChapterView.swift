@@ -11,7 +11,7 @@ struct ChapterView: View {
 
     Group {
       switch catalog.chapter(chapter.key).state {
-      case .idle, .loading:
+      case .idle, .loading, .empty:
         PageLoading()
           .accessibilityLabel(
             Text(
@@ -22,9 +22,6 @@ struct ChapterView: View {
           .onAppear {
             UsageAnalytics.track(.publicPageViewed(contentID: chapter.id, page: .chapter))
           }
-      case .empty:
-        ChapterLandingList(
-          chapter: chapter, course: course.value, detail: ChapterDetail(chapter: nil, lessons: []))
       case .failed(let failure):
         CatalogFailureRecoveryView(context: .chapter, failure: failure) {
           await catalog.chapter(chapter.key).refresh()

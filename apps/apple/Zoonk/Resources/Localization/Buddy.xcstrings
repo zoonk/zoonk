@@ -41,9 +41,6 @@
     "%lld wins" : {
       "comment" : "A medal of the Fights won trophy not reached yet, with the wins it needs."
     },
-    "Adult" : {
-      "comment" : "The buddy's grown stage"
-    },
     "Ask %@ a question" : {
       "comment" : "Opens the buddy's conversation; the argument is its name"
     },
@@ -55,9 +52,6 @@
     },
     "Aviator" : {
       "comment" : "A pair of the buddy's glasses"
-    },
-    "Baby" : {
-      "comment" : "The buddy's first stage"
     },
     "Beat 5 stages" : {
       "comment" : "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
@@ -245,9 +239,6 @@
     },
     "Why am I studying this?" : {
       "comment" : "A question to the buddy, sent with one tap"
-    },
-    "Young" : {
-      "comment" : "The buddy's second stage"
     },
     "Your buddy" : {
       "comment" : "Title of the Buddy tab\nTitle of the buddy editor"
