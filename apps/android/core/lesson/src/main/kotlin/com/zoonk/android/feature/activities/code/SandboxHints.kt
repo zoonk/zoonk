@@ -131,8 +131,8 @@ internal class HintsModel(
     var hint by mutableStateOf<ActivityHint?>(null)
         private set
 
-    var focus by mutableStateOf<HintFocus?>(null)
-        private set
+    /** The place the shown hint is about: it's marked only while its hint is there to say why. */
+    val focus get() = hint?.focus?.shown()
 
     var solution by mutableStateOf(false)
         private set
@@ -164,7 +164,6 @@ internal class HintsModel(
         failures = if (ladder.failed) 1 else 0
         hint = ladder.hint
         previous = ladder.previous
-        focus = ladder.hint?.focus?.shown()
         solution = ladder.solution
         asked = solution || written > 0 || failures > 0
     }
@@ -195,7 +194,6 @@ internal class HintsModel(
                         tracker.track(AnalyticsEvent.ActivityHintShown(lessonId, template.id, number))
                         hint = result.value
                         previous = result.value.text
-                        focus = result.value.focus?.shown()
                     }
 
                     is MutationResult.Failed -> {
@@ -218,29 +216,12 @@ internal class HintsModel(
 
     /**
      * Main's `change`: the work changed, so a hint on its way is dropped when it lands, a failure's note goes and, unless only a
-     * new run started on the same work ([edited] false), the shown hint goes too. The mark goes when its own place changed
-     * ([target], at [index] when given) or on a start over ([reset]).
+     * new run started on the same work ([edited] false), the shown hint goes too, with its mark.
      */
-    fun change(
-        target: HintTarget?,
-        index: Int? = null,
-        reset: Boolean = false,
-        edited: Boolean = true,
-    ) {
+    fun change(edited: Boolean = true) {
         stale = true
         problem = null
         if (edited) hint = null
-        val mark = focus ?: return
-        if (reset || (mark.target == target && (index == null || mark.index == index))) focus = null
-    }
-
-    /** Main's `editInput`: typing in the input moves the mark only when the line it's on changed. */
-    fun editInput(
-        input: List<String>,
-        text: String,
-    ) {
-        val index = focus?.takeIf { it.target == HintTarget.Input }?.index?.minus(1) ?: 0
-        change(if (text.split("\n").getOrNull(index) == input.getOrNull(index)) null else HintTarget.Input)
     }
 
     /** Main's `finish`: a run that ended without a match, for the stuck offer. */
@@ -278,7 +259,6 @@ internal class HintsModel(
         job?.cancel()
         hint = null
         previous = null
-        focus = null
         solution = false
         problem = null
         loading = false
