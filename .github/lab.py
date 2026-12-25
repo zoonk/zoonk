@@ -2,10 +2,14 @@
 p = "apps/apple/ZoonkTests/UnknownValueTests.swift"
 s = open(p).read()
 old = '''        let json = try made(site, change)
-        if let result = results[json] { return result }
-        let result = described(try await read(json).got)
-        results[json] = result
-        return result
+        if let result = results[json] { return try result.get() }
+        let result: Result<String, any Error>
+
+        do {
+          result = .success(described(try await read(json).got))
+        } catch {
+          result = .failure(error)
+        }
 '''
 new = '''        var t = clock.now
         let object = contract.answer(answer.schema, site: site, change: change)
@@ -15,27 +19,29 @@ new = '''        var t = clock.now
           withJSONObject: object, options: [.fragmentsAllowed, .sortedKeys])
         spent[1] += t.duration(to: clock.now)
         counts[0] += 1
-        if let result = results[json] { return result }
-        t = clock.now
-        let got: Any
-        do { got = try await read(json).got } catch {
+        if let result = results[json] { return try result.get() }
+        let result: Result<String, any Error>
+
+        do {
+          t = clock.now
+          let got = try await read(json).got
+          spent[2] += t.duration(to: clock.now)
+          counts[1] += 1
+          t = clock.now
+          let text = described(got)
+          spent[4] += t.duration(to: clock.now)
+          bytes += json.count
+          described_ += text.utf8.count
+          result = .success(text)
+        } catch {
           spent[3] += t.duration(to: clock.now)
           counts[2] += 1
-          throw error
+          result = .failure(error)
         }
-        spent[2] += t.duration(to: clock.now)
-        counts[1] += 1
-        t = clock.now
-        let result = described(got)
-        spent[4] += t.duration(to: clock.now)
-        bytes += json.count
-        described_ += result.utf8.count
-        results[json] = result
-        return result
 '''
 assert s.count(old) == 1
 s = s.replace(old, new)
-old = "      var results: [Data: String] = [:]\n"
+old = "      var results: [Data: Result<String, any Error>] = [:]\n"
 assert s.count(old) == 1
 s = s.replace(old, old + '''      let clock = ContinuousClock()
       var spent = [Duration](repeating: .zero, count: 6)

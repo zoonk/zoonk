@@ -45,7 +45,7 @@ jobs:
         env:
           XCODEBUILD_ARGUMENTS: ""
         run: |
-          for i in 1 2; do
+          for i in 1 2 3; do
             make -C apps/apple run-mac-tests ONLY_TESTING=ZoonkTests/UnknownValueTests 2>&1 | tail -4 | cut -c1-200
             echo "== round $i: operation, made, read, failed, bytes, described bytes, then seconds: answer, json, read, failed reads, described"
             cat /tmp/sweep-times.txt; echo
