@@ -112,7 +112,7 @@ async function payAfterFailing(world: TeamsWorld): Promise<Sent> {
   return {};
 }
 
-/** Paid with a contract that has AI inside its price, with another agreed for after it. */
+/** Paid with a contract that has AI inside its price, with another agreed for after it, which was paid early. */
 async function payByContract({ organizationId }: TeamsWorld): Promise<Sent> {
   const { subscriptionId } = foundRow(
     await db.query.organizationContracts.findFirst({ where: { organizationId } }),
@@ -123,12 +123,23 @@ async function payByContract({ organizationId }: TeamsWorld): Promise<Sent> {
     .set(PRICE)
     .where(matching.organizationContracts({ organizationId }));
 
-  await contractFixture({
+  const next = await contractFixture({
     ...PRICE,
     organizationId,
+    priceUnit: "everyone",
     replacesIds: subscriptionId ? [subscriptionId] : [],
     startsOn: addDays(new Date(), DAYS.toContract),
   });
+
+  await db
+    .insert(tables.contractPayments)
+    .values({
+      amount: PRICE.price,
+      contractId: next.id,
+      dueOn: addDays(new Date(), DAYS.month),
+      kind: "agreed",
+      paidOn: new Date(),
+    });
 
   return {};
 }

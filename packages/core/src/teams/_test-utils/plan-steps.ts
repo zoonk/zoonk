@@ -1,0 +1,119 @@
+import { safeAsync } from "@zoonk/utils/error";
+import { expect } from "vitest";
+import { after } from "./model-calendar";
+import { listExpected, mayEndOn } from "./model-money";
+import { type PlanCase, type Way } from "./plan-cases";
+import { type ModelContract, type PlanModel } from "./plan-model";
+import { type PlanWorld } from "./plan-world";
+
+/** Half a month more than it's paid by, so its last payment is for less than the others. */
+const DAYS_LONG = { 1: 45, 3: 105, 6: 196 };
+
+const FIXED_CENTS = 100_000;
+const PERSON_CENTS = 400;
+export const LIMIT_CENTS = 200;
+export const FEW_CENTS = 30;
+export const MICROS_PER_CENT = 10_000;
+
+export type Turn = {
+  hasFailed: boolean;
+  /** When Stripe's months turn and our job runs. */
+  hour: number;
+  isChanged: boolean;
+  isJobLate: boolean;
+  /** Stripe answers nothing. */
+  isSilent: boolean;
+  it: PlanCase;
+  model: PlanModel;
+  world: PlanWorld;
+};
+
+export async function spend({ model, world }: Turn, cents: number): Promise<void> {
+  if (model.isOpen() && model.getAiUsed() < LIMIT_CENTS) {
+    await world.spendOnAi(cents * MICROS_PER_CENT);
+    model.spend(cents);
+  }
+}
+
+export function toContract(
+  way: Way,
+  { from, name }: { from: string; name: string },
+): ModelContract {
+  const { every, unit } = way === "trial" ? { every: 1 as const, unit: "everyone" as const } : way;
+
+  const price = unit === "everyone" ? FIXED_CENTS : PERSON_CENTS;
+
+  return {
+    aiInside: unit === "everyone" ? FEW_CENTS : null,
+    aiUsed: new Map(),
+    closed: new Set(),
+    end: after(from, DAYS_LONG[every ?? 1]),
+    endedOn: null,
+    every,
+    from,
+    isTakenBack: false,
+    name,
+    price: way === "trial" ? null : price,
+    received: new Map(),
+    unit,
+  };
+}
+
+export async function agree({ model, world }: Turn, contract: ModelContract): Promise<void> {
+  const { aiInside, end, every, from, name, price, unit } = contract;
+  const isRefused = from < model.getFirstStart();
+
+  await expect(
+    world.agree(name, { aiInside, every, from, price, to: end, unit }),
+  ).resolves.toMatchObject({ status: isRefused ? "invalid" : "given" });
+
+  if (!isRefused) {
+    model.agree(contract);
+  }
+}
+
+/** What's paid early shows, whether its plan starts or not. */
+export async function payFirst({ model, world }: Turn, name: string): Promise<void> {
+  const first = listExpected(model).rows.find((row) => row.contract === name && row.mayBePaid);
+
+  if (first) {
+    await expect(world.receive(name, first.dueOn, model.today)).resolves.toMatchObject({
+      status: "done",
+    });
+
+    model.contracts
+      .find((contract) => contract.name === name)
+      ?.received.set(`${first.kind} ${first.dueOn}`, model.today);
+  }
+}
+
+export async function payByCard({ model, world }: Turn): Promise<void> {
+  const { error } = await safeAsync(world.payByCard);
+  model.payByCard(!error);
+}
+
+export async function cancelCard({ model, world }: Turn): Promise<void> {
+  const { error } = await safeAsync(world.cancelCard);
+
+  if (model.card && !error) {
+    model.card.isCanceled = true;
+  }
+}
+
+export async function endPlan(
+  { model, world }: Turn,
+  { contract, lastDay }: { contract: ModelContract; lastDay: string },
+): Promise<void> {
+  const isUpcoming = contract.from > model.today;
+  const isAllowed = isUpcoming || mayEndOn(model, contract, lastDay);
+
+  await expect(world.endContract(contract.name, lastDay)).resolves.toMatchObject({
+    status: isAllowed ? "done" : "invalid",
+  });
+
+  if (isUpcoming) {
+    contract.isTakenBack = true;
+  } else if (isAllowed) {
+    contract.endedOn = lastDay;
+  }
+}

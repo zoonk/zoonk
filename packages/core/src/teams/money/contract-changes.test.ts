@@ -7,6 +7,7 @@ import {
   give,
   receive,
   refuseToEnd,
+  refuseToGive,
   refuseToReceive,
   spend,
 } from "../_test-utils/walk-plan";
@@ -201,17 +202,17 @@ const WAYS: Way[] = [
     until: "2027-05-01",
   },
   {
-    name: "paid early, then loses all its days to one from a day that passed",
-    open: [["2027-01-01", "2027-01-20"]],
-    // "b" is for nothing, and what came for "a" stays, once.
-    payments: [["a", "2027-01-31", 10_000]],
+    name: "starts no other plan on a day it had, or on one that passed",
+    open: [["2027-01-10", "2027-02-09"]],
+    payments: [["a", "2027-02-09", 1000]],
     steps: [
-      ["2027-01-04", give("a", { from: "2027-01-04", to: "2027-01-31", ...FLAT })],
-      ["2027-01-05", receive("a", "2027-01-31")],
-      ["2027-01-10", give("b", { from: "2027-01-01", price: null, to: "2027-12-31" })],
-      ["2027-01-20", end("b", "2027-01-20")],
+      ["2027-01-10", refuseToGive({ from: "2027-01-09", to: "2027-12-31" })],
+      ["2027-01-10", give("a", { from: "2027-01-10", price: 500, to: "2027-12-31" })],
+      ["2027-01-20", refuseToGive({ from: "2027-01-01", to: "2027-01-09" })],
+      ["2027-01-20", refuseToGive({ from: "2027-01-20", to: "2027-12-31" })],
+      ["2027-02-09", end("a", "2027-02-09")],
     ],
-    until: "2027-03-01",
+    until: "2027-04-01",
   },
   {
     name: "can't be paid for a quarter before its last month is counted",
@@ -404,20 +405,6 @@ const WAYS: Way[] = [
       ["2027-02-28", end("b", "2027-02-28")],
     ],
     until: "2027-04-01",
-  },
-  {
-    name: "begins on a day that passed months ago",
-    open: [["2027-01-01", "2027-03-31"]],
-    payments: [
-      ["a", "2027-01-31", 800],
-      ["a", "2027-02-28", 800],
-      ["a", "2027-03-31", 800],
-    ],
-    steps: [
-      ["2027-03-05", give("a", YEAR)],
-      ["2027-03-31", end("a", "2027-03-31")],
-    ],
-    until: "2027-05-01",
   },
   {
     name: "has one person, who's free",

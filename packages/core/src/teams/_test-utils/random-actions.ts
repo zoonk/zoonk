@@ -1,7 +1,8 @@
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { expect } from "vitest";
+import { PAY_EVERY_MONTHS } from "../../contracts/contract-terms";
 import { after } from "./model-calendar";
-import { findClosedDay, listExpected, mayEndOn } from "./model-money";
+import { listExpected, mayEndOn } from "./model-money";
 import { type ModelContract, type PlanModel } from "./plan-model";
 import { CARD_CENTS, CONTRACT_CENTS, type PlanWorld } from "./plan-world";
 import { type Random } from "./random-numbers";
@@ -9,9 +10,10 @@ import { type Random } from "./random-numbers";
 const MICROS_PER_CENT = 10_000;
 const CENTS_IN_HUNDRED = 10_000;
 const AI_INSIDE_CENTS = 100;
+const PAY_EVERY = [...PAY_EVERY_MONTHS, null] as const;
 const DAYS_AHEAD = { from: 1, to: 60 };
 const DAYS_LONG = { from: 4, to: 150 };
-const DAYS_TO_START = { from: -12, to: 45 };
+const DAYS_TO_START = { from: -2, to: 45 };
 const CENTS_OF_AI = { from: 1, to: 90 };
 const HUNDREDS_AGREED = { from: 1, to: 9 };
 
@@ -36,7 +38,7 @@ const agree: Action = async ({ model, random, world }) => {
     closed: new Set(),
     end: after(from, random.between(DAYS_LONG)),
     endedOn: null,
-    every: random.pick([1, 3, null] as const),
+    every: random.pick(PAY_EVERY),
     from,
     isTakenBack: false,
     name: `c${model.contracts.length}`,
@@ -50,11 +52,10 @@ const agree: Action = async ({ model, random, world }) => {
 
   const { aiInside, end, every, name, price } = contract;
   const words = `agree ${name} ${from}..${end} ${price} ${unit} every ${every} inside ${aiInside}`;
-  const paidUntil = findClosedDay(model);
   const agreed = { aiInside, every, from, price, to: end, unit };
   const { status } = await world.agree(name, agreed);
 
-  if (paidUntil && from <= paidUntil) {
+  if (from < model.getFirstStart()) {
     expect({ status, words }).toStrictEqual({ status: "invalid", words });
 
     return `${words}: refused`;
@@ -92,25 +93,14 @@ const endContract: Action = async ({ model, random, world }) => {
   return `${words}: ${status}`;
 };
 
+/** Also while a contract runs, on a page that was open since before it. */
 const payByCard: Action = async ({ model, world }) => {
-  if (model.getPlan() !== "none") {
+  if (model.card) {
     return null;
   }
 
   await world.payByCard();
-
-  model.card = {
-    aiUsed: new Map(),
-    closed: new Set(),
-    end: null,
-    failedOn: null,
-    failsNext: false,
-    from: model.today,
-    isCanceled: false,
-    paused: [],
-  };
-
-  model.cards.push(model.card);
+  model.payByCard();
   return "pay by card";
 };
 
@@ -202,7 +192,7 @@ const receive: Action = async ({ model, random, world }) => {
 };
 
 const spend: Action = async ({ model, random, rate, world }) => {
-  if (model.getPlan() === "none" || (!model.getRunning() && model.isPaused())) {
+  if (!model.isOpen()) {
     return null;
   }
 

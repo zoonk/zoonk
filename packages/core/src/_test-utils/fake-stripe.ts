@@ -91,12 +91,50 @@ function makeRows() {
   };
 }
 
-/** Stripe's side of company billing: what it accepted stays, and a repeated key gets the same answer. */
-export function createFakeStripe() {
-  const rows = makeRows();
+type Call = (first: never, ...others: never[]) => unknown;
 
+/** Which customer a call is about: it says so, or names something of theirs. */
+function findCustomer(rows: ReturnType<typeof makeRows>, asked: unknown): string | null {
+  const customer = toRecord(asked);
+
+  if ("customer" in customer && typeof customer.customer === "string") {
+    return customer.customer;
+  }
+
+  const own = [...rows.subscriptions, ...rows.invoices].find(({ id }) => id === asked);
+  return typeof own?.customer === "string" ? own.customer : null;
+}
+
+function makeFailures(rows: ReturnType<typeof makeRows>) {
+  /** How many more calls about a customer nobody answers. */
+  const failures = new Map<string, number>();
+
+  function failing<Calls extends Record<string, Call>>(calls: Calls): Calls {
+    return new Proxy(calls, {
+      get: (target, name: string) => {
+        const call = target[name];
+
+        return (first: never, ...others: never[]) => {
+          const customer = findCustomer(rows, first) ?? "";
+          const left = failures.get(customer) ?? 0;
+
+          if (left > 0) {
+            failures.set(customer, left - 1);
+            return Promise.reject(new Error("Stripe is down"));
+          }
+
+          return call?.(first, ...others);
+        };
+      },
+    });
+  }
+
+  const fail = (customer: string, times: number) => failures.set(customer, times);
+  return { fail, failing };
+}
+
+function makeInsert() {
   const answers = new Map<string, Row>();
-  const periodEnds = new Map<string, number>();
 
   function insert(list: Row[], row: Record<string, unknown>, options?: Options): Row {
     const known = options?.idempotencyKey && answers.get(options.idempotencyKey);
@@ -114,6 +152,16 @@ export function createFakeStripe() {
 
     return saved;
   }
+
+  return { forgetKeys: () => answers.clear(), insert };
+}
+
+/** Stripe's side of company billing: what it accepted stays, and a repeated key gets the same answer. */
+export function createFakeStripe() {
+  const rows = makeRows();
+
+  const periodEnds = new Map<string, number>();
+  const { forgetKeys, insert } = makeInsert();
 
   const client = {
     billingPortal,
@@ -183,6 +231,8 @@ export function createFakeStripe() {
     },
   };
 
+  const { fail, failing } = makeFailures(rows);
+
   function addInvoice(customer: string, billingReason: string) {
     return insert(rows.invoices, {
       billing_reason: billingReason,
@@ -229,14 +279,21 @@ export function createFakeStripe() {
         items: { data: [{ current_period_end: start + MONTH, current_period_start: start }] },
         latest_invoice: addInvoice(customer, "subscription_create").id,
         metadata: { kind: "company", organizationId },
+        start_date: start,
         status: "active",
       });
 
       periodEnds.set(subscription.id, start + MONTH);
       return subscription;
     },
-    client,
-    forgetKeys: () => answers.clear(),
+    client: {
+      ...client,
+      invoices: failing(client.invoices),
+      subscriptions: failing(client.subscriptions),
+    },
+    /** The next calls about a customer go unanswered, or none does. */
+    fail,
+    forgetKeys,
     renew,
     rows,
     set: (list: keyof typeof rows, id: string, data: Record<string, unknown>) =>

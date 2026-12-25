@@ -38,6 +38,12 @@ export const refuseToEnd =
   async ({ endContract }: PlanWorld) =>
     expect(endContract(name, lastDay)).resolves.toStrictEqual({ status: "invalid" });
 
+/** Neither the day nor anything else about it is kept. */
+export const refuseToGive =
+  (terms: Parameters<PlanWorld["agree"]>[1]) =>
+  async ({ agree }: PlanWorld) =>
+    expect(agree("refused", terms)).resolves.toMatchObject({ status: "invalid" });
+
 export const receive = (name: string, dueOn: string) => async (world: PlanWorld) =>
   expect(world.receive(name, dueOn)).resolves.toStrictEqual({ status: "done" });
 
@@ -150,7 +156,7 @@ export async function checkWay(
 
 /** Once everything is over: the page, the ledger and what was asked for are one, and so are the days on them. */
 async function checkBills(world: PlanWorld, days: readonly string[]) {
-  const [asked, ledger, { bills }] = await Promise.all([
+  const [asked, ledger, { bills, received }] = await Promise.all([
     world.readAsked(),
     world.readLedger(),
     world.readBill(),
@@ -162,30 +168,20 @@ async function checkBills(world: PlanWorld, days: readonly string[]) {
     contracts: sum(asked.payments.filter(({ kind }) => kind === "used").map(({ cents }) => cents)),
   });
 
-  expect(sum(bills.map(({ totalCents }) => totalCents))).toBe(
-    sum([...asked.card, ...asked.payments.map(({ cents }) => cents)]),
-  );
+  // What came for a contract that was taken back is on no bill, and still shown.
+  expect(
+    sum([...bills.map(({ totalCents }) => totalCents), ...received.map(({ cents }) => cents)]),
+  ).toBe(sum([...asked.card, ...asked.payments.map(({ cents }) => cents)]));
 
-  // What came for a contract that never started is on a bill of its own, which is for no day.
-  const months = bills.filter(({ id }) => !asked.payments.some((payment) => payment.id === id));
+  const billed = bills.flatMap(({ closedDays, firstDay, lastDay }) => {
+    const own = listDays([[toIsoDay(firstDay), toIsoDay(lastDay)]]);
 
-  // A contract from a day that passed can have all the days of the plan before, whose AI still has a bill.
-  const hasNoDay = ({ firstDay, id, lastDay, people }: (typeof months)[number]) =>
-    people.cents === 0 &&
-    firstDay.getTime() === lastDay.getTime() &&
-    months.some((one) => one.id !== id && one.firstDay <= firstDay && one.lastDay >= lastDay);
+    const [from, to] = [closedDays?.firstDay, closedDays?.lastDay].map(
+      (day) => day && toIsoDay(day),
+    );
 
-  const billed = months
-    .filter((month) => !hasNoDay(month))
-    .flatMap(({ closedDays, firstDay, lastDay }) => {
-      const own = listDays([[toIsoDay(firstDay), toIsoDay(lastDay)]]);
-
-      const [from, to] = [closedDays?.firstDay, closedDays?.lastDay].map(
-        (day) => day && toIsoDay(day),
-      );
-
-      return own.filter((day) => !from || !to || day < from || day > to);
-    });
+    return own.filter((day) => !from || !to || day < from || day > to);
+  });
 
   expect(billed.toSorted()).toStrictEqual(days);
 

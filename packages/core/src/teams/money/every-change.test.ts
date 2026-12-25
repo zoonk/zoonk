@@ -1,0 +1,43 @@
+import { afterEach, beforeEach, describe, it, vi } from "vitest";
+import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { listPlanCases, listSomePlanCases, namePlanCase } from "../_test-utils/plan-cases";
+import { expectPlanCase } from "../_test-utils/walk-every-plan";
+
+const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
+
+vi.mock("@zoonk/auth/stripe/client", () => ({
+  stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
+}));
+
+vi.mock("../../staff/_utils/staff-session", () => ({ getStaffSessionUser: vi.fn() }));
+
+vi.mock("../../staff/staff-write-approval", () => ({
+  approveStaffWrite: vi.fn(async () => ({ status: "ready", userId: STAFF })),
+}));
+
+const STAFF = "01a2a55d-0000-7000-8000-000000000001";
+const CASE_MS = 60_000;
+
+/** `PLANS=2/8` walks the second of eight parts of all of them. */
+const [part, parts] = (process.env.PLANS ?? "").split("/").map(Number);
+
+const cases = parts
+  ? listPlanCases().filter((_, index) => index % parts === (part ?? 0) % parts)
+  : listSomePlanCases();
+
+describe("everything a plan, the next one, a change, a day, Stripe and our job can be together", () => {
+  beforeEach(() => {
+    vi.mocked(getStaffSessionUser).mockResolvedValue({ status: "ready", userId: STAFF } as Awaited<
+      ReturnType<typeof getStaffSessionUser>
+    >);
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  // oxlint-disable-next-line vitest/expect-expect -- `expectPlanCase` expects.
+  it.each(cases.map((one) => [namePlanCase(one), one] as const))(
+    "%s",
+    (_, one) => expectPlanCase(one, stripe),
+    CASE_MS,
+  );
+});

@@ -476,6 +476,30 @@ describe("a company's invoices", () => {
     });
   });
 
+  it("gives back a plan paid during a contract, when we hear of it after that contract ended", async () => {
+    const { organization } = await brandSiteFixture();
+    const organizationId = organization.id;
+    const customer = `cus_${organizationId}`;
+    const paidAt = new Date(Date.now() - 3 * MS_PER_DAY);
+
+    await db
+      .update(tables.organizations)
+      .set({ stripeCustomerId: customer })
+      .where(eq(tables.organizations.id, organizationId));
+
+    await contractFixture({
+      endedOn: new Date(Date.now() - MS_PER_DAY),
+      organizationId,
+      product: "brands",
+    });
+
+    const { id } = fake.addSubscription({ customer, organizationId, startsAt: paidAt });
+    await handleCompanyEvent(companyEvent("subscription", id));
+
+    expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
+    expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
+  });
+
   it("keeps a cancellation when an older look at Stripe is saved after it", async () => {
     const { subscriptionId } = await subscribedCompany();
     const { retrieve } = fake.client.subscriptions;

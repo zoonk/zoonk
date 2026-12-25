@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, it, vi } from "vitest";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { type PlanWorld } from "../_test-utils/plan-world";
-import { type Way, card, checkWay, end, give } from "../_test-utils/walk-plan";
+import { type Way, card, checkWay, end, give, refuseToGive, spend } from "../_test-utils/walk-plan";
 
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
@@ -65,12 +65,13 @@ const WAYS: Way[] = [
   },
   {
     card: [333],
-    name: "moves from a card to a contract that starts today",
+    name: "moves from a card to a contract the next day",
     open: [["2027-01-01", "2027-02-10"]],
     payments: [["a", "2027-02-10", 800]],
     steps: [
       ["2027-01-01", card],
-      ["2027-01-11", give("a", { from: "2027-01-11", to: "2027-12-31" })],
+      ["2027-01-10", refuseToGive({ from: "2027-01-10", to: "2027-12-31" })],
+      ["2027-01-10", give("a", { from: "2027-01-11", to: "2027-12-31" })],
       ["2027-02-10", end("a", "2027-02-10")],
     ],
     until: "2027-04-01",
@@ -89,16 +90,33 @@ const WAYS: Way[] = [
     until: "2027-04-01",
   },
   {
-    card: [1000, 233],
-    name: "moves to a contract from a day that passed, which its card hadn't billed yet",
-    open: [["2027-01-01", "2027-03-06"]],
-    payments: [["a", "2027-03-06", 800]],
+    // $3 for nine days, and AI used on each side of the change is on the bill of its own day.
+    card: [300, 20],
+    name: "has the AI of each day on the bill of the plan it had that day",
+    open: [["2027-01-01", "2027-02-09"]],
+    payments: [["a", "2027-02-09", 800]],
     steps: [
       ["2027-01-01", card],
-      ["2027-02-15", give("a", { from: "2027-02-07", to: "2027-12-31" })],
-      ["2027-03-06", end("a", "2027-03-06")],
+      ["2027-01-05", spend(200_000)],
+      ["2027-01-09", refuseToGive({ from: "2027-01-05", to: "2027-12-31" })],
+      ["2027-01-09", give("a", { aiInside: 100, from: "2027-01-10", to: "2027-12-31" })],
+      ["2027-01-15", spend(1_000_000)],
+      ["2027-02-09", end("a", "2027-02-09")],
     ],
-    until: "2027-05-01",
+    until: "2027-04-01",
+  },
+  {
+    card: [333],
+    name: "never comes back when Stripe didn't hear that a contract ended it, and that contract ended too",
+    open: [["2027-01-01", "2027-01-11"]],
+    payments: [["a", "2027-01-11", 26]],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-10", give("a", { from: "2027-01-11", to: "2027-12-31" })],
+      ["2027-01-10", ({ failStripe }) => failStripe(1)],
+      ["2027-01-11", end("a", "2027-01-11")],
+    ],
+    until: "2027-03-05",
   },
   {
     card: [1000],
@@ -162,7 +180,7 @@ const WAYS: Way[] = [
     payments: [["a", "2027-02-10", 800]],
     steps: [
       ["2027-01-01", card],
-      ["2027-01-11", give("a", { from: "2027-01-11", to: "2027-12-31" })],
+      ["2027-01-10", give("a", { from: "2027-01-11", to: "2027-12-31" })],
       ["2027-02-10", end("a", "2027-02-10")],
       ["2027-02-11", card],
       ["2027-02-20", ({ cancelCard }) => cancelCard()],

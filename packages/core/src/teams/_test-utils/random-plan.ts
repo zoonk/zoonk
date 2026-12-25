@@ -1,10 +1,8 @@
-import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { expect } from "vitest";
-import { getTeamsCustomer } from "../staff/get-teams-customer";
-import { total } from "./model-calendar";
-import { type Row, describePlan, listBills, listCardLines, listExpected } from "./model-money";
+import { checkNow } from "./check-plan";
+import { expectAllAsked } from "./expect-all-asked";
 import { CARD_MONTH, PlanModel } from "./plan-model";
-import { type PlanWorld, makePlanWorld } from "./plan-world";
+import { makePlanWorld } from "./plan-world";
 import { ACTIONS, type Turn, cancelCard } from "./random-actions";
 import { makeRandom } from "./random-numbers";
 
@@ -15,109 +13,15 @@ const JUST_AFTER_MIDNIGHT = 0.02;
 const MORNING = 10;
 const PEOPLE = ["Ada", "Jo"];
 
-/** One wait in five our job is down, unless there's a card, whose week starts when we hear that it failed. */
+/** One wait in five our job is down. Stripe's own news still comes. */
 const IS_DOWN = [true, false, false, false, false] as const;
-
-const keyOf = (row: { contract: string; dueOn: string; kind?: string }) =>
-  `${row.contract} ${row.dueOn} ${row.kind ?? ""}`;
-
-const sorted = <Named extends { contract: string; dueOn: string; kind?: string }>(
-  rows: readonly Named[],
-) => rows.toSorted((a, b) => keyOf(a).localeCompare(keyOf(b)));
-
-/** What our team sees of each contract, and what it can press. */
-async function readAdmin(world: PlanWorld) {
-  const customer = await getTeamsCustomer(world.organizationId);
-  const contracts = customer.status === "ready" ? customer.contracts : [];
-
-  return {
-    rows: contracts.flatMap(({ id, payments }): Row[] =>
-      payments.map(({ amount, dueOn, kind, mayBePaid, paidOn }) => ({
-        cents: amount,
-        contract: world.nameOf(id),
-        dueOn: toIsoDay(dueOn),
-        kind,
-        mayBePaid,
-        paidOn: paidOn && toIsoDay(paidOn),
-      })),
-    ),
-    soFar: contracts.flatMap(({ id, soFar }) =>
-      soFar.map(({ cents, dueOn }) => ({
-        cents,
-        contract: world.nameOf(id),
-        dueOn: toIsoDay(dueOn),
-      })),
-    ),
-  };
-}
-
-type Page = Awaited<ReturnType<PlanWorld["readBill"]>>;
-
-function readPlan({ plan }: Page) {
-  if (plan.kind === "none") {
-    return { kind: "none" };
-  }
-
-  const next = plan.next && {
-    price: plan.next.priceCents,
-    startsOn: toIsoDay(plan.next.startsOn),
-    unit: plan.next.unit,
-  };
-
-  if (plan.kind === "card") {
-    return { kind: "card", next };
-  }
-
-  const { endsOn, priceCents, unit } = plan;
-  return { kind: "contract", next, price: priceCents, unit, until: endsOn && toIsoDay(endsOn) };
-}
-
-const listRows = (bills: readonly { cents: number; from: string; to: string }[]) =>
-  bills.map(({ cents, from, to }) => `${from} – ${to}: ${cents}`).toSorted();
-
-/** Everything somebody could read or press at this moment, against what the model works out by itself. */
-async function checkNow({ model, world }: Turn): Promise<void> {
-  const page = await world.readBill();
-  const expected = listExpected(model);
-  const admin = await readAdmin(world);
-
-  expect({
-    plan: readPlan(page),
-    rows: sorted(admin.rows),
-    soFar: sorted(admin.soFar),
-  }).toStrictEqual({
-    plan: describePlan(model),
-    rows: sorted(expected.rows),
-    soFar: sorted(expected.soFar),
-  });
-
-  // Nobody knows yet for how long a card that's failing closes it.
-  if (!model.card?.failedOn) {
-    const shown = [...page.bills, ...(page.month ? [page.month] : [])];
-
-    expect(
-      listRows(
-        shown.map(({ firstDay, lastDay, totalCents }) => ({
-          cents: totalCents,
-          from: toIsoDay(firstDay),
-          to: toIsoDay(lastDay),
-        })),
-      ),
-    ).toStrictEqual(listRows(listBills(model)));
-  }
-}
 
 async function checkNight(turn: Turn): Promise<void> {
   const { model, world } = turn;
   await checkNow(turn);
   const isOpen = await world.isOpenOn(model.today);
-  const { plan } = await world.readBill();
-  const isPaused = !model.getRunning() && model.isPaused();
 
-  expect({ isOpen, isPaused: plan.kind === "card" && plan.isPaused }).toStrictEqual({
-    isOpen: model.getPlan() !== "none" && !isPaused,
-    isPaused,
-  });
+  expect(isOpen).toBe(model.isOpen());
 }
 
 /** Our hourly job runs whenever something changes and the day after, unless it's down. */
@@ -138,8 +42,14 @@ async function passDays(turn: Turn, days: number, isDown: boolean): Promise<void
       await checkNow(turn);
     }
 
-    if ((isWatched || changed) && (!isDown || isLast)) {
+    if (isWatched || changed) {
       world.at(model.today, MORNING);
+      model.isCardHourPast = true;
+      // oxlint-disable-next-line no-await-in-loop -- The same.
+      await world.hearNews();
+    }
+
+    if ((isWatched || changed) && (!isDown || isLast)) {
       // oxlint-disable-next-line no-await-in-loop -- The same.
       await world.passHour();
       model.runJob();
@@ -174,18 +84,7 @@ async function finish(turn: Turn): Promise<void> {
   await cancelCard(turn);
   await passDays(turn, 2 * CARD_MONTH + 1, false);
   await checkNow(turn);
-
-  const { card } = await world.readAsked();
-  const lines = listCardLines(model);
-
-  expect(card.toSorted((a, b) => a - b)).toStrictEqual(lines.toSorted((a, b) => a - b));
-
-  // What it was asked for, the bills it can read, and nothing left to count.
-  expect(listExpected(model).soFar).toStrictEqual([]);
-
-  expect(total(listBills(model).map(({ cents }) => cents))).toBe(
-    total([...lines, ...listExpected(model).rows.map(({ cents }) => cents)]),
-  );
+  await expectAllAsked(turn);
 }
 
 /**
@@ -220,7 +119,7 @@ export async function expectRandomWalk(
         done.push(`${model.today}: ${words}`);
         // oxlint-disable-next-line no-await-in-loop -- The same.
         await checkNight(turn);
-        const isDown = !model.card && random.pick(IS_DOWN);
+        const isDown = random.pick(IS_DOWN);
         // oxlint-disable-next-line no-await-in-loop -- The same.
         await passDays(turn, random.pick([1, random.between(DAYS_TO_WAIT)]), isDown);
       }

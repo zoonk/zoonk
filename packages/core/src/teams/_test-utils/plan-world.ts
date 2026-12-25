@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type ContractPayment, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { safeAsync } from "@zoonk/utils/error";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { vi } from "vitest";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
@@ -20,7 +21,7 @@ import {
 import { runTeamsCapability } from "../access/run-teams-capability";
 import { hasLivePlan } from "../has-live-plan";
 import { holdForCompany } from "../money/hold-for-company";
-import { seeBill } from "../money/see-bill";
+import { seeAi, seeBill } from "../money/see-bill";
 import { cancelTeamsPlan, endTeamsCard, resumeTeamsPlan } from "../money/teams-checkout";
 import { endTeamsPlan, giveTeamsPlan } from "../staff/give-teams-plan";
 import { setMoney } from "./paying-team";
@@ -35,10 +36,12 @@ export const CONTRACT_CENTS = 400;
 
 const CURRENCIES: Partial<Record<string, string>> = { BR: "brl", DE: "eur" };
 
+export type PayEvery = (typeof PAY_EVERY_MONTHS)[number] | null;
+
 type Agreed = {
   /** In cents each month, before more is owed. Null when all of it is on their bill. */
   aiInside?: number | null;
-  every?: (typeof PAY_EVERY_MONTHS)[number] | null;
+  every?: PayEvery;
   from: string;
   price?: number | null;
   to: string;
@@ -125,6 +128,29 @@ async function leave(
     .where(eq(tables.teamsPeople.name, name));
 }
 
+async function join(
+  database: Awaited<ReturnType<typeof makeCompany>>["db"],
+  { day, name, userId }: { day: string; name: string; userId?: string },
+): Promise<void> {
+  const known = await database.query.teamsPeople.findFirst({ where: { name } });
+
+  const { id: personId } =
+    known ??
+    foundRow(
+      await database
+        .insert(tables.teamsPeople)
+        .values({ approvedAt: new Date(), name, role: userId ? "owns" : "learns", userId })
+        .returning(),
+    );
+
+  await database
+    .update(tables.teamsPeople)
+    .set({ leftOn: null })
+    .where(eq(tables.teamsPeople.id, personId));
+
+  await database.insert(tables.teamsStays).values({ fromDay: toDay(day), personId });
+}
+
 /**
  * One company, its card and its contracts, moved through days that a test names. Everything is ours but Stripe and
  * the staff's passkey, which the test file mocks. Each of its days starts at ten in the morning where it is.
@@ -155,29 +181,9 @@ export async function makePlanWorld({
     .set({ stripeCustomerId: customer })
     .where(eq(tables.organizations.id, organizationId));
 
-  async function join(name: string, day: string, userId?: string) {
-    const known = await database.query.teamsPeople.findFirst({ where: { name } });
-
-    const { id: personId } =
-      known ??
-      foundRow(
-        await database
-          .insert(tables.teamsPeople)
-          .values({ approvedAt: new Date(), name, role: userId ? "owns" : "learns", userId })
-          .returning(),
-      );
-
-    await database
-      .update(tables.teamsPeople)
-      .set({ leftOn: null })
-      .where(eq(tables.teamsPeople.id, personId));
-
-    await database.insert(tables.teamsStays).values({ fromDay: toDay(day), personId });
-  }
-
   for (const [index, name] of people.entries()) {
     // oxlint-disable-next-line no-await-in-loop -- The first is the owner, who has to be the oldest.
-    await join(name, since, index === 0 ? owner.id : undefined);
+    await join(database, { day: since, name, userId: index === 0 ? owner.id : undefined });
   }
 
   const listCards = () => fake.rows.subscriptions.map(({ id }) => id);
@@ -210,8 +216,10 @@ export async function makePlanWorld({
 
   /** Stripe's clock, then what our hourly job does, twice at once as a repeated event would. */
   async function passHour() {
-    await turnClock();
-    await Promise.all([reconcileCompanyBill(organizationId), reconcileCompanyBill(organizationId)]);
+    // Our job reports a company that failed, and asks again the next hour.
+    await safeAsync(turnClock);
+
+    await Promise.all([1, 2].map(() => safeAsync(() => reconcileCompanyBill(organizationId))));
   }
 
   async function agree(name: string, agreed: Agreed) {
@@ -256,6 +264,7 @@ export async function makePlanWorld({
     agree,
     at,
     cancelCard: () => cancelTeamsPlan(organizationId),
+    customer,
     db: database,
     declineCard: async () => {
       card.isDeclined = true;
@@ -268,13 +277,17 @@ export async function makePlanWorld({
         organizationId,
         why: "Agreed",
       }),
+    failStripe: async (times: number) => {
+      fake.fail(customer, times);
+    },
     fake,
+    hearNews: () => safeAsync(turnClock),
     isOpenOn: async (day: string) => {
       at(day, NIGHT);
-      await turnClock();
+      await safeAsync(turnClock);
       return hasLivePlan(organizationId);
     },
-    join,
+    join: (name: string, day: string) => join(database, { day, name }),
     keepCard: () => resumeTeamsPlan(organizationId),
     leave: (name: string, day: string) => leave(database, { day, name }),
     nameOf: (contractId: string) =>
@@ -283,6 +296,13 @@ export async function makePlanWorld({
     passHour,
     payByCard,
     payFailedCard,
+    readAi: async () => {
+      const answer = await signedInAs(owner.id, () =>
+        runTeamsCapability({ capability: seeAi, company: address, sent: {} }),
+      );
+
+      return seeAi.output.parse(answer.status === "ready" ? answer.data : null);
+    },
     readAsked: () => readAsked({ fake, given, organizationId }),
     readBill,
     readLedger: () => readLedger(organizationId),
@@ -300,6 +320,7 @@ export async function makePlanWorld({
 
       return recordContractPayment({ paidOn, paymentId: payment?.id ?? randomUUID() });
     },
+    runJob: () => safeAsync(() => reconcileCompanyBill(organizationId)),
     spendOnAi: (micros: number) => chargeAi(organizationId, micros),
     /** It stops trying the card, and ends the plan. */
     stopTrying: async () => {

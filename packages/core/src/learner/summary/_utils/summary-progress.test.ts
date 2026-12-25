@@ -33,6 +33,7 @@ function appleSubscription({
     providerTransactionId: null,
     referenceId: "learner",
     seats: null,
+    startedAt: null,
     status: "active",
     stripeCustomerId: null,
     stripeScheduleId: null,

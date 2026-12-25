@@ -1,6 +1,7 @@
 import {
   type ModelMonth,
   after,
+  before,
   findMonth,
   getMonth,
   listDays,
@@ -19,11 +20,11 @@ export type Row = {
   paidOn: string | null;
 };
 
-type SoFar = { cents: number; contract: string; dueOn: string };
+type SoFar = { cents: number; contract: string; dueOn: string; readyOn: string };
 type Bill = { cents: number; from: string; to: string };
 
 const CARD_PRICE = 500;
-const DAYS_OF_LONGEST = 100;
+const DAYS_OF_LONGEST = 200;
 const least = (one: string, other: string | null) => (other && other < one ? other : one);
 
 /** Two of them on a day are two, and one alone is free. */
@@ -141,7 +142,7 @@ export function listExpected(model: PlanModel): { rows: Row[]; soFar: SoFar[] } 
       const isFinal = dueOn < today && months.every(({ index }) => closed.has(index));
 
       if (!isFinal && (cents > 0 || dueOn >= today)) {
-        soFar.push({ cents, contract: name, dueOn });
+        soFar.push({ cents, contract: name, dueOn, readyOn: after(dueOn, 1) });
       } else if (isFinal && cents > 0) {
         const paid = paidOn("used", dueOn);
         rows.push({ cents, contract: name, dueOn, kind: "used", mayBePaid: !paid, paidOn: paid });
@@ -169,7 +170,7 @@ function hasCardDay(model: PlanModel, card: ModelCard, day: string): boolean {
 function listCardMonths(model: PlanModel, card: ModelCard) {
   const months: { ai: number; days: string[]; index: number; people: number }[] = [];
 
-  for (let index = 0; getCardMonth(card, index).from <= model.today; index += 1) {
+  for (let index = 0; getCardMonth(card, index).from <= (card.knownFrom ?? ""); index += 1) {
     const { from, to } = getCardMonth(card, index);
     const days = listDays(from, to).filter((day) => hasCardDay(model, card, day));
     const whole = listDays(from, to).length;
@@ -186,23 +187,6 @@ export function listCardLines(model: PlanModel): number[] {
     .flatMap((card) => listCardMonths(model, card))
     .flatMap(({ ai, people }) => [people, ai])
     .filter((cents) => cents > 0);
-}
-
-/** The last day on a closed bill. Nothing can start on it or before. */
-export function findClosedDay(model: PlanModel): string | null {
-  const byContract = model.contracts.flatMap((contract) =>
-    [...contract.closed].map((index) =>
-      least(getMonth(contract.from, index).to, model.findStop(contract)),
-    ),
-  );
-
-  const byCard = model.cards.flatMap((card) =>
-    listCardMonths(model, card)
-      .filter(({ index }) => card.closed.has(index))
-      .flatMap(({ days }) => days),
-  );
-
-  return [...byContract, ...byCard].toSorted().at(-1) ?? null;
 }
 
 /** Each month as its owner reads it, with the installments due in it. */
@@ -224,9 +208,7 @@ export function listBills(model: PlanModel): Bill[] {
     const agreed = rows.filter((row) => row.contract === name && row.kind === "agreed");
 
     if (isTakenBack) {
-      return agreed.flatMap(({ cents, paidOn }) =>
-        paidOn ? [{ cents, from: paidOn, to: paidOn }] : [],
-      );
+      return [];
     }
 
     const bills: Bill[] = [];
@@ -247,6 +229,30 @@ export function listBills(model: PlanModel): Bill[] {
   return [...byCard, ...byContract];
 }
 
+/** What came and is on no bill of a month that's over, with the first day of a plan that's still to start. */
+export function listReceived(model: PlanModel) {
+  const { rows } = listExpected(model);
+
+  return model.contracts.flatMap((contract) => {
+    const { from, isTakenBack, name } = contract;
+    const stop = model.findStop(contract);
+    const isOver = (day: string) => day < model.today;
+
+    return rows
+      .filter(({ contract: own, kind, paidOn }) => own === name && kind === "agreed" && paidOn)
+      .filter(({ dueOn }) => {
+        const onLast = stop !== null && stop <= dueOn;
+        const month = dueOn >= from ? findMonth(from, onLast ? stop : dueOn) : null;
+        return isTakenBack || !month || !isOver(least(month.to, stop));
+      })
+      .map(({ cents, paidOn }) => ({
+        cents,
+        paidOn,
+        startsOn: !isTakenBack && from > model.today ? from : null,
+      }));
+  });
+}
+
 /** What the owner reads: the price today, the last day of it, and what it becomes. */
 export function describePlan(model: PlanModel) {
   const running = model.getRunning();
@@ -254,7 +260,7 @@ export function describePlan(model: PlanModel) {
   const becomes = next && { price: next.price, startsOn: next.from, unit: next.unit };
 
   if (!running) {
-    return model.card ? { kind: "card", next: becomes } : { kind: "none" };
+    return { kind: model.getPlan(), next: becomes };
   }
 
   const { end, price, unit } = running;
@@ -262,15 +268,27 @@ export function describePlan(model: PlanModel) {
   return { kind: "contract", next: becomes, price, unit, until };
 }
 
-/** The last days our team can choose for the one that runs. */
-export function mayEndOn(model: PlanModel, contract: ModelContract, day: string): boolean {
+/** The last days our team can choose for the one that runs: before it stops anyway, or any once it went on. */
+export function listLastDays(
+  model: PlanModel,
+  contract: ModelContract,
+): { from: string; to: string | null } | null {
   const { end, endedOn } = contract;
+  const { today } = model;
   const next = model.getNext();
 
-  return (
-    day >= model.today &&
-    (!endedOn || day < endedOn) &&
-    (!next || after(day, 1) <= next.from) &&
-    (end < model.today || day <= end)
-  );
+  const [to = null] = [
+    endedOn && before(endedOn),
+    next && before(next.from),
+    end >= today ? end : null,
+  ]
+    .filter((day) => day !== null)
+    .toSorted();
+
+  return to && to < today ? null : { from: today, to };
+}
+
+export function mayEndOn(model: PlanModel, contract: ModelContract, day: string): boolean {
+  const days = listLastDays(model, contract);
+  return days !== null && day >= days.from && (!days.to || day <= days.to);
 }

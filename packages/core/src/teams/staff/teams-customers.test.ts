@@ -7,7 +7,6 @@ import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { logAiCall } from "../../ai-calls/ai-call-log";
-import { closePeriod } from "../../brands/billing/_utils/close-period";
 import {
   handleCompanyEvent,
   listBilledCompanies,
@@ -253,7 +252,7 @@ describe("a company our team looks after", () => {
     expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
   });
 
-  it("starts no contract on a day another plan was already billed for", async () => {
+  it("starts no contract on a day another plan had", async () => {
     const company = await makeCompany();
     const { organizationId } = company;
     const { id } = await startPaying(company);
@@ -264,14 +263,11 @@ describe("a company our team looks after", () => {
       .set({ endedAt, status: "canceled" })
       .where(eq(tables.subscriptions.id, id));
 
-    const period = foundRow(await db.query.brandPeriods.findFirst({ where: { organizationId } }));
-    await db.transaction((tx) => closePeriod(tx, period));
-
     const startOn = (startsOn: string) =>
       giveTeamsPlan({ organizationId, sent: contract({ startsOn }) });
 
     await expect(startOn(today)).resolves.toMatchObject({
-      message: expect.stringContaining(today),
+      message: expect.stringContaining(addIsoDays({ day: today, days: 1 })),
       status: "invalid",
     });
 
@@ -346,14 +342,11 @@ describe("a company our team looks after", () => {
 
     const read = async () => {
       const customer = await getTeamsCustomer(organizationId);
-      const { contracts, currentId } = customer.status === "ready" ? customer : { contracts: [] };
+      const { contracts } = customer.status === "ready" ? customer : { contracts: [] };
       const list = await listTeamsCustomers({ limit: 10_000, offset: 0, view: "all" });
 
       return {
-        contracts: contracts.map(({ id, stage, startsOn }) => [
-          startsOn && toIsoDay(startsOn),
-          id === currentId ? "current" : stage,
-        ]),
+        contracts: contracts.map(({ stage, startsOn }) => [startsOn && toIsoDay(startsOn), stage]),
         late: "customers" in list && list.customers.find(({ id }) => id === organizationId)?.needs,
         soFar: contracts
           .flatMap(({ soFar }) => soFar.map(({ cents }) => cents))
@@ -367,7 +360,7 @@ describe("a company our team looks after", () => {
 
     const contracts = [
       ["2027-03-01", "upcoming"],
-      ["2027-02-01", "current"],
+      ["2027-02-01", "active"],
       ["2027-01-01", "ended"],
     ];
 
@@ -387,7 +380,7 @@ describe("a company our team looks after", () => {
     await expect(read()).resolves.toStrictEqual({
       contracts: [
         ["2027-03-01", "takenBack"],
-        ["2027-02-01", "current"],
+        ["2027-02-01", "active"],
         ["2027-01-01", "ended"],
       ],
       late: [],
@@ -395,7 +388,7 @@ describe("a company our team looks after", () => {
     });
   });
 
-  it("counts what each AI call cost us in one month, when two share the day they meet", async () => {
+  it("counts what each AI call cost us in one month, when a plan takes another's place", async () => {
     const world = await makePlanWorld();
     stripe.client = world.fake.client;
     const { organizationId } = world;
@@ -423,9 +416,10 @@ describe("a company our team looks after", () => {
     }
 
     await world.payByCard();
-    world.at("2027-01-11");
+    world.at("2027-01-10");
     await callAi(0.02);
     await world.agree("a", { from: "2027-01-11", to: "2027-12-31" });
+    world.at("2027-01-11", 0.02);
     await callAi(0.03);
 
     const customer = await getTeamsCustomer(organizationId);
