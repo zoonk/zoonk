@@ -10,7 +10,6 @@ import com.zoonk.android.feature.audio.FakeSpokenTakeApi
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.practice.Graded
 import com.zoonk.android.feature.questions.Answer
-import com.zoonk.android.ui.components.MomentScore
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +31,7 @@ import org.junit.Test
 import java.util.UUID
 
 /**
- * A replayed spoken take the learner said they said right is neither right nor wrong in the run and its score; its id stays among
+ * A replayed spoken take the learner said they said right is neither right nor wrong in the run; its id stays among
  * the run's answers for the server to resolve, and the end waits for the dispute. One that counted keeps its miss.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -99,7 +98,6 @@ class MistakeDisputeTest {
             advanceUntilIdle()
             val state = viewModel.state.value!!
             assertEquals(Graded(isCorrect = false, blank = true), state.run.answers[0])
-            assertEquals(MomentScore(0, 0), state.score)
             assertTrue(viewModel.closed.value)
             assertTrue(api.finishes.isEmpty())
         }
@@ -138,7 +136,6 @@ class MistakeDisputeTest {
             assertEquals(setOf(0), state.disputed)
             viewModel.next(state.read.questions)
             advanceUntilIdle()
-            assertEquals(MomentScore(1, 1), viewModel.state.value!!.score)
             assertEquals(listOf(TAKE, SECOND_ANSWER).map(UUID::fromString), api.finishes.single().answerIds)
         }
 

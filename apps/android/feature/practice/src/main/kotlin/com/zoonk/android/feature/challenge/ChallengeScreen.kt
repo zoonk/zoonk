@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,7 +27,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -63,6 +61,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.StepTitle
@@ -82,7 +81,6 @@ import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.Challenge
 import kotlinx.coroutines.launch
@@ -380,31 +378,6 @@ private fun CallIntro(challenge: Challenge) {
     }
 }
 
-/** A topic group: its name and details, with its numbers at the end. */
-@Composable
-private fun DetailRow(
-    title: String,
-    meta: String?,
-    details: List<String> = emptyList(),
-) {
-    ListRow(
-        headline = { Text(title) },
-        supporting = details.takeIf { it.isNotEmpty() }?.let { lines -> { lines.forEach { Text(it) } } },
-        meta = meta?.let { { Text(it) } },
-    )
-}
-
-/** Rows reach past the column's margin so their words line up with the heading above them. */
-@Composable
-private fun DetailRows(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.bleed(LIST_ITEM_INSET), content = content)
-}
-
-@Composable
-private fun DetailDivider() {
-    HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
-}
-
 /** A subject's topics on one row, or a topic without a subject on its own. */
 @Composable
 private fun Topics(challenge: Challenge) {
@@ -415,17 +388,13 @@ private fun Topics(challenge: Challenge) {
                 val names = topics.map { it.name }.distinct()
                 if (subject == null) names.map { null to listOf(it) } else listOf(subject to names)
             }
-    Column {
-        DetailRows {
-            rows.forEachIndexed { index, (subject, names) ->
-                if (index > 0) DetailDivider()
-                if (subject == null) {
-                    DetailRow(names.first(), meta = null)
-                } else {
-                    // The topics listed under a subject already say how many; a lone topic row has no count to match.
-                    DetailRow(subject, meta = null, details = listOf(names.joinToString(", ")))
-                }
-            }
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        rows.forEachIndexed { index, (subject, names) ->
+            if (index > 0) ListDivider()
+            ListRow(
+                headline = { Text(subject ?: names.first()) },
+                supporting = subject?.let { { Text(names.joinToString(", ")) } },
+            )
         }
     }
 }

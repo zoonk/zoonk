@@ -79,8 +79,6 @@ const REASONS: Record<string, string> = {
   "feature/plan PlanViewModel.save(write)": "Private: the view model's own write.",
   "feature/plan PlanViewModel.saveGoal(write)": "Private: the view model's own write.",
   "feature/plan PlanViewModel.update(transform)": "Private: the view model's own state change.",
-  "feature/player LessonWritingViewModel.launchWork(block)":
-    "Private: the view model's own work on its scope.",
   "feature/practice CheckpointViewModel.update(change)":
     "Private: the view model's own state change.",
   "feature/practice MistakePracticeViewModel.updateRun(change)":

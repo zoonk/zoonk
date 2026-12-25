@@ -740,68 +740,46 @@ private fun SentenceActions(
     tapRecord: () -> Unit,
 ) {
     val grade = step.grade
-    when {
-        grade != null -> {
-            TaskActions { width ->
-                if (!grade.isCorrect) {
-                    OutlinedButton(
-                        onClick = round::tryAgain,
-                        enabled = !round.pending,
-                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                    ) {
-                        Icon(painterResource(R.drawable.ic_replay), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
-                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Text(stringResource(R.string.pronunciation_try_again), textAlign = TextAlign.Center)
-                    }
-                }
-                Button(
-                    busy = round.pending,
-                    onClick = model::next,
-                    modifier = if (round.pending && round.finishFailures > 0) width.focusOnShow() else width,
+    val last = round.index + 1 >= round.sentences.size
+    if (grade != null || model.microphoneOff || status == VoiceRecorder.Status.Unavailable) {
+        TaskActions { width ->
+            if (grade?.isCorrect == false) {
+                OutlinedButton(
+                    onClick = round::tryAgain,
+                    enabled = !round.pending,
+                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                 ) {
-                    Text(
-                        stringResource(
-                            when {
-                                round.index + 1 < round.sentences.size -> R.string.pronunciation_continue
-                                round.countsNothing -> R.string.pronunciation_done
-                                else -> R.string.pronunciation_see_how
-                            },
-                        ),
-                    )
+                    Icon(painterResource(R.drawable.ic_replay), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.pronunciation_try_again), textAlign = TextAlign.Center)
                 }
             }
-        }
-
-        model.microphoneOff || status == VoiceRecorder.Status.Unavailable -> {
-            TaskActions { width ->
-                Button(
-                    busy = round.pending,
-                    onClick = model::next,
-                    modifier = if (round.pending && round.finishFailures > 0) width.focusOnShow() else width,
-                ) {
-                    Text(
-                        stringResource(
-                            if (round.index + 1 >= round.sentences.size && round.countsNothing) {
-                                R.string.pronunciation_done
-                            } else {
-                                R.string.pronunciation_skip
-                            },
-                        ),
-                    )
-                }
-            }
-        }
-
-        else -> {
-            TaskActions { width ->
-                RecordButton(
-                    status = status,
-                    onStart = tapRecord,
-                    onStop = model.recorder::stop,
-                    modifier = width,
-                    busy = round.pending,
+            Button(
+                busy = round.pending,
+                onClick = model::next,
+                modifier = if (round.pending && round.finishFailures > 0) width.focusOnShow() else width,
+            ) {
+                Text(
+                    stringResource(
+                        when {
+                            last && round.countsNothing -> R.string.pronunciation_done
+                            grade == null -> R.string.pronunciation_skip
+                            !last -> R.string.pronunciation_continue
+                            else -> R.string.pronunciation_see_how
+                        },
+                    ),
                 )
             }
+        }
+    } else {
+        TaskActions { width ->
+            RecordButton(
+                status = status,
+                onStart = tapRecord,
+                onStop = model.recorder::stop,
+                modifier = width,
+                busy = round.pending,
+            )
         }
     }
 }

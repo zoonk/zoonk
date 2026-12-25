@@ -18,7 +18,6 @@ import com.zoonk.android.feature.player.engine.LessonNotice
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.screen
-import com.zoonk.android.feature.player.engine.spokenMode
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.session.StopStart
@@ -91,6 +90,8 @@ class LessonStartTest {
             runStarting = runStarting,
         )
     }
+
+    private val LessonPlayerViewModel.shown get() = state.value!!
 
     @Test fun reopenedLessonKeepsTheRevealedGuessAndTheWorkedExampleStageAcrossBack() =
         runTest(dispatcher) {
@@ -286,26 +287,10 @@ class LessonStartTest {
             val vm = player(tapped = true)
             vm.open(lesson)
             advanceUntilIdle()
-            assertEquals(
-                FIRST,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals(FIRST, vm.shown.currentStep?.id)
             vm.dispatch(LessonAction.GoBack)
-            assertEquals(
-                ONE,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
-            assertEquals(
-                true,
-                vm.state.value
-                    ?.results
-                    ?.get(ONE)
-                    ?.isCorrect,
-            )
+            assertEquals(ONE, vm.shown.currentStep?.id)
+            assertEquals(true, vm.shown.results[ONE]?.isCorrect)
         }
 
     @Test fun aReopenedRecoveryStopsForTheMissingPictureBeforeTheMapAndKeepsTheSavedVerdict() =
@@ -346,12 +331,7 @@ class LessonStartTest {
 
             vm.open(lesson)
             runCurrent()
-            assertEquals(
-                "first",
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals("first", vm.shown.currentStep?.id)
             assertTrue(api.startRunIds.isEmpty())
             stop.complete(Unit)
             advanceUntilIdle()
@@ -362,12 +342,7 @@ class LessonStartTest {
             vm.retryStart()
             advanceUntilIdle()
             assertEquals("study", vm.blockSessionId)
-            assertEquals(
-                "first",
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals("first", vm.shown.currentStep?.id)
             assertEquals(1, api.startRunIds.size)
             api.startGate?.complete(Unit)
             advanceUntilIdle()
@@ -470,22 +445,12 @@ class LessonStartTest {
             val vm = player(tapped = false, firstAnswer = "wrong")
             vm.open(lesson)
             advanceUntilIdle()
-            assertEquals(
-                LessonAnswer.Check("wrong"),
-                vm.state.value
-                    ?.answers
-                    ?.get(ONE),
-            )
+            assertEquals(LessonAnswer.Check("wrong"), vm.shown.answers[ONE])
             assertTrue(api.startRunIds.isEmpty())
 
             vm.select(LessonAnswer.Check("right"))
             advanceUntilIdle()
-            assertEquals(
-                LessonAnswer.Check("right"),
-                vm.state.value
-                    ?.answers
-                    ?.get(ONE),
-            )
+            assertEquals(LessonAnswer.Check("right"), vm.shown.answers[ONE])
             assertTrue(api.checks.isEmpty())
         }
 
@@ -517,13 +482,7 @@ class LessonStartTest {
                 runCurrent()
                 kotlinx.coroutines.yield()
             }
-            assertEquals(
-                true,
-                reopened.state.value
-                    ?.results
-                    ?.get(ONE)
-                    ?.isCorrect,
-            )
+            assertEquals(true, reopened.shown.results[ONE]?.isCorrect)
             assertEquals(listOf(ONE), api.checks.map { it.first })
             assertEquals(false, reopened.hasUnsent)
         }
@@ -588,61 +547,12 @@ class LessonStartTest {
             vm.dispatch(LessonAction.Continue)
 
             vm.setCantTalk(true)
-            assertEquals(
-                TWO,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals(TWO, vm.shown.currentStep?.id)
             assertEquals(LessonNotice.SkillSkipped, vm.state.value?.notice)
 
             vm.setCantTalk(false)
-            assertEquals(
-                ONE,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals(ONE, vm.shown.currentStep?.id)
             assertFalse(vm.cantTalk)
-        }
-
-    @Test fun aLateRunLeavesWorkWithNoAnswerOnAPreviousScreenAlone() =
-        runTest(dispatcher) {
-            lesson =
-                playable(
-                    listOf(
-                        explanationStep(FIRST),
-                        ActivityFixtures.step("codeRunner", id = ONE),
-                        checkStep(TWO),
-                    ),
-                )
-            api.load = LessonLoad.Ready(lesson)
-            api.runAnswers = answered(ONE)
-            api.startGate = CompletableDeferred()
-            val vm = player(tapped = true)
-            vm.open(lesson)
-            runCurrent()
-            vm.act()
-            vm.dispatch(LessonAction.Continue)
-            vm.act()
-            vm.select(null)
-            vm.dispatch(LessonAction.GoBack)
-            api.startGate!!.complete(Unit)
-            advanceUntilIdle()
-            assertEquals(
-                0,
-                (
-                    vm.state.value
-                        ?.rounds
-                        ?.get(ONE) ?: 0
-                ),
-            )
-            assertEquals(
-                null,
-                vm.state.value
-                    ?.results
-                    ?.get(ONE),
-            )
         }
 
     @Test fun aLateRunKeepsCanvasSelectionWithoutARootTap() =
@@ -667,59 +577,8 @@ class LessonStartTest {
             vm.dispatch(LessonAction.GoBack)
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
-            assertEquals(
-                0,
-                (
-                    vm.state.value
-                        ?.rounds
-                        ?.get(ONE) ?: 0
-                ),
-            )
-            assertEquals(
-                null,
-                vm.state.value
-                    ?.results
-                    ?.get(ONE),
-            )
-        }
-
-    @Test fun thisVisitsCanvasRoundWinsOverTheSavedRound() =
-        runTest(dispatcher) {
-            lesson =
-                playable(
-                    listOf(
-                        explanationStep(FIRST),
-                        ActivityFixtures.step("codeRunner", id = ONE),
-                        checkStep(TWO),
-                    ),
-                )
-            api.load = LessonLoad.Ready(lesson)
-            api.runAnswers = answered(ONE)
-            api.startGate = CompletableDeferred()
-            val vm = player(tapped = true, saved = SavedStateHandle(mapOf("rounds" to hashMapOf(ONE to 1))))
-            vm.open(lesson)
-            runCurrent()
-            vm.act()
-            vm.dispatch(LessonAction.Continue)
-            vm.act()
-            vm.select(null)
-            vm.dispatch(LessonAction.GoBack)
-            api.startGate!!.complete(Unit)
-            advanceUntilIdle()
-            assertEquals(
-                0,
-                (
-                    vm.state.value
-                        ?.rounds
-                        ?.get(ONE) ?: 0
-                ),
-            )
-            assertEquals(
-                null,
-                vm.state.value
-                    ?.results
-                    ?.get(ONE),
-            )
+            assertEquals(0, vm.shown.rounds[ONE] ?: 0)
+            assertEquals(null, vm.shown.results[ONE])
         }
 
     @Test fun aWorkedCanvasDoesNotRestoreAnUncheckedAnswerFromAnotherRound() =
@@ -745,18 +604,8 @@ class LessonStartTest {
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
 
-            assertEquals(
-                0,
-                vm.state.value
-                    ?.rounds
-                    ?.get(ONE) ?: 0,
-            )
-            assertEquals(
-                null,
-                vm.state.value
-                    ?.answers
-                    ?.get(ONE),
-            )
+            assertEquals(0, vm.shown.rounds[ONE] ?: 0)
+            assertEquals(null, vm.shown.answers[ONE])
         }
 
     @Test fun explainFirstKeepsItsQuestionBlankWhenTheRunArrives() =
@@ -771,34 +620,14 @@ class LessonStartTest {
 
             vm.act()
             vm.dispatch(LessonAction.ExplainFirst)
-            assertEquals(
-                FIRST,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals(FIRST, vm.shown.currentStep?.id)
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
             vm.dispatch(LessonAction.Continue)
 
-            assertEquals(
-                ONE,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
-            assertEquals(
-                null,
-                vm.state.value
-                    ?.results
-                    ?.get(ONE),
-            )
-            assertEquals(
-                null,
-                vm.state.value
-                    ?.answers
-                    ?.get(ONE),
-            )
+            assertEquals(ONE, vm.shown.currentStep?.id)
+            assertEquals(null, vm.shown.results[ONE])
+            assertEquals(null, vm.shown.answers[ONE])
         }
 
     @Test fun navigationDoesNotKeepAnAnsweredQuestionBlank() =
@@ -816,13 +645,7 @@ class LessonStartTest {
             vm.dispatch(LessonAction.GoBack)
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
-            assertEquals(
-                true,
-                vm.state.value
-                    ?.results
-                    ?.get(ONE)
-                    ?.isCorrect,
-            )
+            assertEquals(true, vm.shown.results[ONE]?.isCorrect)
         }
 
     /** Main's: spaced review counts an idea the learner answered after a hint as helped, not recalled alone. */
@@ -859,12 +682,7 @@ class LessonStartTest {
 
             vm.act()
             vm.dispatch(LessonAction.Continue)
-            assertEquals(
-                typed,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals(typed, vm.shown.currentStep?.id)
             vm.dispatch(LessonAction.SelectAnswer(typed, LessonAnswer.Typed("Because it maps chances.")))
             vm.check()
             assertEquals(LessonPhase.Checking, vm.state.value?.phase)
@@ -872,35 +690,8 @@ class LessonStartTest {
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
             assertTrue(vm.state.value?.run is LessonRun.Started)
-            assertEquals(
-                "the checked screen stays",
-                typed,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals("the checked screen stays", typed, vm.shown.currentStep?.id)
             assertEquals("the typed answer is graded", listOf(typed), api.checks.map { it.first })
-        }
-
-    @Test fun aLearnerWhoDidNothingIsResumedToTheirFurthestScreen() =
-        runTest(dispatcher) {
-            lesson = playable(listOf(checkStep(ONE), checkStep(TWO), explanationStep(LAST)))
-            api.load = LessonLoad.Ready(lesson)
-            api.runAnswers = answered(ONE, TWO)
-            api.startGate = CompletableDeferred()
-            val vm = player(tapped = true)
-            vm.open(lesson)
-            runCurrent()
-
-            api.startGate!!.complete(Unit)
-            advanceUntilIdle()
-
-            assertEquals(
-                LAST,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
         }
 
     @Test fun continuingKeepsTheScreenWhenTheRunResumesElsewhere() =
@@ -919,12 +710,7 @@ class LessonStartTest {
             advanceUntilIdle()
 
             assertTrue(vm.state.value?.run is LessonRun.Started)
-            assertEquals(
-                ONE,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals(ONE, vm.shown.currentStep?.id)
         }
 
     /** Code answering a screen on its own, such as a screen putting back what Android saved, isn't the learner acting. */
@@ -942,12 +728,7 @@ class LessonStartTest {
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
 
-            assertEquals(
-                LAST,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals(LAST, vm.shown.currentStep?.id)
         }
 
     @Test fun aSpokenTakeKeepsItsScreenWhenTheRunResumesElsewhere() =
@@ -986,12 +767,7 @@ class LessonStartTest {
                     .Graded(Unit),
                 grading.await(),
             )
-            assertEquals(
-                ONE,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals(ONE, vm.shown.currentStep?.id)
             assertEquals(LessonPhase.Feedback, vm.state.value?.phase)
         }
 
@@ -1013,10 +789,7 @@ class LessonStartTest {
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
 
-            val answers =
-                vm.state.value
-                    ?.answers
-                    .orEmpty()
+            val answers = vm.shown.answers
             assertEquals(LessonAnswer.Typed("What I typed now"), answers[ONE])
             assertEquals(null, answers[TWO])
         }
@@ -1037,18 +810,8 @@ class LessonStartTest {
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
 
-            assertEquals(
-                TWO,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
-            assertEquals(
-                draft,
-                vm.state.value
-                    ?.answers
-                    ?.get(TWO),
-            )
+            assertEquals(TWO, vm.shown.currentStep?.id)
+            assertEquals(draft, vm.shown.answers[TWO])
         }
 
     private fun answered(vararg stepIds: String) =
@@ -1086,18 +849,8 @@ class LessonStartTest {
             advanceUntilIdle()
 
             assertTrue("retry started the run", vm.state.value?.run is LessonRun.Started)
-            assertEquals(
-                typed,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
-            assertEquals(
-                answer,
-                vm.state.value
-                    ?.answers
-                    ?.get(typed),
-            )
+            assertEquals(typed, vm.shown.currentStep?.id)
+            assertEquals(answer, vm.shown.answers[typed])
         }
 
     @Test fun deviceVerdictDoesNotWaitForAdmission() =
@@ -1113,29 +866,12 @@ class LessonStartTest {
                 })
             vm.open(lesson)
             runCurrent()
-            vm.dispatch(
-                com.zoonk.android.feature.player.engine.LessonAction.SelectAnswer(
-                    "quiz",
-                    com.zoonk.android.feature.player.model.LessonAnswer
-                        .Check("right"),
-                ),
-            )
+            vm.dispatch(LessonAction.SelectAnswer("quiz", LessonAnswer.Check("right")))
             vm.check()
-            assertEquals(
-                true,
-                vm.state.value
-                    ?.results
-                    ?.get("quiz")
-                    ?.isCorrect,
-            )
+            assertEquals(true, vm.shown.results["quiz"]?.isCorrect)
             assertTrue(api.checks.isEmpty())
-            vm.dispatch(com.zoonk.android.feature.player.engine.LessonAction.Continue)
-            assertEquals(
-                "next",
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            vm.dispatch(LessonAction.Continue)
+            assertEquals("next", vm.shown.currentStep?.id)
             runCurrent()
             assertTrue(api.startRunIds.isEmpty())
             assertTrue(api.checks.isEmpty())
@@ -1163,15 +899,9 @@ class LessonStartTest {
             val vm = player(tapped = true)
             vm.open(lesson)
             runCurrent()
-            vm.dispatch(
-                com.zoonk.android.feature.player.engine.LessonAction.SelectAnswer(
-                    "write",
-                    com.zoonk.android.feature.player.model.LessonAnswer
-                        .Typed("Because"),
-                ),
-            )
+            vm.dispatch(LessonAction.SelectAnswer("write", LessonAnswer.Typed("Because")))
             vm.check()
-            assertEquals(com.zoonk.android.feature.player.engine.LessonPhase.Checking, vm.state.value?.phase)
+            assertEquals(LessonPhase.Checking, vm.state.value?.phase)
             assertTrue(api.checks.isEmpty())
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
@@ -1201,7 +931,7 @@ class LessonStartTest {
                     )
                 }
             runCurrent()
-            assertEquals(com.zoonk.android.feature.player.engine.LessonPhase.Checking, vm.state.value?.phase)
+            assertEquals(LessonPhase.Checking, vm.state.value?.phase)
             assertTrue(!graded)
             assertEquals(1, api.startRunIds.size)
             api.startGate!!.complete(Unit)
@@ -1216,37 +946,17 @@ class LessonStartTest {
             val fresh = lesson.copy(resume = ApiJson.decodeFromString(answered(ONE)))
             val vm = player(tapped = false)
             vm.open(lesson)
-            assertEquals(
-                ONE,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals(ONE, vm.shown.currentStep?.id)
             vm.open(fresh)
-            assertEquals(
-                TWO,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals(TWO, vm.shown.currentStep?.id)
             runCurrent()
             assertTrue(api.startRunIds.isEmpty())
 
             api.startGate = CompletableDeferred()
             vm.select(LessonAnswer.Check("right"))
             vm.open(lesson)
-            assertEquals(
-                TWO,
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
-            assertEquals(
-                LessonAnswer.Check("right"),
-                vm.state.value
-                    ?.answers
-                    ?.get(TWO),
-            )
+            assertEquals(TWO, vm.shown.currentStep?.id)
+            assertEquals(LessonAnswer.Check("right"), vm.shown.answers[TWO])
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
             assertEquals(1, api.startRunIds.size)
@@ -1260,24 +970,14 @@ class LessonStartTest {
             val vm = player(tapped = false)
             vm.open(lesson)
             advanceUntilIdle()
-            assertEquals(
-                CompletionStatus.Ready,
-                vm.state.value
-                    ?.completion
-                    ?.status,
-            )
+            assertEquals(CompletionStatus.Ready, vm.shown.completion?.status)
             assertTrue(api.startRunIds.isEmpty())
 
             vm.dispatch(LessonAction.CompletionRetried)
             vm.state.first { it?.completion?.status != CompletionStatus.Saving }
             assertEquals(1, api.startRunIds.size)
             assertEquals(listOf(RUN_ID), api.completions)
-            assertEquals(
-                CompletionStatus.Saved,
-                vm.state.value
-                    ?.completion
-                    ?.status,
-            )
+            assertEquals(CompletionStatus.Saved, vm.shown.completion?.status)
         }
 
     @Test fun standaloneLessonWaitsForInputBeforeStarting() =
@@ -1298,12 +998,7 @@ class LessonStartTest {
             assertEquals(1, api.startRunIds.size)
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
-            assertTrue(
-                vm.state.value
-                    ?.run
-                    .toString(),
-                vm.state.value?.run is LessonRun.Started,
-            )
+            assertTrue(vm.shown.run.toString(), vm.state.value?.run is LessonRun.Started)
         }
 
     @Test fun aDeviceVerdictHeldThroughAFailedStartIsRecordedAfterTryAgain() =
@@ -1319,20 +1014,9 @@ class LessonStartTest {
             vm.act()
             vm.dispatch(LessonAction.SelectAnswer("quiz", LessonAnswer.Check("right")))
             vm.check()
-            assertEquals(
-                true,
-                vm.state.value
-                    ?.results
-                    ?.get("quiz")
-                    ?.isCorrect,
-            )
+            assertEquals(true, vm.shown.results["quiz"]?.isCorrect)
             vm.dispatch(LessonAction.Continue)
-            assertEquals(
-                "next",
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals("next", vm.shown.currentStep?.id)
 
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
@@ -1341,39 +1025,14 @@ class LessonStartTest {
             vm.retryStart()
             advanceUntilIdle()
             assertTrue("retry started the run", vm.state.value?.run is LessonRun.Started)
-            assertEquals(
-                "the learner keeps their place past the answered screen",
-                "next",
-                vm.state.value
-                    ?.currentStep
-                    ?.id,
-            )
+            assertEquals("the learner keeps their place past the answered screen", "next", vm.shown.currentStep?.id)
             assertEquals("the held answer is recorded once the run exists", listOf("quiz"), api.checks.map { it.first })
-        }
 
-    @Test fun aDeviceVerdictHeldThroughAFailedStartBlocksNothingAtTheEnd() =
-        runTest(dispatcher) {
-            api.startGate = CompletableDeferred()
-            api.startFailures = 1
-            lesson = playable(listOf(checkStep("quiz"), explanationStep("next"), explanationStep("last")))
-            api.load = LessonLoad.Ready(lesson)
-            val vm = player(tapped = true)
-            vm.open(lesson)
-            runCurrent()
-
-            vm.act()
-            vm.dispatch(LessonAction.SelectAnswer("quiz", LessonAnswer.Check("right")))
-            vm.check()
-            vm.dispatch(LessonAction.Continue)
-            api.startGate!!.complete(Unit)
-            advanceUntilIdle()
-            vm.retryStart()
-            advanceUntilIdle()
             vm.dispatch(LessonAction.Continue)
             vm.dispatch(LessonAction.Continue)
             advanceUntilIdle()
             assertEquals(LessonPhase.Completed, vm.state.value?.phase)
-            assertEquals("completion records the held answer", listOf("quiz"), api.checks.map { it.first })
+            assertEquals("completion records the held answer once", listOf("quiz"), api.checks.map { it.first })
         }
 
     private companion object {

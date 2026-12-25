@@ -6,9 +6,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
+import com.zoonk.android.data.knownValue
 import com.zoonk.android.data.unknownValue
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.LanguageProgress
 import com.zoonk.api.models.LanguageSkillLevel
 import org.junit.Rule
 import org.junit.Test
@@ -24,7 +26,7 @@ class SkillLevelsUnknownValuesTest {
         val newSkill = unknownValue<LanguageSkillLevel>("LanguageSkillLevel.skill").copy(label = "C2")
         val newTrend =
             unknownValue<LanguageSkillLevel>("LanguageSkillLevel.trend").copy(label = "B1", skill = LanguageSkillLevel.Skill.READING)
-        val progress = languageProgress().copy(levels = listOf(newSkill, newTrend))
+        val progress = knownValue<LanguageProgress>("LanguageProgress.speakingMock").copy(levels = listOf(newSkill, newTrend))
 
         compose.setContent { ZoonkTheme { SkillLevelsCard(progress, ranges = emptyMap()) } }
 

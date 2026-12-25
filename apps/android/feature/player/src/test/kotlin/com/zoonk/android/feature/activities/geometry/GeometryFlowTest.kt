@@ -10,7 +10,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.LessonPlayerHarness
-import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.hasAppPlural
@@ -29,14 +28,6 @@ class GeometryFlowTest {
 
     private val harness = LessonPlayerHarness(rule) { folder.newFolder() }
 
-    private fun play(
-        fixture: String,
-        isCorrect: Boolean,
-        restoration: StateRestorationTester,
-    ) = harness.play(listOf(ActivityFixtures.step(fixture)), restoration = restoration) {
-        grade = { _, _ -> checkResult(isCorrect, expected = ActivityFixtures.expected(fixture)) }
-    }
-
     private fun add(element: String) = rule.onNodeWithContentDescription(element).performScrollTo().performClick()
 
     private fun buildCarbonDioxide() {
@@ -48,7 +39,7 @@ class GeometryFlowTest {
     @Test
     fun moleculeBuilderKeepsItsUndoWhenAndroidRecreatesTheScreen() {
         val restoration = StateRestorationTester(rule)
-        play("moleculeBuilder", isCorrect = true, restoration = restoration)
+        harness.play(listOf(ActivityFixtures.step("moleculeBuilder")), restoration = restoration)
 
         buildCarbonDioxide()
         restoration.emulateSavedInstanceStateRestore()

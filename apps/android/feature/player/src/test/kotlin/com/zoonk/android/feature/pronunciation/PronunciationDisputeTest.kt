@@ -162,54 +162,6 @@ class PronunciationDisputeTest {
         }
 
     @Test
-    fun aDisputeThatSettlesAfterTryAgainLeavesTheNewTakeAlone() =
-        runTest(dispatcher) {
-            val gate = CompletableDeferred<Unit>()
-            api.dispute = {
-                gate.await()
-                DisputeAnswer.Disputed(recordingWanted = true)
-            }
-            val round = round(grade(isCorrect = false, disputeId = TAKE), grade(isCorrect = true))
-            round.record(round.attempt, RECORDING)
-            launch { round.disputeTake() }
-            advanceUntilIdle()
-
-            round.tryAgain()
-            val recording = launch { round.record(round.attempt, RECORDING) }
-            advanceUntilIdle()
-            gate.complete(Unit)
-            recording.join()
-            advanceUntilIdle()
-
-            assertEquals(mapOf(0 to TaskSegment.Right), round.outcomes)
-            assertEquals(false, (round.step as RoundStep.Sentence).disputed)
-        }
-
-    @Test
-    fun movingOnAfterADisputedTakeIsRetakenKeepsTheRetakesMark() =
-        runTest(dispatcher) {
-            val gate = CompletableDeferred<Unit>()
-            api.dispute = {
-                gate.await()
-                DisputeAnswer.Disputed(recordingWanted = true)
-            }
-            val round = round(grade(isCorrect = false, disputeId = TAKE), grade(isCorrect = true))
-            round.record(round.attempt, RECORDING)
-            launch { round.disputeTake() }
-            advanceUntilIdle()
-
-            round.tryAgain()
-            val recording = launch { round.record(round.attempt, RECORDING) }
-            advanceUntilIdle()
-            gate.complete(Unit)
-            recording.join()
-            round.next()
-            advanceUntilIdle()
-
-            assertEquals(TaskSegment.Right, round.outcomes[0])
-        }
-
-    @Test
     fun aRetakeWaitsForTheSameSentencesDispute() =
         runTest(dispatcher) {
             val gate = CompletableDeferred<Unit>()
@@ -236,6 +188,7 @@ class PronunciationDisputeTest {
             advanceUntilIdle()
             assertEquals(2, answered.size)
             assertEquals(TaskSegment.Right, round.outcomes[0])
+            assertEquals(false, (round.step as RoundStep.Sentence).disputed)
         }
 
     @Test

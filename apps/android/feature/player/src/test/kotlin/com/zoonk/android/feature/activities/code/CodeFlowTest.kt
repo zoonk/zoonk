@@ -289,7 +289,6 @@ class CodeFlowTest {
         const val WAIT_MS = 5_000L
         const val TIMED_OUT = """{"error":null,"errorOutput":"","output":"","stop":"timeout"}"""
         val STOPPED get() = appPlural(R.plurals.activities_code_stopped_after, 3, 3)
-        val CHANGED get() = appString(R.string.activities_code_changed_code)
 
         val javaScriptFields =
             """

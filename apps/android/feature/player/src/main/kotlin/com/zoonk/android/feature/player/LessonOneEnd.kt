@@ -49,7 +49,6 @@ internal fun LessonOneEnd(
     offer: (@Composable () -> Unit)?,
 ) {
     val later = reveal.questionsLater
-    val seePlan = onSeePlan
     TaskScaffold(
         onClose = story.onClose,
         title = { StoryDots(story) },
@@ -70,7 +69,7 @@ internal fun LessonOneEnd(
             TaskActionBar {
                 TaskActions { main ->
                     if (later) {
-                        QuietAction(onClick = seePlan, busy = seeing, enabled = !seeing) {
+                        QuietAction(onClick = onSeePlan, busy = seeing, enabled = !seeing) {
                             Text(stringResource(R.string.onboarding_see_plan))
                         }
                         Button(
@@ -79,7 +78,7 @@ internal fun LessonOneEnd(
                             enabled = !seeing,
                         ) { Text(stringResource(R.string.onboarding_guide_personalize)) }
                     } else {
-                        Button(onClick = seePlan, modifier = main, busy = seeing) {
+                        Button(onClick = onSeePlan, modifier = main, busy = seeing) {
                             Text(stringResource(R.string.onboarding_see_plan))
                         }
                     }

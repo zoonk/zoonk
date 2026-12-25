@@ -76,7 +76,6 @@ import com.zoonk.android.feature.player.engine.showAttemptInView
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonOutline
-import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.savedlessons.LessonBookmark
 import com.zoonk.android.feature.savedlessons.rememberLessonSaves
 import com.zoonk.android.feature.session.StopRef
@@ -142,7 +141,7 @@ fun LessonRouteScreen(
         }
 
     when (val state = load) {
-        LoadState.Idle, LoadState.Loading -> {
+        LoadState.Idle, LoadState.Loading, LoadState.Empty -> {
             LessonFrame(title = null, onClose = exits::close, scrolls = false) { PageLoading() }
         }
 
@@ -158,16 +157,6 @@ fun LessonRouteScreen(
                 } else {
                     LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } })
                 }
-            }
-        }
-
-        LoadState.Empty -> {
-            LessonFrame(
-                title = null,
-                onClose = exits::close,
-                bottomBar = lessonAccessBar(LessonRefusal.NotFound, onRetry = {}, exits = exits),
-            ) {
-                LessonAccessScreen(LessonRefusal.NotFound, onRetry = {})
             }
         }
 

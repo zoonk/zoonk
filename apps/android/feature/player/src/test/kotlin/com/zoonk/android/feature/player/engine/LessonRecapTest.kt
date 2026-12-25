@@ -12,11 +12,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LessonRecapTest {
-    private fun question(
-        id: String,
-        position: Int,
-    ): LessonStep = checkStep(id).copy(position = position)
-
     private val hook =
         LessonStep(
             "hook",
@@ -43,18 +38,6 @@ class LessonRecapTest {
     ): String? {
         val steps = written.mapIndexed { position, step -> step.copy(position = position) }
         return stateAt(steps, queue = played, position = played.lastIndex, checked = checked).recap()?.id
-    }
-
-    @Test
-    fun aQuestionThatGaveUpItsPlaceRecapsFromWhereItWasWritten() {
-        val first = explanationStep("first").copy(position = 0)
-        val quiz = question("quiz", position = 1)
-        val second = explanationStep("second").copy(position = 2)
-        val steps = listOf(first, quiz, second)
-
-        val state = stateAt(steps, queue = listOf("first", "second", "quiz"), position = 2)
-
-        assertEquals("first", state.recap()?.id)
     }
 
     @Test

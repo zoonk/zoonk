@@ -1,5 +1,11 @@
 package com.zoonk.android.feature.player
 
+import androidx.lifecycle.SavedStateHandle
+import com.zoonk.android.data.AppCache
+import com.zoonk.android.data.DraftStore
+import com.zoonk.android.data.DraftsChange
+import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.player.engine.LESSON_MAP_STEP_ID
 import com.zoonk.android.feature.player.language.dictation
 import com.zoonk.android.feature.player.model.ActivityFrame
@@ -10,10 +16,10 @@ import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.GuessHook
 import com.zoonk.android.feature.player.model.GuessOption
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
-import com.zoonk.android.feature.player.model.StepVisual
 import com.zoonk.android.feature.player.model.SummaryStepContent
 import com.zoonk.android.feature.player.model.TypedAnswerStepContent
 import com.zoonk.android.feature.player.model.WorkedExampleStepContent
@@ -26,16 +32,46 @@ import com.zoonk.api.models.LessonMapIdeasInner
 import com.zoonk.api.models.PlayableLibraryStepHookContentGuess
 import com.zoonk.api.models.PlayableLibraryStepSummaryContentIdeasInner
 import com.zoonk.api.models.PlayableLibraryStepWorkedExampleContentStepsInner
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import org.junit.rules.TemporaryFolder
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentExampleLineSlot as ExampleLineSlot
 import com.zoonk.api.models.TutorActivityLabeledDiagramFieldsPicture as OptionPicture
 
 /** The learner's buddy, as every lesson has one: its ask holds the bar's end. */
 val testTutor = LessonTutor(TutorIdentity("Sam", BuddyLook())) { _, _, _, _, _ -> }
 
+/** The player with [lesson] open, for a test that reads its state rather than its screens. */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal suspend fun TestScope.openPlayer(
+    api: FakeLessonPlayerApi,
+    lesson: PlayableLesson,
+    session: FakeSession,
+    folder: TemporaryFolder,
+    cache: AppCache = AppCache(session, backgroundScope),
+    readingScripts: ReadingScriptStore? = null,
+): LessonPlayerViewModel {
+    val drafts = DraftStore(folder.newFolder(), backgroundScope, StandardTestDispatcher(testScheduler))
+    drafts.follow { DraftsChange("ana") }
+    return LessonPlayerViewModel(
+        lessonId = LESSON_ID,
+        studySessionId = null,
+        firstAnswer = null,
+        tapped = true,
+        store = LessonPlayerStore(api, cache),
+        cache = cache,
+        sessions = session,
+        choices = TodayChoices(drafts),
+        drafts = drafts,
+        saved = SavedStateHandle(),
+        readingScripts = readingScripts,
+    ).also { it.open(lesson) }
+}
+
 fun explanationStep(
     id: String,
     skillId: String? = null,
-    visual: StepVisual? = null,
     exampleIdea: String? = null,
     everydayExample: String? = null,
 ) = LessonStep(
@@ -45,7 +81,7 @@ fun explanationStep(
         ExplanationStepContent(
             text = "Idea $id",
             title = "Title $id",
-            visual = visual,
+            visual = null,
             exampleLineSlot =
                 if (exampleIdea == null && everydayExample == null) null else ExampleLineSlot(idea = exampleIdea, line = everydayExample),
         ),
@@ -105,28 +141,25 @@ fun hookGuessStep(id: String) =
         ),
     )
 
-fun typedAnswerStep(
-    id: String,
-    sampleAnswer: String = "Because it maps chances.",
-) = LessonStep(
-    id,
-    null,
-    StepContent.TypedAnswer(
-        TypedAnswerStepContent(
-            basis = null,
-            keyPoints = listOf("Names the cloud"),
-            question = "Why a cloud?",
-            sampleAnswer = sampleAnswer,
+fun typedAnswerStep(id: String) =
+    LessonStep(
+        id,
+        null,
+        StepContent.TypedAnswer(
+            TypedAnswerStepContent(
+                basis = null,
+                keyPoints = listOf("Names the cloud"),
+                question = "Why a cloud?",
+                sampleAnswer = "Because it maps chances.",
+            ),
         ),
-    ),
-)
+    )
 
 /** A spoken screen; [heardInstead] gives it the listening exercise a learner who can't talk does instead. */
 fun spokenStep(
     id: String,
     heardInstead: Boolean = false,
     targetText: String = "Tengo hambre",
-    translation: String = "I'm hungry",
 ) = LessonStep(
     id,
     null,
@@ -135,7 +168,7 @@ fun spokenStep(
             language = "es",
             prompt = "Say that you're hungry",
             targetText = targetText,
-            translation = translation,
+            translation = "I'm hungry",
         ),
         listening = if (heardInstead) (dictation("$id-heard").content as StepContent.Language).exercise else null,
     ),
@@ -165,9 +198,6 @@ fun stepResult(
     attemptId = attemptId,
 )
 
-private const val ACTIVITY_CHECK =
-    """{"kind":"choice","question":"Which line rises fastest?","options":[{"id":"a","isCorrect":true,"reason":"It doubles every step.","text":"Line A"},{"id":"b","isCorrect":false,"reason":"It stays flat.","text":"Line B"}]}"""
-
 /** A check only the template's own canvas can answer, so a template without a renderer can't be played. */
 const val INTERACTION_ACTIVITY_CHECK = """{"kind":"interaction","explanation":"The lines cross at x = 2."}"""
 
@@ -179,7 +209,7 @@ private const val RENDERERLESS_TEMPLATE = "notInTheApp"
 /** An activity whose template has no renderer: the frame alone asks it. */
 fun activityStep(
     id: String,
-    check: String = ACTIVITY_CHECK,
+    check: String,
 ): LessonStep {
     val content =
         ApiJson.decodeFromString(

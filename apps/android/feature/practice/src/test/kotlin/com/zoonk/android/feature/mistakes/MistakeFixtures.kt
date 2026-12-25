@@ -105,12 +105,8 @@ internal fun practiceFeedback(
         "requiresLaterDay" to requiresLaterDay,
     )
 
-internal fun completion(
-    correct: Int = 1,
-    total: Int = 2,
-    hasMorePractice: Boolean = false,
-): MistakePracticeCompletion =
-    decodeFixture("mistake-practice-completion", "correct" to correct, "total" to total, "hasMorePractice" to hasMorePractice)
+internal fun completion(hasMorePractice: Boolean = false): MistakePracticeCompletion =
+    decodeFixture("mistake-practice-completion", "hasMorePractice" to hasMorePractice)
 
 internal class FakeMistakesApi(
     var read: MistakePractice,
