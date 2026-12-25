@@ -74,14 +74,14 @@ jobs:
           mkdir /tmp/out; s=$(date +%s.%N); zstd -dc /tmp/home.tar.zst | tar -xf - -C /tmp/out; echo "write $(echo "$(date +%s.%N) - $s" | bc)s"
 
   lint-profile:
-    if: contains(github.event.head_commit.message, 'detector lab')
+    if: contains(github.event.head_commit.message, 'check-time lab')
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        plan: [detectors, jit]
+        plan: [detectors]
     env:
       GRADLE_ARGUMENTS: --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC"
     steps:
@@ -121,7 +121,7 @@ jobs:
             detectors)
               lint "no chain" "$today -XX:FlightRecorderOptions=stackdepth=256 -XX:StartFlightRecording=filename=/tmp/free.jfr,settings=profile" "$reserve $free"
               ls -l /tmp/free.jfr
-              jfr print --stack-depth 256 --events jdk.ExecutionSample /tmp/free.jfr > /tmp/samples.txt; wc /tmp/samples.txt; head -30 /tmp/samples.txt
+              jfr print --stack-depth 256 --events jdk.ExecutionSample /tmp/free.jfr > /tmp/samples.txt; wc -l /tmp/samples.txt
               python3 .github/lint-samples.py < /tmp/samples.txt ;;
             jit)
               for turn in 1 2; do
