@@ -60,6 +60,14 @@ async function fixScreen({
   });
 }
 
+async function languageRunFixture() {
+  const [user, fixture] = await Promise.all([userFixture(), languageLessonFixture()]);
+  const run = await lessonRunFixture({ lessonId: fixture.lesson.id, userId: user.id });
+  mockSession(user.id);
+
+  return { ...fixture, run, user };
+}
+
 async function savedAnswers({ stepId, userId }: { stepId: string; userId: string }) {
   const [attempts, mistakes] = await Promise.all([
     db.$count(tables.attempts, matching.attempts({ stepId, userId })),
@@ -128,13 +136,7 @@ describe("answers to a screen fixed during the run", () => {
   );
 
   it("excuses an arrangement of a sentence a fix changed", async () => {
-    const [user, { lesson, sentence, steps }] = await Promise.all([
-      userFixture(),
-      languageLessonFixture(),
-    ]);
-
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-    mockSession(user.id);
+    const { lesson, run, sentence, steps, user } = await languageRunFixture();
 
     await db
       .update(tables.sentences)
@@ -204,14 +206,8 @@ describe("answers to a screen fixed during the run", () => {
   });
 
   it("excuses a pick on a translation screen whose lesson word a fix changed, but not after another word's fix", async () => {
-    const [user, { lesson, steps, word }] = await Promise.all([
-      userFixture(),
-      languageLessonFixture(),
-    ]);
-
+    const { lesson, run, steps, word } = await languageRunFixture();
     const step = stepOfKind(steps, "translation");
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-    mockSession(user.id);
 
     const other = foundRow(
       await db
@@ -267,13 +263,7 @@ describe("answers to a screen fixed during the run", () => {
   });
 
   it("excuses an arrangement on a listening screen whose lesson sentence a fix changed", async () => {
-    const [user, { lesson, sentence, steps }] = await Promise.all([
-      userFixture(),
-      languageLessonFixture(),
-    ]);
-
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-    mockSession(user.id);
+    const { lesson, run, sentence, steps } = await languageRunFixture();
 
     await appliedFixFixture({
       changes: [

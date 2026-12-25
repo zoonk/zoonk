@@ -7,6 +7,8 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type PlanGraph } from "../path/plan-state";
 
 type SkillSpec = {
@@ -98,6 +100,35 @@ export async function planLibraryFixture({
   };
 
   return { chapters, graph, lessons, skills: created };
+}
+
+export async function topicExamFixture(skills: (SkillSpec & { area: string; topic: string })[]) {
+  const areas = [...new Set(skills.map((skill) => skill.area))];
+
+  const [blueprint, library] = await Promise.all([
+    examBlueprintFixture({
+      structure: blueprintStructure({
+        subjects: areas.map((area) => ({
+          citation: { passage: "Conteúdo programático", sourceId: "notice" },
+          name: area,
+          questions: 10,
+          topics: skills.filter((skill) => skill.area === area).map((skill) => skill.topic),
+          weight: null,
+        })),
+      }),
+    }),
+    planLibraryFixture({ rounds: ["Basics", "Further"], skills }),
+  ]);
+
+  const graph = {
+    ...library.graph,
+    skills: library.graph.skills.map((skill, index) => ({
+      ...skill,
+      topics: [skills[index]?.topic ?? ""],
+    })),
+  };
+
+  return { blueprint, graph, library };
 }
 
 export async function unplannedGoalFixture({

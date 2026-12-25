@@ -22,6 +22,31 @@ import {
   toScopedGraphPrompt,
 } from "./shared-graph-prompt";
 
+async function answerLate({
+  answers,
+  details,
+  goalId,
+}: {
+  answers: object;
+  details: object;
+  goalId: string;
+}) {
+  const before = await loadGoalCurriculumInputs(goalId);
+
+  await db
+    .update(tables.goals)
+    .set({ details: { ...details, ...answers } })
+    .where(eq(tables.goals.id, goalId));
+
+  const after = await loadGoalCurriculumInputs(goalId);
+
+  if (!before || !after) {
+    throw new Error("Expected curriculum inputs");
+  }
+
+  return { after, before };
+}
+
 describe(loadGoalCurriculumInputs, () => {
   it("knows a guest and a plan already built, with the courses a rebuild keeps, and skips explain questions", async () => {
     const guest = await userFixture();
@@ -508,18 +533,7 @@ describe(isAwaitingGraphAnswers, () => {
         userId: user.id,
       });
 
-      const before = await loadGoalCurriculumInputs(goal.id);
-
-      await db
-        .update(tables.goals)
-        .set({ details: { ...details, ...personal } })
-        .where(eq(tables.goals.id, goal.id));
-
-      const after = await loadGoalCurriculumInputs(goal.id);
-
-      if (!before || !after) {
-        throw new Error("Expected curriculum inputs");
-      }
+      const { after, before } = await answerLate({ answers: personal, details, goalId: goal.id });
 
       const scope = {
         generalGoal: privateGraph ? null : "Accounting",
@@ -543,18 +557,11 @@ describe(isAwaitingGraphAnswers, () => {
 
     const goal = await goalFixture({ details, userId: user.id });
 
-    const before = await loadGoalCurriculumInputs(goal.id);
-
-    await db
-      .update(tables.goals)
-      .set({ details: { ...details, level: "basic" } })
-      .where(eq(tables.goals.id, goal.id));
-
-    const after = await loadGoalCurriculumInputs(goal.id);
-
-    if (!before || !after) {
-      throw new Error("Expected curriculum inputs");
-    }
+    const { after, before } = await answerLate({
+      answers: { level: "basic" },
+      details,
+      goalId: goal.id,
+    });
 
     const scope = { generalGoal: "Accounting", ownerId: null };
 

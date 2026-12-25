@@ -1,14 +1,11 @@
 import { db, foundRow } from "@zoonk/db";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { markPlanItemsTestedOut } from "../learner/_utils/known-skills";
-import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
-import { examStructureSchema } from "../library/exams/blueprint-contract";
-import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
+import { topicExamFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { parsePlanChangePayload } from "./_utils/plan-change-payload";
 import { createGoalPath } from "./create-goal-plan";
 
@@ -16,8 +13,6 @@ import { createGoalPath } from "./create-goal-plan";
 const NOW = new Date("2020-09-28T12:00:00Z");
 
 const AREAS = ["Matemática", "Natureza", "Humanas"] as const;
-
-const citation = { passage: "Conteúdo programático", sourceId: "notice" };
 
 const SKILLS = AREAS.flatMap((area) => [
   { area, lessons: 6, round: 0, topic: `${area}: fundamentos` },
@@ -27,29 +22,7 @@ const SKILLS = AREAS.flatMap((area) => [
 async function setup() {
   const user = await userFixture();
 
-  const blueprint = await examBlueprintFixture({
-    structure: examStructureSchema.parse(
-      blueprintStructure({
-        subjects: AREAS.map((area) => ({
-          citation,
-          name: area,
-          questions: 10,
-          topics: SKILLS.filter((skill) => skill.area === area).map((skill) => skill.topic),
-          weight: null,
-        })),
-      }),
-    ),
-  });
-
-  const library = await planLibraryFixture({ rounds: ["Basics", "Further"], skills: SKILLS });
-
-  const graph = {
-    ...library.graph,
-    skills: library.graph.skills.map((skill, index) => ({
-      ...skill,
-      topics: [SKILLS[index]?.topic ?? ""],
-    })),
-  };
+  const { blueprint, graph, library } = await topicExamFixture(SKILLS);
 
   const { goal, plan } = await unplannedGoalFixture({
     examBlueprintId: blueprint.id,

@@ -23,6 +23,38 @@ async function setup() {
   return { goal, plan, user };
 }
 
+async function writeWhileReplaced({
+  goal,
+  plan,
+  values = {},
+  write,
+}: Pick<Awaited<ReturnType<typeof setup>>, "goal" | "plan"> & {
+  values?: { buildFailedAt?: Date };
+  write: () => Promise<unknown>;
+}) {
+  const holder = holdPlanLock({
+    beforeCommit: async (tx) => {
+      await tx.delete(tables.plans).where(eq(tables.plans.id, plan.id));
+      await tx.insert(tables.plans).values({ ...values, goalId: goal.id });
+    },
+    planId: plan.id,
+  });
+
+  const holderPid = await holder.pid;
+  const writing = write();
+  const settled = Promise.allSettled([holder.done, writing]);
+
+  try {
+    await waitForBlockedStatement(holderPid, PLAN_LOCK);
+  } finally {
+    holder.release();
+    await settled;
+  }
+
+  await holder.done;
+  await writing;
+}
+
 describe("notice writes that keep plan inputs, with the planner", () => {
   it("completes both writes when the planner holds the plan first", async () => {
     const { goal, plan } = await setup();
@@ -118,27 +150,11 @@ describe("notice writes that keep plan inputs, with the planner", () => {
   it("leaves a replacement plan untouched when a notice loses its original plan lock", async () => {
     const { goal, plan } = await setup();
 
-    const holder = holdPlanLock({
-      beforeCommit: async (tx) => {
-        await tx.delete(tables.plans).where(eq(tables.plans.id, plan.id));
-        await tx.insert(tables.plans).values({ goalId: goal.id });
-      },
-      planId: plan.id,
+    await writeWhileReplaced({
+      goal,
+      plan,
+      write: () => claimNoticeLanding({ goalId: goal.id, now: NOW }),
     });
-
-    const holderPid = await holder.pid;
-    const notice = claimNoticeLanding({ goalId: goal.id, now: NOW });
-    const settled = Promise.allSettled([holder.done, notice]);
-
-    try {
-      await waitForBlockedStatement(holderPid, PLAN_LOCK);
-    } finally {
-      holder.release();
-      await settled;
-    }
-
-    await holder.done;
-    await notice;
 
     await expect(
       db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
@@ -148,28 +164,14 @@ describe("notice writes that keep plan inputs, with the planner", () => {
   it("records a run without clearing a replacement plan's newer failure", async () => {
     const { goal, plan } = await setup();
 
-    const holder = holdPlanLock({
-      beforeCommit: async (tx) => {
-        await tx.delete(tables.plans).where(eq(tables.plans.id, plan.id));
-        await tx.insert(tables.plans).values({ buildFailedAt: NOW, goalId: goal.id });
-      },
-      planId: plan.id,
-    });
-
-    const holderPid = await holder.pid;
     const generationId = crypto.randomUUID();
-    const writing = recordGoalGeneration({ generationId, goalId: goal.id });
-    const settled = Promise.allSettled([holder.done, writing]);
 
-    try {
-      await waitForBlockedStatement(holderPid, PLAN_LOCK);
-    } finally {
-      holder.release();
-      await settled;
-    }
-
-    await holder.done;
-    await writing;
+    await writeWhileReplaced({
+      goal,
+      plan,
+      values: { buildFailedAt: NOW },
+      write: () => recordGoalGeneration({ generationId, goalId: goal.id }),
+    });
 
     await expect(
       db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),

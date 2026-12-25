@@ -69,6 +69,13 @@ const explain = page.getByRole("region", { name: "Explain" });
 const check = page.getByRole("button", { name: /^Check/u });
 const tryAgain = page.getByRole("button", { name: /^Try again/u });
 
+async function sendWords(words: string[]) {
+  await placeWords(words);
+  await check.click();
+
+  await expect.element(check).toHaveAttribute("aria-busy", "true");
+}
+
 async function expectOtherVersion(version: string) {
   await feedback.getByRole("button", { name: "Explain" }).click();
 
@@ -283,10 +290,8 @@ describe("pending word orders", () => {
         await chooseScreenOption("I can’t talk now");
       }
 
-      await placeWords(words);
-      await check.click();
+      await sendWords(words);
 
-      await expect.element(check).toHaveAttribute("aria-busy", "true");
       await expect.element(feedback).not.toBeInTheDocument();
 
       const sent = checkStep.mock.calls[0]?.[0];
@@ -316,10 +321,8 @@ describe("pending word orders", () => {
 
     renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
 
-    await placeWords(WRONG_ORDER);
-    await check.click();
+    await sendWords(WRONG_ORDER);
 
-    await expect.element(check).toHaveAttribute("aria-busy", "true");
     await expect.element(feedback).not.toBeInTheDocument();
 
     first.resolve(await server.checkStep(checkStep.mock.calls[0]![0]));
@@ -382,10 +385,7 @@ describe("pending word orders", () => {
     const checkStep = vi.fn<LessonPlayerAdapters["checkStep"]>(() => reply.promise);
     renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
 
-    await placeWords(WRONG_ORDER);
-    await check.click();
-
-    await expect.element(check).toHaveAttribute("aria-busy", "true");
+    await sendWords(WRONG_ORDER);
 
     const answer = page.getByRole("group", { name: "Your answer" });
     const firstPlaced = answer.getByRole("button", { exact: true, name: "pioveva" });

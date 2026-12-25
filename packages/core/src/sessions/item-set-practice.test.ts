@@ -13,7 +13,6 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -27,7 +26,7 @@ import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
-  sessionGoalFixture,
+  practiceGoalFixture,
 } from "./_test-utils/session-goal";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload } from "./block-payload";
@@ -36,16 +35,7 @@ import { getStudyBlock } from "./get-study-block";
 import { startStudyBlock } from "./start-study-block";
 
 async function passageFixture() {
-  const user = await userFixture();
-
-  const { goal, planItems, skills } = await sessionGoalFixture({
-    fightsDone: true,
-    itemsPerSkill: 0,
-    lessons: 1,
-    userId: user.id,
-  });
-
-  const skillId = skills[0]?.id ?? "";
+  const { goal, planItems, skillId, user } = await practiceGoalFixture();
   const passage = textSetContent("The Sunday library");
   const set = await itemSetFixture({ content: passage });
 
@@ -76,16 +66,7 @@ async function passageFixture() {
 }
 
 async function recordingDay(count: number) {
-  const user = await userFixture();
-
-  const { goal, skills } = await sessionGoalFixture({
-    fightsDone: true,
-    itemsPerSkill: 0,
-    lessons: 1,
-    userId: user.id,
-  });
-
-  const skillId = skills[0]?.id ?? "";
+  const { goal, skillId, user } = await practiceGoalFixture();
   const audio = await mediaAssetFixture({ durationMs: 40_000, kind: "audio" });
   const recording = await listeningSetFixture({ mediaAssetId: audio.id });
 

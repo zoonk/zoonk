@@ -7,14 +7,12 @@ import {
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
-import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
-import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
+import { topicExamFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createSetUpGoalPlan } from "./_test-utils/set-up-plan";
 import { changeGoalPath } from "./change-goal-plan";
 import { type PlanOperation } from "./plan-contract";
@@ -25,8 +23,6 @@ const NOW = new Date("2020-09-28T12:00:00Z");
 
 const AREAS = ["Matemática", "Direito", "Inglês"] as const;
 
-const citation = { passage: "Conteúdo programático", sourceId: "notice" };
-
 const SKILLS = AREAS.flatMap((area, index) => [
   { area, lessons: 6, round: 0, topic: `${area}: fundamentos` },
   { area, builds: index * 2, lessons: 6, round: 1, topic: `${area}: aplicação` },
@@ -35,32 +31,12 @@ const SKILLS = AREAS.flatMap((area, index) => [
 async function setup() {
   const user = await userFixture();
 
-  const blueprint = await examBlueprintFixture({
-    structure: blueprintStructure({
-      subjects: AREAS.map((area) => ({
-        citation,
-        name: area,
-        questions: 10,
-        topics: SKILLS.filter((skill) => skill.area === area).map((skill) => skill.topic),
-        weight: null,
-      })),
-    }),
-  });
-
-  const library = await planLibraryFixture({ rounds: ["Basics", "Further"], skills: SKILLS });
+  const { blueprint, graph, library } = await topicExamFixture(SKILLS);
 
   await db
     .update(tables.lessons)
     .set({ estimatedMinutes: 6 })
     .where(matching.lessons({ id: { in: library.lessons.map((lesson) => lesson.id) } }));
-
-  const graph = {
-    ...library.graph,
-    skills: library.graph.skills.map((skill, index) => ({
-      ...skill,
-      topics: [SKILLS[index]?.topic ?? ""],
-    })),
-  };
 
   const { goal } = await unplannedGoalFixture({
     examBlueprintId: blueprint.id,

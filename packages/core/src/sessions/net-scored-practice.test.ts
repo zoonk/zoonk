@@ -11,7 +11,7 @@ import {
   NET_SCORED_EXAM_STRUCTURE,
   SESSION_NOW,
   daysAgo,
-  sessionGoalFixture,
+  practiceGoalFixture,
   statementContent,
 } from "./_test-utils/session-goal";
 import { addAreaPracticeBlock } from "./add-area-practice-block";
@@ -21,20 +21,12 @@ import { getStudyBlock } from "./get-study-block";
 import { startStudyBlock } from "./start-study-block";
 
 async function netScoredPracticeDay() {
-  const [user, blueprint] = await Promise.all([
-    userFixture(),
-    examBlueprintFixture({ structure: NET_SCORED_EXAM_STRUCTURE }),
-  ]);
+  const blueprint = await examBlueprintFixture({ structure: NET_SCORED_EXAM_STRUCTURE });
 
-  const { goal, planItems, skills } = await sessionGoalFixture({
-    fightsDone: true,
-    goal: { examBlueprintId: blueprint.id, kind: "exam" },
-    itemsPerSkill: 0,
-    lessons: 1,
-    userId: user.id,
+  const { goal, planItems, skillId, user } = await practiceGoalFixture({
+    examBlueprintId: blueprint.id,
+    kind: "exam",
   });
-
-  const skillId = skills[0]?.id ?? "";
 
   const [blank, wrong] = await Promise.all(
     [false, false].map((isTrue) =>

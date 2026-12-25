@@ -281,6 +281,7 @@ export function readCraft(declaredGroups = ""): CraftPage {
   }
 
   const written = all.flatMap((element) => {
+    // copied-on-purpose: each probe runs in the page as one function, so it can't import a helper.
     const rects = ownText(element).flatMap((node) => {
       const range = document.createRange();
       range.selectNodeContents(node);

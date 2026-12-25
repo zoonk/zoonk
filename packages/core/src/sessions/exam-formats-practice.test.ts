@@ -6,7 +6,6 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { examStructure } from "../library/exams/_test-utils/exam-formats";
@@ -16,7 +15,7 @@ import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
-  sessionGoalFixture,
+  practiceGoalFixture,
 } from "./_test-utils/session-goal";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload } from "./block-payload";
@@ -85,16 +84,7 @@ const FRACTION = {
 async function practiceBlock(
   items: { content: object; format: "multipleChoice" | "numeric" | "order" | "typed" }[],
 ) {
-  const user = await userFixture();
-
-  const { goal, skills } = await sessionGoalFixture({
-    fightsDone: true,
-    itemsPerSkill: 0,
-    lessons: 1,
-    userId: user.id,
-  });
-
-  const skillId = skills[0]?.id ?? "";
+  const { goal, skillId, user } = await practiceGoalFixture();
 
   const created = await Promise.all(
     items.map((item) => itemFixture({ content: item.content, format: item.format, skillId })),
@@ -124,20 +114,11 @@ async function todayPractice({
   goal,
   items,
 }: {
-  goal?: Parameters<typeof sessionGoalFixture>[0]["goal"];
+  goal?: Parameters<typeof practiceGoalFixture>[0];
   items: { content: object; format: "multipleChoice" | "typed" }[];
 }) {
-  const user = await userFixture();
-
-  const fixture = await sessionGoalFixture({
-    fightsDone: true,
-    goal,
-    itemsPerSkill: 0,
-    lessons: 1,
-    userId: user.id,
-  });
-
-  const skillId = fixture.skills[0]?.id ?? "";
+  const fixture = await practiceGoalFixture(goal);
+  const { skillId, user } = fixture;
 
   const [created] = await Promise.all([
     Promise.all(

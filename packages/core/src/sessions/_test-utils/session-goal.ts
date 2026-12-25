@@ -47,6 +47,21 @@ export async function sessionGoalFixture({
   return fixture;
 }
 
+/** One lesson, its fights done and no questions yet, so a test writes the ones practice asks. */
+export async function practiceGoalFixture(goal?: Parameters<typeof sessionGoalFixture>[0]["goal"]) {
+  const user = await userFixture();
+
+  const fixture = await sessionGoalFixture({
+    fightsDone: true,
+    goal,
+    itemsPerSkill: 0,
+    lessons: 1,
+    userId: user.id,
+  });
+
+  return { ...fixture, skillId: fixture.skills[0]?.id ?? "", user };
+}
+
 export function dueSkillFixture({
   due = daysAgo(1),
   skillId,

@@ -598,27 +598,17 @@ describe(startCoursePath, () => {
     });
   });
 
-  it("leaves the plan to the goal's run while the course's outline is running", async () => {
-    const [{ course }, user] = await Promise.all([
-      outlinedCourse({ outlineStatus: "running" }),
-      userFixture(),
-    ]);
-
-    mockSession(user.id);
-
-    const result = await startCourseWithPlan({ courseId: course.id, input: {} });
-
-    expect(result).toMatchObject({ goal: { plan: { ready: false } }, status: "created" });
-  });
-
-  it("leaves the plan to the goal's run while a chapter's lessons haven't landed", async () => {
-    const [{ course }, user] = await Promise.all([
-      outlinedCourse({}, [
+  it.each([
+    { attrs: { outlineStatus: "running" as const }, name: "the course's outline is running" },
+    {
+      chapters: [
         ...ROBOTICS_OUTLINE,
-        { lessons: [], level: "advanced", title: "Robots that see" },
-      ]),
-      userFixture(),
-    ]);
+        { lessons: [], level: "advanced" as const, title: "Robots that see" },
+      ],
+      name: "a chapter's lessons haven't landed",
+    },
+  ])("leaves the plan to the goal's run while $name", async ({ attrs, chapters }) => {
+    const [{ course }, user] = await Promise.all([outlinedCourse(attrs, chapters), userFixture()]);
 
     mockSession(user.id);
 

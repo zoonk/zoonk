@@ -104,6 +104,11 @@ function sample({
   };
 }
 
+const BOTH_SCORED = [
+  sample({ high: 19, key: "short", low: 17 }),
+  sample({ high: 44, key: "long", low: 39 }),
+];
+
 describe(projectWritten, () => {
   beforeEach(() => {
     calibration.current = calibrationFixture();
@@ -187,10 +192,7 @@ describe(projectWritten, () => {
   it("estimates CGU points from both questions without a minimum call", () => {
     const projection = projectWritten({
       objective: OBJECTIVE,
-      samples: [
-        sample({ high: 19, key: "short", low: 17 }),
-        sample({ high: 44, key: "long", low: 39 }),
-      ],
+      samples: BOTH_SCORED,
       structure: CGU,
     });
 
@@ -204,10 +206,7 @@ describe(projectWritten, () => {
   it("keeps a short objective separate even when both written tasks have scores", () => {
     const projection = projectWritten({
       objective: { ...OBJECTIVE, source: "short" },
-      samples: [
-        sample({ high: 19, key: "short", low: 17 }),
-        sample({ high: 44, key: "long", low: 39 }),
-      ],
+      samples: BOTH_SCORED,
       structure: CGU,
     });
 

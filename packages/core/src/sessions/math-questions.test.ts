@@ -4,7 +4,6 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { formatMathAnswer } from "@zoonk/utils/math-answer";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,8 +15,8 @@ import {
   SESSION_NOW,
   SESSION_TODAY,
   dueSkillFixture,
+  practiceGoalFixture,
   reachedFightFixture,
-  sessionGoalFixture,
 } from "./_test-utils/session-goal";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload } from "./block-payload";
@@ -51,16 +50,7 @@ async function loadQuestions({ blockId, sessionId }: { blockId: string; sessionI
 }
 
 async function mathReviewDay() {
-  const user = await userFixture();
-
-  const { goal, planItems, skills } = await sessionGoalFixture({
-    fightsDone: true,
-    itemsPerSkill: 0,
-    lessons: 1,
-    userId: user.id,
-  });
-
-  const skillId = skills[0]?.id ?? "";
+  const { goal, planItems, skillId, user } = await practiceGoalFixture();
 
   const [item] = await Promise.all([
     mathItemFixture(skillId),
@@ -187,16 +177,7 @@ describe("math problems in sessions", () => {
   });
 
   it("keeps a wrong number that matches a common mistake in the notebook with the numbers shown", async () => {
-    const user = await userFixture();
-
-    const { goal, skills } = await sessionGoalFixture({
-      fightsDone: true,
-      itemsPerSkill: 0,
-      lessons: 1,
-      userId: user.id,
-    });
-
-    const skillId = skills[0]?.id ?? "";
+    const { goal, skillId, user } = await practiceGoalFixture();
 
     const [item, session] = await Promise.all([
       mathItemFixture(skillId),

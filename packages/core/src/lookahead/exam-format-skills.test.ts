@@ -63,6 +63,13 @@ async function jeeGoal() {
   return { blueprint, goal, skills };
 }
 
+function skillsAsking(
+  picks: Awaited<ReturnType<typeof pickExamFormatSkills>>,
+  format: "multipleChoice" | "numeric",
+) {
+  return picks.filter((pick) => pick.answerFormat.format === format).map((pick) => pick.skill.id);
+}
+
 async function splitIntoSubjects({
   blueprint,
   formats,
@@ -146,11 +153,7 @@ describe(pickExamFormatSkills, () => {
 
     const picks = await pickExamFormatSkills({ goalId: goal.id });
 
-    expect(
-      picks
-        .filter((pick) => pick.answerFormat.format === "multipleChoice")
-        .map((pick) => pick.skill.id),
-    ).toStrictEqual([skills[3]?.id]);
+    expect(skillsAsking(picks, "multipleChoice")).toStrictEqual([skills[3]?.id]);
   });
 
   it("writes a shared pick count in the options of the subject it's for", async () => {
@@ -228,11 +231,11 @@ describe(pickExamFormatSkills, () => {
 
     const picks = await pickExamFormatSkills({ goalId: goal.id });
 
-    expect(
-      picks
-        .filter((pick) => pick.answerFormat.format === "multipleChoice")
-        .map((pick) => pick.skill.id),
-    ).toStrictEqual([second?.id, third?.id, fourth?.id]);
+    expect(skillsAsking(picks, "multipleChoice")).toStrictEqual([
+      second?.id,
+      third?.id,
+      fourth?.id,
+    ]);
   });
 
   it("asks for numbers on skills known to take them first, then untried ones, never ones found to take none", async () => {
@@ -255,9 +258,7 @@ describe(pickExamFormatSkills, () => {
 
     const picks = await pickExamFormatSkills({ goalId: goal.id });
 
-    expect(
-      picks.filter((pick) => pick.answerFormat.format === "numeric").map((pick) => pick.skill.id),
-    ).toStrictEqual([first?.id, third?.id]);
+    expect(skillsAsking(picks, "numeric")).toStrictEqual([first?.id, third?.id]);
   });
 
   it("picks nothing for an exam asked in quick picks only", async () => {
