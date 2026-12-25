@@ -4794,41 +4794,6 @@
                       "maximum": 9007199254740991,
                       "description": "Planned, of what a law or the company's own date asked, done in the last 30 days"
                     },
-                    "practices": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "done": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991,
-                            "description": "People with nothing of it left to do"
-                          },
-                          "people": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
-                          },
-                          "situationId": {
-                            "type": "string",
-                            "format": "uuid",
-                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                          },
-                          "title": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "done",
-                          "people",
-                          "situationId",
-                          "title"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "description": "The last conversations given to practice"
-                    },
                     "rows": {
                       "type": "array",
                       "items": {
@@ -4906,7 +4871,6 @@
                   "required": [
                     "learned",
                     "minutes",
-                    "practices",
                     "rows",
                     "teams",
                     "toGo",
