@@ -120,7 +120,7 @@ struct GeometryBoardCanvas: View {
       }
     }
 
-    return ChartsHandle(tint: .vizAccent, isEnabled: !isChecked)
+    return ChartsHandle(isEnabled: !isChecked)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(
         Text(
@@ -270,13 +270,23 @@ struct GeometryBoardCanvas: View {
       }
     }
 
-    let shape = Path { path in
-      path.addLines(points.map { transform.point($0.x, $0.y) })
-      path.closeSubpath()
+    func outline(_ points: [GeometryBoardFields.Point]) -> Path {
+      Path { path in
+        path.addLines(points.map { transform.point($0.x, $0.y) })
+        path.closeSubpath()
+      }
     }
+
+    if points != fields.points {
+      canvas.stroke(
+        outline(fields.points), with: .style(Color.mutedForeground.opacity(0.7)),
+        style: StrokeStyle(lineWidth: 1.5, lineJoin: .round, dash: [4, 4]))
+    }
+
+    let shape = outline(points)
     canvas.fill(
       shape,
-      with: .style(fields.measure == .area ? Color.vizAccentSoft : Color.vizAccent.opacity(0.12)))
+      with: .style(fields.measure == .area ? Color.vizAccentSoft : Color.primary.opacity(0.03)))
     canvas.stroke(shape, with: .style(.primary), lineWidth: 2)
 
     let angles = GeometryBoardModel.interiorAngles(points)
@@ -290,7 +300,7 @@ struct GeometryBoardCanvas: View {
 
       if !point.movable {
         canvas.fill(
-          Path(ellipseIn: CGRect(x: at.x - 5, y: at.y - 5, width: 10, height: 10)),
+          Path(ellipseIn: CGRect(x: at.x - 8, y: at.y - 8, width: 16, height: 16)),
           with: .style(.primary))
       }
 
@@ -298,12 +308,11 @@ struct GeometryBoardCanvas: View {
       let outward = (point.x - centroid.0, point.y - centroid.1)
       let length = max(hypot(outward.0, outward.1), 1e-9)
       let unitOut = (outward.0 / length, outward.1 / length)
-      let name = CGPoint(x: at.x + unitOut.0 * 22, y: at.y - unitOut.1 * 22)
+      let name = CGPoint(x: at.x + unitOut.0 * 26, y: at.y - unitOut.1 * 26)
       canvas.drawChartsLabel(
         Text(verbatim: cornerName(index)).font(
-          TypeStyle.meta.weight(.semibold).font(in: canvas.environment)
-        ).foregroundStyle(
-          .mutedForeground), at: name)
+          TypeStyle.body.weight(.semibold).font(in: canvas.environment)
+        ).foregroundStyle(.primary), at: name)
 
       if fields.measure == .angleSum, index < reading.parts.count {
         let previous = transform.point(

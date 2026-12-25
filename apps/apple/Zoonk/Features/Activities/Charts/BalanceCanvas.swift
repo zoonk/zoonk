@@ -74,10 +74,15 @@ private struct BlockBalance: View {
       .accessibilityLabel(Text(verbatim: description(sides)))
       .announcesStatus(tilt != 0 ? hint.map(LessonRichText.spoken) : nil)
 
-    Text(verbatim: "\(sides.left) \(tilt == 0 ? "=" : "≠") \(sides.right)")
-      .typeStyle(.section.monospacedDigit())
-      .frame(maxWidth: .infinity)
-      .accessibilityHidden(true)
+    HStack(spacing: 8) {
+      Text(verbatim: sides.left)
+      Text(verbatim: tilt == 0 ? "=" : "≠")
+        .foregroundStyle(tilt == 0 ? Color.primary : .destructiveText)
+      Text(verbatim: sides.right)
+    }
+    .typeStyle(.spokenSentence.weight(.medium).monospacedDigit())
+    .frame(maxWidth: .infinity)
+    .accessibilityHidden(true)
 
     if tilt != 0, let hint {
       FeedbackLine.notQuite(hint)
@@ -108,7 +113,7 @@ private struct BlockBalance: View {
   }
 
   private var controls: some View {
-    VStack(spacing: 12) {
+    VStack(alignment: .leading, spacing: 12) {
       HStack(alignment: .top, spacing: 12) {
         panControls(.left)
         panControls(.right)
@@ -457,7 +462,7 @@ private struct SymbolicBalance: View {
     let current = reached > 0 ? steps[reached - 1].equation : "\(startText.0) = \(startText.1)"
 
     Text(verbatim: current)
-      .typeStyle(.section.monospacedDigit())
+      .typeStyle(.spokenSentence.weight(.medium).monospacedDigit())
       .frame(maxWidth: .infinity)
       .announcesStatus(current)
       .announcesStatus(hint.map(LessonRichText.spoken))

@@ -170,28 +170,23 @@ struct UnitCircleCanvas: View {
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
 
-      HStack(alignment: .firstTextBaseline, spacing: 16) {
-        Text(verbatim: angleText(degrees))
-          .typeStyle(.readout)
-        ForEach(fields.show, id: \.self) { trig in
-          Text(verbatim: "\(trigName(trig)) \(valueText(fields.value(trig, degrees: degrees)))")
-            .typeStyle(.body.weight(.medium).monospaced())
-            .foregroundStyle(Self.color(trig))
-        }
-      }
-      .accessibilityHidden(true)
-
       dial
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: summary))
 
       if fields.show.contains(where: { $0 != .tan }) {
-        Text(
-          "As the point turns", tableName: "ActivitiesCharts"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-        waves
+        VStack(alignment: .leading, spacing: 12) {
+          AccessibilityStack(spacing: 12) {
+            Text(
+              "As the point turns", tableName: "ActivitiesCharts"
+            )
+            .typeStyle(.note)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            legend
+          }
+          .foregroundStyle(.mutedForeground)
+          waves
+        }
       }
     }
   }
@@ -199,7 +194,7 @@ struct UnitCircleCanvas: View {
   private var dial: some View {
     GeometryReader { geometry in
       let side = min(geometry.size.width, geometry.size.height)
-      let radius = side / 2 - 28
+      let radius = side * 0.34
       let center = CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2)
       let point = position(degrees, center: center, radius: radius)
 
@@ -228,10 +223,27 @@ struct UnitCircleCanvas: View {
       .coordinateSpace(.named(ChartsPlot.space))
     }
     .chartsPlotText()
-    .aspectRatio(1, contentMode: .fit)
     // The circle and its waves are read together, so both fit over a phone's bar.
-    .frame(maxWidth: 264)
-    .frame(maxWidth: .infinity)
+    .frame(height: 288)
+  }
+
+  /// Which wave is which.
+  @ViewBuilder
+  private var legend: some View {
+    let waves = fields.show.filter { $0 != .tan }
+
+    if waves.count > 1 {
+      HStack(spacing: 12) {
+        ForEach(waves, id: \.self) { trig in
+          HStack(spacing: 6) {
+            Capsule().fill(Self.color(trig)).frame(width: 12, height: 4)
+            Text(verbatim: trigName(trig))
+          }
+        }
+      }
+      .typeStyle(.meta)
+      .accessibilityHidden(true)
+    }
   }
 
   private func position(_ degrees: Double, center: CGPoint, radius: CGFloat) -> CGPoint {
@@ -310,11 +322,17 @@ struct UnitCircleCanvas: View {
         style: StrokeStyle(lineWidth: 4, lineCap: .round))
     }
 
-    if fields.show.contains(.tan), let tangent = fields.value(.tan, degrees: degrees),
-      abs(tangent) < 4
-    {
-      let foot = CGPoint(x: center.x + radius, y: center.y)
-      let top = CGPoint(x: foot.x, y: center.y - radius * tangent)
+    let tangentTop =
+      fields.show.contains(.tan)
+      ? fields.value(.tan, degrees: degrees).map { tangent in
+        // A long tangent stops at the drawing's edge, and its value says how long it is.
+        let limit = center.y - 12
+        return CGPoint(
+          x: center.x + radius, y: center.y - min(max(radius * tangent, -limit), limit))
+      } : nil
+
+    if let top = tangentTop {
+      let foot = CGPoint(x: top.x, y: center.y)
       canvas.stroke(
         line(foot, top), with: .style(Color.vizAccent),
         style: StrokeStyle(lineWidth: 4, lineCap: .round)
@@ -323,6 +341,9 @@ struct UnitCircleCanvas: View {
         line(center, top), with: .style(Color.vizAccent.opacity(0.6)),
         style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
     }
+
+    drawReadings(
+      in: canvas, center: center, radius: radius, point: point, tangentTop: tangentTop)
 
     if isChecked, let target {
       let mark = position(target.degrees, center: center, radius: radius)
@@ -334,6 +355,61 @@ struct UnitCircleCanvas: View {
           TypeStyle.meta.weight(.semibold).font(in: canvas.environment)
         ).foregroundStyle(
           Color.successText), at: CGPoint(x: mark.x, y: mark.y - 22))
+    }
+  }
+
+  /// Each reading sits on the line it measures, in its color.
+  private func drawReadings(
+    in canvas: GraphicsContext, center: CGPoint, radius: CGFloat, point: CGPoint,
+    tangentTop: CGPoint?
+  ) {
+    let resolve = { (text: String, style: TypeStyle, color: Color) in
+      canvas.resolve(
+        Text(verbatim: text).font(style.font(in: canvas.environment)).foregroundStyle(color))
+    }
+    let reading = { (trig: UnitCircleFields.Trig) in
+      resolve(
+        "\(trigName(trig)) = \(valueText(fields.value(trig, degrees: degrees)))",
+        .body.weight(.semibold).monospacedDigit(), Self.color(trig))
+    }
+    var spots = UnitCircleSpots(
+      bounds: canvas.clipBoundingRect, center: center, radius: radius, point: point,
+      degrees: degrees)
+
+    if isChecked, let target {
+      let mark = position(target.degrees, center: center, radius: radius)
+      spots.taken.append(CGRect(x: mark.x - 24, y: mark.y - 32, width: 48, height: 44))
+    }
+
+    if let top = tangentTop {
+      let label = reading(.tan)
+      let size = label.measure(in: spots.bounds.size)
+      let at = CGPoint(x: top.x - 8 - size.width / 2, y: top.y)
+      canvas.drawChartsLabel(label, at: at)
+      spots.take(size, at: at)
+    }
+
+    if fields.show.contains(.cos) {
+      let label = reading(.cos)
+      let at = CGPoint(
+        x: (center.x + point.x) / 2, y: center.y + (point.y <= center.y ? 16 : -16))
+      canvas.drawChartsLabel(label, at: at)
+      spots.take(label.measure(in: spots.bounds.size), at: at)
+    }
+
+    if fields.show.contains(.sin) {
+      let label = reading(.sin)
+      let size = label.measure(in: spots.bounds.size)
+      let at = spots.sine(size)
+      canvas.drawChartsLabel(label, at: at)
+      spots.take(size, at: at)
+    }
+
+    // Checked, the answer's own mark names the angle.
+    if !isChecked || target?.degrees != degrees {
+      let label = resolve(
+        angleText(degrees), .meta.weight(.semibold).monospacedDigit(), .mutedForeground)
+      canvas.drawChartsLabel(label, at: spots.angle(label.measure(in: spots.bounds.size)))
     }
   }
 
@@ -379,14 +455,7 @@ struct UnitCircleCanvas: View {
       }
     }
     .chartYAxis {
-      AxisMarks(values: [-1, 0, 1]) { value in
-        AxisGridLine().foregroundStyle(.vizGrid)
-        AxisValueLabel {
-          if let y = value.as(Double.self) {
-            Text(verbatim: ActivityNumberFormat.format(y))
-          }
-        }
-      }
+      ChartsAxis.values(ticks: [-1, 0, 1], room: 28) { ActivityNumberFormat.format($0) }
     }
     .frame(height: waveHeight)
     .chartsMarksHidden()
@@ -409,5 +478,106 @@ struct UnitCircleCanvas: View {
     }
 
     return text
+  }
+}
+
+/// Finds room for the circle's readings: off its line, its axes and each other, and inside the
+/// drawing.
+private struct UnitCircleSpots {
+  let bounds: CGRect
+  let center: CGPoint
+  let radius: CGFloat
+  let point: CGPoint
+  let degrees: Double
+  var taken: [CGRect] = []
+
+  private var isAbove: Bool { point.y <= center.y }
+  private var side: CGFloat { point.x < center.x ? -1 : 1 }
+
+  mutating func take(_ size: CGSize, at spot: CGPoint) {
+    taken.append(rect(size, at: spot))
+  }
+
+  /// Beside the sine's line, or else past the point, as close to the line as there's room.
+  func sine(_ size: CGSize) -> CGPoint {
+    let middle = (center.y + point.y) / 2
+    let edge = side < 0 ? center.x - bounds.minX : bounds.maxX - center.x
+    let farthest = max(edge - size.width / 2, 0)
+    let nearest = min(abs(point.x - center.x), farthest)
+    let beside = stride(from: nearest + 16 + size.width / 2, through: farthest, by: 2).map {
+      CGPoint(x: center.x + side * $0, y: middle)
+    }
+    let past = stride(from: 25 + size.height / 2, through: radius, by: 4).flatMap { rise in
+      stride(from: nearest, through: farthest, by: 4).map { across in
+        CGPoint(x: center.x + side * across, y: point.y + (isAbove ? -rise : rise))
+      }
+    }
+    let spots = beside + past
+    return spots.first { isClear(size, at: $0) && !crossesAxis(size, at: $0) }
+      ?? past.first { bounds.contains(rect(size, at: $0)) } ?? CGPoint(x: point.x, y: middle)
+  }
+
+  /// Inside the angle where it fits, or else just past the radius.
+  func angle(_ size: CGSize) -> CGPoint {
+    let distances = stride(from: 38.0, to: Double(radius), by: 2)
+    let widths = Array(stride(from: 2.0, to: max(degrees / 2, 2), by: 2))
+    let turns: [Double] = [0] + widths.flatMap { [-$0, $0] }
+    let inside = distances.flatMap { distance in
+      turns.map { spot(distance: distance, degrees: degrees / 2 + $0) }
+    }
+    let past = distances.map { spot(distance: $0, degrees: degrees + 25) }
+    let legs = [(center, point), (CGPoint(x: point.x, y: center.y), point)]
+
+    return (inside + past).first { at in
+      isClear(size, at: at) && !crossesAxis(size, at: at)
+        && !legs.contains { Self.touches(rect(size, at: at).insetBy(dx: -4, dy: -4), $0) }
+    } ?? spot(distance: 38, degrees: degrees + 25)
+  }
+
+  private func spot(distance: Double, degrees: Double) -> CGPoint {
+    let radians = degrees * .pi / 180
+    return CGPoint(
+      x: center.x + distance * cos(radians), y: center.y - distance * sin(radians))
+  }
+
+  private func rect(_ size: CGSize, at spot: CGPoint) -> CGRect {
+    CGRect(
+      x: spot.x - size.width / 2, y: spot.y - size.height / 2, width: size.width,
+      height: size.height)
+  }
+
+  private func isClear(_ size: CGSize, at spot: CGPoint) -> Bool {
+    let box = rect(size, at: spot)
+    let across = [abs(box.minX - center.x), abs(box.maxX - center.x)]
+    let up = [abs(box.minY - center.y), abs(box.maxY - center.y)]
+    let nearest = hypot(
+      min(max(center.x, box.minX), box.maxX) - center.x,
+      min(max(center.y, box.minY), box.maxY) - center.y)
+    let farthest = hypot(across.max() ?? 0, up.max() ?? 0)
+    let handle = hypot(
+      min(max(point.x, box.minX), box.maxX) - point.x,
+      min(max(point.y, box.minY), box.maxY) - point.y)
+
+    return bounds.contains(box) && (farthest <= radius - 6 || nearest >= radius + 6)
+      && handle >= 24 && !taken.contains { $0.insetBy(dx: -4, dy: -2).intersects(box) }
+  }
+
+  private func crossesAxis(_ size: CGSize, at spot: CGPoint) -> Bool {
+    let box = rect(size, at: spot).insetBy(dx: -3, dy: -1)
+    let reach = radius + 12
+    return
+      (box.minX < center.x && box.maxX > center.x && box.minY < center.y + reach
+      && box.maxY > center.y - reach)
+      || (box.minY < center.y && box.maxY > center.y && box.minX < center.x + reach
+        && box.maxX > center.x - reach)
+  }
+
+  private static func touches(_ box: CGRect, _ line: (CGPoint, CGPoint)) -> Bool {
+    stride(from: 0.0, through: 1, by: 0.02).contains { along in
+      box.contains(
+        CGPoint(
+          x: line.0.x + (line.1.x - line.0.x) * along,
+          y: line.0.y + (line.1.y - line.0.y) * along))
+    }
   }
 }
