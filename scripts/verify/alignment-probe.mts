@@ -37,7 +37,7 @@ export function readAlignment({
   const FOLD_PANEL = "[data-slot=collapsible-content]";
   // oxlint-disable-next-line no-magic-numbers -- Sample the middle and both sides of the overlap.
   const PINNED_SAMPLE_X = [0.1, 0.5, 0.9];
-  const { shown } = globalThis.zoonkPage;
+  const { shown, union } = globalThis.zoonkPage;
   const { scrollX, scrollY } = globalThis;
   const pinnedRows = new Map<string, Element>();
 
@@ -49,19 +49,6 @@ export function readAlignment({
   ];
 
   type Rect = { bottom: number; left: number; right: number; top: number };
-
-  function union(rects: Rect[]): Rect | null {
-    if (rects.length === 0) {
-      return null;
-    }
-
-    return {
-      bottom: Math.max(...rects.map((rect) => rect.bottom)),
-      left: Math.min(...rects.map((rect) => rect.left)),
-      right: Math.max(...rects.map((rect) => rect.right)),
-      top: Math.min(...rects.map((rect) => rect.top)),
-    };
-  }
 
   function name(element: Element): string {
     const text = globalThis.zoonkPage.label(element, true).slice(0, LABEL_LENGTH);
@@ -100,7 +87,6 @@ export function readAlignment({
     return !visible || inkOf(element) === null;
   }
 
-  /** The outermost elements inside `root` that hold room and draw nothing. */
   function holders(root: Element): Element[] {
     return [...root.children].flatMap((child) => {
       if (holdsRoom(child)) {
@@ -123,8 +109,7 @@ export function readAlignment({
     return `${family} ${style.fontSize} ${style.fontWeight} ${style.lineHeight}`;
   }
 
-  /** The text that carries a part: its longest run of words, so a number before a title isn't it. */
-  function mainText(element: Element): Text | null {
+  function textNodes(element: Element): Text[] {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     const nodes: Text[] = [];
 
@@ -139,8 +124,13 @@ export function readAlignment({
       }
     }
 
+    return nodes;
+  }
+
+  /** The text that carries a part: its longest run of words, so a number before a title isn't it. */
+  function mainText(element: Element): Text | null {
     return (
-      nodes.toSorted(
+      textNodes(element).toSorted(
         (one, other) =>
           (other.textContent?.trim().length ?? 0) - (one.textContent?.trim().length ?? 0),
       )[0] ?? null
@@ -148,20 +138,7 @@ export function readAlignment({
   }
 
   function firstText(element: Element): Text | null {
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      if (
-        node instanceof Text &&
-        node.textContent?.trim() &&
-        node.parentElement &&
-        present(node.parentElement)
-      ) {
-        return node;
-      }
-    }
-
-    return null;
+    return textNodes(element)[0] ?? null;
   }
 
   /**
@@ -285,20 +262,11 @@ export function readAlignment({
       return {};
     }
 
-    const rects = [...element.querySelectorAll("*"), element]
-      .flatMap((node) => [...node.childNodes])
-      .filter(
-        (node) =>
-          node.nodeType === Node.TEXT_NODE &&
-          node.textContent?.trim() &&
-          node.parentElement &&
-          present(node.parentElement),
-      )
-      .flatMap((node) => {
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        return [...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0);
-      });
+    const rects = textNodes(element).flatMap((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return [...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0);
+    });
 
     const top = Math.min(...rects.map((rect) => rect.top));
     const line = union(rects.filter((rect) => rect.top < top + rect.height / 2));
@@ -350,7 +318,6 @@ export function readAlignment({
     return shown(element) || inkOf(element) !== null;
   }
 
-  /** Its own box, or what it draws where it has no box of its own. */
   function boxOf(element: Element): Rect {
     const own = isContents(element) || !shown(element) ? inkOf(element) : null;
     return own ?? element.getBoundingClientRect();
@@ -433,7 +400,7 @@ export function readAlignment({
   }
 
   const PARTS: Part[] = ["mark", "lead", "label", "note", "value", "end", "band"];
-  /** Room held inside `root` by something that draws nothing, named for a finding to point at. */
+
   function holderElements(
     root: Element,
     ids: { group: string; piece: string; prefix: string; row: string | null },
@@ -462,7 +429,6 @@ export function readAlignment({
     rows: Element[];
   };
 
-  /** The row each element belongs to: the nearest of the group's rows around it. */
   function ownerRow(element: Element, rows: Element[]) {
     let owner: Element | null = element;
 
@@ -527,7 +493,6 @@ export function readAlignment({
     });
   }
 
-  /** A piece's parts outside its rows, placed in the group itself. */
   function groupParts(read: Read): CaptureElement[] {
     return PARTS.flatMap((part) => {
       const selector = read.piece.groupParts?.[part];
@@ -961,23 +926,19 @@ export function readAlignment({
       .flatMap((group, groupIndex) => readGroup(pieceName, piece, group, groupIndex)),
   );
 
-  /**
-   * Every drawn box that passes its column (craft E7): a row's highlight (its `::before` fill, or a
-   * fill on a current or highlighted row), a hairline, a picture, or any other box, with the
-   * column's content edges and its frame (the column with its gutter). The closest column that
-   * draws a box is the box's own; the bottom bar reaches the frame by design and isn't read.
-   */
   const chain = (element: Element): Element[] =>
     element.parentElement ? [element, ...chain(element.parentElement)] : [element];
 
-  /** What the boxes clipping an element (it included) leave shown, on each axis they clip. */
-  const shownArea = (element: Element): Rect =>
+  const shownArea = (element: Element, pageScrolls = false): Rect =>
     chain(element).reduce(
       (clipped, clipping) => {
         const style = getComputedStyle(clipping);
         const clip = clipping.getBoundingClientRect();
         const across = style.overflowX !== "visible";
-        const down = style.overflowY !== "visible";
+
+        // The root's own overflow is the page's scroll, not a clip.
+        const down =
+          style.overflowY !== "visible" && !(pageScrolls && clipping.matches("html,body"));
 
         return {
           bottom: down ? Math.min(clipped.bottom, clip.bottom) : clipped.bottom,
@@ -1152,7 +1113,6 @@ export function readAlignment({
       });
     };
 
-    /** The part of `box` an area shows, or null where none of it shows. */
     const within = (area: Rect, box: Rect | null): Rect | null => {
       if (!box) {
         return null;
@@ -1168,7 +1128,6 @@ export function readAlignment({
       return part.right > part.left && part.bottom > part.top ? part : null;
     };
 
-    /** A box's left and right strokes, where it isn't drawn on all four sides. */
     const sidesOf = (element: Element): Rect[] => {
       const style = getComputedStyle(element);
       const box = element.getBoundingClientRect();
@@ -1186,15 +1145,8 @@ export function readAlignment({
       });
     };
 
-    /** What a control draws inside its box: its glyph's and its words' ink. */
     const contentInk = (element: Element): Rect | null => {
-      const texts = [...element.childNodes]
-        .filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())
-        .flatMap((node) => {
-          const range = document.createRange();
-          range.selectNodeContents(node);
-          return [...range.getClientRects()].filter((rect) => rect.width > 0);
-        });
+      const texts = directTextRects(element).filter((rect) => rect.width > 0);
 
       return union([...texts, ...[...element.children].flatMap((child) => inkOf(child) ?? [])]);
     };
@@ -1221,6 +1173,7 @@ export function readAlignment({
       (element, index): { fill: CaptureElement; passing: boolean }[] => {
         const column = columnOf(element);
 
+        // The bottom bar reaches the frame by design.
         if (!column || !shown(element) || element.closest("[data-slot=bottom-bar]")) {
           return [];
         }
@@ -2065,7 +2018,6 @@ export function readAlignment({
           child,
           (descendant) =>
             !descendant.closest("svg") &&
-            !descendant.matches("[data-slot=route-mark][aria-hidden=true]") &&
             !escapesClip(descendant, element) &&
             !deliberateClip(descendant, element) &&
             (descendant.matches("input,textarea,select") || !allowsOverflow(descendant)),
@@ -2100,29 +2052,6 @@ export function readAlignment({
     });
   }
 
-  /** Where a box can show: its own room cut by every ancestor that clips it. */
-  function visibleRoom(element: Element) {
-    const room = { bottom: Infinity, left: -Infinity, right: Infinity, top: -Infinity };
-
-    for (let clip = element.parentElement; clip; clip = clip.parentElement) {
-      const style = getComputedStyle(clip);
-      const box = clip.getBoundingClientRect();
-
-      if (style.overflowX !== "visible") {
-        room.left = Math.max(room.left, box.left);
-        room.right = Math.min(room.right, box.right);
-      }
-
-      // The root's own overflow is the page's scroll, not a clip.
-      if (style.overflowY !== "visible" && !clip.matches("html,body")) {
-        room.top = Math.max(room.top, box.top);
-        room.bottom = Math.min(room.bottom, box.bottom);
-      }
-    }
-
-    return room;
-  }
-
   /** A tilted piece of a scene as the box it was before its tilt, so its empty corners don't count. */
   function readPiece(piece: HTMLElement) {
     const box = piece.getBoundingClientRect();
@@ -2138,7 +2067,7 @@ export function readAlignment({
       halfWidth: ((piece.offsetWidth || box.width) * drawn) / 2,
       middle: [box.left + box.width / 2, box.top + box.height / 2] as const,
       piece,
-      room: visibleRoom(piece),
+      room: shownArea(piece.parentElement ?? piece, true),
       sin: Number(turned?.groups?.sin ?? 0),
     };
   }

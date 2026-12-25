@@ -220,7 +220,7 @@ export async function waitForDeployment({
   id: string;
   onDomain: boolean;
   target: Target;
-}): Promise<string> {
+}): Promise<void> {
   async function checkDeployment(): Promise<string | undefined> {
     if (target === "preview") {
       await assertPullRequestOpen();
@@ -257,8 +257,6 @@ export async function waitForDeployment({
   if (process.env.GITHUB_STEP_SUMMARY) {
     await appendFile(process.env.GITHUB_STEP_SUMMARY, `- ${app}: ${url}\n`);
   }
-
-  return url;
 }
 
 /**

@@ -65,7 +65,7 @@ async function capturePlan({ out, ...where }: Where) {
   await page.close();
 }
 
-async function check(page: Page) {
+export async function check(page: Page) {
   await page.locator("[data-slot=question-main-action]:visible").first().click();
   await page.waitForTimeout(VERDICT_MS);
 }

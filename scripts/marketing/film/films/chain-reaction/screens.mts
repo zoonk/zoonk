@@ -6,10 +6,9 @@
 import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { type Browser, type Page, chromium } from "@playwright/test";
-import { PIECE_SCALE } from "../../../social/pieces.mts";
-import { loadCapture } from "../../../still-capture.mts";
+import { openPhone } from "../../../social/pieces.mts";
+import { runJobs } from "../../../still-capture.mts";
 import { pick } from "../../../store/capture-demos.mts";
-import { settle } from "../../../store/capture-scenes.mts";
 import { type Lang } from "../../stage.mts";
 
 const WORKERS = 4;
@@ -127,19 +126,15 @@ const studio: string = base;
 const out = resolve(folder);
 
 async function capture(browser: Browser, lang: Lang, screen: Screen) {
-  const page = await browser.newPage({
-    colorScheme: "light",
-    deviceScaleFactor: PIECE_SCALE,
-    hasTouch: true,
-    isMobile: true,
-    reducedMotion: "reduce",
-    viewport: lang === "pt" && screen.name.startsWith("exam") ? ROOMY : PHONE,
+  const { page, screenshot } = await openPhone({
+    base: studio,
+    browser,
+    lang,
+    view: screen.view(lang),
+    ...(lang === "pt" && screen.name.startsWith("exam") ? ROOMY : PHONE),
   });
 
   page.setDefaultTimeout(TIMEOUT_MS);
-
-  const screenshot = await loadCapture(page, `${studio}/${lang}/demo/${screen.view(lang)}`);
-  await settle(page);
 
   await page.evaluate((words) => {
     const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -170,13 +165,11 @@ await Promise.all(langs.map((lang) => mkdir(join(out, lang), { recursive: true }
 const browser = await chromium.launch();
 
 try {
-  await Promise.all(
-    Array.from({ length: WORKERS }, async () => {
-      for (let job = jobs.shift(); job; job = jobs.shift()) {
-        await capture(browser, job.lang, job.screen);
-      }
-    }),
-  );
+  await runJobs({
+    atOnce: WORKERS,
+    jobs,
+    run: ({ lang, screen }) => capture(browser, lang, screen),
+  });
 } finally {
   await browser.close();
 }

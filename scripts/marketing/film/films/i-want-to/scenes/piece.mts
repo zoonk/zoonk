@@ -1,18 +1,9 @@
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels and beats. */
-import { along, mix, words } from "../../../i-want-to/poster.mts";
+import { along, mix } from "../../../i-want-to/poster.mts";
 import { COLORS } from "../../../i-want-to/type.mts";
 import { type Layer } from "../../../stage.mts";
 
 const TIP = 74;
-
-export const stack = (
-  text: string,
-  { by = 0.95, color = "ink", size, x, y }: Parameters<typeof words>[1] & { by?: number },
-) =>
-  text
-    .split("\n")
-    .map((row, index) => words(row, { color, size, x, y: y + index * size * by }))
-    .join("");
 
 export function card(
   id: string,

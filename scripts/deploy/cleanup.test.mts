@@ -1,5 +1,41 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+function stubServices({
+  deletionStatus,
+  secondState,
+}: {
+  deletionStatus: (url: URL) => number;
+  secondState: string;
+}) {
+  const deletions: string[] = [];
+  const prReads: URL[] = [];
+
+  function answer(url: URL, init: RequestInit) {
+    if (url.hostname === "api.github.com") {
+      prReads.push(url);
+      return Response.json({ state: prReads.length === 1 ? "closed" : secondState });
+    }
+
+    if (init.method === "DELETE") {
+      deletions.push(`${url.hostname}${url.pathname}`);
+      return Response.json({}, { status: deletionStatus(url) });
+    }
+
+    if (url.pathname === "/v2/teams/test-team") {
+      return Response.json({ slug: "zoonk" });
+    }
+
+    if (url.hostname === "api.vercel.com") {
+      return Response.json({ deployments: [], pagination: { next: null } });
+    }
+
+    return Response.json({ branches: [{ id: "br-preview", name: "preview/pr-42" }] });
+  }
+
+  vi.stubGlobal("fetch", (url: URL, init: RequestInit) => Promise.resolve(answer(url, init)));
+  return { deletions, prReads };
+}
+
 describe("Closed PR cleanup", () => {
   beforeEach(() => {
     vi.resetModules();
@@ -25,36 +61,9 @@ describe("Closed PR cleanup", () => {
   it.each(["closed", "open"])(
     "rechecks PR state before removing its database branch and addresses: %s",
     async (state) => {
-      const deletions: string[] = [];
-      const prReads: URL[] = [];
-
-      vi.stubGlobal("fetch", (url: URL, init: RequestInit) => {
-        if (url.hostname === "api.github.com") {
-          prReads.push(url);
-          return Promise.resolve(Response.json({ state: prReads.length === 1 ? "closed" : state }));
-        }
-
-        if (init.method === "DELETE") {
-          deletions.push(`${url.hostname}${url.pathname}`);
-
-          return Promise.resolve(
-            url.pathname.includes("zoonk-admin-")
-              ? Response.json({}, { status: 404 })
-              : Response.json({}),
-          );
-        }
-
-        if (url.pathname === "/v2/teams/test-team") {
-          return Promise.resolve(Response.json({ slug: "zoonk" }));
-        }
-
-        if (url.hostname === "api.vercel.com") {
-          return Promise.resolve(Response.json({ deployments: [], pagination: { next: null } }));
-        }
-
-        return Promise.resolve(
-          Response.json({ branches: [{ id: "br-preview", name: "preview/pr-42" }] }),
-        );
+      const { deletions, prReads } = stubServices({
+        deletionStatus: (url) => (url.pathname.includes("zoonk-admin-") ? 404 : 200),
+        secondState: state,
       });
 
       await import("./cleanup.mts");
@@ -77,37 +86,15 @@ describe("Closed PR cleanup", () => {
   );
 
   it("deletes the database branch even when Vercel fails to remove an address", async () => {
-    const deletions: string[] = [];
-
-    vi.stubGlobal("fetch", (url: URL, init: RequestInit) => {
-      if (url.hostname === "api.github.com") {
-        return Promise.resolve(Response.json({ state: "closed" }));
-      }
-
-      if (init.method === "DELETE") {
-        deletions.push(url.hostname);
-
-        return Promise.resolve(
-          url.hostname === "api.vercel.com"
-            ? Response.json({}, { status: 403 })
-            : Response.json({}),
-        );
-      }
-
-      if (url.pathname === "/v2/teams/test-team") {
-        return Promise.resolve(Response.json({ slug: "zoonk" }));
-      }
-
-      if (url.hostname === "api.vercel.com") {
-        return Promise.resolve(Response.json({ deployments: [], pagination: { next: null } }));
-      }
-
-      return Promise.resolve(
-        Response.json({ branches: [{ id: "br-preview", name: "preview/pr-42" }] }),
-      );
+    const { deletions } = stubServices({
+      deletionStatus: (url) => (url.hostname === "api.vercel.com" ? 403 : 200),
+      secondState: "closed",
     });
 
     await expect(import("./cleanup.mts")).rejects.toThrow("HTTP 403");
-    expect(deletions).toContain("console.neon.tech");
+
+    expect(deletions).toContain(
+      "console.neon.tech/api/v2/projects/test-project/branches/br-preview",
+    );
   });
 });

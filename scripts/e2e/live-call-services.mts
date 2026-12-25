@@ -58,7 +58,7 @@ function getCheckoutPairIndex(checkout: string): number {
   return digest.readUInt32BE(0) % CHECKOUT_PORT_PAIRS;
 }
 
-async function tryClaimPair({
+async function claimPair({
   apiPort,
   mainPort,
   stateDirectory,
@@ -66,55 +66,11 @@ async function tryClaimPair({
   apiPort: number;
   mainPort: number;
   stateDirectory: string;
-}): Promise<{ api: number; main: number; release: () => void } | null> {
-  let apiClaim: { port: number; release: () => void } | null = null;
+}): Promise<{ api: string; main: string; release: () => void }> {
+  const apiClaim = await claimServicePort({ fixedPort: String(apiPort), stateDirectory });
 
   try {
-    apiClaim = await claimServicePort({ fixedPort: String(apiPort), stateDirectory });
     const mainClaim = await claimServicePort({ fixedPort: String(mainPort), stateDirectory });
-
-    return {
-      api: apiClaim.port,
-      main: mainClaim.port,
-      release: () => {
-        mainClaim.release();
-        apiClaim?.release();
-      },
-    };
-  } catch {
-    apiClaim?.release();
-    return null;
-  }
-}
-
-async function claimCheckoutPorts(
-  checkout: string,
-): Promise<{ api: string; main: string; release: () => void }> {
-  const stateDirectory =
-    process.env.E2E_PORT_STATE_DIR || join(homedir(), ".portless-zoonk", "app-ports");
-
-  const startPair = getCheckoutPairIndex(checkout);
-
-  for (let offset = 0; offset < DETERMINISTIC_PAIR_ATTEMPTS; offset += 1) {
-    const pairIndex = (startPair + offset) % CHECKOUT_PORT_PAIRS;
-    const apiPort = CHECKOUT_PORT_BASE + pairIndex * 2;
-
-    // oxlint-disable-next-line no-await-in-loop -- try the next deterministic pair only when this one is claimed
-    const claimed = await tryClaimPair({ apiPort, mainPort: apiPort + 1, stateDirectory });
-
-    if (claimed) {
-      return {
-        api: `http://localhost:${claimed.api}`,
-        main: `http://localhost:${claimed.main}`,
-        release: claimed.release,
-      };
-    }
-  }
-
-  const apiClaim = await claimServicePort({ stateDirectory });
-
-  try {
-    const mainClaim = await claimServicePort({ stateDirectory });
 
     return {
       api: `http://localhost:${apiClaim.port}`,
@@ -128,6 +84,32 @@ async function claimCheckoutPorts(
     apiClaim.release();
     throw error;
   }
+}
+
+async function claimCheckoutPorts(
+  checkout: string,
+): Promise<{ api: string; main: string; release: () => void }> {
+  const stateDirectory =
+    process.env.E2E_PORT_STATE_DIR || join(homedir(), ".portless-zoonk", "app-ports");
+
+  const startPair = getCheckoutPairIndex(checkout);
+  let lastError: unknown;
+
+  for (let offset = 0; offset < DETERMINISTIC_PAIR_ATTEMPTS; offset += 1) {
+    const pairIndex = (startPair + offset) % CHECKOUT_PORT_PAIRS;
+    const apiPort = CHECKOUT_PORT_BASE + pairIndex * 2;
+
+    try {
+      // oxlint-disable-next-line no-await-in-loop -- try the next deterministic pair only when this one is claimed
+      return await claimPair({ apiPort, mainPort: apiPort + 1, stateDirectory });
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw new Error(`Couldn't claim any of ${DETERMINISTIC_PAIR_ATTEMPTS} port pairs for E2E.`, {
+    cause: lastError,
+  });
 }
 
 /**

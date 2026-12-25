@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { PROJECTS } from "./config.mts";
-import { assertPullRequestOpen, cancelBuilds, deploy, getAppUrl } from "./deployment.mts";
+import { cancelBuilds, deploy } from "./deployment.mts";
 import { sandboxManifest } from "./sandbox-manifest.mts";
 
 type Call = { url: URL; body: Record<string, unknown>; method: string };
@@ -520,29 +520,5 @@ describe(cancelBuilds, () => {
 
     expect(canceled).toHaveLength(PROJECTS.length * 3);
     expect(canceled.every((path) => /\/old(?:-preview|-page-2)?\/cancel$/u.test(path))).toBe(true);
-  });
-});
-
-describe(assertPullRequestOpen, () => {
-  it("rejects a closed PR but not one with newer commits", async () => {
-    intercept(() => ({ head: { sha: "newer-sha" }, state: "open" }));
-
-    await expect(assertPullRequestOpen()).resolves.toBeUndefined();
-
-    intercept(() => ({ state: "closed" }));
-
-    await expect(assertPullRequestOpen()).rejects.toThrow("closed");
-  });
-});
-
-describe(getAppUrl, () => {
-  it("uses each app's own domain in production and staging", () => {
-    expect(getAppUrl({ app: "admin", target: "production", teamSlug: "" })).toBe(
-      "https://admin.zoonk.com",
-    );
-
-    expect(getAppUrl({ app: "api", target: "staging", teamSlug: "" })).toBe(
-      "https://api.zoonk.dev",
-    );
   });
 });

@@ -183,7 +183,7 @@ export const PATTERNS: readonly Pattern[] = [
     avoid: [
       "A subject's color washed over a band.",
       "Bands inside the app's pages, which stay on the page.",
-      "Bands on a course's, a chapter's or a lesson's page, whose parts Route's line separates.",
+      "Bands on a course's, a chapter's or a lesson's page.",
       "Two neighboring parts on the same tone.",
     ],
     follow: [
@@ -193,22 +193,6 @@ export const PATTERNS: readonly Pattern[] = [
     id: "bands",
     summary: "A public page's parts read apart by neutral tone steps, never by color.",
     title: "Bands",
-  },
-  {
-    avoid: [
-      "The line where nothing is an order: the catalog's grid, the landing, statistics.",
-      "The line at full strength for a visitor, who has traveled none of it.",
-      "A station for every row of a list that isn't the course's own order.",
-    ],
-    follow: [
-      "`Route` down a course's page, a `RouteStop` per part with its `RouteTitle`: ink rings for the page's own parts, a square where it ends.",
-      "The course's real stops (chapters, lessons) on the subject's soft rings (`RouteMark station=\"stop\"`), the page itself (this chapter, this lesson) on an ink ring.",
-      "Levels and an exam's areas as `RouteZone` bands the line runs through, a capsule standing for their stops until opened.",
-    ],
-    id: "route",
-    summary:
-      "The public course family's line (`route-line`, beside this page): a pale line in the subject's color through the course's real order.",
-    title: "Route's line",
   },
   {
     avoid: ["Uppercase section names on a page.", "A heading with no content under it."],
