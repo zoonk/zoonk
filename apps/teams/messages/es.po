@@ -4789,7 +4789,7 @@ msgctxt "teamMonth.CelCJ-"
 msgid "People in your team"
 msgstr "Personas en tu equipo"
 
-#. On an example bill: one person with no team, who pays nothing.
+#. On an example bill: one person with no team, who has no monthly price.
 #: src/components/month-card.tsx
 msgctxt "teamMonth.1BqUpR"
 msgid "Alone"
@@ -5189,9 +5189,9 @@ msgstr "Atender a un cliente ahora"
 
 #. The teams' prices page in search results. {person} is a price, such as $5.
 #: src/components/pages/pricing-page.tsx
-msgctxt "ED0i06"
-msgid "{person} a month for each person, plus new lessons and practice, at a price you see first. Every Zoonk course and mandatory course included. By yourself, you pay nothing."
-msgstr "{person} al mes por cada persona, más las lecciones nuevas y la práctica, a un precio que ves antes. Incluye todos los cursos de Zoonk y los cursos obligatorios. Si estás por tu cuenta, no pagas nada."
+msgctxt "At5dxs"
+msgid "{person} a month for each person, plus new lessons and practice, at a price you see first. Every Zoonk course and mandatory course included. Trying it by yourself is free."
+msgstr "{person} al mes por cada persona, más las lecciones y prácticas nuevas, a un precio que ves antes. Incluye todos los cursos de Zoonk y los cursos obligatorios. Probarlo por tu cuenta es gratis."
 
 #: src/components/pages/pricing-page.tsx
 #: src/components/site-header.tsx
@@ -5201,9 +5201,9 @@ msgstr "Precios"
 
 #. Answers “Who counts as a person?”
 #: src/components/pages/pricing-page.tsx
-msgctxt "aTBT0U"
-msgid "Everyone you add, from the day you add them to the day you take them out. By yourself, you pay nothing."
-msgstr "Todas las que agregues, desde el día en que las agregas hasta el día en que las quitas. Si estás por tu cuenta, no pagas nada."
+msgctxt "uHs4PL"
+msgid "Everyone you add, from the day you add them to the day you take them out. By yourself, there’s no monthly price, and trying it is free."
+msgstr "Todas las personas que agregues, desde el día en que las agregas hasta el día en que las quitas. Si lo usas por tu cuenta, no hay precio mensual y probarlo es gratis."
 
 #. A company asking which people it pays for.
 #: src/components/pages/pricing-page.tsx
@@ -7756,7 +7756,7 @@ msgctxt "d9i0BS"
 msgid "A monthly limit on new lessons and practice"
 msgstr "Un límite mensual para lecciones nuevas y práctica"
 
-#. Over the prices: one person alone pays nothing, and a team pays for each person. {price} is a price, such as $5. <em> marks the part on its own line.
+#. Over the prices: one person alone tries it for free, and a team pays for each person. {price} is a price, such as $5. <em> marks the part on its own line.
 #: src/components/prices.tsx
 msgctxt "L2Eg6q"
 msgid "Start free. <em>{price} a person when your team joins.</em>"
@@ -8953,9 +8953,9 @@ msgstr "Hecho por la empresa"
 #. Over records of training, for a government inspector.
 #: src/components/required/proof-document.tsx
 #: src/lib/proof-pages.ts
-msgctxt "issVTa"
-msgid "Each line says what was kept and how that person was logged in. It shows that the account finished the course, not who was looking at the screen."
-msgstr "Cada línea indica qué se registró y cómo inició sesión esa persona. Demuestra que la cuenta completó el curso, no quién estaba viendo la pantalla."
+msgctxt "VbRnqJ"
+msgid "Each line says what was kept. How somebody was logged in shows that their account finished the course, not who was looking at the screen."
+msgstr "Cada línea indica qué se registró. La forma en que alguien inició sesión demuestra que el curso se completó desde su cuenta, no quién estaba frente a la pantalla."
 
 #. The day a file of training records was made.
 #: src/components/required/proof-document.tsx
@@ -9135,13 +9135,6 @@ msgstr "{count, plural, =0 {Registrar} one {Registrar a # persona} many {Registr
 msgctxt "FUgPfA"
 msgid "Email code"
 msgstr "Código por correo"
-
-#. How somebody signed in, when nobody wrote it down.
-#: src/components/required/record-words.ts
-#: src/lib/proof-pages.ts
-msgctxt "RgVXme"
-msgid "Not kept"
-msgstr "Sin registro"
 
 #. What a record of training shows, about one a person taught in a room. {name} taught it, at {place}.
 #: src/components/required/record-words.ts

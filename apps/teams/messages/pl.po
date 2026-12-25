@@ -4789,7 +4789,7 @@ msgctxt "teamMonth.CelCJ-"
 msgid "People in your team"
 msgstr "Liczba osób w zespole"
 
-#. On an example bill: one person with no team, who pays nothing.
+#. On an example bill: one person with no team, who has no monthly price.
 #: src/components/month-card.tsx
 msgctxt "teamMonth.1BqUpR"
 msgid "Alone"
@@ -5189,9 +5189,9 @@ msgstr "Odpowiedz klientowi teraz"
 
 #. The teams' prices page in search results. {person} is a price, such as $5.
 #: src/components/pages/pricing-page.tsx
-msgctxt "ED0i06"
-msgid "{person} a month for each person, plus new lessons and practice, at a price you see first. Every Zoonk course and mandatory course included. By yourself, you pay nothing."
-msgstr "{person} miesięcznie za każdą osobę plus nowe lekcje i ćwiczenia w cenie, którą widzisz z góry. Wszystkie kursy Zoonka i kursy obowiązkowe są wliczone. Gdy korzystasz w pojedynkę, nic nie płacisz."
+msgctxt "At5dxs"
+msgid "{person} a month for each person, plus new lessons and practice, at a price you see first. Every Zoonk course and mandatory course included. Trying it by yourself is free."
+msgstr "{person} miesięcznie za każdą osobę plus nowe lekcje i ćwiczenia, a ich cenę widzisz z góry. W cenie wszystkie kursy Zoonka i szkolenia obowiązkowe. Samodzielne wypróbowanie jest bezpłatne."
 
 #: src/components/pages/pricing-page.tsx
 #: src/components/site-header.tsx
@@ -5201,9 +5201,9 @@ msgstr "Cennik"
 
 #. Answers “Who counts as a person?”
 #: src/components/pages/pricing-page.tsx
-msgctxt "aTBT0U"
-msgid "Everyone you add, from the day you add them to the day you take them out. By yourself, you pay nothing."
-msgstr "Każdy, kogo dodasz, od dnia dodania do dnia usunięcia. Gdy korzystasz w pojedynkę, nic nie płacisz."
+msgctxt "uHs4PL"
+msgid "Everyone you add, from the day you add them to the day you take them out. By yourself, there’s no monthly price, and trying it is free."
+msgstr "Każdy, kogo dodasz, od dnia dodania do dnia usunięcia. Jeśli korzystasz w pojedynkę, nie ma opłaty miesięcznej, a wypróbowanie jest bezpłatne."
 
 #. A company asking which people it pays for.
 #: src/components/pages/pricing-page.tsx
@@ -7756,7 +7756,7 @@ msgctxt "d9i0BS"
 msgid "A monthly limit on new lessons and practice"
 msgstr "Miesięczny limit na nowe lekcje i ćwiczenia"
 
-#. Over the prices: one person alone pays nothing, and a team pays for each person. {price} is a price, such as $5. <em> marks the part on its own line.
+#. Over the prices: one person alone tries it for free, and a team pays for each person. {price} is a price, such as $5. <em> marks the part on its own line.
 #: src/components/prices.tsx
 msgctxt "L2Eg6q"
 msgid "Start free. <em>{price} a person when your team joins.</em>"
@@ -8953,9 +8953,9 @@ msgstr "Wykonane przez firmę"
 #. Over records of training, for a government inspector.
 #: src/components/required/proof-document.tsx
 #: src/lib/proof-pages.ts
-msgctxt "issVTa"
-msgid "Each line says what was kept and how that person was logged in. It shows that the account finished the course, not who was looking at the screen."
-msgstr "Każdy wiersz pokazuje, co zapisano i jak dana osoba była zalogowana. Potwierdza to, że kurs ukończono na tym koncie, a nie kto patrzył na ekran."
+msgctxt "VbRnqJ"
+msgid "Each line says what was kept. How somebody was logged in shows that their account finished the course, not who was looking at the screen."
+msgstr "Każdy wiersz pokazuje, co zostało zapisane. Sposób logowania potwierdza, że kurs ukończono na koncie danej osoby, a nie to, kto siedział przed ekranem."
 
 #. The day a file of training records was made.
 #: src/components/required/proof-document.tsx
@@ -9135,13 +9135,6 @@ msgstr "{count, plural, =0 {Zapisz szkolenie} one {Zapisz szkolenie # osoby} few
 msgctxt "FUgPfA"
 msgid "Email code"
 msgstr "Kod z e-maila"
-
-#. How somebody signed in, when nobody wrote it down.
-#: src/components/required/record-words.ts
-#: src/lib/proof-pages.ts
-msgctxt "RgVXme"
-msgid "Not kept"
-msgstr "Nie zapisano"
 
 #. What a record of training shows, about one a person taught in a room. {name} taught it, at {place}.
 #: src/components/required/record-words.ts
