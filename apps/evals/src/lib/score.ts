@@ -12,3 +12,10 @@ export function summarizeChecks(checks: readonly { passed: boolean; problem: str
   const problems = checks.filter((check) => !check.passed).map((check) => check.problem);
   return { passed: checks.length - problems.length, problems, total: checks.length };
 }
+
+export function scoreFlaws(flaws: readonly string[]) {
+  return createFixedScore({
+    conclusion: flaws.join(". ") || "None",
+    score: flaws.length > 0 ? 1 : 10,
+  });
+}
