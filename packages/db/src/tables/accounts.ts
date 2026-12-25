@@ -41,6 +41,7 @@ export const users = pgTable(
   (t) => [
     uniqueIndex("users_email_key").on(t.email),
     index("users_is_anonymous_created_at_idx").on(t.isAnonymous, t.createdAt),
+    uniqueIndex("users_stripe_customer_id_key").on(t.stripeCustomerId),
     uniqueIndex("users_username_key").on(t.username),
   ],
 );
@@ -202,6 +203,7 @@ export const organizations = pgTable(
   (t) => [
     uniqueIndex("organizations_domain_key").on(t.domain),
     uniqueIndex("organizations_slug_key").on(t.slug),
+    uniqueIndex("organizations_stripe_customer_id_key").on(t.stripeCustomerId),
   ],
 );
 export type Organization = typeof organizations.$inferSelect;
@@ -337,6 +339,7 @@ export const subscriptions = pgTable(
     ),
     index("subscriptions_reference_id_idx").on(t.referenceId),
     index("subscriptions_status_idx").on(t.status),
+    uniqueIndex("subscriptions_stripe_subscription_id_key").on(t.stripeSubscriptionId),
     index("subscriptions_user_id_idx").on(t.userId),
     check(
       "subscriptions_apple_provider_subscription_id_check",

@@ -118,7 +118,7 @@ describe(openTeamsCheckout, () => {
 
     await db
       .update(tables.organizations)
-      .set({ stripeCustomerId: "cus_failed" })
+      .set({ stripeCustomerId: `cus_${organizationId}` })
       .where(eq(tables.organizations.id, organizationId));
 
     await db
@@ -132,7 +132,7 @@ describe(openTeamsCheckout, () => {
       .where(eq(tables.brandPeriods.organizationId, organizationId));
 
     await expect(ask(organizationId)).resolves.toStrictEqual({
-      returnTo: "https://portal.stripe.test/cus_failed",
+      returnTo: `https://portal.stripe.test/cus_${organizationId}`,
       status: "done",
     });
 

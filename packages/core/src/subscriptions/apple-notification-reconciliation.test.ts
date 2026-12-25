@@ -256,7 +256,7 @@ async function addWebPlus(userId: string) {
 
   await db
     .update(tables.users)
-    .set({ stripeCustomerId: "cus_plus" })
+    .set({ stripeCustomerId: `cus_${userId}` })
     .where(eq(tables.users.id, userId));
 
   return db
@@ -265,7 +265,7 @@ async function addWebPlus(userId: string) {
       plan: "plus",
       referenceId: userId,
       status: "incomplete",
-      stripeCustomerId: "cus_plus",
+      stripeCustomerId: `cus_${userId}`,
     })
     .returning()
     .then(foundRow);
