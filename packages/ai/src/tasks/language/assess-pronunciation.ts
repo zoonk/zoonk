@@ -1,12 +1,11 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import regionalFormsPrompt from "../_utils/regional-forms.prompt.md";
+import { runObjectTask } from "../_utils/run-object-task";
 import {
   type PronouncedWord,
   splitExpectedWords,
@@ -140,34 +139,18 @@ export async function assessPronunciation({
     transcriberHeard,
   });
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels: [],
-    model,
-    serviceTier: taskServiceTier("assess-pronunciation"),
-    useFallback: false,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        messages: [
-          {
-            content: [
-              { text: userPrompt, type: "text" },
-              { data: audio, mediaType, type: "file" },
-            ],
-            role: "user",
-          },
-        ],
-        model,
-        output: Output.object({ schema }),
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels: [],
+    file: { data: audio, mediaType },
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("assess-pronunciation"),
     systemPrompt,
     task: "assess-pronunciation",
+    useFallback: false,
+    userPrompt,
   });
 
   const data: AssessPronunciationSchema = {

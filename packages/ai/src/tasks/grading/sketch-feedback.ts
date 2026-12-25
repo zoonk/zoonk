@@ -1,9 +1,8 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import template from "./sketch-feedback.prompt.md";
 
 const schema = z.object({
@@ -30,39 +29,23 @@ export async function inspectSketch({
   model?: string;
   reasoning?: Reasoning;
 }) {
-  const providerOptions = buildProviderOptions({
-    fallbackModels: [],
-    model,
-    serviceTier: taskServiceTier("sketch-feedback"),
-    useFallback: false,
-  });
-
   const userPrompt = [prompt, ...relations.map((item, index) => `${index + 1}. ${item}`)].join(
     "\n",
   );
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
+    abortSignal,
     analytics,
-    generate: () =>
-      generateText({
-        abortSignal,
-        instructions: template,
-        messages: [
-          {
-            content: [
-              { text: userPrompt, type: "text" },
-              { data: image, mediaType: "image/jpeg", type: "file" },
-            ],
-            role: "user",
-          },
-        ],
-        model,
-        output: Output.object({ schema }),
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels: [],
+    file: { data: image, mediaType: "image/jpeg" },
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("sketch-feedback"),
     systemPrompt: template,
     task: "sketch-feedback",
+    useFallback: false,
+    userPrompt,
   });
 
   return {

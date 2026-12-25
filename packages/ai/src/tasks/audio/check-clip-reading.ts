@@ -1,11 +1,10 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import basePrompt from "./check-clip-reading.prompt.md";
 import { type WordReading, describeReading } from "./language-audio-prompt";
 
@@ -64,30 +63,19 @@ export async function checkClipReading({
 
 ${formatUntrustedInput({ TEXT: text, ...(reading ? { READING: describeReading(reading) } : {}) })}`;
 
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
+    abortSignal,
     analytics,
-    generate: () =>
-      generateText({
-        abortSignal,
-        instructions: systemPrompt,
-        messages: [
-          {
-            content: [
-              { text: userPrompt, type: "text" },
-              { data: audio, mediaType, type: "file" },
-            ],
-            role: "user",
-          },
-        ],
-        model,
-        output: Output.object({ schema }),
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
+    file: { data: audio, mediaType },
+    model,
+    reasoning,
+    schema,
+    serviceTier,
     systemPrompt,
     task: "check-clip-reading",
+    useFallback,
+    userPrompt,
   });
 
   const data: ClipReadingCheck = {
