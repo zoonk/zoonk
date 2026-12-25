@@ -22,8 +22,6 @@ enum RowValuePart {
 struct ListRow<Leading: View, Trailing: View>: View {
   let title: Text
   let titleWords: String?
-  /// Main's `ListRowNumberedTitle`: a place in a list before the title, quiet and mono.
-  var number: Int?
   var titleStyle: TypeStyle
   var description: Text?
   var descriptionFacts: [String]
@@ -39,7 +37,7 @@ struct ListRow<Leading: View, Trailing: View>: View {
   @ViewBuilder let trailing: Trailing
 
   init(
-    _ title: some PageTitleSource, number: Int? = nil, titleStyle: TypeStyle = .rowTitle,
+    _ title: some PageTitleSource, titleStyle: TypeStyle = .rowTitle,
     description: Text? = nil, descriptionFacts: [String] = [], footnote: Text? = nil,
     alignment: VerticalAlignment = .center,
     stackedLeadingSpacing: CGFloat? = nil, stacksValue: Bool = true,
@@ -48,7 +46,6 @@ struct ListRow<Leading: View, Trailing: View>: View {
   ) {
     self.title = title.pageTitleText
     self.titleWords = title.pageTitleWords
-    self.number = number
     self.titleStyle = titleStyle
     self.description = description
     self.descriptionFacts = descriptionFacts
@@ -70,18 +67,11 @@ struct ListRow<Leading: View, Trailing: View>: View {
       leading
         .foregroundStyle(.mutedForeground)
     } words: {
-      HStack(alignment: .firstTextBaseline, spacing: 6) {
-        if let number {
-          Text(verbatim: "\(number).")
-            .layoutPart(.lead)
-            .typeStyle(.data)
-            .capitalsLevel(.data, with: .rowTitle)
-            .foregroundStyle(.mutedForeground)
-            .accessibilityHidden(true)
-        }
-
-        titleText
-      }
+      title
+        .layoutPart(.label, text: title)
+        .typeStyle(titleStyle)
+        .foregroundStyle(Color(.foreground))
+        .wholeWords(titleWords, in: titleStyle)
 
       if let description {
         description
@@ -107,19 +97,6 @@ struct ListRow<Leading: View, Trailing: View>: View {
         .foregroundStyle(.mutedForeground)
     }
   }
-
-  @ViewBuilder private var titleText: some View {
-    let text = title.layoutPart(.label, text: title).typeStyle(titleStyle)
-      .foregroundStyle(Color(.foreground))
-      .wholeWords(titleWords, in: titleStyle)
-
-    if let number {
-      // One phrase, "3. Title", rather than the number and the title read apart.
-      text.accessibilityLabel(Text("\(Text(verbatim: "\(number).")) \(title)"))
-    } else {
-      text
-    }
-  }
 }
 
 /// The one list row's layout, which `ListRow` and `IconLabeledContent` draw: a mark, the words and
@@ -137,7 +114,6 @@ struct RowLayout<Mark: View, Words: View, Value: View>: View {
   var hasMark = Mark.self != EmptyView.self
   var stackedMarkSpacing: CGFloat?
   var stacksValue = true
-  var piece = LayoutPiece.listGroup
   var valuePart = RowValuePart.inferred
   @ViewBuilder let mark: Mark
   @ViewBuilder let words: Words
@@ -170,7 +146,7 @@ struct RowLayout<Mark: View, Words: View, Value: View>: View {
     }
     .modifier(ListRowTrailing())
     .layoutStacks(isStacked && stacksValue)
-    .layoutRow(piece)
+    .layoutRow(.listGroup)
   }
 
   private var column: some View {

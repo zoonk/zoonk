@@ -55,8 +55,8 @@ struct SubscriptionView: View {
     Group {
       switch page {
       case .offer:
-        if let unpaid {
-          UnpaidPlusView(web: unpaid)
+        if isUnpaid {
+          UnpaidPlusView()
         } else {
           offer
         }
@@ -107,14 +107,8 @@ struct SubscriptionView: View {
   }
 
   /// Without Plus, a website renewal that couldn't be charged replaces the offer, as on main.
-  private var unpaid: WebPlus? {
-    guard session.account?.account.subscription == nil, let web = settings.webPlus.value,
-      web.state == .unpaid
-    else {
-      return nil
-    }
-
-    return web
+  private var isUnpaid: Bool {
+    session.account?.account.subscription == nil && settings.webPlus.value?.state == .unpaid
   }
 
   private var page: SubscriptionPage {
@@ -210,11 +204,7 @@ struct SubscriptionView: View {
       boughtHere = await subscriptions.purchase(
         { await buy(plan, for: buyer) },
         owner: { session.subscriptionOwner },
-        synchronize: { signedTransaction, expectedAccountID in
-          await session.synchronizeAppleSubscription(
-            signedTransaction: signedTransaction,
-            expectedAccountID: expectedAccountID)
-        })
+        synchronize: session.synchronizeAppleSubscription)
     }
   }
 
@@ -270,11 +260,7 @@ struct SubscriptionView: View {
       Task {
         await subscriptions.restorePurchases(
           owner: { session.subscriptionOwner },
-          synchronize: { signedTransaction, expectedAccountID in
-            await session.synchronizeAppleSubscription(
-              signedTransaction: signedTransaction,
-              expectedAccountID: expectedAccountID)
-          })
+          synchronize: session.synchronizeAppleSubscription)
       }
     } label: {
       Text(
@@ -574,8 +560,6 @@ private struct PolicyLinks: View {
   }
 }
 
-/// Main's Plus card: the plans to pick from, both prices and what a year saves in sight, over what
-/// Plus includes.
 private struct PlusCard: View {
   let plans: Resource<PlusPlans>
   @Binding var picked: Product.ID
@@ -716,33 +700,28 @@ private struct PlanWords: View {
   }
 }
 
-/// What Zoonk Plus includes, as main's `PlusBenefits` lists it.
 struct PlusBenefits: View {
   static let count = 5
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      benefit(
-        Text(
+      CheckItem(
+        title: Text(
           "Your whole study plan, with no monthly limit on lessons", tableName: "Subscriptions"))
-      benefit(
-        Text(
+      CheckItem(
+        title: Text(
           "Mock exams, timed like the real one", tableName: "Subscriptions",
           comment: "[benefit] A benefit of Plus."))
-      benefit(
-        Text(
+      CheckItem(
+        title: Text(
           "An AI study buddy whenever you’re stuck", tableName: "Subscriptions"))
-      benefit(
-        Text(
+      CheckItem(
+        title: Text(
           "More speaking practice calls", tableName: "Subscriptions"))
-      benefit(
-        Text(
+      CheckItem(
+        title: Text(
           "A certificate for every course and level you finish", tableName: "Subscriptions"))
     }
-  }
-
-  private func benefit(_ title: Text) -> some View {
-    CheckItem(title: title)
   }
 }
 
@@ -858,11 +837,8 @@ struct PlusStatusView: View {
     async let web: Void = settings.webPlus.refresh()
 
     await subscriptions.reconcileCurrentEntitlements(
-      synchronizationScope: session.account?.user.id
-    ) { signedTransaction, expectedAccountID in
-      await session.synchronizeAppleSubscription(
-        signedTransaction: signedTransaction, expectedAccountID: expectedAccountID)
-    }
+      synchronizationScope: session.account?.user.id,
+      synchronize: session.synchronizeAppleSubscription)
 
     await session.reconcileSynchronizedCredential()
     await web
@@ -1109,7 +1085,6 @@ private struct PlanDateReadout: View {
   }
 }
 
-/// A row naming where Plus came from, with what changes it at its end.
 private struct SourceRow<Trailing: View>: View {
   let title: Text
   let systemImage: String
@@ -1172,10 +1147,7 @@ private struct WebsiteRow: View {
   }
 }
 
-/// Main's page for a website renewal that couldn't be charged, in place of the offer.
 private struct UnpaidPlusView: View {
-  let web: WebPlus
-
   var body: some View {
     ZoonkList {
       Section {
@@ -1188,37 +1160,25 @@ private struct UnpaidPlusView: View {
             .typeStyle(.section)
             .accessibilityAddTraits(.isHeader)
 
-          if let dateLine = web.dateLine {
-            dateLine
-              .foregroundStyle(.mutedForeground)
-          }
+          Text("Your last renewal payment failed.", tableName: "Subscriptions")
+            .foregroundStyle(.mutedForeground)
         }
       }
 
-      WebPlusSection(web: web, beside: false)
+      WebPlusSection()
     }
   }
 }
 
 private struct WebPlusSection: View {
-  let web: WebPlus
-  let beside: Bool
-
   var body: some View {
     Section {
-      if beside, let dateLine = web.dateLine {
-        dateLine.foregroundStyle(.mutedForeground)
-      }
       Link(destination: AccountLinks.subscription) {
-        if web.state == .unpaid {
-          Text(
-            "Update your payment on the website, where you subscribed.", tableName: "Subscriptions",
-            comment:
-              "Follows \"Your last renewal payment failed.\" for a subscription bought on the website, which the app can't update."
-          )
-        } else {
-          Text("Manage on the website", tableName: "Subscriptions")
-        }
+        Text(
+          "Update your payment on the website, where you subscribed.", tableName: "Subscriptions",
+          comment:
+            "Follows \"Your last renewal payment failed.\" for a subscription bought on the website, which the app can't update."
+        )
       }
       .buttonStyle(.ghost)
     } header: {
@@ -1229,19 +1189,6 @@ private struct WebPlusSection: View {
             "On the subscription page, labels Plus bought on the Zoonk website, where it's managed."
         ))
     }
-  }
-}
-
-extension WebPlus {
-  /// Main's `getWebDateLine`.
-  fileprivate var dateLine: Text? {
-    if state == .unpaid {
-      let failed = Text("Your last renewal payment failed.", tableName: "Subscriptions")
-
-      return failed
-    }
-
-    return periodEnd.map { state == .ending ? plusEnds(on: $0) : renews(on: $0) }
   }
 }
 
@@ -1259,7 +1206,6 @@ private func renews(on date: Date) -> Text {
   Text("Renews on \(day(date)).", tableName: "Subscriptions", comment: "When Plus renews")
 }
 
-/// Main's Free card: what the free plan includes, against Plus above it.
 private struct FreePlanCard: View {
   let limits: FreePlan
   let viewer: PlusViewer
@@ -1306,16 +1252,16 @@ private struct FreePlanCard: View {
           .foregroundStyle(.mutedForeground)
         }
 
-        item(
-          Text(
+        CheckItem(
+          title: Text(
             "A study plan for your goal", tableName: "Subscriptions"))
 
         if let buddy = limits.buddyLine {
-          item(Text(buddy))
+          CheckItem(title: Text(buddy))
         }
 
-        item(
-          Text(
+        CheckItem(
+          title: Text(
             "Speaking practice calls", tableName: "Subscriptions"))
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -1330,10 +1276,6 @@ private struct FreePlanCard: View {
     text
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
-  }
-
-  private func item(_ title: Text) -> some View {
-    CheckItem(title: title)
   }
 }
 
@@ -1455,7 +1397,6 @@ private struct FreeAllowanceCard: View {
   }
 }
 
-/// Main's pricing questions.
 private struct PlusQuestions: View {
   let limits: FreePlan
   let viewer: PlusViewer

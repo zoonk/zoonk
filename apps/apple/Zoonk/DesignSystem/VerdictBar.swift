@@ -464,11 +464,7 @@ struct VerdictExplainRow: View {
   let action: () -> Void
 
   var body: some View {
-    let title = Text(
-      "Explain", tableName: "DesignSystem",
-      comment:
-        "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full."
-    )
+    let title = Text(VerdictExplain.title)
 
     VStack(spacing: 0) {
       Rectangle()

@@ -453,7 +453,7 @@ private struct GoalSteps: View {
     // The dashes or a test's progress take the title's place; without either, no title shows.
     .onPreferenceChange(TestTopKey.self) { testTop = $0 }
     // An open test is a task: ✕, and while a question shows, what it tests over its segments.
-    .taskSegmentsBar(testTop?.question?.segments)
+    .taskProgressBar(testTop?.question?.segments)
     .taskTitle(
       testTop?.question.map { Text(verbatim: $0.title) },
       name: Text("Your plan", tableName: "Onboarding", comment: "Title of a new plan")

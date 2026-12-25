@@ -481,7 +481,7 @@ struct MatchPairsItemView: View {
     guard isRight else {
       let misses = self.misses
       draft = .pairing(
-        pairs, misses: misses.count < MatchTry.maxMisses ? misses + [attempt] : misses)
+        pairs, misses: misses.count < MatchPairs.maxMisses ? misses + [attempt] : misses)
       let index =
         picking.selected?.side == .right ? key.firstIndex(of: attempt.right) : attempt.left
       correction = index

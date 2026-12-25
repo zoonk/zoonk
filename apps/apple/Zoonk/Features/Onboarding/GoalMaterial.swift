@@ -64,7 +64,7 @@ struct MaterialBox<Send: View>: View {
       if showsWords {
         // Tops rather than first baselines, as the field reports no baseline of its own. Both are
         // the same role, so their first lines still share a baseline.
-        let font = style.uiFont(dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+        let font = style.uiFont(dynamicTypeSize, legibility: legibility)
         let space = (" " as NSString).size(withAttributes: [.font: font]).width
         AccessibilityStack(alignment: .top, spacing: space, stackedSpacing: 8) {
           if let lead {

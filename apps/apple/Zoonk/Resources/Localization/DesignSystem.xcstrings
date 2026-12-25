@@ -120,9 +120,6 @@
     "Expanded" : {
       "comment" : "VoiceOver: a fold that is open"
     },
-    "Explain" : {
-      "comment" : "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full."
-    },
     "Fixed" : {
       "comment" : "[mistake-status] One word at a verdict's end: this mistake is fixed."
     },

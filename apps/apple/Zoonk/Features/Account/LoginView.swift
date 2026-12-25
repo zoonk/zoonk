@@ -42,9 +42,9 @@ struct LoginView: View {
             })
 
           if session.isGoogleSignInAvailable {
-            GoogleAuthorizationButton(isDisabled: session.isWorking) { anchor in
+            GoogleAuthorizationButton(isDisabled: session.isWorking) { viewController in
               Task {
-                await session.signInWithGoogle(from: anchor)
+                await session.signInWithGoogle(from: viewController)
               }
             }
           }

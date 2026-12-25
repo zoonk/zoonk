@@ -71,18 +71,12 @@ enum LearnKind {
   }
 }
 
-/// A row that opens a place passes that place's `symbol` in the kind's color.
 struct KindMark: View {
   let kind: LearnKind
-  var symbol: String?
 
   var body: some View {
-    RowSymbol(systemImage)
+    RowSymbol(kind.systemImage)
       .foregroundStyle(kind.color)
-  }
-
-  private var systemImage: String {
-    symbol ?? kind.systemImage
   }
 }
 

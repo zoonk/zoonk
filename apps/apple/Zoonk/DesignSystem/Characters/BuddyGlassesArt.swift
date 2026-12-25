@@ -61,26 +61,9 @@ struct BuddyGlassesArt {
   var tone = GlassesTone.color
   /// The ink frames' color: dark on the buddy, light for a pair alone on a dark page.
   var ink = glassesInk
-  var outlineColor = Color.mutedForeground
   /// The monocle's chain hangs below the face on a whole buddy and is left off a face alone; a pair
   /// drawn alone keeps a short one falling from the lens's side, so it reads as a monocle.
   var chain = MonocleChain.hanging
-
-  init(glasses: BuddyGlasses, chain: MonocleChain = .hanging) {
-    pair = GlassesPair(glasses)
-    self.chain = chain
-  }
-
-  init(
-    pair: GlassesPair, tone: GlassesTone = .color, ink: Color = glassesInk,
-    outlineColor: Color = .mutedForeground, chain: MonocleChain = .hanging
-  ) {
-    self.pair = pair
-    self.tone = tone
-    self.ink = ink
-    self.outlineColor = outlineColor
-    self.chain = chain
-  }
 
   func draw(_ painter: ArtPainter) {
     switch pair {
@@ -102,18 +85,16 @@ struct BuddyGlassesArt {
 
   private var outline: Bool { tone == .outline }
 
-  /// A stroke's color, or the outline color.
   private func paint(_ hex: UInt32) -> ArtPaint {
-    .color(outline ? outlineColor : Color(art: hex))
+    .color(outline ? .mutedForeground : Color(art: hex))
   }
 
-  private var inkPaint: ArtPaint { .color(outline ? outlineColor : ink) }
+  private var inkPaint: ArtPaint { .color(outline ? .mutedForeground : ink) }
 
   private func metal(_ gradient: Gradient, start: UnitPoint, end: UnitPoint) -> ArtPaint {
-    outline ? .color(outlineColor) : .linear(gradient, start: start, end: end)
+    outline ? .color(.mutedForeground) : .linear(gradient, start: start, end: end)
   }
 
-  /// A lens's tint, left out in outline.
   private func tint(_ painter: ArtPainter, _ path: Path, _ color: Color, _ opacity: Double) {
     guard !outline else { return }
     painter.fill(path, .color(color), opacity: opacity)
@@ -357,6 +338,12 @@ struct BuddyGlassesArt {
       painter, ["M35.5 51 Q38 47.5 42.5 46.8", "M67.5 51 Q70 47.5 74.5 46.8"], width: 2,
       opacity: 0.75)
     highlight(painter, ["M36 34.5 L42 33.6", "M68 34.5 L74 33.6"], width: 2, opacity: 0.45)
+  }
+}
+
+extension BuddyGlassesArt {
+  init(glasses: BuddyGlasses, chain: MonocleChain = .hanging) {
+    self.init(pair: GlassesPair(glasses), chain: chain)
   }
 }
 

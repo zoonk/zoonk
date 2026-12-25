@@ -2,43 +2,26 @@ import Foundation
 import GoogleSignIn
 import UIKit
 
-@MainActor
-protocol GooglePresentingAuthenticating: GoogleAuthenticating {
-  func signIn(from anchor: GoogleAuthenticationAnchor) async throws -> String
-}
-
-struct GoogleAuthenticationAnchor {
-  fileprivate let viewController: UIViewController
-
-  init(viewController: UIViewController) {
-    self.viewController = viewController
-  }
-}
-
 extension SessionStore {
-  func signInWithGoogle(from anchor: GoogleAuthenticationAnchor) async {
+  func signInWithGoogle(from viewController: UIViewController) async {
     await signInWithGoogle {
-      guard let presenter = googleAuthentication as? any GooglePresentingAuthenticating else {
+      guard let client = googleAuthentication as? GoogleAuthenticationClient else {
         throw GoogleAuthenticationError.unavailable
       }
-      return try await presenter.signIn(from: anchor)
+      return try await client.signIn(from: viewController)
     }
   }
 }
 
 @MainActor
-struct GoogleAuthenticationClient: GooglePresentingAuthenticating {
-  var isAvailable: Bool {
-    hasRequiredConfiguration
-  }
-
-  func signIn(from anchor: GoogleAuthenticationAnchor) async throws -> String {
+struct GoogleAuthenticationClient: GoogleAuthenticating {
+  func signIn(from viewController: UIViewController) async throws -> String {
     do {
       guard isAvailable else {
         throw GoogleAuthenticationError.unavailable
       }
 
-      let result = try await providerSignInResult(from: anchor)
+      let result = try await providerSignInResult(from: viewController)
 
       guard let identityToken = result.user.idToken?.tokenString else {
         throw GoogleAuthenticationError.invalidToken
@@ -67,7 +50,7 @@ struct GoogleAuthenticationClient: GooglePresentingAuthenticating {
   }
 
   /// The SDK raises an Objective-C exception without the public OAuth build settings.
-  private var hasRequiredConfiguration: Bool {
+  var isAvailable: Bool {
     guard
       let clientID = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String,
       !clientID.isEmpty,
@@ -97,12 +80,10 @@ struct GoogleAuthenticationClient: GooglePresentingAuthenticating {
     return registeredSchemes.contains(callbackScheme)
   }
 
-  private func providerSignInResult(from anchor: GoogleAuthenticationAnchor) async throws
+  private func providerSignInResult(from viewController: UIViewController) async throws
     -> GIDSignInResult
   {
-    guard
-      let rootViewController = anchor.viewController.viewIfLoaded?.window?.rootViewController
-    else {
+    guard let rootViewController = viewController.viewIfLoaded?.window?.rootViewController else {
       throw GoogleAuthenticationError.unavailable
     }
 

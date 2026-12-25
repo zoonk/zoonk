@@ -4,13 +4,11 @@ import SwiftUI
 /// its end the page's main readout or its action. A page has nothing over its title (B1-038); a
 /// task's step, card or result may take the one `Chip` there. The page keeps `navigationTitle`
 /// through `barTitleAfterHero(_:)`, so Back, VoiceOver and the iPad and iPhone Duo bars name it,
-/// and its bar shows the name only once this title scrolls under it. A page about someone, as the
-/// buddy's is, leads its title with their `mark` and puts their status `beside` it; at
-/// accessibility sizes the mark and the trailing share the first line, as a `MarkedRow`'s do, over
-/// the title and its status. A title built from its words (a `String` or a
-/// `LocalizedStringResource`) keeps each word whole: where its longest word is wider than the line, as
-/// at the largest text sizes, the title steps down a text size at a time until that word fits.
-struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
+/// and its bar shows the name only once this title scrolls under it. A title built from its
+/// words (a `String` or a `LocalizedStringResource`) keeps each word whole: where its longest word
+/// is wider than the line, as at the largest text sizes, the title steps down a text size at a time
+/// until that word fits.
+struct PageHeader<Trailing: View>: View {
   let title: Text
   let titleWords: String?
   var chip: Chip?
@@ -20,11 +18,6 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
   var keepsChipRoom = false
   var supporting: Text?
   var facts: [String] = []
-  /// Main's `DetailFacts`: a chapter's, subject's or unit's facts ("Chapter 3 · 3 lessons · 14 min")
-  /// are data, in its role, where any other page's line is words.
-  var supportingIsFacts = false
-  @ViewBuilder let mark: Mark
-  @ViewBuilder let beside: Beside
   @ViewBuilder let trailing: Trailing
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -37,8 +30,7 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
 
   init(
     _ title: some PageTitleSource, chip: Chip? = nil, position: Text? = nil,
-    keepsChipRoom: Bool = false, supporting: Text? = nil, supportingIsFacts: Bool = false,
-    facts: [String] = [], @ViewBuilder mark: () -> Mark, @ViewBuilder beside: () -> Beside,
+    keepsChipRoom: Bool = false, supporting: Text? = nil, facts: [String] = [],
     @ViewBuilder trailing: () -> Trailing
   ) {
     self.title = title.pageTitleText
@@ -48,15 +40,11 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
     self.keepsChipRoom = keepsChipRoom
     self.supporting = supporting
     self.facts = facts
-    self.supportingIsFacts = supportingIsFacts
-    self.mark = mark()
-    self.beside = beside()
     self.trailing = trailing()
   }
 
   var body: some View {
-    let titleCapHeight = titleCapHeight
-    return VStack(alignment: .leading, spacing: 4) {
+    VStack(alignment: .leading, spacing: 4) {
       if let chip {
         ChipRow(chip: chip, position: position)
           .padding(.bottom, 8)
@@ -67,30 +55,25 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
           .padding(.bottom, 8)
       }
 
-      if Mark.self == EmptyView.self {
-        AccessibilityStack(alignment: .firstTextBaseline, spacing: 12) {
-          titled(titleCapHeight)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .onGeometryChange(for: CGFloat.self, of: \.size.width) { titleWidth = $0 }
+      AccessibilityStack(alignment: .firstTextBaseline, spacing: 12) {
+        title
+          .typeStyle(.pageTitle)
+          .layoutBlock(.heading, text: title)
+          .balancedLines(atLeast: widestWordWidth)
+          .foregroundStyle(Color(.foreground))
+          .resultStepTitle()
+          .dynamicTypeSize(wholeWordsSize)
+          .heroTitle()
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .onGeometryChange(for: CGFloat.self, of: \.size.width) { titleWidth = $0 }
 
-          trailing
-            .centeredOnCaps(titleCapHeight)
-        }
-      } else {
-        MarkedRow(alignment: .firstTextBaseline, stackedSpacing: 4) {
-          mark
-            .centeredOnCaps(titleCapHeight)
-        } content: {
-          titled(titleCapHeight)
-        } end: {
-          trailing
-            .centeredOnCaps(titleCapHeight)
-        }
+        trailing
+          .centeredOnCaps(titleCapHeight)
       }
 
       if let supporting {
         supporting
-          .typeStyle(supportingIsFacts ? .data : .body)
+          .typeStyle(.body)
           .foregroundStyle(.mutedForeground)
       }
 
@@ -121,46 +104,16 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
     return TypeStyle.pageTitle.widestWordWidth(
       titleWords, at: wholeWordsSize, legibility: legibility)
   }
-
-  private func titled(_ capHeight: Double) -> some View {
-    AccessibilityStack(alignment: .firstTextBaseline, spacing: 10, stackedSpacing: 0) {
-      title
-        .typeStyle(.pageTitle)
-        .layoutBlock(.heading, text: title)
-        .balancedLines(atLeast: widestWordWidth)
-        .foregroundStyle(Color(.foreground))
-        .resultStepTitle()
-        .dynamicTypeSize(wholeWordsSize)
-        .heroTitle()
-
-      beside
-        .centeredOnCaps(capHeight)
-    }
-  }
 }
 
-extension PageHeader where Mark == EmptyView, Beside == EmptyView {
+extension PageHeader where Trailing == EmptyView {
   init(
     _ title: some PageTitleSource, chip: Chip? = nil, position: Text? = nil,
-    keepsChipRoom: Bool = false, supporting: Text? = nil, supportingIsFacts: Bool = false,
-    facts: [String] = [], @ViewBuilder trailing: () -> Trailing
+    keepsChipRoom: Bool = false, supporting: Text? = nil, facts: [String] = []
   ) {
     self.init(
       title, chip: chip, position: position, keepsChipRoom: keepsChipRoom,
-      supporting: supporting, supportingIsFacts: supportingIsFacts, facts: facts,
-      mark: { EmptyView() }, beside: { EmptyView() }, trailing: trailing)
-  }
-}
-
-extension PageHeader where Mark == EmptyView, Beside == EmptyView, Trailing == EmptyView {
-  init(
-    _ title: some PageTitleSource, chip: Chip? = nil, position: Text? = nil,
-    keepsChipRoom: Bool = false, supporting: Text? = nil, supportingIsFacts: Bool = false,
-    facts: [String] = []
-  ) {
-    self.init(
-      title, chip: chip, position: position, keepsChipRoom: keepsChipRoom,
-      supporting: supporting, supportingIsFacts: supportingIsFacts, facts: facts
+      supporting: supporting, facts: facts
     ) {
       EmptyView()
     }
@@ -193,28 +146,21 @@ extension TypeStyle {
   /// The largest text size, from `size` down to the default one, at which the widest of `words`
   /// fits `width`; below the default size a title shrinks no further and the word wraps.
   func wholeWordsSize(
-    _ words: String, width: CGFloat, upTo size: DynamicTypeSize, legibility: LegibilityWeight?,
-    trailingWidth: (UIFont) -> CGFloat = { _ in 0 }
+    _ words: String, width: CGFloat, upTo size: DynamicTypeSize, legibility: LegibilityWeight?
   ) -> DynamicTypeSize {
     DynamicTypeSize.allCases.filter { $0 >= .large && $0 <= size }.reversed()
-      .first {
-        widestWordWidth(words, at: $0, legibility: legibility, trailingWidth: trailingWidth)
-          <= width
-      }
+      .first { widestWordWidth(words, at: $0, legibility: legibility) <= width }
       ?? min(size, .large)
   }
 
   func widestWordWidth(
-    _ words: String, at size: DynamicTypeSize, legibility: LegibilityWeight?,
-    trailingWidth: (UIFont) -> CGFloat = { _ in 0 }
+    _ words: String, at size: DynamicTypeSize, legibility: LegibilityWeight?
   ) -> CGFloat {
     let font = uiFont(size, legibility: legibility)
     let attributes: [NSAttributedString.Key: Any] = [.font: font, .kern: tracking * font.pointSize]
-    let pieces = words.split(whereSeparator: \.isWhitespace)
 
-    return pieces.indices.map { index in
-      let width = ceil((String(pieces[index]) as NSString).size(withAttributes: attributes).width)
-      return index == pieces.indices.last ? width + trailingWidth(font) : width
+    return words.split(whereSeparator: \.isWhitespace).map { word in
+      ceil((String(word) as NSString).size(withAttributes: attributes).width)
     }.max() ?? 0
   }
 }
@@ -225,13 +171,9 @@ extension View {
   /// elsewhere, it wraps as text does. `balanced` breaks a wrapping title where its lines come out
   /// about even, as a page title does.
   func wholeWords(
-    _ words: String?, in style: TypeStyle, alignment: Alignment = .leading, balanced: Bool = false,
-    trailingWidth: @escaping (UIFont) -> CGFloat = { _ in 0 }
+    _ words: String?, in style: TypeStyle, alignment: Alignment = .leading, balanced: Bool = false
   ) -> some View {
-    modifier(
-      WholeWords(
-        words: words, style: style, alignment: alignment, balanced: balanced,
-        trailingWidth: trailingWidth))
+    modifier(WholeWords(words: words, style: style, alignment: alignment, balanced: balanced))
   }
 }
 
@@ -248,7 +190,6 @@ private struct WholeWords: ViewModifier {
   let style: TypeStyle
   let alignment: Alignment
   let balanced: Bool
-  let trailingWidth: (UIFont) -> CGFloat
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
@@ -261,8 +202,7 @@ private struct WholeWords: ViewModifier {
       Group {
         if balanced {
           content.balancedLines(
-            atLeast: style.widestWordWidth(
-              words, at: size, legibility: legibility, trailingWidth: trailingWidth))
+            atLeast: style.widestWordWidth(words, at: size, legibility: legibility))
         } else {
           content
         }
@@ -279,8 +219,7 @@ private struct WholeWords: ViewModifier {
     guard let width else { return dynamicTypeSize }
 
     return style.wholeWordsSize(
-      words, width: width, upTo: dynamicTypeSize, legibility: legibility,
-      trailingWidth: trailingWidth)
+      words, width: width, upTo: dynamicTypeSize, legibility: legibility)
   }
 }
 

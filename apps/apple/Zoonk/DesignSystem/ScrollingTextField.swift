@@ -140,7 +140,7 @@ struct ScrollingTextField: UIViewRepresentable {
 
   private func attributes(_ environment: EnvironmentValues) -> [NSAttributedString.Key: Any] {
     let font = style.uiFont(
-      dynamicTypeSize: environment.dynamicTypeSize, legibility: environment.legibilityWeight)
+      environment.dynamicTypeSize, legibility: environment.legibilityWeight)
     let paragraph = NSMutableParagraphStyle()
     paragraph.lineSpacing = style.rowGap(environment.dynamicTypeSize)
 

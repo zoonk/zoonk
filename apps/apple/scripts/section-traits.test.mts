@@ -5,6 +5,12 @@ import { describe, expect, it } from "vitest";
 const SOURCES = path.join(import.meta.dirname, "../Zoonk");
 const LIST = "DesignSystem/ZoonkList.swift";
 
+const SECTION_MODIFIERS: Record<string, string> = {
+  Margins: "sectionTrailingMargin",
+  Separator: "sectionTopSeparator",
+  Spacing: "sectionSpacing",
+};
+
 function systemModifiers(pattern: RegExp, replacement: (match: RegExpExecArray) => string) {
   return globSync("**/*.swift", { cwd: SOURCES })
     .filter((file) => file !== LIST)
@@ -24,7 +30,7 @@ describe("a section's own spacing, margins and separators", () => {
     expect(
       systemModifiers(
         /\.listSection(?<name>Spacing|Margins|Separator)\s*\(/gu,
-        (match) => `.section${match.groups?.name}(`,
+        (match) => `.${SECTION_MODIFIERS[match.groups?.name ?? ""]}(`,
       ),
       "ZoonkList rebuilds every section, which drops the system's listSection… modifiers set on it",
     ).toStrictEqual([]);

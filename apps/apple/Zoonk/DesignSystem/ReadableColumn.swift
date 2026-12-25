@@ -28,7 +28,6 @@ private struct ReadableColumn: ViewModifier {
 
         content
           .environment(\.readableColumnWidth, width)
-          .environment(\.readableColumnMargin, margin)
           // Under a bottom bar UIKit puts a list's rows only 8pt inside padding an ancestor gave,
           // so a list in this column keeps the system's margin itself, the one the bar takes.
           .environment(\.listRowMargin, margin > 0 ? regularListMargin : rowMargin)
@@ -43,7 +42,6 @@ private struct ReadableColumn: ViewModifier {
 
 extension EnvironmentValues {
   @Entry fileprivate var readableColumnWidth: CGFloat?
-  @Entry fileprivate var readableColumnMargin: CGFloat = 0
   /// The margin a list's rows keep inside an outer column, where the system's isn't kept for them.
   @Entry var listRowMargin: CGFloat?
 
@@ -56,7 +54,6 @@ extension View {
   /// For a presented screen's root: it isn't inside the column of the page it covers.
   func outsideReadableColumns() -> some View {
     environment(\.readableColumnWidth, nil)
-      .environment(\.readableColumnMargin, 0)
       .environment(\.listRowMargin, nil)
   }
 }

@@ -270,18 +270,26 @@ final class TestContinuation<Value: Sendable>: Sendable {
 /// Holds test work until `open()`, and fails the test instead of hanging when it never opens.
 @MainActor
 final class TestGate {
+  private var isHeld = false
   private var isOpen = false
 
   func open() { isOpen = true }
 
   /// Waits even when the task waiting is canceled, as work already sent keeps going.
   func wait(file: StaticString = #filePath, line: UInt = #line) async {
+    isHeld = true
     let opened = Task { @MainActor in
       try await waitForTestCondition("The gate was never opened", file: file, line: line) {
         self.isOpen
       }
     }
     _ = try? await opened.value
+  }
+
+  func waitUntilHeld(file: StaticString = #filePath, line: UInt = #line) async throws {
+    try await waitForTestCondition("Nothing reached the gate", file: file, line: line) {
+      self.isHeld
+    }
   }
 }
 
