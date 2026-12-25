@@ -13,11 +13,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -146,9 +144,9 @@ fun ProfileQuestionBody(
                     afterChoice = { id ->
                         if (id in draft.picks && id in listOf("work", "workAndStudy")) {
                             NestedProfileField {
-                                ProfileText(
+                                ProfileField(
                                     draft.text,
-                                    R.string.profile_questions_job,
+                                    stringResource(R.string.profile_questions_job),
                                     80,
                                     enabled,
                                     placeholder = R.string.profile_questions_job_placeholder,
@@ -199,9 +197,9 @@ fun ProfileQuestionBody(
                     afterChoice = { id ->
                         if (id == "other" && id in draft.picks) {
                             NestedProfileField {
-                                ProfileText(
+                                ProfileField(
                                     draft.text,
-                                    R.string.profile_questions_condition_note,
+                                    stringResource(R.string.profile_questions_condition_note),
                                     120,
                                     enabled,
                                     modifier = Modifier.focusRequester(note),
@@ -287,9 +285,9 @@ fun ProfileQuestionBody(
                     }
                 } else {
                     val (field, placeholder) = favoritesWords(question.id)
-                    ProfileText(
+                    ProfileField(
                         draft.text,
-                        field,
+                        stringResource(field),
                         120,
                         enabled,
                         placeholder = placeholder,
@@ -417,20 +415,6 @@ private fun NestedProfileField(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ProfileText(
-    value: String,
-    label: Int,
-    limit: Int,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-    placeholder: Int? = null,
-    help: Int? = null,
-    onChange: (String) -> Unit,
-) {
-    ProfileField(value, stringResource(label), limit, enabled, modifier, placeholder, help, onChange)
-}
-
-@Composable
 private fun ProfileField(
     value: String,
     label: String,
@@ -456,7 +440,6 @@ private fun ProfileField(
 
 private fun favoritesWords(question: ProfileQuestion): Pair<Int, Int> =
     when (question) {
-        ProfileQuestion.TOOLS -> R.string.profile_questions_tools_other to R.string.profile_questions_tools_placeholder
         ProfileQuestion.WATCH -> R.string.profile_questions_watch_favorites to R.string.profile_questions_watch_placeholder
         ProfileQuestion.LISTEN -> R.string.profile_questions_listen_favorites to R.string.profile_questions_listen_placeholder
         ProfileQuestion.PLAY -> R.string.profile_questions_play_favorites to R.string.profile_questions_play_placeholder

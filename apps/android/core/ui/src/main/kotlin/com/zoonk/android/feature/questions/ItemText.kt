@@ -131,7 +131,6 @@ fun ItemLine(
 @Composable
 fun itemLine(text: String): SpokenText = richText(remember(text) { parseItemLine(text) })
 
-/** What TalkBack says for an item line: its words, with its math read out. */
 @Composable
 fun spokenItemLine(text: String): String = itemLine(text).let { it.spoken ?: it.text.text }
 
