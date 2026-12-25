@@ -11,7 +11,8 @@ export type TeamsNeed =
   | { kind: "aiNearCeiling" }
   | { kind: "aiPaused" }
   | { kind: "alone" }
-  | { isClosed: boolean; kind: "ownerless" }
+  | { kind: "closedOwnerless" }
+  | { kind: "ownerless" }
   | { days: number; kind: "cardFailed" };
 
 export type TeamsCustomer = {
@@ -61,6 +62,7 @@ const NEED_ORDER: TeamsNeed["kind"][] = [
   "trialEndsSoon",
   "endsSoon",
   "over",
+  "closedOwnerless",
   "alone",
 ];
 
@@ -141,7 +143,9 @@ export function toTeamsCustomer({
       ? [{ days: daysSince(unpaidSince, now), kind: "late" as const }]
       : []),
     ...(ceiling ? [CEILING_NEEDS[ceiling]] : []),
-    ...(isOwnerless ? [{ isClosed, kind: "ownerless" as const }] : []),
+    ...(isOwnerless
+      ? [{ kind: isClosed ? ("closedOwnerless" as const) : ("ownerless" as const) }]
+      : []),
     ...(card?.status === "past_due"
       ? [{ days: daysSince(card.periodStart, now), kind: "cardFailed" as const }]
       : []),

@@ -10,7 +10,8 @@ const LATE_CHECKOUT_MS = 2 * MS_PER_DAY;
 
 /**
  * Every company with a plan, by card or by contract, every one that ever went to Stripe, a checkout we never
- * heard of included, and every one nobody owns. Whoever lost their page is here only until their plan ended and its last bill went out.
+ * heard of included, and every one nobody owns. Whoever lost their page is here only until their plan ended and its
+ * last bill went out.
  */
 export async function listBilledCompanies(): Promise<string[]> {
   const [running, ownerless, gone] = await Promise.all([
