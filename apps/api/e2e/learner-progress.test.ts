@@ -16,6 +16,8 @@ import { weeklyRecapResponseSchema } from "../src/lib/openapi/schemas/milestones
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const PROGRESS_PATHS = [
   "/v1/me/progress",
   "/v1/me/progress/activity",
@@ -55,10 +57,8 @@ async function getProgressResponses(apiContext: APIRequestContext) {
 }
 
 async function createBearerProgressContext({
-  baseURL,
   prefix,
 }: {
-  baseURL: string;
   prefix: string;
 }): Promise<{ apiContext: APIRequestContext; cookieContext: APIRequestContext; userId: string }> {
   const authenticated = await createAuthenticatedApiContext({ baseURL, prefix });
@@ -135,12 +135,6 @@ async function createPopulatedProgress({ userId }: { userId: string }) {
 }
 
 test.describe("Learner Progress API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication for every current-user progress resource", async () => {
     const apiContext = await request.newContext({ baseURL });
     const responses = await Promise.all(PROGRESS_PATHS.map((path) => apiContext.get(path)));
@@ -156,7 +150,6 @@ test.describe("Learner Progress API", () => {
 
   test("returns caller-scoped progress and serializes calendar dates without timestamps", async () => {
     const { apiContext, cookieContext, userId } = await createBearerProgressContext({
-      baseURL,
       prefix: "progress-populated",
     });
 

@@ -30,6 +30,8 @@ import { createdLessonQuestionResponseSchema } from "../src/lib/openapi/schemas/
 import { createBearerLearner, createGuest } from "./helpers/bearer";
 import { MOCK_QUESTIONS, createExamGoal, startFullMock } from "./helpers/exams";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const SUGGESTION = "Explain it more simply";
 
 function ask({
@@ -122,12 +124,6 @@ function callFixture({ status, userId }: { status: "completed" | "ready"; userId
 }
 
 test.describe("Tutor threads beyond lessons", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires a session for every kind of thread", async () => {
     const anonymous = await request.newContext({ baseURL });
     const id = randomUUID();

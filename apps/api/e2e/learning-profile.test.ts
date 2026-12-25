@@ -1,13 +1,9 @@
 import { request } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 test.describe("Learning profile API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("rejects requests without a session", async () => {
     const api = await request.newContext({ baseURL });
 

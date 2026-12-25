@@ -5,13 +5,9 @@ import { planResponseSchema } from "../src/lib/openapi/schemas/plans";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 test.describe("Plan choices API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("recommends the first lessons of the bases, previews a change and then saves the choices", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,

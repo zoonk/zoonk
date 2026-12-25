@@ -4,13 +4,9 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { createBearerLearner, createGuest } from "./helpers/bearer";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 test.describe("Learner summary API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("refuses a caller without a session", async () => {
     const api = await request.newContext({ baseURL });
     const response = await api.get("/v1/me/summary");

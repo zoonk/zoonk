@@ -8,15 +8,11 @@ import { openingCourseFixture } from "../../../packages/core/src/goals/_test-uti
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const EVERY_MISSION = ["firstSteps", "studyTools", "practice", "courses", "languages", "exams"];
 
 test.describe("Onboarding missions API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("reads, skips, restores and ends a learner's missions, and only with a session", async () => {
     const anonymous = await request.newContext({ baseURL });
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "onboarding-missions" });
@@ -79,12 +75,6 @@ test.describe("Onboarding missions API", () => {
 });
 
 test.describe("Ready lessons API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("lists written first lessons to anyone, finds them by title and checks its query", async () => {
     const anonymous = await request.newContext({ baseURL });
     const title = `Ready ${crypto.randomUUID()}`;

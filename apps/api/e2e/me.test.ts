@@ -12,6 +12,8 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 async function expectApiError({
   code,
   response,
@@ -29,11 +31,9 @@ async function expectApiError({
 }
 
 async function createBearerApiContext({
-  baseURL,
   uniqueId,
   withSubscription = false,
 }: {
-  baseURL: string;
   uniqueId: string;
   withSubscription?: boolean;
 }) {
@@ -63,12 +63,6 @@ async function createBearerApiContext({
 }
 
 test.describe("Current User API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("refuses reads, updates and deletion without a session", async () => {
     const apiContext = await request.newContext({ baseURL });
 
@@ -90,7 +84,6 @@ test.describe("Current User API", () => {
     const cancelAt = new Date("2027-01-15T12:00:00.000Z");
 
     const { apiContext, email, name, userId, username } = await createBearerApiContext({
-      baseURL,
       uniqueId,
       withSubscription: true,
     });
@@ -130,7 +123,7 @@ test.describe("Current User API", () => {
     const takenUsername = `taken_me_${uniqueId}`;
 
     const [{ apiContext, email, name, userId, username }, taken] = await Promise.all([
-      createBearerApiContext({ baseURL, uniqueId }),
+      createBearerApiContext({ uniqueId }),
       userFixture(),
     ]);
 
@@ -284,10 +277,7 @@ test.describe("Current User API", () => {
   test("deletes an account with a stale session only after email OTP reauthentication", async () => {
     const uniqueId = uniqueTag();
 
-    const { apiContext, email, token, userId } = await createBearerApiContext({
-      baseURL,
-      uniqueId,
-    });
+    const { apiContext, email, token, userId } = await createBearerApiContext({ uniqueId });
 
     const personalizedCourse = await courseFixture({
       format: "personalized",
@@ -343,7 +333,6 @@ test.describe("Current User API", () => {
     const uniqueId = uniqueTag();
 
     const { apiContext, email, token, userId } = await createBearerApiContext({
-      baseURL,
       uniqueId,
       withSubscription: true,
     });

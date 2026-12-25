@@ -6,6 +6,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { ownLevelChangeSchema } from "../src/lib/openapi/schemas/plan-change-results";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 async function createGoal(userId: string) {
   const goal = await goalFixture({
     details: { level: "basic" },
@@ -19,12 +21,6 @@ async function createGoal(userId: string) {
 }
 
 test.describe("Own level API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("needs a session and the learner's own goal", async () => {
     const [anonymous, { apiContext }, owner] = await Promise.all([
       request.newContext({ baseURL }),

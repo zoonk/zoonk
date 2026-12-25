@@ -30,6 +30,8 @@ import { createBearerLearner } from "./helpers/bearer";
 import { tapOption } from "./helpers/choices";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 async function createMistakeGoal({
   cause,
   userId,
@@ -93,12 +95,6 @@ async function createMistakeGoal({
 }
 
 test.describe("Mistake practice API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication to finish a run", async () => {
     const api = await request.newContext({ baseURL });
 

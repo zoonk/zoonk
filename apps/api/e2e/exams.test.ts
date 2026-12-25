@@ -30,15 +30,11 @@ import {
 } from "./helpers/exams";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const REPORT = { maxScore: 12, passed: true, scale: "points", score: 10 } as const;
 
 test.describe("Exams API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication", async () => {
     const api = await request.newContext({ baseURL });
     const id = randomUUID();

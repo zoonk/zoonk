@@ -17,6 +17,8 @@ import { skillOutlineGenerationSchema } from "../src/lib/openapi/schemas/skill-o
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const ACCEPTED = 202;
 
 async function createFarGoal({ userId }: { userId: string }) {
@@ -41,12 +43,6 @@ function outlinePath({ goalId, skillId }: { goalId: string; skillId: string }) {
 }
 
 test.describe("Far topics' lesson plans API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication and hides other learners' goals", async () => {
     const anonymous = await request.newContext({ baseURL });
     const path = outlinePath({ goalId: randomUUID(), skillId: randomUUID() });

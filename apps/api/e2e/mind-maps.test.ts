@@ -24,6 +24,8 @@ import { mindMapGenerationSchema } from "../src/lib/openapi/schemas/mind-maps";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const ACCEPTED = 202;
 const PAYMENT_REQUIRED = 402;
 
@@ -78,12 +80,6 @@ async function createGoal(userId: string) {
 }
 
 test.describe("Mind maps API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication and hides other learners' goals", async () => {
     const anonymous = await request.newContext({ baseURL });
     const goalId = randomUUID();

@@ -23,6 +23,8 @@ import { essayViewResponseSchema } from "../src/lib/openapi/schemas/essays";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const DAILY_EXTRA_WRITES = 6;
 const MINUTES = 20;
 const TASK = { count: 1, description: "Argumentative essay", key: "essay", lines: 30 };
@@ -143,12 +145,6 @@ async function createEssayBlock(userId: string) {
 }
 
 test.describe("Essays API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires a session to start writing or submit a draft", async () => {
     const anonymous = await request.newContext({ baseURL });
     const path = `/v1/essays/${randomUUID()}`;

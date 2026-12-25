@@ -28,6 +28,8 @@ import { planResponseSchema } from "../src/lib/openapi/schemas/plans";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const OFFER = { sdp: LIVE_CALL_SDP_OFFER };
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
@@ -69,12 +71,6 @@ async function ensureLevelTestBank() {
 }
 
 test.describe("Language goal API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication", async () => {
     const apiContext = await request.newContext({ baseURL });
 

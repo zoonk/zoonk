@@ -8,13 +8,9 @@ import { completedLessonListResponseSchema } from "../src/lib/openapi/schemas/co
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 test.describe("Completed lessons API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("pages a goal's completed lessons by cursor and hides another learner's goal", async () => {
     const [{ api, userId }, stranger, lessons] = await Promise.all([
       createBearerLearner({ baseURL, prefix: "completed-lessons" }),

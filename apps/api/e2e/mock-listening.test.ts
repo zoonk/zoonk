@@ -24,6 +24,8 @@ import { anytimeMockResponseSchema } from "../src/lib/openapi/schemas/mocks";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const PARTS = ["Part 1: a conversation", "Part 2: a talk"];
 const READING_QUESTIONS = 2;
 
@@ -123,12 +125,6 @@ async function createListeningExamGoal(userId: string) {
 }
 
 test.describe("Mock listening API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication", async () => {
     const api = await request.newContext({ baseURL });
 

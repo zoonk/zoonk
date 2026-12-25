@@ -29,6 +29,8 @@ import { planLinkResponseSchema } from "../src/lib/openapi/schemas/plans";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const LESSONS = 12;
 
 /** A fixed layout, not the planner's own: reads keep a layout the learner saw while its inputs stay the same. */
@@ -88,12 +90,6 @@ async function createPlannedGoal(userId: string) {
 }
 
 test.describe("Goals and plans API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication for goals and plans", async () => {
     const apiContext = await request.newContext({ baseURL });
     const goalId = randomUUID();

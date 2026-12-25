@@ -24,6 +24,8 @@ import { createGuest } from "./helpers/bearer";
 import { tapOption } from "./helpers/choices";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const SKILLS = 4;
 const TAPS_PER_SKILL = 3;
 const ORDER_STEPS = ["First", "Second", "Third", "Fourth"];
@@ -75,12 +77,6 @@ async function createGoal(userId: string, testOut = false) {
 }
 
 test.describe("Learner model API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication for every learner-model resource", async () => {
     const apiContext = await request.newContext({ baseURL });
     const goalId = randomUUID();

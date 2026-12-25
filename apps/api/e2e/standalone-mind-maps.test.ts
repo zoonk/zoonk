@@ -19,6 +19,8 @@ import { z } from "zod";
 import { createBearerLearner, createGuest } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const GUEST_DAILY_HELP = getUsageRule({ kind: "assist", tier: "guest" }).day ?? 0;
 
 const savedSchema = z.object({ mindMap: ownMindMapSchema });
@@ -51,12 +53,6 @@ async function privateMap(userId: string) {
 }
 
 test.describe("Standalone mind maps API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("opens a public map made under the very words typed, once per submit, and lists, opens and deletes it", async () => {
     const learner = await createBearerLearner({ baseURL, prefix: "mind-map-exact" });
     const map = await drawnMindMapFixture({ title: `Photosynthesis ${uniqueTag(6)}` });
