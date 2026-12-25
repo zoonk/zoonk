@@ -8,12 +8,19 @@ extension AppDependencies {
   /// The app's dependencies for a screen a test hosts whole: signed in, with `transport` answering
   /// the API, by default as if offline.
   @MainActor
-  static func hosted(transport: any ClientTransport = OfflineTransport()) -> AppDependencies {
+  static func hosted(
+    transport: any ClientTransport = OfflineTransport(),
+    learnerSummaryAPI: (any LearnerSummaryAPIClient)? = nil
+  ) -> AppDependencies {
     AppDependencies(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: transport),
-      session: .preview(account: .planTestAccount), imageLoader: .live(), subscriptionStore: .live()
-    )
+      clients: .test(transport), session: .preview(account: .planTestAccount),
+      imageLoader: .live(), subscriptionStore: .live(), learnerSummaryAPI: learnerSummaryAPI)
+  }
+}
+
+extension APIClientFactory {
+  static func test(_ transport: any ClientTransport) -> APIClientFactory {
+    APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)
   }
 }
 

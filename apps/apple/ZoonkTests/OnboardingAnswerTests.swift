@@ -20,10 +20,7 @@ final class OnboardingAnswerTests: XCTestCase {
   }
 
   private func answer(replying body: String) async throws -> GoalOnboarding {
-    let api = OnboardingAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: RefusingTransport(body: body)))
+    let api = OnboardingAPI(clients: .test(RefusingTransport(body: body)))
     let answer = try JSONDecoder().decode(
       OnboardingAnswer.self,
       from: Data(#"{"question":"level","level":"basic"}"#.utf8))

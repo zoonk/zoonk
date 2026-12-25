@@ -39,7 +39,7 @@ final class StudyAPITests: XCTestCase {
       (.unprocessableContent, #"{"error":{"code":"NOT_LANGUAGE","message":"Not a language"}}"#),
     ])
     let voice = VoiceServices(
-      clients: APIClientFactory(baseURL: Self.baseURL, transport: transport),
+      clients: .test(transport),
       cache: AppCache(session: .preview(account: .planTestAccount)))
     await voice.player.play(.text("hola", language: "es"), owner: "test")
     XCTAssertEqual(voice.player.state(for: "test"), .failed(.signUpRequired))
@@ -54,7 +54,7 @@ final class StudyAPITests: XCTestCase {
 
   func testResendingARecordingKeepsItsAttemptID() async throws {
     let transport = StudyRecordingTransport()
-    let api = VoiceAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+    let api = VoiceAPI(clients: .test(transport))
     let take = VoiceRecording(audio: Data([1]), durationMs: 800)
     let next = VoiceRecording(audio: Data([1]), durationMs: 800)
     let stepId = UUID().uuidString
@@ -71,7 +71,7 @@ final class StudyAPITests: XCTestCase {
 
   func testAPronunciationTakeSendsItsOwnAttemptID() async throws {
     let transport = StudyRecordingTransport()
-    let api = VoiceAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+    let api = VoiceAPI(clients: .test(transport))
     let take = VoiceRecording(audio: Data([1]), durationMs: 800)
     let next = VoiceRecording(audio: Data([1]), durationMs: 800)
 
@@ -89,7 +89,7 @@ final class StudyAPITests: XCTestCase {
 
   func testASpokenAnswerSendsItsMicrophoneStartOnlyWhenMeasured() async throws {
     let transport = StudyRecordingTransport()
-    let api = VoiceAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+    let api = VoiceAPI(clients: .test(transport))
     let measured = VoiceRecording(audio: Data([1]), durationMs: 800, micStartupMs: 640)
     let unmeasured = VoiceRecording(audio: Data([1]), durationMs: 800)
 
@@ -108,7 +108,7 @@ final class StudyAPITests: XCTestCase {
 
   func testASpokenMistakeUsesTheSameSkillRoundAsItsRecapAndTypedAnswer() async throws {
     let transport = StudyRecordingTransport()
-    let clients = APIClientFactory(baseURL: Self.baseURL, transport: transport)
+    let clients = APIClientFactory.test(transport)
     let api = PracticeAPI(clients: clients)
     let run = MistakeRun(
       roundId: UUID().uuidString, answerIds: ["earlier"], scope: .skill("skill"), goalId: "goal")
@@ -137,7 +137,7 @@ final class StudyAPITests: XCTestCase {
 
   func testAMockRunNamesOnlyItsMock() async throws {
     let transport = StudyRecordingTransport()
-    let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+    let api = PracticeAPI(clients: .test(transport))
     let mock = MistakePracticeScope.mock("6f0b5a52-63a8-4c1e-9a52-1d1d0c6c9e11")
 
     let roundId = UUID().uuidString
@@ -201,7 +201,7 @@ final class StudyAPITests: XCTestCase {
     ])
     let block = MistakePracticeScope.block("1b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b")
     let transport = StudyRecordingTransport()
-    let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+    let api = PracticeAPI(clients: .test(transport))
 
     _ = try? await api.finishMistakePractice(
       token: "token",
@@ -266,7 +266,7 @@ final class StudyAPITests: XCTestCase {
     transport.responses = [
       (.ok, String(decoding: try JSONSerialization.data(withJSONObject: practice), as: UTF8.self))
     ]
-    let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+    let api = PracticeAPI(clients: .test(transport))
 
     return try await api.mistakePractice(token: "token", goalId: nil, scope: .notebook)
       .leavingOut(ActivityRendererRegistry.app.isUnplayable)
@@ -295,9 +295,7 @@ final class StudyAPITests: XCTestCase {
     ]
 
     for (status, body, expected) in answers {
-      let api = StudyAPI(
-        clients: APIClientFactory(
-          baseURL: Self.baseURL, transport: StudyRecordingTransport(responses: [(status, body)])))
+      let api = StudyAPI(clients: .test(StudyRecordingTransport(responses: [(status, body)])))
       let start = try await api.startStop(
         token: "token", request: Self.stop, afterWriting: false)
 
@@ -312,7 +310,7 @@ final class StudyAPITests: XCTestCase {
       (.conflict, #"{"error":{"code":"QUESTIONS_NEEDED","message":""}}"#),
       (.accepted, #"{"generationId":"r2","kind":"questions","status":"preparing"}"#),
     ])
-    let api = StudyAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+    let api = StudyAPI(clients: .test(transport))
 
     let start = try await api.startStop(token: "token", request: Self.stop, afterWriting: true)
 
@@ -328,7 +326,7 @@ final class StudyAPITests: XCTestCase {
     let call = try XCTUnwrap(next.stops.first { $0.kind == .call })
     let practice = try XCTUnwrap(next.startableStop(call.practiceKey))
     let transport = StudyRecordingTransport()
-    let api = StudyAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+    let api = StudyAPI(clients: .test(transport))
 
     _ = try? await api.startStop(
       token: "token", request: StopPlace(practice, goalID: Self.stop.goalID), afterWriting: false)
@@ -366,8 +364,6 @@ final class StudyAPITests: XCTestCase {
     let value = part?.components(separatedBy: "\r\n\r\n").dropFirst().first
     return value?.components(separatedBy: "\r\n").first
   }
-
-  private static let baseURL = URL(string: "https://api.zoonk.test")!
 }
 
 struct StudyRecordingTransport: ClientTransport {

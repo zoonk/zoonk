@@ -102,7 +102,7 @@ final class DraftCreationTests: XCTestCase {
 
   private func makeStore(_ server: DraftServer) -> OnboardingStore {
     OnboardingStore(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
+      clients: .test(server),
       cache: AppCache(session: session), session: session)
   }
 

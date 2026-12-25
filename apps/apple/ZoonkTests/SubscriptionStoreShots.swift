@@ -45,8 +45,7 @@
       account: CurrentAccount? = .freeLearner
     ) async throws {
       let dependencies = AppDependencies(
-        clients: APIClientFactory(
-          baseURL: URL(string: "https://api.zoonk.test")!, transport: FreeLearnerServer()),
+        clients: .test(FreeLearnerServer()),
         session: .preview(account: account), imageLoader: .live(), subscriptionStore: .live())
       let window = try show(
         Color(.background)

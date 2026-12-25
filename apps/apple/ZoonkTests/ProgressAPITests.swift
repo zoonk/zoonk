@@ -53,10 +53,7 @@ final class ProgressAPITests: XCTestCase {
 }
 
 private func makeProgressAPI(transport: any ClientTransport) -> ProgressAPI {
-  ProgressAPI(
-    clients: APIClientFactory(
-      baseURL: URL(string: "https://api.zoonk.test")!,
-      transport: transport))
+  ProgressAPI(clients: .test(transport))
 }
 
 private struct ProgressResponseTransport: ClientTransport {

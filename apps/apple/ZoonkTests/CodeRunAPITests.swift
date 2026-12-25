@@ -26,8 +26,7 @@ struct CodeRunAPITests {
 
   private func api(_ transport: CodeRunTransport) -> CodeRunAPI {
     CodeRunAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: transport),
+      clients: .test(transport),
       askAgainAfter: .milliseconds(1))
   }
 

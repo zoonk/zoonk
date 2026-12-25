@@ -10,7 +10,7 @@ final class GoalContentStoreTests: XCTestCase {
     let transport = HeldPracticeTransport()
     let cache = AppCache(session: .preview(account: .planTestAccount))
     let store = GoalContentStore(
-      api: GoalContentAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport)),
+      api: GoalContentAPI(clients: .test(transport)),
       cache: cache)
 
     let practicing = Task { await store.practice(goalId: "g1", areaId: "c1") }
@@ -27,7 +27,7 @@ final class GoalContentStoreTests: XCTestCase {
   func testACancelledPracticeChangesNothing() async throws {
     let transport = HeldPracticeTransport()
     let store = GoalContentStore(
-      api: GoalContentAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport)),
+      api: GoalContentAPI(clients: .test(transport)),
       cache: AppCache(session: .preview(account: .planTestAccount)))
 
     let practicing = Task { await store.practice(goalId: "g1", areaId: "c1") }
@@ -40,8 +40,6 @@ final class GoalContentStoreTests: XCTestCase {
       return XCTFail("a chapter the learner left must not open its practice")
     }
   }
-
-  private static let baseURL = URL(string: "https://api.zoonk.test")!
 }
 
 private actor HeldPracticeTransport: ClientTransport {

@@ -13,7 +13,7 @@ final class ExamAPITests: XCTestCase {
       let day: Int? = kind == .full ? 2 : nil
       let transport = StudyRecordingTransport(
         responses: [(.ok, #"{"id": null, "status": "preparing"}"#)])
-      let api = ExamAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+      let api = ExamAPI(clients: .test(transport))
 
       let outcome = try await api.startMock(
         token: "token", goalId: goalId, shape: MockShape(day: day, kind: kind))
@@ -45,7 +45,7 @@ final class ExamAPITests: XCTestCase {
 
     for (status, body, expected) in cases {
       let transport = StudyRecordingTransport(responses: [(status, body)])
-      let api = ExamAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+      let api = ExamAPI(clients: .test(transport))
 
       let outcome = try await api.startMock(
         token: "token", goalId: goalId, shape: MockShape(kind: .written))
@@ -63,7 +63,7 @@ final class ExamAPITests: XCTestCase {
 
     for (status, body, expected) in refusals {
       let transport = StudyRecordingTransport(responses: [(status, body)])
-      let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+      let api = PracticeAPI(clients: .test(transport))
 
       do {
         _ = try await api.startChallenge(token: "token", planItemId: itemId, afterWriting: false)
@@ -78,7 +78,7 @@ final class ExamAPITests: XCTestCase {
 
   func testABlankDraftSavesAnExplicitNullAnswer() async throws {
     let transport = StudyRecordingTransport(responses: [(.noContent, "")])
-    let api = ExamAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+    let api = ExamAPI(clients: .test(transport))
     let draft = MockDraft(answer: nil, durationMs: 4200, unsure: true, itemId: itemId)
 
     let saved = try await api.saveAnswer(token: "token", blockId: blockId, draft: draft)
@@ -93,7 +93,7 @@ final class ExamAPITests: XCTestCase {
 
   func testAPickSavesInTheAPIsShape() async throws {
     let transport = StudyRecordingTransport(responses: [(.noContent, "")])
-    let api = ExamAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+    let api = ExamAPI(clients: .test(transport))
     let draft = MockDraft(answer: .choice(3), durationMs: 0, unsure: false, itemId: itemId)
 
     _ = try await api.saveAnswer(token: "token", blockId: blockId, draft: draft)
@@ -111,6 +111,4 @@ final class ExamAPITests: XCTestCase {
     #"{"error":{"code":"QUESTIONS_NEEDED","message":"Write its questions first"}}"#
   private static let signUpRequired =
     #"{"error":{"code":"SIGN_UP_REQUIRED","message":"Create an account"}}"#
-
-  private static let baseURL = URL(string: "https://api.zoonk.test")!
 }

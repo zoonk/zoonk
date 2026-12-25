@@ -122,8 +122,7 @@ final class SidebarPlaceTests: XCTestCase {
       .replacingOccurrences(of: DeleExamTransport.goalId, with: PageServer.goalID)
       .replacingOccurrences(of: #""daysEstimated":false"#, with: #""daysEstimated":true"#)
     let dependencies = AppDependencies(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: DeleExamTransport(json: json)),
+      clients: .test(DeleExamTransport(json: json)),
       session: .preview(account: .planTestAccount), imageLoader: .live(),
       subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: .exam))
     await dependencies.learnerSummaryStore.summary.load()

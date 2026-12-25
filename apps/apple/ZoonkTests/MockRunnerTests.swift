@@ -611,9 +611,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
 
   private func makeStore(_ transport: MockTransport, session: SessionStore) -> ExamStore {
     ExamStore(
-      api: ExamAPI(
-        clients: APIClientFactory(
-          baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)),
+      api: ExamAPI(clients: .test(transport)),
       cache: AppCache(session: session))
   }
 

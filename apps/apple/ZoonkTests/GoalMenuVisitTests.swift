@@ -52,8 +52,7 @@ private struct GoalMenu {
   init(in test: XCTestCase) async throws {
     try await test.readsWhatVoiceOverReads()
     let dependencies = AppDependencies(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: OfflineTransport()),
+      clients: .test(OfflineTransport()),
       session: .preview(account: .planTestAccount), imageLoader: .live(),
       subscriptionStore: .live(), learnerSummaryAPI: api)
     learner = dependencies.learnerSummaryStore

@@ -8,9 +8,7 @@ final class SettingsAPITests: XCTestCase {
 
   func testOtherChangesSendOnlyTheirOwnField() async throws {
     let transport = ProfileUpdateTransport()
-    let api = SettingsAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: transport))
+    let api = SettingsAPI(clients: .test(transport))
 
     _ = try await api.updatePreferences(token: "token", .soundsEnabled(false))
     _ = try await api.updatePreferences(token: "token", .shareUsageData(false))
@@ -21,16 +19,14 @@ final class SettingsAPITests: XCTestCase {
   }
 
   func testAMemoryChangeThatChangedSinceIsAnAnswerNotAFailure() async throws {
-    let changedSince = APIClientFactory(
-      baseURL: URL(string: "https://api.zoonk.test")!,
-      transport: MemoryReversalTransport(
+    let changedSince = APIClientFactory.test(
+      MemoryReversalTransport(
         status: .conflict,
         json:
           #"{"error":{"code":"MEMORY_CHANGE_ALREADY_UNDONE","message":"One of these changes was already undone or has changed since"}}"#
       ))
-    let unavailable = APIClientFactory(
-      baseURL: URL(string: "https://api.zoonk.test")!,
-      transport: MemoryReversalTransport(
+    let unavailable = APIClientFactory.test(
+      MemoryReversalTransport(
         status: .internalServerError,
         json: #"{"error":{"code":"INTERNAL_ERROR","message":"Something went wrong"}}"#))
     let change = TutorMemoryChange(

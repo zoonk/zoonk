@@ -23,8 +23,7 @@ struct PageVisit {
   ) async throws {
     let server = PageServer(holding: holding, accepting: accepting)
     let tabs = VisitTabs()
-    let clients = APIClientFactory(
-      baseURL: URL(string: "https://api.zoonk.test")!, transport: server)
+    let clients = APIClientFactory.test(server)
     let dependencies = AppDependencies(
       clients: clients,
       session: .preview(account: .planTestAccount), imageLoader: .live(),

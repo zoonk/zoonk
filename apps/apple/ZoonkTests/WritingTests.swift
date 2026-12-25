@@ -387,7 +387,7 @@ final class WritingDraftTests: XCTestCase {
       .init(admissionId: Self.admission, base: 9, text: "The first answer."), blockId: blockId,
       in: defaults)
     let server = WritingServer(draft: .init(revision: 0, text: ""))
-    let api = ExamAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: server))
+    let api = ExamAPI(clients: .test(server))
     let store = ExamStore(api: api, cache: AppCache(session: .preview(account: .writingTest)))
     let view = try! decode(
       EssayView.self,
@@ -836,11 +836,9 @@ final class WritingDraftTests: XCTestCase {
   }
 
   private static func store(_ server: WritingServer) -> ExamStore {
-    let api = ExamAPI(clients: APIClientFactory(baseURL: baseURL, transport: server))
+    let api = ExamAPI(clients: .test(server))
     return ExamStore(api: api, cache: AppCache(session: .preview(account: .writingTest)))
   }
-
-  private static let baseURL = URL(string: "https://api.zoonk.test")!
 
   nonisolated static func essay(blockId: String, draft: String, drafts: String) -> String {
     """

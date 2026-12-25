@@ -70,9 +70,7 @@ final class TutorAPITests: XCTestCase {
   func testACallsQuestionsGoToItsOwnThreadAndReadAsAboutTheCall() async throws {
     let callId = "11111111-1111-4111-8111-111111111111"
     let transport = CallThreadTransport()
-    let api = TutorAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: transport))
+    let api = TutorAPI(clients: .test(transport))
     let scope = TutorScope.call(callId: callId, topic: .call, goalId: "goal", suggestions: [])
 
     let page = try await api.thread(scope, cursor: nil, token: "token")
@@ -90,10 +88,7 @@ final class TutorAPITests: XCTestCase {
   }
 
   private func refusingAPI(status: Int, json: String) -> TutorAPI {
-    TutorAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: RefusingTransport(status: .init(code: status), json: json)))
+    TutorAPI(clients: .test(RefusingTransport(status: .init(code: status), json: json)))
   }
 
   private func askFailure(_ api: TutorAPI) async -> TutorFailure? {

@@ -15,9 +15,7 @@ final class BuddyStoreTests: XCTestCase {
 
   func testWearingEarnedGlassesSendsOnlyTheGlasses() async throws {
     let transport = ProfileUpdateTransport()
-    let api = BuddyAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: transport))
+    let api = BuddyAPI(clients: .test(transport))
 
     try await api.wear(.aviator, token: "preview-session")
 
@@ -104,8 +102,7 @@ final class BuddyStoreTests: XCTestCase {
       conversations: [.fixture("a"), .fixture("b")], currentId: "a", nextCursor: nil)
     let cache = AppCache(session: .preview(account: .planTestAccount))
     let store = BuddyStore(api: api, cache: cache)
-    let clients = APIClientFactory(
-      baseURL: URL(string: "https://api.zoonk.test")!, transport: OfflineTransport())
+    let clients = APIClientFactory.test(OfflineTransport())
     let tutor = TutorStore(api: TutorAPI(clients: clients), cache: cache)
     let scope = TutorScope.plan(goalId: "goal", conversationId: "a")
     let old = tutor.conversation(scope)

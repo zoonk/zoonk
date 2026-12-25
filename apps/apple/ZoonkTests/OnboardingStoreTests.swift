@@ -29,8 +29,7 @@ final class OnboardingStoreTests: XCTestCase {
     let cache = AppCache(session: session)
     let server = DraftServer(Self.draft(prompt: "notes", goalsLeft: 2))
     let store = OnboardingStore(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
+      clients: .test(server),
       cache: cache, session: session)
     let uploads = cache.resource(audience: .signedIn, domains: [.allowance]) { _ in
       await server.uploadsLeft
@@ -434,7 +433,7 @@ final class OnboardingStoreTests: XCTestCase {
   {
     let server = DraftServer(Self.draft(prompt: "test", goalsLeft: 2))
     let dependencies = AppDependencies(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
+      clients: .test(server),
       session: .preview(account: .planTestAccount), imageLoader: .live(),
       subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: .learn))
     await dependencies.learnerSummaryStore.summary.load()
@@ -544,8 +543,7 @@ final class OnboardingStoreTests: XCTestCase {
     transport: some ClientTransport, session: SessionStore = .preview(account: .planTestAccount)
   ) -> OnboardingStore {
     return OnboardingStore(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: transport),
+      clients: .test(transport),
       cache: AppCache(session: session), session: session)
   }
 

@@ -497,8 +497,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let transport = OpeningStartTransport(holds: false)
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
-    let clients = APIClientFactory(
-      baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)
+    let clients = APIClientFactory.test(transport)
     let catalog = CourseCatalogStore(
       api: CourseCatalogAPI(clients: clients), language: "en", cache: cache)
     let progress = catalog.lessonStarted(id: lesson.id)
@@ -1473,9 +1472,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
   func testARequiredQuestionAtLessonStartReturnsTheLearnerToSetup() async throws {
     let api = LessonPlayerAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: JSONTransport(
+      clients: .test(
+        JSONTransport(
           body: #"{"error":{"code":"SETUP_REQUIRED","message":"Answer the question first"}}"#,
           status: .conflict)))
 
@@ -1487,9 +1485,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
   func testAnExplanationRefusedForTheMonthSaysWhenItComesBack() async throws {
     // The API reads a refusal as received now, so its day sits where the real clock never gets.
     let api = LessonPlayerAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: JSONTransport(
+      clients: .test(
+        JSONTransport(
           body: #"""
             {"error": {"code": "USAGE_LIMIT_REACHED", "message": "Limit reached",
              "details": {"limit": {"period": "rolling30Days", "tier": "free",
@@ -1714,9 +1711,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
   /// that screen one the learner passes; it keeps its place and the rest of the lesson opens.
   func testANewValueInsideAKnownScreenLeavesOnlyThatScreenUnplayable() async throws {
     let api = LessonPlayerAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: JSONTransport(
+      clients: .test(
+        JSONTransport(
           body: #"""
             {"status": "ready", "tutorSuggestions": [], "lesson": {
               "id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Adding numbers",
@@ -1747,9 +1743,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
       (#""It settles part of your question.""#, true), ("null", false),
     ] {
       let api = LessonPlayerAPI(
-        clients: APIClientFactory(
-          baseURL: URL(string: "https://api.zoonk.test")!,
-          transport: JSONTransport(
+        clients: .test(
+          JSONTransport(
             body: #"""
               {"status": "ready", "goalConnection": \#(goalConnection), "tutorSuggestions": [],
                "lesson": {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Ferritin",
@@ -2020,9 +2015,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     return LessonPlayerStore(
       lessonId: "lesson", studySessionId: nil, fromCatalog: firstAnswer != nil,
       firstAnswer: firstAnswer, activated: activated,
-      api: LessonPlayerAPI(
-        clients: APIClientFactory(
-          baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)),
+      api: LessonPlayerAPI(clients: .test(transport)),
       cache: cache, preferences: preferences, saveReadingScript: saveReadingScript,
       lessonResource: content, choices: choices, canRecord: canRecord,
       defaults: defaults ?? ownDefaults(),
