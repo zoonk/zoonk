@@ -36,8 +36,14 @@ export type AiCeiling = {
    */
   micros: bigint;
   openedById: string | null;
-  usedBefore: bigint;
+  /** What each of its own months used, by its id: on a card's last day the next one can have one open too. */
+  used: ReadonlyMap<string, bigint>;
 };
+
+/** What's used in every other month than the one somebody asks about, which they have as it is now. */
+export function sumOtherMonths({ used }: AiCeiling, { id }: { id?: string }): bigint {
+  return [...used].reduce((all, [month, micros]) => (month === id ? all : all + micros), 0n);
+}
 
 type Company = { aiCeilingEndedAt: Date | null; organizationId: string };
 
@@ -144,8 +150,7 @@ export async function readAiCeilings(
     readCameIn(db, { sharing, single }),
     readFailedMicros(db, [...single, ...sharing]),
     db.query.brandPeriods.findMany({
-      columns: { organizationId: true, reservedMicros: true, settledMicros: true },
-      orderBy: { startsAt: "desc" },
+      columns: { id: true, organizationId: true, reservedMicros: true, settledMicros: true },
       where: { organizationId: { in: [...single, ...sharing] } },
     }),
   ]);
@@ -169,8 +174,7 @@ export async function readAiCeilings(
         lastMicros: BigInt(LAST_TIMES * dollars * MICROS_PER_DOLLAR) - usedByOthers - failedMicros,
         micros: BigInt(dollars * MICROS_PER_DOLLAR) - usedByOthers,
         openedById: openers.get(id) ?? null,
-        // The last one is what whoever asks adds.
-        usedBefore: sumUsed((monthsOf.get(id) ?? []).slice(1)),
+        used: new Map((monthsOf.get(id) ?? []).map((month) => [month.id, sumUsed([month])])),
       };
 
       return [id, ceiling] as const;

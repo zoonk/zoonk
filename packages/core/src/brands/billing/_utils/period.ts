@@ -5,6 +5,7 @@ import { findLivePlan, getPlanMonth } from "../../../companies/money/find-live-p
 import { readNewestRate, readPersonCents } from "../../../companies/money/month-money";
 import { type Contract, getPersonPrice } from "../../../contracts/contract";
 import { readContracts } from "../../../contracts/read-contracts";
+import { sumOtherMonths } from "../../../teams/money/_utils/ai-ceiling";
 import { findBrandSubscription } from "../../sites/subscription";
 import { type BillTerms, readBillTerms } from "./bill-terms";
 
@@ -233,7 +234,9 @@ export function getLimitInDollars({
   return usdRate === null ? limitMicros : BigInt(Math.floor(Number(limitMicros) / Number(usdRate)));
 }
 
-type Spent = Pick<BrandPeriod, "reservedMicros" | "settledMicros" | "usdRate">;
+/** Without its id, nothing of it is on any month yet. */
+type Spent = Partial<Pick<BrandPeriod, "id">> &
+  Pick<BrandPeriod, "reservedMicros" | "settledMicros" | "usdRate">;
 
 type Room = { period: Spent; terms: Pick<BillTerms, "ceiling" | "fixedMicros" | "limitMicros"> };
 
@@ -258,7 +261,7 @@ export function getCeilingRoom(
   return (
     ceiling &&
     (last ? ceiling.lastMicros : ceiling.micros) -
-      ceiling.usedBefore -
+      sumOtherMonths(ceiling, period) -
       period.settledMicros -
       period.reservedMicros
   );

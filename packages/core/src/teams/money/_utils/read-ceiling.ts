@@ -5,6 +5,7 @@ import { z } from "zod";
 import { toMonthCents } from "../../../brands/billing/_utils/bill-amounts";
 import { readBillTerms } from "../../../brands/billing/_utils/bill-terms";
 import { getCeilingState } from "../../../brands/billing/_utils/note-bill";
+import { sumOtherMonths } from "./ai-ceiling";
 
 const cents = z.int().nonnegative();
 
@@ -45,6 +46,6 @@ export async function readShownCeiling(
     currency: period.currency ?? DEFAULT_CURRENCY,
     state: getCeilingState({ period, terms }),
     until: earlier || period.endsAt <= now ? null : period.endsAt,
-    usedCents: toMonthCents(ceiling.usedBefore + period.settledMicros, period),
+    usedCents: toMonthCents(sumOtherMonths(ceiling, period) + period.settledMicros, period),
   };
 }

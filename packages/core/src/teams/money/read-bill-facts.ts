@@ -1,9 +1,11 @@
 import "server-only";
-import { type BrandBillNoticeKind, type TransactionClient } from "@zoonk/db";
+import { type BrandBillNoticeKind, type BrandPeriod, type TransactionClient } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { toCents, toMonthCents } from "../../brands/billing/_utils/bill-amounts";
 import { readBillTerms } from "../../brands/billing/_utils/bill-terms";
+import { getLimitState } from "../../brands/billing/_utils/note-bill";
 import { findOpenPause, isPausedAt } from "../../companies/money/card-pause";
+import { findLivePlan, getPlanMonth } from "../../companies/money/find-live-plan";
 import { type ShownCeiling, readShownCeiling } from "./_utils/read-ceiling";
 
 const NOTICES = [
@@ -25,7 +27,39 @@ export type TeamsBillFacts = {
 
 type Asked = { now: Date; organizationId: string; what: string };
 
-/** Null when it isn't true anymore: a card that was paid, a limit that was raised or taken away. */
+/**
+ * The month it's about: the one a card that failed closed, or the one its plan is in, since on a card's last day the
+ * next one can have a month open too.
+ */
+async function findMonth(
+  db: TransactionClient,
+  { now, organizationId, what }: Asked,
+): Promise<BrandPeriod | null> {
+  const [plan, months] = await Promise.all([
+    findLivePlan(db, { now, organizationId, product: "teams" }),
+    db.query.brandPeriods.findMany({
+      orderBy: { startsAt: "desc" },
+      where: { closedAt: { isNull: true }, organizationId, startsAt: { lte: now } },
+    }),
+  ]);
+
+  if (what === "paymentFailed") {
+    return months.find((month) => findOpenPause(month)) ?? null;
+  }
+
+  const startsAt = plan && getPlanMonth(plan, now).startsAt.getTime();
+
+  const month = months.find(
+    (one) => one.subscriptionId === plan?.id && one.startsAt.getTime() === startsAt,
+  );
+
+  return month ?? null;
+}
+
+/**
+ * Null when it isn't true anymore: a card that was paid, a limit that was raised or taken away, or a new month that's
+ * far from it.
+ */
 export async function readTeamsBillFacts(
   db: TransactionClient,
   { now, organizationId, what: asked }: Asked,
@@ -34,10 +68,7 @@ export async function readTeamsBillFacts(
 
   const [terms, period] = await Promise.all([
     readBillTerms(db, organizationId),
-    db.query.brandPeriods.findFirst({
-      orderBy: { startsAt: "desc" },
-      where: { closedAt: { isNull: true }, organizationId, startsAt: { lte: now } },
-    }),
+    findMonth(db, { now, organizationId, what: asked }),
   ]);
 
   if (!what || !period) {
@@ -46,10 +77,7 @@ export async function readTeamsBillFacts(
 
   const isAboutLimit = what === "limitNear" || what === "limitReached";
 
-  if (
-    (what === "paymentFailed" && !findOpenPause(period)) ||
-    (isAboutLimit && terms.limitMicros === null)
-  ) {
+  if (isAboutLimit && !getLimitState({ period, terms })) {
     return null;
   }
 
