@@ -25,7 +25,6 @@
   @apply forced-fill;
 }
 
-/* ================= menus: laptop panels of small posters ================= */
 .st-panel {
   position: fixed;
   inset: 80px auto auto 50%;
@@ -229,7 +228,6 @@
   }
 }
 
-/* ================= menus: the phone's sheet, its lists of pages ================= */
 .st-acc-h {
   height: 64px;
   display: flex;
@@ -346,13 +344,11 @@
   border-top: 1px solid var(--st-line);
 }
 
-/* ================= small pieces ================= */
 :where([data-signed-in]) .st-visitor-only,
 :where(html:not([data-signed-in])) .st-learner-only {
   display: none;
 }
 
-/* ================= the lesson tools a visitor can play with on the home page ================= */
 .st-play {
   position: absolute;
   z-index: 3;
@@ -658,7 +654,6 @@
   }
 }
 
-/* ================= the home page ================= */
 .st-home-plan {
   min-height: calc(500 * var(--u));
 
@@ -809,7 +804,6 @@
   }
 }
 
-/* ================= pages opened from a link: a certificate, a map, a plan, and none at all ================= */
 .st-lost {
   min-height: calc(760 * var(--u));
 }

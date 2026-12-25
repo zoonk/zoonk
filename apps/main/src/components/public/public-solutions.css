@@ -1,6 +1,5 @@
 /* The Solutions pages' own pieces, in the public site's tokens (`public-site.css`). */
 
-/* ================= the index: six posters as wide as the page, each one link ================= */
 .st-solution {
   position: static;
 
@@ -56,7 +55,6 @@
   }
 }
 
-/* ================= language learning: the first word of the conversation ================= */
 .st-hello {
   position: absolute;
   z-index: 5;
@@ -87,7 +85,6 @@
   }
 }
 
-/* ================= any subject: things to wonder about, circling the question ================= */
 .st-orbit {
   position: absolute;
   left: 50%;

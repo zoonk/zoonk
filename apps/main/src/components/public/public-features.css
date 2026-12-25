@@ -3,7 +3,6 @@
  * page's own piece. Sizes are in `--u`, a pixel of the design.
  */
 
-/* ================= headlines ================= */
 .st-headline[data-size="giant"] {
   --size: 144;
 
@@ -16,13 +15,11 @@
   }
 }
 
-/* ================= a section with its words in the middle, over a scene the page's width ================= */
 .st-center-hero .st-lead,
 .st-center-idea .st-lead {
   text-wrap: balance;
 }
 
-/* ================= the pieces' own places, for what isn't a picture ================= */
 .st-map-door {
   outline: none;
 
@@ -47,7 +44,6 @@
   }
 }
 
-/* ================= a miss and a right answer, as stickers ================= */
 .st-mark {
   display: grid;
   place-items: center;
@@ -75,7 +71,6 @@
   }
 }
 
-/* ================= Personal tutor: a chat in big bubbles, and who to study with ================= */
 .st-bubble {
   position: absolute;
   z-index: 5;
@@ -160,7 +155,6 @@
   }
 }
 
-/* ================= Challenges: a stage's lessons, then the Trickster ================= */
 .st-track {
   display: flex;
   align-items: center;
@@ -208,7 +202,6 @@
   }
 }
 
-/* ================= Skip what you know: the steps already climbed, and the one to start on ================= */
 .st-steps {
   overflow: visible;
   filter: none;
@@ -237,7 +230,6 @@
   }
 }
 
-/* ================= Spaced review: memory fading, lifted by each review ================= */
 .st-memory {
   overflow: visible;
   filter: none;
@@ -261,7 +253,6 @@
   }
 }
 
-/* ================= Study reminders: the clock at the time you pick ================= */
 .st-clock {
   filter: none;
 
@@ -286,7 +277,6 @@
   }
 }
 
-/* ================= paper: an essay's page, and the files a plan is made from ================= */
 .st-paper {
   aspect-ratio: 3 / 4;
   border-radius: calc(18 * var(--u));
@@ -331,7 +321,6 @@
   }
 }
 
-/* ================= Features: the wall by group ================= */
 .st-group-head {
   display: flex;
   flex-wrap: wrap;
@@ -393,7 +382,6 @@
   }
 }
 
-/* ================= Study plan: three goals and their plans ================= */
 .st-goal-plans {
   margin-top: calc(50 * var(--u));
 

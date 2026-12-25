@@ -5,7 +5,6 @@
  * pages. The fields, headlines, posters and tokens they lie on are `public-site.css`'s.
  */
 
-/* ================= a course's picture ================= */
 /*
  * Objects are drawn on opaque white. On a light field the white multiplies away and the object lies
  * on the color, so nothing between it and the field may be a stacking context (a hover moves the
@@ -80,7 +79,6 @@
   margin-top: calc(var(--w) / 8 * var(--u));
 }
 
-/* ================= first screens ================= */
 /* The course in the visitor's language, over everything. */
 .st-edition {
   display: flex;
@@ -302,7 +300,6 @@
   margin-top: 0.5em;
 }
 
-/* ================= a lesson as it opens, drawn as a card at any size ================= */
 .st-lesson {
   /* One pixel of the card at the width a phone shows it. */
   --c: calc(var(--w) / 360 * var(--u));
@@ -412,7 +409,6 @@
   --muted: var(--st-fill2);
 }
 
-/* ================= lessons side by side ================= */
 .st-lessons .st-poster {
   @media (width < 64rem) {
     height: calc(470 * var(--u));
@@ -483,7 +479,6 @@
   letter-spacing: -0.08em;
 }
 
-/* ================= the course's own lines, one per row ================= */
 .st-points {
   margin-block: calc(32 * var(--u)) calc(40 * var(--u));
 
@@ -506,7 +501,6 @@
   }
 }
 
-/* ================= a course nobody has written yet: what happens after the press ================= */
 .st-newsteps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -531,7 +525,6 @@
   }
 }
 
-/* ================= the outline: every chapter and lesson ================= */
 .st-whole {
   display: grid;
   grid-template-columns: 5fr 7fr;
@@ -764,7 +757,6 @@
   margin-block: 24px;
 }
 
-/* ================= Explore courses: the grid ================= */
 .st-cathead {
   display: flex;
   flex-wrap: wrap;
@@ -1015,7 +1007,6 @@
   text-wrap: balance;
 }
 
-/* ================= the last screen: Zu on the course's start ================= */
 .st-cclose-bar {
   width: fit-content;
   max-width: 100%;
@@ -1038,7 +1029,6 @@
   }
 }
 
-/* ================= the brands: a mark, a name and its line ================= */
 .st-brand-list {
   scroll-margin-top: var(--st-header);
 }
@@ -1116,7 +1106,6 @@
   }
 }
 
-/* ================= a brand's page ================= */
 .st-brand-row {
   display: flex;
   flex-wrap: wrap;
