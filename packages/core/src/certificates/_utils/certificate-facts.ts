@@ -10,17 +10,18 @@ import {
 
 export const CERTIFICATE_FACTS_INCLUDE = {
   with: {
-    course: { columns: { isPublished: true, visibility: true } },
+    course: { columns: { audience: true, isPublished: true, visibility: true } },
     user: { columns: { isAnonymous: true, name: true } },
   },
 } as const;
 
 export type CertificateRow = Certificate & {
-  course: Pick<Course, "isPublished" | "visibility"> | null;
+  course: Pick<Course, "audience" | "isPublished" | "visibility"> | null;
   user: Pick<User, "isAnonymous" | "name">;
 };
 
 const NO_DETAILS = {
+  audience: null,
   canDo: [],
   category: null,
   lessonsStudied: null,
@@ -40,7 +41,9 @@ function toCertifiedLevel(level: string | null): CefrLevel | null {
 
 function getKindDetails(row: CertificateRow) {
   if (row.kind === "course") {
-    return courseCertificateDetailsSchema.parse(row.details);
+    const details = courseCertificateDetailsSchema.parse(row.details);
+    // The release before this one wrote certificates without it while the migration ran.
+    return { ...details, audience: details.audience ?? row.course?.audience ?? null };
   }
 
   return languageLevelCertificateDetailsSchema.parse(row.details);

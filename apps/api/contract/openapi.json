@@ -42024,6 +42024,14 @@
       "OwnedCertificate": {
         "type": "object",
         "properties": {
+          "audience": {
+            "nullable": true,
+            "description": "Course: whom it was written for when the certificate was earned. Null for a general audience, and for language levels",
+            "type": "string",
+            "enum": [
+              "practitioner"
+            ]
+          },
           "canDo": {
             "type": "array",
             "items": {
@@ -42182,6 +42190,7 @@
           }
         },
         "required": [
+          "audience",
           "canDo",
           "category",
           "code",
@@ -54394,6 +54403,14 @@
       "OwnedCertificateFacts": {
         "type": "object",
         "properties": {
+          "audience": {
+            "nullable": true,
+            "description": "Course: whom it was written for when the certificate was earned. Null for a general audience, and for language levels",
+            "type": "string",
+            "enum": [
+              "practitioner"
+            ]
+          },
           "canDo": {
             "type": "array",
             "items": {
@@ -54532,6 +54549,7 @@
           }
         },
         "required": [
+          "audience",
           "canDo",
           "category",
           "code",
@@ -91836,6 +91854,14 @@
             "items": {
               "type": "object",
               "properties": {
+                "audience": {
+                  "nullable": true,
+                  "description": "Whom the course is written for; null for a general audience",
+                  "type": "string",
+                  "enum": [
+                    "practitioner"
+                  ]
+                },
                 "courseLevel": {
                   "nullable": true,
                   "type": "string",
@@ -91848,6 +91874,7 @@
                 }
               },
               "required": [
+                "audience",
                 "courseLevel"
               ],
               "additionalProperties": false

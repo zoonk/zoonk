@@ -1,56 +1,5 @@
-import { type TransactionClient, sql } from "@zoonk/db";
-
-export type GuestLinkContext = {
-  guestUserId: string;
-  transaction: TransactionClient;
-  userId: string;
-};
-
-async function moveLearnerSkills({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM learner_skills
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO learner_skills (id, user_id, skill_id, state, stability, difficulty, due, last_reviewed_at, reps, lapses, recall_days, created_at, updated_at)
-    SELECT id, ${userId}::uuid, skill_id, state, stability, difficulty, due, last_reviewed_at, reps, lapses, recall_days, created_at, updated_at
-    FROM guest_rows
-    ORDER BY skill_id
-    ON CONFLICT (user_id, skill_id) DO NOTHING
-  `);
-}
-
-async function moveMilestones({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM milestones
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO milestones (id, user_id, kind, key, earned_at, shown_at)
-    SELECT id, ${userId}::uuid, kind, key, earned_at, shown_at
-    FROM guest_rows
-    ORDER BY kind, key
-    ON CONFLICT (user_id, kind, key) DO NOTHING
-  `);
-}
-
-/** A guest's certificates are never issued, so on a key the account holds the account's row stays. */
-async function moveCertificates({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM certificates
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO certificates (id, user_id, kind, key, code, goal_id, course_id, language, target_language, level, course_level, title, details, completed_on, shown_at, issued_at, created_at)
-    SELECT id, ${userId}::uuid, kind, key, code, goal_id, course_id, language, target_language, level, course_level, title, details, completed_on, shown_at, issued_at, created_at
-    FROM guest_rows
-    ORDER BY kind, key
-    ON CONFLICT (user_id, kind, key) DO NOTHING
-  `);
-}
+import { sql, tables } from "@zoonk/db";
+import { type GuestLinkContext, moveRows, takeGuestRow } from "./move-rows";
 
 async function moveCodeRuns({ guestUserId, transaction, userId }: GuestLinkContext) {
   await transaction.execute(sql`
@@ -64,91 +13,72 @@ async function moveCodeRuns({ guestUserId, transaction, userId }: GuestLinkConte
   `);
 }
 
-async function moveUsageRecords({ guestUserId, transaction, userId }: GuestLinkContext) {
+function moveUsageRecords(context: GuestLinkContext) {
+  return moveRows(context, {
+    key: [tables.usageRecords.kind, tables.usageRecords.targetId],
+    table: tables.usageRecords,
+    update: sql`counted_at = LEAST(usage_records.counted_at, EXCLUDED.counted_at)`,
+  });
+}
+
+/** The account keeps its memory of a skill, with the last time either side was taught it. */
+function moveLearnerSkills(context: GuestLinkContext) {
+  return moveRows(context, {
+    key: [tables.learnerSkills.skillId],
+    table: tables.learnerSkills,
+    update: sql`helped_at = GREATEST(learner_skills.helped_at, EXCLUDED.helped_at)`,
+  });
+}
+
+/** Only one practice is open per scope, so an earlier day's ends for the guest's, as starting one does. */
+async function moveMistakePracticeRounds(context: GuestLinkContext) {
+  const { guestUserId, transaction, userId } = context;
+
   await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM usage_records
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO usage_records (id, user_id, kind, target_id, generated, cost_micros, guest_spend_micros, seconds, created_at, counted_at, sponsor_organization_id)
-    SELECT id, ${userId}::uuid, kind, target_id, generated, cost_micros, guest_spend_micros, seconds, created_at, counted_at, sponsor_organization_id
-    FROM guest_rows
-    ORDER BY kind, target_id
-    ON CONFLICT (user_id, kind, target_id) DO UPDATE
-    SET counted_at = LEAST(usage_records.counted_at, EXCLUDED.counted_at)
-    WHERE EXCLUDED.counted_at IS NOT NULL
-      AND (usage_records.counted_at IS NULL OR EXCLUDED.counted_at < usage_records.counted_at)
+    UPDATE mistake_practice_rounds AS account SET ended_at = now()
+    FROM mistake_practice_rounds AS guest
+    WHERE account.user_id = ${userId}::uuid AND guest.user_id = ${guestUserId}::uuid
+      AND account.scope = guest.scope AND account.local_date < guest.local_date
+      AND account.ended_at IS NULL AND guest.ended_at IS NULL
   `);
+
+  await moveRows(context, {
+    key: [tables.mistakePracticeRounds.id],
+    table: tables.mistakePracticeRounds,
+  });
 }
 
 /** A source the account found through research and the guest uploaded stays the guest's upload. */
-async function moveLearnerSources({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM learner_sources
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO learner_sources (id, user_id, source_id, origin, organization_ids, created_at)
-    SELECT id, ${userId}::uuid, source_id, origin, organization_ids, created_at
-    FROM guest_rows
-    ORDER BY source_id
-    ON CONFLICT (user_id, source_id) DO UPDATE
-    SET origin = CASE WHEN EXCLUDED.origin = 'upload' THEN EXCLUDED.origin ELSE learner_sources.origin END,
+function moveLearnerSources(context: GuestLinkContext) {
+  return moveRows(context, {
+    key: [tables.learnerSources.sourceId],
+    table: tables.learnerSources,
+    update: sql`
+      origin = CASE WHEN EXCLUDED.origin = 'upload' THEN EXCLUDED.origin ELSE learner_sources.origin END,
       organization_ids = ARRAY(
         SELECT DISTINCT unnest(learner_sources.organization_ids || EXCLUDED.organization_ids)
-      )
-  `);
+      )`,
+  });
 }
 
-async function moveLearnerWords({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.execute(sql`
-    WITH guest_words AS (
-      DELETE FROM learner_words
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO learner_words (id, user_id, language, word_id, text, learned_at)
-    SELECT id, ${userId}::uuid, language, word_id, text, learned_at
-    FROM guest_words
-    ORDER BY word_id
-    ON CONFLICT (user_id, word_id) DO NOTHING
-  `);
+function moveWordMeaningReviews(context: GuestLinkContext) {
+  const { wordMeaningReviews } = tables;
 
-  await transaction.execute(sql`
-    WITH moved AS (
-      DELETE FROM word_meaning_reviews WHERE user_id = ${guestUserId}::uuid RETURNING *
-    )
-    INSERT INTO word_meaning_reviews (user_id, word_id, user_language, meaning, stage, due_on, last_reviewed_at)
-    SELECT ${userId}::uuid, word_id, user_language, meaning, stage, due_on, last_reviewed_at FROM moved
-    ORDER BY word_id, user_language, meaning
-    ON CONFLICT (user_id, word_id, user_language, meaning) DO UPDATE
-    SET stage = EXCLUDED.stage, due_on = EXCLUDED.due_on, last_reviewed_at = EXCLUDED.last_reviewed_at
-    WHERE EXCLUDED.last_reviewed_at > word_meaning_reviews.last_reviewed_at
-  `);
-}
-
-async function moveGoalUnderstandings({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM goal_understandings
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO goal_understandings (id, user_id, language, normalized_prompt, result, model, prompt_version, run_id, generated_at, created_at, updated_at)
-    SELECT id, ${userId}::uuid, language, normalized_prompt, result, model, prompt_version, run_id, generated_at, created_at, updated_at
-    FROM guest_rows
-    ORDER BY language, normalized_prompt
-    ON CONFLICT (user_id, language, normalized_prompt) DO NOTHING
-  `);
+  return moveRows(context, {
+    key: [wordMeaningReviews.wordId, wordMeaningReviews.userLanguage, wordMeaningReviews.meaning],
+    table: wordMeaningReviews,
+    update: sql`${takeGuestRow(wordMeaningReviews)}
+      WHERE EXCLUDED.last_reviewed_at > word_meaning_reviews.last_reviewed_at`,
+  });
 }
 
 /**
- * The account keeps its own review of a word both practiced, so a held take of the guest's review
- * counts toward the account's instead of a review that's gone.
+ * A word both practiced keeps the account's row, so a held take of the guest's review counts toward
+ * it, on the schedule of whoever said it last. A review with no sentence is never due.
  */
-async function movePronunciationReviews({ guestUserId, transaction, userId }: GuestLinkContext) {
+async function movePronunciationReviews(context: GuestLinkContext) {
+  const { guestUserId, transaction, userId } = context;
+
   await transaction.execute(sql`
     UPDATE spoken_takes AS take
     SET question_id = account_review.id
@@ -160,133 +90,62 @@ async function movePronunciationReviews({ guestUserId, transaction, userId }: Gu
       AND take.question_id = guest_review.id
   `);
 
-  await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM pronunciation_reviews
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO pronunciation_reviews (id, user_id, word_id, language, user_language, stage, due_at, last_reviewed_at, created_at, updated_at)
-    SELECT id, ${userId}::uuid, word_id, language, user_language, stage, due_at, last_reviewed_at, created_at, updated_at
-    FROM guest_rows
-    ORDER BY word_id
-    ON CONFLICT (user_id, word_id) DO NOTHING
-  `);
-}
-
-async function moveStepExampleLines({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM step_example_lines
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO step_example_lines (id, user_id, step_id, text, context_key, model, prompt_version, run_id, generated_at, created_at, updated_at)
-    SELECT id, ${userId}::uuid, step_id, text, context_key, model, prompt_version, run_id, generated_at, created_at, updated_at
-    FROM guest_rows
-    ORDER BY step_id
-    ON CONFLICT (user_id, step_id) DO NOTHING
-  `);
-}
-
-/** Each move deletes and reinserts in one statement, so concurrent account writes resolve at the unique constraint. */
-async function moveSavedMindMaps({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM saved_mind_maps
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO saved_mind_maps (id, user_id, kind, target_id, title, goal_id, created_at)
-    SELECT id, ${userId}::uuid, kind, target_id, title, goal_id, created_at
-    FROM guest_rows
-    ORDER BY kind, target_id
-    ON CONFLICT (user_id, kind, target_id) DO NOTHING
-  `);
-}
-
-/** A map the account already saved keeps the account's row; a guest's request keeps its own key. */
-async function moveLearnerMindMaps({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM learner_mind_maps
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO learner_mind_maps (id, user_id, client_key, input_hash, language, words, source_ids, status, origin, run_id, title, near_map_ids, mind_map_id, created_at, updated_at)
-    SELECT id, ${userId}::uuid, client_key, input_hash, language, words, source_ids, status, origin, run_id, title, near_map_ids, mind_map_id, created_at, updated_at
-    FROM guest_rows
-    ORDER BY client_key
-    ON CONFLICT (user_id, client_key) DO NOTHING
-  `);
-}
-
-async function moveSavedLessons({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM saved_lessons
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO saved_lessons (id, user_id, lesson_id, title, goal_id, created_at)
-    SELECT id, ${userId}::uuid, lesson_id, title, goal_id, created_at
-    FROM guest_rows
-    ORDER BY lesson_id
-    ON CONFLICT (user_id, lesson_id) DO NOTHING
-  `);
-}
-
-/** A script the account already chose for a language stays; the guest's fills the others. */
-async function moveLearnerLanguages({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM learner_languages
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO learner_languages (id, user_id, language, reading_script, created_at, updated_at)
-    SELECT id, ${userId}::uuid, language, reading_script, created_at, updated_at
-    FROM guest_rows
-    ORDER BY language
-    ON CONFLICT (user_id, language) DO NOTHING
-  `);
+  await moveRows(context, {
+    key: [tables.pronunciationReviews.wordId],
+    table: tables.pronunciationReviews,
+    update: sql`${takeGuestRow(tables.pronunciationReviews)}
+      WHERE EXCLUDED.sentence_id IS NOT NULL
+        AND EXCLUDED.updated_at > pronunciation_reviews.updated_at`,
+  });
 }
 
 /** Both sides' ties to a company become one; the goal the guest was just on stays the current one there. */
-async function moveBrandPeople({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM brand_people
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO brand_people (organization_id, user_id, consented_at, followed_at, news_seen_at, current_goal_id, created_at, updated_at)
-    SELECT organization_id, ${userId}::uuid, consented_at, followed_at, news_seen_at, current_goal_id, created_at, now()
-    FROM guest_rows
-    ORDER BY organization_id
-    ON CONFLICT (organization_id, user_id) DO UPDATE SET
+function moveBrandPeople(context: GuestLinkContext) {
+  return moveRows(context, {
+    key: [tables.brandPeople.organizationId],
+    table: tables.brandPeople,
+    update: sql`
       consented_at = COALESCE(brand_people.consented_at, EXCLUDED.consented_at),
+      follow_agreed_at = COALESCE(brand_people.follow_agreed_at, EXCLUDED.follow_agreed_at),
       followed_at = COALESCE(brand_people.followed_at, EXCLUDED.followed_at),
       news_seen_at = GREATEST(brand_people.news_seen_at, EXCLUDED.news_seen_at),
       current_goal_id = COALESCE(EXCLUDED.current_goal_id, brand_people.current_goal_id),
-      updated_at = now()
-  `);
+      updated_at = now()`,
+  });
 }
 
+/**
+ * Tables where the account's row stays when both have one, such as a script it chose for a language
+ * or a map it saved. A guest's certificates are never issued, so its own stays too.
+ */
+const ACCOUNT_ROW_STAYS = [
+  { key: [tables.milestones.kind, tables.milestones.key], table: tables.milestones },
+  { key: [tables.certificates.kind, tables.certificates.key], table: tables.certificates },
+  { key: [tables.learnerWords.wordId], table: tables.learnerWords },
+  {
+    key: [tables.goalUnderstandings.language, tables.goalUnderstandings.normalizedPrompt],
+    table: tables.goalUnderstandings,
+  },
+  { key: [tables.stepExampleLines.stepId], table: tables.stepExampleLines },
+  { key: [tables.savedMindMaps.kind, tables.savedMindMaps.targetId], table: tables.savedMindMaps },
+  { key: [tables.learnerMindMaps.clientKey], table: tables.learnerMindMaps },
+  { key: [tables.savedLessons.lessonId], table: tables.savedLessons },
+  { key: [tables.learnerLanguages.language], table: tables.learnerLanguages },
+  { key: [tables.mockItemUses.itemId], table: tables.mockItemUses },
+];
+
 export async function moveKeyedRows(context: GuestLinkContext) {
+  for (const { key, table } of ACCOUNT_ROW_STAYS) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction runs one statement at a time.
+    await moveRows(context, { key, table });
+  }
+
   await moveLearnerSkills(context);
-  await moveMilestones(context);
-  await moveCertificates(context);
+  await moveMistakePracticeRounds(context);
   await moveCodeRuns(context);
   await moveUsageRecords(context);
   await moveLearnerSources(context);
-  await moveLearnerWords(context);
-  await moveGoalUnderstandings(context);
+  await moveWordMeaningReviews(context);
   await movePronunciationReviews(context);
-  await moveStepExampleLines(context);
-  await moveSavedMindMaps(context);
-  await moveLearnerMindMaps(context);
-  await moveSavedLessons(context);
-  await moveLearnerLanguages(context);
   await moveBrandPeople(context);
 }
