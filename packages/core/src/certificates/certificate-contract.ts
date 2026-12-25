@@ -23,7 +23,7 @@ export function normalizeCertificateCode(input: string): string | null {
 const countSchema = z.int().min(0);
 
 export const courseCertificateDetailsSchema = z.object({
-  /** Certificates earned before it was kept hold it only when it's a professional's course. */
+  /** Missing on certificates earned before it was kept, unless the course is for professionals. */
   audience: z.enum(ContentAudience).nullable().default(null),
   category: z.enum(COURSE_CATEGORIES).nullable(),
   lessonsStudied: countSchema,
