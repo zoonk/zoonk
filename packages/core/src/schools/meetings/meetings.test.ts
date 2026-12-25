@@ -3,9 +3,8 @@ import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
-import { type Account, addSession, asSomeone } from "../_test-utils/sign-in";
+import { type Account, asAccount } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import { recordSecondStep } from "../access/second-step";
 import { listQuestions } from "../families/list-children";
 import { bookMeeting, bookTogether, listMeetingsTogether, seeMeetingTimes } from "./book-meeting";
 import { cancelMeeting, listMyMeetings, offerMeetings } from "./offer-times";
@@ -24,12 +23,8 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
   let school: Awaited<ReturnType<typeof makeOneSchool>>;
   let people: Record<"ida" | "max" | "mother" | "other" | "pia", Account>;
 
-  async function as<T>(person: keyof typeof people, act: () => Promise<T>): Promise<T> {
-    const account = people[person];
-    const sessionId = await addSession(account);
-    await recordSecondStep({ sessionId, userId: account.id });
-    return asSomeone({ account, request: new Headers(), sessionId }, act);
-  }
+  const as = <T>(person: keyof typeof people, act: () => Promise<T>): Promise<T> =>
+    asAccount(people[person], act);
 
   const offer = (teacher: "ida" | "max" | "pia", className: string, minutes = 10) =>
     as(teacher, () =>

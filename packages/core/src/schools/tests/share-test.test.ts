@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
 import { ANA, BO, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { addMarkColumn } from "../marks/columns";
@@ -22,12 +23,7 @@ describe("sharing what a test gave", () => {
   beforeEach(async () => {
     forbidAi();
     school = await makeTestSchool();
-    // Only the clock moves: what the database waits for goes on.
-    vi.useFakeTimers({ now: new Date(`${TEST_DAY}T15:00:00Z`), toFake: ["Date"] });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
+    freezeClock(new Date(`${TEST_DAY}T15:00:00Z`));
   });
 
   /** Answers the first question, and hands it in or closes the lid for good. */

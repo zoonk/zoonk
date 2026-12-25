@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import { type SchoolClass } from "@zoonk/ai/tasks/schools/school-class-schema";
 import { type TeachingPlan } from "../../library/official-units/school-unit-contract";
 import { changeSharedLibrary } from "../access/shared-library";
-import { loadCurriculum } from "../curricula/load-curriculum";
 import { addPlanVersion } from "../library/add-plan-version";
 import { type PlanContent } from "../library/plan-content";
 import { storeWritingTask } from "../library/store-writing-task";
+import { loadTestCurriculum } from "./test-curriculum";
 
 const MINUTES = { activity: 25, check: 8, discuss: 6, practice: 12, start: 5 } as const;
 
@@ -146,36 +146,10 @@ export async function writeItems({ isWriting = false }: { isWriting?: boolean } 
   const curriculum = randomUUID();
   const codes = ["one", "two", "three"].map((name) => `${curriculum}.${name}`);
 
-  await loadCurriculum({
-    framework: {
-      credit: null,
-      id: curriculum,
-      language: "en",
-      license: null,
-      name: "Test curriculum",
-      place: null,
-      publisher: curriculum,
-      source: null,
-      textUse: "show",
-      validFrom: null,
-      validTo: null,
-      version: "1",
-    },
-    items: codes.map((code, order) => ({
-      code,
-      grades: ["6"],
-      id: code,
-      isWriting,
-      kind: "standard",
-      order,
-      otherCodes: [],
-      parent: null,
-      replacedBy: null,
-      shortTitle: `Item ${order + 1}`,
-      subjects: ["math"],
-      teachable: true,
-      text: `What item ${order + 1} asks`,
-    })),
+  await loadTestCurriculum({
+    curriculum,
+    isWriting,
+    items: codes.map((code) => ({ code, id: code })),
   });
 
   const rows = await changeSharedLibrary((db) =>

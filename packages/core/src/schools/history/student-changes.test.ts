@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { type OneSchool, writeColumns } from "../_test-utils/term-marks";
+import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { recordSecondStep } from "../access/second-step";
 import { seeRoll } from "../attendance/see-roll";
@@ -15,16 +16,6 @@ const BEN = ["Ben", "Ito"] as const;
 const BLANK = { is: "blank" } as const;
 const DAY = "2026-10-01";
 const mark = (value: number) => ({ is: "mark", value }) as const;
-
-async function ready<T>(answer: Promise<{ status: string } | { data: T; status: "ready" }>) {
-  const result = await answer;
-
-  if (!("data" in result)) {
-    throw new Error(JSON.stringify(result));
-  }
-
-  return result.data;
-}
 
 describe("whose grade and attendance the history says changed", { timeout: 60_000 }, () => {
   let school: OneSchool;

@@ -6,7 +6,7 @@ import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, signInToSchool } from "../_test-utils/sign-in";
-import { type OneSchool } from "../_test-utils/term-marks";
+import { type OneSchool, writeResults } from "../_test-utils/term-marks";
 import { startCase } from "../absences/hold-absence";
 import { seeAbsences } from "../absences/list-absences";
 import { askSchoolNow, changeSchool } from "../access/run-school-capability";
@@ -93,33 +93,8 @@ describe("a question about the school in somebody's own words", () => {
   let teacher: Account;
   let office: Account;
 
-  function close({
-    className,
-    students,
-    termKey,
-    value,
-  }: {
-    className: string;
-    students: readonly SeededName[];
-    termKey: string;
-    value: number;
-  }) {
-    return school.within((db) =>
-      db
-        .insert(tables.termResults)
-        .values(
-          students.map((name) => ({
-            calculated: { gradeKey: className.slice(0, 1), parts: [], value },
-            classId: school.classId(className),
-            classSubjectId: school.subjectId(className, "math"),
-            closedAt: NOW,
-            enrollmentId: school.enrollmentId(name),
-            present: [],
-            termKey,
-          })),
-        ),
-    );
-  }
+  const close = (result: Omit<Parameters<typeof writeResults>[1], "closedAt">) =>
+    writeResults(school, { closedAt: NOW, ...result });
 
   function saveRolls(
     taken: (Pick<AttendanceRoll, "classId" | "day" | "expected"> &

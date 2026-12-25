@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type OneSchool, closeTerms, writeColumns, writeDays } from "../_test-utils/term-marks";
 import { ready } from "../_test-utils/test-school";
@@ -29,13 +30,7 @@ async function readStudent(school: OneSchool, className: string) {
 }
 
 describe("attendance in a year's result", { timeout: A_WHOLE_YEAR_MS }, () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  beforeEach(() => freezeClock());
 
   it("counts the lessons missed in the class a student left, in each subject", async () => {
     const school = await makeOneSchool({

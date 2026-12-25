@@ -3,6 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { headers } from "next/headers";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { leaveClass } from "../_test-utils/leave-class";
 import { addSchoolSession } from "../_test-utils/school-session";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
@@ -178,12 +179,7 @@ describe("a student's and a family's session", () => {
     signOutOfSchool();
     const keyId = await addCard(homeElsewhere);
 
-    await workInSchool(home.schoolId, ({ db: client }) =>
-      client
-        .update(tables.enrollments)
-        .set({ endsOn: new Date("2026-01-01") })
-        .where(eq(tables.enrollments.id, homeElsewhere.enrollmentId)),
-    );
+    await leaveClass(homeElsewhere);
 
     await expect(
       startStudentSession({

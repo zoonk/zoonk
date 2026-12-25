@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeOneSchool } from "../_test-utils/one-school";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
+import { FATHER, MOTHER, QUENTIN, makeQuentinsSchool } from "../_test-utils/quentins-school";
 import { signInWithSchoolSession } from "../_test-utils/sign-in";
-import { type OneSchool, closeTerms, writeColumns, writeDays } from "../_test-utils/term-marks";
+import { type OneSchool, closeTerms, writeColumns } from "../_test-utils/term-marks";
 import { ready } from "../_test-utils/test-school";
 import { changeSchool } from "../access/run-school-capability";
-import { readYear } from "../years/saved-year";
 import { shareTerm } from "./close-term";
 import { printSharedPaper, readSharedPaperToPrint } from "./papers-to-print";
 
@@ -18,10 +18,7 @@ vi.mock("../../follow-ups/ask-api", () => ({
   },
 }));
 
-const QUENTIN = ["Quentin", "Shaw"] as const;
 const LENA = ["Lena", "Ortiz"] as const;
-const MOTHER = ["Maya", "Shaw"] as const;
-const FATHER = ["Frank", "Shaw"] as const;
 const NEIGHBOR = ["Nora", "Ortiz"] as const;
 const A_YEAR_MS = 60_000;
 const A_DAY_MS = 24 * 60 * 60_000;
@@ -44,25 +41,12 @@ describe("a child's report card as a paper", { timeout: A_YEAR_MS }, () => {
     });
 
   beforeEach(async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
+    freezeClock();
     asked.length = 0;
 
-    school = await makeOneSchool({
-      classes: [{ grade: "6", name: "6A", students: [QUENTIN, LENA], subjects: ["math"] }],
+    const made = await makeQuentinsSchool({
+      classmates: [LENA],
       families: [
-        {
-          children: [{ maySee: true, name: QUENTIN }],
-          email: "mother@example.com",
-          name: MOTHER,
-          relation: "mother",
-        },
-        {
-          // He may not see how his child is doing.
-          children: [{ maySee: false, name: QUENTIN }],
-          email: "father@example.com",
-          name: FATHER,
-          relation: "father",
-        },
         {
           children: [{ maySee: true, name: LENA }],
           email: "neighbor@example.com",
@@ -70,24 +54,11 @@ describe("a child's report card as a paper", { timeout: A_YEAR_MS }, () => {
           relation: "mother",
         },
       ],
-      place: "BR",
-      staff: [{ name: ["Carl", "Yoon"], role: "counselor" }],
-      year: 2026,
     });
 
+    ({ school } = made);
+    termKeys = made.termKeys.slice(0, 2);
     classSubjectId = school.subjectId("6A", "math");
-    const { rules } = await school.within((db) => readYear(db, school.yearId));
-    termKeys = rules.terms.slice(0, 2).map(({ key }) => key);
-    vi.setSystemTime(new Date(`${rules.ends}T12:00:00Z`));
-
-    await writeDays({
-      className: "6A",
-      days: 5,
-      missed: [],
-      rules,
-      school,
-      students: [QUENTIN, LENA],
-    });
 
     // Nine in the term that's shared, and a two the school hasn't said yet.
     await writeColumns(
@@ -105,10 +76,6 @@ describe("a child's report card as a paper", { timeout: A_YEAR_MS }, () => {
 
     await school.signIn();
     await closeTerms({ className: "6A", school, subject: "math", termKeys });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("has what the school shared, once it's the family's hour, and nothing before or besides", async () => {

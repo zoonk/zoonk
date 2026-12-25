@@ -1,8 +1,9 @@
 import { type Filter, foundRow, matching, tables } from "@zoonk/db";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeOneSchool } from "../_test-utils/one-school";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
+import { MOTHER, QUENTIN, makeQuentinsSchool } from "../_test-utils/quentins-school";
 import { signInWithSchoolSession } from "../_test-utils/sign-in";
-import { type OneSchool, closeTerms, writeColumns, writeDays } from "../_test-utils/term-marks";
+import { type OneSchool, closeTerms, writeColumns } from "../_test-utils/term-marks";
 import { ready } from "../_test-utils/test-school";
 import { askByLink } from "../access/run-by-link";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -10,7 +11,6 @@ import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-
 import { runSchoolWork } from "../messages/_test-utils/run-school-work";
 import { seeMessage } from "../messages/see-message";
 import { readDeliveryLink } from "../sessions/delivery-link";
-import { readYear } from "../years/saved-year";
 import { changeClosedMark, shareTerm } from "./close-term";
 import { removeMarkColumn } from "./columns";
 import { decideYear } from "./council";
@@ -24,9 +24,6 @@ const channels = vi.hoisted(() => ({ open: new Map() }));
 
 vi.mock("../messages/channels/open-channels", () => ({ openChannels: () => channels.open }));
 
-const QUENTIN = ["Quentin", "Shaw"] as const;
-const MOTHER = ["Maya", "Shaw"] as const;
-const FATHER = ["Frank", "Shaw"] as const;
 const A_DAY_MS = 24 * 60 * 60_000;
 /** Four terms close one after another, and then the year. */
 const A_WHOLE_YEAR_MS = 60_000;
@@ -47,32 +44,11 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
 
   // Quentin averages 5 where 6 passes, so there's a second exam and then the teachers' council.
   beforeEach(async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
+    freezeClock();
     mail = makeFakeChannel("email");
     channels.open = new Map([["email", mail.channel]]);
 
-    school = await makeOneSchool({
-      classes: [{ grade: "6", name: "6A", students: [QUENTIN], subjects: ["math"] }],
-      families: [
-        {
-          children: [{ maySee: true, name: QUENTIN }],
-          email: "mother@example.com",
-          name: MOTHER,
-          relation: "mother",
-        },
-        {
-          // He hears about absences, and may not see how his child is doing.
-          children: [{ maySee: false, name: QUENTIN }],
-          email: "father@example.com",
-          name: FATHER,
-          relation: "father",
-        },
-      ],
-      place: "BR",
-      // Students sign in only where two people are named to answer them.
-      staff: [{ name: ["Carl", "Yoon"], role: "counselor" }],
-      year: 2026,
-    });
+    ({ school, termKeys } = await makeQuentinsSchool());
 
     await school.within(async (db) => {
       await db.update(tables.contacts).set({ language: "en" });
@@ -81,11 +57,6 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     classId = school.classId("6A");
     classSubjectId = school.subjectId("6A", "math");
-    const { rules } = await school.within((db) => readYear(db, school.yearId));
-    termKeys = rules.terms.map(({ key }) => key);
-    vi.setSystemTime(new Date(`${rules.ends}T12:00:00Z`));
-
-    await writeDays({ className: "6A", days: 5, missed: [], rules, school, students: [QUENTIN] });
 
     const columns = await writeColumns(school, [
       ...termKeys.map((termKey) => ({
@@ -114,10 +85,6 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     passTime(2 * A_DAY_MS);
     await school.signIn();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   /** What each of them reads of the year, with every term already theirs. */

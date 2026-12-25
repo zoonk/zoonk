@@ -1,7 +1,9 @@
 import { eq, foundRow, tables } from "@zoonk/db";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type OneSchool, closeTerms, writeColumns, writeDays } from "../_test-utils/term-marks";
+import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { type SchoolChanges } from "../places/place-schema";
 import { VELDORA_RULES } from "../seed/invented-rules";
@@ -30,16 +32,6 @@ const TEXAN_SCALE = { better: "higher", kind: "number", max: 100, min: 0, step: 
 
 /** Each student's marks by subject, a term after another. `null` is a term before they came. */
 type Marks = Record<string, readonly (readonly (number | string | null)[])[]>;
-
-async function ready<T>(answer: Promise<{ status: string } | { data: T; status: "ready" }>) {
-  const result = await answer;
-
-  if (!("data" in result)) {
-    throw new Error(JSON.stringify(result));
-  }
-
-  return result.data;
-}
 
 /** A class at the end of its year, with every term closed. */
 async function finishYear({
@@ -136,13 +128,7 @@ async function readCards(school: OneSchool) {
 
 /** Every line below was worked out by hand from the place's own rule, before the code ran. */
 describe("a year's report card", { timeout: A_WHOLE_YEAR_MS }, () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  beforeEach(() => freezeClock());
 
   it("Brazil: the terms' average, recovery, the council's word and 75% of attendance", async () => {
     const school = await finishYear({

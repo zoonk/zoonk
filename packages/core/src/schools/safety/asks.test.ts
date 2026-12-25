@@ -1,8 +1,9 @@
-import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, matching, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { setSettings } from "../_test-utils/set-settings";
 import { signInToSchool } from "../_test-utils/sign-in";
 import {
   askSchool,
@@ -323,12 +324,7 @@ describe("who answers", () => {
       change([one, { personId: world.home.personId, place: "" }]),
     ).resolves.toStrictEqual({ reason: "notHere", status: "refused" });
 
-    const { settings } = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
-
-    await db
-      .update(tables.schools)
-      .set({ settings: { ...(settings as object), helpers: [one.personId] } })
-      .where(eq(tables.schools.id, schoolId));
+    await setSettings(schoolId, { helpers: [one.personId] });
 
     await expect(ask()).resolves.toStrictEqual({ status: "notFound" });
   });

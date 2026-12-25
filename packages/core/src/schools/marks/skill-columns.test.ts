@@ -90,6 +90,33 @@ async function giveLevels({
   expect(saved.status).toBe("ready");
 }
 
+/** A number in the first column of a kind that has levels. */
+async function typeNumber({
+  classSubjectId,
+  kind,
+  student,
+  value,
+}: {
+  classSubjectId: string;
+  kind: "habit" | "skill";
+  student: string;
+  value: number;
+}) {
+  const { columns } = await ready(askSchool(seeGrades, { classSubjectId }));
+
+  return changeSchool(saveMarks, {
+    classSubjectId,
+    marks: [
+      {
+        columnId: columns.find((column) => column.kind === kind)?.id ?? "",
+        enrollmentId: student,
+        typed: { is: "mark", value },
+        was: { is: "blank" },
+      },
+    ],
+  });
+}
+
 function twoOf<Thing>([first, second]: readonly Thing[]): [Thing, Thing] {
   if (!first || !second) {
     throw new Error("Expected two");
@@ -256,18 +283,12 @@ describe("reports by skill", () => {
     );
 
     goToEnd(fall);
-    const { columns } = await ready(askSchool(seeGrades, { classSubjectId }));
 
-    const wrong = await changeSchool(saveMarks, {
+    const wrong = await typeNumber({
       classSubjectId,
-      marks: [
-        {
-          columnId: columns.find(({ kind }) => kind === "skill")?.id ?? "",
-          enrollmentId: school.enrollmentId(BO),
-          typed: { is: "mark", value: 84 },
-          was: { is: "blank" },
-        },
-      ],
+      kind: "skill",
+      student: school.enrollmentId(BO),
+      value: 84,
     });
 
     expect(wrong).toMatchObject({ reason: "notOnScale" });
@@ -372,18 +393,11 @@ describe("reports by skill", () => {
 
     expect(early).toMatchObject({ reason: "missing" });
 
-    const { columns } = await ready(askSchool(seeGrades, { classSubjectId }));
-
-    const wrong = await changeSchool(saveMarks, {
+    const wrong = await typeNumber({
       classSubjectId,
-      marks: [
-        {
-          columnId: columns.find(({ kind }) => kind === "habit")?.id ?? "",
-          enrollmentId: school.enrollmentId(ANA),
-          typed: { is: "mark", value: 90 },
-          was: { is: "blank" },
-        },
-      ],
+      kind: "habit",
+      student: school.enrollmentId(ANA),
+      value: 90,
     });
 
     expect(wrong).toMatchObject({ reason: "notOnScale" });

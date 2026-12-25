@@ -4,6 +4,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { mergeSkills } from "../../_test-utils/merge-skills";
 import { asSchool, givenWorkFixture, schoolClassFixture } from "../../_test-utils/school-class";
+import { wheelQuestion } from "../_test-utils/wheel-question";
 import { type ShownAnswer, answerQuestions } from "./answer-questions";
 import { type GivenQuestion, readAssignmentContent } from "./assignment-content";
 import { correctQuestion } from "./correct-question";
@@ -19,29 +20,6 @@ function day(date: number) {
 }
 
 const base = { citation: null, itemId: null, language: "en", picture: null, points: 1, set: null };
-
-function wheelQuestion(skillId: string | null, right = 0): GivenQuestion {
-  return {
-    ...base,
-    content: {
-      context: null,
-      fixedOrder: false,
-      image: null,
-      options: ["a cart", "a kite", "a drum"].map((text, index) => ({
-        isCorrect: index === right,
-        misconception: null,
-        reason: "It has wheels.",
-        text,
-      })),
-      question: "Which one rolls?",
-      select: 1,
-      visual: null,
-    },
-    format: "multipleChoice",
-    id: randomUUID(),
-    skillId,
-  };
-}
 
 function vaporQuestion(skillId: string | null): GivenQuestion {
   return {
@@ -70,7 +48,7 @@ async function giveQuestions({
     schoolClassFixture({ students }),
   ]);
 
-  const wheel = wheelQuestion(skill.id);
+  const wheel = wheelQuestion({ skillId: skill.id });
   const vapor = vaporQuestion(skill.id);
   const questions = [wheel, vapor];
 
@@ -287,7 +265,7 @@ describe(correctQuestion, () => {
     ]);
 
     const corrected = {
-      ...wheelQuestion(wheel.skillId, 1),
+      ...wheelQuestion({ right: 1, skillId: wheel.skillId }),
       everyoneGetsPoints: true as const,
       id: wheel.id,
     };

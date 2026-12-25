@@ -144,3 +144,37 @@ export async function closeTerms({
     }
   }
 }
+
+/** What each of these students got in a term of math, with no marks behind it. Open when nobody closed it. */
+export function writeResults(
+  school: OneSchool,
+  {
+    className,
+    closedAt,
+    students,
+    termKey,
+    value,
+  }: {
+    className: string;
+    closedAt: Date | null;
+    students: readonly SeededName[];
+    termKey: string;
+    value: number;
+  },
+) {
+  return school.within((db) =>
+    db
+      .insert(tables.termResults)
+      .values(
+        students.map((name) => ({
+          calculated: { gradeKey: className.slice(0, 1), parts: [], value },
+          classId: school.classId(className),
+          classSubjectId: school.subjectId(className, "math"),
+          closedAt,
+          enrollmentId: school.enrollmentId(name),
+          present: [],
+          termKey,
+        })),
+      ),
+  );
+}

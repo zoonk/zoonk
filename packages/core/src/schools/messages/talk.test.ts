@@ -2,9 +2,8 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
-import { type Account, addSession, asSomeone } from "../_test-utils/sign-in";
+import { type Account, asAccount } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import { recordSecondStep } from "../access/second-step";
 import { sayAiChoice } from "../ai/family-no";
 import { seeAnswerFile } from "./answer-files";
 import { answerMessage } from "./answer-message";
@@ -30,12 +29,8 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
   let school: Awaited<ReturnType<typeof makeOneSchool>>;
   let people: { ida: Account; olaf: Account; rosa: Account };
 
-  async function as<T>(person: keyof typeof people, act: () => Promise<T>): Promise<T> {
-    const account = people[person];
-    const sessionId = await addSession(account);
-    await recordSecondStep({ sessionId, userId: account.id });
-    return asSomeone({ account, request: new Headers(), sessionId }, act);
-  }
+  const as = <T>(person: keyof typeof people, act: () => Promise<T>): Promise<T> =>
+    asAccount(people[person], act);
 
   const ask = async (kind: "file" | "yesNo" = "yesNo") => {
     await as("ida", () =>

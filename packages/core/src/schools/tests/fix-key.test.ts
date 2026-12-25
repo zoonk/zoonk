@@ -2,14 +2,8 @@ import { randomUUID } from "node:crypto";
 import { count as countRows, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  ANA,
-  BO,
-  type TestSchool,
-  makeTestSchool,
-  ready,
-  toOptions,
-} from "../_test-utils/test-school";
+import { ANA, BO, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
+import { findRight, toOptions } from "../_test-utils/wheel-question";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { assignmentContentSchemas } from "../work/assignment-content";
 import { correctGivenQuestions } from "./correct-given-tests";
@@ -126,12 +120,7 @@ describe("a question whose key was wrong", () => {
         );
 
         const { questions } = assignmentContentSchemas.test.parse(content);
-        const question = questions.find(({ id }) => id === questionId);
-
-        const right =
-          question?.format === "multipleChoice"
-            ? question.content.options.findIndex(({ isCorrect }) => isCorrect)
-            : 0;
+        const right = findRight(questions, questionId);
 
         const works = students.map(({ id, personId }) => ({
           assignmentId,

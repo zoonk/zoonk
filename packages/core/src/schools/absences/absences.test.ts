@@ -102,6 +102,12 @@ describe("an absence nobody explained", () => {
     return roll.data;
   }
 
+  /** The code an attendance already has beside Ava before anybody takes it. */
+  async function startsAs(slot: number) {
+    const { students } = await see({ slot });
+    return students.find(({ name }) => name.short === "Ava")?.code;
+  }
+
   /** The teacher's "Done", with Ava away or not. */
   async function sayAway(
     code: string | null,
@@ -200,6 +206,23 @@ describe("an absence nobody explained", () => {
     }
 
     return found;
+  };
+
+  /** The first copy of a message is due again, as when it couldn't leave. */
+  const oweFirstCopy = async () => {
+    const { deliveries } = await readAll();
+
+    await atHome((db) =>
+      db
+        .insert(tables.schoolDues)
+        .values([{ dueAt: new Date(), kind: "sendUrgent", rowId: deliveries[0]?.id ?? "" }]),
+    );
+  };
+
+  /** Who the next look alarms, and what waits for the office then. */
+  const lookAgain = async () => {
+    const done = await work();
+    return { alarmed: done?.alarmed, waiting: await desk() };
   };
 
   beforeAll(async () => {
@@ -943,15 +966,9 @@ describe("an absence nobody explained", () => {
         db.update(tables.messageDeliveries).set({ state: "waiting", tries: [] }),
       );
 
-      const { deliveries } = await readAll();
       // 01:45 in Austin.
       wait(17 * 60 * MINUTE);
-
-      await atHome((db) =>
-        db
-          .insert(tables.schoolDues)
-          .values([{ dueAt: new Date(), kind: "sendUrgent", rowId: deliveries[0]?.id ?? "" }]),
-      );
+      await oweFirstCopy();
 
       await work();
 
@@ -1005,11 +1022,7 @@ describe("an absence nobody explained", () => {
       await work();
 
       // She's still missing, so the next attendance starts with her away.
-      const { students } = await see({ slot: AFTERNOON });
-
-      expect(students.find(({ name }) => name.short === "Ava")).toMatchObject({
-        code: "unexcused",
-      });
+      await expect(startsAs(AFTERNOON)).resolves.toBe("unexcused");
 
       await sayAway("unexcused", { slot: AFTERNOON });
       await sayAway(null, { slot: MORNING });
@@ -1026,11 +1039,10 @@ describe("an absence nobody explained", () => {
       wait(4 * 60 * MINUTE);
       await sayAway("unexcused", { slot: AFTERNOON });
 
-      await expect(work()).resolves.toMatchObject({ alarmed: [world.staffId("office")] });
-
-      await expect(desk()).resolves.toMatchObject([
-        { lastSeenAt: DONE.toISOString(), state: "alarm" },
-      ]);
+      await expect(lookAgain()).resolves.toMatchObject({
+        alarmed: [world.staffId("office")],
+        waiting: [{ lastSeenAt: DONE.toISOString(), state: "alarm" }],
+      });
 
       expect(titles()).toStrictEqual([]);
 
@@ -1048,8 +1060,10 @@ describe("an absence nobody explained", () => {
       await work();
       await sayAway(null, { drawn, slot: MORNING, takenAt: DONE });
 
-      await expect(work()).resolves.toMatchObject({ alarmed: [world.staffId("office")] });
-      await expect(desk()).resolves.toMatchObject([{ lastSeenAt: DONE.toISOString() }]);
+      await expect(lookAgain()).resolves.toMatchObject({
+        alarmed: [world.staffId("office")],
+        waiting: [{ lastSeenAt: DONE.toISOString() }],
+      });
 
       wait(2 * MINUTE);
       await work();
@@ -1064,11 +1078,7 @@ describe("an absence nobody explained", () => {
       await send();
       await answer(mail.sent[0], "later");
 
-      const { students } = await see({ slot: AFTERNOON });
-
-      expect(students.find(({ name }) => name.short === "Ava")).toMatchObject({
-        code: "unexcused",
-      });
+      await expect(startsAs(AFTERNOON)).resolves.toBe("unexcused");
     });
 
     it("waits through the classes of two hours for a child who comes later, and then asks where they are", async () => {
@@ -1790,14 +1800,7 @@ describe("an absence nobody explained", () => {
 
     // The message was written and waiting an hour ago. Then the office changed one line.
     await atHome((db) => db.update(tables.messageDeliveries).set({ state: "waiting", tries: [] }));
-    const { deliveries } = await readAll();
-
-    await atHome((db) =>
-      db
-        .insert(tables.schoolDues)
-        .values([{ dueAt: new Date(), kind: "sendUrgent", rowId: deliveries[0]?.id ?? "" }]),
-    );
-
+    await oweFirstCopy();
     await end();
     open("email");
     wait(60 * MINUTE);
