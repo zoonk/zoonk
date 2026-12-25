@@ -181,7 +181,7 @@ describe(linkGuestAccount, () => {
     await expect(readMarks({ goalIds })).resolves.toStrictEqual(linked);
   });
 
-  it("moves a guest's mind maps, map requests and their owed runs, keeping the account's save of the same map", async () => {
+  it("moves a guest's mind maps and map requests, keeping the account's save of the same map", async () => {
     const [accountId, guestId] = await Promise.all([
       createLearner({ isAnonymous: false }),
       createLearner({ isAnonymous: true }),

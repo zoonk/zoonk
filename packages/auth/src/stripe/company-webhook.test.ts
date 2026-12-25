@@ -42,7 +42,7 @@ describe("company events", () => {
     globalThis.zoonkCompanyEventHandler = undefined;
   });
 
-  it("never reaches Plus: a company's subscription isn't saved as a learner's", async () => {
+  it("never reaches Better Auth, which would write a company's new subscription over its old one", async () => {
     const { organizationId, stripeCustomerId } = await companyCustomer();
     const handled = vi.fn(async () => {});
     registerCompanyEventHandler(handled);
@@ -52,17 +52,27 @@ describe("company events", () => {
       metadata: { kind: "company" },
     });
 
+    await prisma.subscription.create({
+      data: {
+        plan: "company",
+        referenceId: organizationId,
+        status: "canceled",
+        stripeCustomerId,
+        stripeSubscriptionId: `sub_${randomUUID()}`,
+      },
+    });
+
     const responses = await Promise.all([
-      deliver("customer.subscription.created", subscription),
-      deliver("customer.subscription.created", subscription),
+      deliver("customer.subscription.updated", subscription),
+      deliver("customer.subscription.updated", subscription),
     ]);
 
     expect(responses.map(({ status }) => status)).toStrictEqual([200, 200]);
     expect(handled).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.subscription.count({ where: { referenceId: organizationId } }),
-    ).resolves.toBe(0);
+      prisma.subscription.findMany({ where: { referenceId: organizationId } }),
+    ).resolves.toMatchObject([{ status: "canceled" }]);
   });
 
   it("fails the webhook when the company's bill does, so Stripe sends the event again", async () => {
