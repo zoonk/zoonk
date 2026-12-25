@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { agreed } from "../../_test-utils/agreed-contract";
 import { mockAdminSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { askForContract } from "../../contracts/ask-for-contract";
@@ -73,37 +74,8 @@ function open(
   return openSchoolCustomer({ approval, sent });
 }
 
-function plan(input: Partial<ContractInput> = {}): ContractInput {
-  return {
-    coveredIds: [],
-    facts: {
-      contactEmail: null,
-      contactName: "Rute Paiva",
-      contactPhone: null,
-      contactRole: null,
-      fileName: null,
-      fileUrl: null,
-      notes: null,
-      orderNumber: null,
-    },
-    requestId: null,
-    stops: [],
-    terms: {
-      endsOn: dayFromNow(364),
-      people: 1200,
-      plan: "schoolAndLessons",
-      price: {
-        amount: 10_800_000,
-        currency: "BRL",
-        payEveryMonths: 1,
-        payHow: "bankTransfer",
-        unit: "everyone",
-      },
-      startsOn: dayFromNow(0),
-    },
-    ...input,
-  };
-}
+const plan = (input: Partial<ContractInput> = {}) =>
+  agreed({ terms: { endsOn: dayFromNow(364), people: 1200, startsOn: dayFromNow(0) }, ...input });
 
 async function find(search: string) {
   const list = await listSchoolCustomers({ limit: 10, offset: 0, search, view: "all" });

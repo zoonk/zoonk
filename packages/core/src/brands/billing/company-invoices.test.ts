@@ -6,6 +6,7 @@ import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { actorOf, getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-stripe";
+import { stripe } from "../../_test-utils/stripe-client-here";
 import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
 import { findBrandSubscription } from "../sites/subscription";
@@ -24,12 +25,8 @@ import { holdCompanyWork } from "./hold-company-work";
 import { placeHolds } from "./holds";
 import { saveCompanySubscription } from "./save-company-subscription";
 
-const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
-
 // Stripe is an external service; the ledger it's checked against is real.
-vi.mock("@zoonk/auth/stripe/client", () => ({
-  stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
-}));
+vi.mock("@zoonk/auth/stripe/client", () => import("../../_test-utils/stripe-client-here"));
 
 vi.mock("./ask-billing", () => import("../../_test-utils/ask-billing-here"));
 

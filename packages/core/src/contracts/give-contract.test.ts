@@ -4,6 +4,7 @@ import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { describe, expect, it } from "vitest";
+import { agreed } from "../_test-utils/agreed-contract";
 import { mockAdminSession } from "../_test-utils/mock-session";
 import { approvalFor, signInStaffWithPasskey, withApproval } from "../_test-utils/staff-approval";
 import { askForContract } from "./ask-for-contract";
@@ -18,39 +19,6 @@ import { SHOWN_CONTRACT_FIELDS, toShownContract } from "./shown-contract";
 const TIME_ZONE = "America/Sao_Paulo";
 
 type Family = PlanFamily & { timeZone: string };
-
-function agreed({ terms, ...input }: Partial<ContractInput> = {}): ContractInput {
-  return {
-    coveredIds: [],
-    facts: {
-      contactEmail: null,
-      contactName: "Rute Paiva",
-      contactPhone: null,
-      contactRole: null,
-      fileName: null,
-      fileUrl: null,
-      notes: null,
-      orderNumber: null,
-    },
-    requestId: null,
-    stops: [],
-    terms: {
-      endsOn: "2098-01-31",
-      people: 900,
-      plan: "schoolAndLessons",
-      price: {
-        amount: 1_200_000,
-        currency: "BRL",
-        payEveryMonths: 1,
-        payHow: "bankTransfer",
-        unit: "everyone",
-      },
-      startsOn: "2097-02-01",
-      ...terms,
-    },
-    ...input,
-  };
-}
 
 async function makeFamily(places: number): Promise<Family & { placeIds: string[] }> {
   const [head, ...rest] = await Promise.all(
