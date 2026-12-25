@@ -7,8 +7,10 @@ import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { toProofFile } from "../proof/proof-files";
+import { dropUnbegun } from "../work/_utils/drop-unbegun";
 import { lockPeople } from "../work/_utils/lock-people";
 import { type FinishedAnswer, finishWork } from "../work/finish-work";
+import { giveMissing } from "../work/give-missing";
 import { type WorkFacts } from "../work/work-facts";
 import { takesClass } from "./_utils/takes-class";
 import { refuseThemselves } from "./_utils/themselves";
@@ -27,25 +29,48 @@ type Room = {
   db: PeopleDb;
   giverId: string;
   personIds: readonly string[];
-  taughtOn: Date;
   training: { cardId: string | null; id: string };
 };
 
 /**
- * Whoever wasn't given it, or already had it, gets a round now. Not whoever has it from that same day: it's
- * the same class, sent again because its answer got lost. They're held already, so two at once are one class too.
+ * `once`: without whoever has it from that same day, since it's the same class, sent again because its answer got
+ * lost. They're held already, so two at once are one class too. `later`: whoever took it since, so what they have
+ * to do now is another time.
  */
-async function openRound({ db, giverId, personIds, taughtOn, training }: Room): Promise<void> {
+async function sortWhoWasThere(
+  db: PeopleDb,
+  {
+    personIds,
+    taughtOn,
+    trainingId,
+  }: { personIds: readonly string[]; taughtOn: Date; trainingId: string },
+): Promise<{ later: string[]; once: string[] }> {
+  const theirs = { personId: { in: [...personIds] }, trainingId };
+
+  const [same, since] = await Promise.all([
+    db.teamsWork.findMany({
+      select: { personId: true },
+      where: { ...theirs, OR: [{ doneOn: taughtOn }, { doneOn: { not: null }, taughtOn }] },
+    }),
+    db.teamsProof.findMany({
+      select: { personId: true },
+      where: { ...theirs, correctedBy: { none: {} }, doneOn: { gt: taughtOn } },
+    }),
+  ]);
+
+  const has = new Set(same.map(({ personId }) => personId));
+  const tookSince = new Set(since.map(({ personId }) => personId));
+  const once = personIds.filter((id) => !has.has(id));
+  return { later: once.filter((id) => tookSince.has(id)), once };
+}
+
+/** Whoever wasn't given it, or already had it, gets a round now. */
+async function openRound({ db, giverId, personIds, training }: Room): Promise<void> {
   const trainingId = training.id;
 
   const have = await db.teamsWork.findMany({
     select: { personId: true },
-    where: {
-      OR: [{ doneOn: null }, { taughtOn }],
-      kind: "training",
-      personId: { in: [...personIds] },
-      trainingId,
-    },
+    where: { doneOn: null, kind: "training", personId: { in: [...personIds] }, trainingId },
   });
 
   const given = new Set(have.map(({ personId }) => personId));
@@ -155,12 +180,21 @@ export const recordTaught = defineTeamsChange({
     }
 
     await lockPeople(tx, { organizationId, personIds: ids });
-    await openRound({ db, giverId: actor.personId, personIds: ids, taughtOn, training });
+    const { later, once } = await sortWhoWasThere(db, { personIds: ids, taughtOn, trainingId });
+    await dropUnbegun(db, { personIds: later, trainingId });
+    await openRound({ db, giverId: actor.personId, personIds: once, training });
 
     const works = await db.teamsWork.findMany({
       orderBy: { personId: "asc" },
       select: { id: true, personId: true },
-      where: { doneOn: null, kind: "training", personId: { in: ids }, trainingId },
+      where: {
+        // Lessons somebody began for next time never go to an older class.
+        NOT: { personId: { in: later }, startedOn: { not: null } },
+        doneOn: null,
+        kind: "training",
+        personId: { in: once },
+        trainingId,
+      },
     });
 
     const signature = file && { sheet: { at: now.toISOString(), fileUrl: file } };
@@ -171,6 +205,9 @@ export const recordTaught = defineTeamsChange({
       organizationId,
       workIds: works.map(({ id }) => id),
     });
+
+    // Next time's was set aside for a moment, and it's there again by its own day.
+    await giveMissing(tx, { now, organizationId, personIds: later });
 
     const left = works.flatMap(({ personId }, index) => {
       const answer = answers[index];
@@ -185,8 +222,9 @@ export const recordTaught = defineTeamsChange({
 
     return {
       aboutId: trainingId,
-      after: { at, by, day, hasSheet: Boolean(file), people: ids.length },
+      after: { at, by, day, hasSheet: Boolean(file), people: works.length },
       before: null,
+      isRepeat: works.length === 0,
       output: { done: countDone(answers), left },
     };
   },

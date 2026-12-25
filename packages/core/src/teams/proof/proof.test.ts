@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -307,6 +307,90 @@ describe("a proof", () => {
     expect(JSON.stringify(certificate)).not.toMatch(/signedIn|personId|fileUrl/u);
 
     await expect(readCertificate("0000-0000-0000")).resolves.toBeNull();
+  });
+});
+
+type Trained = Awaited<ReturnType<typeof makeTrained>>;
+
+async function renewCarla({ trainingId, world }: Trained) {
+  vi.setSystemTime(new Date("2028-03-10T15:00:00.000Z"));
+  const { organizationId, people } = world;
+  await renew({ now: new Date(), organizationId, personIds: [people.carla.id] });
+  const where = { personId: people.carla.id, trainingId };
+
+  return {
+    countProofs: () => world.db.teamsProof.count({ where }),
+    findOpen: () => world.db.teamsWork.findMany({ where: { ...where, doneOn: null } }),
+  };
+}
+
+function recordAgain(
+  { trainingId, world }: Trained,
+  { day = "2026-04-07", personas }: { day?: string; personas: Persona[] },
+) {
+  return get(world, {
+    capability: recordTaught,
+    sent: {
+      at: "Curitiba",
+      by: "Sam Okafor",
+      day,
+      personIds: personas.map((persona) => world.people[persona].id),
+      sheet: sheetOf(world.organizationId),
+      trainingId,
+    },
+  });
+}
+
+describe("a class recorded again", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-04-08T15:00:00.000Z"), toFake: ["Date"] });
+  });
+
+  afterEach(() => void vi.useRealTimers());
+
+  it("leaves out whoever has it already, and is there for whoever is new or waited for the sheet", async () => {
+    const trained = await makeTrained("carla");
+    const { proofOf, trainingId, world } = trained;
+
+    await get(world, {
+      capability: recordTaught,
+      sent: {
+        at: "Curitiba",
+        by: "Sam Okafor",
+        day: "2026-04-07",
+        personIds: [world.people.elena.id],
+        trainingId,
+      },
+    });
+
+    const { countProofs, findOpen } = await renewCarla(trained);
+    const [renewal] = await findOpen();
+
+    expect(renewal).toMatchObject({ dueOn: new Date("2028-04-07") });
+
+    await expect(
+      recordAgain(trained, { personas: ["carla", "elena", "marcus"] }),
+    ).resolves.toStrictEqual({ done: 2, left: [] });
+
+    await expect(countProofs()).resolves.toBe(1);
+    await expect(findOpen()).resolves.toStrictEqual([renewal]);
+
+    await expect(Promise.all([proofOf("elena"), proofOf("marcus")])).resolves.toMatchObject([
+      { doneOn: new Date("2026-04-07") },
+      { doneOn: new Date("2026-04-07") },
+    ]);
+  });
+
+  it("from before the one they have is one more record, and never next time's", async () => {
+    const trained = await makeTrained("carla");
+    const { countProofs, findOpen } = await renewCarla(trained);
+
+    await expect(
+      recordAgain(trained, { day: "2024-04-02", personas: ["carla"] }),
+    ).resolves.toStrictEqual({ done: 1, left: [] });
+
+    await expect(countProofs()).resolves.toBe(2);
+    await expect(findOpen()).resolves.toMatchObject([{ dueOn: new Date("2028-04-07") }]);
   });
 });
 
