@@ -202,13 +202,8 @@ export async function loadConfirmedSkills({
   return listConfirmedSkills([...answers, ...undone]);
 }
 
-export async function loadSkillEvidence({
-  passedOver,
-  ...input
-}: {
+export async function loadSkillEvidence(input: {
   goalId: string;
-  /** The basics the learner passed over by choice, still to confirm (see `listKnownSkills`). */
-  passedOver?: (skillId: string) => boolean;
   planEvents?: Promise<ClaimEvent[]>;
   writingFact?: Awaited<ReturnType<typeof loadGoalWritingFact>>;
   skillIds: readonly string[];
@@ -223,7 +218,7 @@ export async function loadSkillEvidence({
   return {
     answeredWrong: listAnsweredWrong(events),
     claims: readSkillClaims(events),
-    known: listKnownSkills({ events, passedOver }),
+    known: listKnownSkills({ events }),
   };
 }
 

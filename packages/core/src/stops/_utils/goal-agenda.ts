@@ -295,19 +295,15 @@ export async function buildGoalNext(context: NextContext): Promise<GoalNext> {
  * while its plan is built. It writes nothing.
  */
 export async function loadGoalNext({
-  client = db,
   goal,
   now,
-  readBlueprint,
   timeZone,
 }: {
-  client?: StopClient;
-  readBlueprint?: ReadBlueprint;
   goal: Goal;
   now: Date;
   /** The request's zone, used only by a goal that has none stored. */
   timeZone?: string;
 }): Promise<GoalNext | null> {
-  const facts = await loadPathFacts({ client, goal, now, readBlueprint, timeZone });
-  return facts && buildGoalNext({ client, facts, goal, now, readBlueprint });
+  const facts = await loadPathFacts({ client: db, goal, now, timeZone });
+  return facts && buildGoalNext({ client: db, facts, goal, now });
 }
