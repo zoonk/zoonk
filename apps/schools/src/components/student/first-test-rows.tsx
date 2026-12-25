@@ -35,7 +35,7 @@ export function FirstTestRows({
 
   const title = t({
     description:
-      "[one student] The title of a new student's first test, which they read too. {name} is that student.",
+      "[one-student] The title of a new student's first test, which they read too. {name} is that student.",
     id: "studentFirstTest",
     message: "What {name} already knows",
     values: { name },

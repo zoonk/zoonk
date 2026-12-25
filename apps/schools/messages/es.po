@@ -11390,7 +11390,7 @@ msgctxt "i2VJvX"
 msgid "From your teacher"
 msgstr "De tu profe"
 
-#. [one student] The title of a new student's first test, which they read too. {name} is that student.
+#. [one-student] The title of a new student's first test, which they read too. {name} is that student.
 #: src/components/student/first-test-rows.tsx
 msgctxt "studentFirstTest"
 msgid "What {name} already knows"
@@ -11568,7 +11568,7 @@ msgctxt "OJdR-L"
 msgid "Give to another class"
 msgstr "Dar a otro grupo"
 
-#. [whole class] The year's first test, which shows what a class remembers from earlier years. {name} is the class, such as 6A.
+#. [whole-class] The year's first test, which shows what a class remembers from earlier years. {name} is the class, such as 6A.
 #: src/components/tests/give-test.tsx
 msgctxt "5mPrO9"
 msgid "What {name} already knows"
