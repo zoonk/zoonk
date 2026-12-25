@@ -118,14 +118,7 @@ class MaterialBox(
         pictures.forEach { (file, preview) -> addFile(file, language, preview, guest) }
     }
 
-    /** A held text back in the words, on a line of its own after them; the sheet offers it only while both fit. */
-    fun putBack(key: String) {
-        val text = composer.takeText(key) ?: return
-        words.edit {
-            val typed = toString().trimEnd()
-            replace(0, length, if (typed.isBlank()) text else "$typed\n$text")
-        }
-    }
+    fun putBack(key: String) = composer.putBack(key, words)
 
     fun remove(key: String) {
         gone -= key
