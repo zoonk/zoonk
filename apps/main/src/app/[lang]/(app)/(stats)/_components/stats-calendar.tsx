@@ -17,11 +17,11 @@ import {
   ContributionCalendarWeek,
 } from "@zoonk/ui/components/contribution-calendar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { chunk } from "@zoonk/utils/chunk";
 import {
   getContributionCalendarKeyboardStartDate,
   getContributionCalendarMonthDate,
   getContributionCalendarWeekKey,
-  groupContributionCalendarDaysByWeek,
 } from "@zoonk/utils/contribution-calendar";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { formatIsoDate, formatWeekdayName } from "@zoonk/utils/date-format";
@@ -91,8 +91,9 @@ export async function StatsCalendar({
 
   const startIndex = days.findIndex((day) => day.date.getTime() === keyboardStartDate?.getTime());
 
-  const weeks = groupContributionCalendarDaysByWeek(
+  const weeks = chunk(
     days.map((day, index) => ({ ...day, index })),
+    DAYS_PER_WEEK,
   ).map((week) => {
     const monthDate = getContributionCalendarMonthDate(week);
 

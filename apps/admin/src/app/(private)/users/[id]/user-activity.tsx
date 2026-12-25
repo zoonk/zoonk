@@ -17,14 +17,15 @@ import {
   ContributionCalendarViewport,
   ContributionCalendarWeek,
 } from "@zoonk/ui/components/contribution-calendar";
+import { chunk } from "@zoonk/utils/chunk";
 import {
   getContributionCalendarDateKey,
   getContributionCalendarDateRange,
   getContributionCalendarDates,
   getContributionCalendarMonthDate,
   getContributionCalendarWeekKey,
-  groupContributionCalendarDaysByWeek,
 } from "@zoonk/utils/contribution-calendar";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 
 /** Blue means studied, as on the learner's own Activity page. */
 const INTENSITY_CLASSES = [
@@ -103,7 +104,7 @@ export async function UserActivity({ userId }: { userId: string }) {
     row && row.lessonsCompleted > 0 ? formatCount(row.lessonsCompleted, "lesson") : undefined,
   ]);
 
-  const weeks = groupContributionCalendarDaysByWeek(days);
+  const weeks = chunk(days, DAYS_PER_WEEK);
   const studied = days.filter((day) => day.row).length;
 
   const studiedRecently = weeks
