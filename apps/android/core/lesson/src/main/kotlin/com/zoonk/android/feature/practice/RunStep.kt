@@ -126,24 +126,29 @@ interface RunControls {
     fun next(questions: List<Question>)
 }
 
+/** What an app puts around a run. */
+class RunAround(
+    val title: @Composable () -> Unit,
+    /** Takes the shown step's own line, or the hidden aside's. */
+    val menu: @Composable (item: StepMenuItem?) -> Unit,
+    /** Plays the verdict of the question at a place, and gives what an answer picked there plays. */
+    val sounds: @Composable (isCorrect: Boolean?, place: Int) -> () -> Unit,
+)
+
 /**
  * A keyboard's Enter runs [mainAction] and Escape closes, as in the lesson player; Enter presses a Record in [actions] instead,
  * P its sound ([TaskBarKeys]), and a number key picks what the question shows ([PickKeys]), or else does what [onNumberKey]
- * says. On a wide window
- * a question's passage shows beside it, or else [aside]. Across an unfolded book's fold the run is a
+ * says. On a wide window a question's passage shows beside it, or else [aside]. Across an unfolded book's fold the run is a
  * spread: the question with its passage ([StepPart.Screen]), then [aside], on the page before the
  * fold, the learner's turn ([StepPart.Turn]) on the page after it. A new [place] starts at its top.
- * [menu] takes the shown step's own line, or the hidden aside's.
  */
 @Composable
 fun RunPages(
-    title: @Composable () -> Unit,
+    around: RunAround,
     question: Question?,
     place: Int,
     onClose: () -> Unit,
     mainAction: (() -> Unit)?,
-    onPick: () -> Unit,
-    menu: @Composable (item: StepMenuItem?) -> Unit,
     progress: @Composable (asideShown: Boolean) -> Unit,
     actions: (@Composable () -> Unit)?,
     closeHint: String? = null,
@@ -158,6 +163,7 @@ fun RunPages(
     help: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(part: StepPart, inlineSet: Boolean, asideShown: Boolean) -> Unit,
 ) {
+    val onPick = around.sounds(verdict?.isCorrect, place)
     val stepMenuItem = remember(place) { mutableStateOf<StepMenuItem?>(null) }
     val barKeys = remember { TaskBarKeys(mainButtons = true) }
     val pickKeys = remember { PickKeys() }
@@ -196,9 +202,9 @@ fun RunPages(
                             else -> event.pressesNumberKey { pickKeys.press(it) || onNumberKey?.invoke(it) == true }
                         }
                     },
-                title = title,
+                title = around.title,
                 actions = {
-                    menu(stepMenuItem.value)
+                    around.menu(stepMenuItem.value)
                 },
                 closeHint = closeHint,
                 bottomBar =

@@ -17,6 +17,7 @@ import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
 import com.zoonk.android.feature.practice.FinishReady
 import com.zoonk.android.feature.practice.QuestionRun
+import com.zoonk.android.feature.practice.RunAround
 import com.zoonk.android.feature.practice.RunMeter
 import com.zoonk.android.feature.practice.RunPages
 import com.zoonk.android.feature.practice.RunPhase
@@ -90,16 +91,18 @@ private fun PlayedPractice(
 
     Signed(signing, words) {
         RunPages(
-            title = { LessonTitle(practice.title) },
+            RunAround(
+                title = { LessonTitle(practice.title) },
+                menu = {
+                    SignButton(signing, words)
+                    StudyMenu(navigator, own = it, signing = signing)
+                },
+                sounds = { isCorrect, place -> rememberAnswerCues(app.sounds, silent = false, isCorrect, place) },
+            ),
             question = question,
             place = run.index,
             onClose = onClose,
             mainAction = if (isEnding) model::finish else answerAction(questions, question, run, draft, model),
-            onPick = rememberAnswerCues(app.sounds, silent = false, isCorrect = verdict?.isCorrect, checkKey = run.index),
-            menu = {
-                SignButton(signing, words)
-                StudyMenu(navigator, own = it, signing = signing)
-            },
             progress = { RunMeter(run.index, questions.size, segments(questions, run)) },
             actions = {
                 if (isEnding) {

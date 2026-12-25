@@ -47,6 +47,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.practice.RunAround
 import com.zoonk.android.feature.practice.RunHeader
 import com.zoonk.android.feature.practice.RunMeter
 import com.zoonk.android.feature.practice.RunPages
@@ -236,16 +237,18 @@ private fun TakenTest(
     val words = signed.wordsOf(question)
     Signed(signing, words) {
         RunPages(
-            title = { TestClock(run.endsAt, model::timeUp) },
+            RunAround(
+                title = { TestClock(run.endsAt, model::timeUp) },
+                menu = {
+                    SignButton(signing, words)
+                    StudyMenu(navigator, own = it, signing = signing)
+                },
+                sounds = { _, _ -> {} },
+            ),
             question = question,
             place = if (run.isFirst) run.asked else run.index,
             onClose = onClose,
             mainAction = if (question == null) model::handIn else next.takeIf { canGoOn },
-            onPick = {},
-            menu = {
-                SignButton(signing, words)
-                StudyMenu(navigator, own = it, signing = signing)
-            },
             progress = { TestProgress(run) },
             actions = { TestActions(run, model, canGoOn) },
             note = if (model.isUnsent) ({ OfflineNote() }) else null,

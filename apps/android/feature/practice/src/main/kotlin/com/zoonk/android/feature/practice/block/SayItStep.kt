@@ -38,9 +38,10 @@ import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
 import com.zoonk.android.feature.practice.PAGE_SPACING
 import com.zoonk.android.feature.practice.QuestionRun
-import com.zoonk.android.feature.practice.RunFrame
 import com.zoonk.android.feature.practice.RunMeter
+import com.zoonk.android.feature.practice.RunPages
 import com.zoonk.android.feature.practice.SaveErrorText
+import com.zoonk.android.feature.practice.learnersRun
 import com.zoonk.android.feature.practice.segments
 import com.zoonk.android.feature.session.blockTitle
 import com.zoonk.android.navigation.AppNavigator
@@ -154,14 +155,12 @@ internal fun SayItStep(
             ask = {},
         )
 
-    RunFrame(
-        title = blockTitle(read.detail.block),
+    RunPages(
+        learnersRun(blockTitle(read.detail.block), app),
         question = null,
         place = run.index,
-        app = app,
         onClose = onClose,
         mainAction = actions::runPrimary,
-        report = null,
         progress = { BlockSegments(read, run, state) },
         note = if (state.answered) null else lessonBarNote(task.step, lesson, actions),
         onNumberKey = { index ->
