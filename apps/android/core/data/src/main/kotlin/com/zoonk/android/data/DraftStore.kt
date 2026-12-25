@@ -17,7 +17,9 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
@@ -156,30 +158,58 @@ class DraftStore internal constructor(
                 produceFile = { File(directory, fileName(accountId)) },
             )
 
+        /** What guests left to this account that its file doesn't hold yet: shown at once, and moved in by the next write that lands. */
+        private val left = MutableStateFlow(emptyMap<String, JsonElement>())
+        private var leftFiles = emptyList<File>()
+        private val writing = Mutex()
+
         // A closed DataStore's flow throws its scope's cancellation.
         val data: Flow<LearnerDrafts> =
-            flow { if (owner == accountId) emitAll(store.data) else emit(LearnerDrafts()) }
-                .catch { if (owner == accountId) throw it else emit(LearnerDrafts()) }
+            flow {
+                if (owner ==
+                    accountId
+                ) {
+                    emitAll(store.data.combine(left) { drafts, left -> LearnerDrafts(drafts.entries + left) })
+                } else {
+                    emit(LearnerDrafts())
+                }
+            }.catch { if (owner == accountId) throw it else emit(LearnerDrafts()) }
 
-        /**
-         * Moves what guests left to this account into its file. A disk that refuses leaves theirs as it is, and the next time the
-         * account opens tries again; what the account wrote since then wins.
-         */
-        suspend fun takeInGuests() =
+        suspend fun takeInGuests() {
             withContext(io) {
-                leftTo(accountId).forEach { left ->
+                leftTo(accountId).forEach { file ->
+                    val guest = file.name.removePrefix(leftPrefix(accountId)).removeSuffix(fileName(""))
                     try {
-                        val guest = left.name.removePrefix(leftPrefix(accountId)).removeSuffix(fileName(""))
                         // Lesson checks stay separate until the lesson confirms which runs moved with this guest.
-                        val moved =
-                            read(left)?.entries.orEmpty().mapKeys { (key, _) ->
+                        left.value +=
+                            read(file)?.entries.orEmpty().mapKeys { (key, _) ->
                                 if (key.startsWith("player.unsent.")) "guest.$guest.$key" else key
                             }
-                        val wroteSince = File(directory, fileName(accountId)).lastModified() > left.lastModified()
-                        store.updateData { LearnerDrafts(if (wroteSince) moved + it.entries else it.entries + moved) }
-                        left.delete()
+                        leftFiles += file
                     } catch (e: IOException) {
-                        // Kept for the next time.
+                        // Read again the next time the account opens.
+                    }
+                }
+            }
+            if (leftFiles.isEmpty()) return
+            try {
+                update { it }
+            } catch (e: IOException) {
+                // A full disk keeps the guests' files.
+            }
+        }
+
+        /** Changes the account's file, moving in what guests left first, so the change wins over it. */
+        private suspend fun update(change: (LearnerDrafts) -> LearnerDrafts) =
+            writing.withLock {
+                // DataStore runs updateData's transform in its caller's context, which would make a
+                // write wait for a busy main thread.
+                withContext(io) {
+                    store.updateData { drafts -> if (owner == accountId) change(LearnerDrafts(drafts.entries + left.value)) else drafts }
+                    if (owner == accountId) {
+                        leftFiles.forEach { it.delete() }
+                        leftFiles = emptyList()
+                        left.value = emptyMap()
                     }
                 }
             }
@@ -191,15 +221,11 @@ class DraftStore internal constructor(
         ) {
             if (owner != accountId) return
             try {
-                // DataStore runs updateData's transform in its caller's context, which would make a
-                // write wait for a busy main thread.
-                withContext(io) {
-                    store.updateData { drafts ->
-                        when {
-                            owner != accountId || !matches(drafts.entries[key]) -> drafts
-                            entry == null -> LearnerDrafts(drafts.entries - key)
-                            else -> LearnerDrafts(drafts.entries + (key to entry))
-                        }
+                update { drafts ->
+                    when {
+                        !matches(drafts.entries[key]) -> drafts
+                        entry == null -> LearnerDrafts(drafts.entries - key)
+                        else -> LearnerDrafts(drafts.entries + (key to entry))
                     }
                 }
                 refused -= key

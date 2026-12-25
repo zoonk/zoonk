@@ -319,15 +319,20 @@ class DraftStoreTest {
             disk.full = true
             assertEquals(SignInResult.SignedIn, sessions.signIn { "token-a" })
             assertEquals(EssayDraft("the account's"), drafts.open(sessions.current!!, "essay:account", essays).value.first())
+            assertEquals(EssayDraft("the guest's"), drafts.open(sessions.current!!, "essay:guest", essays).value.first())
 
-            disk.full = false
             sessions.signOut()
             val next = launch()
             val reopened = SessionStore(api, credentials, next, { _, _ -> }, {}).apply { restore() }
             reopened.signIn { "token-a" }
+            val account = reopened.current!!
+            assertEquals(EssayDraft("the guest's"), next.open(account, "essay:guest", essays).value.first())
 
-            assertEquals(EssayDraft("the account's"), next.open(reopened.current!!, "essay:account", essays).value.first())
-            assertEquals(EssayDraft("the guest's"), next.open(reopened.current!!, "essay:guest", essays).value.first())
+            disk.full = false
+            next.open(account, "essay:new", essays).save(EssayDraft("written since"))
+            assertEquals(EssayDraft("the account's"), next.open(account, "essay:account", essays).value.first())
+            assertEquals(EssayDraft("the guest's"), next.open(account, "essay:guest", essays).value.first())
+            assertEquals(EssayDraft("written since"), next.open(account, "essay:new", essays).value.first())
             assertEquals(listOf("$ANA.json"), folder.root.list()?.toList())
         }
 
