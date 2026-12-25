@@ -10,8 +10,8 @@ describe("whether someone else received the learner's page", () => {
     const html = exposureFindings({ body: "<p>Alice &amp; Bob</p>", learner: named, viewer: "x" });
 
     const data = exposureFindings({
-      body: String.raw`{"name":"Alice "Al" Bob"}`,
-      learner: { ...named, name: 'Alice "Al" Bob' },
+      body: String.raw`<script>self.__next_f.push([1,"{\"name\":\"Alice \\\"Al\\\" \u0026 Bob\"}"])</script>`,
+      learner: { ...named, name: 'Alice "Al" & Bob' },
       viewer: "x",
     });
 

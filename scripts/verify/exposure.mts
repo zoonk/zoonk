@@ -18,19 +18,24 @@ async function read(baseUrl: string, path: string, storageState?: StorageState) 
 }
 
 const HTML_ESCAPES: Record<string, string> = {
-  '"': "&quot;",
-  "&": "&amp;",
-  "'": "&#x27;",
-  "<": "&lt;",
-  ">": "&gt;",
+  "&#x27;": "'",
+  "&amp;": "&",
+  "&gt;": ">",
+  "&lt;": "<",
+  "&quot;": '"',
 };
 
-function spellings(value: string): string[] {
-  return [
-    value,
-    value.replaceAll(/["&'<>]/gu, (character) => HTML_ESCAPES[character] ?? character),
-    JSON.stringify(value).slice(1, -1),
-  ];
+/**
+ * Text as a person reads it, whether the page holds it in its HTML or in its data, which Next.js
+ * escapes as JSON inside a script's string. Backslashes go, since each layer adds its own.
+ */
+function unescaped(text: string): string {
+  return text
+    .replaceAll(/\\+u(?<code>[\da-f]{4})/giu, (_, code: string) =>
+      String.fromCodePoint(Number.parseInt(code, 16)),
+    )
+    .replaceAll("\\", "")
+    .replaceAll(/&(?:#x27|amp|gt|lt|quot);/gu, (escape) => HTML_ESCAPES[escape] ?? escape);
 }
 
 /**
@@ -51,9 +56,8 @@ export function exposureFindings({
   learner: Learner;
   viewer: string;
 }): Finding[] {
-  const shown = identities(learner).filter((identity) =>
-    spellings(identity).some((spelling) => body.includes(spelling)),
-  );
+  const text = unescaped(body);
+  const shown = identities(learner).filter((identity) => text.includes(unescaped(identity)));
 
   return shown.length > 0
     ? [
