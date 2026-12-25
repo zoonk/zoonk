@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { readCertificatePhoto } from "@zoonk/ai/tasks/teams/read-certificate-photo";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
-import { safeAsync } from "@zoonk/utils/error";
+import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -126,7 +126,7 @@ export async function readMyCertificatePhoto({
   await settleHold(holdId);
 
   if (error) {
-    reportFailure("A certificate's photo couldn't be read", { error });
+    reportFailure("A certificate's photo couldn't be read", { error: withoutPayload(error) });
   }
 
   return reading ? { data: reading, status: "ready" } : { reason: "notRead", status: "refused" };

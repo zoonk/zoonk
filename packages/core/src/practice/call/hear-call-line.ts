@@ -4,6 +4,7 @@ import { type PracticeTurn } from "@zoonk/ai/tasks/practice/practice-turn";
 import { getDoorNote, getMoodNote } from "@zoonk/ai/tasks/practice/speak-on-call";
 import { writePracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line";
 import { tables } from "@zoonk/db";
+import { toError, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -115,7 +116,10 @@ async function writeWords({
 
     return data.words.replaceAll("\n", " ");
   } catch (error) {
-    reportFailure("Failed to write what they say on a practice call", { error, key: "practice" });
+    reportFailure("Failed to write what they say on a practice call", {
+      error: withoutPayload(toError(error)),
+      key: "practice",
+    });
     return null;
   }
 }

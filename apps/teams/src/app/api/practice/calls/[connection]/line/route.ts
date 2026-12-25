@@ -7,6 +7,7 @@ import {
 } from "@zoonk/core/practice/call/hear-call-line";
 import { isOnCall, onCallInput } from "@zoonk/core/practice/call/is-on-call";
 import { readPostedBody } from "@zoonk/learner-web/lib/http/read-posted-body";
+import { toError, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { after } from "next/server";
 import { type z } from "zod";
@@ -63,7 +64,10 @@ export async function POST(request: Request, { params }: Context): Promise<Respo
 
   after(() =>
     over.catch((error: unknown) => {
-      reportFailure("A line of a practice call wasn't heard", { error, key: "practice" });
+      reportFailure("A line of a practice call wasn't heard", {
+        error: withoutPayload(toError(error)),
+        key: "practice",
+      });
     }),
   );
 

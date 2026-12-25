@@ -1,7 +1,7 @@
 import "server-only";
 import { sortTeamNeed } from "@zoonk/ai/tasks/teams/sort-team-need";
 import { db } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
+import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { logWarning } from "@zoonk/utils/logger";
 import { READY_SITUATIONS, getReadyPage } from "../../practice/ready/ready-situations";
@@ -113,7 +113,7 @@ export async function decideNeed({ need: typed, ...asked }: Asked): Promise<Trie
   );
 
   if (error) {
-    logWarning("A visitor's sentence couldn't be read:", error);
+    logWarning("A visitor's sentence couldn't be read:", withoutPayload(error));
   }
 
   return data ?? decideByWords({ ...asked, need });

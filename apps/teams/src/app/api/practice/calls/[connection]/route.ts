@@ -3,6 +3,7 @@ import { liveCallSdpInputSchema } from "@zoonk/core/live-calls/live-call-setup-c
 import { leavePracticeCall, redeemPracticeCallSdp } from "@zoonk/core/practice/call/connect-call";
 import { isSameOriginRequest } from "@zoonk/learner-web/lib/http/is-same-origin-request";
 import { readPostedBody } from "@zoonk/learner-web/lib/http/read-posted-body";
+import { withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -51,7 +52,10 @@ export async function POST(request: Request, context: Context): Promise<Response
   }
 
   if ("error" in answered) {
-    reportFailure("A practice call didn't start", { error: answered.error, key: "practice" });
+    reportFailure("A practice call didn't start", {
+      error: withoutPayload(answered.error),
+      key: "practice",
+    });
   }
 
   return refuseCall(REFUSED);

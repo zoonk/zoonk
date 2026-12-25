@@ -1,4 +1,4 @@
-import { isProviderError, withoutPayload } from "./error";
+import { getErrorCode, isProviderError, isQueryError, withoutPayload } from "./error";
 import { type FailureReport, reportFailure } from "./logger";
 
 /**
@@ -70,7 +70,7 @@ function getThrownValues(event: SentEvent, original: unknown) {
     return event.exception;
   }
 
-  const message = isQuery ? `Failed query ${getErrorCode(original) ?? ""}`.trim() : thrown.value;
+  const message = isQuery ? withoutPayload(original).message : thrown.value;
   const value = isProvider ? withoutPayload(original).message : (title ?? message);
 
   return { ...event.exception, values: [{ ...thrown, value }] };
@@ -159,29 +159,11 @@ type FailureSender = {
   captureMessage: (message: string, context: CaptureContext) => unknown;
 };
 
-const ERROR_CODE = /^[A-Z][A-Z0-9_]+$/u;
 /** pg's fixed words for a full pool and for a server that never answered. */
 const CONNECTION_TIMEOUTS = new Set([
   "Connection terminated due to connection timeout",
   "timeout exceeded when trying to connect",
 ]);
-
-const SQL_STATE = /^[0-9A-Z]{5}$/u;
-
-/** Drizzle's error for a query the database refused. Its message quotes the query's values. */
-function isQueryError(error: unknown): error is Error {
-  return error instanceof Error && error.name === "DrizzleQueryError";
-}
-
-/** A library's fixed code, such as Node's `ECONNRESET` or PostgreSQL's `23505`, never a value. */
-function getErrorCode(error: unknown): string | undefined {
-  const source = isQueryError(error) ? error.cause : error;
-  const code: unknown = source instanceof Error && Reflect.get(source, "code");
-
-  return typeof code === "string" && (ERROR_CODE.test(code) || SQL_STATE.test(code))
-    ? code
-    : undefined;
-}
 
 /**
  * Tells work that never got a database connection, which has no code, from a transaction that ran past

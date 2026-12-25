@@ -3,6 +3,7 @@ import { answerLine } from "@zoonk/core/practice/answer-line";
 import { practiceLineInput } from "@zoonk/core/practice/claim-line";
 import { hearLine } from "@zoonk/core/practice/hear-line";
 import { readPostedBody } from "@zoonk/learner-web/lib/http/read-posted-body";
+import { toError, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { after } from "next/server";
 import { z } from "zod";
@@ -82,7 +83,10 @@ export async function POST(request: Request): Promise<Response> {
 
   after(() =>
     saved.catch((error: unknown) => {
-      reportFailure("Failed to keep the answer to a practice line", { error, key: "practice" });
+      reportFailure("Failed to keep the answer to a practice line", {
+        error: withoutPayload(toError(error)),
+        key: "practice",
+      });
     }),
   );
 

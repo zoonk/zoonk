@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
+import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { findCompanyId } from "../access/find-company";
 import { askTeams, changeTeams } from "../access/run-teams-capability";
@@ -48,7 +48,7 @@ async function startMoving({ company, listId }: { company: string; listId: strin
   });
 
   if (error) {
-    logWarning("A list's first people wait for its job", error);
+    logWarning("A list's first people wait for its job", withoutPayload(error));
   }
 }
 
