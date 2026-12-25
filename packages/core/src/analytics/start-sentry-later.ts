@@ -1,9 +1,18 @@
 import { subscribe, unsubscribe } from "node:diagnostics_channel";
 import { waitUntil } from "@vercel/functions";
+import { isJsonObject } from "@zoonk/utils/json";
 import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
 
 const ANSWERED = "http.server.response.finish";
 const FLUSH_MS = 2000;
+
+/** Vercel checks a new server with this while it's still drawing its first page, and is answered at once. */
+const HEALTH_CHECK = "/_vercel/ping";
+
+function isHealthCheck(message: unknown): boolean {
+  const request = isJsonObject(message) ? message.request : undefined;
+  return isJsonObject(request) && request.url === HEALTH_CHECK;
+}
 
 /**
  * Loads Sentry once this server has given its first answer, since loading it was an eighth of what
@@ -14,9 +23,15 @@ export function startSentryLater(load: () => Promise<unknown>): void {
   let loading: Promise<unknown> | undefined;
 
   const start = () => {
-    unsubscribe(ANSWERED, start);
+    unsubscribe(ANSWERED, onAnswer);
     loading ??= load();
     return loading;
+  };
+
+  const onAnswer = (message: unknown) => {
+    if (!isHealthCheck(message)) {
+      void start();
+    }
   };
 
   const reportEarly = async (report: FailureReport) => {
@@ -38,5 +53,5 @@ export function startSentryLater(load: () => Promise<unknown>): void {
   };
 
   registerFailureReporter(holdReport);
-  subscribe(ANSWERED, start);
+  subscribe(ANSWERED, onAnswer);
 }

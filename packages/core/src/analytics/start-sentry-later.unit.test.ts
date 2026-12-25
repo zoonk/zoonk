@@ -9,6 +9,7 @@ const flush = vi.hoisted(() => vi.fn());
 vi.mock("@sentry/nextjs", () => ({ flush }));
 vi.mock("@vercel/functions", () => ({ waitUntil: (work: Promise<unknown>) => waited.push(work) }));
 
+const ANSWERED = "http.server.response.finish";
 const REPORT = { operation: "Saving an answer failed" };
 
 function startWith(report: () => void) {
@@ -40,13 +41,15 @@ describe(startSentryLater, () => {
     expect(flush).toHaveBeenCalledTimes(2);
   });
 
-  it("loads once, after the first answer", () => {
+  it("loads once, after the first answer that isn't Vercel's health check", () => {
     const load = startWith(vi.fn());
+
+    channel(ANSWERED).publish({ request: { url: "/_vercel/ping" } });
 
     expect(load).not.toHaveBeenCalled();
 
-    channel("http.server.response.finish").publish({});
-    channel("http.server.response.finish").publish({});
+    channel(ANSWERED).publish({ request: { url: "/en/c/acme" } });
+    channel(ANSWERED).publish({ request: { url: "/en/c/acme" } });
 
     expect(load).toHaveBeenCalledOnce();
   });
