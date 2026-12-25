@@ -54,10 +54,9 @@ type ItemAudience = {
   /** Practice's picks (`getPracticePicks`); a test leaves it out to ask every pick its questions have. */
   picks?: readonly OptionSelect[];
   userId?: string | null;
-  keepIds?: readonly string[];
 };
 
-/** New picks skip a retired question, even a kept one, such as a mistake's original. */
+/** New picks skip a retired question. */
 const IN_BANK = { retiredAt: { isNull: true } } satisfies Filter<"items">;
 
 const FREE = {
@@ -81,21 +80,18 @@ export function getAskedItemFilter({
   examBlueprintId = null,
   field = null,
   inSets = false,
-  keepIds = [],
   userId,
   includeMockReserve,
 }: ItemAudience): { AND: Filter<"items">[] } {
-  const kept: Filter<"items">[] = keepIds.length > 0 ? [{ id: { in: [...keepIds] } }] : [];
-
   return {
     AND: [
       getBankFilter(bank),
       ...(includeMockReserve
         ? []
         : [{ OR: [FREE.mock, ...(userId ? [askedInFinishedMock(userId)] : [])] }]),
-      { OR: [FREE.field, ...(field ? [{ field }] : []), ...kept] },
-      { OR: [FREE.exam, ...(examBlueprintId ? [{ examBlueprintId }] : []), ...kept] },
-      ...(inSets ? [] : [{ OR: [FREE.set, ...kept] }]),
+      { OR: [FREE.field, ...(field ? [{ field }] : [])] },
+      { OR: [FREE.exam, ...(examBlueprintId ? [{ examBlueprintId }] : [])] },
+      ...(inSets ? [] : [FREE.set]),
     ],
   };
 }
