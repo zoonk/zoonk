@@ -159,20 +159,8 @@ internal fun rememberReminderAsk(
                 busy = model.busy,
                 note =
                     when {
-                        model.blocked -> (
-                            {
-                                MutedText(
-                                    stringResource(R.string.reminders_notifications_off),
-                                    Modifier.semantics {
-                                        liveRegion =
-                                            LiveRegionMode.Polite
-                                    },
-                                )
-                            }
-                        )
-
+                        model.blocked -> ({ BlockedNote() })
                         model.failed -> ({ SuggestionSaveError() })
-
                         else -> null
                     },
                 onAccept = {
@@ -185,6 +173,11 @@ internal fun rememberReminderAsk(
                 },
             ),
     )
+}
+
+@Composable
+private fun BlockedNote() {
+    MutedText(stringResource(R.string.reminders_notifications_off), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
 
 @Composable
