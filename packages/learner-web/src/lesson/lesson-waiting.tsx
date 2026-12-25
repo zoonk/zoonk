@@ -256,9 +256,11 @@ function LessonWait({
   const written = isWritten({ request, saved });
   const opening = useOpenWhenReady(written);
 
-  const start = () => {
+  // Over once answered, so a later Try again goes straight to the wait.
+  const start = async () => {
     setStarting(true);
-    void writing.start();
+    await writing.start();
+    setStarting(false);
   };
 
   const awaited = waited !== null && readiness.lesson !== "unwritten";
@@ -268,7 +270,7 @@ function LessonWait({
     (starting && request.status === "requesting");
 
   const footer = showsStart && (
-    <StartLessonBar busy={request.status === "requesting"} onStart={start} />
+    <StartLessonBar busy={request.status === "requesting"} onStart={() => void start()} />
   );
 
   if (request.status === "requesting" || awaited) {
