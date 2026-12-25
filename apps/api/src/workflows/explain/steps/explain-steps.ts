@@ -235,9 +235,14 @@ export async function findGoFurtherCourseStep({
     return null;
   }
 
-  const input = { scope: { language, ownerId: null, targetLanguage: null }, title: title.trim() };
+  const input = {
+    format: "core" as const,
+    scope: { language, ownerId: null, targetLanguage: null },
+    title: title.trim(),
+  };
+
   const searchTerms = await writeGoalCourseSearchTermsStep(input);
-  return saveGoFurtherCourseStep({ ...input, format: "core", provenance, searchTerms });
+  return saveGoFurtherCourseStep({ ...input, provenance, searchTerms });
 }
 
 async function saveGoFurtherCourseStep(input: Parameters<typeof findOrCreateGoalCourse>[0]) {

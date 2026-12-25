@@ -139,7 +139,14 @@ internal fun CourseStartScreen(
     val vm = viewModel { CourseStartViewModel(store, createSavedStateHandle()) }
     VisitOf(vm.visit)
     val language = currentLocale().language
-    val opened = catalog.course[route.courseId]
+    val linked = catalog.course[route.courseId]
+    val linkedState by linked.collectShown()
+    // An old link may open a course the catalog lists as another, which is the one that starts.
+    val opened =
+        linkedState.value
+            ?.course
+            ?.listedAsId
+            ?.let { catalog.course[it.toString()] } ?: linked
     val openedState by opened.collectShown()
     val startLanguage = openedState.value?.course?.startLanguage(language) ?: CourseStartLanguage.Same
     // The learner never sees the other language's version: its start loads the one in theirs.
@@ -183,7 +190,7 @@ internal fun CourseStartScreen(
                             Box(beforeFold.fillMaxSize()) {
                                 CourseStartForm(
                                     shown.value,
-                                    route.takeIf { startLanguage == CourseStartLanguage.Same }?.chapterId,
+                                    route.takeIf { opened === linked && startLanguage == CourseStartLanguage.Same }?.chapterId,
                                     (startLanguage as? CourseStartLanguage.LearnerLanguage)?.let {
                                         languageNote(shown.value.course.language, it.language)
                                     },
