@@ -359,7 +359,7 @@ final class MockRun {
   }
 
   /// False when no plays were left (another device used the last one). A play the server couldn't
-  /// count keeps going.
+  /// count keeps going, counted here.
   func play(setId: String) async -> Bool {
     guard let blockId = view?.blockId else { return true }
 
@@ -367,18 +367,17 @@ final class MockRun {
       try await api.recordPlay(token: token, blockId: blockId, setId: setId)
     }
 
-    guard case .done(let played) = result else { return true }
-
-    guard let played else { return false }
+    let counted: Int? = if case .done(let played) = result { played ?? .max } else { nil }
 
     mock.update { view in
       var view = view
+      let before = view.current?.plays.first { $0.setId == setId }?.played ?? 0
       view.current?.plays.removeAll { $0.setId == setId }
-      view.current?.plays.append(.init(played: played, setId: setId))
+      view.current?.plays.append(.init(played: counted ?? before + 1, setId: setId))
       return view
     }
 
-    return true
+    return counted != .max
   }
 
   func reload() async {

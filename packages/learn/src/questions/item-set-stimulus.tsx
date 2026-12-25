@@ -8,7 +8,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { Eyebrow } from "../_components/eyebrow";
-import { ListeningStimulus, type ServedPlays } from "../listening/listening-stimulus";
+import { type ServedPlays } from "../listening/listening-player";
+import { ListeningStimulus } from "../listening/listening-stimulus";
 import { LessonVisual } from "../visuals/lesson-visual";
 import { ItemText } from "./item-text";
 import { isLongText } from "./long-text";
@@ -38,19 +39,15 @@ function SetPlace({ set }: { set: ItemSetView }) {
 }
 
 type RecordingProps = {
-  askedIn?: string | null;
+  mock?: ServedPlays | null;
   place?: boolean;
-  practice?: boolean;
-  served?: ServedPlays | null;
   transcript?: ListeningSetView["transcript"];
 };
 
 function SetRecording({
-  askedIn = null,
   listening,
+  mock = null,
   place = true,
-  practice = false,
-  served = null,
   set,
   transcript = null,
 }: RecordingProps & { listening: ListeningSetView; set: ItemSetView }) {
@@ -59,12 +56,7 @@ function SetRecording({
   return (
     <section aria-label={set.title ?? t("Recording")} className="flex flex-col gap-3">
       {place && <SetPlace set={set} />}
-      <ListeningStimulus
-        playsKey={askedIn ? `${askedIn}:${set.id}` : set.id}
-        practice={practice}
-        served={served}
-        set={transcript ? { ...listening, transcript } : listening}
-      />
+      <ListeningStimulus mock={mock} set={transcript ? { ...listening, transcript } : listening} />
     </section>
   );
 }

@@ -5,11 +5,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { ListeningPlayer } from "./listening-player";
-import { useListeningPlays } from "./use-listening-plays";
-
-/** `record` resolves false when the mock had no play left (another page used the last one). */
-export type ServedPlays = { played: number; record: () => Promise<boolean> };
+import { ListeningPlayer, type ServedPlays } from "./listening-player";
 
 function ListeningTranscript({
   transcript,
@@ -53,51 +49,23 @@ function ListeningTranscript({
 }
 
 export function ListeningStimulus({
-  playsKey,
-  practice = false,
-  served = null,
+  mock = null,
   set,
 }: {
-  playsKey: string;
-  practice?: boolean;
-  served?: ServedPlays | null;
+  mock?: ServedPlays | null;
   set: ListeningSetView;
 }) {
-  const local = useListeningPlays({ playsKey, restartOnce: practice });
-  const { onEnded, onInterrupted, onPlayed } = local;
-  const played = Math.max(local.played, served?.played ?? 0);
-
-  const answered = set.transcript !== null;
-
-  // A play the mock refused remounts the player, which stops its sound.
-  const [refused, setRefused] = useState(0);
-
   if (!set.audio) {
     return null;
   }
-
-  const handlePlayed = () => {
-    onPlayed();
-
-    void served?.record().then((allowed) => {
-      if (!allowed) {
-        setRefused((count) => count + 1);
-      }
-    });
-  };
 
   return (
     <div className="flex flex-col gap-3">
       {set.task && <p className="text-muted-foreground text-sm">{set.task}</p>}
 
       <ListeningPlayer
-        key={refused}
         durationMs={set.audio.durationMs}
-        onEnded={onEnded}
-        onInterrupted={onInterrupted}
-        onPlayed={handlePlayed}
-        played={played}
-        plays={answered ? null : set.plays}
+        mock={mock}
         title={set.title}
         url={set.audio.url}
       />

@@ -369,7 +369,7 @@ internal val PAGE_SPACING = 16.dp
 
 /**
  * [part] says what of the question this page draws: the question, or the learner's turn and feedback. A new question starts
- * over, except a recording its set shares with the one before, which plays on. [askedIn] keeps the recording's plays apart.
+ * over, except a recording its set shares with the one before, which plays on.
  */
 @Composable
 internal fun RunQuestion(
@@ -379,7 +379,6 @@ internal fun RunQuestion(
     controls: RunControls,
     words: TrueFalseWords,
     app: AppContainer,
-    askedIn: String,
     navigator: AppNavigator,
     part: StepPart,
     inlineSet: Boolean,
@@ -412,9 +411,7 @@ internal fun RunQuestion(
             key(it.id) {
                 ListeningSet(
                     it,
-                    askedIn,
                     app,
-                    practice = true,
                     transcript = checked?.feedback?.transcript,
                 )
             }

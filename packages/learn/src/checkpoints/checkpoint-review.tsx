@@ -177,7 +177,6 @@ function ReviewRecordings() {
 
   return sets.map((set) => (
     <ItemSetStimulus
-      askedIn={checkpoint.blockId}
       key={set.id}
       place={false}
       set={set}

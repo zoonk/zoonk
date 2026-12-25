@@ -65,7 +65,7 @@ internal fun UndoButton(
  * Main's `ChoiceQuestionsRun`: one question at a time with no feedback until the end. "I don't know
  * yet" is an answer too. [onAnswer] takes each one as it's given and the host saves it while the next
  * shows; [answered] counts them. [onRetry] sends again what failed. Behind ✕, [stop] offers to end the
- * test with the answers given, beside leaving. A question's recording plays above it, kept apart by [askedIn].
+ * test with the answers given, beside leaving. A question's recording plays above it.
  */
 @Composable
 internal fun ChoiceQuestionsRun(
@@ -75,7 +75,6 @@ internal fun ChoiceQuestionsRun(
     words: TrueFalseWords,
     app: AppContainer,
     screen: String,
-    askedIn: String,
     pending: Boolean,
     failures: Int,
     onAnswer: (Question, Answer) -> Unit,
@@ -169,7 +168,7 @@ internal fun ChoiceQuestionsRun(
                 hint(question)?.let { Eyebrow(it) }
                 question.set?.let { set ->
                     if (set.listening != null) {
-                        ListeningSet(set, "$askedIn:${question.itemId}", app)
+                        ListeningSet(set, app)
                     } else if (inlineSet) {
                         ItemSetText(set)
                     }

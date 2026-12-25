@@ -38,13 +38,16 @@ class ExoAudioOutput(
             ).setHandleAudioBecomingNoisy(true)
             .build()
 
+    override val positionMs: Long get() = created?.currentPosition ?: 0
+
     override suspend fun play(
         file: File,
         rate: Float,
+        fromMs: Long,
         onStart: () -> Unit,
     ): PlaybackEnd =
         playSource(rate, onStart) {
-            player.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)))
+            player.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)), fromMs)
         }
 
     @androidx.annotation.OptIn(UnstableApi::class)

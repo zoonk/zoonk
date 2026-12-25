@@ -69,7 +69,6 @@ import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionFormat
-import com.zoonk.android.feature.questions.RecordingQuestions
 import com.zoonk.android.feature.questions.ReviewedAnswerPair
 import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
@@ -325,7 +324,6 @@ internal fun DuelPlay(
                     key(set.id) {
                         ListeningSet(
                             set,
-                            askedIn = read.checkpoint.blockId.toString(),
                             app = app,
                             transcript = state.transcripts[set.id],
                         )
@@ -370,7 +368,6 @@ private fun QuestionCard(
         onSubmit = viewModel::confirm,
         part = part,
     )
-    if (part.showsTurn && feedback == null) RecordingQuestions(question, read.questions)
 }
 
 @Composable
@@ -725,9 +722,6 @@ private fun Review(
                 Box(Modifier.padding(top = 16.dp)) {
                     ListeningSet(
                         set,
-                        askedIn =
-                            duel.read.checkpoint.blockId
-                                .toString(),
                         app = app,
                         transcript = duel.state.transcripts[set.id],
                         placed = false,

@@ -10,7 +10,6 @@ import { QuestionLead } from "../_components/question-title";
 import { TaskHeaderSegments, TaskHeaderTitle } from "../_components/task-header";
 import { TaskActionBar } from "../_components/task-layout";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
-import { RecordingQuestions } from "../listening/recording-questions";
 import { focusQuestion } from "../questions/focus-question";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { NumericAnswerField } from "../questions/numeric-answer-field";
@@ -105,7 +104,7 @@ function DuelAnswer({
 }
 
 function QuestionCard({ question }: { question: CheckpointQuestion }) {
-  const { checkpoint, duel } = useCheckpointScreen();
+  const { duel } = useCheckpointScreen();
   const { feedback } = duel.state;
   const verdict = feedback?.itemId === question.itemId ? { isCorrect: feedback.isCorrect } : null;
 
@@ -113,14 +112,13 @@ function QuestionCard({ question }: { question: CheckpointQuestion }) {
     <div className="flex flex-col gap-4" data-slot="checkpoint-question" ref={focusQuestion}>
       <QuestionLead question={question} withTitle={question.format !== "trueFalse"}>
         <DuelAnswer question={question} verdict={verdict} />
-        {!verdict && <RecordingQuestions question={question} questions={checkpoint.questions} />}
       </QuestionLead>
     </div>
   );
 }
 
 function DuelRecording({ question }: { question: CheckpointQuestion }) {
-  const { checkpoint, duel } = useCheckpointScreen();
+  const { duel } = useCheckpointScreen();
   const { set } = question;
 
   if (!set?.listening) {
@@ -128,12 +126,7 @@ function DuelRecording({ question }: { question: CheckpointQuestion }) {
   }
 
   return (
-    <ItemSetStimulus
-      askedIn={checkpoint.blockId}
-      key={set.id}
-      set={set}
-      transcript={duel.state.transcripts[set.id] ?? null}
-    />
+    <ItemSetStimulus key={set.id} set={set} transcript={duel.state.transcripts[set.id] ?? null} />
   );
 }
 

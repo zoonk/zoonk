@@ -1,11 +1,8 @@
 package com.zoonk.android.feature.questions
 
-import android.os.SystemClock
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,33 +14,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.text
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
-import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.SpokenText
@@ -52,62 +42,35 @@ import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.format.formatClock
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.UUID
 
-/**
- * Main's `ListeningStimulus`: a recording heard as in the exam, a set number of times from its
- * start, never paused, a play counted once its sound starts. The transcript shows once the set is
- * answered (then plays are free).
- * [count] counts a play elsewhere too (a mock's server) and is false when none were left there,
- * which stops the sound; [plays] are this device's.
- */
+/** A mock counts plays on the server. [record] is false when it had none left. */
+class ServedPlays(
+    val limit: Int,
+    val played: Int,
+    val record: suspend () -> Boolean,
+)
+
+/** Main's `ListeningStimulus`: a recording with what its exam says about it, and its transcript once it may show. */
 @Composable
 fun ListeningStimulus(
     listening: ItemSet.Listening,
-    playsKey: String,
-    session: AuthenticatedSession,
     speech: SpeechPlayer,
-    plays: ListeningPlays,
     modifier: Modifier = Modifier,
-    countedElsewhere: Int = 0,
-    count: (suspend () -> Boolean)? = null,
-    practice: Boolean = false,
+    mock: ServedPlays? = null,
 ) {
     val audio = listening.audio ?: return
-    val local by remember(playsKey, session) { plays.state(session, playsKey) }.collectAsStateWithLifecycle(PlaysState())
-    val played = maxOf(local.played, countedElsewhere)
-    val answered = listening.transcript != null
-    val scope = rememberCoroutineScope()
-
-    LaunchedEffect(playsKey, session) {
-        if (plays.sounding?.key != playsKey) plays.interrupted(session, playsKey, restartOnce = practice)
-    }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         listening.task?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
 
-        ListeningPlayer(
-            playsKey = playsKey,
-            sounds = plays,
-            url = audio.url,
-            durationMs = audio.durationMs,
-            title = listening.title,
-            played = played,
-            plays = if (answered) null else listening.plays,
-            speech = speech,
-            onPlayed = { stop ->
-                plays.started(session, playsKey)
-                count?.let { scope.launch { if (!it()) stop() } }
-            },
-            onEnded = { plays.ended(session, playsKey) },
-            onInterrupted = { plays.interrupted(session, playsKey, restartOnce = practice) },
-        )
+        ListeningPlayer(url = audio.url, totalMs = audio.durationMs ?: 0, title = listening.title, speech = speech, mock = mock)
 
         listening.transcript?.let { transcript ->
-            var open by rememberSaveable(playsKey) { mutableStateOf(false) }
+            var open by rememberSaveable { mutableStateOf(false) }
             Fold(stringResource(R.string.listening_transcript), open, onToggle = { open = !open }) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     transcript.forEachIndexed { index, turn ->
@@ -126,119 +89,71 @@ fun ListeningStimulus(
     }
 }
 
-private val Question.numberOnRecording get() = (set?.position ?: 0) + 1
-
-/** Main's `RecordingQuestions`: what else to listen for, since the recording plays only once or twice for all its [questions]. */
-@Composable
-fun RecordingQuestions(
-    question: Question,
-    questions: List<Question>,
-) {
-    val set = question.set?.takeIf { it.listening != null } ?: return
-    val ahead = questions.dropWhile { it.itemId != question.itemId }.drop(1).filter { it.set?.id == set.id }
-    if (ahead.isEmpty()) return
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-
-    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.listening_next_questions),
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            val number = MaterialTheme.typography.bodyMedium.withTabularFigures()
-            val widest = ahead.maxOf { it.numberOnRecording }
-            ahead.forEach { next ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // Every number takes the widest one's room, so the questions share an edge.
-                    Box {
-                        Text("$widest.", Modifier.alpha(0f).clearAndSetSemantics {}, style = number)
-                        Text("${next.numberOnRecording}.", color = color, style = number)
-                    }
-                    ItemLine(next.question, style = MaterialTheme.typography.bodyMedium.copy(color = color))
-                }
-            }
-        }
-    }
-}
-
 /**
- * Main's `ListeningPlayer`. [plays] null is review: play and stop freely. [onPlayed] gets a way to
- * stop the sound, for a play counted nowhere else. The sound plays on through a rotation or a fold, still the same play, and
- * stops when the learner leaves.
+ * Main's `ListeningPlayer`: plays, pauses and goes on from there, and a call or a headphone pulled out only pauses it. With
+ * [mock], a play runs to its end and asking past the limit says why it can't. A play counts once its sound starts. The sound
+ * plays on through a rotation, still the same play, and stops when the learner leaves.
  */
 @Composable
 private fun ListeningPlayer(
-    playsKey: String,
-    sounds: ListeningPlays,
     url: String,
-    durationMs: Long?,
+    totalMs: Long,
     title: String?,
-    played: Int,
-    plays: Int?,
     speech: SpeechPlayer,
-    onPlayed: (stop: () -> Unit) -> Unit,
-    onEnded: () -> Unit,
-    onInterrupted: () -> Unit,
+    mock: ServedPlays?,
 ) {
-    val owner = "listening:$playsKey"
+    val owner = rememberSaveable { UUID.randomUUID().toString() }
     val activity = LocalActivity.current
+    val scope = rememberCoroutineScope()
     val playback by speech.playback.collectAsStateWithLifecycle()
     val state = playback?.takeIf { it.owner == owner }?.state ?: SpeechState.Idle
-    var startedAt by remember(playsKey) { mutableStateOf(sounds.sounding?.takeIf { it.key == playsKey }?.startedAt) }
-    var elapsedMs by remember(playsKey) { mutableStateOf(0L) }
-    val review = plays == null
-    val usedUp = plays != null && played >= plays
+    var elapsedMs by rememberSaveable { mutableLongStateOf(0) }
+    var counted by rememberSaveable { mutableStateOf(false) }
+    var refused by rememberSaveable { mutableStateOf(false) }
     val playing = state == SpeechState.Playing
-    val loading = state == SpeechState.Loading
+    val pauses = playing && mock == null
+    val replays = mock != null && mock.played > 0
 
     DisposableEffect(owner) {
-        onDispose {
-            if (activity?.isChangingConfigurations != true) {
-                speech.stop(owner)
-                if (sounds.sounding?.key == playsKey) sounds.sounding = null
-            }
-        }
+        onDispose { if (activity?.isChangingConfigurations != true) speech.stop(owner) }
     }
 
-    LaunchedEffect(startedAt) {
-        val start = startedAt ?: return@LaunchedEffect
+    LaunchedEffect(playing) {
+        if (!playing) {
+            if (totalMs - elapsedMs < END_MS) elapsedMs = totalMs
+            return@LaunchedEffect
+        }
+
+        if (mock != null && !counted) {
+            counted = true
+            scope.launch {
+                if (!mock.record()) {
+                    speech.stop(owner)
+                    refused = true
+                }
+            }
+        }
+
         while (true) {
-            elapsedMs = SystemClock.elapsedRealtime() - start
+            speech.positionMs(owner)?.let { elapsedMs = it }
             delay(TICK_MS)
         }
     }
 
-    // A play counts once its sound starts; one that stops short of its end was cut off.
-    LaunchedEffect(state) {
-        when {
-            state == SpeechState.Playing && startedAt == null -> {
-                val now = SystemClock.elapsedRealtime()
-                startedAt = now
-                sounds.sounding = ListeningPlays.Sounding(playsKey, now)
-                if (!review) onPlayed { speech.stop(owner) }
-            }
-
-            state != SpeechState.Playing && state != SpeechState.Loading && startedAt != null -> {
-                startedAt = null
-                val mine = sounds.sounding?.takeIf { it.key == playsKey }
-                val ended = mine?.reachedEnd == true
-                if (mine != null) sounds.sounding = null
-                if (ended) {
-                    onEnded()
-                } else if (!review) {
-                    onInterrupted()
-                }
-            }
+    fun play() {
+        if (mock != null && mock.played >= mock.limit) {
+            refused = true
+            return
         }
+
+        if (mock != null || elapsedMs >= totalMs) elapsedMs = 0
+        counted = false
+        speech.speak(owner, language = "", segments = listOf(SpokenText(text = null, recording = url)), fromMs = elapsedMs)
     }
 
-    fun play() {
-        elapsedMs = 0
-        speech.speak(owner, language = "", segments = listOf(SpokenText(text = null, recording = url))) {
-            sounds.sounding?.takeIf { it.key == playsKey }?.reachedEnd = true
-        }
+    fun pause() {
+        speech.positionMs(owner)?.let { elapsedMs = it }
+        speech.stop(owner)
     }
 
     OutlinedCard(Modifier.fillMaxWidth()) {
@@ -246,29 +161,21 @@ private fun ListeningPlayer(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 val label =
                     when {
-                        playing && review -> stringResource(R.string.listening_stop)
+                        pauses -> stringResource(R.string.listening_pause)
                         playing -> stringResource(R.string.listening_playing)
-                        played > 0 -> stringResource(R.string.listening_play_again)
+                        replays -> stringResource(R.string.listening_play_again)
                         else -> stringResource(R.string.listening_play)
                     }
-                val playsLeft = plays?.let { playsLeft(it - played) }
                 FilledIconButton(
-                    onClick = { if (playing && review) speech.stop(owner) else play() },
-                    enabled = (playing && review) || !(usedUp || playing || loading),
-                    modifier =
-                        Modifier
-                            .size(48.dp)
-                            .semantics {
-                                contentDescription = label
-                                // Once it has played, the live count says it instead.
-                                if (playsLeft != null && played == 0) stateDescription = playsLeft
-                            },
+                    onClick = { if (pauses) pause() else play() },
+                    enabled = pauses || !(playing || state == SpeechState.Loading),
+                    modifier = Modifier.size(48.dp).semantics { contentDescription = label },
                 ) {
                     Icon(
                         painterResource(
                             when {
-                                playing && review -> R.drawable.ic_stop_filled
-                                played > 0 && !review -> R.drawable.ic_replay
+                                pauses -> R.drawable.ic_pause
+                                replays -> R.drawable.ic_replay
                                 else -> R.drawable.ic_play_arrow
                             },
                         ),
@@ -286,48 +193,34 @@ private fun ListeningPlayer(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    val total = durationMs ?: 0
-                    Meter(if (total > 0) elapsedMs / total.toFloat() else 0f)
-                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        val style = MaterialTheme.zoonkType.data
-                        val color = MaterialTheme.colorScheme.onSurfaceVariant
-                        Text(
-                            stringResource(
-                                R.string.listening_elapsed,
-                                formatClock(nearestSecond(elapsedMs)),
-                                formatClock(nearestSecond(total)),
-                            ),
-                            color = color,
-                            style = style,
-                        )
-                        playsLeft?.let {
-                            // Silent until the sound ends, so TalkBack never reads it over the recording.
-                            val spoken =
-                                Modifier.clearAndSetSemantics {
-                                    if (!playing) text = AnnotatedString(it)
-                                    liveRegion = LiveRegionMode.Polite
-                                }
-                            Text(it, modifier = spoken, color = color, style = style)
-                        }
-                    }
+                    Meter(if (totalMs > 0) elapsedMs / totalMs.toFloat() else 0f)
+                    Text(
+                        stringResource(
+                            R.string.listening_elapsed,
+                            formatClock(nearestSecond(elapsedMs)),
+                            formatClock(nearestSecond(totalMs)),
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.zoonkType.data,
+                    )
                 }
             }
 
-            if (state is SpeechState.Failed) {
-                Text(
-                    stringResource(R.string.listening_failed),
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
+            if (state is SpeechState.Failed) PlayerNote(stringResource(R.string.listening_failed))
+            if (refused) PlayerNote(stringResource(R.string.listening_mock_refused))
         }
     }
 }
 
 @Composable
-private fun playsLeft(count: Int): String =
-    if (count <= 0) stringResource(R.string.listening_no_plays_left) else pluralStringResource(R.plurals.listening_plays_left, count, count)
+private fun PlayerNote(text: String) {
+    Text(
+        text,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
 
 @Composable
 private fun Fold(
@@ -355,3 +248,6 @@ private fun Fold(
 private fun nearestSecond(millis: Long) = (millis + 500) / 1000 * 1000
 
 private const val TICK_MS = 250L
+
+/** Closer to the end than this, a recording has ended: the position is read only every tick. */
+private const val END_MS = 2 * TICK_MS

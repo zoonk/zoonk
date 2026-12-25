@@ -191,7 +191,7 @@ private fun MockQuestionScreen(
         val hasPassage = !question.essay && question.question.hasPassage
         val beside = hasPassage && passageFitsBeside() && !supportingPaneBeside(maxWidth, panesTouch = true)
         SpreadScreen(spreads = beside, hasPassage = beside) {
-            MockRunnerView(app, viewModel, run, current, MockAudio(app.speech, app.listeningPlays, app.sessions.current), leave)
+            MockRunnerView(app, viewModel, run, current, app.speech, leave)
         }
     }
 }

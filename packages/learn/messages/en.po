@@ -6797,22 +6797,6 @@ msgid "Saved"
 msgstr "Saved"
 
 #: src/listening/listening-player.tsx
-msgctxt "roRVc2"
-msgid "No plays left"
-msgstr "No plays left"
-
-#. How many more times the learner can play an exam recording.
-#: src/listening/listening-player.tsx
-msgctxt "xIpAd9"
-msgid "{count, plural, one {# play left} other {# plays left}}"
-msgstr "{count, plural, one {# play left} other {# plays left}}"
-
-#: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} of {total}"
-
-#: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
 msgid "Play it again"
 msgstr "Play it again"
@@ -6822,11 +6806,6 @@ msgstr "Play it again"
 msgctxt "6s7dhh"
 msgid "Play the recording"
 msgstr "Play the recording"
-
-#: src/listening/listening-player.tsx
-msgctxt "JbOjXc"
-msgid "Playing"
-msgstr "Playing"
 
 #: src/listening/listening-player.tsx
 #: src/questions/item-set-stimulus.tsx
@@ -6841,19 +6820,29 @@ msgid "Pause"
 msgstr "Pause"
 
 #: src/listening/listening-player.tsx
+msgctxt "JbOjXc"
+msgid "Playing"
+msgstr "Playing"
+
+#: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} of {total}"
+
+#: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"
 msgid "The recording didn’t load. Check your connection and try again."
 msgstr "The recording didn’t load. Check your connection and try again."
+
+#: src/listening/listening-player.tsx
+msgctxt "s3l7hx"
+msgid "You can’t play it again. A mock exam follows the real exam’s rules."
+msgstr "You can’t play it again. A mock exam follows the real exam’s rules."
 
 #: src/listening/listening-stimulus.tsx
 msgctxt "TztQA0"
 msgid "Transcript"
 msgstr "Transcript"
-
-#: src/listening/recording-questions.tsx
-msgctxt "IQ5Yst"
-msgid "Next questions"
-msgstr "Next questions"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx

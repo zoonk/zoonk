@@ -4,15 +4,9 @@
     <string name="listening_play">Play the recording</string>
     <string name="listening_play_again">Play it again</string>
     <string name="listening_playing">Playing</string>
-    <string name="listening_stop">Stop</string>
+    <string name="listening_pause">Pause</string>
     <string name="listening_elapsed">%1$s of %2$s</string>
     <string name="listening_failed">The recording didn’t load. Check your connection and try again.</string>
-    <string name="listening_next_questions">Next questions</string>
-    <string name="listening_no_plays_left">No plays left</string>
-    <!-- How many more times the learner can play an exam recording. -->
-    <plurals name="listening_plays_left">
-        <item quantity="one">%d play left</item>
-        <item quantity="other">%d plays left</item>
-    </plurals>
+    <string name="listening_mock_refused">You can’t play it again. A mock exam follows the real exam’s rules.</string>
     <string name="listening_transcript">Transcript</string>
 </resources>

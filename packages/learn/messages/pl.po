@@ -6797,22 +6797,6 @@ msgid "Saved"
 msgstr "Zapisane"
 
 #: src/listening/listening-player.tsx
-msgctxt "roRVc2"
-msgid "No plays left"
-msgstr "Brak dostępnych odtworzeń"
-
-#. How many more times the learner can play an exam recording.
-#: src/listening/listening-player.tsx
-msgctxt "xIpAd9"
-msgid "{count, plural, one {# play left} other {# plays left}}"
-msgstr "{count, plural, one {Pozostało # odtworzenie} few {Pozostały # odtworzenia} many {Pozostało # odtworzeń} other {Pozostało # odtworzenia}}"
-
-#: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} z {total}"
-
-#: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
 msgid "Play it again"
 msgstr "Odtwórz ponownie"
@@ -6822,11 +6806,6 @@ msgstr "Odtwórz ponownie"
 msgctxt "6s7dhh"
 msgid "Play the recording"
 msgstr "Odtwórz nagranie"
-
-#: src/listening/listening-player.tsx
-msgctxt "JbOjXc"
-msgid "Playing"
-msgstr "Odtwarzanie"
 
 #: src/listening/listening-player.tsx
 #: src/questions/item-set-stimulus.tsx
@@ -6841,19 +6820,29 @@ msgid "Pause"
 msgstr "Wstrzymaj"
 
 #: src/listening/listening-player.tsx
+msgctxt "JbOjXc"
+msgid "Playing"
+msgstr "Odtwarzanie"
+
+#: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} z {total}"
+
+#: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"
 msgid "The recording didn’t load. Check your connection and try again."
 msgstr "Nie udało się wczytać nagrania. Sprawdź połączenie z internetem i spróbuj ponownie."
+
+#: src/listening/listening-player.tsx
+msgctxt "s3l7hx"
+msgid "You can’t play it again. A mock exam follows the real exam’s rules."
+msgstr "Nie możesz odtworzyć tego ponownie. Egzamin próbny odbywa się na takich samych zasadach jak prawdziwy egzamin."
 
 #: src/listening/listening-stimulus.tsx
 msgctxt "TztQA0"
 msgid "Transcript"
 msgstr "Tekst nagrania"
-
-#: src/listening/recording-questions.tsx
-msgctxt "IQ5Yst"
-msgid "Next questions"
-msgstr "Następne pytania"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx

@@ -33,10 +33,8 @@ struct PracticeQuestionView: View {
   /// The question before it shared its text, so a long one folds.
   let continuesSet: Bool
   let askedIn: String?
-  let restartsOnce: Bool
-  let nextOnRecording: [PracticeQuestion]
   let transcript: [PracticeTranscriptLine]?
-  let served: ServedPlays?
+  let mock: ServedPlays?
   @Binding var draft: PracticeAnswer?
   let onSubmit: (PracticeAnswer) -> Void
   private var part = Part.whole
@@ -48,8 +46,7 @@ struct PracticeQuestionView: View {
     allowsBlank: Bool = false, result: PracticeItemResult? = nil,
     isLocked: Bool = false,
     continuesSet: Bool = false, askedIn: String? = nil,
-    restartsOnce: Bool = false, nextOnRecording: [PracticeQuestion] = [],
-    transcript: [PracticeTranscriptLine]? = nil, served: ServedPlays? = nil,
+    transcript: [PracticeTranscriptLine]? = nil, mock: ServedPlays? = nil,
     draft: Binding<PracticeAnswer?>, onSubmit: @escaping (PracticeAnswer) -> Void = { _ in }
   ) {
     self.question = question
@@ -60,10 +57,8 @@ struct PracticeQuestionView: View {
     self.isLocked = isLocked
     self.continuesSet = continuesSet
     self.askedIn = askedIn
-    self.restartsOnce = restartsOnce
-    self.nextOnRecording = nextOnRecording
     self.transcript = transcript
-    self.served = served
+    self.mock = mock
     _draft = draft
     self.onSubmit = onSubmit
   }
@@ -131,7 +126,7 @@ struct PracticeQuestionView: View {
     if let set = question.set {
       ItemSetStimulusView(
         set: set, continued: continuesSet, askedIn: askedIn,
-        restartsOnce: restartsOnce, transcript: transcript, served: served)
+        transcript: transcript, mock: mock)
     }
 
     ItemSupportView(context: question.context, image: question.image, visual: question.visual)
@@ -165,8 +160,6 @@ struct PracticeQuestionView: View {
       isLocked: isLocked, showsStatement: !statementLeads, draft: $draft, onSubmit: onSubmit
     )
     .id(question.id)
-
-    RecordingQuestionsView(questions: nextOnRecording)
   }
 
   private func drawing(_ part: Part) -> Self {

@@ -301,8 +301,9 @@ class MockRunnerViewModel(
                         }
                     }
 
-                    // One the server couldn't count keeps playing.
+                    // One the server couldn't count keeps playing, counted here.
                     is MutationResult.Failed, MutationResult.Obsolete -> {
+                        run.update { it.copy(view = it.view.withPlayed(setId, it.played(setId) + 1)) }
                         true
                     }
                 }

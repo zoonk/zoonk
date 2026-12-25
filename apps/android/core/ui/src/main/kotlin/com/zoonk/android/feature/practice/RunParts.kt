@@ -235,30 +235,22 @@ fun RunLoadFailed(
 }
 
 /**
- * Main's `SetRecording`: a recording its set's questions are about, played before they're answered. [askedIn] keeps its plays
- * apart from those of another task that asks it, and [transcript] shows what it said once it may. A caller that goes on to the
- * set's next question keys it by the set, so it keeps playing while the learner answers along, as in the exam.
+ * Main's `SetRecording`: a recording its set's questions are about, with its [transcript] once that may show. A caller that goes
+ * on to the set's next question keys it by the set, so it keeps playing while the learner answers along.
  */
 @Composable
 fun ListeningSet(
     set: ItemSet,
-    askedIn: String,
     app: AppContainer,
-    practice: Boolean = false,
     transcript: List<TranscriptLine>? = null,
     placed: Boolean = true,
 ) {
     val listening = set.listening ?: return
-    val session = app.sessions.current ?: return
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (placed) SetPlace(set)
         ListeningStimulus(
             listening = if (transcript == null) listening else listening.copy(transcript = transcript),
-            playsKey = "$askedIn:${set.id}",
-            session = session,
             speech = app.speech,
-            plays = app.listeningPlays,
-            practice = practice,
         )
     }
 }
@@ -267,11 +259,10 @@ fun ListeningSet(
 @Composable
 fun AnsweredItemSet(
     set: ItemSet,
-    askedIn: String,
     app: AppContainer,
     continued: Boolean = false,
 ) {
-    if (set.listening != null) ListeningSet(set, askedIn, app, practice = true) else ItemSetText(set, continued = continued)
+    if (set.listening != null) ListeningSet(set, app) else ItemSetText(set, continued = continued)
 }
 
 /** [onRetry] sends the same answer again: the only way to resend an "I don't know" or a time-up answer. */

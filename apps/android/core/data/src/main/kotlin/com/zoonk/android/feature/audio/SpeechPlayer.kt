@@ -63,9 +63,13 @@ fun interface SpeechClips {
 }
 
 interface AudioOutput {
+    /** How far the sound playing has got. */
+    val positionMs: Long get() = 0
+
     suspend fun play(
         file: File,
         rate: Float,
+        fromMs: Long,
         onStart: () -> Unit,
     ): PlaybackEnd
 
@@ -102,11 +106,16 @@ class SpeechPlayer(
     /** Another owner's sound reads as idle. */
     fun state(owner: Any): SpeechState = current.value?.takeIf { it.owner == owner }?.state ?: SpeechState.Idle
 
+    /** Null while [owner]'s sound isn't playing. */
+    fun positionMs(owner: Any): Long? = output.positionMs.takeIf { state(owner) == SpeechState.Playing }
+
+    /** The first of [segments] starts [fromMs] in. */
     fun speak(
         owner: Any,
         language: String,
         segments: List<SpokenText>,
         rate: Float = 1f,
+        fromMs: Long = 0,
         onDone: () -> Unit = {},
     ) {
         stopCurrent()
@@ -115,7 +124,7 @@ class SpeechPlayer(
         current.value = SpeechPlayback(owner, SpeechState.Loading, 0)
         job =
             scope.launch {
-                val end = read(Reading(owner, language, rate, session), segments)
+                val end = read(Reading(owner, language, rate, fromMs, session), segments)
                 current.value = end?.let { SpeechPlayback(owner, it, current.value?.segment ?: 0) }
                 if (end == null) onDone()
             }
@@ -150,6 +159,7 @@ class SpeechPlayer(
         val owner: Any,
         val language: String,
         val rate: Float,
+        val fromMs: Long,
         val session: AuthenticatedSession?,
     )
 
@@ -175,7 +185,8 @@ class SpeechPlayer(
             if (sessions.current != reading.session) return SpeechState.Idle
             val following = segments.getOrNull(index + 1)
             val next = following?.let { load(reading, it) }
-            val end = output.play(file, reading.rate) { current.value = SpeechPlayback(reading.owner, SpeechState.Playing, index) }
+            val fromMs = if (index == 0) reading.fromMs else 0
+            val end = output.play(file, reading.rate, fromMs) { current.value = SpeechPlayback(reading.owner, SpeechState.Playing, index) }
             when (end) {
                 PlaybackEnd.Stopped -> {
                     return SpeechState.Idle

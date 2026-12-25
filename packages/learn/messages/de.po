@@ -6797,22 +6797,6 @@ msgid "Saved"
 msgstr "Gespeichert"
 
 #: src/listening/listening-player.tsx
-msgctxt "roRVc2"
-msgid "No plays left"
-msgstr "Keine Wiedergaben mehr"
-
-#. How many more times the learner can play an exam recording.
-#: src/listening/listening-player.tsx
-msgctxt "xIpAd9"
-msgid "{count, plural, one {# play left} other {# plays left}}"
-msgstr "{count, plural, one {# Wiedergabe übrig} other {# Wiedergaben übrig}}"
-
-#: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} von {total}"
-
-#: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
 msgid "Play it again"
 msgstr "Noch einmal abspielen"
@@ -6822,11 +6806,6 @@ msgstr "Noch einmal abspielen"
 msgctxt "6s7dhh"
 msgid "Play the recording"
 msgstr "Aufnahme abspielen"
-
-#: src/listening/listening-player.tsx
-msgctxt "JbOjXc"
-msgid "Playing"
-msgstr "Wird abgespielt"
 
 #: src/listening/listening-player.tsx
 #: src/questions/item-set-stimulus.tsx
@@ -6841,19 +6820,29 @@ msgid "Pause"
 msgstr "Pausieren"
 
 #: src/listening/listening-player.tsx
+msgctxt "JbOjXc"
+msgid "Playing"
+msgstr "Wird abgespielt"
+
+#: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} von {total}"
+
+#: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"
 msgid "The recording didn’t load. Check your connection and try again."
 msgstr "Die Aufnahme konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal."
+
+#: src/listening/listening-player.tsx
+msgctxt "s3l7hx"
+msgid "You can’t play it again. A mock exam follows the real exam’s rules."
+msgstr "Du kannst es nicht noch einmal abspielen. Eine Probeprüfung folgt den Regeln der echten Prüfung."
 
 #: src/listening/listening-stimulus.tsx
 msgctxt "TztQA0"
 msgid "Transcript"
 msgstr "Transkript"
-
-#: src/listening/recording-questions.tsx
-msgctxt "IQ5Yst"
-msgid "Next questions"
-msgstr "Nächste Fragen"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx

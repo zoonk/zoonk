@@ -6797,22 +6797,6 @@ msgid "Saved"
 msgstr "Guardadas"
 
 #: src/listening/listening-player.tsx
-msgctxt "roRVc2"
-msgid "No plays left"
-msgstr "No te quedan reproducciones"
-
-#. How many more times the learner can play an exam recording.
-#: src/listening/listening-player.tsx
-msgctxt "xIpAd9"
-msgid "{count, plural, one {# play left} other {# plays left}}"
-msgstr "{count, plural, one {Te queda # reproducción} other {Te quedan # reproducciones}}"
-
-#: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} de {total}"
-
-#: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
 msgid "Play it again"
 msgstr "Volver a reproducir"
@@ -6822,11 +6806,6 @@ msgstr "Volver a reproducir"
 msgctxt "6s7dhh"
 msgid "Play the recording"
 msgstr "Reproducir la grabación"
-
-#: src/listening/listening-player.tsx
-msgctxt "JbOjXc"
-msgid "Playing"
-msgstr "Reproduciendo"
 
 #: src/listening/listening-player.tsx
 #: src/questions/item-set-stimulus.tsx
@@ -6841,19 +6820,29 @@ msgid "Pause"
 msgstr "Pausar"
 
 #: src/listening/listening-player.tsx
+msgctxt "JbOjXc"
+msgid "Playing"
+msgstr "Reproduciendo"
+
+#: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} de {total}"
+
+#: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"
 msgid "The recording didn’t load. Check your connection and try again."
 msgstr "La grabación no se cargó. Revisa tu conexión e inténtalo de nuevo."
+
+#: src/listening/listening-player.tsx
+msgctxt "s3l7hx"
+msgid "You can’t play it again. A mock exam follows the real exam’s rules."
+msgstr "No puedes volver a reproducirlo. Un simulacro sigue las reglas del examen real."
 
 #: src/listening/listening-stimulus.tsx
 msgctxt "TztQA0"
 msgid "Transcript"
 msgstr "Transcripción"
-
-#: src/listening/recording-questions.tsx
-msgctxt "IQ5Yst"
-msgid "Next questions"
-msgstr "Próximas preguntas"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx

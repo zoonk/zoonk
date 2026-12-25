@@ -289,7 +289,6 @@ struct MistakePracticeScreen: View {
       },
       isLocked: !state.acceptsAnswer,
       askedIn: "\(currentRun?.roundId ?? ""):\(question.itemId)",
-      restartsOnce: true,
       draft: $draft,
       onSubmit: { answer in
         Task { await check(answer, by: .check) }

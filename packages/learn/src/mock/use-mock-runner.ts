@@ -28,12 +28,13 @@ import { useSpeakingStart } from "./use-speaking-start";
 /** A retry after the timeout is safe: a handed-in section stays handed in. */
 const STEP_BOUNDS = { slowMs: 10_000, timeoutMs: 45_000 } as const;
 
+/** A play the server couldn't count is counted here. */
 function withPlayed({
   outcome,
   setId,
   view,
 }: {
-  outcome: MockPlayOutcome;
+  outcome: MockPlayOutcome | null;
   setId: string;
   view: MockView;
 }): MockView {
@@ -41,8 +42,9 @@ function withPlayed({
     return view;
   }
 
+  const before = view.current.plays.find((plays) => plays.setId === setId)?.played ?? 0;
   const others = view.current.plays.filter((plays) => plays.setId !== setId);
-  const plays = [...others, { played: outcome.played, setId }];
+  const plays = [...others, { played: outcome?.played ?? before + 1, setId }];
   return { ...view, current: { ...view.current, plays } };
 }
 
@@ -57,12 +59,8 @@ async function countPlay({
 }): Promise<boolean> {
   const outcome = await play(setId).catch(() => null);
 
-  if (!outcome) {
-    return true;
-  }
-
   setView((view) => withPlayed({ outcome, setId, view }));
-  return outcome.status === "counted";
+  return outcome?.status !== "usedUp";
 }
 
 function hasExpiredFinalQuestion(view: MockView): boolean {

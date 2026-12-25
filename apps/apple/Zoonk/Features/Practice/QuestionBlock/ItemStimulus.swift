@@ -8,14 +8,11 @@ struct ItemSetStimulusView: View {
   let set: PracticeItemSet
   var continued = false
   var showsPlace = true
-  /// Where a recording's plays count (the block or mock it's asked in), so asking it again
-  /// elsewhere starts with every play.
+  /// The block, mock or round a recording is asked in, so asking it again elsewhere starts over.
   var askedIn: String?
-  /// Practice gives back one play cut off before its end, as main's `restartOnce` does.
-  var restartsOnce = false
   var transcript: [PracticeTranscriptLine]?
-  /// A mock counts a recording's plays on the server, the same on any device (`ServedPlays`).
-  var served: ServedPlays?
+  /// Only a mock limits a recording's plays, as its exam does.
+  var mock: ServedPlays?
 
   var body: some View {
     if let listening = set.listening {
@@ -23,10 +20,9 @@ struct ItemSetStimulusView: View {
         if showsPlace { SetPlace(set: set) }
         ListeningPlayerView(
           listening: listening,
-          playsKey: [askedIn, set.id].compactMap(\.self).joined(separator: ":"),
-          restartsOnce: restartsOnce,
+          key: [askedIn, set.id].compactMap(\.self).joined(separator: ":"),
           transcript: transcript ?? listening.transcript,
-          served: served)
+          mock: mock)
       }
     } else {
       SetTextView(set: set, continued: continued)
@@ -177,22 +173,19 @@ struct ItemSupportView: View {
 private final class SetRecordings {
   static let shared = SetRecordings()
 
-  /// Plays already used, kept while the app runs, so moving between a set's questions keeps the
-  /// exam's play limit.
-  var used: [String: Int] = [:]
   var openTranscripts: Set<String> = []
   var failed: Set<String> = []
+  /// The mock had no play left for the last one asked.
+  var refused: Set<String> = []
   private(set) var playing: String?
   private var reached: [String: TimeInterval] = [:]
   @ObservationIgnored private var player: AVPlayer?
   @ObservationIgnored private var observers: Set<AnyCancellable> = []
   @ObservationIgnored private var shown: [String: Int] = [:]
-  @ObservationIgnored private var restarted: Set<String> = []
-  /// The play under way can be given back if it's cut off.
-  @ObservationIgnored private var isReturnable = false
 
   func play(
-    _ url: URL, key: String, restartsOnce: Bool, onStarted: @escaping @MainActor () -> Void
+    _ url: URL, key: String, from start: TimeInterval,
+    onStarted: @escaping @MainActor () -> Void
   ) {
     try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
     let item = AVPlayerItem(url: url)
@@ -201,16 +194,20 @@ private final class SetRecordings {
     player = next
     playing = key
     failed.remove(key)
+    if start > 0 {
+      next.seek(
+        to: CMTime(seconds: start, preferredTimescale: 600), toleranceBefore: .zero,
+        toleranceAfter: .zero)
+    }
     next.publisher(for: \.timeControlStatus)
       .first(where: { $0 == .playing })
       .receive(on: DispatchQueue.main)
       .sink { [weak self] _ in
         guard let self, player == next else { return }
-        isReturnable = restartsOnce && !restarted.contains(key)
         onStarted()
       }
       .store(in: &observers)
-    // A phone call pauses the sound for good: nothing here resumes it.
+    // A phone call pauses the sound: the learner's next tap goes on from there.
     next.publisher(for: \.timeControlStatus)
       .dropFirst()
       .filter { $0 == .paused }
@@ -238,7 +235,7 @@ private final class SetRecordings {
     next.play()
   }
 
-  /// Once a play is over, how far it got: its end after a full play.
+  /// How far the last play got, once it's over or paused.
   func elapsed(_ key: String) -> TimeInterval {
     guard playing == key else { return reached[key] ?? 0 }
     return player.map { $0.currentTime().seconds }.flatMap { $0.isFinite ? $0 : nil } ?? 0
@@ -246,7 +243,6 @@ private final class SetRecordings {
 
   func ended(_ item: AVPlayerItem?) {
     guard let item, item == player?.currentItem else { return }
-    isReturnable = false
     stop()
   }
 
@@ -256,11 +252,6 @@ private final class SetRecordings {
 
   func stop() {
     observers.removeAll()
-    if isReturnable, let playing {
-      restarted.insert(playing)
-      used[playing, default: 1] -= 1
-    }
-    isReturnable = false
     if let playing { reached[playing] = elapsed(playing) }
     player?.pause()
     player = nil
@@ -281,11 +272,10 @@ private final class SetRecordings {
   }
 }
 
-private struct RecordingProgress<PlaysLeft: View>: View {
+private struct RecordingProgress: View {
   let key: String
   let isPlaying: Bool
   let length: TimeInterval
-  @ViewBuilder let playsLeft: PlaysLeft
 
   var body: some View {
     TimelineView(.animation(minimumInterval: 0.5, paused: !isPlaying)) { _ in
@@ -295,13 +285,9 @@ private struct RecordingProgress<PlaysLeft: View>: View {
         Meter(value: elapsed, total: max(length, 1), fill: Color(.foreground))
           .accessibilityHidden(true)
 
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-          Text("\(clock(elapsed)) of \(clock(length))", tableName: "Practice")
-          Spacer(minLength: 0)
-          playsLeft
-        }
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
+        Text("\(clock(elapsed)) of \(clock(length))", tableName: "Practice")
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
       }
     }
   }
@@ -311,23 +297,23 @@ private struct RecordingProgress<PlaysLeft: View>: View {
   }
 }
 
-/// Counting a play returns false when none were left (another device used the last one).
+/// A mock counts plays on the server. `record` returns false when it had none left.
 struct ServedPlays {
+  let limit: Int
   let played: Int
   let record: @MainActor () async -> Bool
 }
 
-/// Main's `ListeningPlayer`: a play doesn't pause, as in the exam, until the answers are in.
+/// Main's `ListeningPlayer`: plays, pauses and goes on from there. In a mock, a play runs to its end
+/// and asking past the limit says why it can't.
 private struct ListeningPlayerView: View {
   let listening: PracticeItemSet.Listening
-  let playsKey: String
-  let restartsOnce: Bool
+  let key: String
   let transcript: [PracticeTranscriptLine]?
-  let served: ServedPlays?
+  let mock: ServedPlays?
 
   var body: some View {
-    let answered = transcript != nil
-    let isPlaying = recordings.playing == playsKey
+    let isPlaying = recordings.playing == key
 
     VStack(alignment: .leading, spacing: 12) {
       if let task = listening.task {
@@ -336,7 +322,7 @@ private struct ListeningPlayerView: View {
 
       VStack(alignment: .leading, spacing: 12) {
         HStack(spacing: 12) {
-          playButton(answered: answered, isPlaying: isPlaying)
+          playButton(isPlaying: isPlaying)
 
           VStack(alignment: .leading, spacing: 6) {
             Label {
@@ -350,22 +336,23 @@ private struct ListeningPlayerView: View {
             }
             .typeStyle(.note.weight(.medium))
 
-            RecordingProgress(
-              key: playsKey, isPlaying: isPlaying,
-              length: Double(listening.audio?.durationMs ?? 0) / 1000
-            ) {
-              if !answered { Text(playsLeftLine) }
-            }
+            RecordingProgress(key: key, isPlaying: isPlaying, length: length)
           }
         }
 
-        if recordings.failed.contains(playsKey) {
+        if recordings.failed.contains(key) {
           FailureLine(
             message: LocalizedStringResource(
               "The recording didn’t load. Check your connection and try again.",
               table: "Practice")
           )
           .typeStyle(.note)
+        }
+
+        if recordings.refused.contains(key) {
+          Text(Self.refusal)
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
         }
       }
       .noticeCard()
@@ -390,131 +377,83 @@ private struct ListeningPlayerView: View {
         }
       }
     }
-    .announcesStatus(announcement(answered: answered, isPlaying: isPlaying))
-    .onAppear { recordings.show(playsKey) }
+    .announcesStatus(recordings.refused.contains(key) ? String(localized: Self.refusal) : nil)
+    .onAppear { recordings.show(key) }
     // The next question on another recording: this one's play ends with its questions.
-    .onChange(of: playsKey) { previous, key in
+    .onChange(of: key) { previous, key in
       recordings.hide(previous)
       recordings.show(key)
     }
-    .onDisappear { recordings.hide(playsKey) }
+    .onDisappear { recordings.hide(key) }
     .onReceive(NotificationCenter.default.publisher(for: AVPlayerItem.didPlayToEndTimeNotification))
     {
       recordings.ended($0.object as? AVPlayerItem)
     }
   }
 
-  private func playButton(answered: Bool, isPlaying: Bool) -> some View {
-    RecordingButton(
-      loading: false, playing: isPlaying && answered, retries: played > 0 && !answered
+  private static let refusal = LocalizedStringResource(
+    "You can’t play it again. A mock exam follows the real exam’s rules.", table: "Practice",
+    comment: "Under a mock exam's recording, once the learner asks for one play too many.")
+
+  private func playButton(isPlaying: Bool) -> some View {
+    let pauses = isPlaying && mock == nil
+
+    return RecordingButton(
+      loading: false, playing: pauses, retries: replays, pauses: pauses
     ) {
-      if isPlaying { recordings.stop() } else { play(answered: answered) }
+      if pauses { recordings.stop() } else { play() }
     } label: {
-      if isPlaying && answered {
-        Text("Stop", tableName: "Practice")
+      if pauses {
+        Text("Pause", tableName: "Practice")
       } else if isPlaying {
         Text("Playing", tableName: "Practice")
-      } else if played > 0 {
+      } else if replays {
         Text("Play it again", tableName: "Practice")
       } else {
         Text("Play the recording", tableName: "Practice")
       }
     }
-    // Once it has played, the announcement says it instead.
-    .accessibilityValue(answered || played > 0 ? Text(verbatim: "") : Text(playsLeftLine))
-    .disabled(listening.audio == nil || (!answered && (isPlaying || playsLeft == 0)))
+    .disabled(listening.audio == nil || (isPlaying && !pauses))
   }
 
   private var recordings: SetRecordings { .shared }
 
-  private var played: Int {
-    max(served?.played ?? 0, recordings.used[playsKey] ?? 0)
-  }
+  private var length: TimeInterval { Double(listening.audio?.durationMs ?? 0) / 1000 }
 
-  private var playsLeft: Int { max(listening.plays - played, 0) }
-
-  private var playsLeftLine: LocalizedStringResource {
-    playsLeft == 0
-      ? LocalizedStringResource("No plays left", table: "Practice")
-      : LocalizedStringResource(
-        "\(playsLeft) plays left", table: "Practice",
-        comment: "How many more times the learner can play an exam recording.")
-  }
+  private var replays: Bool { mock.map { $0.played > 0 } ?? false }
 
   private var transcriptExpanded: Binding<Bool> {
     Binding(
-      get: { recordings.openTranscripts.contains(playsKey) },
+      get: { recordings.openTranscripts.contains(key) },
       set: { isOpen in
         if isOpen {
-          recordings.openTranscripts.insert(playsKey)
+          recordings.openTranscripts.insert(key)
         } else {
-          recordings.openTranscripts.remove(playsKey)
+          recordings.openTranscripts.remove(key)
         }
       })
   }
 
-  /// Silent while an exam recording plays, since speech over it would cover what the learner must
-  /// hear, and while its failure line says the recording didn't load.
-  private func announcement(answered: Bool, isPlaying: Bool) -> String? {
-    answered || isPlaying || recordings.failed.contains(playsKey)
-      ? nil : String(localized: playsLeftLine)
-  }
-
-  private func play(answered: Bool) {
+  private func play() {
     guard let audio = listening.audio, let url = URL(string: audio.url) else { return }
 
-    let key = playsKey
-    recordings.play(url, key: key, restartsOnce: restartsOnce && !answered) {
-      guard !answered else { return }
-      recordings.used[key] = played + 1
-      if let served {
-        Task { @MainActor in
-          guard await !served.record() else { return }
-          if recordings.playing == key { recordings.stop() }
-          recordings.used[key] = listening.plays
-        }
+    if let mock, mock.played >= mock.limit {
+      recordings.refused.insert(key)
+      return
+    }
+
+    let key = key
+    let reached = recordings.elapsed(key)
+    // The last half second counts as its end: starting over beats a click of sound.
+    let start = mock == nil && reached < length - 0.5 ? reached : 0
+
+    recordings.play(url, key: key, from: start) {
+      guard let mock else { return }
+      Task { @MainActor in
+        guard await !mock.record() else { return }
+        if recordings.playing == key { recordings.stop() }
+        recordings.refused.insert(key)
       }
     }
-  }
-}
-
-/// Main's `RecordingQuestions`: what else to listen for, since the recording plays only once or
-/// twice for all its questions.
-struct RecordingQuestionsView: View {
-  let questions: [PracticeQuestion]
-
-  var body: some View {
-    if !questions.isEmpty {
-      VStack(alignment: .leading, spacing: 8) {
-        Text("Next questions", tableName: "Practice")
-          .typeStyle(.note.weight(.medium))
-          .accessibilityAddTraits(.isHeader)
-
-        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 8, verticalSpacing: 6) {
-          ForEach(questions, id: \.itemId) { question in
-            GridRow {
-              Text(verbatim: "\((question.set?.position ?? 0) + 1).").monospacedDigit()
-              LessonRichText(question.question)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-          }
-        }
-      }
-      .padding(.top, 8)
-      .frame(maxWidth: .infinity, alignment: .leading)
-    }
-  }
-}
-
-extension [PracticeQuestion] {
-  /// The questions still to come about the recording `question` asks about.
-  func nextOnRecording(after question: PracticeQuestion) -> [PracticeQuestion] {
-    guard let set = question.set, set.listening != nil,
-      let index = firstIndex(where: { $0.itemId == question.itemId })
-    else { return [] }
-
-    return self[(index + 1)...].filter { $0.set?.id == set.id }
   }
 }

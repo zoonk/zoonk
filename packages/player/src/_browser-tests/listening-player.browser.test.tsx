@@ -1,4 +1,4 @@
-import { ListeningPlayer } from "@zoonk/learn/listening/listening-player";
+import { type ServedPlays } from "@zoonk/learn/listening/listening-player";
 import { ListeningStimulus } from "@zoonk/learn/listening/listening-stimulus";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -7,103 +7,10 @@ import { render } from "../_test-utils/render";
 import { wavClip } from "../_test-utils/speech-clips";
 
 const PLAY_TIMEOUT = 5000;
+const REFUSAL = "You can’t play it again. A mock exam follows the real exam’s rules.";
 
 function toneUrl(seconds: number): string {
   return URL.createObjectURL(wavClip(seconds));
-}
-
-const RECORDING_URL = toneUrl(0.4);
-
-function Recording({
-  onPlayed,
-  played: initial = 0,
-  plays,
-  url = RECORDING_URL,
-}: {
-  onPlayed: () => void;
-  played?: number;
-  plays: number | null;
-  url?: string;
-}) {
-  const [played, setPlayed] = useState(initial);
-
-  return (
-    <ListeningPlayer
-      durationMs={400}
-      onPlayed={() => {
-        onPlayed();
-        setPlayed((count) => count + 1);
-      }}
-      played={played}
-      plays={plays}
-      title="Booking a hall"
-      url={url}
-    />
-  );
-}
-
-const recording = () => page.getByRole("region", { name: "Recording" });
-
-/** The count shows on the time line, and a status says it again once the sound ends. */
-const playsLeft = (text: string) => recording().getByText(text).first();
-
-describe("listening recordings", () => {
-  it("plays twice, never pausing, then has nothing left to play", async () => {
-    const onPlayed = vi.fn();
-    render(<Recording onPlayed={onPlayed} plays={2} url={toneUrl(0.5)} />);
-
-    await expect.element(recording().getByText("Booking a hall")).toBeVisible();
-    await expect.element(playsLeft("2 plays left")).toBeVisible();
-
-    await page.getByRole("button", { name: "Play the recording" }).click();
-
-    await expect.element(page.getByRole("button", { name: "Playing" })).toBeDisabled();
-    await expect.element(playsLeft("1 play left")).toBeVisible();
-    expect(onPlayed).toHaveBeenCalledOnce();
-
-    const again = page.getByRole("button", { name: "Play it again" });
-
-    await expect.element(again, { timeout: PLAY_TIMEOUT }).toBeEnabled();
-
-    await again.click();
-
-    await expect.element(playsLeft("No plays left")).toBeVisible();
-    await expect.element(again, { timeout: PLAY_TIMEOUT }).toBeDisabled();
-    expect(onPlayed).toHaveBeenCalledTimes(2);
-  });
-
-  it("costs no play when the recording doesn't load, and can be tried again", async () => {
-    const onPlayed = vi.fn();
-    render(<Recording onPlayed={onPlayed} plays={1} url="/missing-recording.mp3" />);
-
-    await page.getByRole("button", { name: "Play the recording" }).click();
-
-    await expect
-      .element(page.getByText("The recording didn’t load. Check your connection and try again."))
-      .toBeVisible();
-
-    await expect.element(page.getByRole("button", { name: "Play the recording" })).toBeEnabled();
-    expect(onPlayed).not.toHaveBeenCalled();
-  });
-
-  it("plays and pauses freely in review, without counting plays", async () => {
-    const onPlayed = vi.fn();
-    render(<Recording onPlayed={onPlayed} plays={null} url={toneUrl(3)} />);
-
-    await page.getByRole("button", { name: "Play the recording" }).click();
-    await page.getByRole("button", { name: "Pause" }).click();
-
-    await expect.element(page.getByRole("button", { name: "Play the recording" })).toBeEnabled();
-    expect(onPlayed).not.toHaveBeenCalled();
-  });
-});
-
-const USED_UP = "No plays left";
-
-const playing = () => page.getByRole("button", { name: "Playing" });
-
-function cutOff() {
-  document.querySelector("audio")?.pause();
 }
 
 function setView(url: string) {
@@ -116,116 +23,119 @@ function setView(url: string) {
   };
 }
 
-describe("a set's recording", () => {
-  it("in practice, gives back a play cut off before its end, once", async () => {
-    render(<ListeningStimulus practice set={setView(toneUrl(3))} playsKey={crypto.randomUUID()} />);
+function MockRecording({
+  limit,
+  played: initial = 0,
+  record,
+  url,
+}: {
+  limit: number;
+  played?: number;
+  record: ServedPlays["record"];
+  url: string;
+}) {
+  const [played, setPlayed] = useState(initial);
 
-    await page.getByRole("button", { name: "Play the recording" }).click();
+  const mock = {
+    limit,
+    played,
+    record: async () => {
+      setPlayed((count) => count + 1);
+      return record();
+    },
+  };
 
-    await expect.element(playing()).toBeVisible();
+  return <ListeningStimulus mock={mock} set={setView(url)} />;
+}
 
-    cutOff();
+const audio = () => document.querySelector("audio");
+const play = () => page.getByRole("button", { name: "Play the recording" });
+const again = () => page.getByRole("button", { name: "Play it again" });
+const playing = () => page.getByRole("button", { name: "Playing" });
+const refusal = () => page.getByText(REFUSAL);
 
-    await expect.element(playsLeft("1 play left")).toBeVisible();
+describe("a recording in practice", () => {
+  it("pauses, goes on from there and plays past the exam's limit", async () => {
+    render(<ListeningStimulus set={setView(toneUrl(1.5))} />);
 
-    await page.getByRole("button", { name: "Play the recording" }).click();
+    await play().click();
 
-    await expect.element(playing()).toBeVisible();
+    await expect.poll(() => audio()?.currentTime ?? 0).toBeGreaterThan(0.2);
 
-    cutOff();
+    await page.getByRole("button", { name: "Pause" }).click();
 
-    await expect.element(playsLeft(USED_UP)).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Play it again" })).toBeDisabled();
+    const pausedAt = audio()?.currentTime ?? 0;
+
+    expect(pausedAt).toBeGreaterThan(0.2);
+
+    await play().click();
+
+    expect(audio()?.currentTime).toBeGreaterThanOrEqual(pausedAt);
+
+    await expect.poll(() => audio()?.ended, { timeout: PLAY_TIMEOUT }).toBe(true);
+
+    await play().click();
+
+    await expect.element(page.getByRole("button", { name: "Pause" })).toBeVisible();
+    await expect.element(refusal()).not.toBeInTheDocument();
   });
+});
 
-  it("in practice, gives back a play cut off by a reload", async () => {
-    const playsKey = crypto.randomUUID();
-    const view = setView(toneUrl(3));
-    const { unmount } = render(<ListeningStimulus practice set={view} playsKey={playsKey} />);
-
-    await page.getByRole("button", { name: "Play the recording" }).click();
-
-    await expect.element(playing()).toBeVisible();
-
-    unmount();
-    render(<ListeningStimulus practice set={view} playsKey={playsKey} />);
-
-    await expect.element(playsLeft("1 play left")).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Play the recording" })).toBeEnabled();
-  });
-
-  it("in a mock, counts a play cut off before its end, as the exam does", async () => {
-    const playsKey = crypto.randomUUID();
-    const view = setView(toneUrl(3));
-    const { unmount } = render(<ListeningStimulus set={view} playsKey={playsKey} />);
-
-    await page.getByRole("button", { name: "Play the recording" }).click();
-
-    await expect.element(playing()).toBeVisible();
-
-    cutOff();
-
-    await expect.element(playsLeft(USED_UP)).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Play it again" })).toBeDisabled();
-
-    unmount();
-    render(<ListeningStimulus set={view} playsKey={playsKey} />);
-
-    await expect.element(playsLeft(USED_UP)).toBeVisible();
-  });
-
-  it("in a mock, opens with the plays another tab or device used", async () => {
+describe("a recording in a mock", () => {
+  it("never pauses, and says why it can't play once the exam's plays are used", async () => {
     const record = vi.fn(async () => true);
+    render(<MockRecording limit={2} record={record} url={toneUrl(0.4)} />);
 
-    render(
-      <ListeningStimulus
-        playsKey={crypto.randomUUID()}
-        served={{ played: 1, record }}
-        set={setView(toneUrl(0.4))}
-      />,
-    );
+    await play().click();
 
-    await expect.element(playsLeft(USED_UP)).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Play it again" })).toBeDisabled();
+    await expect.element(playing()).toBeDisabled();
+    await expect.element(again(), { timeout: PLAY_TIMEOUT }).toBeEnabled();
+
+    await again().click();
+
+    await expect.element(playing()).toBeDisabled();
+    await expect.element(again(), { timeout: PLAY_TIMEOUT }).toBeEnabled();
+    await expect.element(refusal()).not.toBeInTheDocument();
+
+    await again().click();
+
+    await expect.element(refusal()).toBeVisible();
+    expect(audio()?.paused).toBe(true);
+    expect(record).toHaveBeenCalledTimes(2);
+  });
+
+  it("opens with the plays another tab or device used", async () => {
+    const record = vi.fn(async () => true);
+    render(<MockRecording limit={1} played={1} record={record} url={toneUrl(0.4)} />);
+
+    await again().click();
+
+    await expect.element(refusal()).toBeVisible();
     expect(record).not.toHaveBeenCalled();
   });
 
-  it("in a mock, counts each play on the mock as it starts", async () => {
-    const record = vi.fn(async () => true);
+  it("stops a play the mock had none left for, from a page that didn't know", async () => {
+    const record = vi.fn(async () => false);
+    render(<MockRecording limit={1} record={record} url={toneUrl(3)} />);
 
-    render(
-      <ListeningStimulus
-        playsKey={crypto.randomUUID()}
-        served={{ played: 0, record }}
-        set={setView(toneUrl(0.4))}
-      />,
-    );
+    await play().click();
 
-    await page.getByRole("button", { name: "Play the recording" }).click();
-
-    await expect.element(playsLeft(USED_UP), { timeout: PLAY_TIMEOUT }).toBeVisible();
+    await expect.element(refusal()).toBeVisible();
+    expect(audio()?.paused).toBe(true);
     expect(record).toHaveBeenCalledOnce();
   });
 
-  it("in a mock, stops a play the mock had none left for, from a page that didn't know", async () => {
-    const record = vi.fn(async () => false);
+  it("costs no play when the recording doesn't load, and can be tried again", async () => {
+    const record = vi.fn(async () => true);
+    render(<MockRecording limit={1} record={record} url="/missing-recording.mp3" />);
 
-    render(
-      <ListeningStimulus
-        playsKey={crypto.randomUUID()}
-        served={{ played: 0, record }}
-        set={setView(toneUrl(3))}
-      />,
-    );
-
-    await page.getByRole("button", { name: "Play the recording" }).click();
+    await play().click();
 
     await expect
-      .element(page.getByRole("button", { name: "Play it again" }), { timeout: 1000 })
-      .toBeDisabled();
+      .element(page.getByText("The recording didn’t load. Check your connection and try again."))
+      .toBeVisible();
 
-    await expect.element(playsLeft(USED_UP)).toBeVisible();
-    expect(record).toHaveBeenCalledOnce();
-    expect(document.querySelector("audio")?.paused).toBe(true);
+    await expect.element(play()).toBeEnabled();
+    expect(record).not.toHaveBeenCalled();
   });
 });

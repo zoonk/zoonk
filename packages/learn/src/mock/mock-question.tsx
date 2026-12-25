@@ -12,7 +12,6 @@ import { QuestionPages } from "../_components/question-pages";
 import { QuestionLead, QuestionTitle } from "../_components/question-title";
 import { ESSAY_FIELD_CLASS } from "../essay/essay-labels";
 import { EssayWordCount } from "../essay/essay-word-count";
-import { RecordingQuestions } from "../listening/recording-questions";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { NumericAnswerField } from "../questions/numeric-answer-field";
 import { WritingLineCount } from "../writing/writing-editor";
@@ -148,9 +147,8 @@ export function MockRecording({ question }: { question: MockQuestion }) {
 
   return (
     <ItemSetStimulus
-      askedIn={runner.view.blockId}
       key={set.id}
-      served={{ played, record: () => runner.play(set.id) }}
+      mock={{ limit: set.listening.plays, played, record: () => runner.play(set.id) }}
       set={set}
     />
   );
@@ -189,10 +187,6 @@ export function MockQuestionCard({ question }: { question: MockQuestion }) {
       ) : (
         <QuestionLead question={question} withTitle={question.format !== "trueFalse"} media={media}>
           <MockAnswerInput question={question} />
-          <RecordingQuestions
-            question={question}
-            questions={runner.view.current?.questions ?? []}
-          />
         </QuestionLead>
       )}
     </div>

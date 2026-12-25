@@ -170,29 +170,6 @@
         }
       }
     },
-    "%lld plays left" : {
-      "comment" : "How many more times the learner can play an exam recording.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld play left"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld plays left"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld questions to redo" : {
       "comment" : "Over a missed idea's lesson, before its questions come back.",
       "localizations" : {
@@ -566,8 +543,6 @@
     "Next" : {
       "comment" : "[navigation-action] Moves to a test's next question."
     },
-    "Next questions" : {},
-    "No plays left" : {},
     "No unavailable questions." : {
       "comment" : "The selected notebook tab is now empty."
     },
@@ -582,6 +557,7 @@
     "Open the lesson" : {},
     "Other questions" : {},
     "Past exam question · %@" : {},
+    "Pause" : {},
     "Play it again" : {},
     "Play the recording" : {},
     "Playing" : {},
@@ -752,7 +728,6 @@
     "Still starting. This is taking longer than usual." : {
       "comment" : "Starting a fight or a call is taking longer than usual."
     },
-    "Stop" : {},
     "Subscribe" : {},
     "Test" : {
       "comment" : "[step-kind] Names a test-out's screen"
@@ -842,6 +817,9 @@
     "You already answered this question." : {},
     "You beat the Trickster!" : {
       "comment" : "A won Trickster duel."
+    },
+    "You can’t play it again. A mock exam follows the real exam’s rules." : {
+      "comment" : "Under a mock exam's recording, once the learner asks for one play too many."
     },
     "You passed the test" : {},
     "You won" : {},

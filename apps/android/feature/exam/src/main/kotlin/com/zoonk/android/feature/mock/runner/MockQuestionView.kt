@@ -47,7 +47,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.essay.MAX_WRITING_CHARACTERS
@@ -60,13 +59,12 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
-import com.zoonk.android.feature.questions.ListeningPlays
 import com.zoonk.android.feature.questions.ListeningStimulus
 import com.zoonk.android.feature.questions.NumericAnswerField
 import com.zoonk.android.feature.questions.PickRule
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
-import com.zoonk.android.feature.questions.RecordingQuestions
+import com.zoonk.android.feature.questions.ServedPlays
 import com.zoonk.android.feature.questions.TrueFalseQuestion
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.TypedAnswerField
@@ -87,13 +85,6 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.MockExam
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
-
-/** What a mock's listening plays through: the app's one sound and this device's count of plays. */
-class MockAudio(
-    val speech: SpeechPlayer,
-    val plays: ListeningPlays,
-    val session: AuthenticatedSession?,
-)
 
 @Composable
 internal fun MockSupport(
@@ -134,7 +125,6 @@ internal fun MockQuestionCard(
             }
         }
         AnswerInput(viewModel, run, question, part)
-        if (part.showsTurn) RecordingQuestions(question.question, run.questions.map { it.question })
     }
 }
 
@@ -276,20 +266,15 @@ internal fun MockRecording(
     viewModel: MockRunnerViewModel,
     run: MockRun,
     question: MockQuestion,
-    audio: MockAudio,
+    speech: SpeechPlayer,
 ) {
     val set = question.question.set ?: return
     val listening = set.listening ?: return
-    val session = audio.session ?: return
 
     ListeningStimulus(
         listening = listening,
-        playsKey = "${run.view.blockId}:${set.id}",
-        session = session,
-        speech = audio.speech,
-        plays = audio.plays,
-        countedElsewhere = run.played(set.id),
-        count = { viewModel.play(set.id) },
+        speech = speech,
+        mock = ServedPlays(limit = listening.plays, played = run.played(set.id)) { viewModel.play(set.id) },
     )
 }
 

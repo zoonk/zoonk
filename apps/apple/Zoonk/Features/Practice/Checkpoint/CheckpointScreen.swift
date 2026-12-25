@@ -137,7 +137,6 @@ struct CheckpointScreen: View {
         },
         isLocked: state.isPending || feedback != nil,
         askedIn: blockId,
-        nextOnRecording: feedback == nil ? state.questions.nextOnRecording(after: question) : [],
         transcript: question.set.flatMap { state.transcripts[$0.id] },
         draft: $draft)
     }

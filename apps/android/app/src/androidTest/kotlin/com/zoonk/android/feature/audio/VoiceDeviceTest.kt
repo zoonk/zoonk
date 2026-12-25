@@ -52,7 +52,15 @@ class VoiceDeviceTest {
             val file = File(context.cacheDir, "take.m4a").apply { writeBytes(take.audio) }
             val output = withContext(Dispatchers.Main) { ExoAudioOutput(context) }
             var started = false
-            val end = withTimeout(10_000) { withContext(Dispatchers.Main) { output.play(file, SpeechPlayer.SLOW_RATE) { started = true } } }
+            val end =
+                withTimeout(10_000) {
+                    withContext(Dispatchers.Main) {
+                        output.play(file, SpeechPlayer.SLOW_RATE, fromMs = 0) {
+                            started =
+                                true
+                        }
+                    }
+                }
             file.delete()
             assertEquals(PlaybackEnd.Ended, end)
             assertTrue(started)
