@@ -3,19 +3,29 @@ import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { courseChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signedInCourseGoal } from "../_test-utils/course-goal";
 import { getFieldPathMapView } from "./get-field-map-view";
 
-function fadingSkill({ skillId, userId }: { skillId: string; userId: string }) {
+function fadingSkill({
+  reviewedAt,
+  skillId,
+  stability,
+  userId,
+}: {
+  reviewedAt: Date;
+  skillId: string;
+  stability: number;
+  userId: string;
+}) {
   return learnerSkillFixture({
     difficulty: 5,
-    lastReviewedAt: new Date(Date.now() - 20 * MS_PER_DAY),
+    lastReviewedAt: reviewedAt,
     reps: 2,
     skillId,
-    stability: 2,
+    stability,
     state: "learning",
     userId,
   });
@@ -78,14 +88,25 @@ describe(getFieldPathMapView, () => {
     expect(map?.next).toBeNull();
   });
 
-  it("lists fading skills most faded first, and leads with them for a refresh goal", async () => {
+  it("lists fading skills most faded first, equals in plan order, and leads with them for a refresh goal", async () => {
     const { skills, user } = await signedInCourseGoal({
       details: { purpose: "refresh" },
       statuses: ["done", "done", "done", "todo"],
     });
 
+    const testedAt = Date.now() - 20 * MS_PER_DAY;
+
     await Promise.all(
-      skills.slice(0, 2).map((skill) => fadingSkill({ skillId: skill.id, userId: user.id })),
+      skills
+        .slice(0, 3)
+        .map((skill, index) =>
+          fadingSkill({
+            reviewedAt: new Date(testedAt - index * MS_PER_SECOND),
+            skillId: skill.id,
+            stability: skill.name === "Orbital" ? 1 : 2,
+            userId: user.id,
+          }),
+        ),
     );
 
     const result = await getFieldPathMapView();
@@ -93,7 +114,8 @@ describe(getFieldPathMapView, () => {
 
     expect(refresh?.emphasized).toBe(true);
 
-    expect(refresh?.skills.map((skill) => skill.name).toSorted()).toStrictEqual([
+    expect(refresh?.skills.map((skill) => skill.name)).toStrictEqual([
+      "Orbital",
       "Atom",
       "Nucleus",
     ]);

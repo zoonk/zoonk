@@ -49,11 +49,12 @@ export async function loadChapterTaughtLessons({
   const visible = libraryRowsVisibleTo(userId);
 
   const rows = await db.chapterSkill.findMany({
+    orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
     select: {
       chapter: {
         select: {
           courses: {
-            orderBy: { createdAt: "asc" },
+            orderBy: [{ createdAt: "asc" }, { courseId: "asc" }],
             select: { courseId: true, level: true, position: true },
           },
           id: true,

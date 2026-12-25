@@ -27,6 +27,7 @@ export async function loadStrongAreas({
   );
 
   const taught = await prisma.lessonSkill.findMany({
+    orderBy: [{ createdAt: "asc" }, { lessonId: "asc" }],
     select: { lessonId: true, skillId: true },
     where: { lessonId: { in: [...lessonArea.keys()] } },
   });

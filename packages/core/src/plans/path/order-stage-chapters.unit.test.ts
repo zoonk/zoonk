@@ -77,6 +77,14 @@ describe(orderStageChapters, () => {
 
             expect(chapters.flat()).toStrictEqual(ordered);
 
+            const listedBackwards = new Map(
+              [...prerequisites].map(([id, needs]) => [id, needs.toReversed()]),
+            );
+
+            expect(
+              orderStageChapters({ items, order, prerequisites: listedBackwards }),
+            ).toStrictEqual(ordered);
+
             const skills = ordered.map((item) => item.skillId);
 
             for (const [skill, needs] of [...prerequisites].filter(([id]) => skills.includes(id))) {

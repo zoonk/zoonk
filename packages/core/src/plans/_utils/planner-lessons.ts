@@ -41,15 +41,17 @@ async function loadLessons({
   withToolChapters: boolean;
 }): Promise<CourseOrderedLesson[]> {
   const rows = await db.lessonSkill.findMany({
+    orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
     select: {
       lesson: {
         select: {
           chapters: {
+            orderBy: [{ createdAt: "asc" }, { chapterId: "asc" }],
             select: {
               chapter: {
                 select: {
                   courses: {
-                    orderBy: { createdAt: "asc" },
+                    orderBy: [{ createdAt: "asc" }, { courseId: "asc" }],
                     select: { courseId: true, level: true, position: true },
                   },
                   tools: true,

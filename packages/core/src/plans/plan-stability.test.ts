@@ -1,21 +1,47 @@
 import { prisma } from "@zoonk/db";
+import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { describe, expect, it } from "vitest";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
 import { getGoalPath } from "./get-goal-plan";
 import { refreshGoalPath } from "./refresh-goal-path";
 
+const MOCK_ENDED = new Date("2026-11-10T12:00:00Z").getTime();
+const NEXT_MORNING = new Date("2026-11-11T06:00:00Z").getTime();
+
 describe("path stability", () => {
-  it("keeps the saved path on repeat reads and a refresh with the same inputs", async () => {
+  it("keeps the saved path on repeat reads and on refreshes all day, when a mock left topics equally known", async () => {
+    freezeClock();
+    vi.setSystemTime(NEXT_MORNING);
+
     const [user, library] = await Promise.all([
       userFixture(),
-      planLibraryFixture({ skills: [{ lessons: 3 }, { builds: 0, lessons: 2 }] }),
+      planLibraryFixture({
+        chapterPerSkill: true,
+        skills: [{ lessons: 2 }, { lessons: 2 }, { lessons: 2 }, { builds: 0, lessons: 2 }],
+      }),
     ]);
 
-    const { goal } = await unplannedGoalFixture({ userId: user.id });
+    await Promise.all(
+      library.skills.map((skill, index) =>
+        learnerSkillFixture({
+          difficulty: 2.1181,
+          lastReviewedAt: new Date(MOCK_ENDED - index * 10),
+          reps: 1,
+          skillId: skill.id,
+          stability: 2.3065,
+          state: "learning",
+          userId: user.id,
+        }),
+      ),
+    );
+
+    const { goal } = await unplannedGoalFixture({ kind: "exam", timezone: "UTC", userId: user.id });
     await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
@@ -27,6 +53,10 @@ describe("path stability", () => {
 
     const before = await read();
 
+    expect([...new Set(before.items.flatMap((item) => item.skillId ?? []))]).toStrictEqual(
+      library.skills.map((skill) => skill.id),
+    );
+
     const { result, writes } = await countDatabaseStatements(async () => {
       const first = await getGoalPath(goal.id);
       const second = await getGoalPath(goal.id);
@@ -37,9 +67,14 @@ describe("path stability", () => {
     expect(result.first.status).toBe("ready");
     expect(writes).toBe(0);
 
-    await expect(refreshGoalPath({ goalId: goal.id })).resolves.toStrictEqual({
-      status: "unchanged",
-    });
+    for (const hours of [0, 1, 2, 3, 5, 8, 13, 17]) {
+      vi.setSystemTime(NEXT_MORNING + hours * MS_PER_HOUR);
+
+      // oxlint-disable-next-line no-await-in-loop -- each refresh follows the last one's plan
+      await expect(refreshGoalPath({ goalId: goal.id })).resolves.toStrictEqual({
+        status: "unchanged",
+      });
+    }
 
     await expect(read()).resolves.toStrictEqual(before);
   });

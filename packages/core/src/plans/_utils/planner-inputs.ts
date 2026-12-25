@@ -1,16 +1,18 @@
 import "server-only";
 import { type CourseLevel, type Goal, prisma } from "@zoonk/db";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { loadCurrentLanguageLevel } from "../../language/levels/current-language-level";
 import { loadSkillEvidence } from "../../learner/_utils/load-skill-claims";
 import { type LibrarySource, readSurvivorOf } from "../../learner/_utils/plan-library-rows";
 import { type ClaimEvent, listClaimed } from "../../learner/_utils/skill-claims";
-import { toSkillStatus } from "../../learner/_utils/skill-status";
+import { getSkillRetrievability } from "../../learner/fsrs-scheduler";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { getSkillArea } from "../path/graph-areas";
+import { addDays } from "../path/plan-date";
 import { type DifficultyBias, type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { type MockMiss, type SkillReadiness } from "../path/skill-order";
 import { getLevelFloor } from "./level-bands";
@@ -101,38 +103,42 @@ async function loadSkillBands({
     : { bands };
 }
 
+/**
+ * Recall as the learner's day ends, in whole days as reviews are scheduled: topics one test covered
+ * stay tied, so the exam's own order decides between them and holds all day.
+ */
 async function loadReadiness({
+  now,
   skillIds,
-  targetDate,
+  timeZone,
   userId,
 }: {
+  now: Date;
   skillIds: string[];
-  targetDate: Date | null;
+  timeZone: string;
   userId: string;
 }): Promise<Map<string, SkillReadiness>> {
-  if (!targetDate) {
-    return new Map();
-  }
-
   const rows = await prisma.learnerSkill.findMany({
     orderBy: { skillId: "asc" },
     where: { skillId: { in: skillIds }, userId },
   });
 
-  return new Map(
-    rows.map((row) => {
-      const status = toSkillStatus({ learnerSkill: row, now: targetDate });
+  const toLocalDay = (date: Date) => getDateInTimeZone({ date, timeZone });
+  const dayEnd = addDays(toLocalDay(now), 1);
 
-      return [
-        row.skillId,
-        {
-          reps: row.reps,
-          retrievabilityAtTarget: status.retrievability,
-          stability: row.stability,
-          state: status.state,
-        },
-      ];
-    }),
+  return new Map(
+    rows.map((row) => [
+      row.skillId,
+      {
+        reps: row.reps,
+        retrievability: getSkillRetrievability({
+          memory: { ...row, lastReviewedAt: row.lastReviewedAt && toLocalDay(row.lastReviewedAt) },
+          now: dayEnd,
+        }),
+        stability: row.stability,
+        state: row.state,
+      },
+    ]),
   );
 }
 
@@ -145,6 +151,7 @@ export async function loadPlannerInputs({
   mockReplan,
   now,
   sources,
+  timeZone,
   userId,
 }: {
   difficultyBias: DifficultyBias;
@@ -160,6 +167,7 @@ export async function loadPlannerInputs({
     readPlanEvents: () => Promise<ClaimEvent[]>;
     prerequisites: Awaited<ReturnType<typeof loadSkillPrerequisites>>;
   };
+  timeZone: string;
   userId: string;
 }) {
   const skillIds = graph.skills.map((skill) => skill.skillId);
@@ -182,7 +190,7 @@ export async function loadPlannerInputs({
   ] = await Promise.all([
     loadGoalPlannerLessons({ blueprint: sources?.blueprint, goal, graph, userId }),
     sources?.prerequisites ?? loadSkillPrerequisites(skillIds),
-    loadReadiness({ skillIds, targetDate: isExam ? now : null, userId }),
+    isExam ? loadReadiness({ now, skillIds, timeZone, userId }) : new Map<string, SkillReadiness>(),
     examFactsRead,
     examFactsRead.then(({ writtenSkillIds }) =>
       loadSkillEvidence({

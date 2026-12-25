@@ -145,9 +145,7 @@ describe(buildPath, () => {
         ],
       },
       prerequisites: new Map(),
-      readiness: new Map([
-        ["known", { retrievabilityAtTarget: 1, stability: 10, state: "mastered" }],
-      ]),
+      readiness: new Map([["known", { retrievability: 1, stability: 10, state: "mastered" }]]),
     });
 
     expect(

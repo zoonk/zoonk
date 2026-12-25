@@ -5,13 +5,13 @@ type RecallSkill = {
   skillId: string;
 };
 
-function byRecall(a: Pick<RecallSkill, "retrievability">, b: Pick<RecallSkill, "retrievability">) {
-  return (a.retrievability ?? 1) - (b.retrievability ?? 1);
+function recallPercent({ retrievability }: Pick<RecallSkill, "retrievability">): number {
+  return Math.round((retrievability ?? 1) * 100);
 }
 
 export function listFadingSkills(skills: readonly RecallSkill[]) {
   return skills
     .filter((skill) => skill.fading)
     .map(({ name, retrievability, skillId }) => ({ name, retrievability, skillId }))
-    .toSorted(byRecall);
+    .toSorted((a, b) => recallPercent(a) - recallPercent(b));
 }
