@@ -307,10 +307,10 @@ class FamilyStore(
         mayUse: Boolean,
     ) = change { api.sayAi(it, SayAiChoiceInput(personId = childId, mayUse = mayUse)) }
 
-    private suspend fun change(
+    private suspend fun <T> change(
         also: Set<SchoolDomain> = emptySet(),
-        write: suspend (AuthenticatedSession) -> Unit,
-    ): MutationResult<Unit> = cache.mutate(invalidating = also + SchoolDomain.Family, write = write)
+        write: suspend (AuthenticatedSession) -> T,
+    ): MutationResult<T> = cache.mutate(invalidating = also + SchoolDomain.Family, write = write)
 
     private companion object {
         val FRESH = 1.minutes
