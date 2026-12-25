@@ -27,7 +27,7 @@ export async function loadCourseOutline(
         with: {
           goalSkills: {
             columns: {},
-            orderBy: { createdAt: "asc" },
+            orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
             where: { skill: visible },
             with: { skill: { columns: { id: true, name: true } } },
           },
@@ -41,7 +41,7 @@ export async function loadCourseOutline(
                 with: {
                   skills: {
                     columns: {},
-                    orderBy: { createdAt: "asc" },
+                    orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
                     where: { skill: visible },
                     with: { skill: { columns: { id: true, name: true } } },
                   },
