@@ -3,6 +3,7 @@ import { type AppliedFigure } from "../lesson-questions/teaching-change-contract
 import { type ActivityRoundedAnswer } from "../library/activities/activity-answers";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
 import { type ActivityTolerance } from "../library/activities/activity-schemas";
+import { type PracticeGuide } from "../library/activities/guide/guide-contract";
 import { type PlayScore } from "../library/instruments/play-score-contract";
 import { type LessonMap } from "../library/lessons/lesson-map";
 import { type StepMarks } from "../library/marks/step-marks-contract";
@@ -63,6 +64,7 @@ export type PlayableSpokenAnswerStep = PlayableTeachingStepOf<"spokenAnswer"> & 
 
 /** `minTolerance` is the template's floor for a `numeric` answer, so apps grade as core does; `roundedAnswer` is that answer as every app writes it. */
 export type PlayableActivityStep = PlayableTeachingStepOf<"activity"> & {
+  guide?: PracticeGuide;
   minTolerance: ActivityTolerance | null;
   offersSolution: boolean;
   roundedAnswer: ActivityRoundedAnswer | null;

@@ -3,7 +3,6 @@ import { useExtracted } from "next-intl";
 import { z } from "zod";
 import { NotQuite } from "../../components/not-quite";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
-import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { BalanceEquation } from "./balance-equation";
 
@@ -46,8 +45,6 @@ export function BalanceSymbolic({
   const [hint, setHint] = usePracticeState<string | null>("hint", hintSchema, null);
   const current = steps[reached - 1]?.equation ?? start;
   const next = steps[reached];
-
-  usePracticeProgress(reached, Boolean(hint));
 
   function handlePick(move: string) {
     if (!next) {

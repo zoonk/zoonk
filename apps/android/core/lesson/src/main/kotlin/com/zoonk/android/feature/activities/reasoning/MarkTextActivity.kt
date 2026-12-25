@@ -26,7 +26,6 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
-import com.zoonk.android.feature.activities.PracticeReading
 import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.selectionIds
@@ -40,12 +39,10 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentMarkTextFieldsPass
 
 private val Fields.targets get() = passages.filter { it.target != null }
 
-private fun Fields.progress(ids: List<String>): PracticeReading {
+private fun Fields.isMarked(ids: List<String>): Boolean {
     val marked = ids.toSet()
-    val hits = targets.count { it.id in marked }
-    val wrong = ids.size - hits
     val valid = marked.size == ids.size && passages.count { it.id in marked } == ids.size
-    return PracticeReading(valid && ids.size == targets.size, (targets.size - hits + wrong).toDouble())
+    return valid && ids.size == targets.size
 }
 
 val markTextRenderer =
@@ -55,7 +52,7 @@ val markTextRenderer =
         explain = ActivityExplain { MarkResults((it.content as MarkText).value.fields, it.answer.selectionIds.orEmpty()) },
         practice =
             PracticeTool(
-                read = { task, answer -> (task.content as MarkText).value.fields.progress(answer.selectionIds.orEmpty()) },
+                ready = { task, answer -> (task.content as MarkText).value.fields.isMarked(answer.selectionIds.orEmpty()) },
             ),
     )
 
@@ -72,10 +69,6 @@ private fun MarkTextActivity(props: ActivityProps) {
                 fields.title?.let { Text(it, fontWeight = FontWeight.Medium, style = style) }
                 fields.author?.let { Text(it, color = muted, style = MaterialTheme.typography.bodyMedium) }
             }
-        }
-        if (props.preview) {
-            Text(fields.excerpt, style = style.copy(lineHeight = style.fontSize * 1.9f))
-            return@Column
         }
         MarkedExcerpt(
             fields.excerpt,

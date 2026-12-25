@@ -1,5 +1,4 @@
 "use client";
-import { getActivityRoundedAnswer } from "@zoonk/core/library/activities/activity-answers";
 import {
   distributionDomain,
   handleStep,
@@ -16,6 +15,7 @@ import {
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
 import { ActivityPlot, ActivityPlotArea, ActivityPlotLine } from "../_components/activity-plot";
+import { useAskedPlaces } from "../_utils/asked-places";
 import { computeActivityValue } from "../_utils/compute-activity-value";
 import { controlAnswer, controlPositions } from "../_utils/practice-controls";
 import { usePracticeState } from "../_utils/use-practice-state";
@@ -90,10 +90,10 @@ export function DistributionExplorerActivity({
     startingHandles(content, answer),
   );
 
-  const handles =
-    content.practice && check.kind === "numeric"
-      ? { ...fields.handles, ...controlPositions(answer) }
-      : localHandles;
+  // A practice's turn hands the canvas its handles, whatever kind of question comes after it.
+  const isHanded = answer?.kind === "inputs" || (content.practice && check.kind === "numeric");
+
+  const handles = isHanded ? { ...fields.handles, ...controlPositions(answer) } : localHandles;
 
   const isChecked = phase === "checked";
   const rawDomain = distributionDomain(fields);
@@ -106,14 +106,14 @@ export function DistributionExplorerActivity({
   const below = percentBetween(content, { from: ends.from, to: handles.from });
   const above = percentBetween(content, { from: handles.to, to: ends.to });
 
-  const display = getActivityRoundedAnswer(content);
+  const places = useAskedPlaces(content);
 
   const percent = (value: number) =>
     format(
       value,
-      !display || display.places === null
+      places === null
         ? distributionPercentFormat({ check })
-        : { maximumFractionDigits: display.places, unit: "%" },
+        : { maximumFractionDigits: places, unit: "%" },
     );
 
   const tail = (value: number) => format(value, distributionPercentFormat({ check, isTail: true }));
@@ -122,7 +122,7 @@ export function DistributionExplorerActivity({
   const space = useSentenceSpace();
 
   function handleChange(next: Interval) {
-    if (content.practice && check.kind === "numeric") {
+    if (isHanded) {
       onAnswerChange(controlAnswer({ ...next }));
       return;
     }

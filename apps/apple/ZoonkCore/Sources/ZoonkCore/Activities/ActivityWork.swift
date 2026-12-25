@@ -11,9 +11,6 @@ public final class ActivityWork {
   private var values: [String: any Sendable] = [:]
 
   public private(set) var fields: [String: String]
-  public private(set) var milestone = 0
-  public private(set) var failed = false
-  public var runHint: String?
   private let template: String?
   private let changed: (@MainActor ([String: String]) -> Void)?
 
@@ -24,12 +21,6 @@ public final class ActivityWork {
     self.template = template
     self.fields = fields
     self.changed = changed
-  }
-
-  public func progress(_ moves: Int, failed: Bool) {
-    guard template != nil else { return }
-    milestone = max(milestone, moves)
-    self.failed = self.failed || failed
   }
 
   private func group(_ key: String) -> (name: String, member: String)? {

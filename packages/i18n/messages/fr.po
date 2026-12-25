@@ -109,11 +109,6 @@ msgctxt "0hVy1i"
 msgid "Loading more courses"
 msgstr "Chargement d’autres cours"
 
-#. A rhythm's tempo in beats per minute
-msgctxt "0lDYRB"
-msgid "{arg1} bpm"
-msgstr "{arg1} bpm"
-
 msgctxt "0m9ObL"
 msgid "Stated: {arg1}"
 msgstr "Mentionné : {arg1}"
@@ -344,10 +339,6 @@ msgstr "Emplacement {arg1} : {arg2}"
 msgctxt "4zdIq7"
 msgid "Step {arg1}, where you had it: {arg2}"
 msgstr "Étape {arg1}, là où tu l’avais mise : {arg2}"
-
-msgctxt "55T1tE"
-msgid "Speakers and headphones can play a little late. Tap along with {arg1} clicks so your taps are timed right."
-msgstr "Les haut-parleurs et les écouteurs peuvent diffuser le son avec un léger retard. Appuie au rythme des {arg1} clics pour bien synchroniser tes appuis."
 
 #. VoiceOver after the check: a spot the learner named right
 msgctxt "5BIGjW"
@@ -2163,7 +2154,6 @@ msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "Absent de l’avis officiel"
 
-#. [numbered-label] A map place's number, then its name
 #. [numbered-label] VoiceOver: a numbered place on a map
 #. [numbered-label] VoiceOver: a step's place in the learner's order, then the step
 #. [numbered-label] A numbered place on the map, like "1. Broad Street pump".
@@ -3134,6 +3124,11 @@ msgctxt "tQRtf8"
 msgid "Current"
 msgstr "Actuelle"
 
+#. A rhythm's tempo in beats per minute
+msgctxt "te9lru"
+msgid "{arg1} beats a minute"
+msgstr "{arg1} battements par minute"
+
 #. Under "Not made yet", while chapter maps are being made. %1$s is how many.
 msgctxt "tiUXwY"
 msgid "{count, plural, one {{arg1} on the way. You can leave while it’s made.} other {{arg1} on the way. You can leave while they’re made.}}"
@@ -3492,10 +3487,6 @@ msgstr "{count, plural, one {Ces # matières} other {Ces # matières}}"
 msgctxt "y12lGQ"
 msgid "End the call?"
 msgstr "Terminer l’appel ?"
-
-msgctxt "y4s2GS"
-msgid "{count, plural, one {Speakers and headphones can play a little late. Tap along with # click so your taps are timed right.} other {Speakers and headphones can play a little late. Tap along with # clicks so your taps are timed right.}}"
-msgstr "{count, plural, one {Les haut-parleurs et les écouteurs peuvent diffuser le son avec un léger retard. Appuie au rythme de # clic pour synchroniser tes appuis.} many {Les haut-parleurs et les écouteurs peuvent diffuser le son avec un léger retard. Appuie au rythme de # clics pour synchroniser tes appuis.} other {Les haut-parleurs et les écouteurs peuvent diffuser le son avec un léger retard. Appuie au rythme de # clics pour synchroniser tes appuis.}}"
 
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"

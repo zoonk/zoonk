@@ -13,6 +13,7 @@ import { resolveMeasuredOutput } from "../../lesson-player/_utils/resolve-measur
 import { getStepQuestion } from "../../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../../lesson-player/_utils/step-sample-answer";
 import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
+import { wasShownATurn } from "../../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { getActivityExpected } from "../../library/activities/activity-expected";
 import { NOTHING_REACHED } from "../../sessions/reached";
@@ -264,7 +265,7 @@ async function answerStoredLessonMistake({
         durationMs,
         isCorrect: drilled.isCorrect,
         score: verdict.score,
-        usedHint: input.usedHelp,
+        usedHint: input.usedHelp || wasShownATurn(answer),
       },
       language: lesson.language,
       mistake: {

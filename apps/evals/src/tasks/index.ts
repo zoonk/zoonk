@@ -120,6 +120,7 @@ import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
 import { readDataTableTask } from "./read-data-table/task";
 import { readJobPostingTask } from "./read-job-posting/task";
+import { readPracticeScreensTask } from "./read-practice-screens/task";
 import { readProductPagesTask } from "./read-product-pages/task";
 import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
@@ -249,6 +250,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       lessonLawsTask,
       lessonMarksTask,
       lessonQualityCheckTask,
+      readPracticeScreensTask,
       lessonFixTask,
       lessonActivityPlanTask,
       lessonActivitiesTask,

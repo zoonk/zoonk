@@ -2,6 +2,7 @@ import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesso
 import shortcuts from "../practice-shortcuts.json";
 import drawnModels from "./drawn-models.json";
 import { screen } from "./plan-screen";
+import storyPractices from "./story-practices.json";
 
 type PracticeLesson = {
   expectations: string;
@@ -602,7 +603,7 @@ export const PRACTICE_LESSONS: PracticeLesson[] = [
   },
   {
     expectations:
-      "Edit and run a supplied program even at overview level. A change to the editable line must affect the required output.",
+      "Complete and run a small supplied program even at overview level. Each missing piece must change what the program shows.",
     id: "pt-practice-first-program",
     input: {
       chapterTitle: "Programas simples",
@@ -1206,4 +1207,5 @@ export const PRACTICE_LESSONS: PracticeLesson[] = [
       },
     },
   },
+  ...(storyPractices as PracticeLesson[]),
 ];

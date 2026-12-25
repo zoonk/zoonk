@@ -4,28 +4,12 @@ import { HINT_OFFER, type RunProgress, nextProgress } from "../_utils/run-progre
 
 const WAIT = HINT_OFFER.seconds * MS_PER_SECOND;
 
-export function useHintOffer({
-  enabled,
-  isRunning,
-  distance = Infinity,
-  initialDistance = Infinity,
-}: {
-  enabled: boolean;
-  isRunning: boolean;
-  distance?: number;
-  initialDistance?: number;
-}) {
+export function useHintOffer({ enabled, isRunning }: { enabled: boolean; isRunning: boolean }) {
   const [offered, setOffered] = useState(false);
   const progress = useRef<RunProgress>({ error: false, matches: [], stalled: 0 });
   const remaining = useRef(WAIT);
-  const best = useRef(initialDistance);
 
   useEffect(() => {
-    if (distance < best.current) {
-      best.current = distance;
-      remaining.current = WAIT;
-    }
-
     if (!enabled || isRunning || offered) {
       return;
     }
@@ -57,7 +41,7 @@ export function useHintOffer({
       pause();
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [enabled, isRunning, offered, distance]);
+  }, [enabled, isRunning, offered]);
 
   function finish(run: Omit<RunProgress, "stalled">) {
     progress.current = nextProgress({ ...run, previous: progress.current });

@@ -45,3 +45,7 @@ export { playedAnswers } from "./activity-contents/play";
 export { programInputFixtures } from "./activity-contents/program-input";
 export { sandboxCodeRunnerFixtures } from "./activity-contents/sandbox-code-runners";
 export { regionPractice } from "./activity-contents/society-reasoning";
+export {
+  writtenPracticeFixtures,
+  writtenPracticeLanguages,
+} from "./activity-contents/written-practices";

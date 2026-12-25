@@ -13,8 +13,4 @@ public struct PlayFields: PracticeTool {
     return played.parts.count == parts.count
       && Set(played.parts.map(\.key)) == Set(parts.map(\.key))
   }
-
-  public func distance(_ answer: ActivityAnswer?) -> Double {
-    Double(parts.count - (answer?.played?.parts.count ?? 0))
-  }
 }

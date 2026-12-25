@@ -10,7 +10,6 @@ import { aimForItems, slugSchema } from "../activity-schemas";
 import { describeBaseMaps, getActivityBaseMap, isOnBaseMap } from "../base-maps";
 import { type ActivityIssue, defineActivityTemplate } from "../define-activity-template";
 import { mapRegions, readRegions, regionName, regionTargetSchema } from "../map-regions";
-import { words } from "./_utils/practice-words";
 import { duplicateIssues, issue } from "./_utils/template-helpers";
 
 const PLACES_TARGET = 8;
@@ -105,27 +104,6 @@ function mapExplorerIssues(fields: MapExplorerFields): ActivityIssue[] {
 export const mapExplorerTemplate = defineActivityTemplate({
   checks: ["choice", "interaction"],
   checksFor: (fields) => (fields.target ? ["interaction"] : ["choice"]),
-  cueProblem: ({ fields: { baseMapId, target }, lines, prompt, locale }) => {
-    if (!target) {
-      return null;
-    }
-
-    const names = new Intl.DisplayNames([locale], { type: "region" });
-    const given = ` ${words(prompt)} `;
-
-    const answers = mapRegions(baseMapId)
-      .flatMap((region) =>
-        target.ids.includes(region.id) ? [region.name, regionName(region, names)] : [],
-      )
-      .map((name) => ` ${words(name)} `)
-      .filter((name) => !given.includes(name));
-
-    if (lines.some((line) => answers.some((name) => ` ${words(line)} `.includes(name)))) {
-      return "practice: Keep the correct region out of hints and bridge unless it is the stated target.";
-    }
-
-    return null;
-  },
   description: `Tap where a place is. Select one or more regions directly by shape on an unlabeled map of countries, continents or states. Grade one or a few taps, accepting any of the valid regions. Use this for locating places instead of a picture with numbered choices. A result can shade regions by confirmed DATA. For exploring clues instead, tap marked places with real coordinates inside the map and answer a choice question. Base maps: ${describeBaseMaps()}.`,
   drawsData: {
     acceptsCategories: true,
@@ -159,7 +137,7 @@ export const mapExplorerTemplate = defineActivityTemplate({
       .map((region) => region.id)
       .join(
         ", ",
-      )}. To locate regions use interaction, places: [] and target: { count, ids }. Give every correct region id from MAP_REGION_IDS, even when the learner only picks one. The count is how many different regions to tap. Name the requested number in the prompt. Do not mark or name the solution in hints. Omit data for simple location. Only with confirmed DATA, add target.legend as [{ id }, ...] and data as { table, observations } in matching row order, one column. Code copies each published category or value and the unit. Never invent facts about places. For a clue map or an explanation instead, omit target and give at least two places with coordinates and reveals. Use choice for its check and mark illustrative data as an example.`,
+      )}. To locate regions use interaction, places: [] and target: { count, ids }. Give every correct region id from MAP_REGION_IDS, even when the learner only picks one. The count is how many different regions to tap. Name the requested number in the prompt. Omit data for simple location. Only with confirmed DATA, add target.legend as [{ id }, ...] and data as { table, observations } in matching row order, one column. Code copies each published category or value and the unit. Never invent facts about places. For a clue map or an explanation instead, omit target and give at least two places with coordinates and reveals. Use choice for its check and mark illustrative data as an example.`,
     problems: ({ baseMapId, target }, { cells, language }) => {
       const regions = mapRegions(baseMapId);
       const names = new Intl.DisplayNames([language], { type: "region" });
@@ -187,8 +165,9 @@ export const mapExplorerTemplate = defineActivityTemplate({
   id: "mapExplorer",
   needsData: (fields) => !fields.target || Boolean(fields.target.legend),
   presentation: {
-    exercise: "Unlabeled regions to select, or place markers revealing facts on tap.",
-    result: "Target regions or choice feedback.",
+    exercise:
+      "To find a place: the opening over the unlabeled map, then the prompt, which names what to find, and the map to tap. To read clues: the opening, then each marked place with its facts, then the check's question.",
+    result: "The name of the place tapped, or the explanation when it's right.",
   },
   readAnswer: ({ baseMapId, target }, answer) =>
     target ? readRegions({ answer, baseMapId, target }) : undefined,

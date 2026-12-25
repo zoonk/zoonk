@@ -13,6 +13,8 @@ import {
   type LessonRunAnswers,
   type LessonTutorConfig,
 } from "@zoonk/player/lesson/lesson-player-types";
+import { activityAnswer } from "@zoonk/player/preview/activity-answers";
+import { placeAtTurn } from "@zoonk/player/preview/place-at-turn";
 import { PreviewAction } from "@zoonk/player/preview/preview-action";
 import { previewAnswer } from "@zoonk/player/preview/preview-answers";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
@@ -72,10 +74,18 @@ function toCheck({
   };
 }
 
-function buildStep(step: DemoStep, id: string, position: number): PlayableLibraryStep {
+function buildStep(
+  step: DemoStep,
+  { id, language, position }: { id: string; language: string; position: number },
+): PlayableLibraryStep {
   switch (step.kind) {
     case "activity":
-      return activityStep({ content: step.content, id, optionPictures: step.optionPictures });
+      return activityStep({
+        content: step.content,
+        id,
+        language,
+        optionPictures: step.optionPictures,
+      });
     case "check":
       return toCheck({ id, position, question: step.question });
     case "explanation":
@@ -89,8 +99,20 @@ function buildStep(step: DemoStep, id: string, position: number): PlayableLibrar
   }
 }
 
-function toStep(step: DemoStep, position: number): PlayableLibraryStep {
-  return { ...buildStep(step, demoStepId(position), position), position };
+function toStep(step: DemoStep, position: number, language: string): PlayableLibraryStep {
+  return { ...buildStep(step, { id: demoStepId(position), language, position }), position };
+}
+
+/** Where the lesson opens, when that's on one turn of its practice. */
+function openingPlace({ steps }: PlayableLibraryLesson, turn: DemoLessonStory["turn"]) {
+  const [first] = steps;
+
+  if (!turn || first?.kind !== "activity") {
+    return;
+  }
+
+  const { solved, ...shown } = turn;
+  return placeAtTurn(first, { ...shown, answer: solved ? activityAnswer(first.content) : null });
 }
 
 /** What the learner did on a practice that opens on its result. */
@@ -145,7 +167,7 @@ function savedPractice(step: DemoStep | undefined): LessonRunAnswers | undefined
 }
 
 type DemoLessonProps = {
-  answered: boolean | "selected";
+  answered: boolean;
   back: string;
   language: string;
   lesson: DemoLessonStory;
@@ -179,7 +201,7 @@ function DemoLessonPlayer({ answered, back, language, lesson, tutor }: DemoLesso
       language,
       level: "beginner",
       skills: [],
-      steps: lesson.steps.map((step, index) => toStep(step, index)),
+      steps: lesson.steps.map((step, index) => toStep(step, index, language)),
       summary: null,
       targetLanguage: lesson.targetLanguage ?? null,
       title: lesson.title,
@@ -189,6 +211,7 @@ function DemoLessonPlayer({ answered, back, language, lesson, tutor }: DemoLesso
 
   const resume = useMemo(() => savedPractice(lesson.steps[0]), [lesson.steps]);
 
+  const place = useMemo(() => openingPlace(playable, lesson.turn), [lesson.turn, playable]);
   const adapters = useMemo(() => localAdapters(playable, resume), [playable, resume]);
 
   const [first] = playable.steps;
@@ -200,6 +223,7 @@ function DemoLessonPlayer({ answered, back, language, lesson, tutor }: DemoLesso
         adapters={adapters}
         firstAnswer={firstAnswer}
         lesson={playable}
+        place={place}
         resume={resume}
         linkComponent={Link}
         routes={{
@@ -214,7 +238,7 @@ function DemoLessonPlayer({ answered, back, language, lesson, tutor }: DemoLesso
         tutor={lessonTutor}
         viewer={{ learnerId: PREVIEW_LEARNER_ID }}
       >
-        <PreviewAction enabled={answered === true && firstAnswer !== null} />
+        <PreviewAction enabled={answered && firstAnswer !== null} />
         <LessonPlayerShell />
       </LessonPlayerProvider>
     </SpeechPlayerProvider>

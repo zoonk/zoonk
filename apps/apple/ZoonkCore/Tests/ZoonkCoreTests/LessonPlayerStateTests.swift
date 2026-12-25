@@ -11,7 +11,7 @@ final class LessonPlayerStateTests: XCTestCase {
         "prompt":"Split","fields":{"total":300,"unit":"BRL","rows":[
           {"id":"save","label":"Savings","initial":0,"edit":{"min":0,"max":600,"step":50}},
           {"id":"spend","label":"Leisure","initial":0,"edit":{"min":0,"max":600,"step":50}}]},"check":{"kind":"explore","explanation":"Total"},
-        "practice":{"bridge":{"title":"Try","text":"Budget"},"hints":[{"text":"A"},{"text":"B"}]}}},
+        "practice":{"bridge":{"title":"Try","text":"Budget"},"hints":[]}}},
        {"kind":"activity","position":2,"id":"future","content":{"template":"codeRunner",
         "prompt":"Run","fields":{},"check":{"kind":"future","explanation":"Output"}}}]
       """
@@ -19,18 +19,14 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(steps.map(\.kind), [.activity, .activity, .unsupported])
     XCTAssertEqual(steps.map(\.id), ["old", "new", "future"])
     var state = LessonPlayerState(lessonId: "lesson", steps: [steps[1]])
-    XCTAssertEqual(state.segments, [.current, .ahead, .ahead])
-    state.continueLesson()
-    state.nextHint()
+    XCTAssertEqual(state.segments, [.current])
     state.editPractice(work: ["state": "partial"])
     let place = try XCTUnwrap(state.place())
-    XCTAssertEqual(place.draft?.revision, 2)
+    XCTAssertEqual(place.draft?.revision, 1)
     var restored = LessonPlayerState(lessonId: "lesson", steps: [steps[1]])
     restored.resume(
       from: [], place: try JSONDecoder().decode(LessonPlace.self, from: JSONEncoder().encode(place))
     )
-    XCTAssertEqual(restored.segments, [.done, .current, .ahead])
-    XCTAssertTrue(restored.helped.contains("new"))
     XCTAssertEqual(restored.drafts["new"]?.work["state"], "partial")
     for values in [
       ["save": 300.0], ["save": 125, "spend": 175], ["save": 300, "spend": 50],
@@ -46,7 +42,7 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertFalse(result.checked)
     restored.resolve("new", result: result, counts: false)
     XCTAssertNil(restored.place()?.draft)
-    XCTAssertEqual(restored.segments, [.done, .done, .current])
+    XCTAssertEqual(restored.segments, [.done])
     state.startRun(
       runId: "a",
       answers: [LessonRunAnswer(stepId: "new", answeredAt: .now, answer: answer, result: result)],

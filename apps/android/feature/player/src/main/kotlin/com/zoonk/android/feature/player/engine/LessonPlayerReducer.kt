@@ -23,10 +23,6 @@ sealed interface LessonAction {
         val waits: Boolean = false,
     ) : LessonAction
 
-    data class PracticeHint(
-        val stepId: String,
-    ) : LessonAction
-
     data object Continue : LessonAction
 
     data object GoBack : LessonAction
@@ -148,16 +144,15 @@ fun reduce(
             if (action.stepId == state.currentStep?.id) state.editPractice(action.key, action.value) else state
         }
 
-        is LessonAction.PracticeHint -> {
-            state.showHint(action.stepId)
-        }
-
         LessonAction.Continue -> {
-            state.continueFrom(now)
+            state.nextTurn() ?: state.continueFrom(now)
         }
 
         LessonAction.GoBack -> {
-            if (state.original != null && state.phase == LessonPhase.Checking) state else state.original ?: state.goBack(now)
+            when {
+                state.original != null && state.phase == LessonPhase.Checking -> state
+                else -> state.previousTurn() ?: state.original ?: state.goBack(now)
+            }
         }
 
         is LessonAction.DontKnow -> {
@@ -208,6 +203,7 @@ fun reduce(
                         revealed = state.revealed - id,
                         reviewing = true,
                         practiceWork = emptyMap(),
+                        viewedTurn = null,
                         rounds = state.rounds + (id to state.round(id) + 1),
                         checkFailed = false,
                     ).restorePractice(draft)

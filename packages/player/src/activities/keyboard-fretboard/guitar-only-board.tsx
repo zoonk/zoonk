@@ -4,6 +4,7 @@ import { MAX_ANSWER_ITEMS } from "@zoonk/core/library/activities/answer-limits";
 import {
   isKeyboardMelody,
   noteToMidi,
+  pitchSpelling,
 } from "@zoonk/core/library/activities/templates/_utils/music";
 import { Button } from "@zoonk/ui/components/button";
 import { isSameList } from "@zoonk/utils/same-list";
@@ -29,7 +30,6 @@ import {
   initialPitches,
   keyboardHeading,
   melodySound,
-  pitchSpelling,
   targetPitches,
   targetSound,
   voicingFor,

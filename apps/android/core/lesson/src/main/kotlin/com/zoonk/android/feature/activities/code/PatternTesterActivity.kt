@@ -70,7 +70,6 @@ import com.zoonk.android.feature.activities.ActivityExpression
 import com.zoonk.android.feature.activities.ActivityHintRow
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
-import com.zoonk.android.feature.activities.PracticeProgress
 import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.activities.rememberWorkText
@@ -159,11 +158,6 @@ private fun PatternTesterActivity(props: ActivityProps) {
     val regex = (fields as? RegexFieldsValue)?.value
     val formula = (fields as? FormulaFieldsValue)?.value
     val names = formulaInputNames(formula?.examples.orEmpty())
-    if (props.preview) {
-        if (regex != null) RegexExamples(regex, null)
-        if (formula != null) FormulaExamples(formula, names, null)
-        return
-    }
     val spreadsheet = ActivityExpression.isSpreadsheetFormula(names)
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
     val focus = remember { FocusRequester() }
@@ -192,11 +186,6 @@ private fun PatternTesterActivity(props: ActivityProps) {
             }
         }
     val formulaPassing = formulaResults?.count(FormulaResult::passes)
-    val samples = (regexResults as? RegexTest.Tested)?.let { it.shouldMatch + it.shouldNotMatch }
-    PracticeProgress(
-        formulaPassing ?: samples?.count(SampleResult::passes) ?: 0,
-        !isEmpty && (formulaResults?.any { !it.passes } == true || samples?.any { !it.passes } == true),
-    )
     val description =
         stringResource(
             when {

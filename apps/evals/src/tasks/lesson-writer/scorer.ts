@@ -43,9 +43,11 @@ export const checkLessonWriterOutput: TaskCodeChecks<LessonWriterExpected> = asy
     spec: input.spec,
   });
 
+  const programs = await checkLessonPrograms(result.screens);
+
   const problems = [
     ...result.problems,
-    ...(await checkLessonPrograms(result.screens)),
+    ...programs.problems,
     ...findInLesson({ find: findEmDashes, lesson }),
     ...findInLesson({
       find: (value) =>

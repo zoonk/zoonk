@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let sheet = ActivityRenderer(
-    template: SheetFields.template, answersOnCanvas: true, panel: false,
+    template: SheetFields.template, answersOnCanvas: true, panel: { _ in false },
     resultTitle: { _, _ in
       String(
         localized: "You’ve allocated the full amount.", table: "Activities",
@@ -55,33 +55,20 @@ private struct SheetCanvas: View {
     VStack(alignment: .leading, spacing: 20) {
       if context.phase.isChecked { allocation(values, left: left) }
       DividedRows {
-        if context.preview {
-          line(Text("Total", tableName: "Activities", comment: "Amount available in a plan")) {
-            Text(verbatim: format(fields.total))
-          }
-        }
         ForEach(fields.rows) { row in
-          if !context.preview || row.edit == nil || row.initial != 0 {
-            let value = values[row.id] ?? row.initial
-            line(Text(verbatim: row.label)) {
-              if let edit = row.edit, !context.phase.isChecked, !context.preview {
-                ActivityStepper(
-                  label: row.label, value: format(value),
-                  decrease: value <= edit.min
-                    ? nil : { change(row, value: value, delta: -edit.step) },
-                  increase: value >= edit.max
-                    ? nil : { change(row, value: value, delta: edit.step) })
-              } else {
-                Text(verbatim: format(value))
-              }
-            }.foregroundStyle(row.edit == nil ? Color.mutedForeground : Color(.foreground))
-          }
-        }
-        if context.preview {
-          line(
-            Text(
-              "Left to allocate", tableName: "Activities", comment: "Unassigned part of the total")
-          ) { Text(verbatim: format(left)) }
+          let value = values[row.id] ?? row.initial
+          line(Text(verbatim: row.label)) {
+            if let edit = row.edit, !context.phase.isChecked {
+              ActivityStepper(
+                label: row.label, value: format(value),
+                decrease: value <= edit.min
+                  ? nil : { change(row, value: value, delta: -edit.step) },
+                increase: value >= edit.max
+                  ? nil : { change(row, value: value, delta: edit.step) })
+            } else {
+              Text(verbatim: format(value))
+            }
+          }.foregroundStyle(row.edit == nil ? Color.mutedForeground : Color(.foreground))
         }
         if context.phase.isChecked {
           ForEach(Array((fields.derived ?? []).enumerated()), id: \.offset) { _, item in
@@ -92,8 +79,8 @@ private struct SheetCanvas: View {
           }
         }
       }
-      if !context.preview && !context.phase.isChecked { allocation(values, left: left) }
-      if !context.preview && (!context.phase.isChecked || left != 0) {
+      if !context.phase.isChecked { allocation(values, left: left) }
+      if !context.phase.isChecked || left != 0 {
         Text(verbatim: status(left)).typeWeight(.medium).announcesStatus(status(left))
       }
     }.typeStyle(.reading.monospacedDigit())

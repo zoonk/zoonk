@@ -48,10 +48,10 @@ val sheetRenderer =
         canvas = { SheetActivity(it) },
         practice =
             PracticeTool(
-                read = { task, answer ->
+                ready = { task, answer ->
                     val fields = (task.content as Sheet).value.fields
                     val inputs = answer.controls
-                    PracticeReading(inputs != null && fields.complete(inputs), abs(fields.remaining(inputs.orEmpty()).toDouble()))
+                    inputs != null && fields.complete(inputs)
                 },
                 title = { stringResource(R.string.player_full) },
             ),
@@ -85,24 +85,19 @@ private fun SheetActivity(props: ActivityProps) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         if (props.isChecked) Allocation(fields, inputs, left, format)
         Column {
-            if (props.preview) Amount(stringResource(R.string.player_total), format(fields.total))
-            fields.rows.filterNot { props.preview && it.edit != null && it.initial == 0.0 }.forEachIndexed { index, row ->
-                if (props.preview || index > 0) HorizontalDivider()
+            fields.rows.forEachIndexed { index, row ->
+                if (index > 0) HorizontalDivider()
                 val value = inputs[row.id] ?: row.initial
                 Amount(
                     row.label,
                     format(value),
                     row.edit == null,
-                    row.takeUnless { props.preview || props.isChecked },
+                    row.takeUnless { props.isChecked },
                     value,
                     props.isLocked,
                 ) {
                     props.onAnswerChange(controlAnswer(inputs + (row.id to it)))
                 }
-            }
-            if (props.preview) {
-                HorizontalDivider()
-                Amount(stringResource(R.string.player_left), format(left / 100.0))
             }
             if (props.isChecked) {
                 fields.derived.orEmpty().forEach { line ->
@@ -112,8 +107,8 @@ private fun SheetActivity(props: ActivityProps) {
                 }
             }
         }
-        if (!props.preview && !props.isChecked) Allocation(fields, inputs, left, format)
-        if (!props.preview && (!props.isChecked || left != 0L)) {
+        if (!props.isChecked) Allocation(fields, inputs, left, format)
+        if (!props.isChecked || left != 0L) {
             val status =
                 when {
                     left < 0 -> stringResource(R.string.player_over, format(-left / 100.0))

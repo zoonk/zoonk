@@ -190,8 +190,9 @@ export const sheetTemplate = defineActivityTemplate({
   id: "sheet",
   needsData: false,
   presentation: {
-    exercise: "Total, rows at initial amounts, controls for editable rows and live remainder.",
-    result: "Submitted amounts and derived values.",
+    exercise:
+      "The opening. Then one screen: the prompt over the rows, the controls of the ones to decide and what's left of the total, live.",
+    result: "The amounts chosen and what follows from them, with the explanation.",
   },
   read: readSheet,
   requiresPractice: true,

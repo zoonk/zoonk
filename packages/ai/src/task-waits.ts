@@ -129,6 +129,7 @@ export const TASK_WAITS = {
   "read-data-table": "soon",
   /** Read when a company's jobs page changes, with nobody waiting. */
   "read-job-posting": "later",
+  "read-practice-screens": "learner",
   "read-product-pages": "learner",
   "read-subject-topics": "learner",
   "read-written-grading": "learner",

@@ -1,4 +1,3 @@
-import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
 import { z } from "zod";
 import { type ActivityAnswer } from "../activity-answer-schema";
 import { defineActivityTemplate } from "../define-activity-template";
@@ -160,36 +159,6 @@ function problem(layout: Layout | null) {
 
 export const fillTableTemplate = defineActivityTemplate({
   checks: ["interaction"],
-  cueProblem: ({ fields, lines, locale, prompt }) => {
-    if ("grid" in fields) {
-      return null;
-    }
-
-    const layout = tableLayout(fields, locale);
-
-    if (!layout?.calculation) {
-      return null;
-    }
-
-    const { calculation, view } = layout;
-
-    const shown = [
-      ...lines,
-      prompt,
-      view.title,
-      ...view.facts.flatMap((fact) => [fact.label, fact.text]),
-      ...view.extras.map((slot) => slot.text),
-      ...view.grid.flat().map((slot) => slot.text),
-    ];
-
-    return shown.some((line) =>
-      line
-        .match(/[-+]?\d+(?:[.,]\d+)*/gu)
-        ?.some((text) => parseLocalizedNumber({ locale, text }) === calculation.minor / SCALE),
-    )
-      ? "Keep the calculated amount out of the instructions and table."
-      : null;
-  },
   description:
     "Enter records into a real table from a short fictional slip. Pick visible dates, amounts and labels, optionally calculate one missing amount. For reading an existing table use categorize. Use sheet for dividing a total many ways.",
   expected: (fields, submitted) => {
@@ -208,9 +177,8 @@ export const fillTableTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Tap a gap then a piece. Give 2–3 columns and 1–3 rows keyed by column id. Give all headers unless placing them is the skill. Only spreadsheets have coordinates. Facts appear in source order, one chip per selectable fact, then extra labels below. Leave reference facts without chips. Supply at least two distinct choices per kind and two spare pieces when each placement has a different kind. Make reading order fail. Amounts are hundredths with a unit, dates ISO. Type only one new amount, a sum of distinct same-unit facts with fixed rows. The result must be zero or positive. For a shortfall, label the gap clearly and subtract the smaller amount from the larger. Never print that result. Only allow any row order for interchangeable complete records.",
-    result:
-      "Marks every editable cell against the closest valid arrangement. Explain the rule behind the entries, true for any attempt. Retry keeps correct cells.",
+      "The opening over the source's facts and the empty table. Then one screen per empty cell, in reading order: the app's “What goes here?” and up to three pieces of its kind as answers, or an amount to type.",
+    result: "The piece in its place. Last, the filled table with the explanation.",
   },
   readAnswer: (fields, answer) => {
     const view = visibleTable(fields, "en");

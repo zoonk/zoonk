@@ -1,8 +1,10 @@
+import { playedTurns } from "@zoonk/core/lesson-player/lesson-run";
 import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
 import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
 import { practiceReady } from "../activities/_utils/practice-controls";
 import { partSegments, readPlayWork } from "../activities/play/play-progress";
+import { guideSegments } from "../guide/guide-work";
 import { showAttemptAt } from "./_utils/lesson-attempts";
 import { canGoBack } from "./_utils/lesson-back";
 import { isAtEnd } from "./_utils/lesson-end";
@@ -26,7 +28,7 @@ import { type LessonPlayerAnswer, type PlayableLibraryStep } from "./lesson-play
  * `tryAgain`: a first miss the learner fixes themselves gives the answer back.
  */
 type LessonPrimaryAction = {
-  action: "startPractice" | "check" | "continue" | "reveal" | "tryAgain";
+  action: "check" | "continue" | "reveal" | "tryAgain";
   busy: boolean;
   disabled: boolean;
   label: QuestionAction;
@@ -38,6 +40,7 @@ export type LessonScreen = {
   canGoForward: boolean;
   canKnowThis: boolean;
   hyperdriveStreak: number | null;
+  leaveStory?: () => void;
   notebook?: boolean;
   practicingAgain?: boolean;
   practice: ReturnType<typeof practicePlace>;
@@ -112,10 +115,6 @@ const CONTINUE: LessonPrimaryAction = {
 };
 
 function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): LessonPrimaryAction {
-  if (practicePlace(state, step)?.view === "bridge") {
-    return { action: "startPractice", busy: false, disabled: false, label: "start" };
-  }
-
   const answer = state.answers[step.id];
 
   if (isReadStep(step)) {
@@ -165,11 +164,11 @@ function getPrimaryAction(
 }
 
 function canTurnForward(state: LessonPlayerState, step: PlayableLibraryStep | null): boolean {
-  if (!step || state.run.status === "refused") {
-    return false;
-  }
-
-  return state.phase === "feedback" || (state.phase === "playing" && isReadStep(step));
+  return (
+    step !== null &&
+    state.run.status !== "refused" &&
+    (state.phase === "feedback" || (state.phase === "playing" && isReadStep(step)))
+  );
 }
 
 /** A retry or a quick check starts its screen over, so only a first copy keeps the run's answer. */
@@ -215,7 +214,9 @@ function getDoneSegment(state: LessonPlayerState, index: number): TaskSegment {
   const shown = isFirstCopy ? (state.firstAttempts[stepId]?.result ?? result) : result;
   const verdict = isFirstCopy ? state.firstVerdicts[stepId] : result?.isCorrect;
 
-  if (verdict === undefined || shown?.checked === false) {
+  const answer = state.firstAttempts[stepId]?.answer ?? state.answers[stepId];
+
+  if (verdict === undefined || shown?.checked === false || playedTurns(answer)) {
     return "done";
   }
 
@@ -292,6 +293,10 @@ export function getHeaderSegments(
       return segment;
     }
 
+    if (step.guide) {
+      return guideSegments(step.guide, { draft: exerciseDraft(state, step.id)?.work, segment });
+    }
+
     const exercise = exerciseSegments(state, step, segment);
 
     if (segment === "ahead") {
@@ -328,15 +333,6 @@ function getScreenActions(
     canGoBack: step ? canGoBack(state) : false,
     canGoForward: canTurnForward(state, step),
     primary: step && getPrimaryAction(state, step),
-  };
-}
-
-const MISSED = new Set<TaskSegment>(["almost", "wrong"]);
-
-export function countLessonAnswers(segments: readonly TaskSegment[]) {
-  return {
-    correctCount: segments.filter((segment) => segment === "right").length,
-    incorrectCount: segments.filter((segment) => MISSED.has(segment)).length,
   };
 }
 

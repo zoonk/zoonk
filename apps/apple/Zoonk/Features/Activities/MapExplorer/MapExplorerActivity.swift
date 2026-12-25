@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let mapExplorer = ActivityRenderer(
-    template: RegionFields.template, panel: false,
+    template: RegionFields.template, panel: { $0.target == nil },
     grade: { content, answer in
       (try? content.fields(as: RegionFields.self))?.matches(answer) == true
     },
@@ -25,7 +25,7 @@ extension ActivityRenderer {
       } else {
         MapExplorerDrawing(baseMap: context.baseMap) { map, places in
           MapExplorerCanvas(
-            fields: fields, map: map, places: places,
+            fields: fields, map: map, places: places, showsProgress: context.use == .whole,
             question: {
               switch context.check {
               case .choice(let question, _, _, _): return question
@@ -43,7 +43,7 @@ extension ActivityRenderer {
                 }
               return ([checkReferences] + fields.places.map(\.label)).joined(separator: " ")
             }())
-        }.activityPanel()
+        }
       }
     })
 }
@@ -87,6 +87,7 @@ private struct MapExplorerCanvas: View {
   let fields: MapExplorerFields
   let map: BaseMapGeometry
   let places: [ActivityBaseMap.Place]
+  let showsProgress: Bool
   let question: String
   let references: String
 
@@ -99,16 +100,20 @@ private struct MapExplorerCanvas: View {
     let selected = fields.places.firstIndex { $0.id == selectedId }
 
     VStack(alignment: .leading, spacing: 10) {
-      ViewThatFits(in: .horizontal) {
-        HStack(alignment: .firstTextBaseline) {
-          ActivityCaption(MapWords.name(fields.baseMapId))
-          Spacer()
-          progress
+      if showsProgress {
+        ViewThatFits(in: .horizontal) {
+          HStack(alignment: .firstTextBaseline) {
+            mapName
+            Spacer()
+            progress
+          }
+          VStack(alignment: .leading, spacing: 4) {
+            mapName
+            progress
+          }
         }
-        VStack(alignment: .leading, spacing: 4) {
-          ActivityCaption(MapWords.name(fields.baseMapId))
-          progress
-        }
+      } else {
+        mapName
       }
 
       let layout = ExplorerMapLayout(map: map, points: points)
@@ -144,14 +149,19 @@ private struct MapExplorerCanvas: View {
       if let selected {
         let place = fields.places[selected]
 
-        VStack(alignment: .leading, spacing: 4) {
-          Text(
-            "\(selected + 1). \(place.label)", tableName: "Activities",
-            comment: "[numbered-label] A map place's number, then its name"
-          )
-          .typeStyle(.body.weight(.semibold))
-          LessonRichText(place.reveals)
-            .typeStyle(.body)
+        HStack(alignment: .top, spacing: 12) {
+          Text(selected + 1, format: .number)
+            .typeStyle(mapPinNumberStyle)
+            .foregroundStyle(Color(.systemBackground))
+            .frame(width: 32, height: 32)
+            .background(BaseMapGeometry.Tone.pin, in: .circle)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+          VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: place.label).typeStyle(.body.weight(.semibold))
+            LessonRichText(place.reveals)
+              .typeStyle(.body)
+              .foregroundStyle(.mutedForeground)
+          }
         }
         .accessibilityElement(children: .combine)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -159,6 +169,10 @@ private struct MapExplorerCanvas: View {
         .activityBox(cornerRadius: Radius.xl)
       }
     }
+  }
+
+  private var mapName: some View {
+    MapWords.name(fields.baseMapId).typeStyle(.body.weight(.medium))
   }
 
   private var progress: some View {
@@ -242,13 +256,18 @@ private struct MapExplorerCanvas: View {
             : isVisited ? BaseMapGeometry.Tone.groupA.fill : Color(.systemBackground),
           in: .circle
         )
-        .background(Color(.systemBackground), in: .circle)
         .overlay { Circle().strokeBorder(BaseMapGeometry.Tone.pin, lineWidth: 2) }
-        .shadow(radius: 2, y: 1)
+        // Only the disc casts it: under a see-through pin, the number and the ring would too.
+        .background {
+          Circle().fill(Color(.systemBackground).shadow(.drop(radius: 2, y: 1)))
+        }
+        .background {
+          if isSelected { Circle().fill(BaseMapGeometry.Tone.pin.opacity(0.3)).padding(-4) }
+        }
         .frame(width: 44, height: 44)
         .contentShape(.circle)
     }
-    .buttonStyle(.plain)
+    .buttonStyle(DrawnPartStyle())
     .modifier(PickKey(index: number - 1))
     .accessibilityLabel(
       Text(

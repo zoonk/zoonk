@@ -6,7 +6,6 @@ import {
   WaitOverStatus,
   useHasWayOn,
 } from "@zoonk/learn/_components/help-limit-notice";
-import { CodeListing } from "@zoonk/learn/code/code-listing";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { z } from "zod";
@@ -176,16 +175,13 @@ function ProgramControls({
   );
 }
 
-export function CodeRunnerActivity(props: CodeRunnerProps) {
-  if (props.preview) {
-    const { starterCode, language, fileName } = props.content.fields;
-    return <CodeListing code={starterCode} language={language} label={fileName ?? language} />;
-  }
-
-  return <Exercise {...props} />;
-}
-
-function Exercise({ answer, content, labelId, onAnswerChange, phase }: CodeRunnerProps) {
+export function CodeRunnerActivity({
+  answer,
+  content,
+  labelId,
+  onAnswerChange,
+  phase,
+}: CodeRunnerProps) {
   const { fields } = content;
   const { language } = fields;
   const isChecked = phase === "checked";

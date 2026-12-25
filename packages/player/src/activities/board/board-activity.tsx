@@ -2,6 +2,7 @@
 import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted, useFormatter } from "next-intl";
 import { useRef } from "react";
@@ -166,15 +167,7 @@ function Result({ fields, runs }: { fields: Simulation; runs: Reading["runs"] })
   );
 }
 
-function RunColumns({
-  fields,
-  reading,
-  preview,
-}: {
-  fields: Simulation;
-  reading: Reading;
-  preview: boolean;
-}) {
+function RunColumns({ fields, reading }: { fields: Simulation; reading: Reading }) {
   const t = useExtracted();
   const format = useFormatter();
   const { columns } = fields;
@@ -192,14 +185,12 @@ function RunColumns({
 
   return (
     <div aria-live="polite" aria-atomic="true" className="flex flex-col gap-3">
-      {!preview && (
-        <p className="text-muted-foreground text-sm">
-          {t("Day {day} of {days}", {
-            day: format.number(reading.day),
-            days: format.number(fields.days),
-          })}
-        </p>
-      )}
+      <p className="text-muted-foreground text-sm">
+        {t("Day {day} of {days}", {
+          day: format.number(reading.day),
+          days: format.number(fields.days),
+        })}
+      </p>
       <Columns
         groups={groups}
         height={`calc(${cards.length} * 3rem - 0.5rem)`}
@@ -207,6 +198,29 @@ function RunColumns({
       />
     </div>
   );
+}
+
+/** The screen's one main action, unless the board is only there to play with. */
+function AdvanceDay({
+  isDone,
+  isFree,
+  onPress,
+}: {
+  isDone: boolean;
+  isFree: boolean;
+  onPress: () => void;
+}) {
+  const t = useExtracted();
+
+  if (isFree) {
+    return (
+      <Button className="self-start" disabled={isDone} onClick={onPress} variant="outline">
+        {t("Advance one day")}
+      </Button>
+    );
+  }
+
+  return !isDone && <ActivityBarAction onPress={onPress}>{t("Advance one day")}</ActivityBarAction>;
 }
 
 export function BoardActivity(props: Props) {
@@ -263,7 +277,7 @@ export function BoardActivity(props: Props) {
         <Result fields={fields} runs={runs} />
       ) : (
         <>
-          <RunColumns fields={fields} reading={readings} preview={preview} />
+          <RunColumns fields={fields} reading={readings} />
           {!preview && (
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="wrap-anywhere">{label}</span>
@@ -276,8 +290,8 @@ export function BoardActivity(props: Props) {
               </ActivityStepper>
             </div>
           )}
-          {!preview && !complete && active && (
-            <ActivityBarAction onPress={advance}>{t("Advance one day")}</ActivityBarAction>
+          {!preview && active && (
+            <AdvanceDay isDone={complete} isFree={phase === "explore"} onPress={advance} />
           )}
         </>
       )}

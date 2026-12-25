@@ -25,6 +25,7 @@ import { readSkillMistakeSignals } from "../learner/read-skill-mistake-signals";
 import { gradeSpokenAnswer } from "../library/language/grade-spoken-answer";
 import { matchSpokenAnswer } from "../library/language/spoken-answer-match";
 import { moveOnFromHeldTakes } from "../spoken-takes/_test-utils/move-on";
+import { toSnapshotInput } from "./_utils/answer-notebook";
 import { answerMistakePractice } from "./answer-mistake-practice";
 import { finishMistakePractice } from "./finish-mistake-practice";
 import { getMistakePractice } from "./get-mistake-practice";
@@ -72,12 +73,12 @@ async function setup() {
   await db
     .update(tables.mistakes)
     .set({
-      snapshot: {
+      snapshot: toSnapshotInput({
         answer: "How much rent?",
         correctAnswer: TARGET_TEXT,
         question: `Ask about the rent.\n\n${TARGET_TEXT}`,
         replay,
-      },
+      }),
     })
     .where(eq(tables.mistakes.id, mistake.id));
 

@@ -4,7 +4,6 @@ import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect } from "react";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
-import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { addPick, currentStepIndex, firstPicks, picksFromFirst } from "./step-solver-progress";
@@ -20,15 +19,13 @@ function statusOf(index: number, current: number): StepStatus {
   return index === current ? "current" : "later";
 }
 
-export function StepSolverActivity(props: StepSolverProps) {
-  if (props.preview) {
-    return <RichTextBlocks text={props.content.fields.problem} />;
-  }
-
-  return <Exercise {...props} />;
-}
-
-function Exercise({ answer, content, labelId, onAnswerChange, phase }: StepSolverProps) {
+export function StepSolverActivity({
+  answer,
+  content,
+  labelId,
+  onAnswerChange,
+  phase,
+}: StepSolverProps) {
   const t = useExtracted();
   const { check, fields } = content;
 
@@ -54,8 +51,6 @@ function Exercise({ answer, content, labelId, onAnswerChange, phase }: StepSolve
       onAnswerChange({ ...answer, operations: picks });
     }
   }, [answer, onAnswerChange, phase, picks]);
-
-  usePracticeProgress(current, Boolean(picks[fields.steps[current]?.id ?? ""]?.length));
 
   function handlePick(stepId: string, choiceId: string) {
     const next = addPick(picks, stepId, choiceId);

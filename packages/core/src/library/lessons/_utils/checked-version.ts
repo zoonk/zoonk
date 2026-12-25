@@ -232,7 +232,8 @@ export async function fixVersionDraft({
     model: gate.writerModel,
     problems: [...first.blocking, ...droppedVisuals].map((problem) => ({
       ...problem,
-      source: problem.source === "code" ? "check" : "review",
+      // The reader of one screen can be wrong, as a reviewer can: the fixer judges it first.
+      source: problem.source === "code" && problem.code !== "practiceScreen" ? "check" : "review",
     })),
     serviceTier: gate.serviceTier,
   });

@@ -57,8 +57,4 @@ public struct RegionFields: PracticeTool {
   public func matches(_ answer: ActivityAnswer) -> Bool {
     complete(answer) && (answer.ids ?? []).allSatisfy(target.ids.contains)
   }
-
-  public func distance(_ answer: ActivityAnswer?) -> Double {
-    Double(target.count - (answer?.ids?.count ?? 0))
-  }
 }

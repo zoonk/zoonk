@@ -20,6 +20,7 @@ import {
   type ScreenProvenance,
 } from "../../lessons/_utils/save-lesson-content";
 import { getPictureKey } from "../../media/_utils/step-image-request";
+import { type LessonCheckProblem } from "../lesson-code-checks";
 
 export const BACKGROUND_TIER = chooseServiceTier({ wait: "later" });
 
@@ -35,6 +36,7 @@ export type PublishedDraftState = {
   inputs: LessonWritingInputs;
   live: boolean;
   gate: LessonGate;
+  practiceRead?: LessonCheckProblem[];
   version: WrittenVersion;
   replaces: number;
   repairBase: string;

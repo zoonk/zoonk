@@ -50,8 +50,9 @@ export const numberLineTemplate = defineActivityTemplate({
   id: "numberLine",
   needsData: false,
   presentation: {
-    exercise: "Dot at start. Learner makes jumps within the range.",
-    result: "Authored moves and landing.",
+    exercise:
+      "The opening over the line with the dot at its start. Then one screen per move: its `label`, the sum the app writes (“−3 + 5 = ?”) and the dot to drag there.",
+    result: "The jump drawn. Last, every jump with the explanation.",
   },
   value: (fields) => numberLinePositions(fields).at(-1) ?? null,
   verify: (fields) =>
@@ -99,8 +100,9 @@ export const areaModelTemplate = defineActivityTemplate({
   id: "areaModel",
   needsData: false,
   presentation: {
-    exercise: "Dimensions and partitioned rectangle or bar.",
-    result: "Computed area or share.",
+    exercise:
+      "The opening over the whole drawing. An area then asks for each of its last pieces, at most four: its two sides, with the size to type. Then the check's question. A bar goes straight to the question.",
+    result: "The size in its place. Last, the whole tool to try.",
   },
   value: (fields) =>
     fields.model === "area" ? fields.width.total * fields.height.total : fields.bar.total,
@@ -180,8 +182,8 @@ export const stepSolverTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Problem then each prompt and its choices. Math is revealed as the learner steps through.",
-    result: "Correct moves and reasoning.",
+      "The opening. Then one screen per step: the problem, the math so far, the step's prompt and its choices as answers.",
+    result: "The choice's reason, and the step's math. Last, all the math with the explanation.",
   },
   value: (fields, target) => {
     const step = target.output

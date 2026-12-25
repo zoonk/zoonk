@@ -1,4 +1,6 @@
 import { type StepKind } from "@zoonk/db";
+import { type ActivityAnswer } from "../library/activities/activity-answer-schema";
+import { type LessonStepAnswer } from "./contract";
 import { type PlayableLibraryStep } from "./playable-lesson";
 
 const READ_ONLY_KINDS = new Set<StepKind>([
@@ -19,11 +21,27 @@ export function isRetryStep(step: { kind: StepKind }): boolean {
   return step.kind === "activity" || step.kind === "check";
 }
 
-export type RunAttempt = { isCorrect: boolean; stepId: string | null };
+/**
+ * What the learner did on a practice played through its guide, or null for any other answer. Every
+ * miss was put right on the spot, so its first answer closes it and the lesson's end doesn't ask it
+ * again.
+ */
+export function playedTurns(
+  answer: LessonStepAnswer | { kind: "hook" } | null | undefined,
+): Extract<ActivityAnswer, { kind: "turns" }> | null {
+  return answer?.kind === "activity" && answer.answer.kind === "turns" ? answer.answer : null;
+}
+
+/** The app did part of the practice for the learner, whatever the app that sent it says of its help. */
+export function wasShownATurn(answer: LessonStepAnswer | { dontKnow: true }): boolean {
+  return "kind" in answer && (playedTurns(answer)?.turns.some(({ shown }) => shown) ?? false);
+}
+
+export type RunAttempt = { inTurns?: boolean; isCorrect: boolean; stepId: string | null };
 
 type RunStep = Pick<PlayableLibraryStep, "id" | "kind">;
 
-type StepAttempt = { isCorrect: boolean; stepId: string };
+type StepAttempt = RunAttempt & { stepId: string };
 
 export type LessonRunTally = {
   correctCount: number;
@@ -31,6 +49,11 @@ export type LessonRunTally = {
   /** Every answerable screen was answered, or "I know this" passed every check. */
   isComplete: boolean;
   mistakesFixed: number;
+  /**
+   * The count the lesson's end shows. A practice played in turns ended with every screen right, so
+   * counting its misses would send the learner looking for a mistake they already fixed.
+   */
+  shown: { correct: number; total: number };
 };
 
 function isStepAttempt(attempt: RunAttempt): attempt is StepAttempt {
@@ -75,6 +98,7 @@ export function tallyLessonRun({
     .filter((attempt) => answerableIds.has(attempt.stepId));
 
   const firstVerdicts = new Map<string, boolean>();
+  const inTurns = new Set(counted.filter((attempt) => attempt.inTurns).map(({ stepId }) => stepId));
   const fixed = new Set<string>();
 
   for (const { isCorrect, stepId } of counted) {
@@ -87,6 +111,10 @@ export function tallyLessonRun({
 
   const verdicts = [...firstVerdicts.values()];
 
+  const shown = [...firstVerdicts].flatMap(([stepId, isCorrect]) =>
+    inTurns.has(stepId) ? [] : [isCorrect],
+  );
+
   return {
     correctCount: verdicts.filter(Boolean).length,
     incorrectCount: verdicts.filter((isCorrect) => !isCorrect).length,
@@ -96,5 +124,6 @@ export function tallyLessonRun({
           optionalStepIds.has(stepId) || completedStepIds.has(stepId) || firstVerdicts.has(stepId),
       ) || passedEveryCheck({ attempts: counted, steps: required }),
     mistakesFixed: fixed.size,
+    shown: { correct: shown.filter(Boolean).length, total: shown.length },
   };
 }

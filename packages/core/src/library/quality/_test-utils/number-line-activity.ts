@@ -16,15 +16,7 @@ export const numberLineActivity = {
     step: 1,
     unit: "°C",
   },
-  practice: {
-    bridge: {
-      text: "The morning starts below zero. Track the rise to see where the temperature ends up.",
-      title: "Try a change in temperature",
-    },
-    hints: [
-      { text: "Drag the dot to the right." },
-      { text: "Count the degrees up to zero first." },
-    ],
-  },
+  opening:
+    "The morning starts at −3 °C and warms up. Track the rise to see where the temperature ends up.",
   prompt: "Show the rise of 8 degrees.",
 };

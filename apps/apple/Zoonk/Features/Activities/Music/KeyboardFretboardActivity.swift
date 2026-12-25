@@ -19,7 +19,8 @@ extension ActivityRenderer {
       return AnyView(
         GuitarMirror(
           pitches: fields.expected,
-          spell: KeyboardFretboard.spelling([fields.target, fields.start]), isChecked: true,
+          spell: KeyboardFretboard.spelling([fields.target, fields.start]),
+          markOf: { _ in .correct },
           caption: Text(
             "One way to play the answer", tableName: "ActivitiesMusic")))
     },
@@ -56,7 +57,7 @@ private struct KeyboardFretboardCanvas: View {
       }
     }
     .onChange(of: audio.isUnavailable) { _, isUnavailable in
-      if !context.preview, isUnavailable, fields.isByEar, context.phase == .answering, !cantListen {
+      if isUnavailable, fields.isByEar, context.phase == .answering, !cantListen {
         announcePolitely(SoundAsText.spoken(fields.target.spelling))
       }
     }
@@ -64,7 +65,7 @@ private struct KeyboardFretboardCanvas: View {
   }
 
   private var answerOption: LessonAnswerOption.Kind? {
-    guard !context.preview, fields.isByEar, context.phase == .answering,
+    guard fields.isByEar, context.phase == .answering,
       cantListen || !audio.isUnavailable
     else {
       return nil
@@ -74,7 +75,7 @@ private struct KeyboardFretboardCanvas: View {
 
   /// A sound to name by ear from choices needs no instrument, as on main: only the sound.
   private var isPickedByEar: Bool {
-    guard !context.preview, fields.isByEar, context.phase != .explore else {
+    guard fields.isByEar, context.phase != .explore else {
       return false
     }
 
@@ -155,8 +156,7 @@ private struct KeyboardFretboardState {
   }
 
   var initialPitches: [Int] {
-    if context.preview { return fields.start?.pitches ?? [] }
-    return KeyboardFretboard.initialPitches(
+    KeyboardFretboard.initialPitches(
       answer: context.answer, fields: fields, isInteraction: isInteraction, phase: context.phase)
   }
 }
@@ -191,9 +191,12 @@ private struct PianoBoard: View {
       state.showsAnswer
       ? KeyboardFretboard.checkedMarks(
         expected: shown, pressed: state.isInteraction ? pressed : shown)
-      : KeyboardFretboard.answeringMarks(pressed: pressed, start: fields.start?.pitches ?? [])
+      : KeyboardFretboard.answeringMarks(
+        pressed: pressed, start: fields.start?.pitches ?? [],
+        wrong: context.wrongPart.flatMap(Int.init))
+    let isTurn = context.use == .turn
 
-    if !context.preview {
+    if !isTurn {
       KeyboardFretboardHeader(
         fields: fields, phase: context.phase, isInteraction: state.isInteraction,
         answering: NoteReadout(
@@ -232,7 +235,7 @@ private struct PianoBoard: View {
       onPress: context.phase.isChecked ? nil : { press($0) })
 
     // Checked, the sound's words keep their room, so the name landing in the header moves nothing.
-    if !context.preview, fields.isByEar, context.phase != .explore,
+    if fields.isByEar, context.phase != .explore,
       cantListen || audio.isUnavailable
     {
       SoundAsText(notes: fields.target.spelling)
@@ -243,10 +246,10 @@ private struct PianoBoard: View {
     if fields.showsGuitar {
       GuitarMirror(
         pitches: fields.isMelody ? Array(shown.suffix(1)) : shown, spell: spell,
-        isChecked: state.showsAnswer)
+        markOf: { marks[KeyboardFretboard.keyboardFrom + $0] ?? .new })
     }
 
-    if !context.preview, !fields.isByEar, let start = fields.start,
+    if !isTurn, !fields.isByEar, let start = fields.start,
       KeyboardFretboard.changesOneHalfStep(start: start.pitches, target: fields.target.pitches)
     {
       Text(
@@ -278,6 +281,8 @@ private struct PianoBoard: View {
     let pitch = midi % MusicNotes.octave
     let next = fields.isMelody ? pressed + [pitch] : KeyboardFretboard.toggle(pressed, pitch)
     update(next)
+    // A turn sounds every key that's down.
+    guard context.use != .turn else { return }
     if fields.isMelody { audio.stop() }
 
     if next.contains(pitch) {
@@ -350,36 +355,34 @@ private struct GuitarOnlyBoard: View {
       fields.isMelody
       ? melody.map { $0 % MusicNotes.octave } : KeyboardFretboard.pitches(of: voicing)
 
-    if !context.preview {
-      KeyboardFretboardHeader(
-        fields: fields, phase: context.phase, isInteraction: state.isInteraction,
-        answering: NoteReadout(
-          heading: state.heading(shown: played, isAnswering: true), notes: played.map(spell)),
-        revealed: NoteReadout(
-          heading: state.heading(shown: played, isAnswering: false), notes: played.map(spell)),
-        onPlayTarget: cantListen ? nil : { playTarget() },
-        onUndo: {
-          let next = Array(melody.dropLast())
-          voicing = Self.lastFret(next)
-          firstFret = KeyboardFretboard.fretWindowStart(voicing)
-          update(next)
-        },
-        onHear: {
-          if fields.isMelody {
-            if context.phase == .explore && played == fields.expected {
-              playTarget()
-            } else {
-              audio.stop()
-              audio.play(KeyboardFretboard.melody(melody), on: .guitar)
-            }
+    KeyboardFretboardHeader(
+      fields: fields, phase: context.phase, isInteraction: state.isInteraction,
+      answering: NoteReadout(
+        heading: state.heading(shown: played, isAnswering: true), notes: played.map(spell)),
+      revealed: NoteReadout(
+        heading: state.heading(shown: played, isAnswering: false), notes: played.map(spell)),
+      onPlayTarget: cantListen ? nil : { playTarget() },
+      onUndo: {
+        let next = Array(melody.dropLast())
+        voicing = Self.lastFret(next)
+        firstFret = KeyboardFretboard.fretWindowStart(voicing)
+        update(next)
+      },
+      onHear: {
+        if fields.isMelody {
+          if context.phase == .explore && played == fields.expected {
+            playTarget()
           } else {
-            audio.play(
-              MusicSound.together(
-                KeyboardFretboard.midis(of: voicing), gap: KeyboardFretboard.strumGap),
-              on: .guitar)
+            audio.stop()
+            audio.play(KeyboardFretboard.melody(melody), on: .guitar)
           }
-        })
-    }
+        } else {
+          audio.play(
+            MusicSound.together(
+              KeyboardFretboard.midis(of: voicing), gap: KeyboardFretboard.strumGap),
+            on: .guitar)
+        }
+      })
 
     GuitarFretboard(
       firstFret: firstFret, voicing: voicing, markOf: { markOf(string: $0, state: state) },
@@ -394,7 +397,7 @@ private struct GuitarOnlyBoard: View {
       ))
 
     // Checked, the sound's words keep their room, so the name landing in the header moves nothing.
-    if !context.preview, fields.isByEar, context.phase != .explore,
+    if fields.isByEar, context.phase != .explore,
       cantListen || audio.isUnavailable
     {
       SoundAsText(notes: fields.target.spelling)
@@ -561,7 +564,7 @@ private struct KeyboardFretboardHeader: View {
       title(readout.heading)
         .typeStyle(.stepHeading)
 
-      Text(noteLine(readout.notes))
+      NoteName(noteLine(readout.notes))
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
         .accessibilityLabel(Text(spoken(readout.notes)))
@@ -645,8 +648,18 @@ private struct KeyboardFretboardHeader: View {
       localized: "No notes yet", table: "ActivitiesMusic")
   }
 
-  private func title(_ heading: NoteTarget?) -> Text {
-    heading.map { Text($0.name) } ?? Text("Your notes", tableName: "ActivitiesMusic")
+  @ViewBuilder
+  private func title(_ heading: NoteTarget?) -> some View {
+    switch heading {
+    case .chord(let root, let quality):
+      NoteName(name: MusicLabels.chord(root: root, quality: quality))
+    case .notes(let notes):
+      Text(
+        "\(notes.count) notes", tableName: "ActivitiesMusic",
+        comment: "How many notes the target has, like “2 notes”")
+    case nil:
+      Text("Your notes", tableName: "ActivitiesMusic")
+    }
   }
 }
 
@@ -664,9 +677,10 @@ private struct SoundAsText: View {
   let notes: [String]
 
   var body: some View {
-    Text(
-      "The sound plays: \(notes.map(MusicLabels.display).joined(separator: ", "))",
-      tableName: "ActivitiesMusic"
+    NoteName(
+      name: String(
+        localized: "The sound plays: \(notes.map(MusicLabels.display).joined(separator: ", "))",
+        table: "ActivitiesMusic")
     )
     .typeStyle(.body)
     .accessibilityLabel(Self.spoken(notes))
@@ -676,7 +690,8 @@ private struct SoundAsText: View {
 private struct GuitarMirror: View {
   let pitches: [Int]
   let spell: (Int) -> String
-  let isChecked: Bool
+  /// Each note keeps the mark it has on the keys.
+  let markOf: (Int) -> NoteMarkKind
   var caption: Text?
 
   var body: some View {
@@ -693,7 +708,11 @@ private struct GuitarMirror: View {
         if let voicing {
           GuitarFretboard(
             firstFret: KeyboardFretboard.fretWindowStart(voicing), voicing: voicing,
-            markOf: { _ in isChecked ? .correct : .new }, spell: spell)
+            markOf: { string in
+              voicing[string].map {
+                markOf(Guitar.noteMidi(string: string, fret: $0) % MusicNotes.octave)
+              } ?? .new
+            }, spell: spell)
         } else {
           Text(
             "These notes don’t fit in one hand shape on the guitar.", tableName: "ActivitiesMusic"

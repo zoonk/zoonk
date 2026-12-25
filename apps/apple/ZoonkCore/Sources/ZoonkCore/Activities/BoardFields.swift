@@ -39,12 +39,6 @@ public enum BoardFields: PracticeTool {
     }
   }
   public var explores: Bool { if case .run = self { true } else { false } }
-  public func distance(_ answer: ActivityAnswer?) -> Double {
-    switch self {
-    case .place(let board): Double(board.cards.count - board.placed(answer))
-    case .run(let board): board.distance(answer)
-    }
-  }
   public func complete(_ answer: ActivityAnswer) -> Bool {
     switch self {
     case .place(let board): board.placed(answer) == board.cards.count
@@ -119,11 +113,6 @@ public struct BoardRun: Decodable, Sendable {
   }
 
   public func complete(_ answer: ActivityAnswer) -> Bool { read(answer)?.day == days }
-
-  public func distance(_ answer: ActivityAnswer?) -> Double {
-    let run = read(answer)
-    return Double(days * (run?.previous == nil ? 2 : 1) - (run?.day ?? 0))
-  }
 
   public func advance(_ answer: ActivityAnswer?) -> ActivityAnswer? {
     guard let run = read(answer), run.day < days else { return nil }

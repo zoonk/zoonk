@@ -21,6 +21,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { answerPronunciationReview } from "../../language/pronunciation/answer-pronunciation-review";
 import { gradeSpokenAnswer } from "../../library/language/grade-spoken-answer";
 import { matchSpokenAnswer } from "../../library/language/spoken-answer-match";
+import { toSnapshotInput } from "../../mistakes/_utils/answer-notebook";
 import { loadMistakeReplay } from "../../mistakes/mistake-replay";
 
 export const SENTENCE = "How much is the rent?";
@@ -146,7 +147,7 @@ export async function spokenMistake(userId: string) {
 
   await db
     .update(tables.mistakes)
-    .set({ snapshot: { ...snapshot, replay } })
+    .set({ snapshot: toSnapshotInput({ ...snapshot, replay }) })
     .where(eq(tables.mistakes.id, mistake.id));
 
   return { mistake, skill, step };

@@ -109,11 +109,6 @@ msgctxt "0hVy1i"
 msgid "Loading more courses"
 msgstr "さらにコースを読み込んでいます"
 
-#. A rhythm's tempo in beats per minute
-msgctxt "0lDYRB"
-msgid "{arg1} bpm"
-msgstr "{arg1}拍/分"
-
 msgctxt "0m9ObL"
 msgid "Stated: {arg1}"
 msgstr "含まれている点：{arg1}"
@@ -344,10 +339,6 @@ msgstr "{arg1}番：{arg2}"
 msgctxt "4zdIq7"
 msgid "Step {arg1}, where you had it: {arg2}"
 msgstr "ステップ{arg1}（配置どおり）：{arg2}"
-
-msgctxt "55T1tE"
-msgid "Speakers and headphones can play a little late. Tap along with {arg1} clicks so your taps are timed right."
-msgstr "スピーカーやヘッドホンでは、音が少し遅れて聞こえることがあります。タップのタイミングを調整するため、{arg1}回のクリック音に合わせてタップしてください。"
 
 #. VoiceOver after the check: a spot the learner named right
 msgctxt "5BIGjW"
@@ -2163,7 +2154,6 @@ msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "公式要項に含まれていない"
 
-#. [numbered-label] A map place's number, then its name
 #. [numbered-label] VoiceOver: a numbered place on a map
 #. [numbered-label] VoiceOver: a step's place in the learner's order, then the step
 #. [numbered-label] A numbered place on the map, like "1. Broad Street pump".
@@ -3134,6 +3124,11 @@ msgctxt "tQRtf8"
 msgid "Current"
 msgstr "現在の帯"
 
+#. A rhythm's tempo in beats per minute
+msgctxt "te9lru"
+msgid "{arg1} beats a minute"
+msgstr "{arg1}拍/分"
+
 #. Under "Not made yet", while chapter maps are being made. %1$s is how many.
 msgctxt "tiUXwY"
 msgid "{count, plural, one {{arg1} on the way. You can leave while it’s made.} other {{arg1} on the way. You can leave while they’re made.}}"
@@ -3492,10 +3487,6 @@ msgstr "{count, plural, other {#科目}}"
 msgctxt "y12lGQ"
 msgid "End the call?"
 msgstr "会話を終了しますか？"
-
-msgctxt "y4s2GS"
-msgid "{count, plural, one {Speakers and headphones can play a little late. Tap along with # click so your taps are timed right.} other {Speakers and headphones can play a little late. Tap along with # clicks so your taps are timed right.}}"
-msgstr "{count, plural, other {スピーカーやヘッドホンでは、音が少し遅れることがあります。#回のクリック音に合わせてタップして、タイミングを調整してください。}}"
 
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"

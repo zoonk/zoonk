@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let shortWriting = ActivityRenderer(
     template: ShortWritingFields.template, answersOnCanvas: true,
-    panel: false,
+    panel: { _ in false },
     resultTitle: { _, _ in
       String(
         localized: "Result", table: "Activities",
@@ -41,12 +41,10 @@ private struct ShortWritingCanvas: View {
         Text(verbatim: fields.situation)
         VStack(alignment: .leading, spacing: 16) {
           ForEach(fields.parts) { part in
-            if !context.preview || part.original != nil {
-              VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: part.label).typeStyle(.note).foregroundStyle(.mutedForeground)
-                if let original = part.original { Text(verbatim: original) }
-                if !context.preview { editor(part) }
-              }
+            VStack(alignment: .leading, spacing: 8) {
+              Text(verbatim: part.label).typeStyle(.note).foregroundStyle(.mutedForeground)
+              if let original = part.original { Text(verbatim: original) }
+              editor(part)
             }
           }
         }
@@ -62,7 +60,7 @@ private struct ShortWritingCanvas: View {
           .typeStyle(.note).foregroundStyle(.mutedForeground)
         }
       }
-    }.typeStyle(.body)
+    }.typeStyle(.reading)
       // The field in use, not the canvas's end, shows over the keyboard, the bar and its note.
       .onReceive(Self.keyboardShown) { _ in
         if let focused { scrollIntoView(Self.fieldId(focused), reduceMotion: reduceMotion) }

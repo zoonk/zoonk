@@ -38,6 +38,32 @@ function oneFilled(capture: Capture) {
   return evaluateCapture(capture).filter((finding) => finding.rule === "one-filled");
 }
 
+function filledActions(...actions: { isAnswer?: boolean; text: string }[]) {
+  return fixtureCapture(
+    actions.map((action, index) =>
+      element({
+        ...action,
+        group: null,
+        id: `a${index}`,
+        part: "action",
+        piece: "action",
+        surface: "page",
+        variant: "filled",
+      }),
+    ),
+  );
+}
+
+describe("a practice's answers are one action together (craft, D4)", () => {
+  const fits = { isAnswer: true, text: "Fits" };
+  const doesNot = { isAnswer: true, text: "Doesn't fit" };
+
+  it("counts the answers to one question once, and still fails another filled button beside them", () => {
+    assert.deepEqual(oneFilled(filledActions(fits, doesNot)), []);
+    assert.equal(oneFilled(filledActions(fits, doesNot, { text: "Continue" })).length, 1);
+  });
+});
+
 describe("a marketing page repeats its one action in the same words (design skill, Marketing pages)", () => {
   it("counts the same words once on a marketing page, wherever each one goes and whatever keycap it shows", () => {
     assert.deepEqual(oneFilled(buildMyPlanTwice(true)), []);

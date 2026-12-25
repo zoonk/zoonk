@@ -25,6 +25,7 @@ import {
   type LessonStepCheckInput,
   type LessonStepCheckResult,
 } from "./contract";
+import { playedTurns } from "./lesson-run";
 import { type PlayableLibraryStep } from "./playable-lesson";
 
 export type LessonStepCheckOutcome =
@@ -243,9 +244,9 @@ function unrecordedPrivateCheck(
   step: PlayableLibraryStep,
   recorded: boolean,
   replayed: boolean,
-  retryRound?: number,
+  { answer, retryRound }: LessonStepCheckInput,
 ) {
-  return needsPrivateCheck(step) && !recorded && !replayed && retryRound === undefined;
+  return needsPrivateCheck(step, answer) && !recorded && !replayed && retryRound === undefined;
 }
 
 function invalidReplay(completed: PracticeAnswer, { input, row }: Submission, reopened: boolean) {
@@ -316,7 +317,7 @@ async function loadSubmission(submission: Submission) {
 
   const isRecorded = await shouldRecord(submission, attemptId, saved, reopened);
 
-  if (unrecordedPrivateCheck(step, isRecorded, replayed, input.retryRound)) {
+  if (unrecordedPrivateCheck(step, isRecorded, replayed, input)) {
     return { status: "invalid" as const };
   }
 
@@ -342,6 +343,7 @@ async function shouldRecord(
     !saved &&
     (await findClosingAnswer({
       attemptId,
+      isAnsweredOnce: playedTurns(input.answer) !== null,
       lessonId: row.lessonId,
       organizationId,
       stepId: row.id,

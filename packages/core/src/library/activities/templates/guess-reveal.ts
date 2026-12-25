@@ -90,8 +90,9 @@ export const guessRevealTemplate = defineActivityTemplate({
   minTolerance: { kind: "relative", value: 0.1 },
   needsData: (fields) => fields.truth.kind === "cited",
   presentation: {
-    exercise: "Scale, bounds and unit for an estimate.",
-    result: "Truth, workings, comparison and takeaway.",
+    exercise:
+      "The opening. Then the check's question with three amounts as answers: the real one and two the app works out from it, far below and far above.",
+    result: "The comparison, then the workings with the takeaway.",
   },
   value: (fields) => trueValue(fields),
   verify: (fields) => {

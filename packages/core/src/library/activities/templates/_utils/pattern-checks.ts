@@ -1,4 +1,4 @@
-import { runRegexExamples } from "#regex-examples";
+import { acceptedSamples } from "#regex-examples";
 import { type ActivityFormulaExample } from "../../activity-expected-answer";
 import { type ActivityTolerance } from "../../activity-schemas";
 import { evaluateFormula } from "../../expression/evaluate-expression";
@@ -99,13 +99,25 @@ export function compileSafeRegex(pattern: string): RegExp | null {
   }
 }
 
+/** Whether a pattern accepts each sample, or null for one that's invalid or too slow to run. */
+export function patternAccepts(pattern: string, samples: readonly string[]): boolean[] | null {
+  const regex = compileSafeRegex(pattern);
+  return regex && acceptedSamples(regex, samples);
+}
+
 export function regexPassesExamples(
   pattern: string,
-  examples: { shouldMatch: readonly string[]; shouldNotMatch: readonly string[] },
+  {
+    shouldMatch,
+    shouldNotMatch,
+  }: { shouldMatch: readonly string[]; shouldNotMatch: readonly string[] },
 ): boolean {
-  const regex = compileSafeRegex(pattern);
+  const accepted = patternAccepts(pattern, [...shouldMatch, ...shouldNotMatch]);
+  return accepted?.every((isIn, index) => isIn === index < shouldMatch.length) ?? false;
+}
 
-  return regex !== null && runRegexExamples(regex, examples);
+function allowedDistance(expected: number, tolerance: ActivityTolerance): number {
+  return tolerance.kind === "absolute" ? tolerance.value : tolerance.value * Math.abs(expected);
 }
 
 export function withinTolerance({
@@ -117,13 +129,17 @@ export function withinTolerance({
   tolerance: ActivityTolerance;
   value: number;
 }): boolean {
-  const allowed =
-    tolerance.kind === "absolute" ? tolerance.value : tolerance.value * Math.abs(expected);
-
+  const allowed = allowedDistance(expected, tolerance);
   const distance = Math.abs(value - expected);
   const slack = RELATIVE_TOLERANCE_SLACK * Math.max(Math.abs(expected), Math.abs(value), allowed);
 
   return distance <= allowed + slack || isClose(value, expected);
+}
+
+/** How far from the answer still counts, as one number every app can compare with. */
+export function toleranceDistance(expected: number, tolerance: ActivityTolerance): number {
+  const allowed = allowedDistance(expected, tolerance);
+  return allowed + RELATIVE_TOLERANCE_SLACK * Math.max(Math.abs(expected), allowed);
 }
 
 function stripFormulaSign(formula: string): string {
@@ -142,6 +158,19 @@ function writtenWith(names: readonly string[]): WrittenMath {
 }
 
 export type FormulaExampleResult = { expected: number; passes: boolean; value: number | null };
+
+type StoredFormulaExample = { inputs: readonly { name: string; value: number }[]; output: number };
+
+export function formulaExamples({
+  examples,
+}: {
+  examples: readonly StoredFormulaExample[];
+}): ActivityFormulaExample[] {
+  return examples.map(({ inputs, output }) => ({
+    inputs: Object.fromEntries(inputs.map(({ name, value }) => [name, value])),
+    output,
+  }));
+}
 
 /**
  * What a formula gives for each example. An algebra formula reads as a person writes math

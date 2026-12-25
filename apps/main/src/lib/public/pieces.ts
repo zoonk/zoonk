@@ -21,12 +21,15 @@ export type ScreenPieceSpec = {
 
 const CERTIFICATE = "[data-slot=certificate-drawing]";
 const LESSON_STAGE = "[data-slot=lesson-stage]";
+/** A screen of a lesson's practice: what's asked and its drawing, without the bar. */
+const PRACTICE_TURN = "[data-slot=interactive-step-layout]";
 /** A result (a lesson finished, a fight won): its picture, title and numbers, without the bar. */
 const RESULT = "[data-slot=stage-object] > *, [data-slot=stage-title], [data-slot=stage-readouts]";
 /** A result or a list whose button sits at the screen's foot ends with its last line above it. */
 const ABOVE_BUTTON = 640;
 
 const stage = (screen: string) => ({ screen, through: LESSON_STAGE });
+const turn = (screen: string) => ({ screen, through: PRACTICE_TURN });
 const plan = (screen: string) => ({ screen });
 
 /**
@@ -49,15 +52,15 @@ export const SCREEN_PIECES = {
   lessonGuitar: { height: 640, moving: true, screen: "lesson-guitar" },
   lessonGuitarHold: stage("lesson-guitar-hold"),
   lessonLight: stage("lesson-light"),
-  lessonMap: stage("lesson-map"),
+  lessonMap: turn("lesson-map"),
   lessonMistake: stage("mistake"),
   lessonReview: stage("review-question"),
   lessonRods: stage("lesson-rods"),
   lessonSketch: stage("lesson-sketch"),
-  lessonSpeech: { screen: "lesson-speech", through: "[data-slot=interactive-step-layout]" },
+  lessonSpeech: turn("lesson-speech"),
   lessonSql: stage("lesson-sql"),
   lessonStory: stage("lesson-story"),
-  lessonTry: stage("lesson-try"),
+  lessonTry: turn("lesson-try"),
   lessonWorked: stage("lesson-worked"),
   level: { cut: ABOVE_BUTTON, screen: "level-result" },
   mapLibrary: { cut: ABOVE_BUTTON, screen: "mind-maps-page" },

@@ -545,6 +545,7 @@ describe(checkWrittenLesson, () => {
     expect(inActivity({ check: { ...content.check, explanation: flawed } })).toStrictEqual(flaws);
 
     expect(inActivity({ check: { ...content.check, explanation: long } })).toStrictEqual([
+      [5, "invalidContent"],
       [5, "longSentence"],
     ]);
 

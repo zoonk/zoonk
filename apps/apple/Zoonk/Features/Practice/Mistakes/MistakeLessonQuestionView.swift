@@ -32,6 +32,7 @@ struct MistakeLessonQuestionView: View {
   @State private var speechChecking = false
   /// A spoken question's Record takes Check's place in the bar, as in the lesson.
   @State private var recordInBar = RecordInBar()
+  @State private var canvasAction = CanvasAction()
   @State private var showsSaveReport = false
   @State private var grade: MistakePracticeGrade?
   @State private var failures = 0
@@ -48,6 +49,8 @@ struct MistakeLessonQuestionView: View {
     failed: @escaping () -> Void, answered: @escaping (MistakePracticeGrade) -> Void,
     disputable: @escaping (SpokenTakeDispute) -> Void, next: @escaping () -> Void
   ) {
+    var replay = replay
+    replay.step = replay.step.forNotebook
     self.replay = replay
     self.entry = entry
     self.segments = segments
@@ -89,7 +92,7 @@ struct MistakeLessonQuestionView: View {
   }
 
   private var announcement: String? {
-    guard let shown = ShownVerdict(state) else { return nil }
+    guard guided == nil, let shown = ShownVerdict(state) else { return nil }
     return LessonBarVerdict.announcement(
       shown, language: nil, answersOnCanvas: shown.answersOnCanvas(activityRenderers),
       comesBack: false)
@@ -176,9 +179,40 @@ struct MistakeLessonQuestionView: View {
       && replay.step.canCheck(state.currentAnswer, openedAt: openedAt)
   }
 
-  var body: some View {
-    let promptURL = shownPrompt
+  /// A missed practice comes back with only the turns that were missed.
+  private var guided: GuidePlay? {
+    guard state.playsTurns, let guide = replay.step.guide, let turns = state.guideWork,
+      let turn = state.turn
+    else { return nil }
+    return GuidePlay(
+      guide: guide, work: turns, index: turn, isReviewing: state.phase == .feedback,
+      save: { turns, _ in work.set(turns, for: GuideWork.draftKey) },
+      rereadNext: { state.rereadNextTurn() }, finish: finishTurns)
+  }
 
+  /// Every press was already judged, so leaving the last turn sends them and goes on.
+  private func finishTurns(_ turns: GuideWork) {
+    if grade != nil {
+      goOn()
+      return
+    }
+    guard state.phase == .playing, let guide = replay.step.guide,
+      let answer = try? ActivityAnswer.turns(turns.played(guide))
+    else { return }
+    state.select(.activity(answer), for: replay.step.id)
+    check()
+  }
+
+  @ViewBuilder
+  private var saveError: some View {
+    if grade == nil, state.phase == .playing, failures > 0 {
+      PracticeSaveError(
+        failures: failures, onReport: { showsSaveReport = true },
+        retry: { Task { await send(retry: true) } })
+    }
+  }
+
+  private var question: some View {
     PracticeTaskLayout(
       reading: replay.step.reading, segments: segments, index: index,
       note: recordInBar.note ?? dispute?.barNote,
@@ -192,7 +226,7 @@ struct MistakeLessonQuestionView: View {
     } response: {
       content(.turn)
       if grade == nil {
-        PracticeHints(state: state, next: { state.nextHint() }) {
+        PracticeSolution(state: state) {
           state.usedHint(on: replay.step.id)
           state.select(.activity(.solution), for: replay.step.id)
           check()
@@ -207,13 +241,27 @@ struct MistakeLessonQuestionView: View {
           take: dispute?.localTake)
       }
     } actions: {
-      if grade == nil, state.phase == .playing, failures > 0 {
-        PracticeSaveError(
-          failures: failures, onReport: { showsSaveReport = true },
-          retry: { Task { await send(retry: true) } })
-      }
-
+      saveError
       actionRow
+    }
+  }
+
+  var body: some View {
+    let promptURL = shownPrompt
+
+    Group {
+      if let guided, case .activity(let content) = replay.step.content {
+        GuideScreen(
+          play: guided, step: replay.step, content: content, isBusy: state.phase == .checking,
+          note: failures > 0 && state.phase == .playing ? BarNote { saveError } : nil,
+          canGoBack: state.canGoBack, back: { state.goBack() }
+        ) {
+          askButton
+        }
+        .taskProgressBar(PracticeSegments(segments: segments, index: index))
+      } else {
+        question
+      }
     }
     .environment(work)
     .onChange(of: work.fields) { state.editPractice(work: work.fields) }
@@ -224,13 +272,15 @@ struct MistakeLessonQuestionView: View {
     }
     .environment(\.replyLine, ReplyLine(step: replay.step, language: replay.targetLanguage))
     .environment(recordInBar)
+    .environment(canvasAction)
     .trackQuestionTime($shownAt)
     .environment(prompt)
     .environment(\.lessonAudio, sounds)
     .announcesStatus(announcement)
     .answerSounds(
       answer: state.currentAnswer,
-      verdict: state.countedVerdict(replay.step.id).map(SoundCue.verdict)
+      verdict: guided == nil
+        ? state.countedVerdict(replay.step.id).map(SoundCue.verdict) : nil
     )
     .practiceFlow(destination, lessonPrompt: entry.missedQuestion)
     .feedbackSheet(
@@ -299,6 +349,11 @@ struct MistakeLessonQuestionView: View {
           action: goOn
         )
         .practiceFocus(.next)
+      } else if state.phase == .playing, let press = canvasAction.press {
+        PracticeMainButton(
+          title: press.title, isDisabled: press.isDisabled, action: press.run
+        )
+        .practiceFocus(.check)
       } else if let next = state.practiceAdvance {
         PracticeMainButton(title: next.title) {
           state.select(.activity(next.answer), for: replay.step.id)
@@ -325,17 +380,22 @@ struct MistakeLessonQuestionView: View {
         }
         .practiceFocus(.check)
       }
-      if entry.tutorAvailable {
-        TutorAskButton(
-          scope: .step(
-            lessonId: replay.lessonId, stepId: replay.step.id,
-            stepNumber: replay.step.position + 1,
-            answer: tutorAnswer,
-            suggestions: [], mistakeId: entry.mistakeId),
-          quote: entry.missedQuestion
-        )
-        .tutorAskIcon()
-      }
+      askButton
+    }
+  }
+
+  @ViewBuilder
+  private var askButton: some View {
+    if entry.tutorAvailable {
+      TutorAskButton(
+        scope: .step(
+          lessonId: replay.lessonId, stepId: replay.step.id,
+          stepNumber: replay.step.position + 1,
+          answer: tutorAnswer,
+          suggestions: [], mistakeId: entry.mistakeId),
+        quote: entry.missedQuestion
+      )
+      .tutorAskIcon()
     }
   }
 
@@ -373,6 +433,7 @@ struct MistakeLessonQuestionView: View {
       state.showReplayResult(replay.step.id, result: lessonResult)
     }
     answered(result)
+    if sent?.playedTurns != nil { goOn() }
   }
 
   private func send(retry: Bool = false, dontKnow: Bool = false) async {

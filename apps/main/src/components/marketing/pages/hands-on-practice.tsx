@@ -7,10 +7,10 @@ import { HeroGoal } from "../hero-goal";
 import { getFeatureNames } from "../marketing-names";
 import { getCallIdea, getInstrumentIdea, getSpeechIdea, getWritingIdea } from "./hands-on-ideas";
 import { InstrumentScene, OtherTools, SimulationsSection } from "./hands-on-tools";
-import { getFreeQuestion, getListeningQuestion } from "./shared-questions";
+import { getFreeQuestion, getListeningQuestion, getShowMeName } from "./shared-questions";
 
 export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
-  const [t, freeQuestion, listeningQuestion, names, instrument, speech, writing, calls] =
+  const [t, freeQuestion, listeningQuestion, names, instrument, speech, writing, calls, showMe] =
     await Promise.all([
       getExtracted("marketing"),
       getFreeQuestion(),
@@ -20,6 +20,7 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
       getSpeechIdea(),
       getWritingIdea(),
       getCallIdea(),
+      getShowMeName(),
     ]);
 
   return {
@@ -75,10 +76,13 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
     mood: "wow",
     questions: [
       {
-        answer: t(
-          "A hint shows you where to start. Ask for another if you need it, then try again.",
-        ),
-        id: "hints",
+        answer: t({
+          description: "{button} is the name of a button in a lesson, such as “Show me”.",
+          message:
+            "Press “{button}” and the lesson does that step for you. Then you carry on with the next one.",
+          values: { button: showMe },
+        }),
+        id: "stuck",
         question: t("What if I get stuck?"),
       },
       {

@@ -101,7 +101,7 @@ function writingIssues({ fields, practice, prompt }: CheckContent<Fields>) {
       issue(
         "answerMismatch",
         "fields.parts",
-        "Keep each sample distinct from the case, prompt, bridge and hints.",
+        "Keep each sample distinct from the case, the prompt and the opening.",
       ),
     ];
   }
@@ -118,9 +118,9 @@ export const shortWritingTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Situation, labels and optional originals. Each text box starts empty. The learner must compose their own text.",
+      "The opening. Then one screen: the prompt, the situation, the labels, the originals to revise if any, and an empty box for each part. The learner composes their own text.",
     result:
-      "Submitted writing with one passage marked and explained, or the sample and explanation when feedback is unavailable. Samples are never visible before submission.",
+      "The writing with one passage marked and explained, or the sample and the explanation. The sample is never seen before.",
   },
   readAnswer: (fields, answer) => {
     const state = readWriting(fields, answer);

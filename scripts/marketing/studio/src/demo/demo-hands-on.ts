@@ -1,6 +1,7 @@
 import "server-only";
 import { sceneLabels, sceneView } from "@zoonk/core/library/activities/templates/scene";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { practiceOf } from "@zoonk/player/preview/preview-steps";
 import {
   activityContentFixtures,
   regionPractice,
@@ -14,7 +15,7 @@ export async function getMapLesson(): Promise<DemoLessonStory> {
   const t = await getExtracted("marketing");
   const title = t("South America");
   const explanation = t("Brazil covers much of eastern South America, along the Atlantic coast.");
-  const hint = t("Follow the east coast to the widest part of the continent.");
+  const prompt = t("Find Brazil.");
 
   return {
     steps: [
@@ -22,21 +23,19 @@ export async function getMapLesson(): Promise<DemoLessonStory> {
         content: {
           check: { explanation, kind: "interaction" },
           fields: regionPractice.fields,
-          practice: {
-            bridge: { text: t("Use the shape of the coastline to find a country."), title },
-            hints: [{ text: t("Tap a country to mark it.") }, { text: hint }],
-          },
-          prompt: t("Find Brazil."),
+          practice: practiceOf(prompt),
+          prompt,
           template: "mapExplorer",
         },
         kind: "activity",
       },
     ],
     title,
+    turn: { id: "regions", presses: regionPractice.fields.target.ids },
     tutor: {
       deeper: explanation,
       example: t("Chile is the long, narrow country on the west coast."),
-      simpler: hint,
+      simpler: t("Follow the east coast to the widest part of the continent."),
     },
   };
 }
@@ -45,7 +44,7 @@ export async function getRodsLesson(): Promise<DemoLessonStory> {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
   const title = t("Electric charge");
   const explanation = t("With the fan off, only the charged rod pulls the paper closer.");
-  const hint = t("Compare each strip with its position when the rods were far away.");
+  const prompt = t("Test the rods and mark the charged one.");
   const { rounds } = sceneFixtures.rods.fields;
 
   const view = sceneView(
@@ -83,24 +82,19 @@ export async function getRodsLesson(): Promise<DemoLessonStory> {
             ...view,
             rounds: rounds.map((round, index) => ({ ...round, views: view.rounds[index]?.views })),
           },
-          practice: {
-            bridge: {
-              text: t("One rod is charged. Watch the paper strips to find out which one."),
-              title,
-            },
-            hints: [{ text: hint }, { text: t("The fan can move the paper too.") }],
-          },
-          prompt: t("Test the rods and mark the charged one."),
+          practice: practiceOf(prompt),
+          prompt,
           template: "scene",
         },
         kind: "activity",
       },
     ],
     title,
+    turn: { id: "tool", solved: true },
     tutor: {
       deeper: explanation,
       example: t("A balloon rubbed on your hair can pick up tiny pieces of paper."),
-      simpler: hint,
+      simpler: t("Compare each strip with its position when the rods were far away."),
     },
   };
 }
@@ -133,10 +127,7 @@ export async function getSpeechLesson(): Promise<DemoLessonStory> {
         content: {
           check: { explanation: quote, kind: "explore" },
           fields: { sample: transcript, situation },
-          practice: {
-            bridge: { text: situation, title },
-            hints: [{ text: explanation }, { text: quote }],
-          },
+          practice: practiceOf(prompt),
           prompt,
           template: "speak",
         },
@@ -174,10 +165,7 @@ export async function getSketchLesson(): Promise<DemoLessonStory> {
             construction: { ...fields.construction, alt: explanation },
             reference: { ...fields.reference, alt: prompt },
           },
-          practice: {
-            bridge: { text: prompt, title },
-            hints: [{ text: explanation }, { text: point }],
-          },
+          practice: practiceOf(prompt),
           prompt,
           template: "sketch",
         },
@@ -253,10 +241,7 @@ export async function getStoryLesson(): Promise<DemoLessonStory> {
             ],
             situation,
           },
-          practice: {
-            bridge: { text: situation, title },
-            hints: [{ text: hint }, { text: explanation }],
-          },
+          practice: practiceOf(prompt),
           prompt,
           template: "shortWriting",
         },

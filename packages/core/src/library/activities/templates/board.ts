@@ -215,8 +215,9 @@ export const boardTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Placement starts with unplaced cards and named columns. Simulation starts on day zero at the high limit with live counts.",
-    result: "Placement checks against hidden accepts, or readings for the two limits.",
+      "Placing: the opening over the empty board. Then one screen per card: its label, its `state`, the app's “Where does it go?” and the three column names as answers. Watching: the board on day zero with one button that runs the days under the high limit, then one that runs them under the low one.",
+    result:
+      "Placing: the card's `reason`, after a right press and a wrong one alike. Last, the finished board with the explanation. Watching: how many finished, then the board to try.",
   },
   read: (fields, inputs) => ("mode" in fields ? null : readRun(fields, inputs)),
   readAnswer: (fields, answer) => {

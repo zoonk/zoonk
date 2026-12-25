@@ -8,7 +8,7 @@ Activities are templates the writer picks and fills, never code per lesson. An `
   prompt: "Move the rate...",        // the instruction at the top
   fields: { ... },                   // what the writer fills, per template
   check: { kind: "choice" | "numeric" | "interaction" | "explore", ... },
-  practice?: { bridge: { title, text }, hints: [{ text }, { text }] },
+  practice?: { bridge: { title, text }, hints: [] }, // set on a lesson's practice; the text is its opening
   data?: { source: { title, publisher?, url?, year? } } | { isExample: true },
 }
 ```
@@ -23,6 +23,20 @@ Every activity has a check tied to what the learner does ("useful, never decorat
 - `choice`: a question about what the learner saw. When options carry a `value`, the option closest to the computed number must be the correct one.
 
 `checkActivityAnswer(content, answer)` grades a learner's answer with the same computed values, so the player and the server can't disagree.
+
+## A practice's turns
+
+A lesson's practice is played one screen at a time ([how it should feel](../../../../../.agents/skills/zoonk-design/references/practice.md)). `buildPracticeGuide` (`guide/`) works the screens out from the activity on every read, in the lesson's language, and every app draws the same ones from `step.guide`. Nothing about them is stored, except what running a program showed.
+
+- `guide/guide-contract.ts` and `guide-blocks.ts` say what a turn is: what's told, what's asked, the blocks to draw and one kind of move.
+- `guide/templates/<tool>-guide.ts` turns one tool's fields into turns. `finish` asks the activity's own check last, `freeTool` hands the whole tool over with nothing asked, and a tool with no guide is played whole after the opening.
+- `guide/turn-progress.ts` says what a learner's presses mean. The native apps port it and prove it on `packages/core/fixtures/practice-guides.json`, which `apps/api/src/lib/guide-native-fixtures.unit.test.ts` writes.
+- `gradeTurns` grades the whole practice from the presses the app sends when it ends. The key ships with each turn, since a press is judged on the spot.
+- `guide/words/` holds what the tools themselves ask, in the ten languages.
+
+What a writer sends isn't what's stored: `written-practice-schemas.ts` takes an `opening` and turns the rest into the fields every app reads, the ones installed before guides included. `guide/case-in-words.ts` writes a case's facts into its text for those.
+
+A program, a query or a pattern grows one piece at a time (`templates/_utils/gap-steps.ts`). Publishing runs it with every right and wrong piece (`programs/built-up-check.ts`), refuses a wrong piece that shows what the right one does, and stores what each showed.
 
 ## Formulas
 
@@ -50,9 +64,9 @@ A template is a generic engine, never one topic: the formula model covers calcul
 
 ## Adding a practice tool
 
-1. In `templates/<tool>.ts`, call `defineActivityTemplate` with the fields, writer description, checks and validation. Use `expected` for an interaction or `value` and `controls` for a numeric setup. For work with readings, add their schema to the union in `activity-readings.ts` and return them with `valid` and `complete` from `read` (numeric controls) or `readAnswer` (other answers). Describe the actual controls, starting values and live information in `presentation.exercise` and what stays hidden until submission in `presentation.result`. The writer, reviewer and fixer use this timeline to distinguish clues from feedback. Set `preview` to show the canvas on the bridge and `retry` only when another try starts with some of the last answer.
+1. In `templates/<tool>.ts`, call `defineActivityTemplate` with the fields, writer description, checks and validation. Use `expected` for an interaction or `value` and `controls` for a numeric setup. For work with readings, add their schema to the union in `activity-readings.ts` and return them with `valid` and `complete` from `read` (numeric controls) or `readAnswer` (other answers). Describe the actual controls, starting values and live information in `presentation.exercise` and what stays hidden until submission in `presentation.result`. The writer, reviewer and fixer use this timeline to distinguish clues from feedback. Set `retry` only when another try starts with some of the last answer.
 2. Register the definition once in `activity-templates.ts`. The content union comes from that list. The answer contract reads the separate readings union so it can validate results without loading every simulation. Only add it to `explore-activity-schema.ts` if an explanation can also show it.
-3. Put the web canvas in `packages/player/src/activities/<tool>/` and its `defineActivityRenderer` entry in `activity-registry.ts` or its area file. Load the canvas through `load` and any custom practice logic through `practice`, both with dynamic imports. The practice module can supply `distance` for progress toward the goal (smaller is closer) and `result` for a custom title or feedback. The shared practice views handle the bridge, hints, submission and replay. Register each native canvas in Apple’s `ActivityRenderers.swift` and Android’s `ActivityFrame.kt` when that client can play it.
+3. Put the web canvas in `packages/player/src/activities/<tool>/` and its `defineActivityRenderer` entry in `activity-registry.ts` or its area file. Load the canvas through `load` and any custom practice logic through `practice`, both with dynamic imports. The practice module can supply `distance` for progress toward the goal (smaller is closer) and `result` for a custom title or feedback. Then give the tool its turns in `guide/templates/`, reusing its canvas: a `tool` block opens it where you put it, still, so hide the canvas's own buttons under `preview`. Register each native canvas in Apple’s `ActivityRenderers.swift` and Android’s `ActivityFrame.kt` when that client can play it.
    `play` is the one template code writes (`writtenBy: "code"`): no prompt offers it, its practice has no hints, and its canvas draws from the step's `score`, which core computes from the fields and the instrument on every read ([instruments](../instruments/play-contract.ts)).
 4. Add a fixture under `packages/testing/src/fixtures/activity-contents/` and test the rule that could misgrade or block a learner. Regenerate the contracts with `pnpm openapi:generate` and `pnpm --filter android fixtures:activities`, then run `pnpm openapi:check`.
 

@@ -5,7 +5,6 @@ import {
   explanationSchema,
   idSchema,
   labelSchema,
-  optionTextSchema,
   promptSchema,
   uniqueIdsSchema,
 } from "../../steps/contract/content-schemas";
@@ -13,13 +12,21 @@ import { aimForItems, codeSchema, identifierSchema } from "../activity-schemas";
 import { defineActivityTemplate } from "../define-activity-template";
 import { PROGRAM_LANGUAGES, PROGRAM_LANGUAGE_IDS } from "../programs/program-languages";
 import {
+  NOT_RUN,
+  fillGap,
+  gapIssues,
+  gapLine,
+  gapSteps,
+  writtenGapSteps,
+} from "./_utils/gap-steps";
+import {
   INPUT_RULES,
   inputIssues,
   inputSchema,
   lineCount,
   solutionIssues,
 } from "./_utils/program-fields";
-import { answerCapacityIssues, duplicateIssues, issue } from "./_utils/template-helpers";
+import { issue } from "./_utils/template-helpers";
 
 const EDITABLE_LINES_TARGET = 10;
 const OUTPUT_TARGET = 500;
@@ -29,9 +36,6 @@ const PAUSE_OPTIONS_TARGET = 4;
 const TRACE_STEPS_TARGET = 40;
 const WATCHED_TARGET = 4;
 const TRACE_VALUE_TARGET = 60;
-const COLUMNS_TARGET = 6;
-const ROWS_TARGET = 30;
-const TABLES_TARGET = 3;
 
 const runnerLanguageConventions = PROGRAM_LANGUAGE_IDS.map((id) => {
   const { name, convention }: { name: string; convention?: string } = PROGRAM_LANGUAGES[id];
@@ -41,14 +45,18 @@ const runnerLanguageConventions = PROGRAM_LANGUAGE_IDS.map((id) => {
 export const codeRunnerLanguageSchema = z.enum(PROGRAM_LANGUAGE_IDS);
 export const codeTracerLanguageSchema = z.enum(["javascript", "python"]);
 
+const outputSchema = aimForCharacters(z.string(), OUTPUT_TARGET);
+
 const codeRunnerFields = z
   .object({
     editableLines: z
       .array(z.number().int().positive())
       .min(1)
       .describe(aimForItems(EDITABLE_LINES_TARGET)),
+    example: z.strictObject({ code: codeSchema, shows: outputSchema.optional() }).optional(),
     expectedOutput: aimForCharacters(z.string().min(1), OUTPUT_TARGET),
     fileName: labelSchema.optional(),
+    free: promptSchema.optional(),
     input: inputSchema,
     language: codeRunnerLanguageSchema,
     mistakes: z
@@ -63,22 +71,60 @@ const codeRunnerFields = z
       .describe(aimForItems(MISTAKES_TARGET)),
     solution: codeSchema,
     starterCode: codeSchema,
+    steps: gapSteps(codeSchema, outputSchema).optional(),
   })
   .strict();
 
+/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the working example first, then what grows from it. */
+
+/** A program that grows one piece at a time. What it prints comes from running it, never from the writer. */
+const writtenProgram = z
+  .strictObject({
+    language: z.enum(PROGRAM_LANGUAGE_IDS),
+    fileName: labelSchema.optional(),
+    example: z
+      .strictObject({ code: codeSchema })
+      .describe(
+        "A small program that already works and uses the lesson's idea once. The opening tells what it does and for whom.",
+      ),
+    steps: writtenGapSteps(codeSchema),
+    input: inputSchema.describe(
+      "What a person types while it runs, one item per line it reads, enough for the last step.",
+    ),
+    free: promptSchema.describe(
+      "One sentence that hands the finished program over and suggests one small change, by what a person would see.",
+    ),
+  })
+  .transform((written) => {
+    const last = written.steps.at(-1);
+    const code = last?.code ?? "";
+
+    return {
+      ...written,
+      editableLines: [gapLine(code)],
+      expectedOutput: NOT_RUN,
+      mistakes: [],
+      solution: fillGap(code, last?.answer ?? []),
+      starterCode: fillGap(code, []),
+    };
+  });
+
+/* oxlint-enable eslint/sort-keys */
+
 export const codeRunnerTemplate = defineActivityTemplate({
   checks: ["interaction"],
-  description: `Edit a line in a working program and run it to change what it prints, even on first use. Supply the surrounding syntax. Name the editable line and expected output in the brief. Every requested change must affect that output, and the starter must give a different result. Use a single file, the standard library and no network. Runnable languages: ${runnerLanguageConventions.join(", ")}. ${INPUT_RULES} Other languages read \`input\` on standard input (Scanner, scanf, readLine and the like), and what they read doesn't appear in the output. The learner's program output must equal the expected output. \`solution\` is the starter code with only the editable lines fixed. The checker runs it before publishing, and \`expectedOutput\` must be exactly what it prints. Keep output the same on every run and every device: no randomness, clock, time zone or locale formatting. Fills: the language, starter code, editable lines, the input it reads if any, solution, expected output and, for the output each likely mistake prints, feedback that says what that output shows (another program can print the same output, so never what the code must contain).`,
+  description: `A small program that grows on the screen, one piece at a time, and really runs: the learner picks the missing piece and sees what the person using the program sees. For writing code, even on first use. Runnable languages: ${runnerLanguageConventions.join(", ")}. The brief says what the program does for whom, the lesson's move and the mistake that tempts, and what each shows.`,
   expected: (fields) => ({ kind: "output", output: normalizeProgramOutput(fields.expectedOutput) }),
   fields: codeRunnerFields,
   id: "codeRunner",
   needsData: false,
   presentation: {
     exercise:
-      "Starter code with editable lines, input, expected output and actual output on Run. Mistake feedback can appear after a run.",
-    result: "Submitted run and explanation. A solution reveal ends the attempt.",
+      "The opening over the example program, with one button that runs it. Then one screen per step: its `tell`, the program with one gap and what it showed so far, its `ask` and the pieces to press. Then the explanation and `free` over the finished program, to edit and run.",
+    result: "What the program shows with that piece in, right or wrong, and the piece's line.",
   },
   verify: (fields) => [
+    ...gapIssues(fields.steps),
     ...[
       fields.editableLines.some((line) => line > lineCount(fields.starterCode)) &&
         issue(
@@ -94,6 +140,7 @@ export const codeRunnerTemplate = defineActivityTemplate({
     ...solutionIssues(fields),
     ...inputIssues(fields.input),
   ],
+  writtenFields: writtenProgram,
 });
 
 const traceValueSchema = z.union([
@@ -194,119 +241,8 @@ export const codeTracerTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Code and input. Execution reveals trace values progressively, pausing for predictions before revealing those values.",
-    result: "Prediction results and explanation.",
+      "The opening over the program. Then the lines that run just before each pause, one press each, with what every name holds. At each pause, its question and its options as answers. Then the finished run with the explanation.",
+    result: "The right value in its place. Nothing is said about a wrong one.",
   },
   verify: (fields) => tracerIssues(fields),
-});
-
-const cellSchema = z.union([
-  aimForCharacters(z.string(), TRACE_VALUE_TARGET),
-  z.number(),
-  z.null(),
-]);
-
-const columnTypeSchema = z.enum(["integer", "real", "text"]);
-
-const sqlFields = z
-  .object({
-    expected: z
-      .object({
-        columns: z.array(labelSchema).min(1).describe(aimForItems(COLUMNS_TARGET)),
-        orderMatters: z.boolean(),
-        rows: z.array(z.array(cellSchema)).describe(aimForItems(ROWS_TARGET)),
-      })
-      .strict(),
-    mistakes: z
-      .array(z.object({ feedback: explanationSchema, mistake: optionTextSchema }).strict())
-      .describe(aimForItems(MISTAKES_TARGET)),
-    solution: codeSchema,
-    tables: z
-      .array(
-        z
-          .object({
-            columns: z
-              .array(z.object({ name: identifierSchema, type: columnTypeSchema }).strict())
-              .min(1)
-              .describe(aimForItems(COLUMNS_TARGET)),
-            name: identifierSchema,
-            rows: z.array(z.array(cellSchema)).min(1).describe(aimForItems(ROWS_TARGET)),
-          })
-          .strict(),
-      )
-      .min(1)
-      .describe(aimForItems(TABLES_TARGET)),
-  })
-  .strict();
-
-function cellFits(
-  cell: z.output<typeof cellSchema>,
-  type: z.output<typeof columnTypeSchema>,
-): boolean {
-  if (cell === null) {
-    return true;
-  }
-
-  if (type === "text") {
-    return typeof cell === "string";
-  }
-
-  return typeof cell === "number" && (type === "real" || Number.isInteger(cell));
-}
-
-function sqlIssues(fields: z.output<typeof sqlFields>) {
-  const columns = fields.tables.reduce((total, table) => total + table.columns.length, 0);
-
-  return [
-    ...answerCapacityIssues({ count: columns, path: "fields.tables", what: "columns in a row" }),
-    ...duplicateIssues(
-      fields.tables.map((table) => table.name),
-      "fields.tables",
-      "Table",
-    ),
-    ...fields.tables.flatMap((table, index) =>
-      table.rows.some(
-        (row) =>
-          row.length !== table.columns.length ||
-          row.some((cell, column) => !cellFits(cell, table.columns[column]?.type ?? "text")),
-      )
-        ? [
-            issue(
-              "inconsistentFields",
-              `fields.tables.${index}.rows`,
-              "A row doesn't fit the columns",
-            ),
-          ]
-        : [],
-    ),
-    ...(fields.expected.rows.some((row) => row.length !== fields.expected.columns.length)
-      ? [
-          issue(
-            "inconsistentFields",
-            "fields.expected.rows",
-            "An expected row doesn't fit the columns",
-          ),
-        ]
-      : []),
-  ];
-}
-
-export const sqlPlaygroundTemplate = defineActivityTemplate({
-  checks: ["interaction"],
-  description:
-    "Query small tables with real SQLite in the browser, like filtering countries by continent and population. The learner's result must equal the expected rows (in order when `orderMatters`). Code runs the reference `solution` before publishing and the player runs it too, so its result must equal the expected rows exactly: the same column names, the same values (no rounding the query doesn't do) and, when `orderMatters`, the same order. Fills: the schema and rows (cited or labeled as an example), the question, the expected result and feedback for likely mistakes.",
-  expected: (fields) => ({
-    columns: fields.expected.columns,
-    kind: "rows",
-    orderMatters: fields.expected.orderMatters,
-    rows: fields.expected.rows,
-  }),
-  fields: sqlFields,
-  id: "sqlPlayground",
-  needsData: true,
-  presentation: {
-    exercise: "Tables, blank query editor, expected rows and results on Run.",
-    result: "Query feedback and solution.",
-  },
-  verify: (fields) => sqlIssues(fields),
 });

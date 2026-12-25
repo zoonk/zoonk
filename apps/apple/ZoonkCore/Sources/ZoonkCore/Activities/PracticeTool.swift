@@ -5,7 +5,6 @@ public protocol PracticeTool: Decodable, Sendable {
   var explores: Bool { get }
   var requestsFeedback: Bool { get }
   func complete(_ answer: ActivityAnswer) -> Bool
-  func distance(_ answer: ActivityAnswer?) -> Double
   func retry(_ answer: ActivityAnswer) -> ActivityAnswer?
   func advance(_ answer: ActivityAnswer?) -> ActivityAnswer?
 }

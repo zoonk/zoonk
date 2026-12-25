@@ -236,14 +236,7 @@
             },
             "prompt": "Distribua os R$ 2.400 de Jussara entre alimentação, lazer e saldo até o plano somar exatamente R$ 2.400. A linha de saldo é o dinheiro que não será gasto.",
             "practice": {
-              "hints": [
-                {
-                  "text": "Mude os valores das linhas de alimentação, lazer e saldo. As outras linhas ficam fixas."
-                },
-                {
-                  "text": "Veja quanto ainda falta para chegar a R$ 2.400 e coloque essa diferença em alguma linha editável. O saldo é o dinheiro que fica sem gastar."
-                }
-              ],
+              "hints": [],
               "bridge": {
                 "text": "Jussara recebe R$ 2.400 por mês. Moradia, contas da casa e transporte já têm valor fixo. Você decide quanto vai para alimentação, lazer e saldo até usar os R$ 2.400. Há vários planos bons.",
                 "title": "Monte o plano de Jussara"
@@ -679,17 +672,7 @@
             },
             "prompt": "Calcule o tamanho real da célula e da organela e diga qual é maior. A célula equivale a quatro barras de 5 µm; a organela, a três barras de 2 µm.",
             "practice": {
-              "hints": [
-                {
-                  "text": "Em cada passo, escolha a opção que faz a conta certa. O resultado aparece em seguida."
-                },
-                {
-                  "text": "Para cada imagem, veja quantas barras cabem no objeto e quanto vale cada barra."
-                },
-                {
-                  "text": "Só compare depois de ter os dois tamanhos reais em µm, não pelo espaço que ocupam na tela."
-                }
-              ],
+              "hints": [],
               "bridge": {
                 "text": "Valéria escreve um relatório de laboratório. Ela tem a imagem de uma célula inteira e a de uma organela de outra célula, com barras de escala diferentes. Você vai calcular cada tamanho real e depois comparar. Assim você treina não confiar no tamanho da tela.",
                 "title": "Vamos resolver juntos"
@@ -942,17 +925,7 @@
             },
             "prompt": "Separe os cartões em Água pura ou Outra substância. Use os símbolos do desenho: ovais iguais representam partículas de água.",
             "practice": {
-              "hints": [
-                {
-                  "text": "Arraste cada cartão para o grupo que você escolher. Depois confira o resultado."
-                },
-                {
-                  "text": "Compare os símbolos de cada frasco com os ovais que representavam as partículas de água antes."
-                },
-                {
-                  "text": "Para o cartão da gota, pense se tirar uma parte de um frasco muda do que ela é feita."
-                }
-              ],
+              "hints": [],
               "bridge": {
                 "text": "O laboratório tem dois frascos sem etiqueta. O desenho mostra as partículas de cada um. Você vai separar os cartões em água pura ou outra substância, olhando os símbolos. Isso treina reconhecer a água pelo que ela é feita.",
                 "title": "Vamos etiquetar as amostras"
@@ -1251,14 +1224,7 @@
             },
             "prompt": "Separe as fichas da sua exposição sobre luz em dois grupos: o que produz a luz que sai dele e o que só fica claro porque recebe luz de outro objeto.",
             "practice": {
-              "hints": [
-                {
-                  "text": "Escolha uma ficha e coloque no grupo onde ela se encaixa. Você pode trocar uma ficha de grupo antes de conferir."
-                },
-                {
-                  "text": "Para cada ficha, pergunte: se nenhuma outra luz estivesse por perto, esse objeto continuaria claro?"
-                }
-              ],
+              "hints": [],
               "bridge": {
                 "text": "Você está preparando parte de uma exposição sobre luz. São quatro fichas e dois grupos. Separar o que produz luz do que só recebe luz ajuda a ver por que o Sol é uma estrela. Cada ficha tem um único lugar certo.",
                 "title": "Vamos montar a exposição"
@@ -1548,14 +1514,7 @@
             },
             "prompt": "Separe os quatro cartões para a roda de leitura: os que constroem uma experiência literária e os que só registram fatos ou orientam ações.",
             "practice": {
-              "hints": [
-                {
-                  "text": "Coloque cada cartão em um dos dois grupos. Você pode mudar um cartão de grupo antes de conferir."
-                },
-                {
-                  "text": "Pergunte a cada cartão: dá para acompanhar uma pequena situação, com alguém hesitando ou esperando? Ou o texto só marca horários ou diz o que fazer?"
-                }
-              ],
+              "hints": [],
               "bridge": {
                 "text": "Você vai escolher textos para uma roda de leitura. Há quatro cartões, e cada um vai para um de dois grupos. Assim você treina perceber quando um texto cria uma cena para acompanhar e quando ele só anota ou orienta.",
                 "title": "Vamos montar uma roda de leitura"
@@ -1839,17 +1798,7 @@
             },
             "prompt": "Ligue cada tempo à quantidade de relatos em que ele aparece. Os seis relatos da equipe foram 12, 18, 12, 24, 12 e 18 minutos.",
             "practice": {
-              "hints": [
-                {
-                  "text": "Escolha um tempo à esquerda e depois a quantidade de relatos à direita para formar o par."
-                },
-                {
-                  "text": "Pegue um tempo por vez e conte, na lista dos seis relatos, todas as vezes em que ele aparece."
-                },
-                {
-                  "text": "Confira no fim: as quantidades juntas precisam dar seis, um para cada relato."
-                }
-              ],
+              "hints": [],
               "bridge": {
                 "text": "A equipe de Thaís quer um painel com os tempos de deslocamento. Os seis relatos foram 12, 18, 12, 24, 12 e 18 minutos. Você vai ligar cada tempo à quantidade de relatos em que ele aparece.",
                 "title": "Monte o painel da equipe"
@@ -2135,14 +2084,7 @@
             },
             "prompt": "Mude a linha 1 para a ferramenta da equipe mostrar a mensagem esperada, trocando só o texto entre aspas. Depois, rode o programa.",
             "practice": {
-              "hints": [
-                {
-                  "text": "Edite o texto da linha 1 e depois rode o programa para ver o que aparece na tela."
-                },
-                {
-                  "text": "Mantenha o `print`, os parênteses e as aspas. Mude só o que está entre as aspas e confira a pontuação no fim."
-                }
-              ],
+              "hints": [],
               "bridge": {
                 "text": "A ferramenta da equipe ainda mostra `Olá!`. Agora ela deve mostrar `Bom trabalho!`. Você vai trocar a mensagem na linha 1 e rodar o programa. Assim você vê que o resultado muda junto com a mensagem.",
                 "title": "Vamos mudar a mensagem"
@@ -2392,14 +2334,7 @@
             },
             "prompt": "Ligue cada parte do cartaz à função que ela cumpre: dar nome ao evento, sugerir o tema, dizer quando ou dizer onde.",
             "practice": {
-              "hints": [
-                {
-                  "text": "Escolha um cartão da esquerda e depois o cartão da direita que forma par com ele."
-                },
-                {
-                  "text": "Olhe o que aparece em cada posição do cartaz. Pergunte se aquilo dá nome ao evento, mostra só uma pista, marca um momento ou indica um lugar."
-                }
-              ],
+              "hints": [],
               "bridge": {
                 "text": "Um centro cultural vai divulgar um cartaz de cinema. Antes de espalhar, vale conferir o que cada parte informa. Você vai ligar cada parte do cartaz à sua função. Cada parte tem uma só função.",
                 "title": "Vamos conferir um cartaz"
@@ -2695,14 +2630,7 @@
             },
             "prompt": "Separe os quatro relatos da portaria: quem está sem reação e quem está reagindo.",
             "practice": {
-              "hints": [
-                {
-                  "text": "Leve cada cartão para um dos dois grupos. Você pode trocar um cartão de grupo antes de conferir."
-                },
-                {
-                  "text": "Em cada relato, procure se a pessoa responde quando alguém fala com ela. A posição do corpo não decide."
-                }
-              ],
+              "hints": [],
               "bridge": {
                 "text": "Você trabalha na portaria de um prédio e chegam quatro relatos de moradores. Você vai separar quem está sem reação de quem está reagindo. Isso treina o olhar para o sinal que pede socorro.",
                 "title": "Vamos separar os relatos"

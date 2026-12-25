@@ -76,7 +76,7 @@ const summary = {
 
 describe(toAppSteps, () => {
   it("sends a map activity's base map with its places projected", async () => {
-    const [step] = await toAppSteps([mapActivity]);
+    const [step] = await toAppSteps({ language: "en", steps: [mapActivity] });
 
     expect(step).toMatchObject({
       baseMap: { baseMapId: "london-1854", places: [{ id: "pump" }, { id: "brewery" }] },
@@ -87,7 +87,7 @@ describe(toAppSteps, () => {
   });
 
   it("sends the base map an explanation explores", async () => {
-    const [step] = await toAppSteps([explanation]);
+    const [step] = await toAppSteps({ language: "en", steps: [explanation] });
 
     expect(step).toMatchObject({
       baseMap: { baseMapId: "london-1854", places: [{ id: "pump" }, { id: "brewery" }] },
@@ -101,7 +101,7 @@ describe(toAppSteps, () => {
       id: "plain",
     } satisfies PlayableLibraryStep;
 
-    const steps = await toAppSteps([plain, summary]);
+    const steps = await toAppSteps({ language: "en", steps: [plain, summary] });
 
     expect(steps).toStrictEqual([
       { ...plain, baseMap: null, picture: null },
@@ -123,10 +123,13 @@ describe(toAppSteps, () => {
       template: tracer.template,
     });
 
-    const steps = await toAppSteps([
-      { ...mapActivity, content: runnerContent },
-      { ...explanation, content: { ...explanation.content, explore } },
-    ]);
+    const steps = await toAppSteps({
+      language: "en",
+      steps: [
+        { ...mapActivity, content: runnerContent },
+        { ...explanation, content: { ...explanation.content, explore } },
+      ],
+    });
 
     expect(steps[0]).toMatchObject({
       codeLanguage: { fileName: "Main.java", name: "Java", runsOnDevice: false },
@@ -158,7 +161,10 @@ describe(toAppSteps, () => {
       id: "plainPicture",
     } satisfies PlayableLibraryStep;
 
-    const steps = await toAppSteps([numbered, pictureOptions, plainPicture]);
+    const steps = await toAppSteps({
+      language: "en",
+      steps: [numbered, pictureOptions, plainPicture],
+    });
 
     expect(steps.map((step) => "picture" in step && step.picture)).toStrictEqual([
       { alt: numberedCheckContent.image.alt, required: true },

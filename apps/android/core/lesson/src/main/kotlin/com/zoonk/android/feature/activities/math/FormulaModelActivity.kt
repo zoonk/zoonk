@@ -178,14 +178,13 @@ private fun FormulaModelBoard(
             localSliders
         }
     val events = if (controlled) eventsOff(fields).mapValues { (k, v) -> answered[k] ?: v } else localEvents
-    val askedOutput = numeric?.let { askedOutputId(fields, it.output) }
     val places = props.roundedAnswer?.places?.toInt()
-    val view = remember(sliders, events, places) { modelView(fields, axis, charted, sliders, events, askedOutput, places) }
+    val view = remember(sliders, events, places) { modelView(fields, axis, charted, sliders, events, charted.id, places) }
     val formatOutput = { output: ModelOutput, value: Double? ->
         output.states?.firstOrNull { it.`value` == value }?.label
             ?: value
                 ?.let {
-                    formatAmount(it, locale, output.unit, maximumFractionDigits = places.takeIf { output.id == askedOutput })
+                    formatAmount(it, locale, output.unit, maximumFractionDigits = places.takeIf { output.id == charted.id })
                 }.orEmpty()
     }
     val formatX = { value: Double -> formatAmount(value, locale, axis.unit) }

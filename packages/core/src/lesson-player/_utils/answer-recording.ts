@@ -16,6 +16,8 @@ import { getUserProgressCacheTag } from "../../cache/tags";
 import { findSavedAttempt, getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { lessonStepAnswerSchema } from "../contract";
+import { playedTurns } from "../lesson-run";
 import { loadProgressRuns, lockOpenRun } from "./lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
 import { readDeferredStepIds } from "./unchecked-answers";
@@ -27,6 +29,7 @@ const MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW = 3;
 export async function findClosingAnswer({
   attemptId,
   client = db,
+  isAnsweredOnce = false,
   isCorrect,
   lessonId,
   organizationId,
@@ -36,6 +39,8 @@ export async function findClosingAnswer({
 }: {
   attemptId?: string;
   client?: TransactionClient;
+  /** Its first answer closes it, right or wrong. */
+  isAnsweredOnce?: boolean;
   isCorrect?: boolean;
   lessonId: string;
   organizationId?: string;
@@ -51,10 +56,11 @@ export async function findClosingAnswer({
   }
 
   const since = runs[0]?.startedAt ?? until;
+  const most = isAnsweredOnce ? 1 : MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW;
 
   const answers = await client.query.attempts.findMany({
-    columns: { id: true, isCorrect: true },
-    limit: MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW,
+    columns: { answer: true, id: true, isCorrect: true },
+    limit: most,
     orderBy: (row) => [desc(row.isCorrect), desc(row.answeredAt), desc(row.id)],
     where: {
       ...NOT_MISTAKE_PRACTICE,
@@ -65,14 +71,17 @@ export async function findClosingAnswer({
     },
   });
 
-  const right = answers.find((answer) => answer.isCorrect);
+  // A practice played through its turns is closed for an app that sends another kind of answer too.
+  const closing = answers.find(
+    ({ answer, isCorrect: wasRight }) =>
+      wasRight || playedTurns(lessonStepAnswerSchema.safeParse(answer).data) !== null,
+  );
 
-  if (right) {
-    return right.id;
+  if (closing) {
+    return closing.id;
   }
 
-  const missedEnough =
-    isCorrect === false && answers.length >= MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW;
+  const missedEnough = (isAnsweredOnce || isCorrect === false) && answers.length >= most;
 
   return missedEnough ? (answers[0]?.id ?? null) : null;
 }
@@ -271,7 +280,12 @@ export async function savePracticeAnswer({
         return unchanged("invalid");
       }
     } else {
-      const closing = await findClosingAnswer({ ...scope, client: tx, until: run.startedAt });
+      const closing = await findClosingAnswer({
+        ...scope,
+        client: tx,
+        isAnsweredOnce: playedTurns(submission.answer) !== null,
+        until: run.startedAt,
+      });
 
       if (closing) {
         return unchanged("closed");

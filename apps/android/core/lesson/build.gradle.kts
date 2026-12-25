@@ -36,6 +36,12 @@ val playSets =
         .file("../../packages/core/fixtures/play-sets.json")
         .asFile
 
+// A practice of every tool, turn by turn, as the API sends them.
+val practiceGuides =
+    isolated.rootProject.projectDirectory
+        .file("../../packages/core/fixtures/practice-guides.json")
+        .asFile
+
 // Sets left halfway, as every client keeps them in a lesson's draft.
 val playWork =
     isolated.rootProject.projectDirectory
@@ -45,6 +51,7 @@ val playWork =
 tasks.withType<Test>().configureEach {
     fixturePath("zoonk.listeningFixtures", listeningFixtures)
     fixturePath("zoonk.playSets", playSets)
+    fixturePath("zoonk.practiceGuides", practiceGuides)
     fixturePath("zoonk.playWork", playWork)
     fixturePath("zoonk.runProgress", runProgress)
 }

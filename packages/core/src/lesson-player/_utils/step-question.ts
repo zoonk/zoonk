@@ -1,5 +1,5 @@
 import { type SerializedStep } from "../../player/contracts/prepare-lesson-data";
-import { type PlayableLibraryStep } from "../playable-lesson";
+import { type PlayableActivityStep, type PlayableLibraryStep } from "../playable-lesson";
 
 function joinContext(context: string | undefined, question: string): string {
   return context ? `${context}\n\n${question}` : question;
@@ -46,6 +46,17 @@ function getContentQuestion(content: object): string | null {
   return text.length > 0 ? text.join("\n\n") : null;
 }
 
+/** The only turn that comes back speaks for itself. */
+function getActivityQuestion({ content, guide }: PlayableActivityStep): string {
+  const [turn, ...others] = guide?.turns ?? [];
+
+  if (turn && others.length === 0) {
+    return joinContext(turn.tell ?? undefined, turn.ask ?? content.prompt);
+  }
+
+  return "question" in content.check ? content.check.question : content.prompt;
+}
+
 export function getStepQuestion(step: PlayableLibraryStep): string | null {
   if ("exercise" in step) {
     return getExerciseQuestion(step.exercise);
@@ -59,7 +70,7 @@ export function getStepQuestion(step: PlayableLibraryStep): string | null {
     case "spokenAnswer":
       return `${step.content.prompt}\n\n${step.content.targetText}`;
     case "activity":
-      return "question" in step.content.check ? step.content.check.question : step.content.prompt;
+      return getActivityQuestion(step);
     case "explanation":
     case "hook":
     case "summary":

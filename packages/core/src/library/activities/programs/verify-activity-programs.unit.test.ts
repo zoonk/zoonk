@@ -1,10 +1,12 @@
 import {
   activityContentFixtures as fixtures,
   programInputFixtures,
+  writtenPracticeFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { checkActivityAnswer } from "../activity-answers";
 import { type ActivityStepContent, activityContentSchema } from "../activity-templates";
+import { validateWrittenActivity } from "../validate-activity";
 import { verifyActivityPrograms } from "./verify-activity-programs";
 
 function content(value: object): ActivityStepContent {
@@ -13,6 +15,12 @@ function content(value: object): ActivityStepContent {
 
 function withFields<TFixture extends { fields: object }>(fixture: TFixture, fields: object) {
   return content({ ...fixture, fields: { ...fixture.fields, ...fields } });
+}
+
+function writtenFixture(name: keyof typeof writtenPracticeFixtures) {
+  const practice = validateWrittenActivity(writtenPracticeFixtures[name]);
+  assert(practice.ok);
+  return practice.content;
 }
 
 const javascriptRunner = withFields(fixtures.codeRunner, {
@@ -84,6 +92,23 @@ const pythonDivisionTrace = (value: number | string) =>
 const productRunner = content(programInputFixtures.codeRunner);
 const productTracer = content(programInputFixtures.codeTracer);
 
+async function findIssues(contents: Parameters<typeof verifyActivityPrograms>[0]) {
+  const verified = await verifyActivityPrograms(contents);
+  return verified.map(({ issues }) => issues);
+}
+
+/** One gap with one wrong piece. */
+function gapStep(code: string, answer: string, other: string) {
+  return {
+    answer: [answer],
+    ask: "Finish it.",
+    code,
+    others: [{ line: "Look again.", text: other }],
+    tell: "One part is missing.",
+    why: "It works now.",
+  };
+}
+
 describe(verifyActivityPrograms, () => {
   it("runs programs on the input lines a lesson gives, as a terminal shows them", async () => {
     const promptRunner = withFields(javascriptRunner, {
@@ -93,7 +118,7 @@ describe(verifyActivityPrograms, () => {
       starterCode: 'console.log("Hello " + prompt("Name?"));\nconsole.log(prompt("Again?"));',
     });
 
-    const [runner, tracer, javascript, withoutInput] = await verifyActivityPrograms([
+    const [runner, tracer, javascript, withoutInput] = await findIssues([
       productRunner,
       productTracer,
       promptRunner,
@@ -110,7 +135,7 @@ describe(verifyActivityPrograms, () => {
   });
 
   it("holds back a trace that ends before the program reads its input, since nothing would show as read", async () => {
-    const [issues] = await verifyActivityPrograms([
+    const [issues] = await findIssues([
       withFields(productTracer, {
         code: 'total = 3\ntotal = total * 2\nproduct = input("Product: ")',
         input: ["tea"],
@@ -129,7 +154,7 @@ describe(verifyActivityPrograms, () => {
   });
 
   it("holds back a trace that skips a step reading input, since the screen marks lines read from the steps", async () => {
-    const [issues] = await verifyActivityPrograms([
+    const [issues] = await findIssues([
       withFields(productTracer, {
         pauses: [
           {
@@ -156,9 +181,32 @@ describe(verifyActivityPrograms, () => {
     expect(issues?.[0]?.message).toMatch(/has read 2 input lines, but the steps up to it read 1/u);
   });
 
+  it("holds back a built-up program that ends on nothing, and a piece no learner could tell is wrong", async () => {
+    const runner = (...steps: ReturnType<typeof gapStep>[]) =>
+      withFields(javascriptRunner, { steps });
+
+    const [silent, long, sameNumbers, sameSamples] = await findIssues([
+      runner(gapStep("if (5 ____ 3) console.log(5)", "<", ">")),
+      runner(gapStep("for (let n = 0; n < ____; n += 1) console.log(n)", "90", "3")),
+      withFields(writtenFixture("taxiFare"), { steps: [gapStep("2 * ____ + 4", "km", "(km)")] }),
+      withFields(writtenFixture("lockerCodes"), {
+        steps: [gapStep(String.raw`^____\d\d$`, "[A-Z]", "[A-YZ]")],
+      }),
+    ]);
+
+    const messages = [silent, long, sameNumbers, sameSamples].map((issues) => issues?.[0]?.message);
+
+    expect(messages).toStrictEqual([
+      expect.stringMatching(/shows nothing/u),
+      expect.stringMatching(/more than a phone's screen/u),
+      expect.stringMatching(/shows the same as the right piece/u),
+      expect.stringMatching(/shows the same as the right piece/u),
+    ]);
+  });
+
   it("passes code activities whose answers match real runs, and skips other templates", async () => {
     await expect(
-      verifyActivityPrograms([
+      findIssues([
         content(fixtures.codeTracer),
         content(fixtures.sqlPlayground),
         javascriptRunner,
@@ -169,7 +217,7 @@ describe(verifyActivityPrograms, () => {
 
   it("passes Python programs and traces that match their runs, and holds back a trace that loops without end", async () => {
     await expect(
-      verifyActivityPrograms([
+      findIssues([
         content(fixtures.codeRunner),
         pythonTracer,
         withFields(pythonTracer, {
@@ -190,7 +238,7 @@ describe(verifyActivityPrograms, () => {
   });
 
   it("holds back a code runner whose expected output isn't what the solution prints", async () => {
-    const [issues] = await verifyActivityPrograms([
+    const [issues] = await findIssues([
       withFields(javascriptRunner, { expectedOutput: "[2, 4, 6]" }),
     ]);
 
@@ -206,26 +254,23 @@ describe(verifyActivityPrograms, () => {
   it("uses the Python float as printed, including in the prediction answer", async () => {
     const correct = pythonDivisionTrace("20.0");
 
-    await expect(verifyActivityPrograms([pythonDivisionTrace(20), correct])).resolves.toStrictEqual(
+    await expect(findIssues([pythonDivisionTrace(20), correct])).resolves.toStrictEqual([
       [
-        [
-          {
-            code: "answerMismatch",
-            message:
-              "Step 2 is line 2 and shows result = 20, but running the code, it's 20.0 there",
-            path: "fields.trace.1",
-          },
-        ],
-        [],
+        {
+          code: "answerMismatch",
+          message: "Step 2 is line 2 and shows result = 20, but running the code, it's 20.0 there",
+          path: "fields.trace.1",
+        },
       ],
-    );
+      [],
+    ]);
 
     expect(checkActivityAnswer(correct, { kind: "assignment", pairs: { 0: "b" } })).toBe(true);
     expect(checkActivityAnswer(correct, { kind: "assignment", pairs: { 0: "a" } })).toBe(false);
   });
 
   it("holds back a code runner whose solution fails or whose starter code already works", async () => {
-    const [failing, alreadyRight] = await verifyActivityPrograms([
+    const [failing, alreadyRight] = await findIssues([
       withFields(javascriptRunner, {
         solution:
           "const numbers = [1, 2, 3];\nconst doubled = numbers.mapp((n) => n * 2);\nconsole.log(doubled);",
@@ -261,7 +306,7 @@ describe(verifyActivityPrograms, () => {
     const staleValue = structuredClone(fixtures.codeTracer);
     staleValue.fields.code = staleValue.fields.code.replace("hi = 7", "hi = 9");
 
-    const [wrong, stale] = await verifyActivityPrograms([content(wrongValue), content(staleValue)]);
+    const [wrong, stale] = await findIssues([content(wrongValue), content(staleValue)]);
 
     expect(wrong).toStrictEqual([
       {
@@ -282,7 +327,7 @@ describe(verifyActivityPrograms, () => {
     rounded.fields.solution =
       "SELECT name, pop_millions / 1000.0 AS pop_millions FROM countries WHERE continent = 'Asia' AND pop_millions > 200 ORDER BY pop_millions DESC;";
 
-    const [wrongRows, failing] = await verifyActivityPrograms([
+    const [wrongRows, failing] = await findIssues([
       content(rounded),
       withFields(fixtures.sqlPlayground, { solution: "SELECT name FROM nowhere;" }),
     ]);

@@ -1,8 +1,4 @@
-export type RegexExamples = { shouldMatch: readonly string[]; shouldNotMatch: readonly string[] };
-
-export function runRegexExamples(regex: RegExp, examples: RegexExamples): boolean {
-  return (
-    examples.shouldMatch.every((sample) => regex.test(sample)) &&
-    !examples.shouldNotMatch.some((sample) => regex.test(sample))
-  );
+/** Whether a pattern accepts each sample. */
+export function acceptedSamples(regex: RegExp, samples: readonly string[]): boolean[] | null {
+  return samples.map((sample) => regex.test(sample));
 }

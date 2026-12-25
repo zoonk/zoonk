@@ -3,6 +3,8 @@ package com.zoonk.android.ui.code
 data class CodeToken(
     val kind: CodeTokenKind,
     val text: String,
+    /** The part of the line the learner fills, which [CodeLineText] draws in its [CodeGapLook]. */
+    val inGap: Boolean = false,
 )
 
 fun codeLineText(tokens: List<CodeToken>): String = tokens.joinToString("") { it.text }

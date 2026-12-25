@@ -40,13 +40,7 @@ export function practiceActions(
       void ensureRun();
       dispatch({ key, stepId, type: "practiceEdited", value, waits });
     },
-    hintShown: (stepId, shown) => {
-      if (shown) {
-        void ensureRun();
-      }
-
-      dispatch({ shown, stepId, type: "hintShown" });
-    },
+    hintShown: (stepId) => dispatch({ stepId, type: "hintShown" }),
     uploadSketch: async ({ file, stepId, reopened }) => {
       const run = reopened ? { runId: reopened } : await ensureRun();
 

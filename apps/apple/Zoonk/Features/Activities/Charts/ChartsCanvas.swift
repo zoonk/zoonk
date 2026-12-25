@@ -235,16 +235,17 @@ struct ChartsDot: View {
 /// A dot inside a 44-point target, so a finger can grab it without covering the mark and a swipe
 /// elsewhere still scrolls the lesson.
 struct ChartsHandle: View {
-  static let radius = 11.0
-  var tint: Color = .primary
+  static let radius = 10.0
   var isEnabled = true
 
   var body: some View {
     Circle()
-      .fill(tint)
+      .fill(.primary)
       .overlay { Circle().strokeBorder(.background, lineWidth: 2) }
       .frame(width: Self.radius * 2, height: Self.radius * 2)
       .frame(width: 44, height: 44)
+      // The halo says a finger can move it.
+      .background(.primary.opacity(isEnabled ? 0.1 : 0), in: .circle)
       .contentShape(.circle)
       .opacity(isEnabled ? 1 : 0.6)
   }
@@ -364,7 +365,10 @@ extension View {
 extension GraphicsContext {
   /// Draws a label on a Canvas with the halo `chartsLabelHalo()` gives text views.
   func drawChartsLabel(_ text: Text, at point: CGPoint) {
-    let label = resolve(text)
+    drawChartsLabel(resolve(text), at: point)
+  }
+
+  func drawChartsLabel(_ label: ResolvedText, at point: CGPoint) {
     ChartsLabelHalo.draw(in: self) { $0.draw(label, at: point) }
   }
 }

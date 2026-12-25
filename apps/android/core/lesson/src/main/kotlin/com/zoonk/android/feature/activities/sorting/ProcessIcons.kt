@@ -9,6 +9,9 @@ import com.zoonk.api.models.TutorActivityProcessOrderFieldsStepsInner.Icon
  * `processIconNames`); Apple's `ProcessIcons.swift` maps the same names to SF Symbols.
  */
 @DrawableRes
+internal fun processIcon(name: String): Int? = Icon.entries.find { it.value == name }?.let(::processIcon)
+
+@DrawableRes
 internal fun processIcon(icon: Icon): Int? =
     when (icon) {
         Icon.UNKNOWN_DEFAULT_OPEN_API -> null

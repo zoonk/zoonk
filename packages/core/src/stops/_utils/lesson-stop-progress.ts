@@ -5,8 +5,9 @@ import { loadProgressAnswers, loadProgressRuns } from "../../lesson-player/_util
 import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
 import { practiceAnswers } from "../../lesson-player/_utils/practice-answers";
 import { readPlaces, savedPlace } from "../../lesson-player/_utils/saved-place";
+import { lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
-import { isAnswerableStep, isRetryStep } from "../../lesson-player/lesson-run";
+import { isAnswerableStep, isRetryStep, playedTurns } from "../../lesson-player/lesson-run";
 import { stepsOfVersion } from "../../library/lessons/lesson-versions";
 import { type NextContext } from "./goal-agenda";
 import { type StopProgress } from "./stop-view";
@@ -113,8 +114,10 @@ export async function lessonStopProgress({
       return false;
     }
 
-    const attempts = answers.filter((answer) => answer.stepId === step.id);
-    return attempts.length === 1 && !attempts[0]?.isCorrect;
+    const [first, ...later] = answers.filter((answer) => answer.stepId === step.id);
+    const answer = lessonStepAnswerSchema.safeParse(first?.answer).data;
+
+    return first && later.length === 0 && !first.isCorrect && !playedTurns(answer);
   });
 
   return { answered: passed.size, screens: steps.length + retries.length };

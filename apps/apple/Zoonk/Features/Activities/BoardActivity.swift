@@ -2,10 +2,8 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let board = ActivityRenderer(
-    template: BoardFields.template, panel: false,
-    advanceTitle: LocalizedStringResource(
-      "Advance one day", table: "Activities",
-      comment: "Move the work on the board forward by one day"),
+    template: BoardFields.template, panel: { _ in false },
+    advanceTitle: BoardCanvas.advanceTitle,
     resultTitle: { (fields: BoardFields, _) in
       guard case .run(let fields) = fields else { return nil }
       return String(
@@ -32,6 +30,10 @@ private struct BoardCanvas: View {
   let fields: BoardRun
   let run: BoardRun.Run
 
+  nonisolated static let advanceTitle = LocalizedStringResource(
+    "Advance one day", table: "Activities",
+    comment: "Move the work on the board forward by one day")
+
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       if context.phase.isChecked {
@@ -52,14 +54,26 @@ private struct BoardCanvas: View {
           }
         }
       } else {
-        if !context.preview {
-          let day = String(
-            localized: "Day \(run.day) of \(fields.days)", table: "Activities",
-            comment: "Current day on the practice board")
-          Text(verbatim: day).foregroundStyle(.mutedForeground).announcesStatus(day)
-        }
+        let day = String(
+          localized: "Day \(run.day) of \(fields.days)", table: "Activities",
+          comment: "Current day on the practice board")
+        Text(verbatim: day).foregroundStyle(.mutedForeground).announcesStatus(day)
         columns
-        if !context.preview { limit }
+        if context.use != .turn { limit }
+        // The lesson's bar moves the day on where the screen is the board. Here its main button is
+        // Continue, so this one is outlined.
+        if context.use == .free {
+          let next = fields.advance(context.answer)
+          Button {
+            context.setAnswer(next)
+          } label: {
+            Text(Self.advanceTitle)
+          }
+          .buttonStyle(.outline)
+          .controlSize(.large)
+          .buttonSizing(.flexible)
+          .disabled(next == nil)
+        }
       }
     }.typeStyle(.body.monospacedDigit())
   }
@@ -259,7 +273,7 @@ private struct PlacementBoard: View {
   let context: ActivityCanvasContext
   let fields: BoardFields.Placement
   @ActivityState("picked") private var picked: Int? = nil
-  private var editable: Bool { !context.phase.isChecked && !context.preview }
+  private var editable: Bool { !context.phase.isChecked }
   private var pairs: [String: String] { context.answer?.pairs ?? [:] }
   private func move(_ stage: BoardFields.Stage) {
     guard let picked else { return }

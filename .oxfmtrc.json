@@ -53,6 +53,7 @@
     "apps/brands/public/docs/tools.md",
     "apps/cli/src/brand-commands.json",
     "packages/core/fixtures/play-sets.json",
+    "packages/core/fixtures/practice-guides.json",
     "packages/core/src/profile/questions/profile-native-fixtures.json",
     "packages/player/src/lesson/lesson-scenarios-native-fixtures.json",
     "packages/player/src/questions/tutor-math-native-fixtures.json",

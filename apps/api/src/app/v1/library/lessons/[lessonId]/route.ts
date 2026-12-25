@@ -30,7 +30,7 @@ async function getLibraryLessonRoute(
     getLessonVisit({ lessonId: parsed.lessonId }),
     getLessonGoalConnection({ lessonId: parsed.lessonId }),
     wordTutorSuggestions(result.lesson.language),
-    toAppSteps(result.lesson.steps),
+    toAppSteps(result.lesson),
   ]);
 
   return NextResponse.json(

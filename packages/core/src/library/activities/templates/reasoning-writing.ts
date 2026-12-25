@@ -11,67 +11,9 @@ import { aimForItems, expressionSchema } from "../activity-schemas";
 import { defineActivityTemplate } from "../define-activity-template";
 import { duplicateIssues, evaluateOrNull, isClose, issue } from "./_utils/template-helpers";
 
-const GROUPS_TARGET = 4;
-const ITEMS_TARGET = 10;
 const PAIRS_TARGET = 6;
 const CANDIDATES_TARGET = 4;
 const STEPS_TARGET = 6;
-
-const categorizeFields = z
-  .object({
-    excerpt: promptSchema.regex(/\S/u).optional(),
-    groups: uniqueIdsSchema(
-      z.object({ id: idSchema, label: labelSchema, rule: explanationSchema }).strict(),
-      { min: 2 },
-    ).describe(aimForItems(GROUPS_TARGET)),
-    items: uniqueIdsSchema(
-      z
-        .object({ groupId: idSchema, id: idSchema, text: optionTextSchema, why: explanationSchema })
-        .strict(),
-      { min: 3 },
-    ).describe(aimForItems(ITEMS_TARGET)),
-  })
-  .strict();
-
-export const categorizeTemplate = defineActivityTemplate({
-  checks: ["interaction"],
-  description:
-    "Sort short text cards (no pictures or cutouts) into named groups, including two contrasting types or the different roles parts play in one example. For decisions, sort whole cases by the action each calls for. Give evidence without naming the group. A shared picture or optional read-only excerpt can supply the evidence for all decisions. Vary cases so each essential detail changes a placement. Test whether a single repeated fragment or counting tokens sorts every card without applying the rule. Require an actual shortcut that works on the whole set before rejecting it. Make each destination label sufficient on its own. Never put a necessary fact only in a group rule. Each item belongs unambiguously to one group. Fills: group names and rules, items with their right group and why each belongs.",
-  expected: (fields) => ({
-    kind: "assignment",
-    pairs: Object.fromEntries(fields.items.map((item) => [item.id, item.groupId])),
-  }),
-  fields: categorizeFields,
-  id: "categorize",
-  needsData: false,
-  presentation: {
-    exercise:
-      "Shared picture or excerpt above one card at a time. The bridge previews a card. During sorting only destination labels and prior placements appear, never rules. Submit a group for every card.",
-    result: "Placements, corrections and reasons. Rules are for review only.",
-  },
-  readAnswer: (fields, answer) => {
-    if (
-      answer.kind !== "assignment" ||
-      Object.keys(answer.pairs).length !== fields.items.length ||
-      !fields.items.every((item) =>
-        fields.groups.some((group) => group.id === answer.pairs[item.id]),
-      )
-    ) {
-      return null;
-    }
-  },
-  verify: (fields) => {
-    const groupIds = new Set(fields.groups.map((group) => group.id));
-    const used = new Set(fields.items.map((item) => item.groupId));
-
-    return [
-      fields.items.some((item) => !groupIds.has(item.groupId)) &&
-        issue("inconsistentFields", "fields.items", "An item points to a group that doesn't exist"),
-      fields.groups.some((group) => !used.has(group.id)) &&
-        issue("inconsistentFields", "fields.groups", "Every group needs at least one item"),
-    ].filter((item) => item !== false);
-  },
-});
 
 const matchPairsFields = z
   .object({
@@ -106,7 +48,7 @@ const matchPairsFields = z
 export const matchPairsTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
-    "Match each left item to its one right partner, such as a word and its meaning. Every card belongs to exactly one pair. Fills: the pairs and a why for each likely mix-up.",
+    "Say which partner goes with each item, one item at a time, such as what a word means or which tool does a job. Every item has one right partner. Fills: the pairs, each with a why.",
   expected: (fields) => ({
     kind: "assignment",
     pairs: Object.fromEntries(fields.pairs.map((pair) => [pair.id, pair.id])),
@@ -115,8 +57,10 @@ export const matchPairsTemplate = defineActivityTemplate({
   id: "matchPairs",
   needsData: false,
   presentation: {
-    exercise: "Two unpaired sets of texts, with the partners shuffled.",
-    result: "Pair matches and corrections.",
+    exercise:
+      "The opening over the first pair, already matched. Then one screen per other pair: its left side, the prompt as the question and three right sides as answers.",
+    result:
+      "The pair's why. A wrong press shows what that answer goes with. Last, every pair with the explanation.",
   },
   verify: (fields) => [
     ...duplicateIssues(
@@ -161,8 +105,10 @@ export const argumentBuilderTemplate = defineActivityTemplate({
   id: "argumentBuilder",
   needsData: false,
   presentation: {
-    exercise: "Claim and unselected evidence and reasoning options with citations.",
-    result: "Strength and why for the selections.",
+    exercise:
+      "The opening over the claim. Then the claim, the app's “Which quote shows this?” and every quote to press. Then “Why does it show this?” and every reason to press.",
+    result:
+      "The quote's or the reason's `why`. Last, the claim with its proof and its reason, and the explanation.",
   },
   verify: (fields) =>
     [
@@ -245,8 +191,10 @@ export const findErrorTemplate = defineActivityTemplate({
   id: "findError",
   needsData: false,
   presentation: {
-    exercise: "Problem and ordered steps with no selection.",
-    result: "Error location, why and correction.",
+    exercise:
+      "The opening. Then the problem, the prompt as the question and the numbered steps to press.",
+    result:
+      "Why that step is wrong, with the correction under it. Pressing any other step says it's right. Last, the steps with the explanation.",
   },
   verify: (fields) => findErrorIssues(fields),
 });

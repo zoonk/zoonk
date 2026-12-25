@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { activityAnswerSchema } from "../library/activities/activity-answer-schema";
+import { MAX_PRACTICE_BYTES, fitsPractice } from "../library/activities/answer-limits";
 import { idSchema } from "../library/steps/contract/content-schemas";
 
 const MAX_SCREENS = 100;
@@ -27,16 +28,14 @@ const missing = z
     id: "LessonPlaceMissing",
   });
 
-const MAX_DRAFT_BYTES = 49_152;
-
 export const practiceDraftSchema = z
   .strictObject({
     answer: activityAnswerSchema.nullable(),
     revision: z.int().positive(),
     shown: z.int().nonnegative().max(MAX_SCREENS),
-    work: z.record(idSchema, z.string().max(MAX_DRAFT_BYTES)),
+    work: z.record(idSchema, z.string().max(MAX_PRACTICE_BYTES)),
   })
-  .refine((value) => new TextEncoder().encode(JSON.stringify(value)).length <= MAX_DRAFT_BYTES)
+  .refine((draft) => fitsPractice(draft))
   .meta({
     description:
       "Unsubmitted inputs, authored hints seen and tool state for this step and round. Higher revisions replace earlier edits.",

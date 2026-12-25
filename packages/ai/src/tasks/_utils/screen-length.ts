@@ -10,7 +10,7 @@ export const SCREEN_CHARACTERS = 250;
  * answers at a glance instead of reading them.
  */
 export const OPTION_CHARACTERS = 60;
-export const PRACTICE_PROMPT_CHARACTERS = 32;
+export const PRACTICE_PROMPT_CHARACTERS = 35;
 
 /**
  * Twitter's weighted length: Latin, Greek, Cyrillic, Arabic, Hebrew, Indic scripts and general
@@ -24,7 +24,7 @@ function countMatches(text: string, pattern: RegExp): number {
   return text.match(pattern)?.length ?? 0;
 }
 
-export function countScreenCharacters(text: string): number {
+function countScreenCharacters(text: string): number {
   return countMatches(text, CHARACTER) + countMatches(text, DOUBLE_WEIGHT);
 }
 

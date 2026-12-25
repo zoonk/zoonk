@@ -3,7 +3,6 @@ package com.zoonk.android.feature.activities
 import com.zoonk.android.feature.player.engine.practiceReady
 import com.zoonk.android.feature.player.engine.retryAnswer
 import com.zoonk.android.feature.player.model.LessonAnswer
-import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.forThisApp
 import com.zoonk.api.ApiJson
 import org.junit.Assert.assertEquals
@@ -43,14 +42,13 @@ class BoardTest {
                     ),
                     "shop",
                 ).forThisApp()
-        val task = step.content as StepContent.Activity
         val finished = LessonAnswer.Activity(controlAnswer(mapOf("day" to 5.0, "limit" to 6.0)))
         assertTrue(step.practiceReady(finished))
         var answer = (step.retryAnswer(finished, expected = null) as LessonAnswer.Activity).answer
         repeat(5) { day ->
             assertFalse(step.practiceReady(LessonAnswer.Activity(answer)))
             assertEquals(mapOf("day" to day.toDouble(), "limit" to 2.0, "previous" to 6.0), answer.controls)
-            answer = requireNotNull(boardRenderer.practice.read(task, answer)?.turn).answer
+            answer = controlAnswer(answer.controls.orEmpty() + ("day" to day + 1.0))
         }
         assertTrue(step.practiceReady(LessonAnswer.Activity(answer)))
         assertEquals(6.0, answer.controls?.get("previous"))

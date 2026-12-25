@@ -78,8 +78,6 @@ val LocalAskSimpler = compositionLocalOf<AskSimpler?> { null }
 interface StepActions {
     fun engage() = Unit
 
-    fun hint(stepId: String) = Unit
-
     fun editPractice(
         stepId: String,
         key: String,

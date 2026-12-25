@@ -23,7 +23,7 @@ For multiline bodies, use a structured tool argument or write the exact text to 
 
 A reviewer sees what the change did without running it, from evidence of both sides measured the same way: numbers for something faster or lighter, screenshots for anything a learner sees, a video for something that moves or takes several steps, a preview link for a blog post. `pnpm pr:prove` produces both sides from one command. The pictures go under **Proof**; each panel's summary says what changed on that screen, so the prose doesn't repeat it.
 
-- [Show the change](show-the-change.md): what each kind of change shows, how to report numbers, and how few pictures make it clear.
+- [Show the change](show-the-change.md): what each kind of change shows, how to report numbers, and how to lay out every screen that changed.
 - [Capturing screens](capture.md): `pnpm pr:prove` for both sides, `pnpm pr:capture` for one, steps for a screen behind taps, videos, and the native apps.
 - [Reading the pictures](picture-read.md): an agent that built none of the screens reads the after pictures, and the PR deals with what it finds.
 

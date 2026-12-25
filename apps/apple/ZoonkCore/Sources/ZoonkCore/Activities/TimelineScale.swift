@@ -151,6 +151,26 @@ public enum TimelineScale {
       .reduce(into: []) { ticks, tick in if ticks.last != tick { ticks.append(tick) } }
   }
 
+  /// Moves places apart until each has `gap` to the next, staying as near as it can to where they
+  /// were, between `top` and `bottom` (main's `spreadLabels`).
+  public static func spread(_ places: [Double], gap: Double, top: Double, bottom: Double)
+    -> [Double]
+  {
+    let order = places.indices.sorted { places[$0] < places[$1] }
+    var spread = places
+    var from = top
+    for index in order {
+      spread[index] = max(places[index], from)
+      from = spread[index] + gap
+    }
+    var to = bottom
+    for index in order.reversed() {
+      spread[index] = min(spread[index], to)
+      to = spread[index] - gap
+    }
+    return spread
+  }
+
   public enum Era {
     case bce, ce, none
   }

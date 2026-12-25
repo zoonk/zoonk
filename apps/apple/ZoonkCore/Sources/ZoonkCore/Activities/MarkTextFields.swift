@@ -23,8 +23,4 @@ public struct MarkTextFields: PracticeTool {
     return ids.count == targets.count && Set(ids).count == ids.count
       && Set(ids).isSubset(of: passages.map(\.id))
   }
-
-  public func distance(_ answer: ActivityAnswer?) -> Double {
-    Double(Set(targets).symmetricDifference(answer?.ids ?? []).count)
-  }
 }

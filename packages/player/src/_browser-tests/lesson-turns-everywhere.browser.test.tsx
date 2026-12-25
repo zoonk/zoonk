@@ -1,3 +1,4 @@
+import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { pressOnPage } from "../_test-utils/activity-player";
@@ -90,6 +91,12 @@ async function expectRightArrow({ readsOn }: { readsOn: boolean }) {
   await expect.element(heading(AFTER.title)).not.toBeInTheDocument();
 }
 
+/** The right arrow goes past a practice's story, and the left one back through it. */
+function turnsPassed(screen: PlayableLibraryStep) {
+  const story = screen.kind === "activity" ? screen.guide?.turns[0]?.move : null;
+  return story?.kind === "look" && story.press === "continue" ? 1 : 0;
+}
+
 /** Variants that take the same keys and touches as another entry here. */
 const SAME_INPUT_AS_ANOTHER = new Set([
   "activity-combinationGrid-timesTable",
@@ -138,6 +145,14 @@ describe("turning every screen", () => {
     await expect.element(heading(BEFORE.title)).not.toBeInTheDocument();
 
     await expectRightArrow({ readsOn: isReadStep(screen) });
+
+    for (const _ of Array.from({ length: turnsPassed(screen) })) {
+      // oxlint-disable-next-line no-await-in-loop -- Each press goes back one turn.
+      await pressOnPage("ArrowLeft");
+
+      expect(heading(BEFORE.title).query()).toBeNull();
+    }
+
     await pressOnPage("ArrowLeft");
 
     await expect.element(heading(BEFORE.title)).toBeVisible();

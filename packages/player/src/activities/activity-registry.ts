@@ -154,7 +154,6 @@ export const activityRenderers: {
       when: () => true,
     },
     load: () => import("./mark-text/mark-text-activity").then((module) => module.MarkTextActivity),
-    practice: () => import("./mark-text/mark-text-practice").then((module) => module.practice),
     template: "markText",
   }),
   matchPairs: defineActivityRenderer({

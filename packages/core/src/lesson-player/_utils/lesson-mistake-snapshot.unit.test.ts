@@ -29,8 +29,10 @@ async function missSnapshot(content: object) {
   const step = fillBlankStep(content);
   const lesson = { id: "lesson", language: "pt", level: "beginner", targetLanguage: "en" } as const;
 
+  const answer = { kind: "fillBlank" as const, userAnswers: ["many"] };
+
   const verdict = await gradeLessonAnswer({
-    answer: { kind: "fillBlank", userAnswers: ["many"] },
+    answer,
     lesson,
     step,
     useModel: false,
@@ -41,7 +43,7 @@ async function missSnapshot(content: object) {
     throw new Error("Expected a verdict");
   }
 
-  return lessonMistakeSnapshot({ answeredKind: "fillBlank", lesson, step, verdict });
+  return lessonMistakeSnapshot({ answer, answeredKind: "fillBlank", lesson, step, verdict });
 }
 
 const blank = {

@@ -1,6 +1,6 @@
-import { type ActivityFormulaExample } from "@zoonk/core/library/activities/activity-expected-answer";
 import {
   type FormulaExampleResult,
+  formulaExamples,
   readFormula,
   testFormulaExamples,
 } from "@zoonk/core/library/activities/templates/_utils/pattern-checks";
@@ -14,13 +14,6 @@ export function inputNames(fields: Fields): string[] {
   return fields.mode === "formula"
     ? (fields.examples[0]?.inputs.map((input) => input.name) ?? [])
     : [];
-}
-
-function formulaExamples(fields: Extract<Fields, { mode: "formula" }>): ActivityFormulaExample[] {
-  return fields.examples.map((example) => ({
-    inputs: Object.fromEntries(example.inputs.map((input) => [input.name, input.value])),
-    output: example.output,
-  }));
 }
 
 export function formulaResults(fields: Fields, pattern: string): FormulaExampleResult[] | null {

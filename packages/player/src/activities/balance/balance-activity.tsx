@@ -6,7 +6,6 @@ import { useExtracted } from "next-intl";
 import { z } from "zod";
 import { NotQuite } from "../../components/not-quite";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
-import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { BalanceControls } from "./balance-controls";
@@ -53,12 +52,14 @@ function balanceObjects(fields: Fields) {
 function BlockBalance({
   fields,
   isChecked,
+  isStill,
   onAnswerChange,
   solution,
   start,
 }: {
   fields: Fields;
   isChecked: boolean;
+  isStill: boolean;
   onAnswerChange: BalanceProps["onAnswerChange"];
   solution: number;
   start: BalanceState;
@@ -82,8 +83,6 @@ function BlockBalance({
     solution,
     steps: steps.map((step) => step.state),
   });
-
-  usePracticeProgress(reached, wrongMoves > 0);
 
   function update(next: BalanceState, previous: BalanceState[]) {
     setCurrent(next);
@@ -128,17 +127,21 @@ function BlockBalance({
         </p>
       )}
 
-      <BalanceControls
-        canUndo={history.length > 0}
-        isLocked={isChecked}
-        objects={objects}
-        onMove={handleMove}
-        onUndo={() => update(history.at(-1) ?? start, history.slice(0, -1))}
-        splitGroups={tilt === 0 ? splitGroups(current) : null}
-        state={current}
-      />
+      {!isStill && (
+        <>
+          <BalanceControls
+            canUndo={history.length > 0}
+            isLocked={isChecked}
+            objects={objects}
+            onMove={handleMove}
+            onUndo={() => update(history.at(-1) ?? start, history.slice(0, -1))}
+            splitGroups={tilt === 0 ? splitGroups(current) : null}
+            state={current}
+          />
 
-      <BalanceSteps reached={reached} steps={steps} />
+          <BalanceSteps reached={reached} steps={steps} />
+        </>
+      )}
 
       <ActivityTextAlternative>
         {t("A balance. Left pan: {left}. Right pan: {right}.", sides)}
@@ -151,7 +154,13 @@ function BlockBalance({
   );
 }
 
-export function BalanceActivity({ content, labelId, onAnswerChange, phase }: BalanceProps) {
+export function BalanceActivity({
+  content,
+  labelId,
+  onAnswerChange,
+  phase,
+  preview = false,
+}: BalanceProps) {
   const { fields } = content;
   const start = parseBalance(fields.equation, fields.variable);
   const solution = start ? solveBalance(start) : null;
@@ -165,6 +174,7 @@ export function BalanceActivity({ content, labelId, onAnswerChange, phase }: Bal
         <BlockBalance
           fields={fields}
           isChecked={isChecked}
+          isStill={preview}
           onAnswerChange={onAnswerChange}
           solution={solution}
           start={start}

@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.guide.gradeTurns
+import com.zoonk.android.feature.guide.playedTurns
 import com.zoonk.android.feature.player.language.gradeListedReply
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
@@ -28,6 +30,7 @@ fun gradeOnDevice(
     answer: LessonAnswer,
 ): StepResult? {
     if (answer is LessonAnswer.Reply) return step.gradeListedReply(answer)
+    (answer as? LessonAnswer.Activity)?.answer.playedTurns?.let { return step.gradeTurns(it) }
     val check = (step.content as? StepContent.Check)?.content ?: return null
     val optionId = (answer as? LessonAnswer.Check)?.optionId ?: return null
     val picked = check.options.find { it.id == optionId } ?: return null

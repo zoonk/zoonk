@@ -174,6 +174,7 @@ export async function checkPublishedDraft({
   const checked = await runLessonQualityGate({
     ...state.gate,
     lesson: state.version.lesson,
+    practiceRead: state.practiceRead,
     review: true,
   });
 

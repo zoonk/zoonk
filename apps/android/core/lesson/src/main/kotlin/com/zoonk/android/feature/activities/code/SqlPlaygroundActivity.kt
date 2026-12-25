@@ -120,10 +120,6 @@ private val RunSaver = jsonSaver(sandboxJson, QueryRun.serializer())
 @Composable
 private fun SqlPlaygroundActivity(props: ActivityProps) {
     val fields = (props.content as SqlPlaygroundContent).value.fields
-    if (props.preview) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { fields.tables.forEach { SqlTableViewer(it) } }
-        return
-    }
     val sandbox = LocalCodeSandbox.current
     val runtime = rememberSandboxRuntime(sandbox, SandboxLanguage.Sql)
     val editorRun = rememberEditorRun()
@@ -150,7 +146,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             props.isCorrect,
             editorRun.isRunning,
         )
-    val practice by rememberUpdatedState(LocalPracticeHelp.current)
+    val isPractice = LocalPracticeHelp.current != null
     val currentHints by rememberUpdatedState(hints)
 
     fun settle(current: Boolean) {
@@ -178,12 +174,9 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             if (text == query.text.toString()) {
                 val target = fields.expected
                 val matched =
-                    practice != null && next is QueryRun.Done &&
+                    isPractice && next is QueryRun.Done &&
                         returnsRows(next.result, target.columns, target.rows.map { row -> row.map { it.primitive() } }, target.orderMatters)
-                if (!matched) {
-                    practice?.progress?.invoke(0, true)
-                    currentHints?.finish(error = next !is QueryRun.Done, matches = emptySet())
-                }
+                if (!matched) currentHints?.finish(error = next !is QueryRun.Done, matches = emptySet())
             }
             run = next
             settle(editorRun.showResult(text, query.text.toString()))

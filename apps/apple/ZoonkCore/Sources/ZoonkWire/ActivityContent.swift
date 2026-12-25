@@ -18,7 +18,7 @@ public struct ActivityStepContent: Codable, Hashable, Sendable {
   public let practice: Practice?
   public let check: ActivityCheck
   public let data: ActivityData?
-  public let payload: JSONValue
+  public private(set) var payload: JSONValue
   /// Sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var offersSolution = false
   public internal(set) var minTolerance: ActivityCheck.Tolerance?
@@ -26,6 +26,9 @@ public struct ActivityStepContent: Codable, Hashable, Sendable {
   public internal(set) var baseMap: ActivityBaseMap?
   public internal(set) var codeLanguage: CodeLanguageDescriptor?
   public internal(set) var score: PlayScore?
+  /// Set for every practice but `play` and `speak`, and sent on the step beside `content`, so
+  /// `LessonStep` fills it in.
+  public internal(set) var guide: PracticeGuide?
 
   private enum CodingKeys: String, CodingKey {
     case check, practice, data, prompt, template
@@ -47,6 +50,16 @@ public struct ActivityStepContent: Codable, Hashable, Sendable {
 
   public func fields<Fields: Decodable>(as type: Fields.Type = Fields.self) throws -> Fields {
     try payload.activityFields(as: type)
+  }
+
+  /// The same activity drawn from a turn's own fields.
+  public func drawn(from fields: [String: JSONValue]) -> ActivityStepContent {
+    var drawn = self
+    if case .object(var object) = payload {
+      object["fields"] = .object(fields)
+      drawn.payload = .object(object)
+    }
+    return drawn
   }
 }
 

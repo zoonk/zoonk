@@ -123,6 +123,7 @@ async function refreshLessonMistake({
     answer &&
     verdict?.checked &&
     lessonMistakeSnapshot({
+      answer,
       answeredKind: getAnsweredKind({ answer, kind: step.kind }),
       lesson,
       step,

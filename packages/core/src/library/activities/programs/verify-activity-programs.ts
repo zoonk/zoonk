@@ -1,28 +1,27 @@
 import "server-only";
-import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { isDeepStrictEqual } from "node:util";
 import { checkActivityAnswer } from "../activity-answers";
 import { type ActivityStepContent } from "../activity-templates";
 import { type ActivityIssue } from "../define-activity-template";
-import { issue } from "../templates/_utils/template-helpers";
-import { instrumentJavaScript } from "./instrument-javascript";
-import { inputReadByStep } from "./program-input";
-import { type SandboxLanguage } from "./program-languages";
+import { fillGap } from "../templates/_utils/gap-steps";
 import {
-  MAX_QUERY_ROWS,
-  MAX_TRACE_STEPS,
-  PROGRAM_TIME_LIMIT_MS,
-  type ProgramKind,
-} from "./program-limits";
+  formulaExamples,
+  patternAccepts,
+  testFormulaExamples,
+} from "../templates/_utils/pattern-checks";
+import { issue } from "../templates/_utils/template-helpers";
+import { builtUpCheck, sameResultIssue } from "./built-up-check";
+import { instrumentJavaScript } from "./instrument-javascript";
+import { type ProgramCheck, runIssues } from "./program-check";
+import { inputReadByStep } from "./program-input";
+import { MAX_QUERY_ROWS } from "./program-limits";
 import { type ProgramRun } from "./program-runs";
 import { type ProgramJob, runPrograms } from "./run-programs";
-import { compileSeconds, runSeconds } from "./sandbox-languages";
 import { sqlSetupStatements } from "./sql-setup";
 import { findTraceMismatch, inputLines } from "./trace-match";
 
 const PREVIEW_LENGTH = 300;
 const PREVIEW_ROWS = 10;
-
-type ProgramCheck = { jobs: ProgramJob[]; judge: (runs: readonly ProgramRun[]) => ActivityIssue[] };
 
 type ContentOf<TTemplate extends ActivityStepContent["template"]> = Extract<
   ActivityStepContent,
@@ -33,54 +32,36 @@ function preview(text: string): string {
   return JSON.stringify(text.length > PREVIEW_LENGTH ? `${text.slice(0, PREVIEW_LENGTH)}…` : text);
 }
 
-function failure(run: ProgramRun, kind: ProgramKind | SandboxLanguage): string | null {
-  switch (run.status) {
-    case "crashed":
-      return "stopped the checker, likely by using too much memory";
-    case "error": {
-      const line = run.error?.line ? ` on line ${run.error.line}` : "";
-      return `fails${line}: ${run.error?.message ?? "unknown error"}`;
-    }
-    case "timeout": {
-      if (kind === "javascript" || kind === "python" || kind === "sql") {
-        return `doesn't finish within ${PROGRAM_TIME_LIMIT_MS[kind] / MS_PER_SECOND} seconds`;
-      }
-
-      const compileLimit = compileSeconds(kind);
-      const runLimit = runSeconds(kind);
-
-      return compileLimit
-        ? `exceeds the time limit (${compileLimit} seconds to compile, ${runLimit} seconds to run)`
-        : `doesn't finish within ${runLimit} seconds`;
-    }
-    case "tooManySteps":
-      return `runs more than ${MAX_TRACE_STEPS} lines; trace a shorter program`;
-    case "tooMuchOutput":
-      return "prints far more than a lesson shows";
-    case "done":
-      return null;
-    default:
-      return null;
-  }
+/** What a person sees of a run: what it printed, then the error that stopped it. */
+function printed(run: ProgramRun): string {
+  return [run.output.trimEnd(), run.error?.message].filter(Boolean).join("\n");
 }
 
-function runIssues({
-  kind,
-  path,
-  run,
-  what,
-}: {
-  kind: ProgramKind | SandboxLanguage;
-  path: string;
-  run: ProgramRun | undefined;
-  what: string;
-}): ActivityIssue[] {
-  const problem = run ? failure(run, kind) : null;
-  return problem ? [issue("programFails", path, `${what} ${problem}`)] : [];
+function withShown<TExample extends object, TShown>(example: TExample | undefined, shows: TShown) {
+  return example && { example: { ...example, shows } };
 }
 
 function codeRunnerCheck(content: ContentOf<"codeRunner">): ProgramCheck {
-  const { input = [], language, solution, starterCode } = content.fields;
+  const { input = [], language, solution, starterCode, steps } = content.fields;
+
+  if (steps) {
+    return builtUpCheck({
+      example: content.fields.example?.code,
+      job: (code) => ({ code, input, kind: language }),
+      kind: language,
+      read: printed,
+      steps,
+      toContent: ({ example, last, steps: shown }) => ({
+        ...content,
+        fields: {
+          ...content.fields,
+          ...withShown(content.fields.example, example),
+          expectedOutput: last || content.fields.expectedOutput,
+          steps: shown,
+        },
+      }),
+    });
+  }
 
   const printsExpected = (run: ProgramRun | undefined) =>
     run?.status === "done" && checkActivityAnswer(content, { kind: "output", output: run.output });
@@ -175,7 +156,26 @@ function describeTable(table: NonNullable<ProgramRun["table"]>): string {
 }
 
 function sqlPlaygroundCheck(content: ContentOf<"sqlPlayground">): ProgramCheck {
-  const { solution, tables } = content.fields;
+  const { solution, steps, tables } = content.fields;
+
+  if (steps) {
+    return builtUpCheck({
+      example: content.fields.example?.code,
+      job: (query) => ({ kind: "sql", query, setup: sqlSetupStatements(tables) }),
+      kind: "sql",
+      read: (run) => run.table ?? undefined,
+      steps,
+      toContent: ({ example, last, steps: shown }) => ({
+        ...content,
+        fields: {
+          ...content.fields,
+          ...withShown(content.fields.example, example),
+          ...(last && { expected: { ...last, orderMatters: /\border\s+by\b/iu.test(solution) } }),
+          steps: shown,
+        },
+      }),
+    });
+  }
 
   return {
     jobs: [{ kind: "sql", query: solution, setup: sqlSetupStatements(tables) }],
@@ -202,7 +202,73 @@ function sqlPlaygroundCheck(content: ContentOf<"sqlPlayground">): ProgramCheck {
   };
 }
 
+type PatternFields = ContentOf<"patternTester">["fields"];
+
+/** What a pattern does with every example: whether it lets it in, or the number it gives. */
+function patternResults(fields: PatternFields, pattern: string) {
+  if (fields.mode === "regex") {
+    return patternAccepts(pattern, [...fields.shouldMatch, ...fields.shouldNotMatch]);
+  }
+
+  const { tolerance } = fields;
+
+  return testFormulaExamples(pattern, { examples: formulaExamples(fields), tolerance }).map(
+    ({ value }) => value,
+  );
+}
+
+function patternIssues(fields: PatternFields): ActivityIssue[] {
+  return (fields.steps ?? []).flatMap(({ answer, code, others }, index) => {
+    const path = `fields.steps.${index}`;
+    const right = patternResults(fields, fillGap(code, answer));
+
+    return others.flatMap(({ text }, place) =>
+      isDeepStrictEqual(patternResults(fields, fillGap(code, [text])), right)
+        ? [sameResultIssue(text, `${path}.others.${place}`)]
+        : [],
+    );
+  });
+}
+
+/** A pattern a model wrote runs here once, never on a read: a slow one would hold up the server. */
+function withAcceptedSamples(content: ContentOf<"patternTester">): ActivityStepContent {
+  const { fields } = content;
+
+  if (fields.mode !== "regex" || !fields.steps) {
+    return content;
+  }
+
+  const { example, shouldMatch, shouldNotMatch, steps } = fields;
+
+  const accepted = (code: string) =>
+    patternAccepts(code, [...shouldMatch, ...shouldNotMatch]) ?? undefined;
+
+  return {
+    ...content,
+    fields: {
+      ...fields,
+      ...(example && { example: { ...example, shows: accepted(example.code) } }),
+      steps: steps.map((step) => ({
+        ...step,
+        others: step.others.map((other) => ({
+          ...other,
+          shows: accepted(fillGap(step.code, [other.text])),
+        })),
+        shows: accepted(fillGap(step.code, step.answer)),
+      })),
+    },
+  };
+}
+
 function programCheck(content: ActivityStepContent): ProgramCheck {
+  if (content.template === "patternTester") {
+    return {
+      fill: () => withAcceptedSamples(content),
+      jobs: [],
+      judge: () => patternIssues(content.fields),
+    };
+  }
+
   if (content.template === "codeRunner") {
     return codeRunnerCheck(content);
   }
@@ -216,9 +282,10 @@ function programCheck(content: ActivityStepContent): ProgramCheck {
     : { jobs: [], judge: () => [] };
 }
 
+/** Each activity with what its programs showed, and what's wrong with them. */
 export async function verifyActivityPrograms(
   contents: readonly ActivityStepContent[],
-): Promise<ActivityIssue[][]> {
+): Promise<{ content: ActivityStepContent; issues: ActivityIssue[] }[]> {
   const checks = contents.map((content) => programCheck(content));
   const runs = await runPrograms(checks.flatMap((check) => check.jobs));
 
@@ -226,7 +293,9 @@ export async function verifyActivityPrograms(
     checks.slice(0, index).reduce((total, check) => total + check.jobs.length, 0),
   );
 
-  return checks.map((check, index) =>
-    check.judge(runs.slice(starts[index], (starts[index] ?? 0) + check.jobs.length)),
-  );
+  return contents.map((content, index) => {
+    const check = checks[index];
+    const own = runs.slice(starts[index], (starts[index] ?? 0) + (check?.jobs.length ?? 0));
+    return { content: check?.fill?.(own) ?? content, issues: check?.judge(own) ?? [] };
+  });
 }

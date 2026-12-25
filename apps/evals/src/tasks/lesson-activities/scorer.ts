@@ -13,7 +13,7 @@ export const LESSON_ACTIVITIES_CRITERIA: Criterion[] = [
   },
   {
     expectations:
-      "Check that each activity follows its brief and fits the lesson as it stands: its situation, names, numbers and notation, using only what earlier screens taught. In a codeRunner, the edited line is the lesson's move, the starter code doesn't already print the expected output, only the right edit prints it, and each likely mistake prints something else with feedback that names that mistake. The prompt says what to do with the content in one sentence, never how to work the screen and never the expected output. An activity that drifts from the lesson, or asks for something no earlier screen taught, leaves the learner guessing; one whose starter code already works or whose prompt gives the answer away teaches nothing.",
+      "Check that each activity follows its brief and fits the lesson as it stands: its situation, names, numbers and notation, using only what earlier screens taught. Read it one screen at a time, as its template's screens show it: someone tired must find on each screen what its question is about and press the right answer in one read, and it goes on like one short story. In a codeRunner, one step is the lesson's move and each wrong piece's line says what a person would really see. An activity that drifts from the lesson, or asks for something no earlier screen taught, leaves the learner guessing; a screen that gives its answer away teaches nothing.",
     id: "fitsLesson",
     label: "Fits the lesson and the template",
   },

@@ -73,7 +73,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
   var body: some View {
     // A top bar around nothing takes the page's free height, so a screen without segments gets none.
     if let segments, !segments.isEmpty {
-      layout.taskProgressBar(segmentsBar(segments))
+      layout.taskProgressBar(PracticeSegments(segments: segments, index: index))
     } else {
       layout
     }
@@ -117,8 +117,21 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
     .scrollEdgeEffectStyle(.hard, for: .bottom)
   }
 
-  @ViewBuilder
-  private func segmentsBar(_ segments: [TaskSegment]) -> some View {
+  @ViewBuilder private var actionsBar: some View {
+    if !actionsHidden {
+      VStack(spacing: 10) {
+        actions()
+      }
+    }
+  }
+}
+
+/// Where a run of questions is, over the one in view.
+struct PracticeSegments: View {
+  let segments: [TaskSegment]
+  let index: Int
+
+  var body: some View {
     let current = min(index + 1, segments.count)
     let label = questionProgressLabel(current, of: segments.count)
 
@@ -132,14 +145,6 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
       .accessibilityLabel(label)
     } else {
       TaskSegments(segments: segments, label: label)
-    }
-  }
-
-  @ViewBuilder private var actionsBar: some View {
-    if !actionsHidden {
-      VStack(spacing: 10) {
-        actions()
-      }
     }
   }
 }

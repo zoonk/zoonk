@@ -36,7 +36,7 @@ export const TEST_CASES = [
       },
     ],
     expectations:
-      "A Python codeRunner whose editable line is the division, uses the lesson's `15 / 2 - 8`, prints -0.5 only when the slash keeps the decimal part, and gives feedback for -1 and 0.5. The prompt says what the program should do without giving the output.",
+      "A Python codeRunner with a step where the learner picks the slash that keeps the decimal part. It uses the lesson's `15 / 2 - 8` and ends printing -0.5. The whole-number slash is a wrong piece whose line says -1 shows.",
     id: "python-numeric-practice",
     lessonId: LESSON_IDS.numericExpressions,
   }),
@@ -50,7 +50,7 @@ export const TEST_CASES = [
       },
     ],
     expectations:
-      "The application has the learner calculate their actual share, never present a solution to classmates. Use a Python codeRunner in the DoorDash situation where the learner writes the whole expression with parentheses; only `(4 * 7 + 2 - 6) / 3` and equivalents print 8.0, and the version without parentheses prints something else with its own feedback.",
+      "The application has the learner calculate their actual share, never present a solution to classmates. Use a Python codeRunner in the DoorDash situation that grows to `(4 * 7 + 2 - 6) / 3` and prints 8.0. The version without parentheses is a wrong piece, and its line says what shows.",
     id: "python-numeric-application",
     lessonId: LESSON_IDS.numericExpressions,
   }),
@@ -78,7 +78,7 @@ export const TEST_CASES = [
       },
     ],
     expectations:
-      "A JavaScript codeRunner whose edited line is the recovering step, printing `segue` then `5` only when the chain catches the rejection; the starter's output (an unhandled rejection or only `segue`) differs and has feedback. Portuguese text.",
+      "A JavaScript codeRunner with a step where the learner picks what recovers the chain, so it ends printing `segue` then `5`. Not catching the rejection is a wrong piece, and its line says what shows. Portuguese text.",
     id: "javascript-promises",
     lessonId: LESSON_IDS.promises,
   }),

@@ -2,6 +2,8 @@ import "server-only";
 import { type Attempt, type LearnerSkill, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { lessonStepAnswerSchema } from "../../lesson-player/contract";
+import { wasShownATurn } from "../../lesson-player/lesson-run";
 import { type Notebook } from "../../mistakes/_utils/answer-notebook";
 import { fixMistakesAnsweredRight } from "../../mistakes/fix-mistakes";
 import { type MistakeReplay } from "../../mistakes/mistake-replay";
@@ -47,8 +49,13 @@ export function savesNotebookMiss({ input, practiceCredit }: PreparedAnswer): bo
   );
 }
 
+/** An answer the app gave, whole or for one turn of a practice, isn't the learner's. */
 export function fixesMistakes({ input }: PreparedAnswer): boolean {
-  return input.graded.isCorrect && input.answer.dontKnow !== true;
+  const played = lessonStepAnswerSchema.safeParse(input.answer).data;
+
+  return (
+    input.graded.isCorrect && input.answer.dontKnow !== true && !(played && wasShownATurn(played))
+  );
 }
 
 function hasUnfinishedDueReview({ answeredAt, before, input }: AnswerContext) {

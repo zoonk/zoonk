@@ -1,5 +1,6 @@
 import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
 /* oxlint-disable no-magic-numbers -- Art direction in CSS pixels, including rotation and crop rectangles. */
+import { EARTH_HEIGHT, LESSON_HEIGHT, SQL_HEIGHT } from "./capture-scenes.mts";
 import { type Parts, type Request } from "./composition.mts";
 
 export function plan(
@@ -31,17 +32,20 @@ type Hero = { name: string; height: number; cut?: readonly [number, number] };
 
 export function hero({ market, scene }: Request): Hero {
   const layouts: Partial<Record<Request["scene"], Hero>> = {
-    earth: { height: 810, name: scene },
+    earth: { height: EARTH_HEIGHT, name: scene },
     exam: { height: 961, name: `${scene}.${market}` },
     feedback: { cut: [49, 352], height: 352, name: scene },
     intro: { height: 492, name: scene },
-    lesson: { height: 726, name: scene },
+    lesson: { height: LESSON_HEIGHT, name: scene },
     mock: { height: 670, name: scene },
     reply: { height: 646, name: scene },
     retry: { height: 961, name: `${scene}.${market}` },
     review: { cut: [55, 385], height: 385, name: "solution" },
     speaking: { height: 620, name: "call" },
-    work: { height: MARKET_SAMPLES[market].practice ? 790 : 1020, name: `${scene}.${market}` },
+    work: {
+      height: MARKET_SAMPLES[market].practice ? 790 : SQL_HEIGHT,
+      name: `${scene}.${market}`,
+    },
   };
 
   const layout = layouts[scene];

@@ -64,12 +64,14 @@ export async function checkWrittenActivities({
   const programs = await checkLessonPrograms(screens.map(({ converted }) => converted));
 
   return screens.map(({ converted, dataProblems, index }, position) => ({
-    converted,
+    converted: programs.screens[position] ?? converted,
     index,
     problems: [
       ...dataProblems,
       ...(converted.ok ? [] : converted.problems),
-      ...programs.filter((problem) => problem.screen === position).map(({ problem }) => problem),
+      ...programs.problems
+        .filter((problem) => problem.screen === position)
+        .map(({ problem }) => problem),
     ],
   }));
 }

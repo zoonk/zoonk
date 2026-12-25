@@ -1433,7 +1433,7 @@
     "minTolerance": null,
     "offersSolution": true,
     "roundedAnswer": null,
-    "missed": { "kind": "revealed" },
+    "missed": { "kind": "output", "output": "" },
     "missedCheck": {
       "correctAnswer": null,
       "feedback": "range(1, 101) stops before 101, so the loop adds 1 through 100 and prints 5050."
@@ -6138,7 +6138,7 @@
     "minTolerance": null,
     "offersSolution": true,
     "roundedAnswer": null,
-    "missed": { "kind": "revealed" },
+    "missed": { "kind": "output", "output": "Quantity: 3\n3 x tea" },
     "missedCheck": {
       "correctAnswer": null,
       "feedback": "f-strings put each value where its name sits, so quantity comes first."

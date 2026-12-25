@@ -5,11 +5,13 @@ import {
   getActivityTemplate,
   isExploreTemplate,
 } from "./activity-templates";
+import { WRITING_RULES } from "./writing-rules";
 
 function describeRules(template: ActivityTemplate): string {
   return [
     template.description,
-    `Exercise: ${template.presentation.exercise} Only after answering: ${template.presentation.result}`,
+    `Screens: ${template.presentation.exercise} After a press: ${template.presentation.result}`,
+    WRITING_RULES[template.id] && `Writing it: ${WRITING_RULES[template.id]}`,
     `Check kinds this template supports: ${template.checks.join(", ")}.`,
     template.choicesNeedValues(null) && "Every choice option needs the `value` it stands for.",
     template.dataInstructions ??
@@ -81,7 +83,7 @@ function plannerDescription(template: ActivityTemplate): string {
 
   return [
     template.description,
-    `Visible: ${template.presentation.exercise}`,
+    `Screens: ${template.presentation.exercise}`,
     `Submit: ${answers.join(" or ")}.`,
     `After: ${template.presentation.result}`,
     schema.properties?.image && "Optional shared picture.",

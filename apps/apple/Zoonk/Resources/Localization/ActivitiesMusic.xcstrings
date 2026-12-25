@@ -1,36 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ augmented" : {
-
-    },
-    "%@ diminished" : {
-
-    },
-    "%@ dominant seventh" : {
-
-    },
-    "%@ flat" : {
-
-    },
-    "%@ major" : {
-
-    },
-    "%@ major seventh" : {
-
-    },
-    "%@ minor" : {
-
-    },
-    "%@ minor seventh" : {
-
-    },
-    "%@ sharp" : {
-
-    },
-    "%@ string" : {
-
-    },
+    "%@ augmented" : {},
+    "%@ diminished" : {},
+    "%@ dominant seventh" : {},
+    "%@ flat" : {},
+    "%@ major" : {},
+    "%@ major seventh" : {},
+    "%@ minor" : {},
+    "%@ minor seventh" : {},
+    "%@ sharp" : {},
+    "%@ string" : {},
     "%lld bars" : {
       "comment" : "How many bars the melody has",
       "localizations" : {
@@ -56,9 +36,6 @@
     },
     "%lld beats/min" : {
       "extractionState" : "manual"
-    },
-    "%lld bpm" : {
-      "comment" : "A rhythm's tempo in beats per minute"
     },
     "%lld extra taps." : {
       "comment" : "Rhythm result: the learner's taps on the screen that matched no beat",
@@ -201,9 +178,7 @@
         }
       }
     },
-    "All set." : {
-
-    },
+    "All set." : {},
     "Bar %lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -224,15 +199,9 @@
         }
       }
     },
-    "Check the sound delay again" : {
-
-    },
-    "Continue" : {
-
-    },
-    "Early or late" : {
-
-    },
+    "Check the sound delay again" : {},
+    "Continue" : {},
+    "Early or late" : {},
     "Fret %lld, %@" : {
       "localizations" : {
         "en" : {
@@ -253,79 +222,35 @@
         }
       }
     },
-    "Get ready…" : {
-
-    },
+    "Get ready…" : {},
     "Guitar frets" : {
       "extractionState" : "manual"
     },
-    "Guitar strings" : {
-
-    },
-    "Hear your notes" : {
-
-    },
-    "High E string" : {
-
-    },
-    "Higher frets" : {
-
-    },
-    "Listen first" : {
-
-    },
-    "Listen to the clicks…" : {
-
-    },
-    "Low E string" : {
-
-    },
-    "Lower frets" : {
-
-    },
-    "Melody" : {
-
-    },
-    "No notes yet" : {
-
-    },
-    "none" : {
-
-    },
-    "Not played" : {
-
-    },
+    "Guitar strings" : {},
+    "Hear your notes" : {},
+    "High E string" : {},
+    "Higher frets" : {},
+    "Listen first" : {},
+    "Listen to the clicks…" : {},
+    "Low E string" : {},
+    "Lower frets" : {},
+    "Melody" : {},
+    "No notes yet" : {},
+    "none" : {},
+    "Not played" : {},
     "Notes" : {
       "comment" : "Shows the melody as music notes on five lines, rather than numbered guitar frets.",
       "extractionState" : "manual"
     },
-    "On the keys: %@" : {
-
-    },
-    "On time" : {
-
-    },
-    "One way to play the answer" : {
-
-    },
-    "Open, %@" : {
-
-    },
-    "or press Space" : {
-
-    },
-    "Piano keys" : {
-
-    },
-    "Play the melody" : {
-
-    },
-    "Play the sound" : {
-
-    },
-    "Rhythm hits" : {
-
-    },
+    "On the keys: %@" : {},
+    "On time" : {},
+    "One way to play the answer" : {},
+    "Open, %@" : {},
+    "or press Space" : {},
+    "Piano keys" : {},
+    "Play the melody" : {},
+    "Play the sound" : {},
+    "Rhythm hits" : {},
     "Round %lld of %lld" : {
       "comment" : "Which round of the rhythm is playing",
       "localizations" : {
@@ -337,33 +262,13 @@
         }
       }
     },
-    "Same chord on guitar" : {
-
-    },
-    "Same notes on guitar" : {
-
-    },
-    "Set up your sound" : {
-
-    },
-    "Show the music as" : {
-
-    },
-    "Skip for now" : {
-
-    },
-    "Speakers and headphones can play a little late. Tap along with %lld clicks so your taps are timed right." : {
-
-    },
-    "Start" : {
-      "comment" : "[start-button] Starts the clicks to tap along with"
-    },
-    "Start tapping" : {
-
-    },
-    "Stop" : {
-
-    },
+    "Same chord on guitar" : {},
+    "Same notes on guitar" : {},
+    "Set up your sound" : {},
+    "Show the music as" : {},
+    "Skip for now" : {},
+    "Start tapping" : {},
+    "Stop" : {},
     "Tap %lld came %lld ms early." : {
       "comment" : "A tap is one beat the learner taps in a rhythm activity.",
       "localizations" : {
@@ -389,9 +294,7 @@
     "Tap %lld was missed." : {
       "comment" : "A tap is one beat the learner taps in a rhythm activity."
     },
-    "Tap here" : {
-
-    },
+    "Tap here" : {},
     "Tap with each click · %lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -402,30 +305,25 @@
         }
       }
     },
-    "Tempo" : {
-
-    },
-    "The sound couldn’t load. You can still see every note." : {
-
-    },
-    "The sound plays: %@" : {
-
-    },
-    "These notes don’t fit in one hand shape on the guitar." : {
-
-    },
+    "Tempo" : {},
+    "The sound couldn’t load. You can still see every note." : {},
+    "The sound plays: %@" : {},
+    "These notes don’t fit in one hand shape on the guitar." : {},
     "This music couldn’t be drawn." : {
       "comment" : "When a melody's notation can't be read"
     },
-    "Try again" : {
-
-    },
-    "We couldn’t match enough taps to the clicks. Try again, tapping with each one." : {
-
-    },
+    "Try again" : {},
+    "We couldn’t match enough taps to the clicks. Try again, tapping with each one." : {},
     "Your notes" : {
       "extractionState" : "manual"
-    }
+    },
+    "%lld beats a minute" : {
+      "comment" : "A rhythm's tempo in beats per minute"
+    },
+    "Start the beat" : {},
+    "Start the beat, then tap along" : {},
+    "Don’t play this string" : {},
+    "Play without pressing a fret" : {}
   },
   "version" : "1.0"
 }

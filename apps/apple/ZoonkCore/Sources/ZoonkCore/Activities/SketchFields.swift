@@ -22,7 +22,8 @@ public struct SketchFields: PracticeTool {
     guard !strokes.isEmpty, let value = try? JSONValue(encoding: strokes) else { return nil }
     return ActivityAnswer(value: .object(["kind": .string(template), "strokes": value]))
   }
-  public func distance(_ answer: ActivityAnswer?) -> Double {
+  /// How much is left to draw before there's something to look at.
+  private func distance(_ answer: ActivityAnswer?) -> Double {
     if answer?.value["kind"] == .string("sketchPhoto") { return 0 }
     var remaining = 0.5
     for line in Self.strokes(answer) {
