@@ -49,37 +49,26 @@ struct AddTile: View {
   }
 }
 
-/// Photos of a board, three across, or four where there's room. A sheet is as tall as they are from its
-/// first frame, which a lazy grid isn't.
-struct BoardTiles: Layout {
-  private static let gap = 10.0
-  private static let widest = 576.0
-  private static let fourAcross = 480.0
+/// Photos of a board, three across, or four where there's room. Lazy although they're few: in a list's
+/// row, a menu among plain stacks or in a `Layout` is drawn and never hears a tap.
+struct BoardTiles<Tiles: View>: View {
+  @State private var across = 3
+  @ViewBuilder let tiles: Tiles
 
-  private func tile(_ width: Double) -> (across: Int, size: CGSize) {
-    let across = width >= Self.fourAcross ? 4 : 3
-    let side = (min(width, Self.widest) - Self.gap * Double(across - 1)) / Double(across)
-    return (across, CGSize(width: side, height: side / TileShape.board.ratio))
-  }
-
-  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let width = proposal.replacingUnspecifiedDimensions().width
-    let (across, size) = tile(width)
-    let rows = Double((subviews.count + across - 1) / across)
-    return CGSize(width: width, height: max(0, rows * (size.height + Self.gap) - Self.gap))
-  }
-
-  func placeSubviews(
-    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
-  ) {
-    let (across, size) = tile(bounds.width)
-
-    for (index, subview) in subviews.enumerated() {
-      subview.place(
-        at: CGPoint(
-          x: bounds.minX + Double(index % across) * (size.width + Self.gap),
-          y: bounds.minY + Double(index / across) * (size.height + Self.gap)),
-        proposal: ProposedViewSize(size))
+  var body: some View {
+    LazyVGrid(
+      columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: across), spacing: 10
+    ) {
+      tiles
+    }
+    // A sheet is as tall as its list, which leaves a lazy grid short.
+    .fixedSize(horizontal: false, vertical: true)
+    .frame(maxWidth: 576)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .onGeometryChange(for: Int.self) {
+      $0.size.width >= 480 ? 4 : 3
+    } action: {
+      across = $0
     }
   }
 }
