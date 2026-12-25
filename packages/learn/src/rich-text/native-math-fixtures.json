@@ -84,5 +84,43 @@
   { "latex": "\\lvert x \\rvert", "symbols": "|x|", "spoken": "|x|" },
   { "latex": "{\\frac{x+1}{2}}^2", "symbols": "((x+1)/2)2", "spoken": "x + 1 over 2, squared" },
   { "latex": "{2^3}^2", "symbols": "(23)2", "spoken": "2 cubed, squared" },
-  { "latex": "\\cfrac{1}{2}^2", "symbols": "(1⁄2)2", "spoken": "1 over 2, squared" }
+  { "latex": "\\cfrac{1}{2}^2", "symbols": "(1⁄2)2", "spoken": "1 over 2, squared" },
+  {
+    "latex": "\\left. x^2 \\right|_0^1",
+    "symbols": "x2|01",
+    "spoken": "x squared | sub 0 to the power of 1"
+  },
+  { "latex": "\\left( x \\right .", "symbols": "(x", "spoken": "(x" },
+  {
+    "latex": "\\operatorname*{argmax}_x f(x)",
+    "symbols": "argmaxxf(x)",
+    "spoken": "argmax sub x f(x)"
+  },
+  { "latex": "(f \\circ g)(x)", "symbols": "(f∘g)(x)", "spoken": "(f composed with g)(x)" },
+  { "latex": "90^\\circ + 45^{\\circ}", "symbols": "90°+45°", "spoken": "90° + 45°" },
+  { "latex": "\\int_0^2 x\\,dx", "symbols": "∫02xdx", "spoken": "∫ from 0 to 2 x dx" },
+  {
+    "latex": "\\sum\\limits_{i=1}^{n} i^2",
+    "symbols": "∑i=1ni2",
+    "spoken": "∑ from i=1 to n i squared"
+  },
+  { "latex": "\\prod^{n}_{k=1} k", "symbols": "∏nk=1k", "spoken": "∏ from k=1 to n k" },
+  { "latex": "\\oint_C F", "symbols": "∮CF", "spoken": "∮ over C F" },
+  {
+    "latex": "\\begin{pmatrix}a&b\\\\c&-d\\end{pmatrix}",
+    "symbols": "(abc−d)",
+    "spoken": "a b, c −d"
+  },
+  {
+    "latex": "\\begin{cases}x+y=1\\\\x-y=3\\\\\\end{cases}",
+    "symbols": "{x+y=1x−y=3",
+    "spoken": "x + y = 1, x − y = 3"
+  },
+  {
+    "latex": "\\begin{aligned}x &= 2\\\\[4pt] y &= 3\\end{aligned}",
+    "symbols": "x=2y=3",
+    "spoken": "x = 2, y = 3"
+  },
+  { "latex": "\\begin{array}{cc}1&2\\\\3&4\\end{array}", "symbols": "1234", "spoken": "1 2, 3 4" },
+  { "latex": "\\\\begin{pmatrix}a\\\\\\\\b\\\\end{pmatrix}", "symbols": "(ab)", "spoken": "a, b" }
 ]

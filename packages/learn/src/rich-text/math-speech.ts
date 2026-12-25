@@ -1,78 +1,46 @@
-import { normalizeLatexCommands } from "./latex-source";
 import {
   EMPTY,
+  OPERATOR_GAP,
   type Piece,
   type Read,
-  commandSymbol,
+  arrowPiece,
+  fractionPiece,
   join,
+  limitsPiece,
   namedSymbol,
   negate,
+  readDelimiter,
   readEscaped,
+  readSymbol,
+  rootPiece,
   scriptBase,
   spaced,
   stackReading,
   symbol,
 } from "./math-piece";
 import {
+  type Cursor,
+  type Reader,
+  commandName,
+  readText,
+  skipSpaces,
+  toReader,
+} from "./math-reader";
+import {
   ACCENTS,
   type Accent,
+  LIMIT_OPERATORS,
   MINUS,
   STYLE_COMMANDS,
   TEXT_COMMANDS,
-  toDoubleStruck,
 } from "./math-symbols";
-import { type MathWords, type Script, spokenRoot, spokenScript } from "./math-words";
-
-type Reader = { source: string; words: MathWords };
-type Cursor = { at: number; reader: Reader; style: Script };
+import { type MathWords, type Script, spokenScript } from "./math-words";
 
 const SPACES = /\s+/gu;
-const COMMAND_NAME = /^\p{L}*/u;
-const LEADING_SPACES = /^[ \t\r\n]*/u;
+const UNDRAWN_ARGUMENTS = new Set(["begin", "color", "end", "textcolor"]);
 
-function skipSpaces({ at, source }: { at: number; source: string }): number {
-  return at + (LEADING_SPACES.exec(source.slice(at))?.[0].length ?? 0);
-}
-
-function readTextArgument({
-  at,
-  reader,
-  style,
-  doubleStruck = false,
-}: Cursor & { doubleStruck?: boolean }): Read {
-  const { source } = reader;
-  const start = skipSpaces({ at, source });
-
-  if (source[start] !== "{") {
-    return { end: start, piece: EMPTY };
-  }
-
-  const position = { at: start + 1, piece: EMPTY };
-
-  while (position.at < source.length && source[position.at] !== "}") {
-    const current = source[position.at];
-
-    if (current === "\\" || current === "{") {
-      const nested =
-        current === "\\"
-          ? readCommand({ at: position.at, reader, style })
-          : readTextArgument({ at: position.at, doubleStruck, reader, style });
-
-      position.at = nested.end;
-      position.piece = join(position.piece, nested.piece);
-    } else {
-      const from = position.at;
-
-      while (position.at < source.length && !String.raw`\{}`.includes(source[position.at] ?? "")) {
-        position.at += 1;
-      }
-
-      const text = source.slice(from, position.at);
-      position.piece = join(position.piece, symbol(doubleStruck ? toDoubleStruck(text) : text));
-    }
-  }
-
-  return { end: position.at + 1, piece: position.piece };
+function readTextArgument(cursor: Cursor & { doubleStruck?: boolean }): Read {
+  return readText({ ...cursor, readCommand });
 }
 
 function readArgument({ at, reader, style }: Cursor): Read {
@@ -104,18 +72,40 @@ function readScript({ at, reader, style }: Cursor): Read {
   };
 }
 
+function readLimits({ at, reader }: { at: number; reader: Reader }): Read {
+  const position = { at, lower: EMPTY, upper: EMPTY };
+
+  while (true) {
+    const start = skipSpaces({ at: position.at, source: reader.source });
+    const mark = reader.source[start];
+
+    if (mark !== "^" && mark !== "_") {
+      break;
+    }
+
+    const isUpper = mark === "^";
+    const style = isUpper ? "superscript" : "subscript";
+    const { end, piece } = readArgument({ at: start + 1, reader, style });
+
+    position.at = end;
+    position[isUpper ? "upper" : "lower"] = piece;
+  }
+
+  const { lower, upper } = position;
+  return { end: position.at, piece: limitsPiece({ lower, upper, words: reader.words }) };
+}
+
 function readFraction({ at, reader }: { at: number; reader: Reader }): Read {
   const numerator = readArgument({ at, reader, style: "normal" });
   const denominator = readArgument({ at: numerator.end, reader, style: "normal" });
 
-  const spoken = reader.words.fraction({
-    denominator: denominator.piece.spoken.trim(),
-    numerator: numerator.piece.spoken.trim(),
-  });
-
   return {
     end: denominator.end,
-    piece: { plain: `${numerator.piece.plain}⁄${denominator.piece.plain}`, spoken: ` ${spoken} ` },
+    piece: fractionPiece({
+      denominator: denominator.piece,
+      numerator: numerator.piece,
+      words: reader.words,
+    }),
   };
 }
 
@@ -131,15 +121,9 @@ function readRoot({ at, reader, style }: Cursor): Read {
   const index = readOptional({ at, reader });
   const { end, piece } = readArgument({ at: index?.end ?? at, reader, style });
 
-  const spoken = spokenRoot({
-    index: index?.piece.spoken.trim() ?? "",
-    radicand: piece.spoken.trim(),
-    words: reader.words,
-  });
-
   return {
     end,
-    piece: { plain: `${index?.piece.plain ?? ""}√${piece.plain}`, spoken: ` ${spoken} ` },
+    piece: rootPiece({ index: index?.piece ?? EMPTY, radicand: piece, words: reader.words }),
   };
 }
 
@@ -161,15 +145,20 @@ function readStack({ at, reader, style, name }: Cursor & { name: string }): Read
 function readArrow({ at, reader }: { at: number; reader: Reader }): Read {
   const below = readOptional({ at, reader });
   const above = readArgument({ at: below?.end ?? at, reader, style: "superscript" });
-  const label = above.piece.spoken.trim();
-  const lower = below?.piece.spoken.trim();
 
-  const base = label
-    ? reader.words.above({ base: reader.words.arrow, value: label })
-    : reader.words.arrow;
+  return {
+    end: above.end,
+    piece: arrowPiece({ above: above.piece, below: below?.piece ?? EMPTY, words: reader.words }),
+  };
+}
 
-  const spoken = lower ? reader.words.below({ base, value: lower }) : base;
-  return { end: above.end, piece: { plain: "→", spoken: ` ${spoken} ` } };
+/** The end of a row in a matrix or a system, with its optional gap: `\\[4pt]`. */
+function readRowBreak({ at, reader }: { at: number; reader: Reader }): Read {
+  const end = readOptional({ at, reader })?.end ?? at;
+  const next = skipSpaces({ at: end, source: reader.source });
+  const isLast = reader.source.startsWith(String.raw`\end{`, next);
+
+  return { end, piece: isLast ? EMPTY : { plain: "\n", spoken: ", " } };
 }
 
 function readUnknown({ at, reader, style }: Cursor): Read {
@@ -184,6 +173,14 @@ function readUnknown({ at, reader, style }: Cursor): Read {
   return { end: body.end, piece: join(unknown, symbol("("), body.piece, symbol(")")) };
 }
 
+/** A color or an environment's name, and an array's columns after it: read past, never said. */
+function readUndrawn({ at, name, reader, style }: Cursor & { name: string }): Read {
+  const { end, piece } = readTextArgument({ at, reader, style });
+  const hasColumns = name === "begin" && piece.plain === "array";
+
+  return { end: hasColumns ? readTextArgument({ at: end, reader, style }).end : end, piece: EMPTY };
+}
+
 function readNamedCommand({
   end,
   name,
@@ -195,8 +192,8 @@ function readNamedCommand({
   reader: Reader;
   style: Script;
 }): Read {
-  if (["color", "textcolor", "begin", "end"].includes(name)) {
-    return { end: readTextArgument({ at: end, reader, style }).end, piece: EMPTY };
+  if (UNDRAWN_ARGUMENTS.has(name)) {
+    return readUndrawn({ at: end, name, reader, style });
   }
 
   if (["frac", "dfrac", "tfrac", "cfrac"].includes(name)) {
@@ -204,7 +201,8 @@ function readNamedCommand({
   }
 
   if (TEXT_COMMANDS.has(name)) {
-    return readTextArgument({ at: end, reader, style });
+    const isStarred = name === "operatorname" && reader.source[end] === "*";
+    return readTextArgument({ at: isStarred ? end + 1 : end, reader, style });
   }
 
   if (STYLE_COMMANDS.has(name)) {
@@ -258,16 +256,23 @@ function readNamedCommand({
     return readStack({ at: end, name, reader, style });
   }
 
-  const piece = commandSymbol({ end, name, source: reader.source, words: reader.words });
-  return piece ? { end, piece } : readUnknown({ at: end, reader, style });
+  return (
+    readDelimiter({ end, name, source: reader.source }) ??
+    readSymbol({ end, name, source: reader.source, words: reader.words }) ??
+    readUnknown({ at: end, reader, style })
+  );
 }
 
 function readCommand({ at, reader, style }: Cursor): Read {
-  const name = COMMAND_NAME.exec(reader.source.slice(at + 1))?.[0] ?? "";
+  const name = commandName({ at, source: reader.source });
   const end = at + 1 + name.length;
 
-  return name
-    ? readNamedCommand({ end, name, reader, style })
+  if (name) {
+    return readNamedCommand({ end, name, reader, style });
+  }
+
+  return reader.rows && reader.source[end] === "\\"
+    ? readRowBreak({ at: end + 1, reader })
     : readEscaped({ at: end, source: reader.source });
 }
 
@@ -285,11 +290,17 @@ function readToken({ at, reader, result, style }: Cursor & { result: Piece }): R
         source: reader.source,
       });
     case "^":
-      return readScript({ at: at + 1, reader, style: "superscript" });
     case "_":
-      return readScript({ at: at + 1, reader, style: "subscript" });
-    case " ":
+      return LIMIT_OPERATORS.has(result.plain.at(-1) ?? "")
+        ? readLimits({ at, reader })
+        : readScript({
+            at: at + 1,
+            reader,
+            style: character === "^" ? "superscript" : "subscript",
+          });
     case "&":
+      return { end: at + 1, piece: { plain: OPERATOR_GAP, spoken: " " } };
+    case " ":
     case "\n":
     case "\t":
       return { end: at + 1, piece: EMPTY };
@@ -338,7 +349,7 @@ function readGroup({
  * readers read the MathML that KaTeX draws: "x squared", "1 over 4".
  */
 export function speakMath({ latex, words }: { latex: string; words: MathWords }): string {
-  const reader = { source: normalizeLatexCommands(latex), words };
+  const reader = toReader({ latex, words });
   const { piece } = readGroup({ from: 0, reader, style: "normal", until: null });
 
   return piece.spoken.trim().replaceAll(SPACES, " ");
