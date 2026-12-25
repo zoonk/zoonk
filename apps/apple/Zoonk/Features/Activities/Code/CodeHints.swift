@@ -206,7 +206,7 @@ private struct CodeHintButton: View {
     ) {
       hints.ask(work: work, complete: complete)
     } label: {
-      ZStack {
+      ZStack(alignment: .leading) {
         Text("Hint", tableName: "ActivitiesCode", comment: "Ask for a hint on this program")
           .opacity(progress.solution ? 0 : 1).accessibilityHidden(progress.solution)
         Group {

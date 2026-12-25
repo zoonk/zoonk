@@ -60,7 +60,7 @@ private struct ShortWritingCanvas: View {
           .typeStyle(.note).foregroundStyle(.mutedForeground)
         }
       }
-    }.typeStyle(.body)
+    }.typeStyle(.reading)
       // The field in use, not the canvas's end, shows over the keyboard, the bar and its note.
       .onReceive(Self.keyboardShown) { _ in
         if let focused { scrollIntoView(Self.fieldId(focused), reduceMotion: reduceMotion) }

@@ -130,7 +130,9 @@ private struct SketchPad: View {
         } icon: {
           Image(systemName: "arrow.uturn.backward")
         }
-      }.disabled(strokes.isEmpty || drawing)
+      }
+      .buttonStyle(.ghost)
+      .disabled(strokes.isEmpty || drawing)
       if full {
         Text("Drawing pad full. Undo a stroke to keep drawing.", tableName: "Player").typeStyle(
           .note)

@@ -103,6 +103,8 @@ struct CodeRunBar: View {
   let retry: () -> Void
   var canRetry = true
   var reset: (() -> Void)?
+  /// Start over has its place with nothing asked too, so it doesn't push Run as the code changes.
+  var keepsReset = false
   let checked: Bool
   let showsWorkingCode: Binding<Bool>?
   let offersWorkingCode: Bool
@@ -118,7 +120,7 @@ struct CodeRunBar: View {
         } else {
           runButton.buttonSizing(.flexible)
         }
-        if showsWorkingCode != nil && limit?.hasWayOn != true {
+        if keepsReset || showsWorkingCode != nil, limit?.hasWayOn != true {
           Button {
             reset?()
           } label: {

@@ -284,7 +284,7 @@ private struct GuideFactsView: View {
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(fact.state.tint)
+    .background { fact.state.tint }
     .opacity(fact.state == .dim ? 0.5 : 1)
     .accessibilityElement(children: .combine)
     .guideLit(fact.state == .now)
@@ -295,8 +295,17 @@ private struct GuideFactsView: View {
       .foregroundStyle(fact.state == .plain ? .mutedForeground : Color(.foreground))
   }
 
+  @ViewBuilder
   private func value(_ fact: GuideBlock.Facts.Fact) -> some View {
-    LessonRichText(fact.value).typeWeight(.semibold).multilineTextAlignment(.trailing)
+    // The text font has no marks like these, and the one that does writes them by hand.
+    if let symbol = ["✓": "checkmark", "✗": "xmark"][fact.value] {
+      Image(systemName: symbol)
+        .imageScale(.small)
+        .fontWeight(.semibold)
+        .accessibilityLabel(Text(verbatim: fact.value))
+    } else {
+      LessonRichText(fact.value).typeWeight(.semibold).multilineTextAlignment(.trailing)
+    }
   }
 }
 
@@ -335,6 +344,8 @@ private let shortText = 48
 /// Things one after another: a sequence being put together, a line of reasoning, lines to choose
 /// from. A row alone is what the turn is about: a word to match, a problem to solve.
 private struct GuideRowsView: View {
+  @ScaledMetric(relativeTo: .body) private var iconRoom = 24.0
+
   let rows: GuideBlock.Rows
   let later: [GuideBlock.Rows]
   let taps: GuideTaps
@@ -382,7 +393,8 @@ private struct GuideRowsView: View {
 
       face
         .foregroundStyle(isFound ? Color.vizAccentText : Color(.foreground))
-        .guideFrame(state: state, fill: isFound ? .vizAccentSoft : .clear)
+        // Found is the news, even when what was looked for is a mistake.
+        .guideFrame(state: isFound ? .done : state, fill: isFound ? .vizAccentSoft : .clear)
         .opacity(state == .dim ? 0.5 : 1)
         .accessibilityElement(children: .combine)
         .accessibilityValue(isFound ? GuidePartState.found : state.verdict)
@@ -403,6 +415,8 @@ private struct GuideRowsView: View {
         Image(systemName: symbol)
           .foregroundStyle(.mutedForeground)
           .accessibilityHidden(true)
+          // Symbols differ in width, and the words beside them line up.
+          .frame(width: iconRoom)
       }
       VStack(alignment: .leading, spacing: 2) {
         Room(
@@ -793,12 +807,19 @@ private struct GuidePassageView: View {
         Text(verbatim: by).typeStyle(.body.weight(.medium)).foregroundStyle(.mutedForeground)
       }
       TappableText(pieces: pieces)
-        .typeStyle(isShort ? .spokenSentence : isMarking ? .markedPassage : .lessonText)
+        .typeStyle(isShort ? shortStyle(isMarking) : isMarking ? .markedPassage : .lessonText)
     }
     .padding(.leading, 14)
     .frame(maxWidth: .infinity, alignment: .leading)
     .overlay(alignment: .leading) { Rectangle().fill(.vizAccent).frame(width: 3) }
     .guideLit(GuideBlock.passage(passage).litShare != nil, as: GuideLit.block)
+  }
+
+  /// Words to press need room between their lines.
+  private func shortStyle(_ isMarking: Bool) -> TypeStyle {
+    var style = TypeStyle.spokenSentence
+    if isMarking { style.lineHeight = 1.5 }
+    return style
   }
 
   private var pieces: [TappableText.Piece] {

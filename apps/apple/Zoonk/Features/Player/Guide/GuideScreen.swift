@@ -64,7 +64,7 @@ struct GuideScreen<Ask: View>: View {
               .environment(\.holdsRoom, true)
               .id(GuideLit.added)
               // As close as the drawing's own parts, where no answers sit between.
-              .padding(.top, isWide ? 0 : -8)
+              .padding(.top, isWide || (turn.scene.isEmpty && turn.tell == nil) ? 0 : -8)
               .transition(.opacity)
           }
         }
@@ -152,7 +152,7 @@ struct GuideScreen<Ask: View>: View {
         // With nothing drawn, the words are the whole screen, so they're as large as a drawing's own.
         if let tell = turn.tell {
           if turn.scene.isEmpty, case .look = turn.move {
-            LessonRichText(tell).typeStyle(.spokenSentence)
+            LessonRichText(tell).typeStyle(.spokenSentence.weight(.medium))
           } else {
             LessonTextBlocks(tell).typeStyle(.lessonText)
           }

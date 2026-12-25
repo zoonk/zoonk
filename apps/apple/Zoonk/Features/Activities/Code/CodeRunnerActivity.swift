@@ -464,7 +464,7 @@ private struct CodeRunnerCanvas: View {
       run: { startRun() },
       retry: retry,
       canRetry: !isChecked,
-      reset: resetAction,
+      reset: resetAction, keepsReset: true,
       checked: isChecked,
       showsWorkingCode: isExploring
         ? nil : Binding(get: { showsWorkingCode }, set: { showsWorkingCode = $0 }),
