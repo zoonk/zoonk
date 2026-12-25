@@ -221,7 +221,7 @@ export const seeAbsences = defineSchoolRead({
 
     const guardians = may("see", "contacts")
       ? await db.query.guardians.findMany({
-          orderBy: { createdAt: "asc", id: "asc" },
+          orderBy: { createdAt: "asc" },
           where: {
             child: { OR: [{ id: { in: personIds } }, { mergedIntoId: { in: personIds } }] },
             getsMessages: true,
