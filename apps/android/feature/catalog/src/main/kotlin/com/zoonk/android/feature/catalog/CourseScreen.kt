@@ -30,7 +30,6 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.country.countryDisclosure
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -226,7 +225,7 @@ private fun CourseHero(
 
         // Two public courses can share a title: these facts tell them apart.
         val professionals = course.audience?.value == PRACTITIONER
-        val country = course.contentCountry?.let { countryDisclosure(it) }
+        val country = course.contentCountry?.let { stringResource(R.string.country_content_value, it.name) }
         if (professionals || country != null) {
             Spacer(Modifier.size(8.dp))
             CourseDisclosure(professionals, country)

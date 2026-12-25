@@ -53,7 +53,7 @@ internal fun PronunciationRow(
         modifier = modifier,
         onClick = onOpen,
         supporting = { Text(formatList(words, currentLocale()), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        leading = { MarkIcon(R.drawable.ic_mic, size = LANGUAGE_ROW_ICON) },
+        leading = { MarkIcon(R.drawable.ic_mic, size = 16.dp) },
     )
 }
 
