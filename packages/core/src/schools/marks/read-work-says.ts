@@ -48,16 +48,34 @@ export function canBeColumn({ kind, rules }: Pick<Assignment, "kind" | "rules">)
   return toColumnKind({ kind }) !== null && !(kind === "test" && readTestRules(rules).isFirst);
 }
 
-async function readScores(db: SchoolsDb, workIds: readonly string[]): Promise<Map<string, Score>> {
+async function readScores(db: SchoolsDb, testIds: readonly string[]): Promise<Map<string, Score>> {
   const rows = (
     await db.execute<Score>(sql`
     SELECT work_id AS "workId", COALESCE(sum(points), 0)::float AS points,
       count(*) FILTER (WHERE verdict = 'waiting')::int AS waiting, array_agg(question_key) AS answered
-    FROM work_answers WHERE work_id = ANY(${sql.param([...workIds])}::uuid[]) AND round = 1
+    FROM work_answers WHERE assignment_id = ANY(${sql.param([...testIds])}::uuid[]) AND round = 1
     GROUP BY work_id`)
   ).rows;
 
   return new Map(rows.map((row) => [row.workId, row]));
+}
+
+function readTries(db: SchoolsDb, assignmentIds: string[]): Promise<Try[]> {
+  return db.query.works.findMany({
+    columns: {
+      assignmentId: true,
+      decision: true,
+      endsAt: true,
+      enrollmentId: true,
+      id: true,
+      place: true,
+      startedAt: true,
+      state: true,
+      try: true,
+      variant: true,
+    },
+    where: { assignmentId: { in: assignmentIds } },
+  });
 }
 
 /** A finished test out of what its own version was worth. A question everyone gets counts for a blank too. */
@@ -100,28 +118,18 @@ export async function readWorkSays({
   db: SchoolsDb;
   now: Date;
 }): Promise<WorkReader> {
-  const works: Try[] = await db.query.works.findMany({
-    columns: {
-      assignmentId: true,
-      decision: true,
-      endsAt: true,
-      enrollmentId: true,
-      id: true,
-      place: true,
-      startedAt: true,
-      state: true,
-      try: true,
-      variant: true,
-    },
-    where: { assignmentId: { in: asked.map(({ id }) => id) } },
-  });
+  const tests = asked.filter(({ kind }) => kind === "test");
 
-  const tests = new Set(asked.filter(({ kind }) => kind === "test").map(({ id }) => id));
-
-  const scores = await readScores(
-    db,
-    works.flatMap(({ assignmentId, id }) => (tests.has(assignmentId) ? [id] : [])),
-  );
+  const [works, scores] = await Promise.all([
+    readTries(
+      db,
+      asked.map(({ id }) => id),
+    ),
+    readScores(
+      db,
+      tests.map(({ id }) => id),
+    ),
+  ]);
 
   const triesOf = Map.groupBy(
     works,

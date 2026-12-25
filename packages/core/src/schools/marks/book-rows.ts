@@ -98,19 +98,20 @@ function readHomework(db: SchoolsDb, classSubjectIds: string[]): Promise<AskedWo
 }
 
 /** Each student's places this year, the first one first, in this class and any other that had them. */
-async function readYearPlaces({
-  classId,
-  db,
-  yearId,
-}: Pick<BookAsked, "classId" | "db"> & { yearId: string }) {
-  const places = await readPlaces(db, { classId });
+async function readYearPlaces({ classId, db }: Pick<BookAsked, "classId" | "db">) {
+  const [places, theirs] = await Promise.all([
+    readPlaces(db, { classId }),
+    readPlaces(db, {
+      classId: { ne: classId },
+      kind: "main",
+      person: { enrollments: { classId } },
+      schoolClass: { year: { classes: { id: classId } } },
+    }),
+  ]);
 
-  const elsewhere = await readPlaces(db, {
-    classId: { ne: classId },
-    kind: "main",
-    personId: { in: places.map(({ personId }) => personId) },
-    schoolClass: { yearId },
-  });
+  // Whoever left this class before day one was never in it.
+  const were = new Set(places.map(({ personId }) => personId));
+  const elsewhere = theirs.filter(({ personId }) => were.has(personId));
 
   // A support group beside their own class has marks of its own, which stay there.
   const inExtra = new Set(
@@ -150,16 +151,15 @@ async function readColumnsAndWork({
 
 /** Everything a class's marks are worked out from, read once. */
 export async function readBookRows({ classId, classSubjectIds, db, now, school }: BookAsked) {
-  const {
-    subjects: every,
-    year,
-    ...row
-  } = foundRow(
-    await db.query.schoolClasses.findFirst({
+  const [found, { others, places, placesOf }] = await Promise.all([
+    db.query.schoolClasses.findFirst({
       where: { id: classId },
       with: { subjects: { orderBy: { id: "asc" } }, year: true },
     }),
-  );
+    readYearPlaces({ classId, db }),
+  ]);
+
+  const { subjects: every, year, ...row } = foundRow(found);
 
   const rules = yearRulesSchema.parse(year.rules);
   const names = new Map(rules.subjects.map(({ key, name }) => [key, name]));
@@ -172,7 +172,6 @@ export async function readBookRows({ classId, classSubjectIds, db, now, school }
       name: names.get(subjectKey) ?? { en: subjectKey },
     }));
 
-  const { others, places, placesOf } = await readYearPlaces({ classId, db, yearId: year.id });
   const keys = new Set(subjects.map(({ key }) => key));
 
   const subjectKeyOf = new Map(
