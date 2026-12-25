@@ -6797,6 +6797,22 @@ msgid "Saved"
 msgstr "Salvas"
 
 #: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} de {total}"
+
+#: src/listening/listening-player.tsx
+msgctxt "roRVc2"
+msgid "No plays left"
+msgstr "Sem reproduções restantes"
+
+#. How many more times the learner can play an exam recording.
+#: src/listening/listening-player.tsx
+msgctxt "xIpAd9"
+msgid "{count, plural, one {# play left} other {# plays left}}"
+msgstr "{count, plural, one {Reproduções restantes: #} other {Reproduções restantes: #}}"
+
+#: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
 msgid "Play it again"
 msgstr "Reproduzir de novo"
@@ -6823,22 +6839,6 @@ msgstr "Gravação"
 msgctxt "tFFMkF"
 msgid "Pause"
 msgstr "Pausar"
-
-#: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} de {total}"
-
-#: src/listening/listening-player.tsx
-msgctxt "roRVc2"
-msgid "No plays left"
-msgstr "Sem reproduções restantes"
-
-#. How many more times the learner can play an exam recording.
-#: src/listening/listening-player.tsx
-msgctxt "xIpAd9"
-msgid "{count, plural, one {# play left} other {# plays left}}"
-msgstr "{count, plural, one {Reproduções restantes: #} other {Reproduções restantes: #}}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"

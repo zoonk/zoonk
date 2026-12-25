@@ -6797,6 +6797,22 @@ msgid "Saved"
 msgstr "Zapisane"
 
 #: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} z {total}"
+
+#: src/listening/listening-player.tsx
+msgctxt "roRVc2"
+msgid "No plays left"
+msgstr "Brak dostępnych odtworzeń"
+
+#. How many more times the learner can play an exam recording.
+#: src/listening/listening-player.tsx
+msgctxt "xIpAd9"
+msgid "{count, plural, one {# play left} other {# plays left}}"
+msgstr "{count, plural, one {Pozostało # odtworzenie} few {Pozostały # odtworzenia} many {Pozostało # odtworzeń} other {Pozostało # odtworzenia}}"
+
+#: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
 msgid "Play it again"
 msgstr "Odtwórz ponownie"
@@ -6823,22 +6839,6 @@ msgstr "Nagranie"
 msgctxt "tFFMkF"
 msgid "Pause"
 msgstr "Wstrzymaj"
-
-#: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} z {total}"
-
-#: src/listening/listening-player.tsx
-msgctxt "roRVc2"
-msgid "No plays left"
-msgstr "Brak dostępnych odtworzeń"
-
-#. How many more times the learner can play an exam recording.
-#: src/listening/listening-player.tsx
-msgctxt "xIpAd9"
-msgid "{count, plural, one {# play left} other {# plays left}}"
-msgstr "{count, plural, one {Pozostało # odtworzenie} few {Pozostały # odtworzenia} many {Pozostało # odtworzeń} other {Pozostało # odtworzenia}}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"

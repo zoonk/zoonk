@@ -20,6 +20,42 @@ function formatClock(ms: number): string {
   return `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${String(rest).padStart(2, "0")}`;
 }
 
+function RecordingTime({
+  elapsedMs,
+  left,
+  leftId,
+  totalMs,
+}: {
+  elapsedMs: number;
+  left: number | null;
+  leftId: string;
+  totalMs: number;
+}) {
+  const t = useExtracted();
+
+  return (
+    <p className="text-muted-foreground text-2xs flex flex-wrap justify-between gap-x-3 font-mono tabular-nums">
+      <span>
+        {t("{elapsed} of {total}", {
+          elapsed: formatClock(elapsedMs),
+          total: formatClock(totalMs),
+        })}
+      </span>
+      {left !== null && (
+        <span id={leftId}>
+          {left === 0
+            ? t("No plays left")
+            : t({
+                description: "How many more times the learner can play an exam recording.",
+                message: "{count, plural, one {# play left} other {# plays left}}",
+                values: { count: left },
+              })}
+        </span>
+      )}
+    </p>
+  );
+}
+
 /**
  * `plays` null is review: play, pause and replay freely. A play counts once its sound starts, so a
  * recording that fails to load loses none.
@@ -44,7 +80,7 @@ export function ListeningPlayer({
   url: string;
 }) {
   const t = useExtracted();
-  const playsId = useId();
+  const leftId = useId();
   const audioRef = useRef<HTMLAudioElement>(null);
   const countedRef = useRef(false);
   const [status, setStatus] = useState<Status>("idle");
@@ -141,7 +177,7 @@ export function ListeningPlayer({
           </Button>
         ) : (
           <Button
-            aria-describedby={isReview ? undefined : playsId}
+            aria-describedby={isReview ? undefined : leftId}
             busy={status === "loading"}
             disabled={isUsedUp || status === "playing"}
             focusableWhenDisabled
@@ -172,25 +208,12 @@ export function ListeningPlayer({
             <MeterFill share={totalMs > 0 ? elapsedMs / totalMs : 0} />
           </Meter>
 
-          <p className="text-muted-foreground text-2xs flex flex-wrap justify-between gap-x-3 font-mono tabular-nums">
-            <span>
-              {t("{elapsed} of {total}", {
-                elapsed: formatClock(elapsedMs),
-                total: formatClock(totalMs),
-              })}
-            </span>
-            {!isReview && (
-              <span id={playsId}>
-                {isUsedUp
-                  ? t("No plays left")
-                  : t({
-                      description: "How many more times the learner can play an exam recording.",
-                      message: "{count, plural, one {# play left} other {# plays left}}",
-                      values: { count: plays - played },
-                    })}
-              </span>
-            )}
-          </p>
+          <RecordingTime
+            elapsedMs={elapsedMs}
+            left={isReview ? null : Math.max(0, plays - played)}
+            leftId={leftId}
+            totalMs={totalMs}
+          />
         </div>
       </div>
 

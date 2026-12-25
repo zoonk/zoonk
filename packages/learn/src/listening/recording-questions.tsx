@@ -1,5 +1,3 @@
-"use client";
-
 import { useExtracted } from "next-intl";
 import { ItemLine } from "../questions/item-text";
 
