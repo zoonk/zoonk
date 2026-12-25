@@ -73,6 +73,56 @@ jobs:
           s=$(date +%s.%N); (cd $HOME && tar -cf - .gradle/caches .gradle/wrapper .m2/repository/org/robolectri* 2>/dev/null | zstd -T0 -q -o /tmp/home.tar.zst); echo "pack $(echo "$(date +%s.%N) - $s" | bc)s"; ls -l /tmp/home.tar.zst
           mkdir /tmp/out; s=$(date +%s.%N); zstd -dc /tmp/home.tar.zst | tar -xf - -C /tmp/out; echo "write $(echo "$(date +%s.%N) - $s" | bc)s"
 
+  lint-lab:
+    if: contains(github.event.head_commit.message, 'arm lab')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04-arm, ubuntu-latest]
+    env:
+      GRADLE_ARGUMENTS: --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC"
+      GRADLE_OPTS: -Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - parallel:
+          - uses: ./.github/actions/setup-workspace
+            with:
+              package: "@zoonk/i18n"
+          - uses: ./.github/actions/android-last-build
+            with:
+              build: checks
+          - name: Java and the Android SDK
+            run: |
+              ls /usr/lib/jvm; env | grep -iE "java|android" || true
+              echo "JAVA_HOME=$(ls -d /usr/lib/jvm/temurin-25-jdk-*)" >> "$GITHUB_ENV"
+              if [ -z "$ANDROID_HOME" ]; then
+                mkdir -p "$HOME/android-sdk/licenses"
+                printf '\n24333f8a63b6825ea9c5514f83c2829b004d1fee' > "$HOME/android-sdk/licenses/android-sdk-license"
+                echo "ANDROID_HOME=$HOME/android-sdk" >> "$GITHUB_ENV"
+              fi
+      - name: Lint on top of main's build, then after two edits
+        run: |
+          lscpu | grep -E "Model name|^CPU\(s\)|Thread"
+          lint() {
+            start=$(date +%s)
+            make -C apps/android lint LINT_TASKS=":app:lintRelease" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"$GRADLE_OPTS\" -Pandroid.experimental.lint.reservedMemoryPerTask=512m" 2>&1 |
+              while IFS= read -r line; do printf '%(%T)T %s\n' -1 "$line"; done > /tmp/gradle.txt || true
+            echo "== $1: $(( $(date +%s) - start ))s"
+            grep -E "onfiguration cache|BUILD|actionable|wrong|^.{9}> |ownload|nstall" /tmp/gradle.txt | grep -v "> Task" | cut -c1-200 | head -12
+            grep -E "> Task :[a-z:-]+:(compileReleaseKotlin|lintAnalyzeRelease|lintReportRelease)$" /tmp/gradle.txt | cut -c1-90
+          }
+          lint "on top of main's build"
+          for turn in 1 2; do
+            echo "fun labData$turn(): Int = $turn" >> apps/android/core/data/src/main/kotlin/com/zoonk/android/data/Lab.kt
+            sed -i "1i package com.zoonk.android.data\n" apps/android/core/data/src/main/kotlin/com/zoonk/android/data/Lab.kt
+            awk '!/^package/ || !seen++' apps/android/core/data/src/main/kotlin/com/zoonk/android/data/Lab.kt > /tmp/Lab.kt && cp /tmp/Lab.kt apps/android/core/data/src/main/kotlin/com/zoonk/android/data/Lab.kt
+            printf 'package com.zoonk.android.feature.today\n\nimport com.zoonk.android.data.labData%s\n\ninternal fun labToday(): Int = labData%s()\n' $turn $turn > apps/android/feature/today/src/main/kotlin/com/zoonk/android/feature/today/Lab.kt
+            lint "after edit $turn"
+          done
+          du -sh "$ANDROID_HOME" "$HOME/android-sdk" 2>/dev/null; ls "$HOME/android-sdk" "$HOME/android-sdk"/* 2>/dev/null || true
+
   checkout-lab:
     if: contains(github.event.head_commit.message, 'checkout lab')
     runs-on: ubuntu-26.04-arm
