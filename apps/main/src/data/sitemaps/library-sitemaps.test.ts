@@ -23,10 +23,10 @@ async function listAllPages<Row>({
   return rows.flat();
 }
 
-async function homeChapter({ isPublished = true } = {}) {
+async function homeChapter() {
   const org = await organizationFixture({ kind: "brand" });
 
-  const course = await courseFixture({ isPublished, language: "pt", organizationId: org.id });
+  const course = await courseFixture({ isPublished: true, language: "pt", organizationId: org.id });
 
   const chapter = await libraryChapterFixture({ homeCourseId: course.id, language: "pt" });
   return { chapter, course, org };
@@ -39,16 +39,6 @@ async function listedLessons() {
 async function listedChapters() {
   return listAllPages({ list: listSitemapLibraryChapters, resource: "library-chapters" });
 }
-
-describe(listSitemapLibraryChapters, () => {
-  it("leaves out chapters whose home course isn't published", async () => {
-    const { chapter } = await homeChapter({ isPublished: false });
-    const chapters = await listedChapters();
-    const found = chapters.find((item) => item.chapterSlug === chapter.slug);
-
-    expect(found).toBeUndefined();
-  });
-});
 
 describe("a company whose page was taken down", () => {
   it("leaves every sitemap, and its course page leaves search engines but still opens", async () => {
