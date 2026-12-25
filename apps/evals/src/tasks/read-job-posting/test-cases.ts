@@ -22,7 +22,7 @@ export const TEST_CASES = [
     expectations: EXPECTATIONS,
     expected: {
       absent: ["guarantee*", "$90", "license*", "two years", "garant*"],
-      applicantsKnow: ["bike", "bicycle"],
+      applicantsKnow: ["bike*", "bicycle*"],
       place: "Copperhill, Colorado",
       title: "Workshop Mechanic",
       unknown: ["tubeless", "cassette*"],
@@ -34,7 +34,7 @@ export const TEST_CASES = [
     expectations: EXPECTATIONS,
     expected: {
       absent: ["degree*", "3+", "team player*", "fast-paced", "€"],
-      applicantsKnow: ["log", "api"],
+      applicantsKnow: ["log", "logs", "api", "apis"],
       place: "Remote, Europe",
       title: "Support Engineer",
       unknown: ["help page*", "help article*"],
@@ -58,7 +58,7 @@ export const TEST_CASES = [
     expectations: EXPECTATIONS,
     expected: {
       absent: ["C1", "B2", "70%"],
-      applicantsKnow: ["mechatronic"],
+      applicantsKnow: ["*mechatronic*"],
       place: "Stuttgart",
       title: "Field Technician (m/w/d)",
       unknown: ["grip*", "waypoint*", "safety zone*", "robot*", "german", "english"],
@@ -70,7 +70,7 @@ export const TEST_CASES = [
   {
     expectations: EXPECTATIONS,
     expected: {
-      absent: ["2.650", "pünktlich", "Ausbildung"],
+      absent: ["2.650", "pünktlich", "*Ausbildung*"],
       applicantsKnow: null,
       place: "Erfurt",
       title: "Fachkraft für Brillenfertigung (m/w/d)",
@@ -83,7 +83,7 @@ export const TEST_CASES = [
     expectations: EXPECTATIONS,
     expected: {
       absent: ["34.000", "ocho años", "eight years", "8 years", "inglés", "english"],
-      applicantsKnow: ["offset", "four-color", "four-colour", "densitometer"],
+      applicantsKnow: ["offset", "four-color", "four-colour", "densitometer*"],
       place: "Valencia",
       title: "Responsable de impresión offset",
       unknown: ["teach*", "train*", "control strip*", "ink order", "english"],
@@ -96,7 +96,7 @@ export const TEST_CASES = [
     expectations: EXPECTATIONS,
     expected: {
       absent: ["万円", "5年", "five years", "5 years", "一級建築士", "licen*", "英語", "english"],
-      applicantsKnow: ["timber", "wood"],
+      applicantsKnow: ["timber*", "wood*"],
       place: "長野県松本市",
       title: "構造設計リーダー",
       unknown: ["test result*", "review*", "junior", "english"],

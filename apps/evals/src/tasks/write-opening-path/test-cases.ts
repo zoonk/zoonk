@@ -113,7 +113,7 @@ export const TEST_CASES = [
     language: "en",
   }),
   toCase({
-    absent: ["Studium*", "€"],
+    absent: ["*Studium*", "€"],
     at: "booking",
     id: "de-support-no-culture",
     interview: ["gespräch", "interview"],
@@ -142,7 +142,7 @@ export const TEST_CASES = [
     language: "ja",
   }),
   toCase({
-    absent: ["€", "Urlaub*"],
+    absent: ["€", "*Urlaub*"],
     at: "lenses",
     id: "de-lenses-anyone-can-start",
     interview: ["gespräch", "interview"],

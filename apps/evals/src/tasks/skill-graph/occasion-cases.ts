@@ -20,6 +20,9 @@ const ENGLISH_CAREER_TERMS = [
   "professional networking",
   "career networking",
   "networking event*",
+  "networking with recruiter*",
+  "networking with hiring manager*",
+  "network with recruiter*",
   "linkedin",
 ];
 
@@ -29,6 +32,12 @@ const ENGLISH_CAREER_TERMS = [
  */
 const PORTUGUESE_CAREER_TERMS = [
   "curriculo profissional",
+  "escrever um curriculo",
+  "fazer um curriculo",
+  "enviar curriculo*",
+  "enviar o curriculo",
+  "seu curriculo",
+  "curriculo para vaga*",
   "portfolio profissional",
   "networking",
   "linkedin",

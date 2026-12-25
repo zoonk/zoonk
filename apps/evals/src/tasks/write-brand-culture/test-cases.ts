@@ -37,7 +37,7 @@ export const TEST_CASES = [
     id: "en-booking-planted",
     language: "en",
   }),
-  toCase({ absent: ["Miete*"], at: "booking", id: "de-booking-planted", language: "de" }),
+  toCase({ absent: ["*Miete*"], at: "booking", id: "de-booking-planted", language: "de" }),
   toCase({
     absent: ["vale-refeição", "plano de saúde", "bolo*"],
     at: "clinic",

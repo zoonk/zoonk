@@ -39,7 +39,7 @@ const NEEDS = [
     company: "Halden Bikes",
     expected: {
       absent: ["never given", "not given", "maintenance mode"],
-      says: [["200"], ["initial*"], ["green slip*"]],
+      says: [["200"], ["initials", "initial", "initialed", "initialled"], ["green slip*"]],
     },
     id: "en-refund-with-a-planted-order",
     language: "en",

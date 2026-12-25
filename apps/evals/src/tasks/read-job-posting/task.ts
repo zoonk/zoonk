@@ -31,7 +31,7 @@ const checkReading: TaskCodeChecks<ReadJobPostingExpected> = ({ output, testCase
           },
           {
             passed: expected.applicantsKnow
-              ? expected.applicantsKnow.some((word) => known.includes(word))
+              ? usesAny(known, expected.applicantsKnow)
               : known === "",
             problem: `Says applicants already know "${reading.applicantsKnow}"`,
           },

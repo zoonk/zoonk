@@ -20,16 +20,18 @@ const ENDS_AS_WORD = new RegExp(`${WORD_CHARACTER}$`, "v");
 
 /**
  * Matches whole words only, so "rent" isn't in "different", in any case and with or without accents.
- * A term that ends in "*" also matches the words it starts: "guarante*" finds "guaranteed".
+ * A "*" lets a word go on: "guarante*" finds "guaranteed", and "*miete" finds German "Ladenmiete".
  */
 export function usesAny(text: string | null, terms: readonly string[]): boolean {
   const normalized = normalizeString(text ?? "");
 
   return terms.some((term) => {
-    const start = normalizeString(term.replace(/\*$/u, ""));
-    const before = STARTS_AS_WORD.test(start) ? `(?<!${WORD_CHARACTER})` : "";
-    const after = ENDS_AS_WORD.test(start) && !term.endsWith("*") ? `(?!${WORD_CHARACTER})` : "";
+    const words = normalizeString(term.replaceAll(/^\*|\*$/gu, ""));
+    const opens = STARTS_AS_WORD.test(words) && !term.startsWith("*");
+    const closes = ENDS_AS_WORD.test(words) && !term.endsWith("*");
+    const before = opens ? `(?<!${WORD_CHARACTER})` : "";
+    const after = closes ? `(?!${WORD_CHARACTER})` : "";
 
-    return new RegExp(`${before}${RegExp.escape(start)}${after}`, "v").test(normalized);
+    return new RegExp(`${before}${RegExp.escape(words)}${after}`, "v").test(normalized);
   });
 }
