@@ -25,7 +25,7 @@ import {
   type UnseenAnswer,
 } from "../preparation-math";
 import { type MeasuredSkill } from "./load-measured-skills";
-import { type GoalTest, loadPreparationFacts } from "./preparation-facts";
+import { loadPreparationFacts } from "./preparation-facts";
 
 const DONT_KNOW = { dontKnow: true };
 
@@ -162,16 +162,14 @@ function getTestEvents(kind: PreparationTestKind): Filter<"learningEvents"> {
 async function loadTests({
   db: client,
   goalId,
-  test,
+  kind,
   userId,
 }: {
   db: TransactionClient;
   goalId: string;
-  test: GoalTest;
+  kind: PreparationTestKind;
   userId: string;
 }): Promise<{ mocks: MockResult[]; tests: MockResult[] }> {
-  const kind = test.kind === "mockExams" && !test.mocksOnly ? "fullReviews" : test.kind;
-
   const events = await client.query.learningEvents.findMany({
     columns: {
       contentIds: true,
@@ -218,7 +216,7 @@ export async function readPreparationInputs({
   facts: Awaited<ReturnType<typeof loadPreparationFacts>>;
   now: Date;
 }) {
-  const { goalId, measured, picks, plan, test, userId } = facts;
+  const { goalId, measured, picks, plan, testKind, userId } = facts;
   const evidenceIds = [...new Set(measured.flatMap((skill) => skill.memberSkillIds))];
 
   const owners = getSkillOwners(
@@ -229,7 +227,7 @@ export async function readPreparationInputs({
     client.query.learnerSkills.findMany({ where: { skillId: { in: [...evidenceIds] }, userId } }),
     loadFirstAnswers({ db: client, skillIds: evidenceIds, userId }),
     loadUnseenAnswers({ db: client, owners, skillIds: evidenceIds, userId }),
-    loadTests({ db: client, goalId, test, userId }),
+    loadTests({ db: client, goalId, kind: testKind, userId }),
     facts.weights,
   ]);
 
@@ -258,7 +256,7 @@ export async function readPreparationInputs({
     mocks: tests.tests,
     sectionWeights: weights.sectionWeights,
     skills,
-    testKind: test.kind,
+    testKind,
   };
 }
 

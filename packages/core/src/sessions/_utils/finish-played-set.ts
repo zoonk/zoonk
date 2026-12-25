@@ -20,7 +20,7 @@ import { BRAIN_POWER_BONUS } from "../brain-power";
 import { type FinishStudyBlockResult } from "../finish-study-block";
 import { oweBlockCompletion } from "../settle-owed-session-day";
 import { doneBeat } from "../story-facts";
-import { completeBlockMoment } from "./block-completion";
+import { NO_ANSWERS_RESULT, completeBlockMoment } from "./block-completion";
 import { getBlockEvents } from "./block-events";
 import { getCreditedBlockSeconds, pausedBlockTiming } from "./block-timing";
 import { finishNeutralMoment } from "./finish-empty-block";
@@ -276,16 +276,7 @@ export async function finishPlayedSet(input: PlayedBlock): Promise<FinishStudyBl
     brainPowerBefore: before,
     energy: first?.energy ?? null,
     payload,
-    result: {
-      brainPower: after - before,
-      capsulesOpened: 0,
-      checkpoint: null,
-      correct: 0,
-      finishedChapter: null,
-      netScore: null,
-      topHyperdrive: 0,
-      total: 0,
-    },
+    result: { ...NO_ANSWERS_RESULT, brainPower: after - before },
     sessionId: session.id,
     timeZone,
     userId,

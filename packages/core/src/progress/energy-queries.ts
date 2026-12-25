@@ -2,15 +2,8 @@ import {
   getContributionCalendarDateKey,
   getContributionCalendarDates,
 } from "@zoonk/utils/contribution-calendar";
-import { readLifetimeDailyProgress } from "./_utils/daily-progress-rows";
 import { projectEnergyTimeline } from "./_utils/energy-timeline";
 import { type EnergyCursor, type EnergyData, type EnergyDay, MAX_ENERGY } from "./energy";
-
-type EnergyRows = Awaited<ReturnType<typeof listEnergyCursors>>;
-
-export function listEnergyCursors({ userId }: { userId: string }) {
-  return readLifetimeDailyProgress(userId);
-}
 
 function buildEnergyDays({
   endDate,
@@ -34,7 +27,7 @@ function buildEnergyDays({
 }
 
 /** Only stored completion rows can reach maximum Energy; synthetic gap days always decay. */
-function getFullEnergyDays(rows: EnergyRows): number {
+function getFullEnergyDays(rows: EnergyCursor[]): number {
   return rows.filter((row) => row.energyAtEnd >= MAX_ENERGY).length;
 }
 
@@ -46,7 +39,7 @@ export function buildEnergyData({
 }: {
   currentEnergy: number;
   endDate: Date;
-  rows: EnergyRows;
+  rows: EnergyCursor[];
   startDate: Date;
 }): EnergyData {
   const projection = projectEnergyTimeline({

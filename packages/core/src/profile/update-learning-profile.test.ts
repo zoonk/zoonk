@@ -1,13 +1,12 @@
-import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { getLearningProfileCacheTag } from "../cache/tags";
-import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { getLearningProfile } from "./get-learning-profile";
 import { updateLearningProfile } from "./update-learning-profile";
 
@@ -48,64 +47,6 @@ async function plannedLearner(isAnonymous = false) {
   }
 
   return { goals, user };
-}
-
-async function waitForBlockedBy(holderPID: number) {
-  await vi.waitFor(async () => {
-    const [row] = (
-      await db.execute<{ blocked: boolean }>(sql`
-      SELECT EXISTS (
-        SELECT 1 FROM pg_stat_activity AS backend
-        WHERE ${holderPID}::int = ANY(pg_blocking_pids(backend.pid))
-      ) AS blocked
-    `)
-    ).rows;
-
-    expect(row?.blocked).toBe(true);
-  });
-}
-
-async function saveDuringConcurrentSoundChange({
-  input,
-  userId,
-}: {
-  input: Parameters<typeof updateLearningProfile>[0];
-  userId: string;
-}) {
-  const locked = Promise.withResolvers<number>();
-  const resume = Promise.withResolvers<null>();
-
-  const first = db.transaction(async (tx) => {
-    await markLearnerChanged(tx, { userId });
-
-    await tx
-      .update(tables.userLearningProfiles)
-      .set({ soundsEnabled: true })
-      .where(eq(tables.userLearningProfiles.userId, userId));
-
-    const [backend] = (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)).rows;
-
-    locked.resolve(backend?.pid ?? 0);
-    await resume.promise;
-  });
-
-  let settled: Promise<unknown> = Promise.allSettled([first]);
-  let save: ReturnType<typeof updateLearningProfile> | undefined;
-
-  void first.catch((error: unknown) => locked.reject(error));
-
-  try {
-    const pid = await locked.promise;
-    save = updateLearningProfile(input);
-    settled = Promise.allSettled([first, save]);
-    await waitForBlockedBy(pid);
-  } finally {
-    resume.resolve(null);
-    await settled;
-  }
-
-  await expect(first).resolves.toBeUndefined();
-  await expect(save).resolves.toMatchObject({ status: "updated" });
 }
 
 describe(updateLearningProfile, () => {
@@ -180,40 +121,6 @@ describe(updateLearningProfile, () => {
     await expect(
       db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }),
     ).resolves.toBeUndefined();
-
-    await expect(planInputs(user.id)).resolves.toStrictEqual([0, 0]);
-    expect(revalidateTag).not.toHaveBeenCalled();
-  });
-
-  it.each([{ expectedPlanVersion: 0 }])(
-    "rechecks profile inputs after admission",
-    async ({ expectedPlanVersion }) => {
-      const { user } = await plannedLearner();
-      await learningProfileFixture({ userId: user.id });
-
-      await saveDuringConcurrentSoundChange({
-        input: { buddy: { kind: "otto" }, soundsEnabled: true },
-        userId: user.id,
-      });
-
-      await expect(planInputs(user.id)).resolves.toStrictEqual([
-        expectedPlanVersion,
-        expectedPlanVersion,
-      ]);
-
-      await expect(
-        db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }).then(foundRow),
-      ).resolves.toMatchObject({ buddyKind: "otto", soundsEnabled: true });
-
-      expect(revalidateTag).toHaveBeenCalledOnce();
-    },
-  );
-
-  it("rolls back admission when a concurrent save already applied the requested change", async () => {
-    const { user } = await plannedLearner();
-    await learningProfileFixture({ userId: user.id });
-
-    await saveDuringConcurrentSoundChange({ input: { soundsEnabled: true }, userId: user.id });
 
     await expect(planInputs(user.id)).resolves.toStrictEqual([0, 0]);
     expect(revalidateTag).not.toHaveBeenCalled();

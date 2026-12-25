@@ -2,9 +2,7 @@ import { learnerSkillFixture, mistakeFixture } from "@zoonk/testing/fixtures/lea
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { LIBRARY_BANK } from "../library/items/question-bank";
-import { type AreaShare } from "../plans/_utils/exam-subject-shares";
-import { loadPracticeItems } from "./_utils/load-practice";
+import { loadLibraryPractice } from "./_test-utils/library-practice";
 
 const NOW = new Date("2026-10-18T12:00:00Z");
 
@@ -42,45 +40,18 @@ async function studiedSkillsFixture({
   return { items, skills, user };
 }
 
-function loadPractice({
-  maxMinutes,
-  skillIds,
-  skillAreaShares,
-  userId,
-}: {
-  maxMinutes: number;
-  skillIds: string[];
-  skillAreaShares?: Map<string, AreaShare>;
-  userId: string;
-}) {
-  return loadPracticeItems({
-    bank: LIBRARY_BANK,
-    difficultyBias: "standard",
-    examBlueprintId: null,
-    excludeItemIds: new Set(),
-    field: null,
-    maxMinutes,
-    now: NOW,
-    picks: [1],
-    skillAreaShares,
-    skillIds,
-    typed: false,
-    userId,
-  });
-}
-
 function countBySkill(practice: { skillId: string }[], skillId: string | undefined): number {
   return practice.filter((item) => item.skillId === skillId).length;
 }
 
-describe(loadPracticeItems, () => {
+describe("practice order", () => {
   it("asks as many questions as the time holds, not a fixed number", async () => {
     const { skills, user } = await studiedSkillsFixture({ questions: 30, stabilities: [10, 10] });
     const skillIds = skills.map((skill) => skill.id);
 
     const [long, short] = await Promise.all([
-      loadPractice({ maxMinutes: 75, skillIds, userId: user.id }),
-      loadPractice({ maxMinutes: 12, skillIds, userId: user.id }),
+      loadLibraryPractice({ maxMinutes: 75, now: NOW, skillIds, userId: user.id }),
+      loadLibraryPractice({ maxMinutes: 12, now: NOW, skillIds, userId: user.id }),
     ]);
 
     expect(long).toHaveLength(50);
@@ -91,8 +62,9 @@ describe(loadPracticeItems, () => {
     const { skills, user } = await studiedSkillsFixture({ questions: 20, stabilities: [10, 10] });
     const [light, heavy] = skills.map((skill) => skill.id);
 
-    const practice = await loadPractice({
+    const practice = await loadLibraryPractice({
       maxMinutes: 18,
+      now: NOW,
       skillAreaShares: new Map([
         [light ?? "", { area: "Light", share: 0.2 }],
         [heavy ?? "", { area: "Heavy", share: 0.6 }],
@@ -109,8 +81,9 @@ describe(loadPracticeItems, () => {
     const { skills, user } = await studiedSkillsFixture({ questions: 20, stabilities: [100, 1] });
     const [known, fading] = skills.map((skill) => skill.id);
 
-    const practice = await loadPractice({
+    const practice = await loadLibraryPractice({
       maxMinutes: 18,
+      now: NOW,
       skillIds: [known ?? "", fading ?? ""],
       userId: user.id,
     });
@@ -125,8 +98,9 @@ describe(loadPracticeItems, () => {
 
     await mistakeFixture({ skillId: missed, userId: user.id });
 
-    const practice = await loadPractice({
+    const practice = await loadLibraryPractice({
       maxMinutes: 18,
+      now: NOW,
       skillIds: [steady ?? "", missed ?? ""],
       userId: user.id,
     });
@@ -144,8 +118,9 @@ describe(loadPracticeItems, () => {
     const [alone, ...crowded] = skills.map((skill) => skill.id);
     const area = (skillId: string | undefined) => (skillId === alone ? "A" : "B");
 
-    const practice = await loadPractice({
+    const practice = await loadLibraryPractice({
       maxMinutes: 36,
+      now: NOW,
       skillAreaShares: new Map(
         skills.map((skill) => [skill.id, { area: area(skill.id), share: 0.5 }]),
       ),

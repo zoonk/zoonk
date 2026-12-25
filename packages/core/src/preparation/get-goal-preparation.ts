@@ -9,7 +9,7 @@ import { type SectionPreparation } from "./section-preparation";
 
 /** `value` and every part run from 0 to 1. */
 type GoalPreparation = {
-  areas: Omit<AreaPreparation, "weekGain">[];
+  areas: AreaPreparation[];
   components: PreparationComponents;
   estimatedScore: EstimatedScore | null;
   /** False when the goal prepares only part of its exam, so no number of mocks brings an estimate. */

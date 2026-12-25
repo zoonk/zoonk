@@ -3,7 +3,6 @@ import { getAreaPreparations } from "./area-preparation";
 import { type PreparationSkill } from "./preparation-math";
 
 const NOW = new Date("2026-09-20T12:00:00Z");
-const WEEK_AGO = new Date("2026-09-13T12:00:00Z");
 
 function skill(
   overrides: Partial<PreparationSkill> & { areaId: string; skillId: string },
@@ -45,13 +44,7 @@ const SKILLS = [
 ];
 
 describe(getAreaPreparations, () => {
-  const result = getAreaPreparations({
-    answers: [],
-    areas: AREAS,
-    now: NOW,
-    skills: SKILLS,
-    weekAgo: WEEK_AGO,
-  });
+  const result = getAreaPreparations({ answers: [], areas: AREAS, now: NOW, skills: SKILLS });
 
   it("measures each area with its skill states", () => {
     const algebra = result.areas.find((area) => area.areaId === "algebra");
@@ -59,7 +52,6 @@ describe(getAreaPreparations, () => {
     expect(algebra).toMatchObject({ needsPractice: false, title: "Algebra" });
     expect(algebra?.preparation).toBeCloseTo(0.975);
     expect(algebra?.skills).toMatchObject({ mastered: 1, solid: 1, total: 2 });
-    expect(algebra?.weekGain).toBeCloseTo(0.975 / 2);
   });
 
   it("names the weakest studied area, never one not reached yet", () => {

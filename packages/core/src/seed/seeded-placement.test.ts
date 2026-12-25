@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { type SeedPersonaName } from "@zoonk/db/seed/learners/seed-personas";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { fixtureLanguageCode } from "@zoonk/testing/fixtures/level-tests";
@@ -10,7 +10,6 @@ import { englishLevelTest } from "../../../db/src/seed/library/english/english-l
 import { type SeedCourse } from "../../../db/src/seed/library/types";
 import { writeLibraryCourse } from "../../../db/src/seed/library/write-course";
 import { mockSession } from "../_test-utils/mock-session";
-import { levelTestBankSchema } from "../language/level-test/level-test-contract";
 import { startLanguageLevelTest } from "../language/level-test/start-language-level-test";
 import { loadGoalSkillIds } from "../learner/_utils/goal-skill-graph";
 import { loadPlacementItems } from "../learner/placement/_utils/placement-bank-items";
@@ -84,14 +83,6 @@ function languageCourse(): SeedCourse {
 async function reseed(course: SeedCourse) {
   const organization = await organizationFixture();
   await writeLibraryCourse({ course, db, organizationId: organization.id });
-
-  const stored = foundRow(
-    await db.query.languageLevelTests.findFirst({
-      where: { language: "pt", targetLanguage: course.targetLanguage ?? "" },
-    }),
-  );
-
-  return levelTestBankSchema.parse(stored.content);
 }
 
 describe("a reseed of a language course's level test", () => {

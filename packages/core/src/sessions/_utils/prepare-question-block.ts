@@ -13,14 +13,12 @@ import {
 } from "../block-payload";
 import { scoreAnswers } from "../brain-power";
 import { countAskableQuestions } from "./askable-questions";
-import { loadBlockSkillStates } from "./load-block-skill-states";
 import { type SessionAnswer, getBlockAnswers, loadSessionAnswers } from "./session-answers";
 import { type StudySessionRow } from "./study-session-access";
 
 export type PreparedBlock = {
   checkpoint: CheckpointOutcome | null;
   correct: number;
-  current: Awaited<ReturnType<typeof loadBlockSkillStates>>;
   own: SessionAnswer[];
   payload: BlockPayload;
   scored: ReturnType<typeof scoreAnswers>;
@@ -92,12 +90,9 @@ export async function prepareQuestionBlock({
     (answer) => !own.includes(answer) && answer.answeredAt < firstAnsweredAt,
   );
 
-  const current = await loadBlockSkillStates({ answers: own, db: client, userId });
-
   return {
     checkpoint: getCheckpointOutcome({ answers: own, payload, questions }),
     correct: own.filter((answer) => answer.isCorrect).length,
-    current,
     own,
     payload,
     scored: scoreAnswers({ answers: own, streak: scoreAnswers({ answers: earlier }).streak }),

@@ -1,19 +1,9 @@
-import {
-  type Attempt,
-  type TransactionClient,
-  db,
-  desc,
-  eq,
-  foundRow,
-  sql,
-  tables,
-} from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
+import { type Attempt, type TransactionClient, desc, eq, foundRow, sql, tables } from "@zoonk/db";
 import {
   countsOwnAnswersOnly,
   getSessionAttemptTarget,
 } from "../../checkpoints/_utils/checkpoint-answer-evidence";
-import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import {
   type LearnerAnswer,
   type RecordedLearnerAnswer,
@@ -32,17 +22,6 @@ import {
 type SessionAttemptResult =
   | { created: boolean; recorded: RecordedLearnerAnswer; status: "ready" }
   | { status: "alreadyAnswered" | "blockNotActive" | "invalidItem" | "notFound" };
-
-/** A replay or refusal rolls back the learner mark taken before the block locks. */
-class SessionAnswerUnchangedError extends Error {
-  readonly result: SessionAttemptResult;
-
-  constructor(result: SessionAttemptResult) {
-    super("The session answer did not change");
-    this.name = "SessionAnswerUnchangedError";
-    this.result = result;
-  }
-}
 
 export async function lockSessionAnswerBlock({
   blockId,
@@ -114,10 +93,9 @@ export async function recordSessionAttempt({
   /** Writes that belong with a new answer, in its transaction. */
   withAnswer?: (tx: TransactionClient, attempt: Attempt) => Promise<void>;
 }): Promise<SessionAttemptResult> {
-  const { data: result, error } = await safeAsync(() =>
-    db.transaction(async (tx) => {
-      await markLearnerChanged(tx, { planInputs: true, userId: input.userId });
-
+  const result = await writeLearnerChange(
+    { planInputs: true, userId: input.userId },
+    async (tx) => {
       await lockSessionAnswerBlock({
         blockId,
         sessionId: input.studySessionId,
@@ -130,13 +108,13 @@ export async function recordSessionAttempt({
       });
 
       if (!block) {
-        throw new SessionAnswerUnchangedError({ status: "notFound" });
+        return unchanged<SessionAttemptResult>({ status: "notFound" });
       }
 
       const payload = readBlockPayload(block);
 
       if (!isBlockQuestion(payload, input)) {
-        throw new SessionAnswerUnchangedError({ status: "invalidItem" });
+        return unchanged<SessionAttemptResult>({ status: "invalidItem" });
       }
 
       if (
@@ -152,13 +130,13 @@ export async function recordSessionAttempt({
               },
             }))
       ) {
-        throw new SessionAnswerUnchangedError({ status: "alreadyAnswered" });
+        return unchanged<SessionAttemptResult>({ status: "alreadyAnswered" });
       }
 
       const existing = await findSessionAttempt(tx, { input, payload });
 
       if (existing && block.kind !== "checkpoint") {
-        throw new SessionAnswerUnchangedError({ status: "alreadyAnswered" });
+        return unchanged<SessionAttemptResult>({ status: "alreadyAnswered" });
       }
 
       if (existing) {
@@ -173,11 +151,11 @@ export async function recordSessionAttempt({
           mistake: mistake ?? null,
         };
 
-        throw new SessionAnswerUnchangedError({ created: false, recorded, status: "ready" });
+        return unchanged<SessionAttemptResult>({ created: false, recorded, status: "ready" });
       }
 
       if (block.status !== "active") {
-        throw new SessionAnswerUnchangedError({ status: "blockNotActive" });
+        return unchanged<SessionAttemptResult>({ status: "blockNotActive" });
       }
 
       const answer =
@@ -219,18 +197,12 @@ export async function recordSessionAttempt({
       }
 
       return { created: true, events, recorded, status: "ready" as const };
-    }),
+    },
   );
 
-  if (error instanceof SessionAnswerUnchangedError) {
-    return error.result;
+  if ("events" in result) {
+    publishLearnerAnswer({ events: result.events, userId: input.userId });
   }
-
-  if (error) {
-    throw error;
-  }
-
-  publishLearnerAnswer({ events: result.events, userId: input.userId });
 
   return result;
 }
