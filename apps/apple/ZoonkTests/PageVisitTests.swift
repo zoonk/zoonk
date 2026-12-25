@@ -23,13 +23,10 @@ struct PageVisit {
   ) async throws {
     let server = PageServer(holding: holding, accepting: accepting)
     let tabs = VisitTabs()
-    let clients = APIClientFactory.test(server)
-    let dependencies = AppDependencies(
-      clients: clients,
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live(),
-      learnerSummaryAPI: OneGoalSummary(kind: kind, rebuildAPI: LearnerSummaryAPI(clients: clients))
-    )
+    let dependencies = AppDependencies.hosted(
+      transport: server,
+      learnerSummaryAPI: OneGoalSummary(
+        kind: kind, rebuildAPI: LearnerSummaryAPI(clients: .test(server))))
     // The app's shell reads the summary before any page, which takes its goal from it.
     await dependencies.learnerSummaryStore.summary.load()
 

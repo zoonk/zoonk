@@ -121,10 +121,8 @@ final class SidebarPlaceTests: XCTestCase {
     let json = DeleExamTransport.json
       .replacingOccurrences(of: DeleExamTransport.goalId, with: PageServer.goalID)
       .replacingOccurrences(of: #""daysEstimated":false"#, with: #""daysEstimated":true"#)
-    let dependencies = AppDependencies(
-      clients: .test(DeleExamTransport(json: json)),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: .exam))
+    let dependencies = AppDependencies.hosted(
+      transport: DeleExamTransport(json: json), learnerSummaryAPI: OneGoalSummary(kind: .exam))
     await dependencies.learnerSummaryStore.summary.load()
     let router = AppRouter()
     let window = try show(

@@ -51,10 +51,7 @@ private struct GoalMenu {
 
   init(in test: XCTestCase) async throws {
     try await test.readsWhatVoiceOverReads()
-    let dependencies = AppDependencies(
-      clients: .test(OfflineTransport()),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live(), learnerSummaryAPI: api)
+    let dependencies = AppDependencies.hosted(learnerSummaryAPI: api)
     learner = dependencies.learnerSummaryStore
     await learner.summary.load()
     window = try test.show(

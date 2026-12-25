@@ -432,10 +432,8 @@ final class OnboardingStoreTests: XCTestCase {
     async throws
   {
     let server = DraftServer(Self.draft(prompt: "test", goalsLeft: 2))
-    let dependencies = AppDependencies(
-      clients: .test(server),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: .learn))
+    let dependencies = AppDependencies.hosted(
+      transport: server, learnerSummaryAPI: OneGoalSummary(kind: .learn))
     await dependencies.learnerSummaryStore.summary.load()
     let saved = dependencies.onboardingStore.startMaterial()
     await saved.read.load()
