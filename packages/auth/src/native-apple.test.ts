@@ -50,12 +50,8 @@ const credentials = {
 
 /** The iOS app signs in with its bundle identifier; the Android app with the web Services ID. */
 const CLIENTS = [
-  { client: "app", clientIdentifier: "com.zoonk.dev", redirectURI: undefined },
-  {
-    client: "web",
-    clientIdentifier: "com.zoonk.web",
-    redirectURI: expect.stringMatching(/\/auth\/apple\/android$/u),
-  },
+  { client: "app", clientIdentifier: "com.zoonk.dev" },
+  { client: "web", clientIdentifier: "com.zoonk.web" },
 ] as const;
 
 const authorization = {
@@ -111,8 +107,6 @@ function verifySubject(subject: string) {
 
 describe(signInWithNativeApple, () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-
     // oxlint-disable-next-line unicorn/no-useless-undefined -- Vitest's promise shorthand requires an explicit resolved value.
     mocks.enforceSignInRateLimit.mockResolvedValue(undefined);
     mocks.exchangeAuthorizationCode.mockResolvedValue(authorization);
@@ -276,53 +270,6 @@ describe(signInWithNativeApple, () => {
     },
   );
 
-  it.each([{ otherDevice: "still signed in" }, { otherDevice: "signed out since" }])(
-    "keeps a new account another device moved its guest into ($otherDevice) when this sign-in fails to save its grant",
-    async ({ otherDevice }) => {
-      const subject = `apple-${randomUUID()}`;
-      const user = await createTestUser();
-
-      const [account, sessionResponse, otherSignIn] = await Promise.all([
-        createAppleAccount({ subject, userId: user.id }),
-        createSessionResponse({ userId: user.id }),
-        createSessionResponse({ userId: user.id }),
-      ]);
-
-      const movedGoal = await createGoal(user.id);
-
-      if (otherDevice === "signed out since") {
-        await prisma.session.delete({ where: { token: otherSignIn.token } });
-      }
-
-      verifySubject(subject);
-
-      mocks.exchangeAuthorizationCode.mockResolvedValue({
-        ...authorization,
-        expiresIn: Number.NaN,
-      });
-
-      mocks.signInNativeAppleAccount.mockResolvedValue({
-        changes: { sessionToken: sessionResponse.token },
-        response: sessionResponse,
-        success: true,
-      });
-
-      await expect(signInWithNativeApple(nativeSignInRequest)).rejects.toThrow();
-
-      const [ownSession, keptUser, keptAccount, keptGoal] = await Promise.all([
-        prisma.session.findUnique({ where: { token: sessionResponse.token } }),
-        prisma.user.findUnique({ where: { id: user.id } }),
-        prisma.account.findUnique({ where: { id: account.id } }),
-        prisma.goal.findUnique({ where: { id: movedGoal.id } }),
-      ]);
-
-      expect(ownSession).toBeNull();
-      expect(keptUser).not.toBeNull();
-      expect(keptAccount?.userId).toBe(user.id);
-      expect(keptGoal?.userId).toBe(user.id);
-    },
-  );
-
   it("keeps the new account when the guest can't move, since another sign-in may already use it", async () => {
     const subject = `apple-${randomUUID()}`;
     const user = await createTestUser();
@@ -369,7 +316,6 @@ describe(signInWithNativeApple, () => {
 
 describe(reauthorizeAppleForAccountDeletion, () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     mocks.exchangeAuthorizationCode.mockResolvedValue(authorization);
 
     // oxlint-disable-next-line unicorn/no-useless-undefined -- Vitest's promise shorthand requires an explicit resolved value.

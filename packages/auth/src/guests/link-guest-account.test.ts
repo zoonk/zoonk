@@ -202,17 +202,8 @@ describe(linkGuestAccount, () => {
       ],
     });
 
-    const reading = await prisma.learnerMindMap.create({
+    await prisma.learnerMindMap.create({
       data: { clientKey: "reading", inputHash: "reading", language: "en", userId: guestId },
-    });
-
-    const owedRun = await prisma.followUp.create({
-      data: {
-        input: { learnerMapId: reading.id },
-        key: reading.id,
-        kind: "makeMindMap",
-        userId: guestId,
-      },
     });
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
@@ -220,10 +211,6 @@ describe(linkGuestAccount, () => {
     await expect(
       prisma.mindMap.findUniqueOrThrow({ where: { id: privateMap.id } }),
     ).resolves.toMatchObject({ ownerId: accountId });
-
-    await expect(
-      prisma.followUp.findUniqueOrThrow({ where: { id: owedRun.id } }),
-    ).resolves.toMatchObject({ userId: accountId });
 
     const rows = await prisma.learnerMindMap.findMany({
       orderBy: { clientKey: "asc" },

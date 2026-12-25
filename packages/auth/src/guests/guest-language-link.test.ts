@@ -252,78 +252,74 @@ describe("guest language linking", () => {
     await expect(prisma.user.findUnique({ where: { id: guestId } })).resolves.toBeNull();
   });
 
-  it.each([true])(
-    "merges concurrent guests' first language evidence without private courses (with words: %s)",
-    async (withWords) => {
-      const [accountId, firstGuestId, secondGuestId] = await Promise.all([
-        createLearner({ isAnonymous: false }),
-        createLearner({ isAnonymous: true }),
-        createLearner({ isAnonymous: true }),
-      ]);
+  it("merges concurrent guests' first language evidence without private courses", async () => {
+    const [accountId, firstGuestId, secondGuestId] = await Promise.all([
+      createLearner({ isAnonymous: false }),
+      createLearner({ isAnonymous: true }),
+      createLearner({ isAnonymous: true }),
+    ]);
 
-      const wordId = randomUUID();
+    const wordId = randomUUID();
 
-      await Promise.all([
-        prisma.languageSkillLevel.createMany({
-          data: [
-            {
-              language: "en",
-              score: 2,
-              skill: "reading",
-              startScore: 1,
-              updatedAt: OLDER,
-              userId: firstGuestId,
-              windowTotal: 3,
-            },
-            {
-              language: "en",
-              score: 1.5,
-              skill: "reading",
-              startScore: 2,
-              updatedAt: NEWER,
-              userId: secondGuestId,
-              windowCorrect: 2,
-              windowTotal: 4,
-            },
-          ],
-        }),
-        withWords &&
-          prisma.learnerWord.createMany({
-            data: [
-              { language: "en", text: "hello", userId: firstGuestId, wordId },
-              { language: "en", text: "hello", userId: secondGuestId, wordId },
-            ],
-          }),
-      ]);
+    await Promise.all([
+      prisma.languageSkillLevel.createMany({
+        data: [
+          {
+            language: "en",
+            score: 2,
+            skill: "reading",
+            startScore: 1,
+            updatedAt: OLDER,
+            userId: firstGuestId,
+            windowTotal: 3,
+          },
+          {
+            language: "en",
+            score: 1.5,
+            skill: "reading",
+            startScore: 2,
+            updatedAt: NEWER,
+            userId: secondGuestId,
+            windowCorrect: 2,
+            windowTotal: 4,
+          },
+        ],
+      }),
+      prisma.learnerWord.createMany({
+        data: [
+          { language: "en", text: "hello", userId: firstGuestId, wordId },
+          { language: "en", text: "hello", userId: secondGuestId, wordId },
+        ],
+      }),
+    ]);
 
-      await Promise.all([
-        linkGuestAccount({ account: { id: accountId }, guestUserId: firstGuestId }),
-        linkGuestAccount({ account: { id: accountId }, guestUserId: secondGuestId }),
-      ]);
+    await Promise.all([
+      linkGuestAccount({ account: { id: accountId }, guestUserId: firstGuestId }),
+      linkGuestAccount({ account: { id: accountId }, guestUserId: secondGuestId }),
+    ]);
 
-      await expect(
-        prisma.languageSkillLevel.findMany({ where: { userId: accountId } }),
-      ).resolves.toMatchObject([
-        {
-          language: "en",
-          score: 1.5,
-          skill: "reading",
-          startScore: 2,
-          updatedAt: NEWER,
-          windowCorrect: 2,
-          windowTotal: 4,
-        },
-      ]);
+    await expect(
+      prisma.languageSkillLevel.findMany({ where: { userId: accountId } }),
+    ).resolves.toMatchObject([
+      {
+        language: "en",
+        score: 1.5,
+        skill: "reading",
+        startScore: 2,
+        updatedAt: NEWER,
+        windowCorrect: 2,
+        windowTotal: 4,
+      },
+    ]);
 
-      await expect(
-        prisma.learnerWord.count({ where: { userId: accountId, wordId } }),
-      ).resolves.toBe(withWords ? 1 : 0);
+    await expect(prisma.learnerWord.count({ where: { userId: accountId, wordId } })).resolves.toBe(
+      1,
+    );
 
-      await expect(
-        prisma.user.count({ where: { id: { in: [firstGuestId, secondGuestId] } } }),
-      ).resolves.toBe(0);
-    },
-  );
+    await expect(
+      prisma.user.count({ where: { id: { in: [firstGuestId, secondGuestId] } } }),
+    ).resolves.toBe(0);
+  });
 
   it("keeps a skill the account's answers raised over a newer one nobody raised", async () => {
     const [accountId, guestId] = await Promise.all([

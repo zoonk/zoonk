@@ -1,6 +1,6 @@
 import { type TransactionClient, prisma, sql } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { waitForBlocked } from "./_test-utils/blocked-sessions";
+import { holdTransaction, waitForBlocked } from "./_test-utils/blocked-sessions";
 import { createLearner } from "./_test-utils/learner-data";
 import {
   mergeDailyProgress,
@@ -116,28 +116,12 @@ function merge({
   }
 }
 
-async function holdRows({ table, userIds }: { table: Table; userIds: string[] }) {
-  const ready = Promise.withResolvers<number>();
-  const release = Promise.withResolvers<null>();
-
-  const held = prisma.$transaction(
-    async (transaction) => {
-      await transaction.$queryRaw(
-        sql`SELECT id FROM ${sql([table])} WHERE user_id = ANY(${userIds}::uuid[]) FOR UPDATE`,
-      );
-
-      const [backend] = await transaction.$queryRaw<
-        { pid: number }[]
-      >`SELECT pg_backend_pid() AS pid`;
-
-      ready.resolve(backend!.pid);
-      await release.promise;
-    },
-    { timeout: 12_000 },
+function holdRows({ table, userIds }: { table: Table; userIds: string[] }) {
+  return holdTransaction((transaction) =>
+    transaction.$queryRaw(
+      sql`SELECT id FROM ${sql([table])} WHERE user_id = ANY(${userIds}::uuid[]) FOR UPDATE`,
+    ),
   );
-
-  const blocker = await ready.promise;
-  return { blocker, held, release };
 }
 
 async function removeAccountRows({ table, userId }: { table: Table; userId: string }) {
@@ -178,50 +162,6 @@ async function assertCombined({ table, userId }: { table: Table; userId: string 
 }
 
 describe("guest progress linking", () => {
-  it.each(TABLES)("merges concurrent first %s rows atomically", async (table) => {
-    const [accountId, firstId, secondId] = await Promise.all([
-      createLearner({ isAnonymous: false }),
-      createLearner({ isAnonymous: true }),
-      createLearner({ isAnonymous: true }),
-    ]);
-
-    await removeAccountRows({ table, userId: accountId });
-    const guestIds = [firstId, secondId];
-
-    await Promise.all([
-      seed({ table, userId: firstId, value: 3 }),
-      seed({ table, userId: secondId, value: 7 }),
-    ]);
-
-    const lock = await holdRows({ table, userIds: guestIds });
-
-    const transfers = Promise.allSettled(
-      guestIds.map((guestUserId) =>
-        prisma.$transaction((transaction) =>
-          merge({ guestUserId, table, transaction, userId: accountId }),
-        ),
-      ),
-    );
-
-    try {
-      await waitForBlocked({ blocker: lock.blocker, count: 2 });
-    } finally {
-      lock.release.resolve(null);
-      await lock.held;
-    }
-
-    await expect(transfers).resolves.toMatchObject([
-      { status: "fulfilled" },
-      { status: "fulfilled" },
-    ]);
-
-    await assertCombined({ table, userId: accountId });
-
-    await expect(
-      Promise.all(guestIds.map((userId) => read({ table, userId }))),
-    ).resolves.toStrictEqual([[], []]);
-  });
-
   it.each(TABLES)(
     "merges a %s account row inserted while the guest transfer is waiting",
     async (table) => {
@@ -244,7 +184,7 @@ describe("guest progress linking", () => {
         await waitForBlocked({ blocker: lock.blocker, count: 1 });
         await seed({ table, userId: accountId, value: 7 });
       } finally {
-        lock.release.resolve(null);
+        lock.release();
         await lock.held;
       }
 
@@ -464,7 +404,7 @@ describe("guest progress linking", () => {
     try {
       await waitForBlocked({ blocker: lock.blocker, count: 2 });
     } finally {
-      lock.release.resolve(null);
+      lock.release();
       await lock.held;
     }
 

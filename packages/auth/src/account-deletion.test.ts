@@ -36,7 +36,6 @@ function createTestUser() {
 
 describe(deleteUserDependenciesBeforeAuthDelete, () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     mocks.cancelStripeSubscription.mockResolvedValue({ id: "sub_active" });
     mocks.revokeStoredAppleAuthorization.mockResolvedValue(true);
   });
