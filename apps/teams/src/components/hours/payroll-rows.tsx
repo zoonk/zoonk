@@ -14,18 +14,29 @@ import { useExtracted } from "next-intl";
 
 const MONTH_LENGTH = "2027-01".length;
 
-function getMonths(today: Date): string[] {
+function getMonths({ openedOn, today }: { openedOn: Date; today: Date }): string[] {
   const year = today.getUTCFullYear();
   const month = today.getUTCMonth();
-  return [month, month - 1].map((index) => toIsoDay(new Date(Date.UTC(year, index, 1))));
+
+  return [month, month - 1]
+    .map((index) => toIsoDay(new Date(Date.UTC(year, index, 1))))
+    .filter((first) => first.slice(0, MONTH_LENGTH) >= toIsoDay(openedOn).slice(0, MONTH_LENGTH));
 }
 
 /** Training with a date is work, so its planned minutes go to whoever pays people. */
-export function PayrollRows({ company, today }: { company: string; today: Date }) {
+export function PayrollRows({
+  company,
+  openedOn,
+  today,
+}: {
+  company: string;
+  openedOn: Date;
+  today: Date;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
 
-  return getMonths(today).map((month) => (
+  return getMonths({ openedOn, today }).map((month) => (
     <a
       className={LIST_ROW_INTERACTIVE_CLASS}
       download
