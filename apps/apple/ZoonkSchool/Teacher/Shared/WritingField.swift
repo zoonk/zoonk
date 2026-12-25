@@ -16,12 +16,10 @@ struct WritingField: View {
       text: $text, limit: limit, prompt: prompt, label: prompt, isFocused: $isFocused
     )
     .typeStyle(.message)
-    .padding(.horizontal, 12)
-    .padding(.vertical, 10)
     .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .topLeading)
+    .fieldBorder(isFocused: isFocused)
     .contentShape(.rect)
     .onTapGesture { isFocused = true }
-    .fieldBorder(isFocused: isFocused, minHeight: minHeight)
     .task { if startsFocused { isFocused = true } }
   }
 }

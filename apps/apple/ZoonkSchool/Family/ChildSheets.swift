@@ -62,7 +62,7 @@ private struct SayAwaySheet: View {
       .accessibilityElement(children: .contain)
       .accessibilityLabel(Text("Why", tableName: "Family"))
 
-      VStack(spacing: 8) {
+      VStack(alignment: .leading, spacing: 8) {
         DatePicker(
           selection: Binding {
             days.starts
