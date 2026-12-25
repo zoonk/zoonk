@@ -1151,6 +1151,7 @@
     "./spoken-takes/spoken-take-sweeps": "./src/spoken-takes/spoken-take-sweeps.ts",
     "./staff/decide-cli-login": "./src/staff/decide-cli-login.ts",
     "./staff/get-staff-me": "./src/staff/get-staff-me.ts",
+    "./staff/keep-law-courses": "./src/staff/keep-law-courses.ts",
     "./staff/lesson": "./src/staff/lesson.ts",
     "./staff/lesson-activities": "./src/staff/lesson-activities.ts",
     "./staff/lesson-activity-proposals": "./src/staff/lesson-activity-proposals.ts",

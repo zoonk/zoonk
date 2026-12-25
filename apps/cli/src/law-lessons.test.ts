@@ -19,12 +19,21 @@ const ROWS = [
   { ...row("gb-1", "1", "en"), identityKey: "teams-law:gb-ladders:1" },
 ];
 
+/** Of a law that came with today's release, which nobody's daily round has met. */
+const NEW_LAW = { ...row("new-1", "1", "en"), identityKey: "teams-law:us-new:1" };
+
 function lessonsApi() {
   const proposals: unknown[] = [];
+  let isKept = false;
 
   const send = async (request: ApiRequest): Promise<Record<string, unknown>> => {
     const { path } = request;
     const body = "body" in request ? request.body : {};
+
+    if (path === "/staff/law-courses") {
+      isKept = true;
+      return { opened: 0, outlined: 1 };
+    }
 
     if (path === "/staff/content-fixes") {
       proposals.push(body);
@@ -39,8 +48,9 @@ function lessonsApi() {
       return { hasMore: false, records: [{ id: "ours" }] };
     }
 
+    const rows = isKept ? [...ROWS, NEW_LAW] : ROWS;
     const offset = Number(body.offset);
-    return { hasMore: offset + 1 < ROWS.length, records: ROWS.slice(offset, offset + 1) };
+    return { hasMore: offset + 1 < rows.length, records: rows.slice(offset, offset + 1) };
   };
 
   return { proposals, send };
@@ -102,6 +112,15 @@ describe(runLawLessons, () => {
     expect(again.proposals).toMatchObject([
       { fixes: [fix("en-1", "1", 3), fix("en-2", "2", 0), fix("en-check", "check", 0)] },
     ]);
+  });
+
+  it("sends the lessons of a law that came with today's release, before any daily round", async () => {
+    const { proposals } = await run(
+      { action: "send", again: false, name: "lawLessons", path: "lessons" },
+      [packed("us-new", ["1"])],
+    );
+
+    expect(proposals).toMatchObject([{ fixes: [fix("new-1", "1", 0)] }]);
   });
 
   it("asks for one approval for each place in each language", async () => {
