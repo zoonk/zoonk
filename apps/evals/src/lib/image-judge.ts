@@ -1,18 +1,22 @@
 import { Output, generateText } from "ai";
+import { readEvalImage } from "./image-files";
 import imageJudgePrompt from "./image-judge-system-prompt.md";
 import { assertPaidScoring } from "./paid-scoring";
 import { calculateScore } from "./score-calculation";
 import { formatScoreCategories, resolveCategoryScores } from "./score-categories";
 import {
+  type CategoryScore,
   type ScoreCategory,
   type TaskScoreResult,
+  type TestCase,
   categorizedScoreSchema,
+  getJudgeExpectations,
   toTokenUsage,
 } from "./types";
 
 const IMAGE_JUDGE_MODEL_ID = "anthropic/claude-opus-5.5";
 
-export async function judgeImage({
+async function judgeImage({
   expectations,
   image,
   scene,
@@ -63,5 +67,34 @@ export async function judgeImage({
     judge: { modelId: IMAGE_JUDGE_MODEL_ID, usage: toTokenUsage(usage) },
     score: calculateScore({ categoryScores, steps: output.steps }),
     steps: output.steps,
+  };
+}
+
+export async function scoreEvalImage({
+  checks = [],
+  imagePath,
+  scene,
+  scoreCategories,
+  testCase,
+}: {
+  checks?: ((image: Uint8Array) => Promise<CategoryScore>)[];
+  imagePath: string;
+  scene: string;
+  scoreCategories: ScoreCategory[];
+  testCase: TestCase;
+}): Promise<TaskScoreResult> {
+  const image = await readEvalImage(imagePath);
+
+  const [judged, ...checked] = await Promise.all([
+    judgeImage({ expectations: getJudgeExpectations(testCase), image, scene, scoreCategories }),
+    ...checks.map((check) => check(image)),
+  ]);
+
+  const categoryScores = [...(judged.categoryScores ?? []), ...checked];
+
+  return {
+    ...judged,
+    categoryScores,
+    score: calculateScore({ categoryScores, steps: judged.steps }),
   };
 }
