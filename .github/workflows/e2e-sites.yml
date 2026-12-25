@@ -2,12 +2,6 @@ name: E2E Tests (Sites)
 
 on:
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: false
-        default: ""
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -47,8 +41,6 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ inputs.ref || github.sha }}
 
       - name: Start Postgres
         uses: ./.github/actions/start-postgres

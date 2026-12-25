@@ -2,7 +2,6 @@
 
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { readCookie } from "@zoonk/utils/cookies";
-import { isJsonObject } from "@zoonk/utils/json";
 import {
   DEFAULT_LOCALE,
   LOCALE_COOKIE,
@@ -10,6 +9,7 @@ import {
   getFormattingLocale,
   isValidLocale,
 } from "@zoonk/utils/locale";
+import { readCatalog } from "@zoonk/utils/message-catalog";
 import { NextIntlClientProvider, useExtracted } from "next-intl";
 import NextError from "next/error";
 import { useEffect, useState } from "react";
@@ -30,13 +30,12 @@ function getVisitorLocale(): SupportedLocale {
 }
 
 async function loadCatalog(locale: SupportedLocale): Promise<Catalog> {
-  const translations: unknown = await import(`../../../messages/${locale}.po`);
+  const messages = readCatalog(
+    await import(`../../../messages/${locale}.po`),
+    `the error page's messages for locale "${locale}"`,
+  );
 
-  if (!isJsonObject(translations) || !isJsonObject(translations.default)) {
-    throw new Error(`Could not load the error page's messages for locale "${locale}".`);
-  }
-
-  return { locale, messages: translations.default };
+  return { locale, messages };
 }
 
 function useErrorCatalog(): Catalog | "failed" | null {

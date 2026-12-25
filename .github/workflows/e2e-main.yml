@@ -6,11 +6,6 @@ name: E2E Tests (Main App)
 on:
   workflow_dispatch:
   workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: false
-        default: ""
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -56,8 +51,6 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ inputs.ref || github.sha }}
 
       - name: Start Postgres
         uses: ./.github/actions/start-postgres
@@ -107,7 +100,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ runner.temp }}/first-load-js/main.json
-          key: first-load-js-${{ inputs.ref || github.sha }}
+          key: first-load-js-${{ github.sha }}
 
       # The build is GitHub's merge of the pull request into main's tip at push time, so only that
       # tip's own measurement leaves out what other pull requests merged; the merge base would count
@@ -147,8 +140,6 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ inputs.ref || github.sha }}
 
       - name: Restore the API's build cache
         id: api-cache
@@ -210,7 +201,7 @@ jobs:
           fi
 
   suites:
-    name: e2e (${{ matrix.suite }})
+    name: e2e (chromium ${{ matrix.shard }})
     needs: [build, build-api]
     runs-on: ubuntu-26.04
     timeout-minutes: 15
@@ -219,20 +210,11 @@ jobs:
       # Duration-balanced sharding (`scripts/e2e/shard-tests.mts`) spreads every spec across 7 equal
       # chromium shards instead of leaving one runner idle on a single spec.
       matrix:
-        include:
-          - { suite: chromium 1/7, project: chromium, shard: 1/7 }
-          - { suite: chromium 2/7, project: chromium, shard: 2/7 }
-          - { suite: chromium 3/7, project: chromium, shard: 3/7 }
-          - { suite: chromium 4/7, project: chromium, shard: 4/7 }
-          - { suite: chromium 5/7, project: chromium, shard: 5/7 }
-          - { suite: chromium 6/7, project: chromium, shard: 6/7 }
-          - { suite: chromium 7/7, project: chromium, shard: 7/7 }
+        shard: [1/7, 2/7, 3/7, 4/7, 5/7, 6/7, 7/7]
 
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ inputs.ref || github.sha }}
 
       - name: Start Postgres
         uses: ./.github/actions/start-postgres
@@ -270,13 +252,13 @@ jobs:
           fi
           mapfile -t files <<< "$selected"
           pnpm turbo run e2e:suite --filter main --env-mode=loose --log-order=stream \
-            --log-prefix=none -- --project=${{ matrix.project }} --workers=2 "${files[@]}"
+            --log-prefix=none -- --project=chromium --workers=2 "${files[@]}"
 
       - name: Summarize failure contexts
         if: failure()
         run: >-
           node scripts/e2e/summarize-failures.mts apps/main/test-results
-          "Main E2E (${{ matrix.suite }})"
+          "Main E2E (chromium ${{ matrix.shard }})"
 
       - name: Upload failure contexts
         if: failure()

@@ -54,22 +54,10 @@ const ASKED: readonly { options: string[]; question: string }[] = [
     options: ["Its speed", "Its wavelength", "Its brightness", "Its direction"],
     question: "Which property of a photon sets its color?",
   },
-  {
-    options: ["Three", "Two", "One", "Any number"],
-    question: "How many electrons fit in one orbital?",
-  },
-  {
-    options: ["Its mass", "Its position and momentum", "Its charge", "Its spin alone"],
-    question: "Which pair can't both be known exactly?",
-  },
-  {
-    options: ["It stays put", "It can pass through", "It always bounces back", "It vanishes"],
-    question: "What can an electron do at a thin barrier?",
-  },
 ];
 
 function question(index: number, answered: boolean | undefined): Question {
-  const asked = ASKED[index % ASKED.length];
+  const asked = ASKED[index];
 
   return {
     answered: answered === undefined ? null : { blank: false, isCorrect: answered },

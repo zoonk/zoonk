@@ -6,11 +6,6 @@ name: E2E Tests (Brands App)
 on:
   workflow_dispatch:
   workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: false
-        default: ""
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -41,8 +36,6 @@ jobs:
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ inputs.ref || github.sha }}
       - uses: ./.github/actions/setup-node-and-pnpm
       - uses: ./.github/actions/setup-playwright-browser
       - run: pnpm turbo run e2e --filter brands --log-order=stream --log-prefix=none

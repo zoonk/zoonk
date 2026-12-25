@@ -1,14 +1,9 @@
 "use client";
 
 import { StageLabel, StageObject, StageTitle } from "@zoonk/learn/_components/stage";
-import {
-  StageEnergy,
-  StageGoal,
-  StageLevel,
-  StageWeek,
-} from "@zoonk/learn/_components/stage-objects";
+import { StageEnergy, StageLevel, StageWeek } from "@zoonk/learn/_components/stage-objects";
 import { DuelShowdown, type DuelShowdownFacts } from "@zoonk/learn/checkpoints/duel-showdown";
-import { ArrowUpIcon, BrainIcon } from "lucide-react";
+import { BrainIcon } from "lucide-react";
 import { BUDDY } from "../../design/moments/celebration-specimens";
 import { STAGE_FIGHT } from "./duel-fixtures";
 import { readBeat } from "./next-fixtures";
@@ -58,19 +53,6 @@ export function getStoryShots(arrives: boolean): Record<string, StageShot> {
             <StageEnergy energy={80} from={arrives ? 60 : undefined} />
           </StageObject>
           <StageTitle>Energy</StageTitle>
-        </>
-      ),
-    },
-    goal: {
-      body: (
-        <>
-          <StageObject>
-            <StageGoal arrives={arrives} before={0.38} gained={0.03} />
-          </StageObject>
-          <StageTitle>ENEM preparation</StageTitle>
-          <StageLabel tone="success">
-            <ArrowUpIcon aria-hidden="true" />3 today
-          </StageLabel>
         </>
       ),
     },

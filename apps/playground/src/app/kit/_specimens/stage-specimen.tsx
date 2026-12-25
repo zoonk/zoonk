@@ -4,7 +4,7 @@ import { useState } from "react";
 import { StageScreen } from "./stage-screen";
 import { getStageShots } from "./stage-shots";
 
-const STORY = ["three", "level", "energy", "week", "goal"] as const;
+const STORY = ["three", "level", "energy", "week"] as const;
 
 /** A story to step through, so each screen's one beat plays as it arrives. */
 function Story() {
@@ -28,7 +28,6 @@ function Story() {
 }
 
 const PLACE: Readonly<Record<string, { current: number; total: number }>> = {
-  goal: { current: 1, total: 3 },
   level: { current: 1, total: 3 },
   week: { current: 0, total: 3 },
 };

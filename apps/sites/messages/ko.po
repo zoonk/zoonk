@@ -683,19 +683,6 @@ msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "다른 계정 사용하기"
 
-#: src/components/claim-proof.tsx
-#: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "복사됨"
-
-#: src/components/claim-proof.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "복사"
-
 #. Where a DNS TXT record goes: its name.
 #: src/components/claim-proof.tsx
 msgctxt "_JoN7T"
@@ -1056,6 +1043,18 @@ msgstr "취소"
 msgctxt "Hkv-rQ"
 msgid "Copy {what}"
 msgstr "{what} 복사"
+
+#: src/components/dashboard/copy-button.tsx
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "복사"
+
+#: src/components/dashboard/copy-button.tsx
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "복사됨"
 
 #: src/components/dashboard/counted-people.tsx
 msgctxt "DZjxti"
@@ -2381,12 +2380,6 @@ msgctxt "JSphk4"
 msgid "It’s for applicants or our team"
 msgstr "지원자 또는 우리 팀용"
 
-#: src/components/dashboard/sources/document-actions.tsx
-#: src/components/dashboard/sources/use-readable-files.ts
-msgctxt "M-FLul"
-msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
-msgstr "PDF, Word, PowerPoint, 텍스트 또는 이미지 파일을 사용해 주세요. 파일은 20MB 이하여야 해요."
-
 #. Puts a newer file in the place of this one.
 #: src/components/dashboard/sources/document-actions.tsx
 msgctxt "Hvp-_6"
@@ -2665,6 +2658,11 @@ msgstr "구독하면 내 파일과 폴더로도 가르칠 수 있어요."
 msgctxt "4w1Oif"
 msgid "That’s all the websites we can read today. Try again tomorrow."
 msgstr "오늘 읽을 수 있는 웹사이트를 모두 읽었어요. 내일 다시 시도해 보세요."
+
+#: src/components/dashboard/sources/use-readable-files.ts
+msgctxt "M-FLul"
+msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+msgstr "PDF, Word, PowerPoint, 텍스트 또는 이미지 파일을 사용해 주세요. 파일은 20MB 이하여야 해요."
 
 #. On a company's other website that offers nothing its page doesn't have already.
 #: src/components/dashboard/sources/website-products.tsx

@@ -1,6 +1,6 @@
 "use server";
 
-import { CLAIM_METHODS } from "@/lib/claim-methods";
+import { claimSchema } from "@/lib/claim-fields";
 import { beginWebsiteProof, finishWebsiteProof } from "@zoonk/core/brands/websites/prove-website";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -9,11 +9,7 @@ import { showChange } from "./show-change";
 
 const MAX_FIELD = 320;
 
-const proofSchema = z.object({
-  documentId: uuidSchema(),
-  email: z.string().max(MAX_FIELD).optional(),
-  method: z.enum(CLAIM_METHODS),
-});
+const proofSchema = claimSchema.extend({ documentId: uuidSchema() });
 
 const LEFT_OUT = ["forbidden", "notFound", "unauthorized"] as const;
 type LeftOut = (typeof LEFT_OUT)[number];

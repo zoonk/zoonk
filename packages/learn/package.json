@@ -232,6 +232,7 @@
     "./missions/mission-done-layer": "./src/missions/mission-done-layer.tsx",
     "./missions/mission-links": "./src/missions/mission-links.ts",
     "./missions/mission-moment": "./src/missions/mission-moment.tsx",
+    "./missions/mission-track": "./src/missions/mission-track.tsx",
     "./missions/missions-row": "./src/missions/missions-row.tsx",
     "./mistakes/mistake-practice-run": "./src/mistakes/mistake-practice-run.tsx",
     "./mistakes/mistakes-notebook": "./src/mistakes/mistakes-notebook.tsx",

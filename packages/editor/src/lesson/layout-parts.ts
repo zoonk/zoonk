@@ -11,7 +11,6 @@ import {
 } from "./content-paths";
 import { type AddWords, type Block, type Hint, type Line, type Row, type Rows } from "./layout";
 
-/** Reads one kind of screen's or question's content. */
 export type Fields = (content: JsonObject) => Block[];
 
 /** Stands for an id until the row is added. */

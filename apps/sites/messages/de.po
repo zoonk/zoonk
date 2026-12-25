@@ -683,19 +683,6 @@ msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "Anderes Konto verwenden"
 
-#: src/components/claim-proof.tsx
-#: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "Kopiert"
-
-#: src/components/claim-proof.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "Kopieren"
-
 #. Where a DNS TXT record goes: its name.
 #: src/components/claim-proof.tsx
 msgctxt "_JoN7T"
@@ -1056,6 +1043,18 @@ msgstr "Abbrechen"
 msgctxt "Hkv-rQ"
 msgid "Copy {what}"
 msgstr "{what} kopieren"
+
+#: src/components/dashboard/copy-button.tsx
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "Kopieren"
+
+#: src/components/dashboard/copy-button.tsx
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "Kopiert"
 
 #: src/components/dashboard/counted-people.tsx
 msgctxt "DZjxti"
@@ -2381,12 +2380,6 @@ msgctxt "JSphk4"
 msgid "It’s for applicants or our team"
 msgstr "Für Bewerber oder unser Team"
 
-#: src/components/dashboard/sources/document-actions.tsx
-#: src/components/dashboard/sources/use-readable-files.ts
-msgctxt "M-FLul"
-msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
-msgstr "Verwende eine PDF-, Word-, PowerPoint-, Text- oder Bilddatei mit höchstens 20 MB."
-
 #. Puts a newer file in the place of this one.
 #: src/components/dashboard/sources/document-actions.tsx
 msgctxt "Hvp-_6"
@@ -2665,6 +2658,11 @@ msgstr "Abonniere, um auch mit deinen eigenen Dateien und Ordnern zu unterrichte
 msgctxt "4w1Oif"
 msgid "That’s all the websites we can read today. Try again tomorrow."
 msgstr "Das sind alle Websites, die wir heute einlesen können. Versuch es morgen noch einmal."
+
+#: src/components/dashboard/sources/use-readable-files.ts
+msgctxt "M-FLul"
+msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+msgstr "Verwende eine PDF-, Word-, PowerPoint-, Text- oder Bilddatei mit höchstens 20 MB."
 
 #. On a company's other website that offers nothing its page doesn't have already.
 #: src/components/dashboard/sources/website-products.tsx

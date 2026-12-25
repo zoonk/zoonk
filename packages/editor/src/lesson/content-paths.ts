@@ -93,7 +93,6 @@ export function writeList(
   return (content) => writeAt(path, write(readList(content, path)))(content);
 }
 
-/** Its place changed with the row beside it. */
 export function swapRows(path: readonly string[], from: number, to: number): Edit {
   return writeList(path, (list) => {
     const [row, other] = [list[from], list[to]];

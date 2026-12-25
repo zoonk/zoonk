@@ -3,7 +3,7 @@ name: Apple App
 on:
   push:
     branches: [main]
-    paths:
+    paths: &paths
       - apps/apple/**
       - apps/api/contract/**
       - packages/i18n/src/**
@@ -15,16 +15,7 @@ on:
       - .github/actions/last-build/**
   pull_request:
     branches: [main]
-    paths:
-      - apps/apple/**
-      - apps/api/contract/**
-      - packages/i18n/src/**
-      - packages/utils/src/locale.ts
-      - packages/player/src/lesson/lesson-scenarios-native-fixtures.json
-      - .github/workflows/apple.yml
-      - .github/workflows/native-changes.yml
-      - .github/actions/apple-last-build/**
-      - .github/actions/last-build/**
+    paths: *paths
     types: [opened, synchronize, reopened]
   workflow_dispatch:
 

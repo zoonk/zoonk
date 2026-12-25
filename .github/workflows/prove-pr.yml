@@ -55,12 +55,12 @@ jobs:
       PROVE_APP: ${{ inputs.app }}
       PROVE_BASE: ${{ inputs.base }}
       PROVE_EMAIL: ${{ inputs.email }}
-      PROVE_MEASURE: ${{ inputs.measure }}
+      PROVE_MEASURE: ${{ inputs.measure && '--measure' || '' }}
       PROVE_PATHS: ${{ inputs.paths }}
       PROVE_PERSONA: ${{ inputs.persona }}
       PROVE_SCHEMES: ${{ inputs.schemes }}
       PROVE_STEPS: ${{ inputs.steps }}
-      PROVE_VIDEO: ${{ inputs.video }}
+      PROVE_VIDEO: ${{ inputs.video && '--video' || '' }}
       PROVE_VIEWPORTS: ${{ inputs.viewports }}
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
@@ -72,9 +72,6 @@ jobs:
           fetch-depth: 0
           lfs: true
 
-      - name: Ensure origin/main is available
-        run: git fetch origin main:refs/remotes/origin/main
-
       - name: Start Postgres
         uses: ./.github/actions/start-postgres
 
@@ -84,22 +81,14 @@ jobs:
       - name: Wait for Postgres
         uses: ./.github/actions/wait-for-postgres
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --prefer-offline
-
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Prepare base checkout and database
         shell: bash
         run: |
-          set -euo pipefail
-          base_args=()
-          if [ -n "$PROVE_BASE" ]; then
-            base_args=(--base "$PROVE_BASE")
-          fi
           # Prepare the base before HEAD's database exists so base never copies HEAD's newer schema.
-          env -u CI pnpm pr:prove base "${base_args[@]}"
+          env -u CI pnpm pr:prove base ${PROVE_BASE:+--base "$PROVE_BASE"}
 
       - name: Prepare HEAD database
         run: env -u CI pnpm db:setup
@@ -107,41 +96,12 @@ jobs:
       - name: Run pnpm pr:prove
         shell: bash
         run: |
-          set -euo pipefail
-          args=()
-          if [ -n "$PROVE_APP" ]; then
-            args+=(--app "$PROVE_APP")
-          fi
-          if [ -n "$PROVE_BASE" ]; then
-            args+=(--base "$PROVE_BASE")
-          fi
-          if [ -n "$PROVE_EMAIL" ]; then
-            args+=(--email "$PROVE_EMAIL")
-          fi
-          if [ -n "$PROVE_PERSONA" ]; then
-            args+=("--persona=$PROVE_PERSONA")
-          fi
-          if [ -n "$PROVE_STEPS" ]; then
-            args+=(--steps "$PROVE_STEPS")
-          fi
-          if [ -n "$PROVE_VIEWPORTS" ]; then
-            args+=(--viewports "$PROVE_VIEWPORTS")
-          fi
-          if [ -n "$PROVE_SCHEMES" ]; then
-            args+=(--schemes "$PROVE_SCHEMES")
-          fi
-          if [ "$PROVE_VIDEO" = "true" ]; then
-            args+=(--video)
-          fi
-          if [ "$PROVE_MEASURE" = "true" ]; then
-            args+=(--measure)
-          fi
-          if [ -n "$PROVE_PATHS" ]; then
-            read -r -a paths <<< "$PROVE_PATHS"
-            args+=("${paths[@]}")
-          fi
+          read -r -a paths <<< "$PROVE_PATHS"
           # Unset CI so `pnpm pr:prove` prepares the base checkout and runs both sides identically to local.
-          env -u CI pnpm pr:prove "${args[@]}"
+          env -u CI pnpm pr:prove ${PROVE_APP:+--app "$PROVE_APP"} ${PROVE_BASE:+--base "$PROVE_BASE"} \
+            ${PROVE_EMAIL:+--email "$PROVE_EMAIL"} ${PROVE_PERSONA:+"--persona=$PROVE_PERSONA"} \
+            ${PROVE_STEPS:+--steps "$PROVE_STEPS"} ${PROVE_VIEWPORTS:+--viewports "$PROVE_VIEWPORTS"} \
+            ${PROVE_SCHEMES:+--schemes "$PROVE_SCHEMES"} $PROVE_VIDEO $PROVE_MEASURE "${paths[@]}"
 
       - name: Upload proof media
         if: always()

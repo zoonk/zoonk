@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 /**
- * Main's `GainMeter` in a column (`size="line"`): what there was [before] plus what was just
+ * Main's `GainMeter`: what there was [before] plus what was just
  * [gained], each a share of the whole, 0 to 1. The gain is the lighter part at the meter's own
  * height, so it reads as the new piece without a word.
  */

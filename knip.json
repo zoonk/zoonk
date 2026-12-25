@@ -79,6 +79,7 @@
       "entry": [".eloqnt/config.ts"],
       "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts"]
     },
+    "packages/e2e": { "entry": ["src/pronunciation-grader.ts"] },
     "packages/i18n": {
       "entry": [
         ".eloqnt/config.ts",

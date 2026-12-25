@@ -1,32 +1,19 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
-import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
-import { CheckIcon, CopyIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type Begun, type WebMethod } from "./claim-words";
+import { CopyButton } from "./dashboard/copy-button";
 
 export type Proof = Extract<Begun, { status: "proof" }>;
 
 /** One line to copy exactly, such as a DNS record's value. */
 function CopyLine({ label, value }: { label: string; value: string }) {
-  const t = useExtracted();
-  const { copy, isCopied } = useClipboard();
-
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-muted-foreground text-sm">{label}</span>
       <div className="bg-muted flex items-start justify-between gap-2 rounded-lg py-2 ps-3 pe-2">
         <code className="min-w-0 py-1 font-mono text-sm break-all">{value}</code>
-        <Button
-          aria-label={isCopied ? t("Copied") : t("Copy")}
-          className="hit-area shrink-0"
-          onClick={() => void copy(value)}
-          size="icon-sm"
-          variant="ghost"
-        >
-          {isCopied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
-        </Button>
+        <CopyButton value={value} />
       </div>
     </div>
   );

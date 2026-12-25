@@ -6,7 +6,7 @@ import { CheckpointScreen } from "@zoonk/learn/checkpoints/checkpoint-screen";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { type StoryHost, StoryHostProvider } from "@zoonk/learn/session/story/story-host";
 import { useRef } from "react";
-import { ADAPTERS, BUDDY } from "../../design/moments/celebration-specimens";
+import { ADAPTERS, BUDDY, ignore as ignoreMark } from "../../design/moments/celebration-specimens";
 import {
   type DuelActions,
   type DuelCheckpoint,
@@ -43,10 +43,6 @@ const ENDED: Readonly<Record<string, DuelCheckpoint>> = {
   lost: duelCheckpoint({ result: { correct: 3, passed: false, total: 6 }, retry: "open" }),
   won: duelCheckpoint({ result: { correct: 5, passed: true, total: 6 } }),
 };
-
-function ignoreMark() {
-  // A picture marks nothing as shown.
-}
 
 /** The showdown is the first screen of the fight's story, which plays its sound through a host. */
 const HOST: StoryHost = {

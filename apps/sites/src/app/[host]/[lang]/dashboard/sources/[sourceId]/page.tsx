@@ -25,21 +25,14 @@ import { Suspense } from "react";
 type Props = PageProps<"/[host]/[lang]/dashboard/sources/[sourceId]">;
 type Read = Extract<Awaited<ReturnType<typeof getBrandDocument>>, { status: "ready" }>;
 
-async function BackToSources({
-  children,
-  title,
-  ...page
-}: Omit<React.ComponentProps<typeof DashboardChildPage>, "back">) {
+async function BackToSources(page: Omit<React.ComponentProps<typeof DashboardChildPage>, "back">) {
   const t = await getExtracted();
 
   return (
     <DashboardChildPage
       back={{ href: "/dashboard/sources", label: t({ id: "companySources", message: "Sources" }) }}
-      title={title}
       {...page}
-    >
-      {children}
-    </DashboardChildPage>
+    />
   );
 }
 

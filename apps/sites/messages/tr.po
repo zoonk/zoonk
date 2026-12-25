@@ -683,19 +683,6 @@ msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "Başka bir hesap kullan"
 
-#: src/components/claim-proof.tsx
-#: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "Kopyalandı"
-
-#: src/components/claim-proof.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "Kopyala"
-
 #. Where a DNS TXT record goes: its name.
 #: src/components/claim-proof.tsx
 msgctxt "_JoN7T"
@@ -1056,6 +1043,18 @@ msgstr "İptal et"
 msgctxt "Hkv-rQ"
 msgid "Copy {what}"
 msgstr "{what} alanını kopyala"
+
+#: src/components/dashboard/copy-button.tsx
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "Kopyala"
+
+#: src/components/dashboard/copy-button.tsx
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "Kopyalandı"
 
 #: src/components/dashboard/counted-people.tsx
 msgctxt "DZjxti"
@@ -2381,12 +2380,6 @@ msgctxt "JSphk4"
 msgid "It’s for applicants or our team"
 msgstr "Adaylar veya ekibimiz için"
 
-#: src/components/dashboard/sources/document-actions.tsx
-#: src/components/dashboard/sources/use-readable-files.ts
-msgctxt "M-FLul"
-msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
-msgstr "20 MB’a kadar PDF, Word, PowerPoint, metin veya görsel dosyası kullan."
-
 #. Puts a newer file in the place of this one.
 #: src/components/dashboard/sources/document-actions.tsx
 msgctxt "Hvp-_6"
@@ -2665,6 +2658,11 @@ msgstr "Kendi dosya ve klasörlerinden de ders hazırlamak için abone ol."
 msgctxt "4w1Oif"
 msgid "That’s all the websites we can read today. Try again tomorrow."
 msgstr "Bugün okuyabileceğimiz tüm web sitelerini okuduk. Yarın tekrar dene."
+
+#: src/components/dashboard/sources/use-readable-files.ts
+msgctxt "M-FLul"
+msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+msgstr "20 MB’a kadar PDF, Word, PowerPoint, metin veya görsel dosyası kullan."
 
 #. On a company's other website that offers nothing its page doesn't have already.
 #: src/components/dashboard/sources/website-products.tsx

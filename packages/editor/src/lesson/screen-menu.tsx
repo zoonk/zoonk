@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** What can be done with a whole screen. */
 export function ScreenMenu({
   hasPicture,
   missingLine,

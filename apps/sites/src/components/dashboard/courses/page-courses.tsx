@@ -15,16 +15,6 @@ import { type PageCoursesState, usePageCourses } from "./use-page-courses";
 
 type Look = Pick<BrandAcademy, "color" | "language" | "waiting">;
 
-function swap(ids: readonly string[], index: number, other: number): string[] {
-  return ids.map((id, position) => {
-    if (position === index) {
-      return ids[other] ?? id;
-    }
-
-    return position === other ? (ids[index] ?? id) : id;
-  });
-}
-
 /** Courses that trade places with each other. */
 function CourseRows({
   color,
@@ -49,12 +39,16 @@ function CourseRows({
   const { courses } = list;
   const ids = courses.map(({ id }) => id);
 
-  const toMoves = (index: number, course: TeamCourse): CourseMoves => ({
-    onDown:
-      index < courses.length - 1 ? () => onReorder(list, swap(ids, index, index + 1)) : undefined,
-    onHide: () => onHide(course.placeId),
-    onUp: index > 0 ? () => onReorder(list, swap(ids, index, index - 1)) : undefined,
-  });
+  const toMoves = (index: number, course: TeamCourse): CourseMoves => {
+    const moveTo = (place: number) =>
+      onReorder(list, ids.toSpliced(index, 1).toSpliced(place, 0, course.id));
+
+    return {
+      onDown: index < courses.length - 1 ? () => moveTo(index + 1) : undefined,
+      onHide: () => onHide(course.placeId),
+      onUp: index > 0 ? () => moveTo(index - 1) : undefined,
+    };
+  };
 
   return (
     <SortableList
