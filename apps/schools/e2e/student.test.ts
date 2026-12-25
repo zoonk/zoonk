@@ -1,6 +1,6 @@
 import { type BrowserContext } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { openTablet } from "./student";
+import { openTablet, startWork } from "./student";
 import { giveForAnyDay, giveWork, signInTeacher } from "./teacher";
 
 test("what a student hands in reaches the teacher, whose words come back", async ({
@@ -19,9 +19,8 @@ test("what a student hands in reaches the teacher, whose words come back", async
 
   const { student, tablet } = await openTablet({ baseURL, browser, schoolClass });
 
-  await student.goto("/today");
-  await student.getByRole("link", { name: "Start" }).click();
-  await student.getByRole("textbox", { name: "Your answer" }).fill("It went pale and fell over.");
+  const answer = await startWork(student);
+  await answer.fill("It went pale and fell over.");
 
   const uploads: boolean[] = [];
 
@@ -59,8 +58,7 @@ test("what a student hands in reaches the teacher, whose words come back", async
   await page.getByRole("button", { name: "Another try" }).click();
   await page.getByRole("link", { name: "Done" }).click();
 
-  await student.goto("/today");
-  await student.getByRole("link", { name: "Start" }).click();
+  await startWork(student);
 
   await expect(student.getByText("Why do you think so?")).toBeVisible();
 

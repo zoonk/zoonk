@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Browser, type BrowserContext } from "@playwright/test";
+import { type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { type StudentPlace } from "../../../packages/core/scripts/write-student-keys";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
@@ -111,4 +111,11 @@ export async function openTablet({
   const { personId } = foundRow(enrollments[0]);
   await signInStudent({ baseURL, context: tablet, personId, schoolId });
   return { student: await tablet.newPage(), tablet };
+}
+
+/** Opens the first thing a student has to do, at the box their answer goes in. */
+export async function startWork(student: Page) {
+  await student.goto("/today");
+  await student.getByRole("link", { name: "Start" }).click();
+  return student.getByRole("textbox", { name: "Your answer" });
 }

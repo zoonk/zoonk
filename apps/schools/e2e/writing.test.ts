@@ -1,7 +1,7 @@
 import { chromium } from "@playwright/test";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { openTablet } from "./student";
+import { openTablet, startWork } from "./student";
 import { giveForAnyDay, giveWork, signInMathTeacher, signInTeacher } from "./teacher";
 
 const TEXT =
@@ -36,9 +36,8 @@ test("a text is read point by point, and the student sees what their teacher sen
   await giveForAnyDay(page, "Two plants");
 
   const { student, tablet } = await openTablet({ baseURL, browser, schoolClass });
-  await student.goto("/today");
-  await student.getByRole("link", { name: "Start" }).click();
-  await student.getByRole("textbox", { name: "Your answer" }).fill(TEXT);
+  const answer = await startWork(student);
+  await answer.fill(TEXT);
   await student.getByRole("button", { name: "Hand it in" }).click();
 
   await expect(student.getByText("Your teacher has it")).toBeVisible();
@@ -107,8 +106,7 @@ test("something to write goes from the library to a student, with what to read f
   await giveForAnyDay(page, "One recess or two?");
 
   const { student, tablet } = await openTablet({ baseURL, browser, schoolClass });
-  await student.goto("/today");
-  await student.getByRole("link", { name: "Start" }).click();
+  await startWork(student);
 
   await expect(student.getByText("Write to Ms. Adeyemi.")).toBeVisible();
   await expect(student.getByText("Two classes tried it for three weeks.")).toBeVisible();
