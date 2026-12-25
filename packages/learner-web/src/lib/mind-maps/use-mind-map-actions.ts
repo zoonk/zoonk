@@ -21,6 +21,7 @@ import { getString } from "@zoonk/utils/json";
 import { useMemo } from "react";
 import { getFromBrowser, postFromBrowser } from "../api/browser-api";
 import { readLimitResource, readRefusedLimit } from "../api/refused-limit";
+import { withWebFiles } from "./with-web-files";
 
 function goalPath(goalId: string) {
   return `/v1/goals/${encodeURIComponent(goalId)}` as const;
@@ -90,14 +91,16 @@ async function readChecked<Answer>({
   return (loaded && read(loaded, json)) ?? null;
 }
 
-function readMindMap(target: {
+async function readMindMap(target: {
   chapterId: string;
   goalId: string;
 }): Promise<ChapterMindMapView | null> {
-  return readChecked({
+  const map = await readChecked({
     read: (contract, json) => contract.chapterMindMapSchema.safeParse(json).data,
     request: () => getFromBrowser(chapterPath(target)),
   });
+
+  return map && withWebFiles(map);
 }
 
 function readMindMapStatus(target: {
@@ -110,11 +113,13 @@ function readMindMapStatus(target: {
   });
 }
 
-function listMindMaps(goalId: string): Promise<GoalMindMapsView | null> {
-  return readChecked({
+async function listMindMaps(goalId: string): Promise<GoalMindMapsView | null> {
+  const maps = await readChecked({
     read: (contract, json) => contract.goalMindMapsSchema.safeParse(json).data,
     request: () => getFromBrowser(`${goalPath(goalId)}/mind-maps`),
   });
+
+  return maps && { ...maps, chapters: maps.chapters.map((chapter) => withWebFiles(chapter)) };
 }
 
 function requestAllMindMaps(goalId: string): Promise<GoalMindMapGenerations | null> {
