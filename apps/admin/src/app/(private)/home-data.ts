@@ -13,6 +13,7 @@ import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_WEEK, toUTCMidnight } from "@zoonk/ut
 import { sumOf } from "@zoonk/utils/number";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type Route } from "next";
+import { adminNavigation } from "./admin-navigation";
 
 export type AttentionItem = {
   byState?: { count: number; state: "failed" | "stuck" }[];
@@ -35,44 +36,11 @@ export async function loadAttention() {
   const failed = sumOf(failures.map((row) => row.failed));
   const stuck = sumOf(failures.map((row) => row.stuck));
 
-  const queues: AttentionItem[] = [
-    {
-      count: inbox.feedback.count,
-      href: "/feedback/messages",
-      oldest: inbox.feedback.oldest,
-      title: "Feedback",
-    },
-    {
-      count: inbox.disputedRecordings.count,
-      href: "/feedback/recordings",
-      oldest: inbox.disputedRecordings.oldest,
-      title: "Disputed recordings",
-    },
-    {
-      count: inbox.contentFixes.count,
-      href: "/content-fixes",
-      oldest: inbox.contentFixes.oldest,
-      title: "Content fixes",
-    },
-    {
-      count: inbox.sourceChanges.count,
-      href: "/review-flags",
-      oldest: inbox.sourceChanges.oldest,
-      title: "Source changes",
-    },
-    {
-      count: inbox.accountDeletions.count,
-      href: "/account-deletions",
-      oldest: inbox.accountDeletions.oldest,
-      title: "Account deletions",
-    },
-    {
-      count: inbox.pageDisputes.count,
-      href: "/page-disputes",
-      oldest: inbox.pageDisputes.oldest,
-      title: "Page disputes",
-    },
-  ];
+  const queues: AttentionItem[] = adminNavigation.flatMap(({ items }) =>
+    items.flatMap(({ label, queue, url }) =>
+      queue ? [{ ...inbox[queue], href: url, title: label }] : [],
+    ),
+  );
 
   const alerts: AttentionItem[] = [
     {

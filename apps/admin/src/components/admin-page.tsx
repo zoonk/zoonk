@@ -1,6 +1,5 @@
 import { Container, ContainerBody, ContainerDescription } from "@zoonk/ui/components/container";
 import { PageTitle } from "@zoonk/ui/components/page-top";
-import { cn } from "@zoonk/ui/lib/utils";
 import { AdminHeader, type AdminParent } from "./admin-header";
 
 /** A list, queue or numbers page: its title, then its body. Detail pages use `AdminDetailPage`. */
@@ -44,10 +43,6 @@ export function AdminPageBody({ children, className }: React.ComponentProps<"sec
  * list's table starts at one height. A current view's fill hangs 10 px into the gap, so the gap is
  * wide enough to keep it clear of the control beside it.
  */
-export function AdminToolbar({ children, className }: React.ComponentProps<"div">) {
-  return (
-    <div className={cn("flex min-h-11 flex-wrap items-center gap-x-6 gap-y-3", className)}>
-      {children}
-    </div>
-  );
+export function AdminToolbar({ children }: { children: React.ReactNode }) {
+  return <div className="flex min-h-11 flex-wrap items-center gap-x-6 gap-y-3">{children}</div>;
 }

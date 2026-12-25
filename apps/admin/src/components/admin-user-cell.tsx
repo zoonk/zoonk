@@ -22,13 +22,11 @@ function personName(user: Person | null | undefined): string {
  * it is the row's link; where the row opens something else (`opensRow={false}`), only the cell's.
  */
 export function AdminUserCell({
-  className,
   note,
   opensRow = true,
   user,
   userId,
 }: {
-  className?: string;
   /** A state staff must not miss, after the name: "Banned". */
   note?: string | null | false;
   opensRow?: boolean;
@@ -38,7 +36,7 @@ export function AdminUserCell({
   const UserLink = opensRow ? AdminTableRowLink : Link;
 
   return (
-    <TableCell className={className}>
+    <TableCell>
       <UserLink className="block" href={`/users/${userId}`}>
         <span className="block truncate font-medium">
           {personName(user)}
