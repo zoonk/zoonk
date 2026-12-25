@@ -5,8 +5,7 @@ import { describe, expect, it } from "vitest";
 import { type SectionNavigation } from "../../library/exams/blueprint-contract";
 import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
 import { pick } from "./_test-utils/practice-sitting";
-import { getMock } from "./get-mock";
-import { type MockView } from "./mock-contract";
+import { readMock } from "./_test-utils/scheduled-mock";
 import { saveMockAnswer } from "./save-mock-answer";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
@@ -69,16 +68,6 @@ async function navigationSetup(navigation: SectionNavigation) {
   const id = await startFullMock(goal.id);
   const mock = await readMock(id);
   return { id, itemIds: (mock.current?.questions ?? []).map((item) => item.itemId) };
-}
-
-async function readMock(id: string): Promise<MockView> {
-  const result = await getMock(id);
-
-  if (result.status !== "ready") {
-    throw new Error("Expected the mock");
-  }
-
-  return result.mock;
 }
 
 describe("a mock section that moves like the real exam's", () => {

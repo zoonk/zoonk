@@ -119,6 +119,16 @@ function readFinishState({ goalId, userId }: { goalId: string; userId: string })
   ]);
 }
 
+/** Answers the first question right. */
+function answerFirst(goalId: string) {
+  const questionId = "reading-A2-0";
+
+  return answerLanguageLevelTest({
+    goalId,
+    input: { answerIndex: tapInLevelTest({ answerIndex: 1, goalId, questionId }), questionId },
+  });
+}
+
 describe("language level test", () => {
   it.each([
     { showAlphabetNote: false, targetLanguage: "ber" },
@@ -268,17 +278,7 @@ describe("language level test", () => {
       test: { answered: 0, next: { kind: "question", question: { id: "reading-A2-0" } } },
     });
 
-    const answered = await answerLanguageLevelTest({
-      goalId: goal.id,
-      input: {
-        answerIndex: tapInLevelTest({
-          answerIndex: 1,
-          goalId: goal.id,
-          questionId: "reading-A2-0",
-        }),
-        questionId: "reading-A2-0",
-      },
-    });
+    const answered = await answerFirst(goal.id);
 
     expect(answered).toMatchObject({
       status: "ready",
@@ -405,17 +405,7 @@ describe("language level test", () => {
     const cached = vi.spyOn(ownedGoalFact, "readOwnedGoal").mockResolvedValue(before);
 
     try {
-      await answerLanguageLevelTest({
-        goalId: goal.id,
-        input: {
-          answerIndex: tapInLevelTest({
-            answerIndex: 1,
-            goalId: goal.id,
-            questionId: "reading-A2-0",
-          }),
-          questionId: "reading-A2-0",
-        },
-      });
+      await answerFirst(goal.id);
 
       await expect(getLanguageLevelTest(goal.id)).resolves.toMatchObject({
         test: { answered: 1, next: { question: { id: "reading-B1-0" } } },
@@ -429,18 +419,7 @@ describe("language level test", () => {
     const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
-    const answer = () =>
-      answerLanguageLevelTest({
-        goalId: goal.id,
-        input: {
-          answerIndex: tapInLevelTest({
-            answerIndex: 1,
-            goalId: goal.id,
-            questionId: "reading-A2-0",
-          }),
-          questionId: "reading-A2-0",
-        },
-      });
+    const answer = () => answerFirst(goal.id);
 
     const writer = holdLearnerLock({ userId: user.id });
     const pid = await writer.pid;

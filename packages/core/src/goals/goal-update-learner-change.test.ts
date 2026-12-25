@@ -4,6 +4,7 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { readPlanVersion } from "../plans/_test-utils/read-plan-version";
 import { updatePathGoal } from "./update-path-goal";
 
 async function setup() {
@@ -15,11 +16,6 @@ async function setup() {
   return { goal, plan, user };
 }
 
-async function versions(fixture: Awaited<ReturnType<typeof setup>>) {
-  const plan = foundRow(await db.query.plans.findFirst({ where: { id: fixture.plan.id } }));
-  return { inputVersion: plan.inputVersion };
-}
-
 async function activeGoal(userId: string) {
   const profile = foundRow(await db.query.userLearningProfiles.findFirst({ where: { userId } }));
   return profile.activeGoalId;
@@ -28,7 +24,7 @@ async function activeGoal(userId: string) {
 describe("goal metadata plan marks", () => {
   it("marks visible metadata once without invalidating plan inputs, and rolls back a replay", async () => {
     const fixture = await setup();
-    const before = await versions(fixture);
+    const before = await readPlanVersion(fixture);
     const input = { title: "Understand gravity" };
 
     await expect(updatePathGoal({ goalId: fixture.goal.id, input })).resolves.toMatchObject({
@@ -38,22 +34,22 @@ describe("goal metadata plan marks", () => {
 
     const expected = { inputVersion: before.inputVersion };
 
-    await expect(versions(fixture)).resolves.toStrictEqual(expected);
+    await expect(readPlanVersion(fixture)).resolves.toStrictEqual(expected);
 
     await updatePathGoal({ goalId: fixture.goal.id, input });
 
-    await expect(versions(fixture)).resolves.toStrictEqual(expected);
+    await expect(readPlanVersion(fixture)).resolves.toStrictEqual(expected);
   });
 
   it("invalidates plan inputs when the goal's learner details change", async () => {
     const fixture = await setup();
-    const before = await versions(fixture);
+    const before = await readPlanVersion(fixture);
 
     await expect(
       updatePathGoal({ goalId: fixture.goal.id, input: { details: { placementDeclined: true } } }),
     ).resolves.toMatchObject({ status: "updated" });
 
-    await expect(versions(fixture)).resolves.toStrictEqual({
+    await expect(readPlanVersion(fixture)).resolves.toStrictEqual({
       inputVersion: before.inputVersion + 1,
     });
   });
@@ -61,7 +57,7 @@ describe("goal metadata plan marks", () => {
   it("commits the status and active-profile move once across concurrent completions", async () => {
     const fixture = await setup();
     const next = await goalFixture({ userId: fixture.user.id });
-    const before = await versions(fixture);
+    const before = await readPlanVersion(fixture);
 
     const results = await Promise.all(
       Array.from({ length: 3 }, () =>
@@ -75,7 +71,7 @@ describe("goal metadata plan marks", () => {
 
     await expect(activeGoal(fixture.user.id)).resolves.toBe(next.id);
 
-    await expect(versions(fixture)).resolves.toStrictEqual({
+    await expect(readPlanVersion(fixture)).resolves.toStrictEqual({
       inputVersion: before.inputVersion + 1,
     });
   });
@@ -83,13 +79,13 @@ describe("goal metadata plan marks", () => {
   it("does not mark an unauthorized goal update", async () => {
     const fixture = await setup();
     const stranger = await userFixture();
-    const before = await versions(fixture);
+    const before = await readPlanVersion(fixture);
     mockSession(stranger.id);
 
     await expect(
       updatePathGoal({ goalId: fixture.goal.id, input: { title: "Someone else's change" } }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await expect(versions(fixture)).resolves.toStrictEqual(before);
+    await expect(readPlanVersion(fixture)).resolves.toStrictEqual(before);
   });
 });

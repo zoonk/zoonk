@@ -14,10 +14,10 @@ import { getItemAudienceFilter } from "../../library/items/item-field";
 import { LIBRARY_BANK } from "../../library/items/question-bank";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
+import { readMock } from "./_test-utils/scheduled-mock";
 import { finishAndSettle, submitAndSettle } from "./_test-utils/settle-handed-in";
 import { endMockBreak } from "./end-mock-break";
-import { getMock } from "./get-mock";
-import { type MockView, mockConditionsSchema } from "./mock-contract";
+import { mockConditionsSchema } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
@@ -87,16 +87,6 @@ async function breakSetup() {
   );
 
   return { id: await startFullMock(goal.id), userId: user.id };
-}
-
-async function readMock(id: string): Promise<MockView> {
-  const result = await getMock(id);
-
-  if (result.status !== "ready") {
-    throw new Error("Expected the mock");
-  }
-
-  return result.mock;
 }
 
 async function answer({ id, right }: { id: string; right: number }) {

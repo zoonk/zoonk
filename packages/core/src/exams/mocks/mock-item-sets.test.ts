@@ -9,8 +9,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
-import { getMock } from "./get-mock";
-import { type MockView } from "./mock-contract";
+import { readMock } from "./_test-utils/scheduled-mock";
 import { submitMockSection } from "./submit-mock-section";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
@@ -77,16 +76,6 @@ async function setsSetup() {
     setId: set.id,
     setItemIds: inSet.map((item) => item.id),
   };
-}
-
-async function readMock(id: string): Promise<MockView> {
-  const result = await getMock(id);
-
-  if (result.status !== "ready") {
-    throw new Error("Expected the mock");
-  }
-
-  return result.mock;
 }
 
 describe("a mock with questions that share a text", () => {

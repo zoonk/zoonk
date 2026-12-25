@@ -7,10 +7,9 @@ import { describe, expect, it, vi } from "vitest";
 import { thirdsMath, thirdsQuestion } from "../../library/items/_test-utils/math-problems";
 import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
 import { modelVerdict } from "./_test-utils/practice-sitting";
+import { readMock } from "./_test-utils/scheduled-mock";
 import { submitAndSettle } from "./_test-utils/settle-handed-in";
-import { getMock } from "./get-mock";
 import { type MockAnswer } from "./mock-answer-contract";
-import { type MockView } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
@@ -122,16 +121,6 @@ async function formatsSetup() {
 
   const [pick, number, word, miss] = items.map((item) => item.id);
   return { id: await startFullMock(goal.id), itemIds: { miss, number, pick, word } };
-}
-
-async function readMock(id: string): Promise<MockView> {
-  const result = await getMock(id);
-
-  if (result.status !== "ready") {
-    throw new Error("Expected the mock");
-  }
-
-  return result.mock;
 }
 
 function answer({ id, itemId, value }: { id: string; itemId?: string; value: MockAnswer }) {

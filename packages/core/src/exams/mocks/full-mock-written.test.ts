@@ -41,9 +41,9 @@ import { WRITING_MAX_CHARACTERS_PER_LINE } from "../essays/writing-lines";
 import { loadWrittenProjection } from "../estimates/load-goal-estimates";
 import { loadExamHistory } from "../view/_utils/exam-history";
 import { CGU, CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
+import { readMock } from "./_test-utils/scheduled-mock";
 import { submitAndSettle } from "./_test-utils/settle-handed-in";
 import { readMockSupplyRequest } from "./_utils/mock-supply-request";
-import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
 import { gradeMockEssays, gradeOwedMockEssay } from "./grade-mock-essays";
 import { mockAnswerInputSchema } from "./mock-answer-contract";
@@ -218,16 +218,6 @@ async function start(goalId: string, shape: MockShape) {
   return result.id;
 }
 
-async function view(id: string) {
-  const found = await getMock(id);
-
-  if (found.status !== "ready") {
-    throw new Error("Expected the owned sitting");
-  }
-
-  return found.mock;
-}
-
 function save({
   durationMs = 1000,
   id,
@@ -277,7 +267,7 @@ describe("written mock sittings", () => {
       }),
     ).resolves.toStrictEqual({ status: "saved" });
 
-    const initial = await view(id);
+    const initial = await readMock(id);
     const base = initial.current?.drafts[0]?.revision;
 
     expect(base).toBeDefined();
@@ -306,7 +296,7 @@ describe("written mock sittings", () => {
       }),
     ).resolves.toStrictEqual({ status: "staleAnswer" });
 
-    await expect(view(id)).resolves.toMatchObject({
+    await expect(readMock(id)).resolves.toMatchObject({
       current: { drafts: [{ answer: { text: "Another device's answer" } }] },
     });
   });
@@ -531,7 +521,7 @@ describe("written mock sittings", () => {
       admissions[0]?.id,
     );
 
-    await expect(view(id)).resolves.toMatchObject({
+    await expect(readMock(id)).resolves.toMatchObject({
       current: {
         questionTotal: 2,
         questions: [
@@ -582,7 +572,7 @@ describe("written mock sittings", () => {
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + SESSION_LENGTH_MS - 1000));
     await submitAndSettle({ blockId: id, input: UTC, section: 0 });
 
-    await expect(view(id)).resolves.toMatchObject({
+    await expect(readMock(id)).resolves.toMatchObject({
       essays: [
         { status: "pending", text, unsure: true },
         { status: "blank", text: null, unsure: false },
@@ -615,7 +605,7 @@ describe("written mock sittings", () => {
       expect.objectContaining({ text: text.slice(0, cut) }),
     );
 
-    await expect(view(id)).resolves.toMatchObject({
+    await expect(readMock(id)).resolves.toMatchObject({
       essays: [
         {
           grade: {
@@ -714,7 +704,7 @@ describe("written mock sittings", () => {
             scope: { examBlueprintId: goal.examBlueprintId, firstDraft: true },
             userId: user.id,
           }),
-          view(id),
+          readMock(id),
           loadExamHistory({ goalId: goal.id }),
           loadWritingEvidence({
             examBlueprintId: blueprint.id,
@@ -840,7 +830,7 @@ describe("written mock sittings", () => {
     });
 
     const id = await start(goal.id, FULL);
-    const started = await view(id);
+    const started = await readMock(id);
 
     expect(started.sections).toMatchObject([
       { questions: 30 },
@@ -871,7 +861,7 @@ describe("written mock sittings", () => {
 
     await submitAndSettle({ blockId: id, input: UTC, section: 0 });
 
-    await expect(view(id)).resolves.toMatchObject({
+    await expect(readMock(id)).resolves.toMatchObject({
       current: {
         questions: [
           { format: "essay", itemId: short.id, writing: { taskKey: "short" } },
@@ -893,7 +883,7 @@ describe("written mock sittings", () => {
     await Promise.all([submit(), submit()]);
     await submit();
 
-    await expect(view(id)).resolves.toMatchObject({
+    await expect(readMock(id)).resolves.toMatchObject({
       essays: [
         { grading: true, status: "pending" },
         { grading: true, status: "pending" },
@@ -945,7 +935,7 @@ describe("written mock sittings", () => {
     await Promise.all([grade(long.id), grade(long.id)]);
     await endFollowUp(task);
 
-    const partial = await view(id);
+    const partial = await readMock(id);
 
     expect(partial.essays).toMatchObject([{ status: "pending" }, { status: "graded" }]);
     expect(partial.essays[0]?.grading).toBeUndefined();
@@ -956,7 +946,7 @@ describe("written mock sittings", () => {
 
     expect(gradeWritingEvidence).toHaveBeenCalledTimes(3);
 
-    const graded = await view(id);
+    const graded = await readMock(id);
 
     expect(graded.essays).toMatchObject([{ status: "graded" }, { status: "graded" }]);
 
@@ -999,7 +989,7 @@ describe("written mock sittings", () => {
     const shape = { area: day.area, day: day.day, kind: day.kind };
     const id = await start(goal.id, shape);
 
-    await expect(view(id)).resolves.toMatchObject({
+    await expect(readMock(id)).resolves.toMatchObject({
       current: { questions: [{ itemId: short.id }, { itemId: long?.id }] },
       sections: [{ essays: 2, minutes: 210, questions: 0 }],
       shape: { area: null, day: 2, kind: "full" },
@@ -1010,7 +1000,7 @@ describe("written mock sittings", () => {
     const { goal, short } = await setup({ structure: writtenOnly() });
     const id = await start(goal.id, FULL);
 
-    await expect(view(id)).resolves.toMatchObject({
+    await expect(readMock(id)).resolves.toMatchObject({
       current: { questions: [{ format: "essay" }, { format: "essay" }] },
       sections: [{ essays: 2, minutes: 210, questions: 0 }],
       shape: FULL,
@@ -1019,7 +1009,7 @@ describe("written mock sittings", () => {
     await save({ id, itemId: short.id, text: "Answer to the written test" });
     await submitAndSettle({ blockId: id, input: UTC, section: 0 });
 
-    await expect(view(id)).resolves.toMatchObject({
+    await expect(readMock(id)).resolves.toMatchObject({
       essays: [{ itemId: short.id, status: "pending", unsure: false }, { status: "blank" }],
       result: { total: 0 },
       status: "finished",
@@ -1099,7 +1089,7 @@ describe("written mock sittings", () => {
 
     async function readScores(structure: ExamStructure) {
       const [mock, projection, syllabus] = await Promise.all([
-        view(id),
+        readMock(id),
         loadWrittenProjection({ goalId: goal.id, objective: null, structure, userId: user.id }),
         getPathSyllabusView({ goalId: goal.id }),
       ]);

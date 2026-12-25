@@ -9,6 +9,7 @@ import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { getAllowance } from "../entitlements/get-allowance";
+import { readPlanVersion } from "../plans/_test-utils/read-plan-version";
 import { buildPath } from "../plans/path/build-path";
 import { createPathGoals } from "./create-goals";
 import { type GoalDraft } from "./goal-contract";
@@ -47,11 +48,6 @@ async function setup({ following = 0, plus = false } = {}) {
   return { followed, goal, plan, user };
 }
 
-async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
-  return { inputVersion: saved.inputVersion };
-}
-
 function countGoalClaims(userId: string) {
   return db.$count(tables.usageRecords, matching.usageRecords({ kind: "goal", userId }));
 }
@@ -85,7 +81,7 @@ describe("onboarding counts active goals in the write that creates one", () => {
 
   it("allows only one of two simultaneous Free starts for the last slot and charges only that one", async () => {
     const day = await setup({ following: 2 });
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
 
     const results = await Promise.all([
       createPathGoals({ goals: [draft()] }),
@@ -117,7 +113,7 @@ describe("onboarding counts active goals in the write that creates one", () => {
       db.query.userLearningProfiles.findFirst({ where: { userId: day.user.id } }).then(foundRow),
     ).resolves.toMatchObject({ activeGoalId: created[0]?.id });
 
-    await expect(versions(day)).resolves.toStrictEqual(before);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(before);
   });
 
   it("keeps both simultaneous goals available to Plus", async () => {
@@ -193,10 +189,12 @@ describe("starting a goal at the active-goal limit can pause another to make roo
   it("pauses the named active goal in the write that creates the new one", async () => {
     const day = await full();
 
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
     const result = await createPathGoals({ goals: [draft()], pauseGoalId: day.goal.id });
 
-    await expect(versions(day)).resolves.toStrictEqual({ inputVersion: before.inputVersion + 1 });
+    await expect(readPlanVersion(day)).resolves.toStrictEqual({
+      inputVersion: before.inputVersion + 1,
+    });
 
     expect(result).toMatchObject({ goals: [{ isActive: true, status: "active" }], refused: [] });
     await expect(statusOf(day.goal.id)).resolves.toBe("paused");

@@ -13,6 +13,7 @@ import { sessionGoalFixture } from "../../../sessions/_test-utils/session-goal";
 import { toBlockPayload } from "../../../sessions/block-payload";
 import { getMock } from "../get-mock";
 import { getMockOptions } from "../get-mock-options";
+import { type MockView } from "../mock-contract";
 import { saveMockAnswer } from "../save-mock-answer";
 import { startAnytimeMock } from "../start-anytime-mock";
 
@@ -92,14 +93,24 @@ export async function scheduledMockSetup(
   return { ...fixture, blockId: block.id, planItemId, user };
 }
 
-export async function runningMock(blockId: string) {
-  const result = await getMock(blockId);
+export async function readMock(id: string): Promise<MockView> {
+  const result = await getMock(id);
 
-  if (result.status !== "ready" || !result.mock.current) {
-    throw new Error("Expected a running mock");
+  if (result.status !== "ready") {
+    throw new Error("Expected the mock");
   }
 
   return result.mock;
+}
+
+export async function runningMock(blockId: string) {
+  const mock = await readMock(blockId);
+
+  if (!mock.current) {
+    throw new Error("Expected a running mock");
+  }
+
+  return mock;
 }
 
 export async function answerRight({ blockId, count }: { blockId: string; count: number }) {

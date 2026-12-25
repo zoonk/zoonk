@@ -13,6 +13,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { unplannedGoalFixture } from "../plans/_test-utils/plan-library";
+import { readPlanVersion } from "../plans/_test-utils/read-plan-version";
 import { toBlockPayload } from "./block-payload";
 import { finishStudyBlock } from "./finish-study-block";
 
@@ -111,11 +112,6 @@ async function prepareCompletion({
   });
 }
 
-async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
-  return { inputVersion: saved.inputVersion };
-}
-
 function finish({ block, session }: Awaited<ReturnType<typeof setup>>) {
   return finishStudyBlock({ blockId: block.id, input: { timeZone: "UTC" }, sessionId: session.id });
 }
@@ -144,7 +140,7 @@ describe("block completions before the day finishes", () => {
     "commits one $kind for concurrent completions",
     async ({ kind, planStatus, status }) => {
       const day = await setup(kind);
-      const before = await versions(day);
+      const before = await readPlanVersion(day);
       const results = await Promise.all([finish(day), finish(day)]);
 
       expect(
@@ -153,7 +149,9 @@ describe("block completions before the day finishes", () => {
 
       await assertCompleted({ day, planStatus, status });
 
-      await expect(versions(day)).resolves.toStrictEqual({ inputVersion: before.inputVersion + 1 });
+      await expect(readPlanVersion(day)).resolves.toStrictEqual({
+        inputVersion: before.inputVersion + 1,
+      });
     },
   );
 });

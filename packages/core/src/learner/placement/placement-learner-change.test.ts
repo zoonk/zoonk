@@ -8,6 +8,7 @@ import {
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
+import { readPlanVersion } from "../../plans/_test-utils/read-plan-version";
 import { finishGoalPlacement } from "./finish-goal-placement";
 
 async function setup() {
@@ -18,11 +19,6 @@ async function setup() {
   return { goal, plan, user };
 }
 
-async function versions(fixture: Awaited<ReturnType<typeof setup>>) {
-  const plan = foundRow(await db.query.plans.findFirst({ where: { id: fixture.plan.id } }));
-  return { inputVersion: plan.inputVersion };
-}
-
 function decline(goalId: string) {
   return finishGoalPlacement({ goalId, input: { fromScratch: true } });
 }
@@ -30,7 +26,7 @@ function decline(goalId: string) {
 describe("declined placement writes", () => {
   it("marks the choice and plan inputs once, keeping a repeated choice unchanged", async () => {
     const fixture = await setup();
-    const before = await versions(fixture);
+    const before = await readPlanVersion(fixture);
 
     await expect(decline(fixture.goal.id)).resolves.toMatchObject({ status: "ready" });
 
@@ -40,26 +36,26 @@ describe("declined placement writes", () => {
 
     const changed = { inputVersion: before.inputVersion + 1 };
 
-    await expect(versions(fixture)).resolves.toStrictEqual(changed);
+    await expect(readPlanVersion(fixture)).resolves.toStrictEqual(changed);
 
     await decline(fixture.goal.id);
 
-    await expect(versions(fixture)).resolves.toStrictEqual(changed);
+    await expect(readPlanVersion(fixture)).resolves.toStrictEqual(changed);
   });
 
   it("does not mark a goal the caller does not own", async () => {
     const fixture = await setup();
     const stranger = await userFixture();
-    const before = await versions(fixture);
+    const before = await readPlanVersion(fixture);
     mockSession(stranger.id);
 
     await expect(decline(fixture.goal.id)).resolves.toStrictEqual({ status: "notFound" });
-    await expect(versions(fixture)).resolves.toStrictEqual(before);
+    await expect(readPlanVersion(fixture)).resolves.toStrictEqual(before);
   });
 
   it("reads the current details after the marker and commits one choice in a race", async () => {
     const fixture = await setup();
-    const before = await versions(fixture);
+    const before = await readPlanVersion(fixture);
 
     const holder = holdLearnerLock({
       beforeCommit: (tx) =>
@@ -82,7 +78,7 @@ describe("declined placement writes", () => {
       await Promise.all([holder.done, declines]);
     }
 
-    await expect(versions(fixture)).resolves.toStrictEqual({
+    await expect(readPlanVersion(fixture)).resolves.toStrictEqual({
       inputVersion: before.inputVersion + 1,
     });
 

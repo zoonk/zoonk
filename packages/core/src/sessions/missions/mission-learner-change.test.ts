@@ -6,6 +6,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
+import { readPlanVersion } from "../../plans/_test-utils/read-plan-version";
 import { settleMissions } from "./settle-missions";
 
 async function setup() {
@@ -38,11 +39,6 @@ async function setup() {
   };
 }
 
-async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
-  return { inputVersion: saved.inputVersion };
-}
-
 async function assertMission(day: Awaited<ReturnType<typeof setup>>) {
   await expect(
     db.query.studySessions.findFirst({ where: { id: day.session.id } }).then(foundRow),
@@ -58,29 +54,29 @@ async function assertMission(day: Awaited<ReturnType<typeof setup>>) {
 describe("the mission owning transaction", () => {
   it("marks every mission done without paying Brain Power, and a replay changes nothing", async () => {
     const day = await setup();
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
 
     await expect(day.write()).resolves.toMatchObject({ newlyDone: [{ kind: "practice" }] });
 
     await assertMission(day);
     const changed = { ...before };
 
-    await expect(versions(day)).resolves.toStrictEqual(changed);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(changed);
     await expect(day.write()).resolves.toMatchObject({ newlyDone: [] });
-    await expect(versions(day)).resolves.toStrictEqual(changed);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(changed);
 
     await assertMission(day);
   });
 
   it("two activities finishing at once complete a mission once", async () => {
     const day = await setup();
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
     const results = await Promise.all([day.write(), day.write()]);
 
     expect(results.filter((result) => result.newlyDone.length > 0)).toHaveLength(1);
 
     await assertMission(day);
 
-    await expect(versions(day)).resolves.toStrictEqual({ ...before });
+    await expect(readPlanVersion(day)).resolves.toStrictEqual({ ...before });
   });
 });

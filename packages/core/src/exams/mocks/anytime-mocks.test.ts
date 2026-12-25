@@ -19,15 +19,14 @@ import { awardMilestonesIn } from "../../milestones/award-milestones";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { SESSION_NOW, daysAgo } from "../../sessions/_test-utils/session-goal";
 import { mockLearnerFixture } from "./_test-utils/mock-learner";
-import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { readMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { finishAndSettle } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
 import { mockPaperKey } from "./_utils/mock-supply-request";
 import { adaptPlanFromMock } from "./adapt-plan-from-mock";
 import { finishMock } from "./finish-mock";
-import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
-import { type MockShape, type MockView, mockConditionsSchema } from "./mock-contract";
+import { type MockShape, mockConditionsSchema } from "./mock-contract";
 import { checkMockSupply, listDueMockGoals, listMockPrepWrites } from "./prepare-mock-questions";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
@@ -76,16 +75,6 @@ async function anytimeSetup({
   );
 
   return { goal, plan, skills, user };
-}
-
-async function readMock(id: string): Promise<MockView> {
-  const result = await getMock(id);
-
-  if (result.status !== "ready") {
-    throw new Error("Expected the mock");
-  }
-
-  return result.mock;
 }
 
 async function answerSection({ id, rightOn }: { id: string; rightOn: ReadonlySet<string> }) {

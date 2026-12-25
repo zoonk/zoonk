@@ -5,6 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { readPlanVersion } from "../plans/_test-utils/read-plan-version";
 import { createGoal } from "./_utils/create-goal-records";
 import { createPathGoals } from "./create-goals";
 import { type GoalDraft } from "./goal-contract";
@@ -29,11 +30,6 @@ async function setup() {
   return { goal, plan, user };
 }
 
-async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
-  return { inputVersion: saved.inputVersion };
-}
-
 async function createOne(goalDraft = draft()) {
   const result = await createPathGoals({
     goals: [goalDraft],
@@ -51,7 +47,7 @@ async function createOne(goalDraft = draft()) {
 describe("new goal plan marks", () => {
   it("selects a new goal without changing another plan’s inputs", async () => {
     const day = await setup();
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
     const created = await createOne();
 
     await expect(
@@ -62,7 +58,7 @@ describe("new goal plan marks", () => {
       db.query.userLearningProfiles.findFirst({ where: { userId: day.user.id } }).then(foundRow),
     ).resolves.toMatchObject({ activeGoalId: created.id });
 
-    await expect(versions(day)).resolves.toStrictEqual(before);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(before);
 
     await expect(
       db.query.plans.findFirst({ where: { goalId: created.id } }).then(foundRow),
@@ -92,7 +88,7 @@ describe("new goal plan marks", () => {
 
   it("retains the active goal for an explanation without publishing a redundant switch", async () => {
     const day = await setup();
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
     const created = await createOne(draft({ kind: "explain" }));
 
     expect(created.isActive).toBe(false);
@@ -101,7 +97,7 @@ describe("new goal plan marks", () => {
       db.query.userLearningProfiles.findFirst({ where: { userId: day.user.id } }).then(foundRow),
     ).resolves.toMatchObject({ activeGoalId: day.goal.id });
 
-    await expect(versions(day)).resolves.toStrictEqual(before);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(before);
 
     await expect(
       db.query.plans.findFirst({ where: { goalId: created.id } }).then(foundRow),
@@ -110,7 +106,7 @@ describe("new goal plan marks", () => {
 
   it("refuses a new goal's out-of-range date before writing anything", async () => {
     const day = await setup();
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
     const goals = await db.query.goals.findMany({ where: { userId: day.user.id } });
 
     await expect(
@@ -120,7 +116,7 @@ describe("new goal plan marks", () => {
       }),
     ).rejects.toMatchObject({ name: "InputRangeError" });
 
-    await expect(versions(day)).resolves.toStrictEqual(before);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(before);
 
     await expect(
       db.query.goals.findMany({ where: { userId: day.user.id } }),
@@ -146,7 +142,7 @@ describe("new goal plan marks", () => {
         .returning(),
     );
 
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
 
     await expect(
       createGoal({
@@ -160,7 +156,7 @@ describe("new goal plan marks", () => {
       }),
     ).rejects.toMatchObject({ cause: { code: "23505" } });
 
-    await expect(versions(day)).resolves.toStrictEqual(before);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(before);
 
     await expect(
       db.$count(tables.usageRecords, eq(tables.usageRecords.userId, day.user.id)),

@@ -5,6 +5,7 @@ import { revalidateTag } from "next/cache";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { unplannedGoalFixture } from "../plans/_test-utils/plan-library";
+import { readPlanVersion } from "../plans/_test-utils/read-plan-version";
 import { awardMilestones } from "./award-milestones";
 import { markMilestoneShown } from "./list-milestones";
 
@@ -15,15 +16,10 @@ async function setup() {
   return { plan, user };
 }
 
-async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
-  return { inputVersion: saved.inputVersion };
-}
-
 describe("milestone writes", () => {
   it("concurrent awards commit once and a replay writes nothing", async () => {
     const day = await setup();
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
 
     const award = () =>
       awardMilestones({ brainPower: { after: 7600, before: 7400 }, userId: day.user.id });
@@ -36,15 +32,15 @@ describe("milestone writes", () => {
       "buddyStage:young",
     ]);
 
-    await expect(versions(day)).resolves.toStrictEqual(before);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(before);
     await expect(award()).resolves.toStrictEqual([]);
-    await expect(versions(day)).resolves.toStrictEqual(before);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(before);
   });
 
   it("concurrent ceremony acknowledgements keep one timestamp without invalidating", async () => {
     const day = await setup();
     const row = await milestoneFixture({ key: "young", kind: "buddyStage", userId: day.user.id });
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
 
     await expect(
       Promise.all([markMilestoneShown(row.id), markMilestoneShown(row.id)]),
@@ -54,7 +50,7 @@ describe("milestone writes", () => {
 
     expect(shown.shownAt).toBeInstanceOf(Date);
 
-    await expect(versions(day)).resolves.toStrictEqual(before);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(before);
     expect(revalidateTag).not.toHaveBeenCalled();
 
     await expect(markMilestoneShown(row.id)).resolves.toMatchObject({
@@ -62,17 +58,17 @@ describe("milestone writes", () => {
       status: "ready",
     });
 
-    await expect(versions(day)).resolves.toStrictEqual(before);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(before);
     expect(revalidateTag).not.toHaveBeenCalled();
   });
 
   it("refusing another learner's ceremony rolls back the early mark", async () => {
     const [day, other] = await Promise.all([setup(), userFixture()]);
     const row = await milestoneFixture({ userId: other.id });
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
 
     await expect(markMilestoneShown(row.id)).resolves.toStrictEqual({ status: "notFound" });
-    await expect(versions(day)).resolves.toStrictEqual(before);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(before);
 
     await expect(
       db.query.milestones.findFirst({ where: { id: row.id } }).then(foundRow),

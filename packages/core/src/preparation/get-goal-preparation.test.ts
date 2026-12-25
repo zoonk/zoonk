@@ -1,4 +1,4 @@
-import { db, eq, matching, tables } from "@zoonk/db";
+import { type Skill, db, eq, matching, tables } from "@zoonk/db";
 import { planItemFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
@@ -35,6 +35,28 @@ async function setup(rounds = [2, 2]) {
   mockClock();
 
   return { ...fixture, user };
+}
+
+/** Puts a skill the learner left out into the plan's graph, beside the ones it studies. */
+function leaveOut({
+  leftOut,
+  plan,
+  skills,
+}: {
+  leftOut: Skill;
+  plan: { id: string };
+  skills: Skill[];
+}) {
+  const planned = [...skills, leftOut].map((skill, index) => ({
+    ...skill,
+    lessons: 3,
+    round: index < 2 ? 0 : 1,
+  }));
+
+  return db
+    .update(tables.plans)
+    .set({ graph: { skills: plannedSkills(planned) } })
+    .where(eq(tables.plans.id, plan.id));
 }
 
 describe(getPathGoalPreparation, () => {
@@ -326,20 +348,7 @@ describe(getPathGoalPreparation, () => {
     const leftOut = await skillFixture({ name: "Left out for now" });
     const leftOutItem = await itemFixture({ skillId: leftOut.id });
 
-    await db
-      .update(tables.plans)
-      .set({
-        graph: {
-          skills: plannedSkills(
-            [...skills, leftOut].map((skill, index) => ({
-              ...skill,
-              lessons: 3,
-              round: index < 2 ? 0 : 1,
-            })),
-          ),
-        },
-      })
-      .where(eq(tables.plans.id, plan.id));
+    await leaveOut({ leftOut, plan, skills });
 
     const missed = items.find((item) => item.skillId === skills[0]?.id);
 
@@ -528,20 +537,7 @@ describe(getPathGoalPreparation, () => {
         }),
       ]);
 
-    await db
-      .update(tables.plans)
-      .set({
-        graph: {
-          skills: plannedSkills(
-            [...skills, leftOut].map((skill, index) => ({
-              ...skill,
-              lessons: 3,
-              round: index < 2 ? 0 : 1,
-            })),
-          ),
-        },
-      })
-      .where(eq(tables.plans.id, plan.id));
+    await leaveOut({ leftOut, plan, skills });
 
     await answer(skills[0]?.id ?? "", daysAgo(1));
 

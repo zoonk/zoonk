@@ -177,6 +177,18 @@ const CGU_FULL: Planned[] = [
   { area: "Contabilidade Pública", count: 90 },
 ];
 
+function scoreAllRight(marking: MockMarking) {
+  return scoreMockPoints({
+    answers: Object.values(marking.items).map((item) => ({
+      credit: 1,
+      marking: item,
+      outcome: "right",
+    })),
+    marking,
+    scope: "full",
+  });
+}
+
 describe("a certo/errado exam whose third test counts double", () => {
   const marking = mark({ planned: CGU_FULL, structure: CGU });
 
@@ -674,15 +686,7 @@ describe("incomplete notice evidence", () => {
       structure,
     });
 
-    const result = scoreMockPoints({
-      answers: Object.values(marking.items).map((item) => ({
-        credit: 1,
-        marking: item,
-        outcome: "right",
-      })),
-      marking,
-      scope: "full",
-    });
+    const result = scoreAllRight(marking);
 
     expect(result.earned).toBe(80);
     expect(result).toMatchObject({ max: 80, met: true });
@@ -697,15 +701,7 @@ describe("incomplete notice evidence", () => {
 
     const marking = mark({ planned: [{ area: "A", count: 10 }], structure });
 
-    const result = scoreMockPoints({
-      answers: Object.values(marking.items).map((item) => ({
-        credit: 1,
-        marking: item,
-        outcome: "right",
-      })),
-      marking,
-      scope: "full",
-    });
+    const result = scoreAllRight(marking);
 
     expect(result.parts[0]?.met).toBeNull();
     expect(result.unjudged).toContainEqual({ minimum: { unit: "points", value: 30 }, name: "P1" });
@@ -795,15 +791,7 @@ describe("conflicting whole-paper evidence", () => {
 
     const marking = mark({ planned: [{ area: "A", count: 10 }], structure });
 
-    const result = scoreMockPoints({
-      answers: Object.values(marking.items).map((item) => ({
-        credit: 1,
-        marking: item,
-        outcome: "right",
-      })),
-      marking,
-      scope: "full",
-    });
+    const result = scoreAllRight(marking);
 
     expect(result.parts[0]).toMatchObject({ asked: 20, earned: 20, met: true, projected: null });
   });
@@ -819,15 +807,7 @@ describe("conflicting whole-paper evidence", () => {
 
     const marking = mark({ planned: [{ area: "A", count: 40 }], structure });
 
-    const result = scoreMockPoints({
-      answers: Object.values(marking.items).map((item) => ({
-        credit: 1,
-        marking: item,
-        outcome: "right",
-      })),
-      marking,
-      scope: "full",
-    });
+    const result = scoreAllRight(marking);
 
     expect(result).toMatchObject({ max: null, met: null });
     expect(result.unjudged).toContainEqual({ minimum: { unit: "points", value: 50 }, name: null });
@@ -912,15 +892,7 @@ describe("mixed objective and written papers", () => {
 
     const marking = mark({ planned: [{ area: "Objective", count: 50 }], structure });
 
-    const result = scoreMockPoints({
-      answers: Object.values(marking.items).map((item) => ({
-        credit: 1,
-        marking: item,
-        outcome: "right",
-      })),
-      marking,
-      scope: "full",
-    });
+    const result = scoreAllRight(marking);
 
     expect(result.parts[0]).toMatchObject({ asked: 50, earned: 50, max: 100, met: null });
   });

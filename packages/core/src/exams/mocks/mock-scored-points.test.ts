@@ -7,8 +7,8 @@ import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
+import { readMock } from "./_test-utils/scheduled-mock";
 import { finishMock } from "./finish-mock";
-import { getMock } from "./get-mock";
 import { mockConditionsSchema } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
 
@@ -132,16 +132,6 @@ async function setup(examStructure: object = structure({ p2Points: 2 })) {
   );
 
   return { blueprint, goal, mathSkillId: skills[0]?.id };
-}
-
-async function readMock(id: string) {
-  const result = await getMock(id);
-
-  if (result.status !== "ready") {
-    throw new Error("Expected the mock");
-  }
-
-  return result.mock;
 }
 
 type MockQuestion = { itemId: string; skillId: string };
