@@ -27,7 +27,12 @@ const LEVEL: StoryBeat = {
   level: 3,
 };
 
-const ENERGY: StoryBeat = { id: "energy", kind: "energy", reached: 80 };
+const ENERGY: StoryBeat = {
+  change: { after: 80, before: 62 },
+  id: "energy",
+  kind: "energy",
+  reached: 80,
+};
 
 const MISSION: StoryBeat = {
   completed: ["somethingNew"],

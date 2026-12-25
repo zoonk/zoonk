@@ -20,7 +20,7 @@ const EDGE_GUIDE =
 
 function EdgeRow({ title, value }: { title: string; value: string }) {
   return (
-    <ListRowButton className="min-h-11">
+    <ListRowButton>
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle>{title}</ListRowTitle>
