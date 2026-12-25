@@ -7,8 +7,10 @@ import { BEFORE_TELLING_MS, followRoll } from "../absences/follow-roll";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
 import { type ClassDays, readClassDays } from "../day/read-class";
 import { startSendingMessages } from "../due/start-due-work";
+import { settleAttendance } from "../marks/settle-year";
 import { toMeaning } from "./attendance-codes";
 import { type RollMark, mergeMarks } from "./merge-marks";
 import {
@@ -106,6 +108,42 @@ async function saveMarks({
       }),
     );
   }
+}
+
+/** What a later word about a roll changes, up to a year that was closed on it. */
+async function saveChange({
+  current,
+  db,
+  marks,
+  now,
+  roll,
+  rules,
+  said,
+  school,
+}: Parameters<typeof saveMarks>[0] & {
+  now: Date;
+  roll: AttendanceRoll;
+  /** Whoever disagrees next is told who said this, not who took it first. */
+  said: Pick<AttendanceRoll, "expected" | "revision" | "takenById">;
+  school: SchoolFacts;
+}): Promise<void> {
+  await saveMarks({ current, db, marks, roll, rules });
+
+  foundRow(
+    await db
+      .update(tables.attendanceRolls)
+      .set(said)
+      .where(eq(tables.attendanceRolls.id, roll.id))
+      .returning({ id: tables.attendanceRolls.id }),
+  );
+
+  await settleAttendance({
+    classId: roll.classId,
+    db,
+    enrollmentIds: [...new Set([...roll.expected, ...said.expected])],
+    now,
+    school,
+  });
 }
 
 function countAway({
@@ -230,15 +268,8 @@ export const takeAttendance = defineSchoolChange({
     const revision = isNew || isSame ? roll.revision : roll.revision + 1;
 
     if (!isSame) {
-      await saveMarks({ current, db, marks, roll, rules });
-      // Whoever disagrees next is told who said this, not who took it first.
-      foundRow(
-        await db
-          .update(tables.attendanceRolls)
-          .set({ expected, revision, takenById: actor.personId })
-          .where(eq(tables.attendanceRolls.id, roll.id))
-          .returning({ id: tables.attendanceRolls.id }),
-      );
+      const next = { expected, revision, takenById: actor.personId };
+      await saveChange({ current, db, marks, now, roll, rules, said: next, school });
     }
 
     const { isRinging } =

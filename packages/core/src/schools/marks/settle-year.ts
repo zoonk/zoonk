@@ -94,8 +94,49 @@ async function settleClass({
   return changed.map(({ enrollmentId }) => enrollmentId);
 }
 
+/** After an attendance changed: the days somebody missed may have decided a year that's closed already. */
+export async function settleAttendance({
+  classId,
+  enrollmentIds,
+  ...asked
+}: {
+  classId: string;
+  db: SchoolsDb;
+  enrollmentIds: readonly string[];
+  now: Date;
+  school: SchoolFacts;
+}): Promise<void> {
+  const closed = await asked.db.query.termResults.findMany({
+    where: {
+      classSubjectId: { isNull: true },
+      closedAt: { isNotNull: true },
+      enrollment: {
+        person: { enrollments: { id: { in: [...enrollmentIds] } } },
+        schoolClass: { year: { classes: { id: classId } } },
+      },
+      termKey: { isNull: true },
+    },
+    with: {
+      enrollment: {
+        columns: { personId: true },
+        with: { schoolClass: { columns: { yearId: true } } },
+      },
+    },
+  });
+
+  const [first] = closed;
+
+  if (first) {
+    await settleYear({
+      ...asked,
+      personIds: [...new Set(closed.map(({ enrollment }) => enrollment.personId))],
+      yearId: first.enrollment.schoolClass.yearId,
+    });
+  }
+}
+
 /**
- * After a mark moved in a closed term: whoever's year was closed already has it worked out again, in
+ * After a mark moved in a closed term, or an attendance did: whoever's year was closed already has it worked out again, in
  * whichever class closed it. A year that comes out the same is left alone, and what people decided stays.
  */
 export async function settleYear({
