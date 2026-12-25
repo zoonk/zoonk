@@ -35,7 +35,7 @@ struct TutorComposerBar: View {
       .accessibilityHint(scopeHint, isEnabled: !showsCount)
       .onChange(of: focusRequest) { isFocused = true }
       .onKeyPress(.return, phases: .down) { press in
-        guard TutorComposerKeys.returnSends(modifiers: press.modifiers) else {
+        guard !press.modifiers.contains(.shift) else {
           return .ignored
         }
 
@@ -110,13 +110,6 @@ struct TutorSuggestionChips: View {
         Text("Suggestions", tableName: "Tutor", comment: "Questions to the buddy sent with one tap")
       )
     }
-  }
-}
-
-enum TutorComposerKeys {
-  /// Return sends, as on main; Shift-Return starts a new line.
-  static func returnSends(modifiers: EventModifiers) -> Bool {
-    !modifiers.contains(.shift)
   }
 }
 

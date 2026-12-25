@@ -47,7 +47,7 @@ struct PlanChangeDecisionBody: Encodable {
   }
 
   var input: Components.Schemas.PathPlanChangeDecisionInput {
-    get throws { try StudyJSON.recode(self) }
+    get throws { try PracticeJSON.recode(self) }
   }
 }
 
@@ -78,7 +78,7 @@ struct TutorAPI: TutorAPIClient {
 
     return TutorAskedQuestion(
       turn: TutorTurn(created),
-      missionMoment: try created.missionMoment.map { try StudyJSON.recode($0.value1) },
+      missionMoment: try created.missionMoment.map { try PracticeJSON.recode($0.value1) },
       onboardingMissions: created.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
   }
 
@@ -316,7 +316,8 @@ private func createQuestion(
   }
 }
 
-/// Every create operation answers alike; each has its own generated output type.
+/// Every create operation answers alike; each has its own generated output type. A server error is
+/// `unavailable`: the question may have been saved before it, so it's asked again with the same id.
 private protocol CreatedQuestionOutput {
   var createdQuestion: Components.Schemas.CreatedLessonQuestion { get throws }
 }
@@ -327,33 +328,22 @@ private func createdQuestion(_ output: some CreatedQuestionOutput) throws
   try output.createdQuestion
 }
 
-private func createFailure(status: Int) -> Error {
-  switch status {
-  case 401: APIError.unauthorized
-  case 404: TutorFailure.gone
-  case 400, 422: TutorFailure.invalid
-  // The question may have been saved before the error, so it's asked again with the same id.
-  default: APIError.unavailable
-  }
-}
-
 extension Operations.CreateBuddyConversationQuestion.Output: CreatedQuestionOutput {
   var createdQuestion: Components.Schemas.CreatedLessonQuestion {
     get throws {
       switch self {
       case .created(let response): try response.body.json
-      case .badRequest: throw createFailure(status: 400)
-      case .unauthorized: throw createFailure(status: 401)
+      case .badRequest, .unprocessableContent: throw TutorFailure.invalid
+      case .unauthorized: throw APIError.unauthorized
       case .code402(let response):
         throw TutorFailure(refused: 402, error: try? response.body.json)
       case .forbidden(let response):
         throw TutorFailure(refused: 403, error: try? response.body.json)
       case .tooManyRequests(let response):
         throw TutorFailure(refused: 429, error: try? response.body.json)
-      case .notFound: throw createFailure(status: 404)
+      case .notFound: throw TutorFailure.gone
       case .conflict: throw TutorFailure.conflict
-      case .unprocessableContent: throw createFailure(status: 422)
-      case .internalServerError, .undocumented: throw createFailure(status: 500)
+      case .internalServerError, .undocumented: throw APIError.unavailable
       }
     }
   }
@@ -364,18 +354,17 @@ extension Operations.CreateSubjectQuestion.Output: CreatedQuestionOutput {
     get throws {
       switch self {
       case .created(let response): try response.body.json
-      case .badRequest: throw createFailure(status: 400)
-      case .unauthorized: throw createFailure(status: 401)
+      case .badRequest, .unprocessableContent: throw TutorFailure.invalid
+      case .unauthorized: throw APIError.unauthorized
       case .code402(let response):
         throw TutorFailure(refused: 402, error: try? response.body.json)
       case .forbidden(let response):
         throw TutorFailure(refused: 403, error: try? response.body.json)
       case .tooManyRequests(let response):
         throw TutorFailure(refused: 429, error: try? response.body.json)
-      case .notFound: throw createFailure(status: 404)
+      case .notFound: throw TutorFailure.gone
       case .conflict: throw TutorFailure.conflict
-      case .unprocessableContent: throw createFailure(status: 422)
-      case .internalServerError, .undocumented: throw createFailure(status: 500)
+      case .internalServerError, .undocumented: throw APIError.unavailable
       }
     }
   }
@@ -386,18 +375,17 @@ extension Operations.CreateChapterQuestion.Output: CreatedQuestionOutput {
     get throws {
       switch self {
       case .created(let response): try response.body.json
-      case .badRequest: throw createFailure(status: 400)
-      case .unauthorized: throw createFailure(status: 401)
+      case .badRequest, .unprocessableContent: throw TutorFailure.invalid
+      case .unauthorized: throw APIError.unauthorized
       case .code402(let response):
         throw TutorFailure(refused: 402, error: try? response.body.json)
       case .forbidden(let response):
         throw TutorFailure(refused: 403, error: try? response.body.json)
       case .tooManyRequests(let response):
         throw TutorFailure(refused: 429, error: try? response.body.json)
-      case .notFound: throw createFailure(status: 404)
+      case .notFound: throw TutorFailure.gone
       case .conflict: throw TutorFailure.conflict
-      case .unprocessableContent: throw createFailure(status: 422)
-      case .internalServerError, .undocumented: throw createFailure(status: 500)
+      case .internalServerError, .undocumented: throw APIError.unavailable
       }
     }
   }
@@ -408,18 +396,17 @@ extension Operations.CreateMockQuestion.Output: CreatedQuestionOutput {
     get throws {
       switch self {
       case .created(let response): try response.body.json
-      case .badRequest: throw createFailure(status: 400)
-      case .unauthorized: throw createFailure(status: 401)
+      case .badRequest, .unprocessableContent: throw TutorFailure.invalid
+      case .unauthorized: throw APIError.unauthorized
       case .code402(let response):
         throw TutorFailure(refused: 402, error: try? response.body.json)
       case .forbidden(let response):
         throw TutorFailure(refused: 403, error: try? response.body.json)
       case .tooManyRequests(let response):
         throw TutorFailure(refused: 429, error: try? response.body.json)
-      case .notFound: throw createFailure(status: 404)
+      case .notFound: throw TutorFailure.gone
       case .conflict: throw TutorFailure.conflict
-      case .unprocessableContent: throw createFailure(status: 422)
-      case .internalServerError, .undocumented: throw createFailure(status: 500)
+      case .internalServerError, .undocumented: throw APIError.unavailable
       }
     }
   }
@@ -430,18 +417,17 @@ extension Operations.CreateLessonQuestion.Output: CreatedQuestionOutput {
     get throws {
       switch self {
       case .created(let response): try response.body.json
-      case .badRequest: throw createFailure(status: 400)
-      case .unauthorized: throw createFailure(status: 401)
+      case .badRequest, .unprocessableContent: throw TutorFailure.invalid
+      case .unauthorized: throw APIError.unauthorized
       case .code402(let response):
         throw TutorFailure(refused: 402, error: try? response.body.json)
       case .forbidden(let response):
         throw TutorFailure(refused: 403, error: try? response.body.json)
       case .tooManyRequests(let response):
         throw TutorFailure(refused: 429, error: try? response.body.json)
-      case .notFound: throw createFailure(status: 404)
+      case .notFound: throw TutorFailure.gone
       case .conflict: throw TutorFailure.conflict
-      case .unprocessableContent: throw createFailure(status: 422)
-      case .internalServerError, .undocumented: throw createFailure(status: 500)
+      case .internalServerError, .undocumented: throw APIError.unavailable
       }
     }
   }
@@ -452,18 +438,17 @@ extension Operations.CreateItemQuestion.Output: CreatedQuestionOutput {
     get throws {
       switch self {
       case .created(let response): try response.body.json
-      case .badRequest: throw createFailure(status: 400)
-      case .unauthorized: throw createFailure(status: 401)
+      case .badRequest, .unprocessableContent: throw TutorFailure.invalid
+      case .unauthorized: throw APIError.unauthorized
       case .code402(let response):
         throw TutorFailure(refused: 402, error: try? response.body.json)
       case .forbidden(let response):
         throw TutorFailure(refused: 403, error: try? response.body.json)
       case .tooManyRequests(let response):
         throw TutorFailure(refused: 429, error: try? response.body.json)
-      case .notFound: throw createFailure(status: 404)
+      case .notFound: throw TutorFailure.gone
       case .conflict: throw TutorFailure.conflict
-      case .unprocessableContent: throw createFailure(status: 422)
-      case .internalServerError, .undocumented: throw createFailure(status: 500)
+      case .internalServerError, .undocumented: throw APIError.unavailable
       }
     }
   }
@@ -474,18 +459,17 @@ extension Operations.CreateLanguageConversationQuestion.Output: CreatedQuestionO
     get throws {
       switch self {
       case .created(let response): try response.body.json
-      case .badRequest: throw createFailure(status: 400)
-      case .unauthorized: throw createFailure(status: 401)
+      case .badRequest, .unprocessableContent: throw TutorFailure.invalid
+      case .unauthorized: throw APIError.unauthorized
       case .code402(let response):
         throw TutorFailure(refused: 402, error: try? response.body.json)
       case .forbidden(let response):
         throw TutorFailure(refused: 403, error: try? response.body.json)
       case .tooManyRequests(let response):
         throw TutorFailure(refused: 429, error: try? response.body.json)
-      case .notFound: throw createFailure(status: 404)
+      case .notFound: throw TutorFailure.gone
       case .conflict: throw TutorFailure.conflict
-      case .unprocessableContent: throw createFailure(status: 422)
-      case .internalServerError, .undocumented: throw createFailure(status: 500)
+      case .internalServerError, .undocumented: throw APIError.unavailable
       }
     }
   }

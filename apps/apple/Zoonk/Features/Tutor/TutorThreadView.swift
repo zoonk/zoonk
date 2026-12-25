@@ -63,12 +63,6 @@ struct TutorThreadView<Header: View>: View {
   }
 }
 
-extension TutorThreadView where Header == EmptyView {
-  init(scope: TutorScope) {
-    self.init(scope: scope, header: { EmptyView() })
-  }
-}
-
 private struct TutorConversationView<Header: View>: View {
   let conversation: TutorConversation
   let canTalk: Bool

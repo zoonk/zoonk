@@ -28,14 +28,11 @@ final class TutorStore {
     async -> MutationResult<Components.Schemas.PlanChange>
   {
     await saves.save { [api, cache, moments] in
-      switch await saveBuddyProposal(
-        change, goalId: goalId, decision: decision, api: api, cache: cache)
-      {
-      case .done(let answered):
+      await saveBuddyProposal(
+        change, goalId: goalId, decision: decision, api: api, cache: cache
+      ).map { answered in
         moments?.hear(answered.missions)
-        return .done(answered.change)
-      case .failed(let error): return .failed(error)
-      case .obsolete: return .obsolete
+        return answered.change
       }
     }
   }
@@ -300,15 +297,11 @@ final class TutorConversation {
     }
 
     return await saves.save { [self] in
-      let result = await saveBuddyProposal(
-        change, goalId: goalId, decision: decision, api: api, cache: cache)
-      switch result {
-      case .done(let answered):
+      await saveBuddyProposal(
+        change, goalId: goalId, decision: decision, api: api, cache: cache
+      ).map { answered in
         update(turnID) { $0.planChange = answered.change }
         finishedMissions = answered.missions?.finished ?? []
-        return .done(())
-      case .failed(let error): return .failed(error)
-      case .obsolete: return .obsolete
       }
     }
   }
@@ -359,8 +352,7 @@ final class TutorConversation {
         try await api.decideTeachingChange(
           id: changeID, status: status, token: identity.bearerToken)
       }
-      switch result {
-      case .done(let answer):
+      return result.map { answer in
         update(turnID) {
           $0.teachingChange = answer.change
           $0.figure = answer.figure?.value1
@@ -368,9 +360,6 @@ final class TutorConversation {
         if let lessonId = scope.lessonId, case .id(let stepId) = turn.step {
           onDecision?(answer, lessonId, stepId)
         }
-        return .done(())
-      case .obsolete: return .obsolete
-      case .failed(let error): return .failed(error)
       }
     }
     if case .failed = result { return false }
@@ -703,8 +692,7 @@ private func saveBuddyProposal(
       token: identity.bearerToken)
   }
 
-  switch result {
-  case .done(let decided):
+  return result.map { decided in
     var updated = change
     updated.canApply = decided.canApply
     updated.canUndo = decided.canUndo
@@ -715,10 +703,6 @@ private func saveBuddyProposal(
     let missions =
       decision == .applied
       ? decided.onboardingMissions.flatMap { OnboardingMissions($0.value1) } : nil
-    return .done((updated, missions))
-  case .failed(let error):
-    return .failed(error)
-  case .obsolete:
-    return .obsolete
+    return (updated, missions)
   }
 }
