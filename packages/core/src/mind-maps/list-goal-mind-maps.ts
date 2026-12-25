@@ -96,7 +96,7 @@ async function readGoalMindMaps(goal: Goal): Promise<GoalMindMapsResult> {
     loadMindMapChapters({ goal, runs: "read" }),
     loadChapterNumbering(goal),
     getRequestInstant(),
-    readSavedMindMaps(goal.userId, goal.organizationId),
+    readSavedMindMaps(goal.userId),
     readEntitlementViewer(),
   ]);
 

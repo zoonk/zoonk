@@ -3,6 +3,7 @@ import { type Goal, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getSavedMindMapsCacheTag } from "../cache/tags";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { findCountedGoals } from "../lesson-player/_utils/lesson-runs";
 import { grantGlasses } from "../milestones/grant-glasses";
@@ -89,7 +90,8 @@ export async function saveMindMap({
 
   const { goal, userId } = owned;
 
-  const goalIds = await findCountedGoals(db, goal);
+  const learner = await getLearnerScope();
+  const goalIds = await findCountedGoals(db, { ...learner, userId });
 
   if (!saved) {
     await db
@@ -122,7 +124,7 @@ export async function saveMindMap({
       .values([{ goalId: goal.id, kind, targetId, title: target.title, userId }])
       .onConflictDoNothing();
 
-    // A map is saved once per person, so saving it with a company brings a save made elsewhere there.
+    // A map is saved once per person, so saving it on a company's site brings a save made elsewhere there.
     if (goalIds) {
       await tx
         .update(tables.savedMindMaps)

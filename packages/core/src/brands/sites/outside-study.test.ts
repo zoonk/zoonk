@@ -439,6 +439,9 @@ describe("A company's site and what someone does outside it", () => {
 
     visit(user);
     await saveMindMap({ ...map, goalId: personal.id, saved: true });
+
+    await expect(read()).resolves.toMatchObject({ mindMap: { saved: true } });
+
     visit(user, organizationId);
 
     await expect(read()).resolves.toMatchObject({ mindMap: { saved: false } });
@@ -494,6 +497,7 @@ describe("A company's site and what someone does outside it", () => {
     vi.mocked(get).mockResolvedValue({
       blob: { etag: "map" },
       statusCode: 304,
+      stream: null,
     } as unknown as Awaited<ReturnType<typeof get>>);
 
     visit(user, organizationId);
