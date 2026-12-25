@@ -1,6 +1,4 @@
-import { type BoardBounds } from "./board-geometry";
-
-type Vector = { x: number; y: number };
+import { type BoardBounds, type Vector } from "./board-geometry";
 
 export type BoardScale = {
   height: number;

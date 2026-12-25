@@ -1,12 +1,11 @@
 import {
   type BoardMeasure,
+  type Vector,
   interiorAngles,
   polygonArea,
   roundParts,
   sideLengths,
 } from "./board-geometry";
-
-type Vector = { x: number; y: number };
 
 const DIGITS: Record<BoardMeasure, number> = { angleSum: 0, area: 2, perimeter: 1, pythagoras: 2 };
 

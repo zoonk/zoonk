@@ -3,7 +3,13 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { DRAWING_LABEL_HALO } from "../_utils/drawing-label";
 import { BoardCorner, BoardFixedCorner } from "./board-corner";
-import { type BoardBounds, type BoardMeasure, type BoardPoint, hasMoved } from "./board-geometry";
+import {
+  type BoardBounds,
+  type BoardMeasure,
+  type BoardPoint,
+  type Vector,
+  hasMoved,
+} from "./board-geometry";
 import { type BoardReading } from "./board-measure";
 import {
   BoardMeasureOverlay,
@@ -13,8 +19,6 @@ import {
   polygonPath,
 } from "./board-measure-marks";
 import { type BoardScale } from "./board-scale";
-
-type Vector = { x: number; y: number };
 
 const MAX_GRID_LINES = 24;
 const LABEL_GAP = 30;
