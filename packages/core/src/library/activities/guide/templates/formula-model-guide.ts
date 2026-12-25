@@ -1,7 +1,7 @@
 import { type ActivityContentFor, getActivityTemplate } from "../../activity-templates";
 import { computeOutput } from "../../templates/_utils/formula-model";
 import { type GuideTurn } from "../guide-contract";
-import { type GuideBuilder, finish, freeTool, inputs, tool } from "../guide-turns";
+import { type GuideBuilder, type GuideInput, finish, freeTool, inputs, tool } from "../guide-turns";
 
 type Content = ActivityContentFor<"formulaModel">;
 type Fields = Content["fields"];
@@ -92,7 +92,7 @@ function withOneSlider(fields: Fields, variable: Variable, settings: Settings): 
 }
 
 /** Every slider the answer moves, one at a time. The last one brings the model to what's asked. */
-function settingTurns(content: Content, check: Check, setTo: (value: string) => string) {
+function settingTurns({ content, format, words }: GuideInput<"formulaModel">, check: Check) {
   const { fields } = content;
   const solve = getActivityTemplate("formulaModel")?.controls?.solution;
 
@@ -123,7 +123,8 @@ function settingTurns(content: Content, check: Check, setTo: (value: string) => 
     };
 
     return {
-      ask: isLast ? check.question : setTo(`${label}: ${answer}${unit ? ` ${unit}` : ""}`),
+      // Only a drawing with shapes keeps its other sliders in sight.
+      ask: words.setTo(`${fields.shapes ? `${label}: ` : ""}${format(answer, unit)}`),
       id: `set:${name}`,
       move: {
         answer,
@@ -140,7 +141,7 @@ function settingTurns(content: Content, check: Check, setTo: (value: string) => 
               fields: withOneSlider(fields, variable, before),
             }),
       ],
-      tell: null,
+      tell: isLast ? check.question : null,
     };
   });
 }
@@ -154,15 +155,15 @@ function isPlain({ events, outputs, setup, variables }: Fields) {
   );
 }
 
-export const formulaModelGuide: GuideBuilder<"formulaModel"> = ({ content, words }) => {
+export const formulaModelGuide: GuideBuilder<"formulaModel"> = (input) => {
+  const { content, words } = input;
   const { check, fields } = content;
 
   if (check.kind === "choice") {
     return { opening: [tool()], turns: [finish(content, [tool()]), freeTool(words.free)] };
   }
 
-  const turns =
-    check.kind === "numeric" && isPlain(fields) ? settingTurns(content, check, words.setTo) : [];
+  const turns = check.kind === "numeric" && isPlain(fields) ? settingTurns(input, check) : [];
 
   return turns.length === 0
     ? { turns: [] }

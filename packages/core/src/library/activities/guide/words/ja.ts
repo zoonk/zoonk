@@ -34,6 +34,7 @@ export const ja: GuideWords = {
   valueAt: (place) => `${place}でのグラフの値は？`,
   whereTo: "どこに入る？",
   whichAtom: "次の原子はどれ？",
+  whichIsRight: "正しいのは？",
   whichLine: "動くのはどの線？",
   whichNote: "変わる音はどれ？",
   whichWay: "どちらに動く？",

@@ -17,7 +17,10 @@ function exactly({
 /** On a phone the answers leave with the question, so one the app gave is named. */
 export function GivenAnswer({ move }: { move: GuideTurn["move"] }) {
   const format = useFormatNumber();
-  const right = move.kind === "pick" && move.options.find(({ isCorrect }) => isCorrect);
+
+  // A piece of code is already in its place in the program.
+  const right =
+    move.kind === "pick" && !move.isCode && move.options.find(({ isCorrect }) => isCorrect);
 
   if (!right && move.kind !== "type") {
     return null;
@@ -26,7 +29,7 @@ export function GivenAnswer({ move }: { move: GuideTurn["move"] }) {
   return (
     <VerdictBarReason className="font-semibold lg:hidden">
       {move.kind === "type" && format(move.accepts.value, exactly(move))}
-      {right && (move.isCode ? <code>{right.text}</code> : <LessonRichText text={right.text} />)}
+      {right && <LessonRichText text={right.text} />}
     </VerdictBarReason>
   );
 }

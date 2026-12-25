@@ -1,5 +1,5 @@
 import "server-only";
-import { getPublishedCourseWhere, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
@@ -14,11 +14,15 @@ async function getPublishedCourseById(courseId: string) {
 
   return prisma.course.findFirst({
     include: courseInclude,
-    where: getPublishedCourseWhere({
-      OR: [{ organization: { kind: "brand" } }, { familyId: { not: null }, userId: null }],
+    where: {
+      AND: [
+        // One others are listed as opens before anyone outlined it, since starting them starts it.
+        { OR: [{ isPublished: true }, { listsCourses: { some: {} } }] },
+        { OR: [{ organization: { kind: "brand" } }, { familyId: { not: null }, userId: null }] },
+      ],
       id: courseId,
       visibility: "public",
-    }),
+    },
   });
 }
 

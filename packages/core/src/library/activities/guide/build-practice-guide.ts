@@ -50,6 +50,9 @@ import { guideWords } from "./words/guide-words";
 
 const HELP = { nudgeAfterMs: 7000, showAfterMs: 14_000 };
 
+/** A drawing to press looks less like a button than an answer does, so its help comes sooner. */
+const DRAWING_HELP = { nudgeAfterMs: 3500, showAfterMs: 10_000 };
+
 /** The recorder has its own screens, and a set on an instrument plays its score. */
 type OwnScreens = "play" | "speak";
 
@@ -145,5 +148,11 @@ export function draftPracticeTurns({ content, language, seed }: GuideSource): Gu
 /** Null for an activity that isn't a practice, and for one with screens of its own. */
 export function buildPracticeGuide(source: GuideSource): PracticeGuide | null {
   const turns = draftPracticeTurns(source);
-  return turns && { help: HELP, turns: turns.filter((turn) => canFinish(turn)) };
+
+  return (
+    turns && {
+      help: turns.some(({ move }) => move.kind === "tap") ? DRAWING_HELP : HELP,
+      turns: turns.filter((turn) => canFinish(turn)),
+    }
+  );
 }

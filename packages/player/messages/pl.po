@@ -683,14 +683,14 @@ msgid "Day {day} of {days}"
 msgstr "Dzień {day} z {days}"
 
 #: src/activities/board/board-activity.tsx
-msgctxt "vILjId"
-msgid "Limit in “{column}”"
-msgstr "Limit w kolumnie „{column}”"
-
-#: src/activities/board/board-activity.tsx
 msgctxt "cLnYrE"
 msgid "Advance one day"
 msgstr "Przejdź o dzień dalej"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "vILjId"
+msgid "Limit in “{column}”"
+msgstr "Limit w kolumnie „{column}”"
 
 #: src/activities/board/board-columns.tsx
 #: src/activities/fill-table/table-cell.tsx

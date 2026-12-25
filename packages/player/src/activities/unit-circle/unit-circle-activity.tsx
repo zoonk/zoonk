@@ -1,5 +1,4 @@
 "use client";
-import { getActivityRoundedAnswer } from "@zoonk/core/library/activities/activity-answers";
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useExtracted } from "next-intl";
@@ -9,6 +8,7 @@ import {
   ActivityCanvasLabel,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
+import { useAskedPlaces } from "../_utils/asked-places";
 import { computeActivityValue } from "../_utils/compute-activity-value";
 import { controlAnswer, controlPositions } from "../_utils/practice-controls";
 import { usePracticeState } from "../_utils/use-practice-state";
@@ -81,8 +81,8 @@ export function UnitCircleActivity({
 }: UnitCircleProps) {
   const t = useExtracted();
   const names = useTrigNames();
-  const places = content.practice && getActivityRoundedAnswer(content)?.places;
-  const formatTrig = useFormatTrig(places ?? null);
+  const places = useAskedPlaces(content);
+  const formatTrig = useFormatTrig(content.practice ? places : null);
   const space = useSentenceSpace();
   const { fields } = content;
   const formatAngle = useFormatAngle(fields.angleUnit);

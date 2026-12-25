@@ -34,6 +34,7 @@ export const it: GuideWords = {
   valueAt: (place) => `Che cosa mostra il grafico a ${place}?`,
   whereTo: "Dove va?",
   whichAtom: "Quale atomo viene dopo?",
+  whichIsRight: "Qual è giusto?",
   whichLine: "Quale linea si sposta?",
   whichNote: "Quale nota cambia?",
   whichWay: "In che direzione?",

@@ -39,7 +39,6 @@ const acceptedSchema = z.array(z.boolean());
 
 const builtUp = {
   example: z.strictObject({ code: patternSchema, shows: acceptedSchema.optional() }).optional(),
-  free: promptSchema.optional(),
   steps: gapSteps(patternSchema, acceptedSchema).optional(),
 };
 
@@ -81,9 +80,6 @@ const writtenBuiltUp = {
     ),
   steps: writtenGapSteps(patternSchema).describe(
     "Each step's code is the whole pattern at that point. The last one is the finished pattern.",
-  ),
-  free: promptSchema.describe(
-    "One sentence that hands the finished pattern over and suggests one small change to try.",
   ),
 };
 
@@ -163,7 +159,7 @@ export const patternTesterTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "The opening over the example pattern and what it does with each example. Then one screen per step: its `tell`, the pattern with one gap over the examples as they stand, its `ask` and the pieces to press. Then the explanation and `free` over the whole tool.",
+      "The opening over the example pattern and what it does with each example. Then one screen per step: its `tell`, the pattern with one gap over the examples as they stand, its `ask` and the pieces to press. Then the explanation over the whole tool, to play with.",
     result: "What the pattern does to every example with the piece in, and the piece's line.",
   },
   verify: (fields) => {
