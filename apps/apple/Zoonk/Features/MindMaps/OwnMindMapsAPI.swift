@@ -66,7 +66,7 @@ struct OwnMindMapsAPI: OwnMindMapsAPIClient {
       let output = try await client.createMindMap(
         body: .json(
           .init(
-            clientKey: clientKey, language: try Self.language(),
+            clientKey: clientKey, language: Self.language,
             sourceIds: sourceIds.isEmpty ? nil : sourceIds, words: words)))
 
       switch output {
@@ -201,15 +201,8 @@ struct OwnMindMapsAPI: OwnMindMapsAPIClient {
   }
 
   /// The map's language is the app's.
-  private static func language() throws -> Components.Schemas.MindMapRequestInput.LanguagePayload {
-    guard
-      let language = Components.Schemas.MindMapRequestInput.LanguagePayload(
-        rawValue: OnboardingAPI.language)
-    else {
-      return .en
-    }
-
-    return language
+  private static var language: Components.Schemas.MindMapRequestInput.LanguagePayload {
+    .init(rawValue: OnboardingAPI.language) ?? .en
   }
 
   private static func sourceIds(_ error: Components.Schemas._Error?) -> [String] {
@@ -235,12 +228,9 @@ struct OwnMindMapsAPI: OwnMindMapsAPIClient {
       throw APIError.unavailable
     }
 
-    let details = refusal.details?.value as? [String: (any Sendable)?]
-    let resource = ((details?["limit"] ?? nil) as? [String: (any Sendable)?])?["resource"] ?? nil
-
     return .refused(
       .refused(
-        MindMapLimit(limit: limit, resource: resource as? String == "aiSpend" ? .aiSpend : .mindMap)
+        MindMapLimit(limit: limit, resource: refusal.resource == "aiSpend" ? .aiSpend : .mindMap)
       ))
   }
 }

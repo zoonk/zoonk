@@ -133,11 +133,8 @@ struct MindMapsAPI: MindMapsAPIClient {
       return .read
     }
 
-    let details = refusal.details?.value as? [String: (any Sendable)?]
-    let resource = ((details?["limit"] ?? nil) as? [String: (any Sendable)?])?["resource"] ?? nil
-
     let ranOut: MindMapLimit.Resource =
-      switch resource as? String {
+      switch refusal.resource {
       case "aiSpend": .aiSpend
       case "chapterLessons": .chapterLessons
       case "lessonStart", "generatedLessons": .lessons

@@ -41,34 +41,13 @@ struct LinkedMindMapScreen: View {
       .taskClose {
         Button(role: .close) {
           dismiss()
-        } label: {
-          Label {
-            Text("Close", tableName: "MindMaps")
-          } icon: {
-            Image(systemName: "xmark")
-          }
         }
         .keyboardShortcut(.cancelAction)
       }
     }
     .fullScreenCover(item: $zoomed) { zoomed in
-      NavigationStack {
-        ZoomableRemoteImage(picture: zoomed.picture, title: zoomed.title)
-          .taskTitle(Text(zoomed.title))
-          .taskClose {
-            Button(role: .close) {
-              self.zoomed = nil
-            } label: {
-              Label {
-                Text("Close", tableName: "MindMaps")
-              } icon: {
-                Image(systemName: "xmark")
-              }
-            }
-            .keyboardShortcut(.cancelAction)
-          }
-      }
-      .zoonkStyles()
+      MindMapPictureZoom(picture: zoomed.picture, title: zoomed.title)
+        .zoonkStyles()
     }
   }
 
@@ -125,7 +104,6 @@ struct LinkedMindMapScreen: View {
 /// do with it, the map as text, and the box to make one of the reader's own. A public map still
 /// being drawn reads as its words until its picture is there.
 private struct LinkedMapPage: View {
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(AppRouter.self) private var router
   var picture = MindMapPictureLoad()
   @State private var maker = MindMapMaker()
@@ -183,67 +161,14 @@ private struct LinkedMapPage: View {
     }
   }
 
-  /// Main's actions under the map: on a phone Download takes the first row and the other two share
-  /// the second; where there's room, one row; at the largest text sizes, a row each.
   private var actions: some View {
-    Group {
-      if dynamicTypeSize.isAccessibilitySize {
-        VStack(spacing: 8) {
-          download
-          share
-          save
-        }
-      } else {
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: 8) {
-            download
-            share
-            save
-          }
-          .fixedSize()
-          .frame(maxWidth: .infinity, alignment: .leading)
-
-          VStack(spacing: 8) {
-            download
-              .frame(maxWidth: .infinity)
-            HStack(spacing: 8) {
-              share
-                .frame(maxWidth: .infinity)
-              save
-                .frame(maxWidth: .infinity)
-            }
-          }
-        }
-      }
-    }
-    .buttonStyle(.outline)
-    .controlSize(.large)
-  }
-
-  @ViewBuilder
-  private var download: some View {
-    let label = Label {
-      Text(
-        "Download as PNG", tableName: "MindMaps",
-        comment: "A button that downloads a mind map's picture as a PNG file.")
-    } icon: {
-      Image(systemName: "arrow.down.to.line")
-    }
-
-    if let image = picture.original(content.picture?.url) {
-      ShareLink(
-        item: MindMapPNG(image: image, title: content.title),
-        preview: SharePreview(content.title, image: Image(uiImage: image))
-      ) {
-        label.frame(maxWidth: .infinity)
-      }
-    } else if content.picture != nil {
-      // Held while the picture loads, so the row doesn't move when it's there.
-      Button {
-      } label: {
-        label.frame(maxWidth: .infinity)
-      }
-      .disabled(true)
+    MindMapActions(
+      title: content.title, image: picture.original(content.picture?.url),
+      hasPicture: content.picture != nil
+    ) {
+      share
+    } last: {
+      save
     }
   }
 
