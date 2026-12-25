@@ -1,32 +1,48 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { TEAMS_COMPANY_MODELS, TEAMS_OWN_MODELS, type TeamsModel } from "@zoonk/db/teams-models";
+import { TEAMS_COMPANY_TABLES, TEAMS_OWN_TABLES, type TeamsTable } from "@zoonk/db/teams-tables";
 import { type CountsTeam, openTeamCount } from "./count-team";
-import { type TeamsReads, type TeamsWrites, openTable, toDelegateName } from "./door-table";
+import {
+  type Adds,
+  type Changes,
+  type Counts,
+  type Deletes,
+  type Groups,
+  type Reads,
+  type Rules,
+  groupRows,
+  openDoor,
+} from "./open-door";
 
-const MODELS: readonly TeamsModel[] = [...TEAMS_COMPANY_MODELS, ...TEAMS_OWN_MODELS];
+const TABLES: readonly TeamsTable[] = [...TEAMS_COMPANY_TABLES, ...TEAMS_OWN_TABLES];
 
-export type SystemDb = CountsTeam & {
-  [Model in TeamsModel as Uncapitalize<Model>]: TeamsReads<Model> & TeamsWrites<Model>;
-};
+export type SystemDb = Adds<TeamsTable> &
+  Changes<TeamsTable> &
+  Counts<TeamsTable> &
+  CountsTeam &
+  Deletes<TeamsTable> &
+  Groups<TeamsTable> &
+  Reads<TeamsTable>;
 
 /**
  * Both kinds of table, of one company. Only the files the lint rule `zoonk/teams-doors` names may open it:
  * what joins a person's own to the company's, and what nobody asked for by hand.
  */
 export function systemDb(tx: TransactionClient, organizationId: string): SystemDb {
-  const tables = MODELS.map((model) => [
-    toDelegateName(model),
-    openTable({ filled: { organizationId }, filter: { organizationId }, model, tx }),
-  ]);
+  const whose = { organizationId };
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- One table for each model, with what its type names.
-  return { ...Object.fromEntries(tables), ...openTeamCount(tx, organizationId) } as SystemDb;
+  const rules: Rules = Object.fromEntries(
+    TABLES.map((name) => [name, { filled: whose, filter: whose }]),
+  );
+
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Every table its type names is in `rules`.
+  return { ...openDoor(tx, rules), ...openTeamCount(tx, organizationId) } as unknown as SystemDb;
 }
 
-type EveryCompanyDb = { [Model in TeamsModel as Uncapitalize<Model>]: TeamsReads<Model> };
+type EveryCompanyDb = Groups<TeamsTable> & Reads<TeamsTable>;
 
 /** To read what a sweep has to do. Each change then opens its own company. */
 export function everyCompanyDb(tx: TransactionClient): EveryCompanyDb {
-  return tx;
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What its type says of a group's columns.
+  return { $groups: groupRows(tx), query: tx.query } as unknown as EveryCompanyDb;
 }

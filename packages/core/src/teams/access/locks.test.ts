@@ -1,4 +1,4 @@
-import { db, eq, foundRow, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { holdLock } from "../../_test-utils/learner-lock";
 import { createCertificateCode } from "../../certificates/_utils/certificate-code";
@@ -51,10 +51,11 @@ describe("a change on its way while somebody decides who may do what", () => {
     act: () => Promise<T>,
   ): Promise<T> => actWhileDeciding({ act, decide, organizationId: world.organizationId });
 
-  const setRole = (persona: Persona, role: "learns" | "owns" | "runs") => ({
-    data: { role },
-    where: { id: world.people[persona].id },
-  });
+  const setRole = (database: SystemDb, persona: Persona, role: "learns" | "owns" | "runs") =>
+    database
+      .update(tables.teamsPeople)
+      .set({ role })
+      .where(eq(tables.teamsPeople.id, world.people[persona].id));
 
   const takeOut =
     (persona: Persona) =>
@@ -78,38 +79,40 @@ describe("a change on its way while somebody decides who may do what", () => {
     const { marcus, maya } = world.people;
     const makeOwner = () => run(changeRole, { personId: marcus.id, role: "owns" }, "maya");
 
-    await world.db.teamsPerson.updateMany(setRole("maya", "owns"));
+    await setRole(world.db, "maya", "owns");
 
     await expect(
-      during(
-        ({ db: client }) => client.teamsPerson.updateMany(setRole("maya", "learns")),
-        makeOwner,
-      ),
+      during(({ db: client }) => setRole(client, "maya", "learns"), makeOwner),
     ).resolves.toStrictEqual({ status: "forbidden" });
 
-    await world.db.teamsPerson.updateMany(setRole("maya", "owns"));
+    await setRole(world.db, "maya", "owns");
 
     await expect(
       during(
-        ({ db: client }) => client.teamsPerson.updateMany(setRole("maya", "learns")),
+        ({ db: client }) => setRole(client, "maya", "learns"),
         () => run(makeGroup, { name: "Night shift" }, "maya"),
       ),
     ).resolves.toStrictEqual({ status: "forbidden" });
 
-    await world.db.teamsPerson.updateMany(setRole("maya", "owns"));
+    await setRole(world.db, "maya", "owns");
 
     await expect(during(takeOut("maya"), makeOwner)).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(
-      world.db.teamsPerson.count({ where: { id: { in: [marcus.id, maya.id] }, role: "owns" } }),
+      world.db.$count(
+        tables.teamsPeople,
+        matching.teamsPeople({ id: { in: [marcus.id, maya.id] }, role: "owns" }),
+      ),
     ).resolves.toBe(0);
 
-    await expect(world.db.teamsGroup.count({ where: { name: "Night shift" } })).resolves.toBe(0);
+    await expect(
+      world.db.$count(tables.teamsGroups, eq(tables.teamsGroups.name, "Night shift")),
+    ).resolves.toBe(0);
   });
 
   it("isn't made by somebody taken off the list", async () => {
     await bringBack("maya");
-    await world.db.teamsPerson.updateMany(setRole("maya", "runs"));
+    await setRole(world.db, "maya", "runs");
 
     await expect(
       during(takeOut("maya"), () => run(makeGroup, { name: "Night shift" }, "maya")),
@@ -205,9 +208,11 @@ describe("what somebody has, while more is given to them", () => {
     const to = { day: "2099-01-05", kind: "person", personId: world.people[persona].id };
     await get(world, { capability: givePath, sent: { pathId, to } });
 
-    const { assignmentId, id: workId } = await world.db.teamsWork.findFirstOrThrow({
-      where: { assignment: { pathId, words: "Answer a call" } },
-    });
+    const { assignmentId, id: workId } = foundRow(
+      await world.db.query.teamsWorks.findFirst({
+        where: { assignment: { pathId, words: "Answer a call" } },
+      }),
+    );
 
     const { rows } = await get(world, { capability: seePath, sent: { pathId } });
     const [, row] = rows;
@@ -268,6 +273,7 @@ describe("what somebody has, while more is given to them", () => {
       );
 
     await expect(whileGiven({ persona: "noah", workId }, add)).resolves.toBe(1);
+
     await expect(client.$count(tables.teamsWorks, eq(tables.teamsWorks.id, workId))).resolves.toBe(
       0,
     );
@@ -313,7 +319,7 @@ describe("what somebody has, while more is given to them", () => {
 
   it("moves with its day of a first month, and goes once that's taken out", async () => {
     const { move, takeOut, workId } = await startMonth("marcus");
-    const find = () => world.db.teamsWork.findFirst({ where: { id: workId } });
+    const find = () => world.db.query.teamsWorks.findFirst({ where: { id: workId } });
 
     await whileGiven({ persona: "marcus", workId }, move);
 
@@ -321,7 +327,7 @@ describe("what somebody has, while more is given to them", () => {
 
     await whileGiven({ persona: "marcus", workId }, takeOut);
 
-    await expect(find()).resolves.toBeNull();
+    await expect(find()).resolves.toBeUndefined();
   });
 
   it("moves with its first month while its course is put away", async () => {
@@ -331,16 +337,16 @@ describe("what somebody has, while more is given to them", () => {
     const putAway = {
       beforeCommit: holdPerson("leo"),
       lock: (tx: TransactionClient) =>
-        systemDb(tx, world.organizationId).teamsAssignment.updateMany({
-          data: { updatedAt: new Date() },
-          where: { id: assignmentId },
-        }),
+        systemDb(tx, world.organizationId)
+          .update(tables.teamsAssignments)
+          .set({ updatedAt: new Date() })
+          .where(eq(tables.teamsAssignments.id, assignmentId)),
     };
 
     await actWhileHeld(move, putAway);
 
-    await expect(world.db.teamsWork.findFirst({ where: { id: workId } })).resolves.toMatchObject({
-      dueOn: new Date("2099-01-07"),
-    });
+    await expect(
+      world.db.query.teamsWorks.findFirst({ where: { id: workId } }),
+    ).resolves.toMatchObject({ dueOn: new Date("2099-01-07") });
   });
 });

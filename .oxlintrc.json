@@ -734,7 +734,7 @@
         "packages/core/src/teams/writing/open-draft-lesson.ts",
         "packages/core/src/teams/writing/settle-editions.ts",
         "packages/db/src/anonymous-records.ts",
-        "packages/db/src/teams-models.ts"
+        "packages/db/src/teams-tables.ts"
       ],
       "rules": { "zoonk/teams-doors": "off" }
     },

@@ -4,9 +4,9 @@ A company here is an `Organization` of kind `teams`, of its own even when the sa
 
 ## Two kinds of table
 
-The company's (`teams.prisma`) and the person's own (`practice.prisma`). No relation joins them, and the company's has none to an account, so Prisma's types can't write a query from one to the other. Ids across that line are plain ones, checked when they're written.
+The company's ([teams.ts](../../../db/src/tables/teams.ts)) and the person's own ([practice.ts](../../../db/src/tables/practice.ts)). No relation joins them, and the company's has none to an account, so no `with` leads from one to the other. Ids across that line are plain ones, checked when they're written.
 
-- **A new column** goes in the model with what it means, and in [columns.ts](_test-utils/columns.ts) with the line of the promise it shows. It doesn't compile before that.
+- **A new column** goes in the table with what it means, and in [columns.ts](_test-utils/columns.ts) with the line of the promise it shows. It doesn't compile before that.
 - **`TeamsWork` holds days, never instants,** and nothing that says how it went beyond "passed" or "not yet". Which lesson, how many tries and how long are on `TeamsOwnPart`.
 - The database refuses a public row in a company of this kind, a change to a proof or to the history, and a proof deleted before its day.
 
@@ -19,6 +19,8 @@ Nothing else opens these tables, and lint says so.
 | `companyDb` | A capability of the company's, as `db` | The company, on every read and write, and the people this person reaches: everybody, their own teams, or nobody |
 | `ownDb`     | A capability of the person's, as `db`  | The company, the account and their person. It reads columns alone, so nothing leads to a colleague              |
 | `systemDb`  | The files `.oxlintrc.json` names       | The company. It joins both kinds: what finishes a work, what gives one, sweeps                                  |
+
+A door has `query`, `$count`, `insert`, `update`, `delete` and a `$groups` of its own, for a count, a latest day or a sum by some columns. It puts its filter on each before yours, and refuses what it can't put one on: raw SQL and `extras` in a read, an upsert, a table that isn't its own. In a file named in `.oxlintrc.json`, raw SQL and a plain `tx` get no filter, so the company goes in every condition by hand.
 
 ## Declaring a capability
 

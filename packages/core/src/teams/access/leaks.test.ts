@@ -1,10 +1,10 @@
-import { db } from "@zoonk/db";
-import { databaseSchema } from "@zoonk/db/schema";
+import { db, foundRow, tables } from "@zoonk/db";
+import { relations } from "@zoonk/db/tables/relations";
 import {
-  TEAMS_COMPANY_MODELS,
-  TEAMS_OWN_MODELS,
-  isTeamsCompanyModel,
-} from "@zoonk/db/teams-models";
+  TEAMS_COMPANY_TABLES,
+  TEAMS_OWN_TABLES,
+  isTeamsCompanyTable,
+} from "@zoonk/db/teams-tables";
 import { chunk } from "@zoonk/utils/chunk";
 import { describe, expect, it } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
@@ -19,8 +19,11 @@ import { companyDb } from "./company-db";
 import { runTeamsCapability } from "./run-teams-capability";
 
 function relationsOf(name: string): string[] {
-  const fields = databaseSchema.models.find((model) => model.name === name)?.fields ?? [];
-  return fields.filter(({ kind }) => kind === "object").map(({ type }) => type);
+  const table = Object.entries(relations).find(([one]) => one === name)?.[1];
+
+  return Object.values<{ targetTableName: string }>(table?.relations ?? {}).map(
+    ({ targetTableName }) => targetTableName,
+  );
 }
 
 function reachableFrom(names: readonly string[]): string[] {
@@ -70,15 +73,15 @@ async function askEverything(world: TeamsWorld): Promise<Record<string, unknown>
 
 describe("what a company can't learn about somebody", () => {
   it("has no relation that leads from its tables to an account or to anybody's own", () => {
-    const forbidden = new Set<string>(["Member", "Organization", "User", ...TEAMS_OWN_MODELS]);
+    const forbidden = new Set<string>(["members", "organizations", "users", ...TEAMS_OWN_TABLES]);
 
-    const leaks = TEAMS_COMPANY_MODELS.flatMap((model) =>
-      reachableFrom([model])
-        .filter((name) => forbidden.has(name) || !isTeamsCompanyModel(name))
-        .map((name) => `${model} → ${name}`),
+    const leaks = TEAMS_COMPANY_TABLES.flatMap((table) =>
+      reachableFrom([table])
+        .filter((name) => forbidden.has(name) || !isTeamsCompanyTable(name))
+        .map((name) => `${table} → ${name}`),
     );
 
-    expect(TEAMS_COMPANY_MODELS.length).toBeGreaterThan(20);
+    expect(TEAMS_COMPANY_TABLES.length).toBeGreaterThan(20);
     expect(leaks).toStrictEqual([]);
   });
 
@@ -105,15 +108,18 @@ describe("what a company can't learn about somebody", () => {
   it("isn't told who wrote a note whose name was left off", async () => {
     const world = await makeTeamsWorld();
 
-    const { id } = await world.db.teamsNote.create({
-      data: {
-        fromId: world.people.nina.id,
-        kind: "wrong",
-        showsName: false,
-        trainingId: world.refunds.trainingId,
-        words: "We do this by phone",
-      },
-    });
+    const { id } = foundRow(
+      await world.db
+        .insert(tables.teamsNotes)
+        .values({
+          fromId: world.people.nina.id,
+          kind: "wrong",
+          showsName: false,
+          trainingId: world.refunds.trainingId,
+          words: "We do this by phone",
+        })
+        .returning(),
+    );
 
     const client = companyDb(db, {
       organizationId: world.organizationId,

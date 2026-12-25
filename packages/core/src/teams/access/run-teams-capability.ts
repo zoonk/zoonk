@@ -1,6 +1,6 @@
 import "server-only";
 import { BRAND_PROPOSE_SCOPE, BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
-import { db, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { type z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -94,7 +94,7 @@ async function runRead({
   capability: TeamsRead;
   sent: unknown;
 }): Promise<Outcome> {
-  const allowed = await findAllowed({ caller, capability, db: db });
+  const allowed = await findAllowed({ caller, capability, db });
 
   if (allowed.refused) {
     return allowed.refused;

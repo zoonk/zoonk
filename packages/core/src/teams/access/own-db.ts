@@ -1,16 +1,30 @@
 import "server-only";
-import { type TeamsPerson, type TransactionClient } from "@zoonk/db";
-import { databaseSchema } from "@zoonk/db/schema";
-import { type TeamsChange, type TeamsColumn, type TeamsOwnModel } from "@zoonk/db/teams-models";
+import { type Filter, type SQL, type TeamsPerson, type TransactionClient } from "@zoonk/db";
 import {
-  type TeamsAdds,
-  type TeamsWrites,
-  type Where,
-  openTable,
-  toDelegateName,
-} from "./door-table";
-import { SHOWN, type ShownModel } from "./own-columns";
-import { type ScalarReads, type ScalarWhere, openScalarReads } from "./scalar-reads";
+  type NewValues,
+  TEAMS_OWN_TABLES,
+  type TeamsColumn,
+  type TeamsOwnTable,
+  type TeamsTable,
+  listColumns,
+} from "@zoonk/db/teams-tables";
+import { type ColumnFilter, type ColumnReads, keepToColumns, openColumns } from "./column-reads";
+import {
+  type Adding,
+  type AnyTable,
+  type Changing,
+  type Counts,
+  type NameOf,
+  type OpenDoor,
+  type Rules,
+  type Saved,
+  type Setting,
+  type TableOf,
+  findName,
+  openDoor,
+  toCondition,
+} from "./open-door";
+import { SHOWN, type ShownTable } from "./own-columns";
 
 export type OwnScope = {
   organizationId: string;
@@ -21,173 +35,180 @@ export type OwnScope = {
 
 const NAMES = ["id", "name"] as const;
 
-type OwnFilled = "organizationId" | "userId";
-
 /** The company reads these rows too, so nothing else in them is theirs to change. */
 const CHANGED = {
-  TeamsNote: ["answerSeenAt"],
-  TeamsPerson: ["language", "noticeHash", "noticeReadOn", "timeZone"],
-  TeamsShownPractice: ["answerSeenAt"],
-} as const satisfies { [Model in ShownModel]?: readonly TeamsColumn<Model>[] };
+  teamsNotes: ["answerSeenAt"],
+  teamsPeople: ["language", "noticeHash", "noticeReadOn", "timeZone"],
+  teamsShownPractices: ["answerSeenAt"],
+} as const satisfies { [Name in ShownTable]?: readonly TeamsColumn<Name>[] };
 
-type ChangedModel = keyof typeof CHANGED;
+type ChangedTable = keyof typeof CHANGED;
+type ChangedColumn<Name extends ChangedTable> = (typeof CHANGED)[Name][number];
 
-type OwnChanges<Model extends ChangedModel> = {
-  updateMany: (args: {
-    data: Pick<
-      TeamsChange<Model>,
-      Extract<(typeof CHANGED)[Model][number], keyof TeamsChange<Model>>
-    >;
-    where?: ScalarWhere<Model, ShownColumn<Model>>;
-  }) => Promise<{ count: number }>;
-};
-
-type OwnTables = {
-  [Model in TeamsOwnModel as Uncapitalize<Model>]: ScalarReads<Model> &
-    TeamsWrites<Model, OwnFilled>;
-};
-
-type ShownColumn<Model extends ShownModel> = Extract<
-  (typeof SHOWN)[Model][number],
-  TeamsColumn<Model>
+type ShownColumn<Name extends ShownTable> = Extract<
+  (typeof SHOWN)[Name][number],
+  TeamsColumn<Name>
 >;
 
-type ShownTables = {
-  [Model in ShownModel as Uncapitalize<Model>]: ScalarReads<Model, ShownColumn<Model>>;
+/** What the company reads too is found by a filter: a condition in SQL could name a column that isn't shown. */
+type ShownFilter<Name extends ShownTable> = ColumnFilter<Name, ShownColumn<Name>>;
+
+type ChangingShown<Name extends ShownTable> = Saved & {
+  where: (filter: ShownFilter<Name>) => Saved;
 };
 
-export type OwnDb = OwnTables &
-  ShownTables & {
-    colleagues: ScalarReads<"TeamsPerson", (typeof NAMES)[number]>;
-    /** Only of whoever gave them something, keeps it, answers about it, leads them or is their buddy. */
-    names: ScalarReads<"TeamsPerson", (typeof NAMES)[number]>;
-    teamsNote: OwnChanges<"TeamsNote"> & TeamsAdds<"TeamsNote", "fromId" | "organizationId">;
-    teamsPerson: OwnChanges<"TeamsPerson">;
-    teamsShownPractice: OwnChanges<"TeamsShownPractice"> &
-      Pick<TeamsWrites<"TeamsShownPractice">, "deleteMany"> &
-      TeamsAdds<"TeamsShownPractice", "organizationId" | "personId">;
+type OwnFilled = "organizationId" | "userId";
+
+/** What they wrote or showed is stamped with who they are at the company, which has no account in it. */
+type Sent = { teamsNotes: "fromId"; teamsShownPractices: "personId" };
+
+type Insert = {
+  <Table extends TableOf<TeamsOwnTable>>(table: Table): Adding<Table, OwnFilled>;
+  <Table extends TableOf<keyof Sent>>(
+    table: Table,
+  ): Adding<Table, Sent[NameOf<Table>] | "organizationId">;
+};
+
+type Update = {
+  <Table extends TableOf<TeamsOwnTable>>(table: Table): Setting<Table, OwnFilled>;
+  <Table extends TableOf<ChangedTable>>(
+    table: Table,
+  ): {
+    set: (
+      values: Pick<NewValues<Table>, Extract<ChangedColumn<NameOf<Table>>, keyof NewValues<Table>>>,
+    ) => ChangingShown<NameOf<Table>>;
   };
+};
+
+type Delete = {
+  <Table extends TableOf<TeamsOwnTable>>(table: Table): Changing<Table>;
+  (table: TableOf<"teamsShownPractices">): ChangingShown<"teamsShownPractices">;
+};
+
+export type OwnDb = Counts<TeamsOwnTable> & {
+  colleagues: ColumnReads<"teamsPeople", (typeof NAMES)[number]>;
+  delete: Delete;
+  insert: Insert;
+  /** Only of whoever gave them something, keeps it, answers about it, leads them or is their buddy. */
+  names: ColumnReads<"teamsPeople", (typeof NAMES)[number]>;
+  query: { [Name in ShownTable]: ColumnReads<Name, ShownColumn<Name>> } & {
+    [Name in TeamsOwnTable]: ColumnReads<Name>;
+  };
+  update: Update;
+};
 
 type ShownScope = OwnScope & {
   /** No relation leads from the company's tables to a course begun alone, so they come by id. */
   begunIds: readonly string[];
 };
 
+const IS_OPEN = { isOpen: true, state: "ready" } as const;
+
 /** Open to everybody, given to them, or begun: whoever started can finish, whatever became of it since. */
-function toTrainings({ begunIds, personId }: Pick<ShownScope, "begunIds" | "personId">): Where {
+function toTrainings({ begunIds, personId }: Pick<ShownScope, "begunIds" | "personId">) {
   return {
-    OR: [
-      { isOpen: true, state: "ready" },
-      { works: { some: { personId } } },
-      { id: { in: [...begunIds] } },
-    ],
-  };
+    OR: [IS_OPEN, { works: { personId } }, { id: { in: [...begunIds] } }],
+  } satisfies Filter<"teamsTrainings">;
 }
 
 /**
  * Each row comes from something of theirs or open to everybody. Whoever writes the company's situations finds
  * every one, to practice it too.
  */
-function shownTo({ begunIds, personId, role }: ShownScope): Record<ShownModel, Where> {
-  const isTheirs = { works: { some: { personId } } };
-  const isOpen = { isOpen: true, state: "ready" };
+function shownTo({ begunIds, personId, role }: ShownScope): {
+  [Name in ShownTable]: Filter<Name>;
+} {
+  const isTheirs = { works: { personId } };
   const training = toTrainings({ begunIds, personId });
 
   return {
-    TeamsAssignment: isTheirs,
-    TeamsCompany: {},
-    TeamsEdition: { training },
-    TeamsMessage: { personId },
-    TeamsNote: { fromId: personId },
-    TeamsPerson: { id: personId },
-    TeamsPoint: { state: { in: ["practiced", "taught"] }, training },
-    TeamsProof: { personId },
-    TeamsShownPractice: { personId },
-    TeamsSituation:
-      role === "learns" ? { OR: [isOpen, isTheirs, { trainings: { some: training } }] } : {},
-    TeamsText: { OR: [{ kind: "notice" }, { trainings: { some: training } }] },
-    TeamsTraining: training,
-    TeamsWork: { personId },
+    teamsAssignments: isTheirs,
+    teamsCompanies: {},
+    teamsEditions: { training },
+    teamsMessages: { personId },
+    teamsNotes: { fromId: personId },
+    teamsPeople: { id: personId },
+    teamsPoints: { state: { in: ["practiced", "taught"] }, training },
+    teamsProofs: { personId },
+    teamsShownPractices: { personId },
+    teamsSituations: role === "learns" ? { OR: [IS_OPEN, isTheirs, { trainings: training }] } : {},
+    teamsTexts: { OR: [{ kind: "notice" }, { trainings: training }] },
+    teamsTrainings: training,
+    teamsWorks: { personId },
   };
 }
 
-function namesFor({ begunIds, personId }: ShownScope): Where {
+function namesFor({ begunIds, personId }: ShownScope) {
   const training = toTrainings({ begunIds, personId });
-  const given = { works: { some: { personId } } };
+  const given = { works: { personId } };
 
   return {
     OR: [
       { id: personId },
-      { gave: { some: given } },
-      { checks: { some: given } },
-      { keeps: { some: training } },
-      { answersFor: { some: training } },
-      { alsoAnswersFor: { some: training } },
-      { buddyOf: { some: { id: personId } } },
-      { groups: { some: { group: { people: { some: { personId } } }, leads: true } } },
+      { gave: given },
+      { checks: given },
+      { keeps: training },
+      { answersFor: training },
+      { alsoAnswersFor: training },
+      { buddyOf: { id: personId } },
+      { groups: { group: { people: { personId } }, leads: true } },
     ],
-  };
+  } satisfies Filter<"teamsPeople">;
 }
 
-function columnsOf(model: TeamsOwnModel): string[] {
-  const fields = databaseSchema.models.find(({ name }) => name === model)?.fields ?? [];
-  return fields.filter(({ kind }) => kind !== "object").map(({ name }) => name);
+const OWN: ReadonlySet<string> = new Set(TEAMS_OWN_TABLES);
+
+function isOwn(table: AnyTable): boolean {
+  return OWN.has(findName(table));
 }
 
-function openOwn<Model extends TeamsOwnModel>(
-  tx: TransactionClient,
-  { model, organizationId, userId }: { model: Model; organizationId: string; userId: string },
-): object {
-  const filter = { organizationId, userId };
-
-  return {
-    ...openTable({ filled: filter, filter, model, tx }),
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The model's own columns, from its schema.
-    ...openScalarReads({ columns: columnsOf(model) as TeamsColumn<Model>[], filter, model, tx }),
-  };
+function listShown(name: string): readonly string[] {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- One of the two lists has every name in `rules`.
+  return OWN.has(name) ? listColumns(name as TeamsOwnTable) : SHOWN[name as ShownTable];
 }
 
-function openShown(
-  tx: TransactionClient,
-  { model, scope }: { model: ShownModel; scope: ShownScope },
-): object {
-  const { organizationId } = scope;
-  const columns: readonly string[] = SHOWN[model];
+function refuse(name: string): never {
+  throw new TypeError(`Somebody can't change ${name} from their own door.`);
+}
 
-  return openScalarReads({
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `SHOWN` lists this model's own columns.
-    columns: columns as TeamsColumn<ShownModel>[],
-    filter: { organizationId, ...shownTo(scope)[model] },
-    model,
-    tx,
+/** The condition comes as a filter, and a filter on a column that isn't shown is refused. */
+function findBy<Change extends OwnChange>(name: TeamsTable, change: Change): Change {
+  const put = change.where.bind(change);
+  const shown = new Set(listShown(name));
+
+  return Object.assign(change, {
+    where: (filter: unknown) => put(toCondition(name, keepToColumns(filter, shown))),
   });
 }
 
-/** From the list itself, so a table added there is never missing here. */
-function openEveryShown(tx: TransactionClient, scope: ShownScope): Record<string, object> {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Its own keys.
-  const models = Object.keys(SHOWN) as ShownModel[];
+type OwnChange = ReturnType<OpenDoor["delete"]>;
 
-  return Object.fromEntries(
-    models.map((model) => [toDelegateName(model), openShown(tx, { model, scope })]),
-  );
+function openNames(tx: TransactionClient, filter: Filter<"teamsPeople">): OwnDb["names"] {
+  const { query } = openDoor(tx, { teamsPeople: { filled: {}, filter } });
+
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `NAMES` are the columns its type names.
+  return openColumns(query.teamsPeople, { by: NAMES, shows: NAMES }) as OwnDb["names"];
 }
 
-function openChanges(
-  tx: TransactionClient,
-  { filter, model }: { filter: Where; model: ChangedModel },
-): object {
-  const allowed: ReadonlySet<string> = new Set(CHANGED[model]);
-  const table = openTable({ filled: {}, filter, model, tx });
-  const isAllowed = ([column]: [string, unknown]) => allowed.has(column);
+function openRules(scope: ShownScope): Rules {
+  const { organizationId, personId, userId } = scope;
+  const whose = { organizationId };
+  const own = { filled: { organizationId, userId }, filter: { organizationId, userId } };
 
-  return {
-    updateMany: ({ data, where }: { data: object; where?: Where }) =>
-      table.updateMany({
-        data: Object.fromEntries(Object.entries(data).filter((entry) => isAllowed(entry))),
-        where,
-      }),
+  const sent: Partial<Record<string, object>> = {
+    teamsNotes: { fromId: personId },
+    teamsShownPractices: { personId },
   };
+
+  const shown = Object.entries(shownTo(scope)).map(
+    ([name, filter]) =>
+      [name, { filled: { ...whose, ...sent[name] }, filter: { ...whose, ...filter } }] as const,
+  );
+
+  return Object.fromEntries<Rules[TeamsTable]>([
+    ...shown,
+    ...TEAMS_OWN_TABLES.map((name) => [name, own] as const),
+  ]);
 }
 
 /**
@@ -199,50 +220,52 @@ export function ownDb(
   { begunIds = [], ...person }: OwnScope & Partial<ShownScope>,
 ): OwnDb {
   const scope = { ...person, begunIds };
-  const { organizationId, personId, userId } = scope;
-  const own = { organizationId, userId };
+  const { organizationId } = scope;
+  const door = openDoor(tx, openRules(scope));
 
-  const theirs = { organizationId, personId };
-  const wrote = { fromId: personId, organizationId };
+  const own = {
+    $count: (table: AnyTable, condition?: SQL) =>
+      isOwn(table) ? door.$count(table, condition) : refuse(findName(table)),
+    colleagues: openNames(tx, { leftOn: { isNull: true }, organizationId, ...namesFor(scope) }),
+    delete: (table: AnyTable) => {
+      if (isOwn(table)) {
+        return door.delete(table);
+      }
 
-  const notes = openTable({ filled: wrote, filter: wrote, model: "TeamsNote", tx });
-  const practices = openTable({ filled: theirs, filter: theirs, model: "TeamsShownPractice", tx });
-  const shown = openEveryShown(tx, scope);
-
-  const tables: Record<string, object> = {
-    ...shown,
-    colleagues: openScalarReads({
-      columns: NAMES,
-      filter: { leftOn: null, organizationId, ...namesFor(scope) },
-      model: "TeamsPerson",
-      tx,
-    }),
-    names: openScalarReads({
-      columns: NAMES,
-      filter: { organizationId, ...namesFor(scope) },
-      model: "TeamsPerson",
-      tx,
-    }),
-    practiceLine: openOwn(tx, { ...own, model: "PracticeLine" }),
-    practiceRun: openOwn(tx, { ...own, model: "PracticeRun" }),
-    teamsNote: {
-      ...notes,
-      ...shown.teamsNote,
-      ...openChanges(tx, { filter: wrote, model: "TeamsNote" }),
+      const name = findName(table);
+      return name === "teamsShownPractices" ? findBy(name, door.delete(table)) : refuse(name);
     },
-    teamsOwnAnswer: openOwn(tx, { ...own, model: "TeamsOwnAnswer" }),
-    teamsOwnPart: openOwn(tx, { ...own, model: "TeamsOwnPart" }),
-    teamsPerson: {
-      ...shown.teamsPerson,
-      ...openChanges(tx, { filter: { id: personId, organizationId }, model: "TeamsPerson" }),
+    insert: (table: AnyTable) => {
+      const name = findName(table);
+      const isSent = name === "teamsNotes" || name === "teamsShownPractices";
+      return isOwn(table) || isSent ? door.insert(table) : refuse(name);
     },
-    teamsShownPractice: {
-      ...practices,
-      ...shown.teamsShownPractice,
-      ...openChanges(tx, { filter: theirs, model: "TeamsShownPractice" }),
+    names: openNames(tx, { organizationId, ...namesFor(scope) }),
+    query: Object.fromEntries(
+      Object.entries(door.query).map(([name, reads]) => {
+        const columns = listShown(name);
+        return [name, openColumns(reads, { by: columns, shows: columns })];
+      }),
+    ),
+    update: (table: AnyTable) => {
+      const name = findName(table);
+
+      if (isOwn(table)) {
+        return door.update(table);
+      }
+
+      const allowed: readonly string[] =
+        Object.entries(CHANGED).find(([one]) => one === name)?.[1] ?? refuse(name);
+
+      return {
+        set: (values: object) => {
+          const theirs = Object.entries(values).filter(([column]) => allowed.includes(column));
+          return findBy(name, door.update(table).set(Object.fromEntries(theirs)));
+        },
+      };
     },
   };
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- One table for each model, with what its type names.
-  return tables as OwnDb;
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Each table opens as its type says, and no more.
+  return own as unknown as OwnDb;
 }

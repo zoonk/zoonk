@@ -1,15 +1,67 @@
 import { defineRule } from "@oxlint/plugins";
 
-const TEAMS_TABLE = /^(?:teams[A-Z]\w*|practice(?:Line|Run))$/u;
+const TEAMS_TABLE = /^(?:teams[A-Z]\w*|practice(?:Lines|Runs))$/u;
 const TEAMS_SQL = /\b(?:teams_\w+|practice_(?:lines|runs))\b/u;
-const PLAIN_CLIENTS = new Set(["prisma", "transaction", "tx"]);
-const RAW_METHODS = new Set(["$executeRaw", "$queryRaw", "sql"]);
-const RAW_CALLS = new Set(["$executeRawUnsafe", "$queryRawUnsafe", "raw"]);
+const DATABASE = "@zoonk/db";
+const TRANSACTIONS = new Set(["transaction", "tx"]);
 const SYSTEM_DOORS = new Set(["everyCompanyDb", "systemDb"]);
 const SYSTEM_DOOR_FILE = /(?:^|\/)system-db$/u;
 
-function nameOf(node) {
-  return node.type === "MemberExpression" ? nameOf(node.property) : node.name;
+function findVariable(sourceCode, node) {
+  for (let scope = sourceCode.getScope(node); scope; scope = scope.upper) {
+    const variable = scope.set.get(node.name);
+
+    if (variable) {
+      return variable;
+    }
+  }
+
+  return null;
+}
+
+/** A capability's door is called `db` too, so only the one a file imports is the plain client. */
+function isPlainClient(sourceCode, node) {
+  if (node.type !== "Identifier") {
+    return false;
+  }
+
+  return (
+    TRANSACTIONS.has(node.name) ||
+    findVariable(sourceCode, node)?.defs.some(
+      ({ node: imported, parent, type }) =>
+        type === "ImportBinding" &&
+        parent.source.value === DATABASE &&
+        imported.imported?.name === "db",
+    ) === true
+  );
+}
+
+/** What a chain such as `tx.select().from()` starts from. */
+function startOf(node) {
+  if (node.type === "CallExpression") {
+    return startOf(node.callee);
+  }
+
+  return node.type === "MemberExpression" ? startOf(node.object) : node;
+}
+
+function isTeamsTable(node) {
+  return (
+    node.type === "MemberExpression" &&
+    !node.computed &&
+    node.object.type === "Identifier" &&
+    node.object.name === "tables" &&
+    TEAMS_TABLE.test(node.property.name)
+  );
+}
+
+function isRaw(node) {
+  return (
+    node.type === "MemberExpression" &&
+    node.object.type === "Identifier" &&
+    node.object.name === "sql" &&
+    node.property.name === "raw"
+  );
 }
 
 function textsOf(node) {
@@ -24,11 +76,16 @@ export default defineRule({
   createOnce(context) {
     return {
       CallExpression(node) {
-        if (
-          RAW_CALLS.has(nameOf(node.callee)) &&
-          textsOf(node.arguments[0]).some((text) => TEAMS_SQL.test(text))
-        ) {
+        if (isRaw(node.callee) && textsOf(node.arguments[0]).some((text) => TEAMS_SQL.test(text))) {
           context.report({ messageId: "raw", node });
+        }
+
+        if (
+          node.callee.type === "MemberExpression" &&
+          node.arguments.some(isTeamsTable) &&
+          isPlainClient(context.sourceCode, startOf(node.callee))
+        ) {
+          context.report({ messageId: "door", node });
         }
       },
 
@@ -49,10 +106,11 @@ export default defineRule({
 
       MemberExpression(node) {
         if (
-          node.object.type === "Identifier" &&
-          PLAIN_CLIENTS.has(node.object.name) &&
+          node.object.type === "MemberExpression" &&
+          node.object.property.name === "query" &&
           !node.computed &&
-          TEAMS_TABLE.test(node.property.name)
+          TEAMS_TABLE.test(node.property.name) &&
+          isPlainClient(context.sourceCode, node.object.object)
         ) {
           context.report({ messageId: "door", node });
         }
@@ -60,8 +118,10 @@ export default defineRule({
 
       TaggedTemplateExpression(node) {
         if (
-          RAW_METHODS.has(nameOf(node.tag)) &&
-          textsOf(node.quasi).some((text) => TEAMS_SQL.test(text))
+          node.tag.type === "Identifier" &&
+          node.tag.name === "sql" &&
+          (node.quasi.expressions.some(isTeamsTable) ||
+            textsOf(node.quasi).some((text) => TEAMS_SQL.test(text)))
         ) {
           context.report({ messageId: "raw", node });
         }

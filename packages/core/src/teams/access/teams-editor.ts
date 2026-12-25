@@ -1,5 +1,5 @@
-import "server-only";
 import { db } from "@zoonk/db";
+import "server-only";
 import { type BrandRole } from "../../brands/team/roles";
 import { type CompanyCaller, type CompanyRefusal } from "../../companies/company-caller";
 import { type CompanyEditor } from "../../companies/get-company-editor";

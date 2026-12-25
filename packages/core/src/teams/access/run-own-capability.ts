@@ -1,5 +1,5 @@
 import "server-only";
-import { db, matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { type z } from "zod";
 import { type CompanyCaller, getCompanyCaller } from "../../companies/company-caller";
 import { getRequestInstant } from "../../learner/facts/request-instant";
@@ -66,7 +66,7 @@ async function runRead(
 
   return prepared.status === "invalid"
     ? prepared
-    : runWith({ caller, capability, db: db, now: await getRequestInstant(), run: prepared.run });
+    : runWith({ caller, capability, db, now: await getRequestInstant(), run: prepared.run });
 }
 
 async function runChange(

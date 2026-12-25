@@ -1,6 +1,6 @@
 import "server-only";
 import { type BrandScope } from "@zoonk/auth/brand-access-contract";
-import { db, matching, tables, type TeamsPerson, type TransactionClient } from "@zoonk/db";
+import { type TeamsPerson, type TransactionClient, db, matching, tables } from "@zoonk/db";
 import {
   type CompanyCaller,
   type CompanyRefusal,
@@ -61,10 +61,6 @@ export async function findTeamsActor(
   { clientId, organizationId, userId }: CompanyCaller,
 ): Promise<FoundActor | null> {
   const person = await client.query.teamsPeople.findFirst({
-    with: {
-      company: { columns: { address: true, aiSeesNames: true, timeZone: true } },
-      groups: { columns: { groupId: true }, where: { leads: true } },
-    },
     where: {
       approvedAt: { isNotNull: true },
       leftOn: { isNull: true },
@@ -72,23 +68,27 @@ export async function findTeamsActor(
       stays: { toDay: { isNull: true } },
       userId,
     },
+    with: {
+      company: { columns: { address: true, aiSeesNames: true, timeZone: true } },
+      groups: { columns: { groupId: true }, where: { leads: true } },
+    },
   });
 
-  return (
-    person && {
-      address: person.company.address,
-      clientId,
-      leads: person.groups.map(({ groupId }) => groupId),
-      name: person.name,
-      // The company that matched, never what was sent: an untyped caller could send a filter instead of an id.
-      organizationId: person.organizationId,
-      personId: person.id,
-      role: person.role,
-      seesNames: clientId === DASHBOARD_CLIENT || person.company.aiSeesNames,
-      timeZones: { company: person.company.timeZone, theirs: person.timeZone },
-      userId,
-    }
-  );
+  return person
+    ? {
+        address: person.company.address,
+        clientId,
+        leads: person.groups.map(({ groupId }) => groupId),
+        name: person.name,
+        // The company that matched, never what was sent: an untyped caller could send a filter instead of an id.
+        organizationId: person.organizationId,
+        personId: person.id,
+        role: person.role,
+        seesNames: clientId === DASHBOARD_CLIENT || person.company.aiSeesNames,
+        timeZones: { company: person.company.timeZone, theirs: person.timeZone },
+        userId,
+      }
+    : null;
 }
 
 export async function getTeamsActor({

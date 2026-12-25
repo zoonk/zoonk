@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
 import { type HistoryFields } from "./define-teams-capability";
 import { systemDb } from "./system-db";
@@ -17,6 +17,7 @@ async function readToolName(tx: TransactionClient, clientId: string): Promise<st
     columns: { name: true },
     where: { clientId },
   });
+
   return client?.name ?? null;
 }
 
@@ -27,8 +28,9 @@ export async function writeTeamsHistory(
 ): Promise<void> {
   const isTool = actor.clientId !== DASHBOARD_CLIENT;
 
-  await systemDb(tx, actor.organizationId).teamsHistory.create({
-    data: {
+  await systemDb(tx, actor.organizationId)
+    .insert(tables.teamsHistories)
+    .values({
       aboutId,
       after: after ?? undefined,
       before: before ?? undefined,
@@ -37,21 +39,20 @@ export async function writeTeamsHistory(
       personName: actor.name,
       toolName: isTool ? await readToolName(tx, actor.clientId) : null,
       what,
-    },
-  });
+    });
 }
 
 export async function writeZoonkHistory(
   tx: TransactionClient,
   { entry, organizationId }: { entry: Entry; organizationId: string },
 ): Promise<void> {
-  await systemDb(tx, organizationId).teamsHistory.create({
-    data: {
+  await systemDb(tx, organizationId)
+    .insert(tables.teamsHistories)
+    .values({
       aboutId: entry.aboutId,
       after: entry.after ?? undefined,
       before: entry.before ?? undefined,
       by: "zoonk",
       what: entry.what,
-    },
-  });
+    });
 }

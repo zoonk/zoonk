@@ -1,8 +1,8 @@
-import { type TeamsColumn, type TeamsCompanyModel } from "@zoonk/db/teams-models";
+import { type TeamsColumn, type TeamsCompanyTable } from "@zoonk/db/teams-tables";
 
 /** Never what only the company or our server needs, such as an invitation's digest. */
 export const SHOWN = {
-  TeamsAssignment: [
+  teamsAssignments: [
     "atTime",
     "checkerId",
     "createdAt",
@@ -19,7 +19,7 @@ export const SHOWN = {
     "trainingId",
     "words",
   ],
-  TeamsCompany: [
+  teamsCompanies: [
     "address",
     "callsOn",
     "chatsOn",
@@ -32,9 +32,9 @@ export const SHOWN = {
     "timeZone",
     "workingHours",
   ],
-  TeamsEdition: ["chapterIds", "courseId", "id", "language", "readyAt", "trainingId"],
-  TeamsMessage: ["about", "day", "id", "kind", "notBefore", "sentAt", "words"],
-  TeamsNote: [
+  teamsEditions: ["chapterIds", "courseId", "id", "language", "readyAt", "trainingId"],
+  teamsMessages: ["about", "day", "id", "kind", "notBefore", "sentAt", "words"],
+  teamsNotes: [
     "answer",
     "answerBy",
     "answerSeenAt",
@@ -50,7 +50,7 @@ export const SHOWN = {
     "trainingId",
     "words",
   ],
-  TeamsPerson: [
+  teamsPeople: [
     "awayFrom",
     "awayUntil",
     "buddyId",
@@ -68,8 +68,8 @@ export const SHOWN = {
     "role",
     "timeZone",
   ],
-  TeamsPoint: ["createdAt", "id", "page", "sourceId", "state", "trainingId", "words"],
-  TeamsProof: [
+  teamsPoints: ["createdAt", "id", "page", "sourceId", "state", "trainingId", "words"],
+  teamsProofs: [
     "cardId",
     "code",
     "correctsId",
@@ -87,7 +87,7 @@ export const SHOWN = {
     "validUntil",
     "workId",
   ],
-  TeamsShownPractice: [
+  teamsShownPractices: [
     "answer",
     "answerLine",
     "answerSeenAt",
@@ -100,9 +100,9 @@ export const SHOWN = {
     "until",
     "words",
   ],
-  TeamsSituation: ["channels", "id", "isOpen", "language", "page", "state", "title"],
-  TeamsText: ["hash", "kind", "language", "title", "words"],
-  TeamsTraining: [
+  teamsSituations: ["channels", "id", "isOpen", "language", "page", "state", "title"],
+  teamsTexts: ["hash", "kind", "language", "title", "words"],
+  teamsTrainings: [
     "answererId",
     "cardId",
     "companyFacts",
@@ -118,7 +118,7 @@ export const SHOWN = {
     "title",
     "version",
   ],
-  TeamsWork: [
+  teamsWorks: [
     "assignmentId",
     "doneOn",
     "dueOn",
@@ -139,6 +139,6 @@ export const SHOWN = {
     "trainingId",
     "trainingVersion",
   ],
-} as const satisfies { [Model in TeamsCompanyModel]?: readonly TeamsColumn<Model>[] };
+} as const satisfies { [Name in TeamsCompanyTable]?: readonly TeamsColumn<Name>[] };
 
-export type ShownModel = keyof typeof SHOWN;
+export type ShownTable = keyof typeof SHOWN;

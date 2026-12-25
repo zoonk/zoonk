@@ -1,14 +1,19 @@
-import { type TransactionClient } from "@zoonk/db";
-import { openTable } from "./door-table";
+import { type Filter, type TransactionClient, tables } from "@zoonk/db";
+import { openDoor, toCondition } from "./open-door";
 
 /** A number alone, so every door has it, whoever its records are cut to. */
 export type CountsTeam = { countTeam: () => Promise<number> };
 
-const WORKS_THERE = { approvedAt: { not: null }, leftOn: null };
+const WORKS_THERE = {
+  approvedAt: { isNotNull: true },
+  leftOn: { isNull: true },
+} satisfies Filter<"teamsPeople">;
 
 export function openTeamCount(tx: TransactionClient, organizationId: string): CountsTeam {
   const whose = { organizationId };
-  const people = openTable({ filled: whose, filter: whose, model: "TeamsPerson", tx });
+  const people = openDoor(tx, { teamsPeople: { filled: whose, filter: whose } });
 
-  return { countTeam: async () => Number(await people.count({ where: WORKS_THERE })) };
+  return {
+    countTeam: () => people.$count(tables.teamsPeople, toCondition("teamsPeople", WORKS_THERE)),
+  };
 }

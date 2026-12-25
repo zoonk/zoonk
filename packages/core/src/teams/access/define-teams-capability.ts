@@ -1,11 +1,10 @@
-import { type JsonValue, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
+import { type JsonValue } from "@zoonk/utils/json";
 import { z } from "zod";
 import { type CompanyDb, type PeopleDb } from "./company-db";
 import { type OwnDb } from "./own-db";
 import { type TeamsActor, type TeamsNeed } from "./teams-actor";
 import { type Outcome } from "./teams-answer";
-
-type JsonValue = boolean | number | string | JsonValue[] | { [key: string]: JsonValue } | null;
 
 /** Never what somebody answered or practiced: the company reads it. */
 export type HistoryFields = Record<string, JsonValue>;

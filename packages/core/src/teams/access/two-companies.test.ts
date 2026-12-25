@@ -36,10 +36,10 @@ describe("somebody at two companies", () => {
       makeTeamsWorld({ hasOwnThings: true }),
     ]);
 
-    await learns.db.teamsPerson.updateMany({ data: { place: MARK }, where: {} });
-    await learns.db.teamsTraining.updateMany({ data: { title: MARK }, where: {} });
-    await learns.db.teamsSituation.updateMany({ data: { title: MARK }, where: {} });
-    await learns.db.teamsNote.updateMany({ data: { words: MARK }, where: {} });
+    await learns.db.update(tables.teamsPeople).set({ place: MARK });
+    await learns.db.update(tables.teamsTrainings).set({ title: MARK });
+    await learns.db.update(tables.teamsSituations).set({ title: MARK });
+    await learns.db.update(tables.teamsNotes).set({ words: MARK });
 
     await db
       .update(tables.organizations)
@@ -47,6 +47,7 @@ describe("somebody at two companies", () => {
       .where(eq(tables.organizations.id, learns.organizationId));
 
     const { db: client, people } = owns;
+
     await client
       .update(tables.teamsPeople)
       .set({ userId: null })

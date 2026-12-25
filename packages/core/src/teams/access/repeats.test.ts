@@ -47,12 +47,12 @@ function listPresses(world: TeamsWorld): Press[] {
 }
 
 async function countRows(world: TeamsWorld): Promise<string> {
-  const { TeamsHistory: _told, ...tables } = await readCompany(world);
-  const practices = await world.db.practiceRun.count();
+  const { teamsHistories: _told, ...others } = await readCompany(world);
+  const practices = await world.db.$count(tables.practiceRuns);
 
   return JSON.stringify([
     practices,
-    ...Object.entries(tables).map(([model, rows]) => [model, rows.length]),
+    ...Object.entries(others).map(([name, rows]) => [name, rows.length]),
   ]);
 }
 
