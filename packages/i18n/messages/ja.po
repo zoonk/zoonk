@@ -119,11 +119,6 @@ msgctxt "0hVy1i"
 msgid "Loading more courses"
 msgstr "さらにコースを読み込んでいます"
 
-#. A rhythm's tempo in beats per minute
-msgctxt "0lDYRB"
-msgid "{arg1} bpm"
-msgstr "{arg1}拍/分"
-
 msgctxt "0m9ObL"
 msgid "Stated: {arg1}"
 msgstr "含まれている点：{arg1}"
@@ -364,10 +359,6 @@ msgstr "{arg1}番：{arg2}"
 msgctxt "4zdIq7"
 msgid "Step {arg1}, where you had it: {arg2}"
 msgstr "ステップ{arg1}（配置どおり）：{arg2}"
-
-msgctxt "55T1tE"
-msgid "Speakers and headphones can play a little late. Tap along with {arg1} clicks so your taps are timed right."
-msgstr "スピーカーやヘッドホンでは、音が少し遅れて聞こえることがあります。タップのタイミングを調整するため、{arg1}回のクリック音に合わせてタップしてください。"
 
 #. VoiceOver after the check: a spot the learner named right
 msgctxt "5BIGjW"

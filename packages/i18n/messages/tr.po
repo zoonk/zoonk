@@ -119,11 +119,6 @@ msgctxt "0hVy1i"
 msgid "Loading more courses"
 msgstr "Daha fazla kurs yüklüyoruz"
 
-#. A rhythm's tempo in beats per minute
-msgctxt "0lDYRB"
-msgid "{arg1} bpm"
-msgstr "Dakikada {arg1} vuruş"
-
 msgctxt "0m9ObL"
 msgid "Stated: {arg1}"
 msgstr "Belirtildi: {arg1}"
@@ -364,10 +359,6 @@ msgstr "{arg1} numaralı nokta: {arg2}"
 msgctxt "4zdIq7"
 msgid "Step {arg1}, where you had it: {arg2}"
 msgstr "{arg1}. adım, koyduğun yerde: {arg2}"
-
-msgctxt "55T1tE"
-msgid "Speakers and headphones can play a little late. Tap along with {arg1} clicks so your taps are timed right."
-msgstr "Hoparlör ve kulaklıklardan ses biraz gecikmeli gelebilir. Vuruşlarının zamanlamasını ayarlamak için {arg1} tık sesinin her birinde dokun."
 
 #. VoiceOver after the check: a spot the learner named right
 msgctxt "5BIGjW"

@@ -32,6 +32,7 @@ struct MistakeLessonQuestionView: View {
   @State private var speechChecking = false
   /// A spoken question's Record takes Check's place in the bar, as in the lesson.
   @State private var recordInBar = RecordInBar()
+  @State private var canvasAction = CanvasAction()
   @State private var showsSaveReport = false
   @State private var grade: MistakePracticeGrade?
   @State private var failures = 0
@@ -271,6 +272,7 @@ struct MistakeLessonQuestionView: View {
     }
     .environment(\.replyLine, ReplyLine(step: replay.step, language: replay.targetLanguage))
     .environment(recordInBar)
+    .environment(canvasAction)
     .trackQuestionTime($shownAt)
     .environment(prompt)
     .environment(\.lessonAudio, sounds)
@@ -347,6 +349,11 @@ struct MistakeLessonQuestionView: View {
           action: goOn
         )
         .practiceFocus(.next)
+      } else if state.phase == .playing, let press = canvasAction.press {
+        PracticeMainButton(
+          title: press.title, isDisabled: press.isDisabled, action: press.run
+        )
+        .practiceFocus(.check)
       } else if let next = state.practiceAdvance {
         PracticeMainButton(title: next.title) {
           state.select(.activity(next.answer), for: replay.step.id)

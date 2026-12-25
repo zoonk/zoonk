@@ -35,6 +35,7 @@ struct LessonStageView: View {
   /// A spoken answer's Record button is the bar's main action, where Check is on other steps, with
   /// what to do with it right over the bar.
   @State private var recordInBar = RecordInBar()
+  @State private var canvasAction = CanvasAction()
 
   let store: LessonPlayerStore
   let state: LessonPlayerState
@@ -342,6 +343,7 @@ struct LessonStageView: View {
         .environment(\.replyLine, reply)
         .environment(\.sentReplies, state.sentReplies(in: step))
         .environment(recordInBar)
+        .environment(canvasAction)
         .environment(store.promptAudio)
         .environment(work)
         .onChange(of: pages != nil, initial: true) { _, isSpread in
@@ -527,6 +529,7 @@ struct LessonActionBar: View {
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(\.stacksContent) private var isStacked
   @Environment(RecordInBar.self) private var recordInBar: RecordInBar?
+  @Environment(CanvasAction.self) private var canvasAction: CanvasAction?
 
   var body: some View {
     Group {
@@ -604,6 +607,11 @@ struct LessonActionBar: View {
           recordInBar?.isChecking == false
         {
           record
+        } else if state.phase == .playing, let press = canvasAction?.press {
+          Button(action: press.run) { TaskActionLabel(title: press.title) }
+            .disabled(press.isDisabled)
+            .keyboardShortcut(.defaultAction)
+            .buttonStyle(.mainAction)
         } else {
           primaryButton.disabled(deferring)
         }

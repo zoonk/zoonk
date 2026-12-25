@@ -119,11 +119,6 @@ msgctxt "0hVy1i"
 msgid "Loading more courses"
 msgstr "Wczytujemy kolejne kursy"
 
-#. A rhythm's tempo in beats per minute
-msgctxt "0lDYRB"
-msgid "{arg1} bpm"
-msgstr "{arg1} BPM"
-
 msgctxt "0m9ObL"
 msgid "Stated: {arg1}"
 msgstr "Uwzględniono: {arg1}"
@@ -364,10 +359,6 @@ msgstr "Miejsce {arg1}: {arg2}"
 msgctxt "4zdIq7"
 msgid "Step {arg1}, where you had it: {arg2}"
 msgstr "Krok {arg1}, na tym samym miejscu: {arg2}"
-
-msgctxt "55T1tE"
-msgid "Speakers and headphones can play a little late. Tap along with {arg1} clicks so your taps are timed right."
-msgstr "Głośniki i słuchawki mogą odtwarzać dźwięk z lekkim opóźnieniem. Stukaj w rytm {arg1} kliknięć, byśmy mogli uwzględnić to opóźnienie."
 
 #. VoiceOver after the check: a spot the learner named right
 msgctxt "5BIGjW"

@@ -119,11 +119,6 @@ msgctxt "0hVy1i"
 msgid "Loading more courses"
 msgstr "코스를 더 불러오고 있어요"
 
-#. A rhythm's tempo in beats per minute
-msgctxt "0lDYRB"
-msgid "{arg1} bpm"
-msgstr "분당 {arg1}박"
-
 msgctxt "0m9ObL"
 msgid "Stated: {arg1}"
 msgstr "포함한 내용: {arg1}"
@@ -364,10 +359,6 @@ msgstr "{arg1}번 자리: {arg2}"
 msgctxt "4zdIq7"
 msgid "Step {arg1}, where you had it: {arg2}"
 msgstr "{arg1}단계, 놓은 자리 그대로: {arg2}"
-
-msgctxt "55T1tE"
-msgid "Speakers and headphones can play a little late. Tap along with {arg1} clicks so your taps are timed right."
-msgstr "스피커나 헤드폰에서 소리가 조금 늦게 나올 수 있어요. 타이밍을 정확히 맞출 수 있도록 클릭 소리에 맞춰 {arg1}번 두드려 보세요."
 
 #. VoiceOver after the check: a spot the learner named right
 msgctxt "5BIGjW"
