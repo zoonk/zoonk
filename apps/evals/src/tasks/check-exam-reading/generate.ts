@@ -8,6 +8,7 @@ import {
   type BlueprintContent,
   type ReadingProblem,
 } from "@zoonk/core/library/exams/blueprint-contract";
+import { EMPTY_BLUEPRINT_CONTENT } from "@zoonk/core/library/exams/empty-blueprint-content";
 import { findReadingProblems } from "@zoonk/core/library/exams/reading-check";
 import { type EvalDocument, loadDocument } from "../extract-exam-blueprint/generate";
 
@@ -22,16 +23,8 @@ export type CheckReadingEvalOutput = ExamReadingFindings & { problems: ReadingPr
 
 function toContent({ subjects, total }: CheckReadingEvalInput): BlueprintContent {
   return {
-    edition: {
-      check: null,
-      citations: [],
-      dates: [],
-      noticeUrl: null,
-      questionCount: total,
-      sourceHash: null,
-      timeZone: null,
-      year: null,
-    },
+    ...EMPTY_BLUEPRINT_CONTENT,
+    edition: { ...EMPTY_BLUEPRINT_CONTENT.edition, questionCount: total },
     structure: {
       formats: [],
       mock: null,
@@ -49,7 +42,6 @@ function toContent({ subjects, total }: CheckReadingEvalInput): BlueprintContent
         weight: null,
       })),
     },
-    topicFrequency: [],
   };
 }
 
