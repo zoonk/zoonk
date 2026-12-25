@@ -28,6 +28,7 @@ import {
   takeCourseFromGrade,
 } from "./courses/give-course";
 import { DATA_CAPABILITIES } from "./data/data-capabilities";
+import { addBoardPhoto, removeBoardPhoto, seeBoardPhoto, seeBoardPhotos } from "./day/board-photos";
 import { listToday } from "./day/list-today";
 import { seatNewcomer, seeNewcomer } from "./day/newcomer";
 import { sayHowItWent } from "./day/say-how-it-went";
@@ -211,14 +212,18 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   undoEnrollmentChange,
   undoImport,
   // The teacher's day.
+  addBoardPhoto,
   dropLateChange,
   keepLateChange,
   seeLateChanges,
   listToday,
+  removeBoardPhoto,
   removeNote,
   saveNote,
   sayHowItWent,
   seatNewcomer,
+  seeBoardPhoto,
+  seeBoardPhotos,
   seeClass,
   seeClassLearning,
   seeNewcomer,

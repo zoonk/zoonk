@@ -5,6 +5,8 @@ import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, openOn } from "../access/school-day";
 import { AWAY_MEANINGS } from "../attendance/away";
 import { nameCourses } from "../classes/name-courses";
+import { type CalendarDay, buildCalendar } from "../places/calendar";
+import { hasClasses } from "../places/cycle";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
@@ -14,12 +16,25 @@ import { readTestRules } from "../tests/test-rules";
 import { assignmentKindSchema } from "../work/assignment-kind";
 import { readSubjectGrades } from "../work/class-course";
 import { toSchoolDay } from "../work/given-rows";
+import { getWorkFileName } from "../work/hand-in-task";
 import { isForWholeClass } from "../work/whole-class";
 import { findLatestTry, hasReply, isWorkDone } from "../work/work-decision";
 
 /** After this, a day away is a while ago and what's left of it is ordinary work. */
 const CATCH_UP_DAYS = 14;
-const taughtSchema = z.object({ day: z.iso.date(), itemIds: z.array(z.string()) });
+/** An event after a long holiday waits until it is near. */
+const EVENT_DAYS = 7;
+
+const taughtSchema = z.object({
+  day: z.iso.date(),
+  /** What was taught to the end. */
+  itemIds: z.array(z.string()),
+  /** What was on the board, by name. */
+  photos: z.array(z.string()),
+  sessionId: z.string(),
+  /** What the class was about, finished or not. */
+  topicIds: z.array(z.string()),
+});
 
 export const mySubjectSchema = z.object({
   age: z.int().nullable(),
@@ -39,6 +54,8 @@ export const myWorkSchema = z.object({
   awayOn: z.array(z.iso.date()),
   /** Their main class. Null for one who's in no class yet. */
   classId: z.string().nullable(),
+  /** What their school does today and until the next day with classes. */
+  events: z.array(z.object({ day: z.iso.date(), title: z.string() })),
   /** Nothing new is opened once it's over. */
   isYearOpen: z.boolean(),
   languages: z.array(z.string()),
@@ -75,6 +92,23 @@ export const myWorkSchema = z.object({
 
 export type MyWork = z.output<typeof myWorkSchema>;
 
+/** Friday's page has Monday's fair, and one on the Saturday between them. */
+function listEvents({
+  calendar,
+  today,
+}: {
+  calendar: readonly CalendarDay[];
+  today: Date;
+}): MyWork["events"] {
+  const from = toIsoDay(today);
+  const next = calendar.find((one) => one.date > from && hasClasses(one))?.date ?? from;
+  const last = toIsoDay(new Date(today.getTime() + EVENT_DAYS * MS_PER_DAY));
+
+  return calendar
+    .filter(({ date }) => date >= from && date <= next && date <= last)
+    .flatMap(({ date, events }) => events.map((title) => ({ day: date, title })));
+}
+
 /**
  * Everything a student was given this year and where they are with it. Today, their subjects and what they
  * missed are all this one read, looked at three ways.
@@ -105,6 +139,7 @@ export const listMyWork = defineSchoolList({
       return {
         awayOn: [],
         classId: null,
+        events: [],
         isYearOpen: false,
         languages: [],
         now: now.toISOString(),
@@ -121,7 +156,12 @@ export const listMyWork = defineSchoolList({
 
     const sessions = await reach.classSessions.findMany({
       columns: { board: false, note: false, ownPlan: false, review: false },
-      where: { OR: [{ openUntil: { gt: now } }, { state: "taught", taughtItemIds: { ne: [] } }] },
+      where: {
+        OR: [
+          { openUntil: { gt: now } },
+          { OR: [{ taughtItemIds: { ne: [] } }, { day: { gte: since } }], state: "taught" },
+        ],
+      },
     });
 
     const assignments = await reach.assignments.findMany({
@@ -158,6 +198,7 @@ export const listMyWork = defineSchoolList({
     return {
       awayOn: [...new Set(away.map(({ roll }) => toIsoDay(roll.day)))].toSorted(),
       classId: main.classId,
+      events: listEvents({ calendar: buildCalendar({ grade: main.gradeKey, rules }), today }),
       isYearOpen: main.schoolClass.year.state === "open",
       languages: rules.languages,
       now: now.toISOString(),
@@ -174,8 +215,20 @@ export const listMyWork = defineSchoolList({
             key: subjectKey,
             mayGoAhead,
             name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
-            taught: own.flatMap(({ day, state, taughtItemIds }) =>
-              state === "taught" ? [{ day: toIsoDay(day), itemIds: taughtItemIds }] : [],
+            // Another grade of the same class was taught something else.
+            taught: own.flatMap((session) =>
+              session.state === "taught" &&
+              (session.gradeKey === null || session.gradeKey === gradeKey)
+                ? [
+                    {
+                      day: toIsoDay(session.day),
+                      itemIds: session.taughtItemIds,
+                      photos: session.photoUrls.map((url) => getWorkFileName(url)),
+                      sessionId: session.id,
+                      topicIds: session.itemIds,
+                    },
+                  ]
+                : [],
             ),
           };
         },

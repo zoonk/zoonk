@@ -10,6 +10,9 @@ export async function StudentToday() {
     return null;
   }
 
-  const { goal, languages, today, ...day } = answer.data;
-  return <StudentDay day={day} goal={goal} languages={languages} me={me} today={today} />;
+  const { events, goal, languages, today, ...day } = answer.data;
+
+  return (
+    <StudentDay day={day} events={events} goal={goal} languages={languages} me={me} today={today} />
+  );
 }

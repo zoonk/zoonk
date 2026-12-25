@@ -240,6 +240,9 @@ export function TeacherDay({
               onSaidHowItWent={() => setSaid((earlier) => [...earlier, getMeetingKey(meeting)])}
               school={schoolOf(meeting)}
               step={getStep({ meeting, now })}
+              takesPhotos={today.schools.some(
+                ({ id, letsStudentsIn }) => id === meeting.schoolId && letsStudentsIn,
+              )}
             />
           ))}
         </div>

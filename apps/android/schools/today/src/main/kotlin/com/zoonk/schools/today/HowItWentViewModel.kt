@@ -10,35 +10,118 @@ import com.zoonk.android.data.Visit
 import com.zoonk.schools.api.models.ListTodayOutputMeetingsInner
 import com.zoonk.schools.data.HowItWent
 import com.zoonk.schools.data.TodayStore
+import com.zoonk.schools.data.refusal
+import com.zoonk.schools.files.FileToSend
+import com.zoonk.schools.files.PickedToSend
+import com.zoonk.schools.files.ReadToSend
 import kotlinx.coroutines.launch
+import java.util.UUID
+
+/** The web's `MOST_FILES`. */
+internal const val MOST_PHOTOS = 10
+
+/** A photo of the board, on this phone until the class is saved, so one with a child in it never leaves. */
+internal class BoardPhoto(
+    val file: FileToSend,
+) {
+    val id: UUID = UUID.randomUUID()
+    var isSent by mutableStateOf(false)
+}
 
 /** What a teacher says of the class that's ending. */
 internal class HowItWentViewModel(
     private val store: TodayStore,
 ) : ViewModel() {
-    val visit = Visit(onEnd = { hasFailed = false })
+    val visit =
+        Visit(onEnd = {
+            hasFailed = false
+            isUnusable = false
+            photos = emptyList()
+        })
 
     var isSaving by mutableStateOf(false)
         private set
     var hasFailed by mutableStateOf(false)
         private set
+    var photos by mutableStateOf(emptyList<BoardPhoto>())
+        private set
+
+    /** The last photo couldn't be read, here or at the school. */
+    var isUnusable by mutableStateOf(false)
+        private set
     val saved = visit.outcome<Unit>()
+
+    fun add(picked: List<PickedToSend>) {
+        val started = visit.number
+        isUnusable = false
+        viewModelScope.launch {
+            picked.forEach { one ->
+                one.use { read ->
+                    if (started != visit.number) return@use
+                    if (read !is ReadToSend.Ready) {
+                        isUnusable = true
+                    } else if (photos.size < MOST_PHOTOS) {
+                        photos += BoardPhoto(read.file)
+                    }
+                }
+            }
+        }
+    }
+
+    fun remove(photo: BoardPhoto) {
+        photos -= photo
+    }
 
     /** Said twice it's the same thing, so nothing is lost by sending it again. */
     fun save(
         meeting: ListTodayOutputMeetingsInner,
         how: HowItWent,
         note: String,
+        sendsPhotos: Boolean,
     ) {
         if (isSaving) return
         val started = visit.number
         isSaving = true
         hasFailed = false
+        isUnusable = false
         viewModelScope.launch {
-            val result = store.sayHowItWent(meeting, how, note)
+            // Saying how it went takes the class off the page, so its photos go first.
+            if (!sendsPhotos || sendPhotos(meeting, started)) {
+                val result = store.sayHowItWent(meeting, how, note)
+                hasFailed = result is MutationResult.Failed && started == visit.number
+                if (result is MutationResult.Done) saved.send(started, Unit)
+            }
             isSaving = false
-            hasFailed = result is MutationResult.Failed && started == visit.number
-            if (result is MutationResult.Done) saved.send(started, Unit)
         }
+    }
+
+    /** One after another. False when one of them still has to go. */
+    private suspend fun sendPhotos(
+        meeting: ListTodayOutputMeetingsInner,
+        started: Int,
+    ): Boolean {
+        photos.filterNot { it.isSent }.forEach { photo ->
+            when (val sent = store.sendBoardPhoto(meeting, photo.id, photo.file)) {
+                is MutationResult.Done -> {
+                    photo.isSent = true
+                }
+
+                is MutationResult.Failed -> {
+                    if (started != visit.number) return false
+                    if (sent.refusal == null) {
+                        hasFailed = true
+                    } else {
+                        remove(photo)
+                        isUnusable = true
+                    }
+                    return false
+                }
+
+                MutationResult.Obsolete -> {
+                    return false
+                }
+            }
+        }
+        return true
     }
 }

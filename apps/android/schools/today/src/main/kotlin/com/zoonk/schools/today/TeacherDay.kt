@@ -119,7 +119,10 @@ internal fun TeacherDay(
             onHowItWent = { aboutKey = meeting.key },
         )
     }
-    today.meetings.firstOrNull { it.key == aboutKey }?.let { HowItWentSheet(it, howItWent, onClose = { aboutKey = null }) }
+    today.meetings.firstOrNull { it.key == aboutKey }?.let { about ->
+        val takesPhotos = today.schools.any { it.id == about.schoolId && it.letsStudentsIn }
+        HowItWentSheet(about, howItWent, takesPhotos, onClose = { aboutKey = null })
+    }
 
     if (day.current.isEmpty() && next != null) {
         val zone = today.schools.firstOrNull { it.id == next.schoolId }?.timeZone ?: "UTC"

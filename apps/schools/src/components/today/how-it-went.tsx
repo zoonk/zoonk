@@ -18,33 +18,49 @@ import { Toggle } from "@zoonk/ui/components/toggle";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { PickPhotos } from "../board-photos/photo-tiles";
+import { useBoardPhotos } from "../board-photos/use-board-photos";
 import { sayHowItWentAction } from "./how-it-went-action";
 
 const MAX_NOTE = 1000;
 
 /** One line for the class diary, in the last minutes of the class. */
-export function HowItWent({ meeting, onSaved }: { meeting: TodayMeeting; onSaved: () => void }) {
+export function HowItWent({
+  meeting,
+  onSaved,
+  takesPhotos,
+}: {
+  meeting: TodayMeeting;
+  onSaved: () => void;
+  /** Somebody who was away would see what was on the board. */
+  takesPhotos: boolean;
+}) {
   const t = useExtracted();
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<"skipped" | "started" | "taught">("taught");
   const [note, setNote] = useState("");
   const [failed, setFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
+  const board = useBoardPhotos();
   const { classSubjectId, day, sessionSlot } = meeting;
+  const hasBoard = takesPhotos && state !== "skipped";
 
   const save = () => {
     startSaving(async () => {
       setFailed(false);
 
-      const { data: saved } = await safeAsync(() =>
-        sayHowItWentAction({
-          classSubjectId: classSubjectId ?? "",
-          day,
-          isFinished: state === "taught",
-          note,
-          slot: sessionSlot,
-          state: state === "skipped" ? state : "taught",
-        }),
+      // Saying how it went takes the class off the page, so its photos go first.
+      const { data: saved } = await safeAsync(
+        async () =>
+          (!hasBoard || (await board.send(meeting))) &&
+          sayHowItWentAction({
+            classSubjectId: classSubjectId ?? "",
+            day,
+            isFinished: state === "taught",
+            note,
+            slot: sessionSlot,
+            state: state === "skipped" ? state : "taught",
+          }),
       );
 
       setFailed(!saved);
@@ -102,6 +118,7 @@ export function HowItWent({ meeting, onSaved }: { meeting: TodayMeeting; onSaved
             placeholder={t("For next class")}
             value={note}
           />
+          {hasBoard && <PickPhotos board={board} />}
           {failed && <ChangeSaveError />}
         </DrawerContent>
         <DrawerFooter>

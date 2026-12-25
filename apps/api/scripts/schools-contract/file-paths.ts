@@ -19,6 +19,14 @@ const fileErrors = { "404": notFoundResponse };
 
 /** What's a file. Everything else is an operation by name. */
 export const schoolFilePaths: ZodOpenApiPathsObject = {
+  "/schools/board-photos/{sessionId}/{name}": {
+    get: {
+      operationId: "openBoardPhoto",
+      requestParams: { path: z.object({ name: z.string(), sessionId: uuidSchema() }) },
+      responses: { "200": fileResponse("image/webp", "The photo"), ...fileErrors },
+      summary: "Open a photo of what was on the board of a class",
+    },
+  },
   "/schools/message-files/{deliveryId}/{which}": {
     get: {
       operationId: "openMessageFile",

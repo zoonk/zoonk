@@ -25,6 +25,7 @@ const library: Library = {
   ]),
   lessons: new Map(["1", "2", "3", "4"].map((id) => [id, lesson(id)])),
   lessonsOfItem: new Map([["item-2", ["2"]]]),
+  topics: new Map([["item-9", "Angles"]]),
 };
 
 const math: MyWork["subjects"][number] = {
@@ -59,6 +60,10 @@ function given(id: string, over: Partial<Given> = {}): Given {
   };
 }
 
+function taught(day: string, over: Partial<MyWork["subjects"][number]["taught"][number]> = {}) {
+  return { day, itemIds: [], photos: [], sessionId: day, topicIds: [], ...over };
+}
+
 const due = (day: string) => ({ dueAt: `${day}T23:59:00.000Z`, dueOn: day });
 
 function done(lessonId: string): Given {
@@ -71,6 +76,7 @@ function plan(over: Partial<MyWork>) {
     mine: {
       awayOn: [],
       classId: null,
+      events: [],
       isYearOpen: true,
       languages: ["en"],
       now: NOW,
@@ -174,7 +180,7 @@ describe(planDay, () => {
   it("gathers what the class did while they were away, in order, and calls none of it due", () => {
     const day = plan({
       awayOn: ["2026-09-08", "2026-09-09", TODAY],
-      subjects: [{ ...math, taught: [{ day: "2026-09-08", itemIds: ["item-2"] }] }],
+      subjects: [{ ...math, taught: [taught("2026-09-08", { itemIds: ["item-2"] })] }],
       work: [
         given("wednesday", { ...due("2026-09-09"), givenOn: "2026-09-09" }),
         given("before", { ...due("2026-09-11"), givenOn: "2026-09-04" }),
@@ -188,6 +194,32 @@ describe(planDay, () => {
 
     expect(day.top?.title).toBe("before");
     expect(day.due).toStrictEqual([]);
+  });
+
+  it("shows what was on the board, or at least the topic, and asks for nothing", () => {
+    const { catchUp, next } = plan({
+      awayOn: ["2026-09-01", "2026-09-07", "2026-09-08", "2026-09-09"],
+      subjects: [
+        {
+          ...math,
+          taught: [
+            taught("2026-09-01", { photos: ["old.webp"] }),
+            taught("2026-09-07", { itemIds: ["item-2"], topicIds: ["item-2"] }),
+            taught("2026-09-08", { itemIds: ["item-9"], topicIds: ["item-9"] }),
+            taught("2026-09-09", { photos: ["a.webp"] }),
+          ],
+        },
+      ],
+      work: [done("2")],
+    });
+
+    // The first is over a week old, and the second had a lesson, which they did.
+    expect(catchUp).toMatchObject([
+      { classes: [{ photos: [], title: "Angles" }], day: "2026-09-08", items: [] },
+      { classes: [{ photos: ["a.webp"], title: null }], day: "2026-09-09", items: [] },
+    ]);
+
+    expect(titles(next)).toStrictEqual(["Lesson 1"]);
   });
 
   it("forgets the days away once everything of them is done", () => {
@@ -223,6 +255,7 @@ describe(openCourse, () => {
     const mine: MyWork = {
       awayOn: [],
       classId: null,
+      events: [],
       isYearOpen: true,
       languages: ["en"],
       now: NOW,
@@ -231,7 +264,7 @@ describe(openCourse, () => {
       work: [],
     };
 
-    const subject = { ...math, taught: [{ day: "2026-09-08", itemIds: ["item-2"] }] };
+    const subject = { ...math, taught: [taught("2026-09-08", { itemIds: ["item-2"] })] };
     const opened = openCourse({ library, mine, subject });
 
     expect(opened?.open.map(({ id }) => id)).toStrictEqual(["1", "2", "3"]);

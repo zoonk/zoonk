@@ -7,6 +7,8 @@ import com.zoonk.schools.api.models.ListQuestionsOutputInner
 import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.OpenMyDayOutput
 import com.zoonk.schools.api.models.SayHowItWentInput
+import com.zoonk.schools.api.models.SendBoardPhotoInput
+import com.zoonk.schools.files.FileToSend
 
 /** For a test that asks the school for nobody's day. */
 object NoDay : TodayApi {
@@ -21,6 +23,12 @@ object NoDay : TodayApi {
     override suspend fun sayHowItWent(
         session: AuthenticatedSession,
         input: SayHowItWentInput,
+    ) = error("Not asked")
+
+    override suspend fun sendBoardPhoto(
+        session: AuthenticatedSession,
+        input: SendBoardPhotoInput,
+        photo: FileToSend,
     ) = error("Not asked")
 
     override suspend fun meetingsTogether(session: AuthenticatedSession): List<ListMeetingsTogetherOutputInner> = error("Not asked")

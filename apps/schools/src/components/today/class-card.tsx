@@ -135,6 +135,7 @@ export function ClassCard({
   onSaidHowItWent,
   school,
   step,
+  takesPhotos,
 }: {
   isKept: boolean;
   meeting: TodayMeeting;
@@ -143,6 +144,7 @@ export function ClassCard({
   onSaidHowItWent: () => void;
   school: School | null;
   step: DayStep;
+  takesPhotos: boolean;
 }) {
   const t = useExtracted();
   const { classId, day, roll } = meeting;
@@ -173,7 +175,9 @@ export function ClassCard({
           {t("Take attendance")}
         </EnterLink>
       )}
-      {step === "howItWent" && !isKept && <HowItWent meeting={meeting} onSaved={onSaidHowItWent} />}
+      {step === "howItWent" && !isKept && (
+        <HowItWent meeting={meeting} onSaved={onSaidHowItWent} takesPhotos={takesPhotos} />
+      )}
       {step === null && !isKept && <OpenClass meeting={meeting} next={next} />}
     </CardFrame>
   );

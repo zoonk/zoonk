@@ -6,6 +6,7 @@ import { deleteHeldPictures } from "../late/held-changes";
 import { findPlace } from "../places/find-place";
 import { type Kept } from "../places/place-file-schema";
 import { type Deleting, deleteBatch } from "./delete-batch";
+import { forgetBoards } from "./forget-boards";
 import { forgetOldHistory } from "./forget-history";
 import { forgetMessages } from "./forget-messages";
 import { forgetWhoLeft } from "./forget-people";
@@ -95,7 +96,11 @@ export async function forgetOldRecords({
   await forgetReceipts(deleting);
 
   return {
-    ...(work && { work: await forgetWork({ endedBefore: work, personIds: null, ...deleting }) }),
+    ...(work && {
+      work:
+        (await forgetWork({ endedBefore: work, personIds: null, ...deleting })) +
+        (await forgetBoards({ endedBefore: work, ...deleting })),
+    }),
     ...(notes && { notes: await forgetWhoLeft({ before: notes, ...deleting }) }),
     ...(messages && { messages: await forgetMessages({ before: messages, ...deleting }) }),
     ...(history && { history: await forgetOldHistory({ before: history, ...deleting }) }),

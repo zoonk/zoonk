@@ -101,6 +101,17 @@ const CASES: Record<string, TaskCase> = {
     input: ({ deliveryId }) => ({ deliveryId }),
     says: "unreadable",
   },
+  sendBoardPhoto: {
+    ...TEACHER,
+    files: [text],
+    input: ({ home: { classSubjectId } }) => ({
+      classSubjectId,
+      day: "2026-09-14",
+      photoId: randomUUID(),
+      slot: 1,
+    }),
+    says: "unreadable",
+  },
   sendPieceOfVoice: {
     ...STUDENT,
     files: [noise],

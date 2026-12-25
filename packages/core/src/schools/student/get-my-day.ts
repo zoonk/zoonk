@@ -8,6 +8,7 @@ import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { readSharedLibrary } from "../access/shared-library";
 import { classGoalSchema, seeClassGoal } from "../goal/class-goal";
+import { listItemNames } from "../library/shared-items";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { listLessonsOfItems } from "../work/class-place";
 import { studentDaySchema } from "./day-contract";
@@ -48,10 +49,19 @@ export async function getMyLibrary(mine: MyWork): Promise<Library> {
     mine.subjects.flatMap(({ taught }) => taught.flatMap((session) => session.itemIds)),
   );
 
-  const [courses, taught, lessons] = await Promise.all([
+  const away = new Set(mine.awayOn);
+
+  const topicIds = toIdKey(
+    mine.subjects.flatMap(({ taught }) =>
+      taught.flatMap((session) => (away.has(session.day) ? session.topicIds : [])),
+    ),
+  );
+
+  const [courses, taught, lessons, topics] = await Promise.all([
     Promise.all(courseIds.map(async (id) => [id, await getCourseUnits(id)] as const)),
     itemIds.length > 0 ? getLessonsOfItems(itemIds) : [],
     getWorkLessons(mine),
+    topicIds.length > 0 ? listItemNames(topicIds) : [],
   ]);
 
   const byItem = Map.groupBy(taught, ({ itemId }) => itemId);
@@ -62,10 +72,12 @@ export async function getMyLibrary(mine: MyWork): Promise<Library> {
     lessonsOfItem: new Map(
       [...byItem].map(([id, rows]) => [id, rows.map(({ lessonId }) => lessonId)]),
     ),
+    topics: new Map(topics.map(({ id, title }) => [id, title])),
   };
 }
 
 const myDaySchema = studentDaySchema.extend({
+  events: myWorkSchema.shape.events,
   /** What their class does together this week. */
   goal: classGoalSchema.nullable(),
   languages: myWorkSchema.shape.languages,
@@ -83,7 +95,7 @@ export async function getMyDay(): Promise<SchoolAnswer<z.output<typeof myDaySche
   }
 
   const { data: mine } = answer;
-  const { classId, languages, today } = mine;
+  const { classId, events, languages, today } = mine;
 
   const [library, goal] = await Promise.all([
     getMyLibrary(mine),
@@ -93,6 +105,7 @@ export async function getMyDay(): Promise<SchoolAnswer<z.output<typeof myDaySche
   return {
     data: {
       ...planDay({ library, mine }),
+      events,
       goal: goal?.status === "ready" ? goal.data : null,
       languages,
       today,

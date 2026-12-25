@@ -172,6 +172,12 @@ class SchoolsContainer(
         name: String,
     ): String = fileUrl("work-files", workId, name)
 
+    /** What was on the board of a class. */
+    fun boardPhotoUrl(
+        sessionId: String,
+        name: String,
+    ): String = fileUrl("board-photos", sessionId, name)
+
     /** A photo or a paper a family sent back with an answer. */
     fun messageFileUrl(
         deliveryId: String,

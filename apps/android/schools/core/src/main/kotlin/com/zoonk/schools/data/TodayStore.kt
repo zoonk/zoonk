@@ -14,6 +14,8 @@ import com.zoonk.schools.api.models.ListTodayOutputMeetingsInner
 import com.zoonk.schools.api.models.ListTodayOutputMeetingsInnerRollTaken
 import com.zoonk.schools.api.models.OpenMyDayOutput
 import com.zoonk.schools.api.models.SayHowItWentInput
+import com.zoonk.schools.api.models.SendBoardPhotoInput
+import com.zoonk.schools.files.FileToSend
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.datetime.LocalDate
@@ -55,6 +57,12 @@ interface TodayApi {
         input: SayHowItWentInput,
     )
 
+    suspend fun sendBoardPhoto(
+        session: AuthenticatedSession,
+        input: SendBoardPhotoInput,
+        photo: FileToSend,
+    )
+
     suspend fun meetingsTogether(session: AuthenticatedSession): List<ListMeetingsTogetherOutputInner>
 }
 
@@ -93,6 +101,17 @@ class TodayStore(
                 },
         )
     }
+
+    /** One photo of what was on the board. Its id makes one sent twice the same, and what went wrong is said beside it. */
+    suspend fun sendBoardPhoto(
+        meeting: ListTodayOutputMeetingsInner,
+        id: UUID,
+        photo: FileToSend,
+    ): MutationResult<*> =
+        cache.mutate(shows = null, explained = { true }) { session ->
+            val subject = UUID.fromString(meeting.classSubjectId)
+            api.sendBoardPhoto(session, SendBoardPhotoInput(subject, meeting.day, id, meeting.sessionSlot), photo)
+        }
 
     /** Writes a class in the diary. Its day asks no more about it. */
     suspend fun sayHowItWent(

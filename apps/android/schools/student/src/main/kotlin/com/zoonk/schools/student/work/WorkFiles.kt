@@ -4,8 +4,6 @@ import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,35 +13,23 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -52,14 +38,9 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.ImageLoader
 import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
 import com.zoonk.android.feature.audio.RecordingPlayer
 import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.SpokenText
@@ -69,7 +50,6 @@ import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.dashedBorder
@@ -83,6 +63,8 @@ import com.zoonk.schools.files.AddFile
 import com.zoonk.schools.files.FilePicker
 import com.zoonk.schools.files.rememberFilePicker
 import com.zoonk.schools.files.rememberOpeningFile
+import com.zoonk.schools.ui.PhotoTile
+import com.zoonk.schools.ui.RemoveTile
 import kotlinx.coroutines.delay
 import com.zoonk.android.R as ZoonkR
 
@@ -295,62 +277,6 @@ private fun HandedInFile(
 }
 
 @Composable
-private fun PhotoTile(
-    url: String,
-    label: String,
-) {
-    val pictures = LocalPrivatePictures.current ?: return
-    val context = LocalContext.current
-    var isOpen by rememberSaveable { mutableStateOf(false) }
-    val request = remember(url, pictures.session) { pictures.images.request(context, url, pictures.session) }
-    AsyncImage(
-        request,
-        imageLoader = pictures.images.loader,
-        contentDescription = label,
-        modifier = Modifier.fillMaxSize().clickable(role = Role.Button) { isOpen = true },
-        contentScale = ContentScale.Crop,
-    )
-    if (isOpen) WholePicture(request, label, pictures.images.loader, onClose = { isOpen = false })
-}
-
-/** As large as the screen, and closer with two fingers. */
-@Composable
-private fun WholePicture(
-    request: ImageRequest,
-    label: String,
-    loader: ImageLoader,
-    onClose: () -> Unit,
-) {
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
-    val moved =
-        rememberTransformableState { _, zoom, pan, _ ->
-            scale = (scale * zoom).coerceIn(1f, 5f)
-            offset = if (scale == 1f) Offset.Zero else offset + pan
-        }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).transformable(moved)) {
-            AsyncImage(
-                request,
-                imageLoader = loader,
-                contentDescription = label,
-                modifier =
-                    Modifier.fillMaxSize().graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        translationX = offset.x
-                        translationY = offset.y
-                    },
-                contentScale = ContentScale.Fit,
-            )
-            IconButton(onClick = onClose, modifier = Modifier.safeDrawingPadding().padding(4.dp)) {
-                Icon(painterResource(ZoonkR.drawable.ic_close), stringResource(ZoonkR.string.player_close_return))
-            }
-        }
-    }
-}
-
-@Composable
 private fun VoiceTile(
     url: String,
     label: String,
@@ -419,19 +345,5 @@ private fun NotSentFile(
             Text(stringResource(ZoonkR.string.player_try_again))
         }
         RemoveTile(name, Modifier.align(Alignment.TopEnd)) { model.discard(one) }
-    }
-}
-
-@Composable
-private fun RemoveTile(
-    name: String,
-    modifier: Modifier,
-    onRemove: () -> Unit,
-) {
-    val label = stringResource(R.string.school_work_remove, name)
-    IconButton(onClick = onRemove, modifier = modifier) {
-        Box(Modifier.size(32.dp).background(MaterialTheme.colorScheme.surface, CircleShape), Alignment.Center) {
-            Icon(painterResource(ZoonkR.drawable.ic_close), label, Modifier.size(18.dp))
-        }
     }
 }

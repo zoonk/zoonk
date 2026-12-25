@@ -5,6 +5,7 @@ import { isOldEnough } from "../work/old-enough";
 import { findOpenLessons } from "../work/open-lessons";
 import { type DayItem, type StudentDay } from "./day-contract";
 import { type MyWork } from "./list-my-work";
+import { listMissedClasses } from "./missed-classes";
 
 type Subject = MyWork["subjects"][number];
 type Given = MyWork["work"][number];
@@ -17,9 +18,13 @@ export type Library = {
   lessons: ReadonlyMap<string, { minutes: number; title: string }>;
   /** The lessons proven to teach each official item. */
   lessonsOfItem: ReadonlyMap<string, readonly string[]>;
+  /** What each official item is called, for the days they were away. */
+  topics: ReadonlyMap<string, string>;
 };
 
 const REPLY_DAYS = 7;
+/** What there is only to look at is never done, so it leaves by itself. */
+const LOOK_DAYS = 7;
 /** What a student does by themselves from Today. A test, only while it's open on their screen. */
 const DONE_HERE = new Set<AssignmentKind>([
   "file",
@@ -170,6 +175,7 @@ export function toLessonItem({
 
 function listMissed({ library, mine }: { library: Library; mine: MyWork }) {
   const seen = new Set<string>();
+  const lately = addIsoDays({ day: mine.today, days: -LOOK_DAYS });
 
   return mine.awayOn
     .filter((day) => day < mine.today)
@@ -210,7 +216,11 @@ function listMissed({ library, mine }: { library: Library; mine: MyWork }) {
 
       const fresh = items.filter(({ key }) => !seen.has(key));
       fresh.forEach(({ key }) => seen.add(key));
-      return fresh.length > 0 ? [{ day, items: fresh }] : [];
+      const classes = listMissedClasses({ day, library, mine });
+
+      return fresh.length > 0 || (classes.length > 0 && day >= lately)
+        ? [{ classes, day, items: fresh }]
+        : [];
     });
 }
 
@@ -305,7 +315,7 @@ export function planDay({ library, mine }: { library: Library; mine: MyWork }): 
   const rest = open.filter(({ id }) => id !== top?.id).toSorted(byDue);
 
   const next =
-    open.length > 0 || missed.length > 0
+    open.length > 0 || isMissed.size > 0
       ? []
       : mine.subjects.flatMap((subject) => {
           const opened = openCourse({ library, mine, subject });

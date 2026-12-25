@@ -35,9 +35,30 @@ export const dayItemSchema = z
   .meta({ id: "DayItem" });
 export type DayItem = z.output<typeof dayItemSchema>;
 
+/** A class they weren't in: what it was about, and what was on the board. */
+const missedClassSchema = z
+  .object({
+    /** By name, each opened with the session's id. */
+    photos: z.array(z.string()),
+    sessionId: z.string(),
+    subject: ownSubjectSchema,
+    title: z.string().nullable(),
+  })
+  .meta({ id: "MissedClass" });
+export type MissedClass = z.output<typeof missedClassSchema>;
+
 export const studentDaySchema = z.object({
   /** What the class did on the days they weren't here, in order. Null when nothing is left of it. */
-  catchUp: z.array(z.object({ day: z.string(), items: z.array(dayItemSchema) })).nullable(),
+  catchUp: z
+    .array(
+      z.object({
+        /** What there's only to look at. */
+        classes: z.array(missedClassSchema),
+        day: z.string(),
+        items: z.array(dayItemSchema),
+      }),
+    )
+    .nullable(),
   due: z.array(dayItemSchema),
   /** A teacher has the class open on `top` right now, so it comes before anything they missed. */
   isInClass: z.boolean(),

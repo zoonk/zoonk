@@ -20,8 +20,8 @@ async function Missed() {
     return <SignInGate isStudents next="/catch-up" />;
   }
 
-  const { catchUp, today } = readyOrMissing(answer);
-  return <CatchUp days={catchUp ?? []} today={today} />;
+  const { catchUp, languages, today } = readyOrMissing(answer);
+  return <CatchUp days={catchUp ?? []} languages={languages} today={today} />;
 }
 
 export default async function CatchUpPage() {

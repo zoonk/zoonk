@@ -1033,6 +1033,8 @@ export const classSessions = pgTable.withRLS(
     openUntil: timestamp("open_until", { precision: 3 }),
     /** What's on the board now. */
     board: jsonb(),
+    /** Photos of what was on the board, for whoever was away. Private paths, on the whole class's row alone. */
+    photoUrls: text("photo_urls").array().notNull().default([]),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()

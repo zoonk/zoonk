@@ -2,6 +2,7 @@ import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolList } from "../access/define-school-capability";
+import { letsStudentsIn } from "../access/grants";
 import { getSchoolDay } from "../access/school-day";
 import { listItemNames } from "../library/shared-items";
 import { localizedSchema } from "../places/place-schema";
@@ -76,6 +77,8 @@ export const todaySchema = z.object({
       color: z.string().nullable(),
       crestUrl: z.string().nullable(),
       id: z.string(),
+      /** Its students log in, so a photo of the board has somebody to see it. */
+      letsStudentsIn: z.boolean(),
       name: z.string(),
       timeZone: z.string(),
     }),
@@ -217,7 +220,9 @@ export const listToday = defineSchoolList({
       }),
       newcomers,
       next: next && { ...next, plans: listPlans(next) },
-      schools: schools.filter(({ id }) => taughtSchools.has(id)),
+      schools: schools
+        .filter(({ id }) => taughtSchools.has(id))
+        .map((school) => ({ ...school, letsStudentsIn: letsStudentsIn(school) })),
       toCheck,
     };
   },

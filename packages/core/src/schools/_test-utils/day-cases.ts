@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { type CapabilityCase } from "./capability-cases";
 
 const SCHOOL_TEACHERS = ["coordinator", "office", "principal"] as const;
@@ -21,6 +22,16 @@ const onLateChange = {
 
 /** The teacher's day: a class's attendance, its learning, and what's said about a student. */
 export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
+  addBoardPhoto: {
+    can: [...LEADS_TEACHING, ...TEACHES],
+    canElsewhere: LEADS_TEACHING,
+    input: ({ classSubjectId }) => ({
+      classSubjectId,
+      day: "2026-09-08",
+      photoId: randomUUID(),
+      slot: 1,
+    }),
+  },
   dropLateChange: onLateChange,
   keepLateChange: onLateChange,
   listToday: {
@@ -28,6 +39,11 @@ export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: TEACHES,
     input: () => ({}),
     shows: ({ schoolId }) => schoolId,
+  },
+  removeBoardPhoto: {
+    can: [...LEADS_TEACHING, ...TEACHES],
+    canElsewhere: LEADS_TEACHING,
+    input: ({ sessionId }) => ({ name: "board.webp", sessionId }),
   },
   removeNote: {
     can: WRITES_NOTES,
@@ -59,6 +75,16 @@ export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
     can: [...LEADS_TEACHING, ...TEACHES],
     canElsewhere: LEADS_TEACHING,
     input: ({ enrollmentId }) => ({ besideId: null, enrollmentId }),
+  },
+  seeBoardPhoto: {
+    can: [...LEADS_TEACHING, ...TEACHES, "student"],
+    canElsewhere: LEADS_TEACHING,
+    input: ({ sessionId }) => ({ name: "board.webp", sessionId }),
+  },
+  seeBoardPhotos: {
+    can: [...LEADS_TEACHING, ...TEACHES],
+    canElsewhere: LEADS_TEACHING,
+    input: ({ classId }) => ({ classId }),
   },
   seeCertificates: {
     can: [...WRITES_NOTES, "mother", "motherByPhone", "student"],

@@ -108,6 +108,7 @@ export function StudentToday() {
               title: t("Paint that matches"),
             }),
           }}
+          events={[]}
           goal={null}
           languages={[language]}
           me={ME}
@@ -139,6 +140,7 @@ export function ClassGoal() {
             tests: [],
             top: null,
           }}
+          events={[]}
           goal={{ share: SO_FAR }}
           languages={[language]}
           me={ME}
