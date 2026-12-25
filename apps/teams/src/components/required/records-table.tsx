@@ -192,7 +192,9 @@ export function RecordsTable({
             {t({ description: "[profile-or-buddy-name] Over people's names.", message: "Name" })}
           </TableHead>
           {columns.map(({ head }) => (
-            <TableHead key={head}>{head}</TableHead>
+            <TableHead className="print:whitespace-normal" key={head}>
+              {head}
+            </TableHead>
           ))}
           {renderAction && <TableHead aria-hidden="true" />}
         </TableRow>
@@ -203,7 +205,7 @@ export function RecordsTable({
             className="relative break-inside-avoid align-top max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-2 max-sm:py-3"
             key={record.id}
           >
-            <TableCell className="whitespace-normal max-sm:col-span-2 max-sm:p-0 max-sm:pe-10 sm:min-w-44">
+            <TableCell className="whitespace-normal max-sm:col-span-2 max-sm:p-0 max-sm:pe-10 sm:min-w-44 print:min-w-0">
               <Who record={record} />
               <span className="text-muted-foreground block text-xs">{shows(record)}</span>
               {record.corrected && <Corrected why={record.corrected} />}
@@ -211,7 +213,7 @@ export function RecordsTable({
             {columns.map(({ head, isDay, read }) => (
               <TableCell
                 className={cn(
-                  "max-sm:before:text-muted-foreground text-xs max-sm:p-0 max-sm:whitespace-normal max-sm:before:block max-sm:before:font-sans max-sm:before:content-[attr(data-head)] max-sm:empty:hidden",
+                  "max-sm:before:text-muted-foreground text-xs max-sm:p-0 max-sm:whitespace-normal max-sm:before:block max-sm:before:font-sans max-sm:before:content-[attr(data-head)] max-sm:empty:hidden print:whitespace-normal",
                   isDay && "font-mono",
                 )}
                 data-head={head}
