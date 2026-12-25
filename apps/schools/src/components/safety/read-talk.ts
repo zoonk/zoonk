@@ -1,5 +1,8 @@
 import "server-only";
-import { runSchoolCapability } from "@zoonk/core/schools/access/run-school-capability";
+import {
+  countSchoolNow,
+  runSchoolCapability,
+} from "@zoonk/core/schools/access/run-school-capability";
 import { seeTalk } from "@zoonk/core/schools/safety/asks";
 import { countAsks } from "@zoonk/core/schools/safety/see-asks";
 import { io } from "next/cache";
@@ -17,6 +20,6 @@ export async function readTalk(personId: string): Promise<Talk | null> {
 /** How many students wait for this person. It names nobody. */
 export async function readAskCount(schoolId: string): Promise<number> {
   await io();
-  const outcome = await runSchoolCapability({ capability: countAsks, sent: { schoolId } });
-  return outcome.status === "ready" ? countAsks.output.parse(outcome.data).waiting : 0;
+  const answer = await countSchoolNow(countAsks, { schoolId });
+  return answer.status === "ready" ? answer.data.waiting : 0;
 }
