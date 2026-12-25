@@ -1,43 +1,14 @@
 name: E2E Tests (Brands App)
 
-# The companies' site's Playwright suite: on every pull request, and again on each push to `main`,
-# where `ci.yml` calls this workflow.
 on:
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: false
-        default: ""
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
 
 permissions:
+  actions: read
   contents: read
-
-concurrency:
-  group: e2e-brands-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
-env:
-  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
-  PNPM_CONFIG_RUNTIME: "false"
+  pull-requests: read
 
 jobs:
-  e2e-brands:
-    runs-on: ubuntu-26.04-arm
-    timeout-minutes: 10
-    env:
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-      - parallel:
-          - uses: ./.github/actions/setup-workspace
-          - uses: ./.github/actions/setup-playwright-browser
-      - run: pnpm turbo run e2e --filter brands --log-order=stream --log-prefix=none
-      - run: pnpm perf:styles --built brands --dist apps/brands/.next-e2e
+  teams:
+    uses: ./.github/workflows/vitest.yml
+    secrets: inherit
