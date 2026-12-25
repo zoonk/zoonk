@@ -35,7 +35,7 @@ async function FollowingBody() {
 
   return (
     <>
-      <JourneyPageBar listed root title={t("Brands")} />
+      <JourneyPageBar root title={t("Brands")} />
       <Page measure="column">
         <PageTitle>{t("Brands")}</PageTitle>
         <FollowingClient following={followed.following} more={followed.more} />
@@ -49,7 +49,7 @@ async function FollowingSkeleton() {
 
   return (
     <div aria-busy="true" className="contents">
-      <JourneyPageBar listed root title={t("Brands")} />
+      <JourneyPageBar root title={t("Brands")} />
       <Page measure="column">
         <PageTitle>{t("Brands")}</PageTitle>
         <Skeleton className="h-control w-full rounded-lg" />

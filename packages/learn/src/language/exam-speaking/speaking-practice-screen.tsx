@@ -170,7 +170,7 @@ export function SpeakingPracticeScreen({
       }
     >
       <article className="flex min-w-0 flex-col">
-        <LearnPageBar back={{ href: backHref }} listed="learner" root title={t("Speaking")} />
+        <LearnPageBar back={{ href: backHref }} root title={t("Speaking")} />
         <Page>
           <PageTitle>{t("Speaking")}</PageTitle>
           {!call.paused && call.limit && <CallLimitReason limit={call.limit} />}

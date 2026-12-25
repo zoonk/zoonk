@@ -249,9 +249,7 @@ export function LessonsScreen({
       asideLabel={groupsTitle}
       keepsAsideRoom={Boolean(filter)}
       // The sidebar lists the page while it's shown, even once its last save is gone.
-      bar={
-        <LearnPageBar back={{ href: hrefs.back }} listed="learner" root title={t("Your lessons")} />
-      }
+      bar={<LearnPageBar back={{ href: hrefs.back }} root title={t("Your lessons")} />}
       bottomBar={
         current === "completed" &&
         completed.length === 0 && (
