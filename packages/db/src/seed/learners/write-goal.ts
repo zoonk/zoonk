@@ -33,7 +33,7 @@ export function planItemId(learner: SeedLearner, goal: SeedGoal, position: numbe
   return seedId(`learner:${learner.key}:goal:${goal.key}:item:${position}`);
 }
 
-export function learnerGoalId(learner: SeedLearner, goal: SeedGoal): string {
+function learnerGoalId(learner: SeedLearner, goal: SeedGoal): string {
   return seedId(`learner:${learner.key}:goal:${goal.key}`);
 }
 

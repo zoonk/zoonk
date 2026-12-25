@@ -20,39 +20,22 @@ export function getWorkflowShortName(workflowName: string): string {
   return parseWorkflowName(workflowName)?.shortName ?? workflowName;
 }
 
-async function reportWorkflowFailure({
-  error,
-  errorCode,
-  runId,
-  workflowName,
-}: {
-  error: unknown;
-  errorCode?: string;
-  runId: string;
-  workflowName: string;
-}): Promise<void> {
-  reportFailure("Workflow run failed", {
-    details: { errorCode, runId },
-    error,
-    key: workflowName,
-    tags: { ...(errorCode && { "workflow.error_code": errorCode }), "workflow.run_id": runId },
-  });
-
-  await flushReports();
-}
-
 /** Next's `onRequestError` never sees a failed run: runs fail in the runtime's own invocations. */
 async function reportFailedRun({ error, run, workflowName }: RunFailedHookParams): Promise<void> {
   if (isExpectedRunFailure(error.cause)) {
     return;
   }
 
-  await reportWorkflowFailure({
+  const { errorCode } = error;
+
+  reportFailure("Workflow run failed", {
+    details: { errorCode, runId: run.runId },
     error: error.cause ?? error,
-    errorCode: error.errorCode,
-    runId: run.runId,
-    workflowName: getWorkflowShortName(workflowName),
+    key: getWorkflowShortName(workflowName),
+    tags: { ...(errorCode && { "workflow.error_code": errorCode }), "workflow.run_id": run.runId },
   });
+
+  await flushReports();
 }
 
 export function registerFailedRunReports(): void {

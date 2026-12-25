@@ -36,9 +36,9 @@ import {
   examNoticePlansWorkflow,
   getExamGraphFixPlansToken,
 } from "../research/exam-notice-plans-workflow";
-import { ensureExamWords } from "../research/exam-words";
 import { sourceVisibilityWorkflow } from "../research/source-visibility-workflow";
 import { startOrResumeResearch } from "../research/start-or-resume-research";
+import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { sessionPreparationWorkflow } from "../sessions/session-preparation-workflow";
 import { backgroundTaskWorkflow, getBackgroundTaskToken } from "./background-task-workflow";
@@ -266,7 +266,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return;
     case "checkSpeechClip":
       await startSpeechClipChecks({
-        analytics: { distinctId: userId },
+        analytics: { distinctId: userId, holdId: followUp.input.holdId },
         assetIds: [followUp.input.assetId],
       });
 

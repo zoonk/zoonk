@@ -9,7 +9,7 @@ import { listReadyLessons } from "../../catalog/ready-lessons";
 import { searchCatalog } from "../../catalog/search-catalog";
 import { countCatalogCourses } from "../../courses/count-catalog-courses";
 import { getCourse } from "../../courses/get-course-by-slug";
-import { listCourses } from "../../courses/list-courses";
+import { listCoursesPage } from "../../courses/list-courses";
 import { openingCourseFixture } from "../../goals/_test-utils/opening-course";
 import { removeBrandPage } from "./manage";
 
@@ -20,7 +20,7 @@ vi.mock("../../staff/staff-write-approval", () => ({
 /** Everywhere someone new could meet a course, by title. */
 async function findEverywhere({ language, title }: { language: string; title: string }) {
   const [list, count, search, partial, ready] = await Promise.all([
-    listCourses({ language }),
+    listCoursesPage({ language }),
     countCatalogCourses({ language }),
     searchCatalog({ language, query: title }),
     searchCatalog({ language, query: title.slice(0, -1) }),
@@ -30,7 +30,7 @@ async function findEverywhere({ language, title }: { language: string; title: st
   return {
     chapters: search.chapters.map(({ courseTitle }) => courseTitle),
     count: count.total,
-    list: list.map((course) => course.title),
+    list: list.courses.map((course) => course.title),
     partial: partial.courses.map((course) => course.title),
     ready: ready.status === "ready" ? ready.lessons.map(({ course }) => course.title) : [],
     search: search.courses.map((course) => course.title),

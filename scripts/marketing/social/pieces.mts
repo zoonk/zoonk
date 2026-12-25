@@ -1,9 +1,8 @@
 /* oxlint-disable no-magic-numbers -- Capture heights and paddings in CSS pixels. */
-/* oxlint-disable no-await-in-loop -- Each capture works one live screen at a time. */
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
-import { loadCapture } from "../still-capture.mts";
+import { blurFocus, loadCapture, runJobs } from "../still-capture.mts";
 import { SQL_HEIGHT, settle } from "../store/capture-scenes.mts";
 
 export type Lang = "en" | "pt";
@@ -15,8 +14,8 @@ const PHONE_WIDTH = 360;
 /** Device pixels for each of the app's own in a capture. */
 export const PIECE_SCALE = 4;
 
-type Piece = {
-  act?: (page: Page) => Promise<void>;
+export type Piece = {
+  act?: (page: Page, lang: Lang) => Promise<void>;
   height?: number;
   pad?: number;
   /** Which of the visible matches to show, when not all of them. */
@@ -26,7 +25,7 @@ type Piece = {
   view: string | Record<Lang, string>;
 };
 
-const slots = (...names: string[]) => names.map((name) => `[data-slot=${name}]`).join(",");
+export const slots = (...names: string[]) => names.map((name) => `[data-slot=${name}]`).join(",");
 const store = (scene: string) => `store#${scene}`;
 
 const exam = { en: store(`exam.${MARKET.en}`), pt: store(`exam.${MARKET.pt}`) };
@@ -99,21 +98,25 @@ export async function openPhone({
   browser,
   height = 726,
   lang,
+  scale = PIECE_SCALE,
   view,
+  width = PHONE_WIDTH,
 }: {
   base: string;
   browser: Browser;
   height?: number;
   lang: Lang;
+  scale?: number;
   view: string;
+  width?: number;
 }) {
   const page = await browser.newPage({
     colorScheme: "light",
-    deviceScaleFactor: PIECE_SCALE,
+    deviceScaleFactor: scale,
     hasTouch: true,
     isMobile: true,
     reducedMotion: "reduce",
-    viewport: { height, width: PHONE_WIDTH },
+    viewport: { height, width },
   });
 
   const screenshot = await loadCapture(page, `${base}/${lang}/demo/${view}`);
@@ -152,16 +155,13 @@ async function capturePiece(
   const { page, screenshot } = await openPhone({ ...where, height: piece.height, view });
 
   try {
-    await piece.act?.(page);
+    await piece.act?.(page, where.lang);
 
-    await page.evaluate(() => {
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
-    });
-
+    await blurFocus(page);
     await page.waitForTimeout(900);
     await screenshot({ clip: await frame(page, piece), path: join(out, `${id}.png`) });
+  } catch (error) {
+    throw new Error(`${where.lang}/${id}`, { cause: error });
   } finally {
     await page.close();
   }
@@ -169,20 +169,15 @@ async function capturePiece(
 
 const PARALLEL = 4;
 
-export async function capturePieces(where: {
-  base: string;
-  browser: Browser;
-  lang: Lang;
-  out: string;
-}) {
+export async function capturePieces(
+  where: { base: string; browser: Browser; lang: Lang; out: string },
+  pieces: Record<string, Piece> = PIECES,
+) {
   await mkdir(where.out, { recursive: true });
-  const queue = Object.entries(PIECES).values();
 
-  async function work() {
-    for (const [id, piece] of queue) {
-      await capturePiece(id, piece, where);
-    }
-  }
-
-  await Promise.all(Array.from({ length: PARALLEL }, work));
+  await runJobs({
+    atOnce: PARALLEL,
+    jobs: Object.entries(pieces),
+    run: ([id, piece]) => capturePiece(id, piece, where),
+  });
 }

@@ -18,7 +18,6 @@ import { useStepName } from "./use-step-name";
 
 type Part = PlayScore["parts"][number];
 
-/** What to play now, where the hands go, and what comes next. */
 export function StepView({
   isFlipped,
   part,

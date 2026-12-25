@@ -1,10 +1,9 @@
 import { db, eq, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { lessonPlace } from "./_test-utils/lesson-place";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
@@ -188,8 +187,7 @@ describe(updateLessonPlace, () => {
       completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId }),
     ).resolves.toMatchObject({ status: "invalid" });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(
       updateLessonPlace({ input: { place: reading, runId }, lessonId }),

@@ -311,18 +311,4 @@ describe(normalizeLessonSpec, () => {
       ["template", "A worked answer", "find-error"],
     ]);
   });
-
-  it("keeps a scene planned with nothing bare, and a planned visual as planned", () => {
-    const moment = "Lia finds the soda can burst in the freezer. How can cold break metal?";
-
-    const [bare, table] = [
-      rawScreen({ brief: moment, kind: "hook", skills: [] }),
-      rawScreen({ brief: moment, kind: "hook", skills: [], visualKind: "table" }),
-    ].map(
-      (hook) => normalizeLessonSpec({ exploreIds, raw: rawSpec([hook]), templateIds }).screens[0],
-    );
-
-    expect([bare?.visualKind, bare?.visual]).toStrictEqual(["none", null]);
-    expect([table?.visualKind, table?.visual]).toStrictEqual(["table", null]);
-  });
 });

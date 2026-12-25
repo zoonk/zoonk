@@ -37,7 +37,6 @@ private class Played(
 fun PlayedStrips(
     set: PlaySet,
     played: PlayedSet,
-    modifier: Modifier = Modifier,
 ) {
     val words = rememberPlayWords(set)
     val parts =
@@ -51,7 +50,7 @@ fun PlayedStrips(
             )
         }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         byTune(parts).forEach { group ->
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 group

@@ -8,7 +8,6 @@ import {
   previewLesson,
 } from "@zoonk/player/preview/preview-catalog";
 import { buildLesson } from "@zoonk/player/preview/preview-lesson";
-import { useMemo } from "react";
 import { balanceStep, earthStep, musicStep, sqlStep } from "../../../../store/store-activities";
 import { type Scene, selected } from "../../../../store/store-question";
 
@@ -73,6 +72,6 @@ function story(props: Scene) {
 }
 
 export function StoreLesson(props: Scene) {
-  const sample = useMemo(() => story(props), [props]);
+  const sample = story(props);
   return sample ? <PlayerPreview {...sample} /> : null;
 }

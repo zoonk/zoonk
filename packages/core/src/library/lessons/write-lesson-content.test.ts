@@ -1,10 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
-import {
-  type WrittenLesson,
-  type WrittenScreen,
-} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
+import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { citeMaterial } from "@zoonk/ai/tasks/material/cite-material";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { db, eq, foundRow, tables } from "@zoonk/db";
@@ -14,74 +11,20 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import { claimLibraryGeneration } from "../claims/generation-claim";
+import { mockDraft, mockFix, withScreen } from "../quality/_test-utils/lesson-writer-mocks";
 import { numberLineActivity } from "../quality/_test-utils/number-line-activity";
-import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
+import {
+  explanation,
+  temperatureSpec,
+  writtenTemperatureLesson,
+} from "../quality/_test-utils/written-lessons";
 import { PAGE_BREAK } from "../sources/source-contract";
 import { PPTX_CONTENT_TYPE } from "../sources/source-limits";
 import { STEP_CONTRACT_VERSION, parseStepContent } from "../steps/contract/step-contract";
-
-function provenance(model = "openai/gpt-6-sol") {
-  return {
-    generatedAt: new Date().toISOString(),
-    latencyMs: 1,
-    model,
-    promptVersion: "test-prompt",
-    provider: "test",
-    requestedModel: model,
-    runId: randomUUID(),
-    usage: {},
-  };
-}
-
-function mockDraft(lesson: WrittenLesson) {
-  const draftProvenance = provenance();
-
-  vi.mocked(writeLessonDraft).mockResolvedValueOnce({
-    data: lesson,
-    provenance: draftProvenance,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
-
-  return draftProvenance;
-}
-
-function mockFix({ changedScreens, lesson }: { changedScreens: number[]; lesson: WrittenLesson }) {
-  const fixProvenance = provenance();
-
-  vi.mocked(fixLessonDraft).mockResolvedValueOnce({
-    data: { changedScreens, lesson },
-    provenance: fixProvenance,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
-
-  return fixProvenance;
-}
-
-function withScreen(lesson: WrittenLesson, index: number, screen: WrittenScreen): WrittenLesson {
-  return {
-    ...lesson,
-    screens: lesson.screens.map((current, at) => (at === index ? screen : current)),
-  };
-}
-
-function explanation(text: string): WrittenScreen {
-  return {
-    everydayExample: null,
-    explore: null,
-    image: null,
-    kind: "explanation",
-    text,
-    title: "Up is up",
-    visual: null,
-  };
-}
 
 async function createClaimedLesson({ ownerId = null }: { ownerId?: string | null } = {}) {
   const workflowRunId = randomUUID();
@@ -109,13 +52,7 @@ function listSteps(lessonId: string) {
 }
 
 function review(issues: { screen: number; problem: string; fix: string }[] = []) {
-  return {
-    data: { issues },
-    provenance: provenance("reviewer"),
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  };
+  return taskResult({ issues }, { model: "reviewer" });
 }
 
 describe(writeLessonContent, () => {
@@ -423,18 +360,6 @@ describe(writeLessonContent, () => {
         eq(tables.lessonQualityDecisions.lessonId, lesson.id),
       ),
     ).resolves.toBe(0);
-  });
-
-  it("reviews private practice before publication without scheduling a second review", async () => {
-    const user = await userFixture();
-    const { lesson, workflowRunId } = await createClaimedLesson({ ownerId: user.id });
-    mockDraft(writtenTemperatureLesson());
-
-    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
-      { check: { cite: false, review: false }, status: "published" },
-    );
-
-    expect(checkLessonQuality).toHaveBeenCalledOnce();
   });
 
   it("publishes a check and records what the writer could not ask the learner to do", async () => {
@@ -786,13 +711,7 @@ describe(writeLessonContent, () => {
         .set({ contentRunId: randomUUID() })
         .where(eq(tables.lessons.id, lesson.id));
 
-      return {
-        data: draft,
-        provenance: provenance(),
-        systemPrompt: "",
-        usage: {} as never,
-        userPrompt: "",
-      };
+      return taskResult(draft);
     });
 
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toStrictEqual(

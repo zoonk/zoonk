@@ -123,7 +123,6 @@ function ExamTopicFrequency({ topics }: { topics: TopicFrequency }) {
   );
 }
 
-/** What Zoonk read from the notice: how the test runs, its subjects and what comes up most. */
 export function ExamBlueprint({ exam }: { exam: AdminExam }) {
   const structure = examStructureSchema.safeParse(exam.structure).data;
   const topics = topicFrequencySchema.safeParse(exam.topicFrequency).data ?? [];

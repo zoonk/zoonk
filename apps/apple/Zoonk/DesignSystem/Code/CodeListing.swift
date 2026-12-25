@@ -178,7 +178,6 @@ struct CodeLine<Content: View>: View {
   }
 }
 
-/// How wide a scrolling program's numbers are, so its start fade begins past them.
 private struct CodeGutterKey: PreferenceKey {
   static let defaultValue: CGFloat = 0
 

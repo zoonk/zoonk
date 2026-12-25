@@ -1,13 +1,8 @@
-import { isJsonObject } from "@zoonk/utils/json";
+import { readCatalog } from "@zoonk/utils/message-catalog";
 
-type BrandPriceMessages = Record<string, unknown>;
-
-export async function brandPriceMessages(locale: string): Promise<BrandPriceMessages> {
-  const translations: unknown = await import(`../messages/${locale}.po`);
-
-  if (!isJsonObject(translations) || !isJsonObject(translations.default)) {
-    throw new Error(`Could not load the price messages for locale "${locale}".`);
-  }
-
-  return translations.default;
+export async function brandPriceMessages(locale: string): Promise<Record<string, unknown>> {
+  return readCatalog(
+    await import(`../messages/${locale}.po`),
+    `the price messages for locale "${locale}"`,
+  );
 }

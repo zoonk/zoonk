@@ -15,7 +15,6 @@ extension ActivityRenderer {
 private struct MarkTextCanvas: View {
   let context: ActivityCanvasContext
   let fields: MarkTextFields
-  private var checked: Bool { if case .checked = context.phase { true } else { false } }
   private var marked: [String] { context.answer?.ids ?? [] }
 
   var body: some View {

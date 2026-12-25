@@ -1,18 +1,11 @@
-import { STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
+import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { type GoalKind, db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { headers } from "next/headers";
-import { describe, expect, it, vi } from "vitest";
-import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
+import { describe, expect, it } from "vitest";
 import { openingCourseFixture } from "../goals/_test-utils/opening-course";
+import { signInCli } from "./_test-utils/sign-in-cli";
 import { writeSampleOpenings } from "./write-sample-openings";
-
-async function signInCli(scopes = [STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]) {
-  const user = await userFixture({ role: "admin" });
-  const { accessToken } = await cliTokenFixture({ scopes, user });
-  vi.mocked(headers).mockResolvedValue(new Headers({ authorization: `Bearer ${accessToken}` }));
-}
 
 const language = "nso";
 

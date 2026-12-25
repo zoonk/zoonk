@@ -10,7 +10,6 @@ import { CenterIdea } from "./center-idea";
 import { Bubble } from "./drawings";
 import { getAiLessonsQuestion, getShowMeName } from "./shared-questions";
 
-/** Lessons on five subjects, side by side across the page. */
 async function LessonStrip() {
   const t = await getExtracted("marketing");
 

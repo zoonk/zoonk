@@ -1,4 +1,5 @@
 import { normalizeProgramOutput } from "@zoonk/utils/program-output";
+import { isSameList } from "@zoonk/utils/same-list";
 import { type ActivityAnswer } from "../../activity-answer-schema";
 import { type ActivityCell, type ActivityExpectedAnswer } from "../../activity-expected-answer";
 import { isCompleteMolecule } from "./chemistry";
@@ -12,12 +13,8 @@ type ExpectedOf<TKind extends ActivityExpectedAnswer["kind"]> = Extract<
   { kind: TKind }
 >;
 
-function sameList<T>(first: readonly T[], second: readonly T[]): boolean {
-  return first.length === second.length && first.every((item, index) => item === second[index]);
-}
-
 function sameSet(first: readonly string[], second: readonly string[]): boolean {
-  return first.length === second.length && sameList(first.toSorted(), second.toSorted());
+  return isSameList(first.toSorted(), second.toSorted());
 }
 
 function rowKeys(rows: readonly (readonly ActivityCell[])[]): string[] {
@@ -54,7 +51,7 @@ function gradeCurveShift(expected: ExpectedOf<"curveShift">, answer: ActivityAns
 function gradeGrid(expected: ExpectedOf<"grid">, answer: ActivityAnswer): boolean {
   return (
     answer.kind === "grid" &&
-    sameList(
+    isSameList(
       answer.cells.map((cell) => cellKey(cell)),
       expected.cells.map((cell) => cellKey(cell)),
     )
@@ -68,14 +65,14 @@ function gradeRows(expected: ExpectedOf<"rows">, answer: ActivityAnswer): boolea
 
   const [expectedRows, answerRows] = [rowKeys(expected.rows), rowKeys(answer.rows)];
 
-  const sameColumns = sameList(
+  const sameColumns = isSameList(
     expected.columns.map((column) => column.toLowerCase()),
     answer.columns.map((column) => column.toLowerCase()),
   );
 
   return expected.orderMatters
-    ? sameColumns && sameList(expectedRows, answerRows)
-    : sameColumns && sameList(expectedRows.toSorted(), answerRows.toSorted());
+    ? sameColumns && isSameList(expectedRows, answerRows)
+    : sameColumns && isSameList(expectedRows.toSorted(), answerRows.toSorted());
 }
 
 function gradeRhythm(expected: ExpectedOf<"rhythm">, answer: ActivityAnswer): boolean {
@@ -99,7 +96,7 @@ function gradeNotes(
   const played = answer.kind === "notes" ? notesPitchClasses(answer.notes) : null;
 
   return (
-    played !== null && sameList(ordered ? played : sortedUnique(played), expected.pitchClasses)
+    played !== null && isSameList(ordered ? played : sortedUnique(played), expected.pitchClasses)
   );
 }
 
@@ -117,7 +114,7 @@ function gradeIds(expected: ExpectedOf<"order" | "selection">, answer: ActivityA
   }
 
   return expected.kind === "order"
-    ? sameList(answer.ids, expected.ids)
+    ? isSameList(answer.ids, expected.ids)
     : sameSet(answer.ids, expected.ids);
 }
 

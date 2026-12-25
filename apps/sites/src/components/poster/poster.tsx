@@ -3,8 +3,8 @@ import { type AcademyCourse } from "@zoonk/core/brands/academy/get-academy";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { QrCode } from "@zoonk/ui/components/qr-code";
 import { getExtracted } from "next-intl/server";
-import { QrCode } from "./qr-code";
 
 function Academy({ site, title }: { site: LiveSite; title: string }) {
   return (

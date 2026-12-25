@@ -2,16 +2,12 @@ import { randomUUID } from "node:crypto";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { getAcademy, getAcademyCourse } from "./get-academy";
 import { type ClaimedAcademy, type ClaimedCourse } from "./keep-academy-claims";
 import { openAcademy, saveAcademyGroup } from "./save-academy";
 
-const PROVENANCE = {
-  generatedAt: new Date("2026-12-24T00:00:00Z"),
-  model: "test",
-  promptVersion: "test",
-  runId: "test",
-};
+const PROVENANCE = generatedProvenance({ generatedAt: new Date("2026-12-24T00:00:00Z") });
 
 /** A page the company took down since. */
 const SOURCE_ID = randomUUID();

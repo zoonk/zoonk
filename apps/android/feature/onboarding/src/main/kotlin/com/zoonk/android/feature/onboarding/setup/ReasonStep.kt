@@ -16,7 +16,6 @@ import java.util.Locale
 
 @Composable
 internal fun ColumnScope.ReasonStep(
-    subject: String,
     aim: PathOnboardingLanguageAim?,
     certificateExample: String?,
     pending: Boolean,
@@ -30,7 +29,6 @@ internal fun ColumnScope.ReasonStep(
     StepForm(
         title = stringResource(R.string.onboarding_reason_title),
         why = stringResource(R.string.onboarding_why_reason),
-        subject = subject,
         pending = pending,
         canContinue = canContinue,
         onContinue = {

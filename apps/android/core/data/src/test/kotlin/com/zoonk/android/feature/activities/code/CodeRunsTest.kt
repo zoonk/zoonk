@@ -7,6 +7,8 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.apiHttpClient
+import com.zoonk.android.data.eventStream
+import com.zoonk.android.data.jsonResponse
 import com.zoonk.android.data.startOnLoopback
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitTier
@@ -21,7 +23,6 @@ import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
-import mockwebserver3.SocketEffect
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -80,7 +81,7 @@ class CodeRunsTest {
     @Test
     fun aRunStreamsHowFarItGotThenWhatItPrinted() =
         runTest {
-            responses += stream(fixture)
+            responses += eventStream(fixture)
 
             val updates = run("class Main { }", input = listOf("tea", ""))
 
@@ -113,7 +114,7 @@ class CodeRunsTest {
     @Test
     fun aReplayedRunSendsOnlyItsResult() =
         runTest {
-            responses += stream(fixtureResult)
+            responses += eventStream(fixtureResult)
 
             val updates = run()
 
@@ -135,7 +136,7 @@ class CodeRunsTest {
 
             stops.forEach { (stop, expected) ->
                 val error = if (stop == "error") """{"line":3,"message":"';' expected"}""" else "null"
-                responses += stream(result(stop, error))
+                responses += eventStream(result(stop, error))
 
                 val run = (finished(run()) as MutationResult.Done).value
 
@@ -147,7 +148,7 @@ class CodeRunsTest {
     @Test
     fun anErrorWithoutALineKeepsItsMessage() =
         runTest {
-            responses += stream(result("error", """{"line":null,"message":"Killed"}"""))
+            responses += eventStream(result("error", """{"line":null,"message":"Killed"}"""))
 
             assertEquals(ProgramError(null, "Killed"), (finished(run()) as MutationResult.Done).value.error)
         }
@@ -185,7 +186,7 @@ class CodeRunsTest {
         runTest {
             responses += refusal(409, "ALREADY_RUNNING")
             responses += refusal(409, "ALREADY_RUNNING")
-            responses += stream(fixtureResult)
+            responses += eventStream(fixtureResult)
 
             assertEquals("hello\n", (finished(run()) as MutationResult.Done).value.output)
             assertEquals(3, requests.size)
@@ -205,7 +206,7 @@ class CodeRunsTest {
     @Test
     fun aDroppedStreamIsALostConnection() =
         runTest {
-            responses += stream("event: phase\ndata: {\"phase\":\"starting\"}\n\n", drop = true)
+            responses += eventStream("event: phase\ndata: {\"phase\":\"starting\"}\n\n", drop = true)
 
             val updates = run()
 
@@ -216,7 +217,7 @@ class CodeRunsTest {
     @Test
     fun aStreamThatEndsWithoutAResultBrokeOffOnTheWay() =
         runTest {
-            responses += stream("event: phase\ndata: {\"phase\":\"running\"}\n\n")
+            responses += eventStream("event: phase\ndata: {\"phase\":\"running\"}\n\n")
 
             assertEquals(ApiError.Network, (finished(run()) as MutationResult.Failed).error)
         }
@@ -224,7 +225,7 @@ class CodeRunsTest {
     @Test
     fun aResultThisBuildCantReadDidntRun() =
         runTest {
-            responses += stream("event: result\ndata: {\"stop\":\"done\"}\n\n")
+            responses += eventStream("event: result\ndata: {\"stop\":\"done\"}\n\n")
 
             assertEquals(ApiError.Unavailable, (finished(run()) as MutationResult.Failed).error)
         }
@@ -232,7 +233,7 @@ class CodeRunsTest {
     @Test
     fun aStageThisBuildDoesntKnowIsSkipped() =
         runTest {
-            responses += stream("event: phase\ndata: {\"phase\":\"linking\"}\n\n$fixtureResult")
+            responses += eventStream("event: phase\ndata: {\"phase\":\"linking\"}\n\n$fixtureResult")
 
             val updates = run()
 
@@ -246,28 +247,9 @@ class CodeRunsTest {
         error: String,
     ) = "event: result\ndata: {\"error\":$error,\"errorOutput\":\"\",\"output\":\"\",\"runId\":\"$requestId\",\"stop\":\"$stop\"}\n\n"
 
-    /** An event stream; a dropped one ends before the length it announced, as a lost connection does. */
-    private fun stream(
-        body: String,
-        drop: Boolean = false,
-    ): MockResponse {
-        val builder =
-            MockResponse
-                .Builder()
-                .addHeader("Content-Type", "text/event-stream")
-                .body(body)
-        if (drop) builder.setHeader("Content-Length", body.length + 100).onResponseEnd(SocketEffect.CloseSocket())
-        return builder.build()
-    }
-
     private fun refusal(
         status: Int,
         code: String,
         details: String? = null,
-    ) = MockResponse
-        .Builder()
-        .code(status)
-        .addHeader("Content-Type", "application/json")
-        .body("""{"error":{"code":"$code","message":"Refused"${details?.let { ",\"details\":$it" }.orEmpty()}}}""")
-        .build()
+    ) = jsonResponse("""{"error":{"code":"$code","message":"Refused"${details?.let { ",\"details\":$it" }.orEmpty()}}}""", status)
 }

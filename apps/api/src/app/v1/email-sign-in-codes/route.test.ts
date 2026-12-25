@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { phoneHeaders } from "@/_test-utils/phone-headers";
 import { list } from "@vercel/blob";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { headers } from "next/headers";
@@ -13,19 +14,10 @@ vi.mock("../../../../../../packages/auth/src/plugins/otp", () => ({
 }));
 
 vi.mock("@zoonk/auth", async () => {
-  const { createRequire } = await import("node:module");
-  /** Better Auth belongs to the auth workspace; don't add it to API just for this harness. */
-  const authRequire = createRequire(
-    new URL("../../../../../../packages/auth/package.json", import.meta.url),
-  );
+  const { authHarness } =
+    await import("../../../../../../packages/auth/src/_test-utils/auth-harness");
 
-  const { betterAuth } = await import(authRequire.resolve("better-auth/minimal"));
-  const { bearer } = await import(authRequire.resolve("better-auth/plugins"));
-
-  const { baseAuthConfig, baseAuthPlugins } =
-    await import("../../../../../../packages/auth/src/server");
-
-  const { guestPlugin } = await import("../../../../../../packages/auth/src/plugins/guest");
+  const { baseAuthConfig, baseAuthPlugins, bearer, betterAuth, guestPlugin } = authHarness;
 
   const { createEmailOTPPlugin } =
     await import("../../../../../../packages/auth/src/email-otp-plugin");
@@ -81,16 +73,6 @@ async function emailOnlyLearner() {
   return { ...user, token };
 }
 
-function nativeHeaders(token?: string) {
-  const bytes = randomUUID().replaceAll("-", "");
-
-  return new Headers({
-    ...(token && { authorization: `Bearer ${token}` }),
-    "content-type": "application/json",
-    "x-forwarded-for": `13.${Number.parseInt(bytes.slice(0, 2), 16)}.${Number.parseInt(bytes.slice(2, 4), 16)}.${Number.parseInt(bytes.slice(4, 6), 16)}`,
-  });
-}
-
 function sendCode({ email, requestHeaders }: { email: string; requestHeaders: Headers }) {
   return sendEmailCode(
     new NextRequest(`${BASE_URL}/v1/email-sign-in-codes`, {
@@ -129,7 +111,7 @@ describe("native account deletion through the production email-code API", () => 
 
   it("deletes an email-only learner using their stale bearer and an emailed code", async () => {
     const user = await emailOnlyLearner();
-    const requestHeaders = nativeHeaders(user.token);
+    const requestHeaders = phoneHeaders({ authorization: `Bearer ${user.token}` });
     const staleDeletion = await deleteAccount({ body: {}, requestHeaders });
 
     expect(staleDeletion.status).toBe(403);
@@ -183,7 +165,9 @@ describe("native account deletion through the production email-code API", () => 
 
       const response = await sendCode({
         email: user.email,
-        requestHeaders: nativeHeaders(kind === "missing" ? undefined : other.token),
+        requestHeaders: phoneHeaders(
+          kind === "missing" ? {} : { authorization: `Bearer ${other.token}` },
+        ),
       });
 
       expect(response.status).toBe(204);
@@ -193,7 +177,7 @@ describe("native account deletion through the production email-code API", () => 
 
   it("retains the shared rate-limit error and Retry-After for authenticated delivery", async () => {
     const user = await emailOnlyLearner();
-    const requestHeaders = nativeHeaders(user.token);
+    const requestHeaders = phoneHeaders({ authorization: `Bearer ${user.token}` });
 
     const input = { email: user.email, requestHeaders };
     const sent = [await sendCode(input), await sendCode(input), await sendCode(input)];
@@ -215,7 +199,10 @@ describe("native account deletion through the production email-code API", () => 
   it("refuses another account's valid code and removes its temporary reauthentication session", async () => {
     const [user, other] = await Promise.all([emailOnlyLearner(), emailOnlyLearner()]);
 
-    const sent = await sendCode({ email: other.email, requestHeaders: nativeHeaders(other.token) });
+    const sent = await sendCode({
+      email: other.email,
+      requestHeaders: phoneHeaders({ authorization: `Bearer ${other.token}` }),
+    });
 
     expect(sent.status).toBe(204);
 
@@ -223,7 +210,7 @@ describe("native account deletion through the production email-code API", () => 
 
     const response = await deleteAccount({
       body: { emailCredentials: { email: other.email, otp } },
-      requestHeaders: nativeHeaders(user.token),
+      requestHeaders: phoneHeaders({ authorization: `Bearer ${user.token}` }),
     });
 
     expect(response.status).toBe(401);

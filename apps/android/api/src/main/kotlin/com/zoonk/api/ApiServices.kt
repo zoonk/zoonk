@@ -12,7 +12,6 @@ import com.zoonk.api.apis.FeedbackApi
 import com.zoonk.api.apis.FilesApi
 import com.zoonk.api.apis.GoalPathApi
 import com.zoonk.api.apis.GoalsApi
-import com.zoonk.api.apis.HealthApi
 import com.zoonk.api.apis.LanguageApi
 import com.zoonk.api.apis.LearnerApi
 import com.zoonk.api.apis.LessonsApi
@@ -92,7 +91,6 @@ class ApiServices(
     val files: FilesApi by lazy { retrofit.create() }
     val goalPath: GoalPathApi by lazy { retrofit.create() }
     val goals: GoalsApi by lazy { retrofit.create() }
-    val health: HealthApi by lazy { retrofit.create() }
     val language: LanguageApi by lazy { retrofit.create() }
     val learner: LearnerApi by lazy { retrofit.create() }
     val lessons: LessonsApi by lazy { retrofit.create() }
@@ -149,8 +147,6 @@ private object Operations : Converter.Factory() {
         return Converter<ResponseBody, Any?> { body ->
             try {
                 next.convert(body)
-            } catch (e: SerializationException) {
-                throw UnreadableAnswer(operation, e)
             } catch (e: IllegalArgumentException) {
                 // A field's own serializer, such as a UUID's, rejects a malformed value with this.
                 throw UnreadableAnswer(operation, e)

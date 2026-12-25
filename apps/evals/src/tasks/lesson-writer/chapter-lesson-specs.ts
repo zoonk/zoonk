@@ -110,3 +110,21 @@ export const PRICE_IMPACT_CHAPTER_LESSONS: ChapterLessons = [
     title: "Buying and selling price spreads",
   },
 ];
+
+export const ACCOUNTING_EQUATION_CHAPTER_LESSONS: ChapterLessons = [
+  {
+    canDo: "Identificar bens e direitos controlados por uma entidade",
+    order: "before",
+    title: "Bens, direitos e ativos",
+  },
+  {
+    canDo: "Identificar obrigações presentes de uma entidade",
+    order: "before",
+    title: "Obrigações e passivos",
+  },
+  {
+    canDo: "Calcular a participação residual dos proprietários",
+    order: "before",
+    title: "Patrimônio líquido",
+  },
+];

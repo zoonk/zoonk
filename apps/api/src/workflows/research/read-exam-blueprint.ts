@@ -2,14 +2,14 @@ import { formatExamName } from "@zoonk/core/exams/exam-name";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { type NoticeReading } from "@zoonk/core/library/exams/notice-reading";
 import { isContradiction } from "@zoonk/core/library/exams/reading-check";
+import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { reconcileExamNotice } from "../freshness/reconcile-exam-notice";
 import { prepareNoticeGraphRepairStep, repairNoticePlanStep } from "../goals/steps/notice-steps";
-import { type ResearchAnalytics } from "./_utils/research-analytics";
-import { keepExamWordsWhole } from "./exam-words";
 import { forEachNoticeGoal } from "./notice-goals";
 import { publishWithExamWords } from "./publish-exam-words";
 import { readDomainSharesStep } from "./steps/domain-shares-step";
+import { ensureExamWords, listExamWordLanguagesStep } from "./steps/exam-words-steps";
 import { extractBlueprint } from "./steps/extract-blueprint-step";
 import { findNoticeReadingStep } from "./steps/is-notice-read-step";
 import { refreshFollowerSummariesStep } from "./steps/link-goal-step";
@@ -23,7 +23,6 @@ import {
 const NOT_READ: NoticeReading = { confirmed: null, problems: [], read: false };
 
 export type SavedBlueprint = {
-  created: boolean;
   examBlueprintId: string;
   movesExamDays: boolean;
   noticeId: string | null;
@@ -55,10 +54,6 @@ export async function reconcileReadExamBlueprint({
   }
 }
 
-export function describeExam(identity: ExamIdentity): string {
-  return formatExamName(identity);
-}
-
 export async function updateExamNoticePlans({
   analytics = { contentScope: "shared" },
   droppedSkillIds,
@@ -75,7 +70,14 @@ export async function updateExamNoticePlans({
   noticeId: string | null;
 }): Promise<void> {
   // A plan keeps the names it reads here, so the notice's new text is worded first.
-  await keepExamWordsWhole({ analytics, examBlueprintId, wait: "later" });
+  const languages = await listExamWordLanguagesStep(examBlueprintId);
+
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A language whose wording fails stays owed, and the daily sweep words it again.
+  await Promise.allSettled(
+    languages.map((language) =>
+      ensureExamWords({ analytics, examBlueprintId, language, wait: "later" }),
+    ),
+  );
 
   // Prunes the shared graphs once; each plan's repair then reads its language's as it stands.
   if (!(await prepareNoticeGraphRepairStep(examBlueprintId))) {
@@ -151,7 +153,7 @@ export async function readExamBlueprint({
   }
 
   const shared = identity.ownerId === null;
-  const read = { analytics, background, exam: describeExam(identity), shared, sourceIds };
+  const read = { analytics, background, exam: formatExamName(identity), shared, sourceIds };
   // Plans, exam words and skill graphs know subjects by name, so a re-read keeps the stored names.
   const earlier = {
     confirmed: stored.confirmed,

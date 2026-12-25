@@ -92,7 +92,6 @@ export async function takeTeamWordsOff(
   }
 }
 
-/** Nobody started it. */
 const UNSTARTED = {
   goals: false,
   outlineStatus: "pending",

@@ -12,6 +12,7 @@ import {
 import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { type OutlineChapter, saveOutlineChapter } from "../curriculum/save-outline-chapter";
 import {
   getCandidateIds,
@@ -40,12 +41,7 @@ async function sameNamedCourses() {
   return [fromPaper, fromHarbor, fromLibrary] as const;
 }
 
-const PROVENANCE = {
-  generatedAt: new Date(),
-  model: "test/fixture",
-  promptVersion: "test-v1",
-  runId: "test-run",
-};
+const PROVENANCE = generatedProvenance({ generatedAt: new Date() });
 
 const base = {
   description: "Send an invoice that gets paid on time",

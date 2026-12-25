@@ -36,7 +36,6 @@ const SPACES = /\s+/gu;
 export type ListeningSetRequest = {
   count: number;
   formats: readonly ListeningQuestionFormat[];
-  optionCount: number | null;
   /** A question's `skill` is one of them, from 1. */
   skillCount: number;
 };

@@ -177,7 +177,6 @@ async function getOtherTools(): Promise<readonly Tool[]> {
   ];
 }
 
-/** The tools a learner meets in other subjects, one card each. */
 export async function OtherTools() {
   const [t, tools] = await Promise.all([getExtracted("marketing"), getOtherTools()]);
 

@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { evaluateQuestions } from "../../evaluate/evaluate-questions";
 import { decideFirstStep } from "./goal-tutor-search";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./goal-tutor-search.prompt.md", () => ({ default: "Decide whether to search." }));
 vi.mock("./goal-tutor-new-goal.prompt.md", () => ({ default: "Decide whether it's a new goal." }));
 

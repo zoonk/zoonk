@@ -205,7 +205,6 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
   const previous = new Map(saved.map((item) => [item.key, item]));
 
   const { ordered, prerequisites, rounds, units } = buildTeachingQueue({
-    examPriority: isExam,
     input: {
       ...selected,
       lessons: selected.lessons.filter((lesson) => !held(lesson.lessonId)),

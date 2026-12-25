@@ -1,5 +1,6 @@
 import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { getNextIntlOptions } from "@zoonk/i18n/next-intl-options";
 import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
 import { writeKitSources } from "@zoonk/ui/sheet-sources";
 import { tailwindRules } from "@zoonk/ui/turbopack";
@@ -48,21 +49,9 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
 };
 
-/** `eloqnt extract` (`pnpm i18n:extract`) writes the catalogs, so with no `locales` the app only reads them. */
-const withNextIntl = createNextIntlPlugin({
-  experimental: {
-    extract: { path: "./messages" },
-    messages: {
-      format: "po",
-      locales: [],
-      path: ["./messages", "../../packages/brand-prices/messages"],
-      precompile: process.env.NODE_ENV !== "development",
-      sourceLocale: "en",
-    },
-    srcPath: "./src",
-  },
-  requestConfig: "./src/i18n/request.ts",
-});
+const withNextIntl = createNextIntlPlugin(
+  getNextIntlOptions(["./messages", "../../packages/brand-prices/messages"]),
+);
 
 const withMDX = createMDX();
 

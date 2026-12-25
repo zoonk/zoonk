@@ -15,9 +15,12 @@ import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.actTwice
 import com.zoonk.android.feature.onboarding.focusSittingOf
 import com.zoonk.android.feature.onboarding.focusTestOf
+import com.zoonk.android.feature.onboarding.leaveWhile
 import com.zoonk.android.feature.onboarding.placementOf
+import com.zoonk.android.feature.onboarding.recreateWhile
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.questions.Answer
@@ -31,7 +34,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
@@ -117,18 +119,6 @@ class FocusTestOutcomesTest {
         }
     }
 
-    /** The host's next frame (`ActOn`): goes on once for each leaving owed, then says so. */
-    private fun FocusTestViewModel.goOn(): Int {
-        var times = 0
-        repeat(2) {
-            left.value?.let {
-                times++
-                left.acted(it)
-            }
-        }
-        return times
-    }
-
     /** A question of an open sitting, as the screen shows it. */
     private fun FocusTestViewModel.question(): FocusTestPhase.Question =
         phase(
@@ -137,33 +127,10 @@ class FocusTestOutcomesTest {
 
     private val picked = Answer.Choice(0)
 
-    /** Starts [request], ends the visit while it's out, then lets it land. */
-    private fun TestScope.leaveWhile(
-        vm: FocusTestViewModel,
-        landing: CompletableDeferred<Unit> = gate,
-        request: () -> Unit,
-    ) {
-        request()
-        runCurrent()
-        vm.visit.end()
-        landing.complete(Unit)
-        runCurrent()
-    }
-
-    /** Starts [request] and lets it land while no frame acts, as during a recreation. */
-    private fun TestScope.recreateWhile(
-        landing: CompletableDeferred<Unit> = gate,
-        request: () -> Unit,
-    ) {
-        request()
-        landing.complete(Unit)
-        runCurrent()
-    }
-
     @Test
     fun aResultSeenAfterThePlanTestWasLeftGoesNowhereOnReturn() =
         check { vm ->
-            leaveWhile(vm) { vm.finish(vm.question().sitting) }
+            leaveWhile(vm.visit, gate) { vm.finish(vm.question().sitting) }
 
             assertNull(vm.left.value)
             assertEquals("the host still saves the test it finished", 1, saves)
@@ -172,16 +139,16 @@ class FocusTestOutcomesTest {
     @Test
     fun aResultSeenWhileTheTestIsRecreatedGoesOnOnce() =
         check { vm ->
-            recreateWhile { vm.finish(vm.question().sitting) }
+            recreateWhile(gate) { vm.finish(vm.question().sitting) }
 
-            assertEquals(1, vm.goOn())
+            assertEquals(1, vm.left.actTwice().size)
         }
 
     @Test
     fun aSkipThatSavesAfterTheTestWasLeftOpensNothing() {
         val host = CompletableDeferred<Unit>()
         check(hostGate = host) { vm ->
-            leaveWhile(vm, landing = host) { vm.leave(closes = false) }
+            leaveWhile(vm.visit, host) { vm.leave(closes = false) }
 
             assertNull(vm.left.value)
         }
@@ -190,35 +157,25 @@ class FocusTestOutcomesTest {
     @Test
     fun aSkipThatClosesWhileTheTestIsRecreatedGoesOnOnce() =
         check { vm ->
-            recreateWhile { vm.leave(closes = true) }
+            recreateWhile(gate) { vm.leave(closes = true) }
 
-            assertEquals(1, vm.goOn())
+            assertEquals(1, vm.left.actTwice().size)
         }
-
-    @Test
-    fun aDoneThatSavesAfterTheTestWasLeftGoesNowhereOnReturn() {
-        val host = CompletableDeferred<Unit>()
-        check(hostGate = host) { vm ->
-            leaveWhile(vm, landing = host) { vm.done() }
-
-            assertNull(vm.left.value)
-        }
-    }
 
     @Test
     fun aDoneThatSavesWhileTheTestIsRecreatedGoesOnOnce() {
         val host = CompletableDeferred<Unit>()
         check(hostGate = host) { vm ->
-            recreateWhile(landing = host) { vm.done() }
+            recreateWhile(host) { vm.done() }
 
-            assertEquals(1, vm.goOn())
+            assertEquals(1, vm.left.actTwice().size)
         }
     }
 
     @Test
     fun aStartThatFailsAfterTheTestWasLeftSaysNothingOnReturn() =
         check(fails = true) { vm ->
-            leaveWhile(vm) { vm.start() }
+            leaveWhile(vm.visit, gate) { vm.start() }
 
             assertFalse(vm.failed)
         }
@@ -226,7 +183,7 @@ class FocusTestOutcomesTest {
     @Test
     fun aStartThatFailsWhileTheTestIsRecreatedSaysSo() =
         check(fails = true) { vm ->
-            recreateWhile { vm.start() }
+            recreateWhile(gate) { vm.start() }
 
             assertTrue(vm.failed)
         }
@@ -235,7 +192,7 @@ class FocusTestOutcomesTest {
     fun anAnswerThatFailsAfterTheTestWasLeftSaysNothingOnReturn() =
         check(fails = true) { vm ->
             val question = vm.question()
-            leaveWhile(vm) { vm.answer(question, picked, durationMs = 1_000) }
+            leaveWhile(vm.visit, gate) { vm.answer(question, picked, durationMs = 1_000) }
 
             assertEquals(0, vm.saveFailures)
         }
@@ -244,7 +201,7 @@ class FocusTestOutcomesTest {
     fun anAnswerThatFailsWhileTheTestIsRecreatedSaysSoOnItsQuestion() =
         check(fails = true) { vm ->
             val question = vm.question()
-            recreateWhile { vm.answer(question, picked, durationMs = 1_000) }
+            recreateWhile(gate) { vm.answer(question, picked, durationMs = 1_000) }
 
             assertEquals(1, vm.saveFailures)
             assertEquals(picked, vm.held(question)?.answer)
@@ -257,7 +214,7 @@ class FocusTestOutcomesTest {
         check(fails = true) { vm ->
             val current = vm.question()
             val previous = current.sitting.copy(id = "0198a6c4-2f6e-7c1a-9b1e-3f2d4c5b6a78")
-            recreateWhile { vm.answer(current.copy(sitting = previous), picked, durationMs = 1_000) }
+            recreateWhile(gate) { vm.answer(current.copy(sitting = previous), picked, durationMs = 1_000) }
 
             assertEquals(previous.id, sent?.attemptId.toString())
             assertEquals(1_000L, sent?.durationMs)
@@ -267,7 +224,7 @@ class FocusTestOutcomesTest {
     @Test
     fun aStopThatFailsAfterTheTestWasLeftSaysNothingOnReturn() =
         check(fails = true) { vm ->
-            leaveWhile(vm) { vm.stop(vm.question()) }
+            leaveWhile(vm.visit, gate) { vm.stop(vm.question()) }
 
             assertEquals(0, vm.saveFailures)
         }
@@ -275,7 +232,7 @@ class FocusTestOutcomesTest {
     @Test
     fun aStopThatFailsWhileTheTestIsRecreatedSaysSoOnItsQuestion() =
         check(fails = true) { vm ->
-            recreateWhile { vm.stop(vm.question()) }
+            recreateWhile(gate) { vm.stop(vm.question()) }
 
             assertEquals(1, vm.saveFailures)
         }

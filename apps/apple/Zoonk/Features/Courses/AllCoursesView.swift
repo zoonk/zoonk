@@ -20,11 +20,11 @@ struct AllCoursesView: View {
               tableName: "Courses", comment: "The line under the catalog's title")
             : nil)
       }
-      .sectionMargins(.trailing, leadingPageMargin)
+      .sectionTrailingMargin(leadingPageMargin)
       .sectionSpacing(.compact)
 
       GoalStartEntry(part: .box, goal: $goal, example: subjectGoalExample(category))
-        .sectionMargins(.trailing, leadingPageMargin)
+        .sectionTrailingMargin(leadingPageMargin)
 
       if let counts = catalog.categoryCounts.value {
         Section {
@@ -32,7 +32,7 @@ struct AllCoursesView: View {
             categories: populatedCategories(counts: counts, open: category),
             selection: $category)
         }
-        .sectionMargins(.trailing, leadingPageMargin)
+        .sectionTrailingMargin(leadingPageMargin)
       }
 
       CatalogCourses(category: category, isAtHinge: leadingPageMargin != nil)

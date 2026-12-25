@@ -16,20 +16,18 @@
           grammarTips: ["pt", "zh", "de", "old"].compactMap { Self.tips[$0] })
       } else {
         ScrollView {
-          VStack(alignment: .leading, spacing: 24) {
-            VStack(alignment: .leading, spacing: 20) {
-              if key == "summary" {
-                SummaryStepView(content: Self.summary)
-              } else if key == "worked" {
-                WorkedExampleStepView(
-                  step: LessonStep(id: "worked", position: 0, content: .workedExample(Self.worked)),
-                  content: Self.worked, shown: Self.worked.steps.count, part: .screen)
-              } else {
-                let content = Self.explanation(key.replacingOccurrences(of: "tip:", with: ""))
-                ExplanationStepView(
-                  step: LessonStep(id: "tip", position: 0, content: .explanation(content)),
-                  content: content, part: .screen)
-              }
+          VStack(alignment: .leading, spacing: 20) {
+            if key == "summary" {
+              SummaryStepView(content: Self.summary)
+            } else if key == "worked" {
+              WorkedExampleStepView(
+                step: LessonStep(id: "worked", position: 0, content: .workedExample(Self.worked)),
+                content: Self.worked, shown: Self.worked.steps.count, part: .screen)
+            } else {
+              let content = Self.explanation(key.replacingOccurrences(of: "tip:", with: ""))
+              ExplanationStepView(
+                step: LessonStep(id: "tip", position: 0, content: .explanation(content)),
+                content: content, part: .screen)
             }
           }
           .taskColumn(alignment: .leading)

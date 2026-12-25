@@ -4,7 +4,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { type SolvableItem, solveItems } from "./solve-items";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./solve-items.prompt.md", () => ({ default: "Solve the questions." }));
 
 vi.mock("ai", async (importOriginal) => {

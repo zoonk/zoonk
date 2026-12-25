@@ -12,15 +12,15 @@ import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-conten
 import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
-import { writeLessonContent } from "../../_test-utils/write-lesson-content";
+import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
+import { publishLessonContent } from "../../_test-utils/write-lesson-content";
 import {
   approve,
   proposeFix,
-  signInApprover,
   signInProposer,
 } from "../../content-fixes/_test-utils/content-fix-steps";
-import { completeLessonContent } from "../generation/lesson-generation-state";
 import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
 import { createSourceChangeNotice } from "../sources/content-review-flags";
 import { draftLessonActivities } from "./_test-utils/draft-lesson-activities";
@@ -36,18 +36,7 @@ const PRACTICE = 3;
 
 type ReviewIssue = Awaited<ReturnType<typeof checkLessonQuality>>["data"]["issues"][number];
 
-function provenance(model = "anthropic/claude-opus-5.5") {
-  return {
-    generatedAt: new Date().toISOString(),
-    latencyMs: 1,
-    model,
-    promptVersion: "test-prompt",
-    provider: "test",
-    requestedModel: model,
-    runId: randomUUID(),
-    usage: {},
-  };
-}
+const WRITER_MODEL = "anthropic/claude-opus-5.5";
 
 /** A line that sets no `rise` makes every step's program fail. */
 function runner(rise = "const rise = 5;") {
@@ -104,12 +93,10 @@ function planResult(
   changes: PlannedActivityChange[] = [{ activityTemplate: "codeRunner", index: PRACTICE }],
 ) {
   return {
-    data: {
+    ...taskResult({
       changes,
       spec: changes[0] ? revisedSpec(changes[0].activityTemplate) : temperatureSpec(),
-    },
-    provenance: provenance("openai/gpt-6.1-sol"),
-    systemPrompt: "",
+    }),
     trace: {
       action: "Run code",
       limitation: null,
@@ -117,8 +104,6 @@ function planResult(
       submission: "output",
       template: "codeRunner",
     },
-    usage: {} as never,
-    userPrompt: "",
   };
 }
 
@@ -127,25 +112,21 @@ function mockPlan(changes?: PlannedActivityChange[]) {
 }
 
 function mockWrite(content: object, template = "codeRunner") {
-  vi.mocked(writeLessonActivities).mockResolvedValueOnce({
-    data: [
-      { index: PRACTICE, screen: { content: JSON.stringify(content), kind: "activity", template } },
-    ],
-    provenance: provenance(),
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(writeLessonActivities).mockResolvedValueOnce(
+    taskResult(
+      [
+        {
+          index: PRACTICE,
+          screen: { content: JSON.stringify(content), kind: "activity", template },
+        },
+      ],
+      { model: WRITER_MODEL },
+    ),
+  );
 }
 
 function mockReview(issues: ReviewIssue[] = []) {
-  vi.mocked(checkLessonQuality).mockResolvedValueOnce({
-    data: { issues },
-    provenance: provenance("openai/gpt-6-astra"),
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(checkLessonQuality).mockResolvedValueOnce(taskResult({ issues }));
 }
 
 async function publishLesson() {
@@ -161,22 +142,12 @@ async function publishLesson() {
 
   await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
 
-  vi.mocked(writeLessonDraft).mockResolvedValueOnce({
-    data: writtenTemperatureLesson(),
-    provenance: provenance(),
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(writeLessonDraft).mockResolvedValueOnce(
+    taskResult(writtenTemperatureLesson(), { model: WRITER_MODEL }),
+  );
 
   mockReview();
-  const result = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
-
-  if (result.status !== "published") {
-    throw new Error(`The test lesson wasn't published: ${result.status}`);
-  }
-
-  await completeLessonContent({ lessonId: lesson.id, workflowRunId });
+  await publishLessonContent({ lessonId: lesson.id, workflowRunId });
 
   const steps = await db.query.steps.findMany({
     orderBy: { position: "asc" },
@@ -292,7 +263,7 @@ describe(advanceLessonActivitiesDraft, () => {
       reason: draft.reason,
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -354,7 +325,7 @@ describe(advanceLessonActivitiesDraft, () => {
 
     expect(vi.mocked(writeLessonActivities).mock.lastCall?.[0]).toMatchObject({
       indexes: [PRACTICE],
-      model: "anthropic/claude-opus-5.5",
+      model: WRITER_MODEL,
       problems: [
         expect.objectContaining({
           problem: expect.stringContaining("fields.steps.0"),

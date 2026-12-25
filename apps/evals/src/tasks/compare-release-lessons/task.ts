@@ -1,4 +1,4 @@
-import { createFixedScore } from "@/lib/score";
+import { createFixedScore, scoreCheckShare } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import {
   type CompareReleaseLessonsParams,
@@ -7,8 +7,6 @@ import {
 } from "@zoonk/ai/tasks/products/compare-release-lessons";
 import { findEmDashes } from "@zoonk/utils/text-flaws";
 import { TEST_CASES } from "./test-cases";
-
-export type CompareReleaseLessonsInput = CompareReleaseLessonsParams;
 
 export type CompareReleaseLessonsExpected = {
   /** Lessons the release makes wrong, which must be flagged. */
@@ -21,7 +19,6 @@ export type CompareReleaseLessonsExpected = {
 };
 
 const MIN_SCORE = 6;
-const SCORE_RANGE = 4;
 const MAX_SKILLS = 4;
 
 function listWhatsNewChecks({
@@ -83,29 +80,18 @@ function listChecks({
 
 const scoreComparison: TaskScorer<CompareReleaseLessonsExpected> = ({ output, testCase }) => {
   const expected = testCase.expected;
-  let parsed: ReleaseComparison | null = null;
 
-  try {
-    parsed = JSON.parse(output) as ReleaseComparison;
-  } catch {
-    parsed = null;
-  }
-
-  if (!parsed || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No comparison", score: MIN_SCORE });
   }
 
-  const checks = listChecks({ expected, output: parsed });
-  const failed = checks.filter((check) => !check.passed).map((check) => check.label);
+  const checks = listChecks({ expected, output: JSON.parse(output) as ReleaseComparison });
 
-  return createFixedScore({
-    conclusion: failed.length === 0 ? "None" : `Wrong: ${failed.join("; ")}`,
-    score: MIN_SCORE + (SCORE_RANGE * (checks.length - failed.length)) / checks.length,
-  });
+  return scoreCheckShare(checks);
 };
 
 export const compareReleaseLessonsTask: Task<
-  CompareReleaseLessonsInput,
+  CompareReleaseLessonsParams,
   ReleaseComparison,
   CompareReleaseLessonsExpected
 > = {

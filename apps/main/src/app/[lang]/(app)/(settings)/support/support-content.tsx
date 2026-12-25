@@ -21,7 +21,7 @@ async function ContactSupport({ children }: { children: React.ReactNode }) {
   const email = session && !session.user.isAnonymous ? session.user.email : null;
 
   return (
-    <FeedbackForm context={{ screen: "support" }} defaultEmail={email} topics>
+    <FeedbackForm context={{ screen: "support" }} defaultEmail={email}>
       {children}
     </FeedbackForm>
   );
@@ -37,7 +37,7 @@ export async function SupportContent() {
         title={t({ description: "[support] The help area for contacting Zoonk.", message: "Help" })}
       />
 
-      <Suspense fallback={<FeedbackFormSkeleton topics />}>
+      <Suspense fallback={<FeedbackFormSkeleton />}>
         <ContactSupport>
           <FollowOnPage />
         </ContactSupport>

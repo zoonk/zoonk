@@ -294,7 +294,5 @@ export const anyPlanOperationSchema = z.union([
   ...extraOperationSchemas,
 ]);
 
-export type { DeepenTopicOperation } from "./deepen-operation-contract";
-
 export type PlanOperation = z.infer<typeof anyPlanOperationSchema>;
 export type AddedSkill = z.infer<typeof addSkillsOperationSchema>["skills"][number];

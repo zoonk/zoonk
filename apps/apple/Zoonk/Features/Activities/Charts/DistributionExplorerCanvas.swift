@@ -127,10 +127,11 @@ enum DistributionModel {
     let span = domain.upperBound - domain.lowerBound
     let top = Int(log10(span).rounded(.down))
 
-    let candidates = (0..<5).flatMap { index in
-      [5.0, 2, 1].map { $0 * pow(10, Double(top - index)) }
+    let candidates: [Double] = (0..<5).flatMap { index -> [Double] in
+      let power: Double = pow(10, Double(top - index))
+      return [5 * power, 2 * power, power]
     }
-    .filter { span / $0 >= 20 && span / $0 <= 1000 }
+    .filter { (20...1000).contains(span / $0) }
 
     let required = [fields.target.from, fields.target.to]
     let preferred =
@@ -179,11 +180,6 @@ struct DistributionExplorerCanvas: View {
       start = .init(from: from, to: to)
     }
     _handles = ActivityState(wrappedValue: start, "handles")
-  }
-
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
   }
 
   private var step: Double {
@@ -239,7 +235,7 @@ struct DistributionExplorerCanvas: View {
             .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
         }
 
-        if isChecked {
+        if context.phase.isChecked {
           ForEach([fields.target.from, fields.target.to], id: \.self) { edge in
             RuleMark(x: .value(verbatim: "target", edge))
               .foregroundStyle(.vizHighlight)
@@ -352,7 +348,7 @@ struct DistributionExplorerCanvas: View {
           localized:
             "\(ActivityNumberFormat.format(value, unit: fields.unit)). \(percentText(between)) between the handles.",
           table: "ActivitiesCharts"),
-        isEnabled: !isChecked,
+        isEnabled: !context.phase.isChecked,
         drag: { point in
           if let raw: Double = proxy.value(atX: point.x - plot.minX) {
             move(key, to: raw, range: range)

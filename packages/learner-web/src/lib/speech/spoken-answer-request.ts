@@ -9,12 +9,8 @@ import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { postFromBrowser } from "../api/browser-api";
 import { readRefusedLimit } from "../api/refused-limit";
 
-async function readBody(response: Response): Promise<unknown> {
-  return response.json().catch(() => null);
-}
-
 async function toSpokenAnswerOutcome(response: Response): Promise<SpokenAnswerOutcome> {
-  const body = await readBody(response);
+  const body: unknown = await response.json().catch(() => null);
 
   if (response.ok) {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The API validates successful responses with spokenAnswerGradeSchema.

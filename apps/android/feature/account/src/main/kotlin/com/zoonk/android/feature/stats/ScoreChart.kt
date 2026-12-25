@@ -19,6 +19,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LinearScale
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -34,11 +35,8 @@ import kotlinx.datetime.toJavaLocalDate
  * reads main's hidden caption: the score, then each week.
  */
 @Composable
-internal fun ScoreChart(
-    score: CurrentUserScoreResponseScore,
-    modifier: Modifier = Modifier,
-) {
-    if (score.dataPoints.size < 2) return StatsLine(stringResource(R.string.stats_trend_after_two_weeks))
+internal fun ScoreChart(score: CurrentUserScoreResponseScore) {
+    if (score.dataPoints.size < 2) return MutedText(stringResource(R.string.stats_trend_after_two_weeks))
 
     val locale = currentLocale()
     val weeks = score.dataPoints.map { formatDate(it.date.toJavaLocalDate(), locale, DateStyle.Day) }
@@ -75,7 +73,7 @@ internal fun ScoreChart(
     val axisLabels =
         remember(measurer, labelStyle, axis, locale) { axis.map { measurer.measure(formatDate(it, locale, DateStyle.Day), labelStyle) } }
 
-    Canvas(modifier.fillMaxWidth().height(CHART_HEIGHT).semantics { contentDescription = summary }) {
+    Canvas(Modifier.fillMaxWidth().height(CHART_HEIGHT).semantics { contentDescription = summary }) {
         val gap = 8.dp.toPx()
         val labelHeight = axisLabels.maxOf { it.size.height }
         val left = (ticks.maxOf { it.size.width } + gap)

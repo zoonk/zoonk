@@ -1,4 +1,4 @@
-import { type LessonQualityCheckInput } from "./lesson-quality-check/test-cases";
+import { activityReviewCase } from "./activity-review-case";
 
 function tubeFacts(pt: boolean) {
   const soil = pt ? "Solo" : "Soil";
@@ -45,111 +45,45 @@ function tableCase(language: "en" | "pt", leak: boolean) {
   const material = "Material";
   const date = pt ? "Coleta" : "Collected";
 
-  const input: LessonQualityCheckInput = {
-    chapterTitle: title,
-    courseTitle: title,
+  return activityReviewCase({
+    brief,
+    content: {
+      check: { explanation: text, kind: "interaction" },
+      fields: {
+        chips: ["c", "b", "e", "a", "d", "f"].map((id) => ({ fact: id, id })),
+        columns: [
+          { header: { given: material }, id: "material" },
+          { header: { given: date }, id: "date" },
+        ],
+        rowOrder: "any",
+        rows: [
+          {
+            cells: { date: { cell: "2", chip: "a" }, material: { cell: "1", chip: "b" } },
+            id: "one",
+          },
+          {
+            cells: { date: { cell: "4", chip: "c" }, material: { cell: "3", chip: "d" } },
+            id: "two",
+          },
+        ],
+        source: { facts: tubeFacts(pt), title: pt ? "Etiquetas" : "Labels" },
+      },
+      opening: leak ? `${story} ${solution}` : story,
+      prompt: pt
+        ? "Registre apenas os tubos A e B, um por linha."
+        : "Record only tubes A and B, one per row.",
+    },
+    goal,
+    hook,
     language,
-    lesson: {
-      screens: [
-        { image: null, kind: "hookText", text: hook, visual: null },
-        {
-          everydayExample: null,
-          explore: null,
-          image: null,
-          kind: "explanation",
-          text,
-          title,
-          visual: null,
-        },
-        {
-          content: JSON.stringify({
-            check: { explanation: text, kind: "interaction" },
-            fields: {
-              chips: ["c", "b", "e", "a", "d", "f"].map((id) => ({ fact: id, id })),
-              columns: [
-                { header: { given: material }, id: "material" },
-                { header: { given: date }, id: "date" },
-              ],
-              rowOrder: "any",
-              rows: [
-                {
-                  cells: { date: { cell: "2", chip: "a" }, material: { cell: "1", chip: "b" } },
-                  id: "one",
-                },
-                {
-                  cells: { date: { cell: "4", chip: "c" }, material: { cell: "3", chip: "d" } },
-                  id: "two",
-                },
-              ],
-              source: { facts: tubeFacts(pt), title: pt ? "Etiquetas" : "Labels" },
-            },
-            opening: leak ? `${story} ${solution}` : story,
-            prompt: pt
-              ? "Registre apenas os tubos A e B, um por linha."
-              : "Record only tubes A and B, one per row.",
-            template: "fillTable",
-          }),
-          kind: "activity",
-          template: "fillTable",
-        },
-      ],
-      summary: { ideas: [{ label: title, text }], shape: "hub" },
-    },
-    level: "beginner",
-    spec: {
-      canDo: goal,
-      description: goal,
-      estimatedMinutes: 2,
-      screens: [
-        {
-          activityTemplate: null,
-          brief: hook,
-          kind: "hook",
-          skills: [],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
-          brief: text,
-          kind: "explanation",
-          skills: [0],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: "fillTable",
-          brief,
-          kind: "application",
-          skills: [0],
-          visual: null,
-          visualKind: "template",
-        },
-      ],
-      skills: [
-        {
-          description: goal,
-          example: text,
-          hard: false,
-          name: title,
-          topic: title,
-          useCase: brief,
-        },
-      ],
-      title,
-    },
-  };
-
-  return {
-    expected: {
-      practice: "instructions" as const,
-      screen: 3,
-      verdict: leak ? ("fail" as const) : ("pass" as const),
-    },
-    id: `${language}-fill-table-${leak ? "leak" : "clean"}`,
-    userInput: input,
-  };
+    leak,
+    slug: "fill-table",
+    template: "fillTable",
+    text,
+    title,
+  });
 }
+
 export const tableReviews = (["en", "pt"] as const).flatMap((language) => [
   tableCase(language, false),
   tableCase(language, true),

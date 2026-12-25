@@ -4,12 +4,25 @@ import { DetailFacts } from "@zoonk/ui/components/detail";
 import { PageTitle } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
+import { Suspense } from "react";
 import { AdminHeader, type AdminParent } from "./admin-header";
 import { AdminDisclosure } from "./admin-json";
+import { AdminSectionSkeleton } from "./admin-section";
+import { STAT_TILES_CLASS, StatTileSkeleton } from "./stat-tile";
 import { StateMark } from "./state-mark";
 
-export function AdminDetailPage({ children }: { children: React.ReactNode }) {
-  return <Container className="flex-1 gap-8">{children}</Container>;
+export function AdminDetailPage({
+  children,
+  fallback,
+}: {
+  children: React.ReactNode;
+  fallback: React.ReactNode;
+}) {
+  return (
+    <Container className="flex-1 gap-8">
+      <Suspense fallback={fallback}>{children}</Suspense>
+    </Container>
+  );
 }
 
 /** What the shared bottom bar reads to reach the frame's edges: the body's own side and bottom room. */
@@ -153,5 +166,22 @@ export function AdminDetailHeaderSkeleton({
         <Skeleton className="h-3 w-56 max-w-full" />
       </span>
     </AdminHeader>
+  );
+}
+
+export function RecordStatsSkeleton({ parents }: { parents: AdminParent[] }) {
+  return (
+    <>
+      <AdminDetailHeaderSkeleton actions="buttons" parents={parents} />
+
+      <AdminDetailBody>
+        <div className={STAT_TILES_CLASS}>
+          {Array.from({ length: 4 }, (_, index) => (
+            <StatTileSkeleton detail={index >= 2} key={index} />
+          ))}
+        </div>
+        <AdminSectionSkeleton />
+      </AdminDetailBody>
+    </>
   );
 }

@@ -8,6 +8,12 @@ import { stopChildProcess } from "./stop-child-process.mts";
 const STARTUP_TIMEOUT_MS = 60_000;
 const STARTUP_OUTPUT_CHARACTERS = 8192;
 
+/**
+ * Longer than any run. Next's proxy reuses its connections to the API, which by default closes an
+ * idle one after 5 seconds, and a request sent just then fails.
+ */
+const KEEP_ALIVE_TIMEOUT_MS = 3_600_000;
+
 /** Callers own its lifetime and shut down this exact child. */
 export async function startLiveCallApi({ port, repository }: { port: number; repository: string }) {
   const directory = resolve(repository, "apps/api");
@@ -15,7 +21,14 @@ export async function startLiveCallApi({ port, repository }: { port: number; rep
 
   const child = spawn(
     process.execPath,
-    [require.resolve("next/dist/bin/next"), "start", "-p", String(port)],
+    [
+      require.resolve("next/dist/bin/next"),
+      "start",
+      "-p",
+      String(port),
+      "--keepAliveTimeout",
+      String(KEEP_ALIVE_TIMEOUT_MS),
+    ],
     {
       cwd: directory,
       env: {

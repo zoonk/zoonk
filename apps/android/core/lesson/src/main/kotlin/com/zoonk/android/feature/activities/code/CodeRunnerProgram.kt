@@ -114,19 +114,9 @@ private val PYTHON_PUNCTUATION_ERRORS =
         "SyntaxError: expected ':'",
     )
 
-internal fun mistakeFor(
-    output: String,
-    mistakes: List<CodeRunnerMistake>,
-): CodeRunnerMistake? = mistakes.firstOrNull { sameOutput(it.output, output) }
-
 internal sealed interface RunHint {
     data class Authored(
         val feedback: String,
-    ) : RunHint
-
-    data class InputPartlyRead(
-        val read: Int,
-        val count: Int,
     ) : RunHint
 
     data class Message(
@@ -148,10 +138,10 @@ internal fun runHint(
         (0 until maxOf(target.size, printed.size)).firstOrNull { target.getOrNull(it) != printed.getOrNull(it) }
             ?: return null
 
-    mistakeFor(output, mistakes)?.let { return RunHint.Authored(it.feedback) }
+    mistakes.firstOrNull { sameOutput(it.output, output) }?.let { return RunHint.Authored(it.feedback) }
     if (input.isNotEmpty() && readLines == 0) return RunHint.Message(R.string.activities_code_hint_input_not_read)
     if (readLines != null && readLines in 1 until input.size) {
-        return RunHint.InputPartlyRead(readLines, input.size)
+        return RunHint.Message(R.string.activities_code_hint_input_partly_read, listOf(readLines, input.size))
     }
 
     val line = index + 1
@@ -216,7 +206,6 @@ internal fun programWithEdits(
         .mapIndexed { index, line -> edits[index + 1] ?: line }
         .joinToString("\n")
 
-/** What a run ran: the code and the lines it read. */
 @Serializable
 data class RunSource(
     val code: String,

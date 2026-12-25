@@ -14,7 +14,6 @@ import { type SolutionContent } from "../solution-page";
 /** "Hello" in the language the page's example learner is learning, never in the page's own. */
 const HELLO = { en: "Hello!", es: "¡Hola!" } as const;
 
-/** The three questions a visitor asks first, the first one open. */
 async function getLanguageLearningQuestions(): Promise<SolutionContent["questions"]> {
   const [t, freeQuestion] = await Promise.all([getExtracted("marketing"), getFreeQuestion()]);
 

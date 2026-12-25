@@ -5,9 +5,10 @@ import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { mockGuestSession, mockSession, mockSessionFailure } from "../_test-utils/mock-session";
+import { mockSession, mockSessionFailure } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getBuddyStatus } from "./get-buddy-status";
 
 const NOW = new Date("2026-10-15T01:00:00Z");
@@ -17,13 +18,7 @@ const NO_MISSIONS = { picks: [], version: 1 };
 
 describe("Buddy request facts", () => {
   beforeEach(() => {
-    freezeClock();
-    vi.setSystemTime(NOW);
-    mockSession(null);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
+    freezeClock(NOW);
   });
 
   it("keeps visitors query-free and propagates session failures", async () => {
@@ -38,8 +33,7 @@ describe("Buddy request facts", () => {
   });
 
   it("keeps the default buddy and zero Brain Power for a guest without profile or progress", async () => {
-    const user = await userFixture();
-    mockGuestSession(user.id);
+    await signInLearner({ guest: true });
 
     const read = await countDatabaseStatements(() => getBuddyStatus({}));
 

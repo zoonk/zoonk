@@ -1,18 +1,13 @@
-import { createFixedScore } from "@/lib/score";
+import { scoreFlaws } from "@/lib/score";
 import { type Task } from "@/lib/types";
 import {
   type ChangedLesson,
   type FindChangedLessonsParams,
   findChangedLessons,
 } from "@zoonk/ai/tasks/brands/find-changed-lessons";
-import { z } from "zod";
 import { type ChangedExpected, TEST_CASES } from "./test-cases";
 
 type Output = { changed: ChangedLesson[] };
-
-const outputSchema = z.object({
-  changed: z.array(z.object({ lesson: z.int(), reason: z.string() })),
-});
 
 function findFlaws({
   expected: { changed: wrong, says = [] },
@@ -49,13 +44,10 @@ export const findChangedLessonsTask: Task<FindChangedLessonsParams, Output, Chan
   },
   score: ({ output, testCase }) => {
     const flaws = testCase.expected
-      ? findFlaws({ expected: testCase.expected, output: outputSchema.parse(JSON.parse(output)) })
+      ? findFlaws({ expected: testCase.expected, output: JSON.parse(output) as Output })
       : [];
 
-    return createFixedScore({
-      conclusion: flaws.length > 0 ? flaws.join(". ") : "None",
-      score: flaws.length > 0 ? 1 : 10,
-    });
+    return scoreFlaws(flaws);
   },
   testCases: TEST_CASES,
 };

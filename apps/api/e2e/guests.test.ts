@@ -3,13 +3,9 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { createGuest } from "./helpers/bearer";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 test.describe("Guests API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("creates a guest who can use the product within the guest allowance", async () => {
     const { guestApi } = await createGuest(baseURL);
 

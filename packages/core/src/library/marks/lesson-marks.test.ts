@@ -9,6 +9,7 @@ import {
   playableLessonFixture,
 } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { publishStagedLessonVersion } from "../lessons/_utils/save-lesson-content";
 import { readSavedLessonMap } from "../lessons/lesson-map";
@@ -30,7 +31,7 @@ function need(name: string) {
 
 function taggedAs({ cloud, nucleus }: { cloud: string; nucleus: string }) {
   vi.mocked(tagLesson).mockImplementation(async ({ screens }) => ({
-    data: {
+    ...taskResult({
       ideas: [
         { about: "What the electron does", icon: need(cloud) },
         { about: "How to read the cloud", icon: need(nucleus) },
@@ -41,12 +42,8 @@ function taggedAs({ cloud, nucleus }: { cloud: string; nucleus: string }) {
         ideaIndex: screen.kind === "workedExample" ? 1 : 0,
         underline: screen.kind === "explanation" ? "a map of where it might be" : null,
       })),
-    },
+    }),
     output: {} as never,
-    provenance: {} as never,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
   }));
 }
 
@@ -240,12 +237,8 @@ describe(tagLessonMarks, () => {
         .where(eq(tables.lessons.id, lesson.id));
 
       return {
-        data: { ideas: [{ about: "Stale", icon: null }], screens: [] },
+        ...taskResult({ ideas: [{ about: "Stale", icon: null }], screens: [] }),
         output: {} as never,
-        provenance: {} as never,
-        systemPrompt: "",
-        usage: {} as never,
-        userPrompt: "",
       };
     });
 
@@ -266,13 +259,9 @@ describe(pickLessonIcons, () => {
     const fresh = need(uniqueName("rubber stamp"));
     const synonym = { ...need(uniqueName("scales of justice")), searchWords: ["justice"] };
 
-    vi.mocked(matchLessonIcons).mockImplementation(async ({ needs }) => ({
-      data: needs.map((item) => (item.need.name === synonym.name ? similar.id : null)),
-      provenance: {} as never,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    }));
+    vi.mocked(matchLessonIcons).mockImplementation(async ({ needs }) =>
+      taskResult(needs.map((item) => (item.need.name === synonym.name ? similar.id : null))),
+    );
 
     const picked = await pickLessonIcons({
       requests: [

@@ -66,3 +66,12 @@ export async function holdTransaction<Result>(
 
   return { blocker: await ready.promise, held, release: () => release.resolve(null) };
 }
+
+/** Stops a guest's link just before it writes to the account. */
+export function holdProgress(userId: string) {
+  return holdTransaction((transaction) =>
+    transaction.execute(sql`
+      SELECT id FROM user_progress WHERE user_id = ${userId}::uuid FOR UPDATE
+    `),
+  );
+}

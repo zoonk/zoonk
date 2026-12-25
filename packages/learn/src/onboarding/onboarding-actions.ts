@@ -1,5 +1,5 @@
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
-import { type PathGoalCreateInput } from "@zoonk/core/goals/goal-path-contract";
+import { type GoalCreateInput } from "@zoonk/core/goals/goal-contract";
 import { type LanguageLevelTestView } from "@zoonk/core/language/level-test/level-test-contract";
 import { type FocusTestView } from "@zoonk/core/learner/placement/focus-test-contract";
 import { type PlacementAnswerInput } from "@zoonk/core/learner/placement/placement-contract";
@@ -11,12 +11,12 @@ import { type LessonVisual } from "@zoonk/core/library/steps/contract/step-contr
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
-import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import {
   type GoalUnderstandingInput,
   type OnboardingAnswerInput,
   type OnboardingDraftView,
   type OnboardingFirstLesson,
+  type OnboardingView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { type BuddyKind } from "@zoonk/utils/buddy";
@@ -57,15 +57,18 @@ export type UnderstandingActions = {
   ) => Promise<StartUnderstandingOutcome>;
 };
 
-export type GoalLimitReason =
-  | "activeGoals"
-  | "dailyExplanations"
-  | "dailyGoals"
-  | "guest"
-  | "monthlyExplanations"
-  | "monthlyGoals"
-  | "signUpRequired"
-  | "slowDown";
+export const GOAL_LIMIT_REASONS = [
+  "activeGoals",
+  "dailyExplanations",
+  "dailyGoals",
+  "guest",
+  "monthlyExplanations",
+  "monthlyGoals",
+  "signUpRequired",
+  "slowDown",
+] as const;
+
+export type GoalLimitReason = (typeof GOAL_LIMIT_REASONS)[number];
 
 const ACCOUNT_REASONS = new Set<GoalLimitReason>(["guest", "signUpRequired"]);
 
@@ -100,7 +103,7 @@ export type OnboardingAnswer = Exclude<OnboardingAnswerInput, { question: "sched
 /** `refused`: the server won't take that answer as sent; `failed`: it didn't get it, so sending again can work. */
 export type AnswerOutcome =
   | {
-      onboarding: PathOnboardingView;
+      onboarding: OnboardingView;
       /** The onboarding missions after the answer, naming those it finished. */
       onboardingMissions: OnboardingMissionsView | null;
       status: "saved";
@@ -209,9 +212,7 @@ export type RevealedPlan = {
 export type PlanOutcome = (RevealedPlan & { status: "ready" }) | { status: "failed" };
 
 export type OnboardingActions = {
-  readFirstLesson: (
-    goalId: string,
-  ) => Promise<Pick<PathOnboardingView, "firstLesson" | "required">>;
+  readFirstLesson: (goalId: string) => Promise<Pick<OnboardingView, "firstLesson" | "required">>;
   /** `tailor` goes on with every question left, also once lesson 1 was started. */
   answer: (input: {
     goalId: string;
@@ -219,7 +220,7 @@ export type OnboardingActions = {
     tailor: boolean;
   }) => Promise<AnswerOutcome>;
   attach: GoalAttachActions;
-  createGoals: (input: PathGoalCreateInput) => Promise<CreateGoalsOutcome>;
+  createGoals: (input: GoalCreateInput) => Promise<CreateGoalsOutcome>;
   /** `fromScratch`: the learner starts with a first lesson instead of a test. */
   finishPlacement: (input: { fromScratch: boolean; goalId: string }) => Promise<boolean>;
   focusTest: (goalId: string) => FocusTestActions;

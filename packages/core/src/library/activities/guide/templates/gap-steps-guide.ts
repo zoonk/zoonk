@@ -1,6 +1,6 @@
 import { type ActivityContentFor } from "../../activity-templates";
 import { GAP, type GapStep, fillGap } from "../../templates/_utils/gap-steps";
-import { testFormulaExamples } from "../../templates/_utils/pattern-checks";
+import { formulaExamples, testFormulaExamples } from "../../templates/_utils/pattern-checks";
 import { type GuideBlock, type GuidePartState, type GuideTurn } from "../guide-contract";
 import {
   type GuideBuilder,
@@ -246,10 +246,7 @@ function results(
   }: { format: GuideInput<"patternTester">["format"]; isAnswered: boolean; pattern: string },
 ): GuideBlock {
   const tested = testFormulaExamples(pattern, {
-    examples: examples.map(({ inputs, output }) => ({
-      inputs: Object.fromEntries(inputs.map(({ name, value }) => [name, value])),
-      output,
-    })),
+    examples: formulaExamples({ examples }),
     tolerance,
   });
 

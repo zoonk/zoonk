@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -74,11 +73,13 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityBarAction
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityLegendItem
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.reservesRoom
@@ -298,11 +299,11 @@ private fun RhythmGrid(
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                LegendItem(stringResource(R.string.activities_music_rhythm_hits)) {
+                ActivityLegendItem(stringResource(R.string.activities_music_rhythm_hits)) {
                     Box(Modifier.width(12.dp).height(8.dp).background(MaterialTheme.zoonk.vizAccent, RoundedCornerShape(2.dp)))
                 }
-                LegendItem(stringResource(R.string.activities_music_on_time)) { ResultMark(TapStatus.OnTime, LEGEND_DOT) }
-                LegendItem(stringResource(R.string.activities_music_early_or_late)) { ResultMark(TapStatus.Early, LEGEND_DOT) }
+                ActivityLegendItem(stringResource(R.string.activities_music_on_time)) { ResultMark(TapStatus.OnTime, LEGEND_DOT) }
+                ActivityLegendItem(stringResource(R.string.activities_music_early_or_late)) { ResultMark(TapStatus.Early, LEGEND_DOT) }
             }
         }
     }
@@ -345,17 +346,6 @@ private fun ResultMark(
         TapStatus.OnTime -> Box(dot.background(colors.tertiary, CircleShape))
         TapStatus.Early, TapStatus.Late -> Box(dot.background(MaterialTheme.zoonk.warning, CircleShape))
         TapStatus.Missed -> Box(dot.border(2.dp, colors.error, CircleShape))
-    }
-}
-
-@Composable
-private fun LegendItem(
-    text: String,
-    mark: @Composable () -> Unit,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        mark()
-        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
     }
 }
 
@@ -439,32 +429,20 @@ private fun RhythmControls(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onListen, enabled = enabled, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
-                ButtonIcon(R.drawable.ic_headphones)
+            OutlinedButton(onClick = onListen, enabled = enabled, leadingIcon = { ButtonIcon(R.drawable.ic_headphones) }) {
                 Text(stringResource(R.string.activities_music_listen_first))
             }
             // A try is an answer, so Check takes the bar once there is one; until then the bar starts it.
             if (hasTried) {
-                OutlinedButton(onClick = onStart, enabled = enabled, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
-                    ButtonIcon(R.drawable.ic_replay)
+                OutlinedButton(onClick = onStart, enabled = enabled, leadingIcon = { ButtonIcon(R.drawable.ic_replay) }) {
                     Text(stringResource(R.string.activities_music_try_again))
                 }
             }
         }
-        TextButton(onClick = onCheckSound, enabled = enabled) {
-            ButtonIcon(R.drawable.ic_timer)
+        TextButton(onClick = onCheckSound, enabled = enabled, leadingIcon = { ButtonIcon(R.drawable.ic_timer) }) {
             Text(stringResource(R.string.activities_music_check_sound_again))
         }
     }
-}
-
-@Composable
-private fun ButtonIcon(icon: Int) {
-    Icon(
-        painterResource(icon),
-        contentDescription = null,
-        modifier = Modifier.padding(end = ButtonDefaults.IconSpacing).size(ButtonDefaults.IconSize),
-    )
 }
 
 @Composable

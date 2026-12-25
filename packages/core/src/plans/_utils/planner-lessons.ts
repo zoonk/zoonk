@@ -1,8 +1,15 @@
 import "server-only";
-import { type Filter, type Goal, type TransactionClient, db, matching, tables } from "@zoonk/db";
+import {
+  type Filter,
+  type Goal,
+  type TransactionClient,
+  asc,
+  db,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { loadCourseOutline } from "../../goals/_utils/course-outline";
-import { type CourseOutlineChapter } from "../../goals/_utils/course-plan-graph";
 import { readCourseStart } from "../../goals/course-start-details";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { needsTool } from "../../library/chapters/chapter-tools";
@@ -42,6 +49,7 @@ async function loadLessons({
 }): Promise<CourseOrderedLesson[]> {
   const rows = await client.query.lessonSkills.findMany({
     columns: { skillId: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
     where: {
       AND: [getBankLessonFilter(bank)],
       lesson: {
@@ -69,6 +77,7 @@ async function loadLessons({
         with: {
           chapters: {
             columns: { chapterId: true, position: true },
+            orderBy: (row) => [asc(row.createdAt), asc(row.chapterId)],
             where: { chapter: libraryRowsVisibleTo(userId) },
             with: {
               chapter: {
@@ -76,7 +85,7 @@ async function loadLessons({
                 with: {
                   courses: {
                     columns: { courseId: true, level: true, position: true },
-                    orderBy: { createdAt: "asc" },
+                    orderBy: (row) => [asc(row.createdAt), asc(row.courseId)],
                   },
                 },
               },
@@ -140,6 +149,7 @@ async function loadLessons({
     .map(({ createdAt: _createdAt, ...lesson }) => lesson);
 }
 
+/** @internal Its tests load the lessons of chosen skills. */
 export async function loadSkillLessons({
   bank,
   blueprint,
@@ -226,14 +236,12 @@ async function withGoalCourse({
 
 export async function loadGoalPlannerLessons({
   blueprint,
-  courseChapters,
   db: client = db,
   goal,
   graph,
   userId,
 }: {
   blueprint?: LearnerExamBlueprint | null;
-  courseChapters?: readonly CourseOutlineChapter[];
   db?: TransactionClient;
   goal: Pick<Goal, "examBlueprintId" | "kind" | "language" | "primaryCourseId"> &
     Partial<Pick<Goal, "details">>;
@@ -283,15 +291,15 @@ export async function loadGoalPlannerLessons({
   const outlinedPrimaryCourse =
     originalSkills.length > 0 && originalSkills.every((skill) => skill.outlined);
 
-  if (!source && ((!start && !courseChapters) || !outlinedPrimaryCourse)) {
+  if (!source && (!start || !outlinedPrimaryCourse)) {
     return lessons;
   }
 
   const sourceCourseId = source?.courseId ?? goal.primaryCourseId;
 
-  const chapters =
-    courseChapters ??
-    (sourceCourseId ? await loadCourseOutline({ courseId: sourceCourseId, userId }, client) : []);
+  const chapters = sourceCourseId
+    ? await loadCourseOutline({ courseId: sourceCourseId, userId }, client)
+    : [];
 
   return withCourseLessonOrder({
     chapters,

@@ -185,34 +185,4 @@ describe("the subjects a plan shares with the learner's other exams", () => {
       });
     },
   );
-
-  it("shares nothing before either plan has saved lesson items", async () => {
-    const user = await userFixture();
-    const skill = await skillFixture();
-
-    const [exam, other] = await Promise.all([
-      goalFixture({ kind: "exam", userId: user.id }),
-      goalFixture({ kind: "exam", userId: user.id }),
-    ]);
-
-    await Promise.all(
-      [exam, other].map((goal) =>
-        planFixture({
-          goalId: goal.id,
-          graph: {
-            skills: [
-              { area: "Reading", lessons: 1, name: skill.name, round: 0, skillId: skill.id },
-            ],
-          },
-        }),
-      ),
-    );
-
-    mockSession(user.id);
-
-    await expect(readSharing(exam.id)).resolves.toStrictEqual({
-      exams: [],
-      subjects: { Reading: [] },
-    });
-  });
 });

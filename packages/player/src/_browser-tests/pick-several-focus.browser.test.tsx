@@ -2,19 +2,19 @@ import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { choiceQuestion, openQuestionBlock } from "../_test-utils/question-block";
 
-function openQuestion(select: 2 | "all") {
+function openQuestion() {
   return openQuestionBlock({
     question: choiceQuestion({
       options: ["Paris", "Lyon", "Berlin", "Marseille"],
       question: "Which of these cities are in France?",
-      select,
+      select: "all",
     }),
   });
 }
 
 describe("a question that takes several answers", () => {
   it("keeps the keyboard on the options after a pick when every right one counts", async () => {
-    openQuestion("all");
+    openQuestion();
 
     const paris = page.getByRole("checkbox", { name: "Paris" });
 
@@ -32,7 +32,7 @@ describe("a question that takes several answers", () => {
   });
 
   it("checks the answer on Enter while a picked option keeps the keyboard", async () => {
-    const { answer } = openQuestion("all");
+    const { answer } = openQuestion();
 
     const paris = page.getByRole("checkbox", { name: "Paris" });
 

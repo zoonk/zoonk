@@ -101,7 +101,6 @@ struct CodeRunBar: View {
   var canRun = true
   let run: () -> Void
   let retry: () -> Void
-  var canRetry = true
   var reset: (() -> Void)?
   /// Start over has its place with nothing asked too, so it doesn't push Run as the code changes.
   var keepsReset = false
@@ -157,7 +156,7 @@ struct CodeRunBar: View {
         Text("Try again", tableName: "ActivitiesCode")
       }
       .buttonStyle(.outline)
-      .disabled(!canRetry)
+      .disabled(checked)
     } else {
       BusyButton(isBusy: isRunning, icon: .play, action: run) {
         if isExploring && hasRun {
@@ -265,7 +264,6 @@ struct CodeSnippetBar: View {
   }
 }
 
-/// Main's snippet key: a `secondary` fill, as tall as a touch target.
 private struct SnippetKeyStyle: ButtonStyle {
   @Environment(\.isEnabled) private var isEnabled
 

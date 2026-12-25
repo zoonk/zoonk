@@ -24,17 +24,6 @@ extension BuddyKind {
   }
 }
 
-extension BuddyStatus.StagePayload {
-  var name: Text {
-    switch self {
-    case .unrecognized: Text(verbatim: "")
-    case .baby: Text("Baby", tableName: "Buddy", comment: "The buddy's first stage")
-    case .young: Text("Young", tableName: "Buddy", comment: "The buddy's second stage")
-    case .adult: Text("Adult", tableName: "Buddy", comment: "The buddy's grown stage")
-    }
-  }
-}
-
 extension BuddyStatus {
   var choice: BuddyChoice {
     BuddyChoice(kind: buddy.kind, name: buddy.name, glasses: buddy.glasses)
@@ -50,8 +39,6 @@ extension BuddyChoice {
 
 extension BuddyGlasses {
   var name: Text { pair?.name ?? Text(verbatim: "") }
-  var worn: Text { pair?.worn ?? Text(verbatim: "") }
-  func howToEarn(buddy: String) -> Text { pair?.howToEarn(buddy: buddy) ?? Text(verbatim: "") }
 
   private var pair: GlassesPair? { self == .unrecognized ? nil : GlassesPair(self) }
 }
@@ -80,44 +67,6 @@ extension GlassesPair {
       Text(
         "Flip-up", tableName: "Buddy",
         comment: "Glasses with tinted lenses that flip up above the clear ones")
-    }
-  }
-
-  /// What the buddy wears, as a row's line says it ("Round glasses", "A monocle").
-  var worn: Text {
-    switch self {
-    case .round:
-      Text("Round glasses", tableName: "Settings", comment: "What the buddy wears: round glasses")
-    case .star:
-      Text("Star glasses", tableName: "Settings", comment: "What the buddy wears: star glasses")
-    case .aviator:
-      Text("Aviator glasses", tableName: "Settings", comment: "What the buddy wears: aviators")
-    case .catEye:
-      Text("Cat-eye glasses", tableName: "Settings", comment: "What the buddy wears: cat-eye")
-    case .retro:
-      Text("Retro glasses", tableName: "Settings", comment: "What the buddy wears: retro glasses")
-    case .monocle:
-      Text("A monocle", tableName: "Settings", comment: "What the buddy wears: a monocle")
-    case .diamond:
-      Text(
-        "Diamond glasses", tableName: "Settings", comment: "What the buddy wears: diamond glasses")
-    case .heart:
-      Text("Heart glasses", tableName: "Settings", comment: "What the buddy wears: heart glasses")
-    case .shutter:
-      Text(
-        "Shutter glasses", tableName: "Settings", comment: "What the buddy wears: shutter shades")
-    case .halfMoon:
-      Text(
-        "Half-moon glasses", tableName: "Settings",
-        comment: "What the buddy wears: half-moon reading glasses")
-    case .goggles:
-      Text("Goggles", tableName: "Settings", comment: "What the buddy wears: goggles")
-    case .hexagon:
-      Text(
-        "Hexagon glasses", tableName: "Settings", comment: "What the buddy wears: hexagon glasses")
-    case .flipUp:
-      Text(
-        "Flip-up glasses", tableName: "Settings", comment: "What the buddy wears: flip-up glasses")
     }
   }
 
@@ -176,16 +125,6 @@ extension GlassesPair {
       Text(
         "Get a past mistake right on a later day", tableName: "Buddy",
         comment: "How the flip-up glasses are earned")
-    }
-  }
-}
-
-extension BuddyStage {
-  var name: Text {
-    switch self {
-    case .baby: Text("Baby", tableName: "Settings", comment: "The buddy's first growth stage")
-    case .young: Text("Young", tableName: "Settings", comment: "The buddy's second growth stage")
-    case .adult: Text("Adult", tableName: "Settings", comment: "The buddy's last growth stage")
     }
   }
 }

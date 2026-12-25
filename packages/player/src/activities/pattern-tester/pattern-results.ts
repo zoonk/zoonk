@@ -7,7 +7,6 @@ export type RegexResults =
   | { status: "empty" | "unfinished" | "unavailable" | "unsafe" }
   | { shouldMatch: SampleResult[]; shouldNotMatch: SampleResult[]; status: "tested" };
 
-/** A pattern JavaScript can't compile yet, such as one with a bracket still open. */
 function isUnfinished(pattern: string): boolean {
   try {
     return !new RegExp(pattern, "u");

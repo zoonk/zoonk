@@ -1,13 +1,12 @@
 import "server-only";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { Output, generateText } from "ai";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./find-changed-lessons.prompt.md";
 
 const defaultModel = "openai/gpt-6-luna";
@@ -59,12 +58,12 @@ function keepKnown({
   changed: readonly ChangedLesson[];
   lessonCount: number;
 }): ChangedLesson[] {
-  return changed
-    .filter(({ lesson }) => lesson >= 1 && lesson <= lessonCount)
-    .filter(
-      ({ lesson }, index, known) => known.findIndex((other) => other.lesson === lesson) === index,
-    )
-    .map(({ lesson, reason }) => ({ lesson, reason: toPlainLine(reason) }));
+  const known = changed.filter(({ lesson }) => lesson >= 1 && lesson <= lessonCount);
+
+  return uniqueBy(known, ({ lesson }) => lesson).map(({ lesson, reason }) => ({
+    lesson,
+    reason: toPlainLine(reason),
+  }));
 }
 
 export async function findChangedLessons({
@@ -89,30 +88,19 @@ export async function findChangedLessons({
     PAGE: page,
   });
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema }),
-          prompt: userPrompt,
-          providerOptions: buildProviderOptions({
-            fallbackModels,
-            model,
-            serviceTier: taskServiceTier("find-changed-lessons"),
-            useFallback,
-          }),
-          reasoning,
-        }),
-      ),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("find-changed-lessons"),
     systemPrompt,
     task: "find-changed-lessons",
+    useFallback,
+    userPrompt,
   });
-
-  failFilteredAnswer(result);
 
   return {
     data: { changed: keepKnown({ changed: result.output.changed, lessonCount: lessons.length }) },

@@ -12,13 +12,14 @@ import { continueStopsAt } from "./_utils/lesson-flow";
 import { getHyperdriveStreak } from "./_utils/lesson-hyperdrive";
 import { exerciseDraft, practicePlace } from "./_utils/lesson-place";
 import {
+  type ExplainingStep,
   getExplanationsAfter,
   getQuickCheckQueue,
   isQuestionStep,
   isReadStep,
   isSolution,
 } from "./_utils/lesson-steps";
-import { type ExplainingStep, getStruggleOffer } from "./_utils/lesson-struggle";
+import { getStruggleOffer } from "./_utils/lesson-struggle";
 import { type LessonPlayerState, getCurrentStep } from "./lesson-player-state";
 import { type LessonPlayerAnswer, type PlayableLibraryStep } from "./lesson-player-types";
 

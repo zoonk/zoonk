@@ -20,7 +20,6 @@ function countWritten(chapters: Chapter[]) {
   };
 }
 
-/** Where a chapter that isn't this course's own comes from, and who else uses it. */
 function chapterNote({ chapter, courseId }: { chapter: Chapter; courseId: string }): string {
   const others = chapter.totals.courses - 1;
   const usage = others > 0 ? `also in ${formatCount(others, "other course")}` : "";
@@ -99,7 +98,6 @@ function CurriculumChapter({
   );
 }
 
-/** A level of the course: how much of it is written, then its chapters and their lessons. */
 function CurriculumLevel({
   courseId,
   level,

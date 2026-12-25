@@ -1,12 +1,8 @@
-import { CEFR_LEVELS, type CefrLevel } from "@zoonk/utils/cefr";
+import { isCefrLevel } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type LevelTestRanges } from "./level-test-contract";
 
 export const LEVEL_TEST_QUESTION_SKILLS = ["reading", "listening"] as const;
-
-function isCefrLevel(value: unknown): value is CefrLevel {
-  return CEFR_LEVELS.some((level) => level === value);
-}
 
 function isQuestionSkill(value: string): value is keyof LevelTestRanges {
   return LEVEL_TEST_QUESTION_SKILLS.some((skill) => skill === value);

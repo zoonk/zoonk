@@ -5,10 +5,13 @@ import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-a
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../_test-utils/blob-uploads";
+import { companyLearner, payingCompany, setAiPrice } from "../_test-utils/company-learner";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../_test-utils/guest-out-of-help";
-import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { mockGuestSession, mockSession, mockSiteSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { requestSpeechClip } from "./request-speech-clip";
 import { getSpeechClipKey } from "./speech-clip-key";
 
@@ -16,16 +19,10 @@ const VOICED = {
   audio: new Uint8Array([1, 2, 3]),
   durationMs: 2400,
   format: "mp3" as const,
-  provenance: {
-    generatedAt: new Date().toISOString(),
-    latencyMs: 900,
+  provenance: taskResult(null, {
     model: "google/gemini-3.8-flash-tts",
     promptVersion: "test-voice",
-    provider: "vertex",
-    requestedModel: "google/gemini-3.8-flash-tts",
-    runId: randomUUID(),
-    usage: { audioSeconds: 2.4 },
-  },
+  }).provenance,
 };
 
 function uniqueSentence() {
@@ -34,12 +31,6 @@ function uniqueSentence() {
 
 function voiceSucceeds() {
   vi.mocked(generateLanguageAudio).mockResolvedValue({ data: VOICED, error: null });
-}
-
-async function signIn() {
-  const learner = await userFixture();
-  mockSession(learner.id);
-  return learner;
 }
 
 function assistClaims(userId: string) {
@@ -60,7 +51,7 @@ describe(requestSpeechClip, () => {
   });
 
   it("refuses a language without a voice and empty text, before any model call", async () => {
-    await signIn();
+    await signInLearner();
 
     await expect(requestSpeechClip({ language: "xx", text: "Ciao" })).resolves.toStrictEqual({
       status: "invalid",
@@ -109,7 +100,7 @@ describe(requestSpeechClip, () => {
   });
 
   it("voices a new clip once, in its language, and shares it after that", async () => {
-    const learner = await signIn();
+    const learner = await signInLearner();
     const text = uniqueSentence();
     voiceSucceeds();
 
@@ -161,7 +152,7 @@ describe(requestSpeechClip, () => {
   });
 
   it("plays a new open phrase at once and owes the learner its ending check", async () => {
-    const learner = await signIn();
+    const learner = await signInLearner();
     const text = `Vivo in ${randomUUID()}`;
     voiceSucceeds();
 
@@ -189,7 +180,7 @@ describe(requestSpeechClip, () => {
     ).resolves.toStrictEqual([{ input: { assetId: clip.id }, key: clip.id }]);
 
     await requestSpeechClip({ language: "it", text });
-    const other = await signIn();
+    const other = await signInLearner();
     await requestSpeechClip({ language: "it", text });
 
     await expect(db.$count(tables.followUps, eq(tables.followUps.userId, other.id))).resolves.toBe(
@@ -201,8 +192,24 @@ describe(requestSpeechClip, () => {
     ).resolves.toBe(1);
   });
 
+  it("owes the check on the money of the company that paid for the clip", async () => {
+    setAiPrice();
+    const { organizationId } = await payingCompany();
+    const { user } = await companyLearner({ lessonIds: [], organizationId });
+    mockSiteSession({ organizationId, userId: user.id });
+    voiceSucceeds();
+
+    await requestSpeechClip({ language: "it", text: `Vivo in ${randomUUID()}` });
+
+    const hold = foundRow(await db.query.brandHolds.findFirst({ where: { organizationId } }));
+
+    await expect(
+      db.query.followUps.findFirst({ where: { kind: "checkSpeechClip", userId: user.id } }),
+    ).resolves.toMatchObject({ input: { holdId: hold.id } });
+  });
+
   it("owes no check for a sentence, which ends where its text does", async () => {
-    const learner = await signIn();
+    const learner = await signInLearner();
     voiceSucceeds();
 
     await expect(
@@ -235,7 +242,7 @@ describe(requestSpeechClip, () => {
 
   it("keeps a learner's own words in a private clip of theirs alone", async () => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
-    const learner = await signIn();
+    const learner = await signInLearner();
     const text = uniqueSentence();
     voiceSucceeds();
 
@@ -268,7 +275,7 @@ describe(requestSpeechClip, () => {
     );
 
     const shared = await requestSpeechClip({ language: "it", text });
-    const other = await signIn();
+    const other = await signInLearner();
     const theirs = await requestSpeechClip({ language: "it", personal: true, text });
 
     expect(shared).not.toStrictEqual(own);
@@ -279,13 +286,11 @@ describe(requestSpeechClip, () => {
       addRandomSuffix: true,
       storeId: "store_private",
     });
-
-    vi.unstubAllEnvs();
   });
 
   it("never stores a learner's own words in the public store when the private one is missing", async () => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "");
-    const learner = await signIn();
+    const learner = await signInLearner();
     const text = uniqueSentence();
     voiceSucceeds();
 
@@ -304,12 +309,10 @@ describe(requestSpeechClip, () => {
         ),
       ),
     ).resolves.toBe(0);
-
-    vi.unstubAllEnvs();
   });
 
   it("ends concurrent requests for the same new words with one clip and one model call", async () => {
-    const learner = await signIn();
+    const learner = await signInLearner();
     const text = uniqueSentence();
     voiceSucceeds();
 
@@ -337,7 +340,7 @@ describe(requestSpeechClip, () => {
   });
 
   it("returns the clip another server saved first instead of a second copy", async () => {
-    await signIn();
+    await signInLearner();
     const text = uniqueSentence();
     const reuseKey = getSpeechClipKey({ language: "it", text });
 
@@ -373,7 +376,7 @@ describe(requestSpeechClip, () => {
   });
 
   it("returns the assist when every voice fails and counts a successful retry", async () => {
-    const learner = await signIn();
+    const learner = await signInLearner();
     const text = uniqueSentence();
 
     vi.mocked(generateLanguageAudio).mockResolvedValueOnce({
@@ -408,7 +411,7 @@ describe(requestSpeechClip, () => {
   });
 
   it("gives back the error of a clip no voice could say, without the learner's words", async () => {
-    await signIn();
+    await signInLearner();
     const text = uniqueSentence();
 
     vi.mocked(generateLanguageAudio).mockResolvedValueOnce({

@@ -3,10 +3,8 @@ package com.zoonk.android.feature.player.steps
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.activities.PracticeFixtures
-import com.zoonk.android.feature.activities.math.formatModelOutput
 import com.zoonk.android.feature.activities.math.formulaModelRenderer
 import com.zoonk.android.feature.activities.math.formulaValue
-import com.zoonk.android.feature.activities.sheetRenderer
 import com.zoonk.android.feature.player.model.NumericCheck
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.format.formatAmount
@@ -14,7 +12,6 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ActivityExpectedFormulaTolerance
 import com.zoonk.api.models.ActivityRoundedAnswer
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Locale
@@ -51,11 +48,6 @@ class NumericAnswersTest {
     }
 
     @Test
-    fun budgetChoicesHaveNoNumericGrade() {
-        assertNull(sheetRenderer.practice.numeric)
-    }
-
-    @Test
     fun theCurrentsAcceptedByCoreReadAsTheSameTarget() {
         val activity = ActivityFixtures.step(PracticeFixtures.ohmsLaw, "lamp").content as StepContent.Activity
         val fields = (activity.content as FormulaModelContent).value.fields
@@ -64,7 +56,7 @@ class NumericAnswersTest {
         val readings =
             listOf(11.0, 12.0, 13.0, 14.0).map { resistance ->
                 val current = checkNotNull(formulaValue(fields, mapOf("R" to resistance)))
-                formatModelOutput(current, locale, check(activity).unit, 1)
+                formatAmount(current, locale, check(activity).unit, maximumFractionDigits = 1)
             }
         assertEquals(listOf("0,5\u00a0A", "0,5\u00a0A", "0,5\u00a0A", "0,4\u00a0A"), readings)
     }
@@ -93,8 +85,8 @@ class NumericAnswersTest {
     fun aModelsAskedOutputReadsAtOnePrecisionWhetherOrNotTheStepAsksForIt() {
         val start = 2653.2977051444223
         val model = activity("formulaModel")
-        val explored = formatModelOutput(start, Locale.US, "$", null)
-        val asked = formatModelOutput(start, Locale.US, "$", model.roundedAnswer?.places?.toInt())
+        val explored = formatAmount(start, Locale.US, "$")
+        val asked = formatAmount(start, Locale.US, "$", maximumFractionDigits = model.roundedAnswer?.places?.toInt())
 
         assertEquals("$2,653", explored)
         assertEquals(explored, asked)

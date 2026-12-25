@@ -21,9 +21,10 @@ import {
   WRITING_MAX_CHARACTERS_PER_LINE,
   countWritingLines,
 } from "../writing-lines";
-import { type WritingGrader, isNumericWritingRubric } from "../writing-rubric-policy";
+import { isNumericWritingRubric } from "../writing-rubric-policy";
 import { type EssayContent, readEssayContent } from "./essay-content";
 import { getWritingAttemptId } from "./writing-attempt-id";
+import { type WritingGrader } from "./writing-calibration";
 import { applyWritingArithmetic, buildWritingFeedback } from "./writing-feedback";
 import { getScoringRowKinds, getWritingGraderSheet } from "./writing-sheet";
 import { indexWritingTasks } from "./writing-task-positions";
@@ -174,13 +175,7 @@ async function confirmAdmission(
 }
 
 export async function loadPromptTask(item: Item, taskKey: string) {
-  const blueprint = item.examBlueprintId
-    ? await loadLearnerBlueprint({
-        examBlueprintId: item.examBlueprintId,
-        language: item.language,
-        wording: "store",
-      })
-    : null;
+  const blueprint = await loadLearnerBlueprint({ ...item, wording: "store" });
 
   const tasks = listBlueprintWritingTasks(blueprint);
 

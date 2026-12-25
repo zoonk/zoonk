@@ -3,7 +3,6 @@ package com.zoonk.android.feature.mock.runner
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
-import com.zoonk.android.feature.mock.runner.HandedIn
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockPlanOfferInput
@@ -28,10 +27,7 @@ internal fun question(
     text: String,
     options: List<String> = listOf("2", "3", "4"),
     format: String = "multipleChoice",
-    wrongPenalty: Double? = null,
-) = """{"area":"Mathematics","context":null,"entry":null,${wrongPenalty?.let {
-    """"wrongPenalty":$it,"""
-}.orEmpty()}"format":"$format","image":null,"itemId":"$item","number":$number,
+) = """{"area":"Mathematics","context":null,"entry":null,"format":"$format","image":null,"itemId":"$item","number":$number,
     "options":[${options.joinToString(
     ",",
 ) { "\"$it\"" }}],"question":"$text","select":null,"set":null,"skillId":"$SKILL","unit":null,"visual":null}"""
@@ -67,16 +63,14 @@ internal fun currentSection(
     section: Int = 0,
     questions: String = "${question(ITEM_ONE, 1, "What is 1 + 1?")},${question(ITEM_TWO, 2, "What is 1 + 2?")}",
     drafts: String = "",
-    deadline: String = "${Clock.System.now() + 1.hours}",
     kind: String = "null",
     questionTotal: Int = if (questions.isEmpty()) 0 else 2,
     resume: Int = 0,
     changesLeft: Int? = null,
     changedItemIds: List<String> = emptyList(),
-    pace: String = "null",
 ): String {
     val changed = changedItemIds.joinToString(",") { "\"$it\"" }
-    return """{"changedItemIds":[$changed],"changesLeft":$changesLeft,"deadline":"$deadline","drafts":[$drafts],"kind":$kind,"pace":$pace,"plays":[],
+    return """{"changedItemIds":[$changed],"changesLeft":$changesLeft,"deadline":"${Clock.System.now() + 1.hours}","drafts":[$drafts],"kind":$kind,"pace":null,"plays":[],
         "questionTotal":$questionTotal,"questions":[$questions],"resume":$resume,"section":$section}"""
 }
 

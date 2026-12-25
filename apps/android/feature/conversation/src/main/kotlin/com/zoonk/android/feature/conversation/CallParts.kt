@@ -40,7 +40,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.ui.components.HeldSlot
@@ -58,8 +57,6 @@ import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.api.models.ExamSpeakingTask
-import com.zoonk.api.models.LanguageConversation
-import com.zoonk.api.models.LanguageConversationIntro
 import com.zoonk.api.models.LanguageConversationObjectivesInner
 import com.zoonk.api.models.SpeakingMockExam
 
@@ -83,7 +80,6 @@ internal fun CallFrame(
     floating: (@Composable BoxScope.() -> Unit)? = null,
     listModifier: Modifier = Modifier,
     bottomBar: (@Composable () -> Unit)? = null,
-    note: (@Composable () -> Unit)? = null,
     aside: (@Composable ColumnScope.() -> Unit)? = null,
     barUnderAside: Boolean = false,
     lonePage: Boolean = false,
@@ -119,7 +115,6 @@ internal fun CallFrame(
             actions = { TaskBlockMenu(blockSkip) },
             exitConfirmation = exitConfirmation,
             bottomBar = bar.takeUnless { barAfterFold },
-            note = note,
             aside =
                 aside?.let { panel ->
                     TaskAside(footer = bar.takeIf { barAfterFold }) {
@@ -150,11 +145,6 @@ internal fun CallFrame(
     }
 }
 
-@Composable
-internal fun CallTitle(text: String) {
-    LessonTitle(text)
-}
-
 /** Whether the bar is as wide as main's `lg` for a task, off a book's page, where its main action keeps its own width. */
 internal val LocalWideBar = staticCompositionLocalOf { false }
 
@@ -162,26 +152,11 @@ internal val LocalWideBar = staticCompositionLocalOf { false }
 @Composable
 internal fun Modifier.barAction(): Modifier = if (LocalWideBar.current) this else fillMaxWidth()
 
-/** One item of a call's column, at its reading width. */
 @Composable
 internal fun Modifier.callItem(): Modifier = taskColumn()
 
 @Composable
-internal fun conversationTitle(conversation: LanguageConversation): String =
-    callTitle(
-        conversation.exam,
-        conversation.examTask,
-    )
-
-@Composable
-internal fun conversationTitle(intro: LanguageConversationIntro): String =
-    callTitle(
-        intro.exam,
-        intro.examTask,
-    )
-
-@Composable
-private fun callTitle(
+internal fun callTitle(
     exam: SpeakingMockExam?,
     examTask: ExamSpeakingTask?,
 ): String =
@@ -215,7 +190,6 @@ internal fun CharacterRow(
     }
 }
 
-/** The character's initial in a circle; [talking] rings it. */
 @Composable
 internal fun CharacterAvatar(
     name: String,
@@ -244,15 +218,13 @@ internal fun markSide(): Dp =
         )
     }
 
-/** The parts of a speaking mock. */
 @Composable
 internal fun Checklist(
     objectives: List<LanguageConversationObjectivesInner>,
     language: String,
     met: (String) -> Boolean,
-    modifier: Modifier = Modifier,
 ) {
-    Column(modifier) {
+    Column {
         objectives.forEachIndexed { index, objective ->
             if (index > 0) HorizontalDivider()
             ChecklistRow(
@@ -264,25 +236,14 @@ internal fun Checklist(
     }
 }
 
-@Composable
-internal fun SectionTitle(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    com.zoonk.android.ui.components
-        .SectionHeader(text, modifier = modifier)
-}
-
-/** Main's `CallNote` and `MicNote`: a small line with its icon. */
+/** Main's `MicNote` and the tip in its `FocusStep`: a small line with its icon. */
 @Composable
 internal fun CallNote(
     text: String,
     @DrawableRes icon: Int,
-    modifier: Modifier = Modifier,
-    announce: Boolean = false,
 ) {
     Row(
-        modifier.semantics(mergeDescendants = true) { if (announce) liveRegion = LiveRegionMode.Polite },
+        Modifier.semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(

@@ -16,33 +16,27 @@ final class ExplainStore {
   }
 
   func explanation(goalID: String) -> Resource<Explanation> {
-    if let resource = explanations[goalID] {
-      return resource
-    }
+    explanations.kept(goalID) {
+      cache.resource(audience: .signedIn, domains: [.goals]) { [clients] session in
+        guard let session else {
+          return nil
+        }
 
-    let resource: Resource<Explanation> = cache.resource(audience: .signedIn, domains: [.goals]) {
-      [clients] session in
-      guard let session else {
-        return nil
-      }
+        let output = try await clients.perform(token: session.bearerToken) { client in
+          try await client.getExplanation(path: .init(goalId: goalID))
+        }
 
-      let output = try await clients.perform(token: session.bearerToken) { client in
-        try await client.getExplanation(path: .init(goalId: goalID))
-      }
-
-      switch output {
-      case .ok(let response):
-        return try response.body.json
-      case .notFound:
-        throw APIError.notFound
-      case .unauthorized:
-        throw APIError.unauthorized
-      default:
-        throw APIError.unavailable
+        switch output {
+        case .ok(let response):
+          return try response.body.json
+        case .notFound:
+          throw APIError.notFound
+        case .unauthorized:
+          throw APIError.unauthorized
+        default:
+          throw APIError.unavailable
+        }
       }
     }
-
-    explanations[goalID] = resource
-    return resource
   }
 }

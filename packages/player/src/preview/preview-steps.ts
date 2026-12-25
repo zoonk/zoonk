@@ -25,7 +25,9 @@ import {
   pictureCheckContent,
   playableStepContent,
 } from "@zoonk/testing/fixtures/playable-step-contents";
+import { escapeHtml } from "@zoonk/utils/escape-html";
 import { isJsonObject } from "@zoonk/utils/json";
+import { drawnScene } from "./preview-scene";
 
 export type ActivityContent = { [field: string]: unknown; template: string };
 
@@ -126,6 +128,7 @@ export function activityStep({
 
   return {
     ...step,
+    content: drawnScene(step.content),
     ...(guide && { guide }),
     ...getActivityAnswerRules(step.content),
     ...(step.content.template === "play" && { score: scorePlay(step.content.fields) ?? undefined }),
@@ -191,12 +194,7 @@ type PairWord = Omit<typeof RENT, "audioUrl"> & { audioUrl: string | null };
 type Sentence = Omit<typeof HOW_MUCH, "audioUrl"> & { audioUrl: string | null };
 
 function pairWith(word: PairWord, sentence: Sentence): ExerciseResources {
-  return {
-    distractorWords: [],
-    lessonSentences: [sentence],
-    lessonWords: [word],
-    sentenceWords: [word],
-  };
+  return { distractorWords: [], lessonSentences: [sentence], lessonWords: [word] };
 }
 
 const RENT_HINTS = {
@@ -290,15 +288,6 @@ export function spokenSentenceStep(options: StepOptions = {}): PlayableSpokenAns
   };
 }
 
-function escapeSvgText(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
 const SAMPLE_PICTURE_SIZE = { height: 1280, width: 1024 };
 const LABEL_SHARE = 0.05;
 const CAPTION_SHARE = 0.036;
@@ -328,7 +317,7 @@ export function inlineImage({
     `<path d="M${width * 0.36} ${height * 0.66} L${width * 0.7} ${height * 0.46} L${width} ${height * 0.66} Z" fill="#d4d4d8" />`,
     `<text x="${width / 2}" y="${height * 0.76}" fill="#52525b" font-size="${width * LABEL_SHARE}" font-weight="600" ${text}>Sample picture</text>`,
     `<text x="${width / 2}" y="${height * 0.83}" fill="#71717a" font-size="${captionSize}" ${text}>`,
-    escapeSvgText(alt),
+    escapeHtml(alt),
     "</text>",
     "</svg>",
   ].join("");

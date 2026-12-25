@@ -1,4 +1,3 @@
-import { accessSync, constants } from "node:fs";
 import path from "node:path";
 import { waitForTurn } from "../../../scripts/dev/queue.mts";
 import { androidDeviceClaims } from "./android-device-claims.mts";
@@ -28,6 +27,8 @@ import {
 import { formatHeadlessEmulatorId, prepareEmulatorForLaunch } from "./emulators.mts";
 import { androidDirectory, runGradleCommand } from "./gradle-command.mts";
 
+type ReservedEmulator = { avdName: string; lock?: EmulatorLock; serial?: string };
+
 type CliOptions = { avdName: string | undefined; family: DeviceFamily; headless: boolean };
 
 const APP_COMPONENT = "com.zoonk.debug/com.zoonk.android.MainActivity";
@@ -51,7 +52,7 @@ function getDeviceFamily(value: string | undefined): DeviceFamily {
   throw new Error("Usage: run-emulator.mts <phone|tablet> [--headless] [exact-avd-name]");
 }
 
-export function parseCliOptions(arguments_: readonly string[]): CliOptions {
+function parseCliOptions(arguments_: readonly string[]): CliOptions {
   const withoutSeparator = arguments_.filter((arg, index) => !(index === 1 && arg === "--"));
   const family = getDeviceFamily(withoutSeparator[0]);
   const rest = withoutSeparator.slice(1);
@@ -69,17 +70,6 @@ export function parseCliOptions(arguments_: readonly string[]): CliOptions {
   }
 
   return { avdName, family, headless };
-}
-
-function assertReadableFile({ filePath, label }: { filePath: string; label: string }): void {
-  try {
-    accessSync(filePath, constants.F_OK);
-    accessSync(filePath, constants.R_OK);
-  } catch {
-    throw new Error(
-      `${label} was not found at ${filePath}. The Android build may not have completed.`,
-    );
-  }
 }
 
 async function buildApp({ environment, gradleWrapperPath }: AndroidToolchain): Promise<void> {
@@ -100,8 +90,6 @@ async function buildApp({ environment, gradleWrapperPath }: AndroidToolchain): P
   } finally {
     turn?.release();
   }
-
-  assertReadableFile({ filePath: apkPath, label: "Debug APK" });
 }
 
 function tryReserveReusableEmulator({
@@ -114,7 +102,7 @@ function tryReserveReusableEmulator({
   family: DeviceFamily;
   installedAvds: readonly string[];
   toolchain: AndroidToolchain;
-}): { avdName: string; lock?: EmulatorLock; serial?: string } {
+}): ReservedEmulator {
   return underChoosingLock(() => {
     const runningEmulators = listRunningEmulators(toolchain);
     const claimedSerials = androidDeviceClaims(toolchain.environment);
@@ -125,7 +113,6 @@ function tryReserveReusableEmulator({
         avdName,
         claimedSerials,
         family,
-        headless: false,
         installedAvds,
         lockedSerials,
         runningEmulators,
@@ -215,26 +202,22 @@ async function runAndroidApp(options: CliOptions): Promise<void> {
   tuneInstalledAvdConfigs({ environment: toolchain.environment });
   const installedAvds = listInstalledAvds(toolchain);
 
-  getAvdCandidates({ avdName: options.avdName, family: options.family, installedAvds });
+  const [defaultAvdName] = getAvdCandidates({
+    avdName: options.avdName,
+    family: options.family,
+    installedAvds,
+  });
 
   await buildApp(toolchain);
 
-  const reserved = options.headless
-    ? selectInteractiveEmulator({
-        avdName: options.avdName,
-        family: options.family,
-        headless: true,
-        installedAvds,
-        runningEmulators: [],
-      })
+  const reserved: ReservedEmulator = options.headless
+    ? { avdName: defaultAvdName }
     : tryReserveReusableEmulator({
         avdName: options.avdName,
         family: options.family,
         installedAvds,
         toolchain,
       });
-
-  const serialLock = "lock" in reserved ? reserved.lock : undefined;
 
   try {
     let serial: string;
@@ -261,7 +244,7 @@ async function runAndroidApp(options: CliOptions): Promise<void> {
     installAndLaunchApp({ adbPath: toolchain.adbPath, environment: toolchain.environment, serial });
     process.stdout.write(`Zoonk is running on ${reserved.avdName} (${serial}).\n`);
   } finally {
-    serialLock?.release();
+    reserved.lock?.release();
   }
 }
 

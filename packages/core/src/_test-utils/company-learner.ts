@@ -1,8 +1,9 @@
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { type Organization, type User, db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { vi } from "vitest";
@@ -15,6 +16,17 @@ export function setAiPrice(price: number | null = TEST_AI_PRICE): void {
   vi.stubEnv("BRAND_AI_PRICE", price === null ? "" : String(price));
 }
 
+export function actorOf(organization: Pick<Organization, "id" | "slug">, user: Pick<User, "id">) {
+  return {
+    clientId: "dashboard",
+    organizationId: organization.id,
+    role: "owner",
+    seesTeam: true,
+    slug: organization.slug,
+    userId: user.id,
+  } as const;
+}
+
 /** A company with a page, a running month and, when given, a limit in dollars. */
 export async function payingCompany({ limit }: { limit?: number } = {}) {
   const site = await brandSiteFixture({
@@ -24,20 +36,13 @@ export async function payingCompany({ limit }: { limit?: number } = {}) {
   const organizationId = site.organization.id;
   const now = Date.now();
 
-  const subscription = foundRow(
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        periodEnd: new Date(now + DAYS_LEFT * MS_PER_DAY),
-        periodStart: new Date(now - 10 * MS_PER_DAY),
-        plan: "company",
-        provider: "stripe",
-        referenceId: organizationId,
-        status: "active",
-        stripeSubscriptionId: `sub_${organizationId}`,
-      })
-      .returning(),
-  );
+  const subscription = await subscriptionFixture({
+    periodEnd: new Date(now + DAYS_LEFT * MS_PER_DAY),
+    periodStart: new Date(now - 10 * MS_PER_DAY),
+    plan: "company",
+    referenceId: organizationId,
+    stripeSubscriptionId: `sub_${organizationId}`,
+  });
 
   return { ...site, organizationId, subscription };
 }
@@ -64,6 +69,28 @@ export async function companyLesson({
         .then(foundRow);
 }
 
+/** The learner accepted the company's notice, so it pays for their work in this goal. */
+export async function acceptCompany({
+  consented = true,
+  goalId,
+  organizationId,
+  userId,
+}: {
+  consented?: boolean;
+  goalId: string;
+  organizationId: string;
+  userId: string;
+}) {
+  await db
+    .insert(tables.brandPeople)
+    .values({
+      consentedAt: consented ? new Date() : null,
+      currentGoalId: goalId,
+      organizationId,
+      userId,
+    });
+}
+
 /** An account that accepted the company's notice and started a plan there that holds the lessons. */
 export async function companyLearner({
   consented = true,
@@ -83,14 +110,7 @@ export async function companyLearner({
       items: lessonIds.map((lessonId, position) => ({ kind: "lesson", lessonId, position })),
     }),
     studySessionFixture({ goalId: goal.id, userId: user.id }),
-    db
-      .insert(tables.brandPeople)
-      .values({
-        consentedAt: consented ? new Date() : null,
-        currentGoalId: goal.id,
-        organizationId,
-        userId: user.id,
-      }),
+    acceptCompany({ consented, goalId: goal.id, organizationId, userId: user.id }),
   ]);
 
   return { goal, user };

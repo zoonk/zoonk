@@ -29,8 +29,8 @@ import {
   readFirstLessonReadyLessons,
 } from "../lib/ready-lessons/read-ready-lessons";
 import { LESSON_LIMIT_PARAM, readLessonLimitParam } from "../lib/session/lesson-limit-param";
-import { SESSION_BLOCK_PARAM, readSessionBlockParam } from "../lib/session/session-block-param";
-import { SESSION_GOAL_PARAM, readSessionGoalParam } from "../lib/session/session-goal-param";
+import { SESSION_BLOCK_PARAM, readUuidParam } from "../lib/session/session-block-param";
+import { SESSION_GOAL_PARAM } from "../lib/session/session-goal-param";
 import {
   SESSION_STOP_PARAM,
   SESSION_STORY_PARAM,
@@ -65,10 +65,10 @@ async function leaveToToday() {
 
 /** A link that names only the block finds its session in what the goal has next. */
 function findNamedBlock({ next, search }: { next: GoalNext | null; search: Search }) {
-  const blockId = readSessionBlockParam(search[SESSION_BLOCK_PARAM]);
+  const blockId = readUuidParam(search[SESSION_BLOCK_PARAM]);
 
   const sessionId =
-    readSessionBlockParam(search[STUDY_SESSION_PARAM]) ??
+    readUuidParam(search[STUDY_SESSION_PARAM]) ??
     (next && blockId
       ? getNextStops(next).find((stop) => stop.blockId === blockId)?.sessionId
       : null);
@@ -220,7 +220,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
     return <AuthGateScreen next={{ pathname: "/session", query: search }} />;
   }
 
-  const goalId = readSessionGoalParam(search[SESSION_GOAL_PARAM]) ?? activeGoalId;
+  const goalId = readUuidParam(search[SESSION_GOAL_PARAM]) ?? activeGoalId;
 
   if (!goalId) {
     redirect({ href: "/start", locale: await lang() });

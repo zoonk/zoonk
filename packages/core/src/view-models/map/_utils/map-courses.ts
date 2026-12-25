@@ -47,7 +47,6 @@ export function buildStudyNext({
   courses: readonly MapCourse[];
   goalKind: GoalKind;
 }): StudyNextView {
-  // Only learn goals climb a course's levels; exams and languages have their own ladders.
   const level = goalKind === "learn" ? (course?.nextLevel ?? null) : null;
 
   const related = courses.flatMap(({ brandSlug, courseId, courseSlug, title }) =>

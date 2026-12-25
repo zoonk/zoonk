@@ -1,6 +1,6 @@
-import { type ActivityFormulaExample } from "@zoonk/core/library/activities/activity-expected-answer";
 import {
   type FormulaExampleResult,
+  formulaExamples,
   readFormula,
   testFormulaExamples,
 } from "@zoonk/core/library/activities/templates/_utils/pattern-checks";
@@ -16,14 +16,6 @@ export function inputNames(fields: Fields): string[] {
     : [];
 }
 
-function formulaExamples(fields: Extract<Fields, { mode: "formula" }>): ActivityFormulaExample[] {
-  return fields.examples.map((example) => ({
-    inputs: Object.fromEntries(example.inputs.map((input) => [input.name, input.value])),
-    output: example.output,
-  }));
-}
-
-/** The formula's result for each example, once it can be read with the task's inputs. */
 export function formulaResults(fields: Fields, pattern: string): FormulaExampleResult[] | null {
   if (fields.mode !== "formula" || readFormula(pattern, inputNames(fields)).kind !== "readable") {
     return null;
@@ -56,7 +48,6 @@ export function passingSummary(
     : null;
 }
 
-/** What the line above a formula's examples says about what the learner typed. */
 export function patternState({
   fields,
   pattern,

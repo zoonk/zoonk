@@ -4,7 +4,11 @@ import { checkActivityAnswer } from "../activity-answers";
 import { type ActivityStepContent } from "../activity-templates";
 import { type ActivityIssue } from "../define-activity-template";
 import { fillGap } from "../templates/_utils/gap-steps";
-import { patternAccepts, testFormulaExamples } from "../templates/_utils/pattern-checks";
+import {
+  formulaExamples,
+  patternAccepts,
+  testFormulaExamples,
+} from "../templates/_utils/pattern-checks";
 import { issue } from "../templates/_utils/template-helpers";
 import { builtUpCheck, sameResultIssue } from "./built-up-check";
 import { instrumentJavaScript } from "./instrument-javascript";
@@ -33,6 +37,10 @@ function printed(run: ProgramRun): string {
   return [run.output.trimEnd(), run.error?.message].filter(Boolean).join("\n");
 }
 
+function withShown<TExample extends object, TShown>(example: TExample | undefined, shows: TShown) {
+  return example && { example: { ...example, shows } };
+}
+
 function codeRunnerCheck(content: ContentOf<"codeRunner">): ProgramCheck {
   const { input = [], language, solution, starterCode, steps } = content.fields;
 
@@ -47,7 +55,7 @@ function codeRunnerCheck(content: ContentOf<"codeRunner">): ProgramCheck {
         ...content,
         fields: {
           ...content.fields,
-          ...(content.fields.example && { example: { ...content.fields.example, shows: example } }),
+          ...withShown(content.fields.example, example),
           expectedOutput: last || content.fields.expectedOutput,
           steps: shown,
         },
@@ -161,7 +169,7 @@ function sqlPlaygroundCheck(content: ContentOf<"sqlPlayground">): ProgramCheck {
         ...content,
         fields: {
           ...content.fields,
-          ...(content.fields.example && { example: { ...content.fields.example, shows: example } }),
+          ...withShown(content.fields.example, example),
           ...(last && { expected: { ...last, orderMatters: /\border\s+by\b/iu.test(solution) } }),
           steps: shown,
         },
@@ -202,15 +210,11 @@ function patternResults(fields: PatternFields, pattern: string) {
     return patternAccepts(pattern, [...fields.shouldMatch, ...fields.shouldNotMatch]);
   }
 
-  const { examples, tolerance } = fields;
+  const { tolerance } = fields;
 
-  return testFormulaExamples(pattern, {
-    examples: examples.map(({ inputs, output }) => ({
-      inputs: Object.fromEntries(inputs.map(({ name, value }) => [name, value])),
-      output,
-    })),
-    tolerance,
-  }).map(({ value }) => value);
+  return testFormulaExamples(pattern, { examples: formulaExamples(fields), tolerance }).map(
+    ({ value }) => value,
+  );
 }
 
 function patternIssues(fields: PatternFields): ActivityIssue[] {

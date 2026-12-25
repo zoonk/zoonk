@@ -39,7 +39,6 @@ function DemoContent({ language, story }: { language: string; story: DemoStory }
       return (
         <DemoLesson
           answered={story.answered}
-          finished={story.finished}
           back="#"
           language={language}
           lesson={story.lesson}
@@ -83,7 +82,6 @@ function DemoContent({ language, story }: { language: string; story: DemoStory }
   }
 }
 
-/** Screens that write dates relative to today, which a prerender can't know, draw on the device. */
 const ON_DEVICE: ReadonlySet<DemoStory["kind"]> = new Set([
   "certificate",
   "memory",

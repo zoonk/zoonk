@@ -2,12 +2,13 @@ import { db, tables } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { answerBlockInOrder } from "../sessions/_test-utils/answer-block";
 import {
@@ -55,13 +56,7 @@ async function openedDuels() {
       estimatedMinutes: 8,
       kind: "checkpoint",
       payload: toBlockPayload({
-        checkpoint: {
-          kind: "boss",
-          mock: false,
-          passMark: PASS_MARK,
-          rematch: false,
-          timeLimitMinutes: null,
-        },
+        checkpoint: bossCheckpoint(PASS_MARK),
         itemIds: questions.map(({ id }) => id),
         planItemId: item.id,
         skillIds: [skillId],
@@ -107,8 +102,6 @@ describe("a Trickster prize with open fights on two days", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("only pays the win prize once", async () => {
     const prize = BRAIN_POWER_BONUS.stageFight;

@@ -65,45 +65,29 @@ function checkTranslationStep(step: CheckableStep, answer: SelectedAnswer): Answ
 
 function checkSentenceStep(step: CheckableStep, answer: SelectedAnswer): AnswerResult | null {
   if (
-    (answer.kind !== "reading" && answer.kind !== "reply") ||
+    (answer.kind !== "reading" && answer.kind !== "reply" && answer.kind !== "listening") ||
     step.kind !== answer.kind ||
     !step.sentence
   ) {
     return null;
   }
 
+  const { explanation, otherSentenceOrders, otherTranslationOrders, sentence, translation } =
+    step.sentence;
+
+  const isListening = answer.kind === "listening";
+  const text = isListening ? translation : sentence;
+
   const acceptedWords = buildAcceptedArrangeWordSequences({
     kind: answer.kind,
-    otherOrders: step.sentence.otherSentenceOrders,
-    text: step.sentence.sentence,
+    otherOrders: isListening ? otherTranslationOrders : otherSentenceOrders,
+    text,
   });
 
-  const result = checkArrangeWordsAnswer(acceptedWords, answer.arrangedWords);
-
   return {
-    ...result,
-    correctAnswer: step.sentence.sentence,
-    feedback: step.sentence.explanation ?? null,
-  };
-}
-
-function checkListeningStep(step: CheckableStep, answer: SelectedAnswer): AnswerResult | null {
-  if (step.kind !== "listening" || answer.kind !== "listening" || !step.sentence) {
-    return null;
-  }
-
-  const acceptedWords = buildAcceptedArrangeWordSequences({
-    kind: "listening",
-    otherOrders: step.sentence.otherTranslationOrders,
-    text: step.sentence.translation,
-  });
-
-  const result = checkArrangeWordsAnswer(acceptedWords, answer.arrangedWords);
-
-  return {
-    ...result,
-    correctAnswer: step.sentence.translation,
-    feedback: step.sentence.explanation ?? null,
+    ...checkArrangeWordsAnswer(acceptedWords, answer.arrangedWords),
+    correctAnswer: text,
+    feedback: explanation ?? null,
   };
 }
 
@@ -111,12 +95,11 @@ export function checkStepAnswer(step: CheckableStep, answer: SelectedAnswer): An
   switch (step.kind) {
     case "fillBlank":
       return checkFillBlankStep(step, answer);
-    case "listening":
-      return checkListeningStep(step, answer);
     case "matchColumns":
       return checkMatchColumnsStep(step, answer);
     case "multipleChoice":
       return checkMultipleChoiceStep(step, answer);
+    case "listening":
     case "reading":
     case "reply":
       return checkSentenceStep(step, answer);

@@ -73,43 +73,31 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     chapterLessons: [
       {
         canDo: "Distinguir narrador e autor em uma narrativa.",
-        examples: [],
-        ideas: [],
         order: "after",
         title: "Narrador e autor",
       },
       {
         canDo: "Identificar o ponto de vista de uma narrativa.",
-        examples: [],
-        ideas: [],
         order: "after",
         title: "Ponto de vista narrativo",
       },
       {
         canDo: "Caracterizar uma personagem com base em suas ações.",
-        examples: [],
-        ideas: [],
         order: "after",
         title: "Personagens",
       },
       {
         canDo: "Identificar como o espaço participa da narrativa.",
-        examples: [],
-        ideas: [],
         order: "after",
         title: "Espaço narrativo",
       },
       {
         canDo: "Reconhecer mudanças na ordem dos acontecimentos.",
-        examples: [],
-        ideas: [],
         order: "after",
         title: "Tempo narrativo",
       },
       {
         canDo: "Sustentar uma interpretação com pistas do texto.",
-        examples: [],
-        ideas: [],
         order: "after",
         title: "Interpretação textual",
       },
@@ -133,36 +121,26 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     chapterLessons: [
       {
         canDo: "Registrar informações úteis em um cartão de trabalho.",
-        examples: [],
-        ideas: [],
         order: "after",
         title: "Cartões Kanban",
       },
       {
         canDo: "Atualizar a posição de um cartão conforme o trabalho avança.",
-        examples: [],
-        ideas: [],
         order: "after",
         title: "Fluxo de trabalho Kanban",
       },
       {
         canDo: "Definir um limite para demandas em andamento.",
-        examples: [],
-        ideas: [],
         order: "after",
         title: "Limites de trabalho em andamento",
       },
       {
         canDo: "Selecionar o próximo chamado respeitando o limite de trabalho.",
-        examples: [],
-        ideas: [],
         order: "after",
         title: "Sistema puxado",
       },
       {
         canDo: "Sinalizar um chamado bloqueado e registrar o impedimento.",
-        examples: [],
-        ideas: [],
         order: "after",
         title: "Bloqueios no Kanban",
       },
@@ -546,7 +524,6 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
       - Pitch and duration are things the learner hears, so the lesson plays notes: a keyboardFretboard or notationPlayer explored on an explanation or as practice, such as hearing a low and a high note and saying which is higher, or a short and a long note
       - A regression to avoid (production, 10 Dec 2026): a lesson about a note's pitch and duration that never played a sound, with only explanations about humming and text checks
     `,
-    expected: {},
     id: "en-musical-notes",
     language: "en",
     lessonCanDo: "Make one steady sung sound with a clear height and length.",
@@ -565,7 +542,6 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
       - Listing every outcome of two dice is a grid where each cell combines a row and a column: the learner reads a combinationGrid (rule "sum") of the 36 outcomes and counts the cells that give a sum, rather than only reading a table of them
       - Checks keep the classic trap: counting 11 sums (2 to 12) as 11 equally likely outcomes instead of 36
     `,
-    expected: {},
     id: "en-two-dice-outcomes",
     language: "en",
     lessonCanDo: "List all the outcomes of rolling two dice and count how many give each sum",

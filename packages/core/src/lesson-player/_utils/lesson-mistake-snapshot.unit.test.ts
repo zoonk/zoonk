@@ -7,7 +7,7 @@ import { lessonMistakeSnapshot } from "./lesson-mistake-snapshot";
 function fillBlankStep(content: object): PlayableLanguageStep {
   const [exercise] = serializeExerciseSteps({
     languages: { language: "pt", targetLanguage: "en" },
-    resources: { distractorWords: [], lessonSentences: [], lessonWords: [], sentenceWords: [] },
+    resources: { distractorWords: [], lessonSentences: [], lessonWords: [] },
     steps: [{ content, id: "blank", kind: "fillBlank", position: 0, sentence: null, word: null }],
   });
 

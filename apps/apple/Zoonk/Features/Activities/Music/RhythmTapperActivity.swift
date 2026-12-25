@@ -26,13 +26,9 @@ private struct RhythmTapperCanvas: View {
   let fields: RhythmTapperFields
   let context: ActivityCanvasContext
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-
   var body: some View {
     MusicCanvas(audio: audio) {
-      if !isChecked,
+      if !context.phase.isChecked,
         isCalibrating || (storedDelay == nil && context.answer?.tapTimesMs == nil && !run.isRunning)
       {
         RhythmCalibrationView(audio: audio) { delayMs in
@@ -63,10 +59,6 @@ private struct RhythmRunView: View {
   let run: RhythmRun
   let deviceDelayMs: Double?
   let onCalibrate: () -> Void
-
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
 
   var body: some View {
     TimelineView(.animation(paused: !run.isRunning)) { _ in
@@ -118,16 +110,16 @@ private struct RhythmRunView: View {
           .disabled(run.isRunning)
           .accessibilityHidden(run.isRunning)
         }
-        .opacity(isChecked ? 0 : 1)
-        .disabled(isChecked)
-        .accessibilityHidden(isChecked)
+        .opacity(context.phase.isChecked ? 0 : 1)
+        .disabled(context.phase.isChecked)
+        .accessibilityHidden(context.phase.isChecked)
       }
       .announcesStatus(
         results.map { RhythmFeedback.text(hits: $0.hits, extraTaps: $0.extraTaps) })
     }
     // A try is the answer, so Check takes the bar once there is one.
     .canvasAction(
-      isChecked || context.answer?.tapTimesMs != nil
+      context.phase.isChecked || context.answer?.tapTimesMs != nil
         ? nil
         : .init(
           title: LocalizedStringResource("Start tapping", table: "ActivitiesMusic"),

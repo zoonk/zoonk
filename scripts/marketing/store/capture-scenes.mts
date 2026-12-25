@@ -4,7 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
-import { DARK_PIECE_SURFACE, type Theme, loadCapture } from "../still-capture.mts";
+import { DARK_PIECE_SURFACE, type Theme, blurFocus, loadCapture } from "../still-capture.mts";
 import { type StoreMarket } from "../studio/src/store/store-frames.ts";
 import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
 import { SCALE, captureLayouts, closeGap, spreadOnly } from "./capture-layouts.mts";
@@ -57,16 +57,13 @@ export async function settle(page: Page) {
 
   await page.waitForTimeout(700);
 }
+
 async function interact(page: Page, name: string) {
   if (name === "duelWide") {
     await page.getByRole("radio").first().click();
   }
 
-  await page.evaluate(() => {
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
-    }
-  });
+  await blurFocus(page);
 
   await page.mouse.move(0, 0);
   await page.waitForTimeout(350);

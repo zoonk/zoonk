@@ -1,11 +1,11 @@
 "use client";
 
-import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { toLanguageAimView } from "@zoonk/core/language/aims/language-aims";
 import { type LevelTestRanges } from "@zoonk/core/language/level-test/level-test-contract";
 import { readLevelTestRanges } from "@zoonk/core/language/level-test/level-test-ranges";
 import { cn } from "@zoonk/ui/lib/utils";
-import { isJsonObject } from "@zoonk/utils/json";
+import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { useExtracted } from "next-intl";
 import { useAudienceNames } from "../_components/audience-mark";
 import { useFormatIsoDate } from "../_utils/iso-date";
@@ -23,17 +23,12 @@ import { useDetailRows, useLanguageRows } from "./understood/use-understood-rows
 
 type ReceiptFact = { id: string; label: string; note?: string; value: string };
 
-function isAnswered({ goal, question }: { goal: GoalPathView; question: string }): boolean {
-  const answered = goal.details.answered;
-  return Array.isArray(answered) && answered.includes(question);
-}
-
 function useLevelText(instrument: PlayedInstrument) {
   const known = useOwnLevelLabels();
   const played = usePlayedLevelLabels(instrument);
   const ownLevels = instrument ? { ...known, ...played, advanced: played.intermediate } : known;
 
-  return function levelText(details: GoalPathView["details"]): string | null {
+  return function levelText(details: GoalView["details"]): string | null {
     const level = readSetupLevel(details);
 
     if (!level) {
@@ -44,7 +39,7 @@ function useLevelText(instrument: PlayedInstrument) {
   };
 }
 
-function readSavedTestRanges(details: GoalPathView["details"]): LevelTestRanges | undefined {
+function readSavedTestRanges(details: GoalView["details"]): LevelTestRanges | undefined {
   const test = details.levelTest;
 
   return isJsonObject(test) ? readLevelTestRanges(test.lastResult) : undefined;
@@ -55,7 +50,7 @@ function useLevelFact({
   instrument,
   testRanges,
 }: {
-  goal: GoalPathView;
+  goal: GoalView;
   instrument: PlayedInstrument;
   testRanges?: LevelTestRanges | null;
 }): ReceiptFact | null {
@@ -91,7 +86,7 @@ function useLevelFact({
       };
 }
 
-function useAudienceFact(goal: GoalPathView): ReceiptFact | null {
+function useAudienceFact(goal: GoalView): ReceiptFact | null {
   const t = useExtracted();
   const names = useAudienceNames();
 
@@ -112,8 +107,10 @@ function useExamDateFact() {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
 
-  return function examDateFact(goal: GoalPathView): ReceiptFact | null {
-    if (goal.kind !== "exam" || (!goal.examDate && !isAnswered({ goal, question: "targetDate" }))) {
+  return function examDateFact(goal: GoalView): ReceiptFact | null {
+    const isAnswered = readStringArray(goal.details.answered).includes("targetDate");
+
+    if (goal.kind !== "exam" || (!goal.examDate && !isAnswered)) {
       return null;
     }
 
@@ -158,7 +155,7 @@ export function PlanReceipt({
   instrument = null,
   testRanges,
 }: {
-  goal: GoalPathView;
+  goal: GoalView;
   instrument?: PlayedInstrument;
   testRanges?: LevelTestRanges | null;
 }) {

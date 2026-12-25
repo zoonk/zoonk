@@ -479,7 +479,6 @@ private fun RegexExamples(
     }
 }
 
-/** Main's `RegexSampleList`. */
 @Composable
 private fun SampleList(
     label: String,
@@ -627,7 +626,6 @@ private fun SampleRow(
     }
 }
 
-/** Main's `FormulaExamples`: each example's cells, what it should give and what the formula gives. */
 @Composable
 private fun FormulaExamples(
     fields: FormulaFields,
@@ -746,7 +744,6 @@ private fun FormulaExamples(
     }
 }
 
-/** Main's `PatternHints`: one more at each tap, and every hint once checked. */
 @Composable
 private fun PatternHints(
     hints: List<PatternHint>,
@@ -778,7 +775,6 @@ private fun PatternHints(
     }
 }
 
-/** Main's one line: the mistake in bold, then what to try. */
 @Composable
 private fun HintLine(
     hint: PatternHint,

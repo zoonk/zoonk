@@ -232,7 +232,6 @@ private fun StepMarker(
     }
 }
 
-/** The step's value as a bar and as math. */
 @Composable
 private fun StepWork(
     step: Step,

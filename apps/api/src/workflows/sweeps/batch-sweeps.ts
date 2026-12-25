@@ -1,49 +1,35 @@
 import { repeatUntil } from "../_shared/repeat-until";
 import {
+  type SweptBatch,
   countAbandonedSpokenTakesStep,
   deleteExpiredSpokenTakesStep,
   deleteInactiveGuestsStep,
 } from "./steps/sweep-steps";
 
-const MAX_GUEST_BATCHES = 20;
-const MAX_SPOKEN_TAKE_BATCHES = 20;
+const MAX_BATCHES = 20;
 
-export async function deleteGuests(): Promise<number> {
-  const { total } = await repeatUntil<{ deleted: number; total: number }>({
-    done: ({ deleted }) => deleted === 0,
+async function sumBatches(sweepBatch: () => Promise<SweptBatch>): Promise<number> {
+  const { count: total } = await repeatUntil<SweptBatch>({
+    done: ({ remaining }) => !remaining,
     run: async (previous) => {
-      const deleted = await deleteInactiveGuestsStep();
-      return { deleted, total: (previous?.total ?? 0) + deleted };
+      const { count, remaining } = await sweepBatch();
+      return { count: (previous?.count ?? 0) + count, remaining };
     },
-    times: MAX_GUEST_BATCHES,
+    times: MAX_BATCHES,
   });
 
   return total;
+}
+
+export function deleteGuests(): Promise<number> {
+  return sumBatches(deleteInactiveGuestsStep);
 }
 
 /** Held spoken takes left behind count, as an abandoned wrong take always has. */
-export async function countAbandonedSpokenTakes(): Promise<number> {
-  const { total } = await repeatUntil<{ remaining: boolean; total: number }>({
-    done: ({ remaining }) => !remaining,
-    run: async (previous) => {
-      const { counted, remaining } = await countAbandonedSpokenTakesStep();
-      return { remaining, total: (previous?.total ?? 0) + counted };
-    },
-    times: MAX_SPOKEN_TAKE_BATCHES,
-  });
-
-  return total;
+export function countAbandonedSpokenTakes(): Promise<number> {
+  return sumBatches(countAbandonedSpokenTakesStep);
 }
 
-export async function deleteExpiredSpokenTakes(): Promise<number> {
-  const { total } = await repeatUntil<{ remaining: boolean; total: number }>({
-    done: ({ remaining }) => !remaining,
-    run: async (previous) => {
-      const { deleted, remaining } = await deleteExpiredSpokenTakesStep();
-      return { remaining, total: (previous?.total ?? 0) + deleted };
-    },
-    times: MAX_SPOKEN_TAKE_BATCHES,
-  });
-
-  return total;
+export function deleteExpiredSpokenTakes(): Promise<number> {
+  return sumBatches(deleteExpiredSpokenTakesStep);
 }

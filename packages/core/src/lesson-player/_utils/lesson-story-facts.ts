@@ -26,11 +26,10 @@ export async function recordLessonStoryFacts(
     userId: string;
     energy: ProgressChange;
     earned: {
-      answers: LessonRunTally["shown"];
       brainPower: ProgressChange;
       certificateCodes: string[];
-      mistakesFixed: number;
       outcome: { brainPower: number };
+      tally: Pick<LessonRunTally, "mistakesFixed" | "shown">;
     };
     runId: string;
   },
@@ -41,9 +40,9 @@ export async function recordLessonStoryFacts(
   const opening = doneBeat({
     brainPower: earned.outcome.brainPower,
     completionId,
-    correct: earned.answers.correct,
+    correct: earned.tally.shown.correct,
     taskKind: "learn",
-    total: earned.answers.total,
+    total: earned.tally.shown.total,
   });
 
   const facts: StoryFacts = {
@@ -54,7 +53,7 @@ export async function recordLessonStoryFacts(
     ...(finish?.finishedGoalId && { finishedGoalId: finish.finishedGoalId }),
     opening: {
       ...opening,
-      mistakesFixed: earned.mistakesFixed,
+      mistakesFixed: earned.tally.mistakesFixed,
       stage: block ? (finish?.stage ?? null) : null,
     },
     ...(finish?.stageWon && { stageWon: finish.stageWon }),

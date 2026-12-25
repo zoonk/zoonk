@@ -1,100 +1,18 @@
 "use client";
 
 import { useExtracted } from "next-intl";
-import { useUnitCallName } from "../language/conversation/use-unit-call-name";
-import { useWritingTaskTitle } from "../writing/writing-header";
-import { isAlreadyFixed } from "./block-kind";
 import { type StudyBlock } from "./session-types";
-import { useReviewTitle } from "./use-review-title";
 
-type BlockCopyInput = Pick<
-  StudyBlock,
-  | "areas"
-  | "capsules"
-  | "checkpoint"
-  | "estimatedMinutes"
-  | "fullReview"
-  | "hasWritingDraft"
-  | "kind"
-  | "mistakesOnly"
-  | "questions"
-  | "reinforcement"
-  | "returning"
-  | "screen"
-  | "status"
-  | "title"
-  | "topics"
-  | "writingAvailability"
-  | "writingTask"
->;
-
-/** What ends a stage or a unit, and a mock, are named by what the learner does in them. */
-function useCheckpointTitle() {
-  const t = useExtracted();
-  const unitCallName = useUnitCallName();
-
-  return ({ checkpoint }: Pick<BlockCopyInput, "checkpoint">): string => {
-    if (checkpoint?.mock) {
-      return t("Mock exam");
-    }
-
-    if (checkpoint?.unitCall) {
-      return unitCallName(checkpoint.unitCall).title;
-    }
-
-    if (checkpoint?.call) {
-      return t({
-        description: "The name of a study step: a live voice call in the language being learned.",
-        message: "Call",
-      });
-    }
-
-    return checkpoint?.rematch
-      ? t({
-          description: "The name of a study step: a second go at the Trickster's questions.",
-          message: "Rematch",
-        })
-      : t("The Trickster");
-  };
-}
+type BlockCopyInput = Pick<StudyBlock, "fullReview" | "kind" | "mistakesOnly" | "title">;
 
 export function useBlockTitle() {
   const t = useExtracted();
   // Elsewhere "Practice" names an action; here it names a block.
   const tBlock = useExtracted("practiceBlock");
-  const checkpointTitle = useCheckpointTitle();
-  const reviewTitle = useReviewTitle();
-  const writingTitle = useWritingTaskTitle();
 
   return (block: BlockCopyInput): string => {
-    if (block.checkpoint) {
-      return checkpointTitle(block);
-    }
-
     if (block.kind === "review" || block.fullReview) {
-      return reviewTitle();
-    }
-
-    if (block.kind === "learn") {
-      return block.title ?? t("New lesson");
-    }
-
-    if (isAlreadyFixed(block)) {
-      return t({
-        description:
-          "Title when a day's practice of mistakes opens and every one of its mistakes was already fixed elsewhere.",
-        message: "Already fixed",
-      });
-    }
-
-    if (block.screen === "mistakesPractice") {
-      return t("{count, plural, one {Fix # mistake} other {Fix # mistakes}}", {
-        count: block.questions,
-      });
-    }
-
-    if (block.kind === "produce") {
-      return writingTitle({ task: block.writingTask, title: block.title });
+      return t({ description: "[noun] Names a review activity.", message: "Review" });
     }
 
     if (block.mistakesOnly) {

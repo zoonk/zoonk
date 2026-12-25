@@ -9,18 +9,6 @@ import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type LearnerMilestoneKind } from "@/lib/learner-milestone-filters";
 import { type SQL, db, foundRow, matching, sql, tables } from "@zoonk/db";
 
-type LearnerMilestoneUserRow = {
-  completedLessons: bigint;
-  createdAt: Date;
-  email: string;
-  id: string;
-  lastLearningDate: Date;
-  learningDays: bigint;
-  name: string;
-  totalBrainPower: bigint;
-  username: string | null;
-};
-
 type LearnerMilestoneQueryParts = { havingFilter: SQL; primaryOrder: SQL };
 
 const completedLessonsSql = sql`SUM(days.lessons_completed)`;
@@ -77,12 +65,10 @@ export async function listLearnerMilestoneUsers(
 
   const queryParts = getLearnerMilestoneQueryParts({ kind, threshold });
 
-  const [rows, total] = await Promise.all([
+  const [users, total] = await Promise.all([
     listUsersByLearnerMilestone({ limit, offset, queryParts }),
     countUsersByLearnerMilestone({ queryParts }),
   ]);
-
-  const users = rows.map((row) => serializeLearnerMilestoneUser({ row }));
 
   return { total, users };
 }
@@ -158,16 +144,16 @@ async function listUsersByLearnerMilestone({
   queryParts: LearnerMilestoneQueryParts;
 }) {
   return db
-    .execute<LearnerMilestoneUserRow>(sql`
+    .execute<LearnerMilestoneUser>(sql`
     SELECT
       users.id,
       users.name,
       users.email,
       users.username,
       users.created_at AS "createdAt",
-      COALESCE(user_progress.total_brain_power, 0)::bigint AS "totalBrainPower",
-      learner_progress.completed_lessons AS "completedLessons",
-      learner_progress.learning_days AS "learningDays",
+      COALESCE(user_progress.total_brain_power, 0)::float AS "totalBrainPower",
+      learner_progress.completed_lessons::int AS "completedLessons",
+      learner_progress.learning_days::int AS "learningDays",
       learner_progress.last_learning_date AS "lastLearningDate"
     FROM (
       SELECT
@@ -191,23 +177,4 @@ async function listUsersByLearnerMilestone({
     OFFSET ${offset}
   `)
     .then(({ rows }) => rows);
-}
-
-/** Raw SQL returns bigint values for counts and Brain Power. */
-function serializeLearnerMilestoneUser({
-  row,
-}: {
-  row: LearnerMilestoneUserRow;
-}): LearnerMilestoneUser {
-  return {
-    completedLessons: Number(row.completedLessons),
-    createdAt: row.createdAt,
-    email: row.email,
-    id: row.id,
-    lastLearningDate: row.lastLearningDate,
-    learningDays: Number(row.learningDays),
-    name: row.name,
-    totalBrainPower: Number(row.totalBrainPower),
-    username: row.username,
-  };
 }

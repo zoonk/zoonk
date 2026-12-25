@@ -11,6 +11,15 @@ function button(name: string | RegExp) {
   return page.getByRole("button", { name });
 }
 
+/** From the tool to the story before it, and on to the tool again. */
+async function goBackAndForth() {
+  await button("Previous screen").click();
+
+  await expect.element(page.getByText(story)).toBeVisible();
+
+  await button(/^Continue/u).click();
+}
+
 describe("a practice that ends on its own tool", () => {
   it("goes back to the story from the tool, checked or not, and keeps what was written", async () => {
     renderLessonPlayer({ lesson: buildLesson([step]) });
@@ -20,11 +29,7 @@ describe("a practice that ends on its own tool", () => {
 
     await button(/^Continue/u).click();
     await page.getByRole("textbox").fill("The train was late, so I walked.");
-    await button("Previous screen").click();
-
-    await expect.element(page.getByText(story)).toBeVisible();
-
-    await button(/^Continue/u).click();
+    await goBackAndForth();
 
     await expect.element(page.getByRole("textbox")).toHaveValue("The train was late, so I walked.");
 
@@ -32,11 +37,7 @@ describe("a practice that ends on its own tool", () => {
 
     await expect.element(button("Try again")).toBeVisible();
 
-    await button("Previous screen").click();
-
-    await expect.element(page.getByText(story)).toBeVisible();
-
-    await button(/^Continue/u).click();
+    await goBackAndForth();
 
     await expect.element(page.getByText("The train was late, so I walked.")).toBeVisible();
   });

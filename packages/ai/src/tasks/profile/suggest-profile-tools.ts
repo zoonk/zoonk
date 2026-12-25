@@ -1,14 +1,14 @@
 import "server-only";
 import { normalizeString, stripWrappingQuotes } from "@zoonk/utils/string";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { taskServiceTier } from "../../provider-options";
 import { getCountryName } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
+import { toBullets } from "../_utils/to-bullets";
 import systemPrompt from "./suggest-profile-tools.prompt.md";
 
 /**
@@ -40,10 +40,6 @@ export type SuggestProfileToolsParams = SuggestProfileToolsInput & {
   useFallback?: boolean;
 };
 
-function formatList(values: string[]): string {
-  return values.length > 0 ? values.map((value) => `- ${value}`).join("\n") : "none";
-}
-
 /** Chips show names as written, so a repeat in another case or with quotes would show twice. */
 function cleanToolNames(tools: string[]): string[] {
   const names = tools.map((tool) => stripWrappingQuotes(toPlainLine(tool)).trim());
@@ -64,9 +60,9 @@ function buildUserPrompt({
     `COUNTRY: ${country ? getCountryName(country) : "unknown"}`,
     `WORK_STATUS: ${workStatus ?? "unknown"}`,
     formatUntrustedInput({
-      GOALS: formatList(goals),
+      GOALS: toBullets(goals),
       JOB: job ?? "unknown",
-      STUDIES: formatList(studies),
+      STUDIES: toBullets(studies),
     }),
   ].join("\n\n");
 }
@@ -79,25 +75,16 @@ export async function suggestProfileTools({
 }: SuggestProfileToolsParams) {
   const userPrompt = buildUserPrompt(input);
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    schema,
     serviceTier: taskServiceTier("suggest-profile-tools"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-      }),
     systemPrompt,
     task: "suggest-profile-tools",
+    useFallback,
+    userPrompt,
   });
 
   return {

@@ -2,6 +2,7 @@ import { act } from "@testing-library/react";
 import { Activity } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
+import { RIGHT_OPTION, answer } from "../_test-utils/check-answers";
 import { render } from "../_test-utils/render";
 import {
   buildAdapters,
@@ -12,8 +13,6 @@ import {
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
-
-const RIGHT_OPTION = "Where the electron is most likely to be found";
 
 function setVisibility(state: DocumentVisibilityState) {
   Object.defineProperty(document, "visibilityState", { configurable: true, value: state });
@@ -28,13 +27,6 @@ function clockServer(delivered: boolean[] = []) {
 
 function transitions(updateLessonClock: ReturnType<typeof clockServer>) {
   return updateLessonClock.mock.calls.map(([input]) => input);
-}
-
-async function answerRight() {
-  await page.getByRole("radio", { name: RIGHT_OPTION }).click();
-  await page.getByRole("button", { name: /^Check/u }).click();
-
-  await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
 }
 
 describe("lesson clock", () => {
@@ -303,52 +295,21 @@ describe("lesson clock", () => {
       .toStrictEqual([{ clockId, runId, sequence: 1, state: "paused" }]);
   });
 
-  it("sends a change that didn't get through again under its sequence when the connection returns", async () => {
-    const lesson = buildLesson([teachingStep("check")]);
-    const clockId = crypto.randomUUID();
-    const runId = crypto.randomUUID();
-    const updateLessonClock = clockServer([true, false]);
-
-    renderLessonPlayer({
-      adapters: buildAdapters(lesson, {
-        startLesson: () => Promise.resolve(startedRun({ clockId, runId })),
-        updateLessonClock,
-      }),
-      lesson,
-      takeNavigationStart: () => true,
-    });
-
-    setVisibility("hidden");
-
-    await expect.poll(() => transitions(updateLessonClock)).toHaveLength(1);
-
-    setVisibility("visible");
-
-    await expect.poll(() => transitions(updateLessonClock)).toHaveLength(2);
-
-    globalThis.dispatchEvent(new Event("online"));
-
-    await expect.poll(() => transitions(updateLessonClock)).toHaveLength(3);
-
-    globalThis.dispatchEvent(new Event("online"));
-
-    expect(transitions(updateLessonClock)).toStrictEqual([
-      { clockId, runId, sequence: 1, state: "paused" },
-      { clockId, runId, sequence: 2, state: "running" },
-      { clockId, runId, sequence: 2, state: "running" },
-    ]);
-  });
-
   it.each([
     {
-      moment: "step",
-      steps: [teachingStep("explanation"), teachingStep("check")],
-      take: () => page.getByRole("button", { name: /^Continue/u }).click(),
+      moment: "when the connection returns",
+      reach: async () => {
+        globalThis.dispatchEvent(new Event("online"));
+      },
+    },
+    {
+      moment: "at the learner's next step",
+      reach: () => page.getByRole("button", { name: /^Continue/u }).click(),
     },
   ])(
-    "sends a change that didn't get through again at the learner's next $moment",
-    async ({ steps, take }) => {
-      const lesson = buildLesson(steps);
+    "sends a change that didn't get through again under its sequence $moment",
+    async ({ reach }) => {
+      const lesson = buildLesson([teachingStep("explanation"), teachingStep("check")]);
       const clockId = crypto.randomUUID();
       const runId = crypto.randomUUID();
       const updateLessonClock = clockServer([true, false]);
@@ -370,15 +331,17 @@ describe("lesson clock", () => {
 
       await expect.poll(() => transitions(updateLessonClock)).toHaveLength(2);
 
-      await take();
+      await reach();
 
-      await expect
-        .poll(() => transitions(updateLessonClock))
-        .toStrictEqual([
-          { clockId, runId, sequence: 1, state: "paused" },
-          { clockId, runId, sequence: 2, state: "running" },
-          { clockId, runId, sequence: 2, state: "running" },
-        ]);
+      await expect.poll(() => transitions(updateLessonClock)).toHaveLength(3);
+
+      globalThis.dispatchEvent(new Event("online"));
+
+      expect(transitions(updateLessonClock)).toStrictEqual([
+        { clockId, runId, sequence: 1, state: "paused" },
+        { clockId, runId, sequence: 2, state: "running" },
+        { clockId, runId, sequence: 2, state: "running" },
+      ]);
     },
   );
 
@@ -414,7 +377,7 @@ describe("lesson clock", () => {
 
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(2);
 
-    await answerRight();
+    await answer(RIGHT_OPTION, "Correct!");
 
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(3);
 
@@ -467,7 +430,7 @@ describe("lesson clock", () => {
 
     setVisibility("hidden");
     setVisibility("visible");
-    await answerRight();
+    await answer(RIGHT_OPTION, "Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
     await vi.advanceTimersByTimeAsync(1000);
     setVisibility("hidden");
@@ -520,7 +483,7 @@ describe("lesson clock", () => {
 
     await expect.poll(() => startLesson.mock.calls).toHaveLength(2);
 
-    await answerRight();
+    await answer(RIGHT_OPTION, "Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
     await vi.advanceTimersByTimeAsync(1000);
     setVisibility("hidden");
@@ -561,7 +524,7 @@ describe("lesson clock", () => {
       takeNavigationStart: () => true,
     });
 
-    await answerRight();
+    await answer(RIGHT_OPTION, "Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
@@ -600,7 +563,7 @@ describe("lesson clock", () => {
     await expect.poll(() => transitions(updateLessonClock)).toHaveLength(1);
 
     setVisibility("visible");
-    await answerRight();
+    await answer(RIGHT_OPTION, "Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
     await page.getByRole("button", { name: /^Continue/u }).click();
 

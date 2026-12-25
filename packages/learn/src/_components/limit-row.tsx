@@ -3,7 +3,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { LockIcon } from "lucide-react";
 import { type ReactNode } from "react";
 
-/** How much of something a learner gets, and how much of it is left. */
 export type Allowance = { left: number; total: number };
 
 /** More than this many cells in a row read as a texture, so a longer allowance is a short meter. */
@@ -103,16 +102,14 @@ const READOUT_CLASS =
 export function AllowanceReadout({
   allowance,
   back,
-  className,
   left,
 }: {
   allowance: Allowance;
   back?: ReactNode;
-  className?: string;
   left: ReactNode;
 }) {
   return (
-    <div className={cn("flex w-full flex-col gap-2.5", className)} data-slot="allowance-readout">
+    <div className="flex w-full flex-col gap-2.5" data-slot="allowance-readout">
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
         <p className={READOUT_CLASS}>{left}</p>
         {back && <p className={cn(READOUT_CLASS, "[&_strong]:text-2xl")}>{back}</p>}

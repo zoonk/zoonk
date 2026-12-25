@@ -60,11 +60,6 @@ struct MoleculeBuilderCanvas: View {
 
   private var target: [(element: String, count: Int)] { MoleculeModel.parse(fields.formula) ?? [] }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   var body: some View {
     ChartsCanvas {
       if context.phase == .explore {
@@ -78,7 +73,8 @@ struct MoleculeBuilderCanvas: View {
   @ViewBuilder
   private var question: some View {
     let build = state.build
-    let selectedName: String? = build.atoms.first { !isChecked && $0.id == state.selectedId }
+    let selectedName: String? = build.atoms
+      .first { !context.phase.isChecked && $0.id == state.selectedId }
       .map { MoleculeWords.name($0) }
 
     drawing(build)
@@ -88,18 +84,19 @@ struct MoleculeBuilderCanvas: View {
       toolsRow(build, selectedName: selectedName)
 
       palette(selectedName: selectedName)
-        .opacity(isChecked ? 0.6 : 1)
-        .allowsHitTesting(!isChecked)
-        .accessibilityHidden(isChecked)
+        .opacity(context.phase.isChecked ? 0.6 : 1)
+        .allowsHitTesting(!context.phase.isChecked)
+        .accessibilityHidden(context.phase.isChecked)
     }
   }
 
   private func drawing(_ build: MoleculeBuild) -> some View {
-    let onPress: ((String) -> Void)? = isChecked ? nil : { press($0) }
+    let onPress: ((String) -> Void)? = context.phase.isChecked ? nil : { press($0) }
     let selected = build.atoms.first { $0.id == state.selectedId }
 
     return MoleculeDrawing(
-      build: build, layout: state.layout, selectedId: isChecked ? nil : state.selectedId,
+      build: build, layout: state.layout,
+      selectedId: context.phase.isChecked ? nil : state.selectedId,
       atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: onPress,
       bondHint: selected.map { Self.bondHint(MoleculeWords.name($0)) }
     )
@@ -173,9 +170,9 @@ struct MoleculeBuilderCanvas: View {
       Spacer(minLength: 0)
 
       tools(selectedName: selectedName)
-        .opacity(isChecked ? 0.6 : 1)
-        .allowsHitTesting(!isChecked)
-        .accessibilityHidden(isChecked)
+        .opacity(context.phase.isChecked ? 0.6 : 1)
+        .allowsHitTesting(!context.phase.isChecked)
+        .accessibilityHidden(context.phase.isChecked)
     }
   }
 
@@ -502,18 +499,7 @@ private struct MoleculeGround: View {
     let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
 
     Canvas { context, size in
-      let spacing: CGFloat = 18
-      let radius: CGFloat = 1
-      var dots = Path()
-
-      for x in stride(from: spacing / 2, through: size.width, by: spacing) {
-        for y in stride(from: spacing / 2, through: size.height, by: spacing) {
-          dots.addEllipse(
-            in: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
-        }
-      }
-
-      context.fill(dots, with: .color(.vizGrid))
+      context.fillDots(size: size, spacing: 18, radius: 1, with: .color(.vizGrid))
     }
     .background(Color(.background).opacity(0.6))
     .clipShape(shape)
@@ -663,16 +649,7 @@ enum MoleculeWords {
 
   static func describe(_ build: MoleculeBuild) -> String {
     let named = { (id: String) in build.atoms.first { $0.id == id }.map(name) ?? id }
-    let bonds = build.bonds.map { bondText(named($0.from), named($0.to), $0.order) }
-    let loose = build.atoms.filter { atom in
-      !build.bonds.contains { $0.from == atom.id || $0.to == atom.id }
-    }
-    .map {
-      String(
-        localized: "\(name($0)) has no bonds.", table: "ActivitiesCharts")
-    }
-
-    return (bonds + loose).joinedSentences()
+    return build.bonds.map { bondText(named($0.from), named($0.to), $0.order) }.joinedSentences()
   }
 }
 

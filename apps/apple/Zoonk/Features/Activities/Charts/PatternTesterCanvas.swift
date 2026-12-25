@@ -25,30 +25,16 @@ struct PatternTesterCanvas: View {
         ? fields.solution : answered ?? "", "pattern")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
-  private var isRegex: Bool {
-    if case .regex = fields { return true }
-    return false
-  }
-
   /// A formula of only spaces is empty; a regex of spaces is a pattern, as on web.
   private var isEmpty: Bool {
-    pattern.trimmingCharacters(in: ActivityExpression.whitespace).isEmpty
-  }
-
-  private var formula: PatternTesterFields.Formula? {
-    if case .formula(let formula) = fields { return formula }
-    return nil
+    pattern.trimmingCharacters(in: ProgramOutput.javaScriptSpace).isEmpty
   }
 
   var body: some View {
-    let reading = formula.map { PatternFormula.readFormula(pattern, names: $0.names) }
+    let reading = fields.formula.map { PatternFormula.readFormula(pattern, names: $0.names) }
     let results =
-      reading == .readable ? formula.map { PatternFormula.test(pattern, formula: $0) } : nil
+      reading == .readable
+      ? fields.formula.map { PatternFormula.test(pattern, formula: $0) } : nil
     let status = reading.map { isEmpty ? .empty : formulaFeedback($0, results: results) }
     let regexResults = pattern.isEmpty ? nil : regexOutcome?.results
     let regexSummary = regexResults.map {
@@ -58,7 +44,7 @@ struct PatternTesterCanvas: View {
 
     return ChartsCanvas {
       if context.phase != .explore {
-        LessonRichText(fields.task, literalNumbers: isRegex)
+        LessonRichText(fields.task, literalNumbers: fields.isRegex)
           .typeStyle(.snugReading.weight(.medium))
       }
 
@@ -69,7 +55,7 @@ struct PatternTesterCanvas: View {
           snippets: snippetList,
           label: Text(
             "Symbols", tableName: "ActivitiesCharts"),
-          isEnabled: !isChecked
+          isEnabled: !context.phase.isChecked
         ) { snippet in
           snippet.insert(into: &pattern, selection: &selection)
           change(pattern)
@@ -77,7 +63,7 @@ struct PatternTesterCanvas: View {
       }
 
       VStack(alignment: .leading, spacing: 8) {
-        if let formula, let status {
+        if let formula = fields.formula, let status {
           statusLine(status, formula: formula)
         }
 
@@ -99,7 +85,7 @@ struct PatternTesterCanvas: View {
 
         if !Task.isCancelled {
           regexOutcome = outcome
-          guard !isChecked, context.phase != .explore, !isEmpty else { return }
+          guard !context.phase.isChecked, context.phase != .explore, !isEmpty else { return }
           switch outcome {
           case .tested, .unavailable:
             context.setAnswer(try? ActivityAnswer(encoding: PatternTesterAnswer(pattern: pattern)))
@@ -115,15 +101,15 @@ struct PatternTesterCanvas: View {
 
   private var field: some View {
     HStack(spacing: 2) {
-      if isRegex {
+      if fields.isRegex {
         Text(verbatim: "/").foregroundStyle(.mutedForeground)
       }
 
       LabeledTextField(
         text: Binding(get: { pattern }, set: change), selection: $selection,
-        prompt: Text(verbatim: formula?.placeholder ?? "")
+        prompt: Text(verbatim: fields.formula?.placeholder ?? "")
       ) {
-        isRegex
+        fields.isRegex
           ? Text("Your pattern", tableName: "ActivitiesCharts")
           : Text("Your formula", tableName: "ActivitiesCharts")
       }
@@ -131,12 +117,12 @@ struct PatternTesterCanvas: View {
       .textInputAutocapitalization(.never)
       .autocorrectionDisabled()
       .keyboardType(.asciiCapable)
-      .disabled(isChecked)
+      .disabled(context.phase.isChecked)
       .focused($isFocused)
       // SwiftUI gives an empty field a shorter intrinsic line at large text sizes.
-      .frame(minHeight: isRegex ? regexLineHeight : nil)
+      .frame(minHeight: fields.isRegex ? regexLineHeight : nil)
 
-      if isRegex {
+      if fields.isRegex {
         Text(verbatim: "/").foregroundStyle(.mutedForeground)
       }
     }
@@ -145,7 +131,7 @@ struct PatternTesterCanvas: View {
   }
 
   private var textAlternative: Text {
-    guard let formula else {
+    guard let formula = fields.formula else {
       return Text(
         "A text box for a regular expression, tested live against examples that should and shouldn’t match.",
         tableName: "ActivitiesCharts")
@@ -160,7 +146,7 @@ struct PatternTesterCanvas: View {
   }
 
   private var snippetList: [SnippetKey] {
-    if let formula {
+    if let formula = fields.formula {
       return formula.names.map { SnippetKey(label: $0, before: $0, name: $0) } + [
         // "Plus sign", not "Plus": that's the subscription's name.
         SnippetKey(
@@ -509,7 +495,7 @@ struct PatternTesterCanvas: View {
       Button {
         let hint = fields.hints[hintsShown]
         hintsShown += 1
-        announcePolitely(hintLine(hint).said)
+        announcePolitely(fields.hintLine(hint).said)
       } label: {
         Label {
           hintsShown == 0
@@ -522,14 +508,10 @@ struct PatternTesterCanvas: View {
       }
       .buttonStyle(.outline)
       .controlSize(.large)
-      .disabled(isChecked)
-      .opacity(isChecked ? 0.6 : 1)
-      .accessibilityHidden(isChecked)
+      .disabled(context.phase.isChecked)
+      .opacity(context.phase.isChecked ? 0.6 : 1)
+      .accessibilityHidden(context.phase.isChecked)
     }
-  }
-
-  private func hintLine(_ hint: PatternTesterFields.Hint) -> RichInline {
-    fields.hintLine(hint)
   }
 
   private struct Feedback {
@@ -593,7 +575,7 @@ struct PatternTesterCanvas: View {
         line: String(
           localized: "Finish the formula to see your results.", table: "ActivitiesCharts"))
     case .unknownName(let name):
-      let names = (formula?.names ?? []).formatted(.list(type: .and).locale(.appLanguage))
+      let names = (fields.formula?.names ?? []).formatted(.list(type: .and).locale(.appLanguage))
       return Feedback(
         line: String(
           localized: "There’s no \(name) in this task. Use \(names).", table: "ActivitiesCharts",
@@ -626,7 +608,7 @@ struct PatternTesterCanvas: View {
       return
     }
 
-    guard let formula, !isEmpty,
+    guard let formula = fields.formula, !isEmpty,
       PatternFormula.readFormula(next, names: formula.names) == .readable
     else {
       context.setAnswer(nil)
@@ -637,9 +619,16 @@ struct PatternTesterCanvas: View {
 }
 
 extension PatternTesterFields {
+  var isRegex: Bool {
+    if case .regex = self { true } else { false }
+  }
+
+  var formula: Formula? {
+    if case .formula(let formula) = self { formula } else { nil }
+  }
+
   /// Main's hint: the mistake in bold, then what to try, on one line.
   func hintLine(_ hint: PatternTesterFields.Hint) -> RichInline {
-    let isRegex = if case .regex = self { true } else { false }
     var mistake = LessonRichText.typeset(hint.mistake, literalNumbers: isRegex)
 
     for run in mistake.text.runs {
@@ -653,7 +642,6 @@ extension PatternTesterFields {
   }
 }
 
-/// Hints, each its mistake in bold, then what to try.
 private struct PatternHintList: View {
   let fields: PatternTesterFields
   let hints: [PatternTesterFields.Hint]
@@ -676,15 +664,11 @@ struct PatternTesterExplain: View {
   let fields: PatternTesterFields
 
   var body: some View {
-    let isRegex = if case .regex = fields { true } else { false }
-    let formula: PatternTesterFields.Formula? =
-      if case .formula(let formula) = fields { formula } else { nil }
-
     VStack(alignment: .leading, spacing: 16) {
       PatternHintList(fields: fields, hints: fields.hints)
 
       VStack(alignment: .leading, spacing: 4) {
-        (isRegex
+        (fields.isRegex
           ? Text(
             "A pattern that works", tableName: "ActivitiesCharts")
           : Text(
@@ -692,7 +676,7 @@ struct PatternTesterExplain: View {
           .typeStyle(.body.weight(.medium))
           .foregroundStyle(.mutedForeground)
 
-        ProgramOutputText(text: formula?.shownSolution ?? "/\(fields.solution)/")
+        ProgramOutputText(text: fields.formula?.shownSolution ?? "/\(fields.solution)/")
           .padding(.horizontal, 12)
           .padding(.vertical, 10)
           .activityBox()

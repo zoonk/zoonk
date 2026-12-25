@@ -88,9 +88,6 @@ val PlanPathStage.over: StageOver?
             else -> StageOver.Done
         }
 
-val Plan.nextChapter: PathChapter?
-    get() = stages.flatMap { it.chapters }.firstOrNull { it.state == PathChapter.State.CURRENT }
-
 /** Far topics aren't being written, so reading them again would change nothing. */
 val Plan.isStageBeingWritten: Boolean
     get() =

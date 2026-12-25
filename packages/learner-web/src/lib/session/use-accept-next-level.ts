@@ -2,7 +2,6 @@
 
 import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
 import { type NextLevel } from "@zoonk/learn/session/story/story-next-level";
-import { useCallback } from "react";
 import { useRouter } from "../../i18n/navigation";
 import { changePlanAction, continueNextLevelAction } from "../../plan/journey-actions";
 import { noteAppWrite } from "../http/app-write-ledger";
@@ -29,21 +28,18 @@ export function useAcceptNextLevel() {
   const router = useRouter();
   const hear = useHearMissions();
 
-  return useCallback(
-    async (offer: NextLevel): Promise<boolean> => {
-      const answered = await answerHere(noteAppWrite(accept(offer, hear)), openingHere());
+  return async (offer: NextLevel): Promise<boolean> => {
+    const answered = await answerHere(noteAppWrite(accept(offer, hear)), openingHere());
 
-      if (typeof answered === "string") {
-        return answered === "left";
-      }
+    if (typeof answered === "string") {
+      return answered === "left";
+    }
 
-      if (answered.answer) {
-        router.push("/today");
-        router.refresh();
-      }
+    if (answered.answer) {
+      router.push("/today");
+      router.refresh();
+    }
 
-      return answered.answer;
-    },
-    [hear, router],
-  );
+    return answered.answer;
+  };
 }

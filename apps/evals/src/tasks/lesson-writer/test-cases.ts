@@ -20,7 +20,11 @@ import { WRITING_PRACTICES } from "../writing-practices";
 import { ACTIVITY_LESSON_SPECS } from "./activity-lesson-specs";
 import { BROAD_LESSONS } from "./broad-lesson-specs";
 import { BUDGET_LESSON_SPECS } from "./budget-lesson-specs";
-import { PRICE_IMPACT_CHAPTER_LESSONS, PRICE_IMPACT_SPEC } from "./chapter-lesson-specs";
+import {
+  ACCOUNTING_EQUATION_CHAPTER_LESSONS,
+  PRICE_IMPACT_CHAPTER_LESSONS,
+  PRICE_IMPACT_SPEC,
+} from "./chapter-lesson-specs";
 import { REGIONAL_LITERACY_SPEC } from "./data-lesson-specs";
 import { DISTRIBUTIVE_LESSON } from "./distributive-lesson-spec";
 import { EXAM_PREP_LESSON } from "./exam-prep-lesson-spec";
@@ -1196,23 +1200,7 @@ ${SHARED_EXPECTATIONS}`,
     `,
     id: "pt-equacao-patrimonial-one-new-term",
     userInput: toInput({
-      chapterLessons: [
-        {
-          canDo: "Identificar bens e direitos controlados por uma entidade",
-          order: "before",
-          title: "Bens, direitos e ativos",
-        },
-        {
-          canDo: "Identificar obrigações presentes de uma entidade",
-          order: "before",
-          title: "Obrigações e passivos",
-        },
-        {
-          canDo: "Calcular a participação residual dos proprietários",
-          order: "before",
-          title: "Patrimônio líquido",
-        },
-      ],
+      chapterLessons: ACCOUNTING_EQUATION_CHAPTER_LESSONS,
       chapterTitle: "Patrimônio e equação patrimonial",
       courseTitle: "Contabilidade geral",
       language: "pt",

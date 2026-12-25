@@ -14,7 +14,7 @@ import {
   holdLearnerLock,
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
-import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { answerPathOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
 import { EGE_ROW } from "../exams/words/_test-utils/ege-exam";
 import { beginGoalCurriculum } from "./begin-goal-curriculum";
@@ -36,8 +36,7 @@ describe(beginGoalCurriculum, () => {
   });
 
   it("coalesces changed answers into one owed rebuild and leaves a repeated answer alone", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { level: "basic", onboardingId: crypto.randomUUID(), purpose: "overview" },
@@ -79,8 +78,7 @@ describe(beginGoalCurriculum, () => {
   it.each(["exam", "language"] as const)(
     "owes no graph for a shared %s level edit",
     async (kind) => {
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
 
       const goal = await goalFixture({
         details: {
@@ -107,8 +105,7 @@ describe(beginGoalCurriculum, () => {
   );
 
   it("owes a material exam's graph again when its date changes the lesson budget", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const year = new Date().getUTCFullYear() + 1;
 
     const goal = await goalFixture({
@@ -141,8 +138,7 @@ describe(beginGoalCurriculum, () => {
   });
 
   it("reads an edit before opening the gate, then owes one for an edit after it", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { level: "basic", onboardingId: crypto.randomUUID(), purpose: "overview" },
@@ -169,8 +165,7 @@ describe(beginGoalCurriculum, () => {
   });
 
   it("either reads a simultaneous edit or owes it, with no gap between the gate and answer save", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { level: "basic", onboardingId: crypto.randomUUID(), purpose: "overview" },
@@ -204,8 +199,7 @@ describe(beginGoalCurriculum, () => {
   });
 
   it("does not rebuild after the reveal or when saving only the answered marker", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: {

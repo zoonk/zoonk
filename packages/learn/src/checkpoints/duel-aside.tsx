@@ -8,6 +8,7 @@ import { StepRow, StepRows } from "../_components/step-card";
 import { TaskMeta } from "../_components/task-meta";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { useCheckpointScreen } from "./checkpoint-context";
+import { useDuelDecisionLabel } from "./checkpoint-labels";
 import { getAnswerBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
 import { TricksterShieldPlates, TricksterShieldRings } from "./trickster-shield";
@@ -58,6 +59,7 @@ function TricksterPanel() {
   const { question, score, total } = useDuelQuestions();
   const { beat, broken, chances, decision, misses, plates } = useDuelCount();
   const trickster = useAsideReactions();
+  const decisionLabel = useDuelDecisionLabel();
 
   return (
     <>
@@ -77,13 +79,7 @@ function TricksterPanel() {
 
           <TaskMeta
             facts={[
-              decision === "won" && t("You won"),
-              decision === "lost" &&
-                t({
-                  description:
-                    "Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.",
-                  message: "The Trickster won",
-                }),
+              decision && decisionLabel(decision),
               !decision &&
                 t({
                   description: "Right answers the learner still needs to beat the Trickster.",

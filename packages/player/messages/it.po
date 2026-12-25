@@ -612,7 +612,7 @@ msgstr "Dividi entrambi i lati in {count} gruppi uguali"
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
 #: src/activities/sketch/sketch-activity.tsx
-#: src/questions/tutor-teaching-card.tsx
+#: src/questions/teaching-decision.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "Annulla"
@@ -3452,12 +3452,6 @@ msgctxt "lYWSeP"
 msgid "Play pronunciation"
 msgstr "Riproduci la pronuncia"
 
-#. [play-audio] Button that plays a recording.
-#: src/components/prompt-audio-button.tsx
-msgctxt "J3ca41"
-msgid "Play"
-msgstr "Riproduci"
-
 #: src/components/prompt-audio-button.tsx
 msgctxt "RvCWZf"
 msgid "Play slowly"
@@ -3469,13 +3463,6 @@ msgstr "Riproduci lentamente"
 msgctxt "9-BMAt"
 msgid "They say:"
 msgstr "L’altra persona dice:"
-
-#. [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say.
-#: src/components/reply-step.tsx
-#: src/lesson/feedback/reply-conversation.tsx
-msgctxt "-hANpG"
-msgid "You say:"
-msgstr "Dici:"
 
 #: src/components/reply-step.tsx
 #: src/lesson/feedback/reply-conversation.tsx
@@ -3568,11 +3555,6 @@ msgctxt "Uof99R"
 msgid "Show solution"
 msgstr "Mostra soluzione"
 
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "q5JxBr"
-msgid "You can still review and practice your mistakes."
-msgstr "Puoi comunque ripassare ed esercitarti sui tuoi errori."
-
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "practiceMistakesAction"
@@ -3590,6 +3572,11 @@ msgstr "Abbonati"
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "Indietro"
+
+#: src/lesson/access/lesson-access-screen.tsx
+msgctxt "q5JxBr"
+msgid "You can still review and practice your mistakes."
+msgstr "Puoi comunque ripassare ed esercitarti sui tuoi errori."
 
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/lesson-question-panel.tsx
@@ -3847,6 +3834,12 @@ msgstr "Il disegno si vede poco. Prova con una foto più nitida."
 msgctxt "-5xi3m"
 msgid "This doesn’t look like the drawing in the task."
 msgstr "Non sembra il disegno dell’attività."
+
+#. [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say.
+#: src/lesson/feedback/reply-conversation.tsx
+msgctxt "-hANpG"
+msgid "You say:"
+msgstr "Dici:"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "_pgT1X"
@@ -4186,26 +4179,6 @@ msgid "About this task"
 msgstr "Su questo compito"
 
 #: src/questions/ask-tutor.tsx
-msgctxt "H7C1B-"
-msgid "Ask {name} about this chapter"
-msgstr "Fai una domanda a {name} su questo capitolo"
-
-#: src/questions/ask-tutor.tsx
-msgctxt "BL_-O3"
-msgid "Ask {name} about this mock exam"
-msgstr "Fai una domanda a {name} su questa simulazione"
-
-#: src/questions/ask-tutor.tsx
-msgctxt "VgQdYo"
-msgid "Ask {name} about this module"
-msgstr "Fai una domanda a {name} su questo modulo"
-
-#: src/questions/ask-tutor.tsx
-msgctxt "dHV3p3"
-msgid "Ask {name} about this subject"
-msgstr "Fai una domanda a {name} su questa materia"
-
-#: src/questions/ask-tutor.tsx
 #: src/questions/lesson-question-turn.tsx
 msgctxt "xY7fiy"
 msgid "About this chapter"
@@ -4319,14 +4292,14 @@ msgid "This one wasn’t answered."
 msgstr "Questa domanda non ha ricevuto risposta."
 
 #: src/questions/lesson-question-answer.tsx
-msgctxt "1A8Z_l"
-msgid "Check again"
-msgstr "Ricontrolla"
-
-#: src/questions/lesson-question-answer.tsx
 msgctxt "C1eFF3"
 msgid "No answer available."
 msgstr "Nessuna risposta disponibile."
+
+#: src/questions/lesson-question-answer.tsx
+msgctxt "1A8Z_l"
+msgid "Check again"
+msgstr "Ricontrolla"
 
 #: src/questions/lesson-question-composer.tsx
 msgctxt "Gq2TIL"
@@ -4524,6 +4497,11 @@ msgctxt "LIVM_k"
 msgid "Your question"
 msgstr "La tua domanda"
 
+#: src/questions/teaching-decision.tsx
+msgctxt "8HOISU"
+msgid "Use in my lessons"
+msgstr "Usa nelle mie lezioni"
+
 #: src/questions/teaching-drawing.tsx
 msgctxt "BMtZzB"
 msgid "Drawing it…"
@@ -4678,11 +4656,6 @@ msgstr "Linee del tempo"
 msgctxt "wb21Cr"
 msgid "Worked steps"
 msgstr "Passaggi svolti"
-
-#: src/questions/tutor-teaching-card.tsx
-msgctxt "8HOISU"
-msgid "Use in my lessons"
-msgstr "Usa nelle mie lezioni"
 
 #: src/questions/tutor-teaching-card.tsx
 msgctxt "8um09o"

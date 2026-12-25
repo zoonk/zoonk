@@ -240,11 +240,7 @@ async function toStoredLevelTestView({
   const result = progress.result ?? (progress.attemptId && readLevelTestSummary(goal).result);
 
   const attempt = {
-    ...(progress.attemptId && {
-      attemptId: progress.attemptId,
-      result: null,
-      testOutLevel: progress.testOutLevel,
-    }),
+    ...(progress.attemptId && { attemptId: progress.attemptId, result: null }),
     ...(result && { result: await withLevelTestChange(goal.id, result) }),
   };
 

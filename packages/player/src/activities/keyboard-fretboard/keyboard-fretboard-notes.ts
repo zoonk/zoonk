@@ -8,6 +8,7 @@ import {
   notesPitchClasses,
   sortedUnique,
 } from "@zoonk/core/library/activities/templates/_utils/music";
+import { isSameList } from "@zoonk/utils/same-list";
 import { type NoteMarkKind } from "../_components/note-mark";
 import { expectedInteraction } from "../_utils/activity-expected";
 import {
@@ -52,10 +53,6 @@ export function changesOneHalfStep(start: readonly number[], target: readonly nu
   return distance === 1 || distance === OCTAVE - 1;
 }
 
-export function samePitches(a: readonly number[], b: readonly number[]): boolean {
-  return a.length === b.length && a.every((pitch, index) => pitch === b[index]);
-}
-
 export type KeyboardHeading = "byEar" | "start" | "target" | "yours";
 
 /**
@@ -86,11 +83,11 @@ export function keyboardHeading({
 
   const isBuilding = isAnswering && check.kind === "interaction";
 
-  if (!isBuilding && samePitches(shown, targetPitches(fields.target))) {
+  if (!isBuilding && isSameList(shown, targetPitches(fields.target))) {
     return "target";
   }
 
-  if (fields.start && samePitches(shown, targetPitches(fields.start))) {
+  if (fields.start && isSameList(shown, targetPitches(fields.start))) {
     return "start";
   }
 

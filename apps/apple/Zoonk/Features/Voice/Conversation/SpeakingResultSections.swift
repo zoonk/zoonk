@@ -82,7 +82,6 @@ struct ExamSpeakingSteps {
       localized: "On these scales, \(band) is the \(task.level.rawValue) level.", table: "Voice")
   }
 
-  /// Main's `CriteriaDetails`: each criterion's estimate, evidence and tip.
   var details: some View {
     DetailsSheet(title: Text(SpeakingWords.byCriterion)) {
       if let levelLine {
@@ -270,7 +269,6 @@ struct SpeakingMockSteps {
     return steps
   }
 
-  /// Main's `CriteriaDetails`: each criterion's evidence and tip.
   var details: some View {
     DetailsSheet(title: Text(SpeakingWords.byCriterion)) {
       ForEach(mock?.grades ?? [], id: \.key) { grade in
@@ -375,7 +373,6 @@ private struct SpeakingMockBandStep: View {
   }
 }
 
-/// Main's speaking mock `CriteriaStep`: each criterion the exam rates with its band.
 private struct SpeakingMockCriteriaStep: View {
   let expected: [String]
   let grades: [SpeakingMockSteps.Grade]
@@ -417,7 +414,6 @@ private struct SpeakingMockCriteriaStep: View {
   }
 }
 
-/// Main's `FocusStep`: the criterion to work on first under its chip, what showed it, and a tip.
 private struct SpeakingFocusStep: View {
   let name: String
   let evidence: String

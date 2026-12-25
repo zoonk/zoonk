@@ -565,8 +565,6 @@ class LessonPlayerViewModel(
         } while (sending.isNotEmpty())
     }
 
-    private fun sessionId(): UUID? = studySessionId?.let { id -> runCatching { UUID.fromString(id) }.getOrNull() }
-
     /** After "Try again", or once a slow-down's wait is over. */
     fun retryStart() {
         if (starting?.isActive != true) startRun()
@@ -1217,10 +1215,7 @@ class LessonPlayerViewModel(
             cache.request(shows = shows) { session ->
                 if (session != owner) return@request null
                 try {
-                    val result = store.api.start(session, lessonId, studySessionId, runId, startsForGoalId)
-                    when (result) {
-                        is LessonStart.Started -> StartOutcome.Started(result.run)
-                    }
+                    StartOutcome.Started(store.api.start(session, lessonId, studySessionId, runId, startsForGoalId))
                 } catch (e: ApiException) {
                     if (e.status == 409 && e.code == "SETUP_REQUIRED") {
                         StartOutcome.SetupRequired

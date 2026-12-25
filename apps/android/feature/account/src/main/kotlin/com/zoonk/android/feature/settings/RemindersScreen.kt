@@ -1,15 +1,11 @@
 package com.zoonk.android.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,13 +54,10 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NOTICE_PADDING
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
-import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.TimeOfDayDialog
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.scaffold.PAGE_GAP
-import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.api.models.StudyReminder
 import kotlinx.coroutines.launch
@@ -78,7 +71,6 @@ class RemindersViewModel(
 ) : ViewModel() {
     val visit = Visit()
 
-    /** A change that didn't save on this visit, which the page says in the app's snackbars. */
     val saveFailed = visit.outcome<Unit>()
 
     var email by mutableStateOf<Boolean?>(null)
@@ -173,33 +165,15 @@ fun RemindersScreen(
         },
         onGoHome = { navigator.showRoot(AppTab.Today) },
     ) { value ->
-        PageScaffold(onBack = {
-            navigator.back()
-        }, title = { Text(stringResource(R.string.reminders_title)) }, columnWidth = SETTINGS_COLUMN_WIDTH) { padding ->
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .verticalScroll(rememberScrollState()),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                Column(
-                    modifier =
-                        Modifier.settingsColumn(),
-                    verticalArrangement = Arrangement.spacedBy(PAGE_GAP),
-                ) {
-                    PageTitleRow(stringResource(R.string.reminders_title), Modifier.padding(horizontal = LIST_ITEM_INSET))
-                    ReminderSettings(value, app.reminders.isThisPhone(value), viewModel, navigator)
-                    newsletter.value?.let { subscribed ->
-                        SwitchRow(
-                            title = stringResource(R.string.reminders_newsletter),
-                            description = value.email.address,
-                            checked = subscribed,
-                            onCheckedChange = viewModel::setNewsletter,
-                        )
-                    }
-                }
+        SettingsPageScaffold(stringResource(R.string.reminders_title), onBack = { navigator.back() }) {
+            ReminderSettings(value, app.reminders.isThisPhone(value), viewModel, navigator)
+            newsletter.value?.let { subscribed ->
+                SwitchRow(
+                    title = stringResource(R.string.reminders_newsletter),
+                    description = value.email.address,
+                    checked = subscribed,
+                    onCheckedChange = viewModel::setNewsletter,
+                )
             }
         }
     }
@@ -251,9 +225,6 @@ private fun ReminderSettings(
     if (picking) {
         TimeOfDayDialog(
             initial = LocalTime.parse(reminder.time),
-            title = stringResource(R.string.reminders_time_title),
-            confirmLabel = stringResource(R.string.reminders_save),
-            dismissLabel = stringResource(R.string.reminders_cancel),
             onPick = viewModel::setTime,
             onDismiss = { picking = false },
         )

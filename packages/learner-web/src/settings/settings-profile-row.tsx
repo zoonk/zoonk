@@ -10,7 +10,6 @@ import {
 import { LearnerAvatar } from "../components/account/user-avatar";
 import { useLearnerSite } from "../components/learn/learner-site";
 
-/** Whose account it is, opening its profile where the site has one to send them to. */
 export function SettingsProfileRow({ email, name }: { email: string; name: string }) {
   const { profile } = useLearnerSite().places;
 

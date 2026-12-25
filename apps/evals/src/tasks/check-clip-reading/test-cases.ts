@@ -3,7 +3,7 @@ import { type TestCase } from "@/lib/types";
 import { type ClipReadingCheck } from "@zoonk/ai/tasks/audio/check-clip-reading";
 
 export const EVAL_DATA_DIR = path.join(process.cwd(), "data");
-export const CLIP_READING_DIR = "clip-reading";
+const CLIP_READING_DIR = "clip-reading";
 
 export type ClipReadingInput = {
   /** Under `data/`. */

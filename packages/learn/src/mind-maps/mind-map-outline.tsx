@@ -9,7 +9,6 @@ import {
   TableHeader,
   TableRow,
 } from "@zoonk/ui/components/table";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 
 const POINTS_CLASS = "text-muted-foreground text-reading flex list-disc flex-col gap-1 pl-5";
@@ -50,11 +49,9 @@ function Comparison({ comparison }: { comparison: NonNullable<Outline["compariso
  * comparison and the summary.
  */
 export function MindMapOutline({
-  className,
   outline,
   titled = false,
 }: {
-  className?: string;
   outline: Outline;
   /** Starts with the map's title, where nothing above the outline shows it whole. */
   titled?: boolean;
@@ -62,7 +59,7 @@ export function MindMapOutline({
   const t = useExtracted();
 
   return (
-    <div className={cn("flex flex-col gap-8", className)} data-slot="mind-map-outline">
+    <div className="flex flex-col gap-8" data-slot="mind-map-outline">
       <div className="flex flex-col gap-1">
         {titled && <h2 className="text-lg font-semibold text-balance">{outline.title}</h2>}
         <p className="text-reading">{outline.centralIdea}</p>

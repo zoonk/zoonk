@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.brands
 
 import com.zoonk.android.data.ApiClients
-import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.perform
@@ -16,9 +15,9 @@ class LiveBrandsApi(
     override suspend fun brands(
         list: BrandList,
         cursor: String?,
-    ) = unlessMissing(BrandPage(emptyList(), nextCursor = null)) {
+    ): BrandPage {
         val page = perform { anonymous.listBrands(list.language, cursor, PAGE_SIZE, list.words.ifEmpty { null }) }
-        BrandPage(page.data, page.pagination.nextCursor?.takeIf { page.pagination.hasMore })
+        return BrandPage(page.data, page.pagination.nextCursor?.takeIf { page.pagination.hasMore })
     }
 
     override suspend fun profile(
@@ -29,8 +28,7 @@ class LiveBrandsApi(
     override suspend fun course(course: CourseInLanguage) =
         perform { anonymous.getBrandCourse(course.brandSlug, course.slug, course.language) }
 
-    override suspend fun jobs(brandSlug: String) =
-        unlessMissing(emptyList()) { perform { anonymous.listBrandOpenings(brandSlug) }.openings }
+    override suspend fun jobs(brandSlug: String) = perform { anonymous.listBrandOpenings(brandSlug) }.openings
 
     override suspend fun job(
         job: BrandJob,
@@ -40,15 +38,15 @@ class LiveBrandsApi(
     override suspend fun followed(
         session: AuthenticatedSession,
         language: String,
-    ) = unlessMissing(FollowedBrands(emptyList(), emptyList())) {
+    ): FollowedBrands {
         val brands = perform { api.clients(session).brands.listFollowedBrands(language) }
-        FollowedBrands(brands.following, brands.more.map(::BrandToFollow))
+        return FollowedBrands(brands.following, brands.more.map(::BrandToFollow))
     }
 
     override suspend fun news(
         session: AuthenticatedSession,
         language: String,
-    ) = unlessMissing(null) { perform { api.clients(session).brands.getFollowedBrandNews(language) }.brand }
+    ) = perform { api.clients(session).brands.getFollowedBrandNews(language) }.brand
 
     override suspend fun followState(
         session: AuthenticatedSession,
@@ -80,24 +78,12 @@ class LiveBrandsApi(
         id: UUID,
     ) = perform<Unit> { api.clients(session).brands.createBrandNewsView(id) }
 
-    override suspend fun sharing(session: AuthenticatedSession) =
-        unlessMissing(emptyList()) { perform { api.clients(session).brands.listSharedCompanies() }.companies }
+    override suspend fun sharing(session: AuthenticatedSession) = perform { api.clients(session).brands.listSharedCompanies() }.companies
 
     override suspend fun stopSharing(
         session: AuthenticatedSession,
         id: UUID,
     ) = perform<Unit> { api.clients(session).brands.stopSharingWithCompany(id) }
-
-    /** An API that has no brands yet doesn't have these pages, which reads as nobody to show. */
-    private suspend fun <T> unlessMissing(
-        none: T,
-        read: suspend () -> T,
-    ): T =
-        try {
-            read()
-        } catch (e: ApiException) {
-            if (e.error == ApiError.NotFound) none else throw e
-        }
 
     private companion object {
         const val PAGE_SIZE = 100L

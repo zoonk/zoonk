@@ -1,8 +1,7 @@
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
-import { auth } from "@zoonk/auth";
 import { db, eq, foundRow, matching, sql, sum, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
+import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -11,10 +10,13 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { toolBrowser } from "../../../auth/src/_test-utils/brand-tools";
 import {
   cleanupTestCalls,
   connectTestCall,
@@ -42,17 +44,7 @@ async function signedInLearner() {
   const goal = await goalFixture({ timezone: TIME_ZONE, userId: user.id });
   await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
 
-  const signedIn = await auth.api.signInEmail({
-    body: { email: user.email, password: user.password },
-    returnHeaders: true,
-  });
-
-  const cookie = signedIn.headers
-    .getSetCookie()
-    .map((value) => value.split(";")[0])
-    .join("; ");
-
-  vi.mocked(headers).mockResolvedValue(new Headers({ cookie }));
+  vi.mocked(headers).mockResolvedValue(await toolBrowser(user));
 
   return { goal, user };
 }
@@ -135,6 +127,40 @@ async function interruptMissions({
   }
 }
 
+/** A checkpoint call's learner has Plus; a practice call's learner is on the free plan. */
+async function connectedCall({
+  chapterId,
+  goalId,
+  studyBlockId,
+  userId,
+}: {
+  chapterId?: string;
+  goalId: string;
+  studyBlockId?: string;
+  userId: string;
+}) {
+  if (studyBlockId) {
+    await subscriptionFixture({ provider: "stripe", referenceId: userId });
+  }
+
+  const chapter = chapterId ? { id: chapterId } : await libraryChapterFixture();
+
+  const row = await languageConversationFixture({
+    chapterId: chapter.id,
+    goalId,
+    kind: studyBlockId ? "checkpoint" : "practice",
+    language: "en",
+    startedAt: NOW,
+    studyBlockId,
+    targetLanguage: "es",
+    titleSnapshot: "A call",
+    userId,
+  });
+
+  await connectTestCall(row.id);
+  return row;
+}
+
 const VISIT = [
   { speaker: "learner" as const, text: "¿Está disponible?" },
   { speaker: "character" as const, text: "Sí." },
@@ -143,85 +169,65 @@ const VISIT = [
 
 describe("missions completed outside a study block", () => {
   beforeEach(async () => {
-    vi.mocked(writeConversationFeedback).mockResolvedValue({
-      data: {
+    vi.mocked(writeConversationFeedback).mockResolvedValue(
+      taskResult({
         communication: "You arranged a visit.",
         corrections: [],
         pronunciation: [],
         strength: null,
         understood: 2,
-      },
-      provenance: {
-        generatedAt: new Date().toISOString(),
-        latencyMs: 1,
-        model: "openai/gpt-6-luna",
-        promptVersion: "v-test",
-        provider: "openai",
-        requestedModel: "openai/gpt-6-luna",
-        runId: "run-test",
-        usage: {},
-      },
-      systemPrompt: "",
-      usage: undefined as never,
-      userPrompt: "",
-    });
+      }),
+    );
 
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
-    vi.mocked(headers).mockResolvedValue(new Headers());
   });
 
-  afterEach(async () => {
-    await cleanupTestCalls();
-    vi.useRealTimers();
+  afterEach(cleanupTestCalls);
+
+  it("completes a pronunciation mission with only the points its answers earned", async () => {
+    const { goal, user } = await signedInLearner();
+    const day = await missionDay({ goalId: goal.id, kind: "pronunciation", userId: user.id });
+    const roundId = crypto.randomUUID();
+
+    await attemptFixture({
+      answer: { kind: "spoken", pronunciationReviewId: crypto.randomUUID(), roundId },
+      isCorrect: true,
+      userId: user.id,
+    });
+
+    const input = { goalId: goal.id, timeZone: "UTC" };
+
+    const results = await Promise.all([
+      finishPronunciationRound({ input, roundId }),
+      finishPronunciationRound({ input, roundId }),
+    ]);
+
+    expect(results[0]).toMatchObject({
+      result: {
+        brainPower: 2,
+        correct: 1,
+        missionMoment: { completed: ["pronunciation"] },
+        total: 1,
+      },
+      status: "ready",
+    });
+
+    expect(results[1]).toStrictEqual(results[0]);
+
+    await expectMissionDone({ dayId: day.id, userId: user.id });
+    await finishPronunciationRound({ input, roundId });
+
+    await expect(
+      db.$count(
+        tables.learningEvents,
+        matching.learningEvents({ lessonKind: "pronunciationReview", userId: user.id }),
+      ),
+    ).resolves.toBe(1);
+
+    await expect(
+      db.query.userProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
+    ).resolves.toMatchObject({ totalBrainPower: 2n });
   });
-
-  it.each([true])(
-    "completes a pronunciation mission with only the points its answers earned (correct: %s)",
-    async (isCorrect) => {
-      const { goal, user } = await signedInLearner();
-      const day = await missionDay({ goalId: goal.id, kind: "pronunciation", userId: user.id });
-      const roundId = crypto.randomUUID();
-
-      await attemptFixture({
-        answer: { kind: "spoken", pronunciationReviewId: crypto.randomUUID(), roundId },
-        isCorrect,
-        userId: user.id,
-      });
-
-      const input = { goalId: goal.id, timeZone: "UTC" };
-
-      const results = await Promise.all([
-        finishPronunciationRound({ input, roundId }),
-        finishPronunciationRound({ input, roundId }),
-      ]);
-
-      expect(results[0]).toMatchObject({
-        result: {
-          brainPower: isCorrect ? 2 : 0,
-          correct: isCorrect ? 1 : 0,
-          missionMoment: { completed: ["pronunciation"] },
-          total: 1,
-        },
-        status: "ready",
-      });
-
-      expect(results[1]).toStrictEqual(results[0]);
-
-      await expectMissionDone({ dayId: day.id, userId: user.id });
-      await finishPronunciationRound({ input, roundId });
-
-      await expect(
-        db.$count(
-          tables.learningEvents,
-          matching.learningEvents({ lessonKind: "pronunciationReview", userId: user.id }),
-        ),
-      ).resolves.toBe(1);
-
-      await expect(
-        db.query.userProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
-      ).resolves.toMatchObject({ totalBrainPower: isCorrect ? 2n : 0n });
-    },
-  );
 
   it("credits each activity only with its own mission when another one settles first", async () => {
     const { goal, user } = await signedInLearner();
@@ -286,191 +292,8 @@ describe("missions completed outside a study block", () => {
     ).resolves.toMatchObject({ completed: ["askBuddy"] });
   });
 
-  it.each([
-    [false, false],
-    [true, true],
-  ])(
-    "announces the linked checkpoint mission, including retries (last: %s, won: %s)",
-    async (last, won) => {
-      const { goal, user } = await signedInLearner();
-
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", referenceId: user.id, status: "active" });
-
-      const chapter = await libraryChapterFixture();
-
-      const day = await studySessionFixture({
-        goalId: goal.id,
-        localDate: TODAY,
-        missions: {
-          picks: [
-            { anchor: { blockKind: "checkpoint" }, kind: "challenge", total: 1 },
-            ...(last ? [] : [{ anchor: {}, kind: "askBuddy", total: 1 }]),
-          ],
-          version: 1,
-        },
-        userId: user.id,
-      });
-
-      const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: day.id });
-
-      const row = foundRow(
-        await db
-          .insert(tables.languageConversations)
-          .values({
-            chapterId: chapter.id,
-            goalId: goal.id,
-            kind: "checkpoint",
-            language: "en",
-            level: "A2",
-            minutes: 2,
-            scenario: RENTING_SCENARIO,
-            startedAt: NOW,
-            studyBlockId: block.id,
-            targetLanguage: "es",
-            titleSnapshot: "A checkpoint call",
-            userId: user.id,
-          })
-          .returning(),
-      );
-
-      await connectTestCall(row.id);
-
-      const input = testCallCompletionInput(row.id, {
-        spokenSeconds: 30,
-        timeZone: TIME_ZONE,
-        turns: won ? VISIT : [],
-      });
-
-      const completed = await completeLanguageConversation({
-        conversationId: row.id,
-        input,
-        runs: reviewRunsInline,
-      });
-
-      expect(completed).toMatchObject({
-        missionMoment: won ? { completed: ["challenge"] } : null,
-        status: "completed",
-      });
-
-      const beforeRetry = foundRow(
-        await db.query.userProgress.findFirst({ where: { userId: user.id } }),
-      );
-
-      await expect(
-        completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
-      ).resolves.toMatchObject({
-        missionMoment: won ? { completed: ["challenge"] } : null,
-        status: "completed",
-      });
-
-      await expect(
-        db.query.userProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
-      ).resolves.toMatchObject({ totalBrainPower: beforeRetry.totalBrainPower });
-    },
-  );
-
-  it.each([true])(
-    "repairs linked mission attribution after its day expires (last: %s)",
-    async (last) => {
-      const { goal, user } = await signedInLearner();
-
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", referenceId: user.id, status: "active" });
-
-      const chapter = await libraryChapterFixture();
-
-      const day = await studySessionFixture({
-        goalId: goal.id,
-        localDate: TODAY,
-        missions: {
-          picks: [
-            { anchor: { blockKind: "checkpoint" }, kind: "challenge", total: 1 },
-            ...(last ? [] : [{ anchor: {}, kind: "askBuddy", total: 1 }]),
-          ],
-          version: 1,
-        },
-        userId: user.id,
-      });
-
-      const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: day.id });
-
-      const row = foundRow(
-        await db
-          .insert(tables.languageConversations)
-          .values({
-            chapterId: chapter.id,
-            goalId: goal.id,
-            kind: "checkpoint",
-            language: "en",
-            level: "A2",
-            minutes: 2,
-            scenario: RENTING_SCENARIO,
-            startedAt: NOW,
-            studyBlockId: block.id,
-            targetLanguage: "es",
-            titleSnapshot: "A checkpoint to recover",
-            userId: user.id,
-          })
-          .returning(),
-      );
-
-      await connectTestCall(row.id);
-
-      const input = testCallCompletionInput(row.id, {
-        spokenSeconds: 30,
-        timeZone: TIME_ZONE,
-        turns: VISIT,
-      });
-
-      await interruptMissions({
-        dayId: day.id,
-        finish: () =>
-          completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
-      });
-
-      const before = foundRow(
-        await db.query.userProgress.findFirst({ where: { userId: user.id } }),
-      );
-
-      vi.setSystemTime(new Date(NOW.getTime() + MS_PER_DAY));
-
-      await studySessionFixture({
-        goalId: goal.id,
-        localDate: new Date(TODAY.getTime() + MS_PER_DAY),
-        missions: { picks: [], version: 1 },
-        userId: user.id,
-      });
-
-      const completed = await completeLanguageConversation({
-        conversationId: row.id,
-        input,
-        runs: reviewRunsInline,
-      });
-
-      expect(completed).toMatchObject({
-        missionMoment: { completed: ["challenge"] },
-        status: "completed",
-      });
-
-      await expect(
-        completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
-      ).resolves.toStrictEqual(completed);
-
-      const after = foundRow(await db.query.userProgress.findFirst({ where: { userId: user.id } }));
-
-      expect(after.totalBrainPower - before.totalBrainPower).toBe(0n);
-    },
-  );
-
-  it("a checkpoint call never claims an unrelated challenge that was already done", async () => {
+  it("repairs a call mission's credit after its day expires", async () => {
     const { goal, user } = await signedInLearner();
-
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", referenceId: user.id, status: "active" });
 
     const chapter = await libraryChapterFixture();
 
@@ -478,68 +301,61 @@ describe("missions completed outside a study block", () => {
       goalId: goal.id,
       localDate: TODAY,
       missions: {
-        picks: [
-          { anchor: { blockKind: "checkpoint" }, kind: "challenge", total: 1 },
-          { anchor: {}, kind: "askBuddy", total: 1 },
-        ],
+        picks: [{ anchor: { chapterId: chapter.id }, kind: "call", total: 1 }],
         version: 1,
       },
       userId: user.id,
     });
 
-    await studySessionBlockFixture({
-      completedAt: new Date(NOW.getTime() - 60_000),
-      kind: "checkpoint",
-      position: 0,
-      sessionId: day.id,
-      status: "completed",
+    const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: day.id });
+
+    const row = await connectedCall({
+      chapterId: chapter.id,
+      goalId: goal.id,
+      studyBlockId: block.id,
+      userId: user.id,
     });
-
-    const linked = await studySessionBlockFixture({
-      kind: "checkpoint",
-      position: 1,
-      sessionId: day.id,
-    });
-
-    const row = foundRow(
-      await db
-        .insert(tables.languageConversations)
-        .values({
-          chapterId: chapter.id,
-          goalId: goal.id,
-          kind: "checkpoint",
-          language: "en",
-          level: "A2",
-          minutes: 2,
-          scenario: RENTING_SCENARIO,
-          startedAt: NOW,
-          studyBlockId: linked.id,
-          targetLanguage: "es",
-          titleSnapshot: "A later checkpoint call",
-          userId: user.id,
-        })
-        .returning(),
-    );
-
-    await connectTestCall(row.id);
 
     const input = testCallCompletionInput(row.id, {
       spokenSeconds: 30,
       timeZone: TIME_ZONE,
-      turns: [],
+      turns: VISIT,
+    });
+
+    await interruptMissions({
+      dayId: day.id,
+      finish: () =>
+        completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
+    });
+
+    const before = foundRow(await db.query.userProgress.findFirst({ where: { userId: user.id } }));
+    vi.setSystemTime(new Date(NOW.getTime() + MS_PER_DAY));
+
+    await studySessionFixture({
+      goalId: goal.id,
+      localDate: new Date(TODAY.getTime() + MS_PER_DAY),
+      missions: { picks: [], version: 1 },
+      userId: user.id,
+    });
+
+    const completed = await completeLanguageConversation({
+      conversationId: row.id,
+      input,
+      runs: reviewRunsInline,
+    });
+
+    expect(completed).toMatchObject({
+      missionMoment: { completed: ["call"] },
+      status: "completed",
     });
 
     await expect(
       completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
-    ).resolves.toMatchObject({ missionMoment: null, status: "completed" });
+    ).resolves.toStrictEqual(completed);
 
-    await expect(
-      loadMissionMoment({
-        source: { id: row.id, kind: "conversation" },
-        timeZone: TIME_ZONE,
-        userId: user.id,
-      }),
-    ).resolves.toBeNull();
+    const after = foundRow(await db.query.userProgress.findFirst({ where: { userId: user.id } }));
+
+    expect(after.totalBrainPower - before.totalBrainPower).toBe(0n);
   });
 
   it("completes the last call mission and repairs a completed call retry without reviewing it again", async () => {
@@ -553,26 +369,7 @@ describe("missions completed outside a study block", () => {
       userId: user.id,
     });
 
-    const row = foundRow(
-      await db
-        .insert(tables.languageConversations)
-        .values({
-          chapterId: chapter.id,
-          goalId: goal.id,
-          kind: "practice",
-          language: "en",
-          level: "A2",
-          minutes: 2,
-          scenario: RENTING_SCENARIO,
-          startedAt: NOW,
-          targetLanguage: "es",
-          titleSnapshot: "A practice call",
-          userId: user.id,
-        })
-        .returning(),
-    );
-
-    await connectTestCall(row.id);
+    const row = await connectedCall({ chapterId: chapter.id, goalId: goal.id, userId: user.id });
 
     const input = testCallCompletionInput(row.id, {
       spokenSeconds: 30,

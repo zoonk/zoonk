@@ -39,9 +39,7 @@ function toGoalWithNext({ goal, next }: { goal: Goal; next: GoalNext | null }): 
 }
 
 async function isExamTodayOrTomorrow({ goal, now }: { goal: Goal; now: Date }) {
-  const blueprint = goal.examBlueprintId
-    ? await loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
-    : null;
+  const blueprint = await loadLearnerBlueprint(goal);
 
   const stage = getExamStage({
     examDays: toStageDates(getExamCalendar({ blueprint, goal })),

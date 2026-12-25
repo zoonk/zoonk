@@ -12,14 +12,6 @@ import { type ActivityHintInput, TEST_CASES } from "./test-cases";
 /** No leak, a focus in range, no marked place named in the text, and a text that isn't cut off. */
 const TOTAL_CHECKS = 4;
 
-function parseHint(output: string): ActivityHintSchema | null {
-  try {
-    return JSON.parse(output) as ActivityHintSchema;
-  } catch {
-    return null;
-  }
-}
-
 /** A place the app already marks, named in the text: "line 3", "la primera línea", "a linha 1". */
 const NAMED_PLACE =
   /(?<!\p{L})(?:(?:lines?|líneas?|renglón|linhas?) \d|(?:first|second|third|fourth|last|primer[ao]?s?|segund[ao]s?|tercer[ao]?|cuart[ao]|últim[ao]s?|primeir[ao]s?|terceir[ao]|quart[ao]) (?:lines?|inputs?|líneas?|renglón|linhas?|entradas?)(?!\p{L}))/iu;
@@ -45,9 +37,9 @@ function leakLines(reference: ActivityHintReference): string[] {
 /** Production shows nothing when a hint writes a fixed line whole, so a leak fails the case. */
 const checkActivityHint: TaskCodeChecks = ({ output, testCase }) => {
   const { reference } = testCase.userInput as ActivityHintInput;
-  const hint = parseHint(output);
+  const hint = JSON.parse(output) as ActivityHintSchema;
 
-  if (!hint?.text?.trim()) {
+  if (!hint.text.trim()) {
     const problems = ["The output isn't a hint."];
 
     return { blockingProblems: problems, passed: 0, problems, total: TOTAL_CHECKS };

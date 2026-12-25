@@ -159,6 +159,19 @@ function writtenWith(names: readonly string[]): WrittenMath {
 
 export type FormulaExampleResult = { expected: number; passes: boolean; value: number | null };
 
+type StoredFormulaExample = { inputs: readonly { name: string; value: number }[]; output: number };
+
+export function formulaExamples({
+  examples,
+}: {
+  examples: readonly StoredFormulaExample[];
+}): ActivityFormulaExample[] {
+  return examples.map(({ inputs, output }) => ({
+    inputs: Object.fromEntries(inputs.map(({ name, value }) => [name, value])),
+    output,
+  }));
+}
+
 /**
  * What a formula gives for each example. An algebra formula reads as a person writes math
  * (`5(p + 2)`, `5p`, `5 × p`) as well as with `*`; a spreadsheet formula reads as a spreadsheet does.

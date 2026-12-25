@@ -1,18 +1,16 @@
-import { db, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   choiceItemContent,
   itemFixture,
   itemSetFixture,
+  mockQuestionFixtures,
   skillFixture,
 } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
-import { getMock } from "./get-mock";
-import { type MockView } from "./mock-contract";
-import { startAnytimeMock } from "./start-anytime-mock";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
+import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
+import { readMock } from "./_test-utils/scheduled-mock";
 import { submitMockSection } from "./submit-mock-section";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
@@ -25,12 +23,8 @@ async function setsSetup() {
   const [user, blueprint, skill] = await Promise.all([
     userFixture(),
     examBlueprintFixture({
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" },
           sections: [
             { day: null, kind: "objective", minutes: 12, name: SUBJECT, questions: QUESTIONS },
@@ -38,29 +32,18 @@ async function setsSetup() {
           timeLimitMinutes: 12,
           totalQuestions: QUESTIONS,
         },
-        rules: [],
         subjects: [
           { citation: CITATION, name: SUBJECT, questions: QUESTIONS, topics: [], weight: null },
         ],
-      },
+      }),
     }),
     skillFixture({ name: `${SUBJECT} ${crypto.randomUUID()}` }),
   ]);
 
-  const goal = await goalFixture({
-    examBlueprintId: blueprint.id,
-    kind: "exam",
-    timezone: "UTC",
+  const { goal } = await mockLearnerFixture({
+    blueprintId: blueprint.id,
+    skills: [{ area: SUBJECT, skill }],
     userId: user.id,
-  });
-
-  const plan = await planFixture({
-    goalId: goal.id,
-    graph: {
-      skills: [
-        { area: SUBJECT, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
-      ],
-    },
   });
 
   const set = await itemSetFixture({
@@ -82,43 +65,13 @@ async function setsSetup() {
     ),
   );
 
-  await Promise.all([
-    planItemFixture({ kind: "lesson", planId: plan.id, position: 0, skillId: skill.id }),
-    ...Array.from({ length: SINGLES }, () =>
-      itemFixture({
-        content: choiceItemContent(),
-        examBlueprintId: blueprint.id,
-        mockOnly: true,
-        skillId: skill.id,
-      }),
-    ),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
-  ]);
+  await mockQuestionFixtures({ blueprintId: blueprint.id, count: SINGLES, skillId: skill.id });
 
-  mockSession(user.id);
-
-  const started = await startAnytimeMock({
-    goalId: goal.id,
-    input: { shape: { area: null, day: null, kind: "full" } },
-  });
-
-  if (started.status !== "started") {
-    throw new Error(`Expected a started mock, got ${started.status}`);
-  }
-
-  return { id: started.id, setId: set.id, setItemIds: inSet.map((item) => item.id) };
-}
-
-async function readMock(id: string): Promise<MockView> {
-  const result = await getMock(id);
-
-  if (result.status !== "ready") {
-    throw new Error("Expected the mock");
-  }
-
-  return result.mock;
+  return {
+    id: await startFullMock(goal.id),
+    setId: set.id,
+    setItemIds: inSet.map((item) => item.id),
+  };
 }
 
 describe("a mock with questions that share a text", () => {

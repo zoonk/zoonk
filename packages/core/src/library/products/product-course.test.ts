@@ -7,16 +7,12 @@ import {
   productReleaseFixture,
 } from "@zoonk/testing/fixtures/products";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { findOrCreateProductCourse } from "./product-course";
 
 const NOW = new Date("2026-11-06T12:00:00.000Z");
 
-const provenance = {
-  generatedAt: new Date(),
-  model: "openai/gpt-6.1-terra",
-  promptVersion: "test-v1",
-  runId: "test-run",
-};
+const provenance = generatedProvenance({ generatedAt: new Date() });
 
 async function storedProduct() {
   const brand = await brandFixture();

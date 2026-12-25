@@ -106,13 +106,10 @@ describe("preparation weighted by exam shares", () => {
     expect(value).toBe(0);
   });
 
-  it.each([undefined])(
-    "keeps importance weighting when no exam shares are available (%s)",
-    (weights) => {
-      const { sections, value } = measurePreparation({ ...input, sectionWeights: weights });
+  it("keeps importance weighting when no exam shares are available", () => {
+    const { sections, value } = measurePreparation(input);
 
-      expect(sections.map(({ weight }) => weight)).toStrictEqual([0.25, 0.75]);
-      expect(value).toBeCloseTo(0.0675);
-    },
-  );
+    expect(sections.map(({ weight }) => weight)).toStrictEqual([0.25, 0.75]);
+    expect(value).toBeCloseTo(0.0675);
+  });
 });

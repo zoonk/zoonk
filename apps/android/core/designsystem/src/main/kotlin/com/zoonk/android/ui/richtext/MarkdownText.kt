@@ -7,33 +7,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -45,8 +36,6 @@ import androidx.compose.ui.unit.em
 import com.zoonk.android.ui.code.CodeBlock
 import com.zoonk.android.ui.code.withBreakPoints
 import com.zoonk.android.ui.theme.GeistMono
-import com.zoonk.android.ui.theme.layoutEnd
-import com.zoonk.android.ui.theme.withTabularFigures
 import org.commonmark.ext.gfm.strikethrough.Strikethrough
 import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension
 import org.commonmark.ext.gfm.tables.TableBlock
@@ -99,10 +88,6 @@ fun MarkdownText(
 
 private val MARKDOWN = Parser.builder().extensions(listOf(TablesExtension.create(), StrikethroughExtension.create())).build()
 
-private val BLOCK_GAP = 12.dp
-private val ITEM_GAP = 6.dp
-private val MARKER_WIDTH = 20.dp
-private val MARKER_GAP = 4.dp
 private val QUOTE_RULE = 3.dp
 private val QUOTE_PADDING = 12.dp
 
@@ -517,18 +502,7 @@ private fun MarkdownList(
     Column(verticalArrangement = Arrangement.spacedBy(ITEM_GAP)) {
         list.children().filterIsInstance<ListItem>().forEachIndexed { index, item ->
             Row(horizontalArrangement = Arrangement.spacedBy(MARKER_GAP)) {
-                val ordered = list is OrderedList
-
-                Text(
-                    text = if (ordered) "${start + index}." else "•",
-                    modifier =
-                        Modifier
-                            .widthIn(min = MARKER_WIDTH)
-                            .alignByBaseline()
-                            .then(if (ordered) Modifier else Modifier.clearAndSetSemantics {}),
-                    style = style.withTabularFigures(),
-                    textAlign = layoutEnd(),
-                )
+                ListMarker((start + index).takeIf { list is OrderedList }, style)
 
                 Blocks(item, formulas, links, style, Modifier.weight(1f).alignByBaseline(), gap = ITEM_GAP)
             }

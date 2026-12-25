@@ -14,14 +14,14 @@ import { mistakeListInputSchema } from "./contract";
 import { getMistakePractice } from "./get-mistake-practice";
 import { listCurrentUserMistakes } from "./list-current-user-mistakes";
 
-async function targets({ written }: { written: boolean }) {
+async function targets() {
   const [user, other, skill] = await Promise.all([userFixture(), userFixture(), skillFixture()]);
 
   const [outline, generating, ready, familiar] = await Promise.all([
     libraryLessonFixture(),
     libraryLessonFixture({ contentStatus: "running" }),
-    libraryLessonFixture({ contentStatus: written ? "completed" : "pending" }),
-    libraryLessonFixture({ contentStatus: written ? "completed" : "pending" }),
+    libraryLessonFixture({ contentStatus: "completed" }),
+    libraryLessonFixture({ contentStatus: "completed" }),
   ]);
 
   await db
@@ -45,7 +45,6 @@ async function targets({ written }: { written: boolean }) {
         localDate: new Date("2026-09-01"),
         startedAt: new Date("2026-09-01T12:00:00Z"),
         userId: user.id,
-        weekday: 2,
       }),
   ]);
 
@@ -65,7 +64,7 @@ async function notebookLesson(mistakeId: string) {
 
 describe("The mistakes notebook's lesson target", () => {
   it("prefers a completed teaching lesson over a written one, without changing drills", async () => {
-    const { familiar, outline, skill, user } = await targets({ written: true });
+    const { familiar, outline, skill, user } = await targets();
     const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
 
     await learningEventFixture({
@@ -93,7 +92,7 @@ describe("The mistakes notebook's lesson target", () => {
   });
 
   it("otherwise prefers the first written teaching lesson over an outline or running draft", async () => {
-    const { ready, skill, user } = await targets({ written: true });
+    const { ready, skill, user } = await targets();
     const mistake = await mistakeFixture({ skillId: skill.id, userId: user.id });
 
     await expect(notebookLesson(mistake.id)).resolves.toStrictEqual({
@@ -103,7 +102,7 @@ describe("The mistakes notebook's lesson target", () => {
   });
 
   it("keeps the lesson where the mistake was made even when another teaching lesson is completed", async () => {
-    const { familiar, outline, skill, user } = await targets({ written: true });
+    const { familiar, outline, skill, user } = await targets();
     const step = await libraryStepFixture({ lessonId: outline.id, skillId: skill.id });
 
     await learningEventFixture({ contentIds: { lessonId: familiar.id }, userId: user.id });
@@ -116,7 +115,7 @@ describe("The mistakes notebook's lesson target", () => {
   });
 
   it("never picks another learner's private lesson even if it is written and was completed", async () => {
-    const { familiar, outline, ready, skill, user } = await targets({ written: true });
+    const { familiar, outline, ready, skill, user } = await targets();
     const owner = await userFixture();
 
     await db

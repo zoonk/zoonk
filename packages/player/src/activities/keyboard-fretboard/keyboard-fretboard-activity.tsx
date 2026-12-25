@@ -5,6 +5,7 @@ import {
   isKeyboardMelody,
   pitchSpelling,
 } from "@zoonk/core/library/activities/templates/_utils/music";
+import { isSameList } from "@zoonk/utils/same-list";
 import { useExtracted } from "next-intl";
 import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
@@ -31,7 +32,6 @@ import {
   keyboardHeading,
   melodySound,
   pitchesToNotes,
-  samePitches,
   targetPitches,
   targetSound,
   togglePitch,
@@ -114,7 +114,7 @@ function PianoBoard(props: KeyboardFretboardProps) {
     const midis = shown.map((pitch) => KEYBOARD_FROM + pitch);
     piano.stop();
 
-    if (isMelody && phase === "explore" && samePitches(shown, target)) {
+    if (isMelody && phase === "explore" && isSameList(shown, target)) {
       void piano.play(targetSound(fields.target, fields.byEar));
       return;
     }

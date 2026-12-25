@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { db } from "@zoonk/db";
+import { isSameList } from "@zoonk/utils/same-list";
 import "server-only";
-import { sameInput } from "../../library/activities/programs/program-input";
 import { isSandboxLanguage } from "../../library/activities/programs/program-languages";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../contract";
 import { playedTurns } from "../lesson-run";
@@ -78,7 +78,7 @@ export async function resolveMeasuredOutput({
     run?.output === null ||
     !run?.stop ||
     run.stop === "unavailable" ||
-    !sameInput(run.input, input)
+    !isSameList(run.input, input)
   ) {
     return null;
   }

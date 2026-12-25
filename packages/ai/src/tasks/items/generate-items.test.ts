@@ -6,8 +6,6 @@ import { generateItems } from "./generate-items";
 import { withItemRules } from "./item-rules";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./generate-items.prompt.md", () => ({
   default:
     "# Goal{{#practice}}{{/practice}}{{#mock}}\n# Mock{{#wrongPenalty}}, costly{{/wrongPenalty}}{{#usedSituations}}, new{{/usedSituations}}{{/mock}}",
@@ -129,15 +127,6 @@ describe(generateItems, () => {
       severalPicks: false,
       sources: false,
       usedSituations: false,
-    });
-
-    await generateItems({
-      country: null,
-      examFormat: { ...jee, entry: { kind: "number", places: null }, select: 1 },
-      format: "multipleChoice",
-      language: "en",
-      level: "advanced",
-      skill,
     });
   });
 

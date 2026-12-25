@@ -4,7 +4,6 @@ import {
   type AcademyMaterial,
   type AcademySource,
 } from "@zoonk/core/brands/pages/get-academy-material";
-import { SOURCE_UPLOAD_CONTENT_TYPES } from "@zoonk/core/library/sources/source-limits";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
@@ -24,9 +23,10 @@ import {
 } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState, useTransition } from "react";
+import { BeingReadSpinner } from "../being-read-spinner";
 import { ORIGIN_ICONS, usePageCount } from "../dashboard/sources/document-words";
 import { useAddDocument } from "../dashboard/sources/use-add-document";
-import { useReadableFiles } from "../dashboard/sources/use-readable-files";
+import { ACCEPTED, useReadableFiles } from "../dashboard/sources/use-readable-files";
 import { type Company } from "../dashboard/sources/website-mark";
 import { AddQuestions } from "./add-questions";
 import { KnownSoFar } from "./known-so-far";
@@ -34,7 +34,6 @@ import { AddRow, SourceRow } from "./material-rows";
 import { SourceSheet } from "./source-sheet";
 import { SuggestedRow } from "./suggested-row";
 
-const ACCEPTED = [...SOURCE_UPLOAD_CONTENT_TYPES, ".md"].join(",");
 const MAX_ADDRESS = 2000;
 /** Past this, a count says more than the names. */
 const MAX_NAMED = 2;
@@ -88,15 +87,7 @@ function SourceMark({ source }: { source: AcademySource }) {
   const t = useExtracted();
 
   if (source.reading) {
-    return (
-      <Spinner
-        aria-label={t({
-          description: "[being-read] Our AI is reading the document or jobs page.",
-          id: "beingRead",
-          message: "Reading",
-        })}
-      />
-    );
+    return <BeingReadSpinner />;
   }
 
   return source.problem || needsProof(source) ? (

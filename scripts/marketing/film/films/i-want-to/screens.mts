@@ -6,8 +6,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { type Browser, type Page, chromium } from "@playwright/test";
-import { frame } from "../../../social/pieces.mts";
-import { loadCapture } from "../../../still-capture.mts";
+import { frame, slots } from "../../../social/pieces.mts";
+import { blurFocus, loadCapture } from "../../../still-capture.mts";
 import { settle } from "../../../store/capture-scenes.mts";
 import { addGoalButton } from "../../goal-button.mts";
 import { type Lang } from "../../stage.mts";
@@ -50,7 +50,6 @@ const SAMPLE: Record<Lang, readonly (readonly [string, string])[]> = {
   ],
 };
 
-const slots = (...names: string[]) => names.map((name) => `[data-slot=${name}]`).join(",");
 const question = slots("question-title", "answer-option");
 
 const [base, folder] = process.argv.slice(2);
@@ -90,12 +89,7 @@ async function open(browser: Browser, lang: Lang, view: string, scale = PHONE.sc
 }
 
 async function blur(page: Page) {
-  await page.evaluate(() => {
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
-    }
-  });
-
+  await blurFocus(page);
   await page.waitForTimeout(SETTLE_MS);
 }
 

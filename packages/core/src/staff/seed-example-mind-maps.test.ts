@@ -1,23 +1,12 @@
 import { randomUUID } from "node:crypto";
-import {
-  STAFF_PROPOSE_SCOPE,
-  STAFF_READ_SCOPE,
-  STAFF_REPAIR_SCOPE,
-} from "@zoonk/auth/cli-login-contract";
+import { STAFF_PROPOSE_SCOPE, STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { db, foundRow, matching, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { toSlug } from "@zoonk/utils/string";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
-import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
 import { getPublicMindMap } from "../mind-maps/public-mind-maps";
+import { signInCli } from "./_test-utils/sign-in-cli";
 import { type ExampleMindMap, seedExampleMindMaps } from "./seed-example-mind-maps";
-
-async function signInCli(scopes = [STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]) {
-  const user = await userFixture({ role: "admin" });
-  const { accessToken } = await cliTokenFixture({ scopes, user });
-  vi.mocked(headers).mockResolvedValue(new Headers({ authorization: `Bearer ${accessToken}` }));
-}
 
 function exampleMap({
   key,

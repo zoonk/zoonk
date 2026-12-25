@@ -1,10 +1,8 @@
 package com.zoonk.android.data
 
 import com.zoonk.android.feature.maps.UnreachableBaseMaps
-import com.zoonk.android.feature.player.LessonStart
 import com.zoonk.android.feature.player.LiveLessonPlayerApi
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -19,18 +17,15 @@ class LessonStartApiTest {
                 val session = AuthenticatedSession("ana", "token", "local")
                 val id = "00000000-0000-4000-8000-0000000000aa"
                 server.enqueue(
-                    MockResponse
-                        .Builder()
-                        .code(201)
-                        .addHeader("Content-Type", "application/json")
-                        .body(
-                            """{"answers":[],"hyperdrive":{"knownStepIds":[],"streak":0},"optionalStepIds":[],
+                    jsonResponse(
+                        """{"answers":[],"hyperdrive":{"knownStepIds":[],"streak":0},"optionalStepIds":[],
                     "runId":"$id","sessionId":"$id","replay":false,"saved":false,"startedAt":"2026-10-28T10:00:00Z","support":null}
                 """,
-                        ).build(),
+                        code = 201,
+                    ),
                 )
-                val started = api.start(session, id, null, null) as LessonStart.Started
-                assertEquals(id, started.run.sessionId.toString())
+                val started = api.start(session, id, null, null)
+                assertEquals(id, started.sessionId.toString())
             }
         }
 }

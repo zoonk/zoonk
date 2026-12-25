@@ -21,7 +21,6 @@ const studyWeekSchema = weekSchema
   })
   .meta({ ...weekSchema.meta() });
 
-/** Today read from what comes next in the goal. */
 export const todayResponseSchema = todayViewSchema
   .extend({
     allowance: allowanceResponseSchema

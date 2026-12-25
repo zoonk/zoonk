@@ -6,10 +6,10 @@ import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { mockResultSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import { MOCK_REVIEW_OUTCOMES } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { sectionNavigationSchema } from "@zoonk/core/library/exams/blueprint-contract";
+import { itemSetViewSchema } from "@zoonk/core/library/items/item-set-view";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { itemCitationSchema, questionImageSchema, questionVisualSchema } from "./common";
-import { itemSetSchema } from "./item-set";
 
 export const mockResultViewSchema = mockResultSchema
   .extend({
@@ -254,7 +254,7 @@ export const mockReviewSchema = z.object({
   question: z.string(),
   seconds: z.int().min(0).meta({ description: "Time spent on the question, in seconds" }),
   section: z.int().min(0).optional().meta({ description: "The zero-based section index" }),
-  set: itemSetSchema.nullable(),
+  set: itemSetViewSchema.nullable(),
   topic: z.string().nullable().meta({ description: "The topic the question tests" }),
   total: z
     .number()

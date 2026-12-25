@@ -91,7 +91,7 @@ export function toSharedGoalName({
     : null;
 }
 
-type ScopedInputs = Pick<
+export type ScopedInputs = Pick<
   GoalCurriculumInputs,
   "examIdentity" | "goal" | "graphPrompt" | "hasMaterial" | "sharedContext" | "startedCourse"
 >;

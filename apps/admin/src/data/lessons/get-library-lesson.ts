@@ -70,44 +70,6 @@ async function countStepAnswers(stepIds: string[]) {
   }, new Map<string, { correct: number; total: number }>());
 }
 
-type StepCountRow = { stepId: string | null; total: number };
-
-function countsByStep(rows: readonly StepCountRow[]): Map<string | null, number> {
-  return new Map(rows.map((row) => [row.stepId, row.total]));
-}
-
-async function countStepRows(stepIds: string[]) {
-  const [answerExplanations, exampleLines, mistakes] = await Promise.all([
-    db
-      .select({ stepId: tables.answerExplanations.stepId, total: count() })
-      .from(tables.answerExplanations)
-      .where(inArray(tables.answerExplanations.stepId, stepIds))
-      .groupBy(tables.answerExplanations.stepId),
-    db
-      .select({ stepId: tables.stepExampleLines.stepId, total: count() })
-      .from(tables.stepExampleLines)
-      .where(inArray(tables.stepExampleLines.stepId, stepIds))
-      .groupBy(tables.stepExampleLines.stepId),
-    db
-      .select({ stepId: tables.mistakes.stepId, total: count() })
-      .from(tables.mistakes)
-      .where(inArray(tables.mistakes.stepId, stepIds))
-      .groupBy(tables.mistakes.stepId),
-  ]);
-
-  const counts = {
-    answerExplanations: countsByStep(answerExplanations),
-    exampleLines: countsByStep(exampleLines),
-    mistakes: countsByStep(mistakes),
-  };
-
-  return (stepId: string) => ({
-    answerExplanations: counts.answerExplanations.get(stepId) ?? 0,
-    exampleLines: counts.exampleLines.get(stepId) ?? 0,
-    mistakes: counts.mistakes.get(stepId) ?? 0,
-  });
-}
-
 export async function getLibraryLesson(lessonId: string) {
   "use cache: private";
   await requireAdminRouteAccess();
@@ -128,18 +90,9 @@ export async function getLibraryLesson(lessonId: string) {
 
   const stepIds = lesson.steps.map((step) => step.id);
 
-  const [answers, stepCounts] = await Promise.all([
-    countStepAnswers(stepIds),
-    countStepRows(stepIds),
-  ]);
-
   return {
-    answers,
-    lesson: {
-      ...lesson,
-      steps: lesson.steps.map((step) => ({ ...step, totals: stepCounts(step.id) })),
-      totals: { planItems, questionThreads, studyBlocks },
-    },
+    answers: await countStepAnswers(stepIds),
+    lesson: { ...lesson, totals: { planItems, questionThreads, studyBlocks } },
   };
 }
 

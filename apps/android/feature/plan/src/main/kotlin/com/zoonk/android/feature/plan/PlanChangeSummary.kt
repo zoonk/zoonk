@@ -28,13 +28,12 @@ import com.zoonk.api.models.PlanChange
 fun PlanChangeSummary(
     change: PlanChange,
     @DrawableRes icon: Int,
-    modifier: Modifier = Modifier,
 ) {
     val undone = change.status == PlanChange.Status.UNDONE
     val title = if (undone) stringResource(R.string.plan_change_undone) else planChangeSentence(change)
 
     Row(
-        modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         FirstLineIcon(

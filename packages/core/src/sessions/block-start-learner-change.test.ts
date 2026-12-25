@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { unplannedGoalFixture } from "../plans/_test-utils/plan-library";
+import { readPlanVersion } from "../plans/_test-utils/read-plan-version";
 import { readBlockPayload } from "./block-payload";
 import { startStudyBlock } from "./start-study-block";
 
@@ -28,11 +29,6 @@ async function setup() {
   return { block, plan, session, user };
 }
 
-async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
-  return { inputVersion: saved.inputVersion };
-}
-
 function start(day: Awaited<ReturnType<typeof setup>>, blockId = day.block.id) {
   return startStudyBlock({ blockId, input: { timeZone: "UTC" }, sessionId: day.session.id });
 }
@@ -40,7 +36,7 @@ function start(day: Awaited<ReturnType<typeof setup>>, blockId = day.block.id) {
 describe("block starts", () => {
   it("commits one visible start for concurrent requests and keeps a running retry read-only", async () => {
     const day = await setup();
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
     const results = await Promise.all([start(day), start(day)]);
 
     expect(results.map((result) => result.status)).toStrictEqual(["ready", "ready"]);
@@ -55,12 +51,12 @@ describe("block starts", () => {
 
     const changed = { ...before };
 
-    await expect(versions(day)).resolves.toStrictEqual(changed);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(changed);
 
     vi.setSystemTime(new Date(Date.now() + 60_000));
 
     await expect(start(day)).resolves.toStrictEqual(results[0]);
-    await expect(versions(day)).resolves.toStrictEqual(changed);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(changed);
 
     await expect(
       db.query.studySessionBlocks.findFirst({ where: { id: day.block.id } }).then(foundRow),
@@ -87,7 +83,7 @@ describe("block starts", () => {
       status: "active",
     });
 
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
 
     await expect(start(day)).resolves.toMatchObject({ status: "ready" });
 
@@ -102,7 +98,7 @@ describe("block starts", () => {
     expect(readBlockPayload(paused).timing).toMatchObject({ activeAt: null, elapsedMs: 60_000 });
     await expect(start(day)).resolves.toMatchObject({ status: "ready" });
 
-    await expect(versions(day)).resolves.toStrictEqual({ ...before });
+    await expect(readPlanVersion(day)).resolves.toStrictEqual({ ...before });
 
     const resumed = foundRow(
       await db.query.studySessionBlocks.findFirst({ where: { id: day.block.id } }),

@@ -118,7 +118,7 @@ final class VoiceRecorder {
     recorder.isMeteringEnabled = true
 
     guard recorder.record(forDuration: Self.maxDuration) else {
-      discard(recorder)
+      recorder.deleteRecording()
       SharedAudioSession.release(for: self)
       status = .failedToStart(.unavailable)
       return
@@ -127,7 +127,7 @@ final class VoiceRecorder {
     self.recorder = recorder
     self.delegate = delegate
     self.onRecorded = onRecorded
-    observeInterruptions()
+    interruption = SharedAudioSession.onInterruption { [weak self] in self?.cancel() }
     watch(recorder, pressedAt: pressedAt)
   }
 
@@ -191,7 +191,7 @@ final class VoiceRecorder {
     let deliver = onRecorded
     let failedToStart = status == .acquiring && deliver != nil
     let startup = micStartupMs
-    discard(recorder)
+    recorder.deleteRecording()
     self.recorder = nil
     delegate = nil
     onRecorded = nil
@@ -206,10 +206,6 @@ final class VoiceRecorder {
     if !failedToStart, let audio, !audio.isEmpty, let deliver {
       deliver(VoiceRecording(audio: audio, durationMs: durationMs, micStartupMs: startup))
     }
-  }
-
-  private func discard(_ recorder: AVAudioRecorder) {
-    recorder.deleteRecording()
   }
 
   // The microphone can still be switching on after record() returns.
@@ -233,24 +229,6 @@ final class VoiceRecorder {
         } else {
           try? await Task.sleep(for: .milliseconds(10))
         }
-      }
-    }
-  }
-
-  private func observeInterruptions() {
-    interruption = NotificationCenter.default.addObserver(
-      forName: AVAudioSession.interruptionNotification,
-      object: AVAudioSession.sharedInstance(),
-      queue: .main
-    ) { [weak self] notification in
-      let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
-
-      guard type == AVAudioSession.InterruptionType.began.rawValue else {
-        return
-      }
-
-      MainActor.assumeIsolated {
-        self?.cancel()
       }
     }
   }

@@ -1,7 +1,8 @@
 name: Setup Playwright headless shell
 description: >-
   Restores or installs Playwright's pinned `chromium-headless-shell` binary so CI runs the same
-  faster, lower-memory headless browser that local runs use.
+  faster, lower-memory headless browser that local runs use. It needs no installed package, so it
+  can run while they install.
 
 runs:
   using: composite
@@ -10,7 +11,8 @@ runs:
       id: playwright
       shell: bash
       run: |
-        version=$(node -p "require('./node_modules/@playwright/test/package.json').version")
+        version=$(sed -n 's/^ *"@playwright\/test": *//p' pnpm-workspace.yaml)
+        test -n "$version" || { echo "::error::pnpm-workspace.yaml's catalog names no @playwright/test version."; exit 1; }
         echo "version=$version" >> "$GITHUB_OUTPUT"
 
     - name: Restore Playwright headless shell
@@ -18,12 +20,16 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/.cache/ms-playwright
-        key: playwright-headless-shell-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+        key: playwright-headless-shell-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
 
+    # Outside the repository, whose package.json refuses the Node.js the runner image ships.
     - name: Install Playwright headless shell
       if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
-      run: pnpm exec playwright install chromium-headless-shell
+      working-directory: ${{ runner.temp }}
+      env:
+        VERSION: ${{ steps.playwright.outputs.version }}
+      run: npx --yes "playwright@$VERSION" install chromium-headless-shell
 
     - name: Save Playwright headless shell
       if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'

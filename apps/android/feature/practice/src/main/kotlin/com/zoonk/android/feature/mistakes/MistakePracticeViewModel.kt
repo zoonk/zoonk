@@ -53,8 +53,6 @@ import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.android.feature.questions.TrueFalseWords
-import com.zoonk.android.feature.story.ReachedFacts
-import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.MistakeDrill
@@ -64,7 +62,6 @@ import com.zoonk.api.models.MistakePracticeFeedback
 import com.zoonk.api.models.MistakePracticePracticeInnerQuestionsInner
 import com.zoonk.api.models.MistakePracticePracticeInnerSubmitted
 import com.zoonk.api.models.MistakePracticeProgress
-import com.zoonk.api.models.MistakePracticeProgress.Verdict
 import com.zoonk.api.models.PracticeDraft
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.CoroutineStart
@@ -122,7 +119,6 @@ data class PracticeState(
     val read: PracticeQuestions,
     val run: QuestionRun,
     val answerIds: List<UUID> = read.progress.mapNotNull { it.answerId },
-    val reached: ReachedFacts = ReachedFacts(level = null, energy = null),
     val summary: MistakePracticeCompletion? = null,
     val finishFailures: Int = 0,
     val finishing: Boolean = false,
@@ -144,15 +140,6 @@ data class PracticeState(
      */
     val offersAgain: Boolean
         get() = summary?.hasMorePractice == true && again != AgainLoad.NothingLeft
-
-    /** The run's own answers, so a batch whose answers counted nothing new still shows how it went; a disputed take counts neither way. */
-    val score: MomentScore
-        get() {
-            val counted = run.answers.filterKeys { it !in disputed }.values
-            val earlier = read.progress.filterNot { it.disputed }
-            val notCounted = disputed.size + read.progress.count { it.disputed && it.answerId != null }
-            return MomentScore(answerIds.size - notCounted, counted.count { it.isCorrect } + earlier.count { it.verdict == Verdict.RIGHT })
-        }
 }
 
 /** "Practice again" reads a fresh batch in the same scope; [NothingLeft] when it came back empty. */
@@ -419,7 +406,6 @@ class MistakePracticeViewModel(
                         state?.copy(
                             finishing = false,
                             summary = summary,
-                            reached = state.reached.then(ReachedFacts(summary.reached.level, summary.reached.energy)),
                         )
                     }
                 }
@@ -634,24 +620,9 @@ class MistakePracticeViewModel(
                 GradeOutcome.Obsolete
             }
 
-            GradeOutcome.NoSpeech -> {
-                lessonFailed(recording = true)
-                GradeOutcome.NoSpeech
-            }
-
-            GradeOutcome.MissedStart -> {
-                lessonFailed(recording = true)
-                GradeOutcome.MissedStart
-            }
-
-            is GradeOutcome.Limited -> {
+            is GradeOutcome.NoSpeech, is GradeOutcome.MissedStart, is GradeOutcome.Limited, is GradeOutcome.Failed -> {
                 lessonFailed(recording = true)
                 outcome
-            }
-
-            GradeOutcome.Failed -> {
-                lessonFailed(recording = true)
-                GradeOutcome.Failed
             }
         }
     }
@@ -701,7 +672,6 @@ class MistakePracticeViewModel(
                     } else {
                         state.answerIds + listOfNotNull(feedback.answerId)
                     },
-                reached = state.reached.then(ReachedFacts(feedback.reached.level, feedback.reached.energy)),
                 lessonGrade = feedback,
             )
         }
@@ -828,15 +798,7 @@ private fun PracticeState.answered(
             blank = answer == Answer.DontKnow,
         ),
     answerIds = answerIds + listOfNotNull(feedback.answerId),
-    reached = reached.then(ReachedFacts(feedback.reached.level, feedback.reached.energy)),
 )
-
-/** Main's `mergeReached`: Brain Power only goes up, so the later level; a later count can dip Energy, so the higher one. */
-private fun ReachedFacts.then(later: ReachedFacts) =
-    ReachedFacts(
-        level = later.level ?: level,
-        energy = listOfNotNull(energy, later.energy).maxOrNull(),
-    )
 
 internal fun MistakePractice.toQuestions(): PracticeQuestions {
     val leftOut = mutableListOf<String>()

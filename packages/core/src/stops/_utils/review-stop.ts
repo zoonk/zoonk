@@ -42,21 +42,6 @@ function toReviewStop({
   return { ...toReviewFields(fields), afterKey };
 }
 
-type ReviewInput = Pick<
-  NextContext,
-  "facts" | "goal" | "readReviewClaims" | "readReviewPlan" | "readBlueprint"
->;
-
-function toReviewDay({
-  facts,
-  goal,
-  readReviewClaims,
-  readReviewPlan,
-  readBlueprint,
-}: ReviewInput) {
-  return { facts, goal, readBlueprint, readClaims: readReviewClaims, readPlan: readReviewPlan };
-}
-
 function reviewPosition({
   lessonDone,
   nextIndex,
@@ -137,9 +122,13 @@ export async function loadReviewStop({
 
   const status = waitsForLesson ? "later" : "todo";
 
-  const review = await buildDailyReview(
-    toReviewDay({ facts, goal, readBlueprint, readReviewClaims, readReviewPlan }),
-  );
+  const review = await buildDailyReview({
+    facts,
+    goal,
+    readBlueprint,
+    readClaims: readReviewClaims,
+    readPlan: readReviewPlan,
+  });
 
   return (
     review && toReviewStop({ afterKey, block: null, key, questions: review.questions, status })

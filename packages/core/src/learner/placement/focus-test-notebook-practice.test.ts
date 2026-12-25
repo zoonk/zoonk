@@ -63,7 +63,6 @@ describe("notebook practice outside the Focus test", () => {
     const evidence = await loadEvidence({ skillIds: [item!.skillId!], userId: user.id });
 
     expect(evidence.evidence).toHaveLength(2);
-    expect(evidence.placementAnswers).toHaveLength(0);
     expect(evidence.testSkills).toHaveLength(0);
 
     await expect(

@@ -1,3 +1,4 @@
+import { isSameList } from "@zoonk/utils/same-list";
 import {
   segmentWords,
   splitEdgePunctuation,
@@ -48,10 +49,6 @@ function joinSpan({ end, start, text }: { end: number; start: number; text: Spli
 
 function hasLetters(phrase: Token[]): boolean {
   return phrase.some((token) => token.key);
-}
-
-function isSamePhrase(first: string[], second: string[]): boolean {
-  return first.length === second.length && first.every((key, index) => key === second[index]);
 }
 
 /** Only a phrase's edges may differ in punctuation: "her, man" isn't "her man". */
@@ -141,10 +138,10 @@ function isOwnSpan(hint: Hint, hints: Hint[]): boolean {
 function isUnambiguous(hint: Hint, hints: Hint[]): boolean {
   return hints.every(
     (other) =>
-      !isSamePhrase(
+      !isSameList(
         other.promptPhrase.map((token) => token.key),
         hint.promptPhrase.map((token) => token.key),
-      ) || isSamePhrase(other.sentenceKeys, hint.sentenceKeys),
+      ) || isSameList(other.sentenceKeys, hint.sentenceKeys),
   );
 }
 

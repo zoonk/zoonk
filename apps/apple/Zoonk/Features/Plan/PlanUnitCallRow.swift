@@ -5,11 +5,9 @@ import SwiftUI
 struct PlanUnitCallRow: View {
   let call: PlanUnitCall
   let context: PlanContext
-  /// A new plan's path only says what's there: none of its rows opens.
-  var opens = true
 
   var body: some View {
-    if opens, let block = call.block, call.state == .todo {
+    if let block = call.block, call.state == .todo {
       PlanRouteLink(route: .checkpoint(blockId: block.blockId, sessionId: block.sessionId)) {
         content
       }
@@ -64,18 +62,6 @@ struct PlanUnitCallRow: View {
 
   /// The name, its situation, then whether it's done or skipped, as main's screen-reader suffix.
   private var spokenName: String {
-    let state: String =
-      switch call.state {
-      case .done:
-        String(localized: ", done", table: "Today", comment: "Said after a finished block's title")
-      case .skipped:
-        String(
-          localized: ", skipped", table: "Today",
-          comment: "[block-status] Said after a skipped block's title")
-      case .todo:
-        ""
-      }
-
-    return [name.title, name.situation].compactMap(\.self).joinedFacts() + state
+    [name.title, name.situation].compactMap(\.self).joinedFacts() + call.state.spoken
   }
 }

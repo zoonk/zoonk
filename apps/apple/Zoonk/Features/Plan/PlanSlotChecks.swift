@@ -1,23 +1,19 @@
 import SwiftUI
 
-/// A suggestion's card: its title, at most one line under it, what it holds, then its
-/// buttons in one row, ordered by `SuggestionActions`. In the suggestion's sheet its buttons are the
-/// sheet's bottom bar.
+/// A suggestion's card: its title, what it holds, then its buttons in one row, ordered by
+/// `SuggestionActions`. In the suggestion's sheet its buttons are the sheet's bottom bar.
 struct PlanSlotCard<Content: View, Actions: View>: View {
   @Environment(\.isInSuggestionSheet) private var isInSheet
   @Environment(\.suggestionSheetNote) private var sheetNote
 
   let title: Text
-  let description: Text?
   let content: Content
   let actions: Actions
 
   init(
-    title: Text, description: Text?,
-    @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions
+    title: Text, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions
   ) {
     self.title = title
-    self.description = description
     self.content = content()
     self.actions = actions()
   }
@@ -47,20 +43,13 @@ struct PlanSlotCard<Content: View, Actions: View>: View {
   @ViewBuilder private var words: some View {
     SuggestionHeader(title)
 
-    if let description {
-      SuggestionDescription(description)
-    }
-
     content
   }
 }
 
 extension PlanSlotCard where Content == EmptyView {
-  init(
-    title: Text, description: Text?,
-    @ViewBuilder actions: () -> Actions
-  ) {
-    self.init(title: title, description: description) {
+  init(title: Text, @ViewBuilder actions: () -> Actions) {
+    self.init(title: title) {
       EmptyView()
     } actions: {
       actions()

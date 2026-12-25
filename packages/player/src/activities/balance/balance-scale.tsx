@@ -1,4 +1,3 @@
-import { cn } from "@zoonk/ui/lib/utils";
 import {
   BAG_HEIGHT,
   BLOCK_SIZE,
@@ -161,7 +160,6 @@ function viewTop(frame: BalanceState): number {
 }
 
 export function BalanceScale({
-  className,
   formatUnits,
   frame,
   heavierLabel,
@@ -169,7 +167,6 @@ export function BalanceScale({
   symbol,
   tilt,
 }: {
-  className?: string;
   formatUnits: (value: number) => string;
   frame: BalanceState;
   heavierLabel: string;
@@ -183,7 +180,7 @@ export function BalanceScale({
   return (
     <svg
       aria-hidden="true"
-      className={cn("mx-auto w-full max-w-sm select-none", className)}
+      className="mx-auto w-full max-w-sm select-none"
       viewBox={`0 ${top} ${VIEW_WIDTH} ${VIEW_BOTTOM - top}`}
     >
       <path

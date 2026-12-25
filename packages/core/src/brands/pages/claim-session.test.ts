@@ -1,5 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
@@ -45,10 +46,7 @@ describe("Who may claim a company's page", () => {
       userFixture(),
     ]);
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "brand", referenceId: organization.id, status: "active" });
-
+    await subscriptionFixture({ plan: "brand", referenceId: organization.id });
     await signIn(person);
 
     await expect(claimFrom("www.zoonk.com", organization)).resolves.toBe("proof");

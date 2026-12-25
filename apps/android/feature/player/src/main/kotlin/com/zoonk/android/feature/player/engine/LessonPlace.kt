@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
@@ -8,9 +9,6 @@ import com.zoonk.api.models.LessonPlaceExample
 import com.zoonk.api.models.LessonPlaceGuess
 import com.zoonk.api.models.LessonPlaceMissing
 import com.zoonk.api.models.LessonPracticeRetry
-import java.util.UUID
-
-private fun String.stepUuid(): UUID? = runCatching { UUID.fromString(this) }.getOrNull()
 
 internal fun LessonPlayerState.recordPlace(
     before: LessonPlayerState,
@@ -19,7 +17,7 @@ internal fun LessonPlayerState.recordPlace(
     if (this === before || quickCheck != null || before.quickCheck != null || phase == LessonPhase.Completed) return this
     val step = currentStep ?: return this
     if (original != null || before.original != null) {
-        val id = step.id.stepUuid() ?: return this
+        val id = step.id.toUuidOrNull() ?: return this
         val prior =
             before.localPlace ?: before.resumedPlace ?: LessonPlace(
                 atMap = false,
@@ -78,8 +76,8 @@ internal fun LessonPlayerState.recordPlace(
         } else {
             maxOf(last, authored.indexOf(step.id))
         }
-    val id = authored.getOrNull(reached)?.stepUuid() ?: return this
-    val stepId = step.id.stepUuid()
+    val id = authored.getOrNull(reached)?.toUuidOrNull() ?: return this
+    val stepId = step.id.toUuidOrNull()
     val guess = step.content is StepContent.Guess && step.id in results && step.id !in before.results
     val option = (answers[step.id] as? LessonAnswer.Hook)?.optionId
     val sample = action is LessonAction.DontKnow && step.id in skippedWritingStepIds
@@ -121,7 +119,7 @@ internal fun LessonPlayerState.recordPlace(
             missing =
                 recovery.mapNotNull { (key, reason) ->
                     if (key in results || key in firstVerdicts) return@mapNotNull null
-                    val missingId = key.stepUuid() ?: return@mapNotNull null
+                    val missingId = key.toUuidOrNull() ?: return@mapNotNull null
                     LessonPlaceMissing(stepId = missingId, pictureReady = reason == LessonNotice.PictureReady)
                 },
         )

@@ -227,13 +227,8 @@ function gradeByCode(input: CodeGrade): LessonAnswerVerdict | null {
  * A conversation reply no listed answer matches, built from its own tiles: a model judges whether
  * it still says what the cue asks, naturally, where the learner sent it.
  */
-export function isUnlistedReply({
-  answer,
-  lesson,
-  step,
-  ...known
-}: Pick<CodeGrade, "answer" | "lesson" | "step"> & { graded?: LessonAnswerVerdict | null }) {
-  const graded = known.graded === undefined ? gradeByCode({ answer, lesson, step }) : known.graded;
+function isUnlistedReply({ answer, lesson, step }: Pick<CodeGrade, "answer" | "lesson" | "step">) {
+  const graded = gradeByCode({ answer, lesson, step });
 
   return (
     isReplyStep(step) &&
@@ -308,7 +303,8 @@ async function gradeReplyStep(input: OpenAnswerGrade): Promise<LessonAnswerVerdi
     !graded ||
     !isReplyStep(step) ||
     answer.kind !== "reply" ||
-    !isUnlistedReply({ ...input, graded })
+    graded.isCorrect ||
+    !isBuiltFromTiles({ answer, step })
   ) {
     return graded;
   }

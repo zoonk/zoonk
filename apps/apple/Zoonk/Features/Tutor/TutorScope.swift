@@ -25,7 +25,6 @@ enum TutorScope: Hashable, Sendable {
   /// `suggestions` are the ones its result calls for.
   case call(callId: String, topic: CallTopic, goalId: String?, suggestions: [TutorSuggestion])
 
-  /// What a finished call was, as its result's panel and labels name it.
   enum CallTopic: Hashable, Sendable {
     case call
     case speakingMock
@@ -89,7 +88,6 @@ enum TutorScope: Hashable, Sendable {
     }
   }
 
-  /// The lesson screen a question asked here is about.
   var step: TutorTurn.Step? {
     if case .step(_, let stepId, _, _, _, _) = self { .id(stepId) } else { nil }
   }

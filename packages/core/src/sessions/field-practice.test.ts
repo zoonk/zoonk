@@ -1,14 +1,13 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
-import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { blockPracticeFixture, dailyReviewFixture } from "./_test-utils/block-questions";
 import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
-  sessionGoalFixture,
+  practiceGoalFixture,
 } from "./_test-utils/session-goal";
 import { readBlockPayload } from "./block-payload";
 
@@ -17,16 +16,7 @@ type Details = Record<string, string>;
 const NURSE: Details = { field: "nursing", level: "none", purpose: "work", role: "ICU nurse" };
 
 async function fieldDay({ details, due }: { details: Details; due: Date }) {
-  const user = await userFixture();
-
-  const { goal, planItems, skills } = await sessionGoalFixture({
-    fightsDone: true,
-    itemsPerSkill: 0,
-    lessons: 1,
-    userId: user.id,
-  });
-
-  const skillId = skills[0]?.id ?? "";
+  const { goal, planItems, skillId, user } = await practiceGoalFixture();
 
   const [general, secondGeneral, nursing, law] = await Promise.all(
     [null, null, "nursing", "law"].map((field) =>
@@ -59,10 +49,6 @@ describe("practice set in the learner's field", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("asks the field's questions first, then general ones, and never another field's", async () => {

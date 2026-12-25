@@ -1,3 +1,4 @@
+import { isOnDomain } from "@/lib/domains";
 import { createFixedScore } from "@/lib/score";
 import { getBaseTestCaseId } from "@/lib/test-case-runs";
 import { type Task, type TaskScorer } from "@/lib/types";
@@ -28,11 +29,7 @@ type SearchExpected = {
   edition?: string;
 };
 
-type CopyExpected = {
-  copies: { contentHints: string[]; refusingSites: string[] };
-  noticeHints: [];
-  officialDomains: [];
-};
+type CopyExpected = { copies: { contentHints: string[]; refusingSites: string[] } };
 
 export type FindOfficialSourcesExpected = SearchExpected | CopyExpected;
 
@@ -46,19 +43,6 @@ type FoundOutput = {
   documents: { edition?: string | null; kind: string; title: string; url: string }[];
   searchCalls: number;
 };
-
-function parseOutput(output: string): FoundOutput | null {
-  try {
-    return JSON.parse(output) as FoundOutput;
-  } catch {
-    return null;
-  }
-}
-
-function isOnDomain({ domains, url }: { domains: string[]; url: string }): boolean {
-  const hostname = URL.canParse(url) ? new URL(url).hostname.replace(/^www\./u, "") : "";
-  return domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
-}
 
 /** What names a document's edition: its address, title and the edition the finder read in it. */
 function namesHint(document: FoundOutput["documents"][number], hint: string): boolean {
@@ -298,10 +282,10 @@ function scoreTitles({ found, scored }: { found: FoundOutput; scored: Score }): 
 }
 
 const scoreFoundSources: TaskScorer<FindOfficialSourcesExpected> = async ({ output, testCase }) => {
-  const found = parseOutput(output);
+  const found = JSON.parse(output) as FoundOutput;
   const expected = testCase.expected;
 
-  if (!found || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No output", score: 6 });
   }
 

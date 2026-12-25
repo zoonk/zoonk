@@ -1,6 +1,5 @@
 "use client";
 
-import { sceneLabels, sceneView } from "@zoonk/core/library/activities/templates/scene";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ActivitySelectGridItem } from "../_components/activity-select-grid";
 import { DrawingLayers } from "../_components/drawing-layers";
@@ -134,10 +133,7 @@ export function SceneActivity({
   readings,
   preview,
 }: ActivityRendererProps<"scene">) {
-  const fields = content.fields.labels
-    ? content.fields
-    : sceneView(content.fields, sceneLabels("pt"));
-
+  const { fields } = content;
   const { things, switches, rounds, labels = [] } = fields;
 
   const frames = rounds.map(

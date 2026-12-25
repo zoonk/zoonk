@@ -7,7 +7,7 @@ import {
 } from "@apple/app-store-server-library";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type AppleSubscriptionEnvironment, normalizeAppleEnvironment } from "./apple-store-config";
-import { AppleStoreError } from "./apple-store-error";
+import { AppleSubscriptionError } from "./apple-subscription-error";
 
 export type VerifiedAppleSubscription = {
   accountToken: string | null;
@@ -30,17 +30,17 @@ const activeSubscriptionStatuses = new Set<number>([Status.ACTIVE, Status.BILLIN
 
 function getRequiredString(value: string | undefined) {
   if (!value) {
-    throw new AppleStoreError("invalidTransaction");
+    throw new AppleSubscriptionError("invalidTransaction");
   }
 
   return value;
 }
 
-function getRequiredDate(value: number | undefined) {
+export function getRequiredDate(value: number | undefined) {
   const date = value === undefined ? null : new Date(value);
 
   if (!date || Number.isNaN(date.getTime())) {
-    throw new AppleStoreError("invalidTransaction");
+    throw new AppleSubscriptionError("invalidTransaction");
   }
 
   return date;
@@ -71,7 +71,7 @@ function getAccountToken({
     renewalAccountToken &&
     transactionAccountToken !== renewalAccountToken
   ) {
-    throw new AppleStoreError("invalidTransaction");
+    throw new AppleSubscriptionError("invalidTransaction");
   }
 
   if (!accountToken) {
@@ -81,7 +81,7 @@ function getAccountToken({
   const result = accountTokenSchema.safeParse(accountToken);
 
   if (!result.success) {
-    throw new AppleStoreError("invalidTransaction");
+    throw new AppleSubscriptionError("invalidTransaction");
   }
 
   return result.data.toLowerCase();
@@ -147,16 +147,6 @@ function getRevocationDate({
   return status === undefined ? transactionRevocationDate : null;
 }
 
-function getProductId({
-  renewalInfo,
-  transaction,
-}: {
-  renewalInfo: JWSRenewalInfoDecodedPayload | null;
-  transaction: JWSTransactionDecodedPayload;
-}) {
-  return getRequiredString(renewalInfo?.productId ?? transaction.productId);
-}
-
 function assertMatchingRenewalInfo({
   renewalInfo,
   transaction,
@@ -168,7 +158,7 @@ function assertMatchingRenewalInfo({
     renewalInfo?.originalTransactionId &&
     renewalInfo.originalTransactionId !== transaction.originalTransactionId
   ) {
-    throw new AppleStoreError("invalidTransaction");
+    throw new AppleSubscriptionError("invalidTransaction");
   }
 }
 
@@ -187,7 +177,7 @@ export function createVerifiedAppleSubscription({
   transaction: JWSTransactionDecodedPayload;
 }): VerifiedAppleSubscription {
   if (transaction.type !== Type.AUTO_RENEWABLE_SUBSCRIPTION) {
-    throw new AppleStoreError("invalidTransaction");
+    throw new AppleSubscriptionError("invalidTransaction");
   }
 
   assertMatchingRenewalInfo({ renewalInfo, transaction });
@@ -203,14 +193,10 @@ export function createVerifiedAppleSubscription({
     isActive: getIsActive({ expirationDate, revocationDate, status }),
     isAutoRenewEnabled: renewalInfo ? renewalInfo.autoRenewStatus === AutoRenewStatus.ON : true,
     originalTransactionId: getRequiredString(transaction.originalTransactionId),
-    productId: getProductId({ renewalInfo, transaction }),
+    productId: getRequiredString(renewalInfo?.productId ?? transaction.productId),
     purchaseDate: getRequiredDate(transaction.purchaseDate),
     revocationDate,
     transactionId: getRequiredString(transaction.transactionId),
     transactionSignedDate: getRequiredDate(transaction.signedDate),
   };
-}
-
-export function getSignedDate(value: number | undefined) {
-  return getRequiredDate(value);
 }

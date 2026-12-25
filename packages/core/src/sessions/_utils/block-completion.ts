@@ -30,6 +30,18 @@ type BlockResult = Pick<
   | "total"
 >;
 
+/** A finish that asked no questions. */
+export const NO_ANSWERS_RESULT: BlockResult = {
+  brainPower: 0,
+  capsulesOpened: 0,
+  checkpoint: null,
+  correct: 0,
+  finishedChapter: null,
+  netScore: null,
+  topHyperdrive: 0,
+  total: 0,
+};
+
 type MilestoneReward = NonNullable<BlockPayload["milestoneReward"]>;
 
 export function getBlockMilestoneAwards({
@@ -118,10 +130,7 @@ export async function completeBlockMoment({
       opening: doneBeat({ ...result, completionId: blockId, taskKind: block.kind }),
     });
 
-  const story = facts
-    ? await withLiveAwards({ completedAt, story: facts, timeZone, userId })
-    : undefined;
-
+  const story = await withLiveAwards({ completedAt, story: facts, timeZone, userId });
   const goalNext = goal.next;
   const held = goalNext ? getNextHold(goalNext) : null;
 
@@ -142,10 +151,10 @@ export async function completeBlockMoment({
     milestones,
     missions,
     onboardingMissions,
-    ...(story && { story }),
     ...(goalNext && { goalNext }),
     held,
     reached: energy ? getReached({ brainPower: reward.brainPower, energy }) : NOTHING_REACHED,
     sessionId,
+    story,
   };
 }

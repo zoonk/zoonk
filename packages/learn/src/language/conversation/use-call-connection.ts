@@ -6,13 +6,7 @@ import { type CallLimit, received } from "../../_components/help-limit-notice";
 
 export type LiveCallSetup = Pick<
   LanguageConversationSetup,
-  | "connectionId"
-  | "continuesCall"
-  | "deadlineAt"
-  | "script"
-  | "seconds"
-  | "sessionUrl"
-  | "talkSeconds"
+  "connectionId" | "continuesCall" | "script" | "seconds" | "sessionUrl" | "talkSeconds"
 >;
 
 export type ConversationConnection =

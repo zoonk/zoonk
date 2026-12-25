@@ -115,11 +115,6 @@ struct UnitCircleCanvas: View {
     return UnitCircleAngle.step(target.map { [start, $0.degrees] } ?? [start])
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   private func angleText(_ degrees: Double) -> String {
     if fields.angleUnit == .degrees {
       return ActivityNumberFormat.format(degrees, unit: "°")
@@ -207,13 +202,13 @@ struct UnitCircleCanvas: View {
           SpatialTapGesture(coordinateSpace: .named(ChartsPlot.space)).onEnded { tap in
             turn(to: angle(of: tap.location, center: center))
           },
-          isEnabled: !isChecked)
+          isEnabled: !context.phase.isChecked)
 
-        ChartsHandle(isEnabled: !isChecked)
+        ChartsHandle(isEnabled: !context.phase.isChecked)
           .chartsAdjustable(
             label: Text(
               "Point on the circle", tableName: "ActivitiesCharts"),
-            value: "\(angleText(degrees)). \(valueList)", isEnabled: !isChecked,
+            value: "\(angleText(degrees)). \(valueList)", isEnabled: !context.phase.isChecked,
             drag: { turn(to: angle(of: $0, center: center)) }
           ) { steps in
             turn(to: degrees + Double(steps) * (abs(steps) > 1 ? 45 / 10 : step))
@@ -345,7 +340,7 @@ struct UnitCircleCanvas: View {
     drawReadings(
       in: canvas, center: center, radius: radius, point: point, tangentTop: tangentTop)
 
-    if isChecked, let target {
+    if context.phase.isChecked, let target {
       let mark = position(target.degrees, center: center, radius: radius)
       canvas.stroke(
         Path(ellipseIn: CGRect(x: mark.x - 12, y: mark.y - 12, width: 24, height: 24)),
@@ -376,7 +371,7 @@ struct UnitCircleCanvas: View {
       bounds: canvas.clipBoundingRect, center: center, radius: radius, point: point,
       degrees: degrees)
 
-    if isChecked, let target {
+    if context.phase.isChecked, let target {
       let mark = position(target.degrees, center: center, radius: radius)
       spots.taken.append(CGRect(x: mark.x - 24, y: mark.y - 32, width: 48, height: 44))
     }
@@ -406,7 +401,7 @@ struct UnitCircleCanvas: View {
     }
 
     // Checked, the answer's own mark names the angle.
-    if !isChecked || target?.degrees != degrees {
+    if !context.phase.isChecked || target?.degrees != degrees {
       let label = resolve(
         angleText(degrees), .meta.weight(.semibold).monospacedDigit(), .mutedForeground)
       canvas.drawChartsLabel(label, at: spots.angle(label.measure(in: spots.bounds.size)))
@@ -468,7 +463,9 @@ struct UnitCircleCanvas: View {
         "A circle of radius 1 with a point at \(angleText(degrees)). Its height is the sine and its sideways distance from the center is the cosine: \(valueList).",
       table: "ActivitiesCharts")
 
-    if isChecked, let target, case .numeric(_, let answer, _, _, _, _, _) = context.check {
+    if context.phase.isChecked, let target,
+      case .numeric(_, let answer, _, _, _, _, _) = context.check
+    {
       text +=
         " "
         + String(

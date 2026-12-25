@@ -1,10 +1,9 @@
 import "server-only";
 import { type CefrLevel } from "@zoonk/utils/cefr";
-import { Output, generateText } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import { callHints, mockScenarioSchema } from "./_utils/scenario-schema";
 import { type SpeakingMockExam } from "./exam-speaking-exams";
 import ieltsPrompt from "./speaking-mock-scenario-ielts.prompt.md";
@@ -57,26 +56,17 @@ export async function generateSpeakingMockScenario(params: GenerateSpeakingMockS
   const systemPrompt = fillPromptLanguages({ ...params, template: SYSTEM_PROMPTS[params.exam] });
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema: mockScenarioSchema,
     serviceTier: taskServiceTier("speaking-mock-scenario"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: mockScenarioSchema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "speaking-mock-scenario",
+    useFallback,
+    userPrompt,
   });
 
   const data = { ...result.output, ...callHints(result.output.hints) };

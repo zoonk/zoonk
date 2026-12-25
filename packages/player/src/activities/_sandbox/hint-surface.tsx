@@ -10,7 +10,7 @@ import { LessonHelpLimitNotice } from "../../lesson/_components/help-limit-notic
 import { type ActivityHintOutcome } from "../../lesson/lesson-player-types";
 import { ActivityHintRow } from "../_components/activity-hint";
 
-type Problem = Exclude<ActivityHintOutcome, { status: "hinted" | "alreadyAsked" }>;
+export type Problem = Exclude<ActivityHintOutcome, { status: "hinted" | "alreadyAsked" }>;
 
 export function HintNote({
   action,

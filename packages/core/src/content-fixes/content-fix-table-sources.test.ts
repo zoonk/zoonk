@@ -8,13 +8,7 @@ import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { regionLiteracyChart } from "../library/quality/_test-utils/data-tables";
 import { drawWrittenVisual } from "../library/quality/_utils/drawn-visuals";
 import { createSourceChangeNotice } from "../library/sources/content-review-flags";
-import {
-  approve,
-  proposeFix,
-  publishedLesson,
-  signInApprover,
-  signInProposer,
-} from "./_test-utils/content-fix-steps";
+import { applyChanges, publishedLesson } from "./_test-utils/content-fix-steps";
 
 const text = "Regional literacy rates vary.";
 
@@ -51,16 +45,6 @@ async function chartLesson() {
 }
 
 type ChartLesson = Awaited<ReturnType<typeof chartLesson>>;
-
-async function publish(changes: object[]) {
-  await signInProposer();
-  const fix = await proposeFix({ changes, reason: "Draw the chart from the newer table" });
-  const { key } = await signInApprover();
-
-  await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-    fix: { status: "applied" },
-  });
-}
 
 async function chartReads(lessonId: string) {
   const chart = foundRow(
@@ -117,7 +101,7 @@ describe("a staff fix that draws a kept chart from another table", () => {
     const lesson = await chartLesson();
     const { draw, page, tableA, tableB } = lesson;
 
-    await publish(changes(lesson, { text, visual: draw(tableB.id) }));
+    await applyChanges(changes(lesson, { text, visual: draw(tableB.id) }));
 
     await expect(chartReads(lesson.lesson.id)).resolves.toStrictEqual(
       [

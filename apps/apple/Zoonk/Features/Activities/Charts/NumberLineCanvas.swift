@@ -40,13 +40,7 @@ struct NumberLineCanvas: View {
 
   @ActivityState("explored") private var explored: Double? = nil
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
-  /// Every jump is drawn once it's checked, and on a line that's only explored.
-  private var showsMoves: Bool { isChecked || context.phase == .explore }
+  private var showsMoves: Bool { context.phase.isChecked || context.phase == .explore }
 
   private var position: Double {
     if context.phase == .explore { return fields.landing }
@@ -174,7 +168,7 @@ struct NumberLineCanvas: View {
             }
             .position(x: x(position), y: baseline)
 
-          if isChecked {
+          if context.phase.isChecked {
             Circle()
               .stroke(Color.success, lineWidth: 3)
               .frame(width: 28, height: 28)

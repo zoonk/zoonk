@@ -5,7 +5,6 @@ import {
   optionTextSchema,
   promptSchema,
 } from "../../steps/contract/content-schemas";
-import { type ActivityFormulaExample } from "../activity-expected-answer";
 import {
   aimForItems,
   expressionSchema,
@@ -16,6 +15,7 @@ import { defineActivityTemplate } from "../define-activity-template";
 import { type GapStep, fillGap, gapIssues, gapSteps, writtenGapSteps } from "./_utils/gap-steps";
 import {
   MAX_PATTERN_LENGTH,
+  formulaExamples,
   formulaPassesExamples,
   patternAccepts,
   regexPassesExamples,
@@ -116,13 +116,6 @@ const writtenPattern = z.discriminatedUnion("mode", [
 /* oxlint-enable eslint/sort-keys */
 
 type FormulaFields = Extract<z.output<typeof patternTesterFields>, { mode: "formula" }>;
-
-function formulaExamples(fields: FormulaFields): ActivityFormulaExample[] {
-  return fields.examples.map((example) => ({
-    inputs: Object.fromEntries(example.inputs.map((input) => [input.name, input.value])),
-    output: example.output,
-  }));
-}
 
 function inputNamesOf(example: FormulaFields["examples"][number]): string {
   return example.inputs.map((input) => input.name).join(",");

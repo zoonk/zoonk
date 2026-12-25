@@ -8,25 +8,12 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { listeningExamFixture } from "@zoonk/testing/fixtures/listening";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { generateSpeech } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { solveLikeTheKeys } from "../_test-utils/solved-items";
 import { serveListeningAudio } from "./_test-utils/speech";
 import { listeningSetsWorkflow } from "./listening-sets-workflow";
-
-function provenance() {
-  return {
-    generatedAt: new Date().toISOString(),
-    latencyMs: 1,
-    model: "test/model",
-    promptVersion: "test-prompt",
-    provider: "test",
-    requestedModel: "test/model",
-    runId: randomUUID(),
-    usage: {},
-  };
-}
 
 function writtenSet(task: string): ListeningSet {
   return {
@@ -69,13 +56,9 @@ describe(listeningSetsWorkflow, () => {
 
     vi.mocked(writeListeningSet)
       .mockReset()
-      .mockImplementation(async (params) => ({
-        data: { problems: [], set: writtenSet(params.task) },
-        provenance: provenance(),
-        systemPrompt: "",
-        usage: {} as never,
-        userPrompt: "",
-      }));
+      .mockImplementation(async (params) =>
+        taskResult({ problems: [], set: writtenSet(params.task) }),
+      );
   });
 
   it("writes each part on flex, records it without a speech tier and reuses it for the next learner", async () => {
