@@ -1,3 +1,4 @@
+import { isOnlySigned } from "@/lib/record-kind";
 import { type ProofRecord } from "@zoonk/core/teams/proof/inspector";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -43,7 +44,9 @@ export function useRecordShows(): (record: ProofRecord) => string {
   const t = useExtracted();
   const day = useRecordDay();
 
-  return ({ confirmedBy, doneOn, fileName, source, taught }) => {
+  return (record) => {
+    const { confirmedBy, doneOn, fileName, source, taught } = record;
+
     if (source === "inPerson" || (source === "here" && taught?.by)) {
       // Its own column says that day already, unless this part was taught on another.
       if (!taught?.on || taught.on === doneOn) {
@@ -82,6 +85,14 @@ export function useRecordShows(): (record: ProofRecord) => string {
           "What a record of training shows, about a certificate from another school. {name} works at the company and accepted it.",
         message: "Taught elsewhere, checked by {name}",
         values: { name: confirmedBy ?? "" },
+      });
+    }
+
+    if (isOnlySigned(record)) {
+      return t({
+        description:
+          "What a record of training shows, about a document somebody read and signed on a screen, such as a code of conduct.",
+        message: "Read and signed here",
       });
     }
 
