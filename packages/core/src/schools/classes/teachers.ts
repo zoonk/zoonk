@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, matching, sql, tables } from "@zoonk/db";
+import { asc, desc, matching, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -20,6 +20,11 @@ export const teacherSchema = z.object({
 });
 
 const TEACHER = "teacher";
+
+/** Whoever has it for good comes before one with a last day, and the first is the one a class's page changes. */
+export function orderTeachers(row: typeof tables.schoolRoles) {
+  return [desc(row.endsAt), desc(row.startsAt), asc(row.id)];
+}
 const NAMES = { columns: { familyName: true, givenName: true, id: true } } as const;
 
 /** Everyone who works here, to pick a class's teacher from. */
@@ -53,8 +58,9 @@ type Place =
   | { classSubjectId: string; reach: "classSubject" };
 
 /**
- * Hands a class or a subject to someone who already works here. The last teacher's role ends now and its row
- * stays, so what they did there is still theirs in the record. Two people who pick at once wait for each
+ * Hands a class or a subject to someone who already works here, in place of the first teacher its page names: whoever
+ * teaches it with them stays. That one's role ends now and its row stays, so what they did there is still theirs in the
+ * record. Two people who pick at once wait for each
  * other, and the second one's pick replaces the first's.
  */
 async function handOver({
@@ -87,12 +93,12 @@ async function handOver({
 
   const before = await db.query.schoolRoles.findMany({
     columns: { endsAt: true, id: true, personId: true },
-    orderBy: { endsAt: "desc" },
+    orderBy: orderTeachers,
     where: { ...liveRole(now), ...place, role: TEACHER },
     with: { person: NAMES },
   });
 
-  const leaving = before.filter((role) => role.personId !== personId);
+  const leaving = before.slice(0, 1).filter((role) => role.personId !== personId);
 
   await db
     .update(tables.schoolRoles)

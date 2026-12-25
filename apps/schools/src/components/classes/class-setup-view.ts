@@ -7,7 +7,12 @@ type SavedSubject = SavedSetup["subjects"][number];
 export type Named = { key: string; name: string };
 export type Person = { id: string; name: string };
 
-export type SubjectView = Omit<SavedSubject, "teacher"> & { name: string; teacher: Person | null };
+export type SubjectView = Omit<SavedSubject, "others" | "teacher"> & {
+  name: string;
+  /** Everyone who teaches it, the one its sheet changes first. */
+  taughtBy: string;
+  teacher: Person | null;
+};
 
 export type ClassView = Pick<
   SavedSetup,
@@ -20,5 +25,6 @@ export type ClassView = Pick<
   /** Whether this person also gives out the ways to sign in. */
   seesKeys: boolean;
   subjects: SubjectView[];
+  taughtBy: string;
   teacher: Person | null;
 };

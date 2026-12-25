@@ -1,5 +1,5 @@
 import "server-only";
-import { desc, foundRow, type tables } from "@zoonk/db";
+import { foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -16,7 +16,7 @@ import { overlap } from "./class-hours";
 import { roomSchema, shiftSchema, subjectGradesSchema } from "./class-shape";
 import { takesTypedNames } from "./make-class";
 import { listSubjectKeys } from "./subject-keys";
-import { teacherSchema } from "./teachers";
+import { orderTeachers, teacherSchema } from "./teachers";
 
 type Meets = z.output<typeof classMeetsSchema>;
 
@@ -38,8 +38,18 @@ const setupSubjectSchema = z.object({
   id: z.string(),
   key: z.string(),
   meets: classMeetsSchema,
+  /** Whoever teaches it with them. */
+  others: z.array(teacherSchema),
   teacher: teacherSchema.nullable(),
 });
+
+function toTeachers(roles: readonly { person: z.output<typeof teacherSchema> }[]) {
+  const [teacher = null, ...others] = [
+    ...new Map(roles.map(({ person }) => [person.id, person])).values(),
+  ];
+
+  return { others, teacher };
+}
 
 /** Everything one class is set up with, and what it could have. */
 export const seeClassSetup = defineSchoolRead({
@@ -57,6 +67,8 @@ export const seeClassSetup = defineSchoolRead({
     isAlone: z.boolean(),
     languages: z.array(z.string()),
     name: z.string(),
+    /** Whoever has the whole class with its teacher. */
+    others: z.array(teacherSchema),
     /** The school's own curricula. */
     own: z.array(
       z.object({
@@ -87,8 +99,7 @@ export const seeClassSetup = defineSchoolRead({
 
     const teacher = {
       columns: {},
-      // Whoever has it for good comes before a substitute with a last day.
-      orderBy: (row: typeof tables.schoolRoles) => [desc(row.endsAt), desc(row.startsAt)],
+      orderBy: orderTeachers,
       where: { ...liveRole(now), role: "teacher" },
       with: { person: { columns: { familyName: true, givenName: true, id: true } } },
     } as const;
@@ -183,11 +194,11 @@ export const seeClassSetup = defineSchoolRead({
             id,
             key: subjectKey,
             meets: times,
-            teacher: roles[0]?.person ?? null,
+            ...toTeachers(roles),
           };
         }),
       takesNames: takesTypedNames(school),
-      teacher: row.roles[0]?.person ?? null,
+      ...toTeachers(row.roles),
       year: { ...year, subjects: rules.subjects },
     };
   },

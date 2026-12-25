@@ -41,6 +41,7 @@ function TeacherRow({
   none,
   onPick,
   pending,
+  taughtBy,
   teacher,
   teachers,
 }: {
@@ -50,6 +51,7 @@ function TeacherRow({
   none: string;
   onPick: (personId: string | null) => void;
   pending: boolean;
+  taughtBy: string;
   teacher: Person | null;
   teachers: readonly Person[];
 }) {
@@ -59,7 +61,7 @@ function TeacherRow({
       label={label}
       onChange={(value) => onPick(value === NOBODY ? null : value)}
       pending={pending}
-      shown={teacher?.name ?? none}
+      shown={taughtBy || none}
       value={teacher?.id ?? NOBODY}
     >
       <option value={NOBODY}>{none}</option>
@@ -78,7 +80,7 @@ export function useTeacherWhy(): Partial<Record<string, string>> {
 }
 
 function ClassTeacher({
-  schoolClass: { id, teacher },
+  schoolClass: { id, taughtBy, teacher },
   teachers,
 }: {
   schoolClass: ClassView;
@@ -98,6 +100,7 @@ function ClassTeacher({
       none={t({ description: "A class that has no teacher for everything.", message: "Nobody" })}
       onPick={(personId) => change(() => setClassTeacherAction({ classId: id, personId }), { why })}
       pending={pending}
+      taughtBy={taughtBy}
       teacher={teacher}
       teachers={teachers}
     />
