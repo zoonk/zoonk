@@ -16,8 +16,6 @@ public struct SchoolRefusal: Error, Decodable, Hashable, Sendable {
     self.name = name
   }
 
-  /// The person proves it's them first, and the same request goes again.
-  public var needsSecondStep: Bool { code == "SECOND_STEP_NEEDED" }
   /// Too many wrong tries for one day.
   public var isTooManyTries: Bool { code == "TOO_MANY_TRIES" }
   /// The school's plan is over, so nothing changes there.

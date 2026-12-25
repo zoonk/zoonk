@@ -16,8 +16,6 @@ const OWNERS: Record<string, string> = {
     "An animation cue the character plays, not a request.",
   "Enter/EnterScreen.swift: flow":
     "The way in, a stack of its own with no split: whoever closes it is signed in to nothing.",
-  "Enter/SecondStepSheet.swift: checking, sending":
-    "The second step's sheet: closing it answers whoever asked, and only a new code goes on.",
   "Features/Account/ProfileEditorView.swift: saving":
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":

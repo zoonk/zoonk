@@ -13,9 +13,8 @@ import ZoonkSchoolsAPI
 struct SchoolsClient: Sendable {
   let baseURL: URL
   let transport: any ClientTransport
-  let secondStep: SecondStep
 
-  static func live(baseURL: URL, secondStep: SecondStep) -> SchoolsClient {
+  static func live(baseURL: URL) -> SchoolsClient {
     let configuration = URLSessionConfiguration.ephemeral
     configuration.httpCookieAcceptPolicy = .never
     configuration.httpShouldSetCookies = false
@@ -24,17 +23,7 @@ struct SchoolsClient: Sendable {
     return SchoolsClient(
       baseURL: baseURL,
       transport: URLSessionTransport(
-        configuration: .init(session: URLSession(configuration: configuration))),
-      secondStep: secondStep)
-  }
-
-  /// One that needs its person to prove it's them asks for that by itself, then goes again.
-  @MainActor
-  func ask<Value: Sendable>(
-    _ session: AuthenticatedSession?,
-    _ operation: (ZoonkSchoolsAPI.Client) async throws -> Value
-  ) async throws -> Value {
-    try await secondStep.around { try await send(as: session, operation) }
+        configuration: .init(session: URLSession(configuration: configuration))))
   }
 
   /// A change carries `key` in its `Idempotency-Key`, so however often it's sent it's saved once. One
@@ -48,8 +37,8 @@ struct SchoolsClient: Sendable {
   }
 
   @MainActor
-  private func send<Value: Sendable>(
-    as session: AuthenticatedSession?,
+  func ask<Value: Sendable>(
+    _ session: AuthenticatedSession?,
     _ operation: (ZoonkSchoolsAPI.Client) async throws -> Value
   ) async throws -> Value {
     let client = ZoonkSchoolsAPI.Client(

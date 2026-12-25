@@ -71,8 +71,7 @@
     @MainActor
     func dependencies() -> SchoolDependencies {
       let client = SchoolsClient(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: StoredTransport(stored: self),
-        secondStep: SecondStep())
+        baseURL: URL(string: "https://api.zoonk.test")!, transport: StoredTransport(stored: self))
       let keeps = debugLaunchValue("ZOONK_KEEPS_PEOPLE") != nil
       let people: any PeopleHereStoring = keeps ? KeychainPeople() : PeopleHereInMemory()
 

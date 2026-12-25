@@ -97,33 +97,6 @@ struct ZoonkSchoolUITests {
     #expect(!app.tabBars.firstMatch.exists)
   }
 
-  @Test func theSecondStepAsksOverWhateverIsOpen() throws {
-    try start(
-      as: "teacher",
-      with: [
-        ["operation": "whoAmI", "status": 428, "body": refusal("SECOND_STEP_NEEDED")],
-        [
-          "operation": "sendSecondStepCode",
-          "body": ["data": ["email": "g…@riverbend.example"]],
-        ],
-        [
-          "operation": "proveSecondStep", "sent": ["code": "111111"], "status": 409,
-          "body": refusal("REFUSED", reason: "wrong"),
-        ],
-        ["operation": "proveSecondStep", "body": ["data": [String: Any]()]],
-      ])
-    defer { app.terminate() }
-
-    let field = app.textFields["Code from the email"]
-    try #require(field.waitForExistence(timeout: 30))
-    field.typeText("111111")
-    try verdict("That code isn’t right. Try again.")
-    look("second-step")
-    field.typeText("123456")
-    #expect(field.waitForNonExistence(timeout: 10))
-    #expect(app.staticTexts["Today"].isHittable)
-  }
-
   @Test func theAppOpensAgainAsWhoeverWasHereUntilTheSchoolEndsIt() throws {
     app.launchEnvironment["ZOONK_KEEPS_PEOPLE"] = "1"
     try start(as: "teacher")

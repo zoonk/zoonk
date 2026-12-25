@@ -10,7 +10,6 @@ final class SchoolDependencies {
   let sessions: SchoolSessions
   let cache: SchoolCache
   let client: SchoolsClient
-  let secondStep: SecondStep
   let waysIn: LiveWaysIn
   let images: ImageLoader
   let clock: SchoolClock
@@ -23,20 +22,15 @@ final class SchoolDependencies {
     let sessions = SchoolSessions(api: LiveSchoolSessionAPI(client: client), store: people)
     self.client = client
     self.sessions = sessions
-    secondStep = client.secondStep
     cache = SchoolCache(session: sessions)
     waysIn = LiveWaysIn(client: client)
     images = ImageLoader(apiBaseURL: client.baseURL, fetch: fetch)
     self.clock = clock
     today = TodayStore(client: client, cache: cache)
-    // Whoever left can't prove anything anymore, and what waited for it is theirs.
-    sessions.whenLeft { [secondStep] _ in secondStep.settle(passed: false) }
   }
 
   static func live() -> SchoolDependencies {
-    let secondStep = SecondStep()
-    return SchoolDependencies(
-      client: .live(baseURL: apiBaseURL, secondStep: secondStep), people: KeychainPeople())
+    SchoolDependencies(client: .live(baseURL: apiBaseURL), people: KeychainPeople())
   }
 
   private static var apiBaseURL: URL {
