@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { type BrandRefusal } from "../_utils/brand-actor";
@@ -42,15 +42,16 @@ export async function getBrandPage({
 
   cacheTag(siteTag(reader.organizationId));
 
-  const { brandPages, brandSite, logo, name } = await prisma.organization.findUniqueOrThrow({
-    select: {
-      brandPages: { select: { example: true, language: true, line: true } },
-      brandSite: { select: { color: true, languages: true } },
-      logo: true,
-      name: true,
-    },
-    where: { id: reader.organizationId },
-  });
+  const { brandPages, brandSite, logo, name } = foundRow(
+    await db.query.organizations.findFirst({
+      columns: { logo: true, name: true },
+      where: { id: reader.organizationId },
+      with: {
+        brandPages: { columns: { example: true, language: true, line: true } },
+        brandSite: { columns: { color: true, languages: true } },
+      },
+    }),
+  );
 
   const pages = (brandSite?.languages ?? []).flatMap(
     (offered) => brandPages.find((page) => page.language === offered) ?? [],

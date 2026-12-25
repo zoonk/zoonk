@@ -1,11 +1,12 @@
 import "server-only";
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
-import { type PlanItem, prisma } from "@zoonk/db";
+import { type PlanItem, db } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { loadLastAnswers, loadRightAnswers } from "../../learner/_utils/answer-per-item";
 import { getSkillRetrievability } from "../../learner/fsrs-scheduler";
 import { selectDueReviews } from "../../learner/review-load";
+import { EXAM_LANGUAGE_LESSON_WHERE } from "../../library/_utils/exam-language-lesson";
 import { getItemAudienceFilter } from "../../library/items/item-field";
 import { type ItemSetPick, listItemSetsForSkills } from "../../library/items/item-sets";
 import { type QuestionBank, getBankLessonFilter } from "../../library/items/question-bank";
@@ -57,8 +58,8 @@ async function loadDueSkills({
 }) {
   const { todayStart, until } = horizon;
 
-  const rows = await prisma.learnerSkill.findMany({
-    where: { due: { not: null }, reps: { gt: 0 }, skillId: { in: [...skillIds] }, userId },
+  const rows = await db.query.learnerSkills.findMany({
+    where: { due: { isNotNull: true }, reps: { gt: 0 }, skillId: { in: [...skillIds] }, userId },
   });
 
   const candidates = rows.filter((row) => !isReviewedSince(row, todayStart));
@@ -91,7 +92,7 @@ async function loadWeakestSkills({
   skillIds: readonly string[];
   userId: string;
 }): Promise<string[]> {
-  const rows = await prisma.learnerSkill.findMany({
+  const rows = await db.query.learnerSkills.findMany({
     where: { reps: { gt: 0 }, skillId: { in: [...skillIds] }, userId },
   });
 
@@ -121,18 +122,18 @@ export async function loadCapsuleSources({
   skillIds: readonly string[];
 }): Promise<DueSkill[]> {
   const [skills, lessonSkills] = await Promise.all([
-    prisma.skill.findMany({
-      select: { id: true, name: true },
+    db.query.skills.findMany({
+      columns: { id: true, name: true },
       where: { id: { in: [...skillIds] } },
     }),
-    prisma.lessonSkill.findMany({
-      include: { lesson: { select: { id: true, title: true } } },
+    db.query.lessonSkills.findMany({
       orderBy: { createdAt: "asc" },
       where: {
-        AND: getBankLessonFilter(bank),
-        lesson: { NOT: SECOND_TAKE_KEY_WHERE },
+        AND: [getBankLessonFilter(bank)],
+        lesson: { NOT: { OR: [SECOND_TAKE_KEY_WHERE, EXAM_LANGUAGE_LESSON_WHERE] } },
         skillId: { in: [...skillIds] },
       },
+      with: { lesson: { columns: { id: true, title: true } } },
     }),
   ]);
 
@@ -240,9 +241,9 @@ export async function loadReviewCapsules({
 
   const [sources, items, sets] = await Promise.all([
     loadCapsuleSources({ bank, planLessons, skillIds: dueSkillIds }),
-    prisma.item.findMany({
+    db.query.items.findMany({
+      columns: { content: true, field: true, format: true, id: true, skillId: true },
       orderBy: { id: "asc" },
-      select: { content: true, field: true, format: true, id: true, skillId: true },
       where: {
         format: { in: [...SESSION_ITEM_FORMATS] },
         skillId: { in: dueSkillIds.filter((skillId) => !listeningSkillIds.has(skillId)) },

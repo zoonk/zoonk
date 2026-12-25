@@ -69,9 +69,7 @@ export function toCatalogCourse(course: CourseSummary) {
 export function toCourseResource(course: CourseResource) {
   return {
     audience: course.audience,
-    categories: course.categories
-      .toSorted((one, other) => one.createdAt.getTime() - other.createdAt.getTime())
-      .map((category) => category.category),
+    categories: course.categories.map(({ category }) => category),
     contentCountry: course.contentCountry,
     description: course.description,
     editions: course.editions.map(({ id, language, title }) => ({ id, language, title })),
@@ -90,6 +88,7 @@ export function toCourseResource(course: CourseResource) {
     language: course.language,
     languageFlag: toLanguageFlag(course.targetLanguage),
     levels: course.levels,
+    listedAsId: course.listedAsId,
     organization: toCourseOrganization(course.organization),
     quickTestMinutes: course.quickTestMinutes,
     release: course.release,

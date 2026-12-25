@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import * as decisionTask from "@zoonk/ai/tasks/identity/library-identity-decision";
 import * as searchTermsTask from "@zoonk/ai/tasks/identity/library-search-terms";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -78,9 +78,9 @@ describe(createLibraryLesson, () => {
       ),
     ).rejects.toThrow("same visibility");
 
-    await expect(prisma.lesson.count({ where: { homeChapterId: publicChapter.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      db.$count(tables.lessons, eq(tables.lessons.homeChapterId, publicChapter.id)),
+    ).resolves.toBe(0);
 
     const { lesson } = await createLibraryLesson(
       await lessonInput({
@@ -106,7 +106,9 @@ describe(createHomeChapterLessons, () => {
       createHomeChapterLessons({ homeChapterId: chapter.id, lessons: [input], ownerId: owner.id }),
     ).rejects.toThrow("same visibility");
 
-    await expect(prisma.lesson.count({ where: { homeChapterId: chapter.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.lessons, eq(tables.lessons.homeChapterId, chapter.id)),
+    ).resolves.toBe(0);
   });
 
   it("creates each lesson with its details and a slug free in the chapter and the batch", async () => {
@@ -134,7 +136,7 @@ describe(createHomeChapterLessons, () => {
     ]);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: created[1]?.lesson.id ?? "" } }),
+      db.query.lessons.findFirst({ where: { id: created[1]?.lesson.id ?? "" } }).then(foundRow),
     ).resolves.toMatchObject({ spec });
   });
 });
@@ -210,6 +212,9 @@ describe("one row per lesson identity", () => {
 
     expect(results[0]?.id).toBe(results[1]?.id);
     expect(results.filter((result) => result.created)).toHaveLength(1);
-    await expect(prisma.lesson.count({ where: { identityKey } })).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.lessons, eq(tables.lessons.identityKey, identityKey)),
+    ).resolves.toBe(1);
   });
 });

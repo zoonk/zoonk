@@ -1,5 +1,12 @@
 import "server-only";
-import { type Goal, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import {
+  type Goal,
+  type StudySessionBlock,
+  type TransactionClient,
+  eq,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findActiveSubscriptionForUser } from "../../../auth/subscription";
 import { lockUsageForViewer } from "../../../entitlements/_utils/usage-lock";
@@ -35,9 +42,9 @@ export async function startStopSitting({
     return null;
   }
 
-  const existing = await tx.mockExam.findUnique({
-    include: { answers: { select: { answer: true } } },
+  const existing = await tx.query.mockExams.findFirst({
     where: { blockId: block.id },
+    with: { answers: { columns: { answer: true } } },
   });
 
   if (existing && !hasStoredTimeRunOutAway({ mock: existing, now: now.getTime() })) {
@@ -66,19 +73,28 @@ export async function startStopSitting({
   }
 
   if (existing) {
-    await tx.mockExam.update({ data: { blockId: null }, where: { id: existing.id } });
+    foundRow(
+      await tx
+        .update(tables.mockExams)
+        .set({ blockId: null })
+        .where(eq(tables.mockExams.id, existing.id))
+        .returning({ id: tables.mockExams.id }),
+    );
 
-    await tx.studySessionBlock.update({
-      data: {
-        payload: {
-          ...readBlockPayload(block),
-          itemIds: [],
-          timing: { activeAt: null, clock: null, elapsedMs: 0 },
-        },
-        startedAt: null,
-      },
-      where: { id: block.id },
-    });
+    foundRow(
+      await tx
+        .update(tables.studySessionBlocks)
+        .set({
+          payload: {
+            ...readBlockPayload(block),
+            itemIds: [],
+            timing: { activeAt: null, clock: null, elapsedMs: 0 },
+          },
+          startedAt: null,
+        })
+        .where(eq(tables.studySessionBlocks.id, block.id))
+        .returning({ id: tables.studySessionBlocks.id }),
+    );
   }
 
   const result = await writeMockSitting({

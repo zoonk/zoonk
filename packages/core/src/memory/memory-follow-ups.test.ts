@@ -3,7 +3,7 @@ import {
   extractMemoryFacts,
 } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
-import { type LanguageConversationKind, prisma } from "@zoonk/db";
+import { type LanguageConversationKind, db, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -43,19 +43,22 @@ async function practiceCall({
         userId: user.id,
       });
 
-  const conversation = await prisma.languageConversation.create({
-    data: {
-      goalId: goal?.id,
-      kind,
-      language: "pt",
-      level: "A2",
-      minutes: 2,
-      scenario: RENTING_SCENARIO,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId: user.id,
-    },
-  });
+  const conversation = foundRow(
+    await db
+      .insert(tables.languageConversations)
+      .values({
+        goalId: goal?.id,
+        kind,
+        language: "pt",
+        level: "A2",
+        minutes: 2,
+        scenario: RENTING_SCENARIO,
+        targetLanguage: "en",
+        titleSnapshot: RENTING_SCENARIO.title,
+        userId: user.id,
+      })
+      .returning(),
+  );
 
   return { conversationId: conversation.id, timeZone: "America/Sao_Paulo", userId: user.id };
 }
@@ -108,7 +111,9 @@ describe(proposeCallMemory, () => {
       gate: { sensitive: false },
     });
 
-    await expect(prisma.memoryFact.findFirstOrThrow({ where: { userId } })).resolves.toMatchObject({
+    await expect(
+      db.query.memoryFacts.findFirst({ where: { userId } }).then(foundRow),
+    ).resolves.toMatchObject({
       origin: "said",
       sourceRef: { id: conversationId, kind: "call" },
       statement: "Está se mudando para Toronto",
@@ -224,7 +229,7 @@ describe("what a call may change", () => {
       rememberFromCall({ call, statement: "É médico num hospital em Londres" }),
     ).resolves.toBeNull();
 
-    const facts = await prisma.memoryFact.findMany({ where: { userId: call.userId } });
+    const facts = await db.query.memoryFacts.findMany({ where: { userId: call.userId } });
 
     expect(facts).toMatchObject([{ id: job.id, statement: "Trabalha com TI", status: "active" }]);
   });
@@ -244,7 +249,7 @@ describe("what a call may change", () => {
       rememberFromCall({ call, intent: "forget", statement: "Fala espanhol" }),
     ).resolves.toBeNull();
 
-    const kept = await prisma.memoryFact.findUniqueOrThrow({ where: { id: corrected.id } });
+    const kept = foundRow(await db.query.memoryFacts.findFirst({ where: { id: corrected.id } }));
 
     expect(kept.status).toBe("active");
   });
@@ -286,7 +291,7 @@ describe("what a call may change", () => {
       await expect(remembering).resolves.toBeNull();
 
       await expect(
-        prisma.memoryFact.findMany({ where: { userId: call.userId } }),
+        db.query.memoryFacts.findMany({ where: { userId: call.userId } }),
       ).resolves.toMatchObject([
         { confidence: 1, id: earlier.id, statement: "Estuda medicina", status: "active" },
       ]);

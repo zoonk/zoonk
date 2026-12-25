@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page, expect } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -111,9 +111,11 @@ export async function createAnytimeMockLearner({
         })
       : null,
     plus
-      ? prisma.subscription.create({
-          data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-        })
+      ? db
+          .insert(tables.subscriptions)
+          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
+          .returning()
+          .then(foundRow)
       : null,
   ]);
 

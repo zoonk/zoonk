@@ -4,7 +4,7 @@ import { z } from "zod";
 type ItemImageAsset = Pick<MediaAsset, "height" | "url" | "width">;
 
 export const ITEM_IMAGE_INCLUDE = {
-  mediaAsset: { select: { height: true, url: true, width: true } },
+  with: { mediaAsset: { columns: { height: true, url: true, width: true } } },
 } as const;
 
 export const itemImageSchema = z

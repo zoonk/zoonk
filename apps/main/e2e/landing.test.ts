@@ -1,5 +1,5 @@
 import { instant } from "@next/playwright";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { waitForStaticPagePrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -28,7 +28,9 @@ test.describe("Home page", () => {
     const id = DRAFT_URL.exec(page.url())?.groups?.id ?? "";
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ select: { prompt: true }, where: { id } }),
+      db.query.onboardingDrafts
+        .findFirst({ columns: { prompt: true }, where: { id } })
+        .then(foundRow),
     ).resolves.toStrictEqual({ prompt: goal });
   });
 

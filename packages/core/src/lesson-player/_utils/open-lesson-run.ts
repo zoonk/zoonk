@@ -1,5 +1,12 @@
 import "server-only";
-import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type LearningEvent,
+  type TransactionClient,
+  db,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import {
   lockLearner,
   lockLearnerPlans,
@@ -65,12 +72,14 @@ async function findRunGoal({
 }): Promise<{ chosen: boolean; goalId: string | null }> {
   const [session, opened] = await Promise.all([
     studySessionId
-      ? prisma.studySession.findFirst({
-          select: { goalId: true },
+      ? db.query.studySessions.findFirst({
+          columns: { goalId: true },
           where: { id: studySessionId, userId },
         })
       : null,
-    goalId ? prisma.goal.findFirst({ select: { id: true }, where: { id: goalId, userId } }) : null,
+    goalId
+      ? db.query.goals.findFirst({ columns: { id: true }, where: { id: goalId, userId } })
+      : null,
   ]);
 
   const chosen = session?.goalId ?? opened?.id;
@@ -83,9 +92,10 @@ async function findRunGoal({
 
   const opens =
     active !== null &&
-    (await prisma.goal.count({
-      where: { id: active, openingLessonId: lessonId, planRevealedAt: null },
-    })) > 0;
+    (await db.$count(
+      tables.goals,
+      matching.goals({ id: active, openingLessonId: lessonId, planRevealedAt: { isNull: true } }),
+    )) > 0;
 
   return { chosen: opens, goalId: active };
 }
@@ -100,8 +110,8 @@ async function waitsForRequiredSetup({
   lessonId: string;
   userId: string;
 }): Promise<boolean> {
-  const goal = await prisma.goal.findFirst({
-    where: { id: goalId, openingLessonId: lessonId, openingStartedAt: null, userId },
+  const goal = await db.query.goals.findFirst({
+    where: { id: goalId, openingLessonId: lessonId, openingStartedAt: { isNull: true }, userId },
   });
 
   if (!goal) {
@@ -181,7 +191,7 @@ export async function reopenRunClock({
   userId: string;
 }): Promise<ReopenedRun | RefusedStart> {
   return writeLearnerChange<ReopenedRun | RefusedStart>({ userId }, async (tx) => {
-    const current = await tx.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
+    const current = foundRow(await tx.query.learningEvents.findFirst({ where: { id: run.id } }));
 
     if (current.endedAt || !isPlaced(current)) {
       return unchanged({ stale: true });
@@ -217,7 +227,7 @@ async function openRun({
     userId,
   });
 
-  const existing = await findResumableRun(prisma, {
+  const existing = await findResumableRun(db, {
     askedRedoBlockId,
     goalId,
     lessonId: lesson.id,
@@ -253,7 +263,7 @@ async function openRun({
     }
   }
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const planIds = await lockLearnerPlans(tx, { userIds: [userId] });
     await lockLearner(tx, { userId });
     const usage = await claimStart({ claim, goalId, tx });

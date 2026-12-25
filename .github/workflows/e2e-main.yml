@@ -64,11 +64,8 @@ jobs:
       - name: Wait for Postgres
         uses: ./.github/actions/wait-for-postgres
 
-      - parallel:
-          - name: Migrate the database
-            run: pnpm --filter @zoonk/db db:setup:e2e
-          - name: Generate the Prisma client
-            run: pnpm --filter @zoonk/db db:generate
+      - name: Migrate the database
+        run: pnpm --filter @zoonk/db db:setup:e2e
 
       # Main's build prerenders the catalog from the database. Through turbo's cache, so unchanged
       # inputs restore the last build. Main's Turbopack cache isn't restored: it saves less than its

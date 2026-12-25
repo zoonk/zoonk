@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Organization, prisma } from "@zoonk/db";
+import { type Organization, db, foundRow, tables } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 
 function organizationAttrs(
@@ -23,19 +23,22 @@ function organizationAttrs(
 export async function organizationFixture(attrs?: Partial<Organization>) {
   const params = organizationAttrs(attrs);
 
-  const org = await prisma.organization.create({
-    data: { ...params, createdAt: new Date(), id: randomUUID() },
-  });
+  const org = foundRow(
+    await db
+      .insert(tables.organizations)
+      .values({ ...params, createdAt: new Date(), id: randomUUID() })
+      .returning(),
+  );
 
   return org;
 }
 
 export async function aiOrganizationFixture() {
   // One statement that waits for another writer of the organization instead of failing on it.
-  await prisma.organization.createMany({
-    data: [{ id: randomUUID(), kind: "brand", name: "Zoonk AI", slug: AI_ORG_SLUG }],
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.organizations)
+    .values([{ id: randomUUID(), kind: "brand", name: "Zoonk AI", slug: AI_ORG_SLUG }])
+    .onConflictDoNothing();
 
-  return prisma.organization.findUniqueOrThrow({ where: { slug: AI_ORG_SLUG } });
+  return db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }).then(foundRow);
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, sql } from "@zoonk/db";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { normalizeString } from "@zoonk/utils/string";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
@@ -101,22 +101,24 @@ export async function loadTaughtWordBoard({
     return null;
   }
 
-  const reviews = await prisma.$queryRaw<
-    { meaning: string; reviewedAt: Date | null; stage: number }[]
-  >`
+  const { rows: reviews } = await db.execute<{
+    meaning: string;
+    reviewedAt: Date | null;
+    stage: number;
+  }>(sql`
     SELECT taught.meaning, coalesce(r.stage, 0) AS stage, r.last_reviewed_at AS "reviewedAt"
     FROM (
       SELECT word_id, lower(normalize(btrim(translation))) AS meaning, place
       FROM unnest(
-        ${chosen.map((word) => word.wordId)}::uuid[],
-        ${chosen.map((word) => word.storedMeaning)}::text[]
+        ${sql.param(chosen.map((word) => word.wordId))}::uuid[],
+        ${sql.param(chosen.map((word) => word.storedMeaning))}::text[]
       ) WITH ORDINALITY AS pair(word_id, translation, place)
     ) taught
     LEFT JOIN word_meaning_reviews r
       ON r.user_id = ${userId}::uuid AND r.word_id = taught.word_id
       AND r.user_language = ${language} AND r.meaning = taught.meaning
     ORDER BY taught.place
-  `;
+  `);
 
   return {
     id: randomUUID(),
@@ -170,7 +172,7 @@ export async function loadWordBoard({
 
   const start = getStartOfLocalDay({ localDate: today, timeZone });
 
-  const rows = await prisma.$queryRaw<Candidate[]>`
+  const { rows } = await db.execute<Candidate>(sql`
     WITH taught AS (
       SELECT DISTINCT ON (w.id, lower(normalize(btrim(lw.translation))))
         w.id AS "wordId", btrim(w.word) AS "left", btrim(lw.translation) AS "right",
@@ -183,7 +185,7 @@ export async function loadWordBoard({
       JOIN lesson_skills ls ON ls.lesson_id = l.id
       WHERE learned.user_id = ${userId}::uuid AND learned.language = ${targetLanguage}
         AND learned.learned_at < ${start} AND w.target_language = ${targetLanguage}
-        AND l.id = ANY(${lessonIds}::uuid[]) AND l.language = ${language}
+        AND l.id = ANY(${sql.param(lessonIds)}::uuid[]) AND l.language = ${language}
         AND l.target_language = ${targetLanguage} AND l.set_aside_at IS NULL
         AND (l.visibility = 'public' OR l.owner_id = ${userId}::uuid)
         AND EXISTS (
@@ -204,7 +206,7 @@ export async function loadWordBoard({
     ORDER BY due DESC, coalesce(r.stage = 0, false) DESC, coalesce(r.due_on, taught.learned_at),
       taught."wordId", taught.meaning
     LIMIT ${CANDIDATES}
-  `;
+  `);
 
   const chosen = choosePairs(rows);
   const first = chosen[0];

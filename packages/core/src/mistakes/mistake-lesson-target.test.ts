@@ -1,6 +1,9 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -21,18 +24,21 @@ async function targets({ written }: { written: boolean }) {
     libraryLessonFixture({ contentStatus: written ? "completed" : "pending" }),
   ]);
 
-  await prisma.lessonSkill.createMany({
-    data: [outline, generating, ready, familiar].map((lesson, index) => ({
-      createdAt: new Date(Date.UTC(2026, 8, index + 1)),
-      lessonId: lesson.id,
-      skillId: skill.id,
-    })),
-  });
+  await db
+    .insert(tables.lessonSkills)
+    .values(
+      [outline, generating, ready, familiar].map((lesson, index) => ({
+        createdAt: new Date(Date.UTC(2026, 8, index + 1)),
+        lessonId: lesson.id,
+        skillId: skill.id,
+      })),
+    );
 
   await Promise.all([
     learningEventFixture({ contentIds: { lessonId: outline.id }, userId: other.id }),
-    prisma.learningEvent.create({
-      data: {
+    db
+      .insert(tables.learningEvents)
+      .values({
         contentIds: { lessonId: outline.id },
         hour: 12,
         kind: "lesson",
@@ -40,8 +46,7 @@ async function targets({ written }: { written: boolean }) {
         startedAt: new Date("2026-09-01T12:00:00Z"),
         userId: user.id,
         weekday: 2,
-      },
-    }),
+      }),
   ]);
 
   mockSession(user.id);
@@ -114,10 +119,10 @@ describe("The mistakes notebook's lesson target", () => {
     const { familiar, outline, ready, skill, user } = await targets({ written: true });
     const owner = await userFixture();
 
-    await prisma.lesson.updateMany({
-      data: { ownerId: owner.id, visibility: "private" },
-      where: { id: { in: [ready.id, familiar.id] } },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ ownerId: owner.id, visibility: "private" })
+      .where(matching.lessons({ id: { in: [ready.id, familiar.id] } }));
 
     await learningEventFixture({ contentIds: { lessonId: familiar.id }, userId: user.id });
     const mistake = await mistakeFixture({ skillId: skill.id, userId: user.id });
@@ -126,5 +131,68 @@ describe("The mistakes notebook's lesson target", () => {
       id: outline.id,
       title: outline.title,
     });
+  });
+
+  it("keeps an exam's lesson on a language for people whose plan has it", async () => {
+    const [user, skill, course] = await Promise.all([
+      userFixture(),
+      skillFixture(),
+      courseFixture({ format: "core", targetLanguage: "es" }),
+    ]);
+
+    const chapter = await libraryChapterFixture({ homeCourseId: course.id, targetLanguage: "es" });
+
+    const [exam, own] = await Promise.all([
+      libraryLessonFixture({ homeChapterId: chapter.id, targetLanguage: "es" }),
+      libraryLessonFixture({ targetLanguage: "es" }),
+    ]);
+
+    await db
+      .insert(tables.lessonSkills)
+      .values(
+        [exam, own].map((lesson, index) => ({
+          createdAt: new Date(Date.UTC(2026, 8, index + 1)),
+          lessonId: lesson.id,
+          skillId: skill.id,
+        })),
+      );
+
+    const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
+
+    const mistake = await mistakeFixture({
+      cause: "gap",
+      createdAt: new Date("2026-09-01"),
+      itemId: item.id,
+      skillId: skill.id,
+      userId: user.id,
+    });
+
+    mockSession(user.id);
+
+    const read = async () => {
+      const practice = await getMistakePractice({ timeZone: "UTC" });
+      const drill = practice.status === "ready" ? practice.practice[0]?.drill.lesson?.id : null;
+      const notebook = await notebookLesson(mistake.id);
+      return { drill, notebook: notebook?.id };
+    };
+
+    await expect(read()).resolves.toStrictEqual({ drill: own.id, notebook: own.id });
+
+    const goal = await goalFixture({ kind: "exam", userId: user.id });
+
+    await db.insert(tables.plans).values({ goalId: goal.id }).onConflictDoNothing();
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
+
+    await db
+      .insert(tables.planItems)
+      .values({
+        kind: "lesson",
+        lessonId: exam.id,
+        planId: plan.id,
+        position: 0,
+        titleSnapshot: exam.title,
+      });
+
+    await expect(read()).resolves.toMatchObject({ drill: exam.id });
   });
 });

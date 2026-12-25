@@ -1,6 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 
 export const MAX_SOURCE_CITATION_ROWS = 50;
 
@@ -9,22 +9,17 @@ export async function listSourceCitations(sourceId: string) {
   await requireAdminRouteAccess();
 
   const [examBlueprints, items] = await Promise.all([
-    prisma.examBlueprint.findMany({
+    db.query.examBlueprints.findMany({
+      columns: { country: true, id: true, language: true, name: true },
       orderBy: { name: "asc" },
-      select: { country: true, id: true, language: true, name: true },
       where: { sourceId },
     }),
-    prisma.item.findMany({
+    db.query.items.findMany({
+      columns: { format: true, id: true, language: true, sourceCitation: true },
+      limit: MAX_SOURCE_CITATION_ROWS,
       orderBy: { createdAt: "desc" },
-      select: {
-        format: true,
-        id: true,
-        language: true,
-        skill: { select: { id: true, name: true } },
-        sourceCitation: true,
-      },
-      take: MAX_SOURCE_CITATION_ROWS,
       where: { sourceId },
+      with: { skill: { columns: { id: true, name: true } } },
     }),
   ]);
 

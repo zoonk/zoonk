@@ -3,7 +3,7 @@ import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { interpretPlanEdit } from "@zoonk/ai/tasks/plans/plan-edit-intent";
 import { type TopicSkillName, nameTopicSkills } from "@zoonk/ai/tasks/plans/topic-skill-names";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import {
   chapterLessonFixture,
   lessonSkillFixture,
@@ -162,9 +162,9 @@ async function proposalQuote(changeId: string) {
 }
 
 async function readStatuses(ids: string[]) {
-  const changes = await prisma.planChange.findMany({
-    select: { id: true, status: true },
-    where: { id: { in: ids } },
+  const changes = await db.query.planChanges.findMany({
+    columns: { id: true, status: true },
+    where: { id: { in: [...ids] } },
   });
 
   return ids.map((id) => changes.find((change) => change.id === id));
@@ -233,8 +233,8 @@ describe("plan changes the buddy proposes", () => {
       }),
     ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
-    const skill = await prisma.skill.findFirstOrThrow({ where: { name: canonical } });
-    const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const skill = foundRow(await db.query.skills.findFirst({ where: { name: canonical } }));
+    const stored = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
     const graph = stored.graph as { skills: { name: string; skillId: string }[] };
 
     expect(skill).toMatchObject({ ownerId: null, visibility: "public" });
@@ -305,11 +305,14 @@ describe("plan changes the buddy proposes", () => {
       }),
     ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
-    const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const stored = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
     const graph = stored.graph as { skills: { skillId: string }[] };
 
     expect(graph.skills.map((entry) => entry.skillId)).toContain(existing.id);
-    await expect(prisma.skill.count({ where: { name: { contains: word } } })).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.skills, matching.skills({ name: { like: `%${word}%` } })),
+    ).resolves.toBe(1);
   });
 
   it("spreads several added topics through what the learner hasn't started", async () => {
@@ -367,7 +370,7 @@ describe("plan changes the buddy proposes", () => {
       }),
     ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
-    const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const stored = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
     const graph = stored.graph as { skills: { name: string }[] };
     const order = graph.skills.map((entry) => entry.name);
     const positions = names.map((name) => order.indexOf(name));
@@ -382,7 +385,7 @@ describe("plan changes the buddy proposes", () => {
 
   it("waits for the learner's tap even for a small change, then applies it", async () => {
     const { goal, plan } = await setup();
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const before = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     const asked = await askBuddy({
       goalId: goal.id,
@@ -407,7 +410,7 @@ describe("plan changes the buddy proposes", () => {
     expect(result).toMatchObject({ entries: [{ kind: "setDifficultyBias", result: "included" }] });
     expect(interpretPlanEdit).not.toHaveBeenCalled();
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
       settings: { difficultyBias: "standard" },
       version: before.version,
     });
@@ -432,7 +435,7 @@ describe("plan changes the buddy proposes", () => {
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
       settings: { difficultyBias: "harder" },
     });
 
@@ -590,7 +593,9 @@ describe("plan changes the buddy proposes", () => {
       status: "unchanged",
     });
 
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.planChanges, eq(tables.planChanges.planId, plan.id)),
+    ).resolves.toBe(0);
   });
 
   it("keeps unrelated Library additions out of a focus proposal’s lesson counts", async () => {
@@ -702,9 +707,9 @@ describe("plan changes the buddy proposes", () => {
 
     const asked = await askBuddy({ goalId: goal.id, question: "I'll take the March exam instead" });
 
-    const stored = await prisma.lessonQuestion.findUniqueOrThrow({
-      where: { id: asked.questionId },
-    });
+    const stored = foundRow(
+      await db.query.lessonQuestions.findFirst({ where: { id: asked.questionId } }),
+    );
 
     expect(parseLessonQuestionContextSnapshot(stored.contextSnapshot)).toMatchObject({
       exam: {
@@ -753,7 +758,9 @@ describe("plan changes the buddy proposes", () => {
       status: "proposed",
     });
 
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(2);
+    await expect(
+      db.$count(tables.planChanges, eq(tables.planChanges.planId, plan.id)),
+    ).resolves.toBe(2);
   });
 
   it("knows a class test's facts come from the learner's material, whose day is never a notice's", async () => {
@@ -800,9 +807,9 @@ describe("plan changes the buddy proposes", () => {
 
     const asked = await askBuddy({ goalId: goal.id, question: "The test moved to Monday" });
 
-    const stored = await prisma.lessonQuestion.findUniqueOrThrow({
-      where: { id: asked.questionId },
-    });
+    const stored = foundRow(
+      await db.query.lessonQuestions.findFirst({ where: { id: asked.questionId } }),
+    );
 
     expect(parseLessonQuestionContextSnapshot(stored.contextSnapshot)).toMatchObject({
       exam: { days: [{ date: "2020-10-02" }], fromMaterial: true, official: false },
@@ -974,7 +981,7 @@ describe("plan changes the buddy proposes", () => {
     });
 
     await expect(
-      prisma.planChange.findUniqueOrThrow({ where: { id: changeId } }),
+      db.query.planChanges.findFirst({ where: { id: changeId } }).then(foundRow),
     ).resolves.toMatchObject({
       payload: { operations: [{ areas: ["Math"], kind: "reduceAreas" }] },
       status: "proposed",
@@ -990,15 +997,15 @@ describe("plan changes the buddy proposes", () => {
       }),
     ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     expect(saved.settings).toMatchObject({ focusAreas: [], reducedAreas: ["Math"] });
 
     const asked = await askBuddy({ goalId: goal.id, question: "How is my plan now?" });
 
-    const stored = await prisma.lessonQuestion.findUniqueOrThrow({
-      where: { id: asked.questionId },
-    });
+    const stored = foundRow(
+      await db.query.lessonQuestions.findFirst({ where: { id: asked.questionId } }),
+    );
 
     expect(parseLessonQuestionContextSnapshot(stored.contextSnapshot)).toMatchObject({
       setup: {
@@ -1031,7 +1038,10 @@ describe("plan changes the buddy proposes", () => {
       status: "unauthorized",
     });
 
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.planChanges, eq(tables.planChanges.planId, plan.id)),
+    ).resolves.toBe(0);
+
     expect(interpretPlanEdit).not.toHaveBeenCalled();
   });
 
@@ -1085,9 +1095,9 @@ describe("plan changes the buddy proposes", () => {
     ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
     const [planAfter, todo] = await Promise.all([
-      prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-      prisma.planItem.findMany({
-        select: { skillId: true },
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+      db.query.planItems.findMany({
+        columns: { skillId: true },
         where: { kind: "lesson", planId: plan.id, status: "todo" },
       }),
     ]);
@@ -1181,10 +1191,10 @@ describe("plan changes the buddy proposes", () => {
     }
 
     vi.mocked(interpretPlanEdit).mockImplementationOnce(async (input) => {
-      await prisma.lessonQuestion.update({
-        data: { generationRevision: { increment: 1 } },
-        where: { id: asked.questionId },
-      });
+      await db
+        .update(tables.lessonQuestions)
+        .set({ generationRevision: sql`${tables.lessonQuestions.generationRevision} + ${1}` })
+        .where(eq(tables.lessonQuestions.id, asked.questionId));
 
       return words(input);
     });
@@ -1196,6 +1206,8 @@ describe("plan changes the buddy proposes", () => {
       }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.planChanges, eq(tables.planChanges.planId, plan.id)),
+    ).resolves.toBe(0);
   });
 });

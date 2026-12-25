@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,7 +17,10 @@ async function setup() {
   const [firstSkill] = fixture.skills;
 
   await Promise.all([
-    prisma.planItem.update({ data: { status: "done" }, where: { id: fixture.planItems[0]?.id } }),
+    db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.id, foundRow(fixture.planItems[0]).id)),
     dueSkillFixture({ skillId: firstSkill?.id ?? "", userId: user.id }),
   ]);
 
@@ -72,9 +75,10 @@ describe("study session blocks", () => {
     ]).toContainEqual([once.status, twice.status].toSorted());
 
     await expect(
-      prisma.learningEvent.count({
-        where: { kind: "review", lessonKind: "capsule", userId: user.id },
-      }),
+      db.$count(
+        tables.learningEvents,
+        matching.learningEvents({ kind: "review", lessonKind: "capsule", userId: user.id }),
+      ),
     ).resolves.toBe(1);
   });
 

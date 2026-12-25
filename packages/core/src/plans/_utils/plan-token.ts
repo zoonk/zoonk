@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { type PlanContext, loadPlanContext } from "./plan-context";
 
 /**
@@ -14,12 +14,12 @@ export async function loadPlanAtToken(
     goalChanges?: Partial<Pick<Goal, "details" | "status" | "timezone" | "title">>;
   } = {},
 ): Promise<PlanContext | null> {
-  const token = await prisma.plan.findUnique({
-    select: { inputVersion: true, version: true },
+  const token = await db.query.plans.findFirst({
+    columns: { inputVersion: true, version: true },
     where: { goalId },
   });
 
-  const goal = token ? await prisma.goal.findUnique({ where: { id: goalId } }) : null;
+  const goal = token ? await db.query.goals.findFirst({ where: { id: goalId } }) : null;
   const { goalChanges, ...readOptions } = options;
 
   const changes = Object.fromEntries(

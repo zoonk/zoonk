@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -121,12 +121,12 @@ describe("Site sign-in", () => {
       readSiteToken({ site: { ...site, subscriptionId: randomUUID() }, token }),
     ).resolves.toBeNull();
 
-    await prisma.user.update({ data: { banned: true }, where: { id: userId } });
+    await db.update(tables.users).set({ banned: true }).where(eq(tables.users.id, userId));
 
     await expect(readSiteToken({ site, token })).resolves.toBeNull();
 
-    await prisma.user.update({ data: { banned: false }, where: { id: userId } });
-    await prisma.session.deleteMany({ where: { userId } });
+    await db.update(tables.users).set({ banned: false }).where(eq(tables.users.id, userId));
+    await db.delete(tables.sessions).where(eq(tables.sessions.userId, userId));
 
     await expect(readSiteToken({ site, token })).resolves.toBeNull();
   });
@@ -140,11 +140,11 @@ describe("Site sign-in", () => {
       throw new Error("Missing access token");
     }
 
-    await endSiteLogins(prisma, { hostname: "learn.birch.example", userId: flow.userId });
+    await endSiteLogins(db, { hostname: "learn.birch.example", userId: flow.userId });
 
     await expect(readSiteToken({ site: flow.site, token })).resolves.not.toBeNull();
 
-    await endSiteLogins(prisma, { hostname: flow.site.hostname, userId: flow.userId });
+    await endSiteLogins(db, { hostname: flow.site.hostname, userId: flow.userId });
 
     await expect(readSiteToken({ site: flow.site, token })).resolves.toBeNull();
     await expect(readSiteToken({ site: other.site, token: otherToken })).resolves.not.toBeNull();
@@ -167,7 +167,10 @@ describe("Site sign-in", () => {
 
       await expect(readSiteToken({ site, token })).resolves.toMatchObject({ user: { id: userId } });
 
-      await prisma.session.updateMany({ data: { expiresAt: nextDay }, where: { userId } });
+      await db
+        .update(tables.sessions)
+        .set({ expiresAt: nextDay })
+        .where(eq(tables.sessions.userId, userId));
 
       await expect(readSiteToken({ site, token })).resolves.toBeNull();
     } finally {
@@ -186,6 +189,9 @@ describe("Site sign-in", () => {
     await revokeSiteToken({ site: flow.site, token });
 
     await expect(readSiteToken({ site: flow.site, token })).resolves.toBeNull();
-    await expect(prisma.session.count({ where: { userId: flow.userId } })).resolves.toBe(1);
+
+    await expect(db.$count(tables.sessions, eq(tables.sessions.userId, flow.userId))).resolves.toBe(
+      1,
+    );
   });
 });

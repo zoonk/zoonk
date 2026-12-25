@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, sameAs, sql, tables } from "@zoonk/db";
 import { trackPlanEdited } from "../analytics/track-plan-edited";
 import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
@@ -76,21 +76,23 @@ async function editLessons({
   const { goal, plan } = context;
   const visible = libraryRowsVisibleTo(goal.userId);
 
-  const chapter = await tx.chapter.findFirst({
-    select: {
-      lessons: {
-        orderBy: { position: "asc" },
-        select: { lesson: { select: { id: true, setAsideAt: true, title: true } } },
-        where: { lesson: visible },
-      },
-    },
+  const chapter = await tx.query.chapters.findFirst({
+    columns: {},
     where: {
       ...visible,
       id: chapterId,
       ...(goal.kind === "language" && {
         language: goal.language,
-        targetLanguage: goal.targetLanguage,
+        targetLanguage: sameAs(goal.targetLanguage),
       }),
+    },
+    with: {
+      lessons: {
+        columns: {},
+        orderBy: { position: "asc" },
+        where: { lesson: visible },
+        with: { lesson: { columns: { id: true, setAsideAt: true, title: true } } },
+      },
     },
   });
 
@@ -149,15 +151,18 @@ async function editLessons({
     ],
   };
 
-  await tx.plan.update({
-    data: {
-      inputVersion: { increment: 1 },
-      inputsKey: pathInputsKey({ goal, items, state: { ...context.state, settings } }),
-      settings,
-      version: { increment: 1 },
-    },
-    where: { id: plan.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.plans)
+      .set({
+        inputVersion: sql`${tables.plans.inputVersion} + 1`,
+        inputsKey: pathInputsKey({ goal, items, state: { ...context.state, settings } }),
+        settings,
+        version: sql`${tables.plans.version} + 1`,
+      })
+      .where(eq(tables.plans.id, plan.id))
+      .returning({ id: tables.plans.id }),
+  );
 
   await savePathItems({ context, items, tx });
   await oweGoalLessons({ db: tx, goalId: goal.id, userId: goal.userId });

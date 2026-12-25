@@ -1,4 +1,4 @@
-import { type LibraryVisibility, type Sql, sql } from "@zoonk/db";
+import { type LibraryVisibility, type SQL, sql } from "@zoonk/db";
 import { type ContentOwner, LIBRARY_OWNER } from "../../_utils/content-organization";
 
 export function isInRequestScope({
@@ -27,9 +27,31 @@ export function toSharedRowsSql({
   row,
 }: {
   contentOwner: ContentOwner;
-  row: Sql;
-}): Sql {
+  row: SQL;
+}): SQL {
   return contentOwner.teamOnly
     ? sql`(${row}.visibility = 'public' OR ${row}.owner_id IS NULL)`
     : sql`${row}.visibility = 'public'`;
+}
+
+const examPrep = (courseId: SQL) =>
+  sql`EXISTS (SELECT 1 FROM courses WHERE id = ${courseId} AND format IN ('core', 'exam'))`;
+
+/**
+ * People learning a language and people preparing an exam on it never share chapters or lessons:
+ * the exam's drills would reach someone learning to speak, and an exam's outline would write into
+ * the language's own chapters.
+ */
+export function toSameLanguageUseSql({
+  courseId,
+  homeCourseId,
+  targetLanguage,
+}: {
+  courseId: string | null;
+  homeCourseId: SQL;
+  targetLanguage: string | null;
+}): SQL {
+  return targetLanguage
+    ? sql`${examPrep(sql`${courseId}::uuid`)} = ${examPrep(homeCourseId)}`
+    : sql`TRUE`;
 }

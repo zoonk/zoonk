@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, foundRow, matching, sql, tables } from "@zoonk/db";
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { readLessonMapSentences } from "../../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
@@ -11,8 +11,8 @@ const MAX_LESSON_TEXT = 4000;
 
 const OWES_CHECK = {
   noticeFailures: { lt: MAX_FAILURES },
-  unnoticedChangedAt: { not: null },
-} as const;
+  unnoticedChangedAt: { isNotNull: true },
+} satisfies Filter<"sources">;
 
 /**
  * Internal bridge for the daily sweep: documents whose changed pages were saved but never checked,
@@ -20,17 +20,17 @@ const OWES_CHECK = {
  */
 export function listDocumentsOwingChecks(): Promise<string[]> {
   return listPaidDocuments({
-    orderBy: [{ id: "asc" }],
-    where: { sources: { some: { source: OWES_CHECK } }, state: { in: ["failed", "ready"] } },
+    orderBy: { id: "asc" },
+    where: { sources: { source: OWES_CHECK }, state: { in: ["failed", "ready"] } },
   });
 }
 
 /** Internal workflow bridge: the document's pages that changed since their lessons were checked. */
 export async function listChangedPages(documentId: string): Promise<string[]> {
-  const sources = await prisma.source.findMany({
+  const sources = await db.query.sources.findMany({
+    columns: { id: true },
     orderBy: { unnoticedChangedAt: "asc" },
-    select: { id: true },
-    where: { ...OWES_CHECK, brandDocuments: { some: { documentId } } },
+    where: { ...OWES_CHECK, brandDocuments: { documentId } },
   });
 
   return sources.map((source) => source.id);
@@ -43,17 +43,12 @@ function readOlderText({
   sourceId,
 }: Pick<ChangedPage, "contentHash" | "organizationId" | "sourceId">) {
   return {
-    contentStatus: "completed" as const,
-    homeChapter: { homeCourse: { archivedAt: null } },
+    contentStatus: "completed",
+    homeChapter: { homeCourse: { archivedAt: { isNull: true } } },
     organizationId,
-    setAsideAt: null,
-    steps: {
-      some: {
-        ...CURRENT_STEPS,
-        sources: { some: { contentHash: { not: contentHash }, sourceId } },
-      },
-    },
-  };
+    setAsideAt: { isNull: true },
+    steps: { ...CURRENT_STEPS, sources: { contentHash: { ne: contentHash }, sourceId } },
+  } satisfies Filter<"lessons">;
 }
 
 export type ChangedPage = {
@@ -72,7 +67,7 @@ export type ChangedPage = {
  * Null when nobody has to look, which settles the change.
  */
 export async function loadChangedPage(sourceId: string): Promise<ChangedPage | null> {
-  const source = await prisma.source.findFirst({ where: { ...OWES_CHECK, id: sourceId } });
+  const source = await db.query.sources.findFirst({ where: { ...OWES_CHECK, id: sourceId } });
 
   if (!source?.organizationId || !source.unnoticedChanges) {
     return null;
@@ -80,9 +75,9 @@ export async function loadChangedPage(sourceId: string): Promise<ChangedPage | n
 
   const { contentHash, organizationId, unnoticedRevision } = source;
 
-  const lessons = await prisma.lesson.findMany({
+  const lessons = await db.query.lessons.findMany({
+    columns: { id: true },
     orderBy: { id: "asc" },
-    select: { id: true },
     where: readOlderText({ contentHash, organizationId, sourceId }),
   });
 
@@ -111,16 +106,13 @@ export async function loadLessonsToCheck({
   lessonIds: readonly string[];
   page: Pick<ChangedPage, "contentHash" | "organizationId" | "sourceId">;
 }) {
-  const lessons = await prisma.lesson.findMany({
+  const lessons = await db.query.lessons.findMany({
+    columns: { canDo: true, id: true, summary: true, title: true },
     orderBy: { id: "asc" },
-    select: {
-      canDo: true,
-      id: true,
-      steps: { orderBy: { position: "asc" }, select: { content: true }, where: CURRENT_STEPS },
-      summary: true,
-      title: true,
-    },
     where: { ...readOlderText(page), id: { in: [...lessonIds] } },
+    with: {
+      steps: { columns: { content: true }, orderBy: { position: "asc" }, where: CURRENT_STEPS },
+    },
   });
 
   return lessons.map((lesson) => ({
@@ -148,31 +140,33 @@ export async function settleChangedPage({
   revision: number;
   sourceId: string;
 }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const { count } = await tx.source.updateMany({
-      data: {
-        noticeFailures: 0,
-        unnoticedChangedAt: null,
-        unnoticedChanges: null,
-        unnoticedFromHash: null,
-        unnoticedRevision: { increment: 1 },
-      },
-      where: { id: sourceId, unnoticedRevision: revision },
-    });
+  await db.transaction(async (tx) => {
+    const count =
+      (
+        await tx
+          .update(tables.sources)
+          .set({
+            noticeFailures: 0,
+            unnoticedChangedAt: null,
+            unnoticedChanges: null,
+            unnoticedFromHash: null,
+            unnoticedRevision: sql`${tables.sources.unnoticedRevision} + ${1}`,
+          })
+          .where(matching.sources({ id: sourceId, unnoticedRevision: revision }))
+      ).rowCount ?? 0;
 
     if (count === 0 || keptLessonIds.length === 0) {
       return;
     }
 
-    const { contentHash } = await tx.source.findUniqueOrThrow({
-      select: { contentHash: true },
-      where: { id: sourceId },
-    });
+    const { contentHash } = foundRow(
+      await tx.query.sources.findFirst({ columns: { contentHash: true }, where: { id: sourceId } }),
+    );
 
-    await tx.stepSource.updateMany({
-      data: { contentHash },
-      where: { sourceId, step: { lessonId: { in: [...keptLessonIds] } } },
-    });
+    await tx
+      .update(tables.stepSources)
+      .set({ contentHash })
+      .where(matching.stepSources({ sourceId, step: { lessonId: { in: [...keptLessonIds] } } }));
   });
 }
 
@@ -184,8 +178,8 @@ export async function recordFailedPageCheck({
   revision: number;
   sourceId: string;
 }): Promise<void> {
-  await prisma.source.updateMany({
-    data: { noticeFailures: { increment: 1 } },
-    where: { id: sourceId, unnoticedRevision: revision },
-  });
+  await db
+    .update(tables.sources)
+    .set({ noticeFailures: sql`${tables.sources.noticeFailures} + ${1}` })
+    .where(matching.sources({ id: sourceId, unnoticedRevision: revision }));
 }

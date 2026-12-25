@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -48,9 +48,11 @@ async function createChapter({
   await Promise.all([
     courseChapterFixture({ chapterId: chapter.id, courseId, level: spec.level, position }),
     ...(spec.tags ?? []).map((name) =>
-      prisma.chapterSkill.create({
-        data: { chapterId: chapter.id, skillId: skills.get(name) ?? "" },
-      }),
+      db
+        .insert(tables.chapterSkills)
+        .values({ chapterId: chapter.id, skillId: skills.get(name) ?? "" })
+        .returning()
+        .then(foundRow),
     ),
     ...spec.lessons.map(async (names, index) => {
       const lesson = await libraryLessonFixture({
@@ -128,10 +130,12 @@ async function outlinedCourse(
 }
 
 async function readPlan(goalId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({
-    include: { items: { include: { lesson: true }, orderBy: { position: "asc" } } },
-    where: { goalId },
-  });
+  const plan = foundRow(
+    await db.query.plans.findFirst({
+      where: { goalId },
+      with: { items: { orderBy: { position: "asc" }, with: { lesson: true } } },
+    }),
+  );
 
   const graph = parsePlanGraph(plan.graph);
 
@@ -153,7 +157,7 @@ describe(startCoursePath, () => {
 
   it("starts the listed edition with the chosen level and drops the source chapter", async () => {
     const [family, brand, user] = await Promise.all([
-      prisma.courseFamily.create({ data: {} }),
+      db.insert(tables.courseFamilies).values({}).returning().then(foundRow),
       organizationFixture({ kind: "brand" }),
       userFixture(),
     ]);
@@ -220,9 +224,9 @@ describe(startCoursePath, () => {
 
       const goalId = result.status === "created" ? result.goal.id : "";
 
-      await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject(
-        { contentCountry: course.country },
-      );
+      await expect(
+        db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+      ).resolves.toMatchObject({ contentCountry: course.country });
 
       await expect(loadGoalCurriculumInputs(goalId)).resolves.toMatchObject({
         goal: { contentCountry: course.country },
@@ -261,10 +265,10 @@ describe(startCoursePath, () => {
 
     const resolved = await publicCourse({ language: "pt" });
 
-    await prisma.goal.update({
-      data: { primaryCourseId: resolved.id },
-      where: { id: created.goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ primaryCourseId: resolved.id })
+      .where(eq(tables.goals.id, created.goal.id));
 
     await expect(loadGoalCurriculumInputs(created.goal.id)).resolves.toMatchObject({
       startedCourse: null,
@@ -337,10 +341,10 @@ describe(startCoursePath, () => {
 
     const goalId = result.status === "created" ? result.goal.id : "";
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: new Date(), status: "done" },
-      where: { plan: { goalId } },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: new Date(), status: "done" })
+      .where(matching.planItems({ plan: { goalId } }));
 
     const claimed = await claimCourseCertificate(goalId);
 
@@ -464,6 +468,68 @@ describe(startCoursePath, () => {
     });
   });
 
+  it("opens the learner's goal from the course the catalog lists in its place, unless that teaches a language another way", async () => {
+    const family = foundRow(await db.insert(tables.courseFamilies).values({}).returning());
+
+    const [accounting, edition, french, user] = await Promise.all([
+      publicCourse({ familyId: family.id, title: "Accounting" }),
+      publicCourse({ familyId: family.id, language: "pt", title: "Contabilidade" }),
+      publicCourse({ format: "language", targetLanguage: "fr", title: "French" }),
+      userFixture(),
+    ]);
+
+    const [general, school] = await Promise.all([
+      publicCourse({ listedAsId: accounting.id, title: "General accounting" }),
+      publicCourse({ listedAsId: french.id, title: "French at school" }),
+    ]);
+
+    const [goal] = await Promise.all([
+      goalFixture({ primaryCourseId: general.id, userId: user.id }),
+      goalFixture({ primaryCourseId: school.id, userId: user.id }),
+    ]);
+
+    mockSession(user.id);
+
+    await expect(findCoursePathStart(accounting.id)).resolves.toMatchObject({ goalId: goal.id });
+    await expect(findCoursePathStart(edition.id)).resolves.toMatchObject({ goalId: goal.id });
+    await expect(findCoursePathStart(french.id)).resolves.toBeNull();
+  });
+
+  it("starts the listed course from an old link to an exam's course on a language, before anyone outlined it", async () => {
+    const [listed, user] = await Promise.all([
+      publicCourse({
+        format: "language",
+        isPublished: false,
+        language: "pt",
+        targetLanguage: "fr",
+        title: "Francês",
+      }),
+      userFixture(),
+    ]);
+
+    const school = await publicCourse({
+      language: "pt",
+      listedAsId: listed.id,
+      title: "Língua Francesa",
+    });
+
+    mockSession(user.id);
+
+    const request = { courseId: school.id, input: { chapterId: randomUUID() } };
+
+    await expect(startCoursePath(request)).resolves.toMatchObject({
+      goal: { kind: "language", primaryCourseId: listed.id, targetLanguage: "fr" },
+      status: "created",
+    });
+
+    await expect(startCoursePath(request)).resolves.toMatchObject({ status: "existing" });
+
+    await expect(findCoursePathStart(school.id)).resolves.toMatchObject({
+      inOnboarding: true,
+      isActive: true,
+    });
+  });
+
   it("starts a language course as a language goal", async () => {
     const [{ course }, user] = await Promise.all([
       outlinedCourse({ language: "pt", targetLanguage: "en", title: "Inglês" }),
@@ -493,7 +559,10 @@ describe(startCoursePath, () => {
     });
 
     await expect(
-      prisma.planItem.count({ where: { plan: { goal: { primaryCourseId: course.id } } } }),
+      db.$count(
+        tables.planItems,
+        matching.planItems({ plan: { goal: { primaryCourseId: course.id } } }),
+      ),
     ).resolves.toBe(0);
 
     await expect(
@@ -520,7 +589,9 @@ describe(startCoursePath, () => {
       status: "created",
     });
 
-    await expect(prisma.planItem.count({ where: { plan: { goalId } } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.planItems, matching.planItems({ plan: { goalId } })),
+    ).resolves.toBe(0);
 
     await expect(loadGoalCurriculumInputs(goalId)).resolves.toMatchObject({
       hasPlanGraph: false,
@@ -585,8 +656,9 @@ describe(startCoursePath, () => {
         examBlueprintFixture({ name: "Robotics exam" }),
       ]);
 
-      await prisma.examSkillGraph.create({
-        data: {
+      await db
+        .insert(tables.examSkillGraphs)
+        .values({
           examBlueprintId: blueprint.id,
           generatedAt: NOW,
           graph: {
@@ -607,8 +679,7 @@ describe(startCoursePath, () => {
           primaryCourseId: course.id,
           promptVersion: "test",
           runId: randomUUID(),
-        },
-      });
+        });
 
       mockSession(user.id);
 
@@ -647,8 +718,9 @@ describe(startCoursePath, () => {
       }),
     ]);
 
-    await prisma.examSkillGraph.create({
-      data: {
+    await db
+      .insert(tables.examSkillGraphs)
+      .values({
         examBlueprintId: blueprint.id,
         generatedAt: NOW,
         graph: {},
@@ -657,8 +729,7 @@ describe(startCoursePath, () => {
         primaryCourseId: course.id,
         promptVersion: "test",
         runId: randomUUID(),
-      },
-    });
+      });
 
     mockSession(user.id);
 
@@ -671,10 +742,9 @@ describe(startCoursePath, () => {
 
     const goalId = result.status === "created" ? result.goal.id : "";
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { goalId } })).resolves.toMatchObject({
-      inputVersion: 1,
-      settings: { noticeDate: "2020-11-08" },
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { goalId } }).then(foundRow),
+    ).resolves.toMatchObject({ inputVersion: 1, settings: { noticeDate: "2020-11-08" } });
 
     await startCourseWithPlan({ courseId: course.id, input: {} });
 
@@ -729,8 +799,9 @@ describe(startCoursePath, () => {
         }),
       ]);
 
-      await prisma.examSkillGraph.create({
-        data: {
+      await db
+        .insert(tables.examSkillGraphs)
+        .values({
           examBlueprintId: blueprint.id,
           generatedAt: NOW,
           graph: {
@@ -749,8 +820,7 @@ describe(startCoursePath, () => {
           primaryCourseId: isFirstCourse ? course.id : null,
           promptVersion: "test",
           runId: randomUUID(),
-        },
-      });
+        });
 
       mockSession(user.id);
 
@@ -827,8 +897,11 @@ describe(startCoursePath, () => {
         status: "notFound",
       });
 
-      await expect(prisma.goal.count({ where: { userId: other.id } })).resolves.toBe(0);
-      await expect(prisma.plan.count({ where: { goal: { userId: other.id } } })).resolves.toBe(0);
+      await expect(db.$count(tables.goals, eq(tables.goals.userId, other.id))).resolves.toBe(0);
+
+      await expect(
+        db.$count(tables.plans, matching.plans({ goal: { userId: other.id } })),
+      ).resolves.toBe(0);
 
       mockSession(owner.id);
 
@@ -860,7 +933,7 @@ describe(startCoursePath, () => {
       startCoursePath({ courseId: course.id, input: { chapterId: otherChapter.id } }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.goals, eq(tables.goals.userId, user.id))).resolves.toBe(0);
   });
 
   it("keeps a free learner to three active goals", async () => {
@@ -891,7 +964,7 @@ describe(startCoursePath, () => {
       userFixture(),
     ]);
 
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
     mockGuestSession(guest.id);
 
     await expect(startCourseWithPlan({ courseId: first.id, input: {} })).resolves.toMatchObject({
@@ -918,7 +991,7 @@ async function startFamily() {
   const user = await userFixture();
   mockSession(user.id);
   const brand = await organizationFixture({ kind: "brand" });
-  const family = await prisma.courseFamily.create({ data: {} });
+  const family = foundRow(await db.insert(tables.courseFamilies).values({}).returning());
   const data = { familyId: family.id, isPublished: true, organizationId: brand.id };
   const source = await courseFixture(data);
   return { data, source };

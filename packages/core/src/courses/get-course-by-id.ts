@@ -1,25 +1,37 @@
 import "server-only";
-import { getPublishedCourseWhere, prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
 import { getOwnPrivateCourseWhere } from "./_utils/own-private-course";
+import { SAVED_SUBJECTS } from "./_utils/saved-subjects";
 
-const courseInclude = { categories: true, organization: true };
+const courseInclude = { with: { categories: SAVED_SUBJECTS, organization: true } } as const;
 
 async function getPublishedCourseById(courseId: string) {
   "use cache";
   cacheLife("catalog");
   cacheTag(getCourseCacheTag(courseId));
 
-  return prisma.course.findFirst({
-    include: courseInclude,
-    where: getPublishedCourseWhere({
-      OR: [{ organization: { kind: "brand" } }, { familyId: { not: null }, userId: null }],
-      id: courseId,
-      visibility: "public",
-    }),
-  });
+  return db.query.courses
+    .findFirst({
+      ...courseInclude,
+      where: {
+        AND: [
+          // One others are listed as opens before anyone outlined it, since starting them starts it.
+          { OR: [{ isPublished: true }, { listsCourses: true }] },
+          {
+            OR: [
+              { organization: { kind: "brand" } },
+              { familyId: { isNotNull: true }, userId: { isNull: true } },
+            ],
+          },
+        ],
+        id: courseId,
+        visibility: "public",
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 async function getOwnPrivateCourseById(courseId: string) {
@@ -29,10 +41,12 @@ async function getOwnPrivateCourseById(courseId: string) {
     return null;
   }
 
-  return prisma.course.findFirst({
-    include: courseInclude,
-    where: { ...getOwnPrivateCourseWhere(session.user.id), id: courseId },
-  });
+  return db.query.courses
+    .findFirst({
+      ...courseInclude,
+      where: { ...getOwnPrivateCourseWhere(session.user.id), id: courseId },
+    })
+    .then((row) => row ?? null);
 }
 
 export async function getCourseById({ courseId }: { courseId: string }) {

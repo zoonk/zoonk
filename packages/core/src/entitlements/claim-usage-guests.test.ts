@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -13,7 +13,7 @@ import { GUEST_DAILY_SPEND_BUDGET_MICROS, getEstimatedCostMicros } from "./limit
 
 async function useGuest() {
   const guest = await userFixture();
-  await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+  await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
 
   mockGuestSession(guest.id);
   return guest;
@@ -154,9 +154,9 @@ describe("guest usage", () => {
   );
 
   it("asks a guest to create an account once the budget all guests share is spent, while an account goes on", async () => {
-    await prisma.guestSpendDay.create({
-      data: { day: today(), spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS },
-    });
+    await db
+      .insert(tables.guestSpendDays)
+      .values({ day: today(), spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS });
 
     const guest = await useGuest();
     const signUpRequired = { status: "signUpRequired" };
@@ -172,7 +172,10 @@ describe("guest usage", () => {
     );
 
     await expect(startLesson({ generated: false })).resolves.toStrictEqual({ status: "allowed" });
-    await expect(prisma.usageRecord.count({ where: { userId: guest.id } })).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, guest.id)),
+    ).resolves.toBe(1);
 
     const account = await userFixture();
     mockSession(account.id);
@@ -187,9 +190,9 @@ describe("guest usage", () => {
   });
 
   it("lets a guest continue once they create an account, with their usage moved to its caps", async () => {
-    await prisma.guestSpendDay.create({
-      data: { day: today(), spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS },
-    });
+    await db
+      .insert(tables.guestSpendDays)
+      .values({ day: today(), spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS });
 
     const guest = await useGuest();
 
@@ -206,10 +209,10 @@ describe("guest usage", () => {
 
     const account = await userFixture();
 
-    await prisma.usageRecord.updateMany({
-      data: { userId: account.id },
-      where: { userId: guest.id },
-    });
+    await db
+      .update(tables.usageRecords)
+      .set({ userId: account.id })
+      .where(eq(tables.usageRecords.userId, guest.id));
 
     mockSession(account.id);
 
@@ -238,7 +241,7 @@ describe("guest usage", () => {
     await claimUsage({ kind: "assist", targetId: randomUUID() });
 
     await expect(
-      prisma.guestSpendDay.findUnique({ where: { day: today() } }),
+      db.query.guestSpendDays.findFirst({ where: { day: { eq: today() } } }),
     ).resolves.toMatchObject({ spentMicros: 1_825_000 });
   });
 
@@ -250,7 +253,7 @@ describe("guest usage", () => {
     const clear = (async () => {
       while (!claiming.signal.aborted) {
         // oxlint-disable-next-line no-await-in-loop -- Each clear waits for the one before.
-        await prisma.guestSpendDay.deleteMany({ where: { day: today() } });
+        await db.delete(tables.guestSpendDays).where(eq(tables.guestSpendDays.day, today()));
       }
     })();
 
@@ -275,7 +278,7 @@ describe("guest usage", () => {
   it("tells Sentry once when guests pass 80% of the day's budget", async () => {
     const alertLine = GUEST_DAILY_SPEND_BUDGET_MICROS * 0.8;
 
-    await prisma.guestSpendDay.create({ data: { day: today(), spentMicros: alertLine - 1 } });
+    await db.insert(tables.guestSpendDays).values({ day: today(), spentMicros: alertLine - 1 });
 
     await useGuest();
     await claimUsage({ kind: "assist", targetId: randomUUID() });

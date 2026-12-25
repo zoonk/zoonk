@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, sameAs, tables } from "@zoonk/db";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -29,7 +29,7 @@ async function setup() {
 }
 
 async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
   return { inputVersion: saved.inputVersion };
 }
 
@@ -46,9 +46,9 @@ describe("block starts", () => {
     expect(results.map((result) => result.status)).toStrictEqual(["ready", "ready"]);
     expect(revalidateTag).not.toHaveBeenCalled();
 
-    const active = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: day.block.id },
-    });
+    const active = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: day.block.id } }),
+    );
 
     expect(active.status).toBe("active");
     expect(readBlockPayload(active).timing?.activeAt).toBeTypeOf("string");
@@ -63,13 +63,18 @@ describe("block starts", () => {
     await expect(versions(day)).resolves.toStrictEqual(changed);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: day.block.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: day.block.id } }).then(foundRow),
     ).resolves.toStrictEqual(active);
 
     await expect(
-      prisma.learningEvent.count({
-        where: { goalId: day.session.goalId, kind: "session", userId: day.user.id },
-      }),
+      db.$count(
+        tables.learningEvents,
+        matching.learningEvents({
+          goalId: sameAs(day.session.goalId),
+          kind: "session",
+          userId: day.user.id,
+        }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -90,18 +95,18 @@ describe("block starts", () => {
 
     await expect(start(day, other.id)).resolves.toMatchObject({ status: "ready" });
 
-    const paused = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: day.block.id },
-    });
+    const paused = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: day.block.id } }),
+    );
 
     expect(readBlockPayload(paused).timing).toMatchObject({ activeAt: null, elapsedMs: 60_000 });
     await expect(start(day)).resolves.toMatchObject({ status: "ready" });
 
     await expect(versions(day)).resolves.toStrictEqual({ ...before });
 
-    const resumed = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: day.block.id },
-    });
+    const resumed = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: day.block.id } }),
+    );
 
     expect(readBlockPayload(resumed).timing).toMatchObject({
       activeAt: new Date().toISOString(),
@@ -109,9 +114,14 @@ describe("block starts", () => {
     });
 
     await expect(
-      prisma.learningEvent.count({
-        where: { goalId: day.session.goalId, kind: "session", userId: day.user.id },
-      }),
+      db.$count(
+        tables.learningEvents,
+        matching.learningEvents({
+          goalId: sameAs(day.session.goalId),
+          kind: "session",
+          userId: day.user.id,
+        }),
+      ),
     ).resolves.toBe(0);
   });
 });

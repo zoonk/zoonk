@@ -1,7 +1,7 @@
 import "server-only";
 import { readMindMapRequest } from "@zoonk/ai/tasks/mind-maps/mind-map-request";
 import { type MindMapRequestReading } from "@zoonk/ai/tasks/mind-maps/mind-map-request-schema";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { resolveLibraryIdentity } from "../library/identity/resolve-library-identity";
 import { type MindMapAnalytics, toDrawingContext } from "./_utils/map-drawing";
 
@@ -22,7 +22,7 @@ export type MindMapRequestFacts = {
 export async function loadMindMapRequest(
   learnerMapId: string,
 ): Promise<MindMapRequestFacts | null> {
-  const row = await prisma.learnerMindMap.findUnique({ where: { id: learnerMapId } });
+  const row = await db.query.learnerMindMaps.findFirst({ where: { id: learnerMapId } });
 
   if (!row) {
     return null;
@@ -47,10 +47,10 @@ export async function recordMindMapRequestRun({
   learnerMapId: string;
   runId: string;
 }): Promise<void> {
-  await prisma.learnerMindMap.updateMany({
-    data: { runId },
-    where: { id: learnerMapId, runId: null },
-  });
+  await db
+    .update(tables.learnerMindMaps)
+    .set({ runId })
+    .where(matching.learnerMindMaps({ id: learnerMapId, runId: { isNull: true } }));
 }
 
 /** Workflow bridge; one model call. The learner's words reach only this call and their own row. */
@@ -67,10 +67,10 @@ export async function readMindMapRequestFor({
     words: request.words ?? "",
   });
 
-  await prisma.learnerMindMap.updateMany({
-    data: data.scope === "refused" ? { status: "refused" } : { title: data.title || null },
-    where: { id: request.id, status: "reading" },
-  });
+  await db
+    .update(tables.learnerMindMaps)
+    .set(data.scope === "refused" ? { status: "refused" } : { title: data.title || null })
+    .where(matching.learnerMindMaps({ id: request.id, status: "reading" }));
 
   return data;
 }
@@ -105,9 +105,9 @@ export async function matchMindMapRequest({
     .map((verdict) => verdict.id);
 
   if (resolution.kind === "generate") {
-    const near = await prisma.mindMap.findMany({
-      select: { id: true },
-      where: { id: { in: candidateIds }, slug: { not: null }, visibility: "public" },
+    const near = await db.query.mindMaps.findMany({
+      columns: { id: true },
+      where: { id: { in: [...candidateIds] }, slug: { isNotNull: true }, visibility: "public" },
     });
 
     const nearIds = new Set(near.map((map) => map.id));
@@ -118,8 +118,8 @@ export async function matchMindMapRequest({
     };
   }
 
-  const map = await prisma.mindMap.findFirst({
-    select: { id: true },
+  const map = await db.query.mindMaps.findFirst({
+    columns: { id: true },
     where: { id: resolution.id, visibility: "public" },
   });
 
@@ -128,8 +128,8 @@ export async function matchMindMapRequest({
 
 /** Workflow bridge: a request whose run failed before it reached a map. */
 export async function failMindMapRequest(learnerMapId: string): Promise<void> {
-  await prisma.learnerMindMap.updateMany({
-    data: { status: "failed" },
-    where: { id: learnerMapId, status: "reading" },
-  });
+  await db
+    .update(tables.learnerMindMaps)
+    .set({ status: "failed" })
+    .where(matching.learnerMindMaps({ id: learnerMapId, status: "reading" }));
 }

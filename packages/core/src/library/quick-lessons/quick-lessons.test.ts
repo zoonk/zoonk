@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   chapterSkillFixture,
@@ -76,10 +76,12 @@ describe(ensureQuickLessons, () => {
 
     expect(again.get(skill.id)).toStrictEqual(quick);
 
-    const lesson = await prisma.lesson.findUniqueOrThrow({
-      include: { chapters: true, skills: true },
-      where: { id: quick?.lessonId },
-    });
+    const lesson = foundRow(
+      await db.query.lessons.findFirst({
+        where: { id: foundRow(quick).lessonId },
+        with: { chapters: true, skills: true },
+      }),
+    );
 
     expect(lesson).toMatchObject({
       canDo: "Relacionar estrutura proteica e função",
@@ -118,7 +120,7 @@ describe(ensureQuickLessons, () => {
     const quick = quickLessons.get(skill.id);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: quick?.lessonId } }),
+      db.query.lessons.findFirst({ where: { id: foundRow(quick).lessonId } }).then(foundRow),
     ).resolves.toMatchObject({ homeChapterId: null, ownerId: owner.id, visibility: "private" });
   });
 
@@ -149,10 +151,10 @@ describe(findQuickLessons, () => {
 
     const made = await ensureQuickLessons({ skillIds: [skill.id, setAside.id] });
 
-    await prisma.lesson.update({
-      data: { setAsideAt: new Date() },
-      where: { id: made.get(setAside.id)?.lessonId },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ setAsideAt: new Date() })
+      .where(eq(tables.lessons.id, made.get(setAside.id)!.lessonId));
 
     const found = await findQuickLessons({ skillIds: [skill.id, other.id, setAside.id] });
 
@@ -160,9 +162,13 @@ describe(findQuickLessons, () => {
     await expect(ensureQuickLessons({ skillIds: [setAside.id] })).resolves.toStrictEqual(new Map());
 
     await expect(
-      prisma.lesson.count({
-        where: { identityKey: getQuickLessonIdentityKey({ ownerId: null, skillId: other.id }) },
-      }),
+      db.$count(
+        tables.lessons,
+        eq(
+          tables.lessons.identityKey,
+          getQuickLessonIdentityKey({ ownerId: null, skillId: other.id }),
+        ),
+      ),
     ).resolves.toBe(0);
   });
 });

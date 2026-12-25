@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -57,8 +57,8 @@ async function proposeRemovingMath() {
 }
 
 async function forgetOwedLessons({ planId, userId }: { planId: string; userId: string }) {
-  await prisma.followUp.deleteMany({ where: { userId } });
-  await prisma.plan.update({ data: { lessonsAskedAt: null }, where: { id: planId } });
+  await db.delete(tables.followUps).where(eq(tables.followUps.userId, userId));
+  await db.update(tables.plans).set({ lessonsAskedAt: null }).where(eq(tables.plans.id, planId));
 }
 
 /** A request that dies after its write commits can't be produced with the real dependencies. */
@@ -73,9 +73,9 @@ async function expectOwedLessons({ goalId, userId }: { goalId: string; userId: s
     { input: { goalId, lessonsAskedAt: NOW.getTime() }, key: goalId, kind: "prepareGoalLessons" },
   ]);
 
-  await expect(prisma.plan.findUniqueOrThrow({ where: { goalId } })).resolves.toMatchObject({
-    lessonsAskedAt: NOW,
-  });
+  await expect(
+    db.query.plans.findFirst({ where: { goalId } }).then(foundRow),
+  ).resolves.toMatchObject({ lessonsAskedAt: NOW });
 }
 
 describe("a plan change owes its lessons in the transaction that saves it", () => {
@@ -104,7 +104,7 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
     ).rejects.toThrow("request died after the commit");
 
     await expect(
-      prisma.planChange.findUniqueOrThrow({ where: { id: changeId } }),
+      db.query.planChanges.findFirst({ where: { id: changeId } }).then(foundRow),
     ).resolves.toMatchObject({ status: "applied" });
 
     await expectOwedLessons({ goalId: goal.id, userId: user.id });
@@ -131,7 +131,7 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
     ).rejects.toThrow("request died after the commit");
 
     await expect(
-      prisma.planChange.findUniqueOrThrow({ where: { id: changeId } }),
+      db.query.planChanges.findFirst({ where: { id: changeId } }).then(foundRow),
     ).resolves.toMatchObject({ status: "proposed" });
 
     await expectOwedLessons({ goalId: goal.id, userId: user.id });
@@ -150,7 +150,9 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
       }),
     ).rejects.toThrow("request died after the commit");
 
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.planChanges, eq(tables.planChanges.planId, plan.id)),
+    ).resolves.toBe(1);
 
     await expectOwedLessons({ goalId: goal.id, userId: user.id });
   });
@@ -172,8 +174,8 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
     ).rejects.toThrow("request died after the commit");
 
     await expect(
-      prisma.planItem.findFirst({ where: { planId: plan.id, skillId: foundation.id } }),
-    ).resolves.not.toBeNull();
+      db.query.planItems.findFirst({ where: { planId: plan.id, skillId: foundation.id } }),
+    ).resolves.toBeDefined();
 
     await expectOwedLessons({ goalId: goal.id, userId: user.id });
   });

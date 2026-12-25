@@ -1,4 +1,4 @@
-import { AnyNull } from "@zoonk/db";
+import { type Filter, jsonAt } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 
 export function getQuestionMistakeId(snapshot: unknown): string | undefined {
@@ -8,5 +8,10 @@ export function getQuestionMistakeId(snapshot: unknown): string | undefined {
 }
 
 export function mistakeQuestionWhere(mistakeId: string | undefined) {
-  return { contextSnapshot: { equals: mistakeId ?? AnyNull, path: ["mistakeId"] } };
+  return {
+    RAW: (row) => {
+      const saved = jsonAt(row.contextSnapshot, ["mistakeId"]);
+      return mistakeId ? saved.eq(mistakeId) : saved.isNull();
+    },
+  } satisfies Filter<"lessonQuestions">;
 }

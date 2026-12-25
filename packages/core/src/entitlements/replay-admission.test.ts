@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -20,16 +20,19 @@ async function atLimit() {
   mockSession(user.id);
   const targetId = randomUUID();
 
-  const claim = await prisma.usageRecord.create({
-    data: {
-      countedAt: null,
-      createdAt: new Date("2026-11-09T12:00:00Z"),
-      generated: true,
-      kind: "lessonStart",
-      targetId,
-      userId: user.id,
-    },
-  });
+  const claim = foundRow(
+    await db
+      .insert(tables.usageRecords)
+      .values({
+        countedAt: null,
+        createdAt: new Date("2026-11-09T12:00:00Z"),
+        generated: true,
+        kind: "lessonStart",
+        targetId,
+        userId: user.id,
+      })
+      .returning(),
+  );
 
   await usageRecordsFixture({ count: 20, createdAt: NOW, userId: user.id });
   return { claim, targetId, user };
@@ -75,11 +78,14 @@ describe("admission of a replay with a missing count stamp", () => {
     );
 
     await expect(
-      prisma.usageRecord.findUniqueOrThrow({ where: { id: claim.id } }),
+      db.query.usageRecords.findFirst({ where: { id: claim.id } }).then(foundRow),
     ).resolves.toMatchObject({ countedAt: STARTED, createdAt: claim.createdAt, generated: true });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "lessonStart", userId: user.id } }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "lessonStart", userId: user.id }),
+      ),
     ).resolves.toBe(21);
 
     await expect(
@@ -102,17 +108,18 @@ describe("admission of a replay with a missing count stamp", () => {
     });
 
     await expect(
-      prisma.usageRecord.findUniqueOrThrow({ where: { id: claim.id } }),
+      db.query.usageRecords.findFirst({ where: { id: claim.id } }).then(foundRow),
     ).resolves.toMatchObject({ countedAt: old });
 
     await expect(
-      prisma.usageRecord.count({
-        where: {
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({
           countedAt: { gt: new Date(NOW.getTime() - 30 * 24 * 60 * 60 * 1000) },
           kind: "lessonStart",
           userId: user.id,
-        },
-      }),
+        }),
+      ),
     ).resolves.toBe(20);
   });
 
@@ -137,7 +144,7 @@ describe("admission of a replay with a missing count stamp", () => {
       });
 
       await expect(
-        prisma.usageRecord.findUniqueOrThrow({ where: { id: claim.id } }),
+        db.query.usageRecords.findFirst({ where: { id: claim.id } }).then(foundRow),
       ).resolves.toMatchObject({ countedAt: null });
     },
   );

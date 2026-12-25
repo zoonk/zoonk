@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { expectHydrated } from "@zoonk/e2e/hydration";
@@ -51,7 +51,12 @@ async function createLearner() {
     }),
     ...lessons.flatMap((lesson, position) => [
       chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position }),
-      prisma.lesson.update({ data: { homeChapterId: chapter.id }, where: { id: lesson.id } }),
+      db
+        .update(tables.lessons)
+        .set({ homeChapterId: chapter.id })
+        .where(eq(tables.lessons.id, lesson.id))
+        .returning()
+        .then(foundRow),
     ]),
   ]);
 
@@ -59,7 +64,7 @@ async function createLearner() {
 }
 
 function savedCount(userId: string) {
-  return prisma.savedLesson.count({ where: { userId } });
+  return db.$count(tables.savedLessons, eq(tables.savedLessons.userId, userId));
 }
 
 function sidebarRow(page: Page) {

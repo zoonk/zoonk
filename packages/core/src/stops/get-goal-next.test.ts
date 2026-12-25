@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
@@ -104,9 +104,9 @@ describe(getGoalNext, () => {
       before.block.stops.map(({ key }) => key),
     );
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputsKey: expect.stringMatching(/^stages:/u),
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ inputsKey: expect.stringMatching(/^stages:/u) });
   });
 
   it("ends a stage with the Trickster, then goes on to the next one", async () => {
@@ -158,12 +158,12 @@ describe(getGoalNext, () => {
       ],
     });
 
-    await prisma.planItem.updateMany({
-      data: { chapterId: null, lessonId: null, lessons: 3 },
-      where: { id: pick(items, 4).id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ chapterId: null, lessonId: null, lessons: 3 })
+      .where(eq(tables.planItems.id, pick(items, 4).id));
 
-    await prisma.planItem.delete({ where: { id: pick(items, 5).id } });
+    await db.delete(tables.planItems).where(eq(tables.planItems.id, pick(items, 5).id));
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
       block: { title: "How shares work" },
@@ -191,11 +191,14 @@ describe(getGoalNext, () => {
     );
 
     await Promise.all([
-      prisma.plan.update({ data: { graph: { ...graph, skills } }, where: { id: plan.id } }),
-      prisma.planItem.updateMany({
-        data: { lessonId: null },
-        where: { kind: "lesson", planId: plan.id },
-      }),
+      db
+        .update(tables.plans)
+        .set({ graph: { ...graph, skills } })
+        .where(eq(tables.plans.id, plan.id)),
+      db
+        .update(tables.planItems)
+        .set({ lessonId: null })
+        .where(matching.planItems({ kind: "lesson", planId: plan.id })),
     ]);
 
     const live = new Set(["slow", "later"]);
@@ -207,7 +210,11 @@ describe(getGoalNext, () => {
       next: { status: "preparing", writing: true },
     });
 
-    await prisma.plan.update({ data: { lessonsAskedAt: new Date() }, where: { id: plan.id } });
+    await db
+      .update(tables.plans)
+      .set({ lessonsAskedAt: new Date() })
+      .where(eq(tables.plans.id, plan.id));
+
     const poll = { goalId, since: Date.now() + 5000, watch: "today" as const };
 
     await expect(getPlanChangedSince(poll)).resolves.toMatchObject({ changed: false });
@@ -220,7 +227,10 @@ describe(getGoalNext, () => {
       next: { status: "preparing", writing: false },
     });
 
-    await prisma.planItem.update({ data: { status: "done" }, where: { id: pick(items, 0).id } });
+    await db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.id, pick(items, 0).id));
 
     await expect(getGoalNext({ goalId })).resolves.toMatchObject({
       next: { status: "preparing", writing: true },
@@ -234,7 +244,10 @@ describe(getGoalNext, () => {
       chapters: [{ lessons: 2, title: "One" }],
     });
 
-    await prisma.planItem.update({ data: { lessonId: null }, where: { id: items[0]?.id } });
+    await db
+      .update(tables.planItems)
+      .set({ lessonId: null })
+      .where(eq(tables.planItems.id, foundRow(items[0]).id));
 
     await expect(getGoalNext({ goalId: goal.id })).resolves.toStrictEqual({
       next: {
@@ -255,7 +268,10 @@ describe(getGoalNext, () => {
       next: { status: "preparing", writing: true },
     });
 
-    await prisma.planItem.updateMany({ data: { status: "done" }, where: { planId: plan.id } });
+    await db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.planId, plan.id));
 
     const counts = await countDatabaseStatements(() => getGoalNext({ goalId: goal.id }));
 
@@ -329,13 +345,19 @@ describe(getGoalNext, () => {
 
     const exam = { daysLeft: 12, estimated: false, name: "Bar exam" };
 
-    await prisma.planItem.update({ data: { lessonId: null }, where: { id: items[0]?.id } });
+    await db
+      .update(tables.planItems)
+      .set({ lessonId: null })
+      .where(eq(tables.planItems.id, foundRow(items[0]).id));
 
     await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
       next: { exam, status: "preparing" },
     });
 
-    await prisma.planItem.updateMany({ data: { status: "done" }, where: { planId: plan.id } });
+    await db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.planId, plan.id));
 
     await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
       next: { exam, status: "finished" },
@@ -347,15 +369,17 @@ describe(getGoalNext, () => {
     const { lessons, goal, user } = await pathGoalFixture();
     const started = pick(lessons, 1);
 
-    await prisma.usageRecord.createMany({
-      data: Array.from({ length: FREE_LESSON_LIMIT }, (_, index) => ({
-        countedAt: PATH_NOW,
-        createdAt: PATH_NOW,
-        kind: "lessonStart" as const,
-        targetId: index === 0 ? started.id : crypto.randomUUID(),
-        userId: user.id,
-      })),
-    });
+    await db
+      .insert(tables.usageRecords)
+      .values(
+        Array.from({ length: FREE_LESSON_LIMIT }, (_, index) => ({
+          countedAt: PATH_NOW,
+          createdAt: PATH_NOW,
+          kind: "lessonStart" as const,
+          targetId: index === 0 ? started.id : crypto.randomUUID(),
+          userId: user.id,
+        })),
+      );
 
     const next = await readNext(goal.id);
 
@@ -384,13 +408,13 @@ describe(getGoalNext, () => {
     await expect(getGoalNext({ goalId: goal.id })).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(goal.userId);
-    await prisma.planItem.deleteMany({ where: { planId: plan.id } });
+    await db.delete(tables.planItems).where(eq(tables.planItems.planId, plan.id));
 
     await expect(getGoalNext({ goalId: goal.id })).resolves.toStrictEqual({
       status: "planNotReady",
     });
 
-    await prisma.goal.update({ data: { status: "paused" }, where: { id: goal.id } });
+    await db.update(tables.goals).set({ status: "paused" }).where(eq(tables.goals.id, goal.id));
 
     await expect(getGoalNext({ goalId: goal.id })).resolves.toStrictEqual({
       status: "goalNotActive",

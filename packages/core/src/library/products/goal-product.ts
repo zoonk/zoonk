@@ -11,8 +11,13 @@ export type GoalProduct = {
 };
 
 export const GOAL_PRODUCT_SELECT = {
-  product: { select: { id: true, name: true, organization: { select: { name: true } } } },
-  productRelease: { select: { id: true, name: true } },
+  with: {
+    product: {
+      columns: { id: true, name: true },
+      with: { organization: { columns: { name: true } } },
+    },
+    productRelease: { columns: { id: true, name: true } },
+  },
 } as const;
 
 export function toGoalProduct(goal: {

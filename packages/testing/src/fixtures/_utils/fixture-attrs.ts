@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 
-/** Prisma's JSON read type includes null, an invalid write value, so JSON columns take objects. */
 export type FixtureAttrs<TModel, TJson extends keyof TModel = never> = Partial<
   Omit<TModel, TJson>
 > &

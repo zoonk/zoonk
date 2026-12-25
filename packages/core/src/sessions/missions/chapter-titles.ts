@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type MissionPick } from "./catalog";
 
 /** Language unit titles may require the library because their plan skills do not carry them. */
@@ -14,9 +14,9 @@ export async function withChapterTitles(picks: readonly MissionPick[]): Promise<
 
   const chapters =
     ids.length > 0
-      ? await prisma.chapter.findMany({
-          select: { id: true, title: true },
-          where: { id: { in: ids } },
+      ? await db.query.chapters.findMany({
+          columns: { id: true, title: true },
+          where: { id: { in: [...ids] } },
         })
       : [];
 

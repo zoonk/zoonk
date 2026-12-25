@@ -1,5 +1,5 @@
 import "server-only";
-import { type SpokenTake, type SpokenTakeWhereInput, prisma } from "@zoonk/db";
+import { type Filter, type SpokenTake, asc, db } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { reportFailure } from "@zoonk/utils/logger";
 import { type ZodType } from "zod";
@@ -66,9 +66,13 @@ async function countLessonTake({ platform, take }: Counting) {
 }
 
 async function dropUncountableReplay({ id, userId }: Pick<SpokenTake, "id" | "userId">) {
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockLearner(tx, { userId });
-    const counted = await tx.attempt.findFirst({ select: { id: true }, where: { id, userId } });
+
+    const counted = await tx.query.attempts.findFirst({
+      columns: { id: true },
+      where: { id, userId },
+    });
 
     if (!counted) {
       await claimHeldTake(tx, id, { userId });
@@ -80,7 +84,7 @@ async function countReplayTake({ keepReplayForSettlement, platform, take }: Coun
   const answer = readAnswer(take, spokenPracticeAnswerSchema);
 
   const mistake = answer
-    ? await prisma.mistake.findFirst({
+    ? await db.query.mistakes.findFirst({
         where: { ...visibleMistakeWhere, id: take.questionId, userId: take.userId },
       })
     : null;
@@ -148,11 +152,11 @@ export async function countHeldTakes({
   keepReplayForSettlement?: boolean;
   platform?: AnalyticsPlatform | null;
   userId: string;
-  where: SpokenTakeWhereInput;
+  where: Filter<"spokenTakes">;
 }): Promise<number> {
-  const takes = await prisma.spokenTake.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { ...where, disputedAt: null, userId },
+  const takes = await db.query.spokenTakes.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { ...where, disputedAt: { isNull: true }, userId },
   });
 
   await takes.reduce(

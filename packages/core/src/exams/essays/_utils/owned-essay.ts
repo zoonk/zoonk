@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Item, type StudySessionBlock, prisma } from "@zoonk/db";
+import { type Goal, type Item, type StudySessionBlock, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { getLearnerSession } from "../../../users/get-session";
@@ -29,8 +29,7 @@ export async function findOwnedEssay(blockId: string): Promise<OwnedEssayResult>
   const userId = session.user.id;
 
   const block = isUuid(blockId)
-    ? await prisma.studySessionBlock.findFirst({
-        include: { session: { include: { goal: true } } },
+    ? await db.query.studySessionBlocks.findFirst({
         where: {
           id: blockId,
           kind: "produce",
@@ -39,12 +38,13 @@ export async function findOwnedEssay(blockId: string): Promise<OwnedEssayResult>
             ...(session.site && { goal: { organizationId: session.site.organizationId } }),
           },
         },
+        with: { session: { with: { goal: true } } },
       })
     : null;
 
   const payload = block ? readBlockPayload(block) : null;
   const itemId = payload?.writing && !payload.writing.admissionId ? undefined : payload?.itemIds[0];
-  const item = itemId ? await prisma.item.findUnique({ where: { id: itemId } }) : null;
+  const item = itemId ? await db.query.items.findFirst({ where: { id: itemId } }) : null;
   const content = readEssayContent(item);
 
   if (!block || !item || !content) {

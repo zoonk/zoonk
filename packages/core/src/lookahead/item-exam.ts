@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { formatExamName } from "../exams/exam-name";
 import { toListeningExam } from "../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../exams/listening/listening-skills";
@@ -21,15 +21,10 @@ import {
 import { parsePlanGraph } from "../plans/path/plan-state";
 
 export async function readItemExamPlan(goalId: string) {
-  const goal = await prisma.goal.findUnique({
-    select: {
-      examBlueprint: true,
-      kind: true,
-      language: true,
-      plan: { select: { graph: true } },
-      targetLanguage: true,
-    },
+  const goal = await db.query.goals.findFirst({
+    columns: { kind: true, language: true, targetLanguage: true },
     where: { id: goalId },
+    with: { examBlueprint: true, plan: { columns: { graph: true } } },
   });
 
   if (goal?.kind !== "exam" || !goal.examBlueprint) {

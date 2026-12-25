@@ -1,4 +1,4 @@
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import "server-only";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
@@ -20,7 +20,7 @@ type ExamInputs = {
 
 export async function loadExamFacts(
   goal: ExamGoal,
-  { blueprint: knownBlueprint, picks: knownPicks, tx = prisma }: ExamInputs = {},
+  { blueprint: knownBlueprint, picks: knownPicks, tx = db }: ExamInputs = {},
 ) {
   if (!goal.examBlueprintId) {
     return null;

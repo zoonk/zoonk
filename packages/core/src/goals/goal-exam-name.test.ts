@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -58,7 +58,7 @@ describe("an exam goal's name", () => {
     await expect(examIdentity(fromCard ?? "")).resolves.toBe("ENEM");
     await expect(examIdentity(sent ?? "")).resolves.toBeNull();
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: sent ?? "" } });
+    const saved = foundRow(await db.query.goals.findFirst({ where: { id: sent ?? "" } }));
 
     expect(JSON.stringify(saved.details)).not.toContain("Lucas");
   });

@@ -1,11 +1,13 @@
 import "server-only";
 import {
   type Attempt,
-  type AttemptWhereInput,
+  type Filter,
   type LearningEvent,
   type StudySessionBlock,
   type TransactionClient,
-  prisma,
+  asc,
+  db,
+  jsonAt,
 } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -25,10 +27,9 @@ const MAX_SECONDS_PER_ANSWER = 180;
 
 const ANSWER_ID_SEPARATOR = ",";
 
-function findAnswers(tx: TransactionClient, where: AttemptWhereInput) {
-  return tx.attempt.findMany({
-    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-    select: {
+function findAnswers(tx: TransactionClient, where: Filter<"attempts">) {
+  return tx.query.attempts.findMany({
+    columns: {
       answer: true,
       answeredAt: true,
       durationMs: true,
@@ -38,6 +39,7 @@ function findAnswers(tx: TransactionClient, where: AttemptWhereInput) {
       itemId: true,
       skillId: true,
     },
+    orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
     where,
   });
 }
@@ -56,11 +58,11 @@ export async function loadPracticeAnswers({
 }): Promise<PracticeAnswer[] | null> {
   const ids = [...new Set(answerIds)];
 
-  const answers = await findAnswers(prisma, {
-    answer: { not: "", path: ["practiceMistakeId"] },
+  const answers = await findAnswers(db, {
+    RAW: (row) => jsonAt(row.answer, ["practiceMistakeId"]).ne(""),
     answeredAt: { gte: since },
-    id: { in: ids },
-    studySessionId: null,
+    id: { in: [...ids] },
+    studySessionId: { isNull: true },
     userId,
   });
 
@@ -78,8 +80,8 @@ export function loadRecordedBlockPractice(
   userId: string,
 ) {
   return findAnswers(tx, {
-    answer: { equals: block.id, path: ["practiceBlockId"] },
-    studySessionId: null,
+    RAW: (row) => jsonAt(row.answer, ["practiceBlockId"]).eq(block.id),
+    studySessionId: { isNull: true },
     userId,
   });
 }
@@ -102,7 +104,7 @@ export function getPracticeGlasses(answers: readonly PracticeAnswer[]): string[]
 }
 
 export function readFixedMistakeIds(answer: Attempt["answer"]): string[] {
-  if (typeof answer !== "object" || answer === null || Array.isArray(answer)) {
+  if (!isJsonObject(answer)) {
     return [];
   }
 
@@ -122,9 +124,8 @@ export function loadCountedRuns(
   tx: TransactionClient,
   { since, userId }: { since: Date; userId: string },
 ) {
-  return tx.learningEvent.findMany({
-    orderBy: { id: "asc" },
-    select: {
+  return tx.query.learningEvents.findMany({
+    columns: {
       brainPower: true,
       contentIds: true,
       correctAnswers: true,
@@ -134,6 +135,7 @@ export function loadCountedRuns(
       localDate: true,
       seconds: true,
     },
+    orderBy: { id: "asc" },
     where: { endedAt: { gte: since }, lessonKind: MISTAKE_PRACTICE_LEDGER_KIND, userId },
   });
 }
@@ -166,7 +168,7 @@ export async function matchRun(
 export const MISTAKE_PRACTICE_EVENT = {
   kind: "questions",
   lessonKind: MISTAKE_PRACTICE_LEDGER_KIND,
-} as const;
+} satisfies Filter<"learningEvents">;
 
 /** Time starts when the first question was shown and is capped per answer. */
 export function getPracticeTime({

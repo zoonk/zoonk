@@ -1,5 +1,5 @@
 import "server-only";
-import { type BuddyGlasses, type Milestone, prisma } from "@zoonk/db";
+import { type BuddyGlasses, type Milestone, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { loadUnshownCertificates } from "../certificates/_utils/unshown-certificates";
 import { type OwnedCertificateFacts } from "../certificates/certificate-contract";
@@ -11,8 +11,8 @@ export async function loadCeremony(
   userId: string,
   preferredGlasses?: BuddyGlasses,
 ): Promise<Milestone | null> {
-  const unshown = await prisma.milestone.findMany({
-    where: { kind: { not: "badge" }, shownAt: null, userId },
+  const unshown = await db.query.milestones.findMany({
+    where: { kind: { ne: "badge" }, shownAt: { isNull: true }, userId },
   });
 
   return (

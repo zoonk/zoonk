@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
@@ -40,10 +40,10 @@ export async function getEssay({
 
   const [drafts, gradesLeft, submitted, writingTask] = await Promise.all([
     loadEssayDrafts({ itemId: item.id, sessionId, userId }),
-    countWritingExtrasLeft({ localDate, tx: prisma, userId }),
+    countWritingExtrasLeft({ localDate, tx: db, userId }),
     admissionId
-      ? prisma.attempt.findFirst({
-          select: { id: true },
+      ? db.query.attempts.findFirst({
+          columns: { id: true },
           where: { id: getWritingAttemptId({ admissionId, itemId: item.id }), userId },
         })
       : null,

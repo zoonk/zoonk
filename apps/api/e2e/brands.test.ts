@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type APIRequestContext, request } from "@playwright/test";
 import { brandProfileSchema } from "@zoonk/core/brands/directory/contract";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -29,9 +29,9 @@ const FOLLOWED_IN = "de";
 async function subscribedCompany(name: string) {
   const { organization } = await brandSiteFixture({ name });
 
-  await prisma.subscription.create({
-    data: { plan: "brand", provider: "stripe", referenceId: organization.id, status: "active" },
-  });
+  await db
+    .insert(tables.subscriptions)
+    .values({ plan: "brand", provider: "stripe", referenceId: organization.id, status: "active" });
 
   return organization;
 }
@@ -101,10 +101,10 @@ test("a first follow of a company waits for a yes, and unfollowing takes it back
     schema: brandFollowSchema,
   });
 
-  await prisma.brandPerson.updateMany({
-    data: { followedAt: new Date("2026-01-01") },
-    where: { organizationId: company.id, userId: user.id },
-  });
+  await db
+    .update(tables.brandPeople)
+    .set({ followedAt: new Date("2026-01-01") })
+    .where(matching.brandPeople({ organizationId: company.id, userId: user.id }));
 
   const course = await courseFixture({
     isPublished: true,
@@ -129,9 +129,11 @@ test("a first follow of a company waits for a yes, and unfollowing takes it back
 
   await readBody({ response: await apiContext.delete(path), schema: brandFollowSchema });
 
-  const person = await prisma.brandPerson.findUniqueOrThrow({
-    where: { organizationUser: { organizationId: company.id, userId: user.id } },
-  });
+  const person = foundRow(
+    await db.query.brandPeople.findFirst({
+      where: { organizationId: company.id, userId: user.id },
+    }),
+  );
 
   expect(person).toMatchObject({ consentedAt: null, followAgreedAt: null, followedAt: null });
 

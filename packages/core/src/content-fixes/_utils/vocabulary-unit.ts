@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
@@ -28,25 +28,25 @@ export async function findLessonsShowing(
   db: TransactionClient,
   unit: VocabularyUnit,
 ): Promise<string[]> {
-  const select = { lessonId: true } as const;
+  const select = { columns: { lessonId: true } } as const;
 
   if (unit.kind === "sentence") {
     const [links, steps] = await Promise.all([
-      db.lessonSentence.findMany({ select, where: { sentenceId: unit.id } }),
-      db.step.findMany({ select, where: { sentenceId: unit.id, ...CURRENT_STEPS } }),
+      db.query.lessonSentences.findMany({ ...select, where: { sentenceId: unit.id } }),
+      db.query.steps.findMany({ ...select, where: { sentenceId: unit.id, ...CURRENT_STEPS } }),
     ]);
 
     return uniqueIds([...links, ...steps]);
   }
 
-  const word = await db.word.findUnique({
-    select: { targetLanguage: true, word: true },
+  const word = await db.query.words.findFirst({
+    columns: { targetLanguage: true, word: true },
     where: { id: unit.id },
   });
 
   const rows = await Promise.all([
-    db.lessonWord.findMany({ select, where: { wordId: unit.id } }),
-    db.step.findMany({ select, where: { wordId: unit.id, ...CURRENT_STEPS } }),
+    db.query.lessonWords.findMany({ ...select, where: { wordId: unit.id } }),
+    db.query.steps.findMany({ ...select, where: { wordId: unit.id, ...CURRENT_STEPS } }),
     word ? findLessonsWithWordTiles(db, word) : [],
   ]);
 
@@ -89,7 +89,7 @@ async function findShowingScreens(
     return [];
   }
 
-  const steps = await db.step.findMany({ select: { id: true }, where: { OR: where } });
+  const steps = await db.query.steps.findMany({ columns: { id: true }, where: { OR: where } });
   return [...new Set(steps.map((step) => step.id))].toSorted();
 }
 
@@ -147,8 +147,8 @@ async function findOwedOrders(db: TransactionClient, changes: readonly StoredCha
     return { lessonIds: [], where };
   }
 
-  const rows = await db.lessonSentence.findMany({
-    select: { lessonId: true },
+  const rows = await db.query.lessonSentences.findMany({
+    columns: { lessonId: true },
     where: { OR: where },
   });
 
@@ -172,7 +172,7 @@ export async function findLessonsWritten(
   const [screens, orders] = await Promise.all([
     where.length === 0
       ? []
-      : db.step.findMany({ select: { lessonId: true }, where: { OR: where } }),
+      : db.query.steps.findMany({ columns: { lessonId: true }, where: { OR: where } }),
     findOwedOrders(db, changes),
   ]);
 
@@ -193,16 +193,17 @@ async function keptPronunciations(
     return [];
   }
 
-  const count = await db.wordPronunciation.count({
-    where: {
+  const count = await db.$count(
+    tables.wordPronunciations,
+    matching.wordPronunciations({
       id: {
         notIn: changes
           .filter((change) => change.model === "WordPronunciation")
           .map((change) => change.id),
       },
       wordId: word.id,
-    },
-  });
+    }),
+  );
 
   return count > 0 ? [{ count, kind: "pronunciationsKept", wordId: word.id }] : [];
 }
@@ -251,15 +252,15 @@ async function oweSentenceOrders(
     return [];
   }
 
-  await tx.lessonSentence.updateMany({
-    data: { ordersOwedAt: context.now, otherSentenceOrders: [], otherTranslationOrders: [] },
-    where: { OR: orders.where },
-  });
+  await tx
+    .update(tables.lessonSentences)
+    .set({ ordersOwedAt: context.now, otherSentenceOrders: [], otherTranslationOrders: [] })
+    .where(matching.lessonSentences({ OR: orders.where }));
 
-  await tx.lesson.updateMany({
-    data: { sentenceOrdersAttempts: 0 },
-    where: { id: { in: orders.lessonIds } },
-  });
+  await tx
+    .update(tables.lessons)
+    .set({ sentenceOrdersAttempts: 0 })
+    .where(matching.lessons({ id: { in: [...orders.lessonIds] } }));
 
   return orders.lessonIds.map((lessonId) => ({
     input: { lessonId },

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
@@ -43,9 +43,11 @@ export function playedAll(
 }
 
 export async function findLessonSet(lessonId: string) {
-  const step = await prisma.step.findFirstOrThrow({
-    where: { kind: "activity", lessonId, retiredAt: null },
-  });
+  const step = foundRow(
+    await db.query.steps.findFirst({
+      where: { kind: "activity", lessonId, retiredAt: { isNull: true } },
+    }),
+  );
 
   const content = parseStepContent("activity", step.content);
   return { fields: playFieldsSchema.parse(content.fields), stepId: step.id };
@@ -115,7 +117,7 @@ export async function goPastInstrumentLesson(lessonId: string) {
 }
 
 export async function findPlaySet(blockId: string): Promise<PlayFields> {
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
   const { play } = readBlockPayload(block);
 
   if (!play) {
