@@ -149,6 +149,14 @@ const STEP = 701;
 /** What reviews found, whose way of going wrong is gone: they're always walked. */
 const FOUND: PlanCase[] = [
   {
+    change: "close, pay on an old page and open again",
+    job: "on time",
+    next: null,
+    now: "none",
+    stripe: "answers",
+    when: "on its first day",
+  },
+  {
     change: "close",
     job: "on time",
     next: null,

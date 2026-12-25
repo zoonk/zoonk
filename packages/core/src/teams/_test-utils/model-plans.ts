@@ -38,6 +38,8 @@ export type ModelCard = {
   isClosed: boolean;
   /** In Stripe, and we heard, so nobody can change it anymore. */
   isEnded: boolean;
+  /** Our team sees that it had one, also when its days were over by then. */
+  isHeard: boolean;
   /**
    * The first day of the last month we heard of. Null before Stripe said it was paid: nobody gets in, and it's asked
    * for nothing when a contract takes its place before we hear.
@@ -58,6 +60,7 @@ export const newCard = (from: string, method: string): ModelCard => ({
   isCanceled: false,
   isClosed: false,
   isEnded: false,
+  isHeard: true,
   knownFrom: from,
   method,
   paused: [],

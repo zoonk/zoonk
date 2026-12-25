@@ -1,6 +1,6 @@
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { type Card, findCard } from "../../contracts/card";
+import { type Card, findCard, hasDay } from "../../contracts/card";
 import { type Contract, type ContractStage, findNext, isRunning } from "../../contracts/contract";
 import { type ContractNeed, listContractNeeds } from "../../contracts/contract-needs";
 import { type Plans } from "../../contracts/read-plans";
@@ -98,7 +98,7 @@ function toPlan({ cards, contracts }: Plans): Shown {
   }
 
   const over = [
-    ...cards.map((one) => describeCard(one)),
+    ...cards.filter((one) => hasDay(one)).map((one) => describeCard(one)),
     ...contracts.filter(({ stage }) => stage === "ended").map((one) => describeContract(one)),
   ];
 

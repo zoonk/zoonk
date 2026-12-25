@@ -116,7 +116,7 @@ function findStage(model: PlanModel): string {
     return "upcoming";
   }
 
-  const hadCard = model.cards.some(({ knownFrom }) => knownFrom !== null);
+  const hadCard = model.cards.some(({ isHeard }) => isHeard);
   return hadCard || model.listStanding().length > 0 ? "ended" : "none";
 }
 

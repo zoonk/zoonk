@@ -110,6 +110,7 @@ export class PlanModel {
     if (!this.isClosed && !this.getRunning() && (!this.card || this.isEndedInStripe(this.card))) {
       this.card = {
         ...newCard(this.today, `pm_${this.bought}`),
+        isHeard,
         knownFrom: isHeard ? this.today : null,
       };
 
@@ -335,6 +336,7 @@ export class PlanModel {
    */
   hear(): void {
     for (const card of this.cards) {
+      card.isHeard = true;
       const { closedBy, end, from, isCanceled, knownFrom } = card;
       const isOver = card.isClosed || (end !== null && end <= this.today);
 

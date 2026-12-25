@@ -1,5 +1,6 @@
 import "server-only";
 import { type ContractProduct, type TransactionClient, sql } from "@zoonk/db";
+import { hasDay } from "./card";
 import { type Contract, findOwnEnd } from "./contract";
 import { type HeldPlan, type PlanFamily } from "./plan-changes";
 import { type Plans, readPlans } from "./read-plans";
@@ -51,7 +52,7 @@ export function listHeldPlans({ cards, contracts }: Plans): HeldPlan[] {
   const agreed = listHeldContracts(contracts);
 
   const held = cards
-    .filter(({ startsOn, stopsOn }) => !startsOn || !stopsOn || startsOn <= stopsOn)
+    .filter((card) => hasDay(card))
     .map(({ id, lastDay, periodStart, plan, referenceId, startsOn }): HeldPlan => ({
       coveredIds: [],
       id,
