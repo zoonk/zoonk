@@ -1,0 +1,82 @@
+name: CI experiment
+
+on:
+  push:
+    branches: [cw/exciting-wozniak-218m8j]
+    paths: [.github/workflows/ci-experiment.yml]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  mac-lab:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [old-command, new-command, second-build]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: |
+            /*
+            !/apps/evals/*/
+          sparse-checkout-cone-mode: false
+      - name: Go back to the sources main's saved build has
+        if: matrix.case != 'second-build'
+        run: |
+          git fetch --no-tags --depth=1 origin 2eec29360b0eaa6e87ae639f18355b15798c8a42
+          git checkout FETCH_HEAD -- apps/apple/ZoonkTests/UnknownValueTests.swift
+      - parallel:
+          - uses: ./.github/actions/setup-workspace
+            with:
+              package: "@zoonk/i18n"
+          - uses: ./.github/actions/apple-packages
+          - if: matrix.case != 'second-build'
+            uses: ./.github/actions/apple-last-build
+            with:
+              build: mac
+          - name: Restore the build the new jobs saved
+            if: matrix.case == 'second-build'
+            env:
+              GH_TOKEN: ${{ github.token }}
+            run: |
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17826935514/zip" > "$RUNNER_TEMP/saved.zip"
+              mkdir -p apps/apple/DerivedData/Make
+              unzip -p "$RUNNER_TEMP/saved.zip" build.tar.zst | zstd -dc --long=31 | tar -xf - -C apps/apple/DerivedData/Make
+      - run: node apps/apple/scripts/reuse-build.mts
+      - name: Build, and say why each task ran
+        env:
+          CASE: ${{ matrix.case }}
+        run: |
+          for domain in com.apple.dt.XCBuild org.swift.swift-build; do defaults write $domain EnableBuildBacktraceRecording -bool YES; done
+          sed -i '' 's/xcodebuild -quiet -skipPackagePluginValidation/xcodebuild -skipPackagePluginValidation/' apps/apple/Makefile
+          build() {
+            touch "$RUNNER_TEMP/before-$1"; start=$(date +%s)
+            (while true; do ps -Aro pcpu,comm | sed 1d | head -8; sleep 4; done > "$RUNNER_TEMP/cpu-$1.txt") & sampler=$!
+            make -C apps/apple "$2" ONLY_TESTING=ZoonkTests/BarLinesTests XCODEBUILD_ARGUMENTS="-clonedSourcePackagesDirPath $RUNNER_TEMP/apple-source-packages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -showBuildTimingSummary COMPILER_INDEX_STORE_ENABLE=NO GCC_GENERATE_DEBUGGING_SYMBOLS=NO" 2>&1 |
+              perl -MPOSIX -ne 'BEGIN{$|=1} print strftime("%H:%M:%S ", localtime), $_' > "$RUNNER_TEMP/$1.txt" || true
+            kill $sampler
+            echo "== $1 ($2): $(( $(date +%s) - start ))s, $(wc -l < "$RUNNER_TEMP/$1.txt") lines"
+            echo "-- silences of 3 seconds or more"
+            perl -ne 'next unless /^(\d\d):(\d\d):(\d\d) (.*)/; $t=$1*3600+$2*60+$3; $s//=$t; if(defined $p && $t-$p>=3){printf "%4d +%3ds  %.150s\n",$p-$s,$t-$p,$l} $p=$t; $l=$4 if length $4' "$RUNNER_TEMP/$1.txt" | head -30
+            echo "-- timing summary"; sed -n '/Build Timing Summary/,$p' "$RUNNER_TEMP/$1.txt" | cut -c10-140 | grep -v '^ *$' | head -26
+            echo "-- tasks"; grep -E "^.{9}(SwiftDriver|SwiftEmitModule|SwiftCompile|Ld |SwiftExplicit|PrecompileModule|ScanDependencies|CompileAssetCatalog|CreateBuildDescription|PhaseScript|CodeSign|ProcessSDKImports|Resolve Package)" "$RUNNER_TEMP/$1.txt" | cut -c1-165 | head -45
+            echo "-- backtraces"; grep -iA6 "backtrace" "$RUNNER_TEMP/$1.txt" | cut -c10-300 | sed -E 's#/Users/runner/work/zoonk/zoonk/apps/apple/##g' | head -90
+            echo "-- why"; grep -iE "backtrace|because|was invalidated|changed|did not exist|out of date" "$RUNNER_TEMP/$1.txt" | cut -c10-330 | sed -E 's#/Users/runner/work/zoonk/zoonk/apps/apple/##g' | sort | uniq -c | sort -rn | head -40
+            echo "-- busiest programs, in cores"; awk '{c=$1; $1=""; n=split($0,p,"/"); s[p[n]]+=c} END{for(k in s) printf "%5.2f %s\n",s[k]/100/N,k}' N="$(( $(wc -l < "$RUNNER_TEMP/cpu-$1.txt") / 8 ))" "$RUNNER_TEMP/cpu-$1.txt" | sort -rn | head -12
+            echo "-- outputs written: $(find apps/apple/DerivedData/Make/Build -newer "$RUNNER_TEMP/before-$1" -type f | wc -l)"
+            find apps/apple/DerivedData/Make/Build -newer "$RUNNER_TEMP/before-$1" \( -name '*.swiftmodule' -o -name '*.swiftdeps' -o -name '*.o' -o -name '*.priors' \) -type f | sed -E 's#.*(Intermediates.noindex|Products)/##' | head -20
+          }
+          case $CASE in
+            old-command) build first test-mac; build switched build-mac-tests ;;
+            new-command) build first build-mac-tests; build again build-mac-tests ;;
+            second-build)
+              build first build-mac-tests
+              file=apps/apple/Zoonk/Features/Plan/PlanStore.swift; echo "// A changed file" >> $file
+              build one-file build-mac-tests ;;
+          esac
