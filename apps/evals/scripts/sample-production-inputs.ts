@@ -20,6 +20,7 @@ const LABEL_COLUMNS = new Set([
   "promptVersion",
   "questionModel",
   "questionPromptVersion",
+  "recordedAnswers",
   "recordedCorrect",
   "recordedKind",
   "recordedRoute",
@@ -28,6 +29,8 @@ const LABEL_COLUMNS = new Set([
   "targetLanguage",
   "task",
 ]);
+
+const JSON_COLUMNS = new Set(["input", "recordedAnswers", "recordedResult"]);
 
 const runFile = promisify(execFile);
 
@@ -87,24 +90,25 @@ function toDatasetId(prefix: string, id: string | null): string {
     .slice(0, ID_LENGTH)}`;
 }
 
-function anonymizeValue({
+function anonymizeColumn({
+  column,
   namePatterns,
   value,
 }: {
+  column: string;
   namePatterns: RegExp[];
   value: string;
 }): unknown {
-  if (!value.startsWith("{") && !value.startsWith("[")) {
-    return anonymize({ namePatterns, text: value });
+  const replaceNames = (text: string) =>
+    LABEL_COLUMNS.has(column) ? text : anonymize({ namePatterns, text });
+
+  if (!JSON_COLUMNS.has(column)) {
+    return replaceNames(value);
   }
 
-  try {
-    return JSON.parse(value, (_key, field: unknown) =>
-      typeof field === "string" ? anonymize({ namePatterns, text: field }) : field,
-    ) as unknown;
-  } catch {
-    return anonymize({ namePatterns, text: value });
-  }
+  return JSON.parse(value, (_key, field: unknown) =>
+    typeof field === "string" ? replaceNames(field) : field,
+  );
 }
 
 function anonymizeRow({
@@ -118,9 +122,9 @@ function anonymizeRow({
 }): Record<string, unknown> {
   const fields = Object.entries(row)
     .filter(([key]) => key !== "id")
-    .map(([key, value]): [string, unknown] => [
-      key,
-      value === null || LABEL_COLUMNS.has(key) ? value : anonymizeValue({ namePatterns, value }),
+    .map(([column, value]): [string, unknown] => [
+      column,
+      value === null ? null : anonymizeColumn({ column, namePatterns, value }),
     ]);
 
   return { id: toDatasetId(prefix, row.id ?? null), ...Object.fromEntries(fields) };

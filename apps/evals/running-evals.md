@@ -280,7 +280,7 @@ Test cases should come from what learners and the pipeline actually produce. `sa
 pnpm --filter evals sample:production --limit 50 --database-url postgresql://localhost:5432/zoonk_prod_copy
 ```
 
-A name is replaced in any script, with or without its accents and in any casing, and so is each of its parts, so a user called Rose blanks every "rose". The command only knows the names on accounts: a nickname, a friend's name, another spelling or a declined form ("Ивану") stays, and so does a single letter or a two-letter name typed in lowercase ("li"). Read an input for those before copying it into a case.
+A name is replaced in any script, with or without its accents and in any casing, and so is each of its parts, so a user called Rose blanks every "rose". The command only knows the names on accounts: a nickname, a friend's name, an initial, a one-syllable Korean surname, another spelling or a declined form ("Ивану") stays. Read an input for those before copying it into a case.
 
 Each section is sampled equally across what production recorded (and language), so rare labels still show up:
 
