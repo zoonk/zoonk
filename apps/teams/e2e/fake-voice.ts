@@ -1,5 +1,5 @@
 /* oxlint-disable max-classes-per-file -- The browser's two connection objects, as one fake. */
-import { type Page, type Route } from "@playwright/test";
+import { type Page } from "@playwright/test";
 import { type LiveCallSetup } from "@zoonk/core/live-calls/live-call-setup-contract";
 import { getString } from "@zoonk/utils/json";
 
@@ -158,10 +158,6 @@ function installMicrophone({ isBlocked }: { isBlocked: boolean }) {
   });
 }
 
-function readSent(route: Route, key: "requestId" | "text"): string {
-  return getString(route.request().postDataJSON(), key) ?? "";
-}
-
 export async function fakeVoice(
   page: Page,
   {
@@ -170,7 +166,7 @@ export async function fakeVoice(
     ...plan
   }: CallPlan & { isMicrophoneBlocked?: boolean; opening: string },
 ) {
-  const asked: { line: string; requestId: string }[] = [];
+  const asked: string[] = [];
   const sent = { connections: 0 };
 
   await page.addInitScript(installMicrophone, { isBlocked: isMicrophoneBlocked });
@@ -222,9 +218,8 @@ export async function fakeVoice(
   );
 
   await page.route(`**/api/practice/calls/${CONNECTION}/line`, async (route) => {
-    const [requestId, text] = [readSent(route, "requestId"), readSent(route, "text")];
-
-    asked.push({ line: text, requestId });
+    const text = getString(route.request().postDataJSON(), "text") ?? "";
+    asked.push(text);
 
     const {
       door,
@@ -234,19 +229,13 @@ export async function fakeVoice(
     } = plan.heard[text] ?? { goalsDone: [] };
 
     await route.fulfill({
-      json: { goalsDone, isDanger, leaves, note: "Your mood", opensDoor: door !== undefined },
+      json: { goOn: door ? toNote(door) : null, goalsDone, isDanger, leaves, note: "Your mood" },
     });
-  });
-
-  await page.route(`**/api/practice/calls/${CONNECTION}/door`, async (route) => {
-    const requestId = readSent(route, "requestId");
-    const line = asked.find((said) => said.requestId === requestId)?.line ?? "";
-    await route.fulfill({ json: { note: toNote(plan.heard[line]?.door ?? "") } });
   });
 
   return {
     drop: () => page.evaluate(() => globalThis.dispatchEvent(new Event("teams-drop"))),
-    lines: () => asked.map(({ line }) => line),
+    lines: () => asked,
     say: (text: string) =>
       page.evaluate(
         (line) => globalThis.dispatchEvent(new CustomEvent("teams-says", { detail: line })),

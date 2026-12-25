@@ -18,14 +18,13 @@ export type ConnectedCall = z.infer<typeof connectedCallSchema>;
 
 /** What our rules made of a line stays on our server. */
 export const heardLineSchema = z.object({
+  /** What they say next, when our rules have something for them to say. */
+  goOn: z.string().nullable(),
   goalsDone: z.array(z.boolean()),
   isDanger: z.boolean(),
   leaves: z.boolean(),
   note: z.string(),
-  opensDoor: z.boolean(),
 });
-
-export const openedDoorSchema = z.object({ note: z.string() });
 
 export function getCallAddress({
   company,

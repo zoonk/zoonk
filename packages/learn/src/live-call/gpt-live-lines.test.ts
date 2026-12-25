@@ -57,9 +57,8 @@ function play(steps: Step[], until: number): string[] {
 
     for (const event of events) {
       if (event.type === "lineOver") {
-        log.push(`${at} line${event.goesOn ? " goes on" : ""}: ${event.text}`);
-      } else if (event.type === "answered") {
-        log.push(`${at} answered: ${event.text}`);
+        const answered = event.answered ? `, behind "${event.answered}"` : "";
+        log.push(`${at} line${event.goesOn ? " goes on" : ""}: ${event.text}${answered}`);
       } else if (event.type !== "words") {
         log.push(`${at} ${event.type}`);
       }
@@ -80,26 +79,28 @@ function play(steps: Step[], until: number): string[] {
 const readLines = (log: string[]) => log.filter((entry) => entry.includes("line"));
 
 describe("a GPT-Live call whose lines our server hears", () => {
-  it("gives the person's line whole, then what the character started with", () => {
+  it("gives the person's line whole once it's being answered, and with the next what was said to it", () => {
     const steps = [
       person(1000, " What day do"),
       person(1500, " you need it by"),
-      character(2300, " Well,"),
+      character(1600, " Well,"),
       character(2500, " it's..."),
+      person(5000, " Take your time"),
+      character(6000, " Okay..."),
     ];
 
-    expect(play(steps, 5000)).toStrictEqual([
-      "2300 turnStarted",
-      "2300 line: What day do you need it by",
-      "3200 answered: Well, it's...",
+    expect(play(steps, 6000)).toStrictEqual([
+      "1600 turnStarted",
+      "1800 line: What day do you need it by",
       "4500 turnEnded",
+      "6000 turnStarted",
+      '6000 line: Take your time, behind "Well, it\'s..."',
     ]);
   });
 
   it("has a line heard though the character said nothing to it", () => {
     expect(play([person(1000, " Let me pull up your delivery")], 4000)).toStrictEqual([
       "3500 line: Let me pull up your delivery",
-      "3500 answered: ",
     ]);
   });
 
@@ -115,10 +116,8 @@ describe("a GPT-Live call whose lines our server hears", () => {
     expect(play(steps, 7000)).toStrictEqual([
       "1700 turnStarted",
       "1700 line: When do you need it",
-      "2400 answered: Well, it's...",
       "3000 sent instructions: By Saturday.",
       "4600 turnStarted",
-      "5300 answered: By Saturday.",
       "6600 sent thinking: You're annoyed.",
       "6600 turnEnded",
     ]);
@@ -163,12 +162,12 @@ describe("a GPT-Live call whose lines our server hears", () => {
 
     expect(readLines(play(paused, 6000))).toStrictEqual([
       "2600 line: On Friday he can",
-      "4500 line goes on: bring it at seven",
+      "4500 line goes on: On Friday he can bring it at seven",
     ]);
 
     expect(readLines(play(late, 6000))).toStrictEqual([
       "1700 line: It's free",
-      "2600 line goes on: for you",
+      "2300 line goes on: It's free for you",
     ]);
   });
 
@@ -182,7 +181,7 @@ describe("a GPT-Live call whose lines our server hears", () => {
 
     expect(readLines(play(steps, 5500))).toStrictEqual([
       "1700 line: Friday?",
-      "4400 line: Yes, before eight",
+      '4400 line: Yes, before eight, behind "Friday, to my door?"',
     ]);
   });
 
@@ -191,7 +190,7 @@ describe("a GPT-Live call whose lines our server hears", () => {
     const [answer = "{}"] = createGptLiveLines().read(asks, 0).replies;
 
     expect(JSON.parse(answer)).toMatchObject({
-      content: "Nothing is decided yet. Leave it hanging and wait.",
+      content: "Nothing is decided yet. Go on thinking out loud, then wait.",
       delegation_id: "d1",
       type: "session.thinking.append",
     });

@@ -8,8 +8,10 @@ import {
   type ConnectedPracticeCall,
   connectPracticeCall,
 } from "@zoonk/core/practice/call/connect-call";
+import { wakeMarker } from "@zoonk/core/practice/call/wake-marker";
 import { readPostedBody } from "@zoonk/learner-web/lib/http/read-posted-body";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { after } from "next/server";
 import { z } from "zod";
 
 const bodySchema = z.strictObject({ company: z.string().min(1), runId: uuidSchema() });
@@ -40,6 +42,8 @@ export async function POST(request: Request): Promise<Response> {
   if (connected.status !== "ready") {
     return answerCall(toRefusal(connected));
   }
+
+  after(() => wakeMarker(body));
 
   const { setup } = connected;
   const { connectionId } = setup;
