@@ -4,8 +4,9 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
 import { getOwnPrivateCourseWhere } from "./_utils/own-private-course";
+import { SAVED_SUBJECTS } from "./_utils/saved-subjects";
 
-const courseInclude = { with: { categories: true, organization: true } } as const;
+const courseInclude = { with: { categories: SAVED_SUBJECTS, organization: true } } as const;
 
 async function getPublishedCourseById(courseId: string) {
   "use cache";

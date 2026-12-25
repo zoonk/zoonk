@@ -4,6 +4,7 @@ import { type Goal, type PlanItem, type TransactionClient, sql, tables } from "@
 import { CourseLevel as COURSE_LEVELS } from "@zoonk/db/enums";
 import { isValidCategory } from "@zoonk/utils/categories";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { SAVED_SUBJECTS } from "../../courses/_utils/saved-subjects";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { countLessons } from "../../plans/_utils/stand-in-lessons";
 import { getWorkProgress, isWorkFinished } from "../../plans/_utils/work-progress";
@@ -128,8 +129,7 @@ export async function writeFinishedUnits(
     loadChapters(tx, due),
     goal.primaryCourseId
       ? tx.query.courseCategories.findFirst({
-          columns: { category: true },
-          orderBy: { createdAt: "asc" },
+          ...SAVED_SUBJECTS,
           where: { courseId: goal.primaryCourseId },
         })
       : null,

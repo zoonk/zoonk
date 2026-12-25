@@ -1,9 +1,10 @@
 import "server-only";
-import { asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
+import { MAIN_SUBJECT } from "../../courses/_utils/saved-subjects";
 import { toPreparedSteps } from "../lessons/lesson-versions";
 import { toPrivateTo } from "../private-to";
 import { type ImageAnalytics, type LibraryPicture } from "./_utils/draw-library-image";
@@ -16,12 +17,6 @@ import {
 type PictureOutcome = { status: "generated" | "reused"; mediaAssetId: string };
 
 export type StepImageOutcome = PictureOutcome | { status: "failed" | "none" };
-
-const categorySelect = {
-  columns: { category: true },
-  limit: 1,
-  orderBy: (row: typeof tables.courseCategories) => [asc(row.createdAt), asc(row.id)],
-} as const;
 
 function findStepForImage(stepId: string) {
   return db.query.steps.findFirst({
@@ -40,9 +35,7 @@ function findStepForImage(stepId: string) {
         with: {
           homeChapter: {
             columns: { title: true },
-            with: {
-              homeCourse: { columns: { title: true }, with: { categories: categorySelect } },
-            },
+            with: { homeCourse: { columns: { title: true }, with: { categories: MAIN_SUBJECT } } },
           },
         },
       },

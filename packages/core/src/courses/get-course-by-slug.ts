@@ -3,6 +3,7 @@ import { db, getCourseRouteWhere } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { companyNameTag, getCourseCacheTag, getCourseRouteCacheTag, siteTag } from "../cache/tags";
 import { decodeRouteParam } from "../navigation/decode-route-param";
+import { SAVED_SUBJECTS } from "./_utils/saved-subjects";
 
 async function getCachedCourse(params: { brandSlug: string; courseSlug: string }) {
   "use cache";
@@ -13,7 +14,7 @@ async function getCachedCourse(params: { brandSlug: string; courseSlug: string }
   const course = await db.query.courses.findFirst({
     where: { ...getCourseRouteWhere(params), visibility: "public" },
     with: {
-      categories: true,
+      categories: SAVED_SUBJECTS,
       organization: { with: { brandSite: { columns: { removedAt: true } } } },
     },
   });

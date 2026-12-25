@@ -15,6 +15,7 @@ import * as courseTags from "../cache/tags";
 import { getCourseCacheTag, getCourseRouteCacheTag } from "../cache/tags";
 import { finishCourseOutline } from "../library/curriculum/course-outline-state";
 import * as routeParams from "../navigation/decode-route-param";
+import * as savedSubjects from "./_utils/saved-subjects";
 import { getCourse } from "./get-course-by-slug";
 import { renameCourseForAdmin } from "./rename-course";
 
@@ -63,6 +64,7 @@ async function courseCachePlatform() {
     imports: {
       "../cache/tags": courseTags,
       "../navigation/decode-route-param": routeParams,
+      "./_utils/saved-subjects": savedSubjects,
       "@zoonk/db": database,
       "next/cache": { cacheLife, cacheTag },
     },

@@ -1,9 +1,10 @@
 import "server-only";
-import { asc, db, desc, getListedCourseWhere } from "@zoonk/db";
+import { db, desc, getListedCourseWhere } from "@zoonk/db";
 import { clampQueryItems } from "@zoonk/db/utils";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { cacheLife, cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
+import { MAIN_SUBJECT } from "./_utils/saved-subjects";
 import { getCoursePromise } from "./course-landing-page";
 
 export const LIST_COURSES_LIMIT = 20;
@@ -106,11 +107,7 @@ function findCourseCards({
       }),
     }),
     with: {
-      categories: {
-        columns: { category: true, createdAt: true },
-        limit: 1,
-        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-      },
+      categories: MAIN_SUBJECT,
       organization: { columns: { id: true, logo: true, name: true, slug: true } },
     },
   });
