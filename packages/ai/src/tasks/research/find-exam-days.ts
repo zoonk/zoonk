@@ -13,9 +13,8 @@ import { runSearchTask } from "./run-search-task";
 export type { ExamDaysFinding, ExamDaysStatus } from "./exam-days-finding";
 
 /**
- * In the `find-exam-days` eval, Luna at low scored close to Haiku 5.5 for less and inside the wait
- * budget, which Haiku passed (9 Dec 2026). Gemini 3.8 Flash scored lower at several times the
- * price.
+ * In the `find-exam-days` eval, Luna at low scored close to Haiku 5.5 for less, and Haiku ran over
+ * the wait budget (9 Dec 2026). Gemini 3.8 Flash scored lower at several times the price.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;

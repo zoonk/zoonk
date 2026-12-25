@@ -114,7 +114,6 @@ export async function generateExampleLines(params: GenerateExampleLinesParams) {
     task: "example-lines",
     useFallback,
     userPrompt,
-    versionedPrompt: promptTemplate,
   });
 
   const lines = toScreenLines({ lines: result.output.lines, screenCount: params.screens.length });
