@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { MASTERY_LEVELS } from "../library/courses/course-levels";
+import { examEdition } from "./_test-utils/exam-edition";
 import { startCoursePath } from "./start-course-goal";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -24,24 +25,7 @@ async function primaryAndNamedCourse() {
       { date: "2020-10-18", primaryCourseId: other.id },
     ].map(async ({ date, primaryCourseId }, index) => {
       const blueprint = await examBlueprintFixture({
-        edition: {
-          check: null,
-          citations: [],
-          dates: [
-            {
-              citation: { passage: "Exam day", sourceId: "notice" },
-              date,
-              kind: "exam",
-              label: "Exam",
-              startTime: null,
-            },
-          ],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: "UTC",
-          year: 2020,
-        },
+        edition: examEdition(date),
         examDate: new Date(date),
         name: `Public exam ${index}`,
       });

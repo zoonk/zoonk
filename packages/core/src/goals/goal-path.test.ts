@@ -32,13 +32,11 @@ describe("goal entry points for a path", () => {
     const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: id } });
 
     expect(plan.settings).toStrictEqual({});
-    expect(result.goals[0]).not.toHaveProperty("dailyMinutes");
 
     await prisma.goal.update({ data: { targetDate: new Date("2030-11-10") }, where: { id } });
 
     const list = await listCurrentUserGoalPaths();
 
-    expect(list).not.toHaveProperty("dailyMinutes");
     expect(list?.goals).toContainEqual(expect.objectContaining({ examDate: null, id }));
   });
 

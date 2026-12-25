@@ -18,6 +18,7 @@ import {
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
+import { taskResult } from "../../_test-utils/task-result";
 import { mockConditionsSchema } from "../../exams/mocks/mock-contract";
 import { listSpeakingPaperTasks, saveSpeakingPaper } from "../../exams/mocks/mock-speaking-paper";
 import { listCurrentUserMilestones } from "../../milestones/list-milestones";
@@ -29,17 +30,6 @@ import { startLanguageConversation } from "../conversations/start-language-conve
 import { loadSpeakingPaper } from "./_utils/exam-speaking-setup";
 import { getSpeakingSection } from "./get-speaking-section";
 import { saveExamTask, writeExamTaskCard } from "./write-exam-speaking";
-
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 1,
-  model: "openai/gpt-6-luna",
-  promptVersion: "v-test",
-  provider: "openai",
-  requestedModel: "openai/gpt-6-luna",
-  runId: "run-test",
-  usage: {},
-};
 
 const PHOTO_URL = "https://blob.test/library/speaking/photo.webp";
 
@@ -68,27 +58,37 @@ const TURNS = [
 
 const COMPLETION = { spokenSeconds: 200, timeZone: "America/Sao_Paulo", turns: TURNS };
 
-function gradeAt(band: number) {
-  return vi
-    .mocked(scoreSpeaking)
-    .mockImplementation(async ({ criteria }) => ({
-      data: {
-        brief: false,
-        criteria: criteria.map((criterion) => ({
-          bandHigh: band,
-          bandLow: band,
-          criterion: criterion.key,
-          evidence: "Você disse «crear más carriles bici».",
-          tip: "Use «sin embargo».",
-        })),
-        focus: criteria[0]?.key ?? "",
-        heard: true,
-      },
-      provenance: PROVENANCE,
-      systemPrompt: "",
-      usage: undefined as never,
-      userPrompt: "",
-    }));
+type BandRange = { bandHigh: number; bandLow: number };
+type RatedCriterion = Parameters<typeof scoreSpeaking>[0]["criteria"][number];
+
+/** A criterion whose range is null isn't rated. */
+function gradeAt(
+  band: number | ((criterion: RatedCriterion, index: number) => BandRange | null),
+  { heard = true }: { heard?: boolean } = {},
+) {
+  const rangeOf = typeof band === "number" ? () => ({ bandHigh: band, bandLow: band }) : band;
+
+  return vi.mocked(scoreSpeaking).mockImplementation(async ({ criteria }) =>
+    taskResult({
+      brief: false,
+      criteria: criteria.flatMap((criterion, index) => {
+        const range = rangeOf(criterion, index);
+
+        return range
+          ? [
+              {
+                ...range,
+                criterion: criterion.key,
+                evidence: "Você disse «crear más carriles bici».",
+                tip: "Use «sin embargo».",
+              },
+            ]
+          : [];
+      }),
+      focus: criteria[0]?.key ?? "",
+      heard,
+    }),
+  );
 }
 
 async function deleLearner({ plus = true, title = "DELE B2" } = {}) {
@@ -190,6 +190,16 @@ async function connect(conversationId: string) {
   return setup;
 }
 
+async function finishTask(conversationId: string, completion = COMPLETION) {
+  await connect(conversationId);
+
+  return completeLanguageConversation({
+    conversationId,
+    input: testCallCompletionInput(conversationId, completion),
+    runs: reviewRunsInline,
+  });
+}
+
 async function readView(conversationId: string) {
   const result = await getLanguageConversation(conversationId);
 
@@ -211,18 +221,15 @@ describe("exam speaking tasks", () => {
       .png()
       .toBuffer();
 
-    vi.mocked(generateExamSpeakingCard).mockImplementation(async ({ task }) => ({
-      data: writtenCard({ photos: task.stimulus === "photos" ? 1 : 0 }),
-      provenance: PROVENANCE,
-      systemPrompt: "",
-      usage: undefined as never,
-      userPrompt: "",
-    }));
+    vi.mocked(generateExamSpeakingCard).mockImplementation(async ({ task }) =>
+      taskResult(writtenCard({ photos: task.stimulus === "photos" ? 1 : 0 })),
+    );
 
-    vi.mocked(drawExamSpeakingPhoto).mockResolvedValue({
-      data: { image: { base64: "", mediaType: "image/png", uint8Array: new Uint8Array(photo) } },
-      provenance: PROVENANCE,
-    } as never);
+    vi.mocked(drawExamSpeakingPhoto).mockResolvedValue(
+      taskResult({
+        image: { base64: "", mediaType: "image/png", uint8Array: new Uint8Array(photo) },
+      }) as never,
+    );
 
     storeBlobUploads({ url: PHOTO_URL });
     gradeAt(2);
@@ -308,8 +315,6 @@ describe("exam speaking tasks", () => {
   });
 
   it("starts a task with any of today's call time left, and waits, unwritten, once none is", async () => {
-    freezeClock();
-
     const { goal, user } = await deleLearner();
 
     await usageRecordsFixture({ count: 1, kind: "conversation", seconds: 1199, userId: user.id });
@@ -331,13 +336,7 @@ describe("exam speaking tasks", () => {
     const { goal, user } = await deleLearner();
     const first = await startTask({ goalId: goal.id, task: "t1" });
 
-    await connect(first);
-
-    await completeLanguageConversation({
-      conversationId: first,
-      input: testCallCompletionInput(first, COMPLETION),
-      runs: reviewRunsInline,
-    });
+    await finishTask(first);
 
     const next = await findNextCallWriting({ conversationId: first, userId: user.id });
 
@@ -388,13 +387,7 @@ describe("exam speaking tasks", () => {
     });
 
     const conversationId = await startTask({ goalId: goal.id, task: "t3" });
-    await connect(conversationId);
-
-    const completed = await completeLanguageConversation({
-      conversationId,
-      input: testCallCompletionInput(conversationId, COMPLETION),
-      runs: reviewRunsInline,
-    });
+    const completed = await finishTask(conversationId);
 
     expect(completed).toMatchObject({ ceremony: { key: "heart" }, status: "completed" });
 
@@ -448,33 +441,11 @@ describe("exam speaking tasks", () => {
       { bandHigh: 2, bandLow: 1 },
     ];
 
-    vi.mocked(scoreSpeaking).mockImplementation(async ({ criteria }) => ({
-      data: {
-        brief: false,
-        criteria: criteria.map((criterion, index) => ({
-          ...(ranges[index] ?? { bandHigh: 1, bandLow: 1 }),
-          criterion: criterion.key,
-          evidence: "Você disse «crear más carriles bici».",
-          tip: "Use «sin embargo».",
-        })),
-        focus: criteria[0]?.key ?? "",
-        heard: true,
-      },
-      provenance: PROVENANCE,
-      systemPrompt: "",
-      usage: undefined as never,
-      userPrompt: "",
-    }));
+    gradeAt((_criterion, index) => ranges[index] ?? { bandHigh: 1, bandLow: 1 });
 
     const { goal } = await deleLearner();
     const conversationId = await startTask({ goalId: goal.id, task: "t3" });
-    await connect(conversationId);
-
-    await completeLanguageConversation({
-      conversationId,
-      input: testCallCompletionInput(conversationId, COMPLETION),
-      runs: reviewRunsInline,
-    });
+    await finishTask(conversationId);
 
     const view = await readView(conversationId);
 
@@ -498,13 +469,7 @@ describe("exam speaking tasks", () => {
     const { goal } = await deleLearner();
 
     const first = await startTask({ goalId: goal.id, task: "t3" });
-    await connect(first);
-
-    await completeLanguageConversation({
-      conversationId: first,
-      input: testCallCompletionInput(first, COMPLETION),
-      runs: reviewRunsInline,
-    });
+    await finishTask(first);
 
     await prisma.languageConversation.update({
       data: { endedAt: new Date(Date.now() - 60_000) },
@@ -513,13 +478,7 @@ describe("exam speaking tasks", () => {
 
     gradeAt(1);
     const second = await startTask({ goalId: goal.id, task: "t3" });
-    await connect(second);
-
-    await completeLanguageConversation({
-      conversationId: second,
-      input: testCallCompletionInput(second, COMPLETION),
-      runs: reviewRunsInline,
-    });
+    await finishTask(second);
 
     const paper = await loadSpeakingPaper({ access: "open", goal });
     const byKey = new Map(paper?.tasks.map((task) => [task.key, task]));
@@ -558,33 +517,12 @@ describe("exam speaking tasks", () => {
   it("counts a graded task as speaking evidence at the exam's level, by its criteria", async () => {
     const { goal, user } = await deleLearner();
 
-    vi.mocked(scoreSpeaking).mockImplementation(async ({ criteria }) => ({
-      data: {
-        brief: false,
-        criteria: criteria.map((criterion) => ({
-          bandHigh: criterion.key === "holistic" ? 1 : 2,
-          bandLow: criterion.key === "holistic" ? 1 : 2,
-          criterion: criterion.key,
-          evidence: "",
-          tip: "",
-        })),
-        focus: "holistic",
-        heard: true,
-      },
-      provenance: PROVENANCE,
-      systemPrompt: "",
-      usage: undefined as never,
-      userPrompt: "",
-    }));
+    gradeAt(({ key }) =>
+      key === "holistic" ? { bandHigh: 1, bandLow: 1 } : { bandHigh: 2, bandLow: 2 },
+    );
 
     const conversationId = await startTask({ goalId: goal.id, task: "t1" });
-    await connect(conversationId);
-
-    await completeLanguageConversation({
-      conversationId,
-      input: testCallCompletionInput(conversationId, COMPLETION),
-      runs: reviewRunsInline,
-    });
+    await finishTask(conversationId);
 
     await expect(
       prisma.languageSkillLevel.findFirst({
@@ -614,14 +552,7 @@ describe("exam speaking tasks", () => {
 
     for (const task of section.tasks) {
       // oxlint-disable-next-line eslint/no-await-in-loop -- One learner can hold only one active voice session.
-      await connect(task.conversationId);
-
-      // oxlint-disable-next-line eslint/no-await-in-loop -- Finish this task before reserving the next learner session.
-      await completeLanguageConversation({
-        conversationId: task.conversationId,
-        input: testCallCompletionInput(task.conversationId, COMPLETION),
-        runs: reviewRunsInline,
-      });
+      await finishTask(task.conversationId);
     }
 
     await expect(getSpeakingSection(section.id)).resolves.toMatchObject({
@@ -647,37 +578,11 @@ describe("exam speaking tasks", () => {
     const { goal } = await deleLearner();
     const { mockId, section } = await sitSpeakingPaper(goal);
 
-    vi.mocked(scoreSpeaking).mockImplementation(async ({ criteria }) => ({
-      data: {
-        brief: false,
-        criteria: criteria
-          .filter((criterion) => !criterion.voiceOnly)
-          .map((criterion) => ({
-            bandHigh: 2,
-            bandLow: 2,
-            criterion: criterion.key,
-            evidence: "Você escreveu «crear más carriles bici».",
-            tip: "Use «sin embargo».",
-          })),
-        focus: criteria[0]?.key ?? "",
-        heard: false,
-      },
-      provenance: PROVENANCE,
-      systemPrompt: "",
-      usage: undefined as never,
-      userPrompt: "",
-    }));
+    gradeAt(({ voiceOnly }) => (voiceOnly ? null : { bandHigh: 2, bandLow: 2 }), { heard: false });
 
     for (const task of section.tasks) {
       // oxlint-disable-next-line eslint/no-await-in-loop -- One learner can hold only one active voice session.
-      await connect(task.conversationId);
-
-      // oxlint-disable-next-line eslint/no-await-in-loop -- Finish this task before reserving the next learner session.
-      await completeLanguageConversation({
-        conversationId: task.conversationId,
-        input: testCallCompletionInput(task.conversationId, { ...COMPLETION, spokenSeconds: 0 }),
-        runs: reviewRunsInline,
-      });
+      await finishTask(task.conversationId, { ...COMPLETION, spokenSeconds: 0 });
     }
 
     await endSitting(mockId);

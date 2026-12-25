@@ -11,6 +11,7 @@ import { planLibraryFixture } from "../plans/_test-utils/plan-library";
 import { parsePlanGraph, parsePlanSettings } from "../plans/path/plan-state";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
+import { examEdition } from "./_test-utils/exam-edition";
 import { startCourseWithPlan } from "./_test-utils/start-course-with-plan";
 import { coursePathStartInputSchema } from "./course-start-contract";
 
@@ -36,27 +37,6 @@ async function courseLibrary(format: "core" | "exam" = "core") {
   return { course, library, user };
 }
 
-function edition(date = EXAM_DATE) {
-  return {
-    check: null,
-    citations: [],
-    dates: [
-      {
-        citation: { passage: "Exam day", sourceId: "notice" },
-        date,
-        kind: "exam",
-        label: "Exam",
-        startTime: null,
-      },
-    ],
-    noticeUrl: null,
-    questionCount: null,
-    sourceHash: null,
-    timeZone: "UTC",
-    year: 2020,
-  };
-}
-
 async function examCourse(
   attrs: Parameters<typeof examBlueprintFixture>[0] = {},
   { deferred = false }: { deferred?: boolean } = {},
@@ -65,7 +45,7 @@ async function examCourse(
   const untaught = deferred ? await skillFixture() : null;
 
   const blueprint = await examBlueprintFixture({
-    edition: edition(),
+    edition: examEdition(EXAM_DATE),
     examDate: new Date(EXAM_DATE),
     ...attrs,
   });
@@ -153,7 +133,7 @@ describe("course-start deadlines", () => {
     });
 
     await prisma.examBlueprint.update({
-      data: { edition: edition("2020-10-18") },
+      data: { edition: examEdition("2020-10-18") },
       where: { id: blueprint.id },
     });
 
@@ -165,96 +145,87 @@ describe("course-start deadlines", () => {
     expect(followed.settings.noticeDate).toBe("2020-10-18");
   });
 
-  it.each(["2020-10-04"])(
-    "keeps a deferred exam start's explicit date %s as the learner's",
-    async (targetDate) => {
-      const { blueprint, course } = await examCourse({}, { deferred: true });
+  it("keeps a deferred exam start's explicit date as the learner's", async () => {
+    const targetDate = "2020-10-04";
+    const { blueprint, course } = await examCourse({}, { deferred: true });
 
-      const result = await startCourseWithPlan({
-        courseId: course.id,
-        input: coursePathStartInputSchema.parse({ level: "none", targetDate }),
-      });
+    const result = await startCourseWithPlan({
+      courseId: course.id,
+      input: coursePathStartInputSchema.parse({ level: "none", targetDate }),
+    });
 
-      expect(result).toMatchObject({ goal: { examDate: targetDate }, status: "created" });
+    expect(result).toMatchObject({ goal: { examDate: targetDate }, status: "created" });
 
-      const goalId = result.status === "created" ? result.goal.id : "";
-      const saved = await readGoal(goalId);
+    const goalId = result.status === "created" ? result.goal.id : "";
+    const saved = await readGoal(goalId);
 
-      expect(saved.settings.noticeDate).toBeNull();
+    expect(saved.settings.noticeDate).toBeNull();
 
-      expect(saved.goal.details).toMatchObject({
-        answered: expect.arrayContaining(["targetDate"]),
-      });
+    expect(saved.goal.details).toMatchObject({ answered: expect.arrayContaining(["targetDate"]) });
 
-      await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
+    await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
 
-      await followNoticeReading({
-        goalId,
-        graph: (await examCourseGraph(blueprint.id)) ?? parsePlanGraph(null),
-      });
+    await followNoticeReading({
+      goalId,
+      graph: (await examCourseGraph(blueprint.id)) ?? parsePlanGraph(null),
+    });
 
-      const replanned = await readGoal(goalId);
+    const replanned = await readGoal(goalId);
 
-      expect(replanned.goal.targetDate?.toISOString().slice(0, 10) ?? null).toBe(targetDate);
-      expect(replanned.settings.noticeDate).toBeNull();
-    },
-  );
+    expect(replanned.goal.targetDate?.toISOString().slice(0, 10)).toBe(targetDate);
+    expect(replanned.settings.noticeDate).toBeNull();
+  });
 
-  it.each(["2020-10-04"])(
-    "lets the learner keep, change or remove the default exam date by answering %s",
-    async (targetDate) => {
-      const { course } = await examCourse();
-      const result = await startCourseWithPlan({ courseId: course.id, input: { level: "none" } });
+  it("lets the learner change the default exam date by answering", async () => {
+    const targetDate = "2020-10-04";
+    const { course } = await examCourse();
+    const result = await startCourseWithPlan({ courseId: course.id, input: { level: "none" } });
 
-      expect(result.status).toBe("created");
+    expect(result.status).toBe("created");
 
-      const goalId = result.status === "created" ? result.goal.id : "";
-      const initial = await readGoal(goalId);
+    const goalId = result.status === "created" ? result.goal.id : "";
+    const initial = await readGoal(goalId);
 
-      expect(initial.goal.targetDate?.toISOString().slice(0, 10)).toBe(EXAM_DATE);
+    expect(initial.goal.targetDate?.toISOString().slice(0, 10)).toBe(EXAM_DATE);
 
-      expect(initial.goal.details).toMatchObject({
-        answered: expect.not.arrayContaining(["targetDate"]),
-      });
+    expect(initial.goal.details).toMatchObject({
+      answered: expect.not.arrayContaining(["targetDate"]),
+    });
 
-      await expect(getPathOnboarding({ goalId })).resolves.toMatchObject({
-        onboarding: {
-          goal: { examDate: EXAM_DATE },
-          steps: expect.arrayContaining(["targetDate"]),
-        },
-        status: "ready",
-      });
+    await expect(getPathOnboarding({ goalId })).resolves.toMatchObject({
+      onboarding: { goal: { examDate: EXAM_DATE }, steps: expect.arrayContaining(["targetDate"]) },
+      status: "ready",
+    });
 
-      await expect(
-        answerPathOnboardingQuestion({ goalId, input: { question: "targetDate", targetDate } }),
-      ).resolves.toMatchObject({ movedTo: null, status: "saved" });
+    await expect(
+      answerPathOnboardingQuestion({ goalId, input: { question: "targetDate", targetDate } }),
+    ).resolves.toMatchObject({ movedTo: null, status: "saved" });
 
-      const answered = await readGoal(goalId);
+    const answered = await readGoal(goalId);
 
-      expect(answered.goal.targetDate?.toISOString().slice(0, 10) ?? null).toBe(targetDate);
+    expect(answered.goal.targetDate?.toISOString().slice(0, 10)).toBe(targetDate);
 
-      expect(answered.goal.details).toMatchObject({
-        answered: expect.arrayContaining(["targetDate"]),
-      });
+    expect(answered.goal.details).toMatchObject({
+      answered: expect.arrayContaining(["targetDate"]),
+    });
 
-      await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
+    await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
 
-      await followNoticeReading({ goalId, graph: parsePlanGraph(answered.goal.plan?.graph) });
+    await followNoticeReading({ goalId, graph: parsePlanGraph(answered.goal.plan?.graph) });
 
-      const replanned = await readGoal(goalId);
+    const replanned = await readGoal(goalId);
 
-      expect(replanned.goal.targetDate?.toISOString().slice(0, 10) ?? null).toBe(targetDate);
+    expect(replanned.goal.targetDate?.toISOString().slice(0, 10)).toBe(targetDate);
 
-      expect(replanned.settings.noticeDate).toBe(targetDate === null ? null : EXAM_DATE);
-      await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
-    },
-  );
+    expect(replanned.settings.noticeDate).toBe(EXAM_DATE);
+    await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
+  });
 
   it("asks for a date when the exam's next day is past what a plan reaches", async () => {
     const far = "2030-10-13";
 
     const { course } = await examCourse({
-      edition: { ...edition(far), year: 2030 },
+      edition: { ...examEdition(far), year: 2030 },
       examDate: new Date(far),
     });
 

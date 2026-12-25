@@ -20,9 +20,10 @@ import {
   testCallCompletionInput,
 } from "../../_test-utils/connect-test-call";
 import { freezeClock } from "../../_test-utils/frozen-clock";
-import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
+import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
+import { taskResult } from "../../_test-utils/task-result";
 import { getUsageCounts, loadUsageTotals } from "../../entitlements/_utils/usage-counts";
 import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "../../entitlements/limits";
 import { answerMistakePractice } from "../../mistakes/answer-mistake-practice";
@@ -43,17 +44,6 @@ import { listUnitCalls } from "./list-unit-calls";
 import { prepareCall } from "./prepare-call";
 import { writePersonalScenario } from "./prepare-language-calls";
 import { startLanguageConversation } from "./start-language-conversation";
-
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 1,
-  model: "openai/gpt-6-luna",
-  promptVersion: "v-test",
-  provider: "openai",
-  requestedModel: "openai/gpt-6-luna",
-  runId: "run-test",
-  usage: {},
-};
 
 const FEEDBACK = {
   communication: "Você perguntou se o apartamento estava livre.",
@@ -92,13 +82,7 @@ const GOODBYE_TURNS = [
 const COMPLETION = { spokenSeconds: 42, timeZone: "America/Sao_Paulo", turns: TURNS };
 
 function goodbyeAnswer(goodbye: boolean) {
-  return {
-    data: { goodbye },
-    provenance: PROVENANCE,
-    systemPrompt: "",
-    usage: undefined as never,
-    userPrompt: "",
-  };
+  return taskResult({ goodbye });
 }
 
 async function startPractice(chapterId: string) {
@@ -128,34 +112,18 @@ const SPEAKING_LEVEL_LOCK = /FROM "language_skill_levels"[\s\S]+FOR UPDATE/u;
 
 /** Holds the call's row, so checks that read it wait at their claim in the order they were sent. */
 function holdConversationRow(conversationId: string) {
-  const held = Promise.withResolvers<number>();
-  const released = Promise.withResolvers<null>();
-
-  const done = prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM language_conversations WHERE id = ${conversationId}::uuid FOR UPDATE`;
-    const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-    held.resolve(backend?.pid ?? 0);
-    await released.promise;
+  return holdLock({
+    lock: (tx) =>
+      tx.$queryRaw`SELECT id FROM language_conversations WHERE id = ${conversationId}::uuid FOR UPDATE`,
   });
-
-  done.catch((error: unknown) => held.reject(error));
-  return { done, pid: held.promise, release: () => released.resolve(null) };
 }
 
 function deleteLevelOnceWriterWaits(levelId: string) {
-  const held = Promise.withResolvers<number>();
-  const released = Promise.withResolvers<null>();
-
-  const done = prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM language_skill_levels WHERE id = ${levelId}::uuid FOR UPDATE`;
-    const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-    held.resolve(backend?.pid ?? 0);
-    await released.promise;
-    await tx.languageSkillLevel.delete({ where: { id: levelId } });
+  return holdLock({
+    beforeCommit: (tx) => tx.languageSkillLevel.delete({ where: { id: levelId } }),
+    lock: (tx) =>
+      tx.$queryRaw`SELECT id FROM language_skill_levels WHERE id = ${levelId}::uuid FOR UPDATE`,
   });
-
-  done.catch((error: unknown) => held.reject(error));
-  return { done, pid: held.promise, release: () => released.resolve(null) };
 }
 
 describe("language conversations", () => {
@@ -165,13 +133,9 @@ describe("language conversations", () => {
 
     vi.mocked(checkCallGoodbye).mockResolvedValue(goodbyeAnswer(false));
 
-    vi.mocked(writeConversationFeedback).mockResolvedValue({
-      data: { ...REVIEW, understood: 2 },
-      provenance: PROVENANCE,
-      systemPrompt: "",
-      usage: undefined as never,
-      userPrompt: "",
-    });
+    vi.mocked(writeConversationFeedback).mockResolvedValue(
+      taskResult({ ...REVIEW, understood: 2 }),
+    );
   });
 
   afterEach(cleanupTestCalls);
@@ -387,13 +351,7 @@ describe("language conversations", () => {
       calls: { personal: { scenarioId: source.scenarioId, title: input.situation } },
     });
 
-    vi.mocked(generateConversationScenario).mockResolvedValue({
-      data: RENTING_SCENARIO,
-      provenance: PROVENANCE,
-      systemPrompt: "",
-      usage: undefined as never,
-      userPrompt: "",
-    });
+    vi.mocked(generateConversationScenario).mockResolvedValue(taskResult(RENTING_SCENARIO));
 
     await writeTestCall(first.writing);
     await writeTestCall(first.writing);
@@ -610,13 +568,9 @@ describe("language conversations", () => {
     const { goal, renting, user } = await languageGoalFixture();
     mockSession(user.id);
 
-    vi.mocked(generateConversationScenario).mockResolvedValue({
-      data: { ...RENTING_SCENARIO, title: "Call a landlord in London" },
-      provenance: PROVENANCE,
-      systemPrompt: "",
-      usage: undefined as never,
-      userPrompt: "",
-    });
+    vi.mocked(generateConversationScenario).mockResolvedValue(
+      taskResult({ ...RENTING_SCENARIO, title: "Call a landlord in London" }),
+    );
 
     await prisma.goal.update({ data: { targetRegion: "US" }, where: { id: goal.id } });
     const shared = await getLanguageConversation(await startPractice(renting.id));

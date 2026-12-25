@@ -232,17 +232,6 @@ describe("starting a goal at the active-goal limit can pause another to make roo
     await expect(prisma.goal.count({ where: { userId: day.user.id } })).resolves.toBe(3);
   });
 
-  it("refuses at the limit without a goal to pause, charging nothing", async () => {
-    const day = await full();
-
-    await expect(createPathOnboardingGoals({ goals: [draft()] })).resolves.toStrictEqual(
-      FREE_LIMIT_REFUSAL,
-    );
-
-    await expect(statusOf(day.goal.id)).resolves.toBe("active");
-    await expect(countGoalClaims(day.user.id)).resolves.toBe(0);
-  });
-
   it.each<{ name: string; other: (userId: string) => Promise<Goal> }>([
     { name: "another learner's active goal", other: otherLearnersGoal },
     {

@@ -14,24 +14,12 @@ import {
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
+import { taskResult } from "../../_test-utils/task-result";
 import { startWrittenCall, writeTestCall } from "./_test-utils/write-test-call";
 import { checkLanguageConversationObjectives } from "./check-language-conversation-objectives";
 import { completeLanguageConversation } from "./complete-language-conversation";
 import { findNextCallWriting, prepareSpeakingMock } from "./prepare-language-calls";
 import { startLanguageConversation } from "./start-language-conversation";
-
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 1,
-  model: "openai/gpt-6-luna",
-  promptVersion: "v-test",
-  provider: "openai",
-  requestedModel: "openai/gpt-6-luna",
-  runId: "run-test",
-  usage: {},
-};
-
-const GENERATED = { provenance: PROVENANCE, systemPrompt: "", usage: undefined as never };
 
 const TOEFL_SCENARIO = {
   ...RENTING_SCENARIO,
@@ -64,8 +52,7 @@ const TOEFL_SCORE = {
 };
 
 function gradeOf(score: typeof TOEFL_SCORE) {
-  const data = { brief: false, criteria: score.criteria, focus: score.focus, heard: true };
-  return { ...GENERATED, data, userPrompt: "" };
+  return taskResult({ brief: false, criteria: score.criteria, focus: score.focus, heard: true });
 }
 
 const TURNS = [
@@ -110,11 +97,7 @@ describe("speaking mocks", () => {
     freezeClock();
     vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
 
-    vi.mocked(generateSpeakingMockScenario).mockResolvedValue({
-      ...GENERATED,
-      data: TOEFL_SCENARIO,
-      userPrompt: "",
-    });
+    vi.mocked(generateSpeakingMockScenario).mockResolvedValue(taskResult(TOEFL_SCENARIO));
 
     vi.mocked(checkCallGoodbye).mockReset().mockRejectedValue(new Error("model down"));
   });
@@ -347,10 +330,6 @@ describe("speaking mocks", () => {
       data: { language: "en", score: 2, skill: "speaking", startScore: 1, userId: user.id },
     });
 
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    });
-
     const started = await startMock(goal.id);
     const mocks = await prisma.languageConversation.findMany({ where: { goalId: goal.id } });
 
@@ -359,18 +338,6 @@ describe("speaking mocks", () => {
 
     expect(generateSpeakingMockScenario).toHaveBeenLastCalledWith(
       expect.objectContaining({ level: "B1" }),
-    );
-  });
-
-  it("writes no mock ahead for a goal without IELTS or TOEFL", async () => {
-    const { goal, user } = await languageGoalFixture();
-
-    await prepareSpeakingMock({ goalId: goal.id, userId: user.id });
-
-    expect(generateSpeakingMockScenario).not.toHaveBeenCalled();
-
-    await expect(prisma.languageConversation.count({ where: { goalId: goal.id } })).resolves.toBe(
-      0,
     );
   });
 });

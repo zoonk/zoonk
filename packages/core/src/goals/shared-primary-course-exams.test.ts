@@ -14,6 +14,7 @@ import { toGoalPlanGraph } from "../library/curriculum/goal-plan-graph";
 import { findReusableCurriculum } from "../library/curriculum/reusable-curriculum";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
+import { examEdition } from "./_test-utils/exam-edition";
 import { loadCourseExam } from "./_utils/course-exam";
 import { prepareCourseGoalPlan } from "./prepare-course-goal-plan";
 import { startCoursePath } from "./start-course-goal";
@@ -36,24 +37,7 @@ async function sharedCourse({
   const exams = await Promise.all(
     EXAM_DAYS.map(async (date, index) => {
       const blueprint = await examBlueprintFixture({
-        edition: {
-          check: null,
-          citations: [],
-          dates: [
-            {
-              citation: { passage: "Exam day", sourceId: "notice" },
-              date,
-              kind: "exam",
-              label: "Exam",
-              startTime: null,
-            },
-          ],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: "UTC",
-          year: 2020,
-        },
+        edition: examEdition(date),
         examDate: new Date(date),
         name: `Public exam ${index}`,
         structure: {
@@ -136,58 +120,41 @@ describe("exams sharing a primary course", () => {
     },
   );
 
-  it.each([false])(
-    "starts a shared exam course as an undated exam goal of no single exam (rewritten: %s)",
-    async (rewrite) => {
-      const { course, exams } = await sharedCourse({ attrs: { format: "exam" } });
+  it("starts a shared exam course as an undated exam goal of no single exam", async () => {
+    const { course } = await sharedCourse({ attrs: { format: "exam" } });
 
-      if (rewrite) {
-        await touchFirstGraph(exams);
-      }
+    const user = await userFixture();
+    mockSession(user.id);
 
-      const user = await userFixture();
-      mockSession(user.id);
+    await expect(startCoursePath({ courseId: course.id, input: {} })).resolves.toMatchObject({
+      goal: { examBlueprintId: null, examDate: null, kind: "exam" },
+      status: "created",
+    });
 
-      await expect(startCoursePath({ courseId: course.id, input: {} })).resolves.toMatchObject({
-        goal: { examBlueprintId: null, examDate: null, kind: "exam" },
-        status: "created",
-      });
+    const saved = await prisma.goal.findFirstOrThrow({ where: { userId: user.id } });
 
-      const saved = await prisma.goal.findFirstOrThrow({ where: { userId: user.id } });
+    expect(saved).toMatchObject({ examBlueprintId: null, kind: "exam", targetDate: null });
+  });
 
-      expect(saved).toMatchObject({ examBlueprintId: null, kind: "exam", targetDate: null });
-    },
-  );
+  it("shows only the goal's own sitting days", async () => {
+    const [{ course, exams }, user] = await Promise.all([sharedCourse(), userFixture()]);
+    const own = exams[0]!.blueprint;
 
-  it.each([true])(
-    "shows only the goal's own sitting days (has sitting: %s)",
-    async (hasSitting) => {
-      const [{ course, exams }, user] = await Promise.all([sharedCourse(), userFixture()]);
-      const own = exams[0]!.blueprint;
+    const goal = await goalFixture({
+      details: { answered: [] },
+      examBlueprintId: own.id,
+      kind: "exam",
+      primaryCourseId: course.id,
+      userId: user.id,
+    });
 
-      if (!hasSitting) {
-        await prisma.examBlueprint.update({
-          data: { edition: {}, examDate: null },
-          where: { id: own.id },
-        });
-      }
+    mockSession(user.id);
 
-      const goal = await goalFixture({
-        details: { answered: [] },
-        examBlueprintId: own.id,
-        kind: "exam",
-        primaryCourseId: course.id,
-        userId: user.id,
-      });
-
-      mockSession(user.id);
-
-      await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
-        onboarding: { examDays: hasSitting ? { days: [EXAM_DAYS[0]], estimated: false } : null },
-        status: "ready",
-      });
-    },
-  );
+    await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
+      onboarding: { examDays: { days: [EXAM_DAYS[0]], estimated: false } },
+      status: "ready",
+    });
+  });
 
   it("prepares a course-start plan with the goal's exam graph", async () => {
     const [{ course, exams }, user] = await Promise.all([sharedCourse(), userFixture()]);

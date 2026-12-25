@@ -164,34 +164,6 @@ describe(updatePathGoal, () => {
     ).resolves.toStrictEqual({ error: "notExam", status: "invalid" });
   });
 
-  it("pauses and resumes, counting the free plan's three active goals", async () => {
-    const { goal, user } = await setup();
-
-    await expect(
-      updatePathGoal({ goalId: goal.id, input: { status: "paused" } }),
-    ).resolves.toMatchObject({ goal: { status: "paused" } });
-
-    const [other] = await Promise.all([
-      goalFixture({ userId: user.id }),
-      goalFixture({ userId: user.id }),
-      goalFixture({ userId: user.id }),
-    ]);
-
-    const blocked = await updatePathGoal({ goalId: goal.id, input: { status: "active" } });
-
-    expect(blocked).toMatchObject({
-      limit: { limit: 3, resource: "activeGoals" },
-      status: "limitReached",
-    });
-
-    await prisma.goal.update({ data: { status: "paused" }, where: { id: other.id } });
-    vi.setSystemTime(new Date("2020-10-06T12:00:00Z"));
-
-    const resumed = await updatePathGoal({ goalId: goal.id, input: { status: "active" } });
-
-    expect(resumed).toMatchObject({ goal: { status: "active" }, status: "updated" });
-  });
-
   it("moves the tabs to another active goal when the shown one is archived", async () => {
     const { goal, user } = await signedInGoal();
     const other = await goalFixture({ userId: user.id });

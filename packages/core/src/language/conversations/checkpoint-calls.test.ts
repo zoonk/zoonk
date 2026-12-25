@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanupTestCalls, connectTestCall } from "../../_test-utils/connect-test-call";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
+import { taskResult } from "../../_test-utils/task-result";
 import { getChallenge } from "../../checkpoints/get-challenge";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { startStudyBlock } from "../../sessions/start-study-block";
@@ -20,17 +21,6 @@ import {
   openLanguageCheckpointCall,
   startLanguageConversation,
 } from "./start-language-conversation";
-
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 1,
-  model: "openai/gpt-6-luna",
-  promptVersion: "v-test",
-  provider: "openai",
-  requestedModel: "openai/gpt-6-luna",
-  runId: "run-test",
-  usage: {},
-};
 
 const B1_SCENARIO = { ...RENTING_SCENARIO, title: "Negociar o aluguel" };
 
@@ -114,13 +104,7 @@ describe("language checkpoint calls", () => {
     freezeClock();
     vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
 
-    vi.mocked(generateConversationScenario).mockResolvedValue({
-      data: B1_SCENARIO,
-      provenance: PROVENANCE,
-      systemPrompt: "",
-      usage: undefined as never,
-      userPrompt: "",
-    });
+    vi.mocked(generateConversationScenario).mockResolvedValue(taskResult(B1_SCENARIO));
   });
 
   afterEach(cleanupTestCalls);

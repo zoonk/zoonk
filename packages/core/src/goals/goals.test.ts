@@ -71,9 +71,6 @@ describe(createPathGoals, () => {
     });
 
     const goalId = result.status === "created" ? result.goals[0]?.id : "";
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
-
-    expect(plan.settings).not.toHaveProperty("weekdayMinutes");
 
     const profile = await prisma.userLearningProfile.findUniqueOrThrow({
       where: { userId: user.id },

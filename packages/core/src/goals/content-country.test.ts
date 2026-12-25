@@ -49,10 +49,6 @@ describe("content-country changes", () => {
       prisma.followUp.findMany({ where: { kind: "rebuildGoalCurriculum", userId: user.id } }),
     ).resolves.toMatchObject([{ key: goal.id, revision: 0 }]);
 
-    await expect(
-      prisma.followUp.count({ where: { kind: "rebuildGoalCurriculum", userId: user.id } }),
-    ).resolves.toBe(1);
-
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       contentCountry: "PT",
       status: "active",

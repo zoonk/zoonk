@@ -136,14 +136,8 @@ describe("country onboarding lifecycle", () => {
     await saveAnswerInputs({ goal: current, input: { country: null, question: "contentCountry" } });
 
     await expect(
-      prisma.followUp.count({ where: { key: current.id, kind: "rebuildGoalCurriculum" } }),
-    ).resolves.toBe(1);
-
-    await expect(
-      prisma.followUp.findFirstOrThrow({
-        where: { key: current.id, kind: "rebuildGoalCurriculum" },
-      }),
-    ).resolves.toMatchObject({ revision: 0 });
+      prisma.followUp.findMany({ where: { key: current.id, kind: "rebuildGoalCurriculum" } }),
+    ).resolves.toMatchObject([{ revision: 0 }]);
   });
 
   it("a general goal refuses a forged country answer after reveal without writing", async () => {
