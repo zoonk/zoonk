@@ -35,10 +35,6 @@ const DATE_WORDS: Record<Extraction["dates"][number]["kind"], string> = {
 
 const PERCENT = 100;
 
-function describeParts(parts: (string | false | null)[]): string {
-  return parts.filter(Boolean).join("; ");
-}
-
 type Subject = Extraction["subjects"][number];
 
 /** A written or oral test is one of the subjects, but the check reads "subject" as a discipline. */
@@ -269,10 +265,7 @@ function singleFacts(source: FactSource): FactEntry[] {
       fact(
         `topicFrequency.${index}`,
         item,
-        describeParts([
-          `Topic "${item.topic}" of "${item.subject}" appears ${item.level}: ${item.basis}`,
-          item.appearances !== null && `${item.appearances} questions`,
-        ]),
+        `Topic "${item.topic}" of "${item.subject}" appears ${item.level}: ${item.basis}${item.appearances === null ? "" : `; ${item.appearances} questions`}`,
       ),
     ),
   ];

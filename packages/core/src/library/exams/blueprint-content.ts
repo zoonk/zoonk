@@ -22,8 +22,6 @@ import { isObjectiveTestUnread } from "./objective-test";
 
 type Extraction = BlueprintExtraction;
 
-const CLOCK_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
-
 function keepItems<T>({ items, kept, prefix }: { items: T[]; kept: KeptFacts; prefix: string }) {
   return items.flatMap((item, index) => {
     const id = `${prefix}.${index}`;
@@ -38,7 +36,7 @@ export function isValidDate(value: string): boolean {
 }
 
 function toStartTime(value: string | null): string | null {
-  return value && CLOCK_TIME_PATTERN.test(value) ? value : null;
+  return examDateSchema.shape.startTime.safeParse(value).data ?? null;
 }
 
 function toTimeZone(value: string | null): string | null {
