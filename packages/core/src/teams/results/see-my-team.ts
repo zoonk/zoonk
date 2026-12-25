@@ -93,7 +93,7 @@ export const seeMyTeam = defineTeamsRead({
       }),
       readTopics(db, { actor, trainingId: null }),
       db.query.teamsShownPractices.findMany({
-        orderBy: { createdAt: "asc" },
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
         where: { answeredAt: { isNull: true }, until: { gt: now } },
         with: { person: { columns: { id: true, name: true } }, situation: true },
       }),

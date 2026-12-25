@@ -132,7 +132,7 @@ async function readDecisions(
       },
     }),
     db.query.teamsNotes.findMany({
-      orderBy: { createdAt: "asc" },
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: { answeredAt: { isNull: true }, toId: personId },
     }),
     readDue(db, today),

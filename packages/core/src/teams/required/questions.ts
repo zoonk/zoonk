@@ -82,7 +82,7 @@ export const seeQuestionsToMe = defineOwnRead({
   output: z.object({ questions: z.array(questionSchema) }),
   run: async ({ actor }) => {
     const notes = await systemDb(db, actor.organizationId).query.teamsNotes.findMany({
-      orderBy: (row) => [desc(row.answeredAt), asc(row.createdAt)],
+      orderBy: (row) => [desc(row.answeredAt), asc(row.createdAt), asc(row.id)],
       where: { kind: "question", toId: actor.personId, trainingId: { isNotNull: true } },
       with: { from: { columns: { name: true } }, training: { columns: { title: true } } },
     });
