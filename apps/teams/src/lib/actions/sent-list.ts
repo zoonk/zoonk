@@ -1,5 +1,7 @@
 import "server-only";
-import { type SentList } from "@zoonk/core/teams/joining/list/read-sent-rows";
+import { type readPeopleFrom } from "@zoonk/core/teams/joining/import-people";
+
+type SentList = Parameters<typeof readPeopleFrom>[0]["list"];
 
 /** The file somebody dropped, or what they pasted. */
 export async function readSentList(form: FormData): Promise<SentList> {
