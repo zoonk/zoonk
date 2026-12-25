@@ -6,7 +6,7 @@ import { settleMistakePracticeBlock } from "../../mistakes/_utils/settle-practic
 import { hasSpokenAllowance } from "../../mistakes/_utils/spoken-allowance";
 import { type BlockPayload, getUnservedMistakeIds, readBlockPayload } from "../block-payload";
 import { type FinishStudyBlockResult } from "../finish-study-block";
-import { completeBlockMoment } from "./block-completion";
+import { NO_ANSWERS_RESULT, completeBlockMoment } from "./block-completion";
 import { type StudySessionRow } from "./study-session-access";
 
 async function completeMistakeBlock({
@@ -93,16 +93,7 @@ export async function finishMistakeBlock(
     brainPowerBefore: Number(progress?.totalBrainPower ?? 0),
     energy: null,
     payload: completed.payload,
-    result: {
-      brainPower: 0,
-      capsulesOpened: 0,
-      checkpoint: null,
-      correct: 0,
-      finishedChapter: null,
-      netScore: null,
-      topHyperdrive: 0,
-      total: 0,
-    },
+    result: NO_ANSWERS_RESULT,
     sessionId: session.id,
     timeZone,
     userId,
