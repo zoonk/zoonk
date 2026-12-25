@@ -1,6 +1,6 @@
 /*
- * The design's numbers, read by both the drawing and the fit rules. The
- * sheet is in u, 1/1123 of its width (1 u = 1 px of A4 at 96 dpi); the share pictures in pixels.
+ * The design's numbers, read by both the drawing and the fit rules. The sheet is in u, 1/1123 of its
+ * width (1 u = 1 px of A4 at 96 dpi); the share pictures in pixels.
  */
 
 /** A name or a title: its box and the sizes it steps down through to fit its lines. */
