@@ -2,7 +2,9 @@ import { type SkillGraph } from "../_utils/normalize-skill-graph";
 
 type GraphSkill = SkillGraph["skills"][number];
 
-export function graphSkill(overrides: Partial<GraphSkill> & { key: string; name: string }): GraphSkill {
+export function graphSkill(
+  overrides: Partial<GraphSkill> & { key: string; name: string },
+): GraphSkill {
   return {
     area: "Língua Portuguesa",
     course: "portugues",

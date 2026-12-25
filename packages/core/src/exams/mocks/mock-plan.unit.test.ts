@@ -16,11 +16,7 @@ const citation = { passage: "", sourceId: "notice" };
 
 function structure(mock: Partial<NonNullable<ExamStructure["mock"]>>): ExamStructure {
   return blueprintStructure({
-    mock: {
-      scoring: { description: "", method: "itemResponseTheory" },
-      sections: [],
-      ...mock,
-    },
+    mock: { scoring: { description: "", method: "itemResponseTheory" }, sections: [], ...mock },
     subjects: [{ citation, name: "Math", questions: 45, topics: [], weight: null }],
   });
 }
