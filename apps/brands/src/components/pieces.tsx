@@ -4,7 +4,6 @@ import manifest from "@/lib/pieces.json";
 import { STAND_INS, type StandIn } from "@/lib/stand-ins";
 import {
   CastFigure,
-  type CastPose,
   type Placed,
   type SitePiece,
   SiteShot,
@@ -16,9 +15,7 @@ export function Piece(piece: SitePiece<PieceName>) {
   return <SiteShot locale={useAppLocale()} screens={manifest.screens} {...piece} />;
 }
 
-export function Cast(pose: CastPose<CastName>) {
-  return <CastFigure {...pose} />;
-}
+export const Cast = CastFigure<CastName>;
 
 export function Mark({ company, ...placed }: Placed & { company: StandIn }) {
   const { color, icon: Icon } = STAND_INS[company];

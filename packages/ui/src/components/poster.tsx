@@ -134,7 +134,7 @@ export function Shot({
 /** What `marketing:site-stills` wrote in a site's `pieces.json`: each screen, in the languages it's captured in. */
 type Screens = Readonly<Record<string, Partial<Record<string, Shots>>>>;
 
-export type CastPose<Name extends string> = Placed & { eager?: boolean; name: Name };
+type CastPose<Name extends string> = Placed & { eager?: boolean; name: Name };
 
 /** Which of a site's screens to draw, by its name in the site's `pieces.ts`, and where. */
 export type SitePiece<Name extends string> = Omit<ComponentProps<typeof Shot>, "shots"> & {
@@ -199,7 +199,7 @@ export function Play({
 }
 
 /** One of the characters every site has under `public/marketing/cast`, by its pose's name. */
-export function CastFigure({ name, ...figure }: CastPose<string>) {
+export function CastFigure<Name extends string>({ name, ...figure }: CastPose<Name>) {
   return <Figure src={`/marketing/cast/${name}.svg`} {...figure} />;
 }
 
