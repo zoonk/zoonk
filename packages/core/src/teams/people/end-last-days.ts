@@ -5,7 +5,7 @@ import { readToday } from "./_utils/read-today";
 import { endStays } from "./stays";
 
 /**
- * By day. An owner goes alone, since the last one can't leave and would hold back everybody who leaves with
+ * Each hour, and before a month is billed, so nobody is on it after the last day somebody set for them. By day. An owner goes alone, since the last one can't leave and would hold back everybody who leaves with
  * them.
  */
 export async function endLastDays({
@@ -16,13 +16,20 @@ export async function endLastDays({
   organizationId: string;
 }): Promise<void> {
   const client = systemDb(db, organizationId);
-  const { today } = await readToday(client, now);
 
-  const leaving = await client.query.teamsPeople.findMany({
+  const ahead = await client.query.teamsPeople.findMany({
     columns: { id: true, leavesOn: true, role: true },
     orderBy: { id: "asc" },
-    where: { leavesOn: { lt: today }, leftOn: { isNull: true } },
+    where: { leavesOn: { isNotNull: true }, leftOn: { isNull: true } },
   });
+
+  // Nobody is left in a company that was deleted, which has no calendar either.
+  if (ahead.length === 0) {
+    return;
+  }
+
+  const { today } = await readToday(client, now);
+  const leaving = ahead.filter(({ leavesOn }) => leavesOn && leavesOn < today);
 
   const together = Map.groupBy(leaving, ({ id, leavesOn, role }) =>
     role === "owns" ? id : String(leavesOn?.getTime()),

@@ -7,7 +7,9 @@ import { type Contract } from "../../contracts/contract";
 import { getCountedDays } from "../../contracts/payment-days";
 import { readContracts } from "../../contracts/read-contracts";
 import { writeUsedPayment } from "../../contracts/write-used-payment";
+import { endLastDays } from "../../teams/people/end-last-days";
 import { type BillLine, readBillLines } from "./_utils/bill-lines";
+import { readBillTerms } from "./_utils/bill-terms";
 import { closePeriod } from "./_utils/close-period";
 import { lockBill } from "./_utils/lock-bill";
 import { listContractPeriodsToBill } from "./_utils/periods-to-bill";
@@ -93,6 +95,16 @@ async function billContractPeriod(period: BrandPeriod): Promise<void> {
 /** Every month of a contract that's over. Nothing is sent: our team says what came. */
 export async function billContractPeriods(organizationId: string): Promise<void> {
   const periods = await listContractPeriodsToBill(organizationId);
+
+  if (periods.length === 0) {
+    return;
+  }
+
+  const { product } = await readBillTerms(db, organizationId);
+
+  if (product === "teams") {
+    await endLastDays({ now: new Date(), organizationId });
+  }
 
   // One at a time: each moves the work still running into the next.
   for (const period of periods) {

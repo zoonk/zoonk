@@ -1,5 +1,12 @@
 import "server-only";
-import { type BrandPeriod, type TransactionClient, matching, sql, tables } from "@zoonk/db";
+import {
+  type BrandPeriod,
+  type TeamsStay,
+  type TransactionClient,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
 import { type Changes } from "../../access/open-door";
 import { everyCompanyDb, systemDb } from "../../access/system-db";
@@ -51,7 +58,7 @@ export async function openClosed(db: Changes<"teamsCompanies">, now: Date): Prom
 /** A moment is never further than this from the start of its own day, wherever the company is. */
 const DAYS_AWAY = 2;
 
-export type MonthStay = { fromDay: Date; organizationId: string; toDay: Date | null };
+export type MonthStay = Pick<TeamsStay, "createdAt" | "fromDay" | "organizationId" | "toDay">;
 
 /** Nothing of who they are, and at least everybody there on a day of these months, wherever the company is. */
 export async function listStays(
@@ -66,7 +73,7 @@ export async function listStays(
   const end = latest(...periods.map(({ endsAt }) => endsAt));
 
   return everyCompanyDb(tx).query.teamsStays.findMany({
-    columns: { fromDay: true, organizationId: true, toDay: true },
+    columns: { createdAt: true, fromDay: true, organizationId: true, toDay: true },
     where: {
       OR: [{ toDay: { isNull: true } }, { toDay: { gte: addDays(start, -DAYS_AWAY) } }],
       fromDay: { lt: addDays(end, DAYS_AWAY) },

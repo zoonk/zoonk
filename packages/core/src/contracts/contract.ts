@@ -6,6 +6,7 @@ import {
 } from "@zoonk/db";
 import { addDays, earliest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { type Calendar } from "./read-contracts";
 
 /**
  * `goesOn`: past the last day that was agreed, until our team ends it or another takes its place.
@@ -47,6 +48,8 @@ type Payment = Omit<ContractPayment, "amount"> & {
 /** What we know of a contract at one moment. Days are the customer's own. */
 export type Contract = Omit<OrganizationContract, "aiInsideUpTo" | "price"> & {
   aiInsideUpTo: number | null;
+  /** The moment the company closed, when that ended it. Its last day is that one, and nothing of it is left since. */
+  closedAt: Date | null;
   /** Only what's asked for, or came already. */
   payments: Payment[];
   plan: string | null;
@@ -92,7 +95,11 @@ function listStanding(contracts: readonly StoredContract[]): Standing[] {
 
 function getStage(
   { price, state }: StoredContract,
-  { standing, today }: { standing: Standing | undefined; today: Date },
+  {
+    closedAt,
+    standing,
+    today,
+  }: { closedAt: Date | null; standing: Standing | undefined; today: Date },
 ): ContractStage {
   if (!standing) {
     return state === "agreed" ? "asked" : state;
@@ -102,7 +109,7 @@ function getStage(
     return "upcoming";
   }
 
-  if (standing.stopsOn && standing.stopsOn < today) {
+  if (closedAt || (standing.stopsOn && standing.stopsOn < today)) {
     return "ended";
   }
 
@@ -145,24 +152,29 @@ function listPayments(
  */
 export function describeContracts(
   contracts: readonly StoredContract[],
-  { now, timeZoneOf }: { now: Date; timeZoneOf: (organizationId: string | null) => string },
+  { calendarOf, now }: { calendarOf: (organizationId: string | null) => Calendar; now: Date },
 ): Contract[] {
   const standing = new Map(listStanding(contracts).map((one) => [one.contract.id, one]));
 
   return contracts.map((contract) => {
-    const { aiInsideUpTo, price, subscription, ...row } = contract;
+    const { aiInsideUpTo, createdAt, givenAt, price, subscription, ...row } = contract;
     const own = standing.get(contract.id);
-    const timeZone = timeZoneOf(contract.organizationId);
+    const { closings, timeZone } = calendarOf(contract.organizationId);
+    const closing = closings.find((one) => one.closedAt > (givenAt ?? createdAt));
+    const closedAt = closing && closing.closedAt <= now ? closing.closedAt : null;
     const today = getDateInTimeZone({ date: now, timeZone });
     const stopsOn = own?.stopsOn ?? null;
 
     return {
       ...row,
       aiInsideUpTo: aiInsideUpTo === null ? null : Number(aiInsideUpTo),
+      closedAt,
+      createdAt,
+      givenAt,
       payments: listPayments(contract, { stopsOn, today }),
       plan: subscription?.plan ?? null,
       price: price === null ? null : Number(price),
-      stage: getStage(contract, { standing: own, today }),
+      stage: getStage(contract, { closedAt, standing: own, today }),
       stopsOn,
       timeZone,
     };

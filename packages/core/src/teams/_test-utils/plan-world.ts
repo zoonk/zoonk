@@ -225,6 +225,8 @@ export async function makePlanWorld({
   }
 
   return {
+    address,
+    ownerId: owner.id,
     ...makeOwner({ company: address, organizationId, ownerId: owner.id }),
     ...makeStripeSide({ fake, getCardId }),
     agree,

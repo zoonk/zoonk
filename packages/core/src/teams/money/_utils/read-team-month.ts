@@ -18,7 +18,7 @@ import { type Card } from "../../../contracts/card";
 import { type Contract, isCounted, isRunning } from "../../../contracts/contract";
 import { getCountedDays } from "../../../contracts/payment-days";
 import { type Plans, readPlans } from "../../../contracts/read-plans";
-import { toMonthPeople } from "./charge-people";
+import { listPlanStays, toMonthPeople } from "./charge-people";
 import { getChargedDays } from "./plan-days";
 import { type MonthStay, listStays, listTeamsBillSettings } from "./teams-bill-settings";
 
@@ -73,7 +73,7 @@ type Days = ReturnType<typeof getChargedDays>;
 
 /** A bill is for the people of its last day, and a month going on, for today's. */
 function countThere({
-  days: { charged },
+  days: { charged, closedAt },
   period,
   stays,
   today,
@@ -85,9 +85,8 @@ function countThere({
 }): number {
   const day = earliest(charged.to, today);
 
-  return stays.filter(
-    ({ fromDay, organizationId, toDay }) =>
-      organizationId === period.organizationId && fromDay <= day && (!toDay || toDay >= day),
+  return listPlanStays(stays, { closedAt, organizationId: period.organizationId }).filter(
+    ({ fromDay, toDay }) => fromDay <= day && (!toDay || toDay >= day),
   ).length;
 }
 
@@ -168,20 +167,25 @@ function toTeamMonth({
   };
 }
 
+/** What a company's days follow, and each time it closed and opened again. */
+type Calendars = ReadonlyMap<string, { closings: readonly Date[]; timeZone: string }>;
+
+const NO_CALENDAR = { closings: [], timeZone: "UTC" };
+
 type Read = {
   charged: ReadonlyMap<string, bigint>;
   now: Date;
   plans: Plans;
   stays: readonly MonthStay[];
-  zones: ReadonlyMap<string, string>;
+  calendars: Calendars;
 };
 
 function readDaysAndPeople(
-  { charged, now, plans, stays, zones }: Read,
+  { calendars, charged, now, plans, stays }: Read,
   period: BrandPeriod,
 ): { days: Days; people: TeamMonth["people"] } {
-  const timeZone = zones.get(period.organizationId) ?? "UTC";
-  const days = getChargedDays({ now, period, plans, timeZone });
+  const { closings, timeZone } = calendars.get(period.organizationId) ?? NO_CALENDAR;
+  const days = getChargedDays({ closings, now, period, plans, timeZone });
   const today = getDateInTimeZone({ date: now, timeZone });
 
   const cents = period.closedAt
@@ -202,7 +206,7 @@ type Asked = {
 async function readPeriods(
   tx: TransactionClient,
   { contracts, now, onlyNow = false, organizationIds }: Asked & { contracts: readonly Contract[] },
-): Promise<{ drawn: BrandPeriod[]; stored: BrandPeriod[]; zones: Map<string, string> }> {
+): Promise<{ calendars: Calendars; drawn: BrandPeriod[]; stored: BrandPeriod[] }> {
   const [stored, companies] = await Promise.all([
     tx.query.brandPeriods.findMany({
       where: {
@@ -228,9 +232,9 @@ async function readPeriods(
   });
 
   return {
+    calendars: new Map(companies.map((company) => [company.organizationId, company])),
     drawn,
     stored,
-    zones: new Map(companies.map(({ organizationId, timeZone }) => [organizationId, timeZone])),
   };
 }
 
@@ -246,7 +250,7 @@ export async function readTeamMonths(
   const { now, organizationIds } = asked;
   const plans = await readPlans({ db: tx, now, organizationIds, product: "teams" });
   const { contracts } = plans;
-  const { drawn, stored, zones } = await readPeriods(tx, { ...asked, contracts });
+  const { calendars, drawn, stored } = await readPeriods(tx, { ...asked, contracts });
   const periodIds = stored.map(({ id }) => id);
 
   const periods = [...stored, ...drawn].toSorted(
@@ -275,11 +279,11 @@ export async function readTeamMonths(
   ]);
 
   const read = {
+    calendars,
     charged: new Map(peopleLines.map(({ amountMicros, periodId }) => [periodId, amountMicros])),
     now,
     plans,
     stays,
-    zones,
   };
 
   const contractOf = new Map(contracts.map((contract) => [contract.subscriptionId, contract]));
