@@ -1,4 +1,5 @@
 import "server-only";
+import { getCurrentHold } from "@zoonk/ai/provenance/hold";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { isOpenPhrase } from "@zoonk/ai/tasks/audio/hear-clip-ending";
 import { type MediaAsset, db, foundRow, tables } from "@zoonk/db";
@@ -60,10 +61,12 @@ export function uploadSpeechClip({
 
 /**
  * Saves a voicing under its key; a clip another request saved first wins, and this voicing's file
- * is deleted. `owedTo` names the learner whose request owes the clip its ending check.
+ * is deleted. `owedTo` names the learner whose request owes the clip its ending check, and `holdId`
+ * the company money that pays for it.
  */
 export async function storeSpeechClip({
   candidate,
+  holdId,
   language,
   owedTo = null,
   ownerId,
@@ -71,6 +74,7 @@ export async function storeSpeechClip({
   text,
 }: {
   candidate: ClipCandidate;
+  holdId?: string;
   language: string;
   owedTo?: string | null;
   ownerId: string | null;
@@ -102,7 +106,9 @@ export async function storeSpeechClip({
         if (owedTo) {
           await oweFollowUps({
             db: tx,
-            followUps: [{ input: { assetId: clip.id }, kind: "checkSpeechClip" }],
+            followUps: [
+              { input: { assetId: clip.id, ...(holdId && { holdId }) }, kind: "checkSpeechClip" },
+            ],
             userId: owedTo,
           });
         }
@@ -149,20 +155,22 @@ async function voiceClip({
   const result = await runMetered({
     hasResult: (voice) => !voice.error,
     kind: "assist",
-    run: () =>
-      generateLanguageAudio({
+    run: async () => ({
+      ...(await generateLanguageAudio({
         analytics: { ...analytics, contentScope: ownerId ? "personal" : "shared" },
         checkEnding: false,
         language,
         text,
-      }),
+      })),
+      holdId: getCurrentHold(),
+    }),
   });
 
   if (result.status !== "ready") {
     return result;
   }
 
-  const { data: voiced, error } = result.value;
+  const { data: voiced, error, holdId } = result.value;
 
   if (error) {
     return { data: null, error: withoutPayload(error) };
@@ -181,6 +189,7 @@ async function voiceClip({
 
   const clip = await storeSpeechClip({
     candidate: { durationMs: voiced.durationMs, provenance: voiced.provenance, url: upload.data },
+    holdId,
     language,
     owedTo: isOpenPhrase(text) ? waitingLearnerId : null,
     ownerId,
