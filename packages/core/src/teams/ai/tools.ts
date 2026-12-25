@@ -95,7 +95,7 @@ function toProgressText({ dueOn, today, ...progress }: z.output<typeof seeProgre
 const getTraining = defineCapability({
   command: "training",
   description:
-    "One training: its courseId in each language, its lessons, its documents and what stands between it and a person's yes. How it goes is counted for the whole company or the teams this person leads, never by name: peopleAt is where the person sees who finished. Nobody at the company sees what one person answered or got wrong, in Zoonk either. progress.done counts who has nothing left to do: a course that comes back opens again while the last time still counts, so list_required can say more are done.",
+    "One training: its courseId in each language, its lessons, its documents and what stands between it and a person's yes. How it goes is counted for the whole company or the teams this person leads, never by name: peopleAt is where the person sees who finished. What one person answered or got wrong is only theirs to see: nobody at the company can, in Zoonk either. progress.done counts who has nothing left to do: a course that comes back opens again while the last time still counts, so list_required can say more are done.",
   effect: "read",
   input: seeTraining.input,
   name: "get_training",
