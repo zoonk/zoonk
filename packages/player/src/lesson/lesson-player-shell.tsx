@@ -13,7 +13,8 @@ import { playScreen } from "../activities/play/load-play-screen";
 import { type PlayStep, getPlayStep } from "../activities/play/play-progress";
 import { SpeakScreen } from "../activities/speak/speak-activity";
 import { type ScreenTurn } from "../components/screen-turn";
-import { GuidedLessonScreen, useGuidedStep } from "../guide/guided-lesson-screen";
+import { LessonGuide } from "../guide/lesson-guide";
+import { useGuidedStep } from "../guide/use-guided-step";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { isReadStep } from "./_utils/lesson-steps";
 import { LessonAccessScreen } from "./access/lesson-access-screen";
@@ -116,7 +117,7 @@ function LessonContent() {
   }
 
   if (guided) {
-    return <GuidedLessonScreen key={shown?.key} step={guided} />;
+    return <LessonGuide key={shown?.key} step={guided} />;
   }
 
   if (playing) {

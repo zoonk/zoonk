@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.player.engine
 
 import androidx.compose.runtime.Immutable
-import com.zoonk.android.feature.activities.PracticeTurn
 import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.play.PlayWork
 import com.zoonk.android.feature.activities.play.partSegments
@@ -11,7 +10,6 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.writtenText
-import com.zoonk.android.feature.player.steps.renderer
 import com.zoonk.android.ui.components.TaskSegment
 
 enum class PrimaryLabel { Start, SeeResult, Check, Continue, NextStep, SeeAnswer, Send, TryAgain }
@@ -24,7 +22,6 @@ data class PrimaryAction(
     val busy: Boolean = false,
     val enabled: Boolean = true,
     val reveals: Boolean = false,
-    val turn: PracticeTurn? = null,
 )
 
 /**
@@ -77,25 +74,13 @@ private fun LessonPlayerState.readLabel(step: LessonStep): PrimaryLabel {
 private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     if (phase == LessonPhase.Completed || run is LessonRun.Refused) return null
     if (phase == LessonPhase.Feedback) return PrimaryAction(isCheck = false, label = PrimaryLabel.Continue)
+    if (guided != null) return null
     if (bridge) return PrimaryAction(false, PrimaryLabel.Start)
     if (missedTry != null) return PrimaryAction(isCheck = false, label = PrimaryLabel.TryAgain)
     if (phase == LessonPhase.Checking) return copy(phase = LessonPhase.Playing).primaryAction(step)?.copy(busy = true, enabled = false)
     if (step.isReadStep) return PrimaryAction(isCheck = false, label = readLabel(step))
 
     if (step.practice != null) {
-        val task = step.content as StepContent.Activity
-        val given = (answers[step.id] as? LessonAnswer.Activity)?.answer
-        val turn =
-            if (given.isRevealed) {
-                null
-            } else {
-                task.frame.renderer
-                    ?.practice
-                    ?.read
-                    ?.invoke(task, given)
-                    ?.turn
-            }
-        if (turn != null) return PrimaryAction(false, PrimaryLabel.SeeResult, enabled = !step.isRequiredPictureDrawing, turn = turn)
         return PrimaryAction(
             true,
             if (step.exploration && !notebook) PrimaryLabel.SeeResult else PrimaryLabel.Check,
@@ -132,6 +117,8 @@ private fun LessonPlayerState.passedSegment(index: Int): TaskSegment {
     val verdict = if (isFirstCopy) firstVerdicts[stepId] else results[stepId]?.isCorrect
     val shown = if (isFirstCopy) firstAttempts[stepId]?.result ?: results[stepId] else results[stepId]
     val answer = if (isFirstCopy) firstAttempts[stepId]?.answer ?: answers[stepId] else answers[stepId]
+    // Every screen of a practice played in turns ended right, so it's done, and out of the count at the lesson's end.
+    if (answer.isPlayedTurns) return TaskSegment.Done
     // A Solution the learner asked for counts as a miss, but reads as a reveal, like a guess they didn't make.
     if (verdict == false && (answer as? LessonAnswer.Activity)?.answer.isRevealed) return TaskSegment.Done
 
@@ -177,9 +164,14 @@ private fun LessonPlayerState.segments(): List<TaskSegment> =
     queue.indices.flatMap { index ->
         val id = queue[index]
         val status = segment(index)
+        val guide = steps[id]?.guide
         when {
             steps[id]?.practice == null || queue.indexOf(id) != index -> {
                 listOf(status)
+            }
+
+            guide != null -> {
+                guideSegments(guide, status)
             }
 
             status == TaskSegment.Ahead -> {
@@ -213,10 +205,10 @@ fun LessonPlayerState.screen(): LessonScreen {
         canExplainFirst =
             isPlaying && step != null && step.practice == null && step.isQuestionStep && step.id !in answers &&
                 explanationsAfter().isNotEmpty(),
-        canGoBack = original != null || (step != null && canGoBack),
+        canGoBack = original != null || previousTurn() != null || (step != null && canGoBack),
         canGoForward =
             step != null && run !is LessonRun.Refused &&
-                (phase == LessonPhase.Feedback || (phase == LessonPhase.Playing && (step.isReadStep || bridge))),
+                (phase == LessonPhase.Feedback || nextTurn() != null || (phase == LessonPhase.Playing && (step.isReadStep || bridge))),
         canKnowThis = isPlaying && quickCheck == null && step?.content is StepContent.Explanation && quickCheckQueue().isNotEmpty(),
         hyperdriveStreak = if (original == null && phase == LessonPhase.Feedback && step != null) hyperdriveStreak(step.id) else null,
         quickCheck = quickCheck?.let { position to queue.size },

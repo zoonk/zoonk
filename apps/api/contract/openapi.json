@@ -21554,12 +21554,12 @@
             "in": "query",
             "name": "goalId",
             "schema": {
-              "description": "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
+              "description": "Only this goal's mistakes: on its skills, in its calls, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this."
+            "description": "Only this goal's mistakes: on its skills, in its calls, or on no goal's. A block's or a mock's run follows its own goal and ignores this."
           },
           {
             "in": "query",
@@ -21600,12 +21600,12 @@
             "in": "query",
             "name": "skillId",
             "schema": {
-              "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+              "description": "Only this topic's mistakes (a mistake's `skill`), within the goal's",
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's"
+            "description": "Only this topic's mistakes (a mistake's `skill`), within the goal's"
           },
           {
             "in": "query",
@@ -21940,12 +21940,12 @@
             "in": "query",
             "name": "goalId",
             "schema": {
-              "description": "Only this goal's mistakes: on its skills, or on no goal's",
+              "description": "Only this goal's mistakes: on its skills, in its calls, or on no goal's",
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Only this goal's mistakes: on its skills, or on no goal's"
+            "description": "Only this goal's mistakes: on its skills, in its calls, or on no goal's"
           },
           {
             "in": "query",
@@ -35095,7 +35095,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "skillId": {
-            "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+            "description": "Only this topic's mistakes (a mistake's `skill`), within the goal's",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -35130,7 +35130,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "goalId": {
-            "description": "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
+            "description": "Only this goal's mistakes: on its skills, in its calls, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -35142,7 +35142,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "skillId": {
-            "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+            "description": "Only this topic's mistakes (a mistake's `skill`), within the goal's",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -35178,7 +35178,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "goalId": {
-            "description": "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
+            "description": "Only this goal's mistakes: on its skills, in its calls, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -35190,7 +35190,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "skillId": {
-            "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+            "description": "Only this topic's mistakes (a mistake's `skill`), within the goal's",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -35293,7 +35293,7 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
                   "skillId": {
-                    "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+                    "description": "Only this topic's mistakes (a mistake's `skill`), within the goal's",
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -35371,7 +35371,7 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
                   "skillId": {
-                    "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+                    "description": "Only this topic's mistakes (a mistake's `skill`), within the goal's",
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -60409,6 +60409,12 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 200
+                          },
+                          "shows": {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         },
                         "required": [
@@ -60461,11 +60467,10 @@
                                     "description": "Aim for 400 characters or fewer."
                                   },
                                   "shows": {
-                                    "type": "string",
-                                    "nullable": true,
-                                    "enum": [
-                                      null
-                                    ]
+                                    "type": "array",
+                                    "items": {
+                                      "type": "boolean"
+                                    }
                                   },
                                   "text": {
                                     "type": "string",
@@ -60482,11 +60487,10 @@
                               }
                             },
                             "shows": {
-                              "type": "string",
-                              "nullable": true,
-                              "enum": [
-                                null
-                              ]
+                              "type": "array",
+                              "items": {
+                                "type": "boolean"
+                              }
                             },
                             "tell": {
                               "type": "string",
@@ -60614,6 +60618,12 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 200
+                          },
+                          "shows": {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         },
                         "required": [
@@ -60666,11 +60676,10 @@
                                     "description": "Aim for 400 characters or fewer."
                                   },
                                   "shows": {
-                                    "type": "string",
-                                    "nullable": true,
-                                    "enum": [
-                                      null
-                                    ]
+                                    "type": "array",
+                                    "items": {
+                                      "type": "boolean"
+                                    }
                                   },
                                   "text": {
                                     "type": "string",
@@ -60687,11 +60696,10 @@
                               }
                             },
                             "shows": {
-                              "type": "string",
-                              "nullable": true,
-                              "enum": [
-                                null
-                              ]
+                              "type": "array",
+                              "items": {
+                                "type": "boolean"
+                              }
                             },
                             "tell": {
                               "type": "string",
@@ -66166,6 +66174,12 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 200
+                                  },
+                                  "shows": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "boolean"
+                                    }
                                   }
                                 },
                                 "required": [
@@ -66218,11 +66232,10 @@
                                             "description": "Aim for 400 characters or fewer."
                                           },
                                           "shows": {
-                                            "type": "string",
-                                            "nullable": true,
-                                            "enum": [
-                                              null
-                                            ]
+                                            "type": "array",
+                                            "items": {
+                                              "type": "boolean"
+                                            }
                                           },
                                           "text": {
                                             "type": "string",
@@ -66239,11 +66252,10 @@
                                       }
                                     },
                                     "shows": {
-                                      "type": "string",
-                                      "nullable": true,
-                                      "enum": [
-                                        null
-                                      ]
+                                      "type": "array",
+                                      "items": {
+                                        "type": "boolean"
+                                      }
                                     },
                                     "tell": {
                                       "type": "string",
@@ -66371,6 +66383,12 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 200
+                                  },
+                                  "shows": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "boolean"
+                                    }
                                   }
                                 },
                                 "required": [
@@ -66423,11 +66441,10 @@
                                             "description": "Aim for 400 characters or fewer."
                                           },
                                           "shows": {
-                                            "type": "string",
-                                            "nullable": true,
-                                            "enum": [
-                                              null
-                                            ]
+                                            "type": "array",
+                                            "items": {
+                                              "type": "boolean"
+                                            }
                                           },
                                           "text": {
                                             "type": "string",
@@ -66444,11 +66461,10 @@
                                       }
                                     },
                                     "shows": {
-                                      "type": "string",
-                                      "nullable": true,
-                                      "enum": [
-                                        null
-                                      ]
+                                      "type": "array",
+                                      "items": {
+                                        "type": "boolean"
+                                      }
                                     },
                                     "tell": {
                                       "type": "string",
@@ -69997,8 +70013,7 @@
                         },
                         "reason": {
                           "type": "string",
-                          "minLength": 1,
-                          "description": "Aim for 400 characters or fewer."
+                          "description": "Why it's right or wrong. Empty on the right option when only the picked option's reason explains the miss"
                         },
                         "text": {
                           "type": "string",
@@ -73932,6 +73947,12 @@
                                         "type": "string",
                                         "minLength": 1,
                                         "maxLength": 200
+                                      },
+                                      "shows": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "boolean"
+                                        }
                                       }
                                     },
                                     "required": [
@@ -73984,11 +74005,10 @@
                                                 "description": "Aim for 400 characters or fewer."
                                               },
                                               "shows": {
-                                                "type": "string",
-                                                "nullable": true,
-                                                "enum": [
-                                                  null
-                                                ]
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "boolean"
+                                                }
                                               },
                                               "text": {
                                                 "type": "string",
@@ -74005,11 +74025,10 @@
                                           }
                                         },
                                         "shows": {
-                                          "type": "string",
-                                          "nullable": true,
-                                          "enum": [
-                                            null
-                                          ]
+                                          "type": "array",
+                                          "items": {
+                                            "type": "boolean"
+                                          }
                                         },
                                         "tell": {
                                           "type": "string",
@@ -74137,6 +74156,12 @@
                                         "type": "string",
                                         "minLength": 1,
                                         "maxLength": 200
+                                      },
+                                      "shows": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "boolean"
+                                        }
                                       }
                                     },
                                     "required": [
@@ -74189,11 +74214,10 @@
                                                 "description": "Aim for 400 characters or fewer."
                                               },
                                               "shows": {
-                                                "type": "string",
-                                                "nullable": true,
-                                                "enum": [
-                                                  null
-                                                ]
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "boolean"
+                                                }
                                               },
                                               "text": {
                                                 "type": "string",
@@ -74210,11 +74234,10 @@
                                           }
                                         },
                                         "shows": {
-                                          "type": "string",
-                                          "nullable": true,
-                                          "enum": [
-                                            null
-                                          ]
+                                          "type": "array",
+                                          "items": {
+                                            "type": "boolean"
+                                          }
                                         },
                                         "tell": {
                                           "type": "string",
@@ -101927,7 +101950,7 @@
           },
           "skill": {
             "nullable": true,
-            "description": "Its skill; \"Practice this skill\" is `GET /me/mistake-practice` with its `skillId`",
+            "description": "Its topic: the skill missed, or the practice call it was said in. \"Practice this topic\" is `GET /me/mistake-practice` with its id as `skillId`",
             "type": "object",
             "properties": {
               "id": {

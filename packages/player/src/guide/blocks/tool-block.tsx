@@ -156,7 +156,7 @@ export function ToolBlock({
                 labelId={labelId}
                 onAnswerChange={handleAnswer}
                 phase={explores ? "explore" : "answering"}
-                preview={!free}
+                preview={!free && !control}
               />
             </CanvasBoundary>
           </div>

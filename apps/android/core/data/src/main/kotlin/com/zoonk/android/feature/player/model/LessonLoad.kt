@@ -14,6 +14,10 @@ import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.AppliedFigure
 import com.zoonk.api.models.ExplanationLesson
+import com.zoonk.api.models.GuideBlock
+import com.zoonk.api.models.GuideMove
+import com.zoonk.api.models.GuideTool
+import com.zoonk.api.models.GuideTurn
 import com.zoonk.api.models.LessonExercise
 import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonPlace
@@ -29,6 +33,7 @@ import com.zoonk.api.models.PlayableLibraryStepExplanationContentExplore
 import com.zoonk.api.models.PlayableLibraryStepExplanationExploreExpected
 import com.zoonk.api.models.PlayableLibraryStepHookContent
 import com.zoonk.api.models.PlayableLibraryStepLanguageExercise
+import com.zoonk.api.models.PracticeGuide
 import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.ScreenPicture
 import com.zoonk.api.models.ScriptChoice
@@ -237,6 +242,8 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                             minTolerance,
                             codeLanguage,
                             score,
+                            // A guide from a later version leaves its practice whole, on the tool this app does know.
+                            guide?.takeIf { it.isReadableFor(content) },
                         ),
                     image = image,
                     imagePending = imagePending,
@@ -500,6 +507,50 @@ private fun exploredActivity(
         score,
     )
 }
+
+/** One of a guide's tool blocks: the template's drawing with that turn's fields, asking nothing where the learner explores it. */
+@Immutable
+data class DrawnTool(
+    val content: ActivityStepContent,
+    val frame: ActivityFrame,
+)
+
+fun GuideTool.drawnFrom(content: ActivityStepContent): DrawnTool? {
+    val fields = fields
+    val written = ApiJson.encodeToJsonElement(ActivityStepContent.serializer(), content).jsonObject
+    val drawn =
+        written +
+            (if (fields == null) emptyMap() else mapOf("fields" to JsonObject(fields))) +
+            (if (explores) NOTHING_TO_ASK else emptyMap())
+    val shown =
+        try {
+            if (fields == null && !explores) content else ApiJson.decodeFromJsonElement(ActivityStepContent.serializer(), JsonObject(drawn))
+        } catch (_: IllegalArgumentException) {
+            return null
+        }
+    return activityFrame(shown)?.takeIf { it.hasSupportedCanvas }?.let { DrawnTool(shown, it) }
+}
+
+private fun PracticeGuide.isReadableFor(content: ActivityStepContent): Boolean =
+    knownBy(PracticeGuide.serializer()) &&
+        turns
+            .flatMap { turn -> turn.laterScenes + listOf(turn.scene) }
+            .flatten()
+            .filterIsInstance<GuideBlock.GuideToolValue>()
+            .distinct()
+            .all { it.value.drawnFrom(content) != null }
+
+/** Everything a turn can draw once it's pressed, scene by scene. */
+val GuideTurn.laterScenes: List<List<GuideBlock>>
+    get() =
+        when (val move = move) {
+            is GuideMove.GuideBuildValue -> move.value.order.map { it.scene }
+            is GuideMove.GuideLookValue -> listOfNotNull(move.value.after)
+            is GuideMove.GuidePickValue -> move.value.options.mapNotNull { it.scene }
+            is GuideMove.GuideTapValue -> move.value.places.mapNotNull { it.scene }
+            is GuideMove.GuideTypeValue -> listOfNotNull(move.value.after)
+            is GuideMove.GuideMoveUnknownValue, is GuideMove.GuideSetValue, is GuideMove.GuideWholeToolValue -> emptyList()
+        }
 
 private val NOTHING_TO_ASK =
     mapOf(

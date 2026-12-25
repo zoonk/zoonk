@@ -6,7 +6,7 @@ import { isDisputed } from "@zoonk/learn/speech/spoken-dispute";
 import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useMemo, useState } from "react";
 import { hasTurnsOnly } from "../guide/guide-work";
-import { GuidedNotebookScreen } from "../guide/guided-lesson-screen";
+import { NotebookGuide } from "../guide/lesson-guide";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { hasWordBank } from "./_utils/lesson-steps";
@@ -295,7 +295,7 @@ export function LessonPracticeStep(props: Props) {
             steps={[step]}
           >
             {hasTurnsOnly(step) ? (
-              <GuidedNotebookScreen
+              <NotebookGuide
                 isBusy={disabled}
                 onCheck={onCheck}
                 saveError={saveError}

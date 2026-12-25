@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.R
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ANA
@@ -31,6 +32,10 @@ import com.zoonk.android.feature.activities.code.ScriptedCodeRuns
 import com.zoonk.android.feature.activities.code.ScriptedSandbox
 import com.zoonk.android.feature.activities.code.patternAnswer
 import com.zoonk.android.feature.activities.code.sandboxJson
+import com.zoonk.android.feature.guide.GuideWork
+import com.zoonk.android.feature.guide.PracticeGuides
+import com.zoonk.android.feature.maps.FixtureBaseMaps
+import com.zoonk.android.feature.maps.LocalBaseMaps
 import com.zoonk.android.feature.player.FakeLessonPlayerApi
 import com.zoonk.android.feature.player.LESSON_ID
 import com.zoonk.android.feature.player.LessonEnding
@@ -44,26 +49,34 @@ import com.zoonk.android.feature.player.engine.HyperdriveStart
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.bridge
+import com.zoonk.android.feature.player.engine.guided
+import com.zoonk.android.feature.player.engine.nextTurn
 import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.playable
 import com.zoonk.android.feature.player.steps.activityRenderers
 import com.zoonk.android.feature.player.testTutor
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.GuideLook
+import com.zoonk.api.models.GuideMove
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -75,6 +88,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.util.Locale
 import kotlin.time.Instant
 
 /** A checked screen shows [answer] graded [isCorrect] against the fixture's expected end state, with core's right answer and reason when [graded]. */
@@ -148,6 +162,9 @@ class ActivityScreenshots {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
+    val folds = WindowLayoutInfoPublisherRule()
+
+    @get:Rule
     val temporary = TemporaryFolder()
 
     private val folder = System.getProperty("zoonk.shots").orEmpty()
@@ -206,6 +223,87 @@ class ActivityScreenshots {
         capture("narrow-phone-font200")
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun practicesPhone() = capture("phone", practices())
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun practicesPhoneDark() = capture("phone-dark", practices(), dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun practicesPhoneAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("phone-font200", practices())
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun practicesTablet() = capture("tablet", practices())
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-xhdpi")
+    fun practicesBook() = capture("book", practices(), isBook = true)
+
+    /** Every turn of core's practices as it opens and after each press of its plays. */
+    private fun practices(): List<Screen> =
+        PracticeGuides.all.flatMap { (name, sample) ->
+            val step = PracticeGuides.step(name)
+            val lesson = playable(listOf(step))
+            val plays =
+                sample.getValue("plays").jsonArray.associate { play ->
+                    play.jsonObject
+                        .getValue("turn")
+                        .jsonPrimitive.content to
+                        play.jsonObject
+                            .getValue("presses")
+                            .jsonArray
+                            .map {
+                                it.jsonObject
+                                    .getValue("press")
+                                    .jsonPrimitive.content
+                            }
+                }
+            val screens = mutableListOf<Screen>()
+            var state = started(step)
+            val show = { what: String ->
+                screens +=
+                    Screen("practice-$name-${"%02d".format(Locale.ROOT, screens.size + 1)}-$what", lesson, state)
+            }
+            while (true) {
+                val shown = state.guided
+                show("turn")
+                if (shown == null) break
+                // What Show me leaves, where the learner would have answered.
+                shown.showMe()?.takeUnless { shown.progress.isDone }?.let { given ->
+                    val before = state
+                    state = reduce(state, LessonAction.PracticeEdit(step.id, GuideWork.KEY, given.encode()), 0)
+                    show("given")
+                    state = before
+                }
+                val look = (shown.turn.move as? GuideMove.GuideLookValue)?.value?.press?.takeIf { it != GuideLook.Press.CONTINUE }
+                (plays[shown.turn.id] ?: listOfNotNull(look?.value)).forEach { press ->
+                    val work = state.guided?.press(press) ?: return@forEach
+                    state = reduce(state, LessonAction.PracticeEdit(step.id, GuideWork.KEY, work.encode()), 0)
+                    show("pressed")
+                }
+                // Core's plays leave out the turns that move a control, which only Show me can end here.
+                state.guided?.showMe()?.takeUnless { state.guided?.progress?.isDone == true }?.let { work ->
+                    state = reduce(state, LessonAction.PracticeEdit(step.id, GuideWork.KEY, work.encode()), 0)
+                    show("pressed")
+                }
+                state = state.nextTurn() ?: break
+            }
+            screens
+        }
+
+    private data class Screen(
+        val name: String,
+        val lesson: PlayableLesson,
+        val state: LessonPlayerState,
+    )
+
     private fun started(step: LessonStep) =
         reduce(
             LessonPlayerState.initial(LESSON_ID, listOf(step), now = 0),
@@ -236,11 +334,24 @@ class ActivityScreenshots {
         return listOf("${shot.fixture}-answering" to if (shot.entered) answered else started, "${shot.fixture}-checked" to checked)
     }
 
+    private fun activities(): List<Screen> =
+        shots.flatMap { shot ->
+            states(shot).map { (state, player) ->
+                Screen(state.replace(shot.fixture, shot.name), playable(listOf(ActivityFixtures.step(shot.fixture, id = "act"))), player)
+            }
+        } +
+            ActivityFixtures.exploreNames.filter { it.substringBefore('.') in activityRenderers }.sorted().map { name ->
+                val step = ActivityFixtures.exploreStep(name, id = "explore")
+                Screen("$name-explore", playable(listOf(step)), started(step))
+            }
+
     private fun capture(
         name: String,
+        all: List<Screen> = activities(),
         dark: Boolean = false,
         moreContrast: Boolean = false,
         filter: String = "",
+        isBook: Boolean = false,
     ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
@@ -259,30 +370,14 @@ class ActivityScreenshots {
                     }
                 }.sandbox
         val codeRuns = ScriptedCodeRuns()
-        val explored =
-            ActivityFixtures.exploreNames.filter { it.substringBefore('.') in activityRenderers }.sorted().map { name ->
-                val step = ActivityFixtures.exploreStep(name, id = "explore")
-                Triple("$name-explore", playable(listOf(step)), started(step))
-            }
         val captureFilter = (System.getenv("ZOONK_ACTIVITY_CAPTURE_FILTER") ?: filter).toRegex()
-        val screens =
-            (
-                shots.flatMap { shot ->
-                    states(shot).map { (state, player) ->
-                        Triple(
-                            state.replace(shot.fixture, shot.name),
-                            playable(listOf(ActivityFixtures.step(shot.fixture, id = "act"))),
-                            player,
-                        )
-                    }
-                } + explored
-            ).filter { captureFilter.containsMatchIn(it.first) }
+        val screens = all.filter { captureFilter.containsMatchIn(it.name) }
         val viewModel =
             LessonPlayerViewModel(
                 LESSON_ID,
                 null,
                 null,
-                LessonPlayerStore(FakeLessonPlayerApi(LessonLoad.Ready(screens.first().second)), cache),
+                LessonPlayerStore(FakeLessonPlayerApi(LessonLoad.Ready(screens.first().lesson)), cache),
                 cache,
                 session,
                 TodayChoices(drafts),
@@ -305,6 +400,7 @@ class ActivityScreenshots {
                     LocalSnackbarHostState provides SnackbarHostState(),
                     LocalCodeSandbox provides sandbox,
                     LocalCodeRuns provides codeRuns,
+                    LocalBaseMaps provides FixtureBaseMaps,
                 ) {
                     key(index) {
                         val (_, lesson, state) = screens[index]
@@ -313,10 +409,11 @@ class ActivityScreenshots {
                 }
             }
         }
+        if (isBook) compose.unfoldBook(folds)
         screens.indices.forEach { screen ->
             index = screen
             compose.waitForIdle()
-            val scenario = screens[screen].first
+            val scenario = screens[screen].name
             write("$scenario-$name", compose.onRoot().captureRender(scenario = scenario).asAndroidBitmap())
             // A miss's Explain holds the words its board no longer adds under itself.
             val explain = compose.onAllNodesWithText(compose.activity.getString(R.string.verdict_explain))

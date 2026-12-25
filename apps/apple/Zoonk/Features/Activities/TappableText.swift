@@ -87,16 +87,16 @@ struct TappableText: View {
     }
   }
 
-  private func control(_ press: Press, rect: CGRect) -> some View {
-    Button(action: press.action) {
+  private func control(_ part: Press, rect: CGRect) -> some View {
+    Button(action: part.action) {
       Color.clear
-        .frame(width: rect.width + press.leading + press.trailing, height: rect.height + 10)
+        .frame(width: rect.width + part.leading + part.trailing, height: rect.height + 10)
         .contentShape(.rect)
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(press.label)
-    .accessibilityValue(press.value)
-    .accessibilityAddTraits(press.isSelected ? .isSelected : [])
-    .position(x: rect.midX + (press.trailing - press.leading) / 2, y: rect.midY)
+    .accessibilityLabel(part.label)
+    .accessibilityValue(part.value)
+    .accessibilityAddTraits(part.isSelected ? .isSelected : [])
+    .position(x: rect.midX + (part.trailing - part.leading) / 2, y: rect.midY)
   }
 }

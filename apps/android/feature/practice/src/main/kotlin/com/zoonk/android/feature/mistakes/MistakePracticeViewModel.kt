@@ -21,12 +21,15 @@ import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.editPractice
+import com.zoonk.android.feature.player.engine.guided
+import com.zoonk.android.feature.player.engine.isPlayedTurns
 import com.zoonk.android.feature.player.engine.nextDraft
+import com.zoonk.android.feature.player.engine.nextTurn
 import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.practiceReady
+import com.zoonk.android.feature.player.engine.previousTurn
 import com.zoonk.android.feature.player.engine.restorePractice
 import com.zoonk.android.feature.player.engine.retryAnswer
-import com.zoonk.android.feature.player.engine.showHint
 import com.zoonk.android.feature.player.language.sentText
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
@@ -465,11 +468,24 @@ class MistakePracticeViewModel(
         savePractice()
     }
 
-    fun showHint(stepId: String) {
+    /** Back to a practice's turn already played. */
+    fun previousTurn() = turn { it.previousTurn() }
+
+    /** On to a practice's next turn; leaving its last one sends it. */
+    fun nextTurn() {
+        val shown = mutableState.value?.lesson?.guided ?: return
+        if (shown.isLast && shown.progress.isDone) {
+            selectLesson(LessonAnswer.Activity(shown.work.toAnswer(shown.guide)))
+            checkLesson()
+        } else {
+            turn { it.nextTurn() }
+        }
+    }
+
+    private inline fun turn(change: (LessonPlayerState) -> LessonPlayerState?) {
         val current = mutableState.value ?: return
-        val lesson = current.lesson ?: return
         if (!current.run.canAnswer) return
-        mutableState.value = current.copy(lesson = lesson.showHint(stepId))
+        mutableState.value = current.copy(lesson = current.lesson?.let(change) ?: return)
         savePractice()
     }
 
@@ -648,6 +664,12 @@ class MistakePracticeViewModel(
         clearLesson(task.step.id)
         lessonSent = null
         spokenSent = null
+        val isPlayedInTurns =
+            mutableState.value
+                ?.lesson
+                ?.answers
+                ?.get(task.step.id)
+                .isPlayedTurns
         val text =
             mutableState.value
                 ?.lesson
@@ -683,6 +705,8 @@ class MistakePracticeViewModel(
                 lessonGrade = feedback,
             )
         }
+        // Every press of a practice's turns was judged as it was made, so no result follows them.
+        if (isPlayedInTurns) next(emptyList())
         if (leaveWhenChecked) {
             leaveWhenChecked = false
             leave()

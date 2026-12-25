@@ -1,8 +1,15 @@
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { describe, expect, it } from "vitest";
-import { activityContentSchema } from "../../library/activities/activity-templates";
+import {
+  activityContentFixtures,
+  writtenPracticeFixtures,
+} from "@zoonk/testing/fixtures/activity-contents";
+import { assert, describe, expect, it } from "vitest";
+import {
+  type ActivityStepContent,
+  activityContentSchema,
+} from "../../library/activities/activity-templates";
+import { validateWrittenActivity } from "../../library/activities/validate-activity";
 import { gradeStepAnswer } from "../grade-step-answer";
-import { type PlayableLanguageStep } from "../playable-lesson";
+import { type PlayableActivityStep, type PlayableLanguageStep } from "../playable-lesson";
 import { showStepOptions } from "./shown-step-options";
 
 const lesson = { language: "pt", targetLanguage: "en" };
@@ -47,7 +54,34 @@ function words(step: ReturnType<typeof showStepOptions>, list: "sentence" | "ban
   return tiles.map((option) => option.word);
 }
 
+function activityStep(content: ActivityStepContent): PlayableActivityStep {
+  return {
+    citation: null,
+    content,
+    id: "sort",
+    image: null,
+    imagePending: false,
+    kind: "activity",
+    marks: null,
+    minTolerance: null,
+    offersSolution: false,
+    position: 0,
+    roundedAnswer: null,
+    skillId: null,
+  };
+}
+
 describe(showStepOptions, () => {
+  it("writes out what a case is judged by, for the apps installed before cases drew it", () => {
+    const practice = validateWrittenActivity(writtenPracticeFixtures.luggage);
+    assert(practice.ok);
+    const step = activityStep(practice.content);
+    const shown = showStepOptions({ lesson, seed: "one", step });
+    assert(shown.kind === "activity" && shown.content.template === "categorize");
+
+    expect(shown.content.fields.items[0]?.text).toMatch(/^Caio levou botas.*12.kg.*10.kg$/su);
+  });
+
   it("opens without a matching row, keeps repeated cards and resumes in the same order", () => {
     for (const rights of [
       ["a", "b"],
@@ -135,20 +169,7 @@ describe(showStepOptions, () => {
       throw new Error("Expected a sort");
     }
 
-    const step = {
-      citation: null,
-      content,
-      id: "sort",
-      image: null,
-      imagePending: false,
-      kind: "activity",
-      marks: null,
-      minTolerance: null,
-      offersSolution: false,
-      position: 0,
-      roundedAnswer: null,
-      skillId: null,
-    } as const;
+    const step = activityStep(content);
 
     const shown = showStepOptions({ lesson, seed: "sitting", step });
     const { items, groups } = content.fields;

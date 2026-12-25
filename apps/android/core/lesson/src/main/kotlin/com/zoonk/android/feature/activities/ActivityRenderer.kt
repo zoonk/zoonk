@@ -118,20 +118,10 @@ class ActivityRenderer(
 class PracticeTool(
     val sandbox: Boolean = false,
     val solution: ((ActivityStepContent) -> ActivityAnswer?)? = null,
-    val read: (StepContent.Activity, ActivityAnswer?) -> PracticeReading? = { _, _ -> null },
+    /** Whether there's something to check; null leaves it to the step's own check. */
+    val ready: (StepContent.Activity, ActivityAnswer?) -> Boolean? = { _, _ -> null },
     val retry: (ActivityStepContent, ActivityAnswer) -> ActivityAnswer? = { _, _ -> null },
     val numeric: ((ActivityStepContent, Map<String, Double>, String?) -> Double?)? = null,
     val title: @Composable (ActivityProps) -> String? = { null },
     val feedback: (@Composable (ActivityProps, @Composable () -> Unit) -> Unit)? = null,
-)
-
-data class PracticeReading(
-    val ready: Boolean,
-    val distance: Double,
-    val turn: PracticeTurn? = null,
-)
-
-data class PracticeTurn(
-    @StringRes val label: Int,
-    val answer: ActivityAnswer,
 )

@@ -6,6 +6,7 @@ import { getUserProgressCacheTag } from "../../cache/tags";
 import { findSavedAttempt, getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { lessonStepAnswerSchema } from "../contract";
 import { playedTurns } from "../lesson-run";
 import { loadProgressRuns, lockOpenRun } from "./lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
@@ -49,7 +50,7 @@ export async function findClosingAnswer({
 
   const answers = await client.attempt.findMany({
     orderBy: [{ isCorrect: "desc" }, { answeredAt: "desc" }, { id: "desc" }],
-    select: { id: true, isCorrect: true },
+    select: { answer: true, id: true, isCorrect: true },
     take: most,
     where: {
       ...NOT_MISTAKE_PRACTICE,
@@ -60,10 +61,14 @@ export async function findClosingAnswer({
     },
   });
 
-  const right = answers.find((answer) => answer.isCorrect);
+  // A practice played through its turns is closed for an app that sends another kind of answer too.
+  const closing = answers.find(
+    ({ answer, isCorrect: wasRight }) =>
+      wasRight || playedTurns(lessonStepAnswerSchema.safeParse(answer).data) !== null,
+  );
 
-  if (right) {
-    return right.id;
+  if (closing) {
+    return closing.id;
   }
 
   const missedEnough = (isAnsweredOnce || isCorrect === false) && answers.length >= most;

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -40,7 +41,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -50,6 +50,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -65,17 +66,19 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
+import com.zoonk.android.feature.activities.ActivityBarAction
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.player.model.ActivityAnswer
-import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.reservesRoom
@@ -122,10 +125,6 @@ private fun RhythmTapperActivity(props: ActivityProps) {
             content.tempo.toInt(),
             content.toleranceMs.toInt(),
         )
-    if (props.preview) {
-        RhythmGrid(fields, null, null)
-        return
-    }
     val device = rememberDeviceDelay()
     val audio = rememberMusicAudio()
     val check = rememberSoundCheck(audio)
@@ -204,6 +203,18 @@ private fun RhythmPractice(
 
     // Checked, the pad and what's under it keep their room, so the count above them holds still.
     val isBusy = run.isRunning || run.phase == RhythmRun.Phase.Listening
+    val startTapping: () -> Unit = {
+        props.onAnswerChange(null)
+        run.start(RhythmKind.Tap)
+        pad.requestFocus()
+    }
+    if (!props.isChecked && answer == null) {
+        ActivityBarAction(
+            stringResource(R.string.activities_music_start_tapping),
+            enabled = !props.isLocked && !isBusy,
+            onPress = startTapping,
+        )
+    }
     Column(
         if (props.isChecked) Modifier.reservesRoom() else Modifier,
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -218,11 +229,7 @@ private fun RhythmPractice(
             hasTried = taps != null,
             enabled = !props.isLocked && !props.isChecked && !isBusy,
             onListen = { run.start(RhythmKind.Listen) },
-            onStart = {
-                props.onAnswerChange(null)
-                run.start(RhythmKind.Tap)
-                pad.requestFocus()
-            },
+            onStart = startTapping,
             onCheckSound = onCheckSound,
             modifier = if (isBusy) Modifier.reservesRoom() else Modifier,
         )
@@ -276,14 +283,18 @@ private fun RhythmGrid(
                 }
             }
             Row {
-                repeat(fields.beats) { beat ->
-                    if (beat > 0) Spacer(Modifier.width(BEAT_GAP))
-                    Text(
-                        "${beat + 1}",
-                        Modifier.weight(fields.stepsPerBeat.toFloat()).padding(start = STEP_GAP),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelSmall.withTabularFigures(),
-                    )
+                repeat(fields.pattern.length) { step ->
+                    if (step > 0 && step % fields.stepsPerBeat == 0) Spacer(Modifier.width(BEAT_GAP))
+                    Box(Modifier.weight(1f).padding(start = STEP_GAP), contentAlignment = Alignment.Center) {
+                        if (step % fields.stepsPerBeat == 0) {
+                            Text(
+                                "${step / fields.stepsPerBeat + 1}",
+                                Modifier.wrapContentWidth(unbounded = true),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall.withTabularFigures(),
+                            )
+                        }
+                    }
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -304,7 +315,7 @@ private fun RowScope.StepCell(
     result: TapStatus?,
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(ZoonkRadius.sm)
+    val shape = RoundedCornerShape(2.dp)
 
     Column(
         Modifier.weight(1f).padding(start = STEP_GAP),
@@ -315,7 +326,7 @@ private fun RowScope.StepCell(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(32.dp)
+                .squareUpTo(CELL_HEIGHT)
                 .clip(shape)
                 .background(if (isHit) MaterialTheme.zoonk.vizAccent else colors.surface)
                 .then(if (isPlaying) Modifier.border(2.dp, colors.onSurface, shape) else Modifier),
@@ -364,6 +375,7 @@ private fun RhythmTapPad(
     val source = remember { MutableInteractionSource() }
     val label = stringResource(if (isCountingIn) R.string.activities_music_get_ready else R.string.activities_music_tap_here)
     val configuration = LocalConfiguration.current
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val hasKeyboard =
         configuration.keyboard == Configuration.KEYBOARD_QWERTY && configuration.hardKeyboardHidden == Configuration.HARDKEYBOARDHIDDEN_NO
 
@@ -371,8 +383,9 @@ private fun RhythmTapPad(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 128.dp)
-            .clip(RoundedCornerShape(ZoonkRadius.xl))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
             .indication(source, ripple())
             .focusRequester(focus)
             .focusable()
@@ -399,12 +412,11 @@ private fun RhythmTapPad(
                     tap(MusicClock.now())
                     true
                 }
-            }.alpha(if (isActive) 1f else INACTIVE_ALPHA)
-            .padding(16.dp),
+            }.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(painterResource(R.drawable.ic_back_hand), contentDescription = null, modifier = Modifier.size(28.dp))
+        Icon(painterResource(R.drawable.ic_back_hand), contentDescription = null, modifier = Modifier.size(24.dp))
         Text(label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
         if (hasKeyboard) {
             Text(
@@ -431,14 +443,12 @@ private fun RhythmControls(
                 ButtonIcon(R.drawable.ic_headphones)
                 Text(stringResource(R.string.activities_music_listen_first))
             }
-            // A try enables Check, so Try again steps down and Check is the one filled action, as Run does.
+            // A try is an answer, so Check takes the bar once there is one; until then the bar starts it.
             if (hasTried) {
                 OutlinedButton(onClick = onStart, enabled = enabled, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                     ButtonIcon(R.drawable.ic_replay)
                     Text(stringResource(R.string.activities_music_try_again))
                 }
-            } else {
-                Button(onClick = onStart, enabled = enabled) { Text(stringResource(R.string.activities_music_start_tapping)) }
             }
         }
         TextButton(onClick = onCheckSound, enabled = enabled) {
@@ -496,7 +506,7 @@ private fun SoundCheckPanel(
     val status =
         when (phase) {
             SoundCheck.Phase.Idle -> {
-                pluralStringResource(R.plurals.activities_music_sound_check_intro, SoundCheckSchedule.CLICKS, SoundCheckSchedule.CLICKS)
+                stringResource(R.string.activities_music_sound_check_intro)
             }
 
             SoundCheck.Phase.CountIn -> {
@@ -531,30 +541,34 @@ private fun SoundCheckPanel(
 
     RhythmTapPad(isActive = check.isRunning, isCountingIn = phase == SoundCheck.Phase.CountIn, focus = pad, onTap = check::tap)
 
+    // The set-up comes before anything can be checked, so its action is the bar's.
+    if (reading != null) {
+        ActivityBarAction(stringResource(R.string.activities_music_continue)) { onDone(reading) }
+        return
+    }
+    ActivityBarAction(
+        stringResource(
+            if (phase is SoundCheck.Phase.Done) R.string.activities_music_try_again else R.string.activities_music_sound_check_start,
+        ),
+        enabled = !check.isRunning,
+    ) {
+        check.start()
+        pad.requestFocus()
+    }
     if (!check.isRunning) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (reading == null) {
-                Button(onClick = {
-                    check.start()
-                    pad.requestFocus()
-                }) {
-                    Text(
-                        if (phase is SoundCheck.Phase.Done) {
-                            stringResource(R.string.activities_music_try_again)
-                        } else {
-                            stringResource(R.string.activities_music_sound_check_start)
-                        },
-                    )
-                }
-                TextButton(onClick = onSkip) { Text(stringResource(R.string.activities_music_skip_for_now)) }
-            } else {
-                Button(onClick = { onDone(reading) }) { Text(stringResource(R.string.activities_music_continue)) }
-            }
-        }
+        TextButton(onClick = onSkip, edge = ButtonEdge.Start) { Text(stringResource(R.string.activities_music_skip_for_now)) }
     }
 }
 
-private const val INACTIVE_ALPHA = 0.6f
+/** As tall as it's wide, up to [height]: a long rhythm's narrow steps stay squares. */
+private fun Modifier.squareUpTo(height: Dp): Modifier =
+    layout { measurable, constraints ->
+        val width = constraints.maxWidth
+        val placeable = measurable.measure(Constraints.fixed(width, minOf(width, height.roundToPx())))
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+
+private val CELL_HEIGHT = 32.dp
 private val STEP_GAP = 2.dp
 private val BEAT_GAP = 6.dp
 private val RESULT_DOT = 8.dp

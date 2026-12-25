@@ -88,10 +88,10 @@ export function DistributionExplorerActivity({
     startingHandles(content, answer),
   );
 
-  const handles =
-    content.practice && check.kind === "numeric"
-      ? { ...fields.handles, ...controlPositions(answer) }
-      : localHandles;
+  // A practice's turn hands the canvas its handles, whatever kind of question comes after it.
+  const isHanded = answer?.kind === "inputs" || (content.practice && check.kind === "numeric");
+
+  const handles = isHanded ? { ...fields.handles, ...controlPositions(answer) } : localHandles;
 
   const isChecked = phase === "checked";
   const rawDomain = distributionDomain(fields);
@@ -120,7 +120,7 @@ export function DistributionExplorerActivity({
   const space = useSentenceSpace();
 
   function handleChange(next: Interval) {
-    if (content.practice && check.kind === "numeric") {
+    if (isHanded) {
       onAnswerChange(controlAnswer({ ...next }));
       return;
     }

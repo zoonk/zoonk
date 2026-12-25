@@ -54,6 +54,17 @@ class ActivityKitFlowTest {
     private fun shows(text: String) = rule.onNodeWithText(text, substring = true).performScrollTo().assertIsDisplayed()
 
     @Test
+    fun aRhythmStartsFromTheBarUntilThereIsSomethingToCheck() {
+        harness.play(listOf(ActivityFixtures.step("rhythmTapper")))
+        rule.onNodeWithText(appString(R.string.activities_music_sound_check_start)).assertIsEnabled()
+
+        tap(appString(R.string.activities_music_skip_for_now))
+
+        rule.onNodeWithText(appString(R.string.activities_music_start_tapping)).assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.player_action_check)).assertDoesNotExist()
+    }
+
+    @Test
     fun aPartialCanvasComesBackAfterAndroidClosesTheAppInTheBackground() {
         val restoration = StateRestorationTester(rule)
         harness.play(listOf(ActivityFixtures.step("stepSolver")), restoration = restoration) {

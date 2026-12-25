@@ -2878,10 +2878,6 @@ msgctxt "kUI1e2"
 msgid "{count, plural, one {{arg1} idea to take from this lesson} other {{arg1} ideas to take from this lesson}}"
 msgstr "{count, plural, one {{arg1} concetto da ricordare di questa lezione} many {{arg1} concetti da ricordare di questa lezione} other {{arg1} concetti da ricordare di questa lezione}}"
 
-msgctxt "ka1Jtf"
-msgid "Total"
-msgstr "Totale"
-
 #. Title shown when restore finds no eligible App Store purchases
 msgctxt "kfjwBY"
 msgid "No purchases found"
@@ -3592,17 +3588,9 @@ msgctxt "y12lGQ"
 msgid "End the call?"
 msgstr "Vuoi terminare la conversazione?"
 
-msgctxt "y4s2GS"
-msgid "{count, plural, one {Speakers and headphones can play a little late. Tap along with # click so your taps are timed right.} other {Speakers and headphones can play a little late. Tap along with # clicks so your taps are timed right.}}"
-msgstr "{count, plural, one {Altoparlanti e cuffie possono riprodurre l’audio con un leggero ritardo. Tocca lo schermo a tempo con # clic per sincronizzare i tocchi.} many {Altoparlanti e cuffie possono riprodurre l’audio con un leggero ritardo. Tocca lo schermo a tempo con # clic per sincronizzare i tocchi.} other {Altoparlanti e cuffie possono riprodurre l’audio con un leggero ritardo. Tocca lo schermo a tempo con # clic per sincronizzare i tocchi.}}"
-
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"
 msgstr "Andamento del punteggio settimanale: {arg1}. {arg2}"
-
-msgctxt "y8A3jt"
-msgid "Left to allocate"
-msgstr "Da distribuire"
 
 msgctxt "yAfRmv"
 msgid "Line {arg1}. Check the punctuation and matching quotes on this line. {arg2}"

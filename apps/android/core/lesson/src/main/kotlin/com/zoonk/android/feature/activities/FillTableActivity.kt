@@ -57,12 +57,9 @@ val fillTableRenderer =
         badge = { null },
         canvas = { FillTableActivity(it, (it.content as TableContent).table) },
         practice =
-            PracticeTool(read = { task, answer ->
+            PracticeTool(ready = { task, answer ->
                 val grid = (task.content as TableContent).table.grid
-                PracticeReading(
-                    grid.flatten().mapNotNull { it.id }.all { it in answer.assignmentPairs.orEmpty() },
-                    Double.POSITIVE_INFINITY,
-                )
+                grid.flatten().mapNotNull { it.id }.all { it in answer.assignmentPairs.orEmpty() }
             }),
     )
 private val amountPattern = Regex("-?[0-9]{1,7}([.,][0-9]{0,2})?")
@@ -90,7 +87,7 @@ private fun FillTableActivity(
     val receipt = table.arrangement == TableView.Arrangement.RECEIPT
     val paired = table.arrangement == TableView.Arrangement.PAIRS
     val grouped = table.arrangement == TableView.Arrangement.BILLS
-    val locked = props.isLocked || props.preview
+    val locked = props.isLocked
 
     fun update(
         id: String,

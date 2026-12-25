@@ -7,13 +7,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -23,7 +21,10 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.Resource
+import com.zoonk.android.feature.activities.BarActionSlot
+import com.zoonk.android.feature.activities.LocalBarActionSlot
 import com.zoonk.android.feature.activities.LocalCanvasQuestion
+import com.zoonk.android.feature.activities.PlacedAction
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.activities.rememberCanvasQuestion
@@ -33,7 +34,13 @@ import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.disputeNote
 import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.feedback.FeedbackTarget
+import com.zoonk.android.feature.feedback.ReportProblemItem
+import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
+import com.zoonk.android.feature.guide.GuideActions
+import com.zoonk.android.feature.guide.GuideScreen
+import com.zoonk.android.feature.guide.GuideWork
+import com.zoonk.android.feature.guide.GuidedTurn
 import com.zoonk.android.feature.player.HeardWords
 import com.zoonk.android.feature.player.LessonExplain
 import com.zoonk.android.feature.player.LessonVerdict
@@ -42,6 +49,7 @@ import com.zoonk.android.feature.player.ResultNext
 import com.zoonk.android.feature.player.ShownVerdict
 import com.zoonk.android.feature.player.actionLabel
 import com.zoonk.android.feature.player.engine.LessonPhase
+import com.zoonk.android.feature.player.engine.guided
 import com.zoonk.android.feature.player.engine.isMatchBoard
 import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.screen
@@ -89,6 +97,8 @@ import com.zoonk.android.feature.questions.DrillStartButton
 import com.zoonk.android.feature.questions.MistakeNote
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.questions.hasDrillAnswerNotes
+import com.zoonk.android.feature.session.LocalStudyBlockSkip
+import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
@@ -146,11 +156,10 @@ internal fun MistakeLessonQuestion(
     val lesson = state.lesson ?: return
     val screen = lesson.screen()
     val stepKeys = remember { StepKeys() }
+    val barAction = remember(state.run.index) { BarActionSlot() }
     val canvasQuestion = rememberCanvasQuestion(state.run.index)
     val actions =
         object : StepActions {
-            override fun hint(stepId: String) = viewModel.showHint(stepId)
-
             override fun editPractice(
                 stepId: String,
                 key: String,
@@ -170,7 +179,6 @@ internal fun MistakeLessonQuestion(
                     current.run.stage == DrillStage.Ideas -> viewModel.startDrill()
                     current.run.phase is RunPhase.Checked -> viewModel.next(current.read.questions)
                     primary?.enabled != true -> Unit
-                    primary.turn != null -> select(LessonAnswer.Activity(requireNotNull(primary.turn).answer))
                     else -> viewModel.checkLesson()
                 }
             }
@@ -199,7 +207,8 @@ internal fun MistakeLessonQuestion(
     val saveReport = rememberSaveFailureReport(app, "mistake-practice")
     val checked = state.run.phase is RunPhase.Checked
     val primary = screen.primary
-    val primaryLabel = primary?.turn?.label ?: primary?.label?.actionLabel() ?: R.string.practice_continue
+    val placed = barAction.placed
+    val primaryLabel = primary?.label?.actionLabel() ?: R.string.practice_continue
     val skipping = (state.run.phase as? RunPhase.Checking)?.sender == AnswerSender.NotSure
     val offer =
         notSureOffer(
@@ -225,6 +234,38 @@ internal fun MistakeLessonQuestion(
                 }
             TutorAskButton(scope, app, navigator, quote = task.missedQuestion)
         }
+    }
+    val guided = lesson.guided
+    if (guided != null && !ideas) {
+        val report =
+            task.step.id
+                .toUuidOrNull()
+                ?.let { rememberReportProblem(app, FeedbackTarget("mistake-practice", FeedbackSubmissionContext.ContentKind.STEP, it)) }
+        key(state.run.index) {
+            GuideScreen(
+                step = task.step,
+                shown = guided,
+                title = stringResource(R.string.mistakes_practice_title),
+                draft = lesson.practiceWork,
+                isSending = lesson.phase == LessonPhase.Checking,
+                canLeaveBack = false,
+                actions = remember(viewModel, task.step.id) { MistakeGuideActions(viewModel, task.step.id) },
+                navigator = navigator,
+                onClose = viewModel::leave,
+                menu = {
+                    TaskBlockMenu(LocalStudyBlockSkip.current, other = report?.let { { close -> ReportProblemItem(it, close) } })
+                },
+                progress = { MistakeSegments(state) },
+                ask = ask,
+                failure =
+                    if (state.run.phase == RunPhase.AnswerFailed) {
+                        { SaveErrorText(state.run.saveFailures, onRetry = viewModel::retryLesson, onReport = saveReport::open) }
+                    } else {
+                        null
+                    },
+            )
+        }
+        return
     }
     val shown = lesson.shownVerdict(viewModel.cantTalk, viewModel.cantListen)
     val disputed = state.run.index in state.disputed
@@ -317,6 +358,8 @@ internal fun MistakeLessonQuestion(
                     language.prompt?.let { PromptAudioBarButton(task.step, lesson, actions, it) }
                     if (records) {
                         SpokenRecordAction(task.step, actions, width)
+                    } else if (placed != null) {
+                        PlacedAction(placed, width)
                     } else {
                         Button(
                             onClick = actions::runPrimary,
@@ -341,6 +384,7 @@ internal fun MistakeLessonQuestion(
             LocalBoardMisses provides boardMisses,
             LocalCanvasQuestion provides canvasQuestion,
             LocalOptionKeys provides true,
+            LocalBarActionSlot provides barAction,
         ) {
             if (ideas) {
                 if (part.showsScreen) DrillIdeas(task.drill)
@@ -362,6 +406,32 @@ internal fun MistakeLessonQuestion(
             }
         }
     }
+}
+
+private class MistakeGuideActions(
+    private val viewModel: MistakePracticeViewModel,
+    private val stepId: String,
+) : GuideActions {
+    override fun change(
+        waits: Boolean,
+        change: (GuidedTurn) -> GuideWork?,
+    ) {
+        val work =
+            viewModel.state.value
+                ?.lesson
+                ?.guided
+                ?.let(change) ?: return
+        viewModel.editPractice(stepId, GuideWork.KEY, work.encode())
+    }
+
+    override fun edit(
+        name: String,
+        value: String,
+    ) = viewModel.editPractice(stepId, name, value)
+
+    override fun back() = viewModel.previousTurn()
+
+    override fun next() = viewModel.nextTurn()
 }
 
 /** The lesson's gap between a word bank and the actions under it. */

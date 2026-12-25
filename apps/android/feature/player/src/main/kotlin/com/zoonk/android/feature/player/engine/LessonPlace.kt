@@ -38,7 +38,7 @@ internal fun LessonPlayerState.recordPlace(
                     if (original == null) null else return this
                 }
 
-                is LessonAction.SelectAnswer, is LessonAction.PracticeEdit, is LessonAction.PracticeHint -> {
+                is LessonAction.SelectAnswer, is LessonAction.PracticeEdit -> {
                     nextDraft(prior.retry?.draft) ?: return this
                 }
 
@@ -58,8 +58,8 @@ internal fun LessonPlayerState.recordPlace(
         when (action) {
             is LessonAction.CheckResolved -> step.content is StepContent.Guess || practice
             is LessonAction.DontKnow, is LessonAction.RunResynced -> true
-            is LessonAction.SelectAnswer, is LessonAction.PracticeEdit, is LessonAction.PracticeHint -> practice
-            LessonAction.Continue -> entered || before.bridge || revealed != before.revealed
+            is LessonAction.SelectAnswer, is LessonAction.PracticeEdit -> practice
+            LessonAction.Continue -> entered || before.bridge || revealed != before.revealed || practiceWork != before.practiceWork
             LessonAction.ExplainFirst -> entered
             is LessonAction.SkipSkill -> entered && !action.opening
             else -> false

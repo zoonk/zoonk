@@ -1,10 +1,12 @@
 import {
   activityContentFixtures as fixtures,
   programInputFixtures,
+  writtenPracticeFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { checkActivityAnswer } from "../activity-answers";
 import { type ActivityStepContent, activityContentSchema } from "../activity-templates";
+import { validateWrittenActivity } from "../validate-activity";
 import { verifyActivityPrograms } from "./verify-activity-programs";
 
 function content(value: object): ActivityStepContent {
@@ -13,6 +15,12 @@ function content(value: object): ActivityStepContent {
 
 function withFields<TFixture extends { fields: object }>(fixture: TFixture, fields: object) {
   return content({ ...fixture, fields: { ...fixture.fields, ...fields } });
+}
+
+function writtenFixture(name: keyof typeof writtenPracticeFixtures) {
+  const practice = validateWrittenActivity(writtenPracticeFixtures[name]);
+  assert(practice.ok);
+  return practice.content;
 }
 
 const javascriptRunner = withFields(fixtures.codeRunner, {
@@ -89,6 +97,18 @@ async function findIssues(contents: Parameters<typeof verifyActivityPrograms>[0]
   return verified.map(({ issues }) => issues);
 }
 
+/** One gap with one wrong piece. */
+function gapStep(code: string, answer: string, other: string) {
+  return {
+    answer: [answer],
+    ask: "Finish it.",
+    code,
+    others: [{ line: "Look again.", text: other }],
+    tell: "One part is missing.",
+    why: "It works now.",
+  };
+}
+
 describe(verifyActivityPrograms, () => {
   it("runs programs on the input lines a lesson gives, as a terminal shows them", async () => {
     const promptRunner = withFields(javascriptRunner, {
@@ -159,6 +179,29 @@ describe(verifyActivityPrograms, () => {
     ]);
 
     expect(issues?.[0]?.message).toMatch(/has read 2 input lines, but the steps up to it read 1/u);
+  });
+
+  it("holds back a built-up program that ends on nothing, and a piece no learner could tell is wrong", async () => {
+    const runner = (...steps: ReturnType<typeof gapStep>[]) =>
+      withFields(javascriptRunner, { steps });
+
+    const [silent, long, sameNumbers, sameSamples] = await findIssues([
+      runner(gapStep("if (5 ____ 3) console.log(5)", "<", ">")),
+      runner(gapStep("for (let n = 0; n < ____; n += 1) console.log(n)", "90", "3")),
+      withFields(writtenFixture("taxiFare"), { steps: [gapStep("2 * ____ + 4", "km", "(km)")] }),
+      withFields(writtenFixture("lockerCodes"), {
+        steps: [gapStep(String.raw`^____\d\d$`, "[A-Z]", "[A-YZ]")],
+      }),
+    ]);
+
+    const messages = [silent, long, sameNumbers, sameSamples].map((issues) => issues?.[0]?.message);
+
+    expect(messages).toStrictEqual([
+      expect.stringMatching(/shows nothing/u),
+      expect.stringMatching(/more than a phone's screen/u),
+      expect.stringMatching(/shows the same as the right piece/u),
+      expect.stringMatching(/shows the same as the right piece/u),
+    ]);
   });
 
   it("passes code activities whose answers match real runs, and skips other templates", async () => {

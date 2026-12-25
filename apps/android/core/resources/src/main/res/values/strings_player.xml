@@ -189,12 +189,12 @@ Marks the learner's answer as wrong. -->
     <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
     <string name="player_latin_letters">Latin letters</string>
     <string name="player_in_practice">In practice</string>
+    <!-- Button that appears when the learner is stuck in a lesson's practice: the app does this step for them. -->
+    <string name="player_show_me">Show me</string>
     <string name="player_see_result">See result</string>
     <string name="player_show_solution">Show solution</string>
     <string name="player_decrease">Decrease %1$s</string>
     <string name="player_increase">Increase %1$s</string>
-    <string name="player_total">Total</string>
-    <string name="player_left">Left to allocate</string>
     <string name="player_allocated">%1$s of %2$s allocated</string>
     <string name="player_remaining">%1$s left to allocate.</string>
     <string name="player_over">You’re %1$s over the total.</string>

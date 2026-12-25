@@ -127,7 +127,8 @@ function specimen(capture: Capture) {
 /**
  * One filled action on the active surface; a covering dialog or sheet is its own surface. The same
  * action offered again (the same words and the same `target`: a link's destination, or the action
- * a piece names) counts once; actions with no `target` each count. A marketing page repeats its one
+ * a piece names) counts once, and so do the answers to one question; other actions with no `target`
+ * each count. A marketing page repeats its one
  * action in the same words by rule, so there the same words count once wherever they go.
  */
 function filledLeads(context: Context): AlignmentFinding[] {
@@ -162,8 +163,8 @@ function filledLeads(context: Context): AlignmentFinding[] {
     const actions = [
       ...new Map(
         found.map((action) => {
-          if (capture.marketing) {
-            return [wordsOf(action), action];
+          if (action.isAnswer || capture.marketing) {
+            return [action.isAnswer ? "answers" : wordsOf(action), action];
           }
 
           return [action.target ? `${wordsOf(action)} ${action.target}` : action.id, action];

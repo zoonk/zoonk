@@ -208,10 +208,6 @@ private fun CategorizeActivity(props: ActivityProps) {
 
     ActivityDragDrop(dragDrop) {
         ActivityCanvas(gap = if (card != null && !props.isChecked) 6.dp else 12.dp) {
-            if (props.preview) {
-                CardInHand(items, items.first(), dragDrop, false)
-                return@ActivityCanvas
-            }
             if (card != null && !props.isChecked) {
                 val label = pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size)
                 ActivityCanvasHeader(

@@ -48,6 +48,7 @@ import com.zoonk.android.feature.player.engine.abandonEvent
 import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.engine.enterPosition
 import com.zoonk.android.feature.player.engine.gradeOnDevice
+import com.zoonk.android.feature.player.engine.guided
 import com.zoonk.android.feature.player.engine.hasExampleLineSlot
 import com.zoonk.android.feature.player.engine.isWaitingForPicture
 import com.zoonk.android.feature.player.engine.playedSteps
@@ -598,7 +599,7 @@ class LessonPlayerViewModel(
 
             is LessonAction.SelectAnswer -> activate()
 
-            is LessonAction.PracticeEdit, is LessonAction.PracticeHint -> act()
+            is LessonAction.PracticeEdit -> act()
 
             else -> Unit
         }
@@ -991,7 +992,7 @@ class LessonPlayerViewModel(
         val local = if (state.original == null) gradeOnDevice(step, answer) else null
         if (local != null) {
             countActivity(step)
-            dispatch(LessonAction.CheckResolved(step.id, local.copy(attemptId = attemptId.toString()), counts = true))
+            dispatch(LessonAction.CheckResolved(step.id, local.copy(attemptId = attemptId.toString()), counts = local.checked))
             val held =
                 HeldDeviceVerdict(
                     step.id,
@@ -1038,6 +1039,14 @@ class LessonPlayerViewModel(
                 val pending = PendingCheck(step.id, input, answeredAt = answeredAt)
                 if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, step.sentText(answer).orEmpty())
             }
+    }
+
+    /** Leaving a practice's last turn sends it and goes on: every press was already judged, so there's no result to show. */
+    fun finishGuide() {
+        val turn = mutableState.value?.guided?.takeIf { it.isLast && it.progress.isDone } ?: return
+        select(LessonAnswer.Activity(turn.work.toAnswer(turn.guide)))
+        check()
+        if (mutableState.value?.let { it.phase == LessonPhase.Feedback && it.guided != null } == true) dispatch(LessonAction.Continue)
     }
 
     /**
@@ -1361,6 +1370,7 @@ class LessonPlayerViewModel(
                     dispatch(
                         LessonAction.CheckResolved(step.id, result, counts = pending.input.retryRound == null && outcome.result.checked),
                     )
+                    if (mutableState.value?.guided != null) dispatch(LessonAction.Continue)
                     resendUnsaved()
                 }
 
