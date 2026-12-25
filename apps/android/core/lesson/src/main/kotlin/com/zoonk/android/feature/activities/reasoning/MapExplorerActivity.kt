@@ -123,16 +123,20 @@ private fun MapExplorerActivity(props: ActivityProps) {
     val map = drawing?.value
 
     LaunchedEffect(maps, id) { if (drawing == LoadState.Idle) maps?.prepare(listOf(id)) }
-    fields.target?.let {
-        val scope = rememberCoroutineScope()
-        when {
-            map != null -> RegionPractice(props, id, it, map)
-            drawing == LoadState.Idle || drawing == LoadState.Loading -> CircularProgressIndicator()
-            else -> LoadFailedMessage(onRetry = { scope.launch { maps?.prepare(listOf(id)) } }, inBar = false)
+    val scope = rememberCoroutineScope()
+    if (map == null) {
+        if (drawing == LoadState.Idle || drawing == LoadState.Loading) {
+            CircularProgressIndicator()
+        } else {
+            LoadFailedMessage(onRetry = { scope.launch { maps?.prepare(listOf(id)) } }, inBar = false)
         }
         return
     }
-    if (map == null || baseMap == null) {
+    fields.target?.let {
+        RegionPractice(props, id, it, map)
+        return
+    }
+    if (baseMap == null) {
         ActivityCanvas {
             Text(
                 stringResource(R.string.activities_reasoning_map_unavailable),

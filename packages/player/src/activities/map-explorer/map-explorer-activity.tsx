@@ -235,14 +235,18 @@ function MapCanvas({
   );
 }
 
-function MapUnavailable({ labelId }: { labelId: string }) {
+function MapLoadFailure({ labelId, onRetry }: { labelId: string; onRetry: () => void }) {
   const t = useExtracted();
 
   return (
     <ActivityCanvas labelId={labelId}>
-      <p className="text-muted-foreground text-sm">
-        {t("This map can’t be shown. Continue to the next screen.")}
-      </p>
+      <div role="alert" className="flex flex-col items-start gap-2">
+        <p className="text-section">{t("This page didn’t load")}</p>
+        <p className="text-muted-foreground text-sm">{t("Check your connection and try again.")}</p>
+        <Button variant="outline" onClick={onRetry}>
+          {t("Try again")}
+        </Button>
+      </div>
     </ActivityCanvas>
   );
 }
@@ -250,31 +254,14 @@ function MapUnavailable({ labelId }: { labelId: string }) {
 export function MapExplorerActivity(props: MapExplorerProps) {
   const { content, labelId } = props;
   const { drawing, retry } = usePracticeMap(content.fields.baseMapId);
-  const t = useExtracted();
 
-  if (content.fields.target) {
-    if (!drawing) {
-      return (
-        <ActivityCanvas labelId={labelId}>
-          <div role="alert" className="flex flex-col items-start gap-2">
-            <p className="text-section">{t("This page didn’t load")}</p>
-            <p className="text-muted-foreground text-sm">
-              {t("Check your connection and try again.")}
-            </p>
-            <Button variant="outline" onClick={retry}>
-              {t("Try again")}
-            </Button>
-          </div>
-        </ActivityCanvas>
-      );
-    }
-
-    return <RegionPractice {...props} drawing={drawing} target={content.fields.target} />;
+  if (!drawing) {
+    return <MapLoadFailure labelId={labelId} onRetry={retry} />;
   }
 
-  return drawing ? (
-    <MapCanvas content={content} drawing={drawing} labelId={labelId} />
+  return content.fields.target ? (
+    <RegionPractice {...props} drawing={drawing} target={content.fields.target} />
   ) : (
-    <MapUnavailable labelId={labelId} />
+    <MapCanvas content={content} drawing={drawing} labelId={labelId} />
   );
 }

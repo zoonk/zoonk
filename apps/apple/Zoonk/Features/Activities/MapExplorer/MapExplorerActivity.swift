@@ -48,8 +48,34 @@ extension ActivityRenderer {
     })
 }
 
-/// The step's map once its drawing is in (the lesson's load waits for it), or a line saying it
-/// can't be shown.
+/// What stands in for a map while its drawing isn't here: the wait, or a way to ask for it again.
+struct BaseMapLoad: View {
+  let resource: Resource<BaseMapGeometry>
+
+  var body: some View {
+    switch resource.state {
+    case .loading, .idle:
+      ProgressView()
+    case .failed, .empty:
+      PageLoadFailure(inBar: false) {
+        Label {
+          Text("This page didn’t load", tableName: "Progress")
+        } icon: {
+          Image(systemName: "exclamationmark.triangle")
+        }
+      } description: {
+        Text("Check your connection and try again.", tableName: "Progress")
+      } retry: {
+        await resource.refresh()
+      }
+    case .loaded:
+      EmptyView()
+    }
+  }
+}
+
+/// The step's map once its drawing is in (the lesson's load waits for it). A step without its places
+/// has nothing to load again, so a line says to go on.
 private struct MapExplorerDrawing<Content: View>: View {
   let baseMap: ActivityBaseMap?
   @ViewBuilder let content: (BaseMapGeometry, [ActivityBaseMap.Place]) -> Content
@@ -57,8 +83,12 @@ private struct MapExplorerDrawing<Content: View>: View {
   @Environment(BaseMapStore.self) private var maps: BaseMapStore?
 
   var body: some View {
-    if let baseMap, let map = maps?.map(baseMap.baseMapId).value {
-      content(map, baseMap.places)
+    if let baseMap, let resource = maps?.map(baseMap.baseMapId) {
+      if let map = resource.value {
+        content(map, baseMap.places)
+      } else {
+        BaseMapLoad(resource: resource)
+      }
     } else {
       Text(
         "This map can’t be shown. Continue to the next screen.", tableName: "Activities"
