@@ -2,12 +2,11 @@ import {
   AdminDetailBody,
   AdminDetailColumns,
   AdminDetailHeader,
-  AdminDetailHeaderSkeleton,
   AdminDetailPage,
+  RecordStatsSkeleton,
 } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
-import { STAT_TILES_CLASS, StatTileSkeleton } from "@/components/stat-tile";
 import { getExam } from "@/data/exams/get-exam";
 import { countryName } from "@/lib/country-name";
 import { languageName } from "@/lib/language-filter";
@@ -40,7 +39,7 @@ const EXAM_TABS = [
 
 export default function ExamDetailPage({ params, searchParams }: PageProps<"/exams/[id]">) {
   return (
-    <AdminDetailPage fallback={<ExamDetailSkeleton />}>
+    <AdminDetailPage fallback={<RecordStatsSkeleton parents={EXAM_PARENTS} />}>
       <ExamDetailContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
@@ -102,23 +101,6 @@ async function ExamDetailContent({ params, searchParams }: PageProps<"/exams/[id
             <ExamDetails exam={exam} />
           </AdminDetailColumns>
         ) : null}
-      </AdminDetailBody>
-    </>
-  );
-}
-
-function ExamDetailSkeleton() {
-  return (
-    <>
-      <AdminDetailHeaderSkeleton actions="buttons" parents={EXAM_PARENTS} />
-
-      <AdminDetailBody>
-        <div className={STAT_TILES_CLASS}>
-          {Array.from({ length: 4 }, (_, index) => (
-            <StatTileSkeleton detail={index >= 2} key={index} />
-          ))}
-        </div>
-        <AdminSectionSkeleton />
       </AdminDetailBody>
     </>
   );

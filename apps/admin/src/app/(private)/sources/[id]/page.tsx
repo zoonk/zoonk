@@ -2,12 +2,11 @@ import {
   AdminDetailBody,
   AdminDetailColumns,
   AdminDetailHeader,
-  AdminDetailHeaderSkeleton,
   AdminDetailPage,
+  RecordStatsSkeleton,
 } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
-import { STAT_TILES_CLASS, StatTileSkeleton } from "@/components/stat-tile";
 import { getSource } from "@/data/sources/get-source";
 import { capitalize } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
@@ -32,7 +31,7 @@ const SOURCE_TABS = [
 
 export default function SourceDetailPage({ params, searchParams }: PageProps<"/sources/[id]">) {
   return (
-    <AdminDetailPage fallback={<SourceDetailSkeleton />}>
+    <AdminDetailPage fallback={<RecordStatsSkeleton parents={SOURCE_PARENTS} />}>
       <SourceDetailContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
@@ -101,23 +100,6 @@ async function SourceDetailContent({ params, searchParams }: PageProps<"/sources
 
         {tab === "text" ? <SourceText source={source} /> : null}
         {tab === "details" ? <SourceDetails source={source} /> : null}
-      </AdminDetailBody>
-    </>
-  );
-}
-
-function SourceDetailSkeleton() {
-  return (
-    <>
-      <AdminDetailHeaderSkeleton actions="buttons" parents={SOURCE_PARENTS} />
-
-      <AdminDetailBody>
-        <div className={STAT_TILES_CLASS}>
-          {Array.from({ length: 4 }, (_, index) => (
-            <StatTileSkeleton detail={index >= 2} key={index} />
-          ))}
-        </div>
-        <AdminSectionSkeleton />
       </AdminDetailBody>
     </>
   );
