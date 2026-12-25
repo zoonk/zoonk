@@ -752,7 +752,6 @@ msgid "What you’d do"
 msgstr "Deine Aufgaben"
 
 #: src/company/job-plan.tsx
-#: src/company/request-client.tsx
 #: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
@@ -1047,14 +1046,14 @@ msgid "Page not found"
 msgstr "Seite nicht gefunden"
 
 #: src/components/errors/page-error-message.tsx
-msgctxt "shell.xUnZ3u"
-msgid "Check your connection and try again."
-msgstr "Prüf deine Verbindung und versuch es noch einmal."
-
-#: src/components/errors/page-error-message.tsx
 msgctxt "shell.moTYVb"
 msgid "This page didn’t load"
 msgstr "Diese Seite konnte nicht geladen werden"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.xUnZ3u"
+msgid "Check your connection and try again."
+msgstr "Prüf deine Verbindung und versuch es noch einmal."
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.FazwRl"
@@ -1065,17 +1064,6 @@ msgstr "Noch einmal versuchen"
 msgctxt "iFsDVR"
 msgid "Loading"
 msgstr "Wird geladen"
-
-#: src/components/learn/journey-page-bar.tsx
-#: src/plan/missing-subject.tsx
-#: src/plan/plan-no-goal.tsx
-#: src/plan/plan-page.tsx
-#: src/plan/plan-skeleton.tsx
-#: src/plan/subject-data.tsx
-#: src/plan/subject-page.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plan"
 
 #: src/components/learn/not-found-words.tsx
 msgctxt "EdX_cR"
@@ -1549,6 +1537,16 @@ msgctxt "9dC4eV"
 msgid "A unit of your language plan, with its lessons and how far you are."
 msgstr "Eine Einheit deines Sprachplans mit ihren Lektionen und deinem Fortschritt."
 
+#: src/plan/missing-subject.tsx
+#: src/plan/plan-no-goal.tsx
+#: src/plan/plan-page.tsx
+#: src/plan/plan-skeleton.tsx
+#: src/plan/subject-data.tsx
+#: src/plan/subject-page.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Plan"
+
 #: src/plan/plan-no-goal.tsx
 #: src/plan/subject-page.tsx
 msgctxt "u5_tO9"
@@ -1579,7 +1577,6 @@ msgctxt "40quiV"
 msgid "Your answers shape your examples and your buddy. Everything is optional."
 msgstr "Mit deinen Antworten passen wir die Beispiele und deinen Buddy an dich an. Alle Angaben sind freiwillig."
 
-#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
 #. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
 #: src/settings/appearance-page.tsx
 #: src/settings/settings-links.tsx

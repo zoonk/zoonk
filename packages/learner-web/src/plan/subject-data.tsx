@@ -2,9 +2,9 @@ import { hasChapterMindMaps } from "@zoonk/core/mind-maps/mind-map-contract";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { findSubjectPage } from "@zoonk/core/view-models/syllabus/written-subject-page";
 import { getExtracted } from "next-intl/server";
-import { SiteTitle } from "../components/learn/site-title";
 import { LearnNotFound } from "../frame/learn-not-found";
 import { getTutorViewer } from "../lib/learn/tutor-viewer";
+import { MissingSubject } from "./missing-subject";
 import { SubjectProvider } from "./subject-screen-client";
 
 type Props = { children: React.ReactNode; subjectKey?: string };
@@ -21,12 +21,7 @@ export async function SubjectData({ children, subjectKey }: Props) {
   }
 
   if (result.status !== "ready") {
-    return (
-      <>
-        <SiteTitle>{t("Plan")}</SiteTitle>
-        <LearnNotFound />
-      </>
-    );
+    return <MissingSubject />;
   }
 
   const chosen =
