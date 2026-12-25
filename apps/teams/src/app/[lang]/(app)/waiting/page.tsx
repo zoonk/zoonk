@@ -5,6 +5,8 @@ import { MY_COMPANY_PATH, NEW_COMPANY_PATH } from "@/lib/company-paths";
 import { type MyCompanies, getMyCompanies } from "@zoonk/core/teams/company/my-companies";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -58,6 +60,7 @@ async function WaitsFor({ waitsFor, ...company }: Waiting) {
   return (
     <StepPage mark={<CompanyName {...company} />} title={words.title}>
       <p>{words.line}</p>
+      {waitsFor.for !== "day" && <RefreshUntilReady again={t("Check again")} />}
     </StepPage>
   );
 }
@@ -75,16 +78,18 @@ async function Waits() {
     return <WaitsFor {...first} />;
   }
 
-  const isIn = mine.companies.length > 0;
+  if (mine.companies.length > 0) {
+    return redirect({ href: MY_COMPANY_PATH, locale: await getAppLocale() });
+  }
 
   return (
-    <StepPage title={isIn ? t("You’re in") : t("You’re not in a company yet")}>
+    <StepPage title={t("You’re not in a company yet")}>
       <LearnLink
         className={buttonVariants({ className: "self-start", size: "lg" })}
-        href={isIn ? MY_COMPANY_PATH : NEW_COMPANY_PATH}
+        href={NEW_COMPANY_PATH}
         prefetch={false}
       >
-        {isIn ? t("Open it") : t("Add a company")}
+        {t("Add a company")}
       </LearnLink>
     </StepPage>
   );
