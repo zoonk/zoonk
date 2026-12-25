@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   }
 
   if (scene === "mock") {
-    const [locale, review] = await Promise.all([getAppLocale(), getMockReviewStory("percent")]);
+    const [locale, review] = await Promise.all([getAppLocale(), getMockReviewStory()]);
     return Response.json(timed(review, locale));
   }
 

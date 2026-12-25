@@ -1162,14 +1162,6 @@ msgctxt "marketing.XsttEh"
 msgid "A price goes up {up}, then down {down}. Where does it end?"
 msgstr "Ein Preis steigt um {up} und fällt dann um {down}. Wo liegt er am Ende?"
 
-#. [noun] The title of a review session in an example study plan on a public page.
-#: src/demo/demo-exam-lesson.ts
-#: src/demo/demo-lesson-stories.ts
-#: src/demo/demo-percent-story.ts
-msgctxt "marketing.exampleReviewTitle"
-msgid "Review"
-msgstr "Wiederholung"
-
 #. An example lesson's title on a public page.
 #. A topic of an example exam's study plan, on a public page.
 #. An output's label in an example drawing on a public page.
@@ -1668,48 +1660,6 @@ msgctxt "marketing.uAZ-4E"
 msgid "Light spreads out like a wave while it travels, and arrives in tiny packets like a particle when it hits something. It shows one side or the other depending on how you look."
 msgstr "Licht breitet sich auf seinem Weg wie eine Welle aus und trifft in winzigen Portionen wie ein Teilchen auf etwas. Je nachdem, wie man es betrachtet, zeigt es die eine oder die andere Seite."
 
-#. Why an answer is right, in an example linear algebra review question on a public page.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.FH5c_f"
-msgid "Right: a row holds one equation’s numbers, x’s, then y’s, then the answer."
-msgstr "Richtig: In einer Zeile stehen die Zahlen einer Gleichung: zuerst die x-Werte, dann die y-Werte und zuletzt das Ergebnis."
-
-#. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.W8GZsz"
-msgid "That takes x from both equations. A row holds one equation."
-msgstr "Dabei wird x aus beiden Gleichungen übernommen. Eine Zeile steht für eine Gleichung."
-
-#. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.TmfdjV"
-msgid "That’s the first equation backwards. Keep x, then y, then the answer."
-msgstr "Das ist die erste Gleichung rückwärts. Erst x, dann y, dann das Ergebnis."
-
-#. An example review question on a public page, from an earlier lesson on writing a system of equations as a matrix. Keep the equations as written.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.bpPigB"
-msgid "x + 2y = 5 and 3x − y = 4. What is the first row of their matrix?"
-msgstr "x + 2y = 5 und 3x − y = 4. Was ist die erste Zeile ihrer Matrix?"
-
-#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.JM-vy1"
-msgid "Each row is one equation and each column one unknown, so the last column holds the answers. Row reduction then works on the rows the way you’d work on the equations."
-msgstr "Jede Zeile steht für eine Gleichung und jede Spalte für eine Unbekannte. Deshalb stehen die Ergebnisse in der letzten Spalte. Beim Gauß-Verfahren bearbeitest du die Zeilen genauso wie die Gleichungen."
-
-#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.UGoSVn"
-msgid "Take 2x + y = 7. Its row is **(2, 1, 7)**: 2 for x, 1 for y, and the answer, 7."
-msgstr "Nehmen wir 2x + y = 7. Die Zeile dazu lautet **(2, 1, 7)**: 2 für x, 1 für y und das Ergebnis 7."
-
-#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.uZPWM5"
-msgid "Write down only the numbers of each equation, in the same order every time: x’s number, y’s number, then the answer."
-msgstr "Schreib nur die Zahlen jeder Gleichung auf, immer in derselben Reihenfolge: zuerst die Zahl vor x, dann die vor y und zuletzt das Ergebnis."
-
 #. A chapter's title in an example science study plan, on a public page.
 #: src/demo/demo-mind-maps-story.ts
 msgctxt "marketing.Bf_90o"
@@ -1837,6 +1787,12 @@ msgctxt "marketing.AUknfs"
 msgid "A shirt costs {price} and its price goes up {rise}. What does it cost now?"
 msgstr "Ein Hemd kostet {price} und der Preis steigt um {rise}. Was kostet es jetzt?"
 
+#. [noun] The title of a review session in an example study plan on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.exampleReviewTitle"
+msgid "Review"
+msgstr "Wiederholung"
+
 #. A lesson's title in an example study plan on a public page.
 #: src/demo/demo-plan-story.ts
 msgctxt "marketing.IM75eU"
@@ -1959,42 +1915,6 @@ msgctxt "marketing.K6MS1P"
 msgid "A jacket costs 80 after a 20% discount. What did it cost before?"
 msgstr "Eine Jacke kostet nach einem Rabatt von 20 % noch 80. Was hat sie vorher gekostet?"
 
-#. The size of a matrix with 2 rows and 4 columns, as an answer in an example linear algebra practice exam on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.uVClUQ"
-msgid "2 × 4"
-msgstr "2 × 4"
-
-#. [pass-option] An answer in an example linear algebra practice exam on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.oUWADl"
-msgid "No"
-msgstr "Nein"
-
-#. Why an answer is right, in an example linear algebra practice exam's review on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.6WpqPq"
-msgid "Multiply the main diagonal and subtract the other one: 2 × 3 − 1 × 4 = 2."
-msgstr "Multiplizier die Elemente der Hauptdiagonale und zieh das Produkt der anderen Diagonale ab: 2 × 3 − 1 × 4 = 2."
-
-#. An example question in a linear algebra class's practice exam, on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.ByJXAi"
-msgid "What is the determinant of the matrix with rows (2, 1) and (4, 3)?"
-msgstr "Wie lautet die Determinante der Matrix mit den Zeilen (2, 1) und (4, 3)?"
-
-#. An example question in a linear algebra class's practice exam, on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.m7qetK"
-msgid "A 2 × 3 matrix times a 3 × 4 matrix gives a matrix of what size?"
-msgstr "Welche Größe hat das Produkt einer 2 × 3-Matrix und einer 3 × 4-Matrix?"
-
-#. An example question in a linear algebra class's practice exam, on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.TlaYCz"
-msgid "Can three vectors in a plane be linearly independent?"
-msgstr "Können drei Vektoren in einer Ebene linear unabhängig sein?"
-
 #. The example learner's email address on a reminders screen on a public page: the name on their example certificate in lowercase Latin letters, first and last name joined by a dot, at example.com.
 #: src/demo/demo-study-story.ts
 msgctxt "marketing.8Vdw1J"
@@ -2072,24 +1992,6 @@ msgstr "Weil jede Zeile für eine Gleichung steht. Wenn du zwei Zeilen vertausch
 msgctxt "marketing.ubVX7O"
 msgid "Why can I swap two rows?"
 msgstr "Warum kann ich zwei Zeilen vertauschen?"
-
-#. An example answer from the study buddy on a public page, in the conversation shown there, beside an SQL lesson on joining two tables. Keep the SQL as written. Markdown is allowed.
-#: src/demo/demo-tutor-story.ts
-msgctxt "marketing.GYu7l0"
-msgid "Sure. Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts **each book’s author** next to its title."
-msgstr "Klar. Angenommen, du hast `books` und `authors`. `JOIN authors ON authors.id = books.author_id` setzt **den Autor jedes Buchs** neben den Titel."
-
-#. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
-#: src/demo/demo-tutor-story.ts
-msgctxt "marketing.XXaOgN"
-msgid "Because a percent change compares the change with **where it started**. The town grew by {grown} people from {start}, so {grown} ÷ {start} = {share}, which is {percent}."
-msgstr "Denn bei einer prozentualen Veränderung wird die Veränderung mit dem **Ausgangswert** verglichen. Die Stadt ist ausgehend von {start} um {grown} Einwohner gewachsen. Also gilt: {grown} ÷ {start} = {share}, das sind {percent}."
-
-#. An example question a learner asks the study buddy, on a public page.
-#: src/demo/demo-tutor-story.ts
-msgctxt "marketing.9KzKm-"
-msgid "Why do we divide by where it started?"
-msgstr "Warum teilen wir durch den Ausgangswert?"
 
 #. The study buddy's answer when a visitor types their own question beside an example lesson on a public page, where it can only answer the questions it suggests.
 #: src/demo/demo-tutor-story.ts

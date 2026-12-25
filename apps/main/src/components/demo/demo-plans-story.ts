@@ -11,7 +11,7 @@ type ExamplePlan = { goal: string; lessons: ExampleLessons };
 /** A solution's other example goals, after its first one: the chips that swap its plan. */
 export type MorePlans = readonly [ExamplePlan, ExamplePlan];
 
-export type MorePlansSolution =
+type MorePlansSolution =
   | "career-change"
   | "grow-your-business"
   | "language-learning"

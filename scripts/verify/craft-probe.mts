@@ -93,15 +93,10 @@ export function readCraft(declaredGroups = ""): CraftPage {
   const PUSH_ROOM = 16;
   const MIN_SIBLINGS = 3;
   const HALF = 0.5;
-  const TENTH = 10;
   const viewportWidth = document.documentElement.clientWidth;
-  const { scrollX, scrollY } = globalThis;
+  const { scrollX } = globalThis;
 
-  function round(value: number) {
-    return Math.round(value * TENTH) / TENTH;
-  }
-
-  const { paints, pixels, rgba, rings, shown } = globalThis.zoonkPage;
+  const { pageBox, paints, pixels, rgba, rings, round, shown, union } = globalThis.zoonkPage;
 
   function drawn(element: Element) {
     const box = element.getBoundingClientRect();
@@ -250,24 +245,6 @@ export function readCraft(declaredGroups = ""): CraftPage {
     return true;
   }
 
-  function place(rect: Box) {
-    return {
-      bottom: round(rect.bottom + scrollY),
-      left: round(rect.left + scrollX),
-      right: round(rect.right + scrollX),
-      top: round(rect.top + scrollY),
-    };
-  }
-
-  function union(rects: Box[]): Box {
-    return {
-      bottom: Math.max(...rects.map((rect) => rect.bottom)),
-      left: Math.min(...rects.map((rect) => rect.left)),
-      right: Math.max(...rects.map((rect) => rect.right)),
-      top: Math.min(...rects.map((rect) => rect.top)),
-    };
-  }
-
   const blocks = all.filter(
     (element) => element.matches("li, [role=listitem]") || contexts.includes(element),
   );
@@ -310,12 +287,13 @@ export function readCraft(declaredGroups = ""): CraftPage {
       return [...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0);
     });
 
-    if (rects.length === 0 || element instanceof SVGElement) {
+    const box = union(rects);
+
+    if (!box || element instanceof SVGElement) {
       return [];
     }
 
     const style = getComputedStyle(element);
-    const box = union(rects);
     const flow = contentBox(laidOut(element) ?? document.body);
     const middle = style.textAlign === "center" || centered(element, box);
     const end = ["end", "right"].includes(style.textAlign);
@@ -326,7 +304,7 @@ export function readCraft(declaredGroups = ""): CraftPage {
     return [
       {
         ink: {
-          ...place(box),
+          ...pageBox(box),
           context: contextOf(element, element),
           declared: inDeclared(element),
           inkLeft: round(box.left + scrollX + letters.start),
@@ -397,7 +375,7 @@ export function readCraft(declaredGroups = ""): CraftPage {
               }
             : null,
           ink: {
-            ...place(icon ? glyph : frame),
+            ...pageBox((icon && glyph) || frame),
             bare,
             context: contextOf(svg),
             declared: inDeclared(svg),
@@ -418,7 +396,7 @@ export function readCraft(declaredGroups = ""): CraftPage {
       const middle = centered(element, box);
 
       return {
-        ...place(box),
+        ...pageBox(box),
         context: contextOf(element),
         declared: inDeclared(element),
         kind: "picture" as const,
@@ -447,7 +425,7 @@ export function readCraft(declaredGroups = ""): CraftPage {
     const middle = centered(element, box);
 
     return {
-      ...place(box),
+      ...pageBox(box),
       context: contextOf(element),
       control: element.matches(`${BUTTON}, ${FIELD}, ${TOGGLE}`),
       inner: index,
@@ -506,7 +484,7 @@ export function readCraft(declaredGroups = ""): CraftPage {
 
     return [
       {
-        ...place(box),
+        ...pageBox(box),
         height: round(box.height),
         kind,
         label: label(element),

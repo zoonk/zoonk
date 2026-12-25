@@ -80,15 +80,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ env.DEPLOY_SHA }}
-      # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
-      # whose slow downloads time jobs out.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: ./.github/actions/setup-node-and-pnpm
         with:
-          node-version-file: package.json
-      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
       - name: Cancel superseded remote preview builds
         run: pnpm deploy cancel-previews
@@ -150,15 +143,8 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
-      # whose slow downloads time jobs out.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: ./.github/actions/setup-node-and-pnpm
         with:
-          node-version-file: package.json
-      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
       - name: Clean up the closed PR
         run: pnpm deploy:cleanup

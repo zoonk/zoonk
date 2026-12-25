@@ -1162,14 +1162,6 @@ msgctxt "marketing.XsttEh"
 msgid "A price goes up {up}, then down {down}. Where does it end?"
 msgstr "Bir ürünün fiyatı önce {up} artıyor, sonra {down} düşüyor. Son fiyat ne oluyor?"
 
-#. [noun] The title of a review session in an example study plan on a public page.
-#: src/demo/demo-exam-lesson.ts
-#: src/demo/demo-lesson-stories.ts
-#: src/demo/demo-percent-story.ts
-msgctxt "marketing.exampleReviewTitle"
-msgid "Review"
-msgstr "Tekrar"
-
 #. An example lesson's title on a public page.
 #. A topic of an example exam's study plan, on a public page.
 #. An output's label in an example drawing on a public page.
@@ -1668,48 +1660,6 @@ msgctxt "marketing.uAZ-4E"
 msgid "Light spreads out like a wave while it travels, and arrives in tiny packets like a particle when it hits something. It shows one side or the other depending on how you look."
 msgstr "Işık yol alırken dalga gibi yayılır, bir şeye çarptığında ise parçacık gibi minicik paketler hâlinde ulaşır. Ona nasıl baktığına bağlı olarak bu iki özelliğinden birini görürsün."
 
-#. Why an answer is right, in an example linear algebra review question on a public page.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.FH5c_f"
-msgid "Right: a row holds one equation’s numbers, x’s, then y’s, then the answer."
-msgstr "Doğru: Bir satırda tek bir denklemin sayıları bulunur: önce x’ler, sonra y’ler, ardından cevap."
-
-#. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.W8GZsz"
-msgid "That takes x from both equations. A row holds one equation."
-msgstr "Bu, her iki denklemdeki x’i alıyor. Bir satırda tek bir denklem bulunur."
-
-#. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.TmfdjV"
-msgid "That’s the first equation backwards. Keep x, then y, then the answer."
-msgstr "Bu, ilk denklemin tersten yazılmış hâli. Önce x, sonra y, ardından cevap."
-
-#. An example review question on a public page, from an earlier lesson on writing a system of equations as a matrix. Keep the equations as written.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.bpPigB"
-msgid "x + 2y = 5 and 3x − y = 4. What is the first row of their matrix?"
-msgstr "x + 2y = 5 ve 3x − y = 4. Bu denklemlerin matrisindeki ilk satır nedir?"
-
-#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.JM-vy1"
-msgid "Each row is one equation and each column one unknown, so the last column holds the answers. Row reduction then works on the rows the way you’d work on the equations."
-msgstr "Her satır bir denklemi, her sütun da bir bilinmeyeni gösterir; bu yüzden en son sütunda cevaplar bulunur. Satır indirgeme de satırlar üzerinde, denklemler üzerinde çalışır gibi işlem yapar."
-
-#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.UGoSVn"
-msgid "Take 2x + y = 7. Its row is **(2, 1, 7)**: 2 for x, 1 for y, and the answer, 7."
-msgstr "2x + y = 7 denklemini ele alalım. Satırı **(2, 1, 7)** olur: x için 2, y için 1 ve cevap olarak 7."
-
-#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.uZPWM5"
-msgid "Write down only the numbers of each equation, in the same order every time: x’s number, y’s number, then the answer."
-msgstr "Her denklemin yalnızca sayılarını, her seferinde aynı sırayla yaz: x’in sayısı, y’nin sayısı, ardından cevap."
-
 #. A chapter's title in an example science study plan, on a public page.
 #: src/demo/demo-mind-maps-story.ts
 msgctxt "marketing.Bf_90o"
@@ -1837,6 +1787,12 @@ msgctxt "marketing.AUknfs"
 msgid "A shirt costs {price} and its price goes up {rise}. What does it cost now?"
 msgstr "Bir gömleğin fiyatı {price} ve fiyatı {rise} artıyor. Yeni fiyatı ne olur?"
 
+#. [noun] The title of a review session in an example study plan on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.exampleReviewTitle"
+msgid "Review"
+msgstr "Tekrar"
+
 #. A lesson's title in an example study plan on a public page.
 #: src/demo/demo-plan-story.ts
 msgctxt "marketing.IM75eU"
@@ -1959,42 +1915,6 @@ msgctxt "marketing.K6MS1P"
 msgid "A jacket costs 80 after a 20% discount. What did it cost before?"
 msgstr "Bir ceket yüzde 20 indirimden sonra 80 liraya mal oluyor. İndirimden önce fiyatı ne kadardı?"
 
-#. The size of a matrix with 2 rows and 4 columns, as an answer in an example linear algebra practice exam on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.uVClUQ"
-msgid "2 × 4"
-msgstr "2 × 4"
-
-#. [pass-option] An answer in an example linear algebra practice exam on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.oUWADl"
-msgid "No"
-msgstr "Hayır"
-
-#. Why an answer is right, in an example linear algebra practice exam's review on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.6WpqPq"
-msgid "Multiply the main diagonal and subtract the other one: 2 × 3 − 1 × 4 = 2."
-msgstr "Ana köşegendeki sayıları çarpıp diğer köşegendekilerin çarpımını çıkar: 2 × 3 − 1 × 4 = 2."
-
-#. An example question in a linear algebra class's practice exam, on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.ByJXAi"
-msgid "What is the determinant of the matrix with rows (2, 1) and (4, 3)?"
-msgstr "Satırları (2, 1) ve (4, 3) olan matrisin determinantı nedir?"
-
-#. An example question in a linear algebra class's practice exam, on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.m7qetK"
-msgid "A 2 × 3 matrix times a 3 × 4 matrix gives a matrix of what size?"
-msgstr "2 × 3 boyutundaki bir matris ile 3 × 4 boyutundaki bir matris çarpılırsa sonuç matrisinin boyutları ne olur?"
-
-#. An example question in a linear algebra class's practice exam, on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.TlaYCz"
-msgid "Can three vectors in a plane be linearly independent?"
-msgstr "Bir düzlemdeki üç vektör doğrusal bağımsız olabilir mi?"
-
 #. The example learner's email address on a reminders screen on a public page: the name on their example certificate in lowercase Latin letters, first and last name joined by a dot, at example.com.
 #: src/demo/demo-study-story.ts
 msgctxt "marketing.8Vdw1J"
@@ -2072,24 +1992,6 @@ msgstr "Çünkü her satır bir denklemdir. İki satırın yerini değiştirmek 
 msgctxt "marketing.ubVX7O"
 msgid "Why can I swap two rows?"
 msgstr "İki satırın yerini neden değiştirebilirim?"
-
-#. An example answer from the study buddy on a public page, in the conversation shown there, beside an SQL lesson on joining two tables. Keep the SQL as written. Markdown is allowed.
-#: src/demo/demo-tutor-story.ts
-msgctxt "marketing.GYu7l0"
-msgid "Sure. Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts **each book’s author** next to its title."
-msgstr "Tabii. `books` ve `authors` tabloların olduğunu düşün. `JOIN authors ON authors.id = books.author_id`, **her kitabın yazarını** başlığının yanına getirir."
-
-#. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
-#: src/demo/demo-tutor-story.ts
-msgctxt "marketing.XXaOgN"
-msgid "Because a percent change compares the change with **where it started**. The town grew by {grown} people from {start}, so {grown} ÷ {start} = {share}, which is {percent}."
-msgstr "Çünkü yüzde değişimi, değişimi **başlangıçtaki değerle** karşılaştırır. Kasabanın nüfusu {start} kişiden {grown} kişi arttı; bu yüzden {grown} ÷ {start} = {share}, yani {percent}."
-
-#. An example question a learner asks the study buddy, on a public page.
-#: src/demo/demo-tutor-story.ts
-msgctxt "marketing.9KzKm-"
-msgid "Why do we divide by where it started?"
-msgstr "Neden başlangıçtaki değere bölüyoruz?"
 
 #. The study buddy's answer when a visitor types their own question beside an example lesson on a public page, where it can only answer the questions it suggests.
 #: src/demo/demo-tutor-story.ts

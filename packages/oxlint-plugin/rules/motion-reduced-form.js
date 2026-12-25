@@ -1,4 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
+import { isTest } from "../utils/is-test.js";
 
 const OFF_TOKEN =
   /(?<![\w-])(?:duration-\d|duration-\[|ease-\[|animate-\[|animate-(?:ping|pulse|bounce)(?![\w-]))/u;
@@ -6,10 +7,6 @@ const OFF_TOKEN =
 const REDUCED_CLASS = /motion-(?:safe|reduce):/u;
 const REDUCED_SCRIPT = /readDuration|prefers-reduced-motion|useReducedMotion/u;
 const HOLDS_CLASSES = new Set(["CallExpression", "JSXAttribute", "VariableDeclarator"]);
-
-function isTest(context) {
-  return /\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(context.filename);
-}
 
 /** The class list a string is part of: `cn(…)`'s arguments, an attribute, a constant. */
 function classList(context, node) {

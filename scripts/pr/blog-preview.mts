@@ -1,7 +1,5 @@
-import { fromMarkdown } from "mdast-util-from-markdown";
-import { gfmFromMarkdown } from "mdast-util-gfm";
-import { gfm } from "micromark-extension-gfm";
 import { z } from "zod";
+import { parseBody } from "./parse-body.mts";
 // oxlint-disable-next-line import/consistent-type-specifier-style -- `mdast` is types only: Node's type stripping keeps an import of inline type specifiers, which then fails to load.
 import type { Nodes } from "mdast";
 
@@ -208,7 +206,7 @@ function normalizeRoute(pathname: string): string {
 }
 
 function blogPreviewLinks(body: string): URL[] {
-  const tree = fromMarkdown(body, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
+  const tree = parseBody(body);
   const definitions = new Map(collectDefinitions(tree));
 
   return collectLinks({ definitions, node: tree })

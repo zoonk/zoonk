@@ -1,9 +1,7 @@
-import { fromMarkdown } from "mdast-util-from-markdown";
-import { gfmFromMarkdown } from "mdast-util-gfm";
-import { gfm } from "micromark-extension-gfm";
 import { publicTextProblem } from "../agents/public-text.mts";
 import { type FileFacts, blogPreviewProblem, readFileFacts } from "./blog-preview.mts";
 import { marketingPagesProblem } from "./marketing-pages.mts";
+import { parseBody } from "./parse-body.mts";
 import { type PrFacts, readPrFacts, repositoryOf } from "./pr-facts.mts";
 import { gh } from "./pr-query.mts";
 import { type ReviewGrowth, readReviewGrowth } from "./review-growth.mts";
@@ -34,10 +32,7 @@ const PROSE_WORDS = 400;
  * description").
  */
 export function opensWithProblem(body: string): boolean {
-  const nodes = fromMarkdown(body, {
-    extensions: [gfm()],
-    mdastExtensions: [gfmFromMarkdown()],
-  }).children;
+  const nodes = parseBody(body).children;
 
   const first = nodes.findIndex((node) => node.type === "heading");
   const heading = nodes[first];
@@ -85,7 +80,7 @@ function prose(node: Nodes, skipVisuals = false): string {
  * pictures, tables, code and HTML such as a panel's summary.
  */
 export function proseWords(body: string): number {
-  const tree = fromMarkdown(body, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
+  const tree = parseBody(body);
   return prose(tree, true).split(/\s+/u).filter(Boolean).length;
 }
 
@@ -96,7 +91,7 @@ export function proseWords(body: string): number {
  * doesn't count, but a trigger named in code, such as a task id in backticks, does.
  */
 export function namesReleaseTrigger(body: string): boolean {
-  const tree = fromMarkdown(body, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
+  const tree = parseBody(body);
 
   return !WAITS_FOR_RELEASE.test(prose(tree)) || NAMES_TRIGGER.test(text(tree));
 }

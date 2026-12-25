@@ -1,0 +1,26 @@
+name: Setup Node.js and pnpm
+description: Sets up the repository's Node.js and pnpm versions and installs its dependencies.
+
+inputs:
+  save-cache:
+    description: >-
+      Save pnpm's store after the job. Only runs on `main` save it, and pull requests restore that
+      one, so jobs don't fill the repository's cache with copies.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
+    # whose slow downloads time jobs out.
+    - name: Setup Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: package.json
+
+    - name: Setup pnpm
+      uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      with:
+        node-version-file: false
+        cache: true
+        save-cache: ${{ inputs.save-cache }}

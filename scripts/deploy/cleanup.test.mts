@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stubVercelEnvironment } from "./stub-vercel-environment.mts";
 
 function stubServices({
   deletionStatus,
@@ -42,13 +43,7 @@ describe("Closed PR cleanup", () => {
     vi.stubEnv("PR_NUMBER", "42");
     vi.stubEnv("GITHUB_REPOSITORY", "zoonk/zoonk");
     vi.stubEnv("GH_TOKEN", "test-github-token");
-    vi.stubEnv("VERCEL_TOKEN", "test-vercel-token");
-    vi.stubEnv("VERCEL_ORG_ID", "test-team");
-    vi.stubEnv("VERCEL_PROJECT_ID_API", "api-project");
-    vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
-    vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
-    vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
-    vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
+    stubVercelEnvironment();
     vi.stubEnv("NEON_API_KEY", "test-neon-key");
     vi.stubEnv("NEON_PROJECT_ID", "test-project");
   });

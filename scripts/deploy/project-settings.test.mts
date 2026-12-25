@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PROJECTS } from "./config.mts";
 import { checkProjectSettings } from "./project-settings.mts";
+import { stubVercelEnvironment } from "./stub-vercel-environment.mts";
 
 const EVERYTHING = [
   "APP_CACHE_SECRET",
@@ -81,13 +82,7 @@ function serveSettings({ without = {} }: { without?: Record<string, string[]> } 
 
 describe(checkProjectSettings, () => {
   beforeEach(() => {
-    vi.stubEnv("VERCEL_ORG_ID", "test-team");
-    vi.stubEnv("VERCEL_TOKEN", "test-token");
-    vi.stubEnv("VERCEL_PROJECT_ID_API", "api-project");
-    vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
-    vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
-    vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
-    vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
+    stubVercelEnvironment();
   });
 
   afterEach(() => {

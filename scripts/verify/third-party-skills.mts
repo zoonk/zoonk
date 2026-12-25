@@ -24,7 +24,7 @@ const EXCLUDED_DIRECTORIES = new Set([".git", "__pycache__", "__pypackages__"]);
 
 type SkillFile = { content: Buffer; path: string };
 
-function isFile(path: string): boolean {
+export function isFile(path: string): boolean {
   return statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
 }
 

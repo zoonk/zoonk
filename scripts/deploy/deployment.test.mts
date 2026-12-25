@@ -3,17 +3,12 @@ import { z } from "zod";
 import { PROJECTS } from "./config.mts";
 import { cancelBuilds, deploy } from "./deployment.mts";
 import { sandboxManifest } from "./sandbox-manifest.mts";
+import { stubVercelEnvironment } from "./stub-vercel-environment.mts";
 
 type Call = { url: URL; body: Record<string, unknown>; method: string };
 
 beforeEach(() => {
-  vi.stubEnv("VERCEL_TOKEN", "test-vercel-token");
-  vi.stubEnv("VERCEL_ORG_ID", "test-team");
-  vi.stubEnv("VERCEL_PROJECT_ID_API", "api-project");
-  vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
-  vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
-  vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
-  vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
+  stubVercelEnvironment();
   vi.stubEnv("GH_TOKEN", "test-github-token");
   vi.stubEnv("GITHUB_REPOSITORY", "zoonk/zoonk");
   vi.stubEnv("GITHUB_REPOSITORY_ID", "924786497");

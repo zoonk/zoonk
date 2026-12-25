@@ -1,4 +1,6 @@
 import { defineRule } from "@oxlint/plugins";
+import { isTest } from "../utils/is-test.js";
+import { literalProp } from "../utils/jsx.js";
 
 export default defineRule({
   createOnce(context) {
@@ -6,17 +8,11 @@ export default defineRule({
       JSXOpeningElement(node) {
         const path = context.filename.replaceAll("\\", "/");
 
-        if (path.includes("/packages/ui/") || /\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(path)) {
+        if (path.includes("/packages/ui/") || isTest(context)) {
           return;
         }
 
-        const role = node.attributes.find(
-          (attribute) => attribute.type === "JSXAttribute" && attribute.name.name === "role",
-        )?.value;
-
-        const value = role?.type === "JSXExpressionContainer" ? role.expression : role;
-
-        if (value?.type === "Literal" && ["dialog", "alertdialog"].includes(value.value)) {
+        if (["dialog", "alertdialog"].includes(literalProp(node, "role"))) {
           context.report({ messageId: "panel", node });
         }
       },

@@ -1,4 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
+import { isTest } from "../utils/is-test.js";
 
 const DATE_METHODS = new Set([
   "dateTime",
@@ -25,10 +26,6 @@ const DURATION = /(?<![\w.#/-])\d+(?:[.,]\d+)?[ \u00A0]?(?:h|hr|hrs|min|mins)(?!
 
 /** The unit right after a value the code puts in: `${minutes} min`. */
 const UNIT_AFTER_VALUE = /^[ \u00A0]?(?:h|hr|hrs|min|mins)(?![\w-]|\.\d)/u;
-
-function isTest(context) {
-  return /\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(context.filename);
-}
 
 function hasDateOptions(call) {
   return call.arguments.some(

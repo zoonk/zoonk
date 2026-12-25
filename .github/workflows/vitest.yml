@@ -91,20 +91,9 @@ jobs:
         with:
           database: zoonk_test
 
-      # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
-      # whose slow downloads time jobs out.
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-and-pnpm
         with:
-          node-version-file: package.json
-
-      # Only runs on `main` save the store, and pull requests restore that one, so jobs don't fill
-      # the repository's cache with copies.
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Setup Playwright headless shell

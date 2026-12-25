@@ -20,13 +20,14 @@ type PlanSolution = Exclude<SolutionSlug, "exam-prep">;
 /** A unit's call, as long as the example call (`demo-call-story.ts`) lasts. */
 const CALL_MINUTES = 3;
 
-/** What ends the block in place of its practice: the stage's fight or a language unit's call. */
-type DemoBlockEnd = "call" | "trickster";
+/** What ends the stage: its fight or a language unit's call. */
+type DemoStageEnd = "call" | "trickster";
 
 /** A long task Today serves alone, between blocks: a mock or an essay. */
 type DemoLongTask = "essay" | "mock";
 
-type DemoSetEnd = DemoBlockEnd | DemoLongTask;
+/** What Today shows in place of the block's practice, or alone. */
+type DemoSetEnd = "call" | DemoLongTask;
 
 /** Lessons studied in the stage before a block that ends it, so its three lessons finish the stage. */
 const LESSONS_BEFORE_STAGE_END = 6;
@@ -50,11 +51,10 @@ function getLessonsBefore(end: DemoSetEnd | undefined): number {
 /**
  * The Today every platform's tests draw (core's `today.json`, a learner partway through a block),
  * with this example's lessons in it: the stage it sits in, the first lesson done, the second next,
- * a practice after the third. `end` puts the stage's fight or a unit's call in the practice's
- * place, the block that ends the stage, or serves a mock or an essay alone, as Today does a long
- * task. `stageEnd` is what ends the stage: a language plan's ends with a call. `mistakes` shows the
- * stage's start instead (core's `mistakes-next`): nothing done yet, the goal's mistakes from earlier
- * days first.
+ * a practice after the third. `end` puts a unit's call in the practice's place, the block that ends
+ * the stage, or serves a mock or an essay alone, as Today does a long task. `stageEnd` is what ends
+ * the stage: a language plan's ends with a call. `mistakes` shows the stage's start instead (core's
+ * `mistakes-next`): nothing done yet, the goal's mistakes from earlier days first.
  */
 export function toToday(
   { goal, lessons }: DemoPlan,
@@ -68,7 +68,7 @@ export function toToday(
     mistakes?: boolean;
     /** The mock's questions, as the page's mock result counts them. */
     mockQuestions?: number;
-    stageEnd?: DemoBlockEnd;
+    stageEnd?: DemoStageEnd;
   } = {},
 ): GoalTodayView {
   const fixture = todayFixtures["mid-block"];
@@ -82,18 +82,16 @@ export function toToday(
     throw new Error("The Today fixture has no block in a stage");
   }
 
-  const endsStage = end === "call" || end === "trickster";
-
   const closer = (stop: GoalStop): GoalStop =>
-    endsStage && stop.kind === "practice"
+    end === "call" && stop.kind === "practice"
       ? {
           ...stop,
           closes: "stage",
           key: `${end}:${stage.number}`,
           kind: end,
-          minutes: end === "call" ? CALL_MINUTES : null,
+          minutes: CALL_MINUTES,
           questions: null,
-          stage: end === "trickster" ? stage.number : null,
+          stage: null,
         }
       : stop;
 

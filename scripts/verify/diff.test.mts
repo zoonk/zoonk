@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } fr
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { expect, test } from "vitest";
+import { gitIn } from "./fixture-git.mts";
 
 function expectMachineReadable(audit: (...args: string[]) => string) {
   const report: unknown = JSON.parse(audit("--base", "main", "--json"));
@@ -20,20 +21,7 @@ function expectMachineReadable(audit: (...args: string[]) => string) {
 }
 
 function fixtureRepo(root: string) {
-  const git = (...args: string[]) =>
-    execFileSync(
-      "git",
-      [
-        "-c",
-        "commit.gpgsign=false",
-        "-c",
-        "user.name=Test",
-        "-c",
-        "user.email=test@example.com",
-        ...args,
-      ],
-      { cwd: root },
-    );
+  const git = gitIn(root);
 
   const write = (name: string, content: string) => {
     mkdirSync(dirname(join(root, name)), { recursive: true });

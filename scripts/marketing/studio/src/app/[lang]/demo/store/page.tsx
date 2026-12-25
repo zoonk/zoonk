@@ -20,7 +20,7 @@ export default async function Store() {
     getExtracted("marketing"),
     getAppLocale(),
     getCallStory({ completed: false }),
-    getMockReviewStory("percent"),
+    getMockReviewStory(),
     getDuelStory({ won: false }),
   ]);
 
