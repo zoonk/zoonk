@@ -66,5 +66,11 @@ ${params.screens.map((screen, index) => `<screen number="${index + 1}">\n${scree
     task: "read-practice-screens",
   });
 
+  const read = result.output.screens.map(({ screen }) => screen).toSorted((a, b) => a - b);
+
+  if (read.length !== params.screens.length || read.some((screen, index) => screen !== index + 1)) {
+    throw new Error("The reader didn't answer every practice screen once");
+  }
+
   return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };
 }

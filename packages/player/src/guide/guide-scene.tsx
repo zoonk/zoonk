@@ -1,6 +1,8 @@
+import { getActivityRoundedAnswer } from "@zoonk/core/library/activities/activity-answers";
 import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
 import { type GuideBlock } from "@zoonk/core/library/activities/guide/guide-contract";
 import { cn } from "@zoonk/ui/lib/utils";
+import { AskedPlacesContext } from "../activities/_utils/asked-places";
 import { AmountsBlock } from "./blocks/amounts-block";
 import { CodeBlock } from "./blocks/code-block";
 import { FactsBlock } from "./blocks/facts-block";
@@ -58,7 +60,11 @@ function Block({
         />
       );
     case "tool":
-      return <ToolBlock {...tool} block={block} />;
+      return (
+        <AskedPlacesContext value={getActivityRoundedAnswer(tool.content)?.places ?? null}>
+          <ToolBlock {...tool} block={block} />
+        </AskedPlacesContext>
+      );
     default:
       return block satisfies never;
   }

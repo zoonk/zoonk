@@ -60409,6 +60409,12 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 200
+                          },
+                          "shows": {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         },
                         "required": [
@@ -60461,11 +60467,10 @@
                                     "description": "Aim for 400 characters or fewer."
                                   },
                                   "shows": {
-                                    "type": "string",
-                                    "nullable": true,
-                                    "enum": [
-                                      null
-                                    ]
+                                    "type": "array",
+                                    "items": {
+                                      "type": "boolean"
+                                    }
                                   },
                                   "text": {
                                     "type": "string",
@@ -60482,11 +60487,10 @@
                               }
                             },
                             "shows": {
-                              "type": "string",
-                              "nullable": true,
-                              "enum": [
-                                null
-                              ]
+                              "type": "array",
+                              "items": {
+                                "type": "boolean"
+                              }
                             },
                             "tell": {
                               "type": "string",
@@ -60614,6 +60618,12 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 200
+                          },
+                          "shows": {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         },
                         "required": [
@@ -60666,11 +60676,10 @@
                                     "description": "Aim for 400 characters or fewer."
                                   },
                                   "shows": {
-                                    "type": "string",
-                                    "nullable": true,
-                                    "enum": [
-                                      null
-                                    ]
+                                    "type": "array",
+                                    "items": {
+                                      "type": "boolean"
+                                    }
                                   },
                                   "text": {
                                     "type": "string",
@@ -60687,11 +60696,10 @@
                               }
                             },
                             "shows": {
-                              "type": "string",
-                              "nullable": true,
-                              "enum": [
-                                null
-                              ]
+                              "type": "array",
+                              "items": {
+                                "type": "boolean"
+                              }
                             },
                             "tell": {
                               "type": "string",
@@ -66166,6 +66174,12 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 200
+                                  },
+                                  "shows": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "boolean"
+                                    }
                                   }
                                 },
                                 "required": [
@@ -66218,11 +66232,10 @@
                                             "description": "Aim for 400 characters or fewer."
                                           },
                                           "shows": {
-                                            "type": "string",
-                                            "nullable": true,
-                                            "enum": [
-                                              null
-                                            ]
+                                            "type": "array",
+                                            "items": {
+                                              "type": "boolean"
+                                            }
                                           },
                                           "text": {
                                             "type": "string",
@@ -66239,11 +66252,10 @@
                                       }
                                     },
                                     "shows": {
-                                      "type": "string",
-                                      "nullable": true,
-                                      "enum": [
-                                        null
-                                      ]
+                                      "type": "array",
+                                      "items": {
+                                        "type": "boolean"
+                                      }
                                     },
                                     "tell": {
                                       "type": "string",
@@ -66371,6 +66383,12 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 200
+                                  },
+                                  "shows": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "boolean"
+                                    }
                                   }
                                 },
                                 "required": [
@@ -66423,11 +66441,10 @@
                                             "description": "Aim for 400 characters or fewer."
                                           },
                                           "shows": {
-                                            "type": "string",
-                                            "nullable": true,
-                                            "enum": [
-                                              null
-                                            ]
+                                            "type": "array",
+                                            "items": {
+                                              "type": "boolean"
+                                            }
                                           },
                                           "text": {
                                             "type": "string",
@@ -66444,11 +66461,10 @@
                                       }
                                     },
                                     "shows": {
-                                      "type": "string",
-                                      "nullable": true,
-                                      "enum": [
-                                        null
-                                      ]
+                                      "type": "array",
+                                      "items": {
+                                        "type": "boolean"
+                                      }
                                     },
                                     "tell": {
                                       "type": "string",
@@ -73931,6 +73947,12 @@
                                         "type": "string",
                                         "minLength": 1,
                                         "maxLength": 200
+                                      },
+                                      "shows": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "boolean"
+                                        }
                                       }
                                     },
                                     "required": [
@@ -73983,11 +74005,10 @@
                                                 "description": "Aim for 400 characters or fewer."
                                               },
                                               "shows": {
-                                                "type": "string",
-                                                "nullable": true,
-                                                "enum": [
-                                                  null
-                                                ]
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "boolean"
+                                                }
                                               },
                                               "text": {
                                                 "type": "string",
@@ -74004,11 +74025,10 @@
                                           }
                                         },
                                         "shows": {
-                                          "type": "string",
-                                          "nullable": true,
-                                          "enum": [
-                                            null
-                                          ]
+                                          "type": "array",
+                                          "items": {
+                                            "type": "boolean"
+                                          }
                                         },
                                         "tell": {
                                           "type": "string",
@@ -74136,6 +74156,12 @@
                                         "type": "string",
                                         "minLength": 1,
                                         "maxLength": 200
+                                      },
+                                      "shows": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "boolean"
+                                        }
                                       }
                                     },
                                     "required": [
@@ -74188,11 +74214,10 @@
                                                 "description": "Aim for 400 characters or fewer."
                                               },
                                               "shows": {
-                                                "type": "string",
-                                                "nullable": true,
-                                                "enum": [
-                                                  null
-                                                ]
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "boolean"
+                                                }
                                               },
                                               "text": {
                                                 "type": "string",
@@ -74209,11 +74234,10 @@
                                           }
                                         },
                                         "shows": {
-                                          "type": "string",
-                                          "nullable": true,
-                                          "enum": [
-                                            null
-                                          ]
+                                          "type": "array",
+                                          "items": {
+                                            "type": "boolean"
+                                          }
                                         },
                                         "tell": {
                                           "type": "string",

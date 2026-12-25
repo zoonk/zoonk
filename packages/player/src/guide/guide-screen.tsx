@@ -152,7 +152,7 @@ function Forward({ isBusy, play }: { isBusy: boolean; play: GuidePlay }) {
   return (
     <EnterButton
       busy={isBusy}
-      disabled={press === "continue" && !progress.isDone}
+      disabled={press === "continue" && !progress.isDone && !play.isPast}
       id={LESSON_PRIMARY_ID}
       onClick={() => {
         if (press === "continue") {

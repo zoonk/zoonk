@@ -5,6 +5,7 @@ import {
 } from "@zoonk/testing/fixtures/activity-contents";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { assert, describe, expect, it } from "vitest";
+import { activityAnswerSchema } from "../activity-answer-schema";
 import { type ActivityStepContent, activityContentSchema } from "../activity-templates";
 import { validateWrittenActivity } from "../validate-activity";
 import { buildPracticeGuide } from "./build-practice-guide";
@@ -87,6 +88,12 @@ function problems({ turns }: PracticeGuide): string[] {
   });
 }
 
+function takesPress(press: string, count = 1): boolean {
+  const presses = Array.from({ length: count }, () => press);
+  const turns = [{ id: "case:fern", presses, shown: false }];
+  return activityAnswerSchema.safeParse({ kind: "turns", turns }).success;
+}
+
 describe("a practice's turns", () => {
   it("lets a learner finish every tool in every language, and passes the right answers", () => {
     const found = practices.flatMap(({ content, name }) =>
@@ -148,11 +155,70 @@ describe("a practice's turns", () => {
     ).toMatchObject({ isJudged: false, score: null });
   });
 
+  it("moves first the handle that has room, since one can't pass the other", () => {
+    const { content } = practice("distributionExplorer");
+    assert(content.template === "distributionExplorer");
+
+    const fields = {
+      ...content.fields,
+      handles: { from: 55, to: 70 },
+      target: { from: 100, to: 130 },
+    };
+
+    const moves = guideOf({ ...content, fields })?.turns.flatMap(({ move }) =>
+      move.kind === "set" ? [move.control] : [],
+    );
+
+    expect(moves).toStrictEqual(["to", "from"]);
+  });
+
+  it("leaves the whole tool to a task with more than one right way", () => {
+    const { content: model } = practice("formulaModel");
+    const { content: keyboard } = practice("keyboardFretboard");
+    assert(model.template === "formulaModel" && model.check.kind === "numeric");
+    assert(keyboard.template === "keyboardFretboard");
+
+    const squared = {
+      ...model,
+      check: { ...model.check, answer: 4, inputs: [{ name: "x", value: 2 }] },
+      fields: {
+        outputs: [{ formula: "x ^ 2", id: "value", label: "Squared" }],
+        variables: [{ initial: 0, label: "Number", max: 5, min: -5, name: "x", step: 1 }],
+      },
+    };
+
+    const twoNotes = {
+      ...keyboard,
+      fields: {
+        ...keyboard.fields,
+        target: { kind: "chord" as const, quality: "major" as const, root: "D" },
+      },
+    };
+
+    const kinds = [squared, twoNotes].map((content) =>
+      guideOf(content)?.turns.map(({ move }) => move.kind),
+    );
+
+    expect(kinds).toStrictEqual([
+      ["look", "tool"],
+      ["look", "tool"],
+    ]);
+  });
+
   it("keeps a finished practice done when its lesson was rewritten while it was open", () => {
     const { guide } = practice("plants");
     const before = play(practice("note").guide, playRight);
 
     expect(gradeTurns(guide, before)).toMatchObject({ isCorrect: false, isJudged: false });
+  });
+
+  it("refuses more presses than any practice takes, and text no database keeps", () => {
+    expect([
+      takesPress("wait"),
+      takesPress("x".repeat(500), 150),
+      takesPress("\u0000"),
+      takesPress("\uD800"),
+    ]).toStrictEqual([true, false, false, false]);
   });
 
   it("takes a typed number as the check does, and a blank field as no answer", () => {

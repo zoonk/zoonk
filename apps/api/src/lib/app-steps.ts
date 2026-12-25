@@ -54,7 +54,7 @@ export async function toAppSteps({
   return Promise.all(
     steps.map(async (step) => {
       const withMap = await withActivityDetails(
-        step.kind === "activity"
+        step.kind === "activity" && step.content.template === "categorize"
           ? { ...step, content: withCasesInWords(step.content, language) }
           : step,
       );

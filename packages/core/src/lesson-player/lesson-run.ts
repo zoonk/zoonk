@@ -32,6 +32,11 @@ export function playedTurns(
   return answer?.kind === "activity" && answer.answer.kind === "turns" ? answer.answer : null;
 }
 
+/** The app did part of the practice for the learner, whatever the app that sent it says of its help. */
+export function wasShownATurn(answer: LessonStepAnswer | { dontKnow: true }): boolean {
+  return "kind" in answer && (playedTurns(answer)?.turns.some(({ shown }) => shown) ?? false);
+}
+
 export type RunAttempt = { inTurns?: boolean; isCorrect: boolean; stepId: string | null };
 
 type RunStep = Pick<PlayableLibraryStep, "id" | "kind">;

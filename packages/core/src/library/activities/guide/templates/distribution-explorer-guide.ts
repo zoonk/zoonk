@@ -32,13 +32,16 @@ export const distributionExplorerGuide: GuideBuilder<"distributionExplorer"> = (
           },
         ];
 
+  const start = at(handles.from, handles.to);
+
+  // One handle never passes the other, so the one with room ahead of it goes first.
+  const moves =
+    target.from < handles.to
+      ? [...move("from", start), ...move("to", at(target.from, handles.to))]
+      : [...move("to", start), ...move("from", at(handles.from, target.to))];
+
   return {
-    opening: at(handles.from, handles.to),
-    turns: [
-      ...move("from", at(handles.from, handles.to)),
-      ...move("to", at(target.from, handles.to)),
-      finish(content, at(target.from, target.to)),
-      freeTool(words.free),
-    ],
+    opening: start,
+    turns: [...moves, finish(content, at(target.from, target.to)), freeTool(words.free)],
   };
 };

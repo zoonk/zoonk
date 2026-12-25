@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { exploreActivitySchema } from "./explore-activity-schema";
+import { withCasesInWords } from "./guide/case-in-words";
 import { beforeAfterTemplate } from "./templates/any-subject";
 import { balanceTemplate } from "./templates/balance";
 import { boardTemplate } from "./templates/board";
@@ -194,6 +195,7 @@ export function showAssignment(
 
   if (content.template === "categorize") {
     const { fields } = content;
+    const { items } = withCasesInWords(content, language).fields;
 
     return {
       ...content,
@@ -201,7 +203,7 @@ export function showAssignment(
       fields: {
         ...fields,
         groups: fields.groups.map(({ id, label }) => ({ id, label, rule: " " })),
-        items: fields.items.map(({ id, text }) => ({ groupId: " ", id, text, why: " " })),
+        items: items.map(({ id, text }) => ({ groupId: " ", id, text, why: " " })),
       },
     };
   }

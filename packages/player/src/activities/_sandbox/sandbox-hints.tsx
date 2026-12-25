@@ -6,7 +6,7 @@ import {
 import { timedSlowDown } from "@zoonk/learn/_components/help-limit-notice";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { useGuidedStep } from "../../guide/guided-lesson-screen";
+import { useGuidedStep } from "../../guide/use-guided-step";
 import { useLessonPlayer, useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { type ActivityHintOutcome } from "../../lesson/lesson-player-types";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";

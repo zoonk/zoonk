@@ -490,6 +490,19 @@ describe(checkLessonStep, () => {
 
     await send(right);
 
+    // The same practice still open in an app from before turns, which sends the tool's own answer.
+    await check({
+      answer: {
+        answer: {
+          kind: "assignment",
+          pairs: { basil: "water", fern: "wait", ivy: "water", lily: "wait" },
+        },
+        kind: "activity",
+      },
+      runId: run.id,
+      stepId,
+    });
+
     await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(1);
 
     await prisma.mistake.updateMany({
@@ -504,6 +517,31 @@ describe(checkLessonStep, () => {
     const asked = entry?.lesson?.step.kind === "activity" ? entry.lesson.step.guide?.turns : null;
 
     expect(asked?.map(({ id }) => id)).toStrictEqual(["case:fern", "case:basil"]);
+
+    await answerMistakePractice({
+      input: {
+        answer: {
+          answer: {
+            kind: "turns",
+            turns: [
+              { id: "case:fern", presses: ["wait"], shown: true },
+              { id: "case:basil", presses: ["water"], shown: false },
+            ],
+          },
+          kind: "activity",
+        },
+        attemptId: randomUUID(),
+        durationMs: 2000,
+        stepId,
+        timeZone: "UTC",
+      },
+      mistakeId: entry?.mistakeId ?? "",
+    });
+
+    // The app did one of them for the learner, so it comes back another day.
+    await expect(
+      prisma.mistake.findFirstOrThrow({ where: { userId: user.id } }),
+    ).resolves.toMatchObject({ status: "open" });
   });
 
   it.each(["never sent", "lost reply"])(

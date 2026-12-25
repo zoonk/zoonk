@@ -1,6 +1,6 @@
 import { type ActivityContentFor } from "../../activity-templates";
 import { GAP, type GapStep, fillGap } from "../../templates/_utils/gap-steps";
-import { patternAccepts, testFormulaExamples } from "../../templates/_utils/pattern-checks";
+import { testFormulaExamples } from "../../templates/_utils/pattern-checks";
 import { type GuideBlock, type GuidePartState, type GuideTurn } from "../guide-contract";
 import {
   type GuideBuilder,
@@ -204,6 +204,8 @@ export const sqlPlaygroundGuide: GuideBuilder<"sqlPlayground"> = ({ content, ord
 };
 
 type PatternFields = ActivityContentFor<"patternTester">["fields"];
+type Regex = Extract<PatternFields, { mode: "regex" }>;
+type Formula = Extract<PatternFields, { mode: "formula" }>;
 
 const FITS = "✓";
 const MISSES = "✗";
@@ -212,33 +214,24 @@ function outcome(isRight: boolean): GuidePartState {
   return isRight ? "done" : "wrong";
 }
 
-/** Which examples a pattern lets in, or what a formula gives for each, and whether it should. */
+/** Which examples a pattern let in when it was published, and whether it should. */
+function samples({ shouldMatch, shouldNotMatch }: Regex, accepted: readonly boolean[]): GuideBlock {
+  return {
+    facts: [...shouldMatch, ...shouldNotMatch].map((sample, index) => ({
+      label: `\`${sample}\``,
+      state: outcome(accepted[index] === index < shouldMatch.length),
+      value: accepted[index] ? FITS : MISSES,
+    })),
+    kind: "facts",
+  };
+}
+
+/** What a formula gives for each example, and whether it should. */
 function results(
-  fields: PatternFields,
+  { examples, tolerance }: Formula,
   pattern: string,
   format: GuideInput<"patternTester">["format"],
 ): GuideBlock {
-  if (fields.mode === "regex") {
-    const { shouldMatch, shouldNotMatch } = fields;
-    const samples = [...shouldMatch, ...shouldNotMatch];
-    const accepted = patternAccepts(pattern, samples);
-
-    return {
-      facts: samples.map((sample, index) => {
-        const isAccepted = accepted?.[index] ?? false;
-
-        return {
-          label: `\`${sample}\``,
-          state: outcome(isAccepted === index < shouldMatch.length),
-          value: isAccepted ? FITS : MISSES,
-        };
-      }),
-      kind: "facts",
-    };
-  }
-
-  const { examples, tolerance } = fields;
-
   const tested = testFormulaExamples(pattern, {
     examples: examples.map(({ inputs, output }) => ({
       inputs: Object.fromEntries(inputs.map(({ name, value }) => [name, value])),
@@ -264,33 +257,63 @@ function results(
   );
 }
 
-export const patternTesterGuide: GuideBuilder<"patternTester"> = ({
-  content,
-  format,
-  order,
-  words,
-}) => {
-  const { fields } = content;
-  const { example, free, steps } = fields;
+type PatternInput = Pick<GuideInput<"patternTester">, "format" | "order">;
 
-  if (!steps) {
-    return { turns: [] };
-  }
+/** While a gap is open, what's shown is what the pattern did before it. */
+function regexTurns(fields: Regex, { order }: PatternInput) {
+  const { example, steps = [] } = fields;
 
-  /** While a gap is open, what's shown is what the pattern did before it. */
-  const draw: Draw<string | null> = (code, before) => {
-    const pattern = code.filled === null ? before : fillGap(code.text, [code.filled]);
-    return [codeBlock("text", null, code), ...(pattern ? [results(fields, pattern, format)] : [])];
+  const draw: Draw<boolean[]> = (code, accepted) => [
+    codeBlock("text", null, code),
+    ...(accepted ? [samples(fields, accepted)] : []),
+  ];
+
+  return {
+    ...(example && { opening: draw({ filled: null, text: example.code }, example.shows) }),
+    turns: steps.map((step, index) =>
+      gapTurn(step, index, { draw, order, sofar: steps[index - 1]?.shows ?? example?.shows }),
+    ),
+  };
+}
+
+function formulaTurns(fields: Formula, { format, order }: PatternInput) {
+  const { example, steps = [] } = fields;
+
+  const draw: Draw<string> = (code, before) => {
+    const formula = code.filled === null ? before : fillGap(code.text, [code.filled]);
+    return [codeBlock("text", null, code), ...(formula ? [results(fields, formula, format)] : [])];
   };
 
   const before = [example?.code, ...steps.map(({ answer, code }) => fillGap(code, answer))];
 
   return {
     ...(example && { opening: draw({ filled: null, text: example.code }, example.code) }),
+    turns: steps.map(({ others, shows: _none, ...step }, index) =>
+      gapTurn({ ...step, others: others.map(({ line, text }) => ({ line, text })) }, index, {
+        draw,
+        order,
+        sofar: before[index],
+      }),
+    ),
+  };
+}
+
+export const patternTesterGuide: GuideBuilder<"patternTester"> = ({ content, words, ...input }) => {
+  const { fields } = content;
+
+  if (!fields.steps) {
+    return { turns: [] };
+  }
+
+  const { turns, ...opening } =
+    fields.mode === "regex" ? regexTurns(fields, input) : formulaTurns(fields, input);
+
+  return {
+    ...opening,
     turns: [
-      ...steps.map((step, index) => gapTurn(step, index, { draw, order, sofar: before[index] })),
+      ...turns,
       {
-        ...freeTool(free ?? words.free, [tool({ explores: true })]),
+        ...freeTool(fields.free ?? words.free, [tool({ explores: true })]),
         tell: "explanation" in content.check ? content.check.explanation : null,
       },
     ],

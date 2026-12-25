@@ -119,6 +119,12 @@ export function gapIssues(steps: readonly GapStep[] = []): ActivityIssue[] {
         issue("inconsistentFields", `${path}.code`, `Write the missing part once, as ${GAP}`),
       others.some(({ text }) => text === right || answer.includes(text)) &&
         issue("inconsistentFields", `${path}.others`, "A wrong piece is the same as a right one"),
+      new Set(answer).size !== answer.length &&
+        issue(
+          "inconsistentFields",
+          `${path}.answer`,
+          "Two pieces read the same, so nobody can tell which comes next. Write more of the code for them, or join pieces",
+        ),
       new Set(others.map(({ text }) => text)).size !== others.length &&
         issue("inconsistentFields", `${path}.others`, "A wrong piece is listed twice"),
     ].filter((item) => item !== false);
