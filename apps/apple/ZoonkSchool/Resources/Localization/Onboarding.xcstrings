@@ -12,6 +12,9 @@
     },
     "The audio didn’t play." : {
       "comment" : "A level test listening question's message failed to play"
+    },
+    "Choose File" : {
+      "comment" : "In the goal box's paperclip menu: picks a file, like a PDF, to add as material"
     }
   },
   "version" : "1.0"

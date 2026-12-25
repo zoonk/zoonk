@@ -173,7 +173,6 @@
       "comment" : "Opens the buddy to ask about the screen in the learner's own words"
     },
     "Ask your buddy" : {},
-    "Back" : {},
     "because" : {
       "comment" : "Screen reader words for a reason in a formula."
     },
@@ -495,7 +494,6 @@
     },
     "This device can’t record your voice." : {},
     "This doesn’t look like the drawing in the task." : {},
-    "This lesson isn’t available" : {},
     "This one is tricky. %@ can explain it another way." : {
       "comment" : "Offer to ask the buddy after two misses"
     },
@@ -568,7 +566,10 @@
     "Your lesson isn’t saved yet" : {
       "comment" : "Title at a lesson's end when saving it failed"
     },
-    "Your recording" : {}
+    "Your recording" : {},
+    "Next lesson" : {
+      "comment" : "Opens the next lesson in the chapter"
+    }
   },
   "version" : "1.0"
 }

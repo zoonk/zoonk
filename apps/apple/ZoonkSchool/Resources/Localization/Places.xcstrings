@@ -20,7 +20,16 @@
     "Teacher" : {},
     "Your account, %@" : {
       "comment" : "The menu with who is signed in"
-    }
+    },
+    "Cancel" : {},
+    "Delete account" : {},
+    "Help" : {
+      "comment" : "[support] Writes to Zoonk's team."
+    },
+    "Log out everywhere" : {},
+    "Log out everywhere?" : {},
+    "On every phone and computer, this one too." : {},
+    "We couldn’t log you out. Check your connection and try again." : {}
   },
   "version" : "1.0"
 }

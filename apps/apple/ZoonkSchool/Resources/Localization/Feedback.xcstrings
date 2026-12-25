@@ -12,7 +12,59 @@
           }
         }
       }
-    }
+    },
+    "Ask a question, report a problem or share an idea. We answer by email." : {},
+    "Cancel" : {
+      "comment" : "Dismisses the feedback form without sending it."
+    },
+    "Check your email and message, then try again." : {
+      "comment" : "Feedback form error when the submitted fields are invalid."
+    },
+    "Done" : {
+      "comment" : "[button] Dismisses the feedback success confirmation."
+    },
+    "Email address" : {
+      "comment" : "Email field label in the feedback form."
+    },
+    "Help" : {
+      "comment" : "[support] Title of the Help form in Settings"
+    },
+    "How can we help you?" : {},
+    "Idea" : {
+      "comment" : "A kind of message on the Help page: an idea for Zoonk."
+    },
+    "Message" : {},
+    "Problem" : {
+      "comment" : "[feedback-topic] A kind of message on the Help page: something in Zoonk that went wrong."
+    },
+    "Question" : {
+      "comment" : "[feedback-topic] A kind of message on the Help page: a question about Zoonk."
+    },
+    "Report a problem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Report a problem"
+          }
+        }
+      }
+    },
+    "Send feedback" : {},
+    "Send message" : {},
+    "Thanks! We got your message." : {},
+    "This screen is attached" : {},
+    "We answer by email." : {},
+    "We couldn’t send your message. Try again, or email us at hello@zoonk.com." : {},
+    "We’ll use this email to contact you." : {
+      "comment" : "Explains why the feedback form asks for an email address."
+    },
+    "What went wrong, and what were you doing?" : {},
+    "What would make Zoonk better for you?" : {},
+    "What’s your message about?" : {
+      "comment" : "Names the Question, Problem and Idea choices on the Help page."
+    },
+    "Your email, if you’d like a reply" : {}
   },
   "version" : "1.0"
 }

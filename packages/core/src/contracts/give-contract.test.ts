@@ -392,6 +392,7 @@ describe("a plan given by contract", () => {
         }),
       );
 
+    await expect(endOn("2098-01-31")).resolves.toStrictEqual({ status: "done" });
     await expect(endOn("2097-04-30")).resolves.toStrictEqual({ status: "done" });
     await expect(endOn("2097-09-30")).resolves.toStrictEqual({ status: "invalid" });
 

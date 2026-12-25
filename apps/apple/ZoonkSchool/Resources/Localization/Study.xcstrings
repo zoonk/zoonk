@@ -1,0 +1,298 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ done" : {
+      "comment" : "How much of a subject or a class's goal is done, such as “45% done”."
+    },
+    "%@ is coming to find you" : {
+      "comment" : "To a student who asked for a person. The name is an adult's at school."
+    },
+    "%@ know" : {
+      "comment" : "To a student who asked for a person: the adults at school who know now."
+    },
+    "%@ knows" : {
+      "comment" : "To a student who asked for a person: the one adult at school who knows now."
+    },
+    "%@ of %@" : {
+      "comment" : "What a test came to: points of all there were, such as 8 of 10.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "%@, any time, free" : {
+      "comment" : "Under a country's free help line, by what it's called."
+    },
+    "%@, free" : {
+      "comment" : "Under a country's free help line, by what it's called."
+    },
+    "%lld of %lld" : {
+      "comment" : "For VoiceOver: how much of a point is there, drawn as bars.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "%lld questions" : {
+      "comment" : "[assessment-count] How many questions a test has.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld question"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld questions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld questions have no answer yet" : {
+      "comment" : "Before a student hands a test in.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld question has no answer yet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld questions have no answer yet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "×%@" : {
+      "comment" : "How many times one mark counts in the average, such as ×2."
+    },
+    "Add a file" : {},
+    "Add a photo" : {},
+    "An answer in %@ couldn’t be saved." : {
+      "comment" : "The label is a test's title. Its time had ended when the answer arrived."
+    },
+    "Ask %@ to find me" : {
+      "comment" : "[button] A student asks an adult at school to come and talk. The name is the adult's."
+    },
+    "Average" : {
+      "comment" : "What a list of marks adds up to."
+    },
+    "Back" : {
+      "comment" : "The question before."
+    },
+    "Blank" : {
+      "comment" : "[answer-status] A question left with no answer."
+    },
+    "Certificate of completion" : {
+      "comment" : "The kind of document, above the learner's name on a certificate."
+    },
+    "Certificates" : {},
+    "Change it" : {
+      "comment" : "Takes back something already handed in, to change it."
+    },
+    "Choose your buddy" : {},
+    "Close" : {
+      "comment" : "[button] Leaves a task for the page under it."
+    },
+    "Continue" : {
+      "comment" : "[button] Goes on with work already begun."
+    },
+    "Doesn’t count" : {
+      "comment" : "A mark this student doesn't owe."
+    },
+    "Every question has an answer" : {},
+    "Everyone got the point" : {},
+    "File %lld" : {
+      "comment" : "For VoiceOver: something handed in, by its number."
+    },
+    "Finished" : {
+      "comment" : "A lesson or a test the student has finished."
+    },
+    "From your teacher" : {},
+    "Hand in" : {
+      "comment" : "Gives finished work to the teacher."
+    },
+    "Hand it in" : {},
+    "Handed in" : {
+      "comment" : "A student finished their test."
+    },
+    "Hear %@" : {},
+    "I’m done" : {
+      "comment" : "[button] A child is done reading aloud."
+    },
+    "It didn’t open. Check the connection and try again." : {},
+    "Need to talk?" : {
+      "comment" : "Where a student asks for a person at school to talk to, with no reason asked."
+    },
+    "Next" : {
+      "comment" : "[navigation-action] Goes to the next question.\n[navigation-action] The lesson a student does next."
+    },
+    "No connection. Your answers are safe here until it’s back." : {
+      "comment" : "While a student takes a test."
+    },
+    "Nothing here yet" : {},
+    "Open certificate" : {},
+    "Our class did it!" : {
+      "comment" : "A whole class got to what it was doing together this week."
+    },
+    "Our class this week" : {
+      "comment" : "Above how far a school class is with what it does together this week."
+    },
+    "Page not found" : {},
+    "Partly right" : {
+      "comment" : "[answer-status] Some of the points."
+    },
+    "Photo %lld" : {
+      "comment" : "For VoiceOver: something handed in, by its number."
+    },
+    "Photo of my page" : {
+      "comment" : "[button] A student wrote on paper and takes a photo of the page."
+    },
+    "Print" : {
+      "comment" : "[button] Prints this page."
+    },
+    "Question %lld, answered" : {
+      "comment" : "For VoiceOver: a question of a test, by its number."
+    },
+    "Question %lld, no answer" : {
+      "comment" : "For VoiceOver: a question of a test, by its number."
+    },
+    "Read aloud" : {
+      "comment" : "[button] Turns the microphone on for a child to read aloud."
+    },
+    "Read first" : {
+      "comment" : "Texts a student reads before they write."
+    },
+    "Read it again" : {
+      "comment" : "Reads the same text aloud once more."
+    },
+    "Read it through and fix what the photo got wrong" : {},
+    "Read so far" : {
+      "comment" : "How much of a text a child has read aloud so far."
+    },
+    "Read this to your teacher" : {
+      "comment" : "A child reads a text aloud to a person instead of the device."
+    },
+    "Reading your page…" : {
+      "comment" : "A photo of a handwritten page is being turned into text."
+    },
+    "Record your voice" : {},
+    "Recording %lld" : {
+      "comment" : "For VoiceOver: something handed in, by its number."
+    },
+    "Remove %@" : {},
+    "Right" : {
+      "comment" : "[answer-status] A question answered right."
+    },
+    "Say these again" : {
+      "comment" : "Over a few words a child found hard while reading aloud."
+    },
+    "See how it went" : {
+      "comment" : "Opens a student's own results in a test."
+    },
+    "See why" : {
+      "comment" : "Opens a test a student took, with why each answer is right."
+    },
+    "Start" : {
+      "comment" : "[start-button] Begins a lesson, a practice or a task."
+    },
+    "Stop recording" : {},
+    "Tests" : {},
+    "That didn’t get through. Read it again." : {},
+    "That didn’t save. Try again." : {},
+    "That file couldn’t be opened" : {},
+    "That file didn’t get through. Try again." : {},
+    "That kind of file can’t be handed in" : {},
+    "That’s a lot of reading. Rest your voice." : {
+      "comment" : "A child has read the same text aloud many times today."
+    },
+    "The microphone is off for this app" : {},
+    "They show up here when your teacher shares them." : {
+      "comment" : "A student's page of marks before their teacher shared any."
+    },
+    "This lesson isn’t here" : {},
+    "This page didn’t load" : {},
+    "This question had a mistake" : {
+      "comment" : "[answer-status] A question that turned out to have no right answer."
+    },
+    "This test has closed" : {},
+    "This test isn’t open yet" : {},
+    "Time left" : {},
+    "To see again" : {
+      "comment" : "An answer a student got wrong, said as something to look at once more."
+    },
+    "Try again" : {
+      "comment" : "Takes a test they already handed in once more."
+    },
+    "Type this page, or hand in your paper" : {
+      "comment" : "A student took a photo of their page, and no more photos are turned into text for them today. The photo itself is kept."
+    },
+    "Verify this certificate" : {
+      "comment" : "Above a certificate's code, which proves it's real."
+    },
+    "We couldn’t hear it well. Your teacher can listen instead." : {
+      "comment" : "After a child read aloud and the sound wasn't clear enough. It isn't their fault."
+    },
+    "What your teacher looks for" : {
+      "comment" : "Opens, for a student writing a text, what their teacher will look at in it."
+    },
+    "While you were away" : {},
+    "words a minute" : {
+      "comment" : "Under a number: how fast a child reads."
+    },
+    "Write here" : {},
+    "Wrong" : {
+      "comment" : "[answer-status] A question answered wrong."
+    },
+    "You read faster than in %@" : {
+      "comment" : "A child read aloud faster than they did in an earlier month, such as November."
+    },
+    "You read it" : {
+      "comment" : "A child finished reading a text aloud."
+    },
+    "You’ll see the right answers after your last try" : {},
+    "You’re back with your class" : {
+      "comment" : "A student who was away has done everything their class did."
+    },
+    "Your certificate" : {},
+    "Your certificate is ready" : {},
+    "Your class isn’t there yet" : {},
+    "Your teacher has it" : {
+      "comment" : "A student handed something in and their teacher has it now."
+    },
+    "Your teacher has read it already" : {},
+    "Your teacher is still reading it" : {
+      "comment" : "[answer-status] The teacher hasn't read this answer yet."
+    },
+    "Your teacher will talk to you" : {
+      "comment" : "On a young student's page, in place of how their year ended, when they repeat the grade or have more to do."
+    },
+    "%lld files is the most" : {},
+    "That file is too big. The most is %lld MB." : {}
+  },
+  "version" : "1.0"
+}

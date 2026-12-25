@@ -7,6 +7,7 @@
       "body": {
         "data": {
           "accountId": null,
+          "email": null,
           "buddy": null,
           "kind": "family",
           "name": "Jill Moss",
@@ -35,6 +36,7 @@
         "data": [
           {
             "className": "6A",
+            "saidAway": [],
             "coming": [
               {
                 "day": "2026-12-25",
@@ -66,6 +68,7 @@
       "body": {
         "data": [
           {
+            "answer": "Answer",
             "choices": [
               { "key": "yes", "label": "Yes" },
               { "key": "no", "label": "No" }
@@ -78,6 +81,7 @@
             "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?"
           },
           {
+            "answer": "Answer",
             "choices": [],
             "deliveryId": "040fe9e0-71ee-7bd8-8b3b-21bb8cd875d6",
             "kind": "meeting",

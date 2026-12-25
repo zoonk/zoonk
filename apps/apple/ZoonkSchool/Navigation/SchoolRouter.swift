@@ -46,6 +46,12 @@ final class SchoolRouter {
     }
   }
 
+  /// What follows a task, in its place: closing it goes back to where that one was opened.
+  func openNext(_ page: some SchoolPage) {
+    if !tasks.isEmpty { tasks.removeLast() }
+    open(page)
+  }
+
   func show(sheet: some SchoolPage) {
     shownSheet = AnySchoolPage(sheet)
   }

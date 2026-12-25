@@ -53,7 +53,7 @@ export type StoredCustomer = Pick<
 };
 
 type Contract = OrganizationContract & {
-  payments: Pick<ContractPayment, "dueOn" | "paidOn">[];
+  payments: Pick<ContractPayment, "amount" | "dueOn" | "paidOn">[];
   subscription: Pick<Subscription, "plan"> | null;
 };
 

@@ -222,6 +222,18 @@ public final class Resource<Value: Equatable & Sendable>: CachedResource {
     revision += 1
   }
 
+  /// Shows what an earlier run of the app left, until it's read. Nothing where something shows
+  /// already. A read on its way goes on and takes its place, and one with no signal leaves it.
+  public func offer(_ value: Value) {
+    guard audience == .everyone || owner == session.authenticatedSession, !storedState.hasContent
+    else {
+      return
+    }
+
+    storedState = .loaded(value)
+    revision += 1
+  }
+
   public func followSession() {
     guard audience != .everyone, owner != session.authenticatedSession else {
       return
