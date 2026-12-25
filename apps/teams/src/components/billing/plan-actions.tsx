@@ -77,15 +77,7 @@ function CancelPlan({ company, endsAt }: { company: string; endsAt: Date }) {
   );
 }
 
-export function PlanActions({
-  company,
-  monthEndsAt,
-  plan,
-}: {
-  company: string;
-  monthEndsAt: Date;
-  plan: CardPlan;
-}) {
+export function PlanActions({ company, plan }: { company: string; plan: CardPlan }) {
   const t = useExtracted();
   const card = useOpenPage(() => openCardPageAction(company));
   const { pending, save } = useSave();
@@ -114,7 +106,9 @@ export function PlanActions({
           </ListRowContent>
         </ListRowButton>
       )}
-      {!plan.endsAt && <CancelPlan company={company} endsAt={monthEndsAt} />}
+      {!plan.endsAt && !plan.contractOn && plan.monthEndsAt && (
+        <CancelPlan company={company} endsAt={plan.monthEndsAt} />
+      )}
     </ListGroup>
   );
 }

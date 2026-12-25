@@ -103,7 +103,7 @@ async function Bill({ params, searchParams }: Props) {
                 <MonthTotal
                   cents={month.totalCents}
                   currency={month.currency}
-                  startsAt={month.startsAt}
+                  startsOn={month.firstDay}
                 />
               )}
               <MonthLines company={company} month={month} />
@@ -125,9 +125,7 @@ async function Bill({ params, searchParams }: Props) {
           </Suspense>
         </PageSection>
       )}
-      {plan.kind === "card" && month && (
-        <PlanActions company={company} monthEndsAt={month.endsAt} plan={plan} />
-      )}
+      {plan.kind === "card" && <PlanActions company={company} plan={plan} />}
       {isOffered && <AddCardBar params={params} />}
     </div>
   );

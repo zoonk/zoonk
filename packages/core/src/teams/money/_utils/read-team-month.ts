@@ -1,11 +1,19 @@
 import "server-only";
-import { type BrandChargeWork, type BrandPeriod, type TransactionClient } from "@zoonk/db";
+import {
+  type BrandChargeWork,
+  type BrandPeriod,
+  type ContractPayment,
+  type OrganizationContract,
+  type TransactionClient,
+} from "@zoonk/db";
+import { earliest, latest } from "@zoonk/utils/calendar-day";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
-import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toCents, toMonthCents } from "../../../brands/billing/_utils/bill-amounts";
 import { countAiOwed } from "../../../companies/money/count-ai-owed";
-import { PLAN_END, toMonthPeople } from "./charge-people";
-import { type MonthStay, listStays, pickMonthStays } from "./teams-bill-settings";
+import { toMonthPeople } from "./charge-people";
+import { type CompanyPlan, getChargedDays, listCompanyPlans } from "./plan-days";
+import { type MonthStay, listStays, listTeamsBillSettings } from "./teams-bill-settings";
 
 /** Below this many people, what AI was for would say who used it. */
 const LEAST_PEOPLE_FOR_KINDS = 5;
@@ -13,13 +21,17 @@ const LEAST_PEOPLE_FOR_KINDS = 5;
 type AiKinds = Partial<Record<BrandChargeWork, number>>;
 
 export type TeamMonth = {
-  ai: { cents: number; kinds: AiKinds | null };
+  /** `owedCents` is what isn't inside a contract's price. */
+  ai: { cents: number; kinds: AiKinds | null; owedCents: number };
   currency: string;
-  endsAt: Date;
+  /** What was agreed for everybody and is due in these days. Zero by card, and for a price for each person. */
+  fixedCents: number;
+  /** The days it's charged for, both of them included, on the company's calendar. */
+  firstDay: Date;
   id: string;
+  lastDay: Date;
   people: { cents: number; count: number };
   personCents: number | null;
-  startsAt: Date;
   totalCents: number;
 };
 
@@ -34,43 +46,52 @@ function splitKinds(sums: readonly { cents: number; work: BrandChargeWork }[], t
   ]) as AiKinds;
 }
 
-type Read = {
-  charged: ReadonlyMap<string, bigint>;
-  plan: Parameters<typeof toMonthPeople>[0]["plan"];
-  stays: readonly MonthStay[];
+type AiSum = { micros: bigint; work: BrandChargeWork | null };
+
+type Contract = Pick<OrganizationContract, "aiInside" | "aiInsideUpTo"> & {
+  payments: Pick<ContractPayment, "amount" | "dueOn" | "extra">[];
 };
 
-function toPeople({
-  charged,
-  now,
+type Days = ReturnType<typeof getChargedDays>;
+
+/** A bill is for the people of its last day, and a month going on, for today's. */
+function countThere({
+  days: { charged },
   period,
-  plan,
   stays,
-}: Read & { now: Date; period: BrandPeriod }) {
-  const day = period.closedAt
-    ? toUTCMidnight(new Date(period.endsAt.getTime() - MS_PER_DAY))
-    : toUTCMidnight(now);
+  today,
+}: {
+  days: Days;
+  period: BrandPeriod;
+  stays: readonly MonthStay[];
+  today: Date;
+}): number {
+  const day = earliest(charged.to, today);
 
-  const mine = pickMonthStays(stays, period);
-  const there = mine.filter(({ fromDay, toDay }) => fromDay <= day && (!toDay || toDay >= day));
-
-  return {
-    cents: period.closedAt
-      ? toCents(charged.get(period.id) ?? 0n)
-      : toMonthPeople({ period, plan, stays: mine }).cents,
-    count: there.length,
-  };
+  return stays.filter(
+    ({ fromDay, organizationId, toDay }) =>
+      organizationId === period.organizationId && fromDay <= day && (!toDay || toDay >= day),
+  ).length;
 }
 
-type AiSum = { micros: bigint; work: BrandChargeWork | null };
+/** What months added is already on them, so an installment is the rest of its payment. */
+function sumFixed(contract: Contract | null, { charged }: Days): number {
+  const due = contract?.payments.filter(
+    ({ dueOn }) => dueOn >= charged.from && dueOn <= charged.to,
+  );
+
+  return (due ?? []).reduce((sum, { amount, extra }) => sum + Number((amount ?? extra) - extra), 0);
+}
 
 function toTeamMonth({
   contract,
+  days,
   people,
   period,
   sums,
 }: {
-  contract: Parameters<typeof countAiOwed>[1];
+  contract: Contract | null;
+  days: Days;
   people: TeamMonth["people"];
   period: BrandPeriod;
   sums: readonly AiSum[];
@@ -84,33 +105,63 @@ function toTeamMonth({
     work ? [{ cents: toMonthCents(micros, period), work }] : [],
   );
 
+  const owedCents = countAiOwed(aiCents, contract);
+  const fixedCents = sumFixed(contract, days);
+
   return {
     ai: {
       cents: aiCents,
       kinds: people.count < LEAST_PEOPLE_FOR_KINDS ? null : splitKinds(kinds, aiCents),
+      owedCents,
     },
     currency: period.currency ?? DEFAULT_CURRENCY,
-    endsAt: period.endsAt,
+    firstDay: days.charged.from,
+    fixedCents,
     id: period.id,
+    lastDay: latest(days.charged.from, days.charged.to),
     people,
     personCents: period.personCents,
-    startsAt: period.startsAt,
-    totalCents: people.cents + countAiOwed(aiCents, contract),
+    totalCents: fixedCents + people.cents + owedCents,
   };
 }
 
+type Read = {
+  charged: ReadonlyMap<string, bigint>;
+  now: Date;
+  plans: readonly CompanyPlan[];
+  stays: readonly MonthStay[];
+  zones: ReadonlyMap<string, string>;
+};
+
+function readDaysAndPeople(
+  { charged, now, plans, stays, zones }: Read,
+  period: BrandPeriod,
+): { days: Days; people: TeamMonth["people"] } {
+  const timeZone = zones.get(period.organizationId) ?? "UTC";
+  const days = getChargedDays({ period, plans, timeZone });
+  const today = getDateInTimeZone({ date: now, timeZone });
+
+  const cents = period.closedAt
+    ? toCents(charged.get(period.id) ?? 0n)
+    : toMonthPeople({ days, period, stays });
+
+  return { days, people: { cents, count: countThere({ days, period, stays, today }) } };
+}
+
 /**
- * A month's people are for the whole of it, as if nobody else came or left, and its AI is what was used until
- * now. In the order they were asked for, and it reads as many times for a hundred as for one.
+ * A month's people are for all its days, as if nobody else came or left, and its AI is what was used until now.
+ * In the order they were asked for, without one that has no day of its own and nothing to pay, as a card's when
+ * a contract took its place on the day it opened. It reads as many times for a hundred as for one.
  */
 export async function readTeamMonths(
   tx: TransactionClient,
   { now, periods }: { now: Date; periods: readonly BrandPeriod[] },
 ): Promise<TeamMonth[]> {
   const periodIds = periods.map(({ id }) => id);
+  const organizationIds = [...new Set(periods.map(({ organizationId }) => organizationId))];
   const subscriptionIds = [...new Set(periods.map(({ subscriptionId }) => subscriptionId))];
 
-  const [sums, peopleLines, stays, plans, contracts] = await Promise.all([
+  const [sums, peopleLines, stays, plans, companies, contracts] = await Promise.all([
     tx.brandCharge.groupBy({
       _sum: { amountMicros: true },
       by: ["periodId", "work"],
@@ -121,40 +172,44 @@ export async function readTeamMonths(
       where: { kind: "people", periodId: { in: periodIds } },
     }),
     listStays(tx, periods),
-    tx.subscription.findMany({
-      select: { ...PLAN_END, id: true },
-      where: { id: { in: subscriptionIds } },
-    }),
+    listCompanyPlans(tx, organizationIds),
+    listTeamsBillSettings(tx, organizationIds),
     tx.organizationContract.findMany({
-      select: { aiInside: true, aiInsideUpTo: true, subscriptionId: true },
+      select: {
+        aiInside: true,
+        aiInsideUpTo: true,
+        payments: { select: { amount: true, dueOn: true, extra: true } },
+        subscriptionId: true,
+      },
       where: { subscriptionId: { in: subscriptionIds } },
     }),
   ]);
 
-  const charged = new Map(
-    peopleLines.map(({ amountMicros, periodId }) => [periodId, amountMicros]),
-  );
+  const read = {
+    charged: new Map(peopleLines.map(({ amountMicros, periodId }) => [periodId, amountMicros])),
+    now,
+    plans,
+    stays,
+    zones: new Map(companies.map(({ organizationId, timeZone }) => [organizationId, timeZone])),
+  };
 
-  const planOf = new Map(plans.map((plan) => [plan.id, plan]));
   const contractOf = new Map(contracts.map((contract) => [contract.subscriptionId, contract]));
   const sumsOf = Map.groupBy(sums, ({ periodId }) => periodId);
 
   return periods.flatMap((period) => {
-    const plan = planOf.get(period.subscriptionId);
+    const { days, people } = readDaysAndPeople(read, period);
 
-    // A month can't outlive its plan's row.
-    return plan
-      ? [
-          toTeamMonth({
-            contract: contractOf.get(period.subscriptionId) ?? null,
-            people: toPeople({ charged, now, period, plan, stays }),
-            period,
-            sums: (sumsOf.get(period.id) ?? []).map(({ _sum, work }) => ({
-              micros: _sum.amountMicros ?? 0n,
-              work,
-            })),
-          }),
-        ]
-      : [];
+    const month = toTeamMonth({
+      contract: contractOf.get(period.subscriptionId) ?? null,
+      days,
+      people,
+      period,
+      sums: (sumsOf.get(period.id) ?? []).map(({ _sum, work }) => ({
+        micros: _sum.amountMicros ?? 0n,
+        work,
+      })),
+    });
+
+    return month.totalCents > 0 || days.charged.from <= days.charged.to ? [month] : [];
   });
 }
