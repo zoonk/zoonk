@@ -247,6 +247,8 @@ enum class DateStyle(
 
     Short("yMMMd"),
 
+    Weekday("EEEE"),
+
     WeekdayDay("MMMMEEEEd", yearWhenAnotherYear = true),
 
     /** "Sunday, November 14, 2027": an exam's day, whose edition may be years ahead. */
