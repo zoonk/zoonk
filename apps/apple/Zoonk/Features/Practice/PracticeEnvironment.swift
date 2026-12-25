@@ -4,7 +4,6 @@ enum PracticeChange: Equatable, Sendable {
   case answered
   case notebookChanged
   case finished
-  case planChanged
 }
 
 enum PracticeDestination: Equatable, Sendable {
