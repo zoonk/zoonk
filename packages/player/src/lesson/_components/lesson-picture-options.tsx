@@ -42,7 +42,6 @@ const OPTION_DESCRIPTION_STYLE = {
 
 const PENDING_PICTURE_STYLE = pictureBoxStyle(DRAWN_PICTURE_SIZE.option);
 
-/** Where a picture's name lands at the check: on the picture's foot. */
 const NAME_BOX_CLASS =
   "absolute inset-x-1 bottom-1 rounded-sm px-1.5 py-1 text-center text-sm leading-snug font-medium";
 

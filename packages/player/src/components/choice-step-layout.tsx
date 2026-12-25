@@ -6,12 +6,11 @@ import { isLongReading } from "@zoonk/learn/_utils/fills-page";
 import { type StepResult } from "../step-answer";
 import {
   PlayerChoiceScene,
-  PlayerChoiceSceneContext,
   PlayerChoiceSceneOptionText,
   PlayerChoiceSceneOptions,
   PlayerChoiceScenePrompt,
-  PlayerChoiceSceneQuestion,
 } from "./player-choice-scene";
+import { ContextText, QuestionText } from "./question-text";
 import { StepImageView } from "./step-image";
 
 function ChoiceStepImage({ image }: { image: ExerciseImage }) {
@@ -45,7 +44,7 @@ export function ChoiceStepLayout({
   const support = (image || context) && (
     <div className="flex flex-col gap-3 lg:gap-4">
       {image && <ChoiceStepImage image={image} />}
-      <PlayerChoiceSceneContext>{context}</PlayerChoiceSceneContext>
+      {context && <ContextText>{context}</ContextText>}
     </div>
   );
 
@@ -59,7 +58,7 @@ export function ChoiceStepLayout({
               {support}
               {question && (
                 <PlayerChoiceScenePrompt>
-                  <PlayerChoiceSceneQuestion>{question}</PlayerChoiceSceneQuestion>
+                  <QuestionText>{question}</QuestionText>
                 </PlayerChoiceScenePrompt>
               )}
             </>

@@ -9,7 +9,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { usePlayerInteractionState } from "../player-context";
 import { PlayerRichText } from "./player-rich-text";
-import { ContextText, QuestionText } from "./question-text";
 import { InteractiveStepLayout } from "./step-layouts";
 
 type PlayerChoiceSceneOption = { content: React.ReactNode; isCorrect: boolean; key: string };
@@ -50,22 +49,6 @@ export function PlayerChoiceScenePrompt({ children }: { children: React.ReactNod
       {children}
     </div>
   );
-}
-
-export function PlayerChoiceSceneContext({ children }: { children?: string | null }) {
-  if (!children) {
-    return null;
-  }
-
-  return <ContextText>{children}</ContextText>;
-}
-
-export function PlayerChoiceSceneQuestion({ children }: { children?: string | null }) {
-  if (!children) {
-    return null;
-  }
-
-  return <QuestionText>{children}</QuestionText>;
 }
 
 export function PlayerChoiceSceneOptionText({ children }: { children: React.ReactNode }) {

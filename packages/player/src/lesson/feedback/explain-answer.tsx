@@ -21,14 +21,10 @@ export function ExplainAnswer({ answer, stepId }: { answer: string; stepId: stri
     return null;
   }
 
-  async function request() {
-    if (!explain) {
-      return;
-    }
-
+  const request = async () => {
     setState({ status: "loading" });
     setState(await explain({ answer, stepId }));
-  }
+  };
 
   if (state.status === "explained") {
     return (

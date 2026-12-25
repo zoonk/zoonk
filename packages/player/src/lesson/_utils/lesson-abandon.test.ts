@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { checkStep, explanationStep, hookGuessStep, stepResult } from "../_test-utils/lesson-steps";
+import {
+  answerCheck,
+  checkStep,
+  explanationStep,
+  hookGuessStep,
+  stepResult,
+} from "../_test-utils/lesson-steps";
 import { lessonPlayerReducer } from "../lesson-player-reducer";
 import { type LessonPlayerAction, createInitialState } from "../lesson-player-state";
 import { getAbandonEvent } from "./lesson-abandon";
@@ -19,17 +25,6 @@ const STARTED: LessonPlayerAction = {
   type: "runStarted",
 };
 
-function answer(stepId: string, isCorrect: boolean): LessonPlayerAction[] {
-  return [
-    {
-      answer: { kind: "check", optionId: isCorrect ? "right" : "wrong" },
-      stepId,
-      type: "selectAnswer",
-    },
-    { counts: true, result: stepResult(isCorrect), stepId, type: "checkResolved" },
-  ];
-}
-
 function play(actions: LessonPlayerAction[], steps = STEPS, hasMap = false) {
   return actions.reduce(
     (state, action) => lessonPlayerReducer(state, action),
@@ -41,12 +36,12 @@ describe(getAbandonEvent, () => {
   it("names the screen left and the wrong answers in a row before it, reading screens aside", () => {
     const state = play([
       STARTED,
-      ...answer("q1", false),
+      ...answerCheck("q1", false),
       { type: "continue" },
       { type: "continue" },
-      ...answer("q2", false),
+      ...answerCheck("q2", false),
       { type: "continue" },
-      ...answer("q3", false),
+      ...answerCheck("q3", false),
     ]);
 
     expect(getAbandonEvent(state)).toStrictEqual({
@@ -63,7 +58,7 @@ describe(getAbandonEvent, () => {
 
   it("names the lesson map, not the last question, when the learner leaves on it", () => {
     const state = play(
-      [STARTED, ...answer("q1", true), { type: "continue" }],
+      [STARTED, ...answerCheck("q1", true), { type: "continue" }],
       [checkStep("q1")],
       true,
     );
@@ -90,7 +85,7 @@ describe(getAbandonEvent, () => {
         STARTED,
         { counts: false, result: stepResult(false), stepId: "guess", type: "checkResolved" },
         { type: "continue" },
-        ...answer("q1", false),
+        ...answerCheck("q1", false),
       ],
       steps,
     );
@@ -101,18 +96,18 @@ describe(getAbandonEvent, () => {
   it("starts counting again after a right answer", () => {
     const state = play([
       STARTED,
-      ...answer("q1", false),
+      ...answerCheck("q1", false),
       { type: "continue" },
       { type: "continue" },
-      ...answer("q2", true),
+      ...answerCheck("q2", true),
       { type: "continue" },
-      ...answer("q3", false),
+      ...answerCheck("q3", false),
     ]);
 
     expect(getAbandonEvent(state)?.properties).toMatchObject({ wrong_in_a_row: 1 });
   });
 
   it("counts nothing before the run starts", () => {
-    expect(getAbandonEvent(play(answer("q1", false)))).toBeNull();
+    expect(getAbandonEvent(play(answerCheck("q1", false)))).toBeNull();
   });
 });

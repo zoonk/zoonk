@@ -117,21 +117,17 @@ export type LessonCompletionOutcome =
   | { status: "failed" }
   | { status: "incomplete" };
 
-type HelpLimitOutcome = Exclude<HelpLimit, { status: "slowDown" }>;
-
 export type AnswerExplanationOutcome =
   | { explanation: string; status: "explained" }
   | { status: "failed" }
-  | HelpLimitOutcome
-  | { retryAfterSeconds: number; status: "slowDown" };
+  | HelpLimit;
 
 export type SpokenAnswerOutcome =
   | { grade: SpokenAnswerGrade; status: "graded" }
   | { status: "failed" }
-  | HelpLimitOutcome
+  | HelpLimit
   | { status: "missedStart" }
-  | { status: "noSpeech" }
-  | { retryAfterSeconds: number; status: "slowDown" };
+  | { status: "noSpeech" };
 
 export type ActivityHintOutcome =
   | ({ status: "hinted" } & ActivityHint)

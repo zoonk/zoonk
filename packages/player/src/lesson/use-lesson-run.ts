@@ -181,7 +181,6 @@ export function useLessonRun({
     hold,
     keepDispute,
     keepGrade,
-    keepPending,
     reopen,
     replayPlaces,
     resendUnsaved,

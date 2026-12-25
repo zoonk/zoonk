@@ -6,12 +6,12 @@ import { CALL_MARK_CLASS } from "@zoonk/learn/language/conversation/conversation
 import { SLOW_RATE } from "@zoonk/learn/speech/speech-player-provider";
 import { useSpokenAudio } from "@zoonk/learn/speech/use-spoken-audio";
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
-import { LearnerBubble } from "@zoonk/ui/components/message";
 import { useHugLines } from "@zoonk/ui/hooks/use-hug-lines";
 import { cn } from "@zoonk/ui/lib/utils";
 import { UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useMemo, useRef } from "react";
+import { ConversationLine } from "../lesson/feedback/reply-conversation";
 import { type PromptAudio } from "../player-audio-context";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
 import { getTextDirection } from "./_utils/text-direction";
@@ -65,48 +65,6 @@ function PartnerRow({ partner }: { partner: string }) {
       </span>
       <p className="text-muted-foreground min-w-0 text-sm leading-snug">{partner}</p>
     </div>
-  );
-}
-
-function EarlierLine({ language, line }: { language: string; line: ThreadLine }) {
-  const t = useExtracted();
-  const hugRef = useHugLines<HTMLDivElement>();
-
-  const text = (
-    <>
-      <span className="sr-only">
-        {line.speaker === "them"
-          ? t({
-              description:
-                "[spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation.",
-              message: "They say:",
-            })
-          : t({
-              description:
-                "[spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as \"They say:\". After a miss the line is the right reply, which the learner didn't say.",
-              message: "You say:",
-            })}{" "}
-      </span>
-      <span dir={getTextDirection(language)} lang={language}>
-        {line.text}
-      </span>
-    </>
-  );
-
-  return (
-    <li className="flex flex-col">
-      {line.speaker === "them" ? (
-        <Bubble variant="outline">
-          <BubbleContent className="text-muted-foreground flex flex-col rounded-bl-sm" ref={hugRef}>
-            {text}
-          </BubbleContent>
-        </Bubble>
-      ) : (
-        <LearnerBubble className="text-muted-foreground flex flex-col text-sm" ref={hugRef}>
-          {text}
-        </LearnerBubble>
-      )}
-    </li>
   );
 }
 
@@ -235,11 +193,12 @@ export function ReplyStep({
         {earlier.length > 0 && (
           <ol className="flex flex-col gap-2" ref={stripRef}>
             {earlier.map((line, index) => (
-              <EarlierLine
+              <ConversationLine
                 // oxlint-disable-next-line react/no-array-index-key -- A conversation's lines are fixed and can repeat, so their place is their identity.
                 key={index}
                 language={language}
                 line={line}
+                muted
               />
             ))}
           </ol>
