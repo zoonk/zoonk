@@ -2,7 +2,7 @@ import { type ScorePerformance } from "@zoonk/core/progress/score-performance";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { DEFAULT_PROGRESS_LOOKBACK_DAYS } from "@zoonk/utils/date-ranges";
-import { formatMetricPercent, formatWholeNumber } from "@zoonk/utils/number";
+import { formatMetricPercent } from "@zoonk/utils/number";
 import { getExtracted, getFormatter } from "next-intl/server";
 
 export async function ScoreStats({ performance }: { performance: ScorePerformance }) {
@@ -13,9 +13,9 @@ export async function ScoreStats({ performance }: { performance: ScorePerformanc
       <BigQuantity>{formatMetricPercent({ format, value: performance.score })}</BigQuantity>
       <p className="text-muted-foreground text-sm">
         {t("{correct} of {total} right in the last {days} days", {
-          correct: formatWholeNumber({ format, value: performance.correctAnswers }),
+          correct: format.number(performance.correctAnswers),
           days: String(DEFAULT_PROGRESS_LOOKBACK_DAYS),
-          total: formatWholeNumber({ format, value: performance.totalAnswers }),
+          total: format.number(performance.totalAnswers),
         })}
       </p>
     </div>
