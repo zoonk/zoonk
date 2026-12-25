@@ -1,11 +1,13 @@
 "use client";
 
 import { useFormatter } from "next-intl";
+import { useFormatRange } from "../../_utils/range";
 
 const BAND_DIGITS = 1;
 
 export function useBandRange() {
   const format = useFormatter();
+  const formatRange = useFormatRange();
 
   const band = (value: number) =>
     format.number(value, {
@@ -14,5 +16,5 @@ export function useBandRange() {
     });
 
   return ({ bandHigh, bandLow }: { bandHigh: number; bandLow: number }) =>
-    bandHigh === bandLow ? band(bandLow) : `${band(bandLow)}–${band(bandHigh)}`;
+    formatRange(band(bandLow), band(bandHigh));
 }

@@ -12,6 +12,8 @@ import {
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const SAVED_REASON = "That's what you save. You pay what's left after it.";
 
 const DISCOUNT_PROBLEM = {
@@ -46,12 +48,6 @@ function readNumbers(question: string) {
 }
 
 test.describe("Math problems over the study sessions API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("asks with the block's numbers and grades a typed number", async () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "math-question" });
 

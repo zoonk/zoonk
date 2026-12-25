@@ -11,7 +11,8 @@ import { toDateColumns } from "../../library/exams/save-exam-blueprint";
 import { toExamText } from "../../library/exams/words/learner-exam";
 import { renamePublishedSubjects } from "../../library/exams/words/rename-published-subjects";
 import { courseWeightSubjectsSchema } from "../../plans/path/course-weights";
-import { PRIVATE_CONTENT, toJson } from "../_utils/resolved-change";
+import { privateProblem } from "../_utils/fix-scope";
+import { toJson } from "../_utils/resolved-change";
 import { idSchema } from "./fix-handler";
 import { sharedRowHandler } from "./shared-row";
 
@@ -28,12 +29,12 @@ const blueprintFields = {
 
 export const blueprintSet = sharedRowHandler({
   fields: blueprintFields,
-  load: async (db, id) => {
+  load: async (db, id, scope) => {
     const row = await db.query.examBlueprints.findFirst({ where: { id } });
 
     return (
       row && {
-        problem: row.ownerId || row.visibility !== "public" ? PRIVATE_CONTENT : undefined,
+        problem: privateProblem(scope, row),
         roots: { blueprintIds: [id] },
         row: {
           board: row.board,
@@ -182,7 +183,7 @@ const cutoffFields = {
 
 export const cutoffSet = sharedRowHandler({
   fields: cutoffFields,
-  load: async (db, id) => {
+  load: async (db, id, scope) => {
     const row = await db.query.targetCutoffs.findFirst({
       where: { id },
       with: { examBlueprint: { columns: { ownerId: true, visibility: true } } },
@@ -190,10 +191,7 @@ export const cutoffSet = sharedRowHandler({
 
     return (
       row && {
-        problem:
-          row.examBlueprint.ownerId || row.examBlueprint.visibility !== "public"
-            ? PRIVATE_CONTENT
-            : undefined,
+        problem: privateProblem(scope, row.examBlueprint),
         row: {
           edition: row.edition,
           maxScore: row.maxScore,
@@ -244,7 +242,7 @@ const weightsFields = {
 };
 export const weightsSet = sharedRowHandler({
   fields: weightsFields,
-  load: async (db, id) => {
+  load: async (db, id, scope) => {
     const row = await db.query.examCourseWeights.findFirst({
       where: { id },
       with: { examBlueprint: { columns: { ownerId: true, visibility: true } } },
@@ -252,10 +250,7 @@ export const weightsSet = sharedRowHandler({
 
     return (
       row && {
-        problem:
-          row.examBlueprint.ownerId || row.examBlueprint.visibility !== "public"
-            ? PRIVATE_CONTENT
-            : undefined,
+        problem: privateProblem(scope, row.examBlueprint),
         row: {
           edition: row.edition,
           sourceTitle: row.sourceTitle,

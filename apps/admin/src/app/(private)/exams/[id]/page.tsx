@@ -2,30 +2,23 @@ import {
   AdminDetailBody,
   AdminDetailColumns,
   AdminDetailHeader,
-  AdminDetailHeaderSkeleton,
   AdminDetailPage,
+  RecordStatsSkeleton,
 } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
-import { STAT_TILES_CLASS, StatTileSkeleton } from "@/components/stat-tile";
+import { WrittenBySection } from "@/components/provenance";
 import { getExam } from "@/data/exams/get-exam";
 import { countryName } from "@/lib/country-name";
 import { languageName } from "@/lib/language-filter";
-import { isUuid } from "@zoonk/utils/uuid";
+import { readRecord } from "@/lib/read-record";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ExamActions } from "./exam-actions";
 import { ExamBlueprint } from "./exam-blueprint";
 import { ExamDaysLookup } from "./exam-days-lookup";
 import { ExamEditionHistory } from "./exam-edition-history";
-import {
-  ExamChecking,
-  ExamDetails,
-  ExamEditionDates,
-  ExamTotals,
-  ExamWrittenBy,
-} from "./exam-overview";
+import { ExamChecking, ExamDetails, ExamEditionDates, ExamTotals } from "./exam-overview";
 import { ExamSkillGraph } from "./exam-skill-graph";
 
 export const metadata: Metadata = { title: "Exam" };
@@ -41,10 +34,8 @@ const EXAM_TABS = [
 
 export default function ExamDetailPage({ params, searchParams }: PageProps<"/exams/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<ExamDetailSkeleton />}>
-        <ExamDetailContent params={params} searchParams={searchParams} />
-      </Suspense>
+    <AdminDetailPage fallback={<RecordStatsSkeleton parents={EXAM_PARENTS} />}>
+      <ExamDetailContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
 }
@@ -52,15 +43,7 @@ export default function ExamDetailPage({ params, searchParams }: PageProps<"/exa
 async function ExamDetailContent({ params, searchParams }: PageProps<"/exams/[id]">) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const exam = await getExam(id);
-
-  if (!exam) {
-    notFound();
-  }
+  const exam = await readRecord({ id, load: getExam });
 
   const tab = readAdminTab({ tabs: EXAM_TABS, value: query.tab });
 
@@ -109,27 +92,19 @@ async function ExamDetailContent({ params, searchParams }: PageProps<"/exams/[id
         {tab === "graph" ? <ExamSkillGraph exam={exam} showAll={query.all === "1"} /> : null}
 
         {tab === "details" ? (
-          <AdminDetailColumns aside={<ExamWrittenBy exam={exam} />}>
+          <AdminDetailColumns
+            aside={
+              <>
+                <WrittenBySection provenance={exam} title="Blueprint written by" />
+                {exam.skillGraph ? (
+                  <WrittenBySection provenance={exam.skillGraph} title="Skill graph written by" />
+                ) : null}
+              </>
+            }
+          >
             <ExamDetails exam={exam} />
           </AdminDetailColumns>
         ) : null}
-      </AdminDetailBody>
-    </>
-  );
-}
-
-function ExamDetailSkeleton() {
-  return (
-    <>
-      <AdminDetailHeaderSkeleton actions="buttons" parents={EXAM_PARENTS} />
-
-      <AdminDetailBody>
-        <div className={STAT_TILES_CLASS}>
-          {Array.from({ length: 4 }, (_, index) => (
-            <StatTileSkeleton detail={index >= 2} key={index} />
-          ))}
-        </div>
-        <AdminSectionSkeleton />
       </AdminDetailBody>
     </>
   );

@@ -17,7 +17,6 @@ function Chat({ children, layer, place }: { children: ReactNode; layer: number; 
   );
 }
 
-/** What a founder says to their own AI, the lessons it wrote, and the one thing left for them to do. */
 function CourseChat() {
   const t = useExtracted();
 
@@ -72,7 +71,6 @@ function CourseChat() {
   );
 }
 
-/** Later, one sentence keeps a lesson true. */
 function UpdateChat() {
   const t = useExtracted();
 
@@ -103,7 +101,6 @@ function UpdateChat() {
   );
 }
 
-/** Who writes the lessons: the AI a company already uses, or us. */
 export function AIIdea() {
   const t = useExtracted();
 

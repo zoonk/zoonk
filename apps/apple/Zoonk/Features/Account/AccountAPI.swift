@@ -1,5 +1,4 @@
 import Foundation
-import OpenAPIRuntime
 
 extension SessionStore {
   static func preview(account: CurrentAccount? = nil) -> SessionStore {
@@ -263,43 +262,14 @@ struct AccountAPI {
     operation: @Sendable (Client) async throws -> Output
   ) async throws -> Output {
     do {
-      return try await operation(clients.makeClient(token: token))
+      return try await clients.perform(token: token, operation: operation)
+    } catch is CancellationError {
+      throw CancellationError()
+    } catch APIError.network {
+      throw AccountAPIError.network
     } catch {
-      if isRequestCancellation(error) {
-        throw CancellationError()
-      }
-
-      if let error = error as? ClientError {
-        if error.underlyingError is URLError {
-          throw AccountAPIError.network
-        }
-
-        FailedRequests.shared.heard(error)
-        throw AccountAPIError.invalidResponse
-      }
-
-      if error is URLError {
-        throw AccountAPIError.network
-      }
-
       throw AccountAPIError.invalidResponse
     }
-  }
-
-  private func isRequestCancellation(_ error: Error) -> Bool {
-    if error is CancellationError {
-      return true
-    }
-
-    if let urlError = error as? URLError {
-      return urlError.code == .cancelled
-    }
-
-    if let clientError = error as? ClientError {
-      return isRequestCancellation(clientError.underlyingError)
-    }
-
-    return false
   }
 
   private func getAPIError(
@@ -332,10 +302,6 @@ struct AccountAPI {
       break
     }
 
-    if statusCode == 401 {
-      return .unauthorized
-    }
-
     if statusCode == 403, let forbiddenError {
       return forbiddenError
     }
@@ -352,7 +318,7 @@ struct AccountAPI {
       return .usernameTaken
     }
 
-    if statusCode == 400 || statusCode == 422 {
+    if statusCode == 400 {
       return .validation
     }
 

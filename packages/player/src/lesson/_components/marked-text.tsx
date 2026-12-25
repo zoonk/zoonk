@@ -13,7 +13,6 @@ type TextPart = { isExample: boolean; text: string };
 /** Paragraphs as plain blocks, so their lines wrap around an icon floated on the corner. */
 const FLOWING_TEXT_CLASS = "block space-y-3";
 
-/** Where the example sits in the text, or null when the screen shows no frame. */
 function findFramedExample({ marks, text }: { marks: StepMarks | null; text: string }) {
   const example = marks?.example;
   const start = example ? text.indexOf(example) : -1;

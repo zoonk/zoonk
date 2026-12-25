@@ -1,35 +1,17 @@
 import { FE_STRUCTURE } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
-import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
+import { examStructureSchema } from "../../library/exams/blueprint-contract";
 import reading from "./_test-utils/cgu-2026-structure.json";
 import {
   BIOLOGY,
   CHEMISTRY,
   EXANI_STRUCTURE,
+  FOREIGN,
   MODULES,
   PREMED,
 } from "./_test-utils/choice-blueprint";
+import { enem } from "./_test-utils/enem-structure";
 import { listExamChoiceViews } from "./exam-choice-views";
-
-const citation = { passage: "…", sourceId: "notice" };
-const LANGUAGES = "Linguagens, Códigos e suas Tecnologias";
-const FOREIGN = "Língua Estrangeira";
-
-function subject(name: string, questions: number | null, extra: object = {}) {
-  return { citation, name, questions, topics: [], weight: null, ...extra };
-}
-
-const enem: ExamStructure = {
-  formats: [{ citation, description: "Cinco alternativas", kind: "multipleChoice", options: 5 }],
-  mock: null,
-  rules: [],
-  subjects: [
-    subject(LANGUAGES, 45),
-    subject("Língua Inglesa", 5, { choiceGroup: FOREIGN, partOf: LANGUAGES, shortName: "Inglês" }),
-    subject("Língua Espanhola", 5, { choiceGroup: FOREIGN, partOf: LANGUAGES }),
-    subject("Matemática e suas Tecnologias", 45),
-  ],
-};
 
 describe(listExamChoiceViews, () => {
   it("explains which saved language is no longer offered and asks only for its replacement", () => {

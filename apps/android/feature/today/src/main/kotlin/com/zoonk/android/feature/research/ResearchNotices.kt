@@ -63,7 +63,6 @@ fun UploadRequestNotice(
     layout: SuggestionLayout,
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
-    modifier: Modifier = Modifier,
     onAnswering: () -> Unit = {},
     onDismissed: () -> Unit = {},
     allowance: AllowanceResponse? = null,
@@ -95,7 +94,6 @@ fun UploadRequestNotice(
         label = stringResource(R.string.research_upload_label),
         summary = if (answered) thanks else hint ?: copy.title,
         layout = layout,
-        modifier = modifier,
         mark = SuggestionMark.Symbol(R.drawable.ic_document_search),
         answered = answered,
         lineAction = if (answered) null else ({ SuggestionOpen(stringResource(R.string.research_upload_open)) }),
@@ -198,7 +196,6 @@ private fun SuggestionContentScope.UploadBox(
 fun SourceChangeNotice(
     message: String,
     layout: SuggestionLayout,
-    modifier: Modifier = Modifier,
 ) {
     val label = stringResource(R.string.research_change_label)
 
@@ -206,7 +203,6 @@ fun SourceChangeNotice(
         label = label,
         summary = message,
         layout = layout,
-        modifier = modifier,
         mark = SuggestionMark.Symbol(R.drawable.ic_history),
         lineAction = null,
     ) {

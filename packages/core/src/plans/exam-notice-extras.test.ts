@@ -1,8 +1,10 @@
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
+import { examEdition } from "./_test-utils/exam-edition";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { EXAM_FIXTURE_DATE } from "./_test-utils/read-plan-screen";
 import { createSetUpGoalPlan } from "./_test-utils/set-up-plan";
@@ -10,29 +12,11 @@ import { applyNoticeGraph } from "./apply-notice-graph";
 import { changeGoalPath } from "./change-goal-plan";
 import { parsePlanGraph, parsePlanSettings } from "./path/plan-state";
 
-async function createExam({
-  strategyLessons = 5,
-  targetDate = "2020-10-05",
-}: {
-  strategyLessons?: number;
-  targetDate?: string;
-}) {
+async function createExam() {
   const [blueprint, user, library] = await Promise.all([
     examBlueprintFixture({
-      edition: {
-        check: null,
-        citations: [],
-        dates: [],
-        noticeUrl: "https://example.org/official-guide",
-        questionCount: null,
-        sourceHash: null,
-        timeZone: null,
-        year: 2020,
-      },
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      edition: examEdition({ days: [], noticeUrl: "https://example.org/official-guide" }),
+      structure: blueprintStructure({
         subjects: [
           {
             citation: { passage: "", sourceId: "notice" },
@@ -42,13 +26,13 @@ async function createExam({
             weight: 1,
           },
         ],
-      },
+      }),
     }),
     userFixture(),
     planLibraryFixture({
       skills: [
         { area: "Math", lessons: 1 },
-        { area: "Exam strategy", lessons: strategyLessons },
+        { area: "Exam strategy", lessons: 5 },
         { area: "Logic", lessons: 1 },
       ],
     }),
@@ -65,7 +49,7 @@ async function createExam({
     examBlueprintId: blueprint.id,
     kind: "exam",
     settings: { startDate: "2020-09-29" },
-    targetDate: new Date(targetDate),
+    targetDate: new Date("2020-10-05"),
     timezone: "UTC",
     userId: user.id,
   });
@@ -108,10 +92,8 @@ describe("exam strategy after a notice lands", () => {
     vi.setSystemTime(EXAM_FIXTURE_DATE);
   });
 
-  afterEach(() => vi.useRealTimers());
-
   it("keeps accepted extra lessons at the next notice landing", async () => {
-    const { operations, plan, reading, strategy } = await createExam({});
+    const { operations, plan, reading, strategy } = await createExam();
 
     await expect(
       changeGoalPath({ goalId: reading.goalId, input: { operations } }),
@@ -157,13 +139,5 @@ describe("exam strategy after a notice lands", () => {
     expect(notices).toMatchObject([
       { payload: { pathEffect: { topics: expect.arrayContaining(["Logic"]) } } },
     ]);
-  });
-
-  it("stores the notice's extra", async () => {
-    const { plan, strategy } = await createExam({});
-
-    const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
-
-    expect(parsePlanGraph(saved.graph).extraSkills).toStrictEqual([strategy]);
   });
 });

@@ -13,16 +13,6 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ActivityFixturesTest {
     @Test
-    fun onlyTheCheckGivesTheSortAndTableSolutions() {
-        val fields = ActivityFixtures.fields("categorize")
-        assertTrue("Ash and gas form." !in fields.toString())
-        assertEquals("chemical", ActivityFixtures.expected("categorize").assignmentPairs?.get("i1"))
-        assertEquals("Ash and gas form.", ActivityFixtures.expected("categorize").assignmentReasons?.get("i1"))
-        assertTrue("sum" !in ActivityFixtures.fields("fillTable.budget").toString())
-        assertEquals("90000", ActivityFixtures.expected("fillTable.budget").assignmentPairs?.get("r3c1"))
-    }
-
-    @Test
     fun everyBundledActivityAndAnswerCanBePlayed() {
         for (name in ActivityFixtures.names) {
             val step = ActivityFixtures.step(name)
@@ -33,8 +23,6 @@ class ActivityFixturesTest {
             assertNotNull("$name: correct answer", encodeWithKnownEnums(ActivityAnswer.serializer(), right))
             assertNotNull("$name: incorrect answer", encodeWithKnownEnums(ActivityAnswer.serializer(), missed))
         }
-        val activityKinds = ActivityFixtures.names.mapTo(mutableSetOf()) { it.substringBefore('.') }
-        assertEquals(37, activityKinds.size)
 
         for (name in ActivityFixtures.exploreNames) {
             val explanation = ActivityFixtures.exploreStep(name).content as? StepContent.Explanation

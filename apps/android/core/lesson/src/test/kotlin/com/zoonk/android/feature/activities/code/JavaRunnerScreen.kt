@@ -22,9 +22,8 @@ fun ComposeContentTestRule.runJava(runs: ScriptedCodeRuns) = runCode(runs, JavaC
 fun ComposeContentTestRule.runCode(
     runs: ScriptedCodeRuns,
     content: ActivityStepContent,
-    codeLanguage: CodeLanguageDescriptor? = null,
 ) {
-    showCode(runs, content, codeLanguage)
+    showCode(runs, content)
     onNodeWithText(appString(R.string.activities_code_run)).performClick()
     waitForIdle()
 }
@@ -33,7 +32,6 @@ fun ComposeContentTestRule.runCode(
 fun ComposeContentTestRule.showCode(
     runs: ScriptedCodeRuns,
     content: ActivityStepContent,
-    codeLanguage: CodeLanguageDescriptor? = null,
     phase: () -> ActivityPhase = { ActivityPhase.Answering },
     answer: () -> ActivityAnswer? = { null },
     onAnswerChange: (ActivityAnswer?) -> Unit = {},
@@ -57,7 +55,6 @@ fun ComposeContentTestRule.showCode(
                         isLocked = phase() == ActivityPhase.Checked,
                         onAnswerChange = onAnswerChange,
                         stepId = "java",
-                        codeLanguage = codeLanguage,
                     ),
                 )
             }

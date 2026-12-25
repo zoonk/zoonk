@@ -234,22 +234,23 @@ describe("onboarding's reason answer", () => {
     });
   });
 
-  it.each([{ question: "reason", reason: "travel" }] as const)(
-    "gives a $reason reason after its goal moved the same exam goal, without writing to the old one",
-    async (input) => {
-      const { goal } = await languageGoalInOnboarding();
-      const first = await answerPathOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON });
-      const archived = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
-      const again = await answerPathOnboardingQuestion({ goalId: goal.id, input });
+  it("gives a travel reason after its goal moved the same exam goal, without writing to the old one", async () => {
+    const { goal } = await languageGoalInOnboarding();
+    const first = await answerPathOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON });
+    const archived = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
-      expect(first).toMatchObject({ movedTo: { kind: "exam" }, status: "saved" });
-      expect(again).toStrictEqual(first);
+    const again = await answerPathOnboardingQuestion({
+      goalId: goal.id,
+      input: { question: "reason", reason: "travel" },
+    });
 
-      await expect(
-        db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
-      ).resolves.toStrictEqual(archived);
-    },
-  );
+    expect(first).toMatchObject({ movedTo: { kind: "exam" }, status: "saved" });
+    expect(again).toStrictEqual(first);
+
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toStrictEqual(archived);
+  });
 
   it("makes one exam goal when the same reason is sent twice at once", async () => {
     const { goal, user } = await languageGoalInOnboarding();

@@ -15,6 +15,7 @@ const ORIGIN = "http://localhost:9000";
 
 function linkImageUrl({ code, name }: { code: string; name: string }) {
   const links = getCertificateLinks({
+    audience: null,
     code,
     completedOn: "2026-11-03",
     courseLevel: null,

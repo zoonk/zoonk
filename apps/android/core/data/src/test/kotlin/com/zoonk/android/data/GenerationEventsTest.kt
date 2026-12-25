@@ -9,7 +9,6 @@ import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
-import mockwebserver3.SocketEffect
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -55,9 +54,9 @@ class GenerationEventsTest {
         runTest {
             streams =
                 mapOf(
-                    "0" to events(event("outline", "started"), event("outline", "completed"), drop = true),
-                    "2" to events(event("lessons", "started"), drop = true),
-                    "3" to events(event("lessons", "completed")),
+                    "0" to eventStream(event("outline", "started"), event("outline", "completed"), drop = true),
+                    "2" to eventStream(event("lessons", "started"), drop = true),
+                    "3" to eventStream(event("lessons", "completed")),
                 )
 
             val received = api.generationEvents("gen-1", ana).toList()
@@ -78,7 +77,7 @@ class GenerationEventsTest {
             streams =
                 mapOf(
                     "0" to
-                        events(
+                        eventStream(
                             """data: {"status":"started","step":"writeFirstLesson","lessonId":"lesson-1",""" +
                                 """"lessonTitle":"Hello","lessonMinutes":3}""" + "\n\n",
                         ),
@@ -109,7 +108,7 @@ class GenerationEventsTest {
             streams =
                 mapOf(
                     "0" to
-                        events(
+                        eventStream(
                             "data: {\"at\":${started - 8_000},\"status\":\"completed\",\"step\":\"understandGoal\"}\n\n",
                             "data: {\"at\":$started,\"status\":\"started\",\"step\":\"buildSkillGraph\"}\n\n",
                             "data: {\"at\":${started + 31_000},\"status\":\"completed\",\"step\":\"firstLessonReady\"}\n\n",
@@ -143,8 +142,8 @@ class GenerationEventsTest {
             fun date(time: Long) = DateTimeFormatter.RFC_1123_DATE_TIME.format(Instant.ofEpochMilli(time).atZone(ZoneOffset.UTC))
             streams =
                 mapOf(
-                    "0" to events(event("outline", "started"), event("outline", "completed"), drop = true, date = date(now - 5_000)),
-                    "2" to events(event("lessons", "started"), date = date(now - 35_000)),
+                    "0" to eventStream(event("outline", "started"), event("outline", "completed"), drop = true, date = date(now - 5_000)),
+                    "2" to eventStream(event("lessons", "started"), date = date(now - 35_000)),
                 )
             val received = api.generationEvents("gen-1", ana).toList()
             assertEquals(received[0].clockOffsetMillis, received[1].clockOffsetMillis)
@@ -154,7 +153,7 @@ class GenerationEventsTest {
     @Test
     fun eventsGiveUpAfterThreeDropsWithoutAnEvent() =
         runTest {
-            streams = mapOf("0" to events(drop = true))
+            streams = mapOf("0" to eventStream(drop = true))
             val failure = runCatching { api.generationEvents("gen-1", ana).toList() }.exceptionOrNull()
             assertEquals(ApiError.Network, (failure as ApiException).error)
             assertEquals(4, requests.size)
@@ -171,21 +170,4 @@ class GenerationEventsTest {
         step: String,
         status: String,
     ) = """data: {"at":1761650000000,"status":"$status","step":"$step"}""" + "\n\n"
-
-    /** An event stream; a dropped one ends before the length it announced, as a lost connection does. */
-    private fun events(
-        vararg events: String,
-        drop: Boolean = false,
-        date: String? = null,
-    ): MockResponse {
-        val body = events.joinToString("")
-        val builder =
-            MockResponse
-                .Builder()
-                .addHeader("Content-Type", "text/event-stream")
-                .body(body)
-        date?.let { builder.setHeader("Date", it) }
-        if (drop) builder.setHeader("Content-Length", body.length + 100).onResponseEnd(SocketEffect.CloseSocket())
-        return builder.build()
-    }
 }

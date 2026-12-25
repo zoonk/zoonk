@@ -83,8 +83,10 @@ public final class ActivityWork {
 
     values[key] = value
     guard template != nil,
-      !["run", "editorRun", "queryRun", "isCalibrating", "simulated", "picking", "missNote"]
-        .contains(key),
+      ![
+        "run", "editorRun", "queryRun", "isCalibrating", "simulated", "revealed", "picking",
+        "missNote",
+      ].contains(key),
       !key.hasPrefix("isExpanded-")
     else { return }
     let payload: any Encodable

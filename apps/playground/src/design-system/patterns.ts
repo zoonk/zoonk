@@ -38,7 +38,7 @@ export const PATTERNS: readonly Pattern[] = [
     ],
     follow: [
       "One main action per area, inverted (`Button`); secondary actions outline, tertiary ghost.",
-      "An action inside a sentence (Take the test, Try again, Undo after a memory change) is a word (the `link` variant): the text color, underlined, at the size of the text around it. A quiet option under a task's main action (another try, the details, Undo after a result) is a ghost button on its own row (`TASK_OPTION_CLASS`), never an underlined word.",
+      "An action inside a sentence (Take the test, Try again, Undo after a memory change) is a word (the `link` variant): the text color, underlined, at the size of the text around it. A quiet option under a task's main action (another try, the details, Undo after a result) is a ghost button on its own row, never an underlined word.",
       "A button shows its label and at most one glyph. The main action that Enter presses (`EnterButton`) shows the ⏎ keycap where there is a keyboard and its label alone on a touch screen. While it works the spinner takes the glyph's place, or covers the label, so nothing changes size.",
       "A forward glyph is a chevron (`FORWARD_ICON`), on the label's center line.",
     ],
@@ -183,7 +183,7 @@ export const PATTERNS: readonly Pattern[] = [
     avoid: [
       "A subject's color washed over a band.",
       "Bands inside the app's pages, which stay on the page.",
-      "Bands on a course's, a chapter's or a lesson's page, whose parts Route's line separates.",
+      "Bands on a course's, a chapter's or a lesson's page.",
       "Two neighboring parts on the same tone.",
     ],
     follow: [
@@ -193,22 +193,6 @@ export const PATTERNS: readonly Pattern[] = [
     id: "bands",
     summary: "A public page's parts read apart by neutral tone steps, never by color.",
     title: "Bands",
-  },
-  {
-    avoid: [
-      "The line where nothing is an order: the catalog's grid, the landing, statistics.",
-      "The line at full strength for a visitor, who has traveled none of it.",
-      "A station for every row of a list that isn't the course's own order.",
-    ],
-    follow: [
-      "`Route` down a course's page, a `RouteStop` per part with its `RouteTitle`: ink rings for the page's own parts, a square where it ends.",
-      "The course's real stops (chapters, lessons) on the subject's soft rings (`RouteMark station=\"stop\"`), the page itself (this chapter, this lesson) on an ink ring.",
-      "Levels and an exam's areas as `RouteZone` bands the line runs through, a capsule standing for their stops until opened.",
-    ],
-    id: "route",
-    summary:
-      "The public course family's line (`route-line`, beside this page): a pale line in the subject's color through the course's real order.",
-    title: "Route's line",
   },
   {
     avoid: ["Uppercase section names on a page.", "A heading with no content under it."],

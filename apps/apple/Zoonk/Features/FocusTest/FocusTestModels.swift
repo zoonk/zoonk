@@ -8,16 +8,6 @@ struct FocusTest: Decodable, Equatable, Sendable {
     let key: String
     let name: String
     let shortName: String?
-
-    var shown: String { name }
-  }
-
-  /// A subject as a sentence names it.
-  struct SubjectLabel: Decodable, Equatable, Sendable {
-    let name: String
-    let shortName: String?
-
-    var shown: String { name }
   }
 
   enum Part: String, Decodable, Sendable {
@@ -47,7 +37,6 @@ struct FocusTest: Decodable, Equatable, Sendable {
     let right: Int
 
     var id: String { key }
-    var shown: String { name }
   }
 
   struct Sitting: Decodable, Equatable, Sendable {
@@ -145,7 +134,6 @@ struct FocusTestSummary: Decodable, Equatable, Sendable {
 
 }
 
-/// The learner's answer to the test's suggestion: dismissing it.
 struct FocusTestControls: Encodable, Sendable {
   enum Suggestion: String, Encodable, Sendable {
     case dismissed

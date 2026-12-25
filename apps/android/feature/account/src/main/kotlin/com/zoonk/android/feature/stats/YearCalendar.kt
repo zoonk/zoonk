@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -67,25 +68,18 @@ internal data class CalendarDay(
  * Main's year calendar on Activity: a week per column from the first day the API sends,
  * a Sunday, so Monday, Wednesday and Friday are named beside their rows while a name fits within two rows;
  * at the largest text sizes it would crowd them, so the days go without. Where the year's days would be
- * too small to pick, it shows the last 26 weeks and its title says so ([recentTitle]). A tapped day shows
- * its date and value in a tooltip among the days, never over the months. TalkBack reads [summary] for the days shown, then each day.
+ * too small to pick, it shows the last 26 weeks and its title says so. A tapped day shows
+ * its date and value in a tooltip among the days, never over the months. TalkBack reads how many of the days shown were studied, then each day.
  */
 @Composable
 internal fun YearCalendar(
-    yearTitle: String,
-    recentTitle: String,
     days: List<CalendarDay>,
-    shades: List<Float>,
-    color: Color,
-    low: String,
-    high: String,
-    summary: @Composable (studied: Int, months: Int) -> String,
     inspector: ChartInspector,
-    modifier: Modifier = Modifier,
 ) {
     if (days.isEmpty()) return
 
     val locale = currentLocale()
+    val color = MaterialTheme.colorScheme.tertiary
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val weeks = days.chunked(DAYS_PER_WEEK)
     val chart = remember { Any() }
@@ -99,9 +93,9 @@ internal fun YearCalendar(
             NAMED_ROWS.associateWith { row -> firstWeek.getOrNull(row)?.let { weekdayNames(locale).short[it.date.dayOfWeek] }.orEmpty() }
         }
 
-    fun fill(band: Int) = bandFill(band, shades, color, track)
+    fun fill(band: Int) = if (band == 0) track else lerp(track, color, ACTIVITY_SHADES[band - 1])
 
-    BoxWithConstraints(modifier.fillMaxWidth()) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
         val measured = names.values.map { measurer.measure(it, labelStyle, maxLines = 1, softWrap = false).size }
         val density = LocalDensity.current
         val nameWidth = maxOf(WEEKDAYS_WIDTH, with(density) { measured.maxOf { it.width }.toDp() })
@@ -110,7 +104,14 @@ internal fun YearCalendar(
         val size = if (named) beside else density.calendarSize(maxWidth, weeks.size)
         val shown = weeks.takeLast(size.weeks)
         val first = (weeks.size - shown.size) * DAYS_PER_WEEK
-        val spoken = summary(shown.sumOf { week -> week.count { it.band > 0 } }, if (size.recent) RECENT_MONTHS else YEAR_MONTHS)
+        val studied = shown.sumOf { week -> week.count { it.band > 0 } }
+        val spoken =
+            pluralStringResource(
+                R.plurals.stats_calendar_activity_summary,
+                studied,
+                whole(studied.toLong(), locale),
+                if (size.recent) RECENT_MONTHS else YEAR_MONTHS,
+            )
         val list = rememberLazyListState(initialFirstVisibleItemIndex = shown.lastIndex)
 
         val calendarWidth = size.width + if (named) nameWidth + WEEKDAYS_GAP else 0.dp
@@ -122,8 +123,13 @@ internal fun YearCalendar(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                SectionHeader(if (size.recent) recentTitle else yearTitle)
-                CalendarLegend(stringResource(R.string.stats_study_time), low, high, (1..shades.size).map(::fill))
+                SectionHeader(stringResource(if (size.recent) R.string.stats_past_6_months else R.string.stats_past_year))
+                CalendarLegend(
+                    stringResource(R.string.stats_study_time),
+                    low = stringResource(R.string.stats_less),
+                    high = stringResource(R.string.stats_more),
+                    fills = (1..ACTIVITY_SHADES.size).map(::fill),
+                )
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(WEEKDAYS_GAP)) {
@@ -326,10 +332,9 @@ internal fun CalendarLegend(
     low: String,
     high: String,
     fills: List<Color>,
-    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.semantics(mergeDescendants = true) { contentDescription = title },
+        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = title },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -356,15 +361,8 @@ internal fun activityBand(
         else -> maxOf(1, Math.ceil(seconds.toDouble() / maximumSeconds * ACTIVITY_SHADES.size).toInt())
     }
 
-internal fun bandFill(
-    band: Int,
-    shades: List<Float>,
-    color: Color,
-    track: Color,
-): Color = if (band == 0) track else lerp(track, color, shades[(band - 1).coerceIn(shades.indices)])
-
 /** Main's `bg-success/25` to `bg-success`, blended over the empty day so each band is brighter than the last in both themes. */
-internal val ACTIVITY_SHADES = listOf(0.25f, 0.45f, 0.7f, 1f)
+private val ACTIVITY_SHADES = listOf(0.25f, 0.45f, 0.7f, 1f)
 
 /** Weeks a partial first month needs before the next month's name for its own to fit beside it. */
 private const val LEADING_MONTH_WEEKS = 3

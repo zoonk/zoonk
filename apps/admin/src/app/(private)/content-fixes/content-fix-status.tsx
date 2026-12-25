@@ -25,7 +25,6 @@ export const contentFixStatusTones: Record<ContentFixState, StateTone> = {
   withdrawn: "off",
 };
 
-/** The revert that put back what an applied fix replaced, if one applied. */
 export function findAppliedRevert(fix: {
   revertedBy: readonly RevertRef[];
   status: ContentFixStatus;
@@ -35,7 +34,6 @@ export function findAppliedRevert(fix: {
     : null;
 }
 
-/** What else the fix does, said for where it stands: still to decide, applied, or turned down. */
 export const contentFixEffectsTitles: Record<ContentFixState, string> = {
   applied: "What else it changed",
   approved: "What else approving does",

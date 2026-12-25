@@ -11,12 +11,14 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { assert, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { judgeHears } from "../_test-utils/pronunciation-judge";
 import { mistakeShowing, pickInMistake } from "../_test-utils/shown-choice";
-import { gradingTranscriptions } from "../_test-utils/transcriptions";
+import { gradingTranscriptions, transcribed } from "../_test-utils/transcriptions";
 import { getAllowance } from "../entitlements/get-allowance";
 import { getUsageRule } from "../entitlements/limits";
 import { readSkillMistakeSignals } from "../learner/read-skill-mistake-signals";
@@ -82,29 +84,35 @@ async function setup() {
   return { mistake, step, user };
 }
 
-function targetTranscript(text = TARGET_TEXT) {
-  return {
-    data: { text },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-transcribe",
-      promptVersion: "test",
-      provider: "openai",
-      requestedModel: "openai/gpt-transcribe",
-      runId: crypto.randomUUID(),
-      usage: {},
-    },
-  };
-}
-
 async function assistsUsed() {
   const allowance = await getAllowance();
   return allowance?.items.find((item) => item.kind === "assist")?.usedToday;
 }
 
 function hearTarget() {
-  vi.mocked(transcribeSpeech).mockResolvedValue(targetTranscript());
+  vi.mocked(transcribeSpeech).mockResolvedValue(transcribed(TARGET_TEXT));
+}
+
+function spokenInput({
+  blockId,
+  mistake,
+  step,
+}: {
+  blockId?: string;
+  mistake: { id: string };
+  step: { id: string };
+}) {
+  return {
+    audio: AUDIO,
+    fields: {
+      attemptId: crypto.randomUUID(),
+      blockId,
+      durationMs: 2400,
+      mistakeId: mistake.id,
+      timeZone: "UTC",
+    },
+    stepId: step.id,
+  };
 }
 
 describe("Original notebook questions", () => {
@@ -113,16 +121,7 @@ describe("Original notebook questions", () => {
     await db.delete(tables.steps).where(eq(tables.steps.id, step.id));
     hearTarget();
 
-    const input = {
-      audio: AUDIO,
-      fields: {
-        attemptId: crypto.randomUUID(),
-        durationMs: 2400,
-        mistakeId: mistake.id,
-        timeZone: "UTC",
-      },
-      stepId: step.id,
-    };
+    const input = spokenInput({ mistake, step });
 
     const first = await gradeSpokenAnswer(input);
     const second = await gradeSpokenAnswer(input);
@@ -172,7 +171,7 @@ describe("Original notebook questions", () => {
       language: "en",
     });
 
-    const heard = { ...targetTranscript(), data: { text: transcript } };
+    const heard = { ...transcribed(TARGET_TEXT), data: { text: transcript } };
     vi.mocked(transcribeSpeech).mockResolvedValueOnce(heard).mockResolvedValueOnce(heard);
 
     judgeHears({ transcript, words: words.map((word) => ({ ...word, issue: null })) });
@@ -246,19 +245,10 @@ describe("Original notebook questions", () => {
     vi.mocked(transcribeSpeech).mockImplementationOnce(async () => {
       started.resolve(true);
       await finish.promise;
-      return targetTranscript();
+      return transcribed(TARGET_TEXT);
     });
 
-    const input = {
-      audio: AUDIO,
-      fields: {
-        attemptId: crypto.randomUUID(),
-        durationMs: 2400,
-        mistakeId: mistake.id,
-        timeZone: "UTC",
-      },
-      stepId: step.id,
-    };
+    const input = spokenInput({ mistake, step });
 
     const first = gradeSpokenAnswer(input);
     await started.promise;
@@ -288,15 +278,11 @@ describe("Original notebook questions", () => {
     const { mistake, step, user } = await setup();
     const userId = user.id;
     const heard = "How much rent?";
-    vi.mocked(transcribeSpeech).mockResolvedValue(targetTranscript(heard));
+    vi.mocked(transcribeSpeech).mockResolvedValue(transcribed(heard));
 
-    vi.mocked(explainSpokenAnswer).mockResolvedValue({
-      data: { explanation: "Ask the whole question." },
-      provenance: targetTranscript().provenance,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(explainSpokenAnswer).mockResolvedValue(
+      taskResult({ explanation: "Ask the whole question." }),
+    );
 
     vi.mocked(assessPronunciation).mockImplementation(async ({ expectedText, language }) => {
       const { words } = matchSpokenAnswer({ expected: expectedText, heard, language });
@@ -370,17 +356,7 @@ describe("Original notebook questions", () => {
     ).resolves.toMatchObject({ status: "completed" });
 
     await expect(
-      gradeSpokenAnswer({
-        audio: AUDIO,
-        fields: {
-          attemptId: crypto.randomUUID(),
-          blockId: block.id,
-          durationMs: 2400,
-          mistakeId: mistake.id,
-          timeZone: "UTC",
-        },
-        stepId: step.id,
-      }),
+      gradeSpokenAnswer(spokenInput({ blockId: block.id, mistake, step })),
     ).resolves.toMatchObject({ grade: { isCorrect: false }, status: "graded" });
 
     expect(gradingTranscriptions()).toHaveLength(2);
@@ -435,28 +411,10 @@ describe("Original notebook questions", () => {
 
     const count = getUsageRule({ kind: "assist", tier: "free" }).day ?? 0;
 
-    await db
-      .insert(tables.usageRecords)
-      .values(
-        Array.from({ length: count }, () => ({
-          kind: "assist" as const,
-          targetId: crypto.randomUUID(),
-          userId,
-        })),
-      );
+    await usageRecordsFixture({ count, kind: "assist", userId });
 
     await expect(
-      gradeSpokenAnswer({
-        audio: AUDIO,
-        fields: {
-          attemptId: crypto.randomUUID(),
-          blockId: block.id,
-          durationMs: 2400,
-          mistakeId: mistake.id,
-          timeZone: "UTC",
-        },
-        stepId: step.id,
-      }),
+      gradeSpokenAnswer(spokenInput({ blockId: block.id, mistake, step })),
     ).resolves.toMatchObject({ status: "limitReached" });
 
     expect(transcribeSpeech).not.toHaveBeenCalled();
@@ -499,22 +457,13 @@ describe("Original notebook questions", () => {
 
     vi.mocked(transcribeSpeech)
       .mockRejectedValueOnce(new Error("Speech provider unavailable"))
-      .mockResolvedValueOnce(targetTranscript())
-      .mockResolvedValueOnce(targetTranscript());
+      .mockResolvedValueOnce(transcribed(TARGET_TEXT))
+      .mockResolvedValueOnce(transcribed(TARGET_TEXT));
 
     const outage = new Error("Speech provider unavailable");
     vi.mocked(assessPronunciation).mockRejectedValueOnce(outage).mockRejectedValueOnce(outage);
 
-    const input = {
-      audio: AUDIO,
-      fields: {
-        attemptId: crypto.randomUUID(),
-        durationMs: 2400,
-        mistakeId: mistake.id,
-        timeZone: "UTC",
-      },
-      stepId: step.id,
-    };
+    const input = spokenInput({ mistake, step });
 
     await expect(gradeSpokenAnswer(input)).rejects.toThrow("Speech provider unavailable");
 

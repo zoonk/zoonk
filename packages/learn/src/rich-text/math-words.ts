@@ -8,11 +8,15 @@ export type MathWords = Record<Accent, (base: string) => string> & {
   both: string;
   ceiling: string;
   choose: (parts: { base: string; value: string }) => string;
+  composed: string;
   either: string;
   floor: string;
+  fromTo: (parts: { lower: string; upper: string }) => string;
   modulo: string;
+  over: (lower: string) => string;
   therefore: string;
   unknown: string;
+  upTo: (upper: string) => string;
   xor: string;
   cubeRoot: (radicand: string) => string;
   cubed: string;
@@ -52,6 +56,27 @@ export function spokenScript({
   }
 
   return ` ${words.power(said)} `;
+}
+
+/** Where a sum or an integral starts and ends: "from 0 to 2", or "over C" with no upper limit. */
+export function spokenLimits({
+  lower,
+  upper,
+  words,
+}: {
+  lower: string;
+  upper: string;
+  words: MathWords;
+}): string {
+  if (lower && upper) {
+    return ` ${words.fromTo({ lower, upper })} `;
+  }
+
+  if (lower) {
+    return ` ${words.over(lower)} `;
+  }
+
+  return upper ? ` ${words.upTo(upper)} ` : "";
 }
 
 export function spokenRoot({

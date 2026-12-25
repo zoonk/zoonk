@@ -26,7 +26,6 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.activities.code.CodeSandbox
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.player.model.LessonLoad
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -67,14 +66,6 @@ class LessonActivationTest {
                 drafts = drafts,
                 saved = SavedStateHandle(),
             )
-        val exits =
-            object : LessonPlayerExits {
-                override fun close() = Unit
-
-                override fun open(route: AppRoute) = Unit
-
-                override fun replace(route: AppRoute) = Unit
-            }
         rule.setContent {
             ZoonkTheme {
                 CompositionLocalProvider(
@@ -86,7 +77,7 @@ class LessonActivationTest {
                     val ending by viewModel.ending.collectAsState()
                     LaunchedEffect(Unit) { viewModel.open(lesson) }
                     androidx.compose.foundation.layout.Box(Modifier.testTag("activation")) {
-                        LessonPlayer(lesson, state, ending, viewModel, exits, rememberAppNavigator(), testTutor)
+                        LessonPlayer(lesson, state, ending, viewModel, EXITS, rememberAppNavigator(), testTutor)
                     }
                 }
             }

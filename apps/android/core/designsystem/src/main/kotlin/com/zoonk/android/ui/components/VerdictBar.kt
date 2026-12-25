@@ -415,7 +415,6 @@ private fun TextMeasurer.fitWords(
     return fitted.toAnnotatedString()
 }
 
-/** Where each fix's words start and end in [answerDiffText], without the spaces around them. */
 private fun List<AnswerDiffPart>.fixes(): List<Pair<Int, Int>> {
     var end = 0
     return mapNotNull { part ->
@@ -474,7 +473,6 @@ private fun answerDiffText(parts: List<AnswerDiffPart>): AnnotatedString {
     }
 }
 
-/** Main's `bg-success/15` behind a fix. */
 private const val FIX_TINT = 0.15f
 private const val SHORT_PAIR = 32
 
@@ -604,7 +602,6 @@ fun FeedbackTone.glyph(): Int =
         FeedbackTone.Neutral, FeedbackTone.Wrong -> R.drawable.ic_close
     }
 
-/** Main's `size-5` verdict mark: about 20 at the default text size. */
 private val VERDICT_MARK = 20.dp
 private val END_GAP = 12.dp
 private const val ANSWER_LINES = 3

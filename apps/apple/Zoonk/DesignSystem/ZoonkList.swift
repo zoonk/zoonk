@@ -1,16 +1,5 @@
 import SwiftUI
 
-/// Main's `ListGroup` as a page's `List`: flat rows with a hairline between them, as wide as the
-/// column, and space rather than a line between sections. Where the width is regular it's the
-/// page's one column (`pageColumn()`), in the middle as main's tablet column is; a pane is
-/// narrower, so it keeps its own width. The page is the system background, which a plain list's
-/// rows paint.
-///
-/// Rows are main's `ListRowContent` on a touch screen: 44pt high at least, their words 12pt in from
-/// their edges, rather than a plain list's 52pt. A block (`listBlock()`: the page's header, a
-/// readout, a panel) has no padding of its own, as on main, so the page's gap alone separates it
-/// from what's around it, in its section or the next. A row sets the space above and below it with
-/// `rowInsets(_:_:)`.
 /// The space between a page's blocks: main's `Page` gap (`gap-7`). Sections are blocks, so it's the
 /// space between a list's sections too.
 let listSectionGap: CGFloat = 28
@@ -18,13 +7,11 @@ let listSectionGap: CGFloat = 28
 /// A detail page's (`detailLayout()`): main's `DetailLayout` gap (`gap-8`).
 let detailSectionGap: CGFloat = 32
 
-/// A row's padding above and below its words, as main's rows have on a touch screen.
 let rowPadding: CGFloat = 12
 
 /// A section's title sits this far above its first row: main's `PageSection` gap (`gap-3`).
 private let sectionTitleGap: CGFloat = 12
 
-/// The height of a row that isn't a block: main's 44pt touch row.
 let minimumRowHeight: CGFloat = 44
 
 struct ZoonkList<Content: View>: View {
@@ -77,7 +64,7 @@ struct ZoonkList<Content: View>: View {
         let spokenOnly = section.header.first?.containerValues.spokenHeadingOnly == true
         let opensList = section.id == drawn.first?.id
         let opensSheet = isInSheet && opensList
-        let separatorEdges = section.containerValues.sectionSeparatorEdges
+        let hasTopSeparator = section.containerValues.sectionHasTopSeparator
 
         Section {
           // A plain list pins its header. Keep the title in the scrollable rows, with any
@@ -129,13 +116,8 @@ struct ZoonkList<Content: View>: View {
               }
               .frame(maxWidth: .infinity, alignment: .leading)
               .overlay(alignment: .top) {
-                if separatorEdges.contains(.top), row.id == section.content.first?.id {
+                if hasTopSeparator, row.id == section.content.first?.id {
                   RowDivider().offset(y: -topInset)
-                }
-              }
-              .overlay(alignment: .bottom) {
-                if separatorEdges.contains(.bottom), row.id == section.content.last?.id {
-                  RowDivider().offset(y: bottomInset)
                 }
               }
               // One call for every edge: a row whose content is a button drops the edges that
@@ -192,17 +174,12 @@ struct RowSeparators: ViewModifier {
 
 /// What a section sets on itself, kept for the section `ZoonkList` builds again from its rows, which
 /// the system's `listSection…` modifiers on the original section never reach.
-private struct SectionMargins {
-  let edges: Edge.Set
-  let length: CGFloat?
-}
-
 extension ContainerValues {
   @Entry var spokenHeadingOnly = false
   @Entry fileprivate var isListBlock = false
   @Entry fileprivate var sectionSpacing: ListSectionSpacing?
-  @Entry fileprivate var sectionMargins: SectionMargins?
-  @Entry fileprivate var sectionSeparatorEdges: VerticalEdge.Set = []
+  @Entry fileprivate var sectionTrailingMargin: CGFloat?
+  @Entry fileprivate var sectionHasTopSeparator = false
   @Entry fileprivate var rowTopInset: CGFloat?
   @Entry fileprivate var rowBottomInset: CGFloat?
 }
@@ -218,15 +195,15 @@ extension View {
     sectionSpacing(.custom(spacing))
   }
 
-  /// `listSectionMargins(_:_:)` for a section of a `ZoonkList`.
-  func sectionMargins(_ edges: Edge.Set = .all, _ length: CGFloat?) -> some View {
-    containerValue(\.sectionMargins, SectionMargins(edges: edges, length: length))
+  /// `listSectionMargins(_:_:)` for a section of a `ZoonkList`, at its trailing edge.
+  func sectionTrailingMargin(_ length: CGFloat?) -> some View {
+    containerValue(\.sectionTrailingMargin, length)
   }
 
-  /// A hairline above or below a section of a `ZoonkList`, whose sections otherwise draw none. The
+  /// A hairline above a section of a `ZoonkList`, whose sections otherwise draw none. The
   /// list draws it: the system's section separator ends at its own margin, not the column's.
-  func sectionSeparator(_ edges: VerticalEdge.Set) -> some View {
-    containerValue(\.sectionSeparatorEdges, edges)
+  func sectionTopSeparator() -> some View {
+    containerValue(\.sectionHasTopSeparator, true)
   }
 
   /// A detail page, as main's `DetailLayout`: a chapter, a subject, a unit, a collection. Its
@@ -258,7 +235,8 @@ extension View {
     self
       .listSectionSeparator(.hidden)
       .listSectionSpacing(values.sectionSpacing ?? .custom(gap))
-      .listSectionMargins(values.sectionMargins?.edges ?? [], values.sectionMargins?.length)
+      .listSectionMargins(
+        values.sectionTrailingMargin == nil ? [] : .trailing, values.sectionTrailingMargin)
   }
 }
 
@@ -298,9 +276,7 @@ extension EnvironmentValues {
   /// and a bottom bar over it leave.
   @Entry var listScroll: ScrollViewProxy?
   @Entry fileprivate var pageColumnFillsRoom = false
-  /// Inside a sheet (`zoonkSheet()`).
   @Entry var isInSheet = false
-  /// The space between a list's blocks: a page's, or a detail page's (`detailLayout()`).
   @Entry var pageGap = listSectionGap
   /// Rows drawn on a path's rail: no hairline crosses the line, so a fold or a current row keeps
   /// them hidden too.

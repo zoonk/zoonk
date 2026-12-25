@@ -13,18 +13,6 @@ import { useFormatPointsRange } from "../writing/writing-labels";
 import { WrittenStandingLine } from "../writing/written-standing";
 import { type WrittenSubject } from "./subject-written-score";
 
-/**
- * Whether the part can be estimated in points. A server from before `scale` says so by having
- * measured something in points; otherwise answers are graded by level.
- */
-export function getWrittenScale(written: WrittenSubject): "levels" | "points" {
-  if (written.scale) {
-    return written.scale;
-  }
-
-  return written.points.range || written.answers.some(({ range }) => range) ? "points" : "levels";
-}
-
 /** No points estimate for this test yet: say how answers are graded instead of "not measured". */
 function LevelsScale({ written }: { written: WrittenSubject }) {
   const t = useExtracted();
@@ -119,7 +107,7 @@ function PointsScale({ written }: { written: WrittenSubject }) {
  */
 export function WrittenStanding({ titled, written }: { titled: boolean; written: WrittenSubject }) {
   const t = useExtracted();
-  const levels = getWrittenScale(written) === "levels";
+  const levels = written.scale === "levels";
   const title = levels ? t("Grading") : t("Estimated score");
 
   return (

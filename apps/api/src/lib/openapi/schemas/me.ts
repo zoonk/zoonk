@@ -40,8 +40,6 @@ export const meDeletionSchema = z
   )
   .meta({ id: "MeDeletion" });
 
-export type MeDeletionInput = z.infer<typeof meDeletionSchema>;
-
 export const meDeletionResponseSchema = z
   .object({
     appleAuthorizationRevoked: z

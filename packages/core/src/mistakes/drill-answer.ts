@@ -10,7 +10,6 @@ export function applyDrillRules({
   drill: { kind: MistakeDrillKind } | null;
   dontKnow?: boolean;
   isCorrect: boolean;
-  /** The misconception behind the learner's wrong answer, from grading. */
   misconception: string | null;
 }): { isCorrect: boolean; trap: string | null } {
   return {

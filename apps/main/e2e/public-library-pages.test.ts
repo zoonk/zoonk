@@ -18,7 +18,7 @@ import {
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { type Page, expect, test } from "./fixtures";
-import { confirmLessonWriter } from "./lesson-writer";
+import { confirmLessonWriter, writeLessonElsewhere } from "./lesson-writer";
 
 async function createLibraryCourse() {
   const id = uniqueTag();
@@ -142,25 +142,7 @@ async function writeLessonWhenFollowed({ lessonId, page }: { lessonId: string; p
   );
 
   await page.route(`**/v1/generations/${runId}/events**`, async (route) => {
-    await Promise.all([
-      libraryStepFixture({
-        content: playableStepContent.explanation,
-        kind: "explanation",
-        lessonId,
-        position: 0,
-      }),
-      libraryStepFixture({
-        content: playableStepContent.check,
-        kind: "check",
-        lessonId,
-        position: 1,
-      }),
-    ]);
-
-    await db
-      .update(tables.lessons)
-      .set({ contentStatus: "completed" })
-      .where(eq(tables.lessons.id, lessonId));
+    await writeLessonElsewhere(lessonId);
 
     const events = [
       { entityId: lessonId, status: "started", step: "writeLesson" },

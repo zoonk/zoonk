@@ -1,20 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { CGU } from "./_test-utils/cgu-written";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { planOptionMock } from "./mock-option-plan";
 import { listMockOptions } from "./mock-options";
 import { type MockCandidate, outlineMock } from "./mock-plan";
 import { outlineWrittenPrompts, planWrittenTest } from "./written-test-plan";
 
 function candidate(index: number): MockCandidate {
-  return {
-    answered: false,
-    area: "Control",
-    difficulty: null,
-    itemFormat: "multipleChoice",
-    itemId: `objective-${index}`,
-    skillId: "control",
-  };
+  return mockCandidate({ area: "Control", itemId: `objective-${index}`, skillId: "control" });
 }
 
 describe("written mock options", () => {

@@ -271,47 +271,25 @@ export function LessonPlayerProvider({
 
   const deferred = useDeferredPractice(lesson);
 
-  const config = useMemo(
-    () => ({
-      adapters,
-      buddy: tutor?.buddy,
-      deferred,
-      exampleLines: exampleLines.lines,
-      lesson: lessonDetails(lesson),
-      linkComponent,
-      outline,
-      practiceTakes,
-      routes,
-      saved,
-      savingSounds: sounds.isSaving,
-      setSoundsEnabled: sounds.change,
-      slots,
-      soundsEnabled: sounds.isOn,
-      track,
-    }),
-    [
-      adapters,
-      tutor?.buddy,
-      deferred,
-      exampleLines.lines,
-      lesson,
-      linkComponent,
-      outline,
-      practiceTakes,
-      saved,
-      routes,
-      slots,
-      sounds.change,
-      sounds.isOn,
-      sounds.isSaving,
-      track,
-    ],
-  );
+  const config = {
+    adapters,
+    buddy: tutor?.buddy,
+    deferred,
+    exampleLines: exampleLines.lines,
+    lesson: lessonDetails(lesson),
+    linkComponent,
+    outline,
+    practiceTakes,
+    routes,
+    saved,
+    savingSounds: sounds.isSaving,
+    setSoundsEnabled: sounds.change,
+    slots,
+    soundsEnabled: sounds.isOn,
+    track,
+  };
 
-  const runtime = useMemo(
-    () => ({ actions, played: state, screen, state: shown }),
-    [actions, screen, shown, state],
-  );
+  const runtime = { actions, played: state, screen, state: shown };
 
   const presented = usePracticeReplay({ dispatch, runtime, submitRetry });
 

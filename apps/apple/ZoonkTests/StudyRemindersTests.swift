@@ -45,18 +45,18 @@ final class StudyRemindersTests: XCTestCase {
 
   func testRegistrationStartedByACannotEnablePushForB() async throws {
     let context = try await context(token: "a")
-    let registration = RegistrationGate()
+    let registration = TestGate()
     let api = RemindersAPIStub()
     let store = StudyRemindersStore(
       api: api, cache: AppCache(session: context.session),
       push: PushStub(token: "phone", registration: registration), defaults: context.defaults)
     let setup = Task { await store.turnOnPush(at: "20:30") }
-    await registration.waitUntilStarted()
+    try await registration.waitUntilHeld()
 
     try context.credentials.save("b")
     await context.session.reconcileSynchronizedCredential()
     XCTAssertEqual(context.session.authenticatedSession?.bearerToken, "b")
-    registration.finish()
+    registration.open()
     _ = await setup.value
 
     let calls = await api.calls
@@ -82,18 +82,18 @@ final class StudyRemindersTests: XCTestCase {
 
   func testSelectionResponseAfterSessionChangesCannotEnablePreviousLearnersPush() async throws {
     let context = try await context(token: "a")
-    let selection = RegistrationGate()
+    let selection = TestGate()
     let api = RemindersAPIStub(selectionGate: selection)
     let store = StudyRemindersStore(
       api: api, cache: AppCache(session: context.session), push: PushStub(token: "phone"),
       defaults: context.defaults)
     let setup = Task { await store.turnOnPush(at: "20:30") }
-    await selection.waitUntilStarted()
+    try await selection.waitUntilHeld()
 
     try context.credentials.save("b")
     await context.session.reconcileSynchronizedCredential()
     XCTAssertEqual(context.session.authenticatedSession?.bearerToken, "b")
-    selection.finish()
+    selection.open()
     _ = await setup.value
 
     let calls = await api.calls
@@ -103,17 +103,17 @@ final class StudyRemindersTests: XCTestCase {
 
   func testPushTurnedOffDuringASlowSetupStaysOff() async throws {
     let context = try await context(token: "a")
-    let selection = RegistrationGate()
+    let selection = TestGate()
     let api = RemindersAPIStub(selectionGate: selection)
     let store = StudyRemindersStore(
       api: api, cache: AppCache(session: context.session), push: PushStub(token: "phone"),
       defaults: context.defaults)
     await store.reminder.load()
     let setup = Task { await store.turnOnPush(at: "20:30") }
-    await selection.waitUntilStarted()
+    try await selection.waitUntilHeld()
 
     await store.change(StudyReminderChange(pushOn: false))
-    selection.finish()
+    selection.open()
     _ = await setup.value
 
     let calls = await api.calls
@@ -191,7 +191,7 @@ final class StudyRemindersTests: XCTestCase {
     let credentials = InMemorySessionCredentialStore(token: token)
     let session = SessionStore(
       api: AccountAPIStub(), credentialStore: credentials,
-      googleAuthentication: GoogleAuthenticationStub())
+      googleAuthentication: GoogleAuthenticationClient())
     await session.restore()
     XCTAssertEqual(session.authenticatedSession?.bearerToken, token)
     return (session, credentials, ownDefaults())
@@ -199,39 +199,12 @@ final class StudyRemindersTests: XCTestCase {
 }
 
 @MainActor
-private final class RegistrationGate {
-  private var continuation: TestContinuation<Void>?
-  private var started: TestContinuation<Void>?
-
-  func wait(file: StaticString = #filePath, line: UInt = #line) async {
-    await withTestVoidContinuation(file: file, line: line) { continuation in
-      self.continuation = continuation
-      started?.resume()
-      started = nil
-    }
-  }
-
-  func waitUntilStarted(file: StaticString = #filePath, line: UInt = #line) async {
-    guard continuation == nil else {
-      return
-    }
-
-    await withTestVoidContinuation(file: file, line: line) { started = $0 }
-  }
-
-  func finish() {
-    continuation?.resume()
-    continuation = nil
-  }
-}
-
-@MainActor
 private final class PushStub: PushAccess {
   let token: String
   let allows: Bool
-  let registration: RegistrationGate?
+  let registration: TestGate?
 
-  init(token: String, allows: Bool = true, registration: RegistrationGate? = nil) {
+  init(token: String, allows: Bool = true, registration: TestGate? = nil) {
     self.token = token
     self.allows = allows
     self.registration = registration
@@ -252,12 +225,12 @@ private actor RemindersAPIStub: StudyRemindersAPIClient {
   private(set) var calls: [String] = []
   private var phones: [String: String]
   private let updateFails: Bool
-  private let selectionGate: RegistrationGate?
+  private let selectionGate: TestGate?
   private let selectionErrorToken: String?
 
   init(
     phones: [String: String] = [:], updateFails: Bool = false,
-    selectionGate: RegistrationGate? = nil, selectionErrorToken: String? = nil
+    selectionGate: TestGate? = nil, selectionErrorToken: String? = nil
   ) {
     self.phones = phones
     self.updateFails = updateFails
@@ -329,15 +302,5 @@ private struct AccountAPIStub: AccountAPIClient {
     -> AppleSubscriptionSynchronization
   {
     throw AccountAPIError.invalidResponse
-  }
-}
-
-@MainActor
-private struct GoogleAuthenticationStub: GoogleAuthenticating {
-  let isAvailable = false
-  func handle(_ url: URL) {}
-  func signOut() {}
-  func signIn(from anchor: GoogleAuthenticationAnchor) async throws -> String {
-    throw GoogleAuthenticationError.unavailable
   }
 }

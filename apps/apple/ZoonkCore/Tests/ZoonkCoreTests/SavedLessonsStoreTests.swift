@@ -71,7 +71,7 @@ final class SavedLessonsStoreTests: XCTestCase {
 
   private func makeStore(api: SavedLessonsAPIStub) -> SavedLessonsStore {
     SavedLessonsStore(
-      api: api, cache: AppCache(session: .preview(account: .savedLessonsTestAccount)))
+      api: api, cache: AppCache(session: .preview(account: .testFixture)))
   }
 
   private static func lesson(_ id: String) -> SavedLesson {
@@ -106,13 +106,4 @@ private actor SavedLessonsAPIStub: SavedLessonsAPIClient {
 
     return saved
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let savedLessonsTestAccount = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test", id: "saved-lessons-test-user",
-      image: nil, name: "Learner", username: "learner"))
 }

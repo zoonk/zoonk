@@ -43,7 +43,7 @@ label { display: block; margin: 0 0 8px; }
 .side { background: var(--zr-card); border: 1px solid var(--zr-border); border-radius: var(--zr-radius); padding: 10px 12px; min-width: 0; overflow-wrap: anywhere; }
 .card-top { display: flex; justify-content: space-between; align-items: center; margin: 0 0 6px; }
 .badge { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; font-weight: 700; font-size: 12px; background: var(--zr-code); }
-.flag { padding: 2px 10px; font-size: 13px; color: var(--zr-muted); }
+.flag { margin-left: auto; padding: 2px 10px; font-size: 13px; color: var(--zr-muted); }
 .options { list-style: none; padding: 0; display: grid; gap: 6px; }
 .options li { display: flex; gap: 8px; border: 1px solid var(--zr-border); border-radius: 8px; padding: 6px 8px; }
 .options li.right { border-color: var(--zr-good); }

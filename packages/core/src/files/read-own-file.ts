@@ -1,23 +1,18 @@
 import "server-only";
-import { get } from "@vercel/blob";
 import { type Filter, db } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { mediaResponse } from "@zoonk/utils/media-response";
-import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { isOwnPrivateFile, isPrivateAudioPath } from "@zoonk/utils/user-blobs";
 import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
 import { teamRowsVisibleTo } from "../library/_utils/content-organization";
 import { opensHere } from "../library/_utils/opens-here";
 import { givenTo } from "../library/sources/own-sources";
 import { unexpiredTakesWhere } from "../spoken-takes/_utils/kept-recordings";
+import { type PrivateFile, readPrivateFile } from "./read-private-file";
 
-export type OwnFile =
-  | { status: "unauthorized" }
-  | { status: "notFound" }
-  | { etag: string; status: "notModified" }
-  | { contentType: string; etag: string; status: "ready"; stream: ReadableStream<Uint8Array> };
+export type OwnFile = PrivateFile | { status: "unauthorized" };
 
-type ServedOwnFile = Extract<OwnFile, { status: "notModified" | "ready" }>;
+type ServedOwnFile = Extract<PrivateFile, { status: "notModified" | "ready" }>;
 
 /** Private files may be cached only by the browser, which must revalidate with the owner's session. */
 const OWN_FILE_CACHE_CONTROL = "private, no-cache";
@@ -49,6 +44,21 @@ async function ownsMediaAsset({ pathname, ...learner }: FileRequest) {
   });
 
   return Boolean(picture);
+}
+
+function findChapterMap({ pathname, ...learner }: FileRequest) {
+  const url = { like: `%/${escapeLike(pathname)}` };
+
+  return db.query.chapterMindMaps.findFirst({
+    columns: { chapterId: true },
+    where: { OR: [{ imageUrl: url }, { thumbnailUrl: url }], chapter: privateRowsOf(learner) },
+  });
+}
+
+/** On a company's site, only the map of a chapter that opens there. */
+async function isMindMapHere({ pathname, ...learner }: FileRequest) {
+  const map = await findChapterMap({ pathname, ...learner });
+  return map !== undefined && opensHere(learner, { id: map.chapterId, kind: "chapter" });
 }
 
 /** On a company's site, only a picture of a lesson or a question that opens there. */
@@ -104,16 +114,12 @@ async function isUploadHere({ organizationId, pathname, userId }: FileRequest) {
 /** A chapter's or a standalone map's picture, still in the guest folder it was drawn in. */
 async function ownsMovedMindMap({ pathname, ...learner }: FileRequest) {
   const url = { like: `%/${escapeLike(pathname)}` };
-  const picture = [{ imageUrl: url }, { thumbnailUrl: url }];
 
   const [chapterMap, map] = await Promise.all([
-    db.query.chapterMindMaps.findFirst({
-      columns: { id: true },
-      where: { OR: picture, chapter: privateRowsOf(learner) },
-    }),
+    findChapterMap({ pathname, ...learner }),
     db.query.mindMaps.findFirst({
       columns: { id: true },
-      where: { OR: picture, ownerId: learner.userId },
+      where: { OR: [{ imageUrl: url }, { thumbnailUrl: url }], ownerId: learner.userId },
     }),
   ]);
 
@@ -146,7 +152,9 @@ async function canReadFile(request: FileRequest) {
   if (organizationId) {
     return isPrivateAudioPath(request.pathname)
       ? ownsMediaAsset(request)
-      : (await isUploadHere(request)) || isPictureHere({ ...request, organizationId });
+      : (await isUploadHere(request)) ||
+          (await isPictureHere({ ...request, organizationId })) ||
+          isMindMapHere(request);
   }
 
   if (isPrivateAudioPath(request.pathname)) {
@@ -174,26 +182,7 @@ export async function readOwnFile({
     return { status: "notFound" };
   }
 
-  const result = await get(pathname, {
-    access: "private",
-    ifNoneMatch: ifNoneMatch ?? undefined,
-    ...getPrivateBlobStore(),
-  });
-
-  if (!result) {
-    return { status: "notFound" };
-  }
-
-  if (result.stream === null) {
-    return { etag: result.blob.etag, status: "notModified" };
-  }
-
-  return {
-    contentType: result.blob.contentType,
-    etag: result.blob.etag,
-    status: "ready",
-    stream: result.stream,
-  };
+  return readPrivateFile({ file: pathname, ifNoneMatch });
 }
 
 /** `range` is the request's `Range` header, which a media element sends to play a clip. */

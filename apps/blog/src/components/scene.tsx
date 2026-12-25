@@ -2,7 +2,6 @@ import { type Post, type PostScreen, type Tone } from "@/lib/posts";
 import { Buddy } from "@zoonk/ui/components/buddy";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { getImageProps } from "next/image";
-import { type ReactNode } from "react";
 
 /** The phone screen every post's screenshots are taken of, and the pictures' own pixels. */
 const SCREEN = { height: 844, width: 390 };
@@ -48,30 +47,6 @@ export function Headline({
         {first} <em>{second}</em>
       </span>
     </Tag>
-  );
-}
-
-export function Scene({
-  children,
-  height,
-  phone,
-  width,
-}: {
-  children: ReactNode;
-  height: number;
-  phone: number;
-  width: number;
-}) {
-  const style: CSSPropertiesWithVariables = {
-    "--scene-h": String(height),
-    "--scene-phone": String(phone),
-    "--scene-wide": String(width),
-  };
-
-  return (
-    <div className="st-scene" data-slot="scene" style={style}>
-      {children}
-    </div>
   );
 }
 

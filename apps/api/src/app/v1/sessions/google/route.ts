@@ -1,3 +1,4 @@
+import { respondOrThrow } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { googleSessionRequestSchema } from "@/lib/openapi/schemas/sessions";
 import { readBody } from "@/lib/request-input";
@@ -14,13 +15,7 @@ async function createGoogleSessionRoute(request: NextRequest) {
   );
 
   if (error) {
-    const errorResponse = getGoogleSessionErrorResponse(error);
-
-    if (errorResponse) {
-      return errorResponse;
-    }
-
-    throw error;
+    return respondOrThrow(error, getGoogleSessionErrorResponse(error));
   }
 
   return NextResponse.json(session);

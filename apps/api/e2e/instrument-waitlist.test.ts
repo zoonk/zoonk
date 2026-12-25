@@ -2,13 +2,9 @@ import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 test.describe("Instrument waitlist API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication", async () => {
     const api = await request.newContext({ baseURL });
 

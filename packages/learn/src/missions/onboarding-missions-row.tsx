@@ -23,10 +23,6 @@ import { type OnboardingMissionLinks, getCurrentMission } from "./onboarding-mis
 import { useStepName } from "./onboarding-mission-words";
 import { OnboardingMissionsSheet } from "./onboarding-missions-sheet";
 
-/**
- * Today's Missions row while the onboarding missions last: the buddy in the current mission's ring,
- * the next step, and how much of the mission is done. It opens the sheet.
- */
 export function OnboardingMissionsRow({
   buddy,
   links,

@@ -5,8 +5,6 @@
     <string name="mock_result_right_answers">Right answers</string>
     <!-- %1$s can be a decimal, since some questions give partial credit: "41.5 of 60". -->
     <string name="mock_result_of">%1$s of %2$d</string>
-    <!-- A score's range, such as "610–680". -->
-    <string name="mock_result_range">%1$s–%2$s</string>
     <!-- A mock exam's estimated score range, like "450–570 estimated": the range large, the word small after it. -->
     <string name="mock_result_range_estimated">%1$s estimated</string>
     <string name="mock_result_up">+%1$s since the last one</string>

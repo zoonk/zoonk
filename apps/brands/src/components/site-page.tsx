@@ -4,7 +4,6 @@ import { SiteClosing } from "./site-closing";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader, type SitePlace } from "./site-header";
 
-/** Every page: the header in its first field's color, the page and the footer. */
 export function SitePage({
   children,
   closing = true,

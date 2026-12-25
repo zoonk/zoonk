@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listSectionParts } from "./exam-parts";
 import {
@@ -17,7 +18,7 @@ function structureOf(
   formats: Partial<Format>[],
   { sections = [], subjects = [] }: { sections?: Partial<Section>[]; subjects?: string[] } = {},
 ): ExamStructure {
-  return {
+  return blueprintStructure({
     formats: formats.map((format) => ({
       citation,
       description: "",
@@ -26,9 +27,6 @@ function structureOf(
       ...format,
     })),
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: { description: "", method: "raw" },
       sections: sections.map((section) => ({
         day: null,
@@ -38,13 +36,10 @@ function structureOf(
         questions: 10,
         ...section,
       })),
-      timeLimitMinutes: null,
-      totalQuestions: null,
     },
     pastOptions: null,
-    rules: [],
     subjects: subjects.map((name) => ({ citation, name, questions: 10, topics: [], weight: null })),
-  };
+  });
 }
 
 function keysIn({ section, structure }: { section: string; structure: ExamStructure }) {

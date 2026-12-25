@@ -16,10 +16,6 @@ const ID_LANGUAGE_PATTERN = /^(?<language>[a-z]{2})-/u;
 
 const languageNames = new Intl.DisplayNames(["en"], { fallback: "none", type: "language" });
 
-function toBaseLanguage(value: string): string {
-  return getBaseLanguage(value);
-}
-
 export function getInputLanguage(input: unknown): string | null {
   if (typeof input !== "object" || input === null) {
     return null;
@@ -28,7 +24,7 @@ export function getInputLanguage(input: unknown): string | null {
   const fields = input as Record<string, unknown>;
   const value = [fields.learnerLanguage, fields.language].find((item) => typeof item === "string");
 
-  return typeof value === "string" ? toBaseLanguage(value) : null;
+  return typeof value === "string" ? getBaseLanguage(value) : null;
 }
 
 function getIdLanguage(id: string): string | null {

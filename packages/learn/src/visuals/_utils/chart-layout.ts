@@ -1,4 +1,5 @@
 import { type ChartVisual } from "@zoonk/core/library/steps/contract/step-contract";
+import { sumOf } from "@zoonk/utils/number";
 import {
   type LinearScale,
   type NumericDomain,
@@ -139,10 +140,6 @@ function placeRow({
   return { barTops, bottom, lines, name, nameTop };
 }
 
-function sum(values: number[]): number {
-  return values.reduce((total, value) => total + value, 0);
-}
-
 function placeRows({
   categories,
   labelWidth,
@@ -162,7 +159,7 @@ function placeRows({
   const heights = names.map(({ lines }) => getRowHeight({ lines, seriesCount }) + ROW_GAP);
 
   return names.map(({ lines, name }, index) =>
-    placeRow({ lines, name, nameTop: ROWS_TOP + sum(heights.slice(0, index)), seriesCount }),
+    placeRow({ lines, name, nameTop: ROWS_TOP + sumOf(heights.slice(0, index)), seriesCount }),
   );
 }
 

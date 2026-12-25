@@ -2,8 +2,9 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { mockClipVoice } from "../audio/_test-utils/clip-voice";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import {
@@ -14,17 +15,19 @@ import {
   testScene,
 } from "../library/media/_test-utils/image-mocks";
 import {
+  applyFix,
   approve,
   intro,
   proposeFix,
+  proposedFix,
   publishedLesson,
   question,
   revertInAdmin,
-  signInApprover,
   signInProposer,
   skilledLanguageLesson,
 } from "./_test-utils/content-fix-steps";
 import { recordFixClip } from "./_test-utils/mock-fix-voice";
+import { type ContentFixMediaNeed } from "./media-schema";
 import {
   checkFixPicture,
   drawFixPicture,
@@ -36,6 +39,22 @@ import {
 import { proposeContentFix } from "./propose-content-fix";
 
 const heart = activityContentFixtures.labeledDiagram;
+
+async function recordPicture(fixId: string, need: ContentFixMediaNeed | undefined) {
+  if (!need) {
+    throw new Error("Expected a pending picture");
+  }
+
+  const asset = await mediaAssetFixture({ checkOwedAt: null });
+
+  await recordFixMedia({
+    fixId,
+    key: need.key,
+    result: { key: need.key, kind: "picture", mediaAssetId: asset.id, url: asset.url },
+  });
+
+  return asset;
+}
 
 describe("resources reviewed with a screen list", () => {
   it.each([false, true])(
@@ -80,23 +99,9 @@ describe("resources reviewed with a screen list", () => {
 
       expect(need).toMatchObject({ kind: "picture", request: picture.prompt });
 
-      if (!need) {
-        throw new Error("Expected a pending picture");
-      }
+      const asset = await recordPicture(fix.id, need);
 
-      const asset = await mediaAssetFixture({ checkOwedAt: null });
-
-      await recordFixMedia({
-        fixId: fix.id,
-        key: need.key,
-        result: { key: need.key, kind: "picture", mediaAssetId: asset.id, url: asset.url },
-      });
-
-      const { key } = await signInApprover();
-
-      await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-        fix: { status: "applied" },
-      });
+      await applyFix(fix.id);
 
       await expect(
         db.query.steps.findMany({
@@ -176,23 +181,9 @@ describe("resources reviewed with a screen list", () => {
     expect(needs).toHaveLength(1);
     expect(need).toMatchObject({ kind: "picture", request: picture.prompt });
 
-    if (!need) {
-      throw new Error("Expected a pending picture");
-    }
+    const asset = await recordPicture(fix.id, need);
 
-    const asset = await mediaAssetFixture({ checkOwedAt: null });
-
-    await recordFixMedia({
-      fixId: fix.id,
-      key: need.key,
-      result: { key: need.key, kind: "picture", mediaAssetId: asset.id, url: asset.url },
-    });
-
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.query.steps.findMany({
@@ -303,23 +294,9 @@ describe("resources reviewed with a screen list", () => {
       request: picture.prompt,
     });
 
-    if (!need) {
-      throw new Error("Expected a pending picture");
-    }
+    const asset = await recordPicture(fix.id, need);
 
-    const asset = await mediaAssetFixture({ checkOwedAt: null });
-
-    await recordFixMedia({
-      fixId: fix.id,
-      key: need.key,
-      result: { key: need.key, kind: "picture", mediaAssetId: asset.id, url: asset.url },
-    });
-
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     const redrawn = foundRow(
       await db.query.steps.findFirst({
@@ -453,7 +430,7 @@ describe("resources reviewed with a screen list", () => {
       .set({ audioUrl: "https://audio.test/corrected.mp3" })
       .where(eq(tables.sentences.id, target.id));
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: stale.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "stale" },
@@ -461,11 +438,7 @@ describe("resources reviewed with a screen list", () => {
 
     await signInProposer();
     const reviewed = await proposeFix(input);
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: reviewed.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(reviewed.id);
 
     const row = foundRow(
       await db.query.lessonSentences.findFirst({
@@ -525,11 +498,7 @@ describe("resources reviewed with a screen list", () => {
 
     const fix = await proposeFix({ changes: [change], reason: "Show the count." });
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.$count(
@@ -578,70 +547,50 @@ describe("resources reviewed with a screen list", () => {
     const check = mockImageChecks([true]);
     serveStoredFile({ data: image, mediaType: "image/webp" });
 
-    try {
-      const scene = await planFixPicture({ findings: [], need });
-      const drawn = await drawFixPicture({ findings: [], fixId: fix.id, need, scene });
+    const scene = await planFixPicture({ findings: [], need });
+    const drawn = await drawFixPicture({ findings: [], fixId: fix.id, need, scene });
 
-      await expect(checkFixPicture({ drawn, need, scene })).resolves.toMatchObject({
-        usable: true,
+    await expect(checkFixPicture({ drawn, need, scene })).resolves.toMatchObject({ usable: true });
+
+    const result = await storeFixPicture({ drawn, fixId: fix.id, need, scene });
+    await recordFixMedia({ fixId: fix.id, key: need.key, result });
+
+    const { key } = await applyFix(fix.id);
+
+    const linked = () =>
+      db.query.steps.findFirst({
+        where: { lessonId: lesson.id, mediaAssetId: result.mediaAssetId, ...CURRENT_STEPS },
       });
 
-      const result = await storeFixPicture({ drawn, fixId: fix.id, need, scene });
-      await recordFixMedia({ fixId: fix.id, key: need.key, result });
+    await expect(linked()).resolves.toMatchObject({ content: { image: picture } });
 
-      const { key } = await signInApprover();
+    const inverse = proposedFix(
+      await revertInAdmin({ fixId: fix.id, reason: "Restore the original screens" }),
+    );
 
-      await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-        fix: { status: "applied" },
-      });
+    expect(inverse.media).toStrictEqual([]);
 
-      const linked = () =>
-        db.query.steps.findFirst({
-          where: { lessonId: lesson.id, mediaAssetId: result.mediaAssetId, ...CURRENT_STEPS },
-        });
+    await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+    });
 
-      await expect(linked()).resolves.toMatchObject({ content: { image: picture } });
+    await expect(linked()).resolves.toBeUndefined();
 
-      const inverse = await revertInAdmin({
-        fixId: fix.id,
-        reason: "Restore the original screens",
-      });
+    const restore = proposedFix(
+      await revertInAdmin({ fixId: inverse.id, reason: "Restore the illustration" }),
+    );
 
-      if (inverse.status !== "proposed") {
-        throw new Error(JSON.stringify(inverse));
-      }
+    expect(restore.media).toStrictEqual([]);
 
-      expect(inverse.fix.media).toStrictEqual([]);
+    await expect(approve({ fixId: restore.id, key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+    });
 
-      await expect(approve({ fixId: inverse.fix.id, key })).resolves.toMatchObject({
-        fix: { status: "applied" },
-      });
+    await expect(linked()).resolves.toMatchObject({ content: { image: picture } });
 
-      await expect(linked()).resolves.toBeUndefined();
+    expect(plan).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ textAllowed: true }));
 
-      const restore = await revertInAdmin({
-        fixId: inverse.fix.id,
-        reason: "Restore the illustration",
-      });
-
-      if (restore.status !== "proposed") {
-        throw new Error(JSON.stringify(restore));
-      }
-
-      expect(restore.fix.media).toStrictEqual([]);
-
-      await expect(approve({ fixId: restore.fix.id, key })).resolves.toMatchObject({
-        fix: { status: "applied" },
-      });
-
-      await expect(linked()).resolves.toMatchObject({ content: { image: picture } });
-
-      expect(plan).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ textAllowed: true }));
-
-      expect(check).toHaveBeenCalledOnce();
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    expect(check).toHaveBeenCalledOnce();
   });
 
   it("records a new alphabet card and sentence in the lesson's target language", async () => {
@@ -702,11 +651,7 @@ describe("resources reviewed with a screen list", () => {
         .map((need) => recordFixClip({ fixId: fix.id, need })),
     );
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.query.steps.findFirst({ where: { kind: "alphabet", lessonId: lesson.id, version: 2 } }),
@@ -782,7 +727,7 @@ describe("resources reviewed with a screen list", () => {
       }),
     );
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     for (const fix of fixes) {
       // oxlint-disable-next-line no-await-in-loop -- the first approval creates the shared row
@@ -800,13 +745,11 @@ describe("resources reviewed with a screen list", () => {
     expect(new Set(rows.map(({ sentenceId }) => sentenceId)).size).toBe(1);
     expect(rows[0]?.sentence.audioUrl).toContain("blob.test");
 
-    const undo = await revertInAdmin({ fixId: fixes[1]?.id ?? "", reason: "Remove the line" });
+    const undo = proposedFix(
+      await revertInAdmin({ fixId: fixes[1]?.id ?? "", reason: "Remove the line" }),
+    );
 
-    if (undo.status !== "proposed") {
-      throw new Error(JSON.stringify(undo));
-    }
-
-    await expect(approve({ fixId: undo.fix.id, key })).resolves.toMatchObject({
+    await expect(approve({ fixId: undo.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
 

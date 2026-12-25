@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.today
 
-import android.content.pm.ActivityInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsDisplayed
@@ -21,6 +20,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -33,7 +33,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.util.UUID
 
@@ -50,13 +49,8 @@ class TodayResumeWindowTest {
 
     @Test
     fun theLimitSurvivesAResizeUntilAnotherGoalIsSelected() {
+        registerTestActivity<ComponentActivity>()
         val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = ComponentActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
         val cache = AppCache(FakeSession(AuthenticatedSession("ana", "token-a", "local-a")), main)
         val api = FakeTodayApi(emptyList()).apply { resumeFailure = ApiException(ApiError.Unavailable, "GOAL_LIMIT_REACHED") }
         val store = TodayStore(api, cache, main, timeZone = { "UTC" })

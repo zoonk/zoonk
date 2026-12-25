@@ -59,6 +59,8 @@ export const brandSites = pgTable(
     /** The jobs page as it was last read, so an unchanged one is never read by a model again. */
     jobsHash: text("jobs_hash"),
     jobsReadAt: timestamp("jobs_read_at", { precision: 3 }),
+    /** When someone last saved the jobs page's address, which starts reading it. */
+    jobsSavedAt: timestamp("jobs_saved_at", { precision: 3 }),
     /** The company's jobs page, which openings are read from. */
     jobsUrl: text("jobs_url"),
     /** The first is the main one. */
@@ -784,8 +786,11 @@ export type BrandGuestSharedDay = typeof brandGuestSharedDays.$inferSelect;
 export const brandHandovers = pgTable(
   "brand_handovers",
   {
+    /** The team's plans their learners had archived, or completed, before it. The others come back paused. */
+    archivedGoalIds: uuid("archived_goal_ids").array().notNull().default([]),
     /** How the last team had proved the page was theirs. */
     claimProof: brandClaimProof("claim_proof"),
+    completedGoalIds: uuid("completed_goal_ids").array().notNull().default([]),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     /**
      * The dispute staff settled with it, a plain id so it can be undone after whoever got the page

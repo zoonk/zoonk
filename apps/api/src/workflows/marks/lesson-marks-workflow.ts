@@ -1,3 +1,4 @@
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { type IconClaim } from "@zoonk/core/library/icons/lesson-icon-library";
 import { type PickedIcon } from "@zoonk/core/library/marks/lesson-icons";
@@ -18,18 +19,11 @@ export type LessonMarksInput = { analytics?: ContentAnalytics; lessonId: string;
 
 export type LessonMarksResult = { drawn: number; failed: number; icons: number };
 
-type IconContext = {
-  contentScope: "personal" | "shared";
-  distinctId?: string;
-  goalId?: string;
-  traceId: string;
-};
-
 async function drawIcon({
   analytics,
   claim: { iconId, need },
 }: {
-  analytics: IconContext;
+  analytics: AiGenerationContext;
   claim: IconClaim;
 }): Promise<{ iconId: string | null; name: string }> {
   try {

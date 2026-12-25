@@ -9,6 +9,31 @@ const BLINK_KEYS = [
   { at: 3, scale: [1, 0.1] },
 ] as const;
 
+const SMUG_EYE_KEYS = [
+  { at: 3, ease: "accelerate", scale: [1, 0.7] },
+  { at: 4, scale: [1, 0.7] },
+] as const;
+
+const FLINCH_EYE_KEYS = [
+  { at: 3, scale: [1, 1] },
+  { at: 4, ease: "accelerate", scale: [1, 0.4] },
+  { at: 5, scale: [1, 0.4] },
+  { at: 8, ease: "out", scale: [1.08, 1.08] },
+] as const;
+
+const FLINCH_PUPIL_KEYS = [
+  { at: 2, ease: "out", translate: [-1.8, 1.2] },
+  { at: 10, translate: [-1.8, 1.2] },
+] as const;
+
+const DEFEAT_EYE_KEYS = [
+  { at: 4, ease: "out", scale: 1.2 },
+  { at: 8, scale: 1.15 },
+  { at: 10, ease: "accelerate", scale: [1, 0.12] },
+  { at: 13, scale: [1, 0.12] },
+  { at: 21, ease: "swing", scale: [1, 1] },
+] as const;
+
 const CHUCKLE_LEFT_ARM = [
   { at: 6, ease: "swing", rotate: 13 },
   { at: 9, ease: "swing", rotate: -4 },
@@ -22,22 +47,8 @@ const SHIELD_BLOCK = [
 ] as const;
 
 const SMUG_FACE = [
-  {
-    keys: [
-      { at: 3, ease: "accelerate", scale: [1, 0.7] },
-      { at: 4, scale: [1, 0.7] },
-    ],
-    part: "eye-left",
-    settle: "out",
-  },
-  {
-    keys: [
-      { at: 3, ease: "accelerate", scale: [1, 0.7] },
-      { at: 4, scale: [1, 0.7] },
-    ],
-    part: "eye-right",
-    settle: "out",
-  },
+  { keys: SMUG_EYE_KEYS, part: "eye-left", settle: "out" },
+  { keys: SMUG_EYE_KEYS, part: "eye-right", settle: "out" },
   {
     keys: [{ at: 7, ease: "out", rotate: -9, translate: [0, -4.5] }],
     part: "brow-right",
@@ -80,42 +91,10 @@ const FLINCH = {
   swapAt: 4,
   to: "sly",
   tracks: [
-    {
-      keys: [
-        { at: 2, ease: "out", translate: [-1.8, 1.2] },
-        { at: 10, translate: [-1.8, 1.2] },
-      ],
-      part: "pupil-left",
-      settle: "out",
-    },
-    {
-      keys: [
-        { at: 2, ease: "out", translate: [-1.8, 1.2] },
-        { at: 10, translate: [-1.8, 1.2] },
-      ],
-      part: "pupil-right",
-      settle: "out",
-    },
-    {
-      keys: [
-        { at: 3, scale: [1, 1] },
-        { at: 4, ease: "accelerate", scale: [1, 0.4] },
-        { at: 5, scale: [1, 0.4] },
-        { at: 8, ease: "out", scale: [1.08, 1.08] },
-      ],
-      part: "eye-left",
-      settle: "out",
-    },
-    {
-      keys: [
-        { at: 3, scale: [1, 1] },
-        { at: 4, ease: "accelerate", scale: [1, 0.4] },
-        { at: 5, scale: [1, 0.4] },
-        { at: 8, ease: "out", scale: [1.08, 1.08] },
-      ],
-      part: "eye-right",
-      settle: "out",
-    },
+    { keys: FLINCH_PUPIL_KEYS, part: "pupil-left", settle: "out" },
+    { keys: FLINCH_PUPIL_KEYS, part: "pupil-right", settle: "out" },
+    { keys: FLINCH_EYE_KEYS, part: "eye-left", settle: "out" },
+    { keys: FLINCH_EYE_KEYS, part: "eye-right", settle: "out" },
     {
       keys: [
         { at: 5, translate: [0, 0] },
@@ -248,28 +227,8 @@ const DEFEAT = {
       part: "body",
       settle: "swing",
     },
-    {
-      keys: [
-        { at: 4, ease: "out", scale: 1.2 },
-        { at: 8, scale: 1.15 },
-        { at: 10, ease: "accelerate", scale: [1, 0.12] },
-        { at: 13, scale: [1, 0.12] },
-        { at: 21, ease: "swing", scale: [1, 1] },
-      ],
-      part: "eye-left",
-      settle: "out",
-    },
-    {
-      keys: [
-        { at: 4, ease: "out", scale: 1.2 },
-        { at: 8, scale: 1.15 },
-        { at: 10, ease: "accelerate", scale: [1, 0.12] },
-        { at: 13, scale: [1, 0.12] },
-        { at: 21, ease: "swing", scale: [1, 1] },
-      ],
-      part: "eye-right",
-      settle: "out",
-    },
+    { keys: DEFEAT_EYE_KEYS, part: "eye-left", settle: "out" },
+    { keys: DEFEAT_EYE_KEYS, part: "eye-right", settle: "out" },
     {
       keys: [
         { at: 4, ease: "out", translate: [0, -4.5] },

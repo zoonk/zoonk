@@ -119,13 +119,9 @@ private fun PlanCertificates.actionLabel(): String =
 @Composable
 internal fun CourseCompleteSuggestion(slot: Slot) {
     val host = slot.host
-    val level =
-        host.certificates
-            ?.unclaimed
-            ?.singleOrNull()
-            ?.courseLevel
+    val only = host.certificates?.unclaimed?.singleOrNull()
     val title =
-        level?.let { courseLevelName(it.value) }?.let { stringResource(R.string.plan_level_complete, it) }
+        only?.courseLevel?.let { courseLevelName(it.value, only.audience?.value) }?.let { stringResource(R.string.plan_level_complete, it) }
             ?: stringResource(R.string.plan_course_complete)
     val claim =
         @Composable {

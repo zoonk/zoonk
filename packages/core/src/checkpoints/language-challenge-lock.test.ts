@@ -1,5 +1,6 @@
 import { db, eq, tables } from "@zoonk/db";
-import { describe, expect, it, vi } from "vitest";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getAllowance } from "../entitlements/get-allowance";
 import { PATH_NOW, pathGoalFixture, pick, settleItems } from "../stops/_test-utils/path-goal";
@@ -8,8 +9,7 @@ import { getChallenge } from "./get-challenge";
 import { startChallenge } from "./start-challenge";
 
 async function reachedUnitCall({ plus = false } = {}) {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
+  freezeClock(PATH_NOW);
 
   const fixture = await pathGoalFixture({
     chapters: [
@@ -24,9 +24,7 @@ async function reachedUnitCall({ plus = false } = {}) {
   await settleItems({ ids: items.slice(0, 2).map(({ id }) => id) });
 
   if (plus) {
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+    await subscriptionFixture({ referenceId: user.id });
   }
 
   return { ...fixture, call: pick(items, 2) };
@@ -36,7 +34,7 @@ describe("a language unit's call, opened by its plan item", () => {
   it("needs Plus, and leaves a free learner the unit's practice", async () => {
     const { call, goal, user } = await reachedUnitCall();
 
-    await expect(getChallenge({ input: {}, planItemId: call.id })).resolves.toMatchObject({
+    await expect(getChallenge({ planItemId: call.id })).resolves.toMatchObject({
       challenge: {
         call: { targetLanguage: "es" },
         kind: "weekly",
@@ -72,7 +70,7 @@ describe("a language unit's call, opened by its plan item", () => {
   it("starts for a learner with Plus", async () => {
     const { call } = await reachedUnitCall({ plus: true });
 
-    await expect(getChallenge({ input: {}, planItemId: call.id })).resolves.toMatchObject({
+    await expect(getChallenge({ planItemId: call.id })).resolves.toMatchObject({
       challenge: { call: { targetLanguage: "es" }, locked: false, questions: 0 },
     });
 

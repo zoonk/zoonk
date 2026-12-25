@@ -36,7 +36,6 @@ export type {
   LanguageLevelTest,
   LanguageSkillGraph,
   LanguageSkillLevel,
-  LearnerCondition,
   LearnerMindMap,
   LearnerSaying,
   LearnerSkill,
@@ -63,7 +62,6 @@ export type {
   PlanItem,
   Product,
   ProductRelease,
-  ProfileAnswer,
   PronunciationReview,
   Session,
   Skill,
@@ -97,10 +95,6 @@ export type {
   BrandClaimProof,
   GenerationStatus,
   LearnerMindMapOrigin,
-  LearnerMindMapStatus,
-  LessonQuestionContextKind,
-  LessonQuestionStatus,
-  SpokenTakeLabel,
   SpokenTakeSurface,
   StaffJobItemStatus,
 } from "./enums";
@@ -159,7 +153,7 @@ export { type Filter, matching } from "./matching";
 export { jsonAt } from "./json-at";
 export { foundRow, sameAs } from "./query-helpers";
 
-export { type AnyPgColumn } from "drizzle-orm/pg-core";
+export { type AnyPgColumn, type PgTable } from "drizzle-orm/pg-core";
 
 /** Drizzle's operators, so code that queries needs one import. */
 export {
@@ -170,6 +164,7 @@ export {
   count,
   desc,
   eq,
+  getColumns,
   gt,
   gte,
   inArray,

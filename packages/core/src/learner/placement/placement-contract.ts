@@ -68,8 +68,9 @@ export const placementResultSchema = z
       .literal(true)
       .optional()
       .meta({
+        deprecated: true,
         description:
-          "Fresh answers met the skip rule on a topic whose skip was undone on the same local day",
+          "Set only on results saved by older versions: apps built from v2.13.0 read it.",
       }),
     lessonsSkipped: z.number().int().nonnegative(),
     nextLesson: z

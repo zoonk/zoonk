@@ -1,13 +1,12 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { formatDataBlock } from "../_utils/data-tables-prompt";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import { type VisualFamily, type WrittenVisual, writtenVisualOf } from "../visuals/visual-schema";
@@ -25,16 +24,9 @@ import { formatUsedSituations } from "./used-situations";
 import taskPrompt from "./write-item-set.prompt.md";
 
 /**
- * On 4 cases (8 Nov 2026), Terra scored 8.94 at $12.25/1k and Opus 9.19 at $121.32/1k, too small a
- * gain for ten times the cost; Luna, Haiku 5.5 and Flash Lite keyed answers the passage doesn't
- * support. Gemini 4 Hydrogen scored 8.87 to Terra's 8.62 (18 Nov 2026) but cost $101/1k against
- * $13/1k and wrote one wrong answer key. Gemini 3.8 Flash wrote valid sets on 8 cases × 2 runs,
- * scoring 7.59 with 9 of 43 keys flagged at $39/1k; Gemini 4 Hydrogen scored 7.94 with 2 of 20
- * flagged at $157/1k, so fewer items are dropped while OpenAI is down. Once each call held one kind
- * of drawing, Anthropic compiled the schemas: on 9 cases × 2 runs (10 Dec 2026) Sonnet 5.5 scored
- * 7.90 with 7 of 52 keys flagged at $81/1k and 47 s p50, against Hydrogen's 7.85, 7 of 43, $162/1k
- * and 86 s. Gemini Helium matched Hydrogen on 2 cases, all 4 keys right on both and the same chart
- * missing, at $158/1k against $167/1k (22 Dec 2026). Sonnet stays a candidate until the owner reads the two blind.
+ * In the `write-item-set` eval, Terra scored close to Opus at a tenth of the cost (8 Nov 2026), and
+ * Gemini Helium's keys were all right (`helium-keys`, 22 Dec 2026). Sonnet 5.5 costs half as much as
+ * Helium, but stays a candidate until the owner reads the two blind.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-helium"] as const;
@@ -241,22 +233,19 @@ export async function writeItemSet(params: WriteItemSetParams) {
   });
 
   const userPrompt = buildUserPrompt(params);
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask<SetOutput>({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: buildSchema(params) }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: !params.mockOnly,
+    model,
+    reasoning,
+    schema: buildSchema(params),
+    serviceTier,
     systemPrompt,
     task: "write-item-set",
+    useFallback,
+    userPrompt,
   });
 
   const data = readOutput(result.output);

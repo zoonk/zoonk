@@ -10,6 +10,7 @@ import com.zoonk.android.feature.goalcontent.ChapterActions
 import com.zoonk.android.feature.goalcontent.ChapterPage
 import com.zoonk.android.feature.goalcontent.PlanSyllabusSection
 import com.zoonk.android.feature.goalcontent.PracticeState
+import com.zoonk.android.feature.goalcontent.SubjectActions
 import com.zoonk.android.feature.goalcontent.TopicGroup
 import com.zoonk.android.feature.goalcontent.TopicGroupRow
 import com.zoonk.android.feature.mindmaps.isDrawing
@@ -101,7 +102,7 @@ class PlanScreensUnknownValuesTest {
         fun words(topic: PathSyllabusTopic) =
             shown.of {
                 val group = TopicGroup(topic, number = null, text = topic.name, children = emptyList())
-                TopicGroupRow(group, showFrequency = true, actions = null, countDigits = 1)
+                TopicGroupRow(group, showFrequency = true, actions = SubjectActions({}, {}, {}, {}), countDigits = 1)
             }
 
         val often = appString(R.string.goalcontent_asked_a_lot)

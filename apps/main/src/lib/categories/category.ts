@@ -32,15 +32,10 @@ export async function getCategories(locale?: string): Promise<CategoryInfo[]> {
   ];
 }
 
-async function getCategoryLabel(category: CourseCategory): Promise<string> {
-  const categories = await getCategories();
-
-  return categories.find((cat) => cat.key === category)?.label ?? "";
-}
-
 export async function getCategoryMeta(params: { category: CourseCategory }) {
   const t = await getExtracted();
-  const label = await getCategoryLabel(params.category);
+  const names = await getCategoryNames();
+  const label = names[params.category] ?? "";
 
   return {
     description: t(

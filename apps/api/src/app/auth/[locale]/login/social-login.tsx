@@ -1,48 +1,54 @@
 "use client";
 
-import { LoginSocial, LoginWithApple, LoginWithGoogle } from "@/components/login";
+import { LoginSocial, LoginWithProvider } from "@/components/login";
 import { authClient } from "@zoonk/auth/client";
+import { AppleBrandIcon, GoogleBrandIcon } from "@zoonk/ui/components/brand-icons";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { getCallbackHref } from "../../_utils/auth-redirect";
 import { readPageRedirectTo } from "./page-url";
 
-type SocialState = "initial" | "loadingGoogle" | "loadingApple";
-
-function getLoadingState(provider: "google" | "apple"): SocialState {
-  return provider === "google" ? "loadingGoogle" : "loadingApple";
-}
-
 export function SocialLogin() {
-  const [state, setState] = useState<SocialState>("initial");
+  const [state, setState] = useState<"google" | "apple" | null>(null);
   const t = useExtracted();
 
   const signIn = async (provider: "google" | "apple") => {
-    setState(getLoadingState(provider));
+    setState(provider);
 
-    const { error } = await authClient.signIn.social({
-      callbackURL: getCallbackHref(readPageRedirectTo()),
-      provider,
-    });
+    // An answer that refuses is returned; a connection that drops is thrown.
+    const { data: answer, error: lost } = await safeAsync(() =>
+      authClient.signIn.social({ callbackURL: getCallbackHref(readPageRedirectTo()), provider }),
+    );
+
+    const error = lost ?? answer.error;
 
     if (error) {
       reportFailure("Social login failed", { error, key: provider });
-      setState("initial");
+      setState(null);
       showErrorToast(t("We couldn’t log you in. Try again."));
     }
   };
 
   return (
     <LoginSocial>
-      <LoginWithGoogle isLoading={state === "loadingGoogle"} onClick={() => signIn("google")}>
+      <LoginWithProvider
+        icon={GoogleBrandIcon}
+        isLoading={state === "google"}
+        onClick={() => signIn("google")}
+      >
         {t("Continue with Google")}
-      </LoginWithGoogle>
+      </LoginWithProvider>
 
-      <LoginWithApple isLoading={state === "loadingApple"} onClick={() => signIn("apple")}>
+      <LoginWithProvider
+        icon={AppleBrandIcon}
+        isLoading={state === "apple"}
+        onClick={() => signIn("apple")}
+      >
         {t("Continue with Apple")}
-      </LoginWithApple>
+      </LoginWithProvider>
     </LoginSocial>
   );
 }

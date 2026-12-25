@@ -16,7 +16,8 @@ final class PlacementTestRenderTests: XCTestCase {
     let window = try show(
       PlacementQuestionScreen(
         subject: "Cooking", number: 1, total: 12, question: question, labels: .trueFalse,
-        isSaving: false, failures: 0, onReport: {}, onAnswer: { submitted.append($0) }, onStop: {}
+        isSaving: false, failures: 0, onReport: {}, onAnswer: { submitted.append($0) }, onStop: {},
+        media: { EmptyView() }
       )
       .environment(AppRouter())
       .zoonkStyles())
@@ -31,35 +32,5 @@ final class PlacementTestRenderTests: XCTestCase {
     XCTAssertTrue(submitted.isEmpty)
     try await activate("Confirm", in: window)
     XCTAssertEqual(submitted, [.order([0, 2, 1])])
-  }
-
-  /// A result that starts the learner in the third of four chapters, past four of nine lessons.
-  static let startedPast = PlacementTestEnd(
-    lessonsSkipped: 4, changeId: "00000000-0000-4000-8000-0000000000a1",
-    stage: 1,
-    course: PlacementCourse(done: 0, lessons: 9, skipped: 4),
-    nextLesson: .init(
-      id: "00000000-0000-4000-8000-0000000000a1", title: "News, results and expectations",
-      chapter: "Why prices move"),
-    attemptId: "00000000-0000-4000-8000-0000000000a1")
-}
-
-extension XCTestCase {
-  /// Presses a bar button as a tap does: the bar's control under what VoiceOver reads as `label`.
-  @MainActor
-  func pressBarButton(_ label: String, in window: UIWindow) async throws {
-    var control: UIControl?
-    try await waitForTestCondition("No bar button reads \(label): \(spoken(in: window))") {
-      control =
-        requestViews(UIView.self, in: window)
-        .filter { $0.accessibilityLabel == label }
-        .lazy.compactMap { self.requestViews(UIControl.self, in: $0).first ?? ($0 as? UIControl) }
-        .first
-      return control != nil
-    }
-    let button = try XCTUnwrap(control)
-    button.sendActions(
-      for: button.allControlEvents.contains(.primaryActionTriggered)
-        ? .primaryActionTriggered : .touchUpInside)
   }
 }

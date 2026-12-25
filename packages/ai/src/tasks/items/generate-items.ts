@@ -1,14 +1,12 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type FinishedGeneration, type TaskProvenance } from "../../provenance/task-provenance";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { formatDataBlock } from "../_utils/data-tables-prompt";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { type ObjectTaskInput, runObjectTask } from "../_utils/run-object-task";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import { type VisualFamily } from "../visuals/visual-schema";
@@ -32,30 +30,22 @@ import { formatPastQuestions } from "./past-question-lines";
 import { formatUsedSituations, getSituationSeed } from "./used-situations";
 
 /**
- * On 28 cases (8 Nov 2026), Terra scored 9.09 (EN 9.22, PT 8.92) at $10.00/1k; Luna (8.71),
- * Haiku 5.5 (8.46) and Flash Lite (7.66) cost less but wrote wrong keys or facts, and Flash Lite
- * reversed a missed-dose instruction. Opus hasn't run the current prompt. Gemini 4 Hydrogen scored
- * 8.79 to Terra's 9.14 at $94.54/1k against $9.77/1k, with 11 of 83 items flagged (18 Nov 2026).
+ * In the `generate-items` eval (8 Nov 2026), Terra scored highest, and the cheaper Luna, Haiku 5.5
+ * and Flash Lite wrote wrong keys or facts. Gemini 4 Hydrogen scored lower at nine times the price
+ * (18 Nov 2026).
  */
 const defaultModel = "openai/gpt-6.1-terra";
 
 /**
- * A mock must be as hard as the board's released questions. On the generate-mock-items eval (4
- * Cebraspe cases blind-mixed with released 2022 items, 20 Nov 2026), Sol 6.2 rated as hard in 11 of
- * 12 runs (+0.08 on a 1-5 scale) at $18.12/1k with 98% of keys reproduced, and the one disputed
- * key was right. Terra rated easier (5 of 12, -0.58) at $8.11/1k. Opus 5.5 (6 of 8, -0.21) and
- * Gemini 4 Hydrogen (6 of 8, 92% of keys) cost $96/1k.
+ * A mock must be as hard as the board's released questions: in the `generate-mock-items` eval (20
+ * Nov 2026), Sol rated as hard as them in 11 of 12 runs and Terra in 5.
  */
 const mockModel = "openai/gpt-6.2-sol";
 
 /**
  * Typed, numeric, essay and spoken items skip the key solve, so their keys reach learners as
- * written: Gemini 3.8 Flash wrote valid items but 24 of its 58 such keys were flagged, against 6 of
- * 29 for Gemini 4 Hydrogen (8.81 to Terra's 9.01, $86 against $11 per 1k). Once each call held one
- * kind of drawing, Anthropic compiled every schema: on 35 cases × 2 runs (10 Dec 2026) Hydrogen
- * scored 8.51 with 30 of 175 items' keys flagged at $107/1k, Sonnet 5.5 8.31 with 40 of 175 at
- * $52/1k and Haiku 5.5 8.02 with 48 of 179 at $3/1k. Gemini is the route off OpenAI: on the same 3 cases, Helium's 9
- * keys and Hydrogen's 9 all held, at $89/1k against $111/1k (22 Dec 2026).
+ * written. In the `generate-items` eval, Gemini Helium's keys all held for less than Hydrogen's (22
+ * Dec 2026), and Gemini 3.8 Flash, Sonnet 5.5 and Haiku 5.5 had more keys flagged than Hydrogen.
  */
 const fallbackModels = ["google/gemini-helium"] as const;
 
@@ -187,30 +177,16 @@ ${formatDataBlock(params.data)}${formatLessonDocuments({ sources: params.sources
 
 type WrittenItems = { items: GeneratedItem[]; requests: DrawingRequest[] };
 
-type ItemsCall = {
-  call: {
-    instructions: string;
-    model: string;
-    prompt: string;
-    providerOptions: ReturnType<typeof buildProviderOptions>;
-    reasoning: Reasoning | undefined;
-  };
-  params: GenerateItemsParams;
-  run: <TGeneration extends FinishedGeneration>(
-    generate: () => Promise<TGeneration>,
-  ) => Promise<{ provenance: TaskProvenance; result: TGeneration }>;
-};
+type ItemsCall = { call: Omit<ObjectTaskInput<unknown>, "schema">; params: GenerateItemsParams };
 
 /** One call: a format without drawings, a first call with requests, or a drawing's second call. */
-async function writeFormat({ call, params, run }: ItemsCall) {
+async function writeFormat({ call, params }: ItemsCall) {
   const { data, drawing, format } = params;
 
   if (!isDrawnFormat(format)) {
     const schema = z.object({ items: z.array(GENERATED_ITEM_SCHEMAS[format]) });
 
-    const { provenance, result } = await run(() =>
-      generateText({ ...call, output: Output.object({ schema }) }),
-    );
+    const { provenance, result } = await runObjectTask({ ...call, schema });
 
     const written: WrittenItems = { items: result.output.items, requests: [] };
     return { data: written, provenance, usage: result.usage };
@@ -220,9 +196,7 @@ async function writeFormat({ call, params, run }: ItemsCall) {
     const schemas = drawnItemSchemas({ data: Boolean(data?.length), family: drawing.family });
     const schema = z.object({ items: z.array(schemas[format]) });
 
-    const { provenance, result } = await run(() =>
-      generateText({ ...call, output: Output.object({ schema }) }),
-    );
+    const { provenance, result } = await runObjectTask({ ...call, schema });
 
     const items: GeneratedItem[] = result.output.items.map((item) => ({ ...item, image: null }));
     const written: WrittenItems = { items, requests: [] };
@@ -235,9 +209,7 @@ async function writeFormat({ call, params, run }: ItemsCall) {
     items: z.array(UNDRAWN_ITEM_SCHEMAS[format]),
   });
 
-  const { provenance, result } = await run(() =>
-    generateText({ ...call, output: Output.object({ schema }) }),
-  );
+  const { provenance, result } = await runObjectTask({ ...call, schema });
 
   return { data: readFirstCall(result.output), provenance, usage: result.usage };
 }
@@ -294,19 +266,20 @@ export async function generateItems(params: GenerateItemsParams) {
     }),
   });
 
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
-
   const { data, provenance, usage } = await writeFormat({
-    call: { instructions: systemPrompt, model, prompt: userPrompt, providerOptions, reasoning },
+    call: {
+      analytics,
+      fallbackModels,
+      libraryInput: !mock,
+      model,
+      reasoning,
+      serviceTier,
+      systemPrompt,
+      task: "generate-items",
+      useFallback,
+      userPrompt,
+    },
     params,
-    run: (generate) =>
-      runTaskGeneration({
-        analytics,
-        generate,
-        libraryInput: !mock,
-        systemPrompt,
-        task: "generate-items",
-      }),
   });
 
   return { data, provenance, systemPrompt, usage, userPrompt };

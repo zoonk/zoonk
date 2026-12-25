@@ -1,4 +1,5 @@
 import "server-only";
+import { isDeepStrictEqual } from "node:util";
 import { db } from "@zoonk/db";
 import { compareBoards } from "@zoonk/utils/exam-boards";
 import { type BlueprintContent } from "./blueprint-contract";
@@ -63,7 +64,6 @@ async function listReadDocuments({
   return [...new Set([...(next.edition.sourceIds ?? []), ...kept.map((source) => source.id)])];
 }
 
-/** The stored reading's own facts, the board it was read for. */
 type Stored = { board: string | null; read: BlueprintContent };
 
 type Reading = { board?: string | null; content: BlueprintContent; notDownloaded?: string[] };
@@ -98,26 +98,60 @@ export async function prepareUpdatedBlueprint({
   return { board, changes, content: written, next, read, stored };
 }
 
+/** What a lookup of past papers saved after this re-read started; its own board still decides. */
+function carryPastPapers({
+  board,
+  latest,
+  merged,
+  read,
+}: {
+  board: string | null;
+  latest: BlueprintContent;
+  merged: BlueprintContent["structure"];
+  read: BlueprintContent;
+}): BlueprintContent["structure"] {
+  const { pastOptions, pastQuestions, pastTopicFrequency } = forgetOtherBoardsPapers({
+    board,
+    stored: latest,
+  }).structure;
+
+  const isNew = (field: "pastOptions" | "pastQuestions" | "pastTopicFrequency") =>
+    !isDeepStrictEqual(latest.structure[field], read.structure[field]);
+
+  return {
+    ...merged,
+    ...(isNew("pastOptions") && { pastOptions }),
+    ...(isNew("pastQuestions") && { pastQuestions }),
+    ...(isNew("pastTopicFrequency") && { pastTopicFrequency }),
+  };
+}
+
 export function toWrittenContent({
+  board,
   changes,
   content,
   latest,
   next,
   read,
 }: {
+  board: string | null;
   changes: BlueprintChange[];
   content: BlueprintContent;
-  latest: BlueprintContent["edition"];
+  latest: BlueprintContent;
   next: BlueprintContent;
   read: BlueprintContent;
 }): BlueprintContent {
   const edition = carryLookups({
     changedFields: new Set(changes.map(({ field }) => field)),
-    latest,
+    latest: latest.edition,
     merged: content.edition,
     read: read.edition,
     reading: next.edition,
   });
 
-  return { ...content, edition };
+  return {
+    ...content,
+    edition,
+    structure: carryPastPapers({ board, latest, merged: content.structure, read }),
+  };
 }

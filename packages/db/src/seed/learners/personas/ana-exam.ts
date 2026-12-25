@@ -16,8 +16,6 @@ function lastSunday(now: Date): number {
   return -(localDay(now, TIME_ZONE).getUTCDay() || DAYS_PER_WEEK);
 }
 
-/** Unnamed, since apps name an exam's windows by kind. */
-
 const anaAttempts: SeedAttempt[] = [
   {
     answer: { dontKnow: true },

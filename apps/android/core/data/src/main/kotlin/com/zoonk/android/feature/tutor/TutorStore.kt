@@ -1,13 +1,12 @@
 package com.zoonk.android.feature.tutor
 
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
+import com.zoonk.android.data.appendNext
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.player.LessonPlayerStore
@@ -97,23 +96,12 @@ class TutorStore(
         }
 
     /** Reads the page after [goalId]'s listed conversations into its list; false when it couldn't be read. */
-    suspend fun showMoreConversations(goalId: String): Boolean {
-        val list = conversations[goalId]
-        val cursor =
-            list.state.value.value
-                ?.nextCursor ?: return true
-        val session = sessions.current ?: return true
-        val revision = list.revision
-        val next =
-            try {
-                api.conversations(goalId, cursor, session)
-            } catch (e: ApiException) {
-                if (e.error == ApiError.Unauthorized) sessions.expire(session)
-                return false
-            }
-        if (sessions.current == session && list.revision == revision) list.update { it.appending(next) }
-        return true
-    }
+    suspend fun showMoreConversations(goalId: String): Boolean =
+        conversations[goalId].appendNext(
+            cursor = { it.nextCursor },
+            read = { session, cursor -> session?.let { api.conversations(goalId, cursor, it) } },
+            append = { shown, next -> shown.appending(next) },
+        )
 
     /** [turn] was asked in [scope]: a buddy conversation moves to the top of its goal's list, or joins it. */
     fun asked(

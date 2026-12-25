@@ -152,11 +152,8 @@ struct TutorPlanChangeCard: View {
         actions(overridesNotice: facts?.officialDate != nil)
 
         if outcome == .failed {
-          FailureLine(
-            message: LocalizedStringResource(
-              "That didn’t save. Try again.", table: "Tutor")
-          )
-          .typeStyle(.note)
+          FailureLine(message: .didntSave)
+            .typeStyle(.note)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -337,7 +334,6 @@ private struct TutorDeepen: Decodable {
   let donors: [Donor]
 }
 
-/// The full mock exams a change dates, one row each.
 private struct TutorMockTurnRows: View {
   let turns: [PlanChangeOperation.MockTurn]
 

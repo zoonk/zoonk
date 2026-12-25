@@ -1,7 +1,7 @@
 "use client";
 
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { ContentFeedbackContext } from "./feedback-context";
 import { type ContentFeedbackAdapters, type FeedbackFormRequest } from "./feedback-contract";
 import { useScreenKeysPause } from "./use-screen-keys-pause";
@@ -56,17 +56,14 @@ export function ContentFeedbackProvider({
 
   useScreenKeysPause(anyMenuOpen || formRequest !== null);
 
-  const value = useMemo(
-    () => ({
-      adapters,
-      openFeedbackForm: (request: FeedbackFormRequest) => {
-        void feedbackForm.load();
-        setFormRequest(request);
-      },
-      setMenuOpen,
-    }),
-    [adapters, setMenuOpen],
-  );
+  const value = {
+    adapters,
+    openFeedbackForm: (request: FeedbackFormRequest) => {
+      void feedbackForm.load();
+      setFormRequest(request);
+    },
+    setMenuOpen,
+  };
 
   return (
     <ContentFeedbackContext value={value}>

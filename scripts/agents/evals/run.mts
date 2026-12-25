@@ -92,6 +92,8 @@ async function runJob(
 
   const { git, scratch } = sandbox.checkout;
   const state = { calls: session.calls, git, read, reply: session.reply, scratch };
+  // Otherwise a diff leaves out the new files a run wrote and never added.
+  git("add", "--intent-to-add", ".");
   const checks = evalCase.checks.map(({ name, test }) => ({ name, verdict: test(state) }));
   await keepRecords(sandbox.run, join(folder, `${evalCase.name}-${run}-${accounts.length}`));
 

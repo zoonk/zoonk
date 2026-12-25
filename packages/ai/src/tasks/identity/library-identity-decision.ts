@@ -82,12 +82,7 @@ const DECISION_PROMPTS: Readonly<Record<LibraryIdentityKind, string>> = {
   source: [basePrompt, sourceRules].join("\n"),
 };
 
-export type LibraryIdentityVerdict = {
-  id: string;
-  probability: number;
-  /** The fallback when Jev failed. */
-  model: string;
-};
+export type LibraryIdentityVerdict = { id: string; probability: number; model: string };
 
 function toCandidateField(position: number): string {
   return `CANDIDATE_${position + 1}`;

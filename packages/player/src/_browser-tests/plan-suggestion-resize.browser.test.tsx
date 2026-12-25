@@ -1,7 +1,6 @@
-import { cleanup } from "@testing-library/react";
 import { type PathChangeView, type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useState } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { type PlanActions, PlanScreenProvider } from "../../../learn/src/plan/plan-context";
 import { PlanEditor } from "../../../learn/src/plan/plan-editor";
@@ -98,8 +97,6 @@ async function saveExamDate() {
 }
 
 describe("a request on the Plan through a resize", () => {
-  afterEach(cleanup);
-
   it(`keeps "Keep going" busy in the copy the resize shows and starts once`, async () => {
     await atViewport(LAPTOP, async () => {
       const held = renderPlanSlots();
@@ -170,8 +167,6 @@ function editorChange(id: string): PathChangeView {
 }
 
 describe("the Plan's requests belong to its screen", () => {
-  afterEach(cleanup);
-
   it("shows another goal's Plan nothing of a request still running on the first", async () => {
     await atViewport(LAPTOP, async () => {
       const held = renderPlanSlots();

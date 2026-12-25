@@ -33,7 +33,10 @@ fun rememberStoryHost(
             },
             sounds = app.sounds,
             markMilestoneShown = { id -> app.scope.launch { app.milestoneViews.markShown(id) } },
-            markCertificateShown = { code -> app.scope.launch { app.certificates.markShown(code) } },
+            markCertificateShown = { code ->
+                app.certificates.awarded(listOf(code))
+                app.scope.launch { app.certificates.markShown(code) }
+            },
             wearGlasses = { glasses ->
                 app.learningProfile.setBuddyGlasses(Buddy.Glasses.entries.first { it.value == glasses.key })
             },

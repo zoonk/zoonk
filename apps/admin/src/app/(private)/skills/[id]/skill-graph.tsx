@@ -35,7 +35,6 @@ function SkillRows({ empty, skills }: { empty: string; skills: GraphSkill[] }) {
   );
 }
 
-/** The skill's place in the order learners meet skills: what comes right before it and right after. */
 export async function SkillGraph({ skillId }: { skillId: string }) {
   const { dependents, prerequisites } = await getSkillGraph(skillId);
 

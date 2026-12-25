@@ -22,10 +22,6 @@ export const BUDDY_GLASSES: BuddyGlasses[] = [
   "flipUp",
 ];
 
-export function BuddyTabName({ buddy }: { buddy: Pick<LearnBuddy, "kind" | "name"> | null }) {
-  return useBuddyName(buddy);
-}
-
 export function useBuddyGlassesName(): (glasses: BuddyGlasses) => string {
   const t = useExtracted();
 
@@ -70,10 +66,6 @@ export function useBuddyGlassesName(): (glasses: BuddyGlasses) => string {
         return t("Round");
     }
   };
-}
-
-export function BuddyGlassesName({ glasses }: { glasses: BuddyGlasses }) {
-  return useBuddyGlassesName()(glasses);
 }
 
 export function BuddyGlassesHowToEarn({

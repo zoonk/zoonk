@@ -3,6 +3,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { examStructureSchema } from "./blueprint-contract";
 import { getExamChoiceFormat } from "./exam-choice-format";
 import { findChoiceOptionsLookup, recordChoiceOptions } from "./record-choice-options";
@@ -11,10 +12,8 @@ import { findSubjectQuestionsLookup, recordSubjectQuestions } from "./record-sub
 const citation = { passage: "180 questões objetivas", sourceId: "notice" };
 
 function structure(options: number | null) {
-  return {
+  return blueprintStructure({
     formats: [{ citation, description: "Questões objetivas", kind: "multipleChoice", options }],
-    mock: null,
-    rules: [],
     subjects: ["Linguagens", "Humanas", "Natureza"].map((name) => ({
       citation,
       name,
@@ -22,7 +21,7 @@ function structure(options: number | null) {
       topics: [],
       weight: null,
     })),
-  };
+  });
 }
 
 async function readStructure(id: string) {

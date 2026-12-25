@@ -31,7 +31,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.serialization.Contextual
@@ -198,7 +198,7 @@ class TodayStore(
                     day.today.dayEndsAt
                         ?: day.week.today
                             .plus(1, DateTimeUnit.DAY)
-                            .atStartOfDayIn(TimeZone.of(timeZone()))
+                            .atStartOfDayIn(TimeZoneContext.System.get(timeZone()))
                             .toEpochMilliseconds()
                 }.distinctUntilChanged()
                 .collectLatest { midnight ->

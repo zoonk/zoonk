@@ -7,7 +7,7 @@ import { SettingChoiceList } from "../onboarding/choice-list";
 import { useAimWords } from "./use-aim-words";
 
 /** `name` is how the row names its aim when the goal's own aim is a half band in it ("B1+"). */
-export type AimOption = { aim: LanguageAim; detail?: string; name?: string };
+export type AimOption = { aim: LanguageAim; name?: string };
 
 function AimName({ aim }: { aim: string }) {
   const words = useAimWords();
@@ -42,7 +42,6 @@ export function AimChoices({
   return (
     <SettingChoiceList
       choices={options.map((option) => ({
-        description: option.detail,
         label: <AimName aim={option.name ?? option.aim} />,
         value: option.aim,
       }))}
@@ -57,20 +56,15 @@ export function AimChoices({
 
 /** A sheet on phones and a popover from its trigger on wider screens; picking applies and closes. */
 export function AimPicker({
-  children,
-  onOpen,
+  label,
   onPick,
   options,
-  trigger,
   value,
 }: {
-  /** What the trigger shows; `trigger` is the element it's drawn as. */
-  children: React.ReactNode;
-  onOpen?: () => void;
+  label: string;
   /** False when it couldn't be saved, which keeps the choices open. */
   onPick: (aim: LanguageAim) => Promise<boolean>;
   options: readonly AimOption[];
-  trigger: React.ReactElement;
   value: string | null;
 }) {
   const t = useExtracted();
@@ -82,12 +76,9 @@ export function AimPicker({
         <AimChoices label={title} onPick={pick} options={options} pending={pending} value={value} />
       )}
       current={toLanguageAimBand(value)}
-      onOpen={onOpen}
+      label={label}
       onPick={onPick}
       title={title}
-      trigger={trigger}
-    >
-      {children}
-    </ChoicePicker>
+    />
   );
 }

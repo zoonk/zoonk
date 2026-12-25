@@ -3,7 +3,7 @@ import { getMaterialUnit } from "../../library/sources/material-pages";
 import { toSourceCitation } from "../../library/sources/source-citation";
 import { type LessonStepCitation, type PlayableLibraryStep } from "../playable-lesson";
 
-type CitedRow = Pick<Step, "sourcePage"> & {
+export type CitedRow = Pick<Step, "sourcePage"> & {
   source: Pick<
     Source,
     "fetchedAt" | "kind" | "mimeType" | "publisher" | "structure" | "title" | "url" | "visibility"

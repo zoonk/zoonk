@@ -6,11 +6,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { type BeltColor } from "@zoonk/utils/belt-level";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { isoDateToUtc } from "@zoonk/utils/date-format";
-import { getFormattingLocale } from "@zoonk/utils/locale";
 import { BellIcon, CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useAppLocale } from "../_utils/locale";
-import { GainMeter } from "./gain-meter";
 import { GoalRing } from "./goal-ring";
 import { type StudiedDay, WeekDayLetter, WeekDayRing, useWeekDayText } from "./week-row";
 
@@ -144,49 +141,5 @@ export function StageWeek({
         );
       })}
     </ul>
-  );
-}
-
-/**
- * A goal's progress as a story screen's object: how far it is, large with a small percent sign,
- * over the meter with what today added. Shares are 0 to 1.
- */
-export function StageGoal({
-  arrives = false,
-  before,
-  gained,
-}: {
-  arrives?: boolean;
-  before: number;
-  gained: number;
-}) {
-  const locale = getFormattingLocale(useAppLocale());
-
-  const parts = new Intl.NumberFormat(locale, {
-    maximumFractionDigits: 0,
-    style: "percent",
-  }).formatToParts(before + gained);
-
-  return (
-    <div
-      className="flex w-full flex-col items-center gap-8 pb-4 [@media(height<36em)]:gap-4 [@media(height<36em)]:pb-0"
-      data-slot="stage-goal"
-    >
-      <p className="text-readout [@media(height<36em)]:text-readout-public flex items-start text-[5.5rem] lg:text-[7rem]">
-        {parts.map((part) =>
-          part.type === "percentSign" ? (
-            <span
-              className="text-muted-foreground mx-[0.04em] mt-[0.14em] text-[0.34em] tracking-normal"
-              key={part.type}
-            >
-              {part.value}
-            </span>
-          ) : (
-            part.value
-          ),
-        )}
-      </p>
-      <GainMeter arrives={arrives} before={before} gained={gained} />
-    </div>
   );
 }

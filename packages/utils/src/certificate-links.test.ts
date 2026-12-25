@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getCertificateLinks } from "./certificate-links";
 
 const COURSE = {
+  audience: null,
   code: "K7QF2M9XHD4P",
   completedOn: "2026-03-09",
   courseLevel: null,
@@ -37,6 +38,21 @@ describe(getCertificateLinks, () => {
     expect(new URL(links.imageUrls.screen).pathname).toBe("/pt/c/K7QF2M9XHD4P/image/screen.png");
     expect(new URL(links.imageUrls.link).pathname).toBe("/pt/c/K7QF2M9XHD4P/image/link.png");
     expect(new URL(links.imageUrls.post).pathname).toBe("/pt/c/K7QF2M9XHD4P/image/post.png");
+  });
+
+  it.each([
+    ["practitioner", "Cardiology · Essentials"],
+    [null, "Cardiology · Beginner"],
+  ])("names a first level for %s as its course does", (audience, name) => {
+    const { linkedInUrl } = getCertificateLinks({
+      ...COURSE,
+      audience,
+      courseLevel: "beginner",
+      language: "en",
+      title: "Cardiology",
+    });
+
+    expect(new URL(linkedInUrl).searchParams.get("name")).toBe(name);
   });
 
   it("fills LinkedIn's certification form with the course, issuer, month and credential", () => {

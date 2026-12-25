@@ -143,21 +143,12 @@ export function MockRecording({ question }: { question: MockQuestion }) {
     return null;
   }
 
-  const onRecording = (runner.view.current?.questions ?? []).filter(
-    (other) => other.set?.id === set.id,
-  );
-
   const played = runner.view.current?.plays.find((plays) => plays.setId === set.id)?.played ?? 0;
 
   return (
     <ItemSetStimulus
-      askedIn={runner.view.blockId}
       key={set.id}
-      questions={{
-        current: onRecording.findIndex((other) => other.itemId === question.itemId),
-        prompts: onRecording.map((other) => other.question),
-      }}
-      served={{ played, record: () => runner.play(set.id) }}
+      mock={{ limit: set.listening.plays, played, record: () => runner.play(set.id) }}
       set={set}
     />
   );

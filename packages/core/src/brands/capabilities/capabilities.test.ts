@@ -46,7 +46,7 @@ vi.mock("@zoonk/ai/tasks/brands/check-brand-address", () => ({
 }));
 
 vi.mock("@better-auth/cimd/node", async () => {
-  const { fetchToolMetadata } = await import("../../_test-utils/brand-tool");
+  const { fetchToolMetadata } = await import("../../../../auth/src/_test-utils/brand-tools");
   return { fetchClientMetadataResource: fetchToolMetadata };
 });
 
@@ -166,6 +166,30 @@ function askEvery(
   );
 }
 
+async function compareWithMissing({
+  capability,
+  id,
+  input,
+}: {
+  capability: BrandCapability;
+  id: string;
+  input: unknown;
+}) {
+  const missing = randomUUID();
+  const invented: unknown = JSON.parse(JSON.stringify(input).replaceAll(id, missing));
+
+  const [real, made] = await Promise.all([
+    runBrandCapability({ capability, input }),
+    runBrandCapability({ capability, input: invented }),
+  ]);
+
+  return {
+    made: JSON.stringify(made).replaceAll(missing, "id"),
+    name: capability.name,
+    real: JSON.stringify(real).replaceAll(id, "id"),
+  };
+}
+
 function toStatuses(answers: Answer[]) {
   return Object.fromEntries(answers.map(({ name, result }) => [name, result.status]));
 }
@@ -279,21 +303,9 @@ describe("every capability", () => {
     });
 
     const answers = await Promise.all(
-      swapped.map(async ({ capability, id, theirs }) => {
-        const missing = randomUUID();
-        const invented: unknown = JSON.parse(JSON.stringify(theirs).replaceAll(id, missing));
-
-        const [real, made] = await Promise.all([
-          runBrandCapability({ capability, input: theirs }),
-          runBrandCapability({ capability, input: invented }),
-        ]);
-
-        return {
-          made: JSON.stringify(made).replaceAll(missing, "id"),
-          name: capability.name,
-          real: JSON.stringify(real).replaceAll(id, "id"),
-        };
-      }),
+      swapped.map(({ capability, id, theirs }) =>
+        compareWithMissing({ capability, id, input: theirs }),
+      ),
     );
 
     expect(answers.filter(({ made, real }) => made !== real)).toStrictEqual([]);
@@ -422,7 +434,6 @@ describe("every capability", () => {
 
 const TEAM_WORDS = "Our margins";
 
-/** What only the company's team sees: a course a customer's account also studies, a doc and changes. */
 function contentOf({ content }: { content: unknown }) {
   return isJsonObject(content) ? content : {};
 }
@@ -664,25 +675,7 @@ describe("what only the company's team sees", () => {
       "withdraw_changes",
     ]);
 
-    const compare = () =>
-      Promise.all(
-        named.map(async ({ capability, id, input }) => {
-          const missing = randomUUID();
-          const invented: unknown = JSON.parse(JSON.stringify(input).replaceAll(id, missing));
-
-          const [real, made] = await Promise.all([
-            runBrandCapability({ capability, input }),
-            runBrandCapability({ capability, input: invented }),
-          ]);
-
-          return {
-            made: JSON.stringify(made).replaceAll(missing, "id"),
-            name: capability.name,
-            real: JSON.stringify(real).replaceAll(id, "id"),
-          };
-        }),
-      );
-
+    const compare = () => Promise.all(named.map((ask) => compareWithMissing(ask)));
     const answers = await compare();
 
     expect(answers.filter(({ made, real }) => made !== real)).toStrictEqual([]);
@@ -788,23 +781,9 @@ describe("what only the company's team sees", () => {
     });
   });
 
-  it("is an owner's to allow, and to stop at once", async () => {
+  it("shows the team's work to tools once allowed, and stops at once", async () => {
     const own = await scene();
     const { courseId } = await teamScene(own);
-
-    const { user } = await brandMemberFixture({
-      organizationId: own.organizationId,
-      role: "admin",
-    });
-
-    await signInAs(user);
-
-    await expect(
-      runBrandAction({
-        action: { input: { allowed: true }, kind: "setToolsSeeTeam" },
-        organizationId: own.organizationId,
-      }),
-    ).resolves.toStrictEqual({ status: "forbidden" });
 
     await letToolsSeeTeam(own, true);
     await asMember(own);

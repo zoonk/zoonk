@@ -104,7 +104,7 @@ export async function getPercentTutor(): Promise<DemoTutorAnswers> {
 }
 
 /** The questions an exam prep page lets a visitor try: percent change, which every country's exams ask. */
-export async function getExamLesson(review?: "price" | "growth"): Promise<DemoLessonStory> {
+export async function getExamLesson(): Promise<DemoLessonStory> {
   const [t, locale, tutor] = await Promise.all([
     getExtracted("marketing"),
     getAppLocale(),
@@ -238,20 +238,11 @@ export async function getExamLesson(review?: "price" | "growth"): Promise<DemoLe
   } satisfies Record<string, DemoQuestion>;
 
   return {
-    steps: toCheckSteps(
-      review ? [questions[review]] : [questions.growth, questions.loss, questions.price],
-    ),
-    title: review
-      ? t({
-          description:
-            "[noun] The title of a review session in an example study plan on a public page.",
-          id: "exampleReviewTitle",
-          message: "Review",
-        })
-      : t({
-          description: "An example lesson's title on a public page.",
-          message: "Percent change",
-        }),
+    steps: toCheckSteps([questions.growth, questions.loss, questions.price]),
+    title: t({
+      description: "An example lesson's title on a public page.",
+      message: "Percent change",
+    }),
     tutor,
   };
 }

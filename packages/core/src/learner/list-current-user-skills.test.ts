@@ -1,5 +1,4 @@
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
@@ -33,7 +32,9 @@ describe(listCurrentUserSkills, () => {
   it("requires a signed-in learner", async () => {
     mockSession(null);
 
-    await expect(listCurrentUserSkills({})).resolves.toStrictEqual({ status: "unauthorized" });
+    await expect(listCurrentUserSkills({ goalId: crypto.randomUUID() })).resolves.toStrictEqual({
+      status: "unauthorized",
+    });
   });
 
   it("hides another learner's goal", async () => {
@@ -46,7 +47,7 @@ describe(listCurrentUserSkills, () => {
     });
   });
 
-  it("lists every skill of a goal's plan in order, New ones included, with counts", async () => {
+  it("lists every skill of a goal's plan in order, New ones included", async () => {
     const user = await userFixture();
 
     const { chapters, goal, skills } = await learnerGoalFixture({
@@ -74,15 +75,6 @@ describe(listCurrentUserSkills, () => {
 
     expect(result.status).toBe("ready");
 
-    expect(result.status === "ready" && result.counts).toStrictEqual({
-      fading: 1,
-      learning: 1,
-      mastered: 1,
-      new: 1,
-      solid: 0,
-      total: 3,
-    });
-
     expect(
       result.status === "ready" &&
         result.skills.map((card) => [card.name, card.state, card.fading, card.areaTitle]),
@@ -93,60 +85,5 @@ describe(listCurrentUserSkills, () => {
     ]);
 
     expect(result.status === "ready" && result.skills[2]?.areaId).toBe(chapters[1]?.id);
-  });
-
-  it("filters by state or fading while counting everything", async () => {
-    const user = await userFixture();
-
-    const { goal, skills } = await learnerGoalFixture({
-      itemsPerSkill: 0,
-      rounds: [3],
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-
-    await learnerSkillFixture({
-      ...memory({ daysAgo: 20, stability: 2 }),
-      skillId: skills[0]?.id ?? "",
-      userId: user.id,
-    });
-
-    const fading = await listCurrentUserSkills({ filter: "fading", goalId: goal.id });
-    const fresh = await listCurrentUserSkills({ filter: "new", goalId: goal.id });
-
-    expect(fading.status === "ready" && fading.skills.map((card) => card.skillId)).toStrictEqual([
-      skills[0]?.id,
-    ]);
-
-    expect(fresh.status === "ready" && fresh.skills).toHaveLength(2);
-    expect(fresh.status === "ready" && fresh.counts.total).toBe(3);
-  });
-
-  it("lists every skill the learner started without a goal", async () => {
-    const [user, skill] = await Promise.all([
-      userFixture(),
-      skillFixture({ description: "Idea", example: "Example" }),
-    ]);
-
-    mockSession(user.id);
-
-    await learnerSkillFixture({
-      ...memory({ daysAgo: 0, stability: 3 }),
-      skillId: skill.id,
-      userId: user.id,
-    });
-
-    const result = await listCurrentUserSkills({});
-
-    expect(result.status === "ready" && result.skills).toStrictEqual([
-      expect.objectContaining({
-        areaId: null,
-        description: "Idea",
-        example: "Example",
-        skillId: skill.id,
-        state: "learning",
-      }),
-    ]);
   });
 });

@@ -59,7 +59,7 @@ async function setup() {
   }
 
   const [sourceItem, shared, pausedItem, broadItem, chapterItem, foreignItem] = await Promise.all([
-    planItemFixture({ planId: source.id, skillId: assessed.id }),
+    planItemFixture({ lessonId: broad.id, planId: source.id, skillId: assessed.id }),
     planItemFixture({ lessonId: narrow.id, planId: other.id, position: 0 }),
     planItemFixture({ lessonId: narrow.id, planId: paused.id }),
     planItemFixture({ lessonId: broad.id, planId: other.id, position: 1 }),
@@ -78,7 +78,6 @@ async function setup() {
   const sourcePlan = await loadGoalPlan(source.goalId);
 
   const input = {
-    followToday: false,
     goalId: source.goalId,
     items: sourcePlan.items,
     knownSkillIds: new Set([assessed.id]),

@@ -35,7 +35,6 @@ fun pathStageWords(stage: PathStageView): String {
     )
 }
 
-/** "5 of 12": a stage's lessons done of its total. */
 @Composable
 fun stageCount(
     done: Int,
@@ -45,7 +44,6 @@ fun stageCount(
     return stringResource(R.string.plan_done_of_total, formatNumber(done.toDouble(), locale), formatNumber(total.toDouble(), locale))
 }
 
-/** "12 lessons". */
 @Composable
 fun lessonCount(count: Int): String = pluralStringResource(R.plurals.plan_lesson_count, count, count)
 
@@ -73,13 +71,10 @@ fun stagesName(
 
 /** Main's `NumberTile`: the next stage's number on an ink tile, leading the card that names it; words beside it say it for TalkBack. */
 @Composable
-fun NumberTile(
-    number: Long,
-    modifier: Modifier = Modifier,
-) {
+fun NumberTile(number: Long) {
     val colors = MaterialTheme.colorScheme
     Box(
-        modifier
+        Modifier
             .clearAndSetSemantics {}
             .height(TILE)
             .defaultMinSize(minWidth = TILE)

@@ -45,10 +45,6 @@ export async function submitEssay({
   const { block, goal, item, sessionId, userId } = owned;
   const admissionId = input.admissionId;
 
-  if (!admissionId) {
-    return { status: "blockNotActive" };
-  }
-
   const attemptId = getWritingAttemptId({ admissionId, itemId: item.id });
   const saved = await findSavedAttempt({ attemptId, userId });
 

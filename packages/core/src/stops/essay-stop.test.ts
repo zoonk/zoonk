@@ -1,14 +1,14 @@
-import { db, foundRow, matching, tables } from "@zoonk/db";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { writingPromptRunFixture } from "../exams/essays/_test-utils/writing-prompt-run";
 import { readBlockPayload } from "../sessions/block-payload";
+import { mockBlueprintFixture } from "./_test-utils/mock-blueprint";
 import {
   PATH_NOW,
   PATH_TODAY,
@@ -41,26 +41,14 @@ const written = {
  * weekly essay is due.
  */
 async function essayGoalFixture({ writes }: { writes: boolean }) {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
+  freezeClock(PATH_NOW);
 
   const sections = writes ? [objective, written] : [objective];
 
-  const blueprint = await examBlueprintFixture({
-    structure: {
-      formats: [],
-      mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
-        scoring: { description: "How it's scored", method: "raw" },
-        sections,
-        timeLimitMinutes: sections.reduce((sum, section) => sum + section.minutes, 0),
-        totalQuestions: sections.reduce((sum, section) => sum + section.questions, 0),
-      },
-      rules: [],
-      subjects: [],
-    },
+  const blueprint = await mockBlueprintFixture({
+    sections,
+    timeLimitMinutes: sections.reduce((sum, section) => sum + section.minutes, 0),
+    totalQuestions: sections.reduce((sum, section) => sum + section.questions, 0),
   });
 
   const fixture = await pathGoalFixture({
@@ -96,6 +84,17 @@ async function essayGoalFixture({ writes }: { writes: boolean }) {
 }
 
 describe("an essay between two blocks", () => {
+  it("never comes up once the learner skipped all the writing", async () => {
+    const { goal, nextLessonKey } = await essayGoalFixture({ writes: true });
+
+    await db
+      .update(tables.plans)
+      .set({ settings: { skippedAreas: ["Written test"] } })
+      .where(eq(tables.plans.goalId, goal.id));
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: nextLessonKey });
+  });
+
   it("shows the written task's length before Start, asks for its prompt, then starts that task", async () => {
     const { goal, user } = await essayGoalFixture({ writes: true });
     const next = await readNext(goal.id);

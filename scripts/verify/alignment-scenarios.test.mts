@@ -16,7 +16,7 @@ const PAIR: Scenario[] = [
     proof: "Start",
     reach: [],
     screen: "/screen",
-    sizes: [{ pointer: "touch", size: "phone" }],
+    sizes: [{ size: "phone" }],
   },
   {
     anchors: [{ id: "action" }, { id: "notice" }],
@@ -26,7 +26,7 @@ const PAIR: Scenario[] = [
     proof: "Start",
     reach: [],
     screen: "/screen",
-    sizes: [{ pointer: "touch", size: "phone" }],
+    sizes: [{ size: "phone" }],
   },
 ];
 
@@ -182,7 +182,7 @@ describe("state pairs", () => {
         proof: "Exam",
         reach: [],
         screen: "/screen",
-        sizes: [{ pointer: "touch", size: "phone" }],
+        sizes: [{ size: "phone" }],
       },
       {
         anchors: [],
@@ -191,7 +191,7 @@ describe("state pairs", () => {
         proof: "Exam",
         reach: [],
         screen: "/screen",
-        sizes: [{ pointer: "touch", size: "phone" }],
+        sizes: [{ size: "phone" }],
       },
     ];
 

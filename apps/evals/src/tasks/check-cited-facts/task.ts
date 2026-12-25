@@ -11,24 +11,16 @@ export type CheckCitedFactsExpected = { supportedIds: string[] };
 const MIN_SCORE = 6;
 const SCORE_RANGE = 4;
 
-function parseSupported(output: string): Set<string> | null {
-  try {
-    const parsed = JSON.parse(output) as { supportedIds: string[] };
-    return Array.isArray(parsed.supportedIds) ? new Set(parsed.supportedIds) : null;
-  } catch {
-    return null;
-  }
-}
-
 export function checkVerdicts({ output, testCase }: { output: string; testCase: TestCase }) {
-  const supported = parseSupported(output);
   const facts = (testCase.userInput as unknown as CheckCitedFactsParams).facts;
   const wanted = testCase.expected as CheckCitedFactsExpected | undefined;
 
-  if (!supported || !wanted) {
+  if (!wanted) {
     return null;
   }
 
+  const { supportedIds } = JSON.parse(output) as { supportedIds: string[] };
+  const supported = new Set(supportedIds);
   const expected = new Set(wanted.supportedIds);
 
   const accepted = facts

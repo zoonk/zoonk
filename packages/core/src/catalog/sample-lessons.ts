@@ -12,6 +12,7 @@ import {
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getLanguageFlagCode } from "@zoonk/utils/language-flags";
 import { getContentLocale } from "@zoonk/utils/locale";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { cacheLife, cacheTag } from "next/cache";
 import {
   COURSE_LIST_CACHE_TAG,
@@ -111,9 +112,7 @@ type SampleOpening = Omit<ReadyLesson, "course"> & {
  * language at most once: past the language row, a course that teaches a language is skipped.
  */
 function pickSamples(openings: readonly SampleOpening[]): SampleOpening[] {
-  const unique = openings.filter(
-    (item, index) => openings.findIndex((other) => other.course.id === item.course.id) === index,
-  );
+  const unique = uniqueBy(openings, (item) => item.course.id);
 
   const language = unique.find((item) => item.course.targetLanguage !== null);
   const varied = unique.filter((item) => item.course.targetLanguage === null || item === language);

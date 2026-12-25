@@ -31,15 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
@@ -76,6 +70,7 @@ import com.zoonk.android.feature.activities.seededShuffle
 import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.selectionIds
 import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.zoonk
@@ -294,6 +289,7 @@ private fun ArgumentSlot(
 ) {
     val colors = MaterialTheme.colorScheme
     val accent = MaterialTheme.zoonk.vizAccent
+    val shape = RoundedCornerShape(CORNER)
     val isOver = isOpen && drag.overId == part.name
     val fill =
         when {
@@ -316,7 +312,8 @@ private fun ArgumentSlot(
         Modifier
             .fillMaxWidth()
             .activityDropTarget(drag, part.name, enabled = isOpen)
-            .slotFrame(fill, border, dashed = !isFilled)
+            .background(fill, shape)
+            .then(if (isFilled) Modifier.border(SLOT_BORDER, border, shape) else Modifier.dashedBorder(SLOT_BORDER, border, shape))
             .semantics(mergeDescendants = true) {}
             // A filled slot's row holds the clear button's 48dp in the top padding's place, so the label stays where it was,
             // and a check that takes the button away moves nothing.
@@ -370,24 +367,6 @@ private fun ArgumentSlot(
         }
     }
 }
-
-private fun Modifier.slotFrame(
-    fill: Color,
-    border: Color,
-    dashed: Boolean,
-): Modifier =
-    drawBehind {
-        val corner = CornerRadius(CORNER.toPx())
-        val line = SLOT_BORDER.toPx()
-        drawRoundRect(fill, cornerRadius = corner)
-        drawRoundRect(
-            border,
-            topLeft = Offset(line / 2, line / 2),
-            size = Size(size.width - line, size.height - line),
-            cornerRadius = CornerRadius(corner.x - line / 2),
-            style = Stroke(line, pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(DASH.toPx(), DASH.toPx())) else null),
-        )
-    }
 
 @Composable
 private fun Verdict(
@@ -538,7 +517,6 @@ private fun StrongerLine(
 
 private val CORNER: Dp = 12.dp
 private val SLOT_BORDER: Dp = 2.dp
-private val DASH: Dp = 5.dp
 private const val OPEN_FILL = 0.4f
 private val LABEL_ROW: Dp = 28.dp
 private val CLEAR_ROW: Dp = 48.dp

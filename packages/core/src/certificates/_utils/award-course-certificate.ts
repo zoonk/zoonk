@@ -1,9 +1,10 @@
 import "server-only";
 import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
-import { type Goal, type PlanItem, type TransactionClient, sql, tables } from "@zoonk/db";
+import { type PlanItem, type TransactionClient, sql, tables } from "@zoonk/db";
 import { CourseLevel as COURSE_LEVELS } from "@zoonk/db/enums";
 import { isValidCategory } from "@zoonk/utils/categories";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { createRandomCode } from "../../_utils/random-code";
 import { SAVED_SUBJECTS } from "../../courses/_utils/saved-subjects";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { countLessons } from "../../plans/_utils/stand-in-lessons";
@@ -11,8 +12,7 @@ import { getWorkProgress, isWorkFinished } from "../../plans/_utils/work-progres
 import { getAreasOf } from "../../plans/path/graph-areas";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { parsePlanGraph } from "../../plans/path/plan-state";
-import { type CourseCertificateDetails } from "../certificate-contract";
-import { createCertificateCode } from "./certificate-code";
+import { CERTIFICATE_CODE_LENGTH, type CourseCertificateDetails } from "../certificate-contract";
 import { COURSE_GOALS, type CertificateUnit } from "./certificate-units";
 import {
   UNIT_PLAN_SELECT,
@@ -20,8 +20,6 @@ import {
   type UnitPlan,
   loadCertificateUnits,
 } from "./load-certificate-units";
-
-type CertificateGoal = UnitGoal & Pick<Goal, "language" | "timezone">;
 
 const GOAL_SELECT = {
   columns: {
@@ -87,10 +85,12 @@ function listTopics({
 }
 
 function buildDetails({
+  audience,
   category,
   topics,
   unit,
 }: {
+  audience: CourseCertificateDetails["audience"];
   category: string | null;
   topics: string[];
   unit: CertificateUnit;
@@ -99,6 +99,7 @@ function buildDetails({
   const studied = lessons.filter((item) => getWorkProgress(item.status) === "studied");
 
   return {
+    audience,
     category: isValidCategory(category) ? category : null,
     lessonsStudied: countLessons(studied),
     lessonsTestedOut: countLessons(
@@ -116,7 +117,7 @@ function buildDetails({
  */
 export async function writeFinishedUnits(
   tx: TransactionClient,
-  { goal, plan }: { goal: CertificateGoal; plan: UnitPlan },
+  { goal, plan }: { goal: UnitGoal; plan: UnitPlan },
 ) {
   const loaded = await loadCertificateUnits({ goal, plan }, tx);
   const { due } = loaded;
@@ -138,11 +139,12 @@ export async function writeFinishedUnits(
   const timeZone = getAnswerTimeZone({ goal });
 
   const rows = due.map((unit) => ({
-    code: createCertificateCode(),
+    code: createRandomCode(CERTIFICATE_CODE_LENGTH),
     completedOn: getDateInTimeZone({ date: getLastFinishedAt(unit.items), timeZone }),
     courseId: goal.primaryCourseId,
     courseLevel: unit.courseLevel,
     details: buildDetails({
+      audience: unit.audience,
       category: category?.category ?? null,
       topics: listTopics({ chapters, plan, unit }),
       unit,

@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
+import { toGraphemes } from "@zoonk/utils/graphemes";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
 import { markdownToPlainText } from "@zoonk/utils/markdown-text";
@@ -34,7 +35,7 @@ const goalLanguage = { columns: {}, with: { goal: { columns: { language: true } 
 
 function topicName(question: string) {
   const text = markdownToPlainText(question) || question;
-  const points = Array.from(new Intl.Segmenter().segment(text), ({ segment }) => segment);
+  const points = toGraphemes(text);
 
   if (points.length <= MAX_TOPIC_LENGTH) {
     return text;

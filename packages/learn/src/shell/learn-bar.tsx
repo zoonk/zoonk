@@ -72,17 +72,7 @@ function useTabName(href: string): string | undefined {
 }
 
 /** Whose sidebar lists the page, which the sidebar then leads to from `lg`. */
-type ListedBy = "beside" | "learner" | "visitor";
-
-/** Each case as it holds from `lg` alone. */
-const ON_COMPUTER: Record<NoWayBack, NoWayBack> = {
-  beside: "beside",
-  computer: "computer",
-  learner: "learner",
-  sectionTabs: "computer",
-  tabs: "learner",
-  visitor: "visitor",
-};
+type ListedBy = "beside" | "learner";
 
 /** The link's and the bar's classes for where nothing would be left for the way back to do. */
 function noWayBack(cases: (NoWayBack | false | undefined)[]) {
@@ -194,27 +184,14 @@ export function LearnPageBar({
   );
 }
 
-/** Where a listed page's bar draws no way back: the widths its actions move to the title's end. */
-const TITLE_END_CLASS: Record<ListedBy, string> = {
-  beside: "xl:in-data-signed-in:flex",
-  learner: "lg:[[data-signed-in]_&]:flex",
-  visitor: "lg:[:root:not([data-signed-in])_&]:flex",
-};
-
 /**
  * A listed page's actions at its title's end, where its bar has no row for them. It takes no
  * height, so the title's row is the same with it and without it.
  */
-export function LearnTitleEnd({
-  children,
-  listed,
-}: {
-  children: React.ReactNode;
-  listed: ListedBy;
-}) {
+export function LearnTitleEnd({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className={cn("hidden h-0 shrink-0 items-center gap-2", TITLE_END_CLASS[listed])}
+      className="hidden h-0 shrink-0 items-center gap-2 lg:in-data-signed-in:flex"
       data-slot="learn-title-end"
     >
       {children}
@@ -231,7 +208,6 @@ export function LearnSectionBar({
   back,
   end,
   listed,
-  phoneEnd,
   root = false,
   sectionTabs = false,
 }: {
@@ -243,38 +219,22 @@ export function LearnSectionBar({
    */
   end?: React.ReactNode;
   listed?: ListedBy;
-  /** The bar's end under `lg` only, where no sidebar holds it. */
-  phoneEnd?: React.ReactNode;
   root?: boolean;
   sectionTabs?: boolean;
 }) {
-  const cases = [listed, root && "learner", sectionTabs && "sectionTabs"] as const;
-  const hidden = noWayBack([...cases]);
-  // A phone's end keeps the bar's row under `lg`, so it gives the row up only where that end hides.
-  const bare = phoneEnd ? noWayBack(cases.map((key) => key && ON_COMPUTER[key])).bare : hidden.bare;
+  const hidden = noWayBack([listed, root && "learner", sectionTabs && "sectionTabs"]);
 
   return (
     <PageTopBar
       actions={
-        (end || phoneEnd) && (
-          <>
-            {end && (
-              <div className={cn("contents", hidden.back)} data-with-back="">
-                {end}
-              </div>
-            )}
-            {phoneEnd && (
-              <div className="contents lg:hidden" data-phone-only="">
-                {phoneEnd}
-              </div>
-            )}
-          </>
+        end && (
+          <div className={cn("contents", hidden.back)} data-with-back="">
+            {end}
+          </div>
         )
       }
       back={<LearnBackLink className={hidden.back} href={back.href} label={back.label} />}
-      className={bare}
+      className={hidden.bare}
     />
   );
 }
-
-export { markAppEntry } from "./app-history";

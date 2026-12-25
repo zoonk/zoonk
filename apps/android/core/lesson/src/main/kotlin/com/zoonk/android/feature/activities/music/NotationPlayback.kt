@@ -35,7 +35,6 @@ class NotationPlayback internal constructor(
 
     private var run by mutableStateOf<Run?>(null)
 
-    /** The note or rest sounding now, or null between runs. */
     var playing by mutableStateOf<NotationElementId?>(null)
         private set
 

@@ -11,6 +11,15 @@ export function isWritingStep(
   return step?.kind === "typedAnswer" && !isNumberAnswer(step.content.acceptedAnswers);
 }
 
+export type ExplainingStep = Extract<
+  PlayableLibraryStep,
+  { kind: "explanation" | "workedExample" }
+>;
+
+export function isExplaining(step: PlayableLibraryStep | null | undefined): step is ExplainingStep {
+  return step?.kind === "explanation" || step?.kind === "workedExample";
+}
+
 type StepKind = PlayableLibraryStep["kind"];
 
 const READ_KINDS = new Set<StepKind>([
@@ -20,8 +29,6 @@ const READ_KINDS = new Set<StepKind>([
   "vocabulary",
   "workedExample",
 ]);
-
-const EXPLAINING_KINDS = new Set<StepKind>(["explanation", "workedExample"]);
 
 const QUESTION_KINDS = new Set<StepKind>(["activity", "check", "typedAnswer"]);
 
@@ -97,8 +104,8 @@ export function isServerGradedAnswer({
   );
 }
 
-function isOtherSkill(a: PlayableLibraryStep, b: PlayableLibraryStep): boolean {
-  return a.skillId !== null && b.skillId !== null && a.skillId !== b.skillId;
+export function isSameSkill(a: string | null, b: string | null): boolean {
+  return a === null || b === null || a === b;
 }
 
 export function getExplanationsAfter({
@@ -115,7 +122,7 @@ export function getExplanationsAfter({
 
   const firstOther = following.findIndex((id) => {
     const step = steps[id];
-    return !step || !EXPLAINING_KINDS.has(step.kind) || (question && isOtherSkill(question, step));
+    return !isExplaining(step) || (question && !isSameSkill(question.skillId, step.skillId));
   });
 
   return firstOther === -1 ? following : following.slice(0, firstOther);

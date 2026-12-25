@@ -186,11 +186,11 @@ extension XCTestCase {
     var control: UIControl?
     try await waitForTestCondition("The sheet close control did not appear", file: file, line: line)
     {
-      let buttons = self.views(in: window).filter { $0.accessibilityLabel == "Close" }
+      let buttons = self.requestViews(UIView.self, in: window)
+        .filter { $0.accessibilityLabel == "Close" }
       control =
         buttons.compactMap { $0 as? UIControl }.first
-        ?? buttons.lazy.compactMap { self.views(in: $0).compactMap { $0 as? UIControl }.first }
-        .first
+        ?? buttons.lazy.compactMap { self.requestViews(UIControl.self, in: $0).first }.first
       return control?.isEnabled == true
     }
     let close = try XCTUnwrap(control, file: file, line: line)
@@ -199,22 +199,15 @@ extension XCTestCase {
       window.rootViewController?.presentedViewController == nil
     }
   }
-
-  @MainActor
-  private func views(in view: UIView) -> [UIView] {
-    [view] + view.subviews.flatMap { views(in: $0) }
-  }
-
 }
 
 @MainActor
-@discardableResult
 func waitForTestCondition(
   _ message: @autoclosure () -> String = "Expected condition did not arrive",
   timeout: Duration = .seconds(10),
   file: StaticString = #filePath, line: UInt = #line,
   _ condition: @MainActor () async throws -> Bool
-) async throws -> Bool {
+) async throws {
   let deadline = ContinuousClock.now + timeout
   while try await !condition() {
     guard ContinuousClock.now < deadline else {
@@ -223,7 +216,6 @@ func waitForTestCondition(
     }
     try await Task.sleep(for: .milliseconds(20))
   }
-  return true
 }
 
 private struct WaitTimeout: Error {}
@@ -270,18 +262,26 @@ final class TestContinuation<Value: Sendable>: Sendable {
 /// Holds test work until `open()`, and fails the test instead of hanging when it never opens.
 @MainActor
 final class TestGate {
+  private var isHeld = false
   private var isOpen = false
 
   func open() { isOpen = true }
 
   /// Waits even when the task waiting is canceled, as work already sent keeps going.
   func wait(file: StaticString = #filePath, line: UInt = #line) async {
+    isHeld = true
     let opened = Task { @MainActor in
       try await waitForTestCondition("The gate was never opened", file: file, line: line) {
         self.isOpen
       }
     }
     _ = try? await opened.value
+  }
+
+  func waitUntilHeld(file: StaticString = #filePath, line: UInt = #line) async throws {
+    try await waitForTestCondition("Nothing reached the gate", file: file, line: line) {
+      self.isHeld
+    }
   }
 }
 
@@ -315,12 +315,35 @@ func withTestVoidContinuation(
   _ = try? await withTestContinuation(isolation: isolation, file: file, line: line, register)
 }
 
-func withTestOptionalContinuation<Value: Sendable>(
-  isolation: isolated (any Actor)? = #isolation,
-  file: StaticString = #filePath, line: UInt = #line,
-  _ register: (TestContinuation<Value?>) -> Void
-) async -> Value? {
-  try? await withTestContinuation(isolation: isolation, file: file, line: line, register)
+/// An answer a fake holds back until the test releases it.
+final class HeldReply: Sendable {
+  private let reply = Mutex<TestContinuation<Void>?>(nil)
+
+  var isHeld: Bool { reply.withLock { $0 != nil } }
+
+  func wait(file: StaticString = #filePath, line: UInt = #line) async throws {
+    try await withTestContinuation(file: file, line: line) {
+      (held: TestContinuation<Void>) in
+      reply.withLock { $0 = held }
+    }
+  }
+
+  @MainActor
+  func waitUntilHeld(file: StaticString = #filePath, line: UInt = #line) async throws {
+    try await waitForTestCondition("The fake never held its answer", file: file, line: line) {
+      self.isHeld
+    }
+  }
+
+  /// Does nothing when no answer is held.
+  func release(throwing error: (any Error)? = nil) {
+    let held = reply.withLock { $0.take() }
+    if let error {
+      held?.resume(throwing: error)
+    } else {
+      held?.resume()
+    }
+  }
 }
 
 @MainActor

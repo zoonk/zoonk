@@ -1,16 +1,14 @@
 import "server-only";
 import { normalizeString } from "@zoonk/utils/string";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { fillPageWords } from "./company-box-label";
 import { countLinesInAnotherScript } from "./page-script";
 import promptTemplate from "./write-brand-academy.prompt.md";
@@ -243,33 +241,20 @@ async function draftAcademy({
 
   const schema = buildSchema(questions.length > 0 ? askedCourseSchema : courseSchema);
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("write-brand-academy"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema }),
-          prompt: userPrompt,
-          providerOptions,
-          reasoning,
-        }),
-      ),
+    fallbackModels,
     // What customers ask a company comes from its support, not from anything public.
     libraryInput: questions.length === 0,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("write-brand-academy"),
     systemPrompt,
     task: "write-brand-academy",
+    useFallback,
+    userPrompt,
   });
-
-  failFilteredAnswer(result);
 
   return {
     data: repair({ academy: result.output, products, questions: questions.length }),

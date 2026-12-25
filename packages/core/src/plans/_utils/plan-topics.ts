@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanEditTopic } from "@zoonk/ai/tasks/plans/plan-edit-intent";
+import { type PlanEditTopic } from "@zoonk/ai/tasks/plans/plan-edit-topics";
 import { type TopicSkillName, nameTopicSkills } from "@zoonk/ai/tasks/plans/topic-skill-names";
 import { type CourseLevel, db } from "@zoonk/db";
 import { toProvenanceData } from "../../library/_utils/library-rows";
@@ -13,25 +13,20 @@ const TOPIC_LESSONS = 8;
 
 const DEFAULT_TOPIC_LEVEL: CourseLevel = "beginner";
 
-type UnstartedSkill = { skillId: string };
-
-function listUnstartedSkills(context: PlanContext): UnstartedSkill[] {
+function listUnstartedSkillIds(context: PlanContext): string[] {
   const started = new Set(
     context.items.flatMap((item) => (item.skillId && item.status !== "todo" ? [item.skillId] : [])),
   );
 
-  const lessons = context.items.filter(
-    (item) => item.kind === "lesson" && item.skillId && !started.has(item.skillId),
+  const unstarted = context.items.flatMap((item) =>
+    item.kind === "lesson" && item.skillId && !started.has(item.skillId) ? [item.skillId] : [],
   );
 
-  const bySkill = Map.groupBy(lessons, (item) => item.skillId ?? "");
-
-  return [...bySkill.keys()].map((skillId) => ({ skillId }));
+  return [...new Set(unstarted)];
 }
 
 function findAnchorSkillIds({ context, count }: { context: PlanContext; count: number }) {
-  const unstarted = listUnstartedSkills(context);
-  const ids = unstarted.map((skill) => skill.skillId);
+  const ids = listUnstartedSkillIds(context);
   const last = ids.length - 1;
 
   return Array.from({ length: count }, (_, index) => {
@@ -118,7 +113,6 @@ export async function toTopicSkills({
   topics,
 }: {
   context: PlanContext;
-  /** YYYY-MM-DD; null spreads the topics through what the learner hasn't started. */
   topics: readonly PlanEditTopic[];
 }): Promise<AddedSkill[]> {
   const scope = await loadTopicScope(context.goal);

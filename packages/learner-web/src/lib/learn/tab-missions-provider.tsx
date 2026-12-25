@@ -1,7 +1,7 @@
 "use client";
 
 import { type LearnerSummaryDay } from "@zoonk/core/learner/summary/learner-summary-contract";
-import { type Mission } from "@zoonk/core/sessions/missions";
+import { type Mission, countMissions } from "@zoonk/core/sessions/missions";
 import { type LearnTabMissions } from "@zoonk/learn/shell/learn-navigation";
 import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
 import { useLearnerSummary } from "../learner/use-learner-summary";
@@ -10,7 +10,6 @@ import {
   type TabMissionsReports,
   type TabMissionsScope,
   addTabMissionsReport,
-  countTabMissions,
   findTabMissionsReport,
 } from "./tab-missions";
 
@@ -59,7 +58,7 @@ export function useReportTabMissions({
   userId: string;
 }) {
   const report = use(TabMissionsContext)?.report;
-  const count = countTabMissions(missions);
+  const count = countMissions(missions ?? []);
   const done = count?.done;
   const total = count?.total;
   const goalId = day?.goalId;

@@ -30,7 +30,6 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.country.countryDisclosure
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -217,7 +216,13 @@ private fun CourseHero(
             Spacer(Modifier.size(12.dp))
         }
 
-        Text(course.title, modifier = Modifier.pageTitle(), style = MaterialTheme.typography.displaySmall)
+        val heading =
+            if (course.format == CourseResource.Format.EXAM) {
+                stringResource(R.string.catalog_exam_heading, course.title)
+            } else {
+                course.title
+            }
+        Text(heading, modifier = Modifier.pageTitle(), style = MaterialTheme.typography.displaySmall)
 
         if (!promise.isNullOrBlank()) {
             Spacer(Modifier.size(16.dp))
@@ -226,7 +231,7 @@ private fun CourseHero(
 
         // Two public courses can share a title: these facts tell them apart.
         val professionals = course.audience?.value == PRACTITIONER
-        val country = course.contentCountry?.let { countryDisclosure(it) }
+        val country = course.contentCountry?.let { stringResource(R.string.country_content_value, it.name) }
         if (professionals || country != null) {
             Spacer(Modifier.size(8.dp))
             CourseDisclosure(professionals, country)
@@ -248,7 +253,7 @@ private fun CourseDisclosure(
     val style = MaterialTheme.typography.bodyMedium
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
         if (professionals) {
-            ForProfessionalsMark(style)
+            AudienceMark(practitioner = true, style = style)
         }
         if (professionals && country != null) {
             Text(FACT_SEPARATOR.trim(), color = muted, style = style, modifier = Modifier.clearAndSetSemantics {})

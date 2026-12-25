@@ -26,7 +26,7 @@ struct PlanStandingSheet: View {
         readout(
           share: preparation.value,
           text: preparation.value.formatted(
-            .percent.precision(.fractionLength(0)).locale(.appLanguage)),
+            .share()),
           scoreFirst: scoreFirst,
           limit: preparation.components.mocks.holdsBackPreparation ? Self.untestedLimit : nil)
       }
@@ -209,7 +209,7 @@ private struct PreparationParts: View {
         if let remembered = parts.retention.value {
           row(
             Text("Remembered", tableName: "Plan"),
-            value: Text(remembered, format: .percent.precision(.fractionLength(0))))
+            value: Text(remembered, format: .share()))
         }
 
         if parts.mocks.taken > 0 {

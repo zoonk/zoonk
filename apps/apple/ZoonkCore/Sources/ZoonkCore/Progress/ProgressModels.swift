@@ -40,12 +40,10 @@ public struct ActivityProgressDay: Codable, Equatable, Identifiable, Sendable {
 public struct EnergyProgress: Codable, Equatable, Sendable {
   public let currentEnergy: Double
   public let days: [EnergyProgressDay]
-  public let insights: EnergyInsights?
 
-  public init(currentEnergy: Double, days: [EnergyProgressDay], insights: EnergyInsights?) {
+  public init(currentEnergy: Double, days: [EnergyProgressDay]) {
     self.currentEnergy = currentEnergy
     self.days = days
-    self.insights = insights
   }
 }
 
@@ -59,16 +57,6 @@ public struct EnergyProgressDay: Codable, Equatable, Identifiable, Sendable {
   }
 
   public var id: ProgressDate { date }
-}
-
-public struct EnergyInsights: Codable, Equatable, Sendable {
-  public let averageEnergy: Double
-  public let fullEnergyDays: Int
-
-  public init(averageEnergy: Double, fullEnergyDays: Int) {
-    self.averageEnergy = averageEnergy
-    self.fullEnergyDays = fullEnergyDays
-  }
 }
 
 public struct LevelProgress: Codable, Equatable, Sendable {
@@ -99,12 +87,10 @@ public struct LevelProgress: Codable, Equatable, Sendable {
 
 public struct NextBelt: Codable, Equatable, Sendable {
   public let belt: ProgressBelt
-  public let brainPowerToGo: Int
   public let startBrainPower: Int
 
-  public init(belt: ProgressBelt, brainPowerToGo: Int, startBrainPower: Int) {
+  public init(belt: ProgressBelt, startBrainPower: Int) {
     self.belt = belt
-    self.brainPowerToGo = brainPowerToGo
     self.startBrainPower = startBrainPower
   }
 }
@@ -139,17 +125,10 @@ public struct ScorePerformance: Codable, Equatable, Sendable {
 public struct ScoreProgress: Codable, Equatable, Sendable {
   public let dataPoints: [ScoreProgressPoint]
   public let performance: ScorePerformance
-  public let periodEnd: ProgressDate
-  public let periodStart: ProgressDate
 
-  public init(
-    dataPoints: [ScoreProgressPoint], performance: ScorePerformance, periodEnd: ProgressDate,
-    periodStart: ProgressDate
-  ) {
+  public init(dataPoints: [ScoreProgressPoint], performance: ScorePerformance) {
     self.dataPoints = dataPoints
     self.performance = performance
-    self.periodEnd = periodEnd
-    self.periodStart = periodStart
   }
 }
 

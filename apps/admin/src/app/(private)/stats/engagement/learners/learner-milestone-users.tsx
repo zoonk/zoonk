@@ -3,10 +3,7 @@ import { listLearnerMilestoneUsers } from "@/data/stats/get-learner-milestones";
 import { type LearnerMilestoneKind } from "@/lib/learner-milestone-filters";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
-import {
-  LearnerMilestoneUsersTable,
-  LearnerMilestoneUsersTableSkeleton,
-} from "./learner-milestone-users-table";
+import { LearnerMilestoneUsersTable } from "./learner-milestone-users-table";
 
 export async function LearnerMilestoneUsers({
   emptyMessage,
@@ -44,8 +41,4 @@ export async function LearnerMilestoneUsers({
       />
     </>
   );
-}
-
-export function LearnerMilestoneUsersSkeleton() {
-  return <LearnerMilestoneUsersTableSkeleton />;
 }

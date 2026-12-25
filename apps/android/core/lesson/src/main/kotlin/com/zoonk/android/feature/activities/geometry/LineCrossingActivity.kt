@@ -490,7 +490,6 @@ private fun LineKnob(
     }
 }
 
-/** Main's change: an axis's value went up or down, as its arrow and its label. */
 @Composable
 private fun ChangeRow(
     axisLabel: String,

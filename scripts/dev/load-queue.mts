@@ -4,11 +4,8 @@ import path from "node:path";
 export type QueueRecord = {
   at: string;
   command: string;
-  cores: number;
   deferred?: string;
-  exit?: number | null;
   ranSec?: number;
-  slots: number;
   waitedSec: number;
 };
 
@@ -201,23 +198,28 @@ export function formatQueueLines(queue: QueueSummary | undefined): string[] {
   ];
 }
 
-export function readQueueRecords({
+/** The records written after `since` in the folder's day files, whose day `pattern` names `day`. */
+export function readDatedRecords<DatedRecord extends { at: string }>({
   directory,
+  isRecord,
+  pattern,
   since,
 }: {
   directory: string;
+  isRecord: (value: unknown) => value is DatedRecord;
+  pattern: RegExp;
   since: Date;
-}): QueueRecord[] {
+}): DatedRecord[] {
   if (!existsSync(directory)) {
     return [];
   }
 
-  const firstDay = since.toISOString().slice(0, 10);
   const cutoff = since.toISOString();
+  const firstDay = cutoff.slice(0, 10);
 
   return readdirSync(directory)
     .filter((name) => {
-      const day = QUEUE_FILE_PATTERN.exec(name)?.groups?.day;
+      const day = pattern.exec(name)?.groups?.day;
       return Boolean(day && day >= firstDay);
     })
     .toSorted()
@@ -226,9 +228,14 @@ export function readQueueRecords({
     .flatMap((line) => {
       try {
         const record: unknown = JSON.parse(line);
-        return isQueueRecord(record) && record.at > cutoff ? [record] : [];
+        return isRecord(record) && record.at > cutoff ? [record] : [];
       } catch {
+        // A line its writer was on when it stopped.
         return [];
       }
     });
+}
+
+export function readQueueRecords(options: { directory: string; since: Date }): QueueRecord[] {
+  return readDatedRecords({ ...options, isRecord: isQueueRecord, pattern: QUEUE_FILE_PATTERN });
 }

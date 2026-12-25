@@ -9,7 +9,6 @@ import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import { type CurriculumAnalytics } from "../library/curriculum/curriculum-scope";
 import { revalidatePlanTags } from "./_utils/replan";
 import { type PlanGraph, planGraphSchema } from "./path/plan-state";
-import { toStoredGraph } from "./path/stored-graph";
 
 const OWED_PLANS_PER_SWEEP = 200;
 
@@ -204,10 +203,7 @@ export async function savePlanConnections({
     foundRow(
       await tx
         .update(tables.plans)
-        .set({
-          ...(covered && { connectionsCheckedAt: new Date() }),
-          graph: toStoredGraph({ ...graph, skills }),
-        })
+        .set({ ...(covered && { connectionsCheckedAt: new Date() }), graph: { ...graph, skills } })
         .where(eq(tables.plans.id, request.planId))
         .returning({ id: tables.plans.id }),
     );

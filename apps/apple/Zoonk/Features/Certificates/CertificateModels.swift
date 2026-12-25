@@ -17,6 +17,8 @@ struct CertificateFacts: OmittableAPIContent, Hashable, Identifiable, Sendable {
   let title: String?
   /// The course level it certifies; nil for a plan certified whole and for language levels.
   let courseLevel: CourseLevel?
+  /// Whom the course is written for, which decides what its first level is called.
+  let audience: String?
   let targetLanguage: String?
   let level: String?
   /// A course's chapters, in plan order.
@@ -108,7 +110,7 @@ extension CertificateFacts {
   var name: String {
     if let title, let courseLevel {
       return String(
-        localized: "\(title)\u{00A0}· \(String(localized: courseLevel.localizedTitle))",
+        localized: "\(title)\u{00A0}· \(String(localized: courseLevel.title(audience: audience)))",
         table: "Certificates",
         comment:
           "A course level's certificate name, such as \"Python · Beginner\": the course's title, then the level's name."
@@ -140,7 +142,7 @@ extension CertificateFacts {
       return [date]
     }
 
-    return [String(localized: courseLevel.localizedTitle), date]
+    return [String(localized: courseLevel.title(audience: audience)), date]
   }
 
   /// LinkedIn's issue date: "November 2026".
@@ -183,7 +185,6 @@ extension CertificateFacts {
     }
   }
 
-  /// "October 28, 2026".
   var completedOnLong: String {
     completedOnText(.sentence)
   }

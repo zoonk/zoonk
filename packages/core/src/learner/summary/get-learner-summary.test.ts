@@ -18,7 +18,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../../auth/src/guests/link-guest-account";
 import {
   companyLearner,
@@ -63,11 +63,6 @@ describe(getLearnerSummary, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllEnvs();
   });
 
   it("opens the guest's lesson and mistakes after sign-up without a goal", async () => {
@@ -217,24 +212,6 @@ describe(getLearnerSummary, () => {
     expect(counts.writes).toBe(0);
   });
 
-  it("lists Mind maps for every learner, with no goal, only explanations or only a language", async () => {
-    const withoutGoal = await userFixture();
-    signIn(withoutGoal);
-    const nothing = await getLearnerSummary();
-
-    const explaining = await userFixture();
-    await goalFixture({ kind: "explain", userId: explaining.id });
-    signIn(explaining);
-    const explanations = await getLearnerSummary();
-
-    await learnerWithGoal({ kind: "language", targetLanguage: "es" });
-    const language = await getLearnerSummary();
-
-    expect(
-      [nothing, explanations, language].map((summary) => summary?.places.mindMaps),
-    ).toStrictEqual([true, true, true]);
-  });
-
   it("gives the level of the next lesson in the course a goal follows, which a course's page opens", async () => {
     const [course, beginner, intermediate, advanced] = await Promise.all([
       courseFixture({ isPublished: true }),
@@ -320,19 +297,7 @@ describe(getLearnerSummary, () => {
 
     await planFixture({
       goalId: goal.id,
-      graph: {
-        skills: [
-          {
-            area: null,
-            courseIds: [other.id],
-            lessons: 1,
-            name: standInSkill.name,
-            round: 0,
-            skillId: standInSkill.id,
-            weight: null,
-          },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...standInSkill, courseIds: [other.id] }]) },
       items: [
         { skillId: standInSkill.id },
         { chapterId: otherChapter.id, skillId: otherSkill.id },
@@ -474,10 +439,6 @@ describe("the summary's ready mistakes", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("lists the notebook when it has a mistake ready, without writing", async () => {

@@ -5,7 +5,7 @@ import { buildChapterIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity
 import { ACADEMY_CHAPTER_PREFIX } from "../../../brands/problems/answer-chapter";
 import { CHAPTER_IN_USE_SQL } from "../../_utils/content-organization";
 import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
-import { listChapterCourses } from "../_utils/candidate-courses";
+import { COURSES_OF_CHAPTER, listChapterCourses } from "../_utils/candidate-courses";
 import {
   isInRequestScope,
   toSameLanguageUseSql,
@@ -94,14 +94,7 @@ export async function loadChapterCandidates(
 ): Promise<LibraryIdentityCandidate[]> {
   const chapters = await db.query.chapters.findMany({
     where: { id: { in: [...ids] } },
-    with: {
-      courses: {
-        columns: {},
-        orderBy: { createdAt: "asc" },
-        with: { course: { columns: { title: true } } },
-      },
-      homeCourse: { columns: { title: true } },
-    },
+    with: COURSES_OF_CHAPTER,
   });
 
   return chapters.map((chapter) => ({

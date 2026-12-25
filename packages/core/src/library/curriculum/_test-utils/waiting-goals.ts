@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { type Course, db, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { type skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 import { createGoalPath } from "../../../plans/create-goal-plan";
 import { uniqueWord } from "../../identity/_test-utils/identity-mocks";
 import { saveOutlineChapter } from "../save-outline-chapter";
@@ -33,14 +34,7 @@ export async function waitingGoal(...skills: Skill[]) {
   await createGoalPath({
     goalId: goal.id,
     graph: {
-      skills: skills.map((skill) => ({
-        area: "Physics",
-        lessons: 2,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(skills.map((skill) => ({ ...skill, area: "Physics", lessons: 2 }))),
     },
   });
 
@@ -73,12 +67,7 @@ export async function outlineSkill(
     goalSkills: [{ description: skill.description, id: skill.id, key: "first", name: skill.name }],
     level: "beginner",
     position: 0,
-    provenance: {
-      generatedAt: WAITING_START,
-      model: "openai/gpt-6-sol",
-      promptVersion: "v1",
-      runId: "run",
-    },
+    provenance: generatedProvenance({ generatedAt: WAITING_START }),
     scope: {
       generalGoal: "Learn physics",
       language: "en",

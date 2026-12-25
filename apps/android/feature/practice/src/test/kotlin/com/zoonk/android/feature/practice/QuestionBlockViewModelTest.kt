@@ -9,49 +9,41 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.player.TodayChoice
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.practice.block.BlockKey
-import com.zoonk.android.feature.practice.block.QuestionBlockApi
-import com.zoonk.android.feature.practice.block.QuestionBlockStore
+import com.zoonk.android.feature.practice.block.BlockQuestions
 import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.LessonStepCheckResult
-import com.zoonk.api.models.SayItListeningInput
 import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
-import com.zoonk.api.models.StudyBlockCompletionInput
 import com.zoonk.api.models.StudyBlockDetail
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -65,7 +57,7 @@ class QuestionBlockViewModelTest {
     private val sent = mutableListOf<StudyAnswerInput>()
     private var answered = setOf<String>()
     private var status = "active"
-    private var answer: () -> StudyAnswerFeedback = { feedback(isCorrect = true) }
+    private var answer: () -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) }
     private var finishes = 0
     private var sayIt: JsonObject? = null
     private var speak: suspend () -> SpokenAnswerGrade = { error("Not used") }
@@ -76,11 +68,8 @@ class QuestionBlockViewModelTest {
 
     @get:Rule val folder = TemporaryFolder()
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun reset() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private fun question(id: String) =
         fixture(
@@ -129,50 +118,35 @@ class QuestionBlockViewModelTest {
         choices: TodayChoices = TodayChoices(DraftStore(folder.root, backgroundScope, io = dispatcher)),
     ): QuestionBlockViewModel {
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))
-        val api =
-            object : QuestionBlockApi {
-                override suspend fun block(
-                    session: AuthenticatedSession,
-                    key: BlockKey,
-                ) = detail()
-
-                override suspend fun answer(
-                    session: AuthenticatedSession,
-                    key: BlockKey,
-                    input: StudyAnswerInput,
-                ): StudyAnswerFeedback {
-                    sent += input
-                    return answer()
-                }
-
-                override suspend fun finish(
-                    session: AuthenticatedSession,
-                    key: BlockKey,
-                    input: StudyBlockCompletionInput,
-                ) = finish()
-
-                override suspend fun speakSayIt(
-                    session: AuthenticatedSession,
-                    key: BlockKey,
-                    stepId: UUID,
-                    recording: VoiceRecording,
-                    attemptId: UUID,
-                    timeZone: String,
-                ): SpokenAnswerGrade = speak()
-
-                override suspend fun listenSayIt(
-                    session: AuthenticatedSession,
-                    key: BlockKey,
-                    input: SayItListeningInput,
-                ): LessonStepCheckResult = error("Not used")
-            }
+        val store =
+            practiceStore(
+                cache,
+                block = { detail() },
+                feedback = {
+                    sent += it
+                    answer()
+                },
+                finish = { finish() },
+                speak = { speak() },
+            )
         return QuestionBlockViewModel(
             key,
-            QuestionBlockStore(api, cache) { "UTC" },
+            store,
             choices,
             session,
             clock,
         )
+    }
+
+    /** Answers the first question and goes on to what follows it. */
+    private fun TestScope.answerFirst(
+        viewModel: QuestionBlockViewModel,
+        read: BlockQuestions,
+    ) {
+        viewModel.submit(read.questions[0], Answer.Choice(0))
+        advanceUntilIdle()
+        viewModel.next(read.questions)
+        advanceUntilIdle()
     }
 
     private suspend fun TestScope.started(viewModel: QuestionBlockViewModel) =
@@ -356,10 +330,7 @@ class QuestionBlockViewModelTest {
             val read = started(viewModel)
 
             assertEquals(listOf(FIRST), read.questions.map { it.itemId })
-            viewModel.submit(read.questions[0], Answer.Choice(0))
-            advanceUntilIdle()
-            viewModel.next(read.questions)
-            advanceUntilIdle()
+            answerFirst(viewModel, read)
 
             assertEquals(1, viewModel.state.value?.index)
             assertEquals(RunPhase.Answering, viewModel.state.value?.phase)
@@ -370,6 +341,28 @@ class QuestionBlockViewModelTest {
                 },
             )
             assertEquals(0, finishes)
+        }
+
+    @Test
+    fun aWrongSayItStaysWrongWhenTheBlockCantFinish() =
+        runTest(dispatcher) {
+            sayIt = sayIt()
+            speak = {
+                ApiJson.decodeFromString(
+                    """{"attemptId":"$BLOCK","disputeId":null,"explanation":null,"isCorrect":false,"practice":null,"score":0,
+                    "transcript":"La cuenta","words":[],"wordsToPractice":[]}""",
+                )
+            }
+            val viewModel = viewModel()
+            val read = started(viewModel)
+            answerFirst(viewModel, read)
+            viewModel.gradeSayIt(VoiceRecording(byteArrayOf(1), 1000))
+
+            viewModel.sayItDone()
+            advanceUntilIdle()
+
+            assertEquals(RunPhase.FinishFailed, viewModel.state.value?.phase)
+            assertEquals(false, viewModel.read.value?.sayItAnswered)
         }
 
     @Test
@@ -408,10 +401,7 @@ class QuestionBlockViewModelTest {
             advanceUntilIdle()
             val viewModel = viewModel(choices = choices)
             val read = started(viewModel)
-            viewModel.submit(read.questions[0], Answer.Choice(0))
-            advanceUntilIdle()
-            viewModel.next(read.questions)
-            advanceUntilIdle()
+            answerFirst(viewModel, read)
             viewModel.gradeSayIt(VoiceRecording(byteArrayOf(1), 1000))
             advanceUntilIdle()
 
@@ -457,10 +447,7 @@ class QuestionBlockViewModelTest {
             advanceUntilIdle()
             val viewModel = viewModel(choices = choices)
             val read = started(viewModel)
-            viewModel.submit(read.questions[0], Answer.Choice(0))
-            advanceUntilIdle()
-            viewModel.next(read.questions)
-            advanceUntilIdle()
+            answerFirst(viewModel, read)
             viewModel.setCantTalk(true)
             advanceUntilIdle()
             val restored = requireNotNull(viewModel.read.value)
@@ -489,13 +476,5 @@ class QuestionBlockViewModelTest {
         const val BLOCK = "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
         const val FIRST = "3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
         const val SECOND = "4b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
-
-        fun feedback(isCorrect: Boolean): StudyAnswerFeedback =
-            ApiJson.decodeFromString(
-                StudyAnswerFeedback.serializer(),
-                """{"blank":false,"correctAnswer":{"selectedIndex":0},"explanation":null,"hyperdrive":{"level":1,"streak":0},"isCorrect":$isCorrect,
-                |"mistakeFixed":false,"reinforcementLessons":null,"savedToNotebook":false,"transcript":null,"trap":null,"workedSteps":[]}
-                """.trimMargin(),
-            )
     }
 }

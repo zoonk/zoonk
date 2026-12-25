@@ -29,7 +29,7 @@
   }
 }
 
-/* ================= the two plans: straight cards, since people read them closely ================= */
+/* Straight cards, since people read them closely. */
 .st-plans {
   position: relative;
   display: grid;
@@ -92,8 +92,7 @@
     box-shadow: 0 0 0 2px var(--st-accent);
   }
 
-  & em {
-    font-style: normal;
+  & span {
     font-weight: 450;
     color: var(--st-accent);
   }
@@ -143,7 +142,6 @@
   }
 }
 
-/* ================= a month of lessons: Free's stop, Plus's leave the page ================= */
 .st-months {
   overflow: hidden;
   padding-block: calc(56 * var(--u)) calc(110 * var(--u));

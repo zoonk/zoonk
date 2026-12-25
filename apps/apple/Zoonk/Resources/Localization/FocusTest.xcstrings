@@ -146,9 +146,6 @@
     "Subjects" : {
       "comment" : "Title of the Focus test's subject list"
     },
-    "Take the Focus test" : {
-      "comment" : "Opens the Focus test for a learner whose time doesn't cover the exam"
-    },
     "The test suggests these %lld subjects" : {
       "comment" : "Title of the Focus test's result when the plan doesn't follow it: the learner chose their own focus or said Not now",
       "localizations" : {

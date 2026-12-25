@@ -22,7 +22,6 @@ export const generationWorkflowLabels: Record<GenerationWorkflow, string> = {
   lessonSpec: "Lesson plan",
 };
 
-/** The page each kind lives on, whose sidebar icon its rows wear. */
 export const generationWorkflowPages: Record<GenerationWorkflow, string> = {
   chapterOutline: "/courses",
   courseOutline: "/courses",

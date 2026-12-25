@@ -1,5 +1,5 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { planItemFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   learnerSkillFixture,
   mistakeFixture,
@@ -16,10 +16,10 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { changeChapterLessons } from "../../plans/change-chapter-lessons";
 import { signedInCourseGoal } from "../_test-utils/course-goal";
@@ -46,8 +46,7 @@ describe(getChapterView, () => {
 
     await expect(getChapterView({ chapterId })).resolves.toStrictEqual({ status: "unauthorized" });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getChapterView({ chapterId, goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",
@@ -149,8 +148,7 @@ describe(getChapterView, () => {
     });
 
     const input = { ...target, quote: view?.lessonChange?.quote ?? "" };
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(changeChapterLessons(input)).resolves.toMatchObject({ status: "notFound" });
 
@@ -190,6 +188,19 @@ describe(getChapterView, () => {
     expect(
       views.map((view) => (view.status === "ready" ? view.chapter.nextChapterId : "missing")),
     ).toStrictEqual([...chapters.slice(1).map((chapter) => chapter.id), null]);
+  });
+
+  it("finishes a chapter without its skipped lesson, and goes on past a skipped chapter", async () => {
+    const { chapters } = await signedInCourseGoal({
+      statuses: ["done", "skipped", "skipped", "skipped"],
+    });
+
+    const result = await getChapterView({ chapterId: chapters[0]?.id ?? "" });
+
+    expect(result).toMatchObject({
+      chapter: { chapter: { state: "done" }, nextChapterId: null },
+      status: "ready",
+    });
   });
 
   it("marks next the lesson today's session opens next, then the plan's next one", async () => {
@@ -341,13 +352,13 @@ describe(getChapterView, () => {
         .update(tables.plans)
         .set({
           graph: {
-            skills: skills.map((skill, index) => ({
-              area: index < 2 ? "Removed" : "Kept",
-              lessons: 1,
-              name: skill.name,
-              round: Math.floor(index / 2),
-              skillId: skill.id,
-            })),
+            skills: plannedSkills(
+              skills.map((skill, index) => ({
+                ...skill,
+                area: index < 2 ? "Removed" : "Kept",
+                round: Math.floor(index / 2),
+              })),
+            ),
           },
           settings: { skippedAreas: ["Removed"] },
         })

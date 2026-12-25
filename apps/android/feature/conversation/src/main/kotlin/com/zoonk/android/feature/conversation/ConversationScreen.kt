@@ -70,6 +70,16 @@ interface ConversationExits {
     fun open(route: AppRoute)
 }
 
+@Composable
+internal fun rememberConversationExits(navigator: AppNavigator): ConversationExits =
+    remember(navigator) {
+        object : ConversationExits {
+            override fun close() = navigator.closeTask()
+
+            override fun open(route: AppRoute) = navigator.open(route)
+        }
+    }
+
 /**
  * `/conversation/{id}`: a call's intro, the call, its problems and its result, where [ask] ends the bar with the buddy
  * asked about the call.
@@ -81,14 +91,7 @@ fun ConversationScreen(
     navigator: AppNavigator,
     ask: @Composable (TutorScope.Call) -> Unit,
 ) {
-    val exits =
-        remember(navigator) {
-            object : ConversationExits {
-                override fun close() = navigator.closeTask()
-
-                override fun open(route: AppRoute) = navigator.open(route)
-            }
-        }
+    val exits = rememberConversationExits(navigator)
     val id = remember(route.conversationId) { runCatching { UUID.fromString(route.conversationId) }.getOrNull() }
     if (id == null) {
         NotFound(exits)
@@ -126,7 +129,7 @@ internal fun ConversationEntry(
                     )
                 },
                 timeZone = { TimeZone.getDefault().id },
-                prep = DraftPrepTimes(app.drafts, app.sessions),
+                prep = PrepTimes(app.drafts, app.sessions),
                 scope = app.scope,
             )
         }
@@ -228,7 +231,6 @@ private fun Conversation(
     val goalId = conversation.goalId
     val resultActions =
         ResultActions(
-            onContinue = exits::close,
             onClose = exits::close,
             nextTask =
                 examTask
@@ -302,8 +304,6 @@ private fun Conversation(
                                 conversation = conversation,
                                 result = result,
                                 speech = speech,
-                                onContinue = exits::close,
-                                onClose = exits::close,
                                 ask = callAsk,
                                 page = page,
                                 actions = resultActions,

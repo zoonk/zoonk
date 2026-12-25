@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type ExamStructure, type TopicFrequency } from "./blueprint-contract";
 import { listTopicLevels, needsTopicFrequency } from "./topic-frequency";
 
@@ -12,10 +13,8 @@ function subject(name: string, shortName: string, topics: string[]) {
   return { citation, group: null, name, questions: 45, shortName, topics, weight: null };
 }
 
-const enem: ExamStructure = {
+const enem: ExamStructure = blueprintStructure({
   formats: [{ citation, description: "Cinco opções", kind: "multipleChoice", options: 5 }],
-  mock: null,
-  rules: [],
   subjects: [
     subject(NATUREZA, "Ciências da Natureza", [
       "Moléculas, células e tecidos",
@@ -30,7 +29,7 @@ const enem: ExamStructure = {
       "Representação espacial",
     ]),
   ],
-};
+});
 
 const papers: TopicFrequency = [
   {

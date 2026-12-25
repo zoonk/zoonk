@@ -1,6 +1,6 @@
-import { getActiveSubscriptionQuery } from "@zoonk/auth/active-subscription";
 import { type TransactionClient, type User } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { findCurrentPlans } from "../subscriptions/find-current-plans";
 import { getUserSearchWhere } from "../users/user-search";
 import { staffFindUserSchema, staffSearchUsersSchema } from "./input";
 import { staffRead, staffTransaction } from "./read";
@@ -21,24 +21,12 @@ function userFacts(user: User) {
 }
 
 async function usersWithPlans({ client, users }: { client: TransactionClient; users: User[] }) {
-  if (users.length === 0) {
-    return [];
-  }
+  const plans = await findCurrentPlans(
+    client,
+    users.map((user) => user.id),
+  );
 
-  const now = new Date();
-  const queries = users.map((user) => getActiveSubscriptionQuery({ now, userId: user.id }));
-  const [first] = queries;
-
-  const subscriptions = await client.query.subscriptions.findMany({
-    orderBy: first?.orderBy,
-    where: { OR: queries.map((query) => query.where) },
-  });
-
-  return users.map((user) => ({
-    ...userFacts(user),
-    effectivePlan:
-      subscriptions.find((subscription) => subscription.referenceId === user.id)?.plan ?? "free",
-  }));
+  return users.map((user) => ({ ...userFacts(user), effectivePlan: plans.get(user.id) ?? "free" }));
 }
 
 export function findStaffUser(input: unknown) {

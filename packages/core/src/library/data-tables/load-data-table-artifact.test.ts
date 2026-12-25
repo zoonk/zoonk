@@ -8,6 +8,7 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { Response as DocumentResponse, fetch } from "undici";
 import { assert, describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { checkFreshness } from "../exams/check-freshness";
 import { recordSourceChangeNotice } from "../sources/source-change-notices";
 import { refreshWebSource, storeWebSource } from "../sources/web-sources";
@@ -118,7 +119,7 @@ describe(loadDataTableArtifact, () => {
       language: checked.sourceChange.language,
       message: "The survey export changed.",
       previousHash: checked.sourceChange.previousHash,
-      provenance: { generatedAt: new Date(), model: "test", promptVersion: "v1", runId: "r1" },
+      provenance: generatedProvenance({ generatedAt: new Date() }),
       revision: checked.sourceChange.revision,
       sourceId,
     });

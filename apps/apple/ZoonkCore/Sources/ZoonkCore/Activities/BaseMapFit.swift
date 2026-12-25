@@ -56,8 +56,8 @@ public enum BaseMapFit {
     let size = CGSize(width: min(wanted.width, map.width), height: min(wanted.height, map.height))
 
     return CGRect(
-      x: clamp(center.x - size.width / 2, 0, map.width - size.width),
-      y: clamp(center.y - size.height / 2, 0, map.height - size.height),
+      x: ChartsMath.clamp(center.x - size.width / 2, 0, map.width - size.width),
+      y: ChartsMath.clamp(center.y - size.height / 2, 0, map.height - size.height),
       width: size.width, height: size.height)
   }
 
@@ -72,10 +72,6 @@ public enum BaseMapFit {
     }
 
     return aspect < floor ? CGSize(width: box.width, height: box.width * floor) : box
-  }
-
-  private static func clamp(_ value: Double, _ low: Double, _ high: Double) -> Double {
-    min(max(value, low), high)
   }
 }
 

@@ -1,10 +1,11 @@
 import { extractMemoryFacts } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
-import { db, foundRow, tables } from "@zoonk/db";
-import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
+import { db, tables } from "@zoonk/db";
+import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { startOnce } from "../_shared/run-token";
@@ -14,41 +15,12 @@ vi.mock("@zoonk/ai/tasks/memory/memory-extraction", () => ({ extractMemoryFacts:
 vi.mock("@zoonk/ai/tasks/memory/memory-gate", () => ({ gateMemoryFact: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/memory/memory-reconcile", () => ({ reconcileMemoryFact: vi.fn() }));
 
-const NOTHING_TO_REMEMBER = {
-  data: { facts: [] },
-  provenance: {
-    generatedAt: new Date().toISOString(),
-    latencyMs: 1,
-    model: "openai/gpt-6-luna",
-    promptVersion: "v-test",
-    provider: "openai",
-    requestedModel: "openai/gpt-6-luna",
-    runId: "run-test",
-    usage: {},
-  },
-  systemPrompt: "",
-  usage: undefined as never,
-  userPrompt: "",
-};
+const NOTHING_TO_REMEMBER = taskResult({ facts: [] });
 
 async function settledCall() {
   const user = await userFixture();
 
-  const conversation = foundRow(
-    await db
-      .insert(tables.languageConversations)
-      .values({
-        kind: "practice",
-        language: "pt",
-        level: "A2",
-        minutes: 2,
-        scenario: RENTING_SCENARIO,
-        targetLanguage: "en",
-        titleSnapshot: RENTING_SCENARIO.title,
-        userId: user.id,
-      })
-      .returning(),
-  );
+  const conversation = await languageConversationFixture({ userId: user.id });
 
   return {
     conversationId: conversation.id,

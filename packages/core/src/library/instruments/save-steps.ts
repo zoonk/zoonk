@@ -2,7 +2,6 @@ import "server-only";
 import { type TransactionClient, tables } from "@zoonk/db";
 import { toStepData } from "../lessons/_utils/step-data";
 import { startLessonVersion } from "../lessons/lesson-versions";
-import { STEP_CONTRACT_VERSION } from "../steps/contract/step-contract";
 import { instrumentProvenance } from "./instrument-provenance";
 import { type InstrumentId } from "./play-contract";
 import { type SavedLesson } from "./save-instrument-course";
@@ -37,10 +36,8 @@ export async function saveSteps(
     lesson.steps.map(({ content, kind, picture }, position) => ({
       ...toStepData({
         content,
-        contractVersion: STEP_CONTRACT_VERSION,
         kind,
         mediaAssetId: picture && pictureIds.get(picture.url),
-        position,
         provenance: instrumentProvenance({ instrument, version: lesson.version }),
         skillId: skillIds.get(lesson.key),
       }),

@@ -111,7 +111,7 @@ class FakeCatalogApi : CatalogApi {
         cursor: String?,
     ): CoursePage {
         reads += "courses:$language:$category:$cursor"
-        if (failing) throw java.io.IOException("offline")
+        if (failing) throw ApiException(ApiError.Network)
         if (cursor != null) nextPageGate?.await()
         val start = cursor?.toInt() ?: 0
         val end = minOf(start + 2, all.size)

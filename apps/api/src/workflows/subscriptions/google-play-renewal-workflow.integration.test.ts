@@ -1,6 +1,7 @@
 import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { waitForSleep } from "@workflow/vitest";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
@@ -77,23 +78,17 @@ async function lapsedRenewal({ acknowledged = true }: { acknowledged?: boolean }
   const user = await userFixture();
   const lapsedAt = new Date(Date.now() - MS_PER_MINUTE);
 
-  return db
-    .insert(tables.subscriptions)
-    .values({
-      billingInterval: "month",
-      periodEnd: lapsedAt,
-      periodStart: new Date(lapsedAt.getTime() - 30 * MS_PER_DAY),
-      plan: "plus",
-      provider: "google",
-      providerAcknowledged: acknowledged,
-      providerSignedAt: lapsedAt,
-      providerSubscriptionId: `purchase-token.${randomUUID()}`,
-      referenceId: user.id,
-      status: "active",
-      userId: user.id,
-    })
-    .returning()
-    .then(foundRow);
+  return subscriptionFixture({
+    billingInterval: "month",
+    periodEnd: lapsedAt,
+    periodStart: new Date(lapsedAt.getTime() - 30 * MS_PER_DAY),
+    provider: "google",
+    providerAcknowledged: acknowledged,
+    providerSignedAt: lapsedAt,
+    providerSubscriptionId: `purchase-token.${randomUUID()}`,
+    referenceId: user.id,
+    userId: user.id,
+  });
 }
 
 async function wakeAndWaitForSuccessor(run: Run<string | null>) {

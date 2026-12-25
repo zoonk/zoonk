@@ -9,7 +9,6 @@ import { getAiLessonsQuestion, getMockScoreQuestion } from "../pages/shared-ques
 import { Cast, Piece, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
 
-/** The three questions a visitor asks first, the first one open. */
 async function getExamPrepQuestions(): Promise<SolutionContent["questions"]> {
   const [t, aiQuestion, scoreQuestion, { exams: examList }] = await Promise.all([
     getExtracted("marketing"),
@@ -178,7 +177,7 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
               phone={[4, 30, 250, -4]}
             />
             <Piece
-              alt={t("A practice question on percent change, with three answers to choose from.")}
+              alt={t("A slider changes the discount and shows the bike’s new price.")}
               at={[230, 360, 370, 3]}
               layer={3}
               name="lessonTry"

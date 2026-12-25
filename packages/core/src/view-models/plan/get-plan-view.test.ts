@@ -1,5 +1,10 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -124,13 +129,9 @@ describe(getPlanTabPathView, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        skills: [settled, waiting].map((skill) => ({
-          area: "Quantum physics",
-          lessons: 4,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-        })),
+        skills: plannedSkills(
+          [settled, waiting].map((skill) => ({ ...skill, area: "Quantum physics", lessons: 4 })),
+        ),
       },
       inputsKey: null,
     });

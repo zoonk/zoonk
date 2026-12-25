@@ -11,17 +11,13 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { cacheTag } from "next/cache";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession, mockSessionFailure } from "../../_test-utils/mock-session";
 import { getCourseCurriculumCacheTag, getLibraryChapterCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
 import { getLibraryCourse, getPublicLibraryCourse } from "./get-library-course";
 
 describe(getLibraryCourse, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("reads a public outline without a session, as catalog prerendering does", async () => {
     const { chapters, course, lessons } = await catalogCourseFixture();
 

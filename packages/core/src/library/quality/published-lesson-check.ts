@@ -2,6 +2,7 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { asRetrievalCheck } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type HeldBackDraft } from "../generation/held-back-drafts";
 import {
   type CheckedVersion,
@@ -23,11 +24,10 @@ import {
   type PublishedFix,
   loadCheck,
   loadVersionSteps,
-  readVersionWriterRunId,
   toHeldBackDraft,
   toProvenance,
 } from "./_utils/published-versions";
-import { stageFixedVersion } from "./_utils/stage-fixed-version";
+import { isStagedFrom, stageFixedVersion } from "./_utils/stage-fixed-version";
 import { toReviewedLesson } from "./lesson-code-checks";
 import {
   recordDraftChecks,
@@ -41,13 +41,14 @@ import { wasFlagged } from "./lesson-review-problems";
 
 export type PublishedLessonOutcome =
   | { status: "passed" | "replaced" }
-  | { savedAt: number; status: "republished"; version: number }
+  /** `lesson` is what was staged, to cite; absent when another run staged the fix. */
+  | { lesson?: WrittenLesson; savedAt: number; status: "republished"; version: number }
   | { draft: HeldBackDraft & { repairBase: string }; status: "heldBack" };
 
 /** A step run again after staging its fix answers with that fix instead of writing another. */
-async function readStagedFix(lessonId: string): Promise<PublishedLessonOutcome | null> {
+async function readStagedFix(lessonId: string) {
   const staged = await readStagedLessonVersion(lessonId);
-  return staged && { ...staged, status: "republished" };
+  return staged && { ...staged, status: "republished" as const };
 }
 
 /** Internal workflow bridge; not an app authorization boundary. */
@@ -63,7 +64,7 @@ export async function checkPublishedLesson({
 
   const loaded = await loadCheck({ context, version: plan.version, writerModel: plan.writerModel });
 
-  if (!loaded || (typeof plan.repairBase === "string" && loaded.repairBase !== plan.repairBase)) {
+  if (!loaded || loaded.repairBase !== plan.repairBase) {
     return { status: "replaced" };
   }
 
@@ -85,18 +86,17 @@ export async function checkPublishedLesson({
     blocking: checked.blocking.filter((problem) => problem.source === "review"),
   };
 
-  const versionKey = { lessonId: context.lessonId, version: plan.version };
-  const previous = first.blocking.length > 0 ? await loadVersionSteps(versionKey) : [];
-
-  const writerRunId =
-    plan.writerRunId ?? previous[0]?.runId ?? (await readVersionWriterRunId(versionKey));
+  const previous =
+    first.blocking.length > 0
+      ? await loadVersionSteps({ lessonId: context.lessonId, version: plan.version })
+      : [];
 
   await recordLessonQualityDecision({
     blocking: first.blocking,
     lessonId: context.lessonId,
     phase: "firstReview",
     reviewerRunId: checked.reviewerRunId,
-    writerRunId,
+    writerRunId: plan.writerRunId,
   });
 
   if (first.blocking.length === 0) {
@@ -261,7 +261,9 @@ export async function stagePublishedDraft({
   const staged = await readStagedFix(state.context.lessonId);
 
   if (staged) {
-    return staged;
+    return (await isStagedFrom({ state, version: staged.version }))
+      ? { ...staged, lesson: state.version.lesson }
+      : staged;
   }
 
   return state.repairBase ? stageFixedVersion({ checked, state }) : { status: "replaced" };

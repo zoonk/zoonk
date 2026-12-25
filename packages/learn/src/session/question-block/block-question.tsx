@@ -9,7 +9,6 @@ import {
 } from "../../_components/question-actions";
 import { QuestionLead } from "../../_components/question-title";
 import { TaskAsideContent } from "../../_components/task-layout";
-import { type ListeningQuestions } from "../../listening/listening-stimulus";
 import { DrillAnswerNotes } from "../../mistakes/drill/drill-answer-notes";
 import {
   DrillIdeas,
@@ -71,10 +70,6 @@ export function useBlockDrill({ detail, index }: { detail: StudyBlockDetail; ind
 
 type BlockDrill = ReturnType<typeof useBlockDrill>;
 
-function showsDrillNote({ drill, first }: Pick<BlockDrill, "drill" | "first">): boolean {
-  return drill !== null && !isIdeaFirst(drill) && first;
-}
-
 export function BlockDrillNotes({
   blockDrill,
   feedback,
@@ -100,28 +95,11 @@ function isSetContinued({ detail, index }: { detail: StudyBlockDetail; index: nu
   return Boolean(set) && detail.questions[index - 1]?.set?.id === set?.id;
 }
 
-function getRecordingQuestions({
-  detail,
-  question,
-}: {
-  detail: StudyBlockDetail;
-  question: StudyQuestion;
-}): ListeningQuestions {
-  const onRecording = detail.questions.filter((other) => other.set?.id === question.set?.id);
-
-  return {
-    current: onRecording.findIndex((other) => other.itemId === question.itemId),
-    prompts: onRecording.map((other) => other.question),
-  };
-}
-
-/** Keyed by its set, so it keeps playing while the learner answers along, as in the exam. */
+/** Keyed by its set, so it keeps playing while the learner answers along. */
 function BlockRecording({
-  detail,
   phase,
   question,
 }: {
-  detail: StudyBlockDetail;
   phase: QuestionBlockPhase;
   question: StudyQuestion;
 }) {
@@ -132,18 +110,11 @@ function BlockRecording({
   return (
     <TaskAsideContent key={question.set.id}>
       <ItemSetStimulus
-        askedIn={detail.block.id}
-        practice
-        questions={getRecordingQuestions({ detail, question })}
         set={question.set}
         transcript={phase.kind === "feedback" ? phase.feedback.transcript : null}
       />
     </TaskAsideContent>
   );
-}
-
-function hasTextStimulus(question: StudyQuestion): boolean {
-  return Boolean(question.set) && !question.set?.listening;
 }
 
 function QuestionMaterial({
@@ -153,7 +124,7 @@ function QuestionMaterial({
   continued: boolean;
   question: StudyQuestion;
 }) {
-  if (!question.set || !hasTextStimulus(question)) {
+  if (!question.set || question.set.listening) {
     return null;
   }
 
@@ -195,7 +166,7 @@ export function BlockQuestion({
 }) {
   const spoken = useSpokenText();
   const { phase } = run.state;
-  const { drill, stage } = blockDrill;
+  const { drill, first, stage } = blockDrill;
 
   if (drill && stage === "idea") {
     return <DrillIdeas count={blockDrill.count} drill={drill} />;
@@ -203,9 +174,9 @@ export function BlockQuestion({
 
   return (
     <>
-      {showsDrillNote(blockDrill) && drill && <DrillNote drill={drill} lessonHref={lessonHref} />}
+      {drill && first && !isIdeaFirst(drill) && <DrillNote drill={drill} lessonHref={lessonHref} />}
 
-      <BlockRecording detail={detail} phase={phase} question={question} />
+      <BlockRecording phase={phase} question={question} />
 
       <section
         aria-label={spoken.blocks(question.question)}

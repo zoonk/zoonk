@@ -76,16 +76,7 @@ function normalizeStringsSource(source: string): string {
 
   for (const prefix of MAPPED_APPLE_PREFIXES) {
     if (source.startsWith(prefix)) {
-      const candidate = path.join(appleRoot, source.slice(prefix.length));
-      return existsSync(candidate) ? realpathSync(candidate) : candidate;
-    }
-  }
-
-  if (existsSync(source)) {
-    const resolved = realpathSync(source);
-
-    if (resolved.startsWith(`${appleRoot}${path.sep}`)) {
-      return resolved;
+      return path.join(appleRoot, source.slice(prefix.length));
     }
   }
 
@@ -93,11 +84,7 @@ function normalizeStringsSource(source: string): string {
   const markerIndex = source.lastIndexOf(marker);
 
   if (markerIndex !== -1) {
-    const candidate = path.join(appleRoot, "Zoonk", source.slice(markerIndex + marker.length));
-
-    if (existsSync(candidate)) {
-      return realpathSync(candidate);
-    }
+    return path.join(appleRoot, "Zoonk", source.slice(markerIndex + marker.length));
   }
 
   return existsSync(source) ? realpathSync(source) : source;

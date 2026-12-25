@@ -3,10 +3,12 @@ package com.zoonk.android.ui.format
 import android.icu.math.BigDecimal
 import android.icu.text.CompactDecimalFormat
 import android.icu.text.DecimalFormat
+import android.icu.text.DecimalFormatSymbols
 import android.icu.text.NumberFormat
 import android.icu.text.PluralRules
 import android.icu.util.Currency
 import android.icu.util.ULocale
+import java.math.MathContext
 import java.math.RoundingMode
 import java.util.Locale
 import kotlin.math.abs
@@ -75,6 +77,7 @@ fun roundForDisplay(
 fun moneyFractionDigits(value: Double): Int =
     if (abs(value) >= WHOLE_MONEY_FROM || isWhole(value, MONEY_FRACTION_DIGITS)) 0 else MONEY_FRACTION_DIGITS
 
+/** [currency] is an ISO code, or a sign from [CURRENCY_SYMBOLS]. */
 fun formatMoney(
     value: Double,
     currency: String,
@@ -102,34 +105,62 @@ fun formatMoney(
     return withSign(text, value, locale, signed)
 }
 
-/** A number answer with its unit, as main's `formatMathAnswer` writes it: money in its currency, tiny values to two significant digits. */
+/**
+ * A number answer with its unit, as main's `formatMathAnswer` writes it: money in its currency. A [typed] number keeps every
+ * digit; a calculated one, such as a fraction's value, shows a rounded answer when it's long.
+ */
 fun formatMathAnswer(
     value: Double,
     locale: Locale,
     unit: String? = null,
+    typed: Boolean = true,
 ): String {
-    currencyFor(unit)?.let { return formatMoney(value, it, locale, maximumFractionDigits = MONEY_FRACTION_DIGITS) }
+    val amount = if (typed) value else mathValue(value)
+    moneyUnit(unit)?.let { money ->
+        val cents = if (amount == floor(amount)) 0 else MONEY_FRACTION_DIGITS
+        val written =
+            formatMoney(amount, money.currency, locale, maximumFractionDigits = MAX_FRACTION_DIGITS, minimumFractionDigits = cents)
+        return if (money.rest.isEmpty()) written else "$written ${money.rest}"
+    }
 
-    val size = abs(value)
     val format =
         (NumberFormat.getInstance(ULocale.forLocale(locale)) as DecimalFormat).apply {
-            if (size > 0 && size < SMALL_VALUE) {
-                setSignificantDigitsUsed(true)
-                maximumSignificantDigits = SMALL_VALUE_SIGNIFICANT_DIGITS
-            } else {
-                maximumFractionDigits = MONEY_FRACTION_DIGITS
-            }
-            roundingMode = BigDecimal.ROUND_HALF_UP
+            setSignificantDigitsUsed(true)
+            minimumSignificantDigits = 1
+            maximumSignificantDigits = ROUND_TRIP_DIGITS
         }
-    val number = withSign(format.format(size), value, locale)
-    return withUnit(number, unit)
+    return withUnit(withSign(format.format(abs(amount)), amount, locale), unit)
 }
 
-/** The ISO code for a unit that is money ("R$", "€", "USD"), null for any other unit. */
-fun currencyFor(unit: String?): String? {
-    unit ?: return null
-    return CURRENCY_SYMBOLS[unit] ?: unit.takeIf { ISO_CODE.matches(it) }
+/** Utils' `mathValue`: a short number stays as it is; a longer calculation shows a rounded answer the learner could enter. */
+private fun mathValue(value: Double): Double {
+    if (value == floor(value)) return value
+    val leadingZeros = max(0, -floor(log10(abs(value))).toInt() - 1)
+    if (decimalPlaces(value) <= leadingZeros + EXACT_DECIMALS) return value
+    val places = min(MAX_FRACTION_DIGITS, leadingZeros + MONEY_FRACTION_DIGITS)
+    val rounded = JvmDecimal(value).setScale(places, RoundingMode.HALF_UP).toDouble()
+    return if (isRoundedAnswer(value, rounded)) rounded else JvmDecimal(value).round(MathContext(DRAW_PRECISION)).toDouble()
 }
+
+/** Utils' `isRoundedAnswer`: a number rounded no further than half its last place from [expected], and not so far it loses the value. */
+fun isRoundedAnswer(
+    expected: Double,
+    value: Double,
+): Boolean {
+    if (JvmDecimal.valueOf(value).stripTrailingZeros().precision() < MIN_SIGNIFICANT_DIGITS) return false
+    val halfPlace = HALF_A_PLACE * TEN.pow(-decimalPlaces(value))
+    return abs(value - expected) <= halfPlace * (1 + FLOAT_SLACK)
+}
+
+private fun decimalPlaces(value: Double): Int =
+    JvmDecimal
+        .valueOf(abs(value))
+        .stripTrailingZeros()
+        .scale()
+        .coerceAtLeast(0)
+
+/** Whether a unit is money's sign or code: "R$", "€", "USD". */
+fun isCurrency(unit: String): Boolean = unit in CURRENCY_SYMBOLS || ISO_CODE.matches(unit)
 
 /** A sign written against the digits, with no space: "45%", "90°". */
 fun isAttachedUnit(unit: String?): Boolean = unit in ATTACHED_UNITS
@@ -161,12 +192,14 @@ internal data class MoneyUnit(
     val rest: String,
 )
 
-/** "R$" is money, and so is "R$ per month", whose words stay after the amount. */
+/**
+ * "R$" is money, and so is "R$ per month", whose words stay after the amount. The currency is the
+ * sign or code as the unit writes it, which [formatMoney] keeps.
+ */
 internal fun moneyUnit(unit: String?): MoneyUnit? {
-    currencyFor(unit)?.let { return MoneyUnit(it, "") }
     val words = unit?.split(" ").orEmpty()
-    val currency = currencyFor(words.firstOrNull()) ?: return null
-    return MoneyUnit(currency, words.drop(1).joinToString(" ")).takeIf { it.rest.isNotEmpty() }
+    val currency = words.firstOrNull()?.takeIf(::isCurrency) ?: return null
+    return MoneyUnit(currency, words.drop(1).joinToString(" "))
 }
 
 private fun formatCompact(
@@ -185,18 +218,30 @@ private fun formatCompact(
     return withSign(format.format(abs(value)), value, locale)
 }
 
+/** A sign stays as written: by its code alone, "$" would read "USD" in Spanish and "₺" "TRY" in English. */
 private fun currencyFormat(
     currency: String,
     locale: Locale,
     minimumFractionDigits: Int,
     maximumFractionDigits: Int,
-): NumberFormat =
-    NumberFormat.getCurrencyInstance(ULocale.forLocale(locale)).apply {
-        this.currency = Currency.getInstance(currency)
+): NumberFormat {
+    val icuLocale = ULocale.forLocale(locale)
+    val code = Currency.getInstance(CURRENCY_SYMBOLS[currency] ?: currency)
+
+    return (NumberFormat.getCurrencyInstance(icuLocale) as DecimalFormat).apply {
+        this.currency = code
+        if (currency in CURRENCY_SYMBOLS) {
+            decimalFormatSymbols =
+                DecimalFormatSymbols.getInstance(icuLocale).apply {
+                    this.currency = code
+                    currencySymbol = currency
+                }
+        }
         this.minimumFractionDigits = minimumFractionDigits
         this.maximumFractionDigits = maximumFractionDigits
         roundingMode = BigDecimal.ROUND_HALF_UP
     }
+}
 
 private fun isWhole(
     value: Double,
@@ -221,25 +266,34 @@ fun pluralQuantity(
     return (0..PLURAL_SEARCH).firstOrNull { rules.select(it.toDouble()) == category }
 }
 
-private val CURRENCY_SYMBOLS =
+/** Main's `CURRENCY_MARKS`. */
+internal val CURRENCY_SYMBOLS =
     mapOf(
         "$" to "USD",
         "A$" to "AUD",
         "C$" to "CAD",
         "R$" to "BRL",
         "US$" to "USD",
+        "zł" to "PLN",
         "£" to "GBP",
         "¥" to "JPY",
+        "￥" to "JPY",
+        "₩" to "KRW",
         "€" to "EUR",
         "₹" to "INR",
+        "₺" to "TRY",
     )
 
 private val ISO_CODE = Regex("^[A-Z]{3}$")
 private val ATTACHED_UNITS = setOf("%", "°", "‰")
 
 private const val DEFAULT_FRACTION_DIGITS = 2
-private const val SMALL_VALUE = 0.01
-private const val SMALL_VALUE_SIGNIFICANT_DIGITS = 2
+private const val EXACT_DECIMALS = 6
+private const val DRAW_PRECISION = 12
+private const val ROUND_TRIP_DIGITS = 17
+private const val MIN_SIGNIFICANT_DIGITS = 2
+private const val HALF_A_PLACE = 0.5
+private const val FLOAT_SLACK = 1e-9
 private const val SMALL_SIGNIFICANT_DIGITS = 3
 private const val MONEY_FRACTION_DIGITS = 2
 private const val WHOLE_MONEY_FROM = 1_000.0

@@ -9,7 +9,7 @@ import { type BeltColor } from "@zoonk/utils/belt-level";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { type GoalAudience } from "../../goals/audience-contract";
 import { type GoalCountryFields, type GoalRebuild } from "../../goals/country-contract";
-import { type PathGoalCreateInput } from "../../goals/goal-path-contract";
+import { type GoalCreateInput } from "../../goals/goal-contract";
 import { type ReaderScriptView } from "../../language/reading-script/reading-script-contract";
 import { type GoalStop } from "../../stops/goal-next-contract";
 
@@ -78,7 +78,7 @@ export type LearnerSummaryWaitingGoal = {
   displayName: string;
   id: string;
   /** The POST /goals body that starts it. */
-  input: PathGoalCreateInput;
+  input: GoalCreateInput;
   /** As a goal's: the flag it will show once started. */
   languageFlag: string | null;
   locked: boolean;
@@ -94,7 +94,6 @@ type LearnerSummaryBuddy = {
   studiedToday: boolean;
 };
 
-/** Learner-local YYYY-MM-DD;. */
 export type LearnerSummaryDay = { goalId: string; localDate: string };
 
 /** Lessons and mistakes follow the current goal, or the whole history without one. */
@@ -147,6 +146,5 @@ export type LearnerSummary = {
   tier: LearnerTier;
   /** The active goal's saved time zone, or null when it has none yet. */
   timeZone: string | null;
-  /** Null before session creation, without a goal, or while paused. */
   waitingGoals: LearnerSummaryWaitingGoal[];
 };

@@ -1,8 +1,7 @@
-import { randomUUID } from "node:crypto";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { mockSession } from "../../_test-utils/mock-session";
-import { createLessonQuestion } from "../create-lesson-question";
+import { askLesson } from "./ask-question";
 
 type LessonSteps = NonNullable<Parameters<typeof playableLessonFixture>[0]>["steps"];
 
@@ -14,18 +13,11 @@ export async function createLessonQuestionFixture({ steps }: { steps?: LessonSte
 
   mockSession(user.id);
 
-  const created = await createLessonQuestion({
-    input: {
-      context: { kind: "lesson" },
-      question: "How does this connect?",
-      requestId: randomUUID(),
-    },
-    target: { kind: "lesson", lessonId: lesson.id },
+  const created = await askLesson({
+    context: { kind: "lesson" },
+    lessonId: lesson.id,
+    question: "How does this connect?",
   });
 
-  if (created.status !== "created") {
-    throw new Error(`Expected a created question, received ${created.status}`);
-  }
-
-  return { lesson, question: created.question, steps: lessonSteps, user };
+  return { lesson, question: created, steps: lessonSteps, user };
 }

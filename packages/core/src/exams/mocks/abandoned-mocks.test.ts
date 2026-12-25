@@ -1,8 +1,13 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
-import { answerRight, runningMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import {
+  answerRight,
+  runningMock,
+  scheduledMockSetup,
+  startAnytime,
+} from "./_test-utils/scheduled-mock";
 import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
@@ -14,32 +19,10 @@ function afterTheClock({ minutes, running }: { minutes: number; running: { minut
   return new Date(SESSION_NOW.getTime() + (running.minutes + minutes) * MS_PER_MINUTE);
 }
 
-async function startAnytime(goalId: string) {
-  const options = await getMockOptions({ goalId });
-  const option = options.status === "ready" ? options.view.options[0] : undefined;
-
-  if (!option) {
-    throw new Error("Expected a mock to take any time");
-  }
-
-  const shape = { area: option.area, day: option.day, kind: option.kind };
-  const started = await startAnytimeMock({ goalId, input: { shape } });
-
-  if (started.status !== "started") {
-    throw new Error(`Expected a started mock, got ${started.status}`);
-  }
-
-  return { id: started.id, shape };
-}
-
 describe("a mock whose time ran out while the learner was away", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("isn't scored, recorded or counted toward preparation, however it's handed in", async () => {

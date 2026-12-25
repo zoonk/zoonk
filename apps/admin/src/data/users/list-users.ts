@@ -1,9 +1,9 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type UserSort } from "@/lib/user-sort";
-import { findUserActiveSubscription } from "@zoonk/core/subscriptions/find-user-active-subscription";
+import { findCurrentPlans } from "@zoonk/core/subscriptions/find-current-plans";
 import { getUserSearchWhere } from "@zoonk/core/users/user-search";
-import { type Filter, type Subscription, asc, db, desc, matching, tables } from "@zoonk/db";
+import { type Filter, asc, db, desc, matching, tables } from "@zoonk/db";
 
 async function cachedListUsers(limit: number, offset: number, sort: UserSort, search?: string) {
   "use cache: private";
@@ -24,18 +24,12 @@ async function cachedListUsers(limit: number, offset: number, sort: UserSort, se
     db.$count(tables.users, matching.users(where)),
   ]);
 
-  const userIds = users.map((user) => user.id);
+  const plans = await findCurrentPlans(
+    db,
+    users.map((user) => user.id),
+  );
 
-  const subscriptions =
-    userIds.length > 0
-      ? await db.query.subscriptions.findMany({ where: { referenceId: { in: [...userIds] } } })
-      : [];
-
-  const subscriptionsByUserId = groupSubscriptionsByUser({ subscriptions });
-
-  const usersWithPlan = users.map((user) => addUserPlan({ subscriptionsByUserId, user }));
-
-  return { total, users: usersWithPlan };
+  return { total, users: users.map((user) => ({ ...user, plan: plans.get(user.id) ?? "free" })) };
 }
 
 export async function listUsers(params: {
@@ -97,28 +91,4 @@ async function findUsersByBrainPower({
   });
 
   return [...rankedUsers, ...unrankedUsers];
-}
-
-function addUserPlan<TUser extends { id: string }>({
-  subscriptionsByUserId,
-  user,
-}: {
-  subscriptionsByUserId: Map<string, Subscription[]>;
-  user: TUser;
-}) {
-  return {
-    ...user,
-    plan: findUserActiveSubscription(subscriptionsByUserId.get(user.id) ?? [])?.plan ?? "free",
-  };
-}
-
-function groupSubscriptionsByUser({ subscriptions }: { subscriptions: Subscription[] }) {
-  const subscriptionsByUserId = new Map<string, Subscription[]>();
-
-  for (const subscription of subscriptions) {
-    const userSubscriptions = subscriptionsByUserId.get(subscription.referenceId) ?? [];
-    subscriptionsByUserId.set(subscription.referenceId, [...userSubscriptions, subscription]);
-  }
-
-  return subscriptionsByUserId;
 }

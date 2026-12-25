@@ -16,7 +16,7 @@ import { type CheckedItem, toCheckedItem } from "./item-checks";
 import { type ItemAnswerFormat, toStoredItem } from "./item-content";
 import { drawItemVisual } from "./item-visuals";
 
-export type RejectedItem = { index: number; problems: string[] };
+type RejectedItem = { index: number; problems: string[] };
 
 /** A format whose key a blind solve can check takes only the items `checkItemKeys` kept. */
 type ItemsToStore =

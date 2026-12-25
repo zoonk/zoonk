@@ -2,12 +2,17 @@ import { type TestCase } from "@/lib/types";
 import { type ExtractionEvalInput } from "./generate";
 import { type ExtractionExpected } from "./task";
 
-const OAB_48_NOTICE = {
+const OAB_47_NOTICE = {
+  title: "Edital de abertura do 47º Exame de Ordem Unificado",
+  url: "https://s.oab.org.br/arquivos/2026/05/3578986c-fb9e-42ed-b68b-9a5131c86c9a.pdf",
+};
+
+export const OAB_48_NOTICE = {
   title: "Edital de abertura do 48º Exame de Ordem Unificado",
   url: "https://s.oab.org.br/arquivos/2026/09/fb43fb37-838e-4d33-a863-99fa1f98b921.pdf",
 };
 
-const CGU_2026_NOTICE = {
+export const CGU_2026_NOTICE = {
   title: "Edital nº 1 – CGU 2026 – Auditor Federal de Finanças e Controle (atualizado)",
   url: "https://cdn.cebraspe.org.br/concursos/CGU_26_AFFC/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf",
 };
@@ -28,7 +33,7 @@ const ENEM_WRITING_GUIDE = {
 
 export const ENEM_SCALE = [0, 40, 80, 120, 160, 200];
 
-const UNESP_2026_MANUAL = {
+export const UNESP_2026_MANUAL = {
   title: "Vestibular Unesp 2026 – Manual do Candidato",
   url: "https://vestibular.unesp.br/Home/manualdocandidato/vestibular-unesp-2026----manual-do-candidato.pdf",
 };
@@ -737,15 +742,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
     },
     id: "oab-47",
     language: "pt",
-    userInput: {
-      documents: [
-        {
-          title: "Edital de abertura do 47º Exame de Ordem Unificado",
-          url: "https://s.oab.org.br/arquivos/2026/05/3578986c-fb9e-42ed-b68b-9a5131c86c9a.pdf",
-        },
-      ],
-      exam: "47º Exame de Ordem Unificado (OAB)",
-    },
+    userInput: { documents: [OAB_47_NOTICE], exam: "47º Exame de Ordem Unificado (OAB)" },
   },
   {
     expected: {
@@ -784,12 +781,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
     id: "oab-47-2a-fase-written",
     language: "pt",
     userInput: {
-      documents: [
-        {
-          title: "Edital de abertura do 47º Exame de Ordem Unificado",
-          url: "https://s.oab.org.br/arquivos/2026/05/3578986c-fb9e-42ed-b68b-9a5131c86c9a.pdf",
-        },
-      ],
+      documents: [OAB_47_NOTICE],
       exam: "47º Exame de Ordem Unificado (OAB), 2ª fase: prova prático-profissional",
     },
   },

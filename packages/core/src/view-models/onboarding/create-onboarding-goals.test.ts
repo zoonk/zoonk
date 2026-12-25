@@ -11,8 +11,11 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { moveLanguageGoalToExam } from "../../exams/move-language-goal";
+import { findDetails } from "../../goals/_test-utils/find-details";
 import { openingCourseFixture } from "../../goals/_test-utils/opening-course";
+import { createPathGoals } from "../../goals/create-goals";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { loadExplainGoal } from "../../library/explanations/explain-goal";
 import { loadGoalMaterial } from "../../library/sources/goal-material";
@@ -20,9 +23,8 @@ import { isInputRangeError } from "../../plans/target-date-range";
 import { getSession } from "../../users/get-session";
 import { getLearnerToday } from "./_utils/understanding-view";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
-import { createPathOnboardingGoals } from "./create-onboarding-goals";
 import { getPathOnboarding } from "./get-onboarding";
-import { revisePathOnboardingDraft } from "./revise-onboarding-draft";
+import { reviseOnboardingDraft } from "./revise-onboarding-draft";
 
 const dayAheadZone = "Pacific/Kiritimati";
 
@@ -54,7 +56,7 @@ function cardGoal(onboardingId: string, title = "Learn chess"): GoalDraft {
 }
 
 async function confirm(goals: GoalDraft[]) {
-  const created = await createPathOnboardingGoals({ goals, timeZone: "UTC" });
+  const created = await createPathGoals({ goals, timeZone: "UTC" });
   return created.status === "created" ? created.goals.map((goal) => goal.id) : [];
 }
 
@@ -88,24 +90,17 @@ function readMaterialIds(goalId: string | undefined) {
   return loadGoalMaterial(goalId ?? "").then((sources) => sources.map((source) => source.id));
 }
 
-function findDetails(goalId: string | undefined) {
-  return db.query.goals
-    .findFirst({ columns: { details: true }, where: { id: foundRow(goalId) } })
-    .then(foundRow)
-    .then((goal) => goal.details);
-}
-
 function countClaims(userId: string) {
   return db.$count(tables.usageRecords, matching.usageRecords({ kind: "goal", userId }));
 }
 
-describe(createPathOnboardingGoals, () => {
+describe(createPathGoals, () => {
   it("starts a card's goal whose date is no longer ahead without it, and setup asks the date", async () => {
     const user = await userFixture();
     const card = await onboardingDraftFixture({ userId: user.id });
     mockSession(user.id);
 
-    const created = await createPathOnboardingGoals({
+    const created = await createPathGoals({
       goals: [{ ...learnGoal({ examDay: "booked", onboardingId: card.id }), kind: "exam" }],
       timeZone: dayAheadZone,
     });
@@ -121,8 +116,7 @@ describe(createPathOnboardingGoals, () => {
   it("counts a card's date from one moment, so a confirm that crosses midnight still starts", async () => {
     const user = await userFixture();
     const card = await onboardingDraftFixture({ userId: user.id });
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-04T23:59:59.999Z"));
+    freezeClock(new Date("2026-11-04T23:59:59.999Z"));
     mockSession(user.id);
     const signedIn = vi.mocked(getSession).getMockImplementation();
 
@@ -131,7 +125,7 @@ describe(createPathOnboardingGoals, () => {
       return (await signedIn?.()) ?? null;
     });
 
-    const created = await createPathOnboardingGoals({
+    const created = await createPathGoals({
       goals: [{ ...learnGoal({ onboardingId: card.id }), kind: "exam", targetDate: "2026-11-05" }],
       timeZone: "UTC",
     });
@@ -161,7 +155,7 @@ describe(createPathOnboardingGoals, () => {
     });
 
     await expect(
-      revisePathOnboardingDraft({
+      reviseOnboardingDraft({
         draftId: card.id,
         edit: { field: "displayName", goal: 0, value: "Chess" },
       }),
@@ -228,7 +222,7 @@ describe(createPathOnboardingGoals, () => {
     });
 
     await expect(
-      revisePathOnboardingDraft({
+      reviseOnboardingDraft({
         draftId: card.id,
         edit: { field: "displayName", goal: 0, value: "Matura" },
       }),
@@ -409,7 +403,7 @@ describe(createPathOnboardingGoals, () => {
       await db.delete(tables.onboardingDrafts).where(eq(tables.onboardingDrafts.id, replaced.id));
 
       const send = (draftId: string) =>
-        createPathOnboardingGoals({ goals: [cardGoal(draftId)], timeZone: "UTC" });
+        createPathGoals({ goals: [cardGoal(draftId)], timeZone: "UTC" });
 
       await expect(Promise.all([send(replaced.id), send(replaced.id)])).resolves.toStrictEqual([
         { status: "invalidReference" },
@@ -469,8 +463,8 @@ describe(createPathOnboardingGoals, () => {
       mockSession(user.id);
 
       const sent = { goals: [cardGoal(card.id)], timeZone: "UTC" };
-      const created = await createPathOnboardingGoals({ ...sent, sourceIds: [extra] });
-      const again = await createPathOnboardingGoals({ ...sent, sourceIds: [extra] });
+      const created = await createPathGoals({ ...sent, sourceIds: [extra] });
+      const again = await createPathGoals({ ...sent, sourceIds: [extra] });
 
       const goalId = created.status === "created" ? created.goals[0]?.id : undefined;
 
@@ -568,7 +562,7 @@ describe(createPathOnboardingGoals, () => {
     const notes = await uploadFixture(user.id);
     mockSession(user.id);
 
-    const created = await createPathOnboardingGoals({
+    const created = await createPathGoals({
       goals: [
         {
           details: { question: "How does mitosis work?" },
@@ -622,8 +616,7 @@ describe(createPathOnboardingGoals, () => {
   });
 
   it("keeps an exam goal from another country's exam, as research does", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    await signInLearner();
 
     const [american, international] = await Promise.all([
       examBlueprintFixture({ country: "US", name: "Private Pilot Certificate" }),
@@ -644,8 +637,7 @@ describe(createPathOnboardingGoals, () => {
   });
 
   it("saves the first lesson the goal can start now, which a level answer moves until it's opened", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const { chapters, course } = await openingCourseFixture({
       chapters: [{}, { level: "advanced" }],
@@ -667,7 +659,7 @@ describe(createPathOnboardingGoals, () => {
       details: { onboardingId: card.id, purpose: "deep" },
     };
 
-    const create = () => createPathOnboardingGoals({ goals: [goal], timeZone: "UTC" });
+    const create = () => createPathGoals({ goals: [goal], timeZone: "UTC" });
 
     const created = await create();
     const goalId = created.status === "created" ? (created.goals[0]?.id ?? "") : "";
@@ -693,10 +685,9 @@ describe(createPathOnboardingGoals, () => {
   });
 
   it("refuses a date no card gave", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    await signInLearner();
 
-    const refusal = await createPathOnboardingGoals({
+    const refusal = await createPathGoals({
       goals: [{ ...learnGoal({}), kind: "exam" }],
       timeZone: dayAheadZone,
     }).catch((error: unknown) => (isInputRangeError(error) ? error.issues : error));

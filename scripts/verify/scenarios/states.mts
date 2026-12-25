@@ -14,7 +14,7 @@ function taps(count: number): Step[] {
   return Array.from({ length: count }, (): Step[] => [{ pause: 350 }, { press: "Space" }]).flat();
 }
 
-/** What a detail page's placeholder draws (S1's `DetailSkeleton`): its bar, title and aside. */
+/** What a detail page's placeholder draws (`DetailSkeleton`): its bar, title and aside. */
 const DETAIL_TOP: Anchor[] = [
   { id: "bar", web: "main [data-slot=page-top-bar]" },
   { id: "back-link", web: "main [data-slot=back-link]" },
@@ -57,8 +57,6 @@ function detailPair({
  * pages, the plan's reveal, an activity after its own action, and the pages siblings sit on.
  */
 export const STATE_SCENARIOS: Scenario[] = [
-  // A detail page's placeholder draws its bar and title where the page does, and nothing the
-  // page then moves or removes (S1's rule; S2's back link the shell drew and the page hid).
   ...detailPair({ id: "exam.detail", persona: "ana", proof: "Mock exams", screen: "/exam" }),
   ...detailPair({ id: "lessons", persona: "maya", proof: "Your lessons", screen: "/lessons" }),
   {
@@ -123,10 +121,6 @@ export const STATE_SCENARIOS: Scenario[] = [
     proofWithin: "[data-slot=contribution-calendar-legend]",
     reach: [],
     screen: "/activity",
-    sizes: [
-      { pointer: "touch", size: "phone" },
-      { pointer: "touch", size: "tablet" },
-      { pointer: "keys", size: "laptop" },
-    ],
+    sizes: [{ size: "phone" }, { size: "tablet" }, { size: "laptop" }],
   },
 ];

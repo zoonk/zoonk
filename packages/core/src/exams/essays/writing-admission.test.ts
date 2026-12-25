@@ -15,6 +15,7 @@ import {
   ESSAY_GRADE_COST_MICROS,
   GUEST_DAILY_SPEND_BUDGET_MICROS,
 } from "../../entitlements/limits";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { readEssayContent } from "./_utils/essay-content";
 import { claimEssayGrades, releaseEssayGradeClaims } from "./_utils/essay-grade-claims";
 import { getWritingAttemptId } from "./_utils/writing-attempt-id";
@@ -34,12 +35,8 @@ const CRITERION = { id: "evidence", name: "Evidence", points: null };
 async function setup(localDate = LOCAL_DATE) {
   const [blueprint, user, skill] = await Promise.all([
     examBlueprintFixture({
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" },
           sections: [
             {
@@ -54,9 +51,7 @@ async function setup(localDate = LOCAL_DATE) {
           timeLimitMinutes: TASK.minutes,
           totalQuestions: 1,
         },
-        rules: [],
-        subjects: [],
-      },
+      }),
     }),
     userFixture(),
     skillFixture(),
@@ -145,7 +140,6 @@ describe("writing receipts and drafts", () => {
         db.query.guestSpendDays.findFirst({ where: { day: { eq: day } } }),
       ).resolves.toMatchObject({ spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS });
     } finally {
-      vi.useRealTimers();
       await db.delete(tables.guestSpendDays).where(eq(tables.guestSpendDays.day, day));
     }
   });
@@ -263,7 +257,6 @@ describe("writing receipts and drafts", () => {
               part: null,
             }),
           },
-          // The rewrite comes after the answer it rewrites.
           answeredAt: new Date(
             version === "rewrite" ? "2026-11-20T13:00:00Z" : "2026-11-20T12:00:00Z",
           ),
@@ -276,7 +269,6 @@ describe("writing receipts and drafts", () => {
           localDate: LOCAL_DATE,
           studySessionId: session.id,
           userId: user.id,
-          weekday: LOCAL_DATE.getUTCDay(),
         })
         .returning()
         .then(foundRow);
@@ -294,7 +286,6 @@ describe("writing receipts and drafts", () => {
 
     expect(first.admissionId).not.toBe(initial.admissionId);
 
-    // Another device's rewrite of the same answer, still being written, is joined.
     await expect(rewrite()).resolves.toStrictEqual(first);
 
     const rewritten = await record(first.admissionId, "rewrite", legacy);
@@ -308,7 +299,6 @@ describe("writing receipts and drafts", () => {
       },
     });
 
-    // Once it's graded, the older answer's rewrite is refused rather than replaying that grade.
     await expect(rewrite()).resolves.toStrictEqual({ status: "invalidRewrite" });
 
     await expect(

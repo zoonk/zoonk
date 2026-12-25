@@ -1,5 +1,6 @@
 import { type TestCase } from "@/lib/types";
-import { type CompareReleaseLessonsExpected, type CompareReleaseLessonsInput } from "./task";
+import { type CompareReleaseLessonsParams } from "@zoonk/ai/tasks/products/compare-release-lessons";
+import { type CompareReleaseLessonsExpected } from "./task";
 
 const NEXTJS_LESSONS = [
   {
@@ -271,7 +272,7 @@ The node --run command runs a script from package.json, and is now stable.
 
 Test runner: support for glob patterns in coverage files.`;
 
-export const TEST_CASES: TestCase<CompareReleaseLessonsExpected, CompareReleaseLessonsInput>[] = [
+export const TEST_CASES: TestCase<CompareReleaseLessonsExpected, CompareReleaseLessonsParams>[] = [
   {
     expected: { changed: [3, 4, 5, 7], unchanged: [1, 2, 6], whatsNew: true },
     id: "en-web-framework-major-release",

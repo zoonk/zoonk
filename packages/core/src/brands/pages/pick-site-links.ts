@@ -1,16 +1,12 @@
 import { type PageTags } from "../../library/products/page-tags";
-import { isSamePage, toPath } from "../../library/products/site-addresses";
+import { isSamePage, toHost, toPath } from "../../library/products/site-addresses";
 
 /** Pages that say nothing about what a company offers, by a word of their address. */
 const ELSEWHERE =
   /(?:^|[/_.-])(?:account|auth|blog|career|careers|cart|changelog|checkout|contact|cookie|cookies|downloads?|events?|imprint|impressum|investors?|jobs?|legal|login|log-in|news|newsroom|podcast|press|privacy|register|search|security|sign-?in|sign-?up|status|support|terms|wp-admin|wp-login)(?:$|[/_.-])/iu;
 
-const FILE = /\.(?!html?$|php$|aspx?$)[a-z\d]{2,5}$/iu;
+const FILE = /\.(?!html?$|php$|aspx?$|\d+$)[a-z\d]{2,5}$/iu;
 const MAX_DEPTH = 3;
-
-function hostOf(url: string): string {
-  return new URL(url).hostname.replace(/^www\./u, "");
-}
 
 function readDepth(url: string): number {
   return toPath(url).split("/").filter(Boolean).length;
@@ -21,7 +17,7 @@ function isOffer({ home, url }: { home: string; url: string }): boolean {
   const depth = readDepth(url);
 
   return (
-    hostOf(url) === hostOf(home) &&
+    toHost(url) === toHost(home) &&
     !isSamePage(url, home) &&
     depth > 0 &&
     depth <= MAX_DEPTH &&

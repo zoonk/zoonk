@@ -2,7 +2,6 @@
 
 import { useExtracted } from "next-intl";
 
-/** Each refusal's copy, on its own screen or as why a dropped call can't go on. */
 export function useRefusalCopy() {
   const t = useExtracted();
 

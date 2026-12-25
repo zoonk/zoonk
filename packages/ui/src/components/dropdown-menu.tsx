@@ -21,8 +21,6 @@ function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
 /** Prefetching link items need `keepMounted`: closing the menu would otherwise unmount the link before the router reads its prefetch. */
 function DropdownMenuContent({
   align = "start",
-  alignOffset = 0,
-  anchor,
   collisionPadding = PAGE_GUTTER,
   keepMounted,
   side = "bottom",
@@ -32,18 +30,13 @@ function DropdownMenuContent({
   ...props
 }: MenuPrimitive.Popup.Props &
   Pick<MenuPrimitive.Portal.Props, "keepMounted"> &
-  Pick<
-    MenuPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "anchor" | "collisionPadding" | "side" | "sideOffset"
-  >) {
+  Pick<MenuPrimitive.Positioner.Props, "align" | "collisionPadding" | "side" | "sideOffset">) {
   const { finalFocus: yieldingFocus, popupRef } = useYieldMenuFocus(finalFocus);
 
   return (
     <MenuPrimitive.Portal keepMounted={keepMounted}>
       <MenuPrimitive.Positioner
         align={align}
-        alignOffset={alignOffset}
-        anchor={anchor}
         className="isolate z-50 outline-none"
         collisionPadding={collisionPadding}
         side={side}
@@ -68,15 +61,10 @@ function DropdownMenuGroup({ ...props }: MenuPrimitive.Group.Props) {
   return <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />;
 }
 
-function DropdownMenuLabel({
-  className,
-  inset,
-  ...props
-}: MenuPrimitive.GroupLabel.Props & { inset?: boolean }) {
+function DropdownMenuLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props) {
   return (
     <MenuPrimitive.GroupLabel
-      className={cn("text-muted-foreground px-3 py-2.5 text-xs data-inset:pl-8", className)}
-      data-inset={inset}
+      className={cn("text-muted-foreground px-3 py-2.5 text-xs", className)}
       data-slot="dropdown-menu-label"
       {...props}
     />
@@ -85,17 +73,15 @@ function DropdownMenuLabel({
 
 function DropdownMenuItem({
   className,
-  inset,
   variant = "default",
   ...props
-}: MenuPrimitive.Item.Props & { inset?: boolean; variant?: "default" | "destructive" }) {
+}: MenuPrimitive.Item.Props & { variant?: "default" | "destructive" }) {
   return (
     <MenuPrimitive.Item
       className={cn(
-        "group/dropdown-menu-item focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-[variant=destructive]:text-destructive-text data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive-text dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive-text relative flex min-h-11 cursor-default items-center gap-2.5 rounded-lg px-3 py-2 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-8 pointer-fine:min-h-9 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/dropdown-menu-item focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-[variant=destructive]:text-destructive-text data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive-text dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive-text relative flex min-h-11 cursor-default items-center gap-2.5 rounded-lg px-3 py-2 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 pointer-fine:min-h-9 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
-      data-inset={inset}
       data-slot="dropdown-menu-item"
       data-variant={variant}
       {...props}

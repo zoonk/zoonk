@@ -2,8 +2,10 @@ package com.zoonk.android.feature.placementtest
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
@@ -29,6 +31,22 @@ internal fun rememberPlacementUndo(
     val vm = viewModel(key = "placement-undo:$goalId:$changeId") { PlacementUndoViewModel(plans, goalId, changeId) }
     VisitOf(vm.visit)
     return vm
+}
+
+/**
+ * The Undo of a test's saved result, taken on [attemptId]. Undoing reads the result again, which then has no change left, so
+ * the screen keeps the change it first showed to say the lessons are back.
+ */
+@Composable
+internal fun rememberSavedPlacementUndo(
+    plans: PlanStore,
+    goalId: UUID,
+    attemptId: UUID?,
+    changeId: UUID?,
+): PlacementUndoViewModel? {
+    var shownChange by rememberSaveable(attemptId) { mutableStateOf(changeId) }
+    LaunchedEffect(changeId) { changeId?.let { shownChange = it } }
+    return rememberPlacementUndo(plans, goalId, changeId ?: shownChange)
 }
 
 @Composable

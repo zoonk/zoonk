@@ -30,26 +30,11 @@ export function readLines(): LinePage {
   /** A box this short around a field is the field's own outline (a composer, a search row). */
   const ONE_ROW = 64;
   const ALL_SIDES = 4;
-  const TENTH = 10;
-  const { label, pixels, rgba, rings, shown } = globalThis.zoonkPage;
-  const { scrollX, scrollY } = globalThis;
+  const { label, pageBox, pixels, rgba, rings, round, shown } = globalThis.zoonkPage;
   const pinnedCache = new Map<Element, boolean>();
 
   const CONTROL =
     "input, textarea, select, button, label, a[href], [role=button], [role=textbox], [role=combobox], [role=switch], [role=checkbox], [role=radio], [role=tab], [contenteditable=true]";
-
-  function round(value: number) {
-    return Math.round(value * TENTH) / TENTH;
-  }
-
-  function place(rect: DOMRect): Content {
-    return {
-      bottom: round(rect.bottom + scrollY),
-      left: round(rect.left + scrollX),
-      right: round(rect.right + scrollX),
-      top: round(rect.top + scrollY),
-    };
-  }
 
   function pinned(element: Element | null): boolean {
     if (!element || element === document.body) {
@@ -130,7 +115,7 @@ export function readLines(): LinePage {
 
   for (const element of elements.filter((item) => shown(item) && !pinned(item))) {
     const style = getComputedStyle(element);
-    const at = place(element.getBoundingClientRect());
+    const at = pageBox(element.getBoundingClientRect());
     const control = isControl(element, at.bottom - at.top);
     const sides = ["top", "right", "bottom", "left"].filter((side) => drawnSide(style, side));
 
@@ -165,7 +150,7 @@ export function readLines(): LinePage {
       content.push(
         ...[...range.getClientRects()]
           .filter((rect) => rect.width > 0 && rect.height > 0)
-          .map((rect) => place(rect)),
+          .map((rect) => pageBox(rect)),
       );
     }
   }

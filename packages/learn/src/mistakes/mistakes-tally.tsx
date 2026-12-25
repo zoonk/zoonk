@@ -11,7 +11,6 @@ const MOST_CELLS = 24;
 /** Past this many, a topic's dots give way to its count. */
 const MOST_DOTS = 5;
 
-/** One cell a mistake, the fixed ones blue and first, the rest pink: how far the notebook is from empty. */
 function MistakeCells({ fixed, open }: { fixed: number; open: number }) {
   const total = fixed + open;
 
@@ -35,7 +34,6 @@ function MistakeCells({ fixed, open }: { fixed: number; open: number }) {
   );
 }
 
-/** How many are left to fix, large, and the fixed ones beside it; once none are left, the fixed ones lead. */
 export function MistakesTally({ fixed, open }: { fixed: number; open: number }) {
   const t = useExtracted();
 
@@ -74,7 +72,6 @@ export function MistakesTally({ fixed, open }: { fixed: number; open: number }) 
   );
 }
 
-/** A topic's mistakes as dots, pink to fix and blue fixed; a long run says its count. */
 export function MistakeDots({ count, fixed }: { count: number; fixed: boolean }) {
   const tone = fixed ? "bg-success" : "bg-destructive";
 

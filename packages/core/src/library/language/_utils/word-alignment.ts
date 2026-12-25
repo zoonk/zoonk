@@ -1,3 +1,5 @@
+import { toGraphemes } from "@zoonk/utils/graphemes";
+
 export type AlignmentStep =
   | { kind: "match"; expected: number }
   | { kind: "substitute"; expected: number; heard: number }
@@ -6,11 +8,6 @@ export type AlignmentStep =
 
 const MIN_SUBSTITUTION_COST = 0.5;
 const EPSILON = 1e-9;
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-
-function toGraphemes(text: string): string[] {
-  return Array.from(graphemes.segment(text), (segment) => segment.segment);
-}
 
 function isStep(from: number, cost: number, to: number): boolean {
   return Math.abs(from - (to + cost)) < EPSILON;

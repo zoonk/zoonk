@@ -4,14 +4,7 @@ import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
-import {
-  CircleCheckIcon,
-  InfoIcon,
-  Loader2Icon,
-  OctagonXIcon,
-  TriangleAlertIcon,
-  XIcon,
-} from "lucide-react";
+import { CircleCheckIcon, OctagonXIcon, XIcon } from "lucide-react";
 import { type ReactNode } from "react";
 import { Button } from "./button";
 
@@ -76,14 +69,6 @@ function closeToast(id: string) {
   toast.close(id);
 }
 
-function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
-  return <ToastPrimitive.Provider {...props} />;
-}
-
-function ToastPortal({ ...props }: ToastPrimitive.Portal.Props) {
-  return <ToastPrimitive.Portal data-slot="toast-portal" {...props} />;
-}
-
 function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
   return (
     <ToastPrimitive.Viewport
@@ -128,16 +113,6 @@ function ToastTitle({
   );
 }
 
-function ToastDescription({ className, ...props }: ToastPrimitive.Description.Props) {
-  return (
-    <ToastPrimitive.Description
-      className={cn("text-muted-foreground text-compact leading-[1.4]", className)}
-      data-slot="toast-description"
-      {...props}
-    />
-  );
-}
-
 function ToastAction({
   className,
   render = DEFAULT_TOAST_ACTION_RENDER,
@@ -158,10 +133,9 @@ function ToastClose({
   children,
   render = DEFAULT_TOAST_CLOSE_RENDER,
   ...props
-}: ToastPrimitive.Close.Props) {
+}: ToastPrimitive.Close.Props & { "aria-label": string }) {
   return (
     <ToastPrimitive.Close
-      aria-label="Close toast"
       className={cn(
         "text-muted-foreground hover:text-foreground edge -my-0.5 -me-(--edge-pull) shrink-0 after:absolute after:-inset-2 after:content-['']",
         className,
@@ -175,75 +149,55 @@ function ToastClose({
   );
 }
 
-function getToastIcon(type: string | undefined): ReactNode {
-  if (type === "success") {
-    return <CircleCheckIcon aria-hidden="true" />;
-  }
-
-  if (type === "info") {
-    return <InfoIcon aria-hidden="true" />;
-  }
-
-  if (type === "warning") {
-    return <TriangleAlertIcon aria-hidden="true" />;
-  }
-
-  if (type === "error") {
-    return <OctagonXIcon aria-hidden="true" className="text-destructive-text" />;
-  }
-
-  if (type === "loading") {
-    return <Loader2Icon aria-hidden="true" className="animate-spin" />;
-  }
-
-  return null;
-}
-
 function ToastIcon({ type }: { type: string | undefined }) {
-  const icon = getToastIcon(type);
-
-  if (!icon) {
-    return null;
-  }
-
   return (
     <LineMarker
       className="[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
       data-slot="toast-icon"
     >
-      {icon}
+      {type === "error" ? (
+        <OctagonXIcon aria-hidden="true" className="text-destructive-text" />
+      ) : (
+        <CircleCheckIcon aria-hidden="true" />
+      )}
     </LineMarker>
   );
 }
 
-function ToastList() {
+function ToastList({ closeLabel }: { closeLabel: string }) {
   const { toasts } = ToastPrimitive.useToastManager();
 
   return toasts.map((toastItem) => (
     <Toast key={toastItem.id} toast={toastItem}>
       <ToastContent>
         <ToastIcon type={toastItem.type} />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="min-w-0 flex-1">
           <ToastTitle />
-          <ToastDescription />
         </div>
         <ToastAction disabled={toastItem.transitionStatus === "ending"} />
-        <ToastClose />
+        <ToastClose aria-label={closeLabel} />
       </ToastContent>
     </Toast>
   ));
 }
 
-/** Mount it once per app. */
-function Toaster(props: Omit<ToastPrimitive.Provider.Props, "children" | "toastManager">) {
+/** Mount it once per app. A screen reader says `label` for the place messages show and `closeLabel` for their ✕. */
+function Toaster({
+  closeLabel,
+  label,
+  ...props
+}: Omit<ToastPrimitive.Provider.Props, "children" | "toastManager"> & {
+  closeLabel: string;
+  label: string;
+}) {
   return (
-    <ToastProvider toastManager={toast} {...props}>
-      <ToastPortal>
-        <ToastViewport>
-          <ToastList />
+    <ToastPrimitive.Provider toastManager={toast} {...props}>
+      <ToastPrimitive.Portal>
+        <ToastViewport aria-label={label}>
+          <ToastList closeLabel={closeLabel} />
         </ToastViewport>
-      </ToastPortal>
-    </ToastProvider>
+      </ToastPrimitive.Portal>
+    </ToastPrimitive.Provider>
   );
 }
 

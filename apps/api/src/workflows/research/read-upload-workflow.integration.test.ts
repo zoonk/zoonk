@@ -2,11 +2,11 @@ import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { describe, expect, it, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getRun } from "workflow/api";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { startUploadReading } from "./read-upload-workflow";
 
 // Not package exports: mocked by file, as read-upload-pages imports them.
@@ -68,7 +68,7 @@ describe("reading an upload", () => {
     const pages = Array.from({ length: 12 }, (_, index) => index);
     const upload = await owedUpload(pages);
     const lastStarted = Promise.withResolvers<null>();
-    const transcribe = vi.mocked(transcribeMaterial).mockClear();
+    const transcribe = vi.mocked(transcribeMaterial);
 
     transcribe.mockImplementation(async ({ image }) => {
       if (image.data === "0") {

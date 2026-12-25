@@ -1,7 +1,6 @@
 import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties";
 import { type UpcomingChallengeQuestionsRequest } from "@zoonk/core/checkpoints/challenge-questions";
 import { listListeningPartsToPrepare } from "@zoonk/core/exams/listening/prepare-listening-part";
-import { requestClaimQuestionsFor } from "@zoonk/core/lookahead/claim-questions";
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
 import {
   type GoalPreparationAccess,
@@ -9,9 +8,8 @@ import {
 } from "@zoonk/core/lookahead/session-preparation";
 import { requestFightQuestionsFor } from "@zoonk/core/stops/fight-questions";
 import { settleEach } from "../../_shared/workflow-report";
-import { type LessonContentInput } from "../../lessons/lesson-content-workflow";
 import { requestLiveLessonWriting } from "../../lessons/lesson-writing-request";
-import { ensureGoalExamWordsStep } from "../../research/steps/exam-words-steps";
+import { ensureExamWords } from "../../research/steps/exam-words-steps";
 
 export type SessionPreparationRequest = {
   goalId: string;
@@ -19,8 +17,6 @@ export type SessionPreparationRequest = {
   platform?: AnalyticsPlatform | null;
   userId: string;
 };
-
-export type ClaimQuestions = { skillIds: string[] };
 
 type ChallengeQuestions = Extract<UpcomingChallengeQuestionsRequest, { status: "start" }>;
 
@@ -33,18 +29,10 @@ export type PreparationDecision =
   | { status: "skipped" }
   | {
       challengeQuestions: ChallengeQuestions | null;
-      claimQuestions: ClaimQuestions | null;
       goalId: string;
       listening: boolean;
       status: "ready";
     };
-
-async function readClaimQuestions(access: ReadyAccess): Promise<ClaimQuestions | null> {
-  "use step";
-  const { goalId, userId } = access;
-  const data = await requestClaimQuestionsFor({ goalId, userId });
-  return data.status === "start" ? { skillIds: data.skillIds } : null;
-}
 
 async function readChallengeQuestions(access: ReadyAccess): Promise<ChallengeQuestions | null> {
   "use step";
@@ -61,13 +49,11 @@ async function hasListeningToPrepare({ goalId, userId }: ReadyAccess): Promise<b
 
 export async function requestGuestLessonStep({
   lessonId,
-  platform,
   userId,
 }: {
   lessonId: string;
-  platform: AnalyticsPlatform | null;
   userId: string;
-}): Promise<LessonContentInput | null> {
+}): Promise<{ forExam: boolean } | null> {
   "use step";
 
   const writing = await requestLiveLessonWriting({
@@ -75,14 +61,7 @@ export async function requestGuestLessonStep({
     request: () => requestLessonGenerationFor({ lessonId, userId }),
   });
 
-  return writing.status === "start"
-    ? {
-        analytics: { ...writing.analytics, platform },
-        forExam: writing.forExam,
-        lessonId,
-        wait: "learner",
-      }
-    : null;
+  return writing.status === "start" ? { forExam: writing.forExam } : null;
 }
 
 async function readAccessStep(request: SessionPreparationRequest): Promise<Access> {
@@ -93,7 +72,7 @@ async function readAccessStep(request: SessionPreparationRequest): Promise<Acces
 
 /**
  * Decides by the learner's id what their write left to prepare. Only a signed-in learner's
- * preparation writes the questions their claims and the upcoming challenges need.
+ * preparation writes the questions the upcoming challenges need.
  */
 export async function decidePreparationStep(
   request: SessionPreparationRequest,
@@ -108,19 +87,15 @@ export async function decidePreparationStep(
     return { status: "skipped" };
   }
 
-  await ensureGoalExamWordsStep(access.goalId, access.userId);
+  await ensureExamWords({ goalId: access.goalId, userId: access.userId });
 
-  const [{ claimQuestions, challengeQuestions }, listening] = await Promise.all([
-    settleEach({
-      challengeQuestions: readChallengeQuestions(access),
-      claimQuestions: readClaimQuestions(access),
-    }),
+  const [{ challengeQuestions }, listening] = await Promise.all([
+    settleEach({ challengeQuestions: readChallengeQuestions(access) }),
     hasListeningToPrepare(access),
   ]);
 
   return {
     challengeQuestions: challengeQuestions ?? null,
-    claimQuestions: claimQuestions ?? null,
     goalId: access.goalId,
     listening,
     status: "ready",

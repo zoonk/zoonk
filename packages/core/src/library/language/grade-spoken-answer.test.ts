@@ -18,12 +18,14 @@ import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { sentenceFixture } from "@zoonk/testing/fixtures/words";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { expectJudgedWith, judgeHears } from "../../_test-utils/pronunciation-judge";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { gradingTranscriptions } from "../../_test-utils/transcriptions";
 import { trackServerEvent } from "../../analytics/server";
 import { appliedFixFixture } from "../../content-fixes/_test-utils/applied-fix";
@@ -101,39 +103,12 @@ function transcribeQueued() {
       throw new Error("No transcript queued");
     }
 
-    return {
-      data: { text },
-      provenance: {
-        generatedAt: new Date().toISOString(),
-        latencyMs: 1,
-        model: model ?? "openai/gpt-transcribe",
-        promptVersion: "test",
-        provider: "openai",
-        requestedModel: model ?? "openai/gpt-transcribe",
-        runId: crypto.randomUUID(),
-        usage: {},
-      },
-    };
+    return taskResult({ text }, { model: model ?? "openai/gpt-transcribe" });
   });
 }
 
 function mockExplanation(explanation: string) {
-  vi.mocked(explainSpokenAnswer).mockResolvedValueOnce({
-    data: { explanation },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-6-luna",
-      promptVersion: "test",
-      provider: "openai",
-      requestedModel: "openai/gpt-6-luna",
-      runId: crypto.randomUUID(),
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(explainSpokenAnswer).mockResolvedValueOnce(taskResult({ explanation }));
 }
 
 async function createSpokenStep(lesson: Parameters<typeof libraryLessonFixture>[0] = {}) {
@@ -732,8 +707,7 @@ describe(gradeSpokenAnswer, () => {
     const rent = { issue: null, status: "different" as const, text: "rent?" };
 
     async function take(verdict: typeof agreed, explanation?: string) {
-      const user = await userFixture();
-      mockSession(user.id);
+      await signInLearner();
       mockTranscript(transcript);
       judgeHears({ transcript, words: verdict });
 

@@ -125,17 +125,13 @@ export function Story({
   track: TrackEvent;
 }) {
   const hasOpening = Boolean(renderOpening);
-  const after = beats.length + (renderEnd ? 1 : 0);
-  // An opening page counts its own screens, and says how many when Continue leaves it.
-  const [lead, setLead] = useState(hasOpening ? 1 : 0);
   const [answers, setAnswers] = useState<Readonly<Record<string, boolean>>>({});
   const { ask, onOpen } = useWeekAsk({ beats, live });
 
-  const { furthest, go, last, position, total } = useStoryWalk({
+  const { after, furthest, go, last, lead, leaveOpening, position, total } = useStoryWalk({
     beats,
     hasEnd: Boolean(renderEnd),
     hasOpening,
-    lead,
     live,
     onOpen,
     openingSound,
@@ -158,13 +154,7 @@ export function Story({
   if (index === OPENING) {
     return renderOpening?.({
       after,
-      next:
-        after > 0
-          ? (shown) => {
-              setLead(shown);
-              go(0);
-            }
-          : null,
+      next: after > 0 ? leaveOpening : null,
       returned: furthest > OPENING,
     });
   }

@@ -7,15 +7,14 @@ import { toBeltColor, useBeltName } from "../_utils/use-belt-name";
 import { BUDDY_GLASSES } from "../buddies/buddy-labels";
 import { type LearnBuddy, useBuddyName } from "../buddies/use-buddy-name";
 
-export type CeremonyMilestone = {
+type CeremonyMilestone = {
   beltStartBrainPower?: number;
-  id: string;
-  /** The belt color, the buddy stage, the glasses, or `trapHunter:<boss>` for a badge. */
+  /** The belt color, the buddy stage or the glasses. */
   key: string;
-  kind: "badge" | "belt" | "glasses" | "buddyStage";
+  kind: "belt" | "buddyStage" | "glasses";
 };
 
-type CeremonyCopy = { action: string; detail: string; title: string };
+type CeremonyCopy = { detail: string; title: string };
 
 const BUDDY_STAGES: BuddyStage[] = ["baby", "young", "adult"];
 
@@ -23,7 +22,7 @@ export function toBuddyGlasses(key: string): BuddyGlasses | null {
   return BUDDY_GLASSES.find((glasses) => glasses === key) ?? null;
 }
 
-function useGlassesCopy(glasses: BuddyGlasses | null): Omit<CeremonyCopy, "action"> {
+function useGlassesCopy(glasses: BuddyGlasses | null): CeremonyCopy {
   const t = useExtracted();
 
   switch (glasses) {
@@ -104,7 +103,7 @@ function useStageLine({ buddyName, key }: { buddyName: string; key: string }): s
   }
 }
 
-function useBeltCopy(color: BeltColor | null, threshold?: number): Omit<CeremonyCopy, "action"> {
+function useBeltCopy(color: BeltColor | null, threshold?: number): CeremonyCopy {
   const t = useExtracted();
   const format = useFormatter();
   const beltName = useBeltName();
@@ -124,11 +123,9 @@ function useBeltCopy(color: BeltColor | null, threshold?: number): Omit<Ceremony
 /** Fixed translated lines: nothing random, and never a comparison with anyone else. */
 export function useCeremonyCopy({
   buddy,
-  canWear,
   milestone,
 }: {
   buddy: LearnBuddy | null;
-  canWear: boolean;
   milestone: CeremonyMilestone;
 }): CeremonyCopy {
   const t = useExtracted();
@@ -136,14 +133,12 @@ export function useCeremonyCopy({
   const glasses = useGlassesCopy(toBuddyGlasses(milestone.key));
   const stageLine = useStageLine({ buddyName, key: milestone.key });
   const belt = useBeltCopy(toBeltColor(milestone.key), milestone.beltStartBrainPower);
-  const continueLabel = t("Continue");
 
   switch (milestone.kind) {
     case "belt":
-      return { ...belt, action: continueLabel };
+      return belt;
     case "buddyStage":
       return {
-        action: continueLabel,
         detail: stageLine,
         title: t({
           description: "A celebration title: the buddy grew into its next stage, Young or Adult.",
@@ -152,19 +147,8 @@ export function useCeremonyCopy({
         }),
       };
     case "glasses":
-      return {
-        ...glasses,
-        action: canWear
-          ? t({
-              description:
-                "Puts the new glasses on the learner's buddy. The buddy wears them, not the learner.",
-              message: "Wear them",
-            })
-          : continueLabel,
-      };
-    case "badge":
-      return { action: continueLabel, detail: "", title: "" };
+      return glasses;
     default:
-      return { action: continueLabel, detail: "", title: "" };
+      return milestone.kind satisfies never;
   }
 }

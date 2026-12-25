@@ -1,6 +1,6 @@
 import "server-only";
 import { listBrands } from "@zoonk/core/brands/directory/list-brands";
-import { listCourses } from "@zoonk/core/courses/list-courses";
+import { listCoursesPage } from "@zoonk/core/courses/list-courses";
 import { getLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
 import UNLISTED_ROUTE from "./catalog-placeholder.json";
 
@@ -8,7 +8,7 @@ import UNLISTED_ROUTE from "./catalog-placeholder.json";
 const PRERENDERED_COURSES = 12;
 
 async function getPrerenderedCourses(lang: string) {
-  const courses = await listCourses({ language: lang, limit: PRERENDERED_COURSES });
+  const { courses } = await listCoursesPage({ language: lang, limit: PRERENDERED_COURSES });
 
   return courses.map((course) => ({
     brandSlug: course.organization.slug,

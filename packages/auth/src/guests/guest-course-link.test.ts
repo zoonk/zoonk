@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { createLearner } from "./_test-utils/learner-data";
+import { createAccountWithGuests, createLearner } from "./_test-utils/learner-data";
 import { linkGuestAccount } from "./link-guest-account";
 
 describe("guest private course linking", () => {
@@ -131,11 +131,7 @@ describe("guest private course linking", () => {
   });
 
   it("serializes concurrent guest transfers into the same course home", async () => {
-    const [accountId, firstGuestId, secondGuestId] = await Promise.all([
-      createLearner({ isAnonymous: false }),
-      createLearner({ isAnonymous: true }),
-      createLearner({ isAnonymous: true }),
-    ]);
+    const { accountId, firstGuestId, secondGuestId } = await createAccountWithGuests();
 
     const data = {
       language: "en",
