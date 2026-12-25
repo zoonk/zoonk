@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getMonthlyEquivalent, getYearlyPriceComparison } from "./billing-prices";
+import { getMonthlyEquivalent, getYearlySavings } from "./billing-prices";
 
 describe(getMonthlyEquivalent, () => {
   it("returns the yearly price divided across twelve months", () => {
@@ -11,26 +11,22 @@ describe(getMonthlyEquivalent, () => {
   });
 });
 
-describe(getYearlyPriceComparison, () => {
-  it("returns the monthly total, yearly price, and proven savings", () => {
-    const comparison = getYearlyPriceComparison({
+describe(getYearlySavings, () => {
+  it("returns what a year saves over twelve monthly payments", () => {
+    const savings = getYearlySavings({
       monthlyPrice: { amount: 2000, currency: "usd" },
       yearlyPrice: { amount: 18_000, currency: "usd" },
     });
 
-    expect(comparison).toStrictEqual({
-      discountedPrice: { amount: 18_000, currency: "usd" },
-      originalPrice: { amount: 24_000, currency: "usd" },
-      savings: { amount: 6000, currency: "usd" },
-    });
+    expect(savings).toStrictEqual({ amount: 6000, currency: "usd" });
   });
 
   it("does not claim savings when yearly billing is not cheaper", () => {
-    const comparison = getYearlyPriceComparison({
+    const savings = getYearlySavings({
       monthlyPrice: { amount: 1000, currency: "usd" },
       yearlyPrice: { amount: 12_000, currency: "usd" },
     });
 
-    expect(comparison).toBeNull();
+    expect(savings).toBeNull();
   });
 });

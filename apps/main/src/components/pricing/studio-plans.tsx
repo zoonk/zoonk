@@ -1,7 +1,7 @@
 import { Cast } from "@/components/marketing/poster-art";
 import { CheckItem } from "@/components/public/check-mark";
 import { PageStartMark } from "@/components/public/page-start";
-import { Variant, VariantSwitch, VariantSwitchOption } from "@/components/public/variant-switch";
+import { Variant } from "@/components/public/variant-switch";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -11,13 +11,13 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { type PriceInfo, formatPrice } from "@zoonk/utils/currency";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
-import { getMonthlyEquivalent, getYearlyPriceComparison } from "./billing-prices";
+import { getMonthlyEquivalent } from "./billing-prices";
 import { PlanNextStep } from "./for-viewer";
 import { FreePlanAction, getFreePlanItems } from "./free-plan";
 import { PlanSummary, keepNumbersWithWords } from "./plan-includes";
 import { getPlusBenefits } from "./plus-benefits";
 import { PLUS_CTA_CLASS } from "./plus-cta";
-import { BILLING_PERIODS, DEFAULT_PERIOD, PlusAction } from "./plus-plan";
+import { BillingSwitch, PlusAction } from "./plus-plan";
 import { getPlanSummaries } from "./pricing-words";
 
 const BILLING_SWITCH = "pricing-billing";
@@ -177,14 +177,12 @@ async function PlusPlate({
   monthlyPrice: PriceInfo | null;
   yearlyPrice: PriceInfo | null;
 }) {
-  const [t, locale, summaries, benefits] = await Promise.all([
+  const [t, summaries, benefits] = await Promise.all([
     getExtracted(),
-    getAppLocale(),
     getPlanSummaries(),
     getPlusBenefits(),
   ]);
 
-  const comparison = getYearlyPriceComparison({ monthlyPrice, yearlyPrice });
   const hasChoice = Boolean(monthlyPrice && yearlyPrice);
 
   return (
@@ -193,39 +191,12 @@ async function PlusPlate({
         <h2 id="plus-plan">{summaries.plus.name}</h2>
 
         {hasChoice && (
-          <VariantSwitch
-            aria-label={t("Billing period")}
+          <BillingSwitch
             className="st-bill"
-            defaultValue={DEFAULT_PERIOD}
+            monthlyPrice={monthlyPrice}
             name={BILLING_SWITCH}
-            values={BILLING_PERIODS}
-          >
-            <VariantSwitchOption
-              defaultValue={DEFAULT_PERIOD}
-              name={BILLING_SWITCH}
-              value="monthly"
-            >
-              {t({
-                description: "[billing-period] Paying every month, beside “Yearly”.",
-                message: "Monthly",
-              })}
-            </VariantSwitchOption>
-
-            <VariantSwitchOption defaultValue={DEFAULT_PERIOD} name={BILLING_SWITCH} value="yearly">
-              {t("Yearly")}
-              {comparison && (
-                <em>
-                  {t("save {amount}", {
-                    amount: formatPrice(
-                      comparison.savings.amount,
-                      comparison.savings.currency,
-                      locale,
-                    ),
-                  })}
-                </em>
-              )}
-            </VariantSwitchOption>
-          </VariantSwitch>
+            yearlyPrice={yearlyPrice}
+          />
         )}
       </div>
 

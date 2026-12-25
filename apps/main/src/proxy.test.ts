@@ -117,14 +117,12 @@ describe("static pages set no cookies", () => {
   it.each(["/", "/pricing", "/courses/science", "/b/ai/c/computer-science"])(
     "answers %s without Set-Cookie, for a visitor and for a session",
     async (path) => {
-      const language = path.startsWith("/pt") ? "pt-BR" : "en-US";
-
       const responses = await Promise.all(
         [undefined, sessionCookie].map((cookie) =>
           proxy(
             new NextRequest(`https://www.zoonk.com${path}`, {
               headers: {
-                "accept-language": language,
+                "accept-language": "en-US",
                 "x-vercel-ip-country": "BR",
                 ...(cookie && { cookie }),
               },

@@ -16,9 +16,9 @@ import {
   ProgressChartXAxis,
   ProgressLineChart,
 } from "../_components/progress-line-chart";
-import { type SerializedScoreDataPoint } from "./score-chart";
+import { type ScoreTrendDataPoint } from "./score-chart";
 
-export function ScoreChartPlot({ dataPoints }: { dataPoints: SerializedScoreDataPoint[] }) {
+export function ScoreChartPlot({ dataPoints }: { dataPoints: ScoreTrendDataPoint[] }) {
   const t = useExtracted();
   const format = useFormatter();
 
@@ -28,7 +28,7 @@ export function ScoreChartPlot({ dataPoints }: { dataPoints: SerializedScoreData
       <ProgressChartXAxis />
       <ProgressChartPercentYAxis />
 
-      <ProgressChartTooltip<SerializedScoreDataPoint>>
+      <ProgressChartTooltip<ScoreTrendDataPoint>>
         {(data) => (
           <div aria-live="polite" role="status">
             <ChartTooltipContent>

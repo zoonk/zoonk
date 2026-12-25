@@ -73,16 +73,7 @@ function Refused({ refusal }: { refusal: Refusal }) {
  * The goal is named by the question's first line, cut to a title's length; the whole question is
  * what gets explained.
  */
-export function AskBox({
-  bar = false,
-  id,
-  note,
-}: {
-  /** Drawn as the public site's bar. */
-  bar?: boolean;
-  id?: string;
-  note?: ReactNode;
-}) {
+export function AskBox({ id, note }: { id?: string; note?: ReactNode }) {
   const t = useExtracted("askBox");
   const locale = useAppLocale();
   const router = useRouter();
@@ -148,11 +139,11 @@ export function AskBox({
 
   return (
     <div className="flex w-full flex-col gap-3" data-slot="ask-box">
-      <ToolBar bar={bar}>
+      <ToolBar bar>
         <ToolBox
           attachLabel={t("Add a photo or a file")}
           box={box}
-          classNames={bar ? TOOL_BAR_CLASS_NAMES : undefined}
+          classNames={TOOL_BAR_CLASS_NAMES}
           chips={<ToolAttachmentsSlot box={box} part="chips" standalone />}
           example={t({
             description:

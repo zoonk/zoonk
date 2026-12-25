@@ -31,7 +31,7 @@ msgstr "목표 시작하기"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/components/pricing/pricing-words.ts
 #: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
+#: src/components/public/visitor-bar-links.tsx
 msgctxt "5Wwopw"
 msgid "Pricing"
 msgstr "요금제"
@@ -1334,7 +1334,7 @@ msgstr "이 코스의 {language} 버전도 있어요."
 #: src/components/catalog-site/catalog-index.tsx
 #: src/components/catalog-site/catalog-list.tsx
 #: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
+#: src/components/public/visitor-bar-links.tsx
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "코스"
@@ -2740,12 +2740,6 @@ msgstr "먼저 말하기를 연습할 수 있을까요?"
 msgctxt "marketing.xnCP6m"
 msgid "No. Say how much you already know, and your plan starts there."
 msgstr "아니요. 얼마나 할 줄 아는지 알려 주면 계획이 거기서 시작돼요."
-
-#: src/components/catalog-site/course-questions.tsx
-#: src/components/public/start-free-note.tsx
-msgctxt "iES0bT"
-msgid "See prices"
-msgstr "요금 보기"
 
 #. On an exam course's page, over what a mock exam is for. <em> marks the part on its own line.
 #. On the Exam prep page, over a mock exam's result. <em> marks the part on its own line.
@@ -6698,26 +6692,22 @@ msgid "That’s {amount} a month."
 msgstr "한 달에 {amount}인 셈이에요."
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "u2XWYU"
 msgid "Billing period"
 msgstr "결제 주기"
 
 #. [billing-period] Paying every month, beside “Yearly”.
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "wYsv4Z"
 msgid "Monthly"
 msgstr "월간"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "dqD39h"
 msgid "Yearly"
 msgstr "연간"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "EMZyX7"
 msgid "save {amount}"
 msgstr "{amount} 절약"
@@ -6807,6 +6797,17 @@ msgctxt "iG2LNJ"
 msgid "<link>Write to us</link> and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules."
 msgstr "<link>문의</link>해 주시면 확인해 볼게요. App Store나 Google Play에서 구매한 경우 Apple 또는 Google의 환불 규정이 적용돼요."
 
+#: src/components/pricing/plus-questions.tsx
+msgctxt "uUjwhB"
+msgid "Common questions"
+msgstr "자주 묻는 질문"
+
+#: src/components/pricing/plus-questions.tsx
+#: src/components/public/public-questions.tsx
+msgctxt "vtHw2p"
+msgid "Still have questions? <link>Ask us</link>."
+msgstr "궁금한 점이 더 있나요? <link>문의</link>해 주세요."
+
 #. The Pricing page's headline, in two sentences. “Plus” is the name of the subscription. <em> marks the second, on its own line.
 #: src/components/pricing/pricing-headline.ts
 msgctxt "marketing.lyuKbe"
@@ -6851,16 +6852,6 @@ msgstr "월간 제한 없음"
 msgctxt "3IoQd7"
 msgid "{feature}: {count, plural, one {# message} other {# messages}} a day, up to {month} a month"
 msgstr "{feature}: 하루 {count, plural, =1 {메시지 #개} other {#개 메시지}}, 한 달 최대 {month}개"
-
-#: src/components/pricing/study-buddy-allowance.ts
-msgctxt "wFekJL"
-msgid "{feature}: {count, plural, one {# message} other {# messages}} a day"
-msgstr "{feature}: 하루 {count, plural, =1 {메시지 #개} other {#개 메시지}}"
-
-#: src/components/pricing/study-buddy-allowance.ts
-msgctxt "7VoWA3"
-msgid "{feature}: up to {month, plural, one {# message} other {# messages}} a month"
-msgstr "{feature}: 한 달 최대 {month, plural, =1 {메시지 #개} other {#개 메시지}}"
 
 #: src/components/pricing/subscribe-button.tsx
 msgctxt "pricing.iB3ixY"
@@ -6968,27 +6959,21 @@ msgctxt "marketing.DGscY-"
 msgid "The Trickster <em>took this page.</em>"
 msgstr "이 페이지를 <em>트릭스터가 가져갔어요.</em>"
 
-#: src/components/public/public-questions.tsx
-#: src/components/public/questions-heading.tsx
-msgctxt "vtHw2p"
-msgid "Still have questions? <link>Ask us</link>."
-msgstr "궁금한 점이 더 있나요? <link>문의</link>해 주세요."
-
 #. [faq-heading] The heading over a public page's frequently asked questions.
 #: src/components/public/public-questions.tsx
 msgctxt "publicQuestionsTitle"
 msgid "Questions"
 msgstr "자주 묻는 질문"
 
-#: src/components/public/questions-heading.tsx
-msgctxt "uUjwhB"
-msgid "Common questions"
-msgstr "자주 묻는 질문"
-
 #: src/components/public/start-free-note.tsx
 msgctxt "npIkqE"
 msgid "Start free, no account needed."
 msgstr "계정 없이 무료로 시작해 보세요."
+
+#: src/components/public/start-free-note.tsx
+msgctxt "iES0bT"
+msgid "See prices"
+msgstr "요금 보기"
 
 #: src/components/public/start-lesson-button.tsx
 msgctxt "z5JvPm"

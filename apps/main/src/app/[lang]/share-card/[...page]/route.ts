@@ -5,11 +5,7 @@ import {
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
 
-/**
- * Vercel bundles routes with the same limits into one function; a limit of the share cards' own
- * keeps sharp, `next/og` and their fonts out of the function the app's API routes run in. A card
- * draws in well under a second.
- */
+/** Vercel bundles routes by their limits, so one of its own keeps sharp and fonts out of the API's function. */
 export const maxDuration = 10;
 
 /** These pages change only with a release, so each card is drawn once, at build. */

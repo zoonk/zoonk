@@ -13,7 +13,6 @@ import { useExtracted } from "next-intl";
 import { Link, getPathname } from "../../i18n/navigation";
 import { useLearnerSite } from "../learn/learner-site";
 import { getCourseStartRemedy } from "./course-start-remedy";
-import { START_FAILURE_SLOT } from "./start-failure-slot";
 import { type CourseStartFailure } from "./use-course-start";
 
 function FailureAction({
@@ -98,11 +97,7 @@ export function CourseStartFailureNote({
   }
 
   return (
-    <div
-      className={cn("flex max-w-md flex-col items-start gap-3", className)}
-      data-slot={START_FAILURE_SLOT}
-      role="alert"
-    >
+    <div className={cn("flex max-w-md flex-col items-start gap-3", className)} role="alert">
       <p className={cn("text-muted-foreground text-sm", limitText.hidden && "invisible")}>
         {failure.status === "limitReached" ? limitText.text : t("We couldn’t start this course.")}
       </p>

@@ -20,7 +20,7 @@ export function getMonthlyEquivalent({
 }
 
 /** A yearly-savings claim only when Stripe's prices share a currency and the annual total is really lower. */
-export function getYearlyPriceComparison({ monthlyPrice, yearlyPrice }: PlanPrices) {
+export function getYearlySavings({ monthlyPrice, yearlyPrice }: PlanPrices): PriceInfo | null {
   if (!monthlyPrice || !yearlyPrice) {
     return null;
   }
@@ -29,16 +29,11 @@ export function getYearlyPriceComparison({ monthlyPrice, yearlyPrice }: PlanPric
     return null;
   }
 
-  const originalAmount = monthlyPrice.amount * MONTHS_PER_YEAR;
-  const savedAmount = originalAmount - yearlyPrice.amount;
+  const savedAmount = monthlyPrice.amount * MONTHS_PER_YEAR - yearlyPrice.amount;
 
   if (savedAmount <= 0) {
     return null;
   }
 
-  return {
-    discountedPrice: yearlyPrice,
-    originalPrice: { amount: originalAmount, currency: monthlyPrice.currency },
-    savings: { amount: savedAmount, currency: yearlyPrice.currency },
-  };
+  return { amount: savedAmount, currency: yearlyPrice.currency };
 }

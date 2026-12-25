@@ -52,7 +52,6 @@
     "./components/auth-gate": "./src/components/auth-gate.tsx",
     "./components/course-start/course-start-failure": "./src/components/course-start/course-start-failure.tsx",
     "./components/course-start/course-start-remedy": "./src/components/course-start/course-start-remedy.ts",
-    "./components/course-start/start-failure-slot": "./src/components/course-start/start-failure-slot.ts",
     "./components/current-page-login-link": "./src/components/current-page-login-link.tsx",
     "./components/errors/frame-page-error": "./src/components/errors/frame-page-error.tsx",
     "./components/errors/global-error-content": "./src/components/errors/global-error-content.tsx",

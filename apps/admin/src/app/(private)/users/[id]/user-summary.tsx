@@ -3,7 +3,7 @@ import { getUser } from "@/data/users/get-user";
 import { getUserLearningTotals } from "@/data/users/get-user-learning-stats";
 import { capitalize, formatCount } from "@/lib/format";
 import { formatDuration } from "@/lib/format-duration";
-import { BeltIndicator } from "@zoonk/ui/components/belt-indicator";
+import { Belt } from "@zoonk/ui/components/belt";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { calculateBeltLevel } from "@zoonk/utils/belt-level";
 import { BookOpenIcon, BrainIcon, ClockIcon, ZapIcon } from "lucide-react";
@@ -22,15 +22,14 @@ export async function UserSummary({ userId }: { userId: string }) {
   const brainPower = Number(user.progress?.totalBrainPower ?? 0);
   const energy = user.progress?.currentEnergy ?? 0;
   const belt = calculateBeltLevel(brainPower);
-  const beltName = `${capitalize(belt.color)} belt`;
 
   return (
     <div className={STAT_TILES_CLASS}>
       <StatTile
         detail={
           <span className="flex items-center gap-1.5">
-            <BeltIndicator color={belt.color} label={beltName} size="sm" />
-            {beltName}, level {belt.level}
+            <Belt className="w-4" color={belt.color} />
+            {capitalize(belt.color)} belt, level {belt.level}
           </span>
         }
         icon={<BrainIcon />}

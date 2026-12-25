@@ -1,7 +1,7 @@
-import { CatalogAsideBlock } from "@/components/catalog/catalog-aside";
+import { PageStartMark } from "@/components/public/page-start";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { PublicPage, PublicPageSkeleton } from "@/components/public/public-page";
-import { StartBlock, getStartControlClassName } from "@/components/public/public-start";
+import { getStartControlClassName } from "@/components/public/public-start";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getTotalDurationLabel } from "@/lib/public/public-labels";
 import { findGoalStartLimit } from "@zoonk/core/entitlements/find-goal-start-limit";
@@ -114,17 +114,18 @@ async function PlanTopics({ stages }: { stages: PathLinkOutline["stages"] }) {
 
   return (
     <div className="st-shared-plan-path st-card">
-      <CatalogAsideBlock
-        id="plan-link-topics"
-        title={t({
-          description: "Heading over the list of a shared study plan's parts. “it” is the plan.",
-          message: "What’s in it",
-        })}
-      >
+      <section aria-labelledby="plan-link-topics" className="flex flex-col gap-3">
+        <h2 className="text-reading leading-snug font-semibold" id="plan-link-topics">
+          {t({
+            description: "Heading over the list of a shared study plan's parts. “it” is the plan.",
+            message: "What’s in it",
+          })}
+        </h2>
+
         <ClientMessagesProvider scope="learn">
           <SharedPlanPath stages={stages} />
         </ClientMessagesProvider>
-      </CatalogAsideBlock>
+      </section>
     </div>
   );
 }
@@ -210,7 +211,8 @@ async function PlanLinkBody({ params }: Props) {
           )}
 
           {!startsHere && !heldGoals && (
-            <StartBlock>
+            <div className="mt-7 flex flex-col items-stretch gap-3 sm:mt-9 sm:flex-row sm:items-center sm:gap-5">
+              <PageStartMark />
               <PlanLinkStartBar>
                 <Link className={getStartControlClassName()} href={getPlanLinkStartHref(planId)}>
                   {t({
@@ -220,7 +222,7 @@ async function PlanLinkBody({ params }: Props) {
                   })}
                 </Link>
               </PlanLinkStartBar>
-            </StartBlock>
+            </div>
           )}
         </div>
 

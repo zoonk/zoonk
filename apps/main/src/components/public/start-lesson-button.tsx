@@ -1,7 +1,6 @@
 "use client";
 
 import { useReportShownFailure } from "@zoonk/learn/_utils/use-report-shown-failure";
-import { START_FAILURE_SLOT } from "@zoonk/learner-web/components/course-start/start-failure-slot";
 import { CurrentPageLoginLink } from "@zoonk/learner-web/components/current-page-login-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
@@ -67,11 +66,7 @@ function StartFailure() {
   useReportShownFailure("a lesson that didn't open");
 
   return (
-    <div
-      className="flex max-w-md flex-col items-start gap-3"
-      data-slot={START_FAILURE_SLOT}
-      role="alert"
-    >
+    <div className="flex max-w-md flex-col items-start gap-3" role="alert">
       <p className="text-muted-foreground text-sm">
         {t("We couldn’t open the lesson. Try again, or log in to keep going.")}
       </p>
