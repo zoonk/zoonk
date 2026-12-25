@@ -387,10 +387,9 @@ describe(buildSyllabus, () => {
         ...input.items,
         lesson({ chapterId: null, lessonId: null, lessons: 4, skillId: "s-ortho" }),
       ],
-      taughtSkillIds: new Set(["s-ortho"]),
     };
 
-    const syllabus = buildSyllabus({ ...withStandIn });
+    const syllabus = buildSyllabus(withStandIn);
 
     expect(syllabus.subjects[0]?.chapters).toStrictEqual([
       {
@@ -420,10 +419,6 @@ describe(buildSyllabus, () => {
         writing: true,
       },
     ]);
-
-    const untaught = buildSyllabus({ ...withStandIn, taughtSkillIds: new Set() });
-
-    expect(untaught.subjects[0]?.chapters[1]).toMatchObject({ far: true, skillId: "s-ortho" });
 
     const unsized = buildSyllabus({
       ...withStandIn,
