@@ -78,6 +78,9 @@ public protocol FamilyAnswering: Sendable {
 /// Why something they did isn't done, said where they are.
 public enum AnswerProblem: Hashable, Sendable {
   case fileNotSent, fileTooBig, fileUnreadable, notSent, timeTaken
+
+  /// Said beside the button that sends files.
+  public var isOfFile: Bool { [.fileNotSent, .fileTooBig, .fileUnreadable].contains(self) }
 }
 
 /// One family answering one message: with a tap, in words, by voice, with papers, or by taking a

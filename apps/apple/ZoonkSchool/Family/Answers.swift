@@ -155,6 +155,8 @@ struct SendPapers: View {
       .allowsHitTesting(flow.doing == nil)
       .accessibilityBusy(flow.doing == .sendingFile)
 
+      if let problem = flow.problem, problem.isOfFile { FailureLine(message: problem.words) }
+
       if flow.hasUnsent {
         BusyButton(isBusy: flow.doing == .sendingFile, icon: .retry, action: flow.sendAgain) {
           Text("Try again", tableName: "Player")

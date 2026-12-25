@@ -46,7 +46,7 @@ struct QuestionView: View {
 
       if !isOver { answers }
 
-      if let problem = flow.problem { FailureLine(message: problem.words) }
+      if let problem = flow.problem, !problem.isOfFile { FailureLine(message: problem.words) }
 
       FactSegments(
         [message.sender, SchoolDay.moment(message.sentAt, in: message.timeZone)].compactMap(\.self)
