@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -145,10 +146,13 @@ private fun GuideRowCard(
     taps: BlockTaps,
 ) {
     val state = taps.stateOf(row.id, row.state)
+    // Only what this turn's presses found: a row core sends as done was settled before it.
+    val isFound = row.id in taps.found
     val look =
-        when (state) {
-            GuidePartState.NOW -> PartLook.open()
-            GuidePartState.WRONG -> PartLook.wrong()
+        when {
+            isFound -> PartLook.settled()
+            state == GuidePartState.NOW -> PartLook.open()
+            state == GuidePartState.WRONG -> PartLook.wrong()
             else -> PartLook()
         }
     val shape = RoundedCornerShape(ZoonkRadius.xl)
@@ -169,15 +173,18 @@ private fun GuideRowCard(
             row.icon?.value?.let { processIcon(it) }?.let {
                 Icon(painterResource(it), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Room(later, held = { RowWords(it) }, Modifier.weight(1f)) { RowWords(row) }
+            Room(later, held = { RowWords(it) }, Modifier.weight(1f)) { RowWords(row, look.ink) }
         }
     }
 }
 
 @Composable
-private fun RowWords(row: GuideRow) {
+private fun RowWords(
+    row: GuideRow,
+    ink: Color = Color.Unspecified,
+) {
     Column {
-        row.text?.let { RichInlineText(it, style = MaterialTheme.typography.bodyLarge) }
+        row.text?.let { RichInlineText(it, style = MaterialTheme.typography.bodyLarge.copy(color = ink)) }
         row.note?.let {
             RichInlineText(
                 it,

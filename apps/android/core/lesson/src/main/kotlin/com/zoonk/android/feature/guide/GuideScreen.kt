@@ -79,6 +79,11 @@ import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.components.writtenFractionDigits
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.displayDigits
+import com.zoonk.android.ui.format.formatAmount
+import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.SpreadScreen
@@ -334,8 +339,35 @@ private fun TurnVerdict(
     key(shown.turn.id, shown.done.presses.size) {
         VerdictBar(verdict.tone) {
             VerdictHeader(stringResource(verdict.label))
+            if (shown.done.shown && !isWideBar()) GivenAnswer(shown.turn.move)
             shown.progress.line?.let { VerdictReason(it) }
         }
+    }
+}
+
+/** On a phone the answers leave with the question, so one the app gave is named. */
+@Composable
+private fun GivenAnswer(move: GuideMove) {
+    val style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+    val modifier = Modifier.padding(top = 8.dp)
+    when (move) {
+        is GuideMove.GuidePickValue -> {
+            val right = move.value.options.find { it.isCorrect } ?: return
+            if (move.value.isCode) {
+                Text(right.text, modifier, style = style.copy(fontFamily = MaterialTheme.zoonkType.code.fontFamily))
+            } else {
+                RichInlineText(right.text, modifier, style = style)
+            }
+        }
+
+        is GuideMove.GuideTypeValue -> {
+            val (value, unit) = move.value.accepts.value to move.value.unit
+            // Every decimal of it, so it reads the same as in the reason under it.
+            val digits = maxOf(displayDigits(value, unit), writtenFractionDigits(value))
+            Text(formatAmount(value, currentLocale(), unit, maximumFractionDigits = digits), modifier, style = style)
+        }
+
+        else -> {}
     }
 }
 

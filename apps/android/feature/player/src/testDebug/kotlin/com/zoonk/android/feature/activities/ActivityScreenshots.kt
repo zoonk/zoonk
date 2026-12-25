@@ -266,6 +266,13 @@ class ActivityScreenshots {
                 val shown = state.guided
                 show("turn")
                 if (shown == null) break
+                // What Show me leaves, where the learner would have answered.
+                shown.showMe()?.takeUnless { shown.progress.isDone }?.let { given ->
+                    val before = state
+                    state = reduce(state, LessonAction.PracticeEdit(step.id, GuideWork.KEY, given.encode()), 0)
+                    show("given")
+                    state = before
+                }
                 val look = (shown.turn.move as? GuideMove.GuideLookValue)?.value?.press?.takeIf { it != GuideLook.Press.CONTINUE }
                 (plays[shown.turn.id] ?: listOfNotNull(look?.value)).forEach { press ->
                     val work = state.guided?.press(press) ?: return@forEach
