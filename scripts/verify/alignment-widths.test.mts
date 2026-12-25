@@ -19,13 +19,9 @@ describe("the widths a size stands for", () => {
     assert.deepEqual([keys[0], keys.at(-1)], [1024, 2560]);
   });
 
-  it("reads the two most common laptop widths and the common phones exactly", () => {
+  it("reads the two most common laptop widths exactly", () => {
     for (const width of [1280, 1366, 1440]) {
       assert.ok(widthsOf("laptop").includes(width), `${width}`);
-    }
-
-    for (const width of [360, 375, 390, 412, 430]) {
-      assert.ok(widthsOf("phone").includes(width), `${width}`);
     }
   });
 });

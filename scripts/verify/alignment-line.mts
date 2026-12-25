@@ -10,6 +10,7 @@ import {
   finding,
   glyphsOnly,
   groupName,
+  hundredths,
   measured,
   rowName,
 } from "./alignment-geometry.mts";
@@ -144,10 +145,6 @@ function misses(context: Context, row: CaptureElement, own: CaptureElement[]): M
         : []),
     ];
   });
-}
-
-function hundredths(value: number) {
-  return Math.round(value * 100) / 100;
 }
 
 function describe(miss: Miss) {

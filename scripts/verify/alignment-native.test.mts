@@ -41,11 +41,7 @@ test("Android design gallery samples do not count as a learner page's actions", 
 
 test("declared Apple limits are visible and do not fail, while old and incomplete captures fail", () => {
   const parsed = readCaptures(APPLE);
-  assert.equal(parsed.kind, "captures");
-
-  if (parsed.kind !== "captures") {
-    throw new Error("invalid capture");
-  }
+  assert.ok(parsed.kind === "captures");
 
   const [capture] = parsed.file.captures;
   assert.ok(capture);

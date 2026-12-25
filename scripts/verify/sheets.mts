@@ -29,7 +29,7 @@ function figure(kind: "paint" | "screen" | "wide", caption: string, file: string
   return `<figure class="${kind}"><figcaption>${caption.replaceAll("<", "&lt;")}</figcaption><img src="${pathToFileURL(file).href}"></figure>`;
 }
 
-async function shoot(browser: Browser, { file, html }: { file: string; html: string }) {
+export async function shoot(browser: Browser, { file, html }: { file: string; html: string }) {
   const source = file.replace(/\.png$/u, ".html");
   await writeFile(source, html);
   const page = await browser.newPage({ viewport: SHEET_VIEWPORT });

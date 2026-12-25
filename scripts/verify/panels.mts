@@ -1,6 +1,7 @@
 import { type Page } from "@playwright/test";
 import { type Finding } from "./checks.mts";
 import { focusReturned, readPanel } from "./keys-probe.mts";
+import { behavior } from "./keys.mts";
 import { OVERLAYS, OVERLAY_SELECTOR } from "./overlays.mts";
 
 /**
@@ -32,10 +33,6 @@ export type PanelFacts = NonNullable<ReturnType<typeof readPanel>> & { focusBack
 
 const DIM_TOLERANCE = 0.01;
 const FOOTER_PADDING = 16;
-
-function behavior(id: string, message: string, fails = false): Finding {
-  return { check: `Behavior: ${id}`, level: fails ? "fail" : "warn", message };
-}
 
 /** Craft B1 and B2 in a panel: its one main action answers Enter as soon as it opens. */
 function panelEnterFindings({ enter, label }: PanelFacts): Finding[] {
