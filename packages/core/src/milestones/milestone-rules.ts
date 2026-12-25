@@ -32,31 +32,13 @@ export const GLASSES_TARGETS = {
   stages: 5,
 } as const satisfies Readonly<Record<keyof MilestoneCounts, number>>;
 
-export type GlassesProgress = {
-  current: number;
-  earned: boolean;
-  glasses: BuddyGlasses;
-  target: number;
-};
-
-export function getGlassesProgress(
-  counts: MilestoneCounts,
-  owned: readonly BuddyGlasses[],
-): GlassesProgress[] {
-  return [
-    { current: 0, earned: true, glasses: "round", target: 0 },
-    ...GLASSES_RULES.map(({ glasses, metric, target }) => {
-      const earned = owned.includes(glasses);
-      const current = target > 1 ? Math.min(counts[metric], target) : Number(earned);
-
-      return { current, earned, glasses, target };
-    }),
-    ...owned
-      .filter(
-        (glasses) => glasses !== "round" && !GLASSES_RULES.some((rule) => rule.glasses === glasses),
-      )
-      .map((glasses) => ({ current: 1, earned: true, glasses, target: 1 })),
-  ];
+/** Progress for the glasses that take more than one step to earn. */
+export function getGlassesProgress(counts: MilestoneCounts) {
+  return GLASSES_RULES.filter(({ target }) => target > 1).map(({ glasses, metric, target }) => ({
+    current: Math.min(counts[metric], target),
+    glasses,
+    target,
+  }));
 }
 
 export type MilestoneAward = { kind: MilestoneKind; key: string };

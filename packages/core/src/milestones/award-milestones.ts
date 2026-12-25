@@ -110,10 +110,6 @@ export async function loadMilestoneCounts(
   };
 }
 
-/**
- * Returns only newly inserted milestones; repeating an award has no effect. Expires no tags: a
- * session's finish keeps its moment and ceremony on screen, so callers expire their own.
- */
 type MilestoneRequest = {
   badges?: readonly MilestoneAward[];
   brainPower: { after: number; before: number } | null;
@@ -162,6 +158,10 @@ export async function awardMilestonesIn(
   });
 }
 
+/**
+ * Expires no tags: a session's finish keeps its moment and ceremony on screen, so callers expire
+ * their own.
+ */
 export async function awardMilestones(request: MilestoneRequest): Promise<Milestone[]> {
   const { userId } = request;
   const awards = await listAwards(request, prisma);
@@ -184,18 +184,13 @@ export async function awardMilestones(request: MilestoneRequest): Promise<Milest
   const inserted = await prisma.$transaction(async (tx) => {
     await markLearnerChanged(tx, { userId });
 
-    const rows = await tx.milestone.createManyAndReturn({
+    return tx.milestone.createManyAndReturn({
       data: toMilestoneRows(missing, userId),
       skipDuplicates: true,
     });
-
-    return rows;
   });
 
   trackAwardedMilestones(userId, inserted);
 
-  return prisma.milestone.findMany({
-    orderBy: { earnedAt: "asc" },
-    where: { OR: missing.map((award) => ({ key: award.key, kind: award.kind })), userId },
-  });
+  return inserted;
 }

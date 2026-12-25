@@ -36,11 +36,9 @@ describe("milestone writes", () => {
       "buddyStage:young",
     ]);
 
-    const changed = { ...before };
-
-    await expect(versions(day)).resolves.toStrictEqual(changed);
+    await expect(versions(day)).resolves.toStrictEqual(before);
     await expect(award()).resolves.toStrictEqual([]);
-    await expect(versions(day)).resolves.toStrictEqual(changed);
+    await expect(versions(day)).resolves.toStrictEqual(before);
   });
 
   it("concurrent ceremony acknowledgements keep one timestamp without invalidating", async () => {
@@ -56,9 +54,7 @@ describe("milestone writes", () => {
 
     expect(shown.shownAt).toBeInstanceOf(Date);
 
-    const changed = { ...before };
-
-    await expect(versions(day)).resolves.toStrictEqual(changed);
+    await expect(versions(day)).resolves.toStrictEqual(before);
     expect(revalidateTag).not.toHaveBeenCalled();
 
     await expect(markMilestoneShown(row.id)).resolves.toMatchObject({
@@ -66,7 +62,7 @@ describe("milestone writes", () => {
       status: "ready",
     });
 
-    await expect(versions(day)).resolves.toStrictEqual(changed);
+    await expect(versions(day)).resolves.toStrictEqual(before);
     expect(revalidateTag).not.toHaveBeenCalled();
   });
 

@@ -16,7 +16,6 @@ import {
   loadGoalStudyTimes,
   loadStudiedDays,
 } from "../progress/_utils/studied-days";
-import { toStudiedMinutes } from "../progress/studied-minutes";
 import { getSession } from "../users/get-session";
 import { type BuddyDiet, loadBuddyDiet } from "./_utils/buddy-diet";
 import { countChallengeWinsBefore } from "./_utils/challenge-wins";
@@ -35,7 +34,7 @@ const SUNDAY_OFFSET = 6;
 
 type TurnaroundReason = "gold" | "practice" | "solid";
 
-type WeeklyRecapDay = { date: Date; studied: boolean; isToday: boolean; minutes: number };
+type WeeklyRecapDay = { date: Date; studied: boolean };
 
 type WeeklyRecap = {
   badges: Milestone[];
@@ -132,34 +131,23 @@ async function loadTurnaround({
 
 function toRecapDays({
   days,
-  today,
   weekStart,
 }: {
   days: readonly StudiedDay[];
-  today: Date;
   weekStart: Date;
 }): WeeklyRecapDay[] {
   return Array.from({ length: DAYS_PER_WEEK }, (_, index) => {
     const date = addDays(weekStart, index);
-    const day = days.find((row) => row.date.getTime() === date.getTime());
-
-    return {
-      date,
-      isToday: date.getTime() === today.getTime(),
-      minutes: toStudiedMinutes(day?.seconds ?? 0),
-      studied: day !== undefined,
-    };
+    return { date, studied: days.some((day) => day.date.getTime() === date.getTime()) };
   });
 }
 
 async function loadWeeks({
   goalId,
-  today,
   userId,
   weekStart,
 }: {
   goalId: string | null;
-  today: Date;
   userId: string;
   weekStart: Date;
 }) {
@@ -177,7 +165,7 @@ async function loadWeeks({
 
   return {
     comparison: compareWeeks({ current: week, previous: lastWeek }),
-    days: toRecapDays({ days, today, weekStart }),
+    days: toRecapDays({ days, weekStart }),
     lastWeek,
     week,
   };
@@ -264,7 +252,7 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
 
   const [weeks, turnaround, badges, challengeWins, buddyAte, stagesCompleted, nextFocus] =
     await Promise.all([
-      loadWeeks({ goalId, today, userId, weekStart }),
+      loadWeeks({ goalId, userId, weekStart }),
       loadTurnaround({ answers, userId, weekStart }),
       prisma.milestone.findMany({
         orderBy: { earnedAt: "asc" },
@@ -300,20 +288,5 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
       weekStart,
     },
     status: "ready",
-  };
-}
-
-export async function getStudiedWeeklyRecap(input: WeeklyRecapInput) {
-  const result = await getWeeklyRecap(input);
-
-  if (result.status !== "ready") {
-    return result;
-  }
-
-  const { days, ...recap } = result.recap;
-
-  return {
-    recap: { ...recap, days: days.map(({ date, studied }) => ({ date, studied })) },
-    status: result.status,
   };
 }

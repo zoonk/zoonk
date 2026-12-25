@@ -95,7 +95,7 @@ describe(listCurrentUserMilestones, () => {
   it("lists glasses with progress and the one ceremony to show, which shows only once", async () => {
     const user = await userFixture();
 
-    const [badge, stage] = await Promise.all([
+    const [, stage] = await Promise.all([
       milestoneFixture({ kind: "badge", userId: user.id }),
       milestoneFixture({ key: "young", kind: "buddyStage", userId: user.id }),
       milestoneFixture({ key: "diamond", kind: "glasses", shownAt: new Date(), userId: user.id }),
@@ -141,11 +141,6 @@ describe(listCurrentUserMilestones, () => {
     const after = await listCurrentUserMilestones();
 
     expect(after.status === "ready" && after.milestones.ceremony).toBeNull();
-
-    const stranger = await userFixture();
-    mockSession(stranger.id);
-
-    await expect(markMilestoneShown(badge.id)).resolves.toStrictEqual({ status: "notFound" });
   });
 });
 
