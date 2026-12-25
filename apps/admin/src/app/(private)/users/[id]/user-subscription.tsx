@@ -16,10 +16,10 @@ import { CreditCardIcon } from "lucide-react";
 import { ChangePlanButton } from "./change-plan-button";
 
 type UserSubscriptions = Awaited<ReturnType<typeof getUserSubscriptions>>;
-type ActiveSubscription = NonNullable<UserSubscriptions["active"]>;
+type Subscription = NonNullable<UserSubscriptions["active"]>;
 
 /** Better Auth schedules a cancellation by timestamp or at the period end, so both count. */
-function getCancellationDate(subscription: ActiveSubscription) {
+function getCancellationDate(subscription: Subscription) {
   if (!subscription.cancelAt && !subscription.cancelAtPeriodEnd) {
     return null;
   }
@@ -27,7 +27,56 @@ function getCancellationDate(subscription: ActiveSubscription) {
   return subscription.cancelAt ?? subscription.periodEnd;
 }
 
-async function ActiveFacts({ subscription }: { subscription: ActiveSubscription }) {
+function StoreLines({ subscription }: { subscription: Subscription }) {
+  const store = getSubscriptionStore(subscription.provider);
+
+  return (
+    <>
+      {store ? <span>Change it in {store.where}.</span> : null}
+      {subscription.stripeCustomerId ? (
+        <span className="font-mono text-xs">{subscription.stripeCustomerId}</span>
+      ) : null}
+    </>
+  );
+}
+
+/** A renewal the store couldn't charge: they lost the plan, and the store may still collect it. */
+async function UnpaidFacts({ subscription }: { subscription: Subscription }) {
+  const timeZone = await getAdminTimeZone();
+  const { periodStart, plan, status } = subscription;
+
+  return (
+    <>
+      <StateMark state={status ?? "unpaid"}>
+        {getSubscriptionStatusLabel(status)}: {getPlanLabel(plan)}
+      </StateMark>
+      <FactSegments
+        facts={[
+          getSubscriptionBilledBy(subscription),
+          periodStart && `Unpaid since ${formatDate(periodStart, { timeZone })}`,
+        ]}
+      />
+      <StoreLines subscription={subscription} />
+    </>
+  );
+}
+
+async function LapsedFacts({ subscription }: { subscription: Subscription }) {
+  const timeZone = await getAdminTimeZone();
+  const { endedAt, periodEnd, plan, provider } = subscription;
+  const ended = endedAt ?? periodEnd;
+  const store = getSubscriptionStore(provider);
+
+  return (
+    <span>
+      {getPlanLabel(plan)}
+      {store ? ` from ${store.name}` : ""} ended
+      {ended ? ` ${formatDate(ended, { timeZone })}` : ""}
+    </span>
+  );
+}
+
+async function ActiveFacts({ subscription }: { subscription: Subscription }) {
   const timeZone = await getAdminTimeZone();
   const cancels = getCancellationDate(subscription);
   const store = getSubscriptionStore(subscription.provider);
@@ -48,10 +97,7 @@ async function ActiveFacts({ subscription }: { subscription: ActiveSubscription 
           Cancels {formatDate(cancels, { timeZone })}
         </StateMark>
       ) : null}
-      {store ? <span>Change it in {store.where}.</span> : null}
-      {subscription.stripeCustomerId ? (
-        <span className="font-mono text-xs">{subscription.stripeCustomerId}</span>
-      ) : null}
+      <StoreLines subscription={subscription} />
     </>
   );
 }
@@ -60,7 +106,7 @@ async function ActiveFacts({ subscription }: { subscription: ActiveSubscription 
 export async function UserSubscription({ userId }: { userId: string }) {
   const timeZone = await getAdminTimeZone();
 
-  const [user, { active, canceled, incomplete }] = await Promise.all([
+  const [user, { active, canceled, incomplete, lapsed, unpaid }] = await Promise.all([
     getUser(userId),
     getUserSubscriptions(userId),
   ]);
@@ -69,7 +115,8 @@ export async function UserSubscription({ userId }: { userId: string }) {
     return null;
   }
 
-  const store = active ? getSubscriptionStore(active.provider) : null;
+  const billed = active ?? unpaid;
+  const store = billed ? getSubscriptionStore(billed.provider) : null;
 
   return (
     <AdminSection
@@ -100,6 +147,8 @@ export async function UserSubscription({ userId }: { userId: string }) {
           </span>
 
           {active ? <ActiveFacts subscription={active} /> : null}
+          {unpaid ? <UnpaidFacts subscription={unpaid} /> : null}
+          {lapsed ? <LapsedFacts subscription={lapsed} /> : null}
 
           {incomplete ? (
             <span>Unfinished checkout: {getPlanLabel(incomplete.plan)}, started and not paid</span>
@@ -112,7 +161,9 @@ export async function UserSubscription({ userId }: { userId: string }) {
             </span>
           ) : null}
 
-          {active || canceled || incomplete ? null : <span>They never had a subscription.</span>}
+          {active || canceled || incomplete || lapsed || unpaid ? null : (
+            <span>They never had a subscription.</span>
+          )}
         </div>
       </div>
     </AdminSection>

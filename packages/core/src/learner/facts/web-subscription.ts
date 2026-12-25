@@ -1,5 +1,5 @@
 import "server-only";
-import { UNPAID_STATUSES } from "@zoonk/auth/stripe/stop-web-plus";
+import { UNPAID_STATUSES } from "@zoonk/auth/active-subscription";
 import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getUserSubscriptionCacheTag } from "../../cache/tags";
