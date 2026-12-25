@@ -143,7 +143,10 @@
       "dependsOn": ["transit"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/check/package-types.mts"]
     },
-    "eval:languages": { "dependsOn": ["transit"] },
+    "eval:languages": {
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/dev/register-core-imports.mts"]
+    },
     "transit": { "dependsOn": ["^transit"] },
     "typecheck": { "dependsOn": ["transit"], "outputs": [".next/types/**", "next-env.d.ts"] }
   }
