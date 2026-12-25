@@ -335,6 +335,31 @@ class QuestionBlockViewModelTest {
         }
 
     @Test
+    fun aWrongSayItStaysWrongWhenTheBlockCantFinish() =
+        runTest(dispatcher) {
+            sayIt = sayIt()
+            speak = {
+                ApiJson.decodeFromString(
+                    """{"attemptId":"$BLOCK","disputeId":null,"explanation":null,"isCorrect":false,"practice":null,"score":0,
+                    "transcript":"La cuenta","words":[],"wordsToPractice":[]}""",
+                )
+            }
+            val viewModel = viewModel()
+            val read = started(viewModel)
+            viewModel.submit(read.questions[0], Answer.Choice(0))
+            advanceUntilIdle()
+            viewModel.next(read.questions)
+            advanceUntilIdle()
+            viewModel.gradeSayIt(VoiceRecording(byteArrayOf(1), 1000))
+
+            viewModel.sayItDone()
+            advanceUntilIdle()
+
+            assertEquals(RunPhase.FinishFailed, viewModel.state.value?.phase)
+            assertEquals(false, viewModel.read.value?.sayItAnswered)
+        }
+
+    @Test
     fun aLearnerWhoCanNeitherTalkNorListenTodayGetsTheQuestionsASayItReplaces() =
         runTest(dispatcher) {
             sayIt = sayIt()
