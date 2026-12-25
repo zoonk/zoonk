@@ -26,9 +26,10 @@ export default defineConfig({
     environment: "node",
     globalSetup: ["../../packages/db/src/test-database.ts", "./workflow-test-bundle.ts"],
     include: ["src/**/*.integration.test.ts"],
-    // On CI's 4-vCPU runners, 3 files at once took a third of the time of 1, and 4 no less; 6 or
-    // more starved steps past their inline lease, so they ran twice and tests failed.
-    maxWorkers: 3,
+    // These tests mostly wait on retries and sleeps: on CI's 4-core runners, 5 files at once take two
+    // thirds of the time of 3. On 4 half-cores, 6 or more starved steps past their inline lease, so
+    // they ran twice and tests failed.
+    maxWorkers: 5,
     server: { deps: { inline: [/@workflow\/vitest/u] } },
     setupFiles: ["../../packages/ai/setup-test-provider.ts", "./setup-workflow-tests.ts"],
     silent: "passed-only",

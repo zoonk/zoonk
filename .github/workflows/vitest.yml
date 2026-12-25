@@ -32,8 +32,7 @@ jobs:
     name: vitest (${{ matrix.part }})
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
-    # Each runner has 4 cores, which two suites at once keep busy. The API's workflow runs mostly wait
-    # on durable retries and sleeps, so two runners share them.
+    # Each runner has 4 cores, which two suites at once keep busy.
     strategy:
       fail-fast: false
       matrix:
@@ -64,14 +63,10 @@ jobs:
             task: test
             filter: "--filter=!@zoonk/core --filter=!api --filter=!@zoonk/player"
             args: ""
-          - part: api workflows 1 of 2
+          - part: api workflows
             task: test:workflow
             filter: "--filter=api"
-            args: "-- --shard=1/2"
-          - part: api workflows 2 of 2
-            task: test:workflow
-            filter: "--filter=api"
-            args: "-- --shard=2/2"
+            args: ""
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_test
       DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_test
