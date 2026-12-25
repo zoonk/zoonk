@@ -10,15 +10,23 @@ export type PictureNeedInput = {
 export type PictureNeedExpected = { teaches: boolean };
 
 function pictureCase({
-  decorative,
+  decorative = false,
   id,
   language,
+  previousPicture = null,
   ...input
-}: PictureNeedInput & { decorative: boolean; id: string; language: "en" | "pt" }): TestCase<
-  PictureNeedExpected,
-  PictureNeedInput
-> {
-  return { expected: { teaches: !decorative }, id, language, userInput: input };
+}: Omit<PictureNeedInput, "previousPicture"> &
+  Partial<Pick<PictureNeedInput, "previousPicture">> & {
+    decorative?: boolean;
+    id: string;
+    language: "en" | "pt";
+  }): TestCase<PictureNeedExpected, PictureNeedInput> {
+  return {
+    expected: { teaches: !decorative },
+    id,
+    language,
+    userInput: { ...input, previousPicture },
+  };
 }
 
 export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
@@ -28,7 +36,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     language: "en",
     lesson: "Particle in a box",
     picture: "Two impenetrable walls with a particle in the space between them.",
-    previousPicture: null,
     screen: {
       brief:
         "A particle is trapped between two impenetrable walls a fixed distance apart. Ask which describes its lowest possible energy: zero, one specific positive value, or any positive value; reveal that it is one specific positive value, without explaining why yet.",
@@ -36,7 +43,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-en-particle-in-a-box-advanced-2",
     language: "en",
     lesson: "Particle in a box",
@@ -50,13 +56,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-pt-eletron-nucleo-overview-2",
     language: "pt",
     lesson: "Por que o elétron não cai no núcleo",
     picture:
       "Um átomo com o núcleo destacado no centro e uma região difusa ao redor, identificada como a região onde o elétron pode ser encontrado.",
-    previousPicture: null,
     screen: {
       brief:
         "Mostre o núcleo no centro e a região ao seu redor onde o elétron pode ser encontrado. Explique que o núcleo atrai o elétron: se só essa atração importasse, esperaríamos que ele se aproximasse cada vez mais.",
@@ -64,7 +68,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-pt-eletron-nucleo-overview-3",
     language: "pt",
     lesson: "Por que o elétron não cai no núcleo",
@@ -79,13 +82,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-pt-eletron-nucleo-overview-5",
     language: "pt",
     lesson: "Por que o elétron não cai no núcleo",
     picture:
       "Dois desenhos do mesmo núcleo, identificados como 1 e 2: no 1, uma nuvem eletrônica espalhada ao redor dele; no 2, uma nuvem muito comprimida junto a ele.",
-    previousPicture: null,
     screen: {
       brief:
         "Compare a região espalhada com a tentativa de apertar o elétron num espaço minúsculo junto ao núcleo. Explique que, por seu comportamento de onda, confiná-lo assim aumenta a energia ligada ao seu movimento: aproximar não é sempre uma economia de energia.",
@@ -93,7 +94,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-en-brain-lobes-2",
     language: "en",
     lesson: "The lobes of the brain",
@@ -108,7 +108,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-en-brain-lobes-5",
     language: "en",
     lesson: "The lobes of the brain",
@@ -123,7 +122,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-en-brain-lobes-9",
     language: "en",
     lesson: "The lobes of the brain",
@@ -138,13 +136,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-pt-comparar-pinturas-1",
     language: "pt",
     lesson: "Renascimento e Barroco: comparando pinturas",
     picture:
       "Duas pinturas lado a lado: 1, «A Escola de Atenas», de Rafael, com figuras distribuídas sob arcos claros; 2, «A Vocação de São Mateus», de Caravaggio, com figuras em uma sala escura atingidas por um feixe de luz.",
-    previousPicture: null,
     screen: {
       brief:
         "Mostre duas pinturas, identificadas apenas por 1 e 2, e pergunte: «Em qual delas a luz faz a cena parecer mais teatral?» Opções: 1, 2; revele imediatamente que é a 2, sem explicar o motivo ainda.",
@@ -152,7 +148,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-pt-comparar-pinturas-4",
     language: "pt",
     lesson: "Renascimento e Barroco: comparando pinturas",
@@ -174,7 +169,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     lesson: "The water cycle",
     picture:
       "A shallow tray in sunlight, with a lower water level marked and salt left at the bottom.",
-    previousPicture: null,
     screen: {
       brief:
         "Darius leaves a shallow tray of salt water in the sun. The water level drops, but the salt remains. Ask where the missing water went: into the air as unseen water (correct), straight into nearby clouds as liquid drops, or into the salt. Reveal the answer after the learner picks; explain why on the next screen.",
@@ -182,7 +176,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-en-water-cycle-2",
     language: "en",
     lesson: "The water cycle",
@@ -197,13 +190,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-pt-mapa-imperio-romano-1",
     language: "pt",
     lesson: "A expansão do Império Romano",
     picture:
       "Mapa sem territórios coloridos, mostrando Europa, África e Índia, com Roma e as três áreas das opções marcadas.",
-    previousPicture: null,
     screen: {
       brief:
         "Rosana pergunta: «Roma chegou a governar qual destas áreas fora da Europa?» Ofereça norte da África (correta), Índia e sul da África; revele a resposta assim que você escolher, sem explicar o motivo ainda.",
@@ -211,7 +202,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-pt-mapa-imperio-romano-5",
     language: "pt",
     lesson: "A expansão do Império Romano",
@@ -226,13 +216,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-en-lever-1",
     language: "en",
     lesson: "How a lever multiplies force",
     picture:
       "A board resting on a block near a rock at one end, with two hand positions labeled “near the block” and “far end”; show where the rock will rise.",
-    previousPicture: null,
     screen: {
       brief:
         "Show a board resting on a block, with a rock at one end. Ask which hand position would make the rock easiest to lift: near the block, at the far end of the board, or either position equally. Reveal “at the far end” immediately after the choice; leave the reason for the next screen.",
@@ -240,7 +228,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-en-lever-7",
     language: "en",
     lesson: "How a lever multiplies force",
@@ -255,13 +242,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-en-syntax-tree-6",
     language: "en",
     lesson: "Syntax trees",
     picture:
       "A complete branching tree for “The bell rang”: S at the top; NP and VP beneath it; “The” and “bell” beneath NP, and “rang” beneath VP.",
-    previousPicture: null,
     screen: {
       brief:
         "Introduce a syntax tree as a branching drawing of which words belong together. Show “The bell rang” with S at the top, branching to NP above “The bell” and VP above “rang”; define S as sentence, and point back to the two phrase names already learned.",
@@ -269,7 +254,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-en-syntax-tree-8",
     language: "en",
     lesson: "Syntax trees",
@@ -284,13 +268,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-pt-ligacao-covalente-1",
     language: "pt",
     lesson: "Ligação covalente",
     picture:
       "Dois átomos de hidrogênio separados, identificados por H, cada um com um elétron representado por um ponto.",
-    previousPicture: null,
     screen: {
       brief:
         "Mostre dois átomos de hidrogênio separados, cada um com um elétron. Pergunte o que pode uni-los: A) compartilhar os dois elétrons; B) um entregar seu elétron ao outro; C) cada um guardar o seu elétron longe do outro. Revele A assim que você escolher, sem explicar o motivo ainda.",
@@ -298,7 +280,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-pt-ligacao-covalente-2",
     language: "pt",
     lesson: "Ligação covalente",
@@ -313,7 +294,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-pt-ligacao-covalente-6",
     language: "pt",
     lesson: "Ligação covalente",
@@ -328,7 +308,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-en-soccer-formation-2",
     language: "en",
     lesson: "The 4-3-3 formation",
@@ -343,7 +322,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-en-soccer-formation-5",
     language: "en",
     lesson: "The 4-3-3 formation",
@@ -358,13 +336,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-en-earth-mars-5",
     language: "en",
     lesson: "Earth and Mars compared",
     picture:
       "Earth and Mars side by side, labeled, each surrounded by a schematic air layer; many air dots surround Earth and far fewer surround Mars.",
-    previousPicture: null,
     screen: {
       brief:
         "Introduce atmosphere as the air surrounding a planet, like a blanket around it. Compare Earth’s substantial atmosphere with Mars’s very thin atmosphere; the air dots in the drawing represent relative amounts, not a layer drawn to scale.",
@@ -378,7 +354,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     language: "pt",
     lesson: "Adaptações do camelo ao deserto",
     picture: "Camelo de lado, com a saliência nas costas bem visível, sem rótulos.",
-    previousPicture: null,
     screen: {
       brief:
         "Pergunte: «O que fica guardado na saliência nas costas do camelo?» Ofereça gordura, água e areia; revele imediatamente que a resposta é gordura, sem explicar ainda o motivo.",
@@ -400,7 +375,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-pt-camelo-adaptacoes-3",
     language: "pt",
     lesson: "Adaptações do camelo ao deserto",
@@ -414,13 +388,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-pt-camelo-adaptacoes-5",
     language: "pt",
     lesson: "Adaptações do camelo ao deserto",
     picture:
       "Camelo inteiro sobre areia fofa, com os pés destacados; um detalhe ampliado mostra um pé largo apoiado na areia.",
-    previousPicture: null,
     screen: {
       brief:
         "Mostre os pés largos apoiados na areia fofa e explique que eles distribuem o peso do camelo, ajudando-o a afundar menos.",
@@ -428,13 +400,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-en-gothic-romanesque-1",
     language: "en",
     lesson: "Romanesque and Gothic churches",
     picture:
       "Two church exteriors labeled 1 and 2: church 1 has rounded doorway arches, broad stretches of stone wall, and small windows; church 2 has pointed doorway arches and tall, large windows.",
-    previousPicture: null,
     screen: {
       brief:
         "Ask which of two medieval churches was more likely built later: 1, with rounded arches and small windows, or 2, with pointed arches and large windows. Reveal 2 immediately; leave the architectural clues for the next screens.",
@@ -442,7 +412,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-en-gothic-romanesque-4",
     language: "en",
     lesson: "Romanesque and Gothic churches",
@@ -457,7 +426,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "spec-visual-en-gothic-romanesque-7",
     language: "en",
     lesson: "Romanesque and Gothic churches",
@@ -472,13 +440,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "plan-en-particle-in-a-box-advanced-1",
     language: "en",
     lesson: "Particle in a box",
     picture:
       "A row of glowing vials from blue to red, each labeled with its dot diameter from about 2 nm to 6 nm.",
-    previousPicture: null,
     screen: {
       brief:
         "Show vials of CdSe quantum dots made of the same material but different sizes: the 2 nm dots glow blue and the 6 nm dots glow red. Ask the learner to guess, without scoring, why size alone would set the color of emitted light.",
@@ -486,7 +452,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "plan-en-particle-in-a-box-advanced-2",
     language: "en",
     lesson: "Particle in a box",
@@ -507,7 +472,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     lesson: "Particle in a box",
     picture:
       "A step-by-step derivation column with the key condition sin kL = 0 highlighted and the allowed k_n shown as evenly spaced points on a k axis.",
-    previousPicture: null,
     screen: {
       brief:
         "Work through ψ(L) = 0: A sin kL = 0, and A ≠ 0 (otherwise there is no particle), so kL = nπ. Exclude n = 0 because ψ would vanish, and exclude negative n because they give the same state up to a sign. Substitute k_n = nπ/L into E = ħ²k²/2m to get E_n = n²π²ħ²/(2mL²) = n²h²/(8mL²).",
@@ -515,13 +479,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "plan-en-particle-in-a-box-advanced-7",
     language: "en",
     lesson: "Particle in a box",
     picture:
       "Energy ladder with levels at 1, 4, 9 and 16 times E_1, with ψ_1 to ψ_4 drawn on each rung and their nodes marked.",
-    previousPicture: null,
     screen: {
       brief:
         "Normalizing ∫|ψ|²dx = 1 over the box gives A = √(2/L), so ψ_n(x) = √(2/L) sin(nπx/L). These are standing waves: ψ_n fits n half-wavelengths into L and has n − 1 interior nodes, and the level spacing grows as E_n ∝ n².",
@@ -535,7 +497,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     lesson: "Particle in a box",
     picture:
       "Side-by-side energy ladders for a 6 nm and a 3 nm box drawn to scale, with the emitted photon arrows colored red and blue.",
-    previousPicture: null,
     screen: {
       brief:
         "Return to the quantum dots and model the confinement energy as a particle in a box, E ∝ 1/L². The learner predicts by what factor the confinement contribution grows from a 6 nm dot to a 3 nm dot (a factor of 4) and explains why smaller dots emit bluer light.",
@@ -549,7 +510,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     lesson: "Percent change",
     picture:
       "A price tag reading $100, an arrow down labeled -50%, then an arrow up labeled +50% ending at a tag with a question mark.",
-    previousPicture: null,
     screen: {
       brief:
         "Pose a quick guess that doesn't count: a $100 sneaker drops 50% in a sale, then its price rises 50%. Is it back to $100? Options: yes, more than $100, less than $100. Don't reveal the answer yet; say we'll find out.",
@@ -593,7 +553,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     lesson: "Percent change",
     picture:
       "A bar for $80 with the top $20 section shaded and crossed out, leaving $60, labeled '20 out of 80 = 25% off'.",
-    previousPicture: null,
     screen: {
       brief:
         "Show a decrease: a jacket goes from $80 to $60. Change = 60 - 80 = -20; -20 ÷ 80 = -0.25; × 100 = -25%. A minus sign means the price went down 25%. Point out we still divide by the starting price, $80.",
@@ -607,7 +566,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     lesson: "Percent change",
     picture:
       "Before-and-after: left, $100 bar with half removed (−50% of 100); right, $50 bar doubled back to $100 (+100% of 50).",
-    previousPicture: null,
     screen: {
       brief:
         "Return to the hook: $100 drops 50% to $50. A 50% rise from $50 is only $25, giving $75, not $100. To get back, the price must rise $50 on a base of $50: 50 ÷ 50 = 100%. The starting value changed, so the same dollar amount is a bigger percent.",
@@ -615,13 +573,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "plan-pt-eletron-nucleo-overview-1",
     language: "pt",
     lesson: "Por que o elétron não cai no núcleo",
     picture:
       "Núcleo no centro e elétron representado por uma região ao redor, com uma seta indicando a atração.",
-    previousPicture: null,
     screen: {
       brief:
         "O núcleo atrai o elétron. Peça um palpite, sem valer ponto: por que o elétron não termina espremido no núcleo?",
@@ -629,7 +585,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "plan-pt-eletron-nucleo-overview-2",
     language: "pt",
     lesson: "Por que o elétron não cai no núcleo",
@@ -644,7 +599,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "plan-pt-eletron-nucleo-overview-3",
     language: "pt",
     lesson: "Por que o elétron não cai no núcleo",
@@ -659,13 +613,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "plan-pt-eletron-nucleo-overview-5",
     language: "pt",
     lesson: "Por que o elétron não cai no núcleo",
     picture:
       "Núcleo cercado por uma nuvem de tamanho definido, contrastada com um ponto minúsculo no centro marcado como concentração excessiva.",
-    previousPicture: null,
     screen: {
       brief:
         "Mostre que o arranjo mais estável combina a atração pelo núcleo com o custo de confinar demais o elétron. Mesmo no estado de menor energia, a nuvem ocupa uma região ao redor do núcleo.",
@@ -679,7 +631,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     lesson: "Regra de três simples e composta",
     picture:
       "Dois pares de cenas da gráfica: pedido fixo com equipes de tamanhos diferentes; equipe fixa com pedidos de tamanhos diferentes.",
-    previousPicture: null,
     screen: {
       brief:
         "Compare os dois casos: para o mesmo pedido, mais trabalhadores significam menos tempo, uma relação inversa; com a mesma equipe, mais trabalho significa mais tempo, uma relação direta. Destaque que é preciso dizer o que permanece fixo.",
@@ -692,7 +643,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     language: "en",
     lesson: "Count with range() in Python",
     picture: "The numbers 1 to 6 on a line, with range(1, 5) highlighting 1 to 4 and 5 left out.",
-    previousPicture: null,
     screen: {
       brief:
         "range(start, stop) starts at start and stops before stop: range(1, 5) gives 1, 2, 3, 4. To reach 5, the stop is 6. The count of numbers is stop minus start.",
@@ -707,7 +657,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     lesson: "Name a tree from one leaf",
     picture:
       "A simple tree key drawn as branches: needles or broad leaves, then bundles or single needles, then rounded or pointed lobes.",
-    previousPicture: null,
     screen: {
       brief:
         "A tree key asks one question at a time about what you can see. First: needles or broad leaves? Needles in bundles mean a pine; single needles on the twig mean a spruce or fir. Broad leaves with rounded lobes mean an oak; pointed lobes mean a maple.",
@@ -715,13 +664,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "plan-pt-camaras-do-coracao-beginner-2",
     language: "pt",
     lesson: "As quatro câmaras do coração",
     picture:
       "Coração visto de frente, com os átrios em cima, os ventrículos embaixo e o septo no meio.",
-    previousPicture: null,
     screen: {
       brief:
         "O coração tem quatro câmaras: dois átrios em cima, que recebem o sangue, e dois ventrículos embaixo, que bombeiam. O lado direito manda sangue para os pulmões; o esquerdo, para o corpo todo. O septo separa os dois lados.",
@@ -735,7 +682,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     lesson: "Compound interest",
     picture:
       "A curve of the balance growing year by year: $1,000 at the start, $1,100, $1,210 and $1,331 after 3 years.",
-    previousPicture: null,
     screen: {
       brief:
         "Compound interest: each year's interest is added to the balance, so next year's 10% is taken on more money. Year 1 adds $100, year 2 adds $110, year 3 adds $121.",
@@ -743,12 +689,10 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "plan-pt-imagens-e-legendas-beginner-1",
     language: "en",
     lesson: "Imagens e legendas",
     picture: "Danilo standing at a door, holding a closed red umbrella; no rain.",
-    previousPicture: null,
     screen: {
       brief:
         "Guess first: a picture shows Danilo standing at a door holding a closed red umbrella. Which caption fits: he holds a closed red umbrella; he walks in the rain under an open red umbrella; he holds a red backpack.",
@@ -756,13 +700,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "plan-pt-imagens-e-legendas-beginner-5",
     language: "en",
     lesson: "Imagens e legendas",
     picture:
       "Two panels labeled 1 and 2: in 1 Nayara puts a book into a red box; in 2 she takes a book out of the same red box.",
-    previousPicture: null,
     screen: {
       brief:
         "Two scenes side by side, labeled 1 and 2: in 1 Nayara puts a book into a red box; in 2 she takes a book out of it. The learner picks which scene fits 'Nayara coloca um livro na caixa vermelha'. Tempting wrong answer: scene 2 (same box and book, opposite action).",
@@ -777,7 +719,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     lesson: "Patrimônio líquido",
     picture:
       "A oficina de Davi com suas ferramentas, um cliente que ainda vai pagar e um documento de dívida com o banco, sem valores.",
-    previousPicture: null,
     screen: {
       brief:
         "Mostre a oficina de Davi: ferramentas, um cliente que ainda vai pagar e uma dívida com o banco. Termine com a pergunta da aula, sem pedir resposta: quanto da oficina é de Davi de verdade?",
@@ -785,7 +726,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "plan-pt-niveis-ecologicos-beginner-2",
     language: "pt",
     lesson: "Níveis de organização ecológica",
@@ -815,13 +755,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "check-pt-eletrons-valencia-camadas",
     language: "pt",
     lesson: "Átomos e elétrons de valência",
     picture:
       "Um átomo com o núcleo no centro e dois anéis ao redor: 2 pontos no anel de dentro e 4 pontos no anel de fora.",
-    previousPicture: null,
     screen: {
       brief:
         "Um átomo tem 2 elétrons na camada de dentro e 4 na camada de fora. Pergunte quantos são de valência. Erro tentador: somar todos e responder 6.",
@@ -829,13 +767,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "check-en-series-circuit-bulb-out",
     language: "en",
     lesson: "Series and parallel circuits",
     picture:
       "A battery wired in one loop through two bulbs labeled A and B, one after the other, with no branches.",
-    previousPicture: null,
     screen: {
       brief:
         "Two bulbs are wired one after the other in a single loop with a battery. Bulb A burns out. Ask what happens to bulb B. Tempting wrong answer: B gets brighter because it gets all the current.",
@@ -850,7 +786,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     lesson: "Series and parallel circuits",
     picture:
       "A single loop with a battery and two bulbs labeled A and B; bulb A is broken and bulb B is dark.",
-    previousPicture: null,
     screen: {
       brief:
         "Two bulbs are wired one after the other in a single loop with a battery. Bulb A burns out. Ask what happens to bulb B. Tempting wrong answer: B gets brighter because it gets all the current.",
@@ -858,13 +793,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "guess-pt-mitose-cromossomos",
     language: "pt",
     lesson: "Mitose",
     picture:
       "Uma célula com quatro cromossomos em forma de X alinhados no meio e fios ligando cada lado de cada X aos dois polos da célula.",
-    previousPicture: null,
     screen: {
       brief:
         "Os cromossomos se alinharam no meio da célula, presos por fios aos dois lados. Pergunte o que acontece a seguir: cada X se separa em duas metades que vão para lados opostos; erro tentador: os X inteiros vão metade para cada lado.",
@@ -878,7 +811,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     language: "en",
     lesson: "Supply and demand",
     picture: "Maya at a farmers market stall looking at a sign with the price of strawberries.",
-    previousPicture: null,
     screen: {
       brief:
         "Maya buys strawberries every week. This week the box costs twice as much after a frost hit the farms. Why did the price jump?",
@@ -892,7 +824,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     language: "pt",
     lesson: "Custos fixos e variáveis",
     picture: "Cauê entregando o dinheiro do aluguel ao dono da loja, na porta do ateliê.",
-    previousPicture: null,
     screen: {
       brief:
         "O aluguel do ateliê de Cauê é R$ 800,00 por mês, faça ele 10 ou 60 peças. Esse gasto que não acompanha a produção é um custo fixo.",
@@ -900,13 +831,11 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     },
   }),
   pictureCase({
-    decorative: false,
     id: "explanation-en-burn-skin-layers",
     language: "en",
     lesson: "First aid for burns",
     picture:
       "A cross-section of skin with three labeled layers, the outer layer, the middle layer and the fat below, and a burn reaching only the outer layer.",
-    previousPicture: null,
     screen: {
       brief:
         "A first-degree burn harms only the skin's outer layer: red and painful, no blisters. Name it and show where it stops.",
@@ -920,7 +849,6 @@ export const TEST_CASES: TestCase<PictureNeedExpected, PictureNeedInput>[] = [
     language: "en",
     lesson: "The pH scale",
     picture: "Dana squeezing a lemon over a plate of fish in her kitchen.",
-    previousPicture: null,
     screen: {
       brief:
         "Dana squeezes lemon over fish and the fish turns white at the edges, as if cooked. What in the lemon did that?",

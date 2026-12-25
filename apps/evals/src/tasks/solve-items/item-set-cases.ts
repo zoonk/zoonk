@@ -1,36 +1,10 @@
 import { type TestCase } from "@/lib/types";
 import { toItemSetStimulus } from "@zoonk/core/library/items/check-item-set-keys";
+import { choice, statement } from "./items";
 import { type SolveItemsExpected, type SolveItemsInput } from "./test-cases";
 
 function option({ isCorrect, reason, text }: { isCorrect: boolean; reason: string; text: string }) {
   return { isCorrect, misconception: isCorrect ? null : "Misreads the stimulus", reason, text };
-}
-
-function choice(question: string, options: ReturnType<typeof option>[]) {
-  return {
-    context: null,
-    difficulty: "medium" as const,
-    fixedOrder: false,
-    format: "multipleChoice" as const,
-    image: null,
-    options,
-    question,
-    visual: null,
-  };
-}
-
-function statement({ isTrue, reason, text }: { isTrue: boolean; reason: string; text: string }) {
-  return {
-    context: null,
-    difficulty: "medium" as const,
-    format: "trueFalse" as const,
-    image: null,
-    isTrue,
-    misconception: null,
-    reason,
-    statement: text,
-    visual: null,
-  };
 }
 
 const BAKERY_CASE = toItemSetStimulus({
@@ -111,48 +85,69 @@ export const ITEM_SET_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "en",
     userInput: {
       items: [
-        choice("How much does each supermarket loaf add toward rent and wages?", [
-          option({ isCorrect: false, reason: "Packaging is left out.", text: "$2.80" }),
-          option({ isCorrect: true, reason: "$4.50 − $2.00 = $2.50.", text: "$2.50" }),
-          option({
-            isCorrect: false,
-            reason: "That compares with the average cost.",
-            text: "−$0.30",
-          }),
-          option({ isCorrect: false, reason: "Electricity is a cost too.", text: "$3.30" }),
-        ]),
-        choice("How would taking the order change the bakery's monthly profit?", [
-          option({ isCorrect: true, reason: "600 × $2.80 = $1,680.", text: "It rises by $1,680." }),
-          option({
-            isCorrect: false,
-            reason: "Rent and wages don't change.",
-            text: "It falls by $180.",
-          }),
-          option({ isCorrect: false, reason: "Packaging is saved.", text: "It rises by $1,500." }),
-          option({ isCorrect: false, reason: "Each loaf adds $2.80.", text: "It doesn't change." }),
-        ]),
-        choice("Why is the accountant's warning misleading for this decision?", [
-          option({
-            isCorrect: true,
-            reason: "Rent and wages are paid either way.",
-            text: "The $4.80 includes rent and wages the bakery pays whether or not it takes the order.",
-          }),
-          option({
-            isCorrect: false,
-            reason: "It pays $4.50.",
-            text: "The supermarket would pay more than $4.80 a loaf.",
-          }),
-          option({
-            isCorrect: false,
-            reason: "No new staff are needed.",
-            text: "The order would need new staff.",
-          }),
-          option({
-            isCorrect: false,
-            reason: "It includes rent and wages.",
-            text: "The $4.80 counts only flour, salt and starter.",
-          }),
-        ]),
+        choice({
+          options: [
+            option({ isCorrect: false, reason: "Packaging is left out.", text: "$2.80" }),
+            option({ isCorrect: true, reason: "$4.50 − $2.00 = $2.50.", text: "$2.50" }),
+            option({
+              isCorrect: false,
+              reason: "That compares with the average cost.",
+              text: "−$0.30",
+            }),
+            option({ isCorrect: false, reason: "Electricity is a cost too.", text: "$3.30" }),
+          ],
+          question: "How much does each supermarket loaf add toward rent and wages?",
+        }),
+        choice({
+          options: [
+            option({
+              isCorrect: true,
+              reason: "600 × $2.80 = $1,680.",
+              text: "It rises by $1,680.",
+            }),
+            option({
+              isCorrect: false,
+              reason: "Rent and wages don't change.",
+              text: "It falls by $180.",
+            }),
+            option({
+              isCorrect: false,
+              reason: "Packaging is saved.",
+              text: "It rises by $1,500.",
+            }),
+            option({
+              isCorrect: false,
+              reason: "Each loaf adds $2.80.",
+              text: "It doesn't change.",
+            }),
+          ],
+          question: "How would taking the order change the bakery's monthly profit?",
+        }),
+        choice({
+          options: [
+            option({
+              isCorrect: true,
+              reason: "Rent and wages are paid either way.",
+              text: "The $4.80 includes rent and wages the bakery pays whether or not it takes the order.",
+            }),
+            option({
+              isCorrect: false,
+              reason: "It pays $4.50.",
+              text: "The supermarket would pay more than $4.80 a loaf.",
+            }),
+            option({
+              isCorrect: false,
+              reason: "No new staff are needed.",
+              text: "The order would need new staff.",
+            }),
+            option({
+              isCorrect: false,
+              reason: "It includes rent and wages.",
+              text: "The $4.80 counts only flour, salt and starter.",
+            }),
+          ],
+          question: "Why is the accountant's warning misleading for this decision?",
+        }),
       ],
       stimulus: BAKERY_CASE,
     },
@@ -168,22 +163,22 @@ export const ITEM_SET_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
         statement({
           isTrue: true,
           reason: "Abril teve 160 m³ e março, 120 m³.",
-          text: "O consumo de abril foi 50% maior que o de março.",
+          statement: "O consumo de abril foi 50% maior que o de março.",
         }),
         statement({
           isTrue: true,
           reason: "Abril teve 160 m³, o maior valor do semestre.",
-          text: "O maior consumo do semestre ocorreu em abril.",
+          statement: "O maior consumo do semestre ocorreu em abril.",
         }),
         statement({
           isTrue: false,
           reason: "80 + 95 + 120 + 160 + 150 + 90 = 695 m³.",
-          text: "O consumo total do semestre passou de 700 m³.",
+          statement: "O consumo total do semestre passou de 700 m³.",
         }),
         statement({
           isTrue: true,
           reason: "De 150 m³ para 90 m³ são 60 m³ a menos, 40% de 150.",
-          text: "De maio para junho, o consumo caiu 40%.",
+          statement: "De maio para junho, o consumo caiu 40%.",
         }),
       ],
       stimulus: WATER_CHART,
@@ -197,29 +192,35 @@ export const ITEM_SET_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "en",
     userInput: {
       items: [
-        choice("What time is the court booked for?", [
-          option({ isCorrect: true, reason: "Daniel asks for nine.", text: "9:00" }),
-          option({ isCorrect: false, reason: "Nine was taken.", text: "10:30" }),
-          option({ isCorrect: false, reason: "Nobody says ten.", text: "10:00" }),
-        ]),
-        choice("How much will Daniel's group pay in total?", [
-          option({ isCorrect: false, reason: "Rackets cost extra.", text: "£12" }),
-          option({
-            isCorrect: true,
-            reason: "£12 for the court and two rackets at £2.",
-            text: "£16",
-          }),
-          option({ isCorrect: false, reason: "Two of them have rackets.", text: "£20" }),
-        ]),
+        choice({
+          options: [
+            option({ isCorrect: true, reason: "Daniel asks for nine.", text: "9:00" }),
+            option({ isCorrect: false, reason: "Nine was taken.", text: "10:30" }),
+            option({ isCorrect: false, reason: "Nobody says ten.", text: "10:00" }),
+          ],
+          question: "What time is the court booked for?",
+        }),
+        choice({
+          options: [
+            option({ isCorrect: false, reason: "Rackets cost extra.", text: "£12" }),
+            option({
+              isCorrect: true,
+              reason: "£12 for the court and two rackets at £2.",
+              text: "£16",
+            }),
+            option({ isCorrect: false, reason: "Two of them have rackets.", text: "£20" }),
+          ],
+          question: "How much will Daniel's group pay in total?",
+        }),
         statement({
           isTrue: false,
           reason: "Two of the four have their own rackets.",
-          text: "Daniel will hire a racket for every player.",
+          statement: "Daniel will hire a racket for every player.",
         }),
         statement({
           isTrue: true,
           reason: "There are four of them, so doubles.",
-          text: "The court is booked for a doubles game.",
+          statement: "The court is booked for a doubles game.",
         }),
       ],
       stimulus: TENNIS_SCRIPT,

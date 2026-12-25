@@ -8,6 +8,7 @@ import { type GenerateGoalTutorAnswerParams } from "@zoonk/ai/tasks/tutor/goal-t
 import { getGoalTutorAppNames } from "@zoonk/ai/tasks/tutor/goal-tutor-app-names";
 import { EN_CAFE_CHECKPOINT } from "../lesson-question/call-contexts";
 import {
+  ACCOUNTING_ANSWER_STEP,
   ACCOUNTING_PLAN,
   CLINICAL_PREGNANCY_QUESTION_SCREEN,
   CLINICAL_PREGNANCY_SCREEN,
@@ -694,22 +695,6 @@ const UX_RESEARCH_CHAPTER = {
   version: 1,
 } satisfies ChapterScopeContext;
 
-const RECOGNITION_QUESTION = {
-  answerable: true,
-  content: {
-    options: [
-      { id: "invoice", text: "Quando a empresa conclui o serviço e ganha o direito de cobrar" },
-      { id: "payment", text: "Somente quando o dinheiro entra na conta" },
-      { id: "purchase", text: "Quando a empresa compra material para trabalhar" },
-    ],
-    question: "No regime de competência, quando a receita de um serviço deve ser reconhecida?",
-  },
-  kind: "multipleChoice",
-  sentence: null,
-  stepNumber: 2,
-  word: null,
-};
-
 const RECOGNITION_SCREEN = {
   answer: null,
   chapter: { description: "Quando fatos econômicos entram nos registros", title: "Regimes" },
@@ -725,9 +710,9 @@ const RECOGNITION_SCREEN = {
     language: "pt",
     title: "Caixa ou competência?",
   },
-  lessonSteps: [RECOGNITION_QUESTION],
+  lessonSteps: [ACCOUNTING_ANSWER_STEP],
   scope: { kind: "step" },
-  step: RECOGNITION_QUESTION,
+  step: ACCOUNTING_ANSWER_STEP,
   version: 1,
 } satisfies LessonScopeContext;
 

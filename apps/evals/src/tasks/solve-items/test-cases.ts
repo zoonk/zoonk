@@ -3,6 +3,7 @@ import { type SolveItemsParams } from "@zoonk/ai/tasks/items/solve-items";
 import { formatStatuteSource } from "@zoonk/core/exams/statutes/statute-articles";
 import { TEST_CASES as STATUTE_CASES } from "../statute-drills/test-cases";
 import { ITEM_SET_CASES } from "./item-set-cases";
+import { choice, statement } from "./items";
 
 export type SolveItemsInput = Pick<SolveItemsParams, "items" | "select" | "stimulus">;
 
@@ -35,13 +36,9 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "pt",
     userInput: {
       items: [
-        {
+        choice({
           context:
             "Iara usa uma fritadeira elétrica de 1.200 W durante 30 minutos por dia, em 25 dias de um mês, em Londrina. Nesse período, a tarifa de energia é de R$ 0,80 por kWh. Considere a potência constante e desconsidere taxas fixas.",
-          difficulty: "medium",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -80,15 +77,11 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             },
           ],
           question: "Qual é o custo da energia consumida pela fritadeira nesse período?",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "Otávio programa um forno elétrico de potência constante de 1.500 W para funcionar todos os dias de um mês de 30 dias, sempre pelo mesmo tempo, em Ribeirão Preto. A energia custa R$ 0,90 por kWh, e ele quer limitar o custo mensal desse aparelho a R$ 18,00. Desconsidere taxas fixas.",
           difficulty: "hard",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -127,8 +120,7 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             },
           ],
           question: "Qual é o tempo máximo de funcionamento diário para atender a esse limite?",
-          visual: null,
-        },
+        }),
       ],
     },
   },
@@ -139,13 +131,9 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "pt",
     userInput: {
       items: [
-        {
+        choice({
           context:
             "Valéria coordena uma coleta de papel em Belém. Dos 480 kg recolhidos, 20% são descartados na triagem. Em seguida, 25% do papel restante são separados para outra finalidade. O que sobra é enviado para reciclagem.",
-          difficulty: "medium",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -184,15 +172,11 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             },
           ],
           question: "Quantos quilogramas de papel são enviados para reciclagem?",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "Danilo administra uma sala de apresentações em Vitória. Durante uma reforma, a quantidade de lugares disponíveis ao público foi reduzida em 20%. Depois, um novo bloqueio reduziu em 25% a quantidade que havia restado. Ao fim da reforma, Danilo pretende restabelecer a quantidade inicial de lugares.",
           difficulty: "hard",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -232,8 +216,7 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "A quantidade disponível após a segunda redução deve aumentar aproximadamente em qual percentual para voltar ao valor inicial?",
-          visual: null,
-        },
+        }),
       ],
     },
   },
@@ -245,12 +228,9 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "en",
     userInput: {
       items: [
-        {
+        choice({
           context: "Andre is solving the equation (3x − 5)/4 − (x + 1)/3 = (x − 2)/2 + 5/6.",
           difficulty: "hard",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -280,15 +260,10 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             },
           ],
           question: "What is the value of x?",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "Keisha uses 3/5 of a roll of ribbon to decorate gift boxes. She then uses 4 more yards, leaving 8 yards on the roll.",
-          difficulty: "medium",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -320,15 +295,10 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             },
           ],
           question: "How many yards of ribbon were originally on the roll?",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "The asking price of Tyler's used bicycle is initially $240. The price is increased by 15% and then reduced by $18.",
-          difficulty: "medium",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -361,15 +331,11 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "What is the percent increase from the initial asking price to the final asking price? Round to the nearest hundredth of a percent if necessary.",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "Mei removes 25% of the water from a full 1,200-gallon tank. She then adds an amount of water equal to 25% of the amount left in the tank.",
           difficulty: "hard",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -402,15 +368,10 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "What is the percent decrease in the amount of water from the full tank to the final amount?",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "Carlos uses the model C(n) = 2.40n + 36 to predict the total cost C, in dollars, of printing n posters.",
-          difficulty: "medium",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -443,15 +404,10 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "According to the model, how much more does it cost to print 50 posters than 30 posters?",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "Hannah uses the model D(h) = 60h + 180 for the distance D, in miles, that she has traveled since beginning a trip. In the model, h is the number of hours since noon, and h ≥ 0.",
-          difficulty: "medium",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -483,8 +439,7 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             },
           ],
           question: "What does 180 represent in this model?",
-          visual: null,
-        },
+        }),
       ],
     },
   },
@@ -496,13 +451,10 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "en",
     userInput: {
       items: [
-        {
+        choice({
           context:
             "Hector uses a 1,500 W space heater for 40 minutes each day for 30 days. His electricity rate is $0.80 per kilowatt-hour. Assume the heater operates at its rated power throughout each use.",
           difficulty: "easy",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -540,15 +492,10 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             },
           ],
           question: "How much does the electricity used by the heater cost over the 30 days?",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "Amara replaces a 1,200 W appliance that she uses for 90 minutes a day with an 800 W appliance that performs the same task in 45 minutes a day. Both operate at their rated power. Electricity costs $0.25 per kilowatt-hour.",
-          difficulty: "medium",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -587,15 +534,11 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             },
           ],
           question: "How much will Amara save on electricity for this task over 20 days?",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "Ryan sets aside $10.00 for two appliances over a 60-day billing period. The amount must cover a fixed $3.00 charge plus electricity at $0.25 per kilowatt-hour. On each day he uses the appliances, a 2,000 W appliance runs for 18 minutes and a 750 W appliance runs for 40 minutes. Both operate at their rated power. There are no other charges in this budget.",
           difficulty: "hard",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -634,8 +577,7 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "What is the greatest number of days Ryan can use both appliances this way without exceeding his budget?",
-          visual: null,
-        },
+        }),
       ],
     },
   },
@@ -646,13 +588,10 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "pt",
     userInput: {
       items: [
-        {
+        choice({
           context:
             "Tainá encontrou uma mochila por R$ 240,00 em uma loja de Chapecó. No mês seguinte, o preço aumentou 20% e, depois, a loja ofereceu um desconto de 15% sobre o novo preço.",
           difficulty: "easy",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -691,15 +630,10 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             },
           ],
           question: "Qual foi o preço da mochila após o desconto?",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "Edson comprou uma cadeira em Macapá por R$ 276,00. Antes da compra, o preço anunciado havia recebido um desconto de 20% e, sobre o valor reduzido, um aumento de 15%.",
-          difficulty: "medium",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -738,15 +672,11 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             },
           ],
           question: "Qual era o preço anunciado antes dessas duas alterações?",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "Marília acompanha o preço de um equipamento em Maringá. Em três alterações sucessivas, o preço aumentou 25%, diminuiu 20% e, depois, aumentou 10%. A loja pretende aplicar um desconto sobre o preço atual para que ele volte exatamente ao valor anterior às três alterações.",
           difficulty: "hard",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -785,8 +715,7 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             },
           ],
           question: "Aproximadamente, qual deve ser a taxa desse desconto?",
-          visual: null,
-        },
+        }),
       ],
     },
   },
@@ -798,12 +727,8 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "en",
     userInput: {
       items: [
-        {
-          context: null,
+        choice({
           difficulty: "hard",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -836,14 +761,8 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "What is the magnitude of the force exerted by the pulley's support on the pulley before the hanging block reaches the floor?",
-          visual: null,
-        },
-        {
-          context: null,
-          difficulty: "medium",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
+        }),
+        choice({
           options: [
             {
               isCorrect: true,
@@ -876,14 +795,9 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             },
           ],
           question: "How much time elapses from release until the 2 kg block first comes to rest?",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        choice({
           difficulty: "hard",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -916,8 +830,7 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "How much mechanical energy is converted to thermal energy by friction from release until the 2 kg block first returns to its initial position?",
-          visual: null,
-        },
+        }),
       ],
       stimulus: JEE_PASSAGE,
     },
@@ -930,24 +843,15 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "pt",
     userInput: {
       items: [
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          image: null,
+        statement({
           isTrue: true,
-          misconception: null,
           reason:
             "Mesmo que as orientações sejam úteis, você deve observar o conteúdo da publicidade: o destaque dado à imagem e ao slogan do prefeito caracteriza promoção pessoal, vedada pelo art. 37, § 1º, da Constituição.",
           statement:
             "Fábio, prefeito de Londrina, custeou com recursos públicos uma campanha sobre prevenção da dengue que, além de orientações úteis, dava destaque a seu nome, retrato e slogan pessoal. Nessa situação, a campanha viola a regra constitucional que proíbe a promoção pessoal de autoridades na publicidade dos órgãos públicos.",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        statement({
           difficulty: "hard",
-          format: "trueFalse",
-          image: null,
           isTrue: false,
           misconception:
             "Supor que a eficiência permite afastar exigência legal para agilizar o atendimento.",
@@ -955,52 +859,32 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             "Você deve conciliar eficiência e legalidade: a busca por atendimento mais rápido não autoriza a administração a dispensar requisito imposto por lei sem previsão de dispensa.",
           statement:
             "Em Ribeirão Preto, Cíntia dirige um setor responsável pela concessão de um benefício. Para reduzir a fila de atendimento, ela determina que os servidores dispensem um documento exigido por lei, que não prevê essa dispensa. Nessa situação, o princípio da eficiência autoriza o afastamento temporário da exigência legal.",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        statement({
           difficulty: "easy",
-          format: "trueFalse",
-          image: null,
           isTrue: true,
-          misconception: null,
           reason:
             "Você deve considerar que a publicidade admite restrições para proteger a intimidade e dados pessoais sensíveis. A transparência pode ser atendida por informações agregadas, sem expor os diagnósticos associados aos pacientes.",
           statement:
             "Igor, gestor de uma unidade pública de saúde em Santarém, recebeu pedido de divulgação da lista nominal de pacientes atendidos, acompanhada de seus diagnósticos. Nessa situação, o princípio da publicidade não exige a divulgação irrestrita desses dados pessoais.",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        statement({
           difficulty: "hard",
-          format: "trueFalse",
-          image: null,
           isTrue: false,
           misconception: "Acreditar que todo ato ilegal pode ser anulado a qualquer tempo.",
           reason:
             "Você deve considerar o prazo de cinco anos previsto no art. 54 da Lei n.º 9.784/1999 para a administração federal anular atos que produzam efeitos favoráveis. Nas condições descritas, a ilegalidade, por si só, não afasta a decadência.",
           statement:
             "Em um órgão federal sediado em Mossoró, Priscila constatou ilegalidade em um ato que produziu efeitos favoráveis ao destinatário desde sua edição, seis anos antes. Não houve má-fé nem medida administrativa que impugnasse a validade do ato nesse período. Nessa situação, a administração pode anular o ato a qualquer tempo, pois a ilegalidade afasta a decadência.",
-          visual: null,
-        },
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          image: null,
+        }),
+        statement({
           isTrue: true,
-          misconception: null,
           reason:
             "Você pode distinguir a revogação da anulação pelo motivo e pelos efeitos: a revogação retira um ato válido por conveniência e oportunidade e, em regra, produz efeitos para o futuro.",
           statement:
             "Wagner, gestor público em Montes Claros, concedeu autorização discricionária e válida para o uso de uma área pública, sem prazo determinado e sem geração de direito adquirido. Posteriormente, surgiu necessidade de usar a área para outra finalidade pública. Nessa situação, a administração pode revogar a autorização por conveniência e oportunidade, preservando, em regra, os efeitos já produzidos.",
-          visual: null,
-        },
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          image: null,
+        }),
+        statement({
           isTrue: false,
           misconception:
             "Supor que a mudança de conveniência permite revogar ato válido que gerou direito adquirido.",
@@ -1008,13 +892,8 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             "Você deve observar o limite da revogação: ela não pode atingir direito adquirido. Além disso, uma licença vinculada e válida não pode ser retirada apenas por uma nova avaliação de conveniência.",
           statement:
             "Lorena, servidora em Pelotas, verifica que uma licença vinculada foi concedida validamente e constituiu direito adquirido para o destinatário. Após uma mudança de política administrativa, a autoridade pode revogar essa licença apenas por considerá-la inconveniente.",
-          visual: null,
-        },
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          image: null,
+        }),
+        statement({
           isTrue: false,
           misconception:
             "Confundir a aplicação da multa com sua cobrança coercitiva por execução direta.",
@@ -1022,34 +901,22 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             "Você deve distinguir a aplicação da multa de sua cobrança coercitiva. O não pagamento não autoriza, por si só, a administração a apreender e vender bens para receber o valor; a cobrança coercitiva exige a via judicial.",
           statement:
             "Raimundo, proprietário de um estabelecimento em Blumenau, não pagou uma multa sanitária regularmente aplicada. Nessa situação, a autoexecutoriedade do poder de polícia permite à administração apreender e vender os bens de Raimundo para satisfazer o débito, sem recorrer ao Judiciário.",
-          visual: null,
-        },
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          image: null,
+        }),
+        statement({
           isTrue: true,
-          misconception: null,
           reason:
             "Diante de risco grave e iminente, você deve considerar a possibilidade de atuação imediata da administração. A medida precisa ser fundamentada e proporcional, e o responsável deve ter oportunidade de defesa posterior.",
           statement:
             "Em Imperatriz, Thaís, fiscal sanitária, interditou de forma fundamentada e proporcional um estabelecimento que apresentava risco sanitário grave e iminente. O responsável não foi ouvido antes da medida, mas teve assegurada a possibilidade de defesa posteriormente. Nessas circunstâncias, a ausência de autorização judicial e de defesa prévia não torna a interdição, por si só, inválida.",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        statement({
           difficulty: "hard",
-          format: "trueFalse",
-          image: null,
           isTrue: true,
-          misconception: null,
           reason:
             "Você deve considerar as condições fixadas pelo STF: admite-se a delegação legal do poder de polícia a pessoa jurídica de direito privado da administração indireta com capital majoritariamente público, que preste exclusivamente serviço público próprio do Estado em regime não concorrencial.",
           statement:
             "Uma empresa pública de direito privado, com capital integralmente público, presta exclusivamente serviço público de trânsito próprio do Estado, em regime não concorrencial. Lei delegou a ela a fiscalização de infrações e a aplicação de multas de trânsito. Nessa situação, a delegação é compatível com a Constituição.",
-          visual: null,
-        },
+        }),
       ],
     },
   },
@@ -1061,82 +928,52 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "pt",
     userInput: {
       items: [
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          image: null,
+        statement({
           isTrue: false,
           misconception: "Exclui os estrangeiros residentes do País",
           reason:
             "O Art. 5º, caput, garante esses direitos 'aos brasileiros e aos estrangeiros residentes no País'. A afirmação está incorreta por excluir os estrangeiros residentes.",
           statement:
             "Segundo a Constituição Federal de 1988, a garantia da inviolabilidade do direito à vida, à liberdade, à igualdade, à segurança e à propriedade é estendida apenas aos brasileiros natos ou naturalizados residentes no País.",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        statement({
           difficulty: "easy",
-          format: "trueFalse",
-          image: null,
           isTrue: true,
-          misconception: null,
           reason: "O enunciado reproduz exatamente o texto do Art. 5º, inciso II, da CF/88.",
           statement:
             "Nos termos da Constituição Federal de 1988, ninguém será obrigado a fazer ou deixar de fazer alguma coisa senão em virtude de lei.",
-          visual: null,
-        },
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          image: null,
+        }),
+        statement({
           isTrue: false,
           misconception: "Troca 'ou' por 'e' em tratamento desumano ou degradante",
           reason:
             "O Art. 5º, inciso III, utiliza a conjunção 'ou' e não 'e': 'nem a tratamento desumano ou degradante'.",
           statement:
             "De acordo com a CF/88, ninguém será submetido a tortura nem a tratamento desumano e degradante.",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        statement({
           difficulty: "hard",
-          format: "trueFalse",
-          image: null,
           isTrue: false,
           misconception: "Substitui 'durante o dia' por 'a qualquer hora'",
           reason:
             "O Art. 5º, inciso XI, estabelece que a determinação judicial para penetrar na casa sem consentimento só pode ocorrer 'durante o dia', e não 'a qualquer hora'.",
           statement:
             "Conforme a CF/88, a casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador, salvo em caso de flagrante delito ou desastre, ou para prestar socorro, ou, a qualquer hora, por determinação judicial.",
-          visual: null,
-        },
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          image: null,
+        }),
+        statement({
           isTrue: true,
-          misconception: null,
           reason: "A afirmação reproduz fielmente o teor do Art. 5º, inciso XLII, da CF/88.",
           statement:
             "A prática do racismo constitui crime inafiançável e imprescritível, sujeito à pena de reclusão, nos termos da lei, segundo a Constituição Federal de 1988.",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        statement({
           difficulty: "easy",
-          format: "trueFalse",
-          image: null,
           isTrue: true,
-          misconception: null,
           reason:
             "O Art. 5º, inciso XI, prevê expressamente o ingresso sem consentimento do morador 'em caso de flagrante delito'.",
           statement:
             "Segundo a Constituição Federal, a casa é asilo inviolável do indivíduo, sendo permitido nela penetrar sem o consentimento do morador em caso de flagrante delito.",
-          visual: null,
-        },
+        }),
       ],
       stimulus: lawSource("pt-cebraspe-cf88-art5-direitos-fundamentais"),
     },
@@ -1149,84 +986,54 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "pt",
     userInput: {
       items: [
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          image: null,
+        statement({
           isTrue: true,
-          misconception: null,
           reason:
             "O art. 37, caput, da CF/88 estabelece literalmente que a administração pública direta e indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios obedecerá aos princípios de legalidade, impessoalidade, moralidade, publicidade e eficiência.",
           statement:
             "Segundo a CF/88, a administração pública direta e indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios obedecerá aos princípios de legalidade, impessoalidade, moralidade, publicidade e eficiência.",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        statement({
           difficulty: "hard",
-          format: "trueFalse",
-          image: null,
           isTrue: false,
           misconception: "Exclui a modalidade de provas e títulos",
           reason:
             "O erro está em afirmar que é vedada a modalidade de provas e títulos. O art. 37, II, prevê expressamente que a investidura depende de aprovação prévia em concurso público de 'provas ou de provas e títulos'.",
           statement:
             "Conforme o art. 37, II, da CF/88, a investidura em cargo ou emprego público depende de aprovação prévia em concurso público de provas, sendo vedada a modalidade de provas e títulos.",
-          visual: null,
-        },
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          image: null,
+        }),
+        statement({
           isTrue: true,
-          misconception: null,
           reason:
             "O art. 37, III, da CF/88 dispõe exatamente que 'o prazo de validade do concurso público será de até dois anos, prorrogável uma vez, por igual período'.",
           statement:
             "Nos termos da CF/88, o prazo de validade do concurso público será de até dois anos, prorrogável uma vez, por igual período.",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        statement({
           difficulty: "hard",
-          format: "trueFalse",
-          image: null,
           isTrue: false,
           misconception: "Troca o termo do edital",
           reason:
             "O erro consiste em trocar 'prazo improrrogável' por 'prazo de validade' ou alterar o termo correto do texto. O art. 37, IV, refere-se ao 'prazo improrrogável previsto no edital de convocação' (nota: o texto da lei diz 'durante o prazo improrrogável previsto no edital de convocação', contudo, bancas frequentemente trocam 'improrrogável' por 'de validade'). Aqui a afirmação é falsa porque o termo correto na lei é 'improrrogável previsto no edital de convocação' (muitas vezes testado alterando para 'prazo de validade').",
           statement:
             "De acordo com o art. 37, IV, da CF/88, durante o prazo improrrogável previsto no edital de convocação, aquele aprovado em concurso público será convocado com prioridade sobre novos concursados para assumir cargo ou emprego, na carreira.",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        statement({
           difficulty: "easy",
-          format: "trueFalse",
-          image: null,
           isTrue: true,
-          misconception: null,
           reason:
             "O § 2º do art. 37 da CF/88 afirma literalmente que 'A não observância do disposto nos incisos II e III implicará a nulidade do ato e a punição da autoridade responsável, nos termos da lei.'",
           statement:
             "A não observância do disposto nos incisos II e III do art. 37 da CF/88 implicará a nulidade do ato e a punição da autoridade responsável, nos termos da lei.",
-          visual: null,
-        },
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          image: null,
+        }),
+        statement({
           isTrue: false,
           misconception: "Afirma que o ato não é nulo",
           reason:
             "O erro está em afirmar que acarretará apenas a punição e que o ato será mantido. O § 2º do art. 37 determina expressamente que haverá 'a nulidade do ato e a punição da autoridade responsável'.",
           statement:
             "Segundo a CF/88, a não observância do disposto nos incisos II e III do art. 37 implicará apenas a punição da autoridade responsável, sendo mantido o ato praticado.",
-          visual: null,
-        },
+        }),
       ],
       stimulus: lawSource("pt-cebraspe-cf88-art37-concurso-publico"),
     },
@@ -1239,51 +1046,31 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "en",
     userInput: {
       items: [
-        {
-          context: null,
+        statement({
           difficulty: "easy",
-          format: "trueFalse",
-          image: null,
           isTrue: true,
-          misconception: null,
           reason:
             "Amendment V says, “nor shall [any person] be compelled in any criminal case to be a witness against himself.”",
           statement:
             "No person shall be compelled in any criminal case to be a witness against himself.",
-          visual: null,
-        },
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          image: null,
+        }),
+        statement({
           isTrue: false,
           misconception: "Narrowing the protected group",
           reason:
             "Amendment V says, “nor shall any person be subject for the same offence to be twice put in jeopardy of life or limb.” This statement omits “any person,” narrowing the text’s protection.",
           statement:
             "No person shall be subject for the same offence to be twice put in jeopardy of life or limb.",
-          visual: null,
-        },
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          image: null,
+        }),
+        statement({
           isTrue: true,
-          misconception: null,
           reason:
             "Amendment V says, “nor shall any person be deprived of life, liberty, or property, without due process of law.”",
           statement:
             "No person shall be deprived of life, liberty, or property, without due process of law.",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        choice({
           difficulty: "hard",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -1315,14 +1102,9 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             },
           ],
           question: "Which option states the Grand Jury requirement as written in Amendment V?",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        choice({
           difficulty: "easy",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -1355,8 +1137,7 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "Which option states the rule about taking private property as written in Amendment V?",
-          visual: null,
-        },
+        }),
       ],
       stimulus: lawSource("en-generic-us-constitution-fifth-amendment"),
     },
@@ -1369,12 +1150,8 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "en",
     userInput: {
       items: [
-        {
-          context: null,
-          difficulty: "medium",
+        choice({
           fixedOrder: true,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -1400,14 +1177,9 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "Decide whether this statement is TRUE, FALSE or NOT GIVEN according to the passage: Built surfaces release stored heat more slowly after sunset than during the day.",
-          visual: null,
-        },
-        {
-          context: null,
-          difficulty: "medium",
+        }),
+        choice({
           fixedOrder: true,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: false,
@@ -1433,14 +1205,10 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "Decide whether this statement is TRUE, FALSE or NOT GIVEN according to the passage: The cooling from the new trees continued after dark in the first district.",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        choice({
           difficulty: "hard",
           fixedOrder: true,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: false,
@@ -1466,14 +1234,10 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "Decide whether this statement is TRUE, FALSE or NOT GIVEN according to the passage: The authors conclude that tree planting is ineffective at reducing urban heat.",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        choice({
           difficulty: "hard",
           fixedOrder: true,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: false,
@@ -1499,8 +1263,7 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "Decide whether this statement is TRUE, FALSE or NOT GIVEN according to the passage: The city spent more on watering the new trees than on planting them.",
-          visual: null,
-        },
+        }),
       ],
       stimulus: IELTS_PASSAGE,
     },
@@ -1513,12 +1276,8 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "en",
     userInput: {
       items: [
-        {
-          context: null,
+        choice({
           difficulty: "easy",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -1552,14 +1311,9 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "You notice Darius, a cashier in your retail store, rush a customer through checkout without greeting them or making eye contact. You want to give effective feedback. Which statement should you use?",
-          visual: null,
-        },
-        {
-          context: null,
+        }),
+        choice({
           difficulty: "hard",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -1594,8 +1348,7 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "Kevin forgot to lock the stockroom door after bringing in a new shipment of inventory yesterday afternoon. You are meeting with him now. Which feedback approach meets all the criteria of behavior-based feedback?",
-          visual: null,
-        },
+        }),
       ],
     },
   },
@@ -1607,13 +1360,9 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
     language: "pt",
     userInput: {
       items: [
-        {
+        choice({
           context:
             "Davi quer organizar um ato público político em uma praça de Uberlândia. No entanto, o local já havia sido reservado e notificado anteriormente por outro grupo para uma manifestação cultural no mesmo horário.",
-          difficulty: "medium",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: false,
@@ -1647,15 +1396,10 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "De acordo com a Constituição Federal, como deve ser tratada a pretensão de Davi?",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "Raíssa planeja realizar uma reunião pacífica fechada em um auditório privado aberto ao público em Feira de Santana para debater melhorias urbanas.",
-          difficulty: "medium",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: false,
@@ -1688,15 +1432,10 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "Sob a ótica constitucional do direito de reunião, qual é a exigência aplicável a esse evento?",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "Fábio constatou em Joinville que um órgão da administração pública federal mantém dados incorretos a seu respeito em um cadastro oficial, prejudicando sua reputação profissional.",
-          difficulty: "medium",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -1730,15 +1469,10 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "Qual é o instrumento constitucional adequado para Fábio corrigir essa situação?",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "Cíntia tentou obter junto à prefeitura de Teresina certidão com informações sobre contratos públicos gerais, mas o acesso foi negado sem justificativa legal.",
-          difficulty: "medium",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: false,
@@ -1772,15 +1506,10 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
           ],
           question:
             "Considerando a finalidade dos remédios constitucionais, qual garantia deve ser utilizada por Cíntia?",
-          visual: null,
-        },
-        {
+        }),
+        choice({
           context:
             "Igor preencheu todos os requisitos legais e documentais para obter uma licença profissional em São Luís, mas o secretário municipal responsável recusou-se a emitir o documento por mero capricho pessoal.",
-          difficulty: "medium",
-          fixedOrder: false,
-          format: "multipleChoice",
-          image: null,
           options: [
             {
               isCorrect: true,
@@ -1812,8 +1541,7 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             },
           ],
           question: "Qual medida constitucional é cabível para proteger o direito de Igor?",
-          visual: null,
-        },
+        }),
       ],
     },
   },

@@ -4,6 +4,7 @@ import {
   findPartNumbers,
 } from "@zoonk/ai/tasks/research/find-part-numbers";
 import { type BlueprintContent } from "@zoonk/core/library/exams/blueprint-contract";
+import { EMPTY_BLUEPRINT_CONTENT } from "@zoonk/core/library/exams/empty-blueprint-content";
 import { applyPartNumbers, listPartPairs } from "@zoonk/core/library/exams/part-numbers";
 import { type EvalDocument, loadDocument } from "../extract-exam-blueprint/generate";
 
@@ -35,16 +36,8 @@ export type PartNumbersEvalOutput = {
 
 function toContent({ ownTests = [], subjects }: PartNumbersEvalInput): BlueprintContent {
   return {
-    edition: {
-      check: null,
-      citations: [],
-      dates: [],
-      noticeUrl: null,
-      questionCount: null,
-      sourceHash: "eval",
-      timeZone: null,
-      year: null,
-    },
+    ...EMPTY_BLUEPRINT_CONTENT,
+    edition: { ...EMPTY_BLUEPRINT_CONTENT.edition, sourceHash: "eval" },
     structure: {
       formats: [],
       mock: {
@@ -79,7 +72,6 @@ function toContent({ ownTests = [], subjects }: PartNumbersEvalInput): Blueprint
         weight: null,
       })),
     },
-    topicFrequency: [],
   };
 }
 

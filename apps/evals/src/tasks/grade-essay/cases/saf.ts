@@ -16,7 +16,6 @@ export const SAF_CASES: WritingCase[] = questions.flatMap(({ answers, id, points
   return answers.map(({ id: answerId, score, text }) => ({
     expected: { earned: [], feedbackLanguage: "de", officialTotal: score, zero: false },
     id: `saf-${id}-${answerId}-de`,
-    language: "de",
     userInput: {
       basis: basis({
         aspects,

@@ -1,4 +1,12 @@
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
+import {
+  answerOption,
+  check,
+  explanation,
+  hookGuess,
+  hookText,
+  workedExample,
+} from "../lesson-quality-check/written-screens";
 
 /**
  * The guitar lesson's first draft as published (11 Dec 2026), written from a plan that put the
@@ -6,32 +14,24 @@ import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson
  */
 export const GUITAR_FRETS_FIRST_DRAFT: WrittenLesson = {
   screens: [
-    {
-      image: null,
-      kind: "hookText",
+    hookText({
       text: "Trevor plucks one guitar string, then holds it against the neck and plucks it again. A different sound comes out. How can one string make two different notes?",
-      visual: null,
-    },
-    {
-      everydayExample: null,
-      explore: null,
+    }),
+    explanation({
       image: {
         alt: "A guitar with its thickest string highlighted as low E, and an arrow along the whole string from the tuning pegs to the body marked length that rings.",
         prompt:
           "An angled view of a whole acoustic guitar. Its thickest string is highlighted and labeled “low E.” A double-ended arrow runs along that string, from its support near the tuning pegs to where it attaches on the body, labeled “length that rings.”",
       },
-      kind: "explanation",
       text: "Pluck the thickest string without holding it down, and the whole string shakes. It rings from the end near the tuning pegs, the knobs at the top, to where it's tied on the body. Guitarists call it the low E string.",
       title: "The whole string rings",
-      visual: null,
-    },
-    {
+    }),
+    hookGuess({
       image: {
         alt: "A fingertip presses the thickest guitar string just behind the first metal strip by the tuning pegs, while another hand waits to pluck it.",
         prompt:
           "An angled view of a guitar with its thickest string highlighted. A fingertip presses that string just behind the first metal strip nearest the tuning pegs. Another hand waits above the body, ready to pluck the same string. No vibration arrows and no labels.",
       },
-      kind: "hookGuess",
       options: [
         { isCorrect: false, text: "A lower note" },
         { isCorrect: true, text: "A higher note" },
@@ -40,55 +40,42 @@ export const GUITAR_FRETS_FIRST_DRAFT: WrittenLesson = {
       question:
         "Now you hold this string firmly against the neck near the tuning pegs. Then you pluck it just as gently as before. What sound do you get?",
       reveal: "You get a higher note than before.",
-      visual: null,
-    },
-    {
+    }),
+    explanation({
       everydayExample:
         "Hang a ruler off the edge of a desk and flick it: the less of it that sticks out, the higher it buzzes.",
-      explore: null,
       image: {
         alt: "A finger holds the thickest string down near the tuning pegs, and only the string from there to the body is highlighted as the shorter length that rings.",
         prompt:
           "An angled view of a whole guitar. A fingertip presses the thickest string just behind the first metal strip nearest the tuning pegs. Only the string from that strip to its attachment on the body is highlighted, with an arrow along it labeled “shorter length that rings.”",
       },
-      kind: "explanation",
       text: "When you hold the string down, only the part from your finger to the body can shake. A shorter ringing part gives a higher note. Pressing harder doesn't make the note deeper, because the length that rings is what changes the sound.",
       title: "Shorter string, higher note",
-      visual: null,
-    },
-    {
-      everydayExample: null,
+    }),
+    explanation({
       explore: {
         content:
           '{"fields": {"target": {"kind": "notes", "notes": ["E2"]}, "instruments": ["guitar"]}}',
         template: "keyboardFretboard",
       },
-      image: null,
-      kind: "explanation",
       text: "A string you pluck without holding it down is called an **open string**. Play the open low E string in the model and listen. That's the starting sound you'll change next.",
       title: "The string on its own",
-      visual: null,
-    },
-    {
-      everydayExample: null,
-      explore: null,
+    }),
+    explanation({
       image: {
         alt: "Close-up of a guitar neck: a fingertip presses the thickest string just on the tuning-peg side of the first metal strip, labeled first fret.",
         prompt:
           "A close-up of a guitar neck near the tuning pegs, with all six strings visible and the thickest one highlighted. The first metal strip is labeled “first fret.” A fingertip presses the thickest string right on the tuning-peg side of that strip. Arrows mark “toward tuning pegs” and “toward guitar body.”",
       },
-      kind: "explanation",
       text: "Thin metal strips cross the guitar's neck. Each one is called a **fret**. To play at the first fret, press the string just behind the first strip, on the side toward the pegs. Keep your fingertip close to the strip, not on top of it.",
       title: "Where to press",
-      visual: null,
-    },
-    {
+    }),
+    workedExample({
       image: {
         alt: "Close-up of a guitar neck: a fingertip presses the thickest string just on the tuning-peg side of the first metal strip, labeled first fret.",
         prompt:
           "A close-up of a guitar neck near the tuning pegs, with all six strings visible and the thickest one highlighted. The first metal strip is labeled “first fret.” A fingertip presses the thickest string right on the tuning-peg side of that strip. Arrows mark “toward tuning pegs” and “toward guitar body.”",
       },
-      kind: "workedExample",
       problem: "Play two different notes on the low E string, plucking just as gently both times.",
       result:
         "The second note is higher than the first, even though you plucked just as gently. One string gave you two notes.",
@@ -107,55 +94,48 @@ export const GUITAR_FRETS_FIRST_DRAFT: WrittenLesson = {
         },
       ],
       title: "Two notes on one string",
-      visual: null,
-    },
+    }),
     {
       content:
         '{"check": {"kind": "interaction", "explanation": "The first fret of the same thickest string plays the note called F. Pressing there shortens the part that rings, so the sound goes up from the open E. A different string starts from a different open sound, so it isn\'t the same string\'s next note."}, "fields": {"start": {"kind": "notes", "notes": ["E2"]}, "target": {"kind": "notes", "notes": ["F2"]}, "instruments": ["guitar"]}, "prompt": "Move the open low E string to its first fret and listen to the new, higher note."}',
       kind: "activity",
       template: "keyboardFretboard",
     },
-    {
+    check({
       basis: {
         quote:
           "To play at the first fret, press the string just behind the first strip, on the side toward the pegs.",
         screen: 5,
       },
-      context: null,
       image: {
         alt: "A fingertip sits right on top of the first metal strip, labeled first fret, on the thickest string, with arrows toward the tuning pegs and the body.",
         parts: null,
         prompt:
           "A close-up of the first metal strip on a guitar neck, labeled “first fret.” A fingertip sits centered directly on top of that strip, pressing the thickest string. Arrows mark “toward tuning pegs” and “toward guitar body.” No mark shows where the finger should go.",
       },
-      kind: "check",
       options: [
-        {
+        answerOption({
           isCorrect: false,
-          picture: null,
           reason:
             "Past the strip, your finger lands in the next space, which plays a different, higher note. It's tempting because the fret seems to be ahead of the strip.",
           text: "A little toward the guitar body",
-        },
-        {
+        }),
+        answerOption({
           isCorrect: true,
-          picture: null,
           reason:
             "The first fret is played just behind the first strip, on the pegs' side. That spot still leaves the shorter length ringing to the body.",
           text: "A little toward the tuning pegs",
-        },
-        {
+        }),
+        answerOption({
           isCorrect: false,
-          picture: null,
           reason:
             "Right on top of the strip, the string doesn't press down cleanly. Your fingertip goes close to the strip, not on it.",
           text: "Nowhere, it stays on the strip",
-        },
+        }),
       ],
       question: "To play the low E string at the first fret, which way should this fingertip move?",
       standsAlone: false,
-      visual: null,
-    },
+    }),
     {
       content:
         '{"check": {"kind": "interaction", "explanation": "Letting go of the first fret makes the low E an open string again. Its whole length rings, so the sound drops back from F to the lower E without changing strings."}, "fields": {"start": {"kind": "notes", "notes": ["F2"]}, "target": {"kind": "notes", "notes": ["E2"]}, "instruments": ["guitar"]}, "prompt": "Your two-note part just played the first-fret sound. Play the lower sound next on the same low E string."}',

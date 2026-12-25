@@ -840,3 +840,19 @@ export const SENSITIVITY_SCREEN = {
   step: SENSITIVITY_STEP,
   version: 1,
 } satisfies LessonScopeContext;
+
+export const ACCOUNTING_ANSWER_STEP = {
+  answerable: true,
+  content: {
+    options: [
+      { id: "invoice", text: "Quando a empresa conclui o serviço e ganha o direito de cobrar" },
+      { id: "payment", text: "Somente quando o dinheiro entra na conta" },
+      { id: "purchase", text: "Quando a empresa compra material para trabalhar" },
+    ],
+    question: "No regime de competência, quando a receita de um serviço deve ser reconhecida?",
+  },
+  kind: "multipleChoice",
+  sentence: null,
+  stepNumber: 2,
+  word: null,
+} satisfies LessonQuestionStepContext;
