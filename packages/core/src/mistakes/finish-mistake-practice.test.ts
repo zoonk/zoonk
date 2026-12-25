@@ -260,7 +260,7 @@ describe(finishMistakePractice, () => {
 
     expect(runs).toMatchObject([
       { hour: 23, localDate: new Date("2026-11-10T00:00:00Z") },
-      { hour: 0, localDate: new Date("2026-11-11T00:00:00Z"), weekday: 3 },
+      { hour: 0, localDate: new Date("2026-11-11T00:00:00Z") },
     ]);
 
     expect(days.map((day) => day.brainPowerEarned)).toStrictEqual(

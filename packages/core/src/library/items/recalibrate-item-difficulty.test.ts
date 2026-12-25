@@ -34,7 +34,6 @@ function attemptRows({
     itemId,
     localDate: toUTCMidnight(answeredAt),
     userId,
-    weekday: answeredAt.getUTCDay(),
   }));
 }
 

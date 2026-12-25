@@ -214,7 +214,6 @@ async function seedChallenge({ goal, localDate, now, state, userId }: SeedContex
       kind: "checkpoint",
       localDate,
       userId,
-      weekday: localDate.getUTCDay(),
     });
   }
 

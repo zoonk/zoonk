@@ -66,7 +66,6 @@ describe("GET /v1/essays/attempts/{attemptId}", () => {
         itemId: item.id,
         localDate: answeredAt,
         userId: owner.id,
-        weekday: 5,
       },
     });
 

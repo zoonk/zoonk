@@ -83,7 +83,8 @@ model Attempt {
   answeredAt     DateTime         @default(now()) @map("answered_at")
   localDate      DateTime         @map("local_date") @db.Date
   hour           Int              @db.SmallInt
-  weekday        Int              @db.SmallInt
+  /// Unused.
+  weekday        Int?             @ignore @db.SmallInt
   mistakes       Mistake[]
 
   @@unique([mockExamId, itemId], name: "mockAttempt")

@@ -71,7 +71,6 @@ describe(addExamWords, () => {
           localDate: new Date("2026-12-01"),
           studySessionId,
           userId,
-          weekday: 1,
         },
       });
 

@@ -56,7 +56,6 @@ describe("diagnostic progress outside the recent model evidence window", () => {
         skillId: skills[0]!.id,
         studySessionId: session.id,
         userId: user.id,
-        weekday: 1,
       })),
     });
 
@@ -193,7 +192,6 @@ describe("a finished Focus test after later study", () => {
         skillId: skills[0]!.id,
         studySessionId: session.id,
         userId: user.id,
-        weekday: 1,
       })),
     });
 

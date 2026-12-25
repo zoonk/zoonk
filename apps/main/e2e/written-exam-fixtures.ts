@@ -288,7 +288,6 @@ export async function addGradedAnswer({
       skillId: item.skillId,
       studySessionId: sessionId,
       userId,
-      weekday: today.getUTCDay(),
     },
   });
 

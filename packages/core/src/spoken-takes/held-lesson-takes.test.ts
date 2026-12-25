@@ -599,7 +599,6 @@ describe("held lesson takes", () => {
           localDate: toUTCMidnight(answeredAt),
           stepId: step.id,
           userId: learner.id,
-          weekday: answeredAt.getUTCDay(),
         },
       });
     });

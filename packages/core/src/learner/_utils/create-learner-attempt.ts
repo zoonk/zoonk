@@ -83,7 +83,7 @@ export async function insertLearnerAttempts(
   await transaction.$executeRaw`
     INSERT INTO attempts (id, user_id, step_id, item_id, skill_id, study_session_id, mock_exam_id,
       focus_test_id, answer, target_language, is_correct, from_lesson, evidence, is_placement, score,
-      duration_ms, answered_at, local_date, hour, weekday)
+      duration_ms, answered_at, local_date, hour)
     SELECT * FROM unnest(
       ${rows.map((row) => row.id)}::uuid[],
       ${rows.map((row) => row.userId)}::uuid[],
@@ -103,8 +103,7 @@ export async function insertLearnerAttempts(
       ${rows.map((row) => row.durationMs)}::int[],
       ${rows.map((row) => row.answeredAt.toISOString())}::timestamp[],
       ${rows.map((row) => row.localDate.toISOString().slice(0, 10))}::date[],
-      ${rows.map((row) => row.hour)}::smallint[],
-      ${rows.map((row) => row.weekday)}::smallint[]
+      ${rows.map((row) => row.hour)}::smallint[]
     )
   `;
 

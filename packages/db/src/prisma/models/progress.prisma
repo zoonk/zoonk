@@ -24,7 +24,6 @@ model DailyProgress {
   energyAtEnd      Float    @default(0) @map("energy_at_end")
 
   @@unique([userId, date], name: "userDate")
-  @@index([userId, dayOfWeek])
   @@index([date])
   @@map("daily_progress")
 }

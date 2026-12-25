@@ -54,7 +54,6 @@ describe("naming a written part learners already study under its paper's name", 
         localDate: new Date("2026-12-01"),
         studySessionId: session.id,
         userId,
-        weekday: 1,
       },
     });
 

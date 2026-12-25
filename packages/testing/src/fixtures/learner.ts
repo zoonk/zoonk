@@ -12,7 +12,7 @@ export async function learnerSkillFixture(
   return prisma.learnerSkill.create({ data: attrs });
 }
 
-/** The local date, hour and weekday come from `answeredAt` in UTC. */
+/** The local date and hour come from `answeredAt` in UTC. */
 export async function attemptFixture(
   attrs: FixtureAttrs<Attempt, "answer"> & Pick<Attempt, "userId">,
 ) {
@@ -26,7 +26,6 @@ export async function attemptFixture(
       hour: answeredAt.getUTCHours(),
       isCorrect: true,
       localDate: toUTCMidnight(answeredAt),
-      weekday: answeredAt.getUTCDay(),
       ...attrs,
       answeredAt,
     },

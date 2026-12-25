@@ -35,7 +35,7 @@ type AddedRow = Outcome &
 
 export type ActivityRow = NewRow | AddedRow;
 
-type Ended = { endedAt: Date; hour: number; localDate: Date; weekday: number };
+type Ended = { endedAt: Date; hour: number; localDate: Date };
 
 function writeRow(tx: TransactionClient, row: ActivityRow, ended: Ended, userId: string) {
   if (!("id" in row)) {

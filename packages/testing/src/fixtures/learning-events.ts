@@ -5,7 +5,7 @@ import { type FixtureAttrs } from "./_utils/fixture-attrs";
 const DEFAULT_LESSON_SECONDS = 180;
 
 /**
- * Times default to the last three minutes; the local date, hour and weekday come from `endedAt` in
+ * Times default to the last three minutes; the local date and hour come from `endedAt` in
  * UTC.
  */
 export async function learningEventFixture(
@@ -20,7 +20,6 @@ export async function learningEventFixture(
       kind: "lesson",
       localDate: toUTCMidnight(endedAt),
       startedAt: new Date(endedAt.getTime() - seconds * 1000),
-      weekday: endedAt.getUTCDay(),
       ...attrs,
       endedAt,
       seconds,

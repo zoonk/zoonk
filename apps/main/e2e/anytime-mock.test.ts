@@ -105,7 +105,6 @@ async function addMockEssayGrade({
       localDate: new Date(new Date().toISOString().slice(0, 10)),
       mockExamId: mockId,
       userId,
-      weekday: 1,
     },
   });
 

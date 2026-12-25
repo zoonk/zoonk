@@ -84,7 +84,7 @@ export async function seedLearnerData({
 }) {
   const goal = await createGoal(userId);
 
-  const studyTime = { hour: STUDY_HOUR, localDate: STUDY_DAY, weekday: STUDY_WEEKDAY };
+  const studyTime = { hour: STUDY_HOUR, localDate: STUDY_DAY };
 
   await Promise.all([
     prisma.plan.create({ data: { goalId: goal.id } }),
