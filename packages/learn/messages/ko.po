@@ -685,11 +685,11 @@ msgstr "내 계획에 포함"
 
 #. Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.
 #: src/_components/lesson-not-written-notice.tsx
+#: src/_components/list-load-error.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
 #: src/checkpoints/checkpoint-duel-view.tsx
 #: src/completed-lessons/completed-lessons-view.tsx
-#: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
 #: src/generation/generation-wait.tsx
@@ -712,7 +712,6 @@ msgstr "내 계획에 포함"
 #: src/session/next-stop-bar.tsx
 #: src/speech/speech-parts.tsx
 #: src/today/today-action.tsx
-#: src/today/today-week-added.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/wait/wait-strip.tsx
 #: src/writing/writing-start.tsx
@@ -865,6 +864,12 @@ msgstr "코드 실행"
 msgctxt "limits.ZMuAWH"
 msgid "Uploads"
 msgstr "업로드"
+
+#: src/_components/list-load-error.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
+msgctxt "eFuLTR"
+msgid "Couldn’t load the list."
+msgstr "목록을 불러오지 못했어요."
 
 #: src/_components/match-board.tsx
 msgctxt "hu7rTE"
@@ -3136,13 +3141,6 @@ msgstr "레슨을 완료하면 여기에 표시돼요. 언제든 다시 해 볼 
 msgctxt "iFsDVR"
 msgid "Loading"
 msgstr "불러오는 중"
-
-#: src/completed-lessons/completed-lessons-view.tsx
-#: src/country/country-picker.tsx
-#: src/today/today-week-added.tsx
-msgctxt "eFuLTR"
-msgid "Couldn’t load the list."
-msgstr "목록을 불러오지 못했어요."
 
 #. [feedback-topic] A question the learner can send.
 #. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
