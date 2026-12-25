@@ -11,7 +11,6 @@ import {
 import { GateWords, SignUpMainAction, SubscribeMainAction } from "../../_components/subscribe-gate";
 import { useLearnRoutes } from "../../learn-context";
 import { LearnLink } from "../../learn-link";
-import { CallReason } from "./call-reason";
 
 /** What ran out, or once its day has come, that the call time is back. */
 export function useCallLimitTitle(limit: CallLimit): string {
@@ -54,24 +53,8 @@ export function CallLimitActions({ limit, writing }: { limit: CallLimit; writing
   );
 }
 
-/** Never says how much call time a plan has. `untitled`: the screen's own title already says it. */
-export function CallLimitReason({
-  className,
-  limit,
-  role,
-  untitled = false,
-}: {
-  className?: string;
-  limit: CallLimit;
-  role?: "alert";
-  untitled?: boolean;
-}) {
+/** The line and the way on, under a screen's title that already says what ran out. */
+export function CallLimitReason({ limit }: { limit: CallLimit }) {
   const routes = useLearnRoutes();
-  const title = useCallLimitTitle(limit);
-
-  return (
-    <CallReason className={className} role={role} title={untitled ? undefined : title}>
-      <CallLimitNotice limit={limit} linkComponent={LearnLink} routes={routes} />
-    </CallReason>
-  );
+  return <CallLimitNotice limit={limit} linkComponent={LearnLink} routes={routes} />;
 }

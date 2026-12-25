@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckpointProvider } from "@zoonk/learn/checkpoints/checkpoint-context";
+import { CheckpointContext } from "@zoonk/learn/checkpoints/checkpoint-context";
 import { CheckpointDuelView } from "@zoonk/learn/checkpoints/checkpoint-duel-view";
 import { CheckpointScreen } from "@zoonk/learn/checkpoints/checkpoint-screen";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
@@ -119,7 +119,7 @@ function Beat({ verdicts }: { verdicts: readonly boolean[] }) {
 
   return (
     <LearnProvider adapters={ADAPTERS}>
-      <CheckpointProvider
+      <CheckpointContext
         value={{
           buddy: BUDDY,
           checkpoint,
@@ -135,7 +135,7 @@ function Beat({ verdicts }: { verdicts: readonly boolean[] }) {
         }}
       >
         <CheckpointDuelView />
-      </CheckpointProvider>
+      </CheckpointContext>
     </LearnProvider>
   );
 }

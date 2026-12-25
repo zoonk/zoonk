@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { usePreloadBaseMaps } from "../maps/base-map-store";
 import { createOnDemandTaskScreen } from "../shell/on-demand-task-screen";
-import { type CheckpointHrefs, CheckpointProvider } from "./checkpoint-context";
+import { CheckpointContext, type CheckpointHrefs } from "./checkpoint-context";
 import { CheckpointDuelView } from "./checkpoint-duel-view";
 import { checkpointResult } from "./load-checkpoint-result";
 import { type CheckpointActions, useCheckpointDuel } from "./use-checkpoint-duel";
@@ -36,7 +36,7 @@ export function CheckpointScreen({
   }, []);
 
   return (
-    <CheckpointProvider value={{ buddy, checkpoint, duel, hrefs, soundsEnabled }}>
+    <CheckpointContext value={{ buddy, checkpoint, duel, hrefs, soundsEnabled }}>
       {duel.state.phase === "duel" ? (
         <CheckpointDuelView />
       ) : (
@@ -45,6 +45,6 @@ export function CheckpointScreen({
           render={({ CheckpointResultView }) => <CheckpointResultView />}
         />
       )}
-    </CheckpointProvider>
+    </CheckpointContext>
   );
 }

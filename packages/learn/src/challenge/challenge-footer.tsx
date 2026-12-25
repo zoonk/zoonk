@@ -29,32 +29,30 @@ function useStartProblem(): React.ReactNode {
   return null;
 }
 
-function StartButton() {
+function useStartLabel(): string {
   const t = useExtracted();
-  const { challenge, start } = useChallengeScreen();
+  const { challenge } = useChallengeScreen();
 
-  return (
-    <TaskActions>
-      <TaskMainButton busy={start.busy} onClick={() => void start.start()}>
-        {challenge.rematch
-          ? t("Rematch")
-          : t({
-              description: "[start-button] Button that starts a learning activity.",
-              message: "Start",
-            })}
-      </TaskMainButton>
-    </TaskActions>
-  );
+  if (challenge.status === "started") {
+    return t("Continue");
+  }
+
+  return challenge.rematch
+    ? t("Rematch")
+    : t({
+        description: "[start-button] Button that starts a learning activity.",
+        message: "Start",
+      });
 }
 
-function ResumeButton() {
-  const t = useExtracted();
+function StartButton() {
   const { start } = useChallengeScreen();
+  const label = useStartLabel();
 
   return (
     <TaskActions>
       <TaskMainButton busy={start.busy} onClick={() => void start.start()}>
-        {t("Continue")}
+        {label}
       </TaskMainButton>
     </TaskActions>
   );
@@ -94,10 +92,7 @@ function useStatusFooter(): { actions: React.ReactNode; line: React.ReactNode } 
         };
       }
 
-      return {
-        actions: challenge.status === "ready" ? <StartButton /> : <ResumeButton />,
-        line: null,
-      };
+      return { actions: <StartButton />, line: null };
     case "done":
       return { actions: <OpenLink>{t("See result")}</OpenLink>, line: null };
     case "plusRequired":

@@ -16,7 +16,7 @@ import { TestOutStartRow } from "../_components/test-out-start-link";
 import {
   type ChapterActions,
   type ChapterHrefs,
-  ChapterScreenProvider,
+  ChapterScreenContext,
   useChapterScreen,
 } from "./chapter-context";
 import { ChapterBar, ChapterBottomBar, ChapterHeader } from "./chapter-header";
@@ -178,10 +178,10 @@ export function ChapterScreen({
   renderLessonText: (text: string) => React.ReactNode;
 }) {
   return (
-    <ChapterScreenProvider value={{ actions, ask, chapter, hrefs }}>
+    <ChapterScreenContext value={{ actions, ask, chapter, hrefs }}>
       <ChapterMapProvider mindMap={mindMap}>
         <ChapterBody renderLessonText={renderLessonText} />
       </ChapterMapProvider>
-    </ChapterScreenProvider>
+    </ChapterScreenContext>
   );
 }

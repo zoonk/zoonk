@@ -14,13 +14,8 @@ import { useChapterScreen } from "./chapter-context";
 
 export function ChapterMistakes() {
   const t = useExtracted();
-  const { actions, chapter } = useChapterScreen();
+  const { actions } = useChapterScreen();
   const { isPending, outcome, practice } = usePracticeRun(actions.practice);
-  const { open } = chapter.mistakes;
-
-  if (open === 0) {
-    return null;
-  }
 
   return (
     <>
