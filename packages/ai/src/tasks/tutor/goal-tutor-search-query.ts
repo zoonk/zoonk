@@ -172,7 +172,6 @@ function blankLongNumber(span: string): string {
     .join("");
 }
 
-/** A query's words, without the ones shaped like personal data. */
 function toPublicShapedWords(text: string): string[] {
   return toPlainText(text)
     .replaceAll(ATTACHED_SECTION, "§ ")
@@ -253,7 +252,6 @@ function isAllowedRun({
   return allowed.public.has(run) || SEARCH_TERMS.has(run);
 }
 
-/** Whether every run of a word is allowed, each read after the run before it. */
 function areAllowedRuns({
   allowed,
   previous,
@@ -380,7 +378,6 @@ function keepWords({ allowed, words }: { allowed: Allowed; words: readonly strin
   return kept;
 }
 
-/** At most Parallel's length, cut after a whole word. */
 function cutAtWord(query: string): string {
   if (query.length <= MAX_QUERY_LENGTH) {
     return query;

@@ -44,25 +44,10 @@ import secondTakePrompt from "./second-take.prompt.md";
 const systemPrompt = specTemplate.replace("{{ACTIVITIES}}", () => activityRules.trimEnd());
 
 /**
- * A shared plan is read by many learners, so it takes the planner that keeps the visual a screen
- * needs. On the 22 visual plans (8 Nov 2026), Sol scored 9.16 to Terra's 8.66, and a blind read
- * preferred Sol on 11 and Terra on none: Terra left questions without the diagram, chart or setup
- * they ask about. Terra scored a bit higher on the 24-plan mix (8.76 to 8.52) at 40% of the cost.
- * On 4 plans (11 Nov 2026), Sol scored EN 9.62 and PT 9.27 at $82/1k, Opus 9.08 and 8.35 at
- * $365/1k, and Gemini 4 Carbon 9.08 and 8.00 at $268/1k with a 1,122 s p95; a blind read liked
- * Carbon's richer visuals on 3 of 4 despite its factual and scope flaws. On 14 plans, 12 of them
- * visual (18 Nov 2026), GPT-6.2 Sol tied 6.1 Sol's score (9.16 to 9.14) at about half the wait (p50
- * 41 s against 82 s) and $42/1k against $48/1k, but a blind read of 16 plans preferred 6.1 Sol 10
- * to 3: 6.2 Sol left a lobe unnamed on its own screen, a compound-interest lesson without a balance
- * table and a molecule explanation without a picture. Gemini 4 Hydrogen scored 8.57 at $181/1k. On
- * the same 14 plans x 2 runs (2 Dec 2026, lesson-spec/neon-vs-sol-2-dec), Gemini 4 Neon cost $401/1k
- * against Sol's $49/1k (p50 220 s against 73 s), and the key solve flagged 18 of its 28 plans (false
- * facts, questions with no right option) against Sol's 2; Amazon Ergo 1.0 cost $65/1k. On the 26
- * visual plans x 2 runs (11 Dec 2026, lesson-spec/astra-6-3-visual), GPT-6.3 Astra had 1 run with a
- * wrong key to Sol's 4 and no visual misses, at $114/1k against $49/1k (p50 30 s against 80 s for
- * a plan made ahead). The lesson reviewer checks keys downstream, so the keys it saves don't pay
- * for twice the cost. Opus 5.6 split 3 plans with 5.5 (1 to 1, 1 unresolved) with one flawed key to
- * its two, at the same cost (22 Dec 2026, `opus-5-6`). A learner's own lesson is planned with its scope's models.
+ * A shared plan is read by many learners, so it takes the planner that keeps the visual a screen needs: on
+ * 22 visual plans (8 Nov 2026), a blind read preferred Sol on 11 and Terra on none. GPT-6.3 Astra writes
+ * fewer wrong keys at twice the cost, but the lesson reviewer catches those (`astra-6-3-visual`, 11 Dec
+ * 2026). A learner's own lesson is planned with its scope's models.
  */
 const defaultModel = "openai/gpt-6.1-sol";
 const defaultFallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.6"] as const;

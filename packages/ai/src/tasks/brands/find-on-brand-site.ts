@@ -56,7 +56,6 @@ export type FindOnBrandSiteParams = {
   known: readonly { line: string; name: string }[];
   /** The app languages the page is written in. */
   languages: readonly string[];
-  /** The website's public pages as text. */
   pages: string;
   model?: string;
   reasoning?: Reasoning;

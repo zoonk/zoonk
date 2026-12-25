@@ -22,7 +22,6 @@ export type DescribeBrandParams = {
   domain: string;
   /** The app language the line is written in. */
   language: string;
-  /** The website's public pages as text. */
   pages: string;
   model?: string;
   reasoning?: Reasoning;

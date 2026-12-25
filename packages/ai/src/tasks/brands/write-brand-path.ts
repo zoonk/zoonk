@@ -16,7 +16,6 @@ import { type BrandAnswer } from "./brand-answer-rules";
 
 const defaultReasoning: Reasoning = "none";
 
-/** What every path's caller may choose. */
 export type BrandPathOptions = {
   analytics?: AiGenerationContext;
   language: string;

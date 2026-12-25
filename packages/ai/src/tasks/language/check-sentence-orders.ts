@@ -10,21 +10,8 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import basePrompt from "./check-sentence-orders.prompt.md";
 
 /**
- * In the `check-sentence-orders` eval (340 orders labeled by three model families), Sonnet 5.5 kept
- * 0.8% of the wrong orders and dropped 8.1% of the right ones over eight runs a case, at $9.47 per
- * 1k lessons (3 Dec 2026); high reasoning didn't help. Without the prompt's rule for words that move
- * into or out of a "when" clause, it kept 4.4%. On three runs a case (20 Nov 2026), Opus 5.5 kept
- * 0.2% but dropped 20.1%, German verb-second orders among them, at $18.06. GPT-6.2 Sol kept 12.7%,
- * and every smaller model kept more. With the clause rule, on eight runs a case (3 Dec 2026), Gemini
- * 3.8 Flash kept 0.9% and dropped 15.7% at $6.67 (59 s p95), and Gemini 4 Carbon kept none but
- * dropped 46.1% at $23.78. Once candidates could leave out a word or use a distractor tile (14 Dec
- * 2026, eight runs a case), Sonnet 5.5 kept 0.7% of the earlier cases' wrong orders against 0.6%
- * before and dropped 8.0% against 7.9%, and dropped none of the 72 right answers on the new cases;
- * Gemini 3.8 Flash kept 0.5% against 0.2% and dropped 13.7% against 15.9%. On all 19 cases x 8 runs
- * (21 Dec 2026), Sonnet 5.6 tied Sonnet 5.5: it kept 14 wrong orders to 12 and dropped 50 right ones
- * to 72, at $8.30 to $8.47 per 1k and 4.4 s p50 to 5.9 s. Once a translation could be shorter than
- * the lesson's (24 Dec 2026, four runs a case), it judged the 4 new cases without a mistake and kept
- * 9 wrong orders on the other 19 cases, against 14 in eight runs before.
+ * In the `check-sentence-orders` eval, Sonnet kept under 1% of the wrong orders and dropped fewer right
+ * ones than any model that kept as few (3 Dec 2026); 5.6 tied 5.5 (21 Dec 2026).
  */
 const defaultModel = "anthropic/claude-sonnet-5.6";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
