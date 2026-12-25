@@ -1,13 +1,9 @@
 package com.zoonk.android.feature.brands
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -35,19 +30,9 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.scaffold.BarNoteInPage
-import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
-import com.zoonk.android.ui.scaffold.DETAIL_GAP
-import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
-import com.zoonk.android.ui.scaffold.barNoteViewport
-import com.zoonk.android.ui.scaffold.centeredColumn
-import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.pageTitle
-import com.zoonk.android.ui.scaffold.plusBottom
-import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
-import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandProfile
@@ -137,45 +122,25 @@ internal fun BrandCoursePage(
     onBack: () -> Unit,
     actions: @Composable () -> Unit = {},
 ) {
-    val room = rememberBarNoteRoom()
-
-    PageScaffold(
+    BarredBrandPage(
+        title = course.title,
         onBack = onBack,
-        title = { Text(course.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        actions = { actions() },
-        columnWidth = BRAND_COLUMN_WIDTH,
-    ) { padding ->
-        // The bar stays under the course it starts, on the page before an unfolded book's fold.
-        BeforeFold(Modifier.padding(padding)) { beforeFold ->
-            Column(beforeFold.fillMaxSize()) {
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .barNoteViewport(room)
-                        .verticalScroll(rememberBarScrollState()),
-                ) {
-                    Column(
-                        Modifier.centeredColumn(BRAND_COLUMN_WIDTH).padding(pagePadding().plusBottom(room.height)),
-                        verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
-                    ) {
-                        CourseTop(course, company)
-                        Lessons(course.lessons)
-                        BarNoteInPage(room)
-                    }
-                }
-                BottomBar(
-                    columnWidth = BRAND_COLUMN_WIDTH,
-                    note = companyPlanNote(plan.stop.takeIf { !plan.asksConsent }),
-                    noteRoom = room,
-                ) {
-                    TaskActions { main ->
-                        if (plan.stop.needsAccount) LogInAction(onClick = { navigate(AppRoute.Login) })
-                        CompanyPlanAction(plan, stringResource(R.string.brands_course_start), navigate, main)
-                    }
+        actions = actions,
+        bottomBar = { room ->
+            BottomBar(
+                columnWidth = BRAND_COLUMN_WIDTH,
+                note = companyPlanNote(plan.stop.takeIf { !plan.asksConsent }),
+                noteRoom = room,
+            ) {
+                TaskActions { main ->
+                    if (plan.stop.needsAccount) LogInAction(onClick = { navigate(AppRoute.Login) })
+                    CompanyPlanAction(plan, stringResource(R.string.brands_course_start), navigate, main)
                 }
             }
-        }
+        },
+    ) {
+        CourseTop(course, company)
+        Lessons(course.lessons)
     }
 }
 

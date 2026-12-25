@@ -40,6 +40,3 @@ internal fun AudienceMark(
         )
     }
 }
-
-@Composable
-internal fun ForProfessionalsMark(style: TextStyle) = AudienceMark(practitioner = true, style = style)

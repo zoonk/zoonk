@@ -204,17 +204,6 @@ internal fun LineWithIcon(
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     style: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
-    LineWithIcon(icon, AnnotatedString(text), modifier, color, style)
-}
-
-@Composable
-internal fun LineWithIcon(
-    @DrawableRes icon: Int,
-    text: AnnotatedString,
-    modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    style: TextStyle = MaterialTheme.typography.bodyMedium,
-) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FirstLineIcon(
             icon,
