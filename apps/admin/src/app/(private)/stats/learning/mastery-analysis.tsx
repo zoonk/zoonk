@@ -1,18 +1,13 @@
 import { AdminTableRow } from "@/components/admin-table-row";
+import { MasteryMark } from "@/components/mastery-meter";
 import { countLearnerSkillsByState, getMasteryTrend } from "@/data/stats/get-mastery-trend";
 import { formatPercent } from "@/lib/format";
 import { Table, TableBody, TableCell, TableHead, TableHeader } from "@zoonk/ui/components/table";
+import { sumOf } from "@zoonk/utils/number";
 import { AdminAnalysisTrend } from "../_components/admin-analysis-trend";
 import { AdminMetricTrendChart } from "../_components/admin-metric-trend-chart";
-import { buildMetricTrend, sumRows, toPercent } from "../_utils/metric-trend";
+import { buildMetricTrend, toPercent } from "../_utils/metric-trend";
 import { type StatsPeriod } from "../_utils/stats-period";
-
-const STATE_LABELS = {
-  learning: "Learning",
-  mastered: "Mastered",
-  new: "New",
-  solid: "Solid",
-} as const;
 
 export async function MasteryAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
   const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
@@ -23,8 +18,8 @@ export async function MasteryAnalysis({ statsPeriod }: { statsPeriod: StatsPerio
     countLearnerSkillsByState(),
   ]);
 
-  const solid = sumRows({ rows: currentRows, value: (row) => row.solid });
-  const mastered = sumRows({ rows: currentRows, value: (row) => row.mastered });
+  const solid = sumOf(currentRows.map((row) => row.solid));
+  const mastered = sumOf(currentRows.map((row) => row.mastered));
 
   const dataPoints = buildMetricTrend({
     emptyValue: 0,
@@ -37,7 +32,7 @@ export async function MasteryAnalysis({ statsPeriod }: { statsPeriod: StatsPerio
       comparison={{
         comparisonLabel,
         current: solid + mastered,
-        previous: sumRows({ rows: previousRows, value: (row) => row.solid + row.mastered }),
+        previous: sumOf(previousRows.map((row) => row.solid + row.mastered)),
       }}
       description={`Learner skills now solid (${solid.toLocaleString()}) or mastered (${mastered.toLocaleString()}), by the date of the review that last confirmed them.`}
       value={(solid + mastered).toLocaleString()}
@@ -53,7 +48,7 @@ function MasteryStateTable({
 }: {
   states: Awaited<ReturnType<typeof countLearnerSkillsByState>>;
 }) {
-  const total = sumRows({ rows: states, value: (row) => row.count });
+  const total = sumOf(states.map((row) => row.count));
 
   return (
     <Table scrollLabel="Table">
@@ -69,7 +64,9 @@ function MasteryStateTable({
         {states.length > 0 ? (
           states.map((row) => (
             <AdminTableRow key={row.state}>
-              <TableCell className="font-medium">{STATE_LABELS[row.state]}</TableCell>
+              <TableCell className="font-medium">
+                <MasteryMark state={row.state} />
+              </TableCell>
               <TableCell numeric>{row.count.toLocaleString()}</TableCell>
               <TableCell numeric>
                 {formatPercent(toPercent({ denominator: total, numerator: row.count }))}

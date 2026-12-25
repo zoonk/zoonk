@@ -48,13 +48,3 @@ export function toRatePoints<Row extends { date: Date }>({
     return rate === null ? [] : [{ count: rate, date: row.date }];
   });
 }
-
-export function sumRows<Row>({
-  rows,
-  value,
-}: {
-  rows: readonly Row[];
-  value: (row: Row) => number;
-}): number {
-  return rows.reduce((sum, row) => sum + value(row), 0);
-}

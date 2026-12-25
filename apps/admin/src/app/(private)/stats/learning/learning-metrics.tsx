@@ -4,9 +4,10 @@ import {
 } from "@/data/stats/get-active-learner-rhythm";
 import { getActiveLearnerTrend } from "@/data/stats/get-active-learner-trend";
 import { formatChartValue } from "@/lib/chart-format";
+import { sumOf } from "@zoonk/utils/number";
 import { AdminAnalysisTrend } from "../_components/admin-analysis-trend";
 import { AdminMetricTrendChart } from "../_components/admin-metric-trend-chart";
-import { buildMetricTrend, sumRows } from "../_utils/metric-trend";
+import { buildMetricTrend } from "../_utils/metric-trend";
 import { type LearningAnalysisView } from "../_utils/stats-analysis";
 import { type StatsPeriod } from "../_utils/stats-period";
 import { MasteryAnalysis } from "./mastery-analysis";
@@ -98,7 +99,7 @@ async function DaysStudiedAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }
     getActiveLearnerTrend(previous.start, previous.end, chartPeriod),
   ]);
 
-  const days = sumRows({ rows: currentRows, value: (row) => row.days });
+  const days = sumOf(currentRows.map((row) => row.days));
 
   const dataPoints = buildMetricTrend({
     emptyValue: 0,
@@ -111,7 +112,7 @@ async function DaysStudiedAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }
       comparison={{
         comparisonLabel,
         current: days,
-        previous: sumRows({ rows: previousRows, value: (row) => row.days }),
+        previous: sumOf(previousRows.map((row) => row.days)),
       }}
       description="Each day a learner finished an activity, answered a question or logged study time counts once, by their local date."
       value={formatChartValue({ format: "number", value: days })}
