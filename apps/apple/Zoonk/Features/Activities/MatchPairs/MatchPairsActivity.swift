@@ -65,7 +65,8 @@ private struct MatchPairsCanvas: View {
       ) { ref in
         cardButton(ref, columns: columns)
       }
-      .matchBoardFeedback($picking, locked: progress.matched.count, isPlaying: !context.phase.isChecked)
+      .matchBoardFeedback(
+        $picking, locked: progress.matched.count, isPlaying: !context.phase.isChecked)
 
       if !context.phase.isChecked, let missNote {
         Label {
