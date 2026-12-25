@@ -28,10 +28,6 @@ type CourseContext = {
   wordIds: ReadonlyMap<string, string>;
 };
 
-function targetLanguageOf(course: SeedCourse): string | null {
-  return course.targetLanguage ?? null;
-}
-
 function lookup(ids: ReadonlyMap<string, string>, text: string | undefined): string | null {
   if (!text) {
     return null;
@@ -228,7 +224,7 @@ async function writeLesson(
   const title = lesson.title.in(language);
   const skillIds = lesson.skills.map((skill) => skillIdOf(course, context.skillIds, skill));
   const isWritten = Boolean(lesson.steps?.length);
-  const targetLanguage = targetLanguageOf(course);
+  const targetLanguage = course.targetLanguage ?? null;
 
   const spec =
     isWritten && course.format !== "language"
@@ -300,7 +296,7 @@ async function writeChapter(context: CourseContext, chapter: SeedChapter) {
   const { company, course, courseId, language, prisma } = context;
   const id = libraryIds.chapter(course.key, chapter.key, language);
   const title = chapter.title.in(language);
-  const targetLanguage = targetLanguageOf(course);
+  const targetLanguage = course.targetLanguage ?? null;
 
   const data = {
     description: chapter.description.in(language),
@@ -415,7 +411,7 @@ async function writeCourseRow({
     organizationId,
     outlineStatus: "completed" as const,
     slug: course.slug.in(language),
-    targetLanguage: targetLanguageOf(course),
+    targetLanguage: course.targetLanguage ?? null,
     title,
     visibility: "public" as const,
   };

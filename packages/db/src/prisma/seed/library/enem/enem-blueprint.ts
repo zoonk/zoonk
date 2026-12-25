@@ -119,54 +119,124 @@ const LANGUAGES = t(
   "Linguagens, Códigos e suas Tecnologias",
 );
 
-const ENGLISH = { name: t("English", "Língua Inglesa"), shortName: t("English", "Inglês") };
-const SPANISH = { name: t("Spanish", "Língua Espanhola"), shortName: t("Spanish", "Espanhol") };
+function foreignLanguageTopics([en, pt]: [string, string]) {
+  return [
+    t(
+      `Words and expressions in ${en} texts and their theme`,
+      `Vocábulos e expressões de textos em ${pt} e seu tema`,
+    ),
+    t(
+      `${en} as a way to reach information, technologies and cultures`,
+      `O ${pt} como meio de acesso a informações, tecnologias e culturas`,
+    ),
+    t(
+      `Texts in ${en}: linguistic structures, their function and social use`,
+      `Textos em ${pt}: estruturas linguísticas, sua função e seu uso social`,
+    ),
+    t(
+      `Cultural production in ${en} and linguistic and cultural diversity`,
+      `Produção cultural em ${pt} como representação da diversidade cultural e linguística`,
+    ),
+  ];
+}
+
+const ENGLISH = {
+  name: t("English", "Língua Inglesa"),
+  shortName: t("English", "Inglês"),
+  topics: foreignLanguageTopics(["English", "inglês"]),
+};
+
+const SPANISH = {
+  name: t("Spanish", "Língua Espanhola"),
+  shortName: t("Spanish", "Espanhol"),
+  topics: foreignLanguageTopics(["Spanish", "espanhol"]),
+};
+
+const LANGUAGES_TOPICS = [
+  LANGUAGES_READING,
+  t(
+    "Body practices: body language as social integration and identity",
+    "Estudo das práticas corporais: a linguagem corporal como integradora social e formadora de identidade",
+  ),
+  t(
+    "Producing and receiving artistic texts: interpreting and representing the world for identity and citizenship",
+    "Produção e recepção de textos artísticos: interpretação e representação do mundo para o fortalecimento dos processos de identidade e cidadania",
+  ),
+  t(
+    "Literary texts: literature and society, artistic conceptions, how texts are built and received",
+    "Estudo do texto literário: relações entre produção literária e processo social, concepções artísticas, procedimentos de construção e recepção de textos",
+  ),
+  t(
+    "Linguistic features of different texts: expressive resources, how texts are built and received",
+    "Estudo dos aspectos linguísticos em diferentes textos: recursos expressivos da língua, procedimentos de construção e recepção de textos",
+  ),
+  t(
+    "Argumentative texts, their genres and linguistic resources",
+    "Estudo do texto argumentativo, seus gêneros e recursos linguísticos: argumentação: tipo, gêneros e usos em língua portuguesa",
+  ),
+  t(
+    "Portuguese in use: the standard norm and linguistic variation",
+    "Estudo dos aspectos linguísticos da língua portuguesa: usos da língua: norma culta e variação linguística",
+  ),
+  t(
+    "Digital genres: communication and information technology, its impact and social role",
+    "Estudo dos gêneros digitais: tecnologia da comunicação e informação: impacto e função social",
+  ),
+];
+
+const HUMANITIES_TOPICS = [
+  t(
+    "Cultural diversity, conflicts and life in society",
+    "Diversidade cultural, conflitos e vida em sociedade",
+  ),
+  HUMANITIES_STATE,
+  t(
+    "Productive structures and how they change",
+    "Características e transformações das estruturas produtivas",
+  ),
+  t(
+    "Natural domains and how people relate to the environment",
+    "Os domínios naturais e a relação do ser humano com o ambiente",
+  ),
+  t("Spatial representation", "Representação espacial"),
+];
+
+const SCIENCE_TOPICS = SCIENCE_GROUPS.flatMap((group) => group.topics);
+
+const MATH_TOPICS = [
+  MATH_NUMBERS,
+  t("Geometry", "Conhecimentos geométricos"),
+  MATH_STATISTICS,
+  MATH_ALGEBRA,
+  t("Algebra and geometry", "Conhecimentos algébricos/geométricos"),
+];
+
+const ESSAY_TOPICS = [
+  t(
+    "An argumentative essay on a problem situation",
+    "Texto dissertativo-argumentativo a partir de uma situação-problema",
+  ),
+];
+
+export const ENEM_TOPICS = [
+  ...LANGUAGES_TOPICS,
+  ...ENGLISH.topics,
+  ...SPANISH.topics,
+  ...HUMANITIES_TOPICS,
+  ...SCIENCE_TOPICS,
+  ...MATH_TOPICS,
+  ...ESSAY_TOPICS,
+];
 
 function buildForeignLanguages(notice: ReturnType<typeof getNoticePassages>) {
-  const option = ({
-    language,
-    name,
-    shortName,
-  }: {
-    language: [string, string];
-    name: ReturnType<typeof t>;
-    shortName: ReturnType<typeof t>;
-  }) => {
-    const [en, pt] = language;
-
-    return {
-      choiceGroup: t("Foreign language", "Língua Estrangeira"),
-      citation: cite(NOTICE, notice.foreignLanguage),
-      name,
-      partOf: LANGUAGES,
-      questions: null,
-      shortName,
-      topics: [
-        t(
-          `Words and expressions in ${en} texts and their theme`,
-          `Vocábulos e expressões de textos em ${pt} e seu tema`,
-        ),
-        t(
-          `${en} as a way to reach information, technologies and cultures`,
-          `O ${pt} como meio de acesso a informações, tecnologias e culturas`,
-        ),
-        t(
-          `Texts in ${en}: linguistic structures, their function and social use`,
-          `Textos em ${pt}: estruturas linguísticas, sua função e seu uso social`,
-        ),
-        t(
-          `Cultural production in ${en} and linguistic and cultural diversity`,
-          `Produção cultural em ${pt} como representação da diversidade cultural e linguística`,
-        ),
-      ],
-      weight: null,
-    };
-  };
-
-  return [
-    option({ language: ["English", "inglês"], ...ENGLISH }),
-    option({ language: ["Spanish", "espanhol"], ...SPANISH }),
-  ];
+  return [ENGLISH, SPANISH].map((language) => ({
+    ...language,
+    choiceGroup: t("Foreign language", "Língua Estrangeira"),
+    citation: cite(NOTICE, notice.foreignLanguage),
+    partOf: LANGUAGES,
+    questions: null,
+    weight: null,
+  }));
 }
 
 function buildSubjects(notice: ReturnType<typeof getNoticePassages>) {
@@ -179,78 +249,25 @@ function buildSubjects(notice: ReturnType<typeof getNoticePassages>) {
   });
 
   return [
-    area(LANGUAGES, [
-      LANGUAGES_READING,
-      t(
-        "Body practices: body language as social integration and identity",
-        "Estudo das práticas corporais: a linguagem corporal como integradora social e formadora de identidade",
-      ),
-      t(
-        "Producing and receiving artistic texts: interpreting and representing the world for identity and citizenship",
-        "Produção e recepção de textos artísticos: interpretação e representação do mundo para o fortalecimento dos processos de identidade e cidadania",
-      ),
-      t(
-        "Literary texts: literature and society, artistic conceptions, how texts are built and received",
-        "Estudo do texto literário: relações entre produção literária e processo social, concepções artísticas, procedimentos de construção e recepção de textos",
-      ),
-      t(
-        "Linguistic features of different texts: expressive resources, how texts are built and received",
-        "Estudo dos aspectos linguísticos em diferentes textos: recursos expressivos da língua, procedimentos de construção e recepção de textos",
-      ),
-      t(
-        "Argumentative texts, their genres and linguistic resources",
-        "Estudo do texto argumentativo, seus gêneros e recursos linguísticos: argumentação: tipo, gêneros e usos em língua portuguesa",
-      ),
-      t(
-        "Portuguese in use: the standard norm and linguistic variation",
-        "Estudo dos aspectos linguísticos da língua portuguesa: usos da língua: norma culta e variação linguística",
-      ),
-      t(
-        "Digital genres: communication and information technology, its impact and social role",
-        "Estudo dos gêneros digitais: tecnologia da comunicação e informação: impacto e função social",
-      ),
-    ]),
+    area(LANGUAGES, LANGUAGES_TOPICS),
     ...buildForeignLanguages(notice),
-    area(t("Humanities and their Technologies", "Ciências Humanas e suas Tecnologias"), [
-      t(
-        "Cultural diversity, conflicts and life in society",
-        "Diversidade cultural, conflitos e vida em sociedade",
-      ),
-      HUMANITIES_STATE,
-      t(
-        "Productive structures and how they change",
-        "Características e transformações das estruturas produtivas",
-      ),
-      t(
-        "Natural domains and how people relate to the environment",
-        "Os domínios naturais e a relação do ser humano com o ambiente",
-      ),
-      t("Spatial representation", "Representação espacial"),
-    ]),
+    area(
+      t("Humanities and their Technologies", "Ciências Humanas e suas Tecnologias"),
+      HUMANITIES_TOPICS,
+    ),
     {
       ...area(
         t("Natural Sciences and their Technologies", "Ciências da Natureza e suas Tecnologias"),
-        SCIENCE_GROUPS.flatMap((group) => group.topics),
+        SCIENCE_TOPICS,
       ),
       topicGroups: SCIENCE_GROUPS,
     },
-    area(t("Mathematics and its Technologies", "Matemática e suas Tecnologias"), [
-      MATH_NUMBERS,
-      t("Geometry", "Conhecimentos geométricos"),
-      MATH_STATISTICS,
-      MATH_ALGEBRA,
-      t("Algebra and geometry", "Conhecimentos algébricos/geométricos"),
-    ]),
+    area(t("Mathematics and its Technologies", "Matemática e suas Tecnologias"), MATH_TOPICS),
     {
       citation: cite(NOTICE, notice.essay),
       name: t("Essay", "Redação"),
       questions: null,
-      topics: [
-        t(
-          "An argumentative essay on a problem situation",
-          "Texto dissertativo-argumentativo a partir de uma situação-problema",
-        ),
-      ],
+      topics: ESSAY_TOPICS,
       weight: null,
     },
   ];

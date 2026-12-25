@@ -1,18 +1,10 @@
 import { type PrismaClient, type User } from "../../generated/prisma/client";
 
-export type SeedUsers = {
-  admin: User;
-  logoutTest: User;
-  member: User;
-  multiOrg: User;
-  owner: User;
-};
+export type SeedUsers = { admin: User; member: User; owner: User };
 
 export const SEED_USER_EMAILS = {
   admin: "admin@zoonk.test",
-  logoutTest: "logout-test@zoonk.test",
   member: "member@zoonk.test",
-  multiOrg: "multi-org@zoonk.test",
   owner: "owner@zoonk.test",
 } as const satisfies Record<keyof SeedUsers, string>;
 
@@ -53,29 +45,5 @@ export async function seedUsers(prisma: PrismaClient): Promise<SeedUsers> {
     where: { email: SEED_USER_EMAILS.member },
   });
 
-  const logoutTest = await prisma.user.upsert({
-    create: {
-      email: SEED_USER_EMAILS.logoutTest,
-      emailVerified: true,
-      name: "Logout Test User",
-      role: "member",
-      username: "logout_test",
-    },
-    update: { username: "logout_test" },
-    where: { email: SEED_USER_EMAILS.logoutTest },
-  });
-
-  const multiOrg = await prisma.user.upsert({
-    create: {
-      email: SEED_USER_EMAILS.multiOrg,
-      emailVerified: true,
-      name: "Multi Org User",
-      role: "admin",
-      username: "multi_org",
-    },
-    update: { username: "multi_org" },
-    where: { email: SEED_USER_EMAILS.multiOrg },
-  });
-
-  return { admin, logoutTest, member, multiOrg, owner };
+  return { admin, member, owner };
 }

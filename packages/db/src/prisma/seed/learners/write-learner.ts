@@ -3,7 +3,7 @@ import { findSkillIds } from "../library/write-skills";
 import { courseLookup } from "./course-lookup";
 import { type SeedLearner } from "./types";
 import { writeLearnerExtras } from "./write-extras";
-import { type LearnerScope, learnerGoalId, writeGoal } from "./write-goal";
+import { type LearnerScope, writeGoal } from "./write-goal";
 import { writeHistory } from "./write-history";
 import { writeLanguageHistory } from "./write-language";
 import { writeAttempts, writeLearnerSkills } from "./write-learning";
@@ -23,29 +23,9 @@ export type SeededLearner = {
   userId: string;
 };
 
-async function scopeGuestSeed({ learner, prisma, userId }: Omit<LearnerScope, "lookup" | "now">) {
+function scopeGuestSeed(learner: SeedLearner, userId: string): SeedLearner {
   if (!learner.isAnonymous) {
     return learner;
-  }
-
-  const id = learnerGoalId(learner, learner.goal);
-
-  const legacyGoal = await prisma.goal.findUnique({
-    select: { activeProfile: { select: { userId: true } }, userId: true },
-    where: { id },
-  });
-
-  if (legacyGoal?.userId === userId) {
-    const activeOwner = legacyGoal.activeProfile?.userId;
-
-    if (!activeOwner || activeOwner === userId) {
-      return learner;
-    }
-
-    await prisma.goal.updateMany({
-      data: { userId: activeOwner },
-      where: { activeProfile: { userId: activeOwner }, id, userId },
-    });
   }
 
   return {
@@ -78,7 +58,7 @@ export async function writeLearner({
   ]);
 
   const scope: LearnerScope = {
-    learner: await scopeGuestSeed({ learner, prisma, userId }),
+    learner: scopeGuestSeed(learner, userId),
     lookup: courseLookup(course, learner.language, skillIds),
     now,
     prisma,

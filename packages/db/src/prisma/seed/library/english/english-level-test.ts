@@ -21,24 +21,13 @@ function question(
   };
 }
 
-function sumCodePoints(text: string): number {
-  return Array.from({ length: text.length }, (_, index) => text.codePointAt(index) ?? 0).reduce(
-    (total, code) => total + code,
-    0,
-  );
-}
-
-/** Ordered the way the app's writer orders them, so the right options don't sit together. */
 function confirmation(
   level: CefrLevel,
   skill: Skill,
   number: number,
   { right, wrong, ...passage }: Passage & { right: string[]; wrong: string[] },
 ): SeedLevelTest["confirmations"][number] {
-  const options = [...right, ...wrong].toSorted(
-    (first, second) =>
-      sumCodePoints(`${passage.passage}${first}`) - sumCodePoints(`${passage.passage}${second}`),
-  );
+  const options = [...right, ...wrong];
 
   return {
     answerIndices: options.flatMap((option, index) => (right.includes(option) ? [index] : [])),

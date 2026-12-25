@@ -11,14 +11,10 @@ type CourseLanguage = { course: SeedCourse; language: SeedLanguage; prisma: Pris
 
 export type SkillIds = ReadonlyMap<string, string>;
 
-function targetLanguageOf(course: SeedCourse): string | null {
-  return course.targetLanguage ?? null;
-}
-
 function identityKeyOf(course: SeedCourse, skill: SeedSkill, language: SeedLanguage): string {
   return buildSkillIdentityKey({
     name: skill.name.in(language),
-    targetLanguage: targetLanguageOf(course),
+    targetLanguage: course.targetLanguage ?? null,
   });
 }
 
@@ -64,7 +60,7 @@ export async function findSkillIds({
 async function upsertSkill({ course, language, prisma }: CourseLanguage, skill: SeedSkill) {
   const id = libraryIds.skill(course.key, skill.key, language);
   const name = skill.name.in(language);
-  const targetLanguage = targetLanguageOf(course);
+  const targetLanguage = course.targetLanguage ?? null;
 
   const data = {
     description: skill.description.in(language),
