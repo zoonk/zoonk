@@ -298,6 +298,11 @@ export const subscriptions = pgTable(
      * one Zoonk owner per subscription.
      */
     providerSubscriptionId: text("provider_subscription_id"),
+    /**
+     * When the page a company's card was bought on was opened, and null for older ones. Stripe leaves a page open for
+     * a day, and one from before the company closed gives no plan.
+     */
+    pageOpenedAt: timestamp("page_opened_at", { precision: 3 }),
     providerTransactionId: text("provider_transaction_id"),
     referenceId: uuid("reference_id").notNull(),
     seats: integer(),

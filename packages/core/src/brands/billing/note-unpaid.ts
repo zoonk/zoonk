@@ -1,14 +1,19 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { type Filter, type TransactionClient, db, matching, tables } from "@zoonk/db";
+import { toDate } from "@zoonk/auth/stripe/stop-web-plus";
+import { db, matching, tables } from "@zoonk/db";
 import { getStripeId } from "./_utils/stripe-id";
 import type Stripe from "stripe";
 
 const INVOICES_READ = 100;
 
 /** Stripe tries a card for two weeks, then leaves the invoice as it is, and nobody else would tell us. */
-function isUnpaid({ attempt_count: attempts, status }: Stripe.Invoice): boolean {
-  return attempts > 0 && (status === "open" || status === "uncollectible");
+function findUnpaidSince(invoice: Stripe.Invoice): Date | null {
+  const { attempt_count: attempts, status, status_transitions: moments } = invoice;
+  const isUnpaid = attempts > 0 && (status === "open" || status === "uncollectible");
+
+  // The invoice's own day, so hearing of it late doesn't make it less late.
+  return isUnpaid && moments.finalized_at ? toDate(moments.finalized_at) : null;
 }
 
 /** The months on it, which an invoice of a renewal says on its lines. */
@@ -17,24 +22,11 @@ function listPeriodIds({ lines }: Stripe.Invoice): string[] {
   return [...new Set(ids)];
 }
 
-async function writeUnpaid(
-  tx: TransactionClient,
-  { organizationId, unpaid }: { organizationId: string; unpaid: Stripe.Invoice },
-): Promise<void> {
-  const where = {
-    id: { in: listPeriodIds(unpaid) },
-    organizationId,
-  } satisfies Filter<"brandPeriods">;
-
-  await (isUnpaid(unpaid)
-    ? tx
-        .update(tables.brandPeriods)
-        .set({ unpaidSince: new Date() })
-        .where(matching.brandPeriods({ ...where, unpaidSince: { isNull: true } }))
-    : tx
-        .update(tables.brandPeriods)
-        .set({ unpaidSince: null })
-        .where(matching.brandPeriods(where)));
+async function writeUnpaid(organizationId: string, invoice: Stripe.Invoice): Promise<void> {
+  await db
+    .update(tables.brandPeriods)
+    .set({ unpaidSince: findUnpaidSince(invoice) })
+    .where(matching.brandPeriods({ id: { in: listPeriodIds(invoice) }, organizationId }));
 }
 
 /** Read fresh, so the order of its events and their repeats never matter. Whose it is, its customer says. */
@@ -53,11 +45,14 @@ export async function noteInvoice(invoiceId: string): Promise<string | null> {
     return null;
   }
 
-  await writeUnpaid(db, { organizationId: company.id, unpaid: invoice });
+  await writeUnpaid(company.id, invoice);
   return company.id;
 }
 
-/** Whether what a card refused was paid since, also when we missed the news or our team settled it in Stripe. */
+/**
+ * What a card refused, and whether it was paid since, also when nobody told us or our team settled it in Stripe. Only
+ * an open one can be news of a refusal, and once one of theirs was refused, all of them are read to see it settled.
+ */
 export async function checkUnpaid({
   customer,
   organizationId,
@@ -65,22 +60,14 @@ export async function checkUnpaid({
   customer: string;
   organizationId: string;
 }): Promise<void> {
-  const unpaid = await db.query.brandPeriods.findMany({
-    columns: { id: true },
-    where: { organizationId, unpaidSince: { isNotNull: true } },
-  });
-
-  if (unpaid.length === 0) {
-    return;
-  }
-
-  const ids = new Set(unpaid.map(({ id }) => id));
+  const known = await db.$count(
+    tables.brandPeriods,
+    matching.brandPeriods({ organizationId, unpaidSince: { isNotNull: true } }),
+  );
 
   const invoices = await stripeClient.invoices
-    .list({ customer })
+    .list({ customer, ...(known === 0 && { status: "open" }) })
     .autoPagingToArray({ limit: INVOICES_READ });
 
-  const theirs = invoices.filter((invoice) => listPeriodIds(invoice).some((id) => ids.has(id)));
-
-  await Promise.all(theirs.map((one) => writeUnpaid(db, { organizationId, unpaid: one })));
+  await Promise.all(invoices.map((invoice) => writeUnpaid(organizationId, invoice)));
 }

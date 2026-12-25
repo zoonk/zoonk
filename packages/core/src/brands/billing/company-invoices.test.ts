@@ -629,7 +629,7 @@ describe("a company's invoices", () => {
     await expect(
       db.$count(
         tables.brandPeriods,
-        matching.brandPeriods({ organizationId, pausedAt: { isNotNull: true } }),
+        matching.brandPeriods({ NOT: { pauses: { eq: [] } }, organizationId }),
       ),
     ).resolves.toBe(0);
 

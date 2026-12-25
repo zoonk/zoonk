@@ -20,6 +20,7 @@ function appleSubscription({
     canceledAt: null,
     endedAt: null,
     id: "subscription",
+    pageOpenedAt: null,
     periodEnd,
     periodStart: new Date(periodEnd.getTime() - 30 * 24 * MS_PER_HOUR),
     plan: "plus",

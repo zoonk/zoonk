@@ -275,7 +275,7 @@ describe("messages of a company", () => {
 
         await db
           .update(tables.brandPeriods)
-          .set({ pausedAt: new Date("2999-01-01"), settledMicros: 500_000_000n })
+          .set({ pauses: [new Date("2999-01-01")], settledMicros: 500_000_000n })
           .where(eq(tables.brandPeriods.organizationId, world.organizationId));
       }
 

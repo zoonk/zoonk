@@ -47,6 +47,7 @@ type Change =
   | "cancel the card"
   | "close"
   | "close and open again"
+  | "close, open again and pay on an old page"
   | "close, pay on an old page and open again"
   | "keep the card"
   | "nothing"
@@ -84,7 +85,11 @@ function listChanges({ next, now }: Pick<PlanCase, "next" | "now">): Change[] {
     "close",
     ...(isContract || next
       ? []
-      : (["close and open again", "close, pay on an old page and open again"] as const)),
+      : ([
+          "close and open again",
+          "close, pay on an old page and open again",
+          "close, open again and pay on an old page",
+        ] as const)),
     ...(isContract ? LAST_DAYS.map((endOn) => ({ endOn })) : []),
   ];
 }
@@ -102,7 +107,7 @@ export function listPlanCases(): PlanCase[] {
         const isAsked =
           isCard(now) ||
           change === "buy a card" ||
-          change === "close, pay on an old page and open again";
+          (typeof change === "string" && change.includes("old page"));
 
         const stripes = isAsked ? STRIPES : [STRIPES[0]];
 
@@ -148,6 +153,14 @@ const STEP = 701;
 
 /** What reviews found, whose way of going wrong is gone: they're always walked. */
 const FOUND: PlanCase[] = [
+  {
+    change: "close, open again and pay on an old page",
+    job: "on time",
+    next: null,
+    now: "none",
+    stripe: "answers",
+    when: "on its first day",
+  },
   {
     change: "close, pay on an old page and open again",
     job: "on time",

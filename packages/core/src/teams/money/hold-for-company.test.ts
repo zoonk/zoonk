@@ -187,7 +187,7 @@ describe(hasLivePlan, () => {
     const closesIn = (days: number) =>
       db
         .update(tables.brandPeriods)
-        .set({ pausedAt: new Date(Date.now() + days * MS_PER_DAY) })
+        .set({ pauses: [new Date(Date.now() + days * MS_PER_DAY)] })
         .where(eq(tables.brandPeriods.organizationId, organizationId));
 
     await closesIn(1);

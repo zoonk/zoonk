@@ -1,6 +1,6 @@
 import "server-only";
 import { type ContractProduct, type TransactionClient, db } from "@zoonk/db";
-import { PAUSES } from "../companies/money/card-pause";
+import { CARD_MONTHS } from "../companies/money/card-pause";
 import { CARD_COLUMNS, type Card, describeCards, isOpen } from "./card";
 import { type Contract, isRunning } from "./contract";
 import { CONTRACT_PLANS } from "./contract-terms";
@@ -46,7 +46,7 @@ export async function readPlans({
         provider: "stripe",
         referenceId: { in: [...organizationIds] },
       },
-      with: { brandPeriods: PAUSES },
+      with: { brandPeriods: CARD_MONTHS },
     }),
     readContracts({ db: client, now, organizationIds, product }),
     readCalendars(client, { organizationIds, product }),

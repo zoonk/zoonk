@@ -88,6 +88,30 @@ async function join(
   await database.insert(tables.teamsStays).values({ fromDay: toDay(day), personId });
 }
 
+/** What our team does in Stripe's dashboard, or Stripe by itself, and tells us. */
+const makeStripeSide = ({
+  fake,
+  getCardId,
+}: {
+  fake: ReturnType<typeof createFakeStripe>;
+  getCardId: () => string;
+}) => ({
+  pauseCard: async () => {
+    fake.pause(getCardId());
+    await syncCompanySubscription(getCardId());
+  },
+  resumeCard: async (anchor: "now" | "unchanged") => {
+    fake.resume(getCardId(), anchor);
+    await syncCompanySubscription(getCardId());
+  },
+  /** It stops trying the card, and ends the plan. */
+  stopTrying: async () => {
+    const id = getCardId();
+    await fake.client.subscriptions.cancel(id);
+    await syncCompanySubscription(id);
+  },
+});
+
 /**
  * One company, its card and its contracts, moved through days that a test names. Everything is ours but Stripe and
  * the staff's passkey, which the test file mocks. Each of its days starts at ten in the morning where it is.
@@ -179,7 +203,10 @@ export async function makePlanWorld({
   }
 
   /** Stripe's side of it, before anybody tells us. */
-  function buyCard(startsAt = new Date(Date.now() + listCards().length * MS_PER_SECOND)): string {
+  function buyCard({
+    openedAt,
+    startsAt = new Date(Date.now() + listCards().length * MS_PER_SECOND),
+  }: { openedAt?: Date; startsAt?: Date } = {}): string {
     if (listAlive().length === 0) {
       card.isDeclined = false;
     }
@@ -192,13 +219,14 @@ export async function makePlanWorld({
       metadata: { kind: "company", organizationId, personCents: String(CARD_CENTS) },
     });
 
-    fake.addPaidCheckout({ customer, subscription: id });
+    fake.addPaidCheckout({ customer, openedAt, subscription: id });
 
     return id;
   }
 
   return {
     ...makeOwner({ company: address, organizationId, ownerId: owner.id }),
+    ...makeStripeSide({ fake, getCardId }),
     agree,
     at,
     cancelCard: () => cancelTeamsPlan(organizationId),
@@ -240,11 +268,12 @@ export async function makePlanWorld({
       [...given].find(([, id]) => id === contractId)?.[0] ?? contractId,
     organizationId,
     passHour,
-    payByCard: () => syncCompanySubscription(buyCard()),
+    /** On a page opened now, or left open since then. */
+    payByCard: (openedAt?: Date) => syncCompanySubscription(buyCard({ openedAt })),
     payFailedCard,
     /** Its events come in the wrong order, and each of them twice. */
     payTwice: async () => {
-      const first = buyCard(new Date(Date.now() - MS_PER_MINUTE));
+      const first = buyCard({ startsAt: new Date(Date.now() - MS_PER_MINUTE) });
       const second = buyCard();
 
       for (const id of [second, first, second, first]) {
@@ -270,12 +299,6 @@ export async function makePlanWorld({
     },
     runJob: () => unlessDown(() => reconcileCompanyBill(organizationId)),
     spendOnAi: (micros: number) => chargeAi(organizationId, micros),
-    /** It stops trying the card, and ends the plan. */
-    stopTrying: async () => {
-      const id = getCardId();
-      await fake.client.subscriptions.cancel(id);
-      await syncCompanySubscription(id);
-    },
   };
 }
 

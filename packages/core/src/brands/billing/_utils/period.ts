@@ -164,10 +164,10 @@ export async function openContractMonths(
 
 /** Each month Stripe counts from its anchor, from the last one we know until the one it's in. */
 function listCardMonths(
-  { periodEnd, periodStart, startedAt }: Card,
+  { periodStart, startedAt }: Card,
   { anchor, known }: { anchor: Date; known: Date | null },
 ): { endsAt: Date; startsAt: Date }[] {
-  if (!periodStart || !periodEnd) {
+  if (!periodStart) {
     return [];
   }
 
@@ -182,11 +182,14 @@ function listCardMonths(
     startsAt,
   }));
 
+  // A whole month, also of one Stripe cut short: a day costs its share of all the month's days.
+  const months = starts.length + (addMonths(anchor, starts.length) > periodStart ? 0 : 1);
+
   return [
     ...missed.filter(({ endsAt, startsAt }) =>
       known ? startsAt >= known : endsAt > (startedAt ?? periodStart),
     ),
-    { endsAt: periodEnd, startsAt: periodStart },
+    { endsAt: addMonths(anchor, months), startsAt: periodStart },
   ];
 }
 
@@ -298,10 +301,9 @@ export async function drawMissingMonths(
       endsAt,
       id: keyOf({ startsAt, subscriptionId }),
       organizationId,
-      pausedAt: null,
+      pauses: [],
       personCents: getPersonPrice(contract),
       reservedMicros: 0n,
-      resumedAt: null,
       settledMicros: 0n,
       startsAt,
       subscriptionId,

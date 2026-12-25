@@ -21,17 +21,17 @@ function countOn(day: Date, stays: readonly Stay[]): number {
 
 /** One person alone is free, so that day adds nothing. */
 export function countPersonDays({
-  closed = null,
+  closed = [],
   days,
   stays,
 }: {
   /** Days among them that nobody could get in. */
-  closed?: Days | null;
+  closed?: readonly Days[];
   days: Days;
   stays: readonly Stay[];
 }): number {
   return listDays(days)
-    .filter((day) => !closed || day < closed.from || day > closed.to)
+    .filter((day) => !closed.some(({ from, to }) => from <= day && day <= to))
     .map((day) => countOn(day, stays))
     .filter((people) => people > 1)
     .reduce((sum, people) => sum + people, 0);

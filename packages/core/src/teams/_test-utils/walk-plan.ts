@@ -181,11 +181,11 @@ async function checkBills(world: PlanWorld, days: readonly string[]) {
   const billed = bills.flatMap(({ closedDays, firstDay, lastDay }) => {
     const own = listDays([[toIsoDay(firstDay), toIsoDay(lastDay)]]);
 
-    const [from, to] = [closedDays?.firstDay, closedDays?.lastDay].map(
-      (day) => day && toIsoDay(day),
+    const closed = new Set(
+      listDays(closedDays.map((shut) => [toIsoDay(shut.firstDay), toIsoDay(shut.lastDay)])),
     );
 
-    return own.filter((day) => !from || !to || day < from || day > to);
+    return own.filter((day) => !closed.has(day));
   });
 
   expect(billed.toSorted()).toStrictEqual(days);

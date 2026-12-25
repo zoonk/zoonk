@@ -116,6 +116,24 @@ describe("a card that has no day, or not all of them", () => {
     await expect(world.isOpenOn(DAY)).resolves.toBe(true);
   });
 
+  it("costs its share of a whole month when Stripe cut the month short before anybody told us", async () => {
+    const world = await makeWorld();
+    const { customer, fake, organizationId } = world;
+    const { id } = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
+
+    fake.set("subscriptions", id, {
+      currency: "usd",
+      metadata: { kind: "company", organizationId, personCents: "500" },
+    });
+
+    world.at("2027-01-14");
+    fake.pause(id);
+    await syncCompanySubscription(id);
+
+    // Four days of the month's 31, for two people at $5.
+    await expect(world.readBill()).resolves.toMatchObject({ month: { totalCents: 129 } });
+  });
+
   it("is asked for in the currency of its own page, whatever a contract fixed since", async () => {
     const world = await makeWorld();
     await world.db.update(tables.teamsCompanies).set({ currency: "brl" });
@@ -219,6 +237,25 @@ describe("a card that has no day, or not all of them", () => {
     await world.open();
 
     await expect(world.agree("a", terms)).resolves.toMatchObject({ status: "given" });
+  });
+
+  it("has a page from before the closing expired once Stripe answers, though the company opened again", async () => {
+    const world = await makeWorld();
+    const { checkouts } = world.fake.rows;
+    await world.canPay();
+    await world.failStripe(Number.POSITIVE_INFINITY);
+    await world.close();
+    await world.open();
+    await world.failStripe(0);
+
+    // Nobody is sent to it again, before our job ran either.
+    await expect(world.canPay()).resolves.toBe(true);
+
+    expect(checkouts).toMatchObject([{ status: "open" }, { status: "open" }]);
+
+    await world.passHour();
+
+    expect(checkouts).toMatchObject([{ status: "expired" }, { status: "open" }]);
   });
 
   it("has its open page expired when the company closes, so nobody pays for nothing", async () => {

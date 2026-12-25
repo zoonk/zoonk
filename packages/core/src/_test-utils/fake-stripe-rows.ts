@@ -32,6 +32,10 @@ export const withLines = (invoice: Row, items: readonly Row[]) => ({
 export const ofCustomer = (list: Row[], customer?: string) =>
   structuredClone(list.filter((row) => !customer || row.customer === customer));
 
+export function page<T>(data: T[]) {
+  return Object.assign(Promise.resolve({ data }), { autoPagingToArray: async () => data });
+}
+
 export function makeRows() {
   return {
     checkouts: [] as Row[],
@@ -86,13 +90,16 @@ export function makeCheckouts(checkouts: Row[], insert: ReturnType<typeof makeIn
         customer,
         limit,
         status,
+        subscription,
       }: {
-        customer: string;
+        customer?: string;
         limit?: number;
         status?: string;
+        subscription?: string;
       }) => ({
         data: ofCustomer(checkouts, customer)
           .filter((one) => !status || one.status === status)
+          .filter((one) => !subscription || one.subscription === subscription)
           .toReversed()
           .slice(0, limit),
       }),

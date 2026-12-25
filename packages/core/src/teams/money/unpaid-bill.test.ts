@@ -85,6 +85,15 @@ describe("the last bill of a card's plan, when the card is refused", () => {
     await expect(read()).resolves.toStrictEqual({ late: [], unpaid: [false] });
   });
 
+  it("is found by our job when nobody ever told us, as late as it is", async () => {
+    const { fake, invoiceId, organizationId, read, world } = await refusedCompany();
+    fake.set("invoices", invoiceId, { attempt_count: 5 });
+    world.at("2027-02-12");
+    await reconcileCompanyBill(organizationId);
+
+    await expect(read()).resolves.toStrictEqual({ late: [10], unpaid: [true] });
+  });
+
   it("stops asking once our team settles it in Stripe and nobody tells us", async () => {
     const { fake, hear, invoiceId, organizationId, read } = await refusedCompany();
     await hear({ attempt_count: 1, status: "open" });

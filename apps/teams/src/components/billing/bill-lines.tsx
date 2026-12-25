@@ -17,14 +17,14 @@ import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { DownloadIcon, SparklesIcon, TriangleAlertIcon, UsersIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useMoney } from "./use-money";
 
 export function MonthLines({ company, month }: { company: string; month: BillMonth }) {
   const t = useExtracted();
   const money = useMoney(month.currency);
   const { ai, closedDays, people, personCents } = month;
-  const without = useDays(closedDays);
+  const without = useDays().toList(closedDays);
 
   return (
     <ListGroup>
@@ -69,19 +69,28 @@ export function MonthLines({ company, month }: { company: string; month: BillMon
   );
 }
 
-function useDays(days: { firstDay: Date; lastDay: Date } | null): string | null {
+type Days = { firstDay: Date; lastDay: Date };
+
+function useDays() {
   const t = useExtracted();
   const day = useFormatIsoDate();
+  const format = useFormatter();
 
-  if (!days || days.firstDay.getTime() === days.lastDay.getTime()) {
-    return days && day(toIsoDay(days.firstDay));
-  }
+  const toDays = ({ firstDay, lastDay }: Days) =>
+    firstDay.getTime() === lastDay.getTime()
+      ? day(toIsoDay(firstDay))
+      : t({
+          description: "The first and last day of a company's month, on a list of its bills.",
+          message: "{from} – {to}",
+          values: { from: day(toIsoDay(firstDay)), to: day(toIsoDay(lastDay)) },
+        });
 
-  return t({
-    description: "The first and last day of a company's month, on a list of its bills.",
-    message: "{from} – {to}",
-    values: { from: day(toIsoDay(days.firstDay)), to: day(toIsoDay(days.lastDay)) },
-  });
+  return {
+    toDays,
+    /** Null when nothing was closed. */
+    toList: (closed: readonly Days[]) =>
+      closed.length > 0 ? format.list(closed.map((days) => toDays(days))) : null,
+  };
 }
 
 function PastBill({
@@ -98,8 +107,9 @@ function PastBill({
   const { ai, closedDays, fixedCents, people, totalCents } = month;
   const hasParts = fixedCents > 0 && totalCents > fixedCents;
 
-  const name = useDays(month) ?? "";
-  const without = useDays(closedDays);
+  const { toDays, toList } = useDays();
+  const name = toDays(month);
+  const without = toList(closedDays);
 
   return (
     <ListRow className="items-center">

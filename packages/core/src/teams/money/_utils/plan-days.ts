@@ -2,7 +2,8 @@ import "server-only";
 import { type BrandPeriod } from "@zoonk/db";
 import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { type Pause } from "../../../companies/money/card-pause";
+import { type Pauses, listPauses } from "../../../companies/money/card-pause";
+import { type Card } from "../../../contracts/card";
 import { type Plans } from "../../../contracts/read-plans";
 import { type Days } from "./people-days";
 
@@ -10,41 +11,42 @@ type Period = Pick<BrandPeriod, "endsAt" | "startsAt" | "subscriptionId">;
 
 type ToDay = (moment: Date) => Date;
 
-/**
- * The days of a month that nobody could get in, from the one it closed on until the one before it opened again, in
- * whichever month that was.
- */
-function getClosedDays(
-  pauses: readonly Pause[],
+/** The days of a month that nobody could get in, from each one it closed on until the one before it opened again. */
+function listClosedDays(
+  months: readonly Pauses[],
   { month: { from, to }, now, toDay }: { month: Days; now: Date; toDay: ToDay },
-): Days | null {
-  const closed = pauses.flatMap(({ pausedAt, resumedAt }) =>
-    pausedAt && pausedAt <= now
-      ? [
-          {
-            from: latest(from, toDay(pausedAt)),
-            to: resumedAt ? earliest(to, addDays(toDay(resumedAt), -1)) : to,
-          },
-        ]
-      : [],
-  );
-
-  return closed.find((days) => days.from <= days.to) ?? null;
+): Days[] {
+  return months
+    .flatMap((month) => listPauses(month))
+    .filter((pause) => pause.from <= now)
+    .map((pause) => ({
+      from: latest(from, toDay(pause.from)),
+      to: pause.to ? earliest(to, addDays(toDay(pause.to), -1)) : to,
+    }))
+    .filter((days) => days.from <= days.to)
+    .toSorted((a, b) => Number(a.from) - Number(b.from));
 }
 
-/** Closed days at either end are cut off, so what's left between two is all that has to be counted apart. */
-function leaveOut(charged: Days, closed: Days | null): { charged: Days; closed: Days | null } {
-  if (!closed) {
-    return { charged, closed: null };
+/** Closed days at either end are cut off, so only what's left between two is counted apart. */
+function leaveOut(charged: Days, closed: readonly Days[]): { charged: Days; closed: Days[] } {
+  const first = closed.at(0);
+  const last = closed.at(-1);
+
+  if (last && last.to >= charged.to) {
+    return leaveOut({ ...charged, to: addDays(last.from, -1) }, closed.slice(0, -1));
   }
 
-  if (closed.to >= charged.to) {
-    return { charged: { ...charged, to: addDays(closed.from, -1) }, closed: null };
+  if (first && first.from <= charged.from) {
+    return leaveOut({ ...charged, from: addDays(first.to, 1) }, closed.slice(1));
   }
 
-  return closed.from <= charged.from
-    ? { charged: { ...charged, from: addDays(closed.to, 1) }, closed: null }
-    : { charged, closed };
+  return { charged, closed: [...closed] };
+}
+
+/** Resuming a paused plan in Stripe begins another month at once, and the one before stops there. */
+function findNextMonth(card: Card | undefined, { startsAt }: Period): Date | null {
+  const later = (card?.brandPeriods ?? []).filter((month) => month.startsAt > startsAt);
+  return later.length > 0 ? earliest(...later.map((month) => month.startsAt)) : null;
 }
 
 /**
@@ -62,7 +64,7 @@ export function getChargedDays({
   period: Period;
   plans: Plans;
   timeZone: string;
-}): { charged: Days; closed: Days | null; isLast: boolean; month: Days } {
+}): { charged: Days; closed: Days[]; isLast: boolean; month: Days } {
   const toDay = (date: Date) => getDateInTimeZone({ date, timeZone });
   const { subscriptionId } = period;
   const month = { from: toDay(period.startsAt), to: addDays(toDay(period.endsAt), -1) };
@@ -71,18 +73,24 @@ export function getChargedDays({
   if (contract) {
     const { stopsOn } = contract;
     const isLast = stopsOn !== null && stopsOn <= month.to;
-    return { charged: { ...month, to: isLast ? stopsOn : month.to }, closed: null, isLast, month };
+    return { charged: { ...month, to: isLast ? stopsOn : month.to }, closed: [], isLast, month };
   }
 
   // A card has the day it ended on, which may be past its last month, and one bought that day starts on the next.
   const card = cards.find(({ id }) => id === subscriptionId);
   const from = card?.startsOn ? latest(month.from, card.startsOn) : month.from;
-  const to = card?.stopsOn ? earliest(month.to, card.stopsOn) : month.to;
+  const next = findNextMonth(card, period);
+
+  const to = earliest(
+    month.to,
+    ...(card?.stopsOn ? [card.stopsOn] : []),
+    ...(next ? [addDays(toDay(next), -1)] : []),
+  );
 
   return {
     ...leaveOut(
       { from, to },
-      getClosedDays(card?.brandPeriods ?? [], { month: { from, to }, now, toDay }),
+      listClosedDays(card?.brandPeriods ?? [], { month: { from, to }, now, toDay }),
     ),
     isLast: false,
     month,

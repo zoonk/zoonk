@@ -1,0 +1,1 @@
+ALTER TABLE "subscriptions" ADD COLUMN "page_opened_at" timestamp(3);

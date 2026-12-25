@@ -89,8 +89,8 @@ export async function payFirst({ model, world }: Turn, name: string): Promise<vo
 }
 
 export async function payByCard({ model, world }: Turn): Promise<void> {
-  const { error } = await safeAsync(world.payByCard);
-  model.payByCard(!error);
+  const { error } = await safeAsync(() => world.payByCard());
+  model.payByCard({ isHeard: !error });
 
   // Of one we didn't know, every other one of theirs is read too.
   if (!error) {
@@ -152,19 +152,34 @@ export async function endPlan(
   }
 }
 
+/** Closing ended the page too, so it buys nothing, whether or not Stripe heard that it closed. */
+async function payOnOldPage({ model, world }: Turn, openedAt: Date): Promise<void> {
+  const { error } = await safeAsync(() => world.payByCard(openedAt));
+  model.payByCard({ isHeard: !error, isOldPage: true });
+
+  if (!error) {
+    model.hear();
+  }
+}
+
 /** Closed for good, or opened again, and somebody can pay on a page left open in between. */
 export async function closeAndOpen(turn: Turn, change: string): Promise<void> {
+  const openedAt = new Date();
   await close(turn);
 
   if (change === "close") {
     return;
   }
 
-  if (change !== "close and open again") {
+  if (change === "close, pay on an old page and open again") {
     await payByCard(turn);
   }
 
   await open(turn);
+
+  if (change === "close, open again and pay on an old page") {
+    await payOnOldPage(turn, openedAt);
+  }
 }
 
 /** Another day, before Stripe heard of the first time: every plan ended then, so it changes nothing. */

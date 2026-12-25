@@ -238,7 +238,7 @@ async function finish(turn: Turn): Promise<void> {
 
   await passUntil(turn, after(today, 1));
 
-  if (typeof it.change === "string" && it.change.endsWith("open again")) {
+  if (typeof it.change === "string" && it.change.includes("open again")) {
     await closeAgain(turn);
   }
 
