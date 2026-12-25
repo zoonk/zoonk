@@ -44,7 +44,7 @@ function flowCodes(
     "repeatedVisual",
   ]);
 
-  return checkWrittenLesson({ language: "en", lesson, level: "beginner", spec, ...options })
+  return checkWrittenLesson({ language: "en", lesson, spec, ...options })
     .problems.filter((problem) => flow.has(problem.code))
     .map((problem) => [problem.screen, problem.code]);
 }
@@ -196,7 +196,6 @@ describe("checkWrittenLesson's flow checks", () => {
     const missing = checkWrittenLesson({
       language: "en",
       lesson: withScreens({ 4: brokenExplore }),
-      level: "beginner",
       spec: templateSpec,
     }).problems.find((problem) => problem.code === "plannedVisual");
 

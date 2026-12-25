@@ -2,7 +2,6 @@ import {
   type WrittenLesson,
   type WrittenScreen,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
-import { type CourseLevel } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { censoLiteracyTable, regionLiteracyChart } from "./_test-utils/data-tables";
 import {
@@ -19,22 +18,13 @@ type CheckOptions = {
   fallbackScreens?: readonly number[];
   data?: ReturnType<typeof censoLiteracyTable>[];
   language?: string;
-  level?: CourseLevel;
   shortAnswers?: boolean;
   spec?: ReturnType<typeof temperatureSpec>;
 };
 
 function check(lesson: WrittenLesson, options: CheckOptions = {}) {
-  return checkWrittenLesson({
-    language: "en",
-    lesson,
-    level: "beginner",
-    spec: temperatureSpec(),
-    ...options,
-  });
+  return checkWrittenLesson({ language: "en", lesson, spec: temperatureSpec(), ...options });
 }
-
-const INTERMEDIATE: CheckOptions = { level: "intermediate" };
 
 const GUESS_AT = 2;
 
@@ -101,7 +91,6 @@ describe(checkWrittenLesson, () => {
           index === 2 && screen.kind === "workedExample" ? { ...screen, image: picture } : screen,
         ),
       },
-      level: "beginner",
       spec: planned,
     });
 
@@ -646,8 +635,7 @@ describe(checkWrittenLesson, () => {
     const sceneAsGuess = withGuess(writtenTemperatureLesson().screens[0]!);
 
     expect(codesOf(openingGuess)).toContainEqual(sceneKind);
-    expect(codesOf(openingGuess, INTERMEDIATE)).toContainEqual(sceneKind);
-    expect(codesOf(openingGuess, { ...guessPlanned(), ...INTERMEDIATE })).toContainEqual(sceneKind);
+    expect(codesOf(openingGuess, guessPlanned())).toContainEqual(sceneKind);
     expect(codesOf(withGuess(temperatureGuess()), guessPlanned())).toStrictEqual([]);
     expect(codesOf(sceneAsGuess, guessPlanned())).toContainEqual(guessKind);
     expect(codesOf(writtenTemperatureLesson())).not.toContainEqual(sceneKind);
@@ -680,12 +668,7 @@ describe(checkScreenText, () => {
     ].join("\n");
 
     expect(
-      checkScreenText({
-        language: "pt",
-        level: "beginner",
-        numberLocale: "pt",
-        screen: explanation(text),
-      }),
+      checkScreenText({ language: "pt", numberLocale: "pt", screen: explanation(text) }),
     ).toStrictEqual([]);
   });
 });
