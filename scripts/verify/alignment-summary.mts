@@ -11,7 +11,6 @@ export const READ_LIMITS = [
 
 export type Summary = {
   unresolved: number;
-  /** Null until the scenario list (slice 4) says which were required. */
   scenariosMissing: number | null;
   discovery: number;
   /** What a declared piece promised and the read couldn't measure: it fails, never passes. */
@@ -23,10 +22,6 @@ export type Summary = {
 /** One fault is one line, however many screens and rows it showed on. */
 function faultKey(item: AlignmentFinding) {
   return `${item.level} ${item.rule} ${item.message}`;
-}
-
-function exceptedOrNot(item: AlignmentFinding) {
-  return item.exception ?? "";
 }
 
 export function summarize(
@@ -77,10 +72,8 @@ const LEVEL_TITLES: Record<Level, string> = {
   "not-measured": "Not measured",
 };
 
-/** Each fault once, its instances under it. */
 const LISTED = 3;
 
-/** One place's instances on one line: what each showed, the measured range, what holds the room. */
 function instanceText(items: AlignmentFinding[], listed = LISTED) {
   const details = [...new Set(items.map((item) => item.detail).filter(Boolean))];
   const more = details.length > listed ? ` and ${details.length - listed} more` : "";
@@ -122,7 +115,7 @@ export function alignmentLines(findings: AlignmentFinding[]): string[] {
     const faults = [
       ...Map.groupBy(
         findings.filter((item) => item.level === level),
-        (item) => `${faultKey(item)} ${exceptedOrNot(item)}`,
+        (item) => `${faultKey(item)} ${item.exception ?? ""}`,
       ).values(),
     ];
 

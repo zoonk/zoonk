@@ -20,6 +20,7 @@ declare global {
     rings: (element: Element) => number[];
     shownInLayout: (element: HTMLElement) => boolean;
     shown: (element: Element) => boolean;
+    union: (rects: InkBox[]) => InkBox | null;
   };
 }
 
@@ -301,5 +302,16 @@ export function installPageHelpers() {
     };
   }
 
-  globalThis.zoonkPage = { ink, label, paints, pixels, place, rgba, rings, shown, shownInLayout };
+  globalThis.zoonkPage = {
+    ink,
+    label,
+    paints,
+    pixels,
+    place,
+    rgba,
+    rings,
+    shown,
+    shownInLayout,
+    union,
+  };
 }
