@@ -40,15 +40,6 @@ const AUDIO_BUTTON = {
   onKeyDown: ignoreHeldEnter,
 } as const;
 
-type KeyboardModifiers = {
-  altKey?: boolean;
-  ctrlKey?: boolean;
-  metaKey?: boolean;
-  shiftKey?: boolean;
-};
-
-type ModifierMode = "all" | "any" | "none";
-
 /** `void` means handled, `false` means not handled (`preventDefault` is skipped). */
 // oxlint-disable-next-line @typescript-eslint/no-invalid-void-type -- `void` is the correct return type here; `undefined` breaks contextual typing for callbacks like `() => toggle()`
 type ShortcutResult = false | void;
@@ -57,69 +48,20 @@ function hasAnyModifier(event: KeyboardEvent): boolean {
   return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 }
 
-function getModifierChecks(event: KeyboardEvent, modifiers: KeyboardModifiers): boolean[] {
-  const checks: boolean[] = [];
-
-  if (modifiers.altKey !== undefined) {
-    checks.push(modifiers.altKey === event.altKey);
-  }
-
-  if (modifiers.ctrlKey !== undefined) {
-    checks.push(modifiers.ctrlKey === event.ctrlKey);
-  }
-
-  if (modifiers.metaKey !== undefined) {
-    checks.push(modifiers.metaKey === event.metaKey);
-  }
-
-  if (modifiers.shiftKey !== undefined) {
-    checks.push(modifiers.shiftKey === event.shiftKey);
-  }
-
-  return checks;
-}
-
-function checkModifiers({
-  event,
-  mode,
-  modifiers,
-}: {
-  event: KeyboardEvent;
-  mode: ModifierMode;
-  modifiers?: KeyboardModifiers;
-}): boolean {
-  if (mode === "none") {
-    return !hasAnyModifier(event);
-  }
-
-  if (!modifiers || Object.keys(modifiers).length === 0) {
-    return true;
-  }
-
-  const checks = getModifierChecks(event, modifiers);
-
-  if (mode === "any") {
-    return checks.some(Boolean);
-  }
-
-  return checks.every(Boolean);
-}
-
 function useKeyboardCallback(
   keys: readonly string[],
   callback: (event: KeyboardEvent) => ShortcutResult,
-  options: {
-    /** `all` (the default) needs every modifier, `any` one of them, `none` no modifier at all. */
-    mode?: ModifierMode;
-    /** With none given, only the key matters. */
-    modifiers?: KeyboardModifiers;
+  {
+    matches,
+    screen = false,
+  }: {
+    /** With none given, only the key matters. Module-level, so a render doesn't bind the key again. */
+    matches?: (event: KeyboardEvent) => boolean;
     /** Leaves the key to the control in focus and acts once however long the key is held. */
     screen?: boolean;
   } = {},
 ) {
-  const { mode = "all", modifiers, screen = false } = options;
   const inPopup = use(PopupShortcutLayer);
-  const { altKey, ctrlKey, metaKey, shiftKey } = modifiers ?? {};
 
   const onKeyPress = useEffectEvent((event: KeyboardEvent) => {
     const handled = callback(event);
@@ -140,26 +82,25 @@ function useKeyboardCallback(
         return;
       }
 
-      const mods = { altKey, ctrlKey, metaKey, shiftKey };
-
-      if (checkModifiers({ event, mode, modifiers: mods })) {
+      if (!matches || matches(event)) {
         onKeyPress(event);
       }
     }
 
     globalThis.addEventListener("keydown", handleKeyDown);
     return () => globalThis.removeEventListener("keydown", handleKeyDown);
-  }, [keys, mode, screen, inPopup, altKey, ctrlKey, metaKey, shiftKey]);
+  }, [keys, matches, screen, inPopup]);
 }
 
-const MOD_KEY = { mode: "any", modifiers: { ctrlKey: true, metaKey: true } } as const;
-const SCREEN_KEY = { mode: "none", screen: true } as const;
-const FIELD_KEY = { mode: "none" } as const;
+const MOD_KEY = { matches: (event: KeyboardEvent) => event.ctrlKey || event.metaKey };
+
+const FIELD_KEY = { matches: (event: KeyboardEvent) => !hasAnyModifier(event) };
+const SCREEN_KEY = { ...FIELD_KEY, screen: true };
 
 const TYPED_KEY = {
-  modifiers: { altKey: false, ctrlKey: false, metaKey: false },
+  matches: (event: KeyboardEvent) => !event.altKey && !event.ctrlKey && !event.metaKey,
   screen: true,
-} as const;
+};
 
 function keyOptions(name: ShortcutName, fromField: boolean) {
   if (isModShortcut(name)) {
