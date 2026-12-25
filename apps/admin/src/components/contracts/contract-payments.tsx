@@ -55,15 +55,15 @@ function DueCell({ amount, dueOn }: { amount: string; dueOn: Date }) {
   );
 }
 
-function SoFarRow({ currency, soFar }: { currency: string; soFar: SoFar }) {
-  const amount = `${formatMoney(soFar.cents, currency)} so far`;
+function SoFarRow({ ai, currency, soFar }: { ai: string; currency: string; soFar: SoFar }) {
+  const amount = `${formatMoney(soFar.cents, currency)}${ai} so far`;
 
   return (
     <AdminTableRow>
       <DueCell amount={amount} dueOn={soFar.dueOn} />
       <TableCell numeric>{amount}</TableCell>
       <TableCell>
-        <StateMark state="pending">Ready {formatDay(soFar.readyOn)}</StateMark>
+        <StateMark state="pending">Ready {formatDay(soFar.readyOn, { year: false })}</StateMark>
       </TableCell>
       <TableCell />
       <TableCell className="max-md:hidden" />
@@ -72,23 +72,25 @@ function SoFarRow({ currency, soFar }: { currency: string; soFar: SoFar }) {
 }
 
 /**
- * Saying it's paid writes the day and who said so, and opens nothing. A price for everybody and the AI on top of it
- * are paid apart, so when both are here each says which it is.
+ * Saying it's paid writes the day and who said so, and opens nothing. AI on top of a price for everybody is paid
+ * apart, so it says it's AI.
  */
 export function ContractPayments({
   currency,
   fileHref,
   payments,
+  priceUnit,
   soFar,
   today,
 }: {
   currency: string;
   fileHref: (paymentId: string) => string;
   payments: readonly Payment[];
+  priceUnit: Contract["priceUnit"];
   soFar: readonly SoFar[];
   today: string;
 }) {
-  const hasAgreed = payments.some(({ kind }) => kind === "agreed");
+  const ai = priceUnit === "everyone" ? " of AI" : "";
   const next = payments.find(({ isLate, mayBePaid }) => mayBePaid && !isLate);
 
   const rows = [
@@ -102,6 +104,7 @@ export function ContractPayments({
         if (counted) {
           return (
             <SoFarRow
+              ai={ai}
               currency={currency}
               key={`so far ${counted.dueOn.getTime()}`}
               soFar={counted}
@@ -110,8 +113,7 @@ export function ContractPayments({
         }
 
         const { amount, dueOn, fileName, id, kind, mayBePaid, paidOn } = payment;
-        const ai = hasAgreed && kind === "used" ? " of AI" : "";
-        const price = `${formatMoney(amount, currency)}${ai}`;
+        const price = `${formatMoney(amount, currency)}${kind === "used" ? ai : ""}`;
 
         return (
           <AdminTableRow key={id}>

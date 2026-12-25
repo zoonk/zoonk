@@ -42,7 +42,7 @@ type Shown = { companyId: string; contract: Contract; today: string };
 
 function Payments({
   companyId,
-  contract: { currency, payments, soFar },
+  contract: { currency, payments, priceUnit, soFar },
   onlyOwed = false,
   title,
   today,
@@ -57,6 +57,7 @@ function Payments({
           currency={currency}
           fileHref={(paymentId) => `/teams/${companyId}/files?of=${paymentId}`}
           payments={shown}
+          priceUnit={priceUnit}
           soFar={soFar}
           today={today}
         />
