@@ -1,4 +1,4 @@
-import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
+import { accessError, createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { createResearchRequestSchema } from "@/lib/openapi/schemas/research-sources";
 import { readBody } from "@/lib/request-input";
@@ -41,12 +41,8 @@ async function createResearch(request: NextRequest) {
 
   const access = await answerGoalUploadRequest(parsed);
 
-  if (access.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (access.status === "notFound") {
-    return errors.notFound("Goal or source not found");
+  if (access.status === "unauthorized" || access.status === "notFound") {
+    return accessError(access.status, "Goal or source not found");
   }
 
   if (access.status === "noUploadRequest") {

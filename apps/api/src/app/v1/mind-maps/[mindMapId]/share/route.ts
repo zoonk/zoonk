@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { mindMapPathParamsSchema } from "@/lib/openapi/schemas/own-mind-maps";
 import { readPathParams } from "@/lib/request-input";
@@ -11,12 +11,8 @@ async function shareMindMap(_request: Request, context: Context) {
   const { mindMapId } = await readPathParams(context, mindMapPathParamsSchema);
   const result = await shareOwnMindMap(mindMapId);
 
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
   if (result.status !== "ready") {
-    return errors.notFound("Mind map not found");
+    return accessError(result.status, "Mind map not found");
   }
 
   return NextResponse.json({ shareCode: result.shareCode, slug: result.slug });
@@ -26,12 +22,8 @@ async function stopSharingMindMap(_request: Request, context: Context) {
   const { mindMapId } = await readPathParams(context, mindMapPathParamsSchema);
   const result = await stopSharingOwnMindMap(mindMapId);
 
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (result.status === "notFound") {
-    return errors.notFound("Mind map not found");
+  if (result.status === "unauthorized" || result.status === "notFound") {
+    return accessError(result.status, "Mind map not found");
   }
 
   return new NextResponse(null, { status: 204 });

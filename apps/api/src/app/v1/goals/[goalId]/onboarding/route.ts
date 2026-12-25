@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { onboardingQuerySchema } from "@/lib/openapi/schemas/onboarding";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
@@ -22,12 +22,8 @@ async function getGoalOnboarding(
 
   const result = await getPathOnboarding(input);
 
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
   if (result.status !== "ready") {
-    return errors.notFound();
+    return accessError(result.status);
   }
 
   return NextResponse.json(result.onboarding);

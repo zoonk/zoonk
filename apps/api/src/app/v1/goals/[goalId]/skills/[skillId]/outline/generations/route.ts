@@ -1,5 +1,5 @@
 import { acceptedGeneration } from "@/lib/accepted-generation";
-import { errors } from "@/lib/api-errors";
+import { accessError, errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { goalSkillPathParamsSchema } from "@/lib/openapi/schemas/paths";
@@ -18,12 +18,8 @@ async function createOutlineGeneration(
 
   const result = await requestSkillOutline(path);
 
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (result.status === "notFound") {
-    return errors.notFound();
+  if (result.status === "unauthorized" || result.status === "notFound") {
+    return accessError(result.status);
   }
 
   if (result.status === "unavailable") {

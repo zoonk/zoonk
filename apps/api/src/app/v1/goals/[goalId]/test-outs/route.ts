@@ -1,4 +1,4 @@
-import { errors, httpStatus } from "@/lib/api-errors";
+import { accessError, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { withApiImageUrls } from "@/lib/file-urls";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
@@ -25,12 +25,8 @@ async function startTestOutRoute(
 
   const started = await startTestOut({ goalId, scope });
 
-  if (started.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (started.status === "notFound") {
-    return errors.notFound();
+  if (started.status === "unauthorized" || started.status === "notFound") {
+    return accessError(started.status);
   }
 
   if (started.status === "refused") {
