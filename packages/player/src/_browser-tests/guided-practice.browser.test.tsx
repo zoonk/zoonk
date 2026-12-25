@@ -129,6 +129,45 @@ describe("a practice left half way", () => {
     });
   });
 
+  it("puts the right number in the field after Show me, in place of a wrong one", async () => {
+    const area = practiceStep("areaModel");
+    const guide = { ...area.guide, help: { nudgeAfterMs: 0, showAfterMs: 0 } };
+    renderLessonPlayer({ lesson: buildLesson([{ ...area, guide }]) });
+
+    await button(/^Continue/u).click();
+    const field = page.getByRole("textbox");
+    await field.fill("99");
+    await button("Send").click();
+
+    await expect.element(field).toHaveValue("99");
+
+    await button("Show me").click();
+
+    await expect.element(field).toHaveValue("200");
+  });
+
+  it("keeps what was done with the whole tool when the lesson opens again", async () => {
+    const lesson = buildLesson([practiceStep("board")]);
+    const updateLessonPlace = vi.fn(savePlace);
+    const adapters = buildAdapters(lesson, { updateLessonPlace });
+    const left = renderLessonPlayer({ adapters, lesson });
+
+    for (const name of ["Run", "Continue", "Run", "Continue", "Continue"]) {
+      // oxlint-disable-next-line no-await-in-loop -- Each press opens the next screen.
+      await button(name).click();
+    }
+
+    await button("Advance one day").click();
+
+    await expect.element(page.getByText("Day 1 of 5")).toBeVisible();
+
+    left.unmount();
+    localStorage.clear();
+    renderLessonPlayer({ adapters, lesson, place: updateLessonPlace.mock.lastCall?.[0].place });
+
+    await expect.element(page.getByText("Day 1 of 5")).toBeVisible();
+  });
+
   it("isn't gone back to once it's finished, when the lesson opens again", async () => {
     const plants = practiceStep("plants");
     const lesson = buildLesson([plants, teachingStep("check")]);

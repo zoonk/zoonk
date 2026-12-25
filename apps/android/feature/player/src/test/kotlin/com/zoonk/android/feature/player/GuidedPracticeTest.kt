@@ -7,7 +7,9 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
@@ -122,5 +124,19 @@ class GuidedPracticeTest {
         rule.mainClock.advanceTimeBy(1_000)
 
         rule.onNodeWithText(next).assertIsEnabled()
+    }
+
+    @Test
+    fun whatWasDoneWithTheWholeToolIsThereAfterLookingBackAScreen() {
+        harness.play(listOf(PracticeGuides.step("board")))
+        val run = appString(R.string.activities_code_run)
+        listOf(run, next, run, next, next).forEach(harness::tap)
+
+        harness.tap("Advance one day")
+        rule.onNodeWithText("Day 1 of 5").assertExists()
+        rule.onNodeWithContentDescription(appString(R.string.player_previous_screen)).performClick()
+        harness.tap(next)
+
+        rule.onNodeWithText("Day 1 of 5").assertExists()
     }
 }

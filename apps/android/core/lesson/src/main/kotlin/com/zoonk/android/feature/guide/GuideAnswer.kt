@@ -53,7 +53,10 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.reservesRoom
+import com.zoonk.android.ui.components.writtenFractionDigits
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.displayDigits
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.parseLocalizedNumber
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -62,6 +65,7 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.GuideMove
 import com.zoonk.api.models.GuideTurn
 import com.zoonk.api.models.GuideType
+import java.util.Locale
 
 /** What the learner does on a turn. Each change is made to the practice's latest work, never to the one last drawn. */
 interface GuideActions {
@@ -114,7 +118,7 @@ internal fun GuideAnswer(
             }
 
             is GuideMove.GuideTypeValue -> {
-                key(shown.turn.id) { TypeAnswer(move.value, shown, actions) }
+                key(shown.turn.id, shown.isLive) { TypeAnswer(move.value, shown, actions) }
             }
 
             else -> {}
@@ -292,6 +296,25 @@ private val CHOICE_PADDING = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
 private const val STRUCK_LINE = 0.5f
 private const val RIGHT_ALPHA = 0.09f
 
+/**
+ * The field's text: what the learner typed, or the right number where they typed something else or nothing, as after "Show me" or
+ * in a finished practice opened again.
+ */
+private fun GuidedTurn.fieldText(
+    unit: String?,
+    locale: Locale,
+): String {
+    val sent = if (progress.isDone) done.presses.lastOrNull()?.toDoubleOrNull() else null
+    if (sent == null || sent == parseLocalizedNumber(typing, locale)) return typing
+    return formatNumber(sent, locale, maximumFractionDigits = exactDigits(sent, unit))
+}
+
+/** Every decimal of a right number, so it reads the same as in the reason under it. */
+internal fun exactDigits(
+    value: Double,
+    unit: String?,
+): Int = maxOf(displayDigits(value, unit), writtenFractionDigits(value))
+
 @Composable
 private fun TypeAnswer(
     move: GuideType,
@@ -299,7 +322,7 @@ private fun TypeAnswer(
     actions: GuideActions,
 ) {
     val locale = currentLocale()
-    val field = rememberTextFieldState(shown.typing)
+    val field = rememberTextFieldState(shown.fieldText(move.unit, locale))
     val send = {
         parseLocalizedNumber(field.text.toString(), locale)?.let { number -> actions.change { it.press(number.asPress()) } }
         Unit

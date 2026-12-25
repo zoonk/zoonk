@@ -81,9 +81,7 @@ import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
-import com.zoonk.android.ui.components.writtenFractionDigits
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.displayDigits
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
@@ -364,9 +362,7 @@ private fun GivenAnswer(move: GuideMove) {
 
         is GuideMove.GuideTypeValue -> {
             val (value, unit) = move.value.accepts.value to move.value.unit
-            // Every decimal of it, so it reads the same as in the reason under it.
-            val digits = maxOf(displayDigits(value, unit), writtenFractionDigits(value))
-            Text(formatAmount(value, currentLocale(), unit, maximumFractionDigits = digits), modifier, style = style)
+            Text(formatAmount(value, currentLocale(), unit, maximumFractionDigits = exactDigits(value, unit)), modifier, style = style)
         }
 
         else -> {}

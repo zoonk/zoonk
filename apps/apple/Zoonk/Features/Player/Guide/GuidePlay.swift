@@ -109,7 +109,7 @@ struct GuidePlay {
   }
 
   /// Every decimal of a right number, so it reads the same as in the reason under it.
-  private static func exactly(_ value: Double, unit: String?) -> String {
+  static func exactly(_ value: Double, unit: String?) -> String {
     ActivityNumberFormat.format(
       value, unit: unit,
       digits: max(ActivityNumberFormat.fractionDigits(value), PressedNumber.decimals(value)))

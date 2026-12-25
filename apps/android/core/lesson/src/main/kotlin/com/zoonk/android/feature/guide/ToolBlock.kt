@@ -97,7 +97,7 @@ internal fun ToolBlock(
 
     // A canvas reads its place when it's first drawn, so each new one is a new canvas.
     key(block, taps.presses, free != null) {
-        var freeAnswer by remember { mutableStateOf(block.answer) }
+        var freeAnswer by remember { mutableStateOf(free?.freeAnswer ?: block.answer) }
         val answer =
             when {
                 free != null -> freeAnswer
@@ -131,7 +131,10 @@ internal fun ToolBlock(
                                 phase = if (block.explores) ActivityPhase.Explore else ActivityPhase.Answering,
                                 isLocked = isStill,
                                 onAnswerChange = { next ->
-                                    if (free != null) freeAnswer = next
+                                    if (free != null) {
+                                        freeAnswer = next
+                                        free.edit(FREE_ANSWER, Json.encodeToString(next))
+                                    }
                                     if (control?.isLive == true) control.positionIn(next)?.let(control.onMove)
                                     next.selectionIds?.let { tap(changedPart(taps.found, it)) }
                                 },
@@ -154,6 +157,12 @@ internal fun ToolBlock(
         }
     }
 }
+
+/** Where the draft keeps the tool's answer, beside the work its canvas saves itself. */
+private const val FREE_ANSWER = "freeAnswer"
+
+private val PracticeWork.freeAnswer: ActivityAnswer?
+    get() = fields[FREE_ANSWER]?.let { saved -> runCatching { Json.decodeFromString<ActivityAnswer?>(saved) }.getOrNull() }
 
 private const val NOTATION_PLAYER = "notationPlayer"
 private const val KEYBOARD = "keyboardFretboard"

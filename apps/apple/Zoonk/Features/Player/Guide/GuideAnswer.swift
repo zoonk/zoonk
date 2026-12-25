@@ -189,7 +189,7 @@ private struct GuideField: View {
   var body: some View {
     AccessibilityStack(alignment: .bottom, spacing: 8, stackedSpacing: 8) {
       NumericAnswerBox(
-        text: Binding(get: { play.typing }, set: { play.type($0) }), unit: typed.unit,
+        text: Binding(get: { text }, set: { play.type($0) }), unit: typed.unit,
         unitLeads: typed.unit.map { ActivityNumberFormat.unitLeads($0) } ?? false,
         isRight: play.isWaiting ? nil : true, isLocked: !play.isWaiting,
         label: Text(verbatim: LessonRichText.spoken(typed.label)), onSubmit: send)
@@ -206,6 +206,15 @@ private struct GuideField: View {
       .environment(\.mainActionMinWidth, nil)
       .disabled(!play.isWaiting)
     }
+  }
+
+  /// What the learner typed, or the right number where they typed something else or nothing, as
+  /// after "Show me" or in a finished practice opened again.
+  private var text: String {
+    guard play.progress.isDone, let sent = play.done.presses.last.flatMap(Double.init),
+      sent != parseLocalizedNumber(play.typing, locale: .appLanguage)
+    else { return play.typing }
+    return GuidePlay.exactly(sent, unit: nil)
   }
 
   /// The learner's own notation goes in, and the number it reads is what's pressed.

@@ -1,11 +1,14 @@
-import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
+import {
+  type ActivityAnswer,
+  activityAnswerSchema,
+} from "@zoonk/core/library/activities/activity-answer-schema";
 import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
 import {
   type ActivityStepContent,
   exploresSolved,
 } from "@zoonk/core/library/activities/activity-templates";
 import { isJsonObject, parseJsonOrNull } from "@zoonk/utils/json";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { z } from "zod";
 import { controlAnswer, controlPositions } from "../../activities/_utils/practice-controls";
 import { PracticeWorkContext } from "../../activities/_utils/use-practice-state";
@@ -70,6 +73,13 @@ export type FreeWork = {
   work?: Record<string, string>;
 };
 
+/** Where the draft keeps the tool's answer, beside the work its canvas saves itself. */
+const FREE_ANSWER_KEY = "freeAnswer";
+
+function readAnswer(saved: string | undefined): ActivityAnswer | null {
+  return activityAnswerSchema.safeParse(parseJsonOrNull(saved ?? "null")).data ?? null;
+}
+
 /**
  * The template's own canvas, drawn as this turn has it. It holds still unless the turn is about
  * pressing a part of it, moving one control or using all of it.
@@ -91,7 +101,8 @@ export function ToolBlock({
 }) {
   const { answer, explores, fields, work } = block;
   const shown = useMemo(() => drawnContent(content, block), [block, content]);
-  const [freeAnswer, setFreeAnswer] = useState(answer);
+  const savedAnswer = free?.work?.[FREE_ANSWER_KEY];
+  const freeAnswer = useMemo(() => readAnswer(savedAnswer), [savedAnswer]);
   // Listening to a melody again answers nothing, so its player is always live.
   const isPlayer = content.template === "notationPlayer";
   const isStill = !free && !control && !taps.isLive && !isPlayer;
@@ -109,7 +120,7 @@ export function ToolBlock({
 
   function handleAnswer(next: ActivityAnswer | null) {
     if (free) {
-      setFreeAnswer(next);
+      free.edit(FREE_ANSWER_KEY, JSON.stringify(next));
     }
 
     if (control) {
@@ -131,7 +142,7 @@ export function ToolBlock({
 
   function shownAnswer(): ActivityAnswer | null {
     if (free) {
-      return freeAnswer;
+      return freeAnswer ?? answer;
     }
 
     return taps.found.length > 0

@@ -3,6 +3,7 @@
 import { type GuideMove } from "@zoonk/core/library/activities/guide/guide-contract";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { focusOnPointer, putAwayOnScreenKeyboard } from "@zoonk/learn/questions/answer-field";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { Button } from "@zoonk/ui/components/button";
@@ -14,6 +15,7 @@ import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
 import { usePlayerInteractionState } from "../player-context";
 import { NUDGE_CLASS } from "./blocks/guide-block";
+import { exactDigits } from "./given-answer";
 import { type GuidePlay } from "./use-guide";
 
 type MoveOf<TKind extends GuideMove["kind"]> = Extract<GuideMove, { kind: TKind }>;
@@ -175,10 +177,27 @@ function BuildAnswer({ isNudged, move, play }: AnswerProps<"build">) {
   );
 }
 
+/**
+ * The field's text: what the learner typed, or the right number where they typed something else or
+ * nothing, as after "Show me" or in a finished practice opened again.
+ */
+function useFieldText(
+  { move, play }: Pick<AnswerProps<"type">, "move" | "play">,
+  typed: number | null,
+) {
+  const format = useFormatNumber();
+  const sent = play.progress.isDone ? Number(play.presses.at(-1)) : typed;
+
+  return sent === null || sent === typed
+    ? play.typing
+    : format(sent, { maximumFractionDigits: exactDigits(sent, move.unit) });
+}
+
 function TypeAnswer({ move, play }: AnswerProps<"type">) {
   const t = useExtracted();
   const locale = useAppLocale();
   const number = parseLocalizedNumber({ locale, text: play.typing });
+  const text = useFieldText({ move, play }, number);
   const isAnswered = play.progress.isDone || play.isPast;
   const fieldRef = useRef<HTMLInputElement>(null);
 
@@ -219,7 +238,7 @@ function TypeAnswer({ move, play }: AnswerProps<"type">) {
           onChange={(event) => play.type(event.target.value)}
           readOnly={isAnswered}
           ref={fieldRef}
-          value={play.typing}
+          value={text}
         />
         {move.unit && <span className="text-muted-foreground shrink-0">{move.unit}</span>}
       </label>

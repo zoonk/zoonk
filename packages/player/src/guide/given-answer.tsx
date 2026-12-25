@@ -5,13 +5,8 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { writtenFractionDigits } from "@zoonk/utils/localized-number";
 
 /** Every decimal of a right number, so it reads the same as in the reason under it. */
-function exactly({
-  accepts: { value },
-  unit: ending,
-}: Extract<GuideTurn["move"], { kind: "type" }>) {
-  const unit = ending ?? undefined;
-  const digits = Math.max(displayDigits(value, unit), writtenFractionDigits(value));
-  return { maximumFractionDigits: digits, unit };
+export function exactDigits(value: number, unit: string | null | undefined): number {
+  return Math.max(displayDigits(value, unit ?? undefined), writtenFractionDigits(value));
 }
 
 /** On a phone the answers leave with the question, so one the app gave is named. */
@@ -28,7 +23,11 @@ export function GivenAnswer({ move }: { move: GuideTurn["move"] }) {
 
   return (
     <VerdictBarReason className="font-semibold lg:hidden">
-      {move.kind === "type" && format(move.accepts.value, exactly(move))}
+      {move.kind === "type" &&
+        format(move.accepts.value, {
+          maximumFractionDigits: exactDigits(move.accepts.value, move.unit),
+          unit: move.unit ?? undefined,
+        })}
       {right && <LessonRichText text={right.text} />}
     </VerdictBarReason>
   );
