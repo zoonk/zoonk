@@ -42,13 +42,24 @@ private struct CatchUpScreen: View {
         }
       }
     }
-    .bottomBar {
-      if let first = missed.lazy.compactMap(\.items.first).first {
+    .modifier(StartsFirst(first: missed.lazy.compactMap(\.items.first).first, opener: opener))
+    .onVisitEnd { opener.leave() }
+  }
+}
+
+private struct StartsFirst: ViewModifier {
+  let first: StudentItem?
+  let opener: ItemOpener
+
+  func body(content: Content) -> some View {
+    if let first {
+      content.bottomBar {
         StartButton(item: first, opener: opener)
           .buttonStyle(.mainAction)
       }
+    } else {
+      content
     }
-    .onVisitEnd { opener.leave() }
   }
 }
 

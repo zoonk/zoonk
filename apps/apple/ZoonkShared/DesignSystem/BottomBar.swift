@@ -212,6 +212,9 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   /// scroll edge in some sheets.
   private var hasHairline: Bool { hasMoreBelow || paneHasMoreBelow }
 
+  /// A bar that only ever holds a note, with none now: the page ends as one without a bar does.
+  private var isEmpty: Bool { Actions.self == EmptyView.self && note == nil && band == nil }
+
   func body(content: Content) -> some View {
     content
       .barNote(note, inBar: noteIsInBar, hairline: hasHairline) {
@@ -242,7 +245,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
         .bandArrival(band)
       }
       // A soft edge would fade the page above the bar's hairline, over the backing it ends at.
-      .scrollEdgeEffectStyle(.hard, for: .bottom)
+      .scrollEdgeEffectStyle(isEmpty ? .automatic : .hard, for: .bottom)
       .scrollEdgeEffectHidden(noteIsInBar || note != nil, for: .bottom)
       .modifier(MoreBelow { hasMoreBelow = $0 })
       .onPreferenceChange(BarMoreBelowKey.self) { paneHasMoreBelow = $0 }
