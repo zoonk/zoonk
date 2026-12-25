@@ -1,10 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
+import { logAiCall } from "../../ai-calls/ai-call-log";
 import { closePeriod } from "../../brands/billing/_utils/close-period";
 import {
   handleCompanyEvent,
@@ -13,9 +15,11 @@ import {
 } from "../../brands/billing/handle-company-event";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { setMoney, startPaying } from "../_test-utils/paying-team";
+import { makePlanWorld } from "../_test-utils/plan-world";
 import { makeCompany } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
+import { holdForCompany } from "../money/hold-for-company";
 import { getTeamsCustomer } from "./get-teams-customer";
 import { giveTeamsPlan } from "./give-teams-plan";
 import { liftAiCeiling } from "./lift-ai-ceiling";
@@ -123,6 +127,8 @@ describe("a company our team looks after", () => {
       ReturnType<typeof getStaffSessionUser>
     >);
   });
+
+  afterEach(() => vi.useRealTimers());
 
   it("is opened for somebody with no account, given a plan and never asked for a card", async () => {
     const opened = await openTeamsCompany({
@@ -245,8 +251,6 @@ describe("a company our team looks after", () => {
     await reconcileCompanyBill(organizationId);
 
     expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
-
-    vi.useRealTimers();
   });
 
   it("starts no contract on a day another plan was already billed for", async () => {
@@ -329,6 +333,97 @@ describe("a company our team looks after", () => {
         { id: paying.organizationId, needs: [], payHow: "card", stage: "active" },
       ],
       total: 2,
+    });
+  });
+
+  it("still asks for what an earlier contract owes, and can take the next one back", async () => {
+    const world = await makePlanWorld();
+    stripe.client = world.fake.client;
+    const { organizationId } = world;
+
+    await world.agree("january", { from: "2027-01-01", to: "2027-01-31" });
+    await world.agree("february", { from: "2027-02-01", price: 500, to: "2027-12-31" });
+    await world.agree("march", { from: "2027-03-01", price: 600, to: "2027-12-31" });
+
+    const read = async () => {
+      const customer = await getTeamsCustomer(organizationId);
+      const { contracts, currentId } = customer.status === "ready" ? customer : { contracts: [] };
+      const list = await listTeamsCustomers({ limit: 10_000, offset: 0, view: "all" });
+
+      return {
+        contracts: contracts.map(({ id, stage, startsOn }) => [
+          startsOn && toIsoDay(startsOn),
+          id === currentId ? "current" : stage,
+        ]),
+        late: "customers" in list && list.customers.find(({ id }) => id === organizationId)?.needs,
+      };
+    };
+
+    world.at("2027-02-01");
+    await world.passHour();
+
+    await expect(read()).resolves.toStrictEqual({
+      contracts: [
+        ["2027-03-01", "upcoming"],
+        ["2027-02-01", "current"],
+        ["2027-01-01", "ended"],
+      ],
+      late: [{ days: 1, kind: "late" }],
+    });
+
+    await world.receive("january", "2027-01-31", "2027-02-01");
+    await world.endContract("march", "2027-02-01");
+
+    await expect(read()).resolves.toStrictEqual({
+      contracts: [
+        ["2027-03-01", "neverStarted"],
+        ["2027-02-01", "current"],
+        ["2027-01-01", "ended"],
+      ],
+      late: [],
+    });
+  });
+
+  it("counts what each AI call cost us in one month, when two share the day they meet", async () => {
+    const world = await makePlanWorld();
+    stripe.client = world.fake.client;
+    const { organizationId } = world;
+
+    async function callAi(costUsd: number) {
+      const held = await db.transaction((tx) =>
+        holdForCompany(tx, { id: randomUUID(), organizationId, what: "chat" }),
+      );
+
+      await logAiCall({
+        context: { holdId: held.status === "held" ? held.holdId : "" },
+        provenance: {
+          costUsd,
+          generatedAt: new Date().toISOString(),
+          latencyMs: 10,
+          model: "openai/gpt-6-sol",
+          promptVersion: "1",
+          provider: "openai",
+          requestedModel: "openai/gpt-6-sol",
+          runId: randomUUID(),
+          usage: {},
+        },
+        task: "lesson-content",
+      });
+    }
+
+    await world.payByCard();
+    world.at("2027-01-11");
+    await callAi(0.02);
+    await world.agree("a", { from: "2027-01-11", to: "2027-12-31" });
+    await callAi(0.03);
+
+    const customer = await getTeamsCustomer(organizationId);
+
+    expect(customer).toMatchObject({
+      months: [
+        { aiCostUsd: 0.03, firstDay: new Date("2027-01-11") },
+        { aiCostUsd: 0.02, firstDay: new Date("2027-01-01"), lastDay: new Date("2027-01-10") },
+      ],
     });
   });
 });
