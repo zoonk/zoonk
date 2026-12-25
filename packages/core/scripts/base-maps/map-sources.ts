@@ -2,6 +2,7 @@ import { type ActivityBaseMapId } from "@zoonk/core/library/activities/base-maps
 import { BRAZIL_REGION_RULES } from "./brazil-regions";
 import { composeRegions } from "./compose-regions";
 import {
+  CONTINENTS,
   CONTINENT_TRANSFERS,
   type Continent,
   continentOf,
@@ -25,16 +26,6 @@ import {
 import { BRAZIL_STATES, CONTINENT_LABELS, CONTINENT_TONES } from "./map-names";
 import { type MapSource } from "./render-map";
 import { US_STATE_CODES } from "./state-codes";
-
-const CONTINENTS: readonly Continent[] = [
-  "africa",
-  "antarctica",
-  "asia",
-  "europe",
-  "northAmerica",
-  "oceania",
-  "southAmerica",
-];
 
 const US_INSETS = new Set(["US-AK", "US-HI"]);
 
