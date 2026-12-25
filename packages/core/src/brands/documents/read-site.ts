@@ -44,8 +44,10 @@ function findMovedKeys(
   const pages = new Set(listed.map((url) => toAddressKey(url)));
   pages.delete(toAddressKey(base));
   const unlisted = redirected.filter(({ to }) => !pages.has(to));
+
   const counted =
     unlisted.length <= readKeys.size ? redirected : redirected.filter(({ to }) => pages.has(to));
+
   return counted.map(({ from }) => from);
 }
 
