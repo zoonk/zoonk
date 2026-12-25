@@ -9,7 +9,7 @@ const MARK_CLASS = {
   done: "bg-viz-accent-soft text-viz-accent-text",
   now: HIGHLIGHT_CLASS,
   plain: "transition-colors",
-  wrong: "bg-destructive/15 line-through decoration-destructive",
+  wrong: "bg-destructive/15 line-through decoration-destructive-text",
 } as const;
 
 function MarkedPart({ children, mark, taps }: { children: string; mark: Mark; taps: Tappable }) {
@@ -19,7 +19,7 @@ function MarkedPart({ children, mark, taps }: { children: string; mark: Mark; ta
     // A button is one box that can't break across lines, so the text would move once it's pressed.
     <span
       className={cn(
-        "focus-visible:ring-ring decoration-foreground/60 inline cursor-pointer rounded-sm [box-decoration-break:clone] py-1 text-start underline decoration-2 underline-offset-4 outline-none focus-visible:ring-[3px]",
+        "focus-visible:ring-ring/50 decoration-foreground/60 inline cursor-pointer rounded-sm [box-decoration-break:clone] py-1 text-start underline decoration-2 underline-offset-4 outline-none focus-visible:ring-[3px]",
         MARK_CLASS[state],
       )}
       onClick={() => taps.onTap(mark.id)}
@@ -60,7 +60,7 @@ export function PassageBlock({ block, taps }: { block: Passage; taps: Tappable }
 
   const textClass = cn(
     text.length <= SHORT_TEXT ? "text-2xl leading-snug font-semibold" : "text-lg leading-relaxed",
-    isMarking && "leading-loose",
+    isMarking && "leading-9",
   );
 
   return (
@@ -70,7 +70,7 @@ export function PassageBlock({ block, taps }: { block: Passage; taps: Tappable }
       dir="auto"
     >
       {by && <p className="text-muted-foreground mb-1 text-sm font-medium">{by}</p>}
-      <p className={cn("whitespace-pre-line", textClass)}>
+      <p className={cn("whitespace-pre-wrap", textClass)}>
         {parts.map((mark, index) => (
           <span key={mark.id}>
             {text.slice(parts[index - 1]?.end ?? 0, mark.start)}

@@ -18,7 +18,7 @@ export type PracticeScreen = {
 };
 
 export function readPracticeScreens(
-  content: ActivityStepContent,
+  source: { content: ActivityStepContent; language: string },
   turns: readonly GuideTurn[],
 ): PracticeScreen[] {
   const offered = turns.map(({ move }) =>
@@ -28,7 +28,7 @@ export function readPracticeScreens(
       .join("\n"),
   );
 
-  const drawn = turns.map((turn) => sceneInWords(turn, content));
+  const drawn = turns.map((turn) => sceneInWords(turn, source));
 
   return turns.map((turn, index) => ({
     answers: answersOf(turn.move),

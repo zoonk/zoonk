@@ -11,6 +11,7 @@ import {
   VerdictBarReason,
   VerdictBarVerdict,
 } from "@zoonk/learn/_components/verdict-bar";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -83,6 +84,23 @@ function useControl(play: GuidePlay): ToolControl | null {
   };
 }
 
+/** On a phone the answers leave with the question, so one the app gave is named. */
+function GivenAnswer({ move }: { move: GuideTurn["move"] }) {
+  const format = useFormatNumber();
+  const right = move.kind === "pick" && move.options.find(({ isCorrect }) => isCorrect);
+
+  if (!right && move.kind !== "type") {
+    return null;
+  }
+
+  return (
+    <VerdictBarReason className="font-semibold lg:hidden">
+      {move.kind === "type" && format(move.accepts.value, { unit: move.unit ?? undefined })}
+      {right && (move.isCode ? <code>{right.text}</code> : <LessonRichText text={right.text} />)}
+    </VerdictBarReason>
+  );
+}
+
 function Verdict({ play }: { play: GuidePlay }) {
   const { isDone, line, missed } = play.progress;
   const right = play.shown ? ("guess" as const) : ("correct" as const);
@@ -92,6 +110,7 @@ function Verdict({ play }: { play: GuidePlay }) {
       <VerdictBarHeader>
         <VerdictBarVerdict verdict={isDone && !missed ? right : "incorrect"} />
       </VerdictBarHeader>
+      {play.shown && <GivenAnswer move={play.turn.move} />}
       {line && (
         <VerdictBarReason>
           <LessonRichText text={line} />
@@ -114,7 +133,7 @@ function ShowMe({ className, onPress }: { className?: string; onPress: () => voi
 
   return (
     <Button
-      className={cn("bg-background animate-in fade-in-0 motion-reduce:animate-none", className)}
+      className={cn("bg-background animate-in fade-in motion-reduce:animate-none", className)}
       data-slot="guide-show-me"
       onClick={onPress}
       variant="outline"
@@ -230,7 +249,7 @@ function TurnBar({
       tone={isJudged ? getTone(play) : undefined}
     >
       {canShow && (
-        <div className="absolute inset-e-(--page-gutter) bottom-full pb-4 lg:hidden">
+        <div className="absolute inset-e-0 bottom-full px-(--page-gutter) pb-4 lg:hidden">
           <ShowMe onPress={play.showMe} />
         </div>
       )}
@@ -304,7 +323,7 @@ export function GuideScreen({
           {/* Under the answers, so they hold still when a press adds to the drawing. */}
           <GuideScene
             {...drawing}
-            className="animate-in fade-in-0 -mt-2 motion-reduce:animate-none lg:mt-0"
+            className="animate-in fade-in -mt-2 motion-reduce:animate-none lg:mt-0"
             scene={progress.scene.slice(drawn)}
           />
           {step.content.template === "keyboardFretboard" && <KeyboardSound play={play} />}

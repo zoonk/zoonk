@@ -1,6 +1,9 @@
+import { formatWithUnit } from "@zoonk/utils/math-answer";
 import { type ActivityStepContent } from "../activity-templates";
 import { GAP } from "../templates/_utils/gap-steps";
 import { type GuideBlock, type GuideMove, type GuideTurn } from "./guide-contract";
+
+type Source = { content: ActivityStepContent; language: string };
 
 function pictureAlt(content: ActivityStepContent): string {
   const alt = content.template === "labeledDiagram" ? content.fields.picture.alt : "";
@@ -16,11 +19,12 @@ function codeInWords({ lines, values }: Extract<GuideBlock, { kind: "code" }>): 
   ];
 }
 
-function blockInWords(block: GuideBlock, content: ActivityStepContent): string[] {
+function blockInWords(block: GuideBlock, { content, language }: Source): string[] {
   switch (block.kind) {
     case "amounts":
       return [...block.bars, ...(block.limit ? [block.limit] : [])].map(
-        ({ label, value }) => `${label}: ${value} ${block.unit ?? ""}`,
+        ({ label, value }) =>
+          `${label}: ${formatWithUnit({ locale: language, unit: block.unit, value })}`,
       );
     case "code":
       return codeInWords(block);
@@ -49,9 +53,9 @@ function blockInWords(block: GuideBlock, content: ActivityStepContent): string[]
 }
 
 /** What a turn draws, a line each. A tool's own canvas has no words here. */
-export function sceneInWords(turn: GuideTurn, content: ActivityStepContent): string[] {
+export function sceneInWords(turn: GuideTurn, source: Source): string[] {
   return turn.scene
-    .flatMap((block) => blockInWords(block, content))
+    .flatMap((block) => blockInWords(block, source))
     .map((line) => line.trim())
     .filter(Boolean);
 }

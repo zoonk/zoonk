@@ -55,6 +55,7 @@ function GuideRow({
   const className = cn(
     "bg-card ring-border flex min-h-13 w-full items-center gap-3 rounded-xl px-3.5 py-3 text-start text-base leading-snug ring-1 ring-inset",
     ROW_CLASS[shownState(row.id, row.state, taps)],
+    taps.found.includes(row.id) && "bg-viz-accent-soft text-viz-accent-text",
     canTap && TAPPABLE_CLASS,
     canTap && taps.isNudged && NUDGE_CLASS,
   );
