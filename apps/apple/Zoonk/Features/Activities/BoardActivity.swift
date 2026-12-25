@@ -60,7 +60,8 @@ private struct BoardCanvas: View {
         Text(verbatim: day).foregroundStyle(.mutedForeground).announcesStatus(day)
         columns
         if context.use != .turn { limit }
-        // The lesson's bar moves the day on where the screen is the board.
+        // The lesson's bar moves the day on where the screen is the board. Here its main button is
+        // Continue, so this one is outlined.
         if context.use == .free {
           let next = fields.advance(context.answer)
           Button {
@@ -68,7 +69,7 @@ private struct BoardCanvas: View {
           } label: {
             Text(Self.advanceTitle)
           }
-          .buttonStyle(.mainAction)
+          .buttonStyle(.outline)
           .controlSize(.large)
           .buttonSizing(.flexible)
           .disabled(next == nil)
