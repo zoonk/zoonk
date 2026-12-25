@@ -1,13 +1,12 @@
 "use client";
 
 import { MY_COMPANY_PATH } from "@/lib/company-paths";
-import { reportError } from "@zoonk/core/analytics/sentry-browser";
+import { useReportError } from "@zoonk/core/analytics/use-report-error";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PageErrorMessage } from "@zoonk/learner-web/components/errors/page-error-message";
 import { getPageRetry } from "@zoonk/learner-web/components/errors/page-retry";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { useEffect } from "react";
 
 export default function PageError({
   error,
@@ -18,9 +17,7 @@ export default function PageError({
 }) {
   const t = useExtracted();
 
-  useEffect(() => {
-    reportError(error);
-  }, [error]);
+  useReportError(error);
 
   return (
     <PageErrorMessage
