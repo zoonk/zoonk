@@ -50,6 +50,15 @@ export function useNotationPlayback({
     [],
   );
 
+  /** The notes light up once they sound, or at once when the piano can't load. */
+  async function followSound(callbacks: TimingCallbacks, sound: Promise<void>) {
+    await sound;
+
+    if (timing.current === callbacks) {
+      callbacks.start();
+    }
+  }
+
   function play() {
     if (!abcjs || !tune) {
       return;
@@ -74,8 +83,11 @@ export function useNotationPlayback({
 
     timing.current = callbacks;
     setBar(1);
-    void piano.play(tuneSound({ beatLength: tune.getBeatLength(), bpm, events }));
-    callbacks.start();
+
+    void followSound(
+      callbacks,
+      piano.play(tuneSound({ beatLength: tune.getBeatLength(), bpm, events })),
+    );
   }
 
   return { bar, isPlaying: bar !== null, play, sound: piano.status, stop };
