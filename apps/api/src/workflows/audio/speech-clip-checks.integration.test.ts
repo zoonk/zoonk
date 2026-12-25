@@ -48,9 +48,10 @@ function hearAdditionsIn(...added: string[]) {
   vi.mocked(checkClipEnding).mockImplementation(async ({ audio }) => {
     const url = new TextDecoder().decode(audio);
 
-    return {
-      data: { added: added.some((part) => url.includes(part)) ? "speech" : "none", heard: "" },
-    } as never;
+    return taskResult({
+      added: added.some((part) => url.includes(part)) ? "speech" : "none",
+      heard: "",
+    });
   });
 }
 
@@ -169,7 +170,7 @@ describe("checking a clip a learner waited on", () => {
         throw new Error("Gateway unavailable");
       }
 
-      return { data: { added: "speech", heard: "" } } as never;
+      return taskResult({ added: "speech", heard: "" });
     });
 
     const run = await start(speechClipChecksWorkflow, [{ assetIds: [clip.id] }]);

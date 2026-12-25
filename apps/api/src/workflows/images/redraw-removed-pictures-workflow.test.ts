@@ -42,8 +42,6 @@ describe(redrawRemovedPicturesWorkflow, () => {
       stepIds: [listed.id],
     };
 
-    vi.mocked(generateLessonImage).mockClear();
-
     await expect(redrawRemovedPicturesWorkflow(input)).resolves.toStrictEqual({ claimed: 1 });
     await expect(redrawRemovedPicturesWorkflow(input)).resolves.toStrictEqual({ claimed: 0 });
 

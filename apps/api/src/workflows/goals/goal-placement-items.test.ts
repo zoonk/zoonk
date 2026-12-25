@@ -284,9 +284,8 @@ describe(placementItemsWorkflow, () => {
     vi.mocked(generatePlacementItems).mockReset();
     vi.mocked(generatePlacementItems).mockImplementation(async (params) => writtenFor(params));
 
-    vi.mocked(generateSearchTerms).mockImplementation(
-      async ({ subjects }) =>
-        ({ data: { subjects: subjects.map(() => ({ terms: [] })) } }) as never,
+    vi.mocked(generateSearchTerms).mockImplementation(async ({ subjects }) =>
+      taskResult({ subjects: subjects.map(() => ({ terms: [] })) }),
     );
   });
 
@@ -305,7 +304,7 @@ describe(placementItemsWorkflow, () => {
     );
 
     vi.mocked(generateImageScene).mockImplementation(({ request }) =>
-      Promise.resolve({ data: sceneFor(request) } as never),
+      Promise.resolve(taskResult(sceneFor(request))),
     );
 
     vi.mocked(generateLessonImage).mockResolvedValue(drawnImage());

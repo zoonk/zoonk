@@ -14,6 +14,7 @@ import { db, foundRow, matching, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SPEECH_PROVENANCE,
@@ -92,13 +93,13 @@ function mockPictureCheck(passed: boolean) {
 
   serveStoredPictures();
 
-  vi.mocked(generateImageScene).mockResolvedValue({ data: sceneFor(picture.request) } as never);
+  vi.mocked(generateImageScene).mockResolvedValue(taskResult(sceneFor(picture.request)));
 
   vi.mocked(generateLessonImage).mockResolvedValue(drawnImage());
 
-  vi.mocked(checkLessonImage).mockResolvedValue({
-    data: { ...passedCheck.data, passed, problems: passed ? [] : ["wrong object"] },
-  } as never);
+  vi.mocked(checkLessonImage).mockResolvedValue(
+    taskResult({ ...passedCheck.data, passed, problems: passed ? [] : ["wrong object"] }),
+  );
 }
 
 describe("preparing media for a proposed content fix", () => {
@@ -189,9 +190,9 @@ describe("preparing media for a proposed content fix", () => {
     const { fix, proposer } = await owedWordFix([picture]);
     mockPictureCheck(true);
 
-    vi.mocked(checkLessonImage).mockResolvedValueOnce({
-      data: { ...passedCheck.data, passed: false, problems: ["the seal is blue"] },
-    } as never);
+    vi.mocked(checkLessonImage).mockResolvedValueOnce(
+      taskResult({ ...passedCheck.data, passed: false, problems: ["the seal is blue"] }),
+    );
 
     await mediaTask({ fixId: fix.id, userId: proposer.id });
 

@@ -68,7 +68,7 @@ describe("reading an upload", () => {
     const pages = Array.from({ length: 12 }, (_, index) => index);
     const upload = await owedUpload(pages);
     const lastStarted = Promise.withResolvers<null>();
-    const transcribe = vi.mocked(transcribeMaterial).mockClear();
+    const transcribe = vi.mocked(transcribeMaterial);
 
     transcribe.mockImplementation(async ({ image }) => {
       if (image.data === "0") {

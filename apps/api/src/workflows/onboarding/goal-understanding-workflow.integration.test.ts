@@ -17,7 +17,7 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
 import { toGetResult } from "../../../../../packages/core/src/_test-utils/blob-uploads";
@@ -114,10 +114,6 @@ describe(startUploadReading, () => {
 });
 
 describe(goalUnderstandingWorkflow, () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it("retries each model call on its own, and completes the card without dates once the date search gives up", async () => {
     vi.mocked(decideExamIdentity).mockResolvedValue(null);
     vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe: false } as never);

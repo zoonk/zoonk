@@ -112,8 +112,6 @@ describe(lessonClipsWorkflow, () => {
       .set({ ownerId: owner.id })
       .where(eq(tables.lessons.id, lessonId));
 
-    vi.mocked(voiceClipWithModel).mockClear();
-
     await lessonClipsWorkflow({ lessonId });
 
     expect(voiceClipWithModel).not.toHaveBeenCalled();
