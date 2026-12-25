@@ -1,5 +1,7 @@
 name: E2E Tests (Sites)
 
+# Company sites' Playwright suite (`pnpm e2e:sites`), on every pull request. A shard nothing in the
+# change reaches replays its last pass from turbo's cache.
 on:
   workflow_dispatch:
   workflow_call:
@@ -13,9 +15,7 @@ on:
     types: [opened, synchronize, reopened]
 
 permissions:
-  actions: read
   contents: read
-  pull-requests: read
 
 concurrency:
   group: e2e-sites-${{ github.event.pull_request.number || github.run_id }}
@@ -35,14 +35,9 @@ env:
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
 jobs:
-  changes:
-    uses: ./.github/workflows/code-changes.yml
-
-  sites:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    name: e2e (sites)
-    runs-on: ubuntu-26.04
+  build:
+    name: e2e (build sites)
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
     steps:
       - name: Check out code
@@ -55,29 +50,70 @@ jobs:
         with:
           database: zoonk_e2e
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: ${{ github.ref == 'refs/heads/main' }}
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Wait for Postgres
         uses: ./.github/actions/wait-for-postgres
 
-      - name: Setup Playwright headless shell
-        uses: ./.github/actions/setup-playwright-browser
+      - parallel:
+          - name: Migrate the database
+            run: pnpm --filter @zoonk/db db:setup:e2e
+          - name: Generate the Prisma client
+            run: pnpm --filter @zoonk/db db:generate
 
       - name: Build Sites and the API
-        run: |
-          pnpm --filter @zoonk/db db:setup:e2e
-          pnpm turbo run build:e2e --filter sites --filter api --env-mode=loose \
-            --log-order=stream --log-prefix=none
+        run: >-
+          pnpm turbo run build:e2e --filter sites --filter api --env-mode=loose
+          --log-order=stream --log-prefix=none
+
+  suites:
+    name: e2e (sites ${{ matrix.shard }})
+    needs: build
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      # A single Next.js server saturates at two workers, so more runners help where more workers don't.
+      matrix:
+        shard: ["1/3", "2/3", "3/3"]
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_e2e
+
+      - parallel:
+          - name: Set up the workspace
+            uses: ./.github/actions/setup-workspace
+          - name: Setup Playwright headless shell
+            uses: ./.github/actions/setup-playwright-browser
+
+      - name: Wait for Postgres
+        uses: ./.github/actions/wait-for-postgres
+
+      - parallel:
+          - name: Migrate the database
+            run: pnpm --filter @zoonk/db db:setup:e2e
+          # The build job's apps, from turbo's cache. A separate run, since turbo hashes a run's
+          # arguments into every task in it, and a shard's would miss the build job's entry.
+          - name: Restore Sites and the API
+            run: >-
+              pnpm turbo run build:e2e --filter sites --filter api --env-mode=loose
+              --log-order=stream --log-prefix=none
 
       - name: Check company sites
-        run: node scripts/e2e/live-call-services.mts --sites --prebuilt
+        run: |
+          selected=$(
+            node scripts/e2e/shard-tests.mts --root apps/sites --dir e2e --suite sites \
+              --shard "${{ matrix.shard }}" --format playwright-regex
+          )
+          mapfile -t files <<< "$selected"
+          pnpm turbo run e2e:suite --filter sites --env-mode=loose --log-order=stream \
+            --log-prefix=none -- --workers=2 "${files[@]}"

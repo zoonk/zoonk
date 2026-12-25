@@ -292,5 +292,16 @@
     "src/questions/lesson-question-url.test.ts": 0,
     "src/questions/lesson-question-usage.test.ts": 0,
     "src/questions/tutor-math-native-fixtures.test.ts": 0.1
+  },
+  "sites": {
+    "e2e/api-access.test.ts": 34.3,
+    "e2e/dashboard-editing.test.ts": 26.7,
+    "e2e/dashboard.test.ts": 31.7,
+    "e2e/every-page.test.ts": 61.1,
+    "e2e/jobs.test.ts": 6.7,
+    "e2e/leave-dashboard.test.ts": 2.4,
+    "e2e/site.test.ts": 68.4,
+    "e2e/team-content.test.ts": 31.9,
+    "e2e/visitor.test.ts": 37.3
   }
 }

@@ -17,7 +17,8 @@
     "test": "vitest run",
     "build:e2e": "node ../../scripts/e2e/prepare-catalogs.mts sites && node ../../scripts/run-test-env.mts e2e --quiet-on-success next build",
     "build:e2e:clear": "node ../../scripts/dev/build-output.mts .next-e2e",
-    "e2e": "node ../../scripts/run-test-env.mts e2e playwright test"
+    "e2e": "node ../../scripts/run-test-env.mts e2e playwright test",
+    "e2e:suite": "node ../../scripts/e2e/live-call-services.mts --sites --prebuilt"
   },
   "dependencies": {
     "@zoonk/auth": "workspace:*",
