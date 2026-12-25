@@ -114,10 +114,12 @@ function removeOldEvidence({
   dryRun,
   folder,
   now,
+  report,
 }: {
   dryRun: boolean;
   folder: string;
   now: number;
+  report: (line: string) => void;
 }): void {
   try {
     const evidence = findOldEvidence({ folder, now });
@@ -134,6 +136,25 @@ function removeOldEvidence({
     }
   } catch (error) {
     report(`Kept what's left in ${folder}: ${String(error)}`);
+  }
+}
+
+function sweepReviewFolders({
+  isBusy,
+  ...options
+}: {
+  dryRun: boolean;
+  isBusy: (directory: string) => boolean;
+  now: number;
+  report: (line: string) => void;
+}): void {
+  const folders = readEntries(reviewDirectory)
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => path.join(reviewDirectory, name))
+    .filter((directory) => !isBusy(directory));
+
+  for (const folder of folders) {
+    removeOldEvidence({ ...options, folder });
   }
 }
 
@@ -226,14 +247,7 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     }
   }
 
-  const reviewFolders = readEntries(reviewDirectory)
-    .filter((entry) => entry.isDirectory())
-    .map(({ name }) => path.join(reviewDirectory, name));
-
-  for (const folder of reviewFolders.filter((directory) => !isBusy(directory))) {
-    removeOldEvidence({ dryRun, folder, now });
-  }
-
+  sweepReviewFolders({ dryRun, isBusy, now, report });
   await removeOrphanedProveBases({ dryRun, isBusy, report, repository });
 
   for (const cache of SHARED_CACHES) {
