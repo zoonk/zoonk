@@ -1,5 +1,5 @@
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { openPeriod } from "../../brands/billing/_utils/period";
 import { endAiCeiling } from "../money/_utils/ai-ceiling";
@@ -21,17 +21,28 @@ function monthOf(now: Date, months = 0): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + months, 1));
 }
 
-async function writeContract({
+/** Runs from its first person's day, so nobody waits for a plan. `writePlan` starts it this month instead. */
+export async function writeContract({
   now,
   organizationId,
-  people,
-  subscriptionId,
+  startsOn,
 }: {
   now: Date;
   organizationId: string;
-  people: number;
-  subscriptionId: string;
+  startsOn: Date;
 }): Promise<void> {
+  const { id: subscriptionId } = foundRow(
+    await db
+      .insert(tables.subscriptions)
+      .values({
+        plan: TEAMS_PLAN.name,
+        provider: "zoonk",
+        referenceId: organizationId,
+        status: "active",
+      })
+      .returning(),
+  );
+
   await db
     .insert(tables.organizationContracts)
     .values({
@@ -44,11 +55,10 @@ async function writeContract({
       organizationId,
       payEveryMonths: 1,
       payHow: "bankTransfer",
-      people,
       price: BigInt(TEAM_PRICES.brl.person),
       priceUnit: "personMonth",
       product: "teams",
-      startsOn: monthOf(now),
+      startsOn,
       state: "agreed",
       subscriptionId,
     });
@@ -71,21 +81,17 @@ export async function writePlan({
 }): Promise<void> {
   const startOf = (localDate: Date) => getStartOfLocalDay({ localDate, timeZone });
 
-  const { id } = foundRow(
-    await db.query.subscriptions.findFirst({
-      columns: { id: true },
-      where: { plan: TEAMS_PLAN.name, referenceId: organizationId },
-    }),
-  );
-
   await writeOldRate();
 
   await (pays === "contract"
-    ? writeContract({ now, organizationId, people, subscriptionId: id })
+    ? db
+        .update(tables.organizationContracts)
+        .set({ people, startsOn: monthOf(now) })
+        .where(matching.organizationContracts({ organizationId }))
     : db
         .update(tables.subscriptions)
         .set({ periodEnd: startOf(monthOf(now, 1)), periodStart: startOf(monthOf(now)) })
-        .where(eq(tables.subscriptions.id, id)));
+        .where(matching.subscriptions({ plan: TEAMS_PLAN.name, referenceId: organizationId })));
 
   await db.transaction(async (tx) => {
     await endAiCeiling(tx, { now, organizationId });

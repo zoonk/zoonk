@@ -22,7 +22,7 @@ import { finishWork, startWork } from "../work/finish-work";
 import { findReachedPeople, giveMissing } from "../work/give-missing";
 import { keepText } from "../work/texts";
 import { type WorkFacts } from "../work/work-facts";
-import { writePlan } from "./write-plan";
+import { writeContract, writePlan } from "./write-plan";
 
 type DaysAgo = number;
 
@@ -487,16 +487,20 @@ export async function writeCompany(
 
   await writer.db.insert(tables.teamsCompanies).values(company);
 
-  await db
-    .insert(tables.subscriptions)
-    .values({
-      periodEnd: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
-      periodStart: writer.day(Math.max(...people.map(({ firstDay }) => firstDay))),
-      plan: "teams",
-      provider: pays === "card" ? "stripe" : "zoonk",
-      referenceId: organizationId,
-      status: "active",
-    });
+  const startsOn = writer.day(Math.max(...people.map(({ firstDay }) => firstDay)));
+
+  await (pays === "contract"
+    ? writeContract({ now, organizationId, startsOn })
+    : db
+        .insert(tables.subscriptions)
+        .values({
+          periodEnd: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
+          periodStart: startsOn,
+          plan: "teams",
+          provider: "stripe",
+          referenceId: organizationId,
+          status: "active",
+        }));
 
   await writer.addPeople(people, groups);
 
