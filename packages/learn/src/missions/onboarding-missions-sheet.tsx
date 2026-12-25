@@ -31,7 +31,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
-import { useChangeSaveFailed } from "../_components/save-error";
+import { ChangeSaveError, useChangeSaveFailed } from "../_components/save-error";
 import { useCountOf } from "../_utils/count-of";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import {
@@ -43,8 +43,7 @@ import {
 import { useMissionName } from "./onboarding-mission-name";
 import { MissionBar, StepRow } from "./onboarding-mission-steps";
 
-function useSkipSaver() {
-  const saveFailed = useChangeSaveFailed();
+function useSkipSaver(onFailed: () => void) {
   const [pending, startTransition] = useTransition();
 
   return {
@@ -56,7 +55,7 @@ function useSkipSaver() {
         if (saved) {
           onSaved?.();
         } else {
-          saveFailed();
+          onFailed();
         }
       }),
   };
@@ -81,8 +80,9 @@ function OpenMission({
   const countOf = useCountOf();
   const missionName = useMissionName();
   const skipped = mission.state === "skipped";
-  const missionSkip = useSkipSaver();
-  const stepSkip = useSkipSaver();
+  const saveFailed = useChangeSaveFailed();
+  const missionSkip = useSkipSaver(saveFailed);
+  const stepSkip = useSkipSaver(saveFailed);
 
   const skipStep = (step: Step) => {
     stopSkipping();
@@ -218,10 +218,16 @@ function SkipAllDialog({
   open: boolean;
 }) {
   const t = useExtracted();
-  const { pending, run } = useSkipSaver();
+  const [failed, setFailed] = useState(false);
+  const { pending, run } = useSkipSaver(() => setFailed(true));
+
+  const change = (next: boolean) => {
+    setFailed(false);
+    onOpenChange(next);
+  };
 
   return (
-    <AlertDialog onOpenChange={onOpenChange} open={open}>
+    <AlertDialog onOpenChange={change} open={open}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("Skip every mission?")}</AlertDialogTitle>
@@ -229,6 +235,7 @@ function SkipAllDialog({
             {t("Daily missions start tomorrow instead.")}
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {failed && <ChangeSaveError />}
         <AlertDialogFooter>
           <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
           <AlertDialogAction
@@ -236,7 +243,7 @@ function SkipAllDialog({
             onClick={() =>
               run(
                 () => links.skip([...ONBOARDING_MISSION_KEYS]),
-                () => onOpenChange(false),
+                () => change(false),
               )
             }
           >
