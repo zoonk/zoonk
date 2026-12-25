@@ -6,7 +6,8 @@ import { forgetCopiedWords } from "./forget-copied-words";
 /** A course only a company's team may study. */
 export const TEAM_COURSE = { userId: null, visibility: "private" } as const;
 
-function ownedByTeam(organizationId: string) {
+/** What only one company's team may open, by the columns every kind of content shares. */
+export function ownedByTeam(organizationId: string) {
   return { organizationId, ownerId: null, visibility: "private" } as const;
 }
 

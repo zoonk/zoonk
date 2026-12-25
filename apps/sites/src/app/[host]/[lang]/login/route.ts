@@ -2,7 +2,7 @@ import { COOKIE_OPTIONS, STATE_COOKIE } from "@/lib/site-login";
 import { siteLoginState } from "@zoonk/auth/site-login";
 import { readLoginError, startOneTimeTokenLogin } from "@zoonk/core/auth/ott-login-route";
 import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
-import { getSignInSite } from "@zoonk/core/brands/sites/sign-in";
+import { getSignInSite } from "@zoonk/core/brands/sites/get-site";
 import { SAVE_PLAN_PARAM } from "@zoonk/core/brands/sites/sign-in-company";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getLearnerSession } from "@zoonk/core/users/get-session";

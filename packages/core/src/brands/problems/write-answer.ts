@@ -63,21 +63,17 @@ export async function findCultureTarget(target: AnswerTarget): Promise<AnswerTar
  * never the words, name, file or numbers of whoever brought it.
  */
 async function loadAnswerPrompt({
+  asked,
   courseId,
-  target,
 }: {
+  asked: Asked;
   courseId: string;
-  target: AnswerTarget;
-}): Promise<Pick<
-  AnswerBrandProblemParams,
-  "company" | "customersKnow" | "language" | "pages" | "problem" | "products"
-> | null> {
-  const asked = await readAsked(target);
-
-  if (!asked) {
-    return null;
-  }
-
+}): Promise<
+  Pick<
+    AnswerBrandProblemParams,
+    "company" | "customersKnow" | "language" | "pages" | "problem" | "products"
+  >
+> {
   const productIds = asked.products.map((product) => product.productId);
 
   const [organization, customersKnow, products] = await Promise.all([
@@ -153,11 +149,7 @@ async function writeFor({
     });
   }
 
-  const prompt = await loadAnswerPrompt({ courseId, target });
-
-  if (!prompt) {
-    return null;
-  }
+  const prompt = await loadAnswerPrompt({ asked, courseId });
 
   if (target.kind === "academy") {
     const { line, plan } = await prisma.academyCourse.findUniqueOrThrow({
@@ -212,5 +204,5 @@ export async function writeAnswer({
   };
 
   const written = await writeFor({ asked, courseId, options, target });
-  return written && { answer: written.data, provenance: written.provenance };
+  return { answer: written.data, provenance: written.provenance };
 }

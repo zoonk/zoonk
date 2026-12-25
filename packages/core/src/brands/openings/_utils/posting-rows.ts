@@ -4,12 +4,10 @@ import { type BrandOpening, type Source, type TransactionClient } from "@zoonk/d
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { lockBrandProducts } from "../../../library/products/brand-lock";
 
-/** What every posting of one company is saved under. */
 export function getPostingKeys(organizationId: string): string {
   return `brand-opening:${organizationId}:`;
 }
 
-/** One company's posting at one address, whatever words it has. */
 export function getPostingKey({
   organizationId,
   url,

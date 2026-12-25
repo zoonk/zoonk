@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  type CourseChapterWhereInput,
   type GenerationStatus,
   type LibraryVisibility,
   type TransactionClient,
@@ -40,44 +41,14 @@ export type AnswerCourse = {
   status: GenerationStatus;
 };
 
-async function findWholeAnswer(
+async function findFirstChapter(
   db: TransactionClient,
-  target: AnswerTarget,
+  where: CourseChapterWhereInput,
 ): Promise<AnswerCourse | null> {
-  const course =
-    target.kind === "problem"
-      ? await db.course.findFirst({
-          include: {
-            courseChapters: { orderBy: [{ level: "asc" }, { position: "asc" }], take: 1 },
-          },
-          where: {
-            // One the company took off its page starts nothing new, by whichever way in.
-            OR: [{ academyCourse: null }, { academyCourse: LISTED_COURSE }],
-            brandProblems: { some: { id: target.id } },
-            model: COMPANY_WRITER,
-          },
-        })
-      : null;
-
-  const [first] = course?.courseChapters ?? [];
-
-  return course && first
-    ? { chapterId: first.chapterId, courseId: course.id, isWhole: true, status: "completed" }
-    : null;
-}
-
-/** One that was written before the company put it on its page already has every lesson. */
-async function findPlacedAnswer(
-  db: TransactionClient,
-  target: AnswerTarget,
-): Promise<AnswerCourse | null> {
-  const first =
-    target.kind === "academy"
-      ? await db.courseChapter.findFirst({
-          orderBy: [{ level: "asc" }, { position: "asc" }],
-          where: { course: { id: target.id, outlineStatus: "completed" } },
-        })
-      : null;
+  const first = await db.courseChapter.findFirst({
+    orderBy: [{ level: "asc" }, { position: "asc" }],
+    where,
+  });
 
   return (
     first && {
@@ -98,7 +69,16 @@ async function findAnswerCourse({
   db: TransactionClient;
   target: AnswerTarget;
 }): Promise<AnswerCourse | null> {
-  const whole = await findWholeAnswer(db, target);
+  const whole =
+    target.kind === "problem" &&
+    (await findFirstChapter(db, {
+      course: {
+        // One the company took off its page starts nothing new, by whichever way in.
+        OR: [{ academyCourse: null }, { academyCourse: LISTED_COURSE }],
+        brandProblems: { some: { id: target.id } },
+        model: COMPANY_WRITER,
+      },
+    }));
 
   if (whole) {
     return whole;
@@ -111,9 +91,14 @@ async function findAnswerCourse({
     where: { languageIdentity: { identityKey, language: asked.language } },
   });
 
-  return chapter?.homeCourseId
-    ? { chapterId: chapter.id, courseId: chapter.homeCourseId, status: chapter.outlineStatus }
-    : findPlacedAnswer(db, target);
+  if (chapter?.homeCourseId) {
+    return { chapterId: chapter.id, courseId: chapter.homeCourseId, status: chapter.outlineStatus };
+  }
+
+  // One that was written before the company put it on its page already has every lesson.
+  return target.kind === "academy"
+    ? findFirstChapter(db, { course: { id: target.id, outlineStatus: "completed" } })
+    : null;
 }
 
 /** The course as it is now, for a read that makes nothing. */

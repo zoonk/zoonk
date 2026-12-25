@@ -4,6 +4,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
+import { subscribe } from "../../_test-utils/company-world";
 import { getLearnerSession } from "../../users/get-session";
 import { beginBrandClaim } from "./claim";
 
@@ -42,10 +43,7 @@ describe("Who may claim a company's page", () => {
       userFixture(),
     ]);
 
-    await prisma.subscription.create({
-      data: { plan: "brand", referenceId: organization.id, status: "active" },
-    });
-
+    await subscribe(organization.id);
     await signIn(person);
 
     await expect(claimFrom("www.zoonk.com", organization)).resolves.toBe("proof");

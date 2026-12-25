@@ -9,25 +9,20 @@ import {
   getLibraryLessonCacheTag,
 } from "../../cache/tags";
 import { deleteUploadedBlob } from "../../library/sources/upload-blob";
-import { TEAM_COURSE, endTeamStudy } from "./_utils/end-team-study";
+import { TEAM_COURSE, endTeamStudy, ownedByTeam } from "./_utils/end-team-study";
 
 const onlyId = { select: { id: true } } as const;
 
-/** What only one company's team may open, by the columns every kind of content shares. */
-function ownedBy(organizationId: string) {
-  return { organizationId, ownerId: null, visibility: "private" } as const;
-}
-
 function questionsOf(organizationId: string) {
-  return { OR: [{ teamOnly: true }, { skill: ownedBy(organizationId) }], organizationId };
+  return { OR: [{ teamOnly: true }, { skill: ownedByTeam(organizationId) }], organizationId };
 }
 
 /** Cached lessons name the company they're for, and whoever reads one is checked against that. */
 async function listCacheTags(tx: TransactionClient, organizationId: string): Promise<string[]> {
   const [courses, chapters, lessons] = await Promise.all([
     tx.course.findMany({ ...onlyId, where: { ...TEAM_COURSE, organizationId } }),
-    tx.chapter.findMany({ ...onlyId, where: ownedBy(organizationId) }),
-    tx.lesson.findMany({ ...onlyId, where: ownedBy(organizationId) }),
+    tx.chapter.findMany({ ...onlyId, where: ownedByTeam(organizationId) }),
+    tx.lesson.findMany({ ...onlyId, where: ownedByTeam(organizationId) }),
   ]);
 
   return [
@@ -171,7 +166,7 @@ export async function deleteTeamContent(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<{ files: string[]; tags: string[] }> {
-  const own = ownedBy(organizationId);
+  const own = ownedByTeam(organizationId);
   const ofTeam = { ...TEAM_COURSE, organizationId };
   const tags = await listCacheTags(tx, organizationId);
 

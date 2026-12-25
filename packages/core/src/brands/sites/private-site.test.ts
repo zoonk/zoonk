@@ -13,10 +13,9 @@ import { getBrandOpening, listBrandOpenings } from "../openings/get-openings";
 import { findPrivatePage } from "../pages/preview";
 import { findOpenBrandSite } from "../problems/_utils/open-brand-site";
 import { getBrandDashboard } from "./get-dashboard";
-import { getRequestSite, getRequestTeamSite } from "./get-site";
+import { getRequestSite, getRequestTeamSite, getSignInSite } from "./get-site";
 import { getVisitedSite } from "./get-visited-site";
 import { PREVIEW_COOKIE } from "./request";
-import { getSignInSite } from "./sign-in";
 import { getSignInCompany } from "./sign-in-company";
 
 vi.unmock("../../users/get-session");

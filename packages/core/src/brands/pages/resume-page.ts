@@ -2,9 +2,7 @@ import "server-only";
 import { prisma, sql } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
-import { headers } from "next/headers";
-import { findTeamSite } from "../sites/get-site";
-import { requestSiteHost } from "../sites/request";
+import { getSignInSite } from "../sites/get-site";
 import { startPages } from "./start-pages";
 
 /** Long enough for a page being written now to finish. */
@@ -17,9 +15,7 @@ const LANGUAGE_TRIES = 3 * MS_PER_DAY;
  * was lost. While a run is on it, asking again changes nothing.
  */
 export async function resumeBrandPage(): Promise<void> {
-  const request = await headers();
-  const host = requestSiteHost(request);
-  const site = host ? await findTeamSite(host, request) : null;
+  const site = await getSignInSite();
 
   if (site?.state === "reading") {
     await startPages([

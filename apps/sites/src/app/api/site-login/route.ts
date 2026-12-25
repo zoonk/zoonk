@@ -1,5 +1,5 @@
 import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
-import { getSignInSite } from "@zoonk/core/brands/sites/sign-in";
+import { getSignInSite } from "@zoonk/core/brands/sites/get-site";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { type NextRequest, NextResponse } from "next/server";
 

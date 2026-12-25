@@ -8,6 +8,8 @@ import { importBrandTickets } from "./tickets";
 const group = vi.hoisted(() => vi.fn());
 vi.mock("@zoonk/ai/tasks/brands/group-brand-tickets", () => ({ groupBrandTickets: group }));
 
+const provenance = { generatedAt: new Date(), model: "test", promptVersion: "one", runId: "run" };
+
 describe("Ticket imports", () => {
   it("counts a double submission once before payment and preserves the starter it matches", async () => {
     const { owner, organization, problem } = await brandSiteFixture();
@@ -22,7 +24,7 @@ describe("Ticket imports", () => {
           { existing: null, tickets: [2], title: "Export my invoices" },
         ],
       },
-      provenance: { generatedAt: new Date(), model: "test", promptVersion: "one", runId: "run" },
+      provenance,
     });
 
     const results = await Promise.all([
@@ -52,13 +54,6 @@ describe("Ticket imports", () => {
     const { owner, organization, problem } = await brandSiteFixture();
     await signInAs(owner);
     const organizationId = organization.id;
-
-    const provenance = {
-      generatedAt: new Date(),
-      model: "test",
-      promptVersion: "one",
-      runId: "run",
-    };
 
     const send = () => importBrandTickets({ csv, organizationId });
     const csv = "subject,requester\nInvoice for my shop is late,Maria Lopes\nExport,Ben";
@@ -107,7 +102,7 @@ describe("Ticket imports", () => {
       .mockReset()
       .mockResolvedValue({
         data: { groups: [{ existing: 0, tickets: [0, 1], title: problem.title }] },
-        provenance: { generatedAt: new Date(), model: "test", promptVersion: "one", runId: "run" },
+        provenance,
       });
 
     const ask = (questions: string) => importBrandTickets({ organizationId, questions });
@@ -127,13 +122,6 @@ describe("Ticket imports", () => {
     await expect(
       prisma.brandProblem.findUnique({ where: { id: problem.id } }),
     ).resolves.toMatchObject({ ticketCount: 7 });
-
-    const provenance = {
-      generatedAt: new Date(),
-      model: "test",
-      promptVersion: "one",
-      runId: "run",
-    };
 
     const send = () => importBrandTickets({ csv: "subject\nWhere is my order", organizationId });
 

@@ -60,7 +60,10 @@ async function reserveImport(actor: BrandActor, isTyped: boolean) {
     const isLimited =
       isTaken ||
       (isTyped &&
-        !(await countOnceToday(tx, { key: typedKey(organizationId), limit: MAX_DAILY_TYPED })));
+        !(await countOnceToday(tx, {
+          key: `brand-questions:${organizationId}`,
+          limit: MAX_DAILY_TYPED,
+        })));
 
     if (isLimited) {
       return { status: "limited" as const };
@@ -83,10 +86,6 @@ async function reserveImport(actor: BrandActor, isTyped: boolean) {
 
     return { importId, language, problems, status: "ready" as const };
   });
-}
-
-function typedKey(organizationId: string): string {
-  return `brand-questions:${organizationId}`;
 }
 
 type Groups = Awaited<ReturnType<typeof groupBrandTickets>>["data"]["groups"];

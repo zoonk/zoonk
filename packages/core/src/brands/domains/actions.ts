@@ -12,7 +12,7 @@ import { defineBrandAction } from "../approvals/define-brand-action";
 import { customHostname } from "../pages/address";
 import { findBrandSubscription } from "../sites/subscription";
 import { withTeamLocked } from "../team/lock-team";
-import { domainProof, expireDomain, refreshDomain, tryRemoval } from "./lifecycle";
+import { domainProof, finishDomain, refreshDomain } from "./lifecycle";
 import { inspectDomain } from "./vercel";
 
 const TOKEN_BYTES = 32;
@@ -63,27 +63,18 @@ export const disconnectDomain = defineBrandAction({
   input: z.strictObject({ id: uuidSchema() }),
   role: "owner",
   async run({ organizationId }, { id }) {
-    const row = await withTeamLocked(organizationId, async (tx) => {
-      const current = await tx.brandDomain.findUnique({
-        where: { id, organizationId, removeOwedAt: null },
-      });
-
-      if (!current) {
-        return null;
-      }
-
-      return tx.brandDomain.update({
+    const [row] = await withTeamLocked(organizationId, (tx) =>
+      tx.brandDomain.updateManyAndReturn({
         data: { removeOwedAt: new Date(), verifiedAt: null },
-        where: { id },
-      });
-    });
+        where: { id, organizationId, removeOwedAt: null },
+      }),
+    );
 
     if (!row) {
       return gone;
     }
 
-    expireDomain(row);
-    await tryRemoval(id);
+    await finishDomain(row);
     return { status: "done" };
   },
 });

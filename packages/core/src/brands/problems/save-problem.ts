@@ -10,7 +10,8 @@ const PROBLEM_LOCK_NAMESPACE = 51_886;
 
 export type ProblemScope = { language: string; organizationId: string };
 
-async function findLatestProblemId(
+/** Read before searching, so the save knows whether a problem landed since. */
+export async function readLatestProblem(
   { language, organizationId }: ProblemScope,
   db: TransactionClient = prisma,
 ): Promise<string | null> {
@@ -21,11 +22,6 @@ async function findLatestProblemId(
   });
 
   return latest?.id ?? null;
-}
-
-/** Read before searching, so the save knows whether a problem landed since. */
-export function readLatestProblem(scope: ProblemScope): Promise<string | null> {
-  return findLatestProblemId(scope);
 }
 
 export type SavedProblem = { problemId: string; status: "saved" } | { status: "searchAgain" };
@@ -56,7 +52,7 @@ export async function saveProblem({
       sql`SELECT pg_advisory_xact_lock(${PROBLEM_LOCK_NAMESPACE}::int, hashtext(${lockKey}))::text`,
     );
 
-    if ((await findLatestProblemId({ language, organizationId }, tx)) !== latestId) {
+    if ((await readLatestProblem({ language, organizationId }, tx)) !== latestId) {
       return { status: "searchAgain" };
     }
 

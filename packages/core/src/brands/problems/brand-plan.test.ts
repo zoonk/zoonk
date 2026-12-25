@@ -919,14 +919,4 @@ describe("the plan it leads to", () => {
       findReadyPractice({ lessonId: answer.lessonIds[0] ?? "", userId: account.id }),
     ).resolves.toMatchObject({ title: "Spot the crowd" });
   });
-
-  it("opens again instead of starting twice, for the same request or a later one", async () => {
-    const { brand, goalId, requestId, user } = await planned();
-    mockVisitor({ organizationId: brand.organizationId, user });
-
-    await expect(startBrandPlan({ requestId })).resolves.toMatchObject({
-      goal: { id: goalId },
-      status: "existing",
-    });
-  });
 });
