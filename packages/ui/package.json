@@ -11,6 +11,7 @@
     "./hooks/use-celebration": "./src/hooks/use-celebration.tsx",
     "./hooks/use-clipboard": "./src/hooks/use-clipboard.ts",
     "./hooks/use-command-palette-search": "./src/hooks/use-command-palette-search.ts",
+    "./hooks/use-file-drop": "./src/hooks/use-file-drop.ts",
     "./hooks/use-first-value": "./src/hooks/use-first-value.ts",
     "./hooks/use-focus-follows-pick": "./src/hooks/use-focus-follows-pick.ts",
     "./hooks/use-hide-element": "./src/hooks/use-hide-element.ts",

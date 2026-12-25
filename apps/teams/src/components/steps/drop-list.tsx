@@ -9,6 +9,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { FileButton } from "@zoonk/ui/components/file-button";
+import { FileDropArea } from "@zoonk/ui/components/file-drop-area";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { showErrorToast } from "@zoonk/ui/components/toast";
@@ -57,46 +58,19 @@ function useSendFile(onSend: OnSend): (file: File | undefined) => void {
 export function DropList({ onSend, reading }: { onSend: OnSend; reading: boolean }) {
   const t = useExtracted();
   const sendFile = useSendFile(onSend);
-  const [over, setOver] = useState(false);
 
   return (
-    <div
-      aria-busy={reading}
-      className={cn(
-        "border-input flex min-h-56 flex-col items-center justify-center gap-4 rounded-xl border border-dashed px-5 text-center max-lg:hidden",
-        over && "bg-muted",
-      )}
-      onDragLeave={() => setOver(false)}
-      onDragOver={(event) => {
-        event.preventDefault();
-        setOver(true);
-      }}
-      onDrop={(event) => {
-        event.preventDefault();
-        setOver(false);
-
-        if (!reading) {
-          sendFile(event.dataTransfer.files[0]);
-        }
-      }}
+    <FileDropArea
+      busyLabel={reading && t("Reading your list…")}
+      className="min-h-56 max-lg:hidden"
+      onFile={sendFile}
     >
-      {reading ? (
-        <>
-          <Spinner aria-hidden="true" className="size-6" />
-          <span className="font-medium" role="status">
-            {t("Reading your list…")}
-          </span>
-        </>
-      ) : (
-        <>
-          <UploadIcon aria-hidden="true" className="text-muted-foreground size-6" />
-          <span className="text-lg font-semibold">{t("Drop any list")}</span>
-          <FileButton accept={ACCEPT} onChange={(event) => sendFile(takeFiles(event.target)[0])}>
-            {t("Choose a file")}
-          </FileButton>
-        </>
-      )}
-    </div>
+      <UploadIcon aria-hidden="true" className="text-muted-foreground size-6" />
+      <span className="text-lg font-semibold">{t("Drop any list")}</span>
+      <FileButton accept={ACCEPT} onChange={(event) => sendFile(takeFiles(event.target)[0])}>
+        {t("Choose a file")}
+      </FileButton>
+    </FileDropArea>
   );
 }
 
