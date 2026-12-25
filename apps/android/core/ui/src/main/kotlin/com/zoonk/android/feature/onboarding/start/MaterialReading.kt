@@ -73,7 +73,7 @@ fun UnreadableNote(chips: List<ShownChip>) {
                     ?: stringResource(R.string.onboarding_material_unreadable_some),
             )
         }
-        if (unread.isNotEmpty()) UnreadLine(unreadHint(unread.map { it.chip.title }))
+        if (unread.isNotEmpty()) MaterialNote(unreadHint(unread.map { it.chip.title }))
     }
 }
 
@@ -83,9 +83,6 @@ fun unreadHint(titles: List<String>) =
     titles.singleOrNull()?.let {
         stringResource(R.string.onboarding_material_unread_one, it.ifBlank { stringResource(R.string.onboarding_your_text) })
     } ?: stringResource(R.string.onboarding_material_unread_some)
-
-@Composable
-fun UnreadLine(hint: String) = MaterialNote(hint)
 
 @Composable
 private fun MaterialNote(text: String) {

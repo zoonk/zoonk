@@ -420,7 +420,6 @@ private fun ChipMark(
     }
 }
 
-/** What a guest's material refused whole is past, in a few words on its chip. */
 @Composable
 private fun overBoundReason(bound: String): String =
     stringResource(
@@ -441,7 +440,6 @@ private val MaterialKind.mark
             MaterialKind.Text -> R.drawable.ic_sticky_note_2
         }
 
-/** A chip's name: a file's, a link's title (its host until the page is read), a paste's first line, or "Your text". */
 @Composable
 fun chipTitle(chip: MaterialChip) = chip.title.ifBlank { stringResource(R.string.onboarding_your_text) }
 

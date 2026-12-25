@@ -115,7 +115,6 @@ class MaterialComposer(
 
     private val failed = visit.outcome<WriteOutcome<*>>()
 
-    /** The last add or registration that didn't work, on this visit. */
     val failure: WriteOutcome<*>? get() = failed.value
 
     var note by mutableStateOf<ComposerNote?>(null)
@@ -242,7 +241,6 @@ class MaterialComposer(
         set(chips.filterNot { it.key == key })
     }
 
-    /** Takes a held text out of the box's material, for its words. */
     fun takeText(key: String): String? {
         val text = chips.find { it.key == key }?.text ?: return null
         remove(key)
