@@ -15,7 +15,7 @@ const SHOWN_FILES = 5;
 const SCREEN_FILE = /\.(?:css|kt|swift|tsx)$/u;
 
 const NEVER_ON_SCREEN =
-  /(?:^|\/)(?:e2e|scripts|_browser-tests|Testing|test\w*|\w+Tests)\/|\.test\./u;
+  /(?:^|\/)(?:e2e|scripts|_browser-tests|Testing|src\/test\w*|\w+Tests)\/|\.test\./u;
 
 const PICTURE = /!\[|<img\b|user-attachments\/assets\//u;
 

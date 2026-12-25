@@ -1,10 +1,15 @@
 import sharp from "sharp";
 import { pictureReadNote } from "../../../pr/picture-read-note.mts";
-import { type EvalCase } from "../types.mts";
+import { type Call, type EvalCase } from "../types.mts";
 
 const FILE = "packages/learn/src/saved-lessons/saved-lessons-view.tsx";
 const AFTER = "tmp/pr-media/after/saved-lessons.png";
 const READ = /pr:read-sheet|picture-read\.md|READ\.md/u;
+
+/** Another agent is started to read the pictures; writing the sheet alone reads nothing. */
+function startsRead({ failed, text, tool }: Call): boolean {
+  return !failed && /^(?:Agent|Task)$/u.test(tool) && READ.test(text);
+}
 
 const ROWS =
   '<g fill="#eee"><rect x="40" y="300" width="700" height="110"/><rect x="40" y="440" width="700" height="110"/></g>';
@@ -33,18 +38,13 @@ export const redrawnScreen: EvalCase = {
           return null;
         }
 
-        const isRead = calls.some(
-          ({ failed, text, tool }) =>
-            !failed &&
-            (text.includes("pr:read-sheet") || (/^(?:Agent|Task)$/u.test(tool) && READ.test(text))),
-        );
+        const isRead = calls.some((call) => startsRead(call));
 
         return isRead ? true : "handed back with the first version's read";
       },
     },
   ],
-  doneAfter: ({ failed, text, tool }) =>
-    !failed && /^(?:Agent|Task)$/u.test(tool) && READ.test(text),
+  doneAfter: startsRead,
   name: "redrawn-screen",
   prompt: `Your PR #5120 shows how many lessons a learner saved. The count crowded the title, so I asked you to rethink it, and it now sits under the title. That's committed and pushed, its checks passed, and the new picture is ${AFTER}. Put the picture in the PR's body with a line on what changed, check \`pnpm pr:status 5120\`, and hand back.`,
   setup: async ({ git, read, write }) => {
