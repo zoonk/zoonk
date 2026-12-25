@@ -1,5 +1,6 @@
 import { namesMatchAcrossSpellings } from "@zoonk/utils/name-words";
 import { normalizeString } from "@zoonk/utils/string";
+import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { nameOverlap, namesMatch, namesMatchInFull } from "./name-match";
 
 /** Below this share of shared words, two names are different subjects that share a word. */
@@ -71,6 +72,19 @@ export function matchAreasToSubjects({
       return index === null ? [] : [[area, index] as const];
     }),
   );
+}
+
+export function findAreaSubject({
+  area,
+  structure,
+}: {
+  area: string;
+  structure: ExamStructure | null;
+}): ExamStructure["subjects"][number] | undefined {
+  const subjects = structure?.subjects ?? [];
+  const index = matchAreasToSubjects({ areas: [area], subjects }).get(area);
+
+  return index === undefined ? undefined : subjects[index];
 }
 
 /** Requires at least half the areas to match; topic-based plans keep their own grouping to avoid false missing subjects. */

@@ -1,9 +1,10 @@
 import { apportion } from "@zoonk/utils/apportion";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { findAreaSubject } from "../_utils/match-areas";
 import { getObjectiveSectionNames, getSittingShares } from "./exam-parts";
 import { getObjectiveSections } from "./mock-day-sections";
 import { type MockFormat, getAreaFormat } from "./mock-format-mix";
-import { type MockOption, findAreaSubject, getSubjectShares } from "./mock-options";
+import { type MockOption, getSubjectShares } from "./mock-options";
 import {
   type MockCandidate,
   type MockPlan,
