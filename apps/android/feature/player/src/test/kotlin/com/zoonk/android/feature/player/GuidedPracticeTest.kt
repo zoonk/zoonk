@@ -132,11 +132,12 @@ class GuidedPracticeTest {
         val run = appString(R.string.activities_code_run)
         listOf(run, next, run, next, next).forEach(harness::tap)
 
-        harness.tap("Advance one day")
-        rule.onNodeWithText("Day 1 of 5").assertExists()
+        val dayOne = appString(R.string.player_board_day, 1, 5)
+        harness.tap(appString(R.string.player_board_advance))
+        rule.onNodeWithText(dayOne).assertExists()
         rule.onNodeWithContentDescription(appString(R.string.player_previous_screen)).performClick()
         harness.tap(next)
 
-        rule.onNodeWithText("Day 1 of 5").assertExists()
+        rule.onNodeWithText(dayOne).assertExists()
     }
 }
