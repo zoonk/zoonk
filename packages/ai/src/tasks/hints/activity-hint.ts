@@ -8,6 +8,7 @@ import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { NEUTRAL_ADDRESS_PROMPT } from "../_utils/address-form";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { runObjectTask } from "../_utils/run-object-task";
+import { toBullets } from "../_utils/to-bullets";
 import taskPrompt from "./activity-hint.prompt.md";
 
 const basePrompt = `${taskPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
@@ -232,7 +233,7 @@ LANGUAGE: ${getPromptLanguageName({ language })}
 EXERCISE: ${prompt}
 REFERENCE:${formatReference(reference, explanation)}
 TAUGHT:
-${taught.length > 0 ? taught.map((text) => `- ${text}`).join("\n") : "none"}
+${toBullets(taught)}
 COMMON_MISTAKES:
 ${mistakes}
 ${check ? `RUN_CHECK: ${check}\n` : ""}

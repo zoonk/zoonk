@@ -9,6 +9,7 @@ import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
+import { toBullets } from "../_utils/to-bullets";
 import { AREA_STARTS, type PlanEdit, normalizePlanEdit } from "./normalize-plan-edit";
 import {
   DEEPENING_SCOPES,
@@ -17,7 +18,7 @@ import {
 } from "./plan-edit-deepening";
 import { type PlanEditSkill, toSkillKey } from "./plan-edit-focus";
 import promptTemplate from "./plan-edit-intent.prompt.md";
-import { formatMemory, formatToday } from "./plan-prompt-format";
+import { formatToday } from "./plan-prompt-format";
 
 /**
  * An edit must match the request, not just its kind: on 58 cases (8 Nov 2026), Flash Lite passed
@@ -200,7 +201,7 @@ function buildUserPrompt(input: PlanEditInput): string {
 
 ${formatUntrustedInput({
   ...(input.lesson && { LESSON: formatLesson(input.lesson) }),
-  MEMORY: formatMemory(input.memory),
+  MEMORY: toBullets(input.memory),
   ...(input.openProposal && { OPEN_PROPOSAL: JSON.stringify(input.openProposal) }),
   REQUEST: input.request,
 })}

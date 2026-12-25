@@ -6,6 +6,7 @@ import { type CallWait, type Reasoning, chooseServiceTier } from "../../provider
 import { formatLocalContext, formatMoneyForms, getCountryName } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { runObjectTask } from "../_utils/run-object-task";
+import { toBullets } from "../_utils/to-bullets";
 import promptTemplate from "./example-lines.prompt.md";
 
 /**
@@ -73,8 +74,8 @@ SCREENS:
 ${formatScreens(params.screens)}
 
 ${formatUntrustedInput({
-  EARLIER_LINES: params.earlierLines?.map((line) => `- ${line}`).join("\n") || "none",
-  FACTS: params.facts.map((fact) => `- ${fact}`).join("\n") || "none",
+  EARLIER_LINES: toBullets(params.earlierLines),
+  FACTS: toBullets(params.facts),
   GOAL: params.goal ?? "none",
   PREFERENCES: JSON.stringify(params.preferences ?? []),
 })}

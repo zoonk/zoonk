@@ -7,6 +7,7 @@ import { NEUTRAL_ADDRESS_PROMPT } from "../_utils/address-form";
 import { formatLocalContext } from "../_utils/language-context";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { runObjectTask } from "../_utils/run-object-task";
+import { toBullets } from "../_utils/to-bullets";
 import taskPrompt from "./explain-wrong-answer.prompt.md";
 
 const basePrompt = `${taskPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
@@ -40,10 +41,6 @@ export type ExplainWrongAnswerParams = {
   analytics?: AiGenerationContext;
 };
 
-function formatList(values: readonly string[] | undefined): string {
-  return values && values.length > 0 ? values.map((value) => `- ${value}`).join("\n") : "none";
-}
-
 /** Written for anyone who gives the same answer: it's stored by item and normalized answer. */
 export async function explainWrongAnswer({
   analytics,
@@ -65,9 +62,9 @@ ${formatLocalContext({ country, language, targetLanguage })}
     QUESTION: ${question}
     CORRECT_ANSWER: ${correctAnswer}
     KEY_POINTS:
-${formatList(keyPoints)}
+${toBullets(keyPoints)}
     KNOWN_MISCONCEPTIONS:
-${formatList(misconceptions)}
+${toBullets(misconceptions)}
 
 ${formatUntrustedInput({ LEARNER_ANSWER: answer })}
   `;

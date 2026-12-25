@@ -6,6 +6,7 @@ import { formatLocalContext } from "../_utils/language-context";
 import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
+import { toBullets } from "../_utils/to-bullets";
 import { type LessonProblem, formatLessonProblems } from "../lesson-writer/format-lesson-plan";
 import { fillRespellingRules } from "./_utils/respelling-rules";
 import activitiesPrompt from "./language-lesson-activities.prompt.md";
@@ -96,10 +97,6 @@ export type LanguageLessonParams = LanguageLessonInputs & {
   analytics?: AiGenerationContext;
 };
 
-function formatList(values: readonly string[] | undefined): string {
-  return values && values.length > 0 ? values.map((value) => `- ${value}`).join("\n") : "none";
-}
-
 export function formatLanguageLessonInputs(params: LanguageLessonInputs): string {
   const languages = getLanguagePromptContext({
     targetLanguage: params.targetLanguage,
@@ -113,12 +110,12 @@ ${formatLocalContext({ country: null, language: params.targetLanguage, register:
     LEVEL: ${params.level}
     UNIT: ${params.unitTitle}
     UNIT_CAN_DOS:
-${formatList(params.unitCanDos)}
+${toBullets(params.unitCanDos)}
     LESSON_TITLE: ${params.lessonTitle}
     LESSON_DESCRIPTION: ${params.lessonDescription}
     LESSON_CAN_DO: ${params.lessonCanDo ?? "none"}
     KNOWN_WORDS:
-${formatList(params.knownWords)}
+${toBullets(params.knownWords)}
   `;
 }
 

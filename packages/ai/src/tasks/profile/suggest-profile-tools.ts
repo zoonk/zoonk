@@ -8,6 +8,7 @@ import { taskServiceTier } from "../../provider-options";
 import { getCountryName } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { runObjectTask } from "../_utils/run-object-task";
+import { toBullets } from "../_utils/to-bullets";
 import systemPrompt from "./suggest-profile-tools.prompt.md";
 
 /**
@@ -39,10 +40,6 @@ export type SuggestProfileToolsParams = SuggestProfileToolsInput & {
   useFallback?: boolean;
 };
 
-function formatList(values: string[]): string {
-  return values.length > 0 ? values.map((value) => `- ${value}`).join("\n") : "none";
-}
-
 /** Chips show names as written, so a repeat in another case or with quotes would show twice. */
 function cleanToolNames(tools: string[]): string[] {
   const names = tools.map((tool) => stripWrappingQuotes(toPlainLine(tool)).trim());
@@ -63,9 +60,9 @@ function buildUserPrompt({
     `COUNTRY: ${country ? getCountryName(country) : "unknown"}`,
     `WORK_STATUS: ${workStatus ?? "unknown"}`,
     formatUntrustedInput({
-      GOALS: formatList(goals),
+      GOALS: toBullets(goals),
       JOB: job ?? "unknown",
-      STUDIES: formatList(studies),
+      STUDIES: toBullets(studies),
     }),
   ].join("\n\n");
 }
