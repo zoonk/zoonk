@@ -1,7 +1,9 @@
 "use client";
 
 import { useChange } from "@/components/use-change";
+import { SOURCE_UPLOAD_ACCEPT } from "@zoonk/core/library/sources/source-limits";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
+import { useReadableFiles } from "@zoonk/learn/_components/use-readable-files";
 import { Button } from "@zoonk/ui/components/button";
 import {
   DropdownMenu,
@@ -9,10 +11,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@zoonk/ui/components/dropdown-menu";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { LinkIcon, PlusIcon, UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
-import { ACCEPTED_FILES, sendAddress, sendFile, useReadableFiles } from "./send-files";
+import { sendAddress, sendFile } from "./send-files";
 import { useCourseRefusals } from "./use-refusals";
 
 const MAX_ADDRESS = 2000;
@@ -28,14 +31,11 @@ export function AddDocument({ company, isFirst = false }: { company: string; isF
   return (
     <>
       <input
-        accept={ACCEPTED_FILES}
+        accept={SOURCE_UPLOAD_ACCEPT}
         aria-label={t("Choose a file")}
         className="sr-only"
         onChange={(event) => {
-          const files = takeReadable([...(event.target.files ?? [])]);
-          event.target.value = "";
-
-          for (const file of files) {
+          for (const file of takeReadable(takeFiles(event.target))) {
             change(() => sendFile({ company, file }), { refusals });
           }
         }}

@@ -31,6 +31,10 @@ export const SOURCE_UPLOAD_CONTENT_TYPES = [
   ...IMAGE_CONTENT_TYPES,
 ] as const;
 
+/** For a file picker. Some systems know a file by its ending alone. */
+export const SOURCE_UPLOAD_ACCEPT =
+  ".pdf,.docx,.pptx,.txt,.md,.csv,.jpg,.jpeg,.png,.webp,application/pdf,text/plain,text/markdown,text/csv,image/jpeg,image/png,image/webp";
+
 const FILE_ENDINGS: ReadonlyMap<string, string> = new Map([
   [CSV_CONTENT_TYPE, ".csv"],
   [DOCX_CONTENT_TYPE, ".docx"],
@@ -54,4 +58,9 @@ export type SourceUploadContentType = (typeof SOURCE_UPLOAD_CONTENT_TYPES)[numbe
 
 export function isSourceUploadContentType(value: string): value is SourceUploadContentType {
   return SOURCE_UPLOAD_CONTENT_TYPES.some((contentType) => contentType === value);
+}
+
+/** Some systems give a file no type. Storage checks what it gets either way. */
+export function isReadableUpload({ size, type }: { size: number; type: string }): boolean {
+  return size <= MAX_SOURCE_UPLOAD_BYTES && (!type || isSourceUploadContentType(type));
 }

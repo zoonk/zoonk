@@ -4,6 +4,7 @@ import { sendPhoto } from "@/lib/send-photo";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { CameraIcon, CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
@@ -94,8 +95,7 @@ export function PhotoField({
         accept={ACCEPT}
         disabled={sending}
         onChange={(event) => {
-          const [file] = event.target.files ?? [];
-          event.target.value = "";
+          const [file] = takeFiles(event.target);
 
           if (file) {
             void send(file);
