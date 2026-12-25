@@ -1,7 +1,7 @@
 import { createWriteStream, mkdirSync, openSync } from "node:fs";
 import { dirname } from "node:path";
 import { logWarning } from "@zoonk/utils/logger";
-import { DatabaseError, Pool, defaults, types } from "pg";
+import { Client, DatabaseError, Pool, defaults, types } from "pg";
 
 const CONNECTION_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 10;
@@ -57,22 +57,34 @@ function rowCountOf(value: unknown): number | null {
     : null;
 }
 
-type Settle = (error: unknown, value?: unknown) => void;
+/** For `pnpm verify:pages --queries` only: it logs SQL and timings, never parameters. */
+function logQueries(pool: Pool, file: string) {
+  mkdirSync(dirname(file), { recursive: true });
+  const log = createWriteStream(file, { fd: openSync(file, "a") });
+  log.write('{"queryLog":"ready"}\n');
 
-/** Calls `watch` as each query is sent, and what it returns before the caller hears how the query went. */
-function watchQueries(pool: Pool, watch: (query: unknown) => Settle) {
   pool.on("connect", (client) => {
     const run = client.query.bind(client) as Run;
 
     const query: Run = (...args) => {
-      const settle = watch(args[0]);
+      const sql = sqlOf(args[0]);
+      const at = performance.timeOrigin + performance.now();
+      const started = performance.now();
+
+      const write = (value: unknown) =>
+        log.write(
+          `${JSON.stringify({ at, ms: performance.now() - started, rows: rowCountOf(value), sql })}\n`,
+        );
 
       // The pool's own `query()` hands the client a callback; transactions await.
       const callback = args.at(-1);
 
       if (typeof callback === "function") {
         return run(...args.slice(0, -1), (error: unknown, value: unknown) => {
-          settle(error, value);
+          if (!error) {
+            write(value);
+          }
+
           Reflect.apply(callback, undefined, [error, value]);
         });
       }
@@ -80,13 +92,13 @@ function watchQueries(pool: Pool, watch: (query: unknown) => Settle) {
       const result = run(...args);
 
       if (result instanceof Promise) {
-        result.then((value) => settle(null, value), settle);
+        result.then(write, () => null);
       }
 
       return result;
     };
 
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The same overloads, watched.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The same overloads, timed.
     client.query = query as typeof client.query;
   });
 }
@@ -102,31 +114,39 @@ function dropQuotedValues(error: unknown) {
   }
 }
 
-/** For `pnpm verify:pages --queries` only: it logs SQL and timings, never parameters. */
-function logQueries(pool: Pool, file: string) {
-  mkdirSync(dirname(file), { recursive: true });
-  const log = createWriteStream(file, { fd: openSync(file, "a") });
-  log.write('{"queryLog":"ready"}\n');
+class PrivateClient extends Client {
+  override query(...args: unknown[]): never {
+    // oxlint-disable-next-line typescript/unbound-method -- `Reflect.apply` passes `this`.
+    const run: Run = (...query) => Reflect.apply(super.query, this, query);
+    const callback = args.at(-1);
 
-  watchQueries(pool, (query) => {
-    const sql = sqlOf(query);
-    const at = performance.timeOrigin + performance.now();
-    const started = performance.now();
+    // The pool's own `query()` hands the client a callback; transactions await.
+    const sent =
+      typeof callback === "function"
+        ? run(...args.slice(0, -1), (error: unknown, value: unknown) => {
+            dropQuotedValues(error);
+            Reflect.apply(callback, undefined, [error, value]);
+          })
+        : run(...args);
 
-    return (error, value) => {
-      if (!error) {
-        log.write(
-          `${JSON.stringify({ at, ms: performance.now() - started, rows: rowCountOf(value), sql })}\n`,
-        );
-      }
-    };
-  });
+    const result =
+      sent instanceof Promise
+        ? sent.catch((error: unknown) => {
+            dropQuotedValues(error);
+            throw error;
+          })
+        : sent;
+
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What the driver returns, for each of its overloads.
+    return result as never;
+  }
 }
 
 export function createDatabasePool(connectionString: string | undefined) {
   const building = process.env.NEXT_PHASE === "phase-production-build";
   /** Fluid reuses concurrent connections; bound both socket setup and waiting for a free client. */
   const pool = new Pool({
+    Client: PrivateClient,
     connectionString,
     connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
     idleTimeoutMillis: IDLE_TIMEOUT_MS,
@@ -139,8 +159,6 @@ export function createDatabasePool(connectionString: string | undefined) {
   pool.on("error", (error) => {
     logWarning("An idle database connection was dropped", error);
   });
-
-  watchQueries(pool, () => dropQuotedValues);
 
   if (process.env.ZOONK_QUERY_LOG && !building) {
     logQueries(pool, process.env.ZOONK_QUERY_LOG);
