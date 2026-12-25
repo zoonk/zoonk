@@ -758,8 +758,22 @@ export const ContractProduct = { schools: "schools", teams: "teams", brands: "br
 export type ContractProduct = (typeof ContractProduct)[keyof typeof ContractProduct];
 
 /** Whether it's running, over or still to start is read from its days. */
-export const ContractState = { asked: "asked", agreed: "agreed", declined: "declined" } as const;
+export const ContractState = {
+  asked: "asked",
+  agreed: "agreed",
+  declined: "declined",
+  /** Agreed, and then our team or another contract took it back before anything of it was billed. */
+  takenBack: "takenBack",
+} as const;
 export type ContractState = (typeof ContractState)[keyof typeof ContractState];
+
+export const ContractPaymentKind = {
+  /** An installment of a price for everybody, known since the contract was agreed. */
+  agreed: "agreed",
+  /** What people and AI added in months that are over. */
+  used: "used",
+} as const;
+export type ContractPaymentKind = (typeof ContractPaymentKind)[keyof typeof ContractPaymentKind];
 
 export const ContractPriceUnit = {
   /** One amount for everybody, from the first day to the last. */

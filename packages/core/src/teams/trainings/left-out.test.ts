@@ -7,6 +7,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
+import { endContracts } from "../../_test-utils/contract-fixture";
 import { toRun } from "../../brands/problems/_test-utils/company-requests";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
 import { loadLessonLawsInput } from "../../library/lessons/lesson-laws";
@@ -488,6 +489,8 @@ describe("what a course leaves out of its documents", () => {
 
     await expect(readWithNoModel(`${page}It says one more thing.`)).resolves.toBe(1);
     await expect(listOpen(world, trainingId)).resolves.toHaveLength(4);
+
+    await endContracts(organizationId);
 
     await db
       .update(tables.subscriptions)

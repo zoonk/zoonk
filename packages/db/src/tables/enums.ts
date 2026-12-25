@@ -22,6 +22,7 @@ import {
   ContentAudience,
   ContentFixUnit,
   ContentReviewStatus,
+  ContractPaymentKind,
   ContractPriceUnit,
   ContractProduct,
   ContractState,
@@ -359,6 +360,7 @@ export const brandChargeWork = namedEnum("BrandChargeWork", BrandChargeWork, {
 });
 export const contractProduct = pgEnum("ContractProduct", ContractProduct);
 export const contractState = pgEnum("ContractState", ContractState);
+export const contractPaymentKind = pgEnum("ContractPaymentKind", ContractPaymentKind);
 export const contractPriceUnit = pgEnum("ContractPriceUnit", ContractPriceUnit);
 export const liveCallPurpose = pgEnum("LiveCallPurpose", LiveCallPurpose);
 export const practiceChannel = pgEnum("PracticeChannel", PracticeChannel);

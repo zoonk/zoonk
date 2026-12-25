@@ -78,8 +78,13 @@ export function PlanSheet({
             draft={draft}
             // What they have changed, so the next form starts from it.
             key={JSON.stringify([draft, running])}
+            holder={{
+              areCardsStoppedHere: true,
+              headId: companyId,
+              memberIds: [companyId],
+              ownerId: companyId,
+            }}
             onGiven={() => change(false)}
-            ownerId={companyId}
             people={PEOPLE}
             placeWords={PLACES}
             places={[]}

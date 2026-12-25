@@ -7,7 +7,7 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { openLateMonth, pauseCard, resumeCard } from "../../companies/money/card-pause";
 import { findLivePlan } from "../../companies/money/find-live-plan";
-import { lockPlanDays } from "../../contracts/claim-plan-days";
+import { lockPlanDays } from "../../contracts/held-plans";
 import { getTeamsTag } from "../../teams/access/run-teams-capability";
 import { fixTeamsCurrency } from "../../teams/money/_utils/teams-bill-settings";
 import { PERSON_CENTS_KEY } from "../../teams/money/_utils/teams-plan";
@@ -117,11 +117,7 @@ async function isUnderContract(
 ): Promise<boolean> {
   await lockPlanDays(tx, { headId: organizationId, product: terms.product });
 
-  const live = await findLivePlan(tx, {
-    now: new Date(),
-    organizationId,
-    planName: terms.planName,
-  });
+  const live = await findLivePlan(tx, { now: new Date(), organizationId, product: terms.product });
 
   return live?.provider === "zoonk";
 }

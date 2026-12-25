@@ -1,12 +1,13 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { isCountryCode } from "@zoonk/utils/countries";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { claimRequest } from "../../contracts/claim-request";
 import { type StaffSessionRefusal } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
@@ -69,24 +70,7 @@ export async function openTeamsCompany({
       .values({ id: organizationId, kind: "teams", name, slug: `teams-${organizationId}` });
 
     if (requestId) {
-      const count =
-        (
-          await tx
-            .update(tables.organizationContracts)
-            .set({ organizationId })
-            .where(
-              matching.organizationContracts({
-                id: requestId,
-                organizationId: { isNull: true },
-                product: "teams",
-                state: "asked",
-              }),
-            )
-        ).rowCount ?? 0;
-
-      if (count === 0) {
-        throw new Error("The request this company answers was already settled");
-      }
+      await claimRequest(tx, { organizationId, product: "teams", requestId });
     }
 
     const client = systemDb(tx, organizationId);

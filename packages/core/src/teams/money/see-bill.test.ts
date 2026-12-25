@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { type BrandChargeWork, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { startPaying } from "../_test-utils/paying-team";
+import { contractFixture } from "../../_test-utils/contract-fixture";
+import { openPeriod } from "../../brands/billing/_utils/period";
+import { setMoney, startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
@@ -95,26 +97,21 @@ describe("what a company pays", () => {
   });
 
   it("adds only the AI that goes past what a contract has inside its price", async () => {
-    const world = await payingWorld();
-    await use(world.organizationId, [{ amountMicros: 1_000_000n, work: "newLesson" }]);
+    const world = await makeTeamsWorld({ isPaid: false });
+    const { organizationId } = world;
+    await setMoney();
 
-    const period = foundRow(
-      await db.query.brandPeriods.findFirst({ where: { organizationId: world.organizationId } }),
-    );
+    await contractFixture({
+      aiInside: true,
+      aiInsideUpTo: 300n,
+      currency: "USD",
+      organizationId,
+      price: 1900n,
+      priceUnit: "personMonth",
+    });
 
-    await db
-      .insert(tables.organizationContracts)
-      .values({
-        aiInside: true,
-        aiInsideUpTo: 300n,
-        currency: "BRL",
-        organizationId: world.organizationId,
-        price: 1900n,
-        priceUnit: "personMonth",
-        product: "teams",
-        state: "agreed",
-        subscriptionId: period.subscriptionId,
-      });
+    await db.transaction((tx) => openPeriod(tx, { now: new Date(), organizationId }));
+    await use(organizationId, [{ amountMicros: 5_000_000n, work: "newLesson" }]);
 
     const seen = await run({ as: "victor", capability: seeBill, world });
     const { month } = seeBill.output.parse(seen.status === "ready" ? seen.data : null);

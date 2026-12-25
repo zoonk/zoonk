@@ -15,33 +15,35 @@ import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
-import { claimPlanDays, findPlansOnDays } from "./claim-plan-days";
+import { PRODUCT_CONTRACTS } from "./contract";
 import {
   CONTRACT_PLANS,
   type ContractInput,
   type ContractTerms,
   contractInputSchema,
 } from "./contract-terms";
-import { readHeldPlans } from "./find-plans";
-import { listPayments } from "./payment-days";
-import { type HeldPlan, type PlanFamily, listCovered } from "./plan-days";
-import { settleContracts } from "./settle-contracts";
-import { toDay, toMoments } from "./shorten-contract";
+import { lockPlanDays, readHeldPlans } from "./held-plans";
+import { listInstallments } from "./payment-days";
+import { type HeldPlan, type PlanFamily, findChanged, leavesOthers } from "./plan-changes";
 
 export type GiveContractResult =
   | StaffSessionRefusal
   | StaffWriteHold
   | { message: string; status: "invalid" }
   /**
-   * Plans already on those days that `stops` didn't name: this one takes their place from its first day. One paid
-   * by card is stopped in Stripe, unless the product stops it by itself, and one somebody else signed for more
-   * places than this is theirs to change.
+   * Plans it would change that `stops` didn't name. One paid by card is stopped in Stripe, unless the product
+   * stops it by itself, and one somebody else signed for more places than this is theirs to change.
    */
   | { plans: HeldPlan[]; status: "coversOthers" | "hasPlan" | "paidByCard" }
   | { contractId: string; status: "given" }
   | { status: "notFound" };
 
 type Signer = PlanFamily & { timeZone: string };
+type NewPlan = Parameters<typeof findChanged>[0]["asked"];
+
+function toDay(day: string): Date {
+  return new Date(`${day}T00:00:00Z`);
+}
 
 function checkPlans({
   asked,
@@ -50,29 +52,25 @@ function checkPlans({
   plans,
   stops,
 }: {
-  asked: Pick<HeldPlan, "coveredIds" | "referenceId">;
+  asked: NewPlan;
   endsCards: boolean;
   family: PlanFamily;
-  plans: HeldPlan[];
+  plans: readonly HeldPlan[];
   stops: readonly string[];
 }) {
-  if (!endsCards && plans.some(({ provider }) => provider !== "zoonk")) {
-    return { plans, status: "paidByCard" as const };
+  const changed = Object.values(findChanged({ asked, family, plans })).flat();
+
+  if (!endsCards && changed.some(({ isCard }) => isCard)) {
+    return { plans: changed, status: "paidByCard" as const };
   }
 
-  const covered = new Set(listCovered(asked, family));
-
-  const leavesOthers = plans.some(
-    (plan) =>
-      plan.referenceId !== asked.referenceId &&
-      listCovered(plan, family).some((id) => !covered.has(id)),
-  );
-
-  if (leavesOthers) {
-    return { plans, status: "coversOthers" as const };
+  if (changed.some((plan) => leavesOthers({ asked, family, plan }))) {
+    return { plans: changed, status: "coversOthers" as const };
   }
 
-  return plans.some(({ id }) => !stops.includes(id)) ? { plans, status: "hasPlan" as const } : null;
+  return changed.some(({ id }) => !stops.includes(id))
+    ? { plans: changed, status: "hasPlan" as const }
+    : null;
 }
 
 function toPrice({ ai, price }: ContractTerms) {
@@ -108,25 +106,22 @@ async function saveContract({
   input: { coveredIds, facts, requestId, terms },
   organizationId,
   product,
-  signer,
+  replacesIds,
   staffId,
   tx,
 }: {
   input: ContractInput;
   organizationId: string;
   product: ContractProduct;
-  signer: Signer;
+  replacesIds: string[];
   staffId: string;
   tx: TransactionClient;
 }): Promise<string> {
-  const { endsAt, startsAt } = toMoments({ ...terms, timeZone: signer.timeZone });
-
+  // Its days are the contract's to say, so none is written here.
   const { id: subscriptionId } = foundRow(
     await tx
       .insert(tables.subscriptions)
       .values({
-        periodEnd: endsAt,
-        periodStart: startsAt,
         plan: terms.plan,
         provider: "zoonk",
         referenceId: organizationId,
@@ -145,6 +140,7 @@ async function saveContract({
     organizationId,
     people: terms.people,
     product,
+    replacesIds,
     startsOn: toDay(terms.startsOn),
     state: "agreed" as const,
     subscriptionId,
@@ -165,10 +161,11 @@ async function saveContract({
         .returning({ id: tables.organizationContracts.id })
         .then(foundRow));
 
-  const rows = listPayments(terms).map(({ amount, dueOn }) => ({
-    amount: amount === null ? null : BigInt(amount),
+  const rows = listInstallments(terms).map(({ amount, dueOn }) => ({
+    amount: BigInt(amount),
     contractId: id,
     dueOn: toDay(dueOn),
+    kind: "agreed" as const,
   }));
 
   if (rows.length > 0) {
@@ -178,19 +175,40 @@ async function saveContract({
   return id;
 }
 
-/** A card's plan that's over has nothing to stop. `findProblem` knows which days it was already paid for. */
-function isStillOn({ endsAt, provider }: HeldPlan): boolean {
-  return provider === "zoonk" || endsAt === null || endsAt > new Date();
+/** Nothing of theirs was billed, or this one's first day would be refused. */
+async function takeBack(
+  tx: TransactionClient,
+  { plans, staffId }: { plans: readonly HeldPlan[]; staffId: string },
+): Promise<void> {
+  if (plans.length > 0) {
+    await tx
+      .update(tables.organizationContracts)
+      .set({ endedAt: new Date(), endedById: staffId, state: "takenBack" })
+      .where(
+        matching.organizationContracts({
+          state: "agreed",
+          subscriptionId: { in: plans.map(({ id }) => id) },
+        }),
+      );
+  }
 }
 
 type FindProblem = (tx: TransactionClient, terms: ContractTerms) => Promise<string | null>;
 
+export type GivenContract = {
+  /** The plans that lose days to it, taken back or stopped. */
+  changedIds: string[];
+  contractId: string;
+  now: Date;
+};
+
 /**
- * The plan is open from its first day whether it's paid or not.
+ * The plan is open from its first day whether it's paid or not. It writes which ones it takes the place of, and
+ * nothing on those: what was agreed for them stays, and they get their days again if this one is taken back.
  *
  * `endsCards` is for a product that ends a card's plan by itself on the contract's first day, so our team agrees
  * on one day and presses once. `findProblem` says why this product can't start one then, asked before the passkey
- * and again in the write.
+ * and again in the write. `onGiven` is what the product does in the same write.
  *
  * `findSigner` reads everyone whose plan days could meet these: a company alone, or a network with its
  * schools. It answers null for an organization that product doesn't know.
@@ -200,6 +218,7 @@ export async function giveContract({
   endsCards = false,
   findProblem,
   findSigner,
+  onGiven,
   organizationId,
   product,
   sent,
@@ -208,6 +227,7 @@ export async function giveContract({
   endsCards?: boolean;
   findProblem?: FindProblem;
   findSigner: (organizationId: string) => Promise<Signer | null>;
+  onGiven?: (tx: TransactionClient, given: GivenContract) => Promise<void>;
   organizationId: string;
   product: ContractProduct;
   sent: unknown;
@@ -240,6 +260,13 @@ export async function giveContract({
     return { message: "That plan or one of the places it covers isn't theirs.", status: "invalid" };
   }
 
+  if (terms.price?.unit === "personMonth" && !PRODUCT_CONTRACTS[product].countsPeople) {
+    return {
+      message: "Nobody counts its people each month. Agree on one price.",
+      status: "invalid",
+    };
+  }
+
   if (
     requestId &&
     (await db.$count(
@@ -251,26 +278,27 @@ export async function giveContract({
   }
 
   const asked = {
-    ...toMoments({ ...terms, timeZone: signer.timeZone }),
     coveredIds,
+    endsOn: toDay(terms.endsOn),
     referenceId: organizationId,
+    startsOn: toDay(terms.startsOn),
   };
 
-  // Asked before the passkey too, so nobody signs what's about to be refused.
-  const held = await readHeldPlans({ family: signer, product });
+  const readPlans = (client: TransactionClient) =>
+    readHeldPlans({ db: client, family: signer, now: new Date(), product });
 
-  const check = async (tx: TransactionClient, onDays: HeldPlan[]) => {
+  const check = async (tx: TransactionClient) => {
     const message = await findProblem?.(tx, terms);
 
     if (message) {
       return { message, status: "invalid" as const };
     }
 
-    const plans = endsCards ? onDays.filter((plan) => isStillOn(plan)) : onDays;
-    return checkPlans({ asked, endsCards, family: signer, plans, stops });
+    return checkPlans({ asked, endsCards, family: signer, plans: await readPlans(tx), stops });
   };
 
-  const early = await check(db, findPlansOnDays({ asked, family: signer, plans: held }));
+  // Asked before the passkey too, so nobody signs what's about to be refused.
+  const early = await check(db);
 
   if (early) {
     return early;
@@ -292,27 +320,29 @@ export async function giveContract({
   return db.transaction(async (tx) => {
     // First, as whoever saves a card's plan does, so no month closes while its days are being given away.
     await lockBill(tx, organizationId);
-    const now = new Date();
-    const { timeZone } = signer;
-    await settleContracts(tx, { family: signer, now, product, timeZone });
-    const onDays = await claimPlanDays({ asked, family: signer, product, tx });
-    const refused = await check(tx, onDays);
+    await lockPlanDays(tx, { headId: signer.headId, product });
+    const refused = await check(tx);
 
     if (refused) {
       return refused;
     }
 
+    const plans = await readPlans(tx);
+    const { stops: stopped, takesBack } = findChanged({ asked, family: signer, plans });
+    const replacesIds = stopped.map(({ id }) => id);
+    await takeBack(tx, { plans: takesBack, staffId: gate.userId });
+
     const contractId = await saveContract({
       input,
       organizationId,
       product,
-      signer,
+      replacesIds,
       staffId: gate.userId,
       tx,
     });
 
-    // One that starts today or began already takes the others' place here, and any other when it begins.
-    await settleContracts(tx, { family: signer, now, product, timeZone });
+    const changedIds = [...takesBack.map(({ id }) => id), ...replacesIds];
+    await onGiven?.(tx, { changedIds, contractId, now: new Date() });
     return { contractId, status: "given" as const };
   });
 }

@@ -7,8 +7,8 @@ const STAGE_TONES: Record<TeamsCustomer["stage"], StateTone> = {
   asked: "unread",
   declined: "off",
   ended: "off",
-  neverStarted: "off",
   none: "off",
+  takenBack: "off",
   trial: "going",
   upcoming: "waiting",
 };

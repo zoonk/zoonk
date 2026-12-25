@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type TeamsPerson, db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { contractFixture } from "../../_test-utils/contract-fixture";
 import { ask, get } from "../_test-utils/ask-teams";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -32,17 +33,7 @@ vi.mock("@zoonk/auth/proven-email-session", () => ({
   },
 }));
 
-async function givePlan(world: TeamsWorld) {
-  await db
-    .insert(tables.subscriptions)
-    .values({
-      periodStart: new Date("2026-01-01"),
-      plan: "teams",
-      provider: "zoonk",
-      referenceId: world.organizationId,
-      status: "active",
-    });
-}
+const givePlan = ({ organizationId }: TeamsWorld) => contractFixture({ organizationId });
 
 async function makeLink(world: TeamsWorld, maxPeople = 20) {
   const made = await world.as("maya", () =>

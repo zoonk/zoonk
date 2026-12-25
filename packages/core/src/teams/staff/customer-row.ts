@@ -1,14 +1,8 @@
-import { type ContractPayment, type OrganizationContract, type Subscription } from "@zoonk/db";
+import { type Subscription } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import {
-  type ContractNeed,
-  type ContractStage,
-  getContractStage,
-  listContractNeeds,
-  pickContract,
-} from "../../contracts/contract-needs";
-import { findRunAhead, isRunningAt, listContractDays } from "../../contracts/contract-runs";
+import { type Contract, type ContractStage, pickContract } from "../../contracts/contract";
+import { type ContractNeed, listContractNeeds } from "../../contracts/contract-needs";
 
 /** `alone`: they made a course and nobody else is in, so it's worth a call. */
 export type TeamsNeed =
@@ -34,10 +28,6 @@ export type TeamsCustomer = {
 
 export type ListedTeamsCustomer = TeamsCustomer & {
   month: { cents: number; currency: string } | null;
-};
-
-export type StoredTeamsContract = OrganizationContract & {
-  payments: Pick<ContractPayment, "amount" | "dueOn" | "paidOn">[];
 };
 
 export type TeamsCard = Pick<
@@ -71,40 +61,6 @@ const NEED_ORDER: TeamsNeed["kind"][] = [
   "alone",
 ];
 
-/** The one it's on, as access has it, or else the next to start. */
-export function pickTeamsContract<Contract extends StoredTeamsContract>(
-  contracts: readonly Contract[],
-  today: string,
-): Contract | null {
-  const run = findRunAhead(listContractDays(contracts), new Date(today));
-  return run?.contract ?? pickContract(contracts, today);
-}
-
-/** One our team didn't end still runs after its last day, until another takes its place. */
-export function listTeamsStages(
-  contracts: readonly StoredTeamsContract[],
-  today: string,
-): Map<string, ContractStage> {
-  const runs = new Map(listContractDays(contracts).map((run) => [run.contract.id, run]));
-  const day = new Date(today);
-
-  return new Map(
-    contracts.map((contract) => {
-      const run = runs.get(contract.id);
-
-      if (run && isRunningAt(run, day)) {
-        return [contract.id, contract.price === null ? "trial" : "active"];
-      }
-
-      if (contract.state === "agreed" && !run) {
-        return [contract.id, "neverStarted"];
-      }
-
-      return [contract.id, getContractStage(contract, today)];
-    }),
-  );
-}
-
 function getCardStage({ endedAt, status }: TeamsCard): ContractStage {
   return endedAt || status === "canceled" ? "ended" : "active";
 }
@@ -112,20 +68,15 @@ function getCardStage({ endedAt, status }: TeamsCard): ContractStage {
 function toPlan({
   card,
   contracts,
-  today,
 }: {
   card: TeamsCard | undefined;
-  contracts: readonly StoredTeamsContract[];
-  today: string;
+  contracts: readonly Contract[];
 }): Pick<TeamsCustomer, "endsOn" | "payHow" | "stage"> {
-  const contract = pickTeamsContract(contracts, today);
+  const contract = pickContract(contracts);
 
   if (contract) {
-    return {
-      endsOn: contract.endsOn,
-      payHow: contract.payHow,
-      stage: listTeamsStages(contracts, today).get(contract.id) ?? "none",
-    };
+    const { endsOn, payHow, stage, stopsOn } = contract;
+    return { endsOn: stopsOn ?? endsOn, payHow, stage };
   }
 
   if (!card) {
@@ -156,12 +107,12 @@ export function toTeamsCustomer({
 }: {
   card: TeamsCard | undefined;
   company: StoredTeamsCompany;
-  contracts: readonly StoredTeamsContract[];
+  contracts: readonly Contract[];
   now: Date;
 }): TeamsCustomer {
   const { ceiling, people, timeZone, trainings, ...shown } = company;
   const today = getIsoDay({ now, timeZone });
-  const plan = toPlan({ card, contracts, today });
+  const plan = toPlan({ card, contracts });
 
   const needs: TeamsNeed[] = [
     ...listContractNeeds({ contracts, people, today }),
@@ -185,7 +136,7 @@ export function toTeamsRequest({
   contactName,
   createdAt,
   id,
-}: Pick<OrganizationContract, "askedFor" | "contactName" | "createdAt" | "id">): TeamsCustomer {
+}: Pick<Contract, "askedFor" | "contactName" | "createdAt" | "id">): TeamsCustomer {
   return {
     color: null,
     country: null,
@@ -207,7 +158,7 @@ const STAGE_ORDER: TeamsCustomer["stage"][] = [
   "trial",
   "upcoming",
   "none",
-  "neverStarted",
+  "takenBack",
   "ended",
   "declined",
 ];

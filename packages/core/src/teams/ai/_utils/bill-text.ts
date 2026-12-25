@@ -5,6 +5,7 @@ import {
   cardPlanSchema,
   contractPlanSchema,
   monthSchema,
+  nextSchema,
   noPlanSchema,
   type seeBill,
 } from "../../money/see-bill";
@@ -20,6 +21,11 @@ const monthTextSchema = monthSchema.extend({
     .describe("Days a card that failed closed the plan, which nobody pays for"),
 });
 
+const nextTextSchema = nextSchema
+  .extend({ startsOn: daySchema })
+  .nullable()
+  .describe("What was agreed for after this plan, which has its place from its first day");
+
 /** The bill as JSON holds it. */
 export const billTextSchema = z.object({
   bills: z.array(monthTextSchema),
@@ -31,14 +37,12 @@ export const billTextSchema = z.object({
   plan: z.discriminatedUnion("kind", [
     noPlanSchema,
     cardPlanSchema.extend({
-      contractOn: daySchema
-        .nullable()
-        .describe("The first day of the contract that comes after it"),
       endsAt: momentSchema.nullable(),
       isPaused: z
         .boolean()
         .describe("The card failed for a week, so nothing new starts until it's paid"),
       monthEndsAt: momentSchema.nullable(),
+      next: nextTextSchema,
       paidBy: momentSchema
         .nullable()
         .describe("When it closes, or closed, unless the card is paid"),
@@ -46,7 +50,10 @@ export const billTextSchema = z.object({
     contractPlanSchema.extend({
       endsOn: daySchema
         .nullable()
-        .describe("Null once it passed: it goes on until our team ends it"),
+        .describe(
+          "The last day of this price. Null once it passed: it goes on until our team ends it",
+        ),
+      next: nextTextSchema,
     }),
   ]),
 });
@@ -71,18 +78,24 @@ function toMonthText(month: z.output<typeof monthSchema>): z.output<typeof month
   return { ...month, ...toDays(month), closedDays: closedDays && toDays(closedDays) };
 }
 
+function toNext(next: z.output<typeof nextSchema> | null) {
+  return next && { ...next, startsOn: toIsoDay(next.startsOn) };
+}
+
 function toPlanText(plan: Bill["plan"]): BillText["plan"] {
   if (plan.kind === "card") {
     return {
       ...plan,
-      contractOn: toDay(plan.contractOn),
       endsAt: toMoment(plan.endsAt),
       monthEndsAt: toMoment(plan.monthEndsAt),
+      next: toNext(plan.next),
       paidBy: toMoment(plan.paidBy),
     };
   }
 
-  return plan.kind === "contract" ? { ...plan, endsOn: toDay(plan.endsOn) } : plan;
+  return plan.kind === "contract"
+    ? { ...plan, endsOn: toDay(plan.endsOn), next: toNext(plan.next) }
+    : plan;
 }
 
 export function toBillText({ bills, ceiling, month, plan, ...bill }: Bill): BillText {

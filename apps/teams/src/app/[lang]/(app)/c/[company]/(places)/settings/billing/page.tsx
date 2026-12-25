@@ -95,7 +95,7 @@ async function Bill({ params, searchParams }: Props) {
       )}
       {plan.kind !== "none" && (
         <>
-          <PlanNotice company={company} plan={plan} />
+          <PlanNotice company={company} currency={currency} plan={plan} />
           {bill.ceiling && <AiCeiling ceiling={bill.ceiling} />}
           {month && (
             <>

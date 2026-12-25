@@ -4,11 +4,11 @@
  */
 export function countAiOwed(
   cents: number,
-  contract: { aiInside: boolean | null; aiInsideUpTo: bigint | null } | null,
+  contract: { aiInside: boolean | null; aiInsideUpTo: number | null } | null,
 ): number {
   if (!contract) {
     return cents;
   }
 
-  return contract.aiInside === null ? 0 : Math.max(0, cents - Number(contract.aiInsideUpTo ?? 0n));
+  return contract.aiInside === null ? 0 : Math.max(0, cents - (contract.aiInsideUpTo ?? 0));
 }

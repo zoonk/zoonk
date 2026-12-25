@@ -1,22 +1,23 @@
 import "server-only";
+import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import {
   type BrandChargeWork,
   type BrandPeriod,
-  type ContractPayment,
-  type OrganizationContract,
   type TransactionClient,
   matching,
   sum,
   tables,
 } from "@zoonk/db";
-import { earliest, latest } from "@zoonk/utils/calendar-day";
+import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toCents, toMonthCents } from "../../../brands/billing/_utils/bill-amounts";
+import { drawMissingMonths } from "../../../brands/billing/_utils/period";
 import { countAiOwed } from "../../../companies/money/count-ai-owed";
-import { listContractDays } from "../../../contracts/contract-runs";
+import { type Contract, isCounted } from "../../../contracts/contract";
+import { getCountedDays } from "../../../contracts/payment-days";
 import { toMonthPeople } from "./charge-people";
-import { type CompanyPlan, getChargedDays, listCompanyPlans } from "./plan-days";
+import { type CompanyPlans, getChargedDays, listCompanyPlans } from "./plan-days";
 import { type MonthStay, listStays, listTeamsBillSettings } from "./teams-bill-settings";
 
 /** Below this many people, what AI was for would say who used it. */
@@ -35,10 +36,16 @@ export type TeamMonth = {
   /** The days it's charged for, both of them included, on the company's calendar. */
   firstDay: Date;
   id: string;
+  /** Nothing closed it, and today is one of its days. */
+  isNow: boolean;
   lastDay: Date;
+  organizationId: string;
   people: { cents: number; count: number };
   personCents: number | null;
+  subscriptionId: string;
   totalCents: number;
+  /** For a dollar, in its own currency. */
+  usdRate: number;
 };
 
 /** Each use rounds down alone, so the cents that are left go on the largest one. */
@@ -53,10 +60,6 @@ function splitKinds(sums: readonly { cents: number; work: BrandChargeWork }[], t
 }
 
 type AiSum = { micros: bigint; work: BrandChargeWork | null };
-
-type Contract = Pick<OrganizationContract, "aiInside" | "aiInsideUpTo"> & {
-  payments: Pick<ContractPayment, "amount" | "dueOn" | "extra" | "paidOn">[];
-};
 
 type Days = ReturnType<typeof getChargedDays>;
 
@@ -80,31 +83,27 @@ function countThere({
   ).length;
 }
 
-/**
- * What months added is already on them, so an installment is the rest of its payment. One that came before a
- * contract was cut short was for later, and is on its last bill.
- */
+/** Installments due in these days. One that came for later is on the contract's last bill, once it's cut short. */
 function sumFixed(contract: Contract | null, { charged, isLast }: Days): number {
   const due = contract?.payments.filter(
-    ({ dueOn, paidOn }) =>
-      dueOn >= charged.from && (dueOn <= charged.to || (isLast && paidOn !== null)),
+    ({ dueOn, kind }) =>
+      kind === "agreed" && dueOn >= charged.from && (dueOn <= charged.to || isLast),
   );
 
-  return (due ?? []).reduce(
-    (added, { amount, extra }) => added + Number((amount ?? extra) - extra),
-    0,
-  );
+  return (due ?? []).reduce((added, { amount }) => added + amount, 0);
 }
 
 function toTeamMonth({
   contract,
   days,
+  now,
   people,
   period,
   sums,
 }: {
   contract: Contract | null;
   days: Days;
+  now: Date;
   people: TeamMonth["people"];
   period: BrandPeriod;
   sums: readonly AiSum[];
@@ -132,17 +131,21 @@ function toTeamMonth({
     firstDay: days.charged.from,
     fixedCents,
     id: period.id,
+    isNow: period.closedAt === null && period.startsAt <= now && now < period.endsAt,
     lastDay: latest(days.charged.from, days.charged.to),
+    organizationId: period.organizationId,
     people,
     personCents: period.personCents,
+    subscriptionId: period.subscriptionId,
     totalCents: fixedCents + people.cents + owedCents,
+    usdRate: Number(period.usdRate ?? 1),
   };
 }
 
 type Read = {
   charged: ReadonlyMap<string, bigint>;
   now: Date;
-  plans: readonly CompanyPlan[];
+  plans: CompanyPlans;
   stays: readonly MonthStay[];
   zones: ReadonlyMap<string, string>;
 };
@@ -162,20 +165,72 @@ function readDaysAndPeople(
   return { days, people: { cents, count: countThere({ days, period, stays, today }) } };
 }
 
+type Asked = {
+  now: Date;
+  organizationIds: readonly string[];
+  /** Only the month each is in. */
+  onlyNow?: boolean;
+};
+
+/** Every month they had, the ones nobody opened yet too, the newest first. */
+async function readPeriods(
+  tx: TransactionClient,
+  { contracts, now, onlyNow = false, organizationIds }: Asked & { contracts: readonly Contract[] },
+): Promise<{ drawn: BrandPeriod[]; stored: BrandPeriod[]; zones: Map<string, string> }> {
+  const [stored, companies] = await Promise.all([
+    tx.query.brandPeriods.findMany({
+      where: {
+        organizationId: { in: [...organizationIds] },
+        ...(onlyNow && { endsAt: { gt: now } }),
+      },
+    }),
+    listTeamsBillSettings(tx, organizationIds),
+  ]);
+
+  const currencies = new Map(
+    companies.map(({ country, currency, organizationId }) => [
+      organizationId,
+      currency ?? getBillCurrency(country),
+    ]),
+  );
+
+  const drawn = await drawMissingMonths(tx, {
+    contracts,
+    currencyOf: (id) => currencies.get(id) ?? DEFAULT_CURRENCY,
+    now,
+    opened: stored,
+  });
+
+  const isShown = ({ closedAt, endsAt, startsAt }: BrandPeriod) =>
+    !onlyNow || (closedAt === null && startsAt <= now && now < endsAt);
+
+  return {
+    drawn: drawn.filter((period) => isShown(period)),
+    stored: stored.filter((period) => isShown(period)),
+    zones: new Map(companies.map(({ organizationId, timeZone }) => [organizationId, timeZone])),
+  };
+}
+
 /**
  * A month's people are for all its days, as if nobody else came or left, and its AI is what was used until now.
- * In the order they were asked for, without one that has no day of its own and nothing to pay, as a card's when
- * a contract took its place on the day it opened. It reads as many times for a hundred as for one.
+ * The newest first, without one that has no day of its own and nothing to pay, as a card's when a contract took
+ * its place on the day it opened. It reads as many times for a hundred companies as for one.
  */
 export async function readTeamMonths(
   tx: TransactionClient,
-  { now, periods }: { now: Date; periods: readonly BrandPeriod[] },
-): Promise<TeamMonth[]> {
-  const periodIds = periods.map(({ id }) => id);
-  const organizationIds = [...new Set(periods.map(({ organizationId }) => organizationId))];
-  const subscriptionIds = [...new Set(periods.map(({ subscriptionId }) => subscriptionId))];
+  asked: Asked,
+): Promise<{ contracts: Contract[]; months: TeamMonth[] }> {
+  const { now, organizationIds } = asked;
+  const plans = await listCompanyPlans(tx, { now, organizationIds });
+  const { contracts } = plans;
+  const { drawn, stored, zones } = await readPeriods(tx, { ...asked, contracts });
+  const periodIds = stored.map(({ id }) => id);
 
-  const [sums, peopleLines, stays, plans, companies, contracts] = await Promise.all([
+  const periods = [...stored, ...drawn].toSorted(
+    (a, b) => Number(b.startsAt) - Number(a.startsAt) || b.id.localeCompare(a.id),
+  );
+
+  const [sums, peopleLines, stays] = await Promise.all([
     tx
       .select({
         micros: sum(tables.brandCharges.amountMicros),
@@ -187,16 +242,9 @@ export async function readTeamMonths(
       .groupBy(tables.brandCharges.periodId, tables.brandCharges.work),
     tx.query.brandCharges.findMany({
       columns: { amountMicros: true, periodId: true },
-      where: { kind: "people", periodId: { in: [...periodIds] } },
+      where: { kind: "people", periodId: { in: periodIds } },
     }),
     listStays(tx, periods),
-    listCompanyPlans(tx, organizationIds),
-    listTeamsBillSettings(tx, organizationIds),
-    tx.query.organizationContracts.findMany({
-      columns: { aiInside: true, aiInsideUpTo: true, subscriptionId: true },
-      where: { subscriptionId: { in: [...subscriptionIds] } },
-      with: { payments: { columns: { amount: true, dueOn: true, extra: true, paidOn: true } } },
-    }),
   ]);
 
   const read = {
@@ -204,18 +252,19 @@ export async function readTeamMonths(
     now,
     plans,
     stays,
-    zones: new Map(companies.map(({ organizationId, timeZone }) => [organizationId, timeZone])),
+    zones,
   };
 
   const contractOf = new Map(contracts.map((contract) => [contract.subscriptionId, contract]));
   const sumsOf = Map.groupBy(sums, ({ periodId }) => periodId);
 
-  return periods.flatMap((period) => {
+  const months = periods.flatMap((period) => {
     const { days, people } = readDaysAndPeople(read, period);
 
     const month = toTeamMonth({
       contract: contractOf.get(period.subscriptionId) ?? null,
       days,
+      now,
       people,
       period,
       sums: (sumsOf.get(period.id) ?? []).map(({ micros, work }) => ({
@@ -226,48 +275,43 @@ export async function readTeamMonths(
 
     return month.totalCents > 0 || days.charged.from <= days.charged.to ? [month] : [];
   });
+
+  return { contracts, months };
 }
 
-/** What came for a contract that never started, which has no month to be on: a bill of the day it came. */
-export async function readPaidBeforeStart(
-  tx: TransactionClient,
-  organizationId: string,
-): Promise<TeamMonth[]> {
-  const contracts = await tx.query.organizationContracts.findMany({
-    where: { organizationId, product: "teams", state: "agreed" },
-    with: {
-      payments: { where: { amount: { isNotNull: true }, paidOn: { isNotNull: true } } },
-      subscription: { columns: {}, with: { brandPeriods: { columns: { id: true }, limit: 1 } } },
-    },
-  });
+/**
+ * What a contract's months that aren't on a payment yet add up to, and the day that's final: the ones that are
+ * over as they were counted, and the one going on as the company's own page has it.
+ */
+export function countSoFar(
+  contract: Contract,
+  { months, today }: { months: readonly TeamMonth[]; today: Date },
+): { cents: number; dueOn: Date; readyOn: Date }[] {
+  const { payments, subscriptionId } = contract;
 
-  const started = new Set(listContractDays(contracts).map(({ id }) => id));
+  const isAsked = (day: Date) =>
+    payments.some(({ dueOn, kind }) => kind === "used" && dueOn.getTime() === day.getTime());
 
-  return contracts
-    .filter(
-      ({ subscription, subscriptionId }) =>
-        subscriptionId !== null &&
-        !started.has(subscriptionId) &&
-        subscription?.brandPeriods.length === 0,
-    )
-    .flatMap(({ currency, payments }) =>
-      payments.flatMap(({ amount, id, paidOn }) =>
-        paidOn
-          ? [
-              {
-                ai: { cents: 0, kinds: null, owedCents: 0 },
-                closedDays: null,
-                currency: (currency ?? DEFAULT_CURRENCY).toLowerCase(),
-                firstDay: paidOn,
-                fixedCents: Number(amount),
-                id,
-                lastDay: paidOn,
-                people: { cents: 0, count: 0 },
-                personCents: null,
-                totalCents: Number(amount),
-              },
-            ]
-          : [],
-      ),
-    );
+  const added = isCounted(contract)
+    ? months.flatMap((month) => {
+        const counted =
+          month.subscriptionId === subscriptionId ? getCountedDays(contract, month.firstDay) : null;
+
+        return counted && !isAsked(counted.to)
+          ? [{ cents: month.people.cents + month.ai.owedCents, dueOn: counted.to }]
+          : [];
+      })
+    : [];
+
+  return (
+    [...Map.groupBy(added, ({ dueOn }) => dueOn.getTime())]
+      .map(([due, some]) => ({
+        cents: some.reduce((total, { cents }) => total + cents, 0),
+        dueOn: new Date(due),
+        readyOn: addDays(new Date(due), 1),
+      }))
+      // One that's over and added nothing has nothing to wait for.
+      .filter(({ cents, dueOn }) => cents > 0 || dueOn >= today)
+      .toSorted((a, b) => Number(a.dueOn) - Number(b.dueOn))
+  );
 }

@@ -38,18 +38,15 @@ export async function chargePeople(tx: TransactionClient, period: BrandPeriod): 
     return;
   }
 
+  const now = new Date();
+
   const [stays, plans, [company]] = await Promise.all([
     listStays(tx, [period]),
-    listCompanyPlans(tx, [period.organizationId]),
+    listCompanyPlans(tx, { now, organizationIds: [period.organizationId] }),
     listTeamsBillSettings(tx, [period.organizationId]),
   ]);
 
-  const days = getChargedDays({
-    now: new Date(),
-    period,
-    plans,
-    timeZone: company?.timeZone ?? "UTC",
-  });
+  const days = getChargedDays({ now, period, plans, timeZone: company?.timeZone ?? "UTC" });
 
   const cents = toMonthPeople({ days, period, stays });
 

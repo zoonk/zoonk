@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { type BrandPeriod, db, eq, foundRow, tables } from "@zoonk/db";
+import { type BrandPeriod, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
-import { TEAMS_PLAN } from "../../money/_utils/teams-plan";
+import { contractFixture } from "../../../_test-utils/contract-fixture";
 import { startPaying } from "../paying-team";
 import { type TeamsWorld } from "../teams-world";
 import { type FullRead, type Sent } from "./full-read";
@@ -17,6 +17,13 @@ const DAYS = {
   resumedNow: 3,
   toContract: 15,
 };
+
+const PRICE = {
+  aiInside: true,
+  aiInsideUpTo: 300n,
+  price: 1900n,
+  priceUnit: "personMonth",
+} as const;
 
 const FAR_OFF = new Date("2099-01-08");
 
@@ -57,15 +64,11 @@ async function payByCard(world: TeamsWorld): Promise<Sent> {
     })
     .where(eq(tables.brandPeriods.id, period.id));
 
-  await db
-    .insert(tables.subscriptions)
-    .values({
-      periodStart: addDays(new Date(), DAYS.toContract),
-      plan: TEAMS_PLAN.name,
-      provider: "zoonk",
-      referenceId: world.organizationId,
-      status: "active",
-    });
+  await contractFixture({
+    ...PRICE,
+    organizationId: world.organizationId,
+    startsOn: addDays(new Date(), DAYS.toContract),
+  });
 
   return {};
 }
@@ -109,26 +112,23 @@ async function payAfterFailing(world: TeamsWorld): Promise<Sent> {
   return {};
 }
 
-/** Paid with a contract that has AI inside its price. */
+/** Paid with a contract that has AI inside its price, with another agreed for after it. */
 async function payByContract({ organizationId }: TeamsWorld): Promise<Sent> {
-  const subscription = foundRow(
-    await db.query.subscriptions.findFirst({ where: { referenceId: organizationId } }),
+  const { subscriptionId } = foundRow(
+    await db.query.organizationContracts.findFirst({ where: { organizationId } }),
   );
 
   await db
-    .insert(tables.organizationContracts)
-    .values({
-      aiInside: true,
-      aiInsideUpTo: 300n,
-      currency: "USD",
-      endsOn: FAR_OFF,
-      organizationId,
-      price: 1900n,
-      priceUnit: "personMonth",
-      product: "teams",
-      state: "agreed",
-      subscriptionId: subscription.id,
-    });
+    .update(tables.organizationContracts)
+    .set(PRICE)
+    .where(matching.organizationContracts({ organizationId }));
+
+  await contractFixture({
+    ...PRICE,
+    organizationId,
+    replacesIds: subscriptionId ? [subscriptionId] : [],
+    startsOn: addDays(new Date(), DAYS.toContract),
+  });
 
   return {};
 }

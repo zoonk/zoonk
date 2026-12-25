@@ -1004,10 +1004,6 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     brandSite: r.one.brandSites({ from: r.organizations.id, to: r.brandSites.organizationId }),
     chapters: r.many.chapters({ from: r.organizations.id, to: r.chapters.organizationId }),
-    contracts: r.many.organizationContracts({
-      from: r.organizations.id,
-      to: r.organizationContracts.organizationId,
-    }),
     courses: r.many.courses({ from: r.organizations.id, to: r.courses.organizationId }),
     goals: r.many.goals({ from: r.organizations.id, to: r.goals.organizationId }),
     hiddenFrom: r.one.brandHandovers({ from: r.organizations.id, to: r.brandHandovers.hiddenId }),
@@ -1325,10 +1321,6 @@ export const relations = defineRelations(tables, (r) => ({
     brandPeriods: r.many.brandPeriods({
       from: r.subscriptions.id,
       to: r.brandPeriods.subscriptionId,
-    }),
-    contract: r.one.organizationContracts({
-      from: r.subscriptions.id,
-      to: r.organizationContracts.subscriptionId,
     }),
     user: r.one.users({ from: r.subscriptions.userId, to: r.users.id }),
   },

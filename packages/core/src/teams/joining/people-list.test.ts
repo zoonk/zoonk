@@ -4,6 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
+import { contractFixture } from "../../_test-utils/contract-fixture";
 import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
@@ -56,17 +57,7 @@ function letters(index: number): string {
     .join("");
 }
 
-async function givePlan(world: TeamsWorld) {
-  await db
-    .insert(tables.subscriptions)
-    .values({
-      periodStart: new Date("2026-01-01"),
-      plan: "teams",
-      provider: "zoonk",
-      referenceId: world.organizationId,
-      status: "active",
-    });
-}
+const givePlan = ({ organizationId }: TeamsWorld) => contractFixture({ organizationId });
 
 async function readAs(world: TeamsWorld, text: string) {
   const company = world.address;

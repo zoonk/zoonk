@@ -3,6 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { listCharges } from "../../_test-utils/company-learner";
+import { contractFixture, endContracts } from "../../_test-utils/contract-fixture";
 import { chargeHold } from "../../brands/billing/charges";
 import { settleHold } from "../../brands/billing/holds";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
@@ -204,28 +205,11 @@ describe(hasLivePlan, () => {
 
   it("keeps a contract past its last day, until our team ends it", async () => {
     const { organizationId } = await makeCompany();
-    const over = new Date(Date.now() - MS_PER_DAY);
-
-    const plan = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          periodEnd: over,
-          periodStart: new Date(Date.now() - 100 * MS_PER_DAY),
-          plan: "teams",
-          provider: "zoonk",
-          referenceId: organizationId,
-          status: "active",
-        })
-        .returning(),
-    );
+    await contractFixture({ endsOn: new Date("2021-01-01"), organizationId });
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(true);
 
-    await db
-      .update(tables.subscriptions)
-      .set({ canceledAt: over })
-      .where(eq(tables.subscriptions.id, plan.id));
+    await endContracts(organizationId);
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(false);
   });

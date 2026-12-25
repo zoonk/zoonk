@@ -2,17 +2,17 @@ import { AdminDetailColumns } from "@/components/admin-detail";
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { ContractContact } from "@/components/contracts/contract-facts";
 import { ContractPayments } from "@/components/contracts/contract-payments";
-import { ContractTermsList, describeDays } from "@/components/contracts/contract-terms-list";
+import { ContractTermsList } from "@/components/contracts/contract-terms-list";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { formatDay } from "@/lib/format";
-import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
+import { type Contract as TeamRequest } from "@zoonk/core/contracts/contract";
 import { type TeamsCustomerDetail } from "@zoonk/core/teams/staff/get-teams-customer";
 import { PEOPLE } from "../team-words";
 import { toFacts } from "./plan-draft";
 import { TakeBackButton } from "./take-back-button";
 import { MonthMoney } from "./team-use";
 
-export function RequestSection({ request }: { request: ShownContract }) {
+export function RequestSection({ request }: { request: TeamRequest }) {
   return (
     <AdminSection title="What they asked">
       <p className="text-sm leading-6 whitespace-pre-line">{request.askedFor}</p>
@@ -27,8 +27,8 @@ function CardPlan({ plans }: Pick<TeamsCustomerDetail, "plans">) {
     <AdminSection title="What it has">
       <DetailFields>
         <DetailField label="Pays by">Card, in the app</DetailField>
-        <DetailField label="Since">{formatDay(new Date(card.startsOn))}</DetailField>
-        {card.endsOn && <DetailField label="Until">{formatDay(new Date(card.endsOn))}</DetailField>}
+        <DetailField label="Since">{formatDay(card.startsOn)}</DetailField>
+        {card.lastDay && <DetailField label="Until">{formatDay(card.lastDay)}</DetailField>}
       </DetailFields>
     </AdminSection>
   ) : (
@@ -42,19 +42,22 @@ type Shown = { companyId: string; contract: Contract; today: string };
 
 function Payments({
   companyId,
-  contract: { currency },
-  payments,
+  contract: { currency, payments, soFar },
+  onlyOwed = false,
   title,
   today,
-}: Shown & { payments: Contract["payments"]; title: string }) {
+}: Shown & { onlyOwed?: boolean; title: string }) {
+  const shown = onlyOwed ? payments.filter(({ paidOn }) => !paidOn) : payments;
+
   return (
     currency &&
-    payments.length > 0 && (
+    shown.length + soFar.length > 0 && (
       <AdminSection title={title}>
         <ContractPayments
           currency={currency}
           fileHref={(paymentId) => `/teams/${companyId}/files?of=${paymentId}`}
-          payments={payments}
+          payments={shown}
+          soFar={soFar}
           today={today}
         />
       </AdminSection>
@@ -88,15 +91,13 @@ function NextPlan({ people, ...shown }: Shown & { people: number }) {
           peopleNow={people}
         />
       </AdminSection>
-      <Payments {...shown} payments={contract.payments} title={`Payments from ${startsOn}`} />
+      <Payments {...shown} title={`Payments from ${startsOn}`} />
     </>
   );
 }
 
-/** Once the next one starts, nothing after that is asked for. */
-function listStillAsked({ payments }: Contract, next: Contract | undefined) {
-  const until = next?.startsOn;
-  return until ? payments.filter(({ dueOn, paidOn }) => paidOn || dueOn < until) : payments;
+function describeRun({ startsOn, stopsOn }: Contract): string {
+  return [startsOn, stopsOn].map((day) => day && formatDay(day)).join(" to ");
 }
 
 export function TeamContract({ customer }: { customer: TeamsCustomerDetail }) {
@@ -104,7 +105,7 @@ export function TeamContract({ customer }: { customer: TeamsCustomerDetail }) {
   const contract = contracts.find(({ id, state }) => id === currentId && state === "agreed");
   const request = contracts.find(({ state }) => state === "asked");
   const shown = contract ?? request;
-  const running = months.find(({ isRunning }) => isRunning);
+  const running = months.find(({ isNow }) => isNow);
   const others = contracts.filter(({ id }) => id !== contract?.id).toReversed();
   const later = others.filter(({ stage }) => stage === "upcoming");
   const over = others.filter(({ stage }) => stage === "ended");
@@ -135,19 +136,13 @@ export function TeamContract({ customer }: { customer: TeamsCustomerDetail }) {
           companyId={company.id}
           contract={earlier}
           key={earlier.id}
-          payments={earlier.payments.filter(({ amount, paidOn }) => amount && !paidOn)}
-          title={`Still owed, ${describeDays(earlier)}`}
+          onlyOwed
+          title={`Still owed, ${describeRun(earlier)}`}
           today={today}
         />
       ))}
       {contract && (
-        <Payments
-          companyId={company.id}
-          contract={contract}
-          payments={listStillAsked(contract, later[0])}
-          title="Payments"
-          today={today}
-        />
+        <Payments companyId={company.id} contract={contract} title="Payments" today={today} />
       )}
       {later.map((next) => (
         <NextPlan

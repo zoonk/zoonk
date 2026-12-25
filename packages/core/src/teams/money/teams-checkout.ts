@@ -120,7 +120,7 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
   // A contract is a plan too, and our team is who ends one.
   if (
     hasSettled ||
-    (await findLivePlan(db, { now: new Date(), organizationId, planName: TEAMS_PLAN.name }))
+    (await findLivePlan(db, { now: new Date(), organizationId, product: "teams" }))
   ) {
     return SUBSCRIBED;
   }

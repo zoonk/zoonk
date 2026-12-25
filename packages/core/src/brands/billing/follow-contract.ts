@@ -1,8 +1,8 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { db } from "@zoonk/db";
-import { readContractRuns } from "../../companies/money/find-live-plan";
-import { isRunningAt } from "../../contracts/contract-runs";
+import { isRunning } from "../../contracts/contract";
+import { readContracts } from "../../contracts/read-contracts";
 import { readBillTerms } from "./_utils/bill-terms";
 import type Stripe from "stripe";
 
@@ -22,11 +22,11 @@ export async function followContract({
     return false;
   }
 
-  const { planName } = await readBillTerms(db, organizationId);
-  const now = new Date();
-  const runs = await readContractRuns(db, { organizationId, planName });
+  const { product } = await readBillTerms(db, organizationId);
+  const organizationIds = [organizationId];
+  const contracts = await readContracts({ now: new Date(), organizationIds, product });
 
-  if (!runs.some((run) => isRunningAt(run, now))) {
+  if (!contracts.some((contract) => isRunning(contract))) {
     return false;
   }
 

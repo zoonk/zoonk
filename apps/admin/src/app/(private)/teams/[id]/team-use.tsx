@@ -22,8 +22,8 @@ const COLUMNS = [
   { align: "right" as const, label: "AI costs us" },
 ];
 
-function toOurCost({ aiCostUsd, currency, perDollar }: Month): string {
-  return formatMoney(Math.round(aiCostUsd * CENTS * perDollar), currency);
+function toOurCost({ aiCostUsd, currency, usdRate }: Month): string {
+  return formatMoney(Math.round(aiCostUsd * CENTS * usdRate), currency);
 }
 
 export function MonthMoney({
@@ -33,8 +33,8 @@ export function MonthMoney({
   ceiling: TeamsCustomerDetail["ceiling"];
   month: Month;
 }) {
-  const { aiCostUsd, currency, fixedCents, people, perDollar, totalCents } = month;
-  const left = totalCents - Math.round(aiCostUsd * CENTS * perDollar);
+  const { aiCostUsd, currency, fixedCents, people, usdRate, totalCents } = month;
+  const left = totalCents - Math.round(aiCostUsd * CENTS * usdRate);
 
   return (
     <AdminSection title="This month">

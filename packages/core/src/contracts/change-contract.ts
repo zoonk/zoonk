@@ -1,34 +1,40 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { type ContractProduct, db, eq, matching, tables } from "@zoonk/db";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
+import { lockBill } from "../brands/billing/_utils/lock-bill";
 import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
-import { lockContract } from "./contract-payments";
+import { type Contract, isAhead } from "./contract";
 import { contractFactsSchema, contractFileSchema } from "./contract-terms";
-import { readAgreedPlans } from "./find-plans";
-import { type PlanFamily } from "./plan-days";
-import { settleContracts } from "./settle-contracts";
-import { shortenContract, toDay } from "./shorten-contract";
+import { lockPlanDays } from "./held-plans";
+import { type PlanFamily } from "./plan-changes";
+import { readContracts } from "./read-contracts";
 
 type Changed = StaffSessionRefusal | { status: "done" | "invalid" | "notFound" };
 
+/** The last days our team can choose: today, since what was used was used, until where it stops anyway. */
+function mayEndOn({ endedOn, endsOn, stopsOn }: Contract, day: Date, today: Date): boolean {
+  if (day < today || (endedOn && day >= endedOn) || (stopsOn && day > stopsOn)) {
+    return false;
+  }
+
+  // One that went on past the last day that was agreed can end any day.
+  return endsOn === null || endsOn < today || day <= endsOn;
+}
+
 /**
- * One that didn't start yet never does, and whatever it was going to take the place of goes on as it was agreed.
- * One that another already took the place of is over, so there's nothing to end.
- *
- * `goesOn` is for a product whose contracts run until our team ends them, which one past its last day still does.
+ * One that didn't start yet is taken back, and whatever it was going to take the place of goes on as it was
+ * agreed. One that's over has nothing to end.
  */
 export async function endContract({
   approval,
   contractId,
   family,
-  goesOn,
   lastDay,
   product,
   why,
@@ -36,12 +42,11 @@ export async function endContract({
   approval?: PasskeyAssertion;
   contractId: string;
   family: PlanFamily & { timeZone: string };
-  goesOn?: boolean;
   lastDay: string;
   product: ContractProduct;
   why: string;
 }): Promise<Changed | StaffWriteHold> {
-  const { timeZone } = family;
+  const { headId, memberIds, timeZone } = family;
 
   const gate = await approveStaffWrite({
     approval,
@@ -52,65 +57,40 @@ export async function endContract({
     return gate;
   }
 
-  const contract = isUuid(contractId)
-    ? await db.query.organizationContracts.findFirst({
-        columns: { subscriptionId: true },
-        where: {
-          id: contractId,
-          organizationId: { in: [...family.memberIds] },
-          product,
-          state: "agreed",
-        },
-      })
-    : null;
-
-  if (!contract?.subscriptionId) {
-    return { status: "notFound" };
-  }
-
-  const { subscriptionId } = contract;
-
-  if (
-    !why.trim() ||
-    !z.iso.date().safeParse(lastDay).success ||
-    lastDay < getIsoDay({ now: new Date(), timeZone })
-  ) {
+  if (!why.trim() || !z.iso.date().safeParse(lastDay).success) {
     return { status: "invalid" };
   }
 
   return db.transaction(async (tx) => {
+    // No month closes and no other contract comes in while this one's days change.
+    await lockBill(tx, headId);
+    await lockPlanDays(tx, { headId, product });
     const now = new Date();
-    // What began took the others' place for good, before this changes it.
-    await settleContracts(tx, { family, now, product, timeZone });
-    const { runs } = await readAgreedPlans({ db: tx, family, product });
-    const run = runs.find(({ id }) => id === subscriptionId);
+    const contracts = await readContracts({ db: tx, now, organizationIds: memberIds, product });
+    const contract = contracts.find(({ id }) => id === contractId);
 
-    if (!run || (run.endsAt !== null && run.endsAt <= now)) {
+    if (!contract || !isAhead(contract)) {
       return { status: "notFound" };
     }
 
-    const isPastItsDays = run.plan.untilAt !== null && run.plan.untilAt <= now;
+    const isTakenBack = contract.stage === "upcoming";
+    const endedOn = new Date(lastDay);
 
-    // It stops when the next one starts, and a later day would give it that one's days.
-    if (
-      isPastItsDays &&
-      run.endsAt &&
-      toDay(lastDay) >= getDateInTimeZone({ date: run.endsAt, timeZone })
-    ) {
+    if (!isTakenBack && !mayEndOn(contract, endedOn, getDateInTimeZone({ date: now, timeZone }))) {
       return { status: "invalid" };
     }
 
-    const isShorter = await shortenContract({
-      goesOn,
-      lastDay,
-      staffId: gate.userId,
-      subscriptionId,
-      timeZone,
-      tx,
-      why: why.trim(),
-    });
+    await tx
+      .update(tables.organizationContracts)
+      .set({
+        endedAt: now,
+        endedById: gate.userId,
+        endedWhy: why.trim(),
+        ...(isTakenBack ? { state: "takenBack" } : { endedOn }),
+      })
+      .where(eq(tables.organizationContracts.id, contractId));
 
-    return { status: isShorter ? "done" : "invalid" };
+    return { status: "done" };
   });
 }
 
@@ -149,8 +129,8 @@ export async function changeContractFacts({
 }
 
 /**
- * `paidOn` null takes it back. It opens and closes nothing. One whose amount isn't known yet can't have come, and
- * once it's received it never changes: what its months still add goes on another payment.
+ * `paidOn` null takes it back. It opens and closes nothing. Only what's asked for can have come: never what's
+ * still being counted, nor an installment another contract leaves out.
  */
 export async function recordContractPayment({
   paidOn,
@@ -169,36 +149,49 @@ export async function recordContractPayment({
     return { status: "invalid" };
   }
 
+  const found = await db.query.contractPayments.findFirst({
+    columns: {},
+    where: { id: paymentId },
+    with: { contract: { columns: { organizationId: true, product: true } } },
+  });
+
+  const organizationId = found?.contract?.organizationId;
+
+  if (!found?.contract || !organizationId) {
+    return { status: "notFound" };
+  }
+
+  const { product } = found.contract;
+
   return db.transaction(async (tx) => {
-    const payment = await tx.query.contractPayments.findFirst({
-      columns: { contractId: true },
-      where: { id: paymentId },
+    await lockBill(tx, organizationId);
+
+    const contracts = await readContracts({
+      db: tx,
+      now: new Date(),
+      organizationIds: [organizationId],
+      product,
     });
 
-    if (!payment) {
-      return { status: "notFound" as const };
+    const payment = contracts
+      .flatMap(({ payments }) => payments)
+      .find(({ id }) => id === paymentId);
+
+    if (Boolean(payment?.paidOn) === Boolean(paidOn)) {
+      // A second tap keeps the first day and name.
+      return { status: "done" };
     }
 
-    await lockContract(tx, payment.contractId);
+    if (paidOn && !payment?.mayBePaid) {
+      return { status: "invalid" };
+    }
 
-    // Only from the other state, so a second tap keeps the first day and name.
     await tx
       .update(tables.contractPayments)
-      .set({ paidOn: paidOn ? toDay(paidOn) : null, saidById: paidOn ? staff.userId : null })
-      .where(
-        matching.contractPayments({
-          amount: { isNotNull: true },
-          id: paymentId,
-          paidOn: paidOn ? { isNull: true } : { isNotNull: true },
-        }),
-      );
+      .set({ paidOn: paidOn ? new Date(paidOn) : null, saidById: paidOn ? staff.userId : null })
+      .where(eq(tables.contractPayments.id, paymentId));
 
-    const now = await tx.query.contractPayments.findFirst({
-      columns: { paidOn: true },
-      where: { id: paymentId },
-    });
-
-    return { status: now && Boolean(now.paidOn) === Boolean(paidOn) ? "done" : "invalid" };
+    return { status: "done" };
   });
 }
 

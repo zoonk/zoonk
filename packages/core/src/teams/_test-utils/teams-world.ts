@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type TeamsPerson, db, eq, foundRow, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { contractFixture } from "../../_test-utils/contract-fixture";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { NOTHING_MADE } from "../joining/_utils/list-contract";
 import { writtenCourse } from "./course-of";
@@ -120,17 +121,7 @@ async function seat(
 }
 
 function payFor(organizationId: string) {
-  return db
-    .insert(tables.subscriptions)
-    .values({
-      periodStart: FIRST_DAY,
-      plan: "teams",
-      provider: "zoonk",
-      referenceId: organizationId,
-      status: "active",
-    })
-    .returning()
-    .then(foundRow);
+  return contractFixture({ organizationId, startsOn: FIRST_DAY });
 }
 
 export async function makeTeamsWorld({

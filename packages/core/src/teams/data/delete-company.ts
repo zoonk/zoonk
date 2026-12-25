@@ -4,8 +4,8 @@ import { chunk } from "@zoonk/utils/chunk";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getCompanyCaller } from "../../companies/company-caller";
-import { readContractRuns } from "../../companies/money/find-live-plan";
-import { findRunAhead } from "../../contracts/contract-runs";
+import { isAhead } from "../../contracts/contract";
+import { readContracts } from "../../contracts/read-contracts";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { findCompanyId } from "../access/find-company";
 import { getTeamsTag } from "../access/run-teams-capability";
@@ -14,7 +14,6 @@ import { findTeamsActor, holdsNeed } from "../access/teams-actor";
 import { NOT_FOUND, type TeamsAnswer } from "../access/teams-answer";
 import { changeLogo, getPublicFolder } from "../company/change-logo";
 import { findOpeners, toOpenedMark } from "../money/_utils/opened-by";
-import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 import { lockCompany } from "../people/_utils/lock-company";
 import { listCompanyFolders } from "../proof/proof-files";
 
@@ -27,10 +26,10 @@ async function owesBill(tx: TransactionClient, organizationId: string): Promise<
       tables.brandPeriods,
       matching.brandPeriods({ closedAt: { isNull: true }, organizationId }),
     ),
-    readContractRuns(tx, { organizationId, planName: TEAMS_PLAN.name }),
+    readContracts({ db: tx, now: new Date(), organizationIds: [organizationId], product: "teams" }),
   ]);
 
-  return months > 0 || findRunAhead(contracts, new Date()) !== null;
+  return months > 0 || contracts.some((contract) => isAhead(contract));
 }
 
 /**

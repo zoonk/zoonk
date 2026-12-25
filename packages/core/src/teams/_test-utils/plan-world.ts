@@ -1,19 +1,16 @@
 import { randomUUID } from "node:crypto";
-import { asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type ContractPayment, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { vi } from "vitest";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
-import { readBillLines } from "../../brands/billing/_utils/bill-lines";
 import { chargeHold } from "../../brands/billing/charges";
 import {
   handleCompanyEvent,
   reconcileCompanyBill,
   syncCompanySubscription,
 } from "../../brands/billing/handle-company-event";
-import { countAiOwed } from "../../companies/money/count-ai-owed";
 import { recordContractPayment } from "../../contracts/change-contract";
 import {
   type ContractFacts,
@@ -27,6 +24,7 @@ import { seeBill } from "../money/see-bill";
 import { cancelTeamsPlan, endTeamsCard, resumeTeamsPlan } from "../money/teams-checkout";
 import { endTeamsPlan, giveTeamsPlan } from "../staff/give-teams-plan";
 import { setMoney } from "./paying-team";
+import { readAsked, readLedger } from "./read-money";
 import { signedInAs } from "./sign-in";
 import { makeCompany } from "./teams-world";
 
@@ -92,57 +90,6 @@ function toSent({
       startsOn: from,
     },
   };
-}
-
-/** What the company was ever asked for: each contract's payments, and every line on an invoice of its card. */
-async function readAsked({
-  fake,
-  given,
-  organizationId,
-}: {
-  fake: ReturnType<typeof createFakeStripe>;
-  given: ReadonlyMap<string, string>;
-  organizationId: string;
-}) {
-  const payments = await db.query.contractPayments.findMany({
-    orderBy: (row) => [asc(row.dueOn), asc(row.id)],
-    where: { contract: { organizationId } },
-  });
-
-  const nameOf = new Map([...given].map(([name, id]) => [id, name]));
-
-  return {
-    card: fake.rows.items.map(({ amount }) => Number(amount)),
-    extra: payments.reduce((sum, { extra }) => sum + Number(extra), 0),
-    payments: payments.map(({ amount, contractId, dueOn, id }) => ({
-      cents: amount === null ? null : Number(amount),
-      contract: nameOf.get(contractId),
-      dueOn: toIsoDay(dueOn),
-      id,
-    })),
-  };
-}
-
-/** What the ledger says each way of paying owes for its months: people, and AI that isn't inside a price. */
-async function readLedger(organizationId: string) {
-  const periods = await db.query.brandPeriods.findMany({
-    where: { organizationId },
-    with: { subscription: { columns: { provider: true }, with: { contract: true } } },
-  });
-
-  const owed = await Promise.all(
-    periods.map(async (period) => {
-      const { contract, provider } = period.subscription;
-      const lines = await readBillLines(db, period);
-      const ofKind = (kind: string) => lines.find((line) => line.kind === kind)?.cents ?? 0;
-      return { cents: ofKind("people") + countAiOwed(ofKind("ai"), contract), provider };
-    }),
-  );
-
-  const sumOf = (by: string) =>
-    owed.filter(({ provider }) => provider === by).reduce((sum, { cents }) => sum + cents, 0);
-
-  return { card: sumOf("stripe"), contracts: sumOf("zoonk") };
 }
 
 async function chargeAi(organizationId: string, micros: number) {
@@ -297,11 +244,6 @@ export async function makePlanWorld({
     await syncCompanySubscription(id);
   }
 
-  const findPayment = (name: string, dueOn: string) =>
-    db.query.contractPayments
-      .findFirst({ where: { contractId: foundRow(given.get(name)), dueOn: { eq: toDay(dueOn) } } })
-      .then(foundRow);
-
   async function readBill() {
     const answer = await signedInAs(owner.id, () =>
       runTeamsCapability({ capability: seeBill, company: address, sent: {} }),
@@ -335,6 +277,8 @@ export async function makePlanWorld({
     join,
     keepCard: () => resumeTeamsPlan(organizationId),
     leave: (name: string, day: string) => leave(database, { day, name }),
+    nameOf: (contractId: string) =>
+      [...given].find(([, id]) => id === contractId)?.[0] ?? contractId,
     organizationId,
     passHour,
     payByCard,
@@ -342,9 +286,19 @@ export async function makePlanWorld({
     readAsked: () => readAsked({ fake, given, organizationId }),
     readBill,
     readLedger: () => readLedger(organizationId),
-    receive: async (name: string, dueOn: string, paidOn = dueOn) => {
-      const { id } = await findPayment(name, dueOn);
-      return recordContractPayment({ paidOn, paymentId: id });
+    receive: async (
+      name: string,
+      dueOn: string,
+      paidOn = dueOn,
+      kind?: ContractPayment["kind"],
+    ) => {
+      const { payments } = await readAsked({ fake, given, organizationId });
+
+      const payment = payments.find(
+        (one) => one.contract === name && one.dueOn === dueOn && (!kind || one.kind === kind),
+      );
+
+      return recordContractPayment({ paidOn, paymentId: payment?.id ?? randomUUID() });
     },
     spendOnAi: (micros: number) => chargeAi(organizationId, micros),
     /** It stops trying the card, and ends the plan. */

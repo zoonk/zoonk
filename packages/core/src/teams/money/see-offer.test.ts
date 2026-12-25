@@ -1,5 +1,6 @@
 import { db, eq, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
+import { contractFixture } from "../../_test-utils/contract-fixture";
 import { startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { runTeamsCapability } from "../access/run-teams-capability";
@@ -28,10 +29,7 @@ describe("what one more person costs", () => {
       data: { cardCents: 1500, currency: "brl" },
     });
 
-    await db
-      .update(tables.subscriptions)
-      .set({ provider: "zoonk" })
-      .where(eq(tables.subscriptions.id, id));
+    await contractFixture({ organizationId: world.organizationId });
 
     await expect(offerOf(world)).resolves.toMatchObject({
       data: { cardCents: null, isContract: true },

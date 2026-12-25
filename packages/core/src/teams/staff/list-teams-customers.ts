@@ -5,6 +5,7 @@ import { io } from "next/cache";
 import { cache } from "react";
 import { listBillTerms } from "../../brands/billing/_utils/bill-terms";
 import { getCeilingState } from "../../brands/billing/_utils/note-bill";
+import { readEveryContract } from "../../contracts/read-contracts";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { readTeamMonths } from "../money/_utils/read-team-month";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
@@ -23,13 +24,13 @@ export type TeamsView = (typeof TEAMS_VIEWS)[number];
 
 type Company = Awaited<ReturnType<typeof readCompanies>>[number];
 
-function listRunning(now: Date, organizationIds?: string[]): Promise<BrandPeriod[]> {
+function listRunning(now: Date, organizationIds: string[]): Promise<BrandPeriod[]> {
   return db.query.brandPeriods.findMany({
     where: {
       closedAt: { isNull: true },
       endsAt: { gt: now },
       organization: { kind: "teams" },
-      ...(organizationIds && { organizationId: { in: organizationIds } }),
+      organizationId: { in: organizationIds },
       startsAt: { lte: now },
     },
   });
@@ -65,17 +66,14 @@ async function withMonths(
   now: Date,
   customers: readonly TeamsCustomer[],
 ): Promise<ListedTeamsCustomer[]> {
-  const periods = await listRunning(
+  const { months } = await readTeamMonths(db, {
     now,
-    customers.map(({ id }) => id),
-  );
+    onlyNow: true,
+    organizationIds: customers.map(({ id }) => id),
+  });
 
-  const months = await readTeamMonths(db, { now, periods });
-  const byId = new Map(months.map((month) => [month.id, month]));
-
-  const byCompany = new Map(
-    periods.map(({ id, organizationId }) => [organizationId, byId.get(id)]),
-  );
+  // The oldest first, so of a card and the contract that ended it today, the contract's is the one kept.
+  const byCompany = new Map(months.toReversed().map((month) => [month.organizationId, month]));
 
   return customers.map((customer) => {
     const month = byCompany.get(customer.id);
@@ -98,15 +96,7 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
       columns: { id: true, logo: true, name: true },
       where: { kind: "teams" },
     }),
-    db.query.organizationContracts.findMany({
-      where: { product: "teams", state: { ne: "declined" } },
-      with: {
-        payments: {
-          columns: { amount: true, dueOn: true, paidOn: true },
-          where: { paidOn: { isNull: true } },
-        },
-      },
-    }),
+    readEveryContract({ now, product: "teams" }),
     db.query.subscriptions.findMany({
       orderBy: { periodStart: "desc" },
       where: { plan: TEAMS_PLAN.name, provider: "stripe" },

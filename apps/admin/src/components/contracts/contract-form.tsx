@@ -15,15 +15,15 @@ import { PlanFields, PriceFields, UseFields } from "./contract-form-fields";
 import { ContractPlaces, type Place, type PlaceWords } from "./contract-places";
 import { type PeopleWords } from "./contract-words";
 import { LabeledField } from "./labeled-field";
-import { type RunningPlan, findClash } from "./running-plan";
+import { type PlanHolder, type RunningPlan, findClash } from "./running-plan";
 
 const NOT_AN_AMOUNT = "Write the price as 108,000 or 108,000.50.";
 
 export function ContractForm({
   action,
   draft,
+  holder,
   onGiven,
-  ownerId,
   people,
   places,
   placeWords,
@@ -34,8 +34,8 @@ export function ContractForm({
   /** Reads `ownerId` and `contract` from the form. */
   action: (formData: FormData) => Promise<StaffWriteOutcome>;
   draft: ContractDraft;
+  holder: PlanHolder;
   onGiven: () => void;
-  ownerId: string;
   people: PeopleWords;
   places: readonly Place[];
   placeWords: PlaceWords;
@@ -46,7 +46,7 @@ export function ContractForm({
   const [typed, setTyped] = useState<TypedContract>(() => toTyped(draft));
   const [fileError, setFileError] = useState<string | null>(null);
   const type = (next: Partial<TypedContract>) => setTyped((before) => ({ ...before, ...next }));
-  const clash = findClash(running, typed);
+  const clash = findClash({ asked: typed, holder, plans: running });
 
   const [state, formAction, isGiving] = useAdminActionState<AdminActionState>({
     action: async (previous, formData) => {
@@ -57,7 +57,7 @@ export function ContractForm({
         return { error: NOT_AN_AMOUNT, submissionId };
       }
 
-      formData.set("ownerId", ownerId);
+      formData.set("ownerId", holder.ownerId);
       formData.set("contract", JSON.stringify(input));
       const { error } = await submitWithPasskey(action, formData);
       return { error, submissionId };

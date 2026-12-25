@@ -32,38 +32,26 @@ async function writeContract({
   people: number;
   subscriptionId: string;
 }): Promise<void> {
-  const contract = foundRow(
-    await db
-      .insert(tables.organizationContracts)
-      .values({
-        aiInside: true,
-        aiInsideUpTo: AI_INSIDE_CENTS,
-        contactName: "Beatriz Nogueira",
-        currency: "BRL",
-        endsOn: new Date(monthOf(now, 11).getTime() - 1),
-        givenAt: now,
-        organizationId,
-        payEveryMonths: 1,
-        payHow: "bankTransfer",
-        people,
-        price: BigInt(TEAM_PRICES.brl.person),
-        priceUnit: "personMonth",
-        product: "teams",
-        startsOn: monthOf(now),
-        state: "agreed",
-        subscriptionId,
-      })
-      .returning(),
-  );
-
   await db
-    .insert(tables.contractPayments)
-    .values(
-      Array.from({ length: 11 }, (_, month) => ({
-        contractId: contract.id,
-        dueOn: new Date(monthOf(now, month + 1).getTime() - 1),
-      })),
-    );
+    .insert(tables.organizationContracts)
+    .values({
+      aiInside: true,
+      aiInsideUpTo: AI_INSIDE_CENTS,
+      contactName: "Beatriz Nogueira",
+      currency: "BRL",
+      endsOn: new Date(monthOf(now, 11).getTime() - 1),
+      givenAt: now,
+      organizationId,
+      payEveryMonths: 1,
+      payHow: "bankTransfer",
+      people,
+      price: BigInt(TEAM_PRICES.brl.person),
+      priceUnit: "personMonth",
+      product: "teams",
+      startsOn: monthOf(now),
+      state: "agreed",
+      subscriptionId,
+    });
 }
 
 export async function writePlan({
@@ -92,17 +80,12 @@ export async function writePlan({
 
   await writeOldRate();
 
-  await db
-    .update(tables.subscriptions)
-    .set({
-      periodEnd: startOf(pays === "card" ? monthOf(now, 1) : monthOf(now, 11)),
-      periodStart: startOf(monthOf(now)),
-    })
-    .where(eq(tables.subscriptions.id, id));
-
-  if (pays === "contract") {
-    await writeContract({ now, organizationId, people, subscriptionId: id });
-  }
+  await (pays === "contract"
+    ? writeContract({ now, organizationId, people, subscriptionId: id })
+    : db
+        .update(tables.subscriptions)
+        .set({ periodEnd: startOf(monthOf(now, 1)), periodStart: startOf(monthOf(now)) })
+        .where(eq(tables.subscriptions.id, id)));
 
   await db.transaction(async (tx) => {
     await endAiCeiling(tx, { now, organizationId });
