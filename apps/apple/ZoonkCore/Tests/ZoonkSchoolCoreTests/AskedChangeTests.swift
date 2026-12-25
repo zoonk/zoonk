@@ -28,4 +28,5 @@ private struct Children: SchoolSessionAPI {
   }
 
   func leave(_ session: AuthenticatedSession) async throws {}
+  func leaveEverywhere(_ session: AuthenticatedSession) {}
 }

@@ -196,6 +196,7 @@ private struct NoSessions: SchoolSessionAPI {
   }
 
   func leave(_ session: AuthenticatedSession) async throws {}
+  func leaveEverywhere(_ session: AuthenticatedSession) {}
 }
 
 private actor TestFiles: KeptFiles {
