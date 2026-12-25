@@ -1216,41 +1216,6 @@ msgid "Chile is the long, narrow country on the west coast."
 msgstr "O Chile é o país comprido e estreito na costa oeste."
 
 #: src/demo/demo-hands-on.ts
-msgctxt "marketing._bzdJb"
-msgid "Major and minor chords"
-msgstr "Acordes maiores e menores"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.eaGQHG"
-msgid "Lowering E to E flat changes C major to C minor. C and G stay the same."
-msgstr "Baixar o mi para mi bemol transforma dó maior em dó menor. O dó e o sol continuam iguais."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.awXWId"
-msgid "Which note is in the middle of the chord?"
-msgstr "Qual nota está no meio do acorde?"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.2Cwc-7"
-msgid "Listen to the chord, then change one note and hear the difference."
-msgstr "Ouça o acorde, depois mude uma nota e perceba a diferença."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.QDmmHa"
-msgid "Tap a marked key to lift that note."
-msgstr "Selecione uma tecla marcada para subir essa nota."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.7foncv"
-msgid "Change one note to turn C major into C minor."
-msgstr "Mude uma nota para transformar dó maior em dó menor."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.ugI4-c"
-msgid "In D major, lower F sharp to F to get D minor."
-msgstr "Em ré maior, baixe o fá sustenido para fá e forme ré menor."
-
-#: src/demo/demo-hands-on.ts
 msgctxt "marketing.vMX_Si"
 msgid "Electric charge"
 msgstr "Carga elétrica"

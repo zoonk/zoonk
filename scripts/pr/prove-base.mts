@@ -3,10 +3,12 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSyn
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { z } from "zod";
 import { worktreeDatabaseName } from "../../packages/db/src/local-database-names.ts";
 import { localSource } from "../worktree/environment.mts";
 import { query } from "../worktree/postgres.mts";
 import { commitIncludes, git } from "./prove-shell.mts";
+import { readSaved } from "./section.mts";
 
 const ROOT = join(homedir(), ".cache", "zoonk", "prove-base");
 
@@ -71,7 +73,9 @@ export function lockBase(base: BaseCheckout): () => void {
   return release;
 }
 
-type Stamp = { commit: string; lockfile: string };
+const stampSchema = z.object({ commit: z.string(), lockfile: z.string() });
+
+type Stamp = z.infer<typeof stampSchema>;
 
 const stampPath = (base: BaseCheckout) => join(base.path, "tmp", "prove-setup.json");
 
@@ -79,28 +83,6 @@ async function lockfileHash(checkout: string): Promise<string> {
   return createHash("sha256")
     .update(await readFile(join(checkout, "pnpm-lock.yaml")))
     .digest("hex");
-}
-
-function isStamp(value: unknown): value is Stamp {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "commit" in value &&
-    typeof value.commit === "string" &&
-    "lockfile" in value &&
-    typeof value.lockfile === "string"
-  );
-}
-
-async function readStamp(base: BaseCheckout): Promise<Stamp | undefined> {
-  const text = await readFile(stampPath(base), "utf8").catch(() => "");
-
-  try {
-    const stamp: unknown = JSON.parse(text);
-    return isStamp(stamp) ? stamp : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 /**
@@ -158,7 +140,10 @@ export async function prepareBase({
     ]);
   }
 
-  const [stamp, lockfile] = await Promise.all([readStamp(base), lockfileHash(base.path)]);
+  const [stamp, lockfile] = await Promise.all([
+    readSaved(stampPath(base), stampSchema),
+    lockfileHash(base.path),
+  ]);
 
   if (
     stamp?.lockfile === lockfile &&

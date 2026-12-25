@@ -49,5 +49,5 @@ Where a line breaks and what a box cuts change with the window's width, so a pag
 
 - When you add a branch to a screen (a gate, a limit, a notice, a wait), add its scenario. Choose proof text specific to the state, and set `proofWithin` when the same words appear elsewhere.
 - [Scenario fixtures](scenario-fixtures.md) covers study blocks without AI.
-- A scenario the run asks for and doesn't reach fails as missing, at each size on its own; one the web can't reach yet (`reach: null`, with the seed it needs) fails the same way, so it can't be skipped unnoticed.
+- A scenario the run asks for and doesn't reach fails as missing, at each size on its own.
 - A **state pair** (`pair`) names two scenarios of one screen whose shared anchors keep their place and size within half a pixel. A placeholder paired with its page (`firstPaint`) keeps what it drew where it was, as [X3](../../zoonk-design/references/craft.md#x3-a-state-change-moves-nothing) asks.

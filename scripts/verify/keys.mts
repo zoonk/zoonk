@@ -78,7 +78,7 @@ const PRESS_SETTLE_MS = 150;
 const SIDEBAR_SETTLE_MS = 400;
 
 /** Sidebar, Escape and panel failures stop the run; other key mismatches remain leads. */
-function behavior(id: string, message: string, fails = false): Finding {
+export function behavior(id: string, message: string, fails = false): Finding {
   return { check: `Behavior: ${id}`, level: fails ? "fail" : "warn", message };
 }
 

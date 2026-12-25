@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import { centerLeads, edgeLeads } from "./craft-edges.mts";
-import { type Control, type CraftPage, type Ink, type TextStyle } from "./craft-probe.mts";
-import { iconLeads, roomLeads, shapeLeads, sizeLeads, spacingLeads, typeLeads } from "./craft.mts";
+import { type Ink } from "./craft-probe.mts";
+import { roomLeads } from "./craft.mts";
 
 const LINE = 20;
-const RADIUS = 10;
-const TYPE_SCALE = [11.5, 12, 13, 14, 18];
 
 function ink(label: string, left: number, top: number, overrides: Partial<Ink> = {}): Ink {
   return {
@@ -40,29 +38,6 @@ const backArrow = ink('chevron-left icon in "Back"', 34.7, 30, {
   kind: "icon",
   right: 41.3,
 });
-
-function control(label: string, overrides: Partial<Control> = {}): Control {
-  return {
-    bottom: 44,
-    height: 44,
-    kind: "button",
-    label,
-    left: 16,
-    radius: RADIUS,
-    right: 200,
-    top: 0,
-    width: 184,
-    ...overrides,
-  };
-}
-
-function shaped(controls: Control[]): Pick<CraftPage, "controls" | "radius"> {
-  return { controls, radius: RADIUS };
-}
-
-function text(label: string, size: number, overrides: Partial<TextStyle> = {}): TextStyle {
-  return { block: -1, inline: false, label, size, ...overrides };
-}
 
 /** Craft rule ids are shared across reports. */
 function checks(findings: { check: string }[]) {
@@ -183,47 +158,6 @@ describe("an icon beside its text", () => {
   });
 });
 
-describe("shapes and sizes", () => {
-  it("leads to a corner that isn't the system's, a pill and square corners among rounded ones", () => {
-    assert.deepEqual(
-      shapeLeads(shaped([control("Start"), control("Avatar", { radius: -1, width: 44 })])),
-      [],
-    );
-
-    assert.deepEqual(
-      checks(
-        shapeLeads(
-          shaped([
-            control("Start"),
-            control("Chip", { radius: -1 }),
-            control("Panel", { kind: "panel", radius: 7 }),
-            control("Square", { radius: 0 }),
-          ]),
-        ),
-      ),
-      ["H1", "H3", "H3"],
-    );
-  });
-
-  it("leads to a height off the set and to two heights side by side", () => {
-    assert.deepEqual(checks(sizeLeads([control("Search", { bottom: 32, height: 32 })])), ["Z1"]);
-
-    const pair = [
-      control("Save"),
-      control("More", { bottom: 36, height: 36, left: 208, right: 244 }),
-    ];
-
-    assert.deepEqual(checks(sizeLeads(pair)), ["Z1"]);
-
-    const apart = [
-      control("Save"),
-      control("More", { bottom: 36, height: 36, left: 300, right: 336 }),
-    ];
-
-    assert.deepEqual(sizeLeads(apart), []);
-  });
-});
-
 function roomPanel(overrides: Partial<Ink>): Ink {
   return ink('"Ask Zu"', 16, 100, { bottom: 156, inner: 0, kind: "box", right: 374, ...overrides });
 }
@@ -251,47 +185,6 @@ describe("a panel's room (S4)", () => {
     assert.deepEqual(
       roomLeads([roomPanel({ bottom: 130 }), ink('"x"', 32, 108, { context: 0 })]),
       [],
-    );
-  });
-});
-
-describe("spacing", () => {
-  it("leads to unequal gaps and to a gap off the scale, not to packed or spread rows", () => {
-    const group = { distributed: false, label: '"Features"' };
-
-    assert.deepEqual(checks(spacingLeads([{ ...group, gaps: [12, 16] }])), ["S2"]);
-    assert.deepEqual(checks(spacingLeads([{ ...group, gaps: [10, 10] }])), ["S1"]);
-    assert.deepEqual(spacingLeads([{ ...group, gaps: [2, 2] }]), []);
-    assert.deepEqual(spacingLeads([{ ...group, distributed: true, gaps: [47.3, 10] }]), []);
-  });
-});
-
-describe("type", () => {
-  it("leads to sizes off the roles and to a block with more than three sizes", () => {
-    assert.deepEqual(checks(typeLeads([text('"Today"', 19)], TYPE_SCALE)), ["T1"]);
-    assert.deepEqual(typeLeads([text('"Today"', 13)], TYPE_SCALE), []);
-
-    const card = [18, 14, 12, 11.5].map((size) => text("line", size, { block: 0 }));
-    assert.deepEqual(checks(typeLeads(card, TYPE_SCALE)), ["T1"]);
-
-    const emphasis = [18, 14, 12].map((size) => text("line", size, { block: 0 }));
-    const word = text('"2"', 13, { block: 0, inline: true });
-    assert.deepEqual(typeLeads([...emphasis, word], TYPE_SCALE), []);
-  });
-});
-
-describe("icons", () => {
-  it("leads to sizes off the set and to a redrawn stroke, except on a thickened small glyph", () => {
-    assert.deepEqual(
-      checks(
-        iconLeads([
-          { label: "list-checks icon", size: 18, stroke: 2 },
-          { label: "check icon", size: 16, stroke: 2.5 },
-          { label: "fast-forward icon", size: 12, stroke: 3 },
-          { label: "dot icon", size: 16, stroke: null },
-        ]),
-      ),
-      ["I2", "I3"],
     );
   });
 });

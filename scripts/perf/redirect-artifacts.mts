@@ -29,12 +29,8 @@ function redirectDigest(flight: string): string | null {
 }
 
 function validTarget(target: string): boolean {
-  if (!target || !URL.canParse(target, "https://artifact.zoonk.test")) {
-    return false;
-  }
-
-  const url = new URL(target, "https://artifact.zoonk.test");
-  return ["http:", "https:"].includes(url.protocol);
+  const url = target ? URL.parse(target, "https://artifact.zoonk.test") : null;
+  return url !== null && ["http:", "https:"].includes(url.protocol);
 }
 
 export function getRedirectProblems({

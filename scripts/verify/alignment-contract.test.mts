@@ -4,37 +4,24 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "vitest";
-import { type Capture } from "./alignment-capture.mts";
+import { type Capture, PAGE_RULES } from "./alignment-capture.mts";
 import { filledActions, fixtureCapture, real } from "./alignment-fixtures.mts";
 import { readCaptures } from "./alignment-validate.mts";
 import { evaluateCapture, evaluateFile } from "./alignment.mts";
 
-/** The not-measured records a capture writes, by relationship. */
+/** The relationships not measured in a capture, leaving out the page rules old captures lack. */
 function unmeasured(capture: Capture) {
   return evaluateCapture(capture)
-    .filter((finding) => finding.level === "not-measured")
-    .map((finding) => finding.rule);
+    .filter(({ level }) => level === "not-measured")
+    .map(({ rule }) => rule)
+    .filter((rule) => !PAGE_RULES.some((pageRule) => pageRule === rule));
 }
 
 describe("a declared relationship is measured and holds, or the run fails", () => {
   it("writes a failing record for an end edge, a type token or a gap the read couldn't give", () => {
-    assert.deepEqual(unmeasured(real("missing-end")), [
-      "centered-lines",
-      "cut",
-      "line-end",
-      "lone-word",
-      "one-height",
-      "end-edge",
-    ]);
+    assert.deepEqual(unmeasured(real("missing-end")), ["end-edge"]);
 
-    assert.deepEqual(unmeasured(real("explicit-missing-type")), [
-      "centered-lines",
-      "cut",
-      "line-end",
-      "lone-word",
-      "one-height",
-      "type",
-    ]);
+    assert.deepEqual(unmeasured(real("explicit-missing-type")), ["type"]);
 
     const untyped = real("explicit-missing-type");
 
@@ -43,27 +30,13 @@ describe("a declared relationship is measured and holds, or the run fails", () =
         ...untyped,
         elements: untyped.elements.map(({ type: _type, ...element }) => element),
       }),
-      ["centered-lines", "cut", "line-end", "lone-word", "one-height", "type"],
+      ["type"],
     );
 
-    assert.deepEqual(unmeasured(real("missing-gap")), [
-      "centered-lines",
-      "cut",
-      "line-end",
-      "lone-word",
-      "one-height",
-      "gap",
-    ]);
+    assert.deepEqual(unmeasured(real("missing-gap")), ["gap"]);
 
     // A word in a value's place ("Off") isn't compared with figures, but its type is still read.
-    assert.deepEqual(unmeasured(real("missing-word-value-type")), [
-      "centered-lines",
-      "cut",
-      "line-end",
-      "lone-word",
-      "one-height",
-      "type",
-    ]);
+    assert.deepEqual(unmeasured(real("missing-word-value-type")), ["type"]);
   });
 
   it("writes a failing record for an area of a declared group the platform couldn't read", () => {
@@ -76,14 +49,7 @@ describe("a declared relationship is measured and holds, or the run fails", () =
   });
 
   it("writes a failing record for a row middle the capture says wasn't measured, never a pass", () => {
-    assert.deepEqual(unmeasured(real("line-unknown-middle")), [
-      "centered-lines",
-      "cut",
-      "line-end",
-      "lone-word",
-      "one-height",
-      "line",
-    ]);
+    assert.deepEqual(unmeasured(real("line-unknown-middle")), ["line"]);
 
     assert.equal(evaluateFile({ captures: [real("line-unknown-middle")] }).summary.failed, true);
 
@@ -96,26 +62,11 @@ describe("a declared relationship is measured and holds, or the run fails", () =
   });
 
   it("checks each neighbor pair's gap: a row's own gap doesn't stand in for the group's", () => {
-    assert.deepEqual(unmeasured(real("partial-gap")), [
-      "centered-lines",
-      "cut",
-      "line-end",
-      "lone-word",
-      "one-height",
-      "gap",
-    ]);
+    assert.deepEqual(unmeasured(real("partial-gap")), ["gap"]);
 
     assert.equal(evaluateFile({ captures: [real("partial-gap")] }).summary.failed, true);
   });
 });
-
-/** The command's exit for one file holding `content`. */
-function exitFor(content: unknown) {
-  const path = join(mkdtempSync(join(tmpdir(), "alignment-")), "capture.json");
-  writeFileSync(path, JSON.stringify(content));
-
-  return spawnSync(process.execPath, [join(import.meta.dirname, "alignment-cli.mts"), path]).status;
-}
 
 /** What the check says of `content`: its kind, so a refusal reads as "invalid". */
 function kindOf(content: unknown) {
@@ -176,10 +127,6 @@ describe("what the command accepts", () => {
         field,
       );
     }
-  });
-
-  it("exits 2 for a capture it refuses", () => {
-    assert.equal(exitFor({ elements: [], version: 99 }), 2);
   });
 });
 

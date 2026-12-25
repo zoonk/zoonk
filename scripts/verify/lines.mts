@@ -21,11 +21,7 @@ function overlap(one: Span, other: Span) {
 /** Content drawn between two heights, under the rule's span. */
 function between(content: Content[], span: Span, above: number, below: number) {
   return content.filter(
-    (item) =>
-      item.bottom > above + 1 &&
-      item.top < below - 1 &&
-      overlap(item, span) > 0 &&
-      item.right > item.left,
+    (item) => item.bottom > above + 1 && item.top < below - 1 && overlap(item, span) > 0,
   );
 }
 

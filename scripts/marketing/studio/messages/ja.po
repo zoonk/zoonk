@@ -1216,41 +1216,6 @@ msgid "Chile is the long, narrow country on the west coast."
 msgstr "チリは西海岸にある、細長い国です。"
 
 #: src/demo/demo-hands-on.ts
-msgctxt "marketing._bzdJb"
-msgid "Major and minor chords"
-msgstr "メジャーコードとマイナーコード"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.eaGQHG"
-msgid "Lowering E to E flat changes C major to C minor. C and G stay the same."
-msgstr "ミをミ♭に下げると、CメジャーがCマイナーに変わります。ドとソはそのままです。"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.awXWId"
-msgid "Which note is in the middle of the chord?"
-msgstr "コードの真ん中にある音はどれですか？"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.2Cwc-7"
-msgid "Listen to the chord, then change one note and hear the difference."
-msgstr "コードを聴いてから、音を1つ変えて違いを聴いてみましょう。"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.QDmmHa"
-msgid "Tap a marked key to lift that note."
-msgstr "印の付いた鍵盤を選んで、その音を高くしましょう。"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.7foncv"
-msgid "Change one note to turn C major into C minor."
-msgstr "音を1つ変えて、CメジャーをCマイナーにしましょう。"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.ugI4-c"
-msgid "In D major, lower F sharp to F to get D minor."
-msgstr "Dメジャーのファ♯をファに下げると、Dマイナーになります。"
-
-#: src/demo/demo-hands-on.ts
 msgctxt "marketing.vMX_Si"
 msgid "Electric charge"
 msgstr "電荷"

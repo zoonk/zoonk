@@ -23,21 +23,18 @@ function resize(selector: string, geometry: string) {
 
 const faults = (rule: string) => evaluateCapture(read()).filter((finding) => finding.rule === rule);
 
-test.each([14.2])(
-  "facts clip a %s px hung separator, while clipped fact words still fail",
-  (hang) => {
-    document.body.innerHTML = `<p data-slot="task-meta" data-box="16,0,120,40">
+test("facts clip a hung separator, while clipped fact words still fail", () => {
+  document.body.innerHTML = `<p data-slot="task-meta" data-box="16,0,120,40">
     <span style="display:block; overflow-x:clip" data-box="16,0,120,40">
       <span style="position:relative; display:inline-block" data-box="16,20,100,20">
-        <span style="position:absolute; right:100%; white-space:pre" data-box="${16 - hang},20,${hang},20">· </span>
+        <span style="position:absolute; right:100%; white-space:pre" data-box="1.8,20,14.2,20">· </span>
         <span id="fact" data-box="16,20,100,20">364 days left</span>
       </span></span></p>`;
 
-    assert.deepEqual(faults("cut"), []);
-    resize("#fact", "16,20,140,20");
-    assert.equal(faults("cut").length, 1);
-  },
-);
+  assert.deepEqual(faults("cut"), []);
+  resize("#fact", "16,20,140,20");
+  assert.equal(faults("cut").length, 1);
+});
 
 test("a wrapped zero-height flex suffix is omitted, while an ordinary clipped label fails", () => {
   document.body.innerHTML = `<span style="display:flex; flex-wrap:wrap; overflow-x:hidden; overflow-y:hidden" data-box="16,0,150,16">
@@ -160,19 +157,16 @@ test("a title's whitespace survives three single-word lines without a fixable or
   );
 });
 
-test.each([8])(
-  "one token broken across lines never has a multiword line above its last (first break %s)",
-  (firstBreak) => {
-    document.body.innerHTML = '<h2 data-box="16,0,120,60">describe-function-output</h2>';
+test("one token broken across lines never has a multiword line above its last", () => {
+  document.body.innerHTML = '<h2 data-box="16,0,120,60">describe-function-output</h2>';
 
-    vi.spyOn(Range.prototype, "getClientRects").mockImplementation(function rects(this: Range) {
-      const top = [firstBreak, 18].filter((start) => this.startOffset >= start).length * 20;
-      return rectList(new DOMRect(16, top, 8, 20));
-    });
+  vi.spyOn(Range.prototype, "getClientRects").mockImplementation(function rects(this: Range) {
+    const top = [8, 18].filter((start) => this.startOffset >= start).length * 20;
+    return rectList(new DOMRect(16, top, 8, 20));
+  });
 
-    assert.equal(faults("lone-word").length, 0);
-  },
-);
+  assert.equal(faults("lone-word").length, 0);
+});
 
 test("a hovered row's fill is a highlight, and still fails an unequal bleed", () => {
   document.body.innerHTML = `<main data-slot="page" data-box="260,0,840,600">

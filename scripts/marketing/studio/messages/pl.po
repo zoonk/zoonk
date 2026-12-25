@@ -1216,41 +1216,6 @@ msgid "Chile is the long, narrow country on the west coast."
 msgstr "Chile to długi, wąski kraj na zachodnim wybrzeżu."
 
 #: src/demo/demo-hands-on.ts
-msgctxt "marketing._bzdJb"
-msgid "Major and minor chords"
-msgstr "Akordy durowe i molowe"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.eaGQHG"
-msgid "Lowering E to E flat changes C major to C minor. C and G stay the same."
-msgstr "Obniżenie E do Es zmienia C-dur w c-moll. C i G pozostają bez zmian."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.awXWId"
-msgid "Which note is in the middle of the chord?"
-msgstr "Która nuta znajduje się w środku akordu?"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.2Cwc-7"
-msgid "Listen to the chord, then change one note and hear the difference."
-msgstr "Posłuchaj akordu, a potem zmień jedną nutę i usłysz różnicę."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.QDmmHa"
-msgid "Tap a marked key to lift that note."
-msgstr "Wybierz oznaczony klawisz, aby podwyższyć tę nutę."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.7foncv"
-msgid "Change one note to turn C major into C minor."
-msgstr "Zmień jedną nutę, aby zamienić C-dur w c-moll."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.ugI4-c"
-msgid "In D major, lower F sharp to F to get D minor."
-msgstr "W D-dur obniż Fis do F, aby uzyskać d-moll."
-
-#: src/demo/demo-hands-on.ts
 msgctxt "marketing.vMX_Si"
 msgid "Electric charge"
 msgstr "Ładunek elektryczny"

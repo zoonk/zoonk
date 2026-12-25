@@ -4,9 +4,6 @@ import { type CaptureElement } from "./alignment-capture.mts";
 import { element, fixtureCapture } from "./alignment-fixtures.mts";
 import { evaluateCapture } from "./alignment.mts";
 
-/**
- * Page rule fixtures describe what a capture records and how many findings it produces.
- */
 function findings(rule: string, elements: CaptureElement[]) {
   return evaluateCapture(fixtureCapture(elements))
     .filter((finding) => finding.rule === rule)

@@ -260,7 +260,6 @@ function atTwoX(part: "mark" | "value", off: number) {
   };
 }
 
-/** The same capture at text ×`textScale`. */
 function atText(capture: Capture, textScale: number): Capture {
   return { ...capture, configuration: { ...capture.configuration, textScale } };
 }

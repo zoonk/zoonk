@@ -41,41 +41,6 @@ export async function getMapLesson(): Promise<DemoLessonStory> {
   };
 }
 
-export async function getPianoLesson(): Promise<DemoLessonStory> {
-  const t = await getExtracted("marketing");
-  const title = t("Major and minor chords");
-  const explanation = t("Lowering E to E flat changes C major to C minor. C and G stay the same.");
-  const hint = t("Which note is in the middle of the chord?");
-
-  return {
-    presses: 1,
-    steps: [
-      {
-        content: {
-          check: { explanation, kind: "interaction" },
-          fields: { ...activityContentFixtures.keyboardFretboard.fields, instruments: ["piano"] },
-          practice: {
-            bridge: {
-              text: t("Listen to the chord, then change one note and hear the difference."),
-              title,
-            },
-            hints: [{ text: t("Tap a marked key to lift that note.") }, { text: hint }],
-          },
-          prompt: t("Change one note to turn C major into C minor."),
-          template: "keyboardFretboard",
-        },
-        kind: "activity",
-      },
-    ],
-    title,
-    tutor: {
-      deeper: explanation,
-      example: t("In D major, lower F sharp to F to get D minor."),
-      simpler: hint,
-    },
-  };
-}
-
 export async function getRodsLesson(): Promise<DemoLessonStory> {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
   const title = t("Electric charge");

@@ -17,7 +17,7 @@ function relative(path: string, workspace: Workspace): string {
   return posix.relative(workspace.dir, path);
 }
 
-function testsFor(path: string, tracked: Set<string>, all: string[]): string[] {
+function testsFor(path: string, all: string[]): string[] {
   if (TEST.test(path)) {
     return [path];
   }
@@ -27,10 +27,7 @@ function testsFor(path: string, tracked: Set<string>, all: string[]): string[] {
 
   return all.filter(
     (other) =>
-      tracked.has(other) &&
-      dirname(other) === folder &&
-      basename(other).startsWith(`${stem}.`) &&
-      TEST.test(other),
+      dirname(other) === folder && basename(other).startsWith(`${stem}.`) && TEST.test(other),
   );
 }
 
@@ -88,9 +85,8 @@ function testCheck({
   workspace: Workspace;
 }): PlannedCheck[] {
   const all = input.tracked.filter((path) => path.startsWith(`${workspace.dir}/`));
-  const tracked = new Set(all);
-  const tests = [...new Set(paths.flatMap((path) => testsFor(path, tracked, all)))];
-  const untested = paths.filter((path) => testsFor(path, tracked, all).length === 0);
+  const tests = [...new Set(paths.flatMap((path) => testsFor(path, all)))];
+  const untested = paths.filter((path) => testsFor(path, all).length === 0);
 
   const folders = [
     ...new Set(untested.flatMap((path) => nearestTestFolder(path, all, workspace) ?? [])),
@@ -139,8 +135,8 @@ function testChecks(workspace: Workspace, paths: string[], input: PlanInput): Pl
   const all = input.tracked.filter((path) => path.startsWith(`${workspace.dir}/`));
   const owned = all.filter((path) => other.pattern.test(path));
   const regular = all.filter((path) => !other.pattern.test(path));
-  const ownTests = (path: string) => testsFor(path, new Set(owned), owned);
-  const regularTests = (path: string) => testsFor(path, new Set(regular), regular);
+  const ownTests = (path: string) => testsFor(path, owned);
+  const regularTests = (path: string) => testsFor(path, regular);
 
   const main = paths.filter(
     (path) =>
@@ -192,9 +188,7 @@ export function codeChecks(planned: PlanInput, code: string[]): PlannedCheck[] {
 
   const scripts = code.filter((path) => ROOT_TESTS.test(path));
 
-  const rootTests = [
-    ...new Set(scripts.flatMap((path) => testsFor(path, new Set(input.tracked), input.tracked))),
-  ];
+  const rootTests = [...new Set(scripts.flatMap((path) => testsFor(path, input.tracked)))];
 
   return [
     ...(rootTests.length > 0

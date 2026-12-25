@@ -8,6 +8,7 @@ import { OVERLAYS } from "./overlays.mts";
 import { redactQuery } from "./requests.mts";
 import { type RoleSample, readRoles } from "./roles-probe.mts";
 import { screenshot } from "./screenshot.mts";
+import { shoot } from "./sheets.mts";
 
 export type RoleCapture = RoleSample & {
   path: string;
@@ -136,22 +137,12 @@ export async function renderRoleSheets(
         role,
         viewport,
       }),
-      source: join(directory, `${role}-${viewport}.html`),
     })),
   );
 
-  await Promise.all(sheets.map(({ html, source }) => writeFile(source, html)));
-  const page = await browser.newPage({ viewport: { height: 900, width: 1600 } });
-
-  try {
-    for (const { file, source } of sheets) {
-      // oxlint-disable-next-line no-await-in-loop -- One page renders each sheet in turn and shoots it before the next loads.
-      await page.goto(pathToFileURL(source).href);
-      // oxlint-disable-next-line no-await-in-loop -- Shoots the sheet just loaded.
-      await page.screenshot({ fullPage: true, path: file });
-    }
-  } finally {
-    await page.close();
+  for (const sheet of sheets) {
+    // oxlint-disable-next-line no-await-in-loop -- Each sheet decodes full crops, so they render one at a time.
+    await shoot(browser, sheet);
   }
 
   return sheets.map(({ file }) => file);
