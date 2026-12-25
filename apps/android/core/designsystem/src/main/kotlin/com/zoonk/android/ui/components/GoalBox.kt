@@ -115,18 +115,9 @@ private class PasteAsMaterial(
 }
 
 /**
- * Main's goal box (the landing's and `/start`'s): "I want to …" and Build my plan in one panel. [attachments] (the
- * material in the box) sit under the words; a paste [onPasteMaterial] takes, and pictures dropped or sent by the
- * keyboard ([onReceiveFiles]), become material instead of words. [submitLabel] names a send that isn't Build my plan,
- * and [showsWords] false gives the words' room to the material, for a box that holds one piece.
- * [onSubmit] gets the trimmed words; Build my plan is always pressable, and pressed (or Enter) with nothing typed it
- * puts the cursor in the words unless [canSubmitEmpty] (material and an intent are already chosen), as main's does. [leading] holds the attach button; [placeholder] is a page's own
- * example, as the catalog's is. [hiddenLabel] makes it main's buddy box: no visible "I want to" (TalkBack reads
- * the hidden label), and Build my plan beside the words while it fits. Enter sends, as main's box does. [pinSubmit] takes
- * Build my plan out of the panel and hands it, full width, to the page's bar, as `/start` pins it. [wordsStyle] sets a
- * box inside a card at the card's text size, and [action] replaces its send with the card’s own control.
- * [maxLength] caps the words: a goal's by default, more where the words are the material themselves. [label] and
- * [submitLabel] make it another tool's box, as the mind map maker's "A mind map of" and Make my map.
+ * Main's goal box. [hiddenLabel] shows no label and is what TalkBack reads instead. A paste that [onPasteMaterial]
+ * accepts becomes material instead of words. [pinSubmit] gets the submit button for the page's bar. Submitting with
+ * nothing typed focuses the words unless [canSubmitEmpty].
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -377,13 +368,8 @@ fun GoalPanel(
 }
 
 /**
- * Main's question box (`material-questions.tsx`): the goal panel with the words, named [label] for TalkBack only, and
- * the send, an icon button, at the end of their last line. One line of words is as tall as the send, so the send sits [PANEL_ROOM]
- * from the panel's top, end and bottom; with more lines, or larger text, it stays centered on the last one, and the
- * number of characters left, near the limit, centers on it. While the
- * words have focus, the whole panel comes back into view whenever something moves it without moving their caret, as a
- * browser's scroll anchoring keeps main's: what lands above it in the page (a question going out, its answer), or the
- * keyboard coming back after a fold. Scrolling the page moves nothing in it, so the learner can still read back.
+ * Main's question box, named [label] for TalkBack only. While the words have focus, the whole panel comes back into
+ * view when something moves it without moving their caret, such as an answer landing above it.
  */
 @Composable
 fun QuestionPanel(
@@ -473,10 +459,9 @@ fun QuestionPanel(
 @Composable
 private fun LabelBeside(
     label: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
     field: @Composable () -> Unit,
 ) {
-    Layout(contents = listOf(label, field), modifier = modifier) { (labels, fields), constraints ->
+    Layout(contents = listOf(label, field)) { (labels, fields), constraints ->
         val width = constraints.maxWidth
         val labelPlaceable = labels.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
         val beside = labelPlaceable.width <= width * INLINE_LABEL_SHARE
@@ -495,13 +480,7 @@ private fun LabelBeside(
 /** True while a goal box's controls sit at the end of its words' line, so they drop their start edge, as main's do. */
 val LocalControlsBesideWords = compositionLocalOf { false }
 
-/**
- * Main's box at `@xl`: once the panel is [WIDE_BOX] wide, the controls (the paperclip, and Build my plan when it's in
- * the panel) sit at the end of the words' line, centered on it, with the material under both; narrower, they're a row
- * of their own under the material. One layout for both, so the words keep their field (and its focus) across a resize.
- * A drawn button in that row ([buttonUnder]) has only the panel's room under its edge, so the words give up the air
- * over their line and sit as far from the panel's top as the button does from its bottom.
- */
+/** [buttonUnder] lifts the words, so they sit as far from the panel's top as the button does from its bottom. */
 @Composable
 private fun ControlsAtEndWhenWide(
     words: (@Composable () -> Unit)?,

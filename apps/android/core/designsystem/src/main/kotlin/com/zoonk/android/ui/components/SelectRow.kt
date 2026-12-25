@@ -11,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.wrappedAs
@@ -71,11 +70,7 @@ fun SelectRow(
 }
 
 @Composable
-fun SettingValue(
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
-) {
+fun SettingValue(text: String) {
     val typography = MaterialTheme.typography
-    Text(text, modifier, color = color, style = typography.bodySmall.withTabularFigures().wrappedAs(typography.labelLarge))
+    Text(text, style = typography.bodySmall.withTabularFigures().wrappedAs(typography.labelLarge))
 }
