@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.ui.components.DetailRow
-import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Meter
@@ -26,7 +25,6 @@ import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.dividedRows
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -45,6 +43,7 @@ import com.zoonk.schools.api.models.SharedTerm
 import com.zoonk.schools.data.FamilyStore
 import com.zoonk.schools.data.share
 import com.zoonk.schools.data.show
+import com.zoonk.schools.ui.YearResult
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.schoolSubject
 import com.zoonk.schools.ui.writtenIn
@@ -120,7 +119,13 @@ private fun Report(
     PageTitleRow(title, verticalAlignment = Alignment.CenterVertically) {
         heard.firstOrNull()?.let { first -> ReadAloudButton(output, first.language, heard.map { it.words }) }
     }
-    student?.let { Year(report, it) }
+    YearResult(report.paper, report.scale) { subject, year ->
+        ListRow(
+            headline = { Text(subject.name.readName(language, report.paper.languages)) },
+            leading = { SubjectGlyph(schoolSubject(subject.key)) },
+            meta = { report.scale?.show(year, currentLocale())?.let { MarkText(it.text) } },
+        )
+    }
     if (term != null) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (student?.saysYear == true) SectionHeader(term.name.readName(language, report.paper.languages))
@@ -163,55 +168,6 @@ private fun Report(
 }
 
 private val PaperFactsStudentsInner.saysYear get() = outcome != null || subjects.any { it.year != null }
-
-/** How the year ended, once the school shared it: the word for it, and what each subject added up to. */
-@Composable
-private fun Year(
-    report: OpenReportOutput,
-    student: PaperFactsStudentsInner,
-) {
-    val words = report.paper.words
-    val language = currentLocale().language
-    val ended =
-        when (student.outcome) {
-            PaperFactsStudentsInner.Outcome.FAILED -> words.stays
-
-            PaperFactsStudentsInner.Outcome.PASSED -> words.passed
-
-            PaperFactsStudentsInner.Outcome.PASSED_BY_COUNCIL -> words.passedByCouncil
-
-            PaperFactsStudentsInner.Outcome.PLAN -> words.plan
-
-            PaperFactsStudentsInner.Outcome.RECOVERY -> words.recovery
-
-            // Only credits count there, or this build has no word for it.
-            PaperFactsStudentsInner.Outcome.CREDITS, PaperFactsStudentsInner.Outcome.UNKNOWN_DEFAULT_OPEN_API, null -> null
-        }
-    val marked =
-        report.paper.subjects.mapNotNull { subject ->
-            student.subjects
-                .firstOrNull { it.id == subject.id }
-                ?.year
-                ?.let { year -> report.scale?.show(year, currentLocale()) }
-                ?.let { subject to it.text }
-        }
-    if (ended == null && marked.isEmpty()) return
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(words.year)
-        ended?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-        Column(Modifier.bleed(16.dp).dividedRows()) {
-            marked.forEachIndexed { index, (subject, mark) ->
-                if (index > 0) ListDivider()
-                ListRow(
-                    headline = { Text(subject.name.readName(language, report.paper.languages)) },
-                    leading = { SubjectGlyph(schoolSubject(subject.key)) },
-                    meta = { MarkText(mark) },
-                )
-            }
-        }
-    }
-}
 
 @Composable
 private fun MarkText(words: String) {

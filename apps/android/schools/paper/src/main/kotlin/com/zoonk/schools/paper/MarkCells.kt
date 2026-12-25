@@ -7,6 +7,7 @@ internal const val MARK_CELLS = 6
 /**
  * 60 patterns of 16 cells, the first cell the highest bit, read left to right and top to bottom. Schools keep printed cards for years,
  * so they never change.
+ * copied-on-purpose: Kotlin can't read the TypeScript a card is printed from, and what's printed in schools never changes.
  */
 internal val CARD_PATTERNS =
     intArrayOf(

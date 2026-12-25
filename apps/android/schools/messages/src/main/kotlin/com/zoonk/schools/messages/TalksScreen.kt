@@ -29,9 +29,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.hasContent
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.components.bleed
@@ -39,6 +37,7 @@ import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatList
+import com.zoonk.android.ui.scaffold.ResourceContent
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pagePadding
@@ -74,42 +73,31 @@ fun TalksScreen(
 
     TabRootScaffold { padding ->
         PullToRefreshBox(isRefreshing && state.hasContent, refresh, Modifier.padding(padding).fillMaxSize()) {
-            when (val shown = state) {
-                is LoadState.Loaded -> {
-                    val talks = shown.value
-                    val isSeveral = talks.distinctBy { it.schoolId }.size > 1
-                    ColumnList(PAGE_WIDTH) {
-                        item(contentType = "title") {
-                            PageTitleRow(
-                                stringResource(R.string.school_messages),
-                                Modifier.padding(bottom = 12.dp),
-                                Alignment.CenterVertically,
-                            ) {
-                                actions()
-                            }
-                        }
-                        itemsIndexed(talks, key = { _, talk -> talk.id }, contentType = { _, _ -> "talk" }) { index, talk ->
-                            Column(Modifier.bleed(16.dp)) {
-                                if (index > 0) ListDivider()
-                                TalkRow(talk, schools.firstOrNull { it.id == talk.schoolId }, isSeveral) { onOpen(talk) }
-                            }
+            if (state == LoadState.Empty) {
+                Column(Modifier.centeredColumn(PAGE_WIDTH).padding(pagePadding())) {
+                    PageTitleRow(stringResource(R.string.school_messages), verticalAlignment = Alignment.CenterVertically) { actions() }
+                    StatusMessage(ZoonkR.drawable.ic_chat_bubble, stringResource(R.string.school_messages_none), description = null) {}
+                }
+                return@PullToRefreshBox
+            }
+            ResourceContent(state, onRetry = refresh) { talks ->
+                val isSeveral = talks.distinctBy { it.schoolId }.size > 1
+                ColumnList(PAGE_WIDTH) {
+                    item(contentType = "title") {
+                        PageTitleRow(
+                            stringResource(R.string.school_messages),
+                            Modifier.padding(bottom = 12.dp),
+                            Alignment.CenterVertically,
+                        ) {
+                            actions()
                         }
                     }
-                }
-
-                LoadState.Empty -> {
-                    Column(Modifier.centeredColumn(PAGE_WIDTH).padding(pagePadding())) {
-                        PageTitleRow(stringResource(R.string.school_messages), verticalAlignment = Alignment.CenterVertically) { actions() }
-                        StatusMessage(ZoonkR.drawable.ic_chat_bubble, stringResource(R.string.school_messages_none), description = null) {}
+                    itemsIndexed(talks, key = { _, talk -> talk.id }, contentType = { _, _ -> "talk" }) { index, talk ->
+                        Column(Modifier.bleed(16.dp)) {
+                            if (index > 0) ListDivider()
+                            TalkRow(talk, schools.firstOrNull { it.id == talk.schoolId }, isSeveral) { onOpen(talk) }
+                        }
                     }
-                }
-
-                is LoadState.Failed -> {
-                    LoadFailedMessage(onRetry = refresh)
-                }
-
-                else -> {
-                    PageLoading()
                 }
             }
         }

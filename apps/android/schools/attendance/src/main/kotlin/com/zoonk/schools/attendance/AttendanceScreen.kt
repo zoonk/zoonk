@@ -66,6 +66,7 @@ import com.zoonk.schools.api.models.SeeRollOutputCodesInner
 import com.zoonk.schools.api.models.SeeRollOutputCodesInner.Meaning
 import com.zoonk.schools.api.models.SeeRollOutputSlotsInner
 import com.zoonk.schools.api.models.SeeRollOutputStudentsInner
+import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.FaceCells
 import com.zoonk.schools.ui.FaceTile
 import com.zoonk.schools.ui.FaceTone
@@ -406,19 +407,16 @@ private fun Why(
             }
             told.words?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }
-        Column(Modifier.bleed(16.dp).dividedRows()) {
-            reasons.forEachIndexed { index, reason ->
-                if (index > 0) ListDivider()
-                ListRow(
-                    headline = { Text(reason.label.readName(language, languages)) },
-                    onClick = {
-                        onPick(reason)
-                        isOpen = false
-                    },
-                    trailing = if (reason == picked) ({ DoneMark() }) else null,
-                    chevron = false,
-                )
-            }
+        DayRows(reasons) { reason ->
+            ListRow(
+                headline = { Text(reason.label.readName(language, languages)) },
+                onClick = {
+                    onPick(reason)
+                    isOpen = false
+                },
+                trailing = if (reason == picked) ({ DoneMark() }) else null,
+                chevron = false,
+            )
         }
     }
 }

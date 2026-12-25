@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,35 +24,27 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Meter
-import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.dividedRows
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatPercent
-import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.pageTitle
-import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
@@ -67,11 +58,14 @@ import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.NewMessagePage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.StudentPage
+import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.DaysAtSchool
 import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PAGE_WIDTH
+import com.zoonk.schools.ui.PageColumn
+import com.zoonk.schools.ui.ResourcePage
 import com.zoonk.schools.ui.initialsOf
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.relationName
@@ -90,8 +84,6 @@ internal fun StudentScreen(
 ) {
     val resource = remember(page.personId) { app.classes.person(page.personId) }
     val state by resource.collectShown()
-    val scope = rememberCoroutineScope()
-
     val seen = state.value
     val schoolClass = seen?.student?.classes?.firstOrNull()
     val writes =
@@ -102,9 +94,11 @@ internal fun StudentScreen(
             ?.areas
             ?.get("messages") == SchoolAreaAction.CHANGE
 
-    PageScaffold(
+    ResourcePage(
+        page.name,
+        resource,
+        state,
         onBack = { navigator.back() },
-        title = { Text(page.name) },
         actions = {
             if (writes && seen != null && schoolClass != null) {
                 TextButton(
@@ -114,34 +108,15 @@ internal fun StudentScreen(
                 ) { Text(stringResource(R.string.school_writing_to_family)) }
             }
         },
-        columnWidth = PAGE_WIDTH,
-    ) { bars ->
-        Box(Modifier.padding(bars)) {
-            when (val shown = state) {
-                is LoadState.Loaded -> {
-                    Column(
-                        Modifier.verticalScroll(rememberBarScrollState()).centeredColumn(PAGE_WIDTH).padding(pagePadding()),
-                        Arrangement.spacedBy(32.dp),
-                    ) {
-                        Name(page.name, shown.value.student.name.initials)
-                        Parts(page, shown.value.student, app, notes)
-                    }
-                }
-
-                is LoadState.Failed -> {
-                    if (shown.error == ApiError.NotFound) {
-                        NotFoundMessage(onGoHome = { navigator.back() })
-                    } else {
-                        LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } })
-                    }
-                }
-
-                else -> {
-                    // Who it is needs no answer: the list they came from had it.
-                    Column(Modifier.centeredColumn(PAGE_WIDTH).padding(pagePadding())) { Name(page.name, initialsOf(page.name)) }
-                    PageLoading()
-                }
-            }
+        waiting = {
+            // Who it is needs no answer: the list they came from had it.
+            Column(Modifier.centeredColumn(PAGE_WIDTH).padding(pagePadding())) { Name(page.name, initialsOf(page.name)) }
+            PageLoading()
+        },
+    ) { shown ->
+        PageColumn {
+            Name(page.name, shown.student.name.initials)
+            Parts(page, shown.student, app, notes)
         }
     }
 }
@@ -168,7 +143,7 @@ private fun Parts(
     val may = student.may
     if (student.alerts.isNotEmpty()) {
         Part(stringResource(R.string.school_student_good_to_know)) {
-            Rows(student.alerts) { alert ->
+            DayRows(student.alerts) { alert ->
                 ListRow(
                     headline = { Text(alert) },
                     leading = { MarkIcon(ZoonkR.drawable.ic_error, tint = MaterialTheme.zoonk.warning) },
@@ -225,19 +200,6 @@ private fun Part(
             }
         }
         content()
-    }
-}
-
-@Composable
-private fun <T> Rows(
-    items: List<T>,
-    row: @Composable (T) -> Unit,
-) {
-    Column(Modifier.bleed(16.dp).dividedRows()) {
-        items.forEachIndexed { index, item ->
-            if (index > 0) ListDivider()
-            row(item)
-        }
     }
 }
 
@@ -307,7 +269,7 @@ private fun Notes(
                 null
             },
     ) {
-        if (read.notes.isNotEmpty()) Rows(read.notes) { NoteRow(it, read) }
+        if (read.notes.isNotEmpty()) DayRows(read.notes) { NoteRow(it, read) }
     }
     if (isWriting) {
         QuickNote(page.personId, page.name, read.kinds, model, onClose = {
@@ -349,7 +311,7 @@ private fun NoteRow(
 private fun Family(family: List<SeeStudentFamilyOutputInner>) {
     val pickUp = stringResource(R.string.school_student_can_pick_up)
     Part(stringResource(R.string.school_student_family)) {
-        Rows(family) { one ->
+        DayRows(family) { one ->
             ListRow(
                 headline = { Text(one.name.full) },
                 leading = { Face(one.name.initials) },

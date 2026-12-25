@@ -19,6 +19,9 @@ data class ShownMark(
 
 private fun MarkScaleLevels.closest(value: Double) = levels.minByOrNull { abs(it.value - value) }
 
+/** False on a scale that only takes a comment. */
+val MarkScale?.isMarked get() = this is MarkScale.MarkScaleNumberValue || this is MarkScale.MarkScaleLevelsValue
+
 /** Null on a scale that only takes a comment, or one newer than this build. */
 fun MarkScale.show(
     value: Double,

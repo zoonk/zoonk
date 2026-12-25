@@ -21,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,8 +35,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.ButtonEdge
@@ -46,18 +43,14 @@ import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
-import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeClassLearningOutput
@@ -75,8 +68,8 @@ import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PAGE_WIDTH
+import com.zoonk.schools.ui.ResourcePage
 import com.zoonk.schools.ui.readName
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
 import com.zoonk.android.R as ZoonkR
@@ -97,7 +90,6 @@ internal fun ClassScreen(
 ) {
     val resource = remember(page.classId) { app.classes.seen(page.classId) }
     val state by resource.collectShown()
-    val scope = rememberCoroutineScope()
     val seen = state.value
     var aboutId by rememberSaveable { mutableStateOf<String?>(null) }
     val timeZone =
@@ -107,9 +99,11 @@ internal fun ClassScreen(
             ?.firstOrNull { it.id == seen?.schoolId }
             ?.timeZone
 
-    PageScaffold(
+    ResourcePage(
+        page.name,
+        resource,
+        state,
         onBack = { navigator.back() },
-        title = { Text(page.name) },
         actions = {
             if (seen?.may?.writeFamilies == true) {
                 IconButton(onClick = { navigator.open(NewMessagePage(seen.schoolId, page.classId)) }) {
@@ -125,35 +119,16 @@ internal fun ClassScreen(
                 ) { Text(stringResource(R.string.school_today_attendance)) }
             }
         },
-        columnWidth = PAGE_WIDTH,
-    ) { bars ->
-        Box(Modifier.padding(bars)) {
-            when (val shown = state) {
-                is LoadState.Loaded -> {
-                    Seen(
-                        shown.value,
-                        page,
-                        app,
-                        tests = { if (shown.value.may.giveWork) TestsToRead(page, app, navigator) },
-                        onAsk = { subjectId -> navigator.open(RoomPage(page.classId, page.name, subjectId)) },
-                        onNote = { aboutId = it },
-                        onOpen = { navigator.open(StudentPage(it.personId, it.name.full)) },
-                    )
-                }
-
-                is LoadState.Failed -> {
-                    if (shown.error == ApiError.NotFound) {
-                        NotFoundMessage(onGoHome = { navigator.back() })
-                    } else {
-                        LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } })
-                    }
-                }
-
-                else -> {
-                    PageLoading()
-                }
-            }
-        }
+    ) { shown ->
+        Seen(
+            shown,
+            page,
+            app,
+            tests = { if (shown.may.giveWork) TestsToRead(page, app, navigator) },
+            onAsk = { subjectId -> navigator.open(RoomPage(page.classId, page.name, subjectId)) },
+            onNote = { aboutId = it },
+            onOpen = { navigator.open(StudentPage(it.personId, it.name.full)) },
+        )
     }
 
     SaysNotes(notes, app.snackbars, onSaved = { aboutId = null })

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -20,31 +19,25 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
-import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.Meter
-import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.components.SubjectGlyph
-import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.dividedRows
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.scaffold.ResourceContent
 import com.zoonk.android.ui.scaffold.TabRootScaffold
-import com.zoonk.android.ui.scaffold.centeredColumn
-import com.zoonk.android.ui.scaffold.pagePadding
-import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListClassesOutput
 import com.zoonk.schools.data.ClassesStore
 import com.zoonk.schools.navigation.ClassPage
 import com.zoonk.schools.navigation.SchoolNavigator
+import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.LocalPeopleHere
-import com.zoonk.schools.ui.PAGE_WIDTH
+import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.schoolSubject
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
@@ -65,11 +58,7 @@ fun ClassesScreen(
 
     TabRootScaffold { padding ->
         PullToRefreshBox(isRefreshing && state is LoadState.Loaded, refresh, Modifier.padding(padding).fillMaxSize()) {
-            when (val shown = state) {
-                is LoadState.Loaded -> Classes(shown.value, onOpen = navigator::open)
-                is LoadState.Failed -> LoadFailedMessage(onRetry = refresh)
-                else -> PageLoading()
-            }
+            ResourceContent(state, onRetry = refresh) { Classes(it, onOpen = navigator::open) }
         }
     }
 }
@@ -85,20 +74,12 @@ private fun Classes(
     val language = currentLocale().language
     val yours = stringResource(R.string.school_classes_yours)
     val groups = remember(list, language, yours) { list.toGroups(language, yours) }
-    Column(
-        Modifier.verticalScroll(rememberBarScrollState()).centeredColumn(PAGE_WIDTH).padding(pagePadding()),
-        Arrangement.spacedBy(28.dp),
-    ) {
+    PageColumn(gap = 28.dp) {
         PageTitleRow(stringResource(R.string.school_place_classes))
         groups.forEach { group ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 group.name?.let { SectionHeader(it) }
-                Column(Modifier.bleed(16.dp).dividedRows()) {
-                    group.rows.forEachIndexed { index, row ->
-                        if (index > 0) ListDivider()
-                        ClassLine(row, onOpen = { onOpen(ClassPage(row.classId, row.name, row.subjectId)) })
-                    }
-                }
+                DayRows(group.rows) { row -> ClassLine(row, onOpen = { onOpen(ClassPage(row.classId, row.name, row.subjectId)) }) }
             }
         }
     }
