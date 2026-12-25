@@ -51,7 +51,6 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.reservesRoom
-import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -258,26 +257,6 @@ fun ActivityResultMark(result: AnswerResult) {
         modifier = Modifier.size(16.dp),
         tint = if (right) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
     )
-}
-
-/** Main's takeaway line: what to remember, after its lightbulb. */
-@Composable
-fun ActivityTakeaway(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    val style = MaterialTheme.typography.bodyMedium
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        LineMarker(style) {
-            Icon(
-                painterResource(R.drawable.ic_lightbulb),
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.zoonk.vizHighlight,
-            )
-        }
-        RichText(text, style = style)
-    }
 }
 
 /** Main's canvas is half-strength muted, so its controls' muted tracks still stand out on it. */

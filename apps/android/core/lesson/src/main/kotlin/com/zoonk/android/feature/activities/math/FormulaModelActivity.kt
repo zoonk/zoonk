@@ -185,7 +185,7 @@ private fun FormulaModelBoard(
         output.states?.firstOrNull { it.`value` == value }?.label
             ?: value
                 ?.let {
-                    formatModelOutput(it, locale, output.unit, places.takeIf { output.id == askedOutput })
+                    formatAmount(it, locale, output.unit, maximumFractionDigits = places.takeIf { output.id == askedOutput })
                 }.orEmpty()
     }
     val formatX = { value: Double -> formatAmount(value, locale, axis.unit) }
@@ -252,7 +252,7 @@ private fun FormulaModelBoard(
                                     AnswerPoint(
                                         x = answerX(numeric.inputs, axis),
                                         y = numeric.answer,
-                                        label = formatModelOutput(y, locale, charted.unit ?: numeric.unit, places),
+                                        label = formatAmount(y, locale, charted.unit ?: numeric.unit, maximumFractionDigits = places),
                                     )
                                 }
                             }
@@ -657,11 +657,3 @@ private val MIN_DELTA = 12.dp
 private val MARK_INNER = 3.25.dp
 private val EXPECTED_INNER = 7.dp
 private val CURRENT_INNER = 4.75.dp
-
-/** A model's output as its readouts write it: the asked output at its answer's rounding [places], every other output as numbers are. */
-internal fun formatModelOutput(
-    value: Double,
-    locale: java.util.Locale,
-    unit: String?,
-    places: Int?,
-): String = formatAmount(value, locale, unit, maximumFractionDigits = places)

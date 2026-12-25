@@ -1,7 +1,7 @@
 package com.zoonk.android.feature.activities.geometry
 
 import android.content.res.Resources
-import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.animateOffsetAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -754,7 +754,6 @@ private fun elementColors(element: String): ElementColors =
     }
 
 private val DARK_LETTER = Color(0xFF171717)
-private val EaseOutCubic = CubicBezierEasing(0.33f, 1f, 0.68f, 1f)
 private val MAX_BOARD_WIDTH = 400.dp
 private val EXAMPLE_WIDTH = 260.dp
 private val MIN_TARGET = 48.dp

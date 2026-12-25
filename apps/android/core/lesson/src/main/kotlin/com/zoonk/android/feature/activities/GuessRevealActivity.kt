@@ -58,7 +58,7 @@ private fun GuessRevealExplain(checked: ActivityChecked) {
         if (actual != null && guess != null) ActivityGuessComparison(actual, guess, checked.isCorrect, fields.unit)
         (fields.truth as? ComputedTruth)?.let { GuessWorkings(it.value.workings) }
         fields.comparison?.let { RichText(it, style = MaterialTheme.typography.bodyMedium) }
-        ActivityTakeaway(fields.takeaway)
+        ActivityHintRow(fields.takeaway)
     }
 }
 

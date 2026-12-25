@@ -52,9 +52,9 @@ import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityExplain
+import com.zoonk.android.feature.activities.ActivityHintRow
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
-import com.zoonk.android.feature.activities.ActivityTakeaway
 import com.zoonk.android.feature.activities.AskedTotal
 import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.activityReadoutStyle
@@ -79,7 +79,7 @@ val geometryBoardRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_geometry_badge_drag_corner, R.drawable.ic_open_with) },
         canvas = { GeometryBoardActivity(it) },
-        explain = ActivityExplain { ActivityTakeaway((it.content as GeometryBoardContent).value.fields.invariant) },
+        explain = ActivityExplain { ActivityHintRow((it.content as GeometryBoardContent).value.fields.invariant) },
     )
 
 private val positionsSaver =

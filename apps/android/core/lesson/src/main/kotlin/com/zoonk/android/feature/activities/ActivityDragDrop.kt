@@ -43,8 +43,8 @@ class ActivityDragDropState internal constructor(
     internal val layer: GraphicsLayer,
     private val haptics: HapticFeedback,
     private val pointerOnly: Boolean,
+    internal val onDrop: (itemId: String, targetId: String) -> Unit,
 ) {
-    internal var onDrop: (itemId: String, targetId: String) -> Unit = { _, _ -> }
     private val pieces = HashMap<String, LayoutCoordinates>()
     private val targets = HashMap<String, LayoutCoordinates>()
     internal var origin = Offset.Zero
@@ -139,14 +139,7 @@ fun rememberActivityDragDrop(
     val haptics = LocalHapticFeedback.current
     val latest by rememberUpdatedState(onDrop)
     return remember(layer, haptics, pointerOnly) {
-        ActivityDragDropState(layer, haptics, pointerOnly).apply {
-            this.onDrop = {
-                item,
-                target,
-                ->
-                latest(item, target)
-            }
-        }
+        ActivityDragDropState(layer, haptics, pointerOnly) { item, target -> latest(item, target) }
     }
 }
 
