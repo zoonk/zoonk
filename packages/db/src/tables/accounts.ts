@@ -214,6 +214,8 @@ export const members = pgTable(
       .default(sql`uuidv7()`)
       .primaryKey(),
     organizationId: uuid("organization_id").notNull(),
+    /** Set when the last owner's account is gone and this admin owns the page. Null once emailed. */
+    ownerMailOwedAt: timestamp("owner_mail_owed_at", { precision: 3 }),
     role: text().default("member").notNull(),
     userId: uuid("user_id").notNull(),
   },

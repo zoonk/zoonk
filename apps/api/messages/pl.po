@@ -380,15 +380,15 @@ msgstr "Akademia firmy {company} jest teraz twoja"
 
 #. Email to someone who manages a company's academy, now its owner. The plan is the monthly subscription the company pays.
 #: src/lib/brands/new-owner-email.ts
-msgctxt "FBL1d-"
-msgid "The last owner deleted their Zoonk account, so the academy’s plan is now yours to manage. It still uses the card they added."
-msgstr "Po usunięciu konta Zoonk przez poprzedniego właściciela pakiet akademii jest teraz pod twoją opieką. Opłaty nadal będą pobierane z dodanej wcześniej karty."
+msgctxt "6z7aYk"
+msgid "The last owner’s Zoonk account is closed, so the academy’s plan is now yours to manage. It still uses the card they added."
+msgstr "Konto poprzedniego właściciela w Zoonku zostało zamknięte, więc możesz teraz zarządzać pakietem akademii. Nadal jest używana karta dodana przez poprzedniego właściciela."
 
 #. Email to someone who manages a company's academy, now its owner. The company doesn't pay for a plan yet.
 #: src/lib/brands/new-owner-email.ts
-msgctxt "cDYHsa"
-msgid "The last owner deleted their Zoonk account, so the academy’s team, web address and plan are now yours to manage."
-msgstr "Po usunięciu konta Zoonk przez poprzedniego właściciela zespół akademii, adres witryny i pakiet są teraz pod twoją opieką."
+msgctxt "qhYhrD"
+msgid "The last owner’s Zoonk account is closed, so the academy’s team, web address and plan are now yours to manage."
+msgstr "Konto poprzedniego właściciela w Zoonku zostało zamknięte, więc możesz teraz zarządzać zespołem akademii, jej adresem internetowym i pakietem."
 
 #. Button in an email to a company's owners. Opens the courses we wrote for them.
 #: src/lib/brands/new-owner-email.ts

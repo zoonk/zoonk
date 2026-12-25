@@ -193,7 +193,6 @@ export const followUpKind = namedEnum("FollowUpKind", FollowUpKind, {
   settleSessionDay: "settle_session_day",
   settleTestOutPlans: "settle_test_out_plans",
   suggestProfileTools: "suggest_profile_tools",
-  tellNewOwner: "tell_new_owner",
   updateLessonsShowing: "update_lessons_showing",
   voiceContentFix: "voice_content_fix",
   voiceWord: "voice_word",

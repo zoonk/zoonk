@@ -15,6 +15,7 @@ import { finishDomain, oweDomain } from "../domains/lifecycle";
 import { sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
 import { findSubscribedBrands } from "../sites/subscription";
+import { ACTIVE_OWNER } from "../team/keep-owned";
 import { withTeamLocked } from "../team/lock-team";
 import { STAFF_VIEW_PARAM } from "./preview";
 import { startPages } from "./start-pages";
@@ -63,7 +64,7 @@ export async function listBrandPages({
       with: {
         organization: {
           columns: { domain: true, logo: true, name: true, slug: true },
-          with: { members: { columns: { id: true }, limit: 1, where: { role: "owner" } } },
+          with: { members: { columns: { id: true }, limit: 1, where: ACTIVE_OWNER } },
         },
       },
       ...(found && { where: found }),
@@ -75,7 +76,7 @@ export async function listBrandPages({
 
   const pages = rows.map(({ organization: { members, ...organization }, previewKey, ...row }) => ({
     ...row,
-    /** Nobody who owned it has an account anymore, which ends its plan. */
+    /** Nobody who can sign in owns it, which ends its plan. */
     hasLostOwner: row.claimedAt !== null && members.length === 0,
     link: linkTo({ ...row, organization, previewKey }),
     organization,

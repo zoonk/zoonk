@@ -1,9 +1,9 @@
 import "server-only";
-import { type NewOwnerNews } from "@zoonk/core/brands/team/new-owner-news";
+import { type NewOwnerMail } from "@zoonk/core/brands/team/new-owner-mail";
 import { getExtracted } from "next-intl/server";
 import { type OwnersEmail, sendToOwners } from "./owners-email";
 
-async function writeMail({ company, hasPlan, locale }: NewOwnerNews): Promise<OwnersEmail> {
+async function writeMail({ company, hasPlan, locale }: NewOwnerMail): Promise<OwnersEmail> {
   const t = await getExtracted({ locale });
 
   const title = t({
@@ -19,7 +19,7 @@ async function writeMail({ company, hasPlan, locale }: NewOwnerNews): Promise<Ow
           description:
             "Email to someone who manages a company's academy, now its owner. The plan is the monthly subscription the company pays.",
           message:
-            "The last owner deleted their Zoonk account, so the academy’s plan is now yours to manage. It still uses the card they added.",
+            "The last owner’s Zoonk account is closed, so the academy’s plan is now yours to manage. It still uses the card they added.",
         }),
         open: t({
           description: "Button in an email to a company's owners. Opens the company's bill.",
@@ -32,7 +32,7 @@ async function writeMail({ company, hasPlan, locale }: NewOwnerNews): Promise<Ow
           description:
             "Email to someone who manages a company's academy, now its owner. The company doesn't pay for a plan yet.",
           message:
-            "The last owner deleted their Zoonk account, so the academy’s team, web address and plan are now yours to manage.",
+            "The last owner’s Zoonk account is closed, so the academy’s team, web address and plan are now yours to manage.",
         }),
         open: t({
           description:
@@ -43,6 +43,6 @@ async function writeMail({ company, hasPlan, locale }: NewOwnerNews): Promise<Ow
       };
 }
 
-export async function sendNewOwnerMail(news: NewOwnerNews): Promise<"refused" | "sent"> {
-  return sendToOwners({ owners: [news.email], url: news.url, words: await writeMail(news) });
+export async function sendNewOwnerMail(mail: NewOwnerMail): Promise<"refused" | "sent"> {
+  return sendToOwners({ owners: [mail.email], url: mail.url, words: await writeMail(mail) });
 }

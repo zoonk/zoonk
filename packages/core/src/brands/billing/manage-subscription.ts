@@ -8,26 +8,11 @@ import { siteUrl } from "../sites/site-url";
 import { changeTeam } from "../team/lock-team";
 import { readAiPrice } from "./_utils/ai-price";
 import { ensureCompanyCustomer } from "./_utils/company-customer";
-import { COMPANY_PLAN } from "./_utils/company-plan";
 import { getCompanyPriceId } from "./_utils/company-price";
 import { type BillingPress, type BillingPressAnswer } from "./billing-ask";
 import { syncCompanySubscription } from "./handle-company-event";
+import { findLiveSubscription } from "./live-subscription";
 import { readLastCheckout, settleUnsavedCheckout } from "./settle-checkout";
-
-function findLiveSubscription(organizationId: string): Promise<Subscription | null> {
-  return db.query.subscriptions
-    .findFirst({
-      orderBy: { id: "desc" },
-      where: {
-        endedAt: { isNull: true },
-        plan: COMPANY_PLAN.name,
-        provider: "stripe",
-        referenceId: organizationId,
-        status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
-      },
-    })
-    .then((row) => row ?? null);
-}
 
 function isEnding(subscription: Subscription): boolean {
   return subscription.cancelAtPeriodEnd === true || subscription.cancelAt !== null;

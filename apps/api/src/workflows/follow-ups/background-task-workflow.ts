@@ -15,7 +15,6 @@ import {
   gradeMockEssayStep,
   proposeOnboardingMemoryStep,
   resolveMistakeCauseStep,
-  tellNewOwnerStep,
   updateLessonsShowingStep,
 } from "./steps/background-task-steps";
 import { drawInOrder } from "./steps/draw-tutor-figure-steps";
@@ -142,8 +141,6 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return answerForCompany(task.input.courseId);
     case "readJobsPage":
       return readOpenings(task.input.organizationId);
-    case "tellNewOwner":
-      return tellNewOwnerStep({ ...task.input, userId });
     case "endWebPlusBesideStore":
       return endWebPlusBesideStoreStep(userId);
     case "askToCancelSecondStorePlus":

@@ -223,7 +223,6 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "classifyMistakeCause":
     case "drawTutorFigure":
     case "endWebPlusBesideStore":
-    case "tellNewOwner":
     case "voiceContentFix":
     case "voiceWord":
       await startOnce(backgroundTaskWorkflow, [followUp], getBackgroundTaskToken(followUp));
@@ -275,9 +274,11 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "readUpload":
       await waitForMaterialReading({ kind: "sources", sourceIds: [followUp.input.sourceId] });
       return;
-    case "checkUploadVisibility":
-      await start(sourceVisibilityWorkflow, [{ ...followUp.input, ownerId: userId }]);
+    case "checkUploadVisibility": {
+      const { sourceId } = followUp.input;
+      await start(sourceVisibilityWorkflow, [{ ownerId: userId, sourceId }]);
       return;
+    }
     default:
       followUp satisfies never;
   }

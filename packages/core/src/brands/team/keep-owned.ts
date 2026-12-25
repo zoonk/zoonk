@@ -1,62 +1,65 @@
 import "server-only";
-import { type TransactionClient, asc, eq, foundRow, tables } from "@zoonk/db";
-import { startFollowUps } from "../../follow-ups/follow-up-starter";
-import { recordFollowUps } from "../../follow-ups/owe-follow-ups";
-import { isActive } from "../_utils/brand-actor";
+import { type Filter, type TransactionClient, asc, db, eq, foundRow, tables } from "@zoonk/db";
 import { withTeamLocked } from "./lock-team";
 
-/**
- * Another owner who can act, or the admin who joined first, who owns the page from now and is owed
- * the news. Null when nobody else can run it. Call it under the team's lock.
- */
-export async function passOnPage(
-  tx: TransactionClient,
-  { leaverId, organizationId }: { leaverId?: string; organizationId: string },
-): Promise<{ isNew: boolean; userId: string } | null> {
-  const people = await tx.query.members.findMany({
-    columns: { id: true, role: true, userId: true },
-    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-    where: {
-      organizationId,
-      role: { in: ["admin", "owner"] },
-      ...(leaverId && { userId: { ne: leaverId } }),
-    },
-    with: { user: { columns: { banned: true, isAnonymous: true } } },
+/** Someone who can sign in to run the page. */
+const CAN_ACT = {
+  user: { OR: [{ banned: { isNull: true } }, { banned: false }] },
+} satisfies Filter<"members">;
+
+export const ACTIVE_OWNER = { ...CAN_ACT, role: "owner" } satisfies Filter<"members">;
+const ACTIVE_ADMIN = { ...CAN_ACT, role: "admin" } satisfies Filter<"members">;
+
+async function passOnPage(tx: TransactionClient, organizationId: string): Promise<boolean> {
+  const owner = await tx.query.members.findFirst({
+    columns: { id: true },
+    where: { ...ACTIVE_OWNER, organizationId },
   });
 
-  const active = people.filter(({ user }) => isActive(user));
-  const next = active.find(({ role }) => role === "owner") ?? active[0];
+  if (owner) {
+    return true;
+  }
 
-  if (!next || next.role === "owner") {
-    return next ? { isNew: false, userId: next.userId } : null;
+  const admin = await tx.query.members.findFirst({
+    columns: { id: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { ...ACTIVE_ADMIN, organizationId },
+  });
+
+  if (!admin) {
+    return false;
   }
 
   foundRow(
     await tx
       .update(tables.members)
-      .set({ role: "owner" })
-      .where(eq(tables.members.id, next.id))
+      .set({ ownerMailOwedAt: new Date(), role: "owner" })
+      .where(eq(tables.members.id, admin.id))
       .returning({ id: tables.members.id }),
   );
 
-  await recordFollowUps({
-    db: tx,
-    followUps: [{ input: { organizationId }, kind: "tellNewOwner" }],
-    userId: next.userId,
-  });
-
-  return { isNew: true, userId: next.userId };
+  return true;
 }
 
-/** For a page found with no owner, such as when passing it on failed as the last one left. False when nobody can own it. */
-export async function keepOwned(organizationId: string): Promise<boolean> {
-  const next = await withTeamLocked(organizationId, async (tx) =>
-    passOnPage(tx, { organizationId }),
-  );
+/**
+ * A page whose last owner is gone belongs to the admin who joined first, who's owed the news. False
+ * when nobody is left to own it, so its plan has to end.
+ */
+export function keepOwned(organizationId: string): Promise<boolean> {
+  return withTeamLocked(organizationId, (tx) => passOnPage(tx, organizationId));
+}
 
-  if (next?.isNew) {
-    await startFollowUps(next.userId);
-  }
+/** Internal workflow bridge for the hourly run: pages an admin should own by now, with a plan or not. */
+export async function keepPagesOwned(): Promise<void> {
+  const pages = await db.query.brandSites.findMany({
+    columns: { organizationId: true },
+    where: {
+      NOT: { organization: { members: ACTIVE_OWNER } },
+      claimedAt: { isNotNull: true },
+      organization: { members: ACTIVE_ADMIN },
+      removedAt: { isNull: true },
+    },
+  });
 
-  return next !== null;
+  await Promise.all(pages.map(({ organizationId }) => keepOwned(organizationId)));
 }

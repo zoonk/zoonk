@@ -44,7 +44,7 @@ function PageState({ page, timeZone }: { page: StaffBrandPage; timeZone: string 
   }
 
   if (page.hasLostOwner) {
-    return <StateMark state="stuck">Owner deleted their account</StateMark>;
+    return <StateMark state="stuck">Owner left</StateMark>;
   }
 
   if (page.subscribed) {

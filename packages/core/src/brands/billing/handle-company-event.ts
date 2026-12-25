@@ -5,7 +5,7 @@ import { db, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
-import { keepOwned } from "../team/keep-owned";
+import { ACTIVE_OWNER, keepOwned } from "../team/keep-owned";
 import { COMPANY_PLAN } from "./_utils/company-plan";
 import { askBilling } from "./ask-billing";
 import { billPeriod, listPeriodsToBill } from "./bill-period";
@@ -109,7 +109,7 @@ async function readPage(
       with: {
         brandSite: { columns: { removedAt: true } },
         hiddenFrom: true,
-        members: { columns: { id: true }, limit: 1, where: { role: "owner" } },
+        members: { columns: { id: true }, limit: 1, where: ACTIVE_OWNER },
       },
     }),
   );
