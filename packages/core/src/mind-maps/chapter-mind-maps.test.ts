@@ -20,6 +20,7 @@ import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import {
   approve,
   proposeFix,
+  proposedFix,
   revertFix,
   signInProposer,
 } from "../content-fixes/_test-utils/content-fix-steps";
@@ -829,18 +830,13 @@ describe("chapter mind maps", () => {
     const fix = await applyTitleFix(map.id);
 
     await signInProposer();
-    const revert = await revertFix({ fixId: fix.id, reason: "Put it back." });
-
-    if (revert.status !== "proposed") {
-      throw new Error(`Expected a revert, got ${revert.status}`);
-    }
-
+    const revert = proposedFix(await revertFix({ fixId: fix.id, reason: "Put it back." }));
     const approver = await signInStaffWithPasskey();
-    const decided = await approve({ fixId: revert.fix.id, key: approver.key });
+    const decided = await approve({ fixId: revert.id, key: approver.key });
 
     expect({
       decided: "fix" in decided ? decided.fix?.status : decided.status,
-      effects: revert.fix.effects,
+      effects: revert.effects,
       owed: await listOwedMindMapRedraws(),
       row: await prisma.chapterMindMap.findUniqueOrThrow({ where: { id: map.id } }),
     }).toMatchObject({

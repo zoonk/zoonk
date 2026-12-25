@@ -49,8 +49,8 @@ function toAbsoluteUrl({ base, href }: { base: string; href: string | undefined 
 }
 
 /**
- * The elements from `root` down, in document order. A template's content and a script's text aren't child elements
- * in the parsed tree, so what no visitor can follow is never listed.
+ * The elements from `root` down, in document order. A template's content and a script's text aren't
+ * child elements in the parsed tree, so what no visitor can follow is never listed.
  */
 export function listElements(root: DefaultTreeAdapterMap["parentNode"]): Element[] {
   const elements: Element[] = [];
