@@ -6,6 +6,7 @@
     "analyze": "next analyze",
     "build": "next build",
     "build:clear": "node ../../scripts/dev/build-output.mts .next",
+    "check:types": "node ../../scripts/check/package-types.mts",
     "dev": "node ../../scripts/dev/run-service.mts admin",
     "dev:app": "next dev",
     "dev:direct": "next dev -p 3200",

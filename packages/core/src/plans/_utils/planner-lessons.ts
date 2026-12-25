@@ -1,5 +1,13 @@
 import "server-only";
-import { type Filter, type Goal, type TransactionClient, db, matching, tables } from "@zoonk/db";
+import {
+  type Filter,
+  type Goal,
+  type TransactionClient,
+  asc,
+  db,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { loadCourseOutline } from "../../goals/_utils/course-outline";
 import { readCourseStart } from "../../goals/course-start-details";
@@ -41,6 +49,7 @@ async function loadLessons({
 }): Promise<CourseOrderedLesson[]> {
   const rows = await client.query.lessonSkills.findMany({
     columns: { skillId: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
     where: {
       AND: [getBankLessonFilter(bank)],
       lesson: {
@@ -68,6 +77,7 @@ async function loadLessons({
         with: {
           chapters: {
             columns: { chapterId: true, position: true },
+            orderBy: (row) => [asc(row.createdAt), asc(row.chapterId)],
             where: { chapter: libraryRowsVisibleTo(userId) },
             with: {
               chapter: {
@@ -75,7 +85,7 @@ async function loadLessons({
                 with: {
                   courses: {
                     columns: { courseId: true, level: true, position: true },
-                    orderBy: { createdAt: "asc" },
+                    orderBy: (row) => [asc(row.createdAt), asc(row.courseId)],
                   },
                 },
               },

@@ -37,7 +37,7 @@ const MOCK_MISS_FACTORS: Record<MockMiss, number> = { missed: 1.5, shortPart: 2 
 const UNCERTAINTY_WEIGHT = 0.5;
 
 export type SkillReadiness = {
-  retrievabilityAtTarget: number | null;
+  retrievability: number | null;
   reps?: number;
   /** FSRS stability, in days. */
   stability: number;
@@ -72,7 +72,7 @@ export function getExamValue({
   }
 
   const gap = GAP_BY_STATE[readiness.state];
-  const forgettingRisk = 1 - (readiness.retrievabilityAtTarget ?? 0);
+  const forgettingRisk = 1 - (readiness.retrievability ?? 0);
   const uncertainty = 1 + UNCERTAINTY_WEIGHT * getUncertainty(readiness);
 
   return weight * gap * forgettingRisk * uncertainty;
