@@ -114,6 +114,7 @@ describe(chapterMindMapWorkflow, () => {
       data: structure,
       provenance: imageProvenance,
       systemPrompt: "",
+      usage: {} as never,
       userPrompt: "",
     });
 

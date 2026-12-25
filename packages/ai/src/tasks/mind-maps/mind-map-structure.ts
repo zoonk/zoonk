@@ -1,5 +1,5 @@
 import "server-only";
-import { Output, generateText } from "ai";
+import { type LanguageModelUsage, Output, generateText } from "ai";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
@@ -136,6 +136,7 @@ export async function generateMindMapStructure({
   data: MindMapStructure;
   provenance: Awaited<ReturnType<typeof runTaskGeneration>>["provenance"];
   systemPrompt: string;
+  usage: LanguageModelUsage;
   userPrompt: string;
 }> {
   const systemPrompt = buildSystemPrompt(source);
@@ -171,5 +172,5 @@ export async function generateMindMapStructure({
     throw new Error("The mind map's structure has too few branches or misses a part.");
   }
 
-  return { data: structure, provenance, systemPrompt, userPrompt };
+  return { data: structure, provenance, systemPrompt, usage: result.usage, userPrompt };
 }

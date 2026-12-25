@@ -85,6 +85,7 @@ function readAs(reading: MindMapRequestReading) {
     data: reading,
     provenance,
     systemPrompt: "",
+    usage: {} as never,
     userPrompt: "",
   });
 }
@@ -202,6 +203,7 @@ describe("standalone mind maps", () => {
       data: structure,
       provenance,
       systemPrompt: "",
+      usage: {} as never,
       userPrompt: "",
     });
 

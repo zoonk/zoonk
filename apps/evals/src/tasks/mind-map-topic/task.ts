@@ -31,19 +31,7 @@ const scoreCategories = defineScoreCategories([
 export const mindMapTopicTask: Task<MindMapTopicInput, MindMapStructure> = {
   description:
     "Write the outline of a standalone mind map from a topic's title and scope, or from a learner's own material",
-  generate: async (input) => {
-    const { data, provenance, systemPrompt, userPrompt } = await generateMindMapStructure(input);
-
-    return {
-      data,
-      systemPrompt,
-      usage: {
-        inputTokens: provenance.usage.inputTokens,
-        outputTokens: provenance.usage.outputTokens,
-      },
-      userPrompt,
-    };
-  },
+  generate: generateMindMapStructure,
   id: "mind-map-topic",
   name: "Mind map outline of a topic or material",
   priorities: {

@@ -44,21 +44,7 @@ export const mindMapStructureTask: Task<MindMapStructureInput, MindMapStructure>
       );
     }
 
-    const { data, provenance, systemPrompt, userPrompt } = await generateMindMapStructure({
-      chapter,
-      model,
-      useFallback,
-    });
-
-    return {
-      data,
-      systemPrompt,
-      usage: {
-        inputTokens: provenance.usage.inputTokens,
-        outputTokens: provenance.usage.outputTokens,
-      },
-      userPrompt,
-    };
+    return generateMindMapStructure({ chapter, model, useFallback });
   },
   id: "mind-map-structure",
   name: "Mind map structure",

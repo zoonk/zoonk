@@ -47,6 +47,7 @@ async function topicRequest(title: string) {
     data: { listable: true, scope: "topic", scopeLine: "For school", searchTerms: [], title },
     provenance: imageProvenance,
     systemPrompt: "",
+    usage: {} as never,
     userPrompt: "",
   });
 
@@ -113,6 +114,7 @@ describe(mindMapRequestWorkflow, () => {
       data: structure,
       provenance: imageProvenance,
       systemPrompt: "",
+      usage: {} as never,
       userPrompt: "",
     });
 
