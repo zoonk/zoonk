@@ -27,7 +27,8 @@ private struct MarkTextCanvas: View {
         excerpt: fields.excerpt,
         passages: fields.passages.map {
           .init(id: $0.id, isTarget: $0.target != nil, text: $0.text, occurrence: $0.occurrence)
-        }, marked: marked, checked: checked, showUnmarked: !checked, toggle: toggle
+        }, marked: marked, checked: context.phase.isChecked, showUnmarked: !context.phase.isChecked,
+        toggle: toggle
       ).typeStyle(.markedPassage)
       if context.showsDebrief {
         MarkTextResults(fields: fields, marked: marked)
