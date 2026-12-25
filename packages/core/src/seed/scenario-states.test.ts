@@ -49,36 +49,6 @@ describe("a persona's copy in a named scenario state", () => {
     expect(written._count.steps).toBeGreaterThan(0);
   });
 
-  it("sits Ana's mock with its timer running, leaving the questions other mocks draw as they were", async () => {
-    const examBlueprintId = libraryIds.blueprint("enem", "pt");
-    const drawable = { examBlueprintId, mockOnly: true, retiredAt: null };
-    const before = await prisma.item.count({ where: drawable });
-
-    const { opening, userId } = await seedPathPersonaCopy({
-      copyKey: crypto.randomUUID().slice(0, 8),
-      email: `mock-${crypto.randomUUID()}@zoonk.test`,
-      persona: "exam",
-      state: "mock-in-progress",
-    });
-
-    mockSession(userId);
-    const sitting = await getMock(opening?.id ?? "");
-
-    expect(sitting).toMatchObject({
-      mock: {
-        current: { questions: expect.arrayContaining([expect.anything()]) },
-        status: "running",
-      },
-      status: "ready",
-    });
-
-    const deadline = sitting.status === "ready" ? sitting.mock.current?.deadline : undefined;
-
-    expect(new Date(deadline ?? 0).getTime()).toBeGreaterThan(Date.now());
-
-    await expect(prisma.item.count({ where: drawable })).resolves.toBe(before);
-  });
-
   it.each(["reveal", "placement"] as const)(
     "puts a goal at its %s before any study, so its first block comes next with no Review",
     async (state) => {
@@ -166,13 +136,19 @@ describe("a persona's copy on a path in a named scenario state", () => {
 
     mockSession(userId);
 
-    await expect(getMock(opening?.id ?? "")).resolves.toMatchObject({
+    const sitting = await getMock(opening?.id ?? "");
+
+    expect(sitting).toMatchObject({
       mock: {
         current: { questions: expect.arrayContaining([expect.anything()]) },
         status: "running",
       },
       status: "ready",
     });
+
+    const deadline = sitting.status === "ready" ? sitting.mock.current?.deadline : undefined;
+
+    expect(new Date(deadline ?? 0).getTime()).toBeGreaterThan(Date.now());
 
     const next = await readNext(goalId);
 

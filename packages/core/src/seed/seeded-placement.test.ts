@@ -10,7 +10,6 @@ import { englishLevelTest } from "../../../db/src/prisma/seed/library/english/en
 import { type SeedCourse } from "../../../db/src/prisma/seed/library/types";
 import { writeLibraryCourse } from "../../../db/src/prisma/seed/library/write-course";
 import { mockSession } from "../_test-utils/mock-session";
-import { levelTestBankSchema } from "../language/level-test/level-test-contract";
 import { startLanguageLevelTest } from "../language/level-test/start-language-level-test";
 import { loadGoalSkillIds } from "../learner/_utils/goal-skill-graph";
 import { loadPlacementItems } from "../learner/placement/_utils/placement-bank-items";
@@ -84,12 +83,6 @@ function languageCourse(): SeedCourse {
 async function reseed(course: SeedCourse) {
   const organization = await organizationFixture();
   await writeLibraryCourse({ course, organizationId: organization.id, prisma });
-
-  const stored = await prisma.languageLevelTest.findUniqueOrThrow({
-    where: { languagePair: { language: "pt", targetLanguage: course.targetLanguage ?? "" } },
-  });
-
-  return levelTestBankSchema.parse(stored.content);
 }
 
 describe("a reseed of a language course's level test", () => {
