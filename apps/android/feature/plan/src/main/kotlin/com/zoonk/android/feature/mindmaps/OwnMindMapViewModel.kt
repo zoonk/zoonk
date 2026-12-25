@@ -17,9 +17,7 @@ import java.util.UUID
 
 /** What the learner did to their map that the screen follows: its link to share, the link stopped, a write that didn't, the map gone. */
 sealed interface OwnMapOutcome {
-    /** The address to hand on: a public map's page, or a private map's link. */
     data class Shared(
-        val shareCode: String?,
         val slug: String?,
     ) : OwnMapOutcome
 
@@ -94,7 +92,7 @@ class OwnMindMapViewModel(
             when (val result = store.share(id)) {
                 is MutationResult.Done -> {
                     if (isPublic) {
-                        outcome.send(started, OwnMapOutcome.Shared(result.value.shareCode, result.value.slug))
+                        outcome.send(started, OwnMapOutcome.Shared(result.value.slug))
                     } else {
                         isSharing =
                             true

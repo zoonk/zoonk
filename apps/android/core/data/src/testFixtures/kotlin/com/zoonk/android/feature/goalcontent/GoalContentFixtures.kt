@@ -11,25 +11,6 @@ fun chapterId(position: Int) = "c0000000-0000-4000-8000-%012d".format(Locale.ROO
 
 internal fun lessonId(position: Int) = "10000000-0000-4000-8000-%012d".format(Locale.ROOT, position)
 
-fun chapter(
-    position: Int,
-    title: String,
-    state: String = "upcoming",
-    done: Int = 0,
-    total: Int = 4,
-    known: Boolean = false,
-    writing: Boolean = false,
-    far: Boolean = false,
-    plannedLessons: Int? = null,
-    nextDate: String? = null,
-    skillId: String? = null,
-) = """
-    {"chapterId":${if (writing) "null" else "\"${chapterId(position)}\""},"far":$far,"known":$known,
-     "lessonsDone":$done,"lessonsTotal":$total,"nextDate":${nextDate?.let { "\"$it\"" } ?: "null"},
-     "plannedLessons":${plannedLessons ?: "null"},"position":$position,"skillId":${skillId?.let { "\"$it\"" } ?: "null"},
-     "state":"$state","title":"$title","writing":$writing}
-    """.trimIndent()
-
 fun goalChapter(): PathGoalChapter =
     ApiJson.decodeFromString(
         """

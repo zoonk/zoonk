@@ -38,14 +38,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.time.Instant
 
 // The fixture course is in English, so the learner reads English: in another language its start opens their edition.
 @RunWith(AndroidJUnit4::class)
@@ -137,11 +134,3 @@ class CourseStartFlowTest {
 }
 
 private val QUICK_TEST get() = appString(R.string.onboarding_level_test)
-
-private fun monthlyGoalsLimit(availableAt: Instant) =
-    buildJsonObject {
-        put("availableAt", availableAt.toString())
-        put("period", "rolling30Days")
-        put("resource", "goal")
-        put("tier", "free")
-    }

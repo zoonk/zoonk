@@ -882,21 +882,6 @@ class StartGoalFlowTest {
     }
 
     @Test
-    fun aFileKeepsTheNameItWasPickedWith() {
-        show()
-        addFile()
-
-        assertEquals(
-            "Notes.pdf",
-            vm()
-                .composer.chips
-                .single()
-                .title,
-        )
-        rule.onNodeWithText("Notes.pdf").assertExists()
-    }
-
-    @Test
     fun materialWithNoWordsAsksWhatItsForAndBackKeepsIt() {
         show()
         pasteSyllabus()
@@ -1501,10 +1486,3 @@ private fun twoGoals() =
         "]}",
         """,{"cutoff":null,"examDates":[],"subjectIsDiscipline":true,"draft":{"kind":"learn","language":"en","prompt":"learn statistics","title":"Learn statistics","details":{}}}]}""",
     )
-
-private fun activeGoalsLimit() =
-    buildJsonObject {
-        put("period", "total")
-        put("resource", "activeGoals")
-        put("tier", "free")
-    }

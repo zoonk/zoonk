@@ -26,7 +26,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Main's `answered-step.test.ts`, case for case: the answer queue's rules are the same on every platform. */
+/** The answer queue's rules from Main's `answered-step.test.ts` that [AnswerQueueTest] doesn't reach through the view model. */
 class SetupAnswersTest {
     @Test
     fun aRequiredChoiceFoundDuringTheWaitComesBeforeTheLesson() {
@@ -45,22 +45,6 @@ class SetupAnswersTest {
         assertEquals(listOf(LEVEL), answered.history)
         assertEquals(listOf(LEVEL), answered.queue.answers.map { it.step })
         assertEquals(listOf(STUDIES, WATCH, TOOLS), answered.stepsAhead)
-    }
-
-    @Test
-    fun sendsOneAnswerAtATimeInTheOrderTheyWereGiven() {
-        val twice = start(LEVEL, STUDIES, WATCH).answer(LEVEL_BASIC).answer(SKIP)
-        val first = twice.queue.toSend!!
-
-        assertEquals(LEVEL, first.step)
-        assertNull(twice.sending(first.id).queue.toSend)
-    }
-
-    @Test
-    fun answersAScreenOnceWhenItIsPressedTwice() {
-        val once = start(LEVEL, STUDIES).answer(LEVEL_BASIC)
-
-        assertSame(once, once.answering(LEVEL_BASIC, LEVEL))
     }
 
     @Test
@@ -86,19 +70,6 @@ class SetupAnswersTest {
     }
 
     @Test
-    fun keepsAGateWaitingWhileAnswersBeforeItAreOnTheirWayThenOpensWhereTheStepsSay() {
-        val onPlacement = start(LEVEL, PLACEMENT, TOOLS).answer(input("""{"question":"level","level":"none"}"""))
-
-        assertEquals(PLACEMENT, onPlacement.current)
-        assertTrue(onPlacement.waitsForAnswers)
-
-        val saved = onPlacement.saveNext(TOOLS)
-
-        assertEquals(TOOLS, saved.current)
-        assertFalse(saved.waitsForAnswers)
-    }
-
-    @Test
     fun keepsAnAnswerThatDecidesWhatFollowsOnItsScreenUntilItIsSaved() {
         val waiting = start(REASON, LEVEL, TOOLS).answer(CERTIFICATE, waits = true)
 
@@ -111,21 +82,6 @@ class SetupAnswersTest {
         assertEquals(LEVEL, saved.current)
         assertEquals(listOf(REASON), saved.history)
         assertFalse(saved.waitingOnAnswer)
-    }
-
-    @Test
-    fun aWaitingAnswerWhoseSaveFailedIsReplacedByTheCorrection() {
-        val waiting = start(REASON, LEVEL, TOOLS).answer(CERTIFICATE, waits = true)
-        val failed = waiting.sending(waiting.queue.toSend!!.id).failed()
-
-        assertFalse(failed.waitingOnAnswer)
-
-        val corrected = failed.answer(TRAVEL, waits = true)
-
-        assertEquals(REASON, corrected.current)
-        assertTrue(corrected.waitingOnAnswer)
-        assertEquals(listOf(TRAVEL), corrected.queue.answers.map { it.input })
-        assertEquals(TRAVEL, corrected.queue.toSend?.input)
     }
 
     @Test
@@ -151,23 +107,6 @@ class SetupAnswersTest {
         assertEquals(TARGET, moved.current)
         assertEquals(emptyList<PathOnboardingStep>(), moved.history)
         assertEquals("exam", moved.goalId)
-    }
-
-    @Test
-    fun aSaveThatDoesNotLandKeepsTheLearnerWhereTheyAreAndSendsNothingUntilTheyTryAgain() {
-        val onStudies = start(LEVEL, STUDIES, WATCH).answer(LEVEL_BASIC)
-        val failed = onStudies.sending(onStudies.queue.toSend!!.id).failed()
-
-        assertEquals(STUDIES, failed.current)
-        assertNull(failed.queue.toSend)
-        assertEquals(1, failed.queue.failures)
-        assertEquals(
-            LEVEL,
-            failed
-                .retrying()
-                .queue.toSend
-                ?.step,
-        )
     }
 
     @Test
@@ -293,14 +232,6 @@ class SetupAnswersTest {
     }
 
     @Test
-    fun startOverDropsTheAnswersNotSentYet() {
-        val dropped = start(LEVEL, STUDIES, WATCH).answer(LEVEL_BASIC).answer(SKIP).dropped()
-
-        assertNull(dropped.queue.toSend)
-        assertEquals(3, dropped.queue.nextId)
-    }
-
-    @Test
     fun anAnswerOnItsWayKeepsWhatWasSentThroughAReclaimedProcess() {
         val queued = start(LEVEL, STUDIES, WATCH).answer(LEVEL_BASIC).answer(SKIP).let { it.sending(it.queue.toSend!!.id) }
         val json = Json.encodeToString(SetupFlow.serializer(), queued)
@@ -357,7 +288,6 @@ class SetupAnswersTest {
                     """"conditions":[{"condition":"other","note":"Private note"}]}}""",
             )
         val CERTIFICATE = input("""{"question":"reason","reason":"certificate"}""")
-        val TRAVEL = input("""{"question":"reason","reason":"travel"}""")
         val DECIDE_LATER = input("""{"question":"examChoice","choices":null}""")
         val BUDDY_NONE = input("""{"question":"buddy","buddy":null}""")
 

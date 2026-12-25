@@ -1,25 +1,21 @@
 package com.zoonk.android.feature.onboarding.setup
 
 import android.os.SystemClock
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -107,8 +103,6 @@ class GoalSetupFlowTest {
     private var drafts by mutableStateOf<SetupDrafts?>(null)
     private lateinit var navigator: AppNavigator
 
-    private val spinning = hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)
-
     private fun draftStore() =
         DraftStore(folder.newFolder(), background, debounce = Duration.ZERO).also {
             runBlocking { it.follow { DraftsChange(next = ana.accountId) } }
@@ -117,15 +111,11 @@ class GoalSetupFlowTest {
     // Blocking the main thread to read it could deadlock with the screen's own read, which resumes there.
     private fun SetupDrafts.reason() = words(GOAL_ID, "reason").value.stateIn(background, SharingStarted.Eagerly, null)
 
-    private fun show(
-        restoration: StateRestorationTester? = null,
-        tailor: Boolean = false,
-    ) {
+    private fun show() {
         val store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
         val plans = PlanStore(planApi, cache)
         val lessons = TryLessons(ReadyLessonStore(lessonApi, cache, session), play = {}, goalId = GOAL_ID)
-        val setContent: (@Composable () -> Unit) -> Unit = restoration?.let { it::setContent } ?: rule::setContent
-        setContent {
+        rule.setContent {
             ZoonkTheme {
                 CompositionLocalProvider(LocalSetupDrafts provides drafts) {
                     key(
@@ -133,7 +123,7 @@ class GoalSetupFlowTest {
                     ) {
                         navigator = rememberAppNavigator()
                         GoalSetupScreen(
-                            AppRoute.GoalSetup(GOAL_ID, tailor = tailor, personalize = true),
+                            AppRoute.GoalSetup(GOAL_ID, personalize = true),
                             store,
                             plans,
                             navigator,
@@ -532,40 +522,11 @@ class GoalSetupFlowTest {
     @Test
     fun lessonOneThatGotReadyWhileItsReadsFailedIsOfferedAfterReconnect() {
         planApi.shownPlan = planOf(ready = false)
-        val lesson = "7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c"
-        val writing = """{"id":"$lesson","minutes":3,"status":"writing","title":"The empire divides"}"""
-        val ready = """{"id":"$lesson","minutes":3,"status":"ready","title":"The empire divides"}"""
-        var reads = 0
-        var reachable = false
-        api.setup = {
-            reads++
-            if (reads > 1 && !reachable) throw ApiException(ApiError.Network)
-            setupView(listOf("plan"), planReady = false, firstLesson = if (reads == 1) writing else ready)
-        }
-        api.generationId = { "run-1" }
-        // The run's stream closes before it says lesson 1 is ready.
-        api.generationStatus = Generation.Status.COMPLETED
-        api.events =
-            flowOf(
-                GenerationEvent(
-                    lessonId = lesson,
-                    lessonTitle = "The empire divides",
-                    lessonMinutes = 3,
-                    status = "started",
-                    step = "writeFirstLesson",
-                ),
-            )
+        lessonOneReadsFailThenItsReady()
         show()
         rule.onNodeWithText(appString(R.string.wait_writing_lesson_one)).assertIsDisplayed()
 
-        rule.mainClock.advanceTimeBy(POLL_MILLIS * 3)
-        rule.onNodeWithText(appString(R.string.generation_connection_lost)).assertIsDisplayed()
-
-        reachable = true
-        rule.onNodeWithText(appString(R.string.generation_reconnect)).performClick()
-        rule.mainClock.advanceTimeBy(POLL_MILLIS)
-
-        rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).assertExists()
+        reconnectsToLessonOne()
         rule.onNodeWithText("The empire divides").assertExists()
     }
 
@@ -639,7 +600,7 @@ class GoalSetupFlowTest {
     @Test
     fun thePlansWaitSaysWhenLessonOnesReadsFailThoughItsPlanCameIn() {
         planApi.shownPlan = planOf(ready = false)
-        lessonOneReadsFailThenItsReady(listOf("plan"), planReady = false)
+        lessonOneReadsFailThenItsReady()
         show()
         rule.waitUntil(
             5_000,
@@ -652,10 +613,7 @@ class GoalSetupFlowTest {
     /** Lesson 1's run ends without saying it's ready; the goal's reads after the first fail until [reachable]. */
     private var reachable = false
 
-    private fun lessonOneReadsFailThenItsReady(
-        steps: List<String>,
-        planReady: Boolean,
-    ) {
+    private fun lessonOneReadsFailThenItsReady() {
         val lesson = "7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c"
         val writing = """{"id":"$lesson","minutes":3,"status":"writing","title":"The empire divides"}"""
         val ready = """{"id":"$lesson","minutes":3,"status":"ready","title":"The empire divides"}"""
@@ -663,7 +621,7 @@ class GoalSetupFlowTest {
         api.setup = {
             reads++
             if (reads > 1 && !reachable) throw ApiException(ApiError.Network)
-            setupView(steps, planReady = planReady || reads > 1, firstLesson = if (reads == 1) writing else ready)
+            setupView(listOf("plan"), planReady = reads > 1, firstLesson = if (reads == 1) writing else ready)
         }
         api.generationId = { "run-1" }
         api.generationStatus = Generation.Status.COMPLETED

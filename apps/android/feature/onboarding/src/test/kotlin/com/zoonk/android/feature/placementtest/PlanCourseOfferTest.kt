@@ -87,10 +87,6 @@ class PlanCourseOfferTest {
     private fun planWith(row: String) = planOf().copy(placementTest = ApiJson.decodeFromString<PlanPlacementTest>(row))
 
     private companion object {
-        const val START =
-            """{"kind":"learn","state":"start","estimatedMinutes":4,"attempt":null,"result":null,
-             "offer":{"estimatedMinutes":4,"questions":8}}"""
-
         const val CHANGE = "\"5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b\""
 
         const val RESULT =
@@ -99,9 +95,6 @@ class PlanCourseOfferTest {
               "course":{"done":0,"lessons":9,"skipped":4},
               "nextLesson":{"id":"6f7a8b9c-0d1e-4f2a-8b3c-4d5e6f7a8b9c","title":"News, results and expectations","estimatedMinutes":5,
               "chapter":"Reading company news"}}"""
-
-        const val RESULT_WITHOUT_OFFER =
-            """{"kind":"learn","state":"result","estimatedMinutes":0,"attempt":null,"offer":null,"result":$RESULT}"""
 
         const val RESULT_WITH_OFFER =
             """{"kind":"learn","state":"result","estimatedMinutes":4,"attempt":null,"offer":{"estimatedMinutes":4,"questions":8},

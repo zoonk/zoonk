@@ -1,17 +1,14 @@
 package com.zoonk.android.feature.goalcontent
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -38,7 +35,6 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.pageListMargin
-import com.zoonk.android.ui.scaffold.supportingPaneBeside
 
 /**
  * Main's detail page: [hero] heads it, its title marked with `pageTitle()`, which the top app bar
@@ -61,16 +57,13 @@ internal fun DetailPage(
 ) {
     val listState = rememberLazyListState()
 
-    BoxWithConstraints(modifier) {
-        val asideBeside = aside != null && supportingPaneBeside(maxWidth, panesTouch = true)
-
-        PageScaffold(
-            onBack = onBack,
-            title = { BarTitle(title) },
-            actions = { menu?.invoke() },
-        ) { padding ->
-            DetailPageContent(listState, padding, if (asideBeside) aside else null, hero, action, ask, content)
-        }
+    PageScaffold(
+        onBack = onBack,
+        modifier = modifier,
+        title = { BarTitle(title) },
+        actions = { menu?.invoke() },
+    ) { padding ->
+        DetailPageContent(listState, padding, aside, hero, action, ask, content)
     }
 }
 
@@ -103,41 +96,36 @@ private fun DetailPageContent(
             bottom = padding.calculateBottomPadding() + DETAIL_GAP,
         )
     val mainPadding = listPadding(padding.calculateStartPadding(direction))
-    val items: LazyListScope.(Boolean) -> Unit = { asideBeside ->
-        item(key = "hero", contentType = "hero") { hero() }
-        content(asideBeside)
-    }
 
     TrackBarEdge(listState)
-    val page: @Composable (Boolean) -> Unit = { beside ->
+    PageWithSupportingPane(
+        panesTouch = true,
+        supportingPane =
+            aside?.let {
+                {
+                    Row {
+                        VerticalDivider(Modifier.padding(top = padding.calculateTopPadding()))
+                        Column(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(listPadding(0.dp)),
+                            verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
+                            content = it,
+                        )
+                    }
+                }
+            },
+    ) { asideBeside ->
         Column(Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, contentPadding = mainPadding) { items(beside) }
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, contentPadding = mainPadding) {
+                item(key = "hero", contentType = "hero") { hero() }
+                content(asideBeside)
+            }
             if (action != null || ask != null) BottomBar { TaskActions(ask = ask) { main -> action?.invoke(main) } }
         }
     }
-
-    if (aside == null) {
-        page(false)
-        return
-    }
-
-    PageWithSupportingPane(
-        panesTouch = true,
-        supportingPane = {
-            Row {
-                VerticalDivider(Modifier.padding(top = padding.calculateTopPadding()))
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(listPadding(0.dp)),
-                    verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
-                    content = aside,
-                )
-            }
-        },
-    ) { beside -> page(beside) }
 }
 
 /** The page's name and facts (main's `DetailHero`); its "⋯" is the bar's and its main action the bottom bar's. */
@@ -146,16 +134,13 @@ internal fun DetailHero(text: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = PAGE_PADDING), verticalArrangement = Arrangement.spacedBy(4.dp), content = text)
 }
 
-/** A block of the aside: its title, then what it holds. */
 @Composable
 internal fun AsideSection(
     title: String,
-    modifier: Modifier = Modifier,
-    detail: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionHeader(title, Modifier.padding(horizontal = PAGE_PADDING), detail = detail)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SectionHeader(title, Modifier.padding(horizontal = PAGE_PADDING))
         content()
     }
 }
@@ -165,9 +150,8 @@ internal fun AsideSection(
 internal fun PropertyRow(
     label: String,
     value: String,
-    modifier: Modifier = Modifier,
 ) {
-    Row(modifier.padding(horizontal = PAGE_PADDING, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.padding(horizontal = PAGE_PADDING, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = label,
             modifier = Modifier.weight(1f),

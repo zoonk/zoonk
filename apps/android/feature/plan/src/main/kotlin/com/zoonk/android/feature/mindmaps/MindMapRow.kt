@@ -35,6 +35,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.goalcontent.ChapterKey
+import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.feature.saves.SaveMenu
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonSize
@@ -45,7 +46,6 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.listRowDescription
@@ -104,9 +104,31 @@ fun ChapterMindMapRow(
 ) {
     val host = mindMapsHost(app) ?: return
     val read by app.mindMaps.chapter[key].collectShown()
-    val map = read.value?.takeIf { it.status != ChapterMindMap.Status.UNAVAILABLE } ?: return
+    val map = read.value?.takeIf { it.status != ChapterMindMap.Status.UNAVAILABLE }?.facts ?: return
+    val maps = host.maps(key.goalId)
+    val requests by maps.requests.collectAsStateWithLifecycle()
+    val local = requests[map.chapterId]
+    val shown = shownMindMap(map.status, local)
 
-    ConnectedMindMapRow(map.facts, key.goalId, MindMapPlace.Chapter, host, navigate, modifier)
+    WhileShown(shown.onItsWay, Triple(maps, map.chapterId, shown)) { maps.follow(map.chapterId, shown) }
+
+    CompositionLocalProvider(LocalPrivatePictures provides host.pictures) {
+        MindMapRow(
+            map = map,
+            place = MindMapPlace.Chapter,
+            shown = shown,
+            local = local,
+            cap = if (shown == MindMapShown.Available) host.cap() else null,
+            plus = host.plus(),
+            actions =
+                MindMapRowActions(
+                    create = { maps.create(map.chapterId) },
+                    navigate = navigate,
+                    open = { navigate(AppRoute.MindMap(key.goalId.toString(), map.chapterId.toString())) },
+                ),
+            modifier = modifier,
+        )
+    }
 }
 
 /** Whether [ChapterMindMapRow] shows a row, for a page that places the row by its layout. */
@@ -120,56 +142,12 @@ fun chapterMindMapShown(
     return read.value?.let { it.status != ChapterMindMap.Status.UNAVAILABLE } == true
 }
 
-/** A row that makes, follows and opens its map with the screen's maps for [goalId]. */
-@Composable
-internal fun ConnectedMindMapRow(
-    map: MapFacts,
-    goalId: UUID,
-    place: MindMapPlace,
-    host: MindMapsHost,
-    navigate: (AppRoute) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val maps = host.maps(goalId)
-    val requests by maps.requests.collectAsStateWithLifecycle()
-    val local = rowLocal(requests[map.chapterId], place)
-    val shown = shownMindMap(map.status, local)
-
-    FollowWhileOnItsWay(maps, map.chapterId, shown)
-
-    CompositionLocalProvider(LocalPrivatePictures provides host.pictures) {
-        MindMapRow(
-            map = map,
-            place = place,
-            shown = shown,
-            local = local,
-            cap = if (shown == MindMapShown.Available) host.cap() else null,
-            plus = host.plus(),
-            actions =
-                MindMapRowActions(
-                    create = { maps.create(map.chapterId) },
-                    navigate = navigate,
-                    open = { navigate(AppRoute.MindMap(goalId.toString(), map.chapterId.toString())) },
-                ),
-            modifier = modifier,
-        )
-    }
-}
-
 /**
- * What a row shows of its tap's answer. Where the screen's list carries an offer (the Mind maps page), the offer owns
- * a refusal that stops every map and its gate, the row's Create included, so the row keeps only its own reasons (its
- * lessons, a slow-down); elsewhere the tap's answer is the row's one fact.
+ * What a row of the Mind maps page shows of its tap's answer. The page's offer owns a refusal that stops every map and
+ * its gate, the row's Create included, so the row keeps only its own reasons (its lessons, a slow-down).
  */
-internal fun rowLocal(
-    local: MindMapLocal?,
-    place: MindMapPlace,
-): MindMapLocal? =
-    local?.takeUnless {
-        place == MindMapPlace.Library && it.limit?.let { limit ->
-            stopsEveryMap(limit, it.subject)
-        } == true
-    }
+internal fun rowLocal(local: MindMapLocal?): MindMapLocal? =
+    local?.takeUnless { it.limit?.let { limit -> stopsEveryMap(limit, it.subject) } == true }
 
 /**
  * One map's row, the same on the chapter's page, where a chapter ends and on the Mind maps page. It leads
@@ -177,7 +155,7 @@ internal fun rowLocal(
  * beside it start; on the Mind maps page, where every row is a map, its thumbnail once ready or a dashed
  * slot leads instead. Then what to do about it. A plan out of new maps ([cap]) or a
  * refused tap shows why under the row instead of Create; the Mind maps page says the cap once, above
- * its rows, and puts the chapter's number before its line where the row is [numbered].
+ * its rows, and puts the chapter's number before its line unless the row is [compact].
  */
 @Composable
 internal fun MindMapRow(
@@ -190,7 +168,6 @@ internal fun MindMapRow(
     actions: MindMapRowActions,
     modifier: Modifier = Modifier,
     saved: Boolean = false,
-    numbered: Boolean = true,
     compact: Boolean = false,
 ) {
     val title = map.rowTitle(place, shown)
@@ -200,7 +177,7 @@ internal fun MindMapRow(
         map.statusLine(place, shown, plus).takeUnless {
             compact && (shown.onItsWay || (plus && shown == MindMapShown.Available))
         }
-    val supporting = if (place == MindMapPlace.Library && numbered) factsLine(chapterNumber(map.position), status) else status
+    val supporting = if (place == MindMapPlace.Library && !compact) factsLine(chapterNumber(map.position), status) else status
     val refusedLimit = local?.limit?.takeIf { shown == MindMapShown.Refused && !local.pending }
     val retry = limitLifted(refusedLimit)
     val refused = refusedLimit.takeUnless { retry }
@@ -234,22 +211,14 @@ internal fun MindMapRow(
                         library -> ({ MapMark(map.image?.thumbnailUrl?.takeIf { shown == MindMapShown.Ready }, shown) })
                         else -> ({ SmallMapMark(shown) })
                     },
-                supporting = listRowDescription(if (failed) (chapterNumber(map.position).takeIf { numbered }) else supporting),
+                supporting = listRowDescription(if (failed) (chapterNumber(map.position).takeUnless { compact }) else supporting),
                 trailing =
                     if (saved) {
                         ({ SavedMark() })
                     } else if (failed) {
                         null
                     } else if (compact && shown.onItsWay) {
-                        (
-                            {
-                                CircularProgressIndicator(
-                                    Modifier.size(16.dp),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    strokeWidth = 2.dp,
-                                )
-                            }
-                        )
+                        ({ SmallMapMark(shown) })
                     } else {
                         rowAction(map, place, shown, local, shownCap, retry, actions)
                     },
@@ -435,15 +404,7 @@ internal fun MapMark(
         Modifier.size(MARK_SIZE).dashedBorder(1.dp, dash, RoundedCornerShape(MARK_CORNER)),
         contentAlignment = Alignment.Center,
     ) {
-        when {
-            shown.onItsWay -> {
-                CircularProgressIndicator(Modifier.size(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, strokeWidth = 2.dp)
-            }
-
-            else -> {
-                MapGlyph()
-            }
-        }
+        SmallMapMark(shown)
     }
 }
 

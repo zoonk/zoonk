@@ -21,7 +21,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -164,7 +163,6 @@ private fun AllBasesChoice(
             val count = lessonsOf(items) { it.chooseFor(choice) }.toInt()
             ChoiceRow(
                 label = baseChoiceName(choice),
-                description = null,
                 selected = choice == value,
                 onSelect = { onChoose(choice) },
                 enabled = enabled,
@@ -289,14 +287,9 @@ private fun PreviewOutcome(
 }
 
 @Composable
-private fun Note(
-    text: String,
-    modifier: Modifier = Modifier,
-    live: Boolean = false,
-) {
+private fun Note(text: String) {
     Text(
         text = text,
-        modifier = if (live) modifier.semantics { liveRegion = LiveRegionMode.Polite } else modifier,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -372,9 +365,6 @@ internal fun lessonsOf(
     items: List<PathBase>,
     choiceOf: (PathBase) -> PathBase.Choice,
 ): Long = items.sumOf { it.lessonsFor(choiceOf(it)) }
-
-@Composable
-private fun lessonCount(count: Int): String = pluralStringResource(R.plurals.plan_lesson_count, count, count)
 
 internal fun PathBase.chooseFor(proposed: PathBase.Choice): PathBase.Choice =
     if (choices.any { it.value == proposed.value }) proposed else choice

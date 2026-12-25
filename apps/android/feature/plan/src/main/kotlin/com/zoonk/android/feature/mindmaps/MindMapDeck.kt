@@ -81,7 +81,6 @@ fun SavedMindMap.deckTab(saved: Boolean): StudyTab =
         else -> StudyTab.Chapters
     }
 
-/** A chapter map ready to read. */
 val GoalMindMap.opens: Boolean get() = status == GoalMindMap.Status.READY && outline != null
 
 /** Where [place] sits in the deck, else its chapter's first map, or null when its chapter isn't in it. */

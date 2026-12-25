@@ -86,10 +86,6 @@ private fun questionOf(
 
 val PlanPlacementTest.isLanguage: Boolean get() = this is PlanPlacementTest.PlanPlacementTestLanguageValue
 
-/** A language course's test is its level test. */
-val PlanPlacementTest.opensLevelTest: Boolean
-    get() = this is PlanPlacementTest.PlanPlacementTestLanguageValue
-
 /** A test there's nothing left to check with has no row, as main hides it. */
 fun PlanPlacementTest.isShown(): Boolean =
     when (this) {

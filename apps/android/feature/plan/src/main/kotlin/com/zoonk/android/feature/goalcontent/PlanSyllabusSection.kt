@@ -235,12 +235,9 @@ private fun lessonsDoneText(subject: PathSyllabusSubject): String {
 }
 
 @Composable
-private fun QuestionsSourceNote(
-    syllabus: PathSyllabus,
-    modifier: Modifier = Modifier,
-) {
+private fun QuestionsSourceNote(syllabus: PathSyllabus) {
     val source = syllabus.questionsSource ?: return
-    SectionNote(questionsSource(source.edition, source.url), modifier)
+    SectionNote(questionsSource(source.edition, source.url))
 }
 
 /** How the learner's course weighs the exam's parts, which the plan's time follows. */
@@ -248,7 +245,6 @@ private fun QuestionsSourceNote(
 private fun CourseWeightsNote(
     subjects: List<PathSyllabusSubject>,
     weights: PathSyllabusCourseWeights?,
-    modifier: Modifier = Modifier,
 ) {
     val source = weights?.source ?: return
     val publisher = sourceHost(source.url)
@@ -266,7 +262,7 @@ private fun CourseWeightsNote(
             stringResource(R.string.goalcontent_course_weights_heavier, weights.course, weights.institution, parts, publisher)
         }
 
-    SectionNote(linked(text, publisher, source.url), modifier)
+    SectionNote(linked(text, publisher, source.url))
 }
 
 /** Main's container width for the question count's own column, 42rem. */
