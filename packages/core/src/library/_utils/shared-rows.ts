@@ -64,6 +64,7 @@ export async function getSkillPrerequisiteRows(skillIds: string[]) {
 }
 
 /** What these skills lean on that isn't one of them: what somebody should bring from before. */
+// copied-on-purpose: a cached read is a whole query of its own, and these two ask opposite things: the links inside the set, and the ones that come into it.
 export async function getSkillsBefore(skillIds: string[]) {
   "use cache";
 

@@ -1,7 +1,6 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { type SolvableItem, solveItems } from "@zoonk/ai/tasks/items/solve-items";
-import { readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
 import { reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
 import {
   findAtHomeProblems,
@@ -17,8 +16,9 @@ import { findCopiedRuns, listOfficialTexts } from "../sources/copied-words";
 import { type ClassInput, toClassContext } from "./class-context";
 import { type DraftedClass } from "./class-draft";
 import { describeSetup, listClassTexts, listStudentPieces, withoutHeard } from "./class-texts";
+import { readPiecesAsStudent } from "./read-pieces";
 import { type PlanFinding, type TaughtProof } from "./school-unit-contract";
-import { type Swapped, swapWords } from "./swap-words";
+import { type Swapped, staysAsSound, swapWords, toSwap } from "./swap-words";
 
 type Judged = { draft: DraftedClass; input: ClassInput };
 
@@ -67,10 +67,6 @@ export function checkClass({ draft, input }: Judged): PlanFinding[] {
   return [...found, ...better];
 }
 
-function countStops(judged: Judged): number {
-  return checkClass(judged).filter(({ stops }) => stops).length;
-}
-
 /** A reader's words go in by the same rules as the writer's: ones that break one leave the class as it was. */
 export function swapCheckedWords({
   draft,
@@ -80,8 +76,7 @@ export function swapCheckedWords({
   return swapWords({
     draft,
     findings,
-    keeps: ({ after, before }) =>
-      countStops({ draft: after, input }) <= countStops({ draft: before, input }),
+    keeps: staysAsSound((one) => checkClass({ draft: one, input })),
   });
 }
 
@@ -131,14 +126,8 @@ export async function solveCheck({ draft, input }: Judged): Promise<PlanFinding[
   });
 }
 
-function toSwap({
-  quote,
-  replacement,
-}: {
-  quote: string;
-  replacement: string | null;
-}): PlanFinding["swap"] {
-  return replacement === null ? null : { from: withoutHeard(quote), to: withoutHeard(replacement) };
+function withoutHeardIn(swap: PlanFinding["swap"]): PlanFinding["swap"] {
+  return swap && { from: withoutHeard(swap.from), to: withoutHeard(swap.to) };
 }
 
 type TeacherReading = { findings: PlanFinding[]; proofs: TaughtProof[] };
@@ -161,7 +150,7 @@ export async function readClassAsTeacher(read: Read): Promise<TeacherReading> {
       problem: `${where}, "${quote}": ${problem} Fix: ${fix}`,
       reviewer: "teacher" as const,
       stops,
-      swap: toSwap({ quote, replacement }),
+      swap: withoutHeardIn(toSwap({ quote, replacement })),
     }),
   );
 
@@ -198,29 +187,8 @@ export async function readClassAsTeacher(read: Read): Promise<TeacherReading> {
  * never ends. The teacher reads what the fix changed.
  */
 export async function readClassAsStudent({ draft, input }: Judged): Promise<PlanFinding[]> {
-  const pieces = listStudentPieces(draft);
   const { analytics, language, stage } = toClassContext(input);
-
-  const { data } = await readAsStudent({
-    analytics,
-    language,
-    pieces: pieces.map(({ text }) => text),
-    stage,
-  });
-
-  return data.problems.flatMap(({ fix, problem, quote, replacement, stops, where }) => {
-    const heard = pieces[where - 1];
-
-    return heard
-      ? [
-          {
-            piece: heard.piece,
-            problem: `"${quote}": ${problem} Fix: ${fix}`,
-            reviewer: "student" as const,
-            stops,
-            swap: toSwap({ quote, replacement }),
-          },
-        ]
-      : [];
-  });
+  const pieces = listStudentPieces(draft);
+  const findings = await readPiecesAsStudent({ analytics, language, pieces, stage });
+  return findings.map((finding) => ({ ...finding, swap: withoutHeardIn(finding.swap) }));
 }
