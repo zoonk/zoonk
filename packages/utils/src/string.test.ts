@@ -92,15 +92,6 @@ describe(toSlug, () => {
     expect(toSlug("Estruturas com よう・みたい・らしい")).toBe("estruturas-com-ようみたいらしい");
     expect(toSlug("Condicional com と")).toBe("condicional-com-と");
     expect(toSlug("Condicional com たら")).toBe("condicional-com-たら");
-
-    const slugs = [
-      toSlug("Estruturas com わけ・はず・もの"),
-      toSlug("Estruturas com よう・みたい・らしい"),
-      toSlug("Condicional com と"),
-      toSlug("Condicional com たら"),
-    ];
-
-    expect(new Set(slugs).size).toBe(slugs.length);
   });
 
   it("removes punctuation and symbols", () => {
