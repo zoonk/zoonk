@@ -1,4 +1,3 @@
-import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import {
   type LanguageLessonActivities,
   generateLanguageLesson,
@@ -9,9 +8,9 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
-import { storeBlobUploads } from "../../_test-utils/blob-uploads";
-import { voicedClip } from "../../audio/_test-utils/clip-voice";
+import { mockClipVoice } from "../../audio/_test-utils/clip-voice";
 import { signInProposer } from "../../content-fixes/_test-utils/content-fix-steps";
 import { proposeContentFix } from "../../content-fixes/propose-content-fix";
 import { readLessonActivitiesJob, startLessonActivitiesJob } from "../../staff/lesson-activities";
@@ -36,31 +35,14 @@ import { writeLanguageLessonDraft } from "./write-language-lesson-content";
 
 type Draft = ReturnType<typeof languageLessonDraft>;
 
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 1,
-  model: "openai/gpt-6.1-terra",
-  promptVersion: "test-prompt",
-  provider: "openai",
-  requestedModel: "openai/gpt-6.1-terra",
-  runId: "writer-run",
-  usage: {},
-};
+const WRITER_MODEL = "openai/gpt-6.1-terra";
 
 async function publishedLesson(draft: Draft) {
-  storeBlobUploads();
+  mockClipVoice();
 
-  vi.mocked(voiceClipWithModel).mockResolvedValue(
-    voicedClip({ ...PROVENANCE, runId: "speech-run" }),
+  vi.mocked(generateLanguageLesson).mockResolvedValueOnce(
+    taskResult(draft, { model: WRITER_MODEL }),
   );
-
-  vi.mocked(generateLanguageLesson).mockResolvedValueOnce({
-    data: draft,
-    provenance: PROVENANCE,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
 
   const [lesson, skill] = await Promise.all([
     libraryLessonFixture({ language: "pt", targetLanguage: "en" }),
@@ -82,23 +64,13 @@ async function publishedLesson(draft: Draft) {
 }
 
 function mockActivities(data: LanguageLessonActivities) {
-  vi.mocked(generateLanguageLessonActivities).mockResolvedValueOnce({
-    data,
-    provenance: { ...PROVENANCE, model: "test/activity-writer", runId: "activities-run" },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(generateLanguageLessonActivities).mockResolvedValueOnce(
+    taskResult(data, { model: "test/activity-writer" }),
+  );
 }
 
 function mockCheck(issues: { problem: string; fix: string; screen: number | null }[]) {
-  vi.mocked(checkLanguageLesson).mockResolvedValueOnce({
-    data: { issues },
-    provenance: { ...PROVENANCE, runId: "check-run" },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(checkLanguageLesson).mockResolvedValueOnce(taskResult({ issues }));
 }
 
 function screenWith(steps: readonly { content: unknown }[], text: string): number {
@@ -281,7 +253,7 @@ describe(checkLanguageDraft, () => {
     expect(generateLanguageLessonActivities).toHaveBeenCalledOnce();
 
     expect(checkLanguageLesson).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ writerModel: PROVENANCE.model }),
+      expect.objectContaining({ writerModel: WRITER_MODEL }),
     );
 
     await signInProposer();

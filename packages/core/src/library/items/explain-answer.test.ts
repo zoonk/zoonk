@@ -4,8 +4,8 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
-import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
@@ -14,19 +14,7 @@ import { explainAnswer } from "./explain-answer";
 import { toStoredItem } from "./item-content";
 
 function mockExplanation(explanation: string) {
-  vi.mocked(explainWrongAnswer).mockResolvedValueOnce({
-    data: { explanation },
-    provenance: {
-      ...generatedProvenance(),
-      latencyMs: 1,
-      provider: "test",
-      requestedModel: "test",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(explainWrongAnswer).mockResolvedValueOnce(taskResult({ explanation }));
 }
 
 async function createTypedItem() {

@@ -4,6 +4,7 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
@@ -62,8 +63,8 @@ function cguStructure(): ExamStructure {
 }
 
 function useWriter() {
-  vi.mocked(writeWritingPrompt, { partial: true }).mockImplementation(async ({ input }) => ({
-    data: {
+  vi.mocked(writeWritingPrompt, { partial: true }).mockImplementation(async ({ input }) =>
+    taskResult({
       aspects: [
         {
           criterionId: "case",
@@ -81,18 +82,8 @@ function useWriter() {
       question: `A question on ${input.subject?.name ?? input.task.description}`,
       sampleOutline: "State the rule, then apply it.",
       title: `Question ${crypto.randomUUID()}`,
-    },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "fixture",
-      promptVersion: "fixture",
-      provider: "fixture",
-      requestedModel: "fixture",
-      runId: "fixture",
-      usage: {},
-    },
-  }));
+    }),
+  );
 }
 
 async function learnerFixture({

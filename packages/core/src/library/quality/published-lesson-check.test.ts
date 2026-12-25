@@ -58,17 +58,9 @@ async function redraftPublishedLesson(input: Parameters<typeof writePublished>[0
 type ReviewIssue = Awaited<ReturnType<typeof checkLessonQuality>>["data"]["issues"][number];
 
 function mockReview(issues: ReviewIssue[] = []) {
-  const reviewer = taskResult(null, { model: "anthropic/claude-sonnet-5.5" }).provenance;
-
-  vi.mocked(checkLessonQuality).mockResolvedValueOnce({
-    data: { issues },
-    provenance: reviewer,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
-
-  return reviewer;
+  const review = taskResult({ issues }, { model: "anthropic/claude-sonnet-5.5" });
+  vi.mocked(checkLessonQuality).mockResolvedValueOnce(review);
+  return review.provenance;
 }
 
 const wrongRise: ReviewIssue = {
@@ -389,13 +381,9 @@ describe(checkPublishedLesson, () => {
     mockFix({ changedScreens: [4], lesson: writtenRight() });
     mockReview();
 
-    vi.mocked(citeMaterial).mockResolvedValueOnce({
-      data: { citations: [{ ref: "S1:2", screen: 5 }] },
-      provenance: taskResult(null, { model: "openai/gpt-6-luna" }).provenance,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(citeMaterial).mockResolvedValueOnce(
+      taskResult({ citations: [{ ref: "S1:2", screen: 5 }] }, { model: "openai/gpt-6-luna" }),
+    );
 
     await expect(
       checkPublishedLesson({ lessonId: lesson.id, plan: check, workflowRunId: randomUUID() }),
@@ -622,13 +610,7 @@ describe("published repair input changes", () => {
       writing.resolve(null);
       await resume.promise;
 
-      return {
-        data: writtenRight(),
-        provenance: taskResult(null).provenance,
-        systemPrompt: "",
-        usage: {} as never,
-        userPrompt: "",
-      };
+      return taskResult(writtenRight());
     });
 
     mockReview();
@@ -697,19 +679,18 @@ describe(citePublishedLesson, () => {
         ]),
     });
 
-    vi.mocked(citeMaterial).mockResolvedValueOnce({
-      data: {
-        citations: [
-          { ref: null, screen: 1 },
-          { ref: "S1:2", screen: 2 },
-          { ref: "S1:9", screen: 3 },
-        ],
-      },
-      provenance: taskResult(null, { model: "openai/gpt-6-luna" }).provenance,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(citeMaterial).mockResolvedValueOnce(
+      taskResult(
+        {
+          citations: [
+            { ref: null, screen: 1 },
+            { ref: "S1:2", screen: 2 },
+            { ref: "S1:9", screen: 3 },
+          ],
+        },
+        { model: "openai/gpt-6-luna" },
+      ),
+    );
 
     await expect(
       citePublishedLesson({

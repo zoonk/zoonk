@@ -18,12 +18,12 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { settleWithin } from "@zoonk/utils/timeout";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
-import { generatedProvenance } from "../_test-utils/generated-provenance";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { LEARNER_LOCK, holdLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
@@ -1503,22 +1503,6 @@ describe(checkLessonStep, () => {
   });
 });
 
-function writingNote(data: Awaited<ReturnType<typeof giveWritingFeedback>>["data"]) {
-  return {
-    data,
-    provenance: {
-      ...generatedProvenance(),
-      latencyMs: 1,
-      provider: "test",
-      requestedModel: "test",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  };
-}
-
 describe("short writing feedback", () => {
   const content = activityContentFixtures.shortWriting;
   const steps = [{ content, kind: "activity" as const }];
@@ -1562,7 +1546,7 @@ describe("short writing feedback", () => {
     vi.mocked(giveWritingFeedback).mockImplementationOnce(async () => {
       entered.resolve(null);
       await release.promise;
-      return writingNote(feedback);
+      return taskResult(feedback);
     });
 
     const message = "Sam, can you help?";
@@ -1619,7 +1603,7 @@ describe("short writing feedback", () => {
       quote: "send me the price list",
     };
 
-    vi.mocked(giveWritingFeedback).mockResolvedValueOnce(writingNote(revision));
+    vi.mocked(giveWritingFeedback).mockResolvedValueOnce(taskResult(revision));
 
     const retry = {
       answer: writtenMessage(revised),
@@ -1675,7 +1659,7 @@ describe("short writing feedback", () => {
       if (count) {
         await usageRecordsFixture({ count, createdAt: new Date(), kind: "assist", userId });
       } else if (reason === "unverified quote") {
-        vi.mocked(giveWritingFeedback).mockResolvedValueOnce(writingNote(null));
+        vi.mocked(giveWritingFeedback).mockResolvedValueOnce(taskResult(null));
       } else {
         vi.mocked(giveWritingFeedback).mockRejectedValueOnce(new Error("Unavailable"));
       }
@@ -1806,7 +1790,7 @@ describe("a sketch practice", () => {
         vi.mocked(inspectSketch).mockRejectedValueOnce(new Error("provider unavailable"));
       } else if (reason === "malformed") {
         vi.mocked(inspectSketch).mockResolvedValueOnce({
-          ...writingNote(null),
+          ...taskResult(null),
           data: { present: [], subject: "drawing" },
         });
       }
@@ -1902,7 +1886,7 @@ describe("a sketch practice", () => {
       vi.mocked(readUploadedBlob).mockResolvedValueOnce({ ...blob, bytes });
 
       vi.mocked(inspectSketch).mockResolvedValueOnce({
-        ...writingNote(null),
+        ...taskResult(null),
         data: { present: assessed ? [true, true, false] : [], subject: "drawing" },
       });
 
@@ -2005,7 +1989,7 @@ describe("a sketch practice", () => {
     ]);
 
     vi.mocked(inspectSketch).mockResolvedValueOnce({
-      ...writingNote(null),
+      ...taskResult(null),
       data: { present: [true, true, true], subject: "drawing" },
     });
 
@@ -2036,7 +2020,7 @@ describe("a sketch practice", () => {
     await expect(checkLessonStep({ input: edit, stepId })).resolves.toMatchObject(changed);
 
     vi.mocked(inspectSketch).mockResolvedValueOnce({
-      ...writingNote(null),
+      ...taskResult(null),
       data: { present: [], subject: "unrelated" },
     });
 
@@ -2102,7 +2086,7 @@ describe("a spoken practice", () => {
 
     vi.mocked(transcribeSpeech).mockResolvedValueOnce({
       data: { text: "Vamos testar hoje?" },
-      provenance: writingNote(null).provenance,
+      provenance: taskResult(null).provenance,
     });
 
     vi.mocked(giveWritingFeedback).mockRejectedValueOnce(new Error("unavailable"));
@@ -2134,10 +2118,10 @@ describe("a spoken practice", () => {
     await expect(send("prepare")).resolves.toMatchObject({ result: { practiceStatus: "ready" } });
 
     vi.mocked(transcribeSpeech)
-      .mockResolvedValueOnce({ data: { text: "" }, provenance: writingNote(null).provenance })
+      .mockResolvedValueOnce({ data: { text: "" }, provenance: taskResult(null).provenance })
       .mockResolvedValueOnce({
         data: { text: "Vamos testar hoje?" },
-        provenance: writingNote(null).provenance,
+        provenance: taskResult(null).provenance,
       });
 
     await expect(send("record")).resolves.toMatchObject({ result: { practiceStatus: "noSpeech" } });
@@ -2148,7 +2132,7 @@ describe("a spoken practice", () => {
       quote: "hoje",
     };
 
-    vi.mocked(giveWritingFeedback).mockResolvedValueOnce(writingNote(feedback));
+    vi.mocked(giveWritingFeedback).mockResolvedValueOnce(taskResult(feedback));
     const id = randomUUID();
 
     const result = {

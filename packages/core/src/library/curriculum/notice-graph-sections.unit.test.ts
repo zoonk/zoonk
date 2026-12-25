@@ -1,4 +1,5 @@
 import { type ExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it } from "vitest";
 import {
   addNoticeSections,
@@ -165,16 +166,7 @@ const WRITTEN = {
       },
     ],
   },
-  provenance: {
-    generatedAt: "2026-11-29T00:00:00.000Z",
-    latencyMs: 10,
-    model: "test/section-writer",
-    promptVersion: "test",
-    provider: "test",
-    requestedModel: "test/section-writer",
-    runId: "section-run",
-    usage: {},
-  },
+  provenance: taskResult(null).provenance,
 };
 
 describe(addNoticeSections, () => {

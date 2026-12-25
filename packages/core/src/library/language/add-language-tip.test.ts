@@ -4,6 +4,7 @@ import { db, foundRow, matching, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import {
@@ -42,22 +43,6 @@ const BLANK = {
   feedback: "Use is for one thing.",
   template: "How much [BLANK] the rent?",
 };
-
-const PROVENANCE = {
-  costUsd: 0.01,
-  generatedAt: "2026-12-01T00:00:00Z",
-  latencyMs: 1,
-  model: "test/model",
-  promptVersion: "fixture",
-  provider: "test",
-  requestedModel: "test/model",
-  runId: "fixture",
-  usage: {},
-};
-
-function modelResult<TData>(data: TData) {
-  return { data, provenance: PROVENANCE, systemPrompt: "", usage: {} as never, userPrompt: "" };
-}
 
 async function legacyLesson() {
   const [{ lesson, skill, steps, sentence }, source] = await Promise.all([
@@ -143,8 +128,13 @@ describe("drafting a tip for a published lesson", () => {
         lessonId: lesson.id,
       });
 
-    vi.mocked(generateLanguageLessonTip).mockResolvedValueOnce(modelResult({ tip: TIP }));
-    vi.mocked(checkLanguageLesson).mockResolvedValueOnce(modelResult({ issues: [] }));
+    vi.mocked(generateLanguageLessonTip).mockResolvedValueOnce(
+      taskResult({ tip: TIP }, { costUsd: 0.01 }),
+    );
+
+    vi.mocked(checkLanguageLesson).mockResolvedValueOnce(
+      taskResult({ issues: [] }, { costUsd: 0.01 }),
+    );
 
     const result = await draft(lesson.id);
 
@@ -265,8 +255,8 @@ describe("drafting a tip for a published lesson", () => {
   it("names a draft as stale when a vocabulary row changed in place", async () => {
     const { lesson, sentence } = await legacyLesson();
 
-    vi.mocked(generateLanguageLessonTip).mockResolvedValueOnce(modelResult({ tip: TIP }));
-    vi.mocked(checkLanguageLesson).mockResolvedValueOnce(modelResult({ issues: [] }));
+    vi.mocked(generateLanguageLessonTip).mockResolvedValueOnce(taskResult({ tip: TIP }));
+    vi.mocked(checkLanguageLesson).mockResolvedValueOnce(taskResult({ issues: [] }));
 
     const completed = await draft(lesson.id);
     const jobId = await recordJob(completed);
@@ -286,10 +276,10 @@ describe("drafting a tip for a published lesson", () => {
 
   it("saves a check's findings on a skipped draft and keeps the old tip", async () => {
     const { lesson, screen } = await legacyLesson();
-    vi.mocked(generateLanguageLessonTip).mockResolvedValueOnce(modelResult({ tip: TIP }));
+    vi.mocked(generateLanguageLessonTip).mockResolvedValueOnce(taskResult({ tip: TIP }));
 
     vi.mocked(checkLanguageLesson).mockResolvedValueOnce(
-      modelResult({
+      taskResult({
         issues: [
           {
             fix: "Show one thing.",
@@ -328,21 +318,24 @@ describe("drafting a tip for a published lesson", () => {
     await libraryStepFixture({ lessonId: lesson.id });
 
     vi.mocked(generateLanguageLessonTip).mockResolvedValueOnce(
-      modelResult({
-        tip: {
-          steps: [
-            {
-              marks: [],
-              mistake: "Ovo je greška",
-              romanization: null,
-              sentence: "Ово је тачно",
-              text: "Use this form.",
-              translation: "This is correct",
-            },
-          ],
-          title: "This form",
+      taskResult(
+        {
+          tip: {
+            steps: [
+              {
+                marks: [],
+                mistake: "Ovo je greška",
+                romanization: null,
+                sentence: "Ово је тачно",
+                text: "Use this form.",
+                translation: "This is correct",
+              },
+            ],
+            title: "This form",
+          },
         },
-      }),
+        { costUsd: 0.01 },
+      ),
     );
 
     const result = await draft(lesson.id);

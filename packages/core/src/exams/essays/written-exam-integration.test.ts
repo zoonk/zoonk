@@ -10,6 +10,7 @@ import {
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -104,36 +105,29 @@ const EVIDENCE = {
 };
 
 function useModelFixtures(skillId: string) {
-  vi.mocked(writeWritingPrompt, { partial: true }).mockResolvedValue({
-    data: {
-      aspects: [
-        {
-          criterionId: "case",
-          description: "Supports the recommendation",
-          kind: "definitePoint",
-          points: 1,
-          steps: null,
-        },
-      ],
-      assessedSkillIds: [skillId],
-      context: null,
-      criteria: [{ id: "case", name: "Application", points: 1 }],
-      keyPoints: ["Identify the failed control"],
-      question: "Explain how an audit report supports a recommendation.",
-      sampleOutline: "State the recommendation, the finding and the evidence.",
-      title: "Audit recommendations",
-    },
-    provenance: {
-      generatedAt: NOW.toISOString(),
-      latencyMs: 1,
-      model: "fixture",
-      promptVersion: "fixture",
-      provider: "fixture",
-      requestedModel: "fixture",
-      runId: "fixture",
-      usage: {},
-    },
-  });
+  vi.mocked(writeWritingPrompt, { partial: true }).mockResolvedValue(
+    taskResult(
+      {
+        aspects: [
+          {
+            criterionId: "case",
+            description: "Supports the recommendation",
+            kind: "definitePoint",
+            points: 1,
+            steps: null,
+          },
+        ],
+        assessedSkillIds: [skillId],
+        context: null,
+        criteria: [{ id: "case", name: "Application", points: 1 }],
+        keyPoints: ["Identify the failed control"],
+        question: "Explain how an audit report supports a recommendation.",
+        sampleOutline: "State the recommendation, the finding and the evidence.",
+        title: "Audit recommendations",
+      },
+      { generatedAt: NOW.toISOString() },
+    ),
+  );
 
   vi.mocked(gradeWritingEvidence, { partial: true }).mockResolvedValue({ data: EVIDENCE });
 }

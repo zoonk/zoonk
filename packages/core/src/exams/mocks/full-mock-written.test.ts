@@ -13,6 +13,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { observeDatabaseQueries } from "@zoonk/testing/statement-counter";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mergeSkills } from "../../_test-utils/merge-skills";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -1023,16 +1024,11 @@ describe("written mock sittings", () => {
       throw new Error("Expected the written tasks");
     }
 
-    const provenance = {
+    const { provenance } = taskResult(null, {
       generatedAt: SESSION_NOW.toISOString(),
-      latencyMs: 1,
       model: "fixture/model",
       promptVersion: "fixture-revision",
-      provider: "fixture",
-      requestedModel: "fixture/model",
-      runId: "fixture",
-      usage: {},
-    };
+    });
 
     for (const task of section.tasks) {
       const points = task.points ?? null;

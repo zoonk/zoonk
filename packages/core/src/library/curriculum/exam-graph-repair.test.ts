@@ -8,6 +8,7 @@ import {
   skillPrerequisiteFixture,
 } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ENGLISH,
@@ -27,17 +28,6 @@ import {
   prepareNoticeGraphRepair,
   saveReconciledExamGraph,
 } from "./exam-graph-repair";
-
-const provenance = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 0,
-  model: "openai/gpt-6-sol",
-  promptVersion: "coverage-test",
-  provider: "test",
-  requestedModel: "openai/gpt-6-sol",
-  runId: "coverage-run",
-  usage: {},
-};
 
 async function writtenGraph(country?: string) {
   const [blueprint, course] = await Promise.all([
@@ -104,7 +94,7 @@ function mockMissingOptions({ readingId, word }: { readingId: string; word: stri
 
   vi.mocked(checkCoverage).mockResolvedValue({
     data: { examWeights: [{ examWeight: 1, key: readingId }], missing, placements: [] },
-    provenance,
+    provenance: taskResult(null).provenance,
   } as unknown as Awaited<ReturnType<typeof checkCoverage>>);
 }
 
@@ -241,8 +231,8 @@ describe(saveReconciledExamGraph, () => {
 
     await repair();
 
-    vi.mocked(checkCoverage).mockResolvedValue({
-      data: {
+    vi.mocked(checkCoverage).mockResolvedValue(
+      taskResult({
         examWeights: [],
         missing: [
           {
@@ -258,22 +248,8 @@ describe(saveReconciledExamGraph, () => {
           },
         ],
         placements: [],
-      },
-      provenance,
-      systemPrompt: "",
-      usage: {
-        inputTokenDetails: {
-          cacheReadTokens: undefined,
-          cacheWriteTokens: undefined,
-          noCacheTokens: 0,
-        },
-        inputTokens: 0,
-        outputTokenDetails: { reasoningTokens: undefined, textTokens: 0 },
-        outputTokens: 0,
-        totalTokens: 0,
-      },
-      userPrompt: "",
-    });
+      }),
+    );
 
     await expect(
       addCoveredExamSkills({ examBlueprintId: blueprint.id, language: blueprint.language }),
