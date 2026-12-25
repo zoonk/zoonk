@@ -5,8 +5,8 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { type Results } from "@zoonk/core/schools/results/see-results";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
+import { TermSelect } from "../marks/term-select";
 import { ResultsGrid } from "./results-grid";
 import { getResultsPath } from "./results-path";
 
@@ -59,19 +59,13 @@ export function ResultsView({
           </PageTabs>
         </div>
         {terms.length > 1 && (
-          <NativeSelect
-            aria-busy={isOpening}
-            aria-label={termLabel}
-            onChange={({ target: { value } }) => pick({ termKey: value })}
-            size="sm"
-            value={picked.termKey}
-          >
-            {terms.map(({ key, name }) => (
-              <NativeSelectOption key={key} value={key}>
-                {say(name)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <TermSelect
+            isOpening={isOpening}
+            label={termLabel}
+            onPick={pick}
+            termKey={picked.termKey}
+            terms={terms.map(({ key, name }) => ({ key, name: say(name) }))}
+          />
         )}
       </div>
       {measures.length > 0 ? (

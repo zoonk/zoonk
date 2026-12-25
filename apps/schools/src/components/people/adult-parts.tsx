@@ -5,17 +5,14 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
-  ListRowDescription,
-  ListRowLeading,
-  ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { getExtracted } from "next-intl/server";
 import { ContactRows } from "./contact-rows";
 import { PersonFacts } from "./person-facts";
+import { RelativeRow } from "./relative-row";
 import { useRelationName, useRoleName } from "./role-name";
 
 function Children({ people }: { people: SeenPerson["children"] }) {
@@ -24,15 +21,7 @@ function Children({ people }: { people: SeenPerson["children"] }) {
   return (
     <ListGroup>
       {people.map(({ id, name, relation }) => (
-        <ListRowLink href={`/people/${id}`} key={id}>
-          <ListRowLeading>
-            <PersonAvatar person={{ name }} size="default" />
-          </ListRowLeading>
-          <ListRowContent className="py-2.5">
-            <ListRowTitle>{name}</ListRowTitle>
-            <ListRowDescription>{toRelation(relation)}</ListRowDescription>
-          </ListRowContent>
-        </ListRowLink>
+        <RelativeRow detail={toRelation(relation)} id={id} key={id} name={name} />
       ))}
     </ListGroup>
   );

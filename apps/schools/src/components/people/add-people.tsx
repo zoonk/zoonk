@@ -1,6 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import { addStudentAction } from "@/lib/people-actions";
 import { getStudentPath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
@@ -17,12 +18,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@zoonk/ui/components/dropdown-menu";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { BriefcaseIcon, FileSpreadsheetIcon, PlusIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { ClassFields, useClassPick } from "./class-fields";
 import { NameFields } from "./name-fields";
 import { usePersonReasons } from "./use-person-reasons";
@@ -39,7 +38,6 @@ function AddStudent({
   school: Pick<MySchool, "id" | "keepsRecords">;
 }) {
   const t = useExtracted();
-  const id = useId();
   const router = useRouter();
   const today = useIsoToday();
   const { change, pending } = useChange(usePersonReasons());
@@ -87,16 +85,7 @@ function AddStudent({
         given={{ onChange: setGivenName, value: givenName }}
       />
       <ClassFields classes={classes} pick={pick} />
-      <Field>
-        <FieldLabel htmlFor={`${id}-day`}>{t("Starts")}</FieldLabel>
-        <Input
-          id={`${id}-day`}
-          onChange={(event) => setStartsOn(event.target.value)}
-          required
-          type="date"
-          value={startsOn}
-        />
-      </Field>
+      <TextField label={t("Starts")} onChange={setStartsOn} required type="date" value={startsOn} />
     </FormSheet>
   );
 }

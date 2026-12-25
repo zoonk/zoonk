@@ -4,6 +4,7 @@ import { CameraView } from "@/camera/camera-view";
 import { useCamera } from "@/camera/use-camera";
 import { SchoolLink } from "@/components/app/school-link";
 import { getTestPath } from "@/lib/school-paths";
+import { useTryAgain } from "@/lib/use-try-again";
 import { sendWaitingSheets } from "@/offline/waiting-sheets";
 import { type TestPile } from "@zoonk/core/schools/tests/see-pile";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -19,20 +20,6 @@ import { readPileFiles, useSheetReader } from "./use-sheet-reader";
 
 const TRY_AGAIN_MS = 8000;
 
-/** What was read with no line goes as soon as there is one. */
-function useSendSheets() {
-  useEffect(() => {
-    const again = () => void sendWaitingSheets();
-    const timer = setInterval(again, TRY_AGAIN_MS);
-    globalThis.addEventListener("online", again);
-
-    return () => {
-      clearInterval(timer);
-      globalThis.removeEventListener("online", again);
-    };
-  }, []);
-}
-
 /**
  * A pile of tests through the phone, one after another with no tapping. It stops only for a mark it isn't
  * sure of or a sheet with no name. No picture is kept or sent but what a student wrote in words.
@@ -46,7 +33,8 @@ export function ScanScreen({ assignmentId, paper }: { assignmentId: string; pape
   const isReadingFile = files.length > 0;
   const isOn = asked === null && !isReadingFile && !isAllRead;
   const { retry, state, videoRef } = useCamera({ isOn });
-  useSendSheets();
+  // What was read with no line goes as soon as there is one.
+  useTryAgain({ everyMs: TRY_AGAIN_MS, send: sendWaitingSheets });
 
   const reading = useSheetReader({
     isOn: isOn && state === "live",

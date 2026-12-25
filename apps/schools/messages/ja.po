@@ -170,8 +170,6 @@ msgstr "クラス設定"
 #. The groups of students a school teaches.
 #: src/app/[lang]/(app)/classes/[classId]/edit/page.tsx
 #: src/app/[lang]/(app)/classes/[classId]/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/classes/new/page.tsx
 #: src/app/[lang]/(app)/classes/page.tsx
 #: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
@@ -179,6 +177,7 @@ msgstr "クラス設定"
 #: src/components/app/waiting-page.tsx
 #: src/components/class/class-page.tsx
 #: src/components/library/item-view.tsx
+#: src/components/library/page-skeleton.tsx
 #: src/components/results/square-view.tsx
 #: src/components/roles/use-area-names.ts
 #: src/components/search/search-dialog.tsx
@@ -379,9 +378,7 @@ msgstr "生徒のログイン方法"
 #. A school's official topics.
 #: src/app/[lang]/(app)/library/[itemId]/[piece]/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/page.tsx
-#: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
 #: src/app/[lang]/(app)/library/courses/page.tsx
-#: src/app/[lang]/(app)/library/from-file/page.tsx
 #: src/app/[lang]/(app)/library/page.tsx
 #: src/app/[lang]/(app)/library/tests/page.tsx
 #: src/app/[lang]/(app)/library/training/page.tsx
@@ -389,6 +386,7 @@ msgstr "生徒のログイン方法"
 #: src/components/app/school-navigation.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/library/item-view.tsx
+#: src/components/library/page-skeleton.tsx
 #: src/components/library/teacher-file.tsx
 #: src/components/search/search-dialog.tsx
 msgctxt "StcK67"
@@ -517,7 +515,6 @@ msgid "My grades"
 msgstr "自分の成績"
 
 #: src/app/[lang]/(app)/not-found.tsx
-#: src/app/global-not-found.tsx
 #: src/components/site/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
@@ -907,13 +904,6 @@ msgstr "証明書"
 msgctxt "xI7xvP"
 msgid "Need to talk?"
 msgstr "だれかに話したい？"
-
-#. [school-test] A test a teacher gives a class.
-#: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
-#: src/app/[lang]/(task)/test/[assignmentId]/page.tsx
-msgctxt "schoolTest"
-msgid "Test"
-msgstr "テスト"
 
 #: src/app/[lang]/(app)/today/families/page.tsx
 msgctxt "lkua9n"
@@ -2142,6 +2132,7 @@ msgstr "見つかった"
 #. [button] Closes a sheet, keeping what was picked.
 #: src/components/absences/absence-list.tsx
 #: src/components/attendance/attendance-bar.tsx
+#: src/components/lesson/course-end.tsx
 #: src/components/lesson/lesson-end.tsx
 #: src/components/marks/column-sheets.tsx
 #: src/components/marks/council-present.tsx
@@ -2321,8 +2312,7 @@ msgstr "この端末を含む、すべてのスマホとパソコンからログ
 #: src/components/people/undo-import.tsx
 #: src/components/roles/role-people.tsx
 #: src/components/search/search-dialog.tsx
-#: src/components/settings/add-lessons.tsx
-#: src/components/settings/renew-switch.tsx
+#: src/components/settings/plan-change-button.tsx
 #: src/components/year/year-steps.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
@@ -3276,11 +3266,10 @@ msgstr "名前"
 #. A column of a curriculum: the grade each statement is for.
 #: src/components/classes/class-facts.tsx
 #: src/components/classes/class-sheets.tsx
-#: src/components/classes/grade-rows.tsx
+#: src/components/classes/grade-pick.tsx
 #: src/components/classes/new-class.tsx
 #: src/components/grading/sheet-columns.tsx
 #: src/components/people/class-fields.tsx
-#: src/components/setup/class-doubts.tsx
 msgctxt "qXTiEd"
 msgid "Grade"
 msgstr "学年"
@@ -3994,8 +3983,7 @@ msgstr "招待状のコード"
 #: src/components/setup/grade-doubts.tsx
 #: src/components/setup/ready-step.tsx
 #: src/components/setup/text-step.tsx
-#: src/components/student-app/catch-up.tsx
-#: src/components/student-app/top-card.tsx
+#: src/components/student-app/start-item.tsx
 #: src/components/training/training-view.tsx
 msgctxt "acrOoz"
 msgid "Continue"
@@ -5991,13 +5979,6 @@ msgctxt "vHJ7u1"
 msgid "Your code to join. Cut along the lines."
 msgstr "参加用のコードです。線に沿って切ってください。"
 
-#: src/components/invite/invite-who-asked.tsx
-#: src/components/roles/give-role.tsx
-#: src/components/search/search-dialog.tsx
-msgctxt "bHpDGi"
-msgid "Which class?"
-msgstr "どのクラスですか？"
-
 #. Somebody asked to join a school with the same name as someone on its list.
 #: src/components/invite/invite-who-asked.tsx
 msgctxt "i-5jPd"
@@ -6052,6 +6033,13 @@ msgstr "ほかの人がもう返事をしました。"
 msgctxt "6SD8zX"
 msgid "Their name or email changed. Look again."
 msgstr "名前かメールアドレスが変わりました。もう一度ご確認ください。"
+
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/roles/give-role.tsx
+#: src/components/search/search-dialog.tsx
+msgctxt "bHpDGi"
+msgid "Which class?"
+msgstr "どのクラスですか？"
 
 #: src/components/keys/class-keys-screen.tsx
 msgctxt "K3kPdC"
@@ -6168,9 +6156,8 @@ msgid "Students can log in once your school is confirmed"
 msgstr "学校の確認が終わると、生徒がログインできます"
 
 #: src/components/keys/keys-missing.tsx
-#: src/components/people/undo-import.tsx
 #: src/components/people/use-person-reasons.ts
-#: src/components/setup/people-found.tsx
+#: src/components/setup/use-import-change.ts
 msgctxt "2nfy3z"
 msgid "That school year is closed."
 msgstr "その年度は締められています。"
@@ -6210,18 +6197,17 @@ msgctxt "blVFRT"
 msgid "They lost it: cancel it and print another"
 msgstr "カードをなくした：無効にして新しく印刷する"
 
+#: src/components/lesson/course-end.tsx
+msgctxt "3AFes8"
+msgid "Your certificate is ready"
+msgstr "証明書ができました"
+
 #: src/components/lesson/lesson-end.tsx
 #: src/components/lesson/lesson-result.tsx
 #: src/components/training/training-end.tsx
 msgctxt "UI79fv"
 msgid "Next lesson"
 msgstr "次のレッスン"
-
-#: src/components/lesson/lesson-end.tsx
-#: src/components/training/training-end.tsx
-msgctxt "3AFes8"
-msgid "Your certificate is ready"
-msgstr "証明書ができました"
 
 #: src/components/lesson/lesson-end.tsx
 #: src/components/training/training-end.tsx
@@ -7368,7 +7354,7 @@ msgstr "インターネットにつながっていません。答えはここに
 #. [start-button] Opens the first step of setting a school up.
 #: src/components/own-test/own-test.tsx
 #: src/components/room/room-start.tsx
-#: src/components/student-app/catch-up.tsx
+#: src/components/student-app/start-item.tsx
 #: src/components/student-app/top-card.tsx
 #: src/components/today/first-day.tsx
 #: src/components/work/teacher-reply.tsx
@@ -9641,11 +9627,15 @@ msgctxt "eCXKmF"
 msgid "{price} a year for everything"
 msgstr "すべて込みで年{price}"
 
-#. Adds the lessons to a school's plan.
 #: src/components/settings/add-lessons.tsx
-msgctxt "au7S4Y"
-msgid "Add lessons"
-msgstr "レッスンを追加する"
+msgctxt "ePrBD0"
+msgid "It’s the difference for the rest of this year. From the next one, everything is {price} a year."
+msgstr "今年の残り期間の差額です。次の年からは、すべて込みで年{price}です。"
+
+#: src/components/settings/add-lessons.tsx
+msgctxt "sVJwG3"
+msgid "Nothing to pay now. From the next payment, everything is {price} a year."
+msgstr "今のお支払いはありません。次のお支払いから、すべて込みで年{price}です。"
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "BsrTvm"
@@ -9657,15 +9647,11 @@ msgctxt "SvHUF1"
 msgid "Add lessons to what you pay?"
 msgstr "プランにレッスンを追加しますか？"
 
+#. Adds the lessons to a school's plan.
 #: src/components/settings/add-lessons.tsx
-msgctxt "ePrBD0"
-msgid "It’s the difference for the rest of this year. From the next one, everything is {price} a year."
-msgstr "今年の残り期間の差額です。次の年からは、すべて込みで年{price}です。"
-
-#: src/components/settings/add-lessons.tsx
-msgctxt "sVJwG3"
-msgid "Nothing to pay now. From the next payment, everything is {price} a year."
-msgstr "今のお支払いはありません。次のお支払いから、すべて込みで年{price}です。"
+msgctxt "au7S4Y"
+msgid "Add lessons"
+msgstr "レッスンを追加する"
 
 #. Something AI never does in any school.
 #: src/components/settings/ai-never.tsx
@@ -10020,21 +10006,6 @@ msgctxt "6dqYnF"
 msgid "Invoices"
 msgstr "請求書"
 
-#: src/components/settings/crest-field.tsx
-msgctxt "gnPmty"
-msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "この画像は4MBを超えています。サイズの小さい画像を選んでください。"
-
-#: src/components/settings/crest-field.tsx
-msgctxt "iWjB4g"
-msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "この画像は鮮明に表示するには小さすぎます。サイズの大きい画像を選んでください。"
-
-#: src/components/settings/crest-field.tsx
-msgctxt "G2pojt"
-msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "この画像を開けませんでした。PNGまたはJPEGをお試しください。"
-
 #. Replaces a school's crest.
 #: src/components/settings/crest-field.tsx
 msgctxt "NWyXzo"
@@ -10052,6 +10023,21 @@ msgstr "校章を追加する"
 msgctxt "removeSchoolCrest"
 msgid "Remove"
 msgstr "削除"
+
+#: src/components/settings/crest-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "この画像は4MBを超えています。サイズの小さい画像を選んでください。"
+
+#: src/components/settings/crest-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "この画像は鮮明に表示するには小さすぎます。サイズの大きい画像を選んでください。"
+
+#: src/components/settings/crest-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "この画像を開けませんでした。PNGまたはJPEGをお試しください。"
 
 #: src/components/settings/helper-settings.tsx
 msgctxt "h4fm4a"
@@ -10200,21 +10186,21 @@ msgctxt "-HNIPi"
 msgid "Keep our plan"
 msgstr "プランを続ける"
 
-#. Stops a plan from being paid again. It goes on until its last day.
 #: src/components/settings/renew-switch.tsx
-msgctxt "UQc3vo"
-msgid "Stop renewing"
-msgstr "自動更新を止める"
+msgctxt "V5uRZn"
+msgid "You won’t be charged again. After that day everything works for 30 days more, and then you have 90 days to take your records."
+msgstr "今後の請求はありません。その日から30日間はすべて使え、そのあと90日間は記録をダウンロードできます。"
 
 #: src/components/settings/renew-switch.tsx
 msgctxt "WAVwvt"
 msgid "Stop on {day}?"
 msgstr "{day}で終了しますか？"
 
+#. Stops a plan from being paid again. It goes on until its last day.
 #: src/components/settings/renew-switch.tsx
-msgctxt "V5uRZn"
-msgid "You won’t be charged again. After that day everything works for 30 days more, and then you have 90 days to take your records."
-msgstr "今後の請求はありません。その日から30日間はすべて使え、そのあと90日間は記録をダウンロードできます。"
+msgctxt "UQc3vo"
+msgid "Stop renewing"
+msgstr "自動更新を止める"
 
 #: src/components/settings/student-sign-in-form.tsx
 msgctxt "v9WjrZ"
@@ -11261,14 +11247,14 @@ msgid "So, which one is <em>your school?</em>"
 msgstr "それでは、<em>学校のお名前は？</em>"
 
 #: src/components/site/site-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/site/site-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "フッター"
+
+#: src/components/site/site-footer.tsx
+msgctxt "k7JNE3"
+msgid "© {year} Zoonk"
+msgstr "© {year} Zoonk"
 
 #: src/components/site/site-footer.tsx
 msgctxt "2OvvJx"
@@ -13283,6 +13269,12 @@ msgstr "時期"
 msgctxt "R_WSfp"
 msgid "What for"
 msgstr "対象"
+
+#. [school-test] A test a teacher gives a class.
+#: src/lib/tests/test-metadata.ts
+msgctxt "schoolTest"
+msgid "Test"
+msgstr "テスト"
 
 #: src/lib/use-change.ts
 msgctxt "vOCAcb"

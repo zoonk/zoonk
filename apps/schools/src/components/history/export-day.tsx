@@ -1,16 +1,15 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import { exportHistoryAction } from "@/lib/access-actions";
 import { toCsv } from "@/lib/to-csv";
 import { useChange } from "@/lib/use-change";
 import { Button } from "@zoonk/ui/components/button";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { downloadFile } from "@zoonk/utils/download";
 import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 
 /** The file's own columns, the same in every language, for whoever reads it with a program. */
 const COLUMNS = [
@@ -29,7 +28,6 @@ const COLUMNS = [
 /** One day's history as a file. Taking it is in the history too. */
 export function ExportDay({ schoolId, today }: { schoolId: string; today: string }) {
   const t = useExtracted();
-  const id = useId();
   const { change, pending } = useChange();
   const [isOpen, setIsOpen] = useState(false);
   const [day, setDay] = useState(today);
@@ -62,17 +60,14 @@ export function ExportDay({ schoolId, today }: { schoolId: string; today: string
         open={isOpen}
         title={t("Download a day")}
       >
-        <Field>
-          <FieldLabel htmlFor={id}>{t("Which day?")}</FieldLabel>
-          <Input
-            id={id}
-            max={today}
-            onChange={(event) => setDay(event.target.value)}
-            required
-            type="date"
-            value={day}
-          />
-        </Field>
+        <TextField
+          label={t("Which day?")}
+          max={today}
+          onChange={setDay}
+          required
+          type="date"
+          value={day}
+        />
       </FormSheet>
     </>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { DropFile } from "@/components/app/drop-file";
 import { bringListAction } from "@/lib/setup-actions";
 import { getFoundPath } from "@/lib/setup-paths";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
@@ -8,7 +9,6 @@ import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { Textarea } from "@zoonk/ui/components/textarea";
-import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { ClipboardPasteIcon, FileSpreadsheetIcon, FileTextIcon, UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -56,7 +56,6 @@ export function BringPeople({
   const t = useExtracted();
   const router = useRouter();
   const toWords = useFailureWords();
-  const [isOver, setIsOver] = useState(false);
   const [typed, setTyped] = useState("");
   const [failure, setFailure] = useState<string | null>(null);
   const [isReading, startTransition] = useTransition();
@@ -117,27 +116,7 @@ export function BringPeople({
   return (
     <StepPage school={school} title={alone ? t("Who’s in your class?") : t("Bring your people")}>
       {alone && paste}
-      <div
-        aria-busy={isReading}
-        className={cn(
-          "border-input flex min-h-60 flex-col items-center justify-center gap-4 rounded-xl border border-dashed px-5 py-10 text-center",
-          isOver && "bg-muted",
-        )}
-        onDragLeave={() => setIsOver(false)}
-        onDragOver={(event) => {
-          event.preventDefault();
-          setIsOver(true);
-        }}
-        onDrop={(event) => {
-          event.preventDefault();
-          setIsOver(false);
-          const [file] = event.dataTransfer.files;
-
-          if (file && !isReading) {
-            bring(file);
-          }
-        }}
-      >
+      <DropFile busy={isReading} onDrop={bring}>
         {isReading ? (
           <>
             <Spinner aria-hidden="true" className="size-6" />
@@ -171,7 +150,7 @@ export function BringPeople({
             </FileButton>
           </>
         )}
-      </div>
+      </DropFile>
       {failure && <ChangeSaveError expected>{failure}</ChangeSaveError>}
       {!alone && (
         <section className="flex flex-col gap-3">

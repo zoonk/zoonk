@@ -13,13 +13,13 @@ import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { safeAsync } from "@zoonk/utils/error";
 import { PencilIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { FormSheet } from "../app/form-sheet";
+import { LinesSkeleton } from "./lines-skeleton";
 import {
   EMPTY_QUESTION,
   OwnQuestionForm,
@@ -241,11 +241,7 @@ export function AddQuestion({
             </div>
           )}
           {isReading ? (
-            <div aria-hidden="true" className="flex flex-col gap-4 py-3">
-              {["w-3/4", "w-2/3", "w-4/5"].map((width) => (
-                <Skeleton className={`h-4 rounded-sm ${width}`} key={width} />
-              ))}
-            </div>
+            <LinesSkeleton className="gap-4 py-3" />
           ) : (
             bank && (
               <BankQuestions

@@ -1,10 +1,10 @@
 "use client";
 
+import { TextField } from "@/components/app/text-field";
 import { type WritingTaskContent } from "@zoonk/core/schools/library/writing-task-content";
 import { FILE_ANSWERS, type FileAnswer, MAX_PROMPT } from "@zoonk/core/schools/work/file-answers";
 import { type RubricPoint } from "@zoonk/core/schools/writing/rubric-point";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { useExtracted } from "next-intl";
@@ -44,21 +44,18 @@ export function OwnWorkFields({
   work: OwnWork;
 }) {
   const t = useExtracted();
-  const [titleId, promptId] = [useId(), useId()];
+  const promptId = useId();
   const names = useAcceptNames();
 
   return (
     <>
-      <Field>
-        <FieldLabel htmlFor={titleId}>{t("Title")}</FieldLabel>
-        <Input
-          autoComplete="off"
-          id={titleId}
-          maxLength={MAX_TITLE}
-          onChange={(event) => onChange({ title: event.target.value })}
-          value={title}
-        />
-      </Field>
+      <TextField
+        autoComplete="off"
+        label={t("Title")}
+        maxLength={MAX_TITLE}
+        onChange={(typed) => onChange({ title: typed })}
+        value={title}
+      />
       <Field>
         <FieldLabel htmlFor={promptId}>{t("What to do")}</FieldLabel>
         <Textarea

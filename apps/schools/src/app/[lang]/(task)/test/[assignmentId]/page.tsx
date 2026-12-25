@@ -3,23 +3,11 @@ import { LazyOwnTest } from "@/components/own-test/lazy-own-test";
 import { getTestToTake } from "@zoonk/core/schools/tests/get-test";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
-import { type Metadata } from "next";
-import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/test/[assignmentId]">;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getExtracted();
-
-  return {
-    title: t({
-      description: "[school-test] A test a teacher gives a class.",
-      id: "schoolTest",
-      message: "Test",
-    }),
-  };
-}
+export { getTestMetadata as generateMetadata } from "@/lib/tests/test-metadata";
 
 async function Test({ params }: Props) {
   const { assignmentId } = await params;

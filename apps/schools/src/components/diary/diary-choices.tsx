@@ -3,6 +3,7 @@
 import { getDiaryPath } from "@/lib/school-paths";
 import { usePickedPath } from "@/lib/use-picked-path";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { TermSelect } from "../marks/term-select";
 
 const ALL = "";
 
@@ -48,18 +49,7 @@ export function DiaryChoices({
           ))}
         </NativeSelect>
       )}
-      <NativeSelect
-        aria-label={termLabel}
-        onChange={({ target: { value } }) => pick({ termKey: value })}
-        size="sm"
-        value={picked.termKey}
-      >
-        {terms.map(({ key, name }) => (
-          <NativeSelectOption key={key} value={key}>
-            {name}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+      <TermSelect label={termLabel} onPick={pick} termKey={picked.termKey} terms={terms} />
     </div>
   );
 }

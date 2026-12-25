@@ -4,7 +4,6 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
-  ListRowDescription,
   ListRowIcon,
   ListRowTitle,
   ListRowTrailing,
@@ -18,7 +17,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { formatPrice } from "@zoonk/utils/currency";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getFormattingLocale } from "@zoonk/utils/locale";
-import { BookOpenIcon, ClockIcon, DownloadIcon, FileTextIcon, UsersIcon } from "lucide-react";
+import { ClockIcon, DownloadIcon, FileTextIcon, UsersIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { BillToPay } from "./bill-to-pay";
 import { CardInvoices } from "./card-invoices";
@@ -26,7 +25,7 @@ import { CardPlan } from "./card-plan";
 import { ContractPayments } from "./contract-payments";
 import { FileRow } from "./file-row";
 import { PlanOffers } from "./plan-offers";
-import { getLeftOut, getPlanName } from "./plan-words";
+import { PlanRow } from "./plan-row";
 import { RenewSwitch } from "./renew-switch";
 
 function toDate(isoDate: string, locale: string): string {
@@ -166,30 +165,16 @@ async function Terms({
 }) {
   const { contract, ends, lentBy, plan, students, until } = about;
 
-  const [t, locale, name, leftOut] = await Promise.all([
-    getExtracted(),
-    getAppLocale(),
-    getPlanName(plan),
-    getLeftOut(plan),
-  ]);
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
 
   const count = (value: number) => new Intl.NumberFormat(getFormattingLocale(locale)).format(value);
 
   return (
     <ListGroup>
-      <ListRow>
-        <ListRowIcon>
-          <BookOpenIcon aria-hidden="true" />
-        </ListRowIcon>
-        <ListRowContent>
-          <ListRowTitle>{name}</ListRowTitle>
-          {leftOut && <ListRowDescription>{leftOut}</ListRowDescription>}
-          {!contract && !ends && until && (
-            <ListRowDescription>
-              {t("until {day}", { day: toDate(until, locale) })}
-            </ListRowDescription>
-          )}
-        </ListRowContent>
+      <PlanRow
+        detail={!contract && !ends && until && t("until {day}", { day: toDate(until, locale) })}
+        plan={plan}
+      >
         {(lentBy ?? contract?.schools) && (
           <ListRowTrailing>
             {lentBy ??
@@ -198,7 +183,7 @@ async function Terms({
               })}
           </ListRowTrailing>
         )}
-      </ListRow>
+      </PlanRow>
       {students !== null && (
         <ListRow>
           <ListRowIcon>

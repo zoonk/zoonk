@@ -1,5 +1,5 @@
 import { SchoolOnly } from "@/components/app/school-only";
-import { LibraryChildSkeleton } from "@/components/library/page-skeleton";
+import { ReadPage } from "@/components/library/page-skeleton";
 import { TeacherFile } from "@/components/library/teacher-file";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getFileClasses } from "@zoonk/core/schools/library/get-library";
@@ -8,7 +8,6 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -37,23 +36,12 @@ async function FromFile({ schoolId }: { schoolId: string }) {
   return first ? <TeacherFile classes={[first, ...others]} /> : notFound();
 }
 
-export default async function FromFilePage() {
-  const t = await getExtracted();
-
+export default function FromFilePage() {
   return (
-    <Suspense
-      fallback={
-        <LibraryChildSkeleton
-          back={{
-            href: "/library",
-            label: t({ description: "A school's official topics.", message: "Library" }),
-          }}
-        />
-      }
-    >
+    <ReadPage from="library">
       <SchoolOnly can={({ teaching }) => teaching === "change"} next="/library/from-file">
         {({ school }) => <FromFile schoolId={school.id} />}
       </SchoolOnly>
-    </Suspense>
+    </ReadPage>
   );
 }

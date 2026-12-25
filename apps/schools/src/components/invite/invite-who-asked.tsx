@@ -1,6 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { ClassSelect } from "@/components/people/class-select";
 import { useRoleName } from "@/components/people/role-name";
 import { type ClassChoice } from "@/components/roles/give-role";
 import { useRoleProblems } from "@/components/roles/use-role-problems";
@@ -25,32 +26,6 @@ export type JobChoice = { name: string | null; reach: RoleReach; role: string };
 
 const FIRST_JOB = "teacher";
 const NEW = "new";
-
-function ClassField({
-  classes,
-  classId,
-  onPick,
-}: {
-  classes: readonly ClassChoice[];
-  classId: string;
-  onPick: (classId: string) => void;
-}) {
-  const t = useExtracted();
-  const id = useId();
-
-  return (
-    <Field>
-      <FieldLabel htmlFor={id}>{t("Which class?")}</FieldLabel>
-      <NativeSelect id={id} onChange={(event) => onPick(event.target.value)} value={classId}>
-        {classes.map((one) => (
-          <NativeSelectOption key={one.id} value={one.id}>
-            {one.name}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </Field>
-  );
-}
 
 function WhoField({
   alike,
@@ -293,7 +268,12 @@ export function InviteWhoAsked({
       )}
       {who === NEW && <JobField jobs={jobs} onPick={setRole} role={role} />}
       {who === NEW && isForClass && (
-        <ClassField classes={classes} classId={classId} onPick={setClassId} />
+        <ClassSelect
+          classes={classes}
+          classId={classId}
+          label={t("Which class?")}
+          onPick={setClassId}
+        />
       )}
     </FormSheet>
   );

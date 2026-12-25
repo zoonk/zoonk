@@ -1,10 +1,8 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { WaitingPage } from "@/components/app/waiting-page";
 import { TalkList } from "@/components/attention/talks";
-import { getCurrentSchool } from "@/lib/current-school";
+import { getNamedSchool } from "@/lib/current-school";
 import { getSignedInPerson } from "@/lib/signed-in-person";
-import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -30,10 +28,8 @@ async function Talks({ searchParams }: Pick<Props, "searchParams">) {
     return <SignInGate next="/people/talks" />;
   }
 
-  const current = isUuid(school) ? null : await getCurrentSchool();
-  const schoolId = isUuid(school) ? school : current?.school.id;
-  const areas = schoolId ? await getMyAreas({ schoolId }) : {};
-  return schoolId && areas.care ? <TalkList key={schoolId} schoolId={schoolId} /> : notFound();
+  const named = await getNamedSchool(school);
+  return named?.areas.care ? <TalkList key={named.id} schoolId={named.id} /> : notFound();
 }
 
 export default function TalksPage({ searchParams }: Props) {

@@ -1,3 +1,4 @@
+import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import {
   getResultsPath,
@@ -7,16 +8,14 @@ import {
 } from "@/components/results/results-path";
 import { SquareReadout } from "@/components/results/square-readout";
 import { SquareView } from "@/components/results/square-view";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getResultSkills, getResults } from "@zoonk/core/schools/results/get-results";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/results/square">;
 
@@ -80,17 +79,8 @@ async function Square({ searchParams }: Pick<Props, "searchParams">) {
 
 export default async function SquarePage({ searchParams }: Props) {
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage
-          back={{ href: "/results", label: await getBackLabel() }}
-          title={<PendingTitle />}
-        >
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
-    >
+    <ListPage back={{ href: "/results", label: await getBackLabel() }}>
       <Square searchParams={searchParams} />
-    </Suspense>
+    </ListPage>
   );
 }

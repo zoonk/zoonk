@@ -2,6 +2,7 @@
 
 import { Choices } from "@/components/app/choices";
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import { announceAbsenceAction } from "@/lib/family-actions";
 import { useChange } from "@/lib/use-change";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -32,7 +33,7 @@ function Days({
   today: string;
 }) {
   const t = useExtracted();
-  const [from, to] = [useId(), useId()];
+  const from = useId();
   const last = addIsoDays({ day: startsOn, days: MOST_DAYS });
 
   return (
@@ -56,20 +57,15 @@ function Days({
         />
       </Field>
       {!isOne && (
-        <Field>
-          <FieldLabel htmlFor={to}>
-            {t({ description: "The day a child's absence ends.", message: "Ends" })}
-          </FieldLabel>
-          <Input
-            id={to}
-            max={startsOn && last}
-            min={startsOn}
-            onChange={(event) => onChange({ endsOn: event.target.value, startsOn })}
-            required
-            type="date"
-            value={endsOn}
-          />
-        </Field>
+        <TextField
+          label={t({ description: "The day a child's absence ends.", message: "Ends" })}
+          max={startsOn && last}
+          min={startsOn}
+          onChange={(typed) => onChange({ endsOn: typed, startsOn })}
+          required
+          type="date"
+          value={endsOn}
+        />
       )}
     </div>
   );
@@ -93,7 +89,6 @@ export function TellAbsence({
   today: string;
 }) {
   const t = useExtracted();
-  const words = useId();
   const [isOpen, setIsOpen] = useState(startsOpen);
   const [reason, setReason] = useState<"later" | "other" | "sick">("sick");
   const [startsOn, setStartsOn] = useState(today);
@@ -200,15 +195,7 @@ export function TellAbsence({
             today={today}
           />
           {hereToday && <MarkedHere here={hereToday} name={name} today={today} />}
-          <Field>
-            <FieldLabel htmlFor={words}>{t("Say more")}</FieldLabel>
-            <Input
-              id={words}
-              maxLength={MAX_WORDS}
-              onChange={(event) => setSaid(event.target.value)}
-              value={said}
-            />
-          </Field>
+          <TextField label={t("Say more")} maxLength={MAX_WORDS} onChange={setSaid} value={said} />
         </FormSheet>
       )}
     </>

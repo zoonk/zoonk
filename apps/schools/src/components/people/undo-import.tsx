@@ -2,7 +2,6 @@
 
 import { undoImportAction } from "@/lib/setup-actions";
 import { type LastImport } from "@zoonk/core/schools/imports/see-import";
-import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
@@ -15,41 +14,30 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
-import { safeAsync } from "@zoonk/utils/error";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { UndoIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
-import { useSecondStep } from "../second-step/second-step-provider";
+import { useState } from "react";
+import { useImportChange } from "../setup/use-import-change";
 
 /** The last list, for as long as it can be taken back. */
 export function UndoImport({ last, schoolId }: { last: LastImport; schoolId: string }) {
   const t = useExtracted();
   const router = useRouter();
   const formatDate = useFormatIsoDate();
-  const onFailed = useChangeSaveFailed();
-  const withSecondStep = useSecondStep();
   const [isOpen, setIsOpen] = useState(false);
-  const [isUndoing, startTransition] = useTransition();
+  const { change, pending: isUndoing } = useImportChange();
   const { importId, people, undoUntil } = last;
 
-  function undo() {
-    startTransition(async () => {
-      const { data } = await safeAsync(() =>
-        withSecondStep(() => undoImportAction({ importId, schoolId })),
-      );
-
-      if (data?.status === "ready") {
+  const undo = () =>
+    change(
+      () => undoImportAction({ importId, schoolId }),
+      () => {
         setIsOpen(false);
         showSuccessToast(t("Taken back"));
         router.refresh();
-      } else if (data?.status === "refused" && data.reason === "yearClosed") {
-        showErrorToast(t("That school year is closed."));
-      } else if (data?.status !== "secondStepNeeded") {
-        onFailed();
-      }
-    });
-  }
+      },
+    );
 
   return (
     <>

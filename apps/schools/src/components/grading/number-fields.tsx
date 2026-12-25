@@ -1,13 +1,13 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
+import { TextField } from "@/components/app/text-field";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { type NumberScale } from "./grading-view";
+import { AddLine, RemoveLine } from "./list-buttons";
 
 type Band = { from: string; id: string; label: string };
 
@@ -103,7 +103,7 @@ export function NumberFields({
   onChange: (draft: NumberDraft) => void;
 }) {
   const t = useExtracted();
-  const ids = { better: useId(), max: useId(), min: useId(), pass: useId(), step: useId() };
+  const ids = { better: useId(), pass: useId(), step: useId() };
   const set = (next: Partial<NumberDraft>) => onChange({ ...draft, ...next });
 
   const setBand = (id: string, next: Partial<Band>) =>
@@ -112,31 +112,21 @@ export function NumberFields({
   return (
     <>
       <div className="grid grid-cols-3 gap-3">
-        <Field>
-          <FieldLabel htmlFor={ids.min}>
-            {t({ description: "The smallest number a mark can be.", message: "Lowest" })}
-          </FieldLabel>
-          <Input
-            id={ids.min}
-            inputMode="decimal"
-            onChange={(event) => set({ min: event.target.value })}
-            required
-            value={draft.min}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor={ids.max}>
-            {t({ description: "The largest number a mark can be.", message: "Highest" })}
-          </FieldLabel>
-          <Input
-            id={ids.max}
-            inputMode="decimal"
-            onBlur={() => draft.max !== draft.top && onChange(followTop(draft))}
-            onChange={(event) => set({ max: event.target.value })}
-            required
-            value={draft.max}
-          />
-        </Field>
+        <TextField
+          inputMode="decimal"
+          label={t({ description: "The smallest number a mark can be.", message: "Lowest" })}
+          onChange={(typed) => set({ min: typed })}
+          required
+          value={draft.min}
+        />
+        <TextField
+          inputMode="decimal"
+          label={t({ description: "The largest number a mark can be.", message: "Highest" })}
+          onBlur={() => draft.max !== draft.top && onChange(followTop(draft))}
+          onChange={(typed) => set({ max: typed })}
+          required
+          value={draft.max}
+        />
         <Field>
           <FieldLabel htmlFor={ids.step}>
             {t({
@@ -214,21 +204,14 @@ export function NumberFields({
               onChange={(event) => setBand(id, { from: event.target.value })}
               value={from}
             />
-            <Button
-              aria-label={t("Remove {name}", { name: label })}
-              edge="end"
-              onClick={() => set({ bands: draft.bands.filter((band) => band.id !== id) })}
-              size="icon-sm"
-              variant="ghost"
-            >
-              <XIcon aria-hidden="true" />
-            </Button>
+            <RemoveLine
+              label={t("Remove {name}", { name: label })}
+              onRemove={() => set({ bands: draft.bands.filter((band) => band.id !== id) })}
+            />
           </div>
         ))}
-        <Button
-          className="self-start"
-          icon={<PlusIcon aria-hidden="true" />}
-          onClick={() =>
+        <AddLine
+          onAdd={() =>
             set({
               bands: [
                 ...draft.bands,
@@ -236,11 +219,9 @@ export function NumberFields({
               ],
             })
           }
-          size="sm"
-          variant="outline"
         >
           {t("Add a letter")}
-        </Button>
+        </AddLine>
       </fieldset>
     </>
   );

@@ -1,5 +1,5 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { LibraryChildSkeleton } from "@/components/library/page-skeleton";
+import { ReadPage } from "@/components/library/page-skeleton";
 import { MadeToFit } from "@/components/plan/made-to-fit";
 import { type PlanTime } from "@/components/plan/plan-parts";
 import { PlanScreen } from "@/components/plan/plan-screen";
@@ -67,21 +67,10 @@ async function Draft({ params, searchParams }: Props) {
   );
 }
 
-export default async function DraftPage(props: Props) {
-  const t = await getExtracted();
-
+export default function DraftPage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <LibraryChildSkeleton
-          back={{
-            href: "/library",
-            label: t({ description: "A school's official topics.", message: "Library" }),
-          }}
-        />
-      }
-    >
+    <ReadPage from="library">
       <Draft {...props} />
-    </Suspense>
+    </ReadPage>
   );
 }

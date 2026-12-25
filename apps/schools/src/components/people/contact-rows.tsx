@@ -1,6 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import { addContactAction, stopContactAction } from "@/lib/people-actions";
 import { useChange } from "@/lib/use-change";
 import { type seeContacts } from "@zoonk/core/schools/people/family";
@@ -14,7 +15,6 @@ import {
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { MailIcon, PhoneIcon, PlusIcon, SmartphoneIcon } from "lucide-react";
@@ -61,16 +61,13 @@ function AddContact({
       open={open}
       title={t("Add a phone or email")}
     >
-      <Field>
-        <FieldLabel htmlFor={`${id}-address`}>{t("Phone or email")}</FieldLabel>
-        <Input
-          autoComplete="off"
-          id={`${id}-address`}
-          onChange={(event) => setAddress(event.target.value)}
-          required
-          value={address}
-        />
-      </Field>
+      <TextField
+        autoComplete="off"
+        label={t("Phone or email")}
+        onChange={setAddress}
+        required
+        value={address}
+      />
       <Field>
         <FieldLabel htmlFor={`${id}-language`}>{t("They read")}</FieldLabel>
         <NativeSelect

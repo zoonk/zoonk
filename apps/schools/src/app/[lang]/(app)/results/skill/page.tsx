@@ -1,7 +1,7 @@
+import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { Face } from "@/components/class/face";
 import { getSquarePath, readMeasure, readSquare } from "@/components/results/results-path";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getStudentPath } from "@/lib/school-paths";
 import { readName } from "@zoonk/core/schools/places/read-name";
@@ -19,13 +19,12 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/results/skill">;
 
@@ -94,20 +93,13 @@ export default async function SkillStudentsPage({ searchParams }: Props) {
   const t = await getExtracted();
 
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage
-          back={{
-            href: "/results",
-            label: t({ description: "How the whole school is doing.", message: "Results" }),
-          }}
-          title={<PendingTitle />}
-        >
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
+    <ListPage
+      back={{
+        href: "/results",
+        label: t({ description: "How the whole school is doing.", message: "Results" }),
+      }}
     >
       <Students searchParams={searchParams} />
-    </Suspense>
+    </ListPage>
   );
 }

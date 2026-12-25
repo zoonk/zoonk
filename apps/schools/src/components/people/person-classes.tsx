@@ -1,6 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import {
   changeGradeAction,
   leaveSchoolAction,
@@ -20,12 +21,10 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useFormatIsoDate, useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { Button } from "@zoonk/ui/components/button";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useLocalName } from "../setup/use-local-name";
 import { ClassFields, useClassPick } from "./class-fields";
 import { usePersonReasons } from "./use-person-reasons";
@@ -71,7 +70,6 @@ function MoveForm({
   person: SeenPerson;
 }) {
   const t = useExtracted();
-  const id = useId();
   const today = useIsoToday();
   const sayDone = useUndo(person.id);
   const { change, pending } = useChange(usePersonReasons());
@@ -102,16 +100,7 @@ function MoveForm({
       title={now ? t("Change class") : t("Put in a class")}
     >
       <ClassFields classes={choices} pick={pick} />
-      <Field>
-        <FieldLabel htmlFor={`${id}-from`}>{t("Starts")}</FieldLabel>
-        <Input
-          id={`${id}-from`}
-          onChange={(event) => setFrom(event.target.value)}
-          required
-          type="date"
-          value={from}
-        />
-      </Field>
+      <TextField label={t("Starts")} onChange={setFrom} required type="date" value={from} />
     </FormSheet>
   );
 }
@@ -126,7 +115,6 @@ function LeaveForm({
   person: SeenPerson;
 }) {
   const t = useExtracted();
-  const id = useId();
   const formatDate = useFormatIsoDate();
   const today = useIsoToday();
   const sayDone = useUndo(person.id);
@@ -157,16 +145,7 @@ function LeaveForm({
       open={open}
       title={t("{name} is leaving", { name: person.givenName })}
     >
-      <Field>
-        <FieldLabel htmlFor={`${id}-day`}>{t("Last day")}</FieldLabel>
-        <Input
-          id={`${id}-day`}
-          onChange={(event) => setLastDay(event.target.value)}
-          required
-          type="date"
-          value={lastDay}
-        />
-      </Field>
+      <TextField label={t("Last day")} onChange={setLastDay} required type="date" value={lastDay} />
     </FormSheet>
   );
 }

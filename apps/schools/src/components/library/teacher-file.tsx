@@ -1,5 +1,6 @@
 "use client";
 
+import { DropFile } from "@/components/app/drop-file";
 import { fitFile } from "@/lib/fit-file";
 import { readTeacherFileAction, writeOwnLessonsAction } from "@/lib/teacher-file-actions";
 import { useChange } from "@/lib/use-change";
@@ -58,30 +59,9 @@ function useFileReasons() {
 
 function PickFile({ busy, onPick }: { busy: boolean; onPick: (file: File) => void }) {
   const t = useExtracted();
-  const [isOver, setIsOver] = useState(false);
 
   return (
-    <div
-      aria-busy={busy}
-      className={cn(
-        "border-input flex min-h-60 max-w-162 flex-col items-center justify-center gap-4 rounded-xl border border-dashed px-5 py-10 text-center",
-        isOver && "bg-muted",
-      )}
-      onDragLeave={() => setIsOver(false)}
-      onDragOver={(event) => {
-        event.preventDefault();
-        setIsOver(true);
-      }}
-      onDrop={(event) => {
-        event.preventDefault();
-        setIsOver(false);
-        const [file] = event.dataTransfer.files;
-
-        if (file && !busy) {
-          onPick(file);
-        }
-      }}
-    >
+    <DropFile busy={busy} className="max-w-162" onDrop={onPick}>
       <FileButton
         accept={ACCEPT}
         disabled={busy}
@@ -101,7 +81,7 @@ function PickFile({ busy, onPick }: { busy: boolean; onPick: (file: File) => voi
       <p className="text-muted-foreground text-sm">
         {t("Your notes, a handout or a photo of a page")}
       </p>
-    </div>
+    </DropFile>
   );
 }
 

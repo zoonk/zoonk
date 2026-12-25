@@ -1,29 +1,16 @@
+import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { TestScreen } from "@/components/tests/test-screen";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getTestPath } from "@/lib/school-paths";
 import { getClassesForTest, getTest } from "@zoonk/core/schools/tests/get-test";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { isUuid } from "@zoonk/utils/uuid";
-import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/tests/[assignmentId]">;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getExtracted();
-
-  return {
-    title: t({
-      description: "[school-test] A test a teacher gives a class.",
-      id: "schoolTest",
-      message: "Test",
-    }),
-  };
-}
+export { getTestMetadata as generateMetadata } from "@/lib/tests/test-metadata";
 
 async function Test({ params }: Props) {
   const { assignmentId } = await params;
@@ -52,14 +39,8 @@ export default async function TestPage(props: Props) {
   const t = await getExtracted();
 
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage back={{ href: "/classes", label: t("Classes") }} title={<PendingTitle />}>
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
-    >
+    <ListPage back={{ href: "/classes", label: t("Classes") }}>
       <Test {...props} />
-    </Suspense>
+    </ListPage>
   );
 }

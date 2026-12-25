@@ -1,15 +1,14 @@
+import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { MyMarks } from "@/components/marks/my-marks";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSharedMarks } from "@zoonk/core/schools/marks/get-marks";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getMyName } from "@zoonk/core/schools/schools/my-name";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -40,14 +39,8 @@ export default async function MyMarksPage() {
   const back = { href: "/subjects", label: t("Subjects") };
 
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage back={back} title={<PendingTitle />}>
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
-    >
+    <ListPage back={back}>
       <Marks back={back} />
-    </Suspense>
+    </ListPage>
   );
 }

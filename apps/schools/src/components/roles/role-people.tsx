@@ -12,7 +12,6 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -98,15 +97,10 @@ export function RolePeople({
   title: string;
 }) {
   const t = useExtracted();
-  const router = useRouter();
-  const why = useRoleProblems();
-  const { change, pending } = useChange();
+  const { change, pending } = useChange(useRoleProblems());
   const [isAdding, setIsAdding] = useState(false);
   const [ending, setEnding] = useState<Holder | null>(null);
   const isWaiting = people.some(({ hasLogin }) => !hasLogin);
-
-  const end = (roleId: string) =>
-    change(() => endRoleAction({ roleId, schoolId }), { onDone: () => router.refresh(), why });
 
   return (
     <PageSection>
@@ -167,7 +161,7 @@ export function RolePeople({
               enter="off"
               onClick={() => {
                 if (ending) {
-                  end(ending.id);
+                  change(() => endRoleAction({ roleId: ending.id, schoolId }));
                 }
 
                 setEnding(null);

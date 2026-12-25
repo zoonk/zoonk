@@ -1,9 +1,7 @@
 "use client";
 
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
+import { TextField } from "@/components/app/text-field";
 import { useExtracted } from "next-intl";
-import { useId } from "react";
 
 type Part = { onChange: (value: string) => void; value: string };
 
@@ -18,31 +16,24 @@ export function NameFields({
   given: Part;
 }) {
   const t = useExtracted();
-  const id = useId();
 
   return (
     <>
-      <Field>
-        <FieldLabel htmlFor={`${id}-given`}>{t("First name")}</FieldLabel>
-        <Input
-          autoComplete="off"
-          autoFocus={autoFocus}
-          id={`${id}-given`}
-          onChange={(event) => given.onChange(event.target.value)}
-          required
-          value={given.value}
-        />
-      </Field>
+      <TextField
+        autoComplete="off"
+        autoFocus={autoFocus}
+        label={t("First name")}
+        onChange={given.onChange}
+        required
+        value={given.value}
+      />
       {family && (
-        <Field>
-          <FieldLabel htmlFor={`${id}-family`}>{t("Last name")}</FieldLabel>
-          <Input
-            autoComplete="off"
-            id={`${id}-family`}
-            onChange={(event) => family.onChange(event.target.value)}
-            value={family.value}
-          />
-        </Field>
+        <TextField
+          autoComplete="off"
+          label={t("Last name")}
+          onChange={family.onChange}
+          value={family.value}
+        />
       )}
     </>
   );

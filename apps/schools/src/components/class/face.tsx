@@ -35,3 +35,23 @@ export function FaceStack({ people }: { people: readonly { initials: string; key
     </span>
   );
 }
+
+/** Which of a class's students something is about, as faces, with their names for screen readers. */
+export function StudentFaces({
+  personIds,
+  students,
+}: {
+  personIds: readonly string[];
+  students: readonly { name: { initials: string; short: string }; personId: string }[];
+}) {
+  const people = students.filter(({ personId }) => personIds.includes(personId));
+
+  return (
+    <>
+      <FaceStack
+        people={people.map(({ name, personId }) => ({ initials: name.initials, key: personId }))}
+      />
+      <span className="sr-only">{people.map(({ name }) => name.short).join(", ")}</span>
+    </>
+  );
+}

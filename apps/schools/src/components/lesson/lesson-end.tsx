@@ -5,42 +5,15 @@ import { type LessonEnd as End, openNextLesson } from "@/lib/lesson/student-less
 import { getStudentCertificatePath } from "@/lib/school-paths";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import {
-  TASK_WRAPPING_ACTION_CLASS,
-  TaskActionBar,
-  TaskActionLabel,
-  TaskActions,
-  TaskBody,
-} from "@zoonk/learn/_components/task-layout";
-import { DrawnCertificate } from "@zoonk/learn/certificates/certificate-drawing";
-import { MomentHeader } from "@zoonk/learn/session/moment-header";
+import { TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { type LessonEndSlotProps } from "@zoonk/player/lesson/lesson-player-context";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 import { BuddyCheer } from "../buddy/school-buddy";
+import { CourseEnd, DoneLink } from "./course-end";
 import { LessonResult } from "./lesson-result";
-
-function DoneLink() {
-  const t = useExtracted();
-
-  return (
-    <SchoolLink
-      className={cn(buttonVariants({ size: "xl", variant: "outline" }), TASK_WRAPPING_ACTION_CLASS)}
-      href="/today"
-    >
-      <TaskActionLabel>
-        {t({
-          description: "[button] Leaves a finished lesson for the Today page.",
-          message: "Done",
-        })}
-      </TaskActionLabel>
-    </SchoolLink>
-  );
-}
 
 function EndActions({
   classSubjectId,
@@ -80,7 +53,7 @@ function EndActions({
 
   return (
     <>
-      <DoneLink />
+      <DoneLink href="/today" />
       <EnterButton busy={isOpening} onClick={open}>
         <TaskActionLabel>{t("Next lesson")}</TaskActionLabel>
       </EnterButton>
@@ -88,38 +61,16 @@ function EndActions({
   );
 }
 
-/** The last lesson of a course: the certificate itself is what it says. */
-function CourseEnd({ certificate }: { certificate: NonNullable<End["certificate"]> }) {
+function LastLessonEnd({ certificate }: { certificate: NonNullable<End["certificate"]> }) {
   const t = useExtracted();
-  const { code, completedOn, name, personId, title } = certificate;
+  const { code, personId } = certificate;
 
   return (
-    <>
-      <TaskBody className="gap-8">
-        <BuddyCheer />
-        <MomentHeader title={t("Your certificate is ready")} />
-        <DrawnCertificate
-          className="rounded-xl"
-          facts={{
-            completedOn,
-            courseLevel: null,
-            kind: "course",
-            level: null,
-            recipientName: name,
-            targetLanguage: null,
-            title,
-          }}
-        />
-      </TaskBody>
-      <TaskActionBar>
-        <TaskActions>
-          <DoneLink />
-          <EnterLink href={getStudentCertificatePath({ code, personId })} link={SchoolLink}>
-            <TaskActionLabel>{t("Open certificate")}</TaskActionLabel>
-          </EnterLink>
-        </TaskActions>
-      </TaskActionBar>
-    </>
+    <CourseEnd certificate={certificate} cheer={<BuddyCheer />} href="/today">
+      <EnterLink href={getStudentCertificatePath({ code, personId })} link={SchoolLink}>
+        <TaskActionLabel>{t("Open certificate")}</TaskActionLabel>
+      </EnterLink>
+    </CourseEnd>
   );
 }
 
@@ -137,7 +88,7 @@ export function renderLessonEnd({
   title: string;
 }) {
   if (completion.status === "saved" && end?.certificate) {
-    return <CourseEnd certificate={end.certificate} />;
+    return <LastLessonEnd certificate={end.certificate} />;
   }
 
   const next = end?.next ?? null;

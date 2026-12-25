@@ -11,6 +11,7 @@ async function getNoteKinds(locale: SupportedLocale): Promise<Partial<Record<str
   const t = await getExtracted({ locale });
 
   return {
+    // copied-on-purpose: a word is translated where it's written. A screen's come from a hook in the reader's language, a file's from this call in the file's own.
     goodToKnow: t({
       description: "A kind of note about a student: something that helps whoever teaches them.",
       message: "Good to know",
@@ -29,6 +30,7 @@ async function getRelations(locale: SupportedLocale): Promise<Partial<Record<str
   const t = await getExtracted({ locale });
 
   return {
+    // copied-on-purpose: as with a note's kinds, a hook gives a screen its words and this gives a file its own.
     aunt: t("Aunt"),
     father: t("Father"),
     grandfather: t("Grandfather"),

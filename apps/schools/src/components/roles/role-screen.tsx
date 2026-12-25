@@ -40,8 +40,7 @@ export function RoleScreen({
 }) {
   const t = useExtracted();
   const router = useRouter();
-  const why = useRoleProblems();
-  const { change, pending } = useChange();
+  const { change, pending } = useChange(useRoleProblems());
   const [access, setAccess] = useState(role.access);
   const { isChanged, isOurs, name, people, reach } = role;
 
@@ -62,20 +61,13 @@ export function RoleScreen({
               message: "Saved",
             }),
           );
-
-          router.refresh();
         },
-        why,
       },
     );
 
   const drop = () =>
     change(() => dropRoleAction({ role: role.role, schoolId }), {
-      onDone: () => {
-        router.push("/settings/roles");
-        router.refresh();
-      },
-      why,
+      onDone: () => router.push("/settings/roles"),
     });
 
   const canDrop = canChange && (isOurs ? isChanged : people.length === 0);
