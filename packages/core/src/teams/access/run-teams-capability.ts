@@ -4,10 +4,11 @@ import { type TransactionClient, db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { type z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { type CompanyCaller, getCompanyCaller } from "../../companies/company-caller";
+import { type CompanyCaller } from "../../companies/company-caller";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { followTimeZone } from "../people/_utils/follow-time-zone";
 import { lockCompany, shareCompany } from "../people/_utils/lock-company";
+import { type Asker, FRESH_ASKER, PAGE_ASKER } from "./asker";
 import { companyDb } from "./company-db";
 import { type TeamsCapability, type TeamsChange, type TeamsRead } from "./define-teams-capability";
 import { findCompanyId } from "./find-company";
@@ -26,7 +27,7 @@ export function getTeamsTag(organizationId: string): string {
 }
 
 export async function tagCompany(company: string): Promise<void> {
-  const organizationId = await findCompanyId(db, company);
+  const organizationId = await PAGE_ASKER.findCompanyId(company);
 
   if (organizationId) {
     cacheTag(getTeamsTag(organizationId));
@@ -41,30 +42,20 @@ export async function refreshCompany(company: string, { status }: Outcome): Prom
   }
 }
 
-async function getCaller(capability: TeamsCapability, company: string) {
-  const organizationId = await findCompanyId(db, company);
+async function getCaller(capability: TeamsCapability, company: string, asker: Asker) {
+  const organizationId = await asker.findCompanyId(company);
 
   if (!organizationId) {
     return NOT_FOUND;
   }
 
   const scope = capability.kind === "read" ? BRAND_READ_SCOPE : BRAND_PROPOSE_SCOPE;
-  return getCompanyCaller({ organizationId, toolScope: capability.tool ? scope : undefined });
+  return asker.findCaller({ organizationId, toolScope: capability.tool ? scope : undefined });
 }
 
 type Allowed = { actor: FoundActor; refused: null } | { refused: Outcome };
 
-async function findAllowed({
-  caller,
-  capability,
-  db: client,
-}: {
-  caller: CompanyCaller;
-  capability: TeamsCapability;
-  db: TransactionClient;
-}): Promise<Allowed> {
-  const actor = await findTeamsActor(client, caller);
-
+function checkNeed(actor: FoundActor | null, capability: TeamsCapability): Allowed {
   if (!actor) {
     return { refused: NOT_FOUND };
   }
@@ -86,15 +77,17 @@ async function openDoor(
 }
 
 async function runRead({
+  asker,
   caller,
   capability,
   sent,
 }: {
+  asker: Asker;
   caller: CompanyCaller;
   capability: TeamsRead;
   sent: unknown;
 }): Promise<Outcome> {
-  const allowed = await findAllowed({ caller, capability, db });
+  const allowed = checkNeed(await asker.findActor(caller), capability);
 
   if (allowed.refused) {
     return allowed.refused;
@@ -118,7 +111,7 @@ export async function saveTeamsChange(
 ): Promise<Outcome> {
   const hold = capability.changesPeople ? lockCompany : shareCompany;
   await hold(tx, caller.organizationId);
-  const allowed = await findAllowed({ caller, capability, db: tx });
+  const allowed = checkNeed(await findTeamsActor(tx, caller), capability);
 
   if (allowed.refused) {
     return allowed.refused;
@@ -144,36 +137,40 @@ export async function saveTeamsChange(
 }
 
 function run({
+  asker,
   caller,
   capability,
   sent,
 }: {
+  asker: Asker;
   caller: CompanyCaller;
   capability: TeamsCapability;
   sent: unknown;
 }): Promise<Outcome> {
   return capability.kind === "read"
-    ? runRead({ caller, capability, sent })
+    ? runRead({ asker, caller, capability, sent })
     : db.transaction((tx) => saveTeamsChange(tx, { caller, capability, sent }));
 }
 
 export async function runTeamsCapability({
+  asker = FRESH_ASKER,
   capability,
   company,
   sent,
 }: {
+  asker?: Asker;
   capability: TeamsCapability;
   company: string;
   sent: unknown;
 }): Promise<Outcome> {
-  const caller = await getCaller(capability, company);
+  const caller = await getCaller(capability, company, asker);
 
   if ("status" in caller) {
     return caller;
   }
 
   // oxlint-disable-next-line zoonk/no-silent-catch -- `toOutcome` throws again what isn't a refusal.
-  return run({ caller, capability, sent }).catch((error: unknown) => toOutcome(error));
+  return run({ asker, caller, capability, sent }).catch((error: unknown) => toOutcome(error));
 }
 
 /** For what somebody is choosing right now. Nothing keeps the answer. */
@@ -194,7 +191,10 @@ export async function askTeams<Input extends z.ZodObject, Output extends z.ZodTy
 ): Promise<TeamsAnswer<z.output<Output>>> {
   await tagCompany(company);
 
-  return readTeams(capability, { company, input: asked.input });
+  return typed(
+    capability,
+    await runTeamsCapability({ asker: PAGE_ASKER, capability, company, sent: asked.input }),
+  );
 }
 
 export async function changeTeams<Input extends z.ZodObject, Output extends z.ZodType>(
