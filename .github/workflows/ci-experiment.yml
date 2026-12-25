@@ -399,3 +399,46 @@ jobs:
             grep -E "      Tests |FAIL|Error:|imeout" /tmp/out.txt | cut -c1-220 | head -20
             python3 -c "import json;t=sorted(((a.get('duration') or 0)/1000,a['title'][:70],f['name'].split('/')[-1]) for f in json.load(open('/tmp/out.json'))['testResults'] for a in f['assertionResults'])[::-1];[print('   %.1f %s | %s'%x) for x in t[:7]]"
           done
+
+  swift-lab:
+    if: contains(github.event.head_commit.message, 'swift lab')
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-26.04-arm, xcode-27]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      DEVELOPER_DIR: ${{ matrix.runner == 'xcode-27' && '/Applications/Xcode_27.3.app/Contents/Developer' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Compare
+        shell: bash
+        run: |
+          now() { python3 -c 'import time; print(time.time())'; }
+          t=$(now)
+          took() { python3 -c "print(f'== $1: {$(now) - $t:.1f}s')"; t=$(now); }
+          if [ "$RUNNER_OS" = macOS ]; then f="xcrun swift-format"; swift --version 2>&1 | head -2; sum="shasum -a 256"
+          else
+            sum=sha256sum; which swift swiftly || true; ls /usr/share/swift/usr/bin 2>/dev/null | tr '\n' ' ' || true; swift --version 2>&1 | head -2 || true
+            f="swift-format"; command -v swift-format || f="/usr/share/swift/usr/bin/swift-format"
+          fi
+          $f --version || echo "no swift-format here"
+          cd apps/apple
+          sources=$(sed -n 's/^SWIFT_SOURCES := //p' Makefile)
+          t=$(now)
+          $f lint --recursive --parallel --strict $sources; echo "exit $?"; took "the check, as the Makefile runs it"
+          # Every line wrapped again at another width and indentation: the same bytes only when both agree.
+          mkdir /tmp/again && cp -R $(printf '%s\n' $sources | cut -d/ -f1 | sort -u) /tmp/again/
+          for width in 60 100 140; do
+            rm -rf /tmp/w && cp -R /tmp/again /tmp/w
+            python3 - "$width" <<'PY'
+          import json,sys,pathlib
+          c=json.loads(pathlib.Path(".swift-format").read_text()) if pathlib.Path(".swift-format").exists() else {"version":1}
+          c["lineLength"]=int(sys.argv[1]); c["indentation"]={"spaces":4}; pathlib.Path("/tmp/c.json").write_text(json.dumps(c))
+          PY
+            (cd /tmp/w && $f format --configuration /tmp/c.json --in-place --recursive --parallel $sources) 2>&1 | tail -3
+            echo "== wrapped at $width: $(cd /tmp/w && find . -name '*.swift' | LC_ALL=C sort | xargs $sum | $sum)"
+          done
+          $f dump-configuration | $sum
+          echo "== findings with other rules: $($f lint --recursive --parallel --configuration /tmp/c.json $sources 2>&1 | sed "s|$PWD/||" | LC_ALL=C sort | $sum) $($f lint --recursive --parallel --configuration /tmp/c.json $sources 2>&1 | wc -l)"
