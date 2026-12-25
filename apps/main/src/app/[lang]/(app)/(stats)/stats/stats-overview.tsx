@@ -1,13 +1,10 @@
 import { loadOptionalData } from "@/data/_utils/load-optional-data";
 import { getBeltLabel } from "@/lib/belt-colors";
-import { type EnergyData } from "@zoonk/core/progress/energy";
 import { type BeltLevelDetails } from "@zoonk/core/progress/get-belt-level";
-import { getCurrentUserProgress } from "@zoonk/core/progress/get-current-user-progress";
-import { getEnergyData } from "@zoonk/core/progress/get-energy-data";
 import {
-  type LearningActivityData,
-  getLearningActivity,
-} from "@zoonk/core/progress/get-learning-activity";
+  type CurrentUserProgress,
+  getCurrentUserProgress,
+} from "@zoonk/core/progress/get-current-user-progress";
 import {
   type ScorePatternsData,
   getCurrentUserScorePatterns,
@@ -52,7 +49,7 @@ async function LevelRow({ level }: { level: BeltLevelDetails | null }) {
   );
 }
 
-async function EnergyRow({ energy }: { energy: Pick<EnergyData, "currentEnergy"> | null }) {
+async function EnergyRow({ energy }: { energy: CurrentUserProgress["energy"] }) {
   const t = await getExtracted();
   const format = await getFormatter();
 
@@ -70,11 +67,7 @@ async function EnergyRow({ energy }: { energy: Pick<EnergyData, "currentEnergy">
   );
 }
 
-async function DaysStudiedRow({
-  activity,
-}: {
-  activity: Pick<LearningActivityData, "learningDays"> | null;
-}) {
+async function DaysStudiedRow({ activity }: { activity: CurrentUserProgress["activity"] | null }) {
   const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
   const learningDays = activity?.learningDays ?? 0;
 
@@ -119,11 +112,9 @@ async function BestDayRow({ patterns }: { patterns: ScorePatternsData | null }) 
 }
 
 export async function StatsOverview() {
-  const [progress, session, energy, activity, patterns] = await Promise.all([
+  const [progress, session, patterns] = await Promise.all([
     getCurrentUserProgress({ history: "lifetime" }),
     getSession(),
-    loadOptionalData(getEnergyData),
-    getLearningActivity({ history: "lifetime" }),
     loadOptionalData(() => getCurrentUserScorePatterns({ history: "lifetime" })),
   ]);
 
@@ -138,8 +129,8 @@ export async function StatsOverview() {
     <ProgressContent>
       <ListGroup className="@container">
         <LevelRow level={progress?.level ?? null} />
-        <EnergyRow energy={studied ? energy : null} />
-        <DaysStudiedRow activity={activity} />
+        <EnergyRow energy={studied && progress ? progress.energy : null} />
+        <DaysStudiedRow activity={progress?.activity ?? null} />
         <RightAnswersRow score={progress?.score ?? null} />
         <BestDayRow patterns={patterns?.patterns ?? null} />
       </ListGroup>

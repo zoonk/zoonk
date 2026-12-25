@@ -4,9 +4,7 @@ import { getExtracted } from "next-intl/server";
 import { OnDemandScoreChartPlot } from "./on-demand-score-chart-plot";
 import { ScoreChartFigure } from "./score-chart-figure";
 
-type ScoreTrendDataPoint = ScorePerformance & { date: Date; label: string };
-
-export type SerializedScoreDataPoint = ScorePerformance & { date: string; label: string };
+export type ScoreTrendDataPoint = ScorePerformance & { date: Date; label: string };
 
 export async function ScoreChart({
   dataPoints,
@@ -25,18 +23,9 @@ export async function ScoreChart({
     );
   }
 
-  const serializedDataPoints = dataPoints.map((point) => ({
-    correctAnswers: point.correctAnswers,
-    date: point.date.toISOString(),
-    incorrectAnswers: point.incorrectAnswers,
-    label: point.label,
-    score: point.score,
-    totalAnswers: point.totalAnswers,
-  }));
-
   return (
-    <ScoreChartFigure dataPoints={serializedDataPoints} performance={performance}>
-      <OnDemandScoreChartPlot dataPoints={serializedDataPoints} />
+    <ScoreChartFigure dataPoints={dataPoints} performance={performance}>
+      <OnDemandScoreChartPlot dataPoints={dataPoints} />
     </ScoreChartFigure>
   );
 }

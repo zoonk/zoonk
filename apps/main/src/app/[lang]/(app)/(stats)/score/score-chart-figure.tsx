@@ -4,7 +4,7 @@ import { type ScorePerformance } from "@zoonk/core/progress/score-performance";
 import { formatMetricPercent } from "@zoonk/utils/number";
 import { useExtracted, useFormatter } from "next-intl";
 import { ProgressChartFigure } from "../_components/progress-chart-figure";
-import { type SerializedScoreDataPoint } from "./score-chart";
+import { type ScoreTrendDataPoint } from "./score-chart";
 
 export function ScoreChartFigure({
   children,
@@ -12,7 +12,7 @@ export function ScoreChartFigure({
   performance,
 }: {
   children: React.ReactNode;
-  dataPoints: SerializedScoreDataPoint[];
+  dataPoints: ScoreTrendDataPoint[];
   performance: ScorePerformance;
 }) {
   const t = useExtracted();
@@ -28,7 +28,7 @@ export function ScoreChartFigure({
         })}
         <ul>
           {dataPoints.map((dataPoint) => (
-            <li key={dataPoint.date}>
+            <li key={dataPoint.date.toISOString()}>
               {t("{label}: {score} across {count, plural, one {# answer} other {# answers}}", {
                 count: dataPoint.totalAnswers,
                 label: dataPoint.label,
