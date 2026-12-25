@@ -1,53 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { type ExamStructure, type ScoredPart } from "../../library/exams/blueprint-contract";
+import { exam, part, subject } from "../../library/exams/_test-utils/exam-structure";
+import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getWrittenPartShare } from "./written-part-share";
-
-type Subject = ExamStructure["subjects"][number];
-type Mock = NonNullable<ExamStructure["mock"]>;
 
 const citation = { passage: "…", sourceId: "notice" };
 const FIRST = "Prova de Conhecimentos Gerais";
 const SECOND = "Prova de Conhecimentos Específicos e Redação";
 const AREAS = ["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"];
 
-function subject(name: string, extra: Partial<Subject>): Subject {
-  return { citation, name, questions: null, topics: [], weight: null, ...extra };
-}
-
-function part(name: string, questions: number, maxPoints: number): ScoredPart {
-  return { citation, maxPoints, minimum: null, name, qualifying: false, questions };
-}
-
-function exam({
-  finalShares,
-  sections,
-  subjects,
-  ...scoring
-}: Partial<Mock["scoring"]> & { sections: Mock["sections"]; subjects: Subject[] }): ExamStructure {
-  return {
-    formats: [],
-    mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
-      scoring: { description: "", method: "raw", ...scoring, ...(finalShares && { finalShares }) },
-      sections,
-      timeLimitMinutes: null,
-      totalQuestions: null,
-    },
-    rules: [],
-    subjects,
-  };
-}
-
 const essay = { count: 1, description: "Redação de até 30 linhas", key: "essay", points: 28 };
 
 const HALVES = [
-  { citation, parts: [FIRST], share: 0.5 },
-  { citation, parts: [SECOND], share: 0.5 },
+  { parts: [FIRST], share: 0.5 },
+  { parts: [SECOND], share: 0.5 },
 ];
 
-function unesp(finalShares: Mock["scoring"]["finalShares"] = HALVES): ExamStructure {
+function unesp(finalShares = HALVES): ExamStructure {
   return exam({
     finalShares,
     marking: [
@@ -74,8 +42,8 @@ describe(getWrittenPartShare, () => {
   it("keeps a written test that is its own final-score term at that term's share", () => {
     const structure = exam({
       finalShares: [
-        { citation, parts: ["Prova objetiva"], share: 0.6 },
-        { citation, parts: ["Prova discursiva"], share: 0.4 },
+        { parts: ["Prova objetiva"], share: 0.6 },
+        { parts: ["Prova discursiva"], share: 0.4 },
       ],
       sections: [
         { day: 1, kind: "objective", minutes: 240, name: "Prova objetiva", questions: 80 },
@@ -104,8 +72,8 @@ describe(getWrittenPartShare, () => {
   it("counts only what the written test's subject takes of the written part's term", () => {
     const structure = exam({
       finalShares: [
-        { citation, parts: ["Objective"], share: 0.5 },
-        { citation, parts: ["Written"], share: 0.5 },
+        { parts: ["Objective"], share: 0.5 },
+        { parts: ["Written"], share: 0.5 },
       ],
       sections: [
         { day: 1, kind: "objective", minutes: 240, name: "Objective", questions: 40 },
@@ -120,8 +88,8 @@ describe(getWrittenPartShare, () => {
   it("counts a choice's written options once, as a candidate sits one", () => {
     const structure = exam({
       finalShares: [
-        { citation, parts: ["Objective"], share: 0.6 },
-        { citation, parts: ["Written"], share: 0.4 },
+        { parts: ["Objective"], share: 0.6 },
+        { parts: ["Written"], share: 0.4 },
       ],
       sections: [
         { day: 1, kind: "objective", minutes: 240, name: "Objective", questions: 60 },

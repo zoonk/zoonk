@@ -29,6 +29,7 @@ import { loadLearnerBlueprint, readLearnerExamStructure } from "./words/learner-
 async function searchedCandidates(
   request: Partial<ExamRequest> & Pick<ExamRequest, "name">,
   contentCountry: string | null = null,
+  searchTerms: string[] = [],
 ) {
   vi.mocked(decideExamIdentity).mockClear();
   vi.mocked(decideExamIdentity).mockResolvedValue(null);
@@ -36,7 +37,7 @@ async function searchedCandidates(
   await findSameExam({
     contentCountry,
     request: { board: null, country: "BR", language: "pt", ownerId: null, role: null, ...request },
-    searchTerms: [],
+    searchTerms,
   });
 
   return vi.mocked(decideExamIdentity).mock.calls[0]?.[0].candidates ?? [];
@@ -1160,23 +1161,7 @@ describe(findSameExam, () => {
       name: `Concurso ${broad} ${specific}`,
     });
 
-    vi.mocked(decideExamIdentity).mockClear();
-    vi.mocked(decideExamIdentity).mockResolvedValue(null);
-
-    await findSameExam({
-      contentCountry: null,
-      request: {
-        board: null,
-        country: "BR",
-        language: "pt",
-        name: broad,
-        ownerId: null,
-        role: null,
-      },
-      searchTerms: [specific],
-    });
-
-    const candidates = vi.mocked(decideExamIdentity).mock.calls[0]?.[0].candidates ?? [];
+    const candidates = await searchedCandidates({ name: broad }, null, [specific]);
 
     expect(candidates[0]?.id).toBe(target.id);
     expect(candidates).toHaveLength(5);

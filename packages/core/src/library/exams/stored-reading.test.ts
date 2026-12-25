@@ -25,19 +25,27 @@ function identity(): ExamIdentity {
   };
 }
 
-function stored({ sourceHash, sourceId }: { sourceHash: string; sourceId: string }) {
+function stored({
+  annexHashes = {},
+  sourceHash,
+  sourceId,
+}: {
+  annexHashes?: Record<string, string>;
+  sourceHash: string;
+  sourceId: string;
+}) {
   const citation = { passage: ESSAY_PASSAGE, sourceId };
 
   return {
     edition: {
-      annexHashes: {},
+      annexHashes,
       check: null,
       citations: [],
       dates: [{ citation, date: "2027-05-04", kind: "exam", label: "Pisemna", startTime: null }],
       noticeUrl: "https://example.org/notice.pdf",
       questionCount: null,
       sourceHash,
-      sourceIds: [sourceId],
+      sourceIds: [sourceId, ...Object.keys(annexHashes)],
       timeZone: "Europe/Warsaw",
       year: 2027,
     },
@@ -179,18 +187,12 @@ describe("a reading saved over a stored one", () => {
       sourceFixture({ language: "pl" }),
     ]);
 
-    const reading = (annexHash: string) => {
-      const content = stored({ sourceHash: notice.contentHash, sourceId: notice.id });
-
-      return {
-        ...content,
-        edition: {
-          ...content.edition,
-          annexHashes: { [annex.id]: annexHash },
-          sourceIds: [notice.id, annex.id],
-        },
-      };
-    };
+    const reading = (annexHash: string) =>
+      stored({
+        annexHashes: { [annex.id]: annexHash },
+        sourceHash: notice.contentHash,
+        sourceId: notice.id,
+      });
 
     const [same, changed] = await Promise.all([
       saveTwice({
@@ -219,18 +221,12 @@ describe("a reading saved over a stored one", () => {
       sourceFixture({ language: "pl" }),
     ]);
 
-    const reading = (annexHash: string) => {
-      const content = stored({ sourceHash: notice.contentHash, sourceId: notice.id });
-
-      return {
-        ...content,
-        edition: {
-          ...content.edition,
-          annexHashes: { [annex.id]: annexHash },
-          sourceIds: [notice.id, annex.id],
-        },
-      };
-    };
+    const reading = (annexHash: string) =>
+      stored({
+        annexHashes: { [annex.id]: annexHash },
+        sourceHash: notice.contentHash,
+        sourceId: notice.id,
+      });
 
     const examIdentity = identity();
     const changed = reading("changed-annex");

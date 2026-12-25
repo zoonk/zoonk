@@ -5,56 +5,11 @@ import { planOptionMock } from "../../exams/mocks/mock-option-plan";
 import { listMockOptions } from "../../exams/mocks/mock-options";
 import { type MockCandidate } from "../../exams/mocks/mock-plan";
 import { cacdStructure } from "./_test-utils/cacd-structure";
-import { type ExamStructure, type ScoredPart } from "./blueprint-contract";
+import { exam, part, subject } from "./_test-utils/exam-structure";
+import { type ExamStructure } from "./blueprint-contract";
 import { listPlanShares, listSubjectShares } from "./subject-shares";
 
-type Subject = ExamStructure["subjects"][number];
-type Mock = NonNullable<ExamStructure["mock"]>;
-
 const citation = { passage: "…", sourceId: "notice" };
-
-function subject(name: string, extra: Partial<Subject>): Subject {
-  return { citation, name, questions: null, topics: [], weight: null, ...extra };
-}
-
-function part(name: string, questions: number | null, maxPoints: number | null): ScoredPart {
-  return { citation, maxPoints, minimum: null, name, qualifying: false, questions };
-}
-
-function exam({
-  finalShares,
-  marking,
-  parts,
-  sections,
-  subjects,
-}: {
-  finalShares?: { parts: string[]; share: number }[];
-  marking?: Mock["scoring"]["marking"];
-  parts: ScoredPart[];
-  sections: Mock["sections"];
-  subjects: Subject[];
-}): ExamStructure {
-  return {
-    formats: [],
-    mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
-      scoring: {
-        description: "",
-        ...(finalShares && { finalShares: finalShares.map((term) => ({ ...term, citation })) }),
-        marking,
-        method: "raw",
-        parts,
-      },
-      sections,
-      timeLimitMinutes: null,
-      totalQuestions: null,
-    },
-    rules: [],
-    subjects,
-  };
-}
 
 function bank(area: string, count: number): MockCandidate[] {
   return Array.from({ length: count }, (_, index) => ({

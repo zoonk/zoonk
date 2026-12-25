@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type BlueprintContent } from "./blueprint-contract";
 import { carryConfirmedGaps } from "./confirmed-gaps";
+import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 
 const citation = { passage: "Conteúdo programático", sourceId: "notice" };
 
@@ -16,18 +17,12 @@ function reading({
   subjects: ReturnType<typeof subject>[];
 }): BlueprintContent {
   return {
+    ...EMPTY_BLUEPRINT_CONTENT,
     edition: {
+      ...EMPTY_BLUEPRINT_CONTENT.edition,
       check: { checkedAt: "2026-10-31T00:00:00.000Z", problems },
-      citations: [],
-      dates: [],
-      noticeUrl: null,
-      questionCount: null,
-      sourceHash: null,
-      timeZone: null,
-      year: 2026,
     },
     structure: { formats: [], mock: null, rules: [], subjects },
-    topicFrequency: [],
   };
 }
 

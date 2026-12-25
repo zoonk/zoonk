@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type BlueprintContent } from "./blueprint-contract";
+import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 import { toMaterialContent } from "./material-topics";
 
 const CITATION = { passage: "BIOLOGIA - 1º ANO B", sourceId: "notes" };
@@ -54,16 +55,7 @@ ${PEDRO_ANNOUNCEMENT}`;
 
 function content(topics: string[]): BlueprintContent {
   return {
-    edition: {
-      check: null,
-      citations: [],
-      dates: [],
-      noticeUrl: null,
-      questionCount: null,
-      sourceHash: "hash",
-      timeZone: null,
-      year: null,
-    },
+    ...EMPTY_BLUEPRINT_CONTENT,
     structure: {
       formats: [],
       mock: null,
@@ -80,7 +72,6 @@ function content(topics: string[]): BlueprintContent {
         },
       ],
     },
-    topicFrequency: [],
   };
 }
 
