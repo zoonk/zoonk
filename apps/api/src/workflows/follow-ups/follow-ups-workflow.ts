@@ -266,7 +266,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return startResearchUploadAnswer({ answerId: followUp.input.answerId, userId });
     case "checkSpeechClip":
       return startSpeechClipChecks({
-        analytics: { distinctId: userId },
+        analytics: { distinctId: userId, holdId: followUp.input.holdId },
         assetIds: [followUp.input.assetId],
       });
     case "readUpload":

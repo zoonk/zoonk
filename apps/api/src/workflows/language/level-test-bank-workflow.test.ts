@@ -63,7 +63,7 @@ describe(levelTestBankWorkflow, () => {
 
     await expect(
       levelTestBankWorkflow({
-        analytics: { distinctId: "learner-id", goalId: "goal-id" },
+        analytics: { distinctId: "learner-id", goalId: "goal-id", holdId: "hold-id" },
         pair,
         wait: "learner",
       }),
@@ -81,9 +81,16 @@ describe(levelTestBankWorkflow, () => {
           serviceTier === "priority" &&
           analytics?.distinctId === "learner-id" &&
           analytics.goalId === "goal-id" &&
+          analytics.holdId === "hold-id" &&
           learnerLanguage === pair.language &&
           targetLanguage === "ja",
       ),
+    ).toBe(true);
+
+    expect(
+      vi
+        .mocked(checkLevelTestQuestions)
+        .mock.calls.every(([input]) => input.analytics?.holdId === "hold-id"),
     ).toBe(true);
 
     expect(
