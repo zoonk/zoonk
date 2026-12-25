@@ -1,7 +1,6 @@
 import { getFeatureNames } from "@/components/marketing/marketing-names";
 import { CheckItem } from "@/components/public/check-mark";
 import { DISCLOSURE_LINK_CLASS, renderHelpLink } from "@/components/public/help-link";
-import { QuestionsHeading } from "@/components/public/questions-heading";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { LegalLink } from "@zoonk/learner-web/i18n/navigation";
 import { DISCLOSURE_ANSWER_CLASS, Disclosure } from "@zoonk/ui/components/disclosure";
@@ -51,8 +50,8 @@ async function FreePlanAnswer({ viewerState }: { viewerState?: PlusViewerState }
       { month: limits.lessonsPer30Days ?? 0 },
     ),
     await getStudyBuddyAllowance({
-      per30Days: limits.tutorMessagesPer30Days,
-      perDay: limits.tutorMessagesPerDay,
+      per30Days: limits.tutorMessagesPer30Days ?? 0,
+      perDay: limits.tutorMessagesPerDay ?? 0,
     }),
     t({
       description:
@@ -139,21 +138,22 @@ export async function PlusQuestionItems({
 /** Speaking calls have daily and monthly limits, said honestly but never in minutes, on any plan. */
 export async function PlusQuestions({
   className,
-  titleClassName = "text-base font-semibold tracking-[-0.015em]",
   viewerState,
 }: {
   className?: string;
-  titleClassName?: string;
   viewerState?: PlusViewerState;
 }) {
+  const t = await getExtracted();
+
   return (
     <section aria-labelledby={PLUS_QUESTIONS_ID} className={cn("flex flex-col gap-4", className)}>
       <div className="flex flex-col gap-1">
-        <QuestionsHeading
-          id={PLUS_QUESTIONS_ID}
-          lineClassName="text-sm"
-          titleClassName={titleClassName}
-        />
+        <h2 className="text-base font-semibold tracking-[-0.015em]" id={PLUS_QUESTIONS_ID}>
+          {t("Common questions")}
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          {t.rich("Still have questions? <link>Ask us</link>.", { link: renderHelpLink })}
+        </p>
       </div>
 
       <div>

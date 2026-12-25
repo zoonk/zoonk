@@ -9,7 +9,6 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatPrice } from "@zoonk/utils/currency";
 import { getExtracted } from "next-intl/server";
-import { PlanNextStep } from "./for-viewer";
 import {
   PLAN_CARD_CLASS,
   PLAN_CARD_ROWS_CLASS,
@@ -78,8 +77,8 @@ export async function getFreePlanItems() {
   const limits = getFreePlanLimits();
 
   const studyBuddy = await getStudyBuddyAllowance({
-    per30Days: limits.tutorMessagesPer30Days,
-    perDay: limits.tutorMessagesPerDay,
+    per30Days: limits.tutorMessagesPer30Days ?? 0,
+    perDay: limits.tutorMessagesPerDay ?? 0,
   });
 
   return {
@@ -97,7 +96,7 @@ export async function FreePlan({
   viewerState,
 }: {
   currency: string | null;
-  viewerState?: PlusViewerState;
+  viewerState: PlusViewerState;
 }) {
   const [t, locale, summaries, includes] = await Promise.all([
     getExtracted(),
@@ -121,19 +120,14 @@ export async function FreePlan({
         {currency && <PlanPrice amount={formatPrice(0, currency, locale)} />}
       </div>
 
-      <PlanNextStep
-        render={(reader) => (
-          <>
-            <PageStartMark />
-            <FreePlanAction viewerState={reader} />
+      <div className="mt-5 flex flex-col gap-2.5">
+        <PageStartMark />
+        <FreePlanAction viewerState={viewerState} />
 
-            {(reader.status === "visitor" || reader.status === "guest") && (
-              <p className={PLAN_ACTION_NOTE_CLASS}>{t("No card needed.")}</p>
-            )}
-          </>
+        {(viewerState.status === "visitor" || viewerState.status === "guest") && (
+          <p className={PLAN_ACTION_NOTE_CLASS}>{t("No card needed.")}</p>
         )}
-        viewerState={viewerState}
-      />
+      </div>
 
       <div className="mt-6 border-t pt-5">
         <PlanIncludes items={includes.items} summary={includes.summary} />
