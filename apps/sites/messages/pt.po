@@ -2960,6 +2960,12 @@ msgctxt "frGhOh"
 msgid "We didn’t find a question we could answer. Try a few more."
 msgstr "Não encontramos nenhuma pergunta que pudéssemos responder. Tente enviar mais algumas."
 
+#. Opens a file: the support questions a company's help desk exports as a CSV.
+#: src/components/setup/add-questions.tsx
+msgctxt "Bn47AA"
+msgid "Support tickets (CSV)"
+msgstr "Chamados de suporte (CSV)"
+
 #: src/components/setup/add-questions.tsx
 msgctxt "0Gpxvn"
 msgid "One question on each line"
@@ -2970,12 +2976,6 @@ msgstr "Uma pergunta por linha"
 msgctxt "-edlKX"
 msgid "Can I freeze it?\nHow long does it keep?"
 msgstr "Posso congelar isso?\nPor quanto tempo dura?"
-
-#. Opens a file: the support questions a company's help desk exports as a CSV.
-#: src/components/setup/add-questions.tsx
-msgctxt "Bn47AA"
-msgid "Support tickets (CSV)"
-msgstr "Chamados de suporte (CSV)"
 
 #: src/components/setup/edit-company.tsx
 msgctxt "lvutaP"

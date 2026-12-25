@@ -2960,6 +2960,12 @@ msgctxt "frGhOh"
 msgid "We didn’t find a question we could answer. Try a few more."
 msgstr "답변할 질문을 찾지 못했어요. 몇 개 더 추가해 보세요."
 
+#. Opens a file: the support questions a company's help desk exports as a CSV.
+#: src/components/setup/add-questions.tsx
+msgctxt "Bn47AA"
+msgid "Support tickets (CSV)"
+msgstr "고객 문의 (CSV)"
+
 #: src/components/setup/add-questions.tsx
 msgctxt "0Gpxvn"
 msgid "One question on each line"
@@ -2970,12 +2976,6 @@ msgstr "한 줄에 질문 하나씩"
 msgctxt "-edlKX"
 msgid "Can I freeze it?\nHow long does it keep?"
 msgstr "냉동 보관해도 되나요?\n얼마나 오래 보관할 수 있나요?"
-
-#. Opens a file: the support questions a company's help desk exports as a CSV.
-#: src/components/setup/add-questions.tsx
-msgctxt "Bn47AA"
-msgid "Support tickets (CSV)"
-msgstr "고객 문의 (CSV)"
 
 #: src/components/setup/edit-company.tsx
 msgctxt "lvutaP"

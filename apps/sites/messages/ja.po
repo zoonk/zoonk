@@ -2960,6 +2960,12 @@ msgctxt "frGhOh"
 msgid "We didn’t find a question we could answer. Try a few more."
 msgstr "回答できる質問が見つかりませんでした。質問をもう少し追加してください。"
 
+#. Opens a file: the support questions a company's help desk exports as a CSV.
+#: src/components/setup/add-questions.tsx
+msgctxt "Bn47AA"
+msgid "Support tickets (CSV)"
+msgstr "お問い合わせ一覧（CSV）"
+
 #: src/components/setup/add-questions.tsx
 msgctxt "0Gpxvn"
 msgid "One question on each line"
@@ -2970,12 +2976,6 @@ msgstr "1行に1つ質問を入力"
 msgctxt "-edlKX"
 msgid "Can I freeze it?\nHow long does it keep?"
 msgstr "冷凍できますか？\nどのくらい日持ちしますか？"
-
-#. Opens a file: the support questions a company's help desk exports as a CSV.
-#: src/components/setup/add-questions.tsx
-msgctxt "Bn47AA"
-msgid "Support tickets (CSV)"
-msgstr "お問い合わせ一覧（CSV）"
 
 #: src/components/setup/edit-company.tsx
 msgctxt "lvutaP"

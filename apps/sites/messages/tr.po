@@ -2960,6 +2960,12 @@ msgctxt "frGhOh"
 msgid "We didn’t find a question we could answer. Try a few more."
 msgstr "Cevaplayabileceğimiz bir soru bulamadık. Birkaç tane daha dene."
 
+#. Opens a file: the support questions a company's help desk exports as a CSV.
+#: src/components/setup/add-questions.tsx
+msgctxt "Bn47AA"
+msgid "Support tickets (CSV)"
+msgstr "Destek kayıtları (CSV)"
+
 #: src/components/setup/add-questions.tsx
 msgctxt "0Gpxvn"
 msgid "One question on each line"
@@ -2970,12 +2976,6 @@ msgstr "Her satıra bir soru"
 msgctxt "-edlKX"
 msgid "Can I freeze it?\nHow long does it keep?"
 msgstr "Dondurabilir miyim?\nNe kadar dayanır?"
-
-#. Opens a file: the support questions a company's help desk exports as a CSV.
-#: src/components/setup/add-questions.tsx
-msgctxt "Bn47AA"
-msgid "Support tickets (CSV)"
-msgstr "Destek kayıtları (CSV)"
 
 #: src/components/setup/edit-company.tsx
 msgctxt "lvutaP"
