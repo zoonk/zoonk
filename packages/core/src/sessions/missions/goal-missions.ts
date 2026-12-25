@@ -200,7 +200,7 @@ export async function loadMissionDocument({
   const { goal, now } = input;
 
   if (goal.status !== "active" || (await isOnboardingDay(input))) {
-    return { picks: [], source: "path", version: 1 };
+    return { picks: [], version: 1 };
   }
 
   const listed = (async () =>
@@ -225,7 +225,7 @@ export async function loadMissionDocument({
   ]);
 
   if (!next || next.status === "finished") {
-    return { picks: [], source: "path", version: 1 };
+    return { picks: [], version: 1 };
   }
 
   const picks = await pickMissions(
@@ -240,7 +240,7 @@ export async function loadMissionDocument({
     input,
   );
 
-  return { picks: await withChapterTitles(picks), source: "path", version: 1 };
+  return { picks: await withChapterTitles(picks), version: 1 };
 }
 
 export type DayMissionPick = { done: number; pick: MissionPick };

@@ -15,20 +15,9 @@ import { finishAndSettle } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
 import { getMock } from "./get-mock";
 
-async function setDayMissions({
-  planItemId,
-  sessionId,
-}: {
-  planItemId: string;
-  sessionId: string;
-}) {
+async function setDayMissions(sessionId: string) {
   await prisma.studySession.update({
-    data: {
-      missions: {
-        picks: [{ anchor: { blockKind: "checkpoint", planItemId }, kind: "mock", total: 1 }],
-        version: 1,
-      },
-    },
+    data: { missions: { picks: [{ anchor: {}, kind: "mock", total: 1 }], version: 1 } },
     where: { id: sessionId },
   });
 }
@@ -58,9 +47,9 @@ describe("a mock's mission moment", () => {
   });
 
   it("says the mock completed the day's mission on every read that day", async () => {
-    const { blockId, planItemId, user } = await scheduledMockSetup();
+    const { blockId, user } = await scheduledMockSetup();
     const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
-    await setDayMissions({ planItemId, sessionId: block.sessionId });
+    await setDayMissions(block.sessionId);
 
     await sitMock(blockId);
 

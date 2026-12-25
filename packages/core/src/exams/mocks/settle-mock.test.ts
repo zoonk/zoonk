@@ -45,17 +45,12 @@ describe(settleMock, () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
 
-    const { blockId, planItemId, user } = await scheduledMockSetup();
+    const { blockId, user } = await scheduledMockSetup();
 
     const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
 
     await prisma.studySession.update({
-      data: {
-        missions: {
-          picks: [{ anchor: { blockKind: "checkpoint", planItemId }, kind: "mock", total: 1 }],
-          version: 1,
-        },
-      },
+      data: { missions: { picks: [{ anchor: {}, kind: "mock", total: 1 }], version: 1 } },
       where: { id: block.sessionId },
     });
 

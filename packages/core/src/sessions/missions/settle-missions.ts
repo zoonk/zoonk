@@ -1,11 +1,9 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
-import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
-import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { STUDY_SESSION_INCLUDE, type StudySessionRow } from "../_utils/study-session-access";
 import { type Mission } from "../missions";
 import {
@@ -20,7 +18,6 @@ import {
   readMissionDocument,
 } from "./catalog";
 import { getDayMissions } from "./get-day-missions";
-import { findSourceLink, isLinkedSourceMission } from "./linked-call-mission";
 
 export type MissionCompletionSource = { id: string; kind: string };
 
@@ -44,29 +41,6 @@ type MissionSettlement = {
   newlyDone: MissionPick[];
   session: StudySessionRow;
 };
-
-/** No changed mission means the owning transaction must roll back its early marks. */
-class MissionsUnchangedError extends Error {
-  override name = "MissionsUnchangedError";
-  readonly settlement: MissionSettlement;
-
-  constructor(settlement: MissionSettlement) {
-    super("The missions did not change");
-    this.settlement = settlement;
-  }
-}
-
-function readSettlement(outcome: SafeReturn<MissionSettlement>): MissionSettlement {
-  if (outcome.error instanceof MissionsUnchangedError) {
-    return outcome.error.settlement;
-  }
-
-  if (outcome.error) {
-    throw outcome.error;
-  }
-
-  return outcome.data;
-}
 
 function getNewlyDone({
   document,
@@ -107,83 +81,67 @@ export async function settleMissions({
   userId: string;
   source?: MissionCompletionSource;
 }) {
-  const outcome = await safeAsync(() =>
-    prisma.$transaction(async (tx): Promise<MissionSettlement> => {
-      await markLearnerChanged(tx, { userId });
+  const settled: MissionSettlement = await writeLearnerChange({ userId }, async (tx) => {
+    const session = await tx.studySession.findFirstOrThrow({
+      include: STUDY_SESSION_INCLUDE,
+      where: { id: sessionId, userId },
+    });
 
-      const session = await tx.studySession.findFirstOrThrow({
-        include: STUDY_SESSION_INCLUDE,
-        where: { id: sessionId, userId },
-      });
+    const goal = timeZone && session.goal ? { ...session.goal, timezone: timeZone } : session.goal;
 
-      const goal =
-        timeZone && session.goal ? { ...session.goal, timezone: timeZone } : session.goal;
+    const missions = await getDayMissions({ client: tx, session: { ...session, goal } });
 
-      const missions = await getDayMissions({ client: tx, session: { ...session, goal } });
+    const kept = await readBlockMissionResult(tx, { blockId, userId });
 
-      const kept = await readBlockMissionResult(tx, { blockId, userId });
+    if (kept) {
+      return unchanged({ blockResult: kept, missions, newlyClaimed: [], newlyDone: [], session });
+    }
 
-      if (kept) {
-        throw new MissionsUnchangedError({
-          blockResult: kept,
-          missions,
-          newlyClaimed: [],
-          newlyDone: [],
-          session,
-        });
-      }
+    const document = readMissionDocument(session.missions);
+    const newlyDone = getNewlyDone({ document, missions });
 
-      const document = readMissionDocument(session.missions);
+    // Settling another activity can mark a mission done without owning this activity's credit.
+    const claimed =
+      document?.picks.filter(
+        (pick) =>
+          source !== undefined &&
+          !pick.completedBy &&
+          isCompletedBy({ kind: pick.kind, source }) &&
+          ((pick.done ?? 0) >= pick.total || newlyDone.includes(pick)),
+      ) ?? [];
 
-      const link = await findSourceLink(tx, { source, userId });
-      const newlyDone = getNewlyDone({ document, missions });
+    if (document && (newlyDone.length > 0 || claimed.length > 0)) {
+      await tx.studySession.update({
+        data: {
+          missions: {
+            ...document,
+            picks: document.picks.map((pick) => {
+              const done = newlyDone.includes(pick) ? { done: pick.total } : {};
 
-      // Settling another activity can mark a mission done without owning this activity's credit.
-      const claimed =
-        document?.picks.filter(
-          (pick) =>
-            source !== undefined &&
-            !pick.completedBy &&
-            (isCompletedBy({ kind: pick.kind, source }) ||
-              isLinkedSourceMission({ blocks: session.blocks, link, pick })) &&
-            ((pick.done ?? 0) >= pick.total || newlyDone.includes(pick)),
-        ) ?? [];
-
-      if (document && (newlyDone.length > 0 || claimed.length > 0)) {
-        await tx.studySession.update({
-          data: {
-            missions: {
-              ...document,
-              picks: document.picks.map((pick) => {
-                const done = newlyDone.includes(pick) ? { done: pick.total } : {};
-
-                return claimed.includes(pick)
-                  ? { ...pick, ...done, completedBy: source }
-                  : { ...pick, ...done };
-              }),
-            },
+              return claimed.includes(pick)
+                ? { ...pick, ...done, completedBy: source }
+                : { ...pick, ...done };
+            }),
           },
-          where: { id: session.id },
-        });
-      }
+        },
+        where: { id: session.id },
+      });
+    }
 
-      const settled = {
-        blockResult: await keepBlockMissionResult(tx, { blockId, missions, newlyDone }),
-        missions,
-        newlyClaimed: claimed,
-        newlyDone,
-        session,
-      };
+    const settlement = {
+      blockResult: await keepBlockMissionResult(tx, { blockId, missions, newlyDone }),
+      missions,
+      newlyClaimed: claimed,
+      newlyDone,
+      session,
+    };
 
-      if (!blockId && newlyDone.length === 0 && claimed.length === 0) {
-        throw new MissionsUnchangedError(settled);
-      }
+    if (!blockId && newlyDone.length === 0 && claimed.length === 0) {
+      return unchanged(settlement);
+    }
 
-      return settled;
-    }),
-  );
-
-  const settled = readSettlement(outcome);
+    return settlement;
+  });
 
   if (trackAnalytics && settled.newlyDone.length > 0) {
     after(() =>

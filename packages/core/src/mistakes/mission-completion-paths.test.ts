@@ -273,177 +273,7 @@ describe("missions completed outside a study block", () => {
     ).resolves.toMatchObject({ completed: ["askBuddy"] });
   });
 
-  it.each([
-    [false, false],
-    [true, true],
-  ])(
-    "announces the linked checkpoint mission, including retries (last: %s, won: %s)",
-    async (last, won) => {
-      const { goal, user } = await signedInLearner();
-
-      await prisma.subscription.create({
-        data: { plan: "plus", referenceId: user.id, status: "active" },
-      });
-
-      const chapter = await libraryChapterFixture();
-
-      const day = await studySessionFixture({
-        goalId: goal.id,
-        localDate: TODAY,
-        missions: {
-          picks: [
-            { anchor: { blockKind: "checkpoint" }, kind: "challenge", total: 1 },
-            ...(last ? [] : [{ anchor: {}, kind: "askBuddy", total: 1 }]),
-          ],
-          version: 1,
-        },
-        userId: user.id,
-      });
-
-      const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: day.id });
-
-      const row = await prisma.languageConversation.create({
-        data: {
-          chapterId: chapter.id,
-          goalId: goal.id,
-          kind: "checkpoint",
-          language: "en",
-          level: "A2",
-          minutes: 2,
-          scenario: RENTING_SCENARIO,
-          startedAt: NOW,
-          studyBlockId: block.id,
-          targetLanguage: "es",
-          titleSnapshot: "A checkpoint call",
-          userId: user.id,
-        },
-      });
-
-      await connectTestCall(row.id);
-
-      const input = testCallCompletionInput(row.id, {
-        spokenSeconds: 30,
-        timeZone: TIME_ZONE,
-        turns: won ? VISIT : [],
-      });
-
-      const completed = await completeLanguageConversation({
-        conversationId: row.id,
-        input,
-        runs: reviewRunsInline,
-      });
-
-      expect(completed).toMatchObject({
-        missionMoment: won ? { completed: ["challenge"] } : null,
-        status: "completed",
-      });
-
-      const beforeRetry = await prisma.userProgress.findUniqueOrThrow({
-        where: { userId: user.id },
-      });
-
-      await expect(
-        completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
-      ).resolves.toMatchObject({
-        missionMoment: won ? { completed: ["challenge"] } : null,
-        status: "completed",
-      });
-
-      await expect(
-        prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
-      ).resolves.toMatchObject({ totalBrainPower: beforeRetry.totalBrainPower });
-    },
-  );
-
-  it.each([true])(
-    "repairs linked mission attribution after its day expires (last: %s)",
-    async (last) => {
-      const { goal, user } = await signedInLearner();
-
-      await prisma.subscription.create({
-        data: { plan: "plus", referenceId: user.id, status: "active" },
-      });
-
-      const chapter = await libraryChapterFixture();
-
-      const day = await studySessionFixture({
-        goalId: goal.id,
-        localDate: TODAY,
-        missions: {
-          picks: [
-            { anchor: { blockKind: "checkpoint" }, kind: "challenge", total: 1 },
-            ...(last ? [] : [{ anchor: {}, kind: "askBuddy", total: 1 }]),
-          ],
-          version: 1,
-        },
-        userId: user.id,
-      });
-
-      const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: day.id });
-
-      const row = await prisma.languageConversation.create({
-        data: {
-          chapterId: chapter.id,
-          goalId: goal.id,
-          kind: "checkpoint",
-          language: "en",
-          level: "A2",
-          minutes: 2,
-          scenario: RENTING_SCENARIO,
-          startedAt: NOW,
-          studyBlockId: block.id,
-          targetLanguage: "es",
-          titleSnapshot: "A checkpoint to recover",
-          userId: user.id,
-        },
-      });
-
-      await connectTestCall(row.id);
-
-      const input = testCallCompletionInput(row.id, {
-        spokenSeconds: 30,
-        timeZone: TIME_ZONE,
-        turns: VISIT,
-      });
-
-      await interruptMissions({
-        dayId: day.id,
-        finish: () =>
-          completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
-      });
-
-      const before = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
-      vi.setSystemTime(new Date(NOW.getTime() + MS_PER_DAY));
-
-      await studySessionFixture({
-        goalId: goal.id,
-        localDate: new Date(TODAY.getTime() + MS_PER_DAY),
-        missions: { picks: [], version: 1 },
-        userId: user.id,
-      });
-
-      const completed = await completeLanguageConversation({
-        conversationId: row.id,
-        input,
-        runs: reviewRunsInline,
-      });
-
-      expect(completed).toMatchObject({
-        missionMoment: { completed: ["challenge"] },
-        status: "completed",
-      });
-
-      await expect(
-        completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
-      ).resolves.toStrictEqual(completed);
-
-      const after = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
-
-      expect(after.totalBrainPower - before.totalBrainPower).toBe(0n);
-    },
-  );
-
-  it("a checkpoint call never claims an unrelated challenge that was already done", async () => {
+  it("repairs a call mission's credit after its day expires", async () => {
     const { goal, user } = await signedInLearner();
 
     await prisma.subscription.create({
@@ -456,28 +286,13 @@ describe("missions completed outside a study block", () => {
       goalId: goal.id,
       localDate: TODAY,
       missions: {
-        picks: [
-          { anchor: { blockKind: "checkpoint" }, kind: "challenge", total: 1 },
-          { anchor: {}, kind: "askBuddy", total: 1 },
-        ],
+        picks: [{ anchor: { chapterId: chapter.id }, kind: "call", total: 1 }],
         version: 1,
       },
       userId: user.id,
     });
 
-    await studySessionBlockFixture({
-      completedAt: new Date(NOW.getTime() - 60_000),
-      kind: "checkpoint",
-      position: 0,
-      sessionId: day.id,
-      status: "completed",
-    });
-
-    const linked = await studySessionBlockFixture({
-      kind: "checkpoint",
-      position: 1,
-      sessionId: day.id,
-    });
+    const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: day.id });
 
     const row = await prisma.languageConversation.create({
       data: {
@@ -489,9 +304,9 @@ describe("missions completed outside a study block", () => {
         minutes: 2,
         scenario: RENTING_SCENARIO,
         startedAt: NOW,
-        studyBlockId: linked.id,
+        studyBlockId: block.id,
         targetLanguage: "es",
-        titleSnapshot: "A later checkpoint call",
+        titleSnapshot: "A call to recover",
         userId: user.id,
       },
     });
@@ -501,20 +316,43 @@ describe("missions completed outside a study block", () => {
     const input = testCallCompletionInput(row.id, {
       spokenSeconds: 30,
       timeZone: TIME_ZONE,
-      turns: [],
+      turns: VISIT,
+    });
+
+    await interruptMissions({
+      dayId: day.id,
+      finish: () =>
+        completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
+    });
+
+    const before = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
+    vi.setSystemTime(new Date(NOW.getTime() + MS_PER_DAY));
+
+    await studySessionFixture({
+      goalId: goal.id,
+      localDate: new Date(TODAY.getTime() + MS_PER_DAY),
+      missions: { picks: [], version: 1 },
+      userId: user.id,
+    });
+
+    const completed = await completeLanguageConversation({
+      conversationId: row.id,
+      input,
+      runs: reviewRunsInline,
+    });
+
+    expect(completed).toMatchObject({
+      missionMoment: { completed: ["call"] },
+      status: "completed",
     });
 
     await expect(
       completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
-    ).resolves.toMatchObject({ missionMoment: null, status: "completed" });
+    ).resolves.toStrictEqual(completed);
 
-    await expect(
-      loadMissionMoment({
-        source: { id: row.id, kind: "conversation" },
-        timeZone: TIME_ZONE,
-        userId: user.id,
-      }),
-    ).resolves.toBeNull();
+    const after = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
+
+    expect(after.totalBrainPower - before.totalBrainPower).toBe(0n);
   });
 
   it("completes the last call mission and repairs a completed call retry without reviewing it again", async () => {

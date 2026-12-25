@@ -8,21 +8,13 @@ import { describe, expect, it } from "vitest";
 import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { settleMissions } from "./settle-missions";
 
-async function setup(pendingMission = false) {
+async function setup() {
   const user = await userFixture();
   const { goal, plan } = await unplannedGoalFixture({ timezone: "UTC", userId: user.id });
 
   const session = await studySessionFixture({
     goalId: goal.id,
-    missions: {
-      picks: [
-        { anchor: { blockKind: "practice" }, kind: "practice", total: 1 },
-        ...(pendingMission
-          ? [{ anchor: { blockKind: "learn" }, kind: "somethingNew", total: 1 }]
-          : []),
-      ],
-      version: 1,
-    },
+    missions: { picks: [{ anchor: {}, kind: "practice", total: 1 }], version: 1 },
     userId: user.id,
   });
 
@@ -32,10 +24,6 @@ async function setup(pendingMission = false) {
     sessionId: session.id,
     status: "completed",
   });
-
-  if (pendingMission) {
-    await studySessionBlockFixture({ kind: "learn", position: 1, sessionId: session.id });
-  }
 
   return {
     plan,
@@ -66,28 +54,6 @@ async function assertMission(day: Awaited<ReturnType<typeof setup>>) {
 }
 
 describe("the mission owning transaction", () => {
-  it("marks partial progress without changing teaching inputs", async () => {
-    const day = await setup(true);
-    const before = await versions(day);
-
-    await expect(day.write()).resolves.toMatchObject({ newlyDone: [{ kind: "practice" }] });
-
-    const changed = { ...before };
-
-    await expect(versions(day)).resolves.toStrictEqual(changed);
-
-    await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: day.session.id } }),
-    ).resolves.toMatchObject({
-      missions: {
-        picks: [expect.objectContaining({ done: 1 }), expect.objectContaining({ total: 1 })],
-      },
-    });
-
-    await expect(day.write()).resolves.toMatchObject({ newlyDone: [] });
-    await expect(versions(day)).resolves.toStrictEqual(changed);
-  });
-
   it("marks every mission done without paying Brain Power, and a replay changes nothing", async () => {
     const day = await setup();
     const before = await versions(day);

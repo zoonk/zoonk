@@ -19,13 +19,8 @@ export type MissionKind = (typeof MISSION_KINDS)[number];
 
 const missionAnchorSchema = z.object({
   areaId: z.string().optional(),
-  blockKind: z.enum(["review", "learn", "practice", "produce", "checkpoint"]).optional(),
   chapterId: z.string().optional(),
   lessonIds: z.array(z.string()).optional(),
-  planItemId: z.string().optional(),
-  planItemIds: z.array(z.string()).optional(),
-  /** Selected checkpoint identity survives the POST assigning its saved UUID. */
-  planItemKey: z.string().optional(),
   skillIds: z.array(z.string()).optional(),
 });
 
@@ -59,16 +54,12 @@ const missionPickSchema = z.object({
 
 const missionDocumentSchema = z.object({
   picks: z.array(missionPickSchema),
-  /** Picked from the goal's path, so what counts is the day's activity and not the session's blocks. */
-  source: z.literal("path").optional(),
   version: z.literal(1),
 });
 
 /** What a finished block did to missions, as saved. */
 export const savedMissionKindsSchema = z.array(z.enum(MISSION_KINDS));
 
-export type MissionDetail = z.infer<typeof missionDetailSchema>;
-export type MissionOpens = z.infer<typeof missionOpensSchema>;
 export type MissionPick = z.infer<typeof missionPickSchema>;
 export type MissionDocument = z.infer<typeof missionDocumentSchema>;
 

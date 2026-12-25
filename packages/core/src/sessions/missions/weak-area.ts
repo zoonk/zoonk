@@ -15,10 +15,6 @@ export async function weakAreaCandidate({
   /** A GET's request-wide preparation; without it, preparation is read fresh. */
   readPreparation?: () => ReturnType<typeof loadPreparationInputs>;
 }): Promise<MissionPick | null> {
-  if (goal.kind === "language") {
-    return null;
-  }
-
   const inputs = readPreparation
     ? await readPreparation()
     : await loadPreparationInputs({ goal, goalId: goal.id, now, userId: goal.userId });

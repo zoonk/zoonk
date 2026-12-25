@@ -30,10 +30,7 @@ const BOSS: BlockPayload["checkpoint"] = {
   timeLimitMinutes: null,
 };
 
-const PRACTICE_MISSION = {
-  picks: [{ anchor: { blockKind: "practice" }, kind: "practice", total: 1 }],
-  version: 1,
-};
+const PRACTICE_MISSION = { picks: [{ anchor: {}, kind: "practice", total: 1 }], version: 1 };
 
 async function setup(
   checkpoint: BlockPayload["checkpoint"],
