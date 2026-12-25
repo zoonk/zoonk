@@ -3383,6 +3383,12 @@ msgctxt "marketing.MEg_aM"
 msgid "Download the Zoonk app for iPhone, iPad and Android"
 msgstr "Télécharge l’appli Zoonk sur iPhone, iPad et Android"
 
+#. Under the download page's headline: what the Zoonk app does, for someone who has never heard of it.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.1hUbn_"
+msgid "Type a goal, get a study plan and learn with short lessons."
+msgstr "Saisis un objectif, obtiens un plan d’étude et apprends avec de courtes leçons."
+
 #: src/components/marketing/app-download/download-page.tsx
 msgctxt "marketing.AlFQiL"
 msgid "A lesson about the layers of Earth in the iPhone app."

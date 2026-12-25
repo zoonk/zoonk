@@ -4,6 +4,7 @@ import { APP_BANNER_ANSWERED_KEY, APP_BANNER_ATTRIBUTE } from "@/lib/app-banner-
 import { deviceStorage } from "@zoonk/learn/_utils/device-storage";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { BRAND_NAME } from "@zoonk/utils/brand";
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from "@zoonk/utils/url";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -63,7 +64,7 @@ export function AppBannerBar({ className }: { className: string }) {
         />
 
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium">{t("Get the app")}</p>
+          <p className="text-sm font-medium">{BRAND_NAME}</p>
           <p className="text-muted-foreground on-ios:block hidden text-xs">{APP_STORE_NAME}</p>
           <p className="text-muted-foreground on-android:block hidden text-xs">
             {GOOGLE_PLAY_NAME}

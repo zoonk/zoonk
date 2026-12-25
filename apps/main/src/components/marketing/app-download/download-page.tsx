@@ -51,6 +51,11 @@ async function DownloadHero() {
   return (
     <SplitHero
       clip
+      lead={t({
+        description:
+          "Under the download page's headline: what the Zoonk app does, for someone who has never heard of it.",
+        message: "Type a goal, get a study plan and learn with short lessons.",
+      })}
       scene={
         <Scene height={820} phone={470}>
           <Piece
@@ -121,7 +126,11 @@ async function EveryScreenIdea() {
         </Scene>
       }
       tone="peach"
-    />
+    >
+      <div className="st-get">
+        <StoreBadges />
+      </div>
+    </IdeaField>
   );
 }
 

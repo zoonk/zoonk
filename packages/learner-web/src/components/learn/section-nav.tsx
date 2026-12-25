@@ -5,8 +5,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { type AppRoute, Link, usePathname } from "../../i18n/navigation";
 
 export type SectionNavItem<Href extends string> = {
-  /** Hides the item where the page shows the way itself. */
-  className?: string;
   label: string;
   trail?: React.ReactNode;
   url: AppRoute<Href>;
@@ -28,7 +26,7 @@ export function SectionNav<Href extends string>({
     <nav aria-label={label} data-slot="section-nav">
       <ul className={cn(TAB_LIST_CLASS, "-mx-2.5 flex-wrap")} data-tabs>
         {items.map((item) => (
-          <li className={item.className} key={item.url}>
+          <li key={item.url}>
             <Link
               aria-current={
                 current === item.url || current.startsWith(`${item.url}/`) ? "page" : undefined

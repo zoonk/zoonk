@@ -821,7 +821,7 @@
   }
 }
 
-/* A computer's screen is scanned; a phone or a tablet has the store's button itself. */
+/* A computer's screen is scanned, however narrow its window; a phone or a tablet has the store's button itself. */
 .st-get-code {
   flex: none;
   width: 124px;
@@ -829,7 +829,7 @@
   border-radius: 16px;
   box-shadow: var(--st-lift);
 
-  @media (width < 64rem), (pointer: coarse) {
+  @media (width < 40rem), (pointer: coarse) {
     display: none;
   }
 }
@@ -840,7 +840,7 @@
   gap: 14px;
 
   .st-get-code + & {
-    @media (width >= 64rem) and (pointer: fine) {
+    @media (width >= 40rem) and (pointer: fine) {
       flex-direction: column;
     }
   }

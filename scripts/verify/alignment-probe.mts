@@ -2005,10 +2005,11 @@ export function readAlignment({
     const box = child.getBoundingClientRect();
     const outer = clip.getBoundingClientRect();
 
-    // A poster's pictures and rings run off its edge on purpose; its words and controls still count.
+    // A poster's pictures, rings and phones run off its edge on purpose; its words and controls still count.
     if (
       child.closest("[data-slot=scene]") &&
-      (child.matches("img") || (child.matches("div") && child.childNodes.length === 0))
+      (child.matches("img, [data-device]") ||
+        (child.matches("div") && child.childNodes.length === 0))
     ) {
       return true;
     }
