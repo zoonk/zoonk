@@ -30,8 +30,9 @@ import { readDeliveryLink } from "../sessions/delivery-link";
 import { toJson } from "../work/to-json";
 import { readStory } from "./absence-story";
 import { announceAbsence, takeBackAbsence } from "./announce-absence";
-import { seeAbsences } from "./list-absences";
+import { seeAbsences, seeAlarms } from "./list-absences";
 import { callFamily, sayWhereTheyAre, sayWhoAnswered } from "./look-for-child";
+import { seeSaidAway } from "./said-away";
 import { noteFamilyWords } from "./settle-absence";
 
 const channels = vi.hoisted(() => ({ open: new Map() }));
@@ -43,6 +44,8 @@ const DONE = new Date("2026-09-08T13:45:00Z");
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 const DAY = 24 * 60 * MINUTE;
+
+type Reason = "later" | "other" | "sick";
 
 const linkOf = ({ url }: Sent) => url.slice(url.indexOf("#") + 1);
 
@@ -252,16 +255,29 @@ describe("an absence nobody explained", () => {
         .then(foundRow),
     );
 
-  const announce = (startsOn: string, endsOn: string) =>
-    world.as("mother", () =>
+  const announce = (
+    startsOn: string,
+    endsOn: string,
+    { as = "mother", reason = "sick" }: { as?: "mother" | "office"; reason?: Reason } = {},
+  ) =>
+    world.as(as, () =>
       changeSchool(announceAbsence, {
         endsOn,
         personId: world.home.personId,
-        reason: "sick",
+        reason,
         startsOn,
         words: "",
       }),
     );
+
+  /** How many the office reads of on Today, where the page that lists them opens from. */
+  const countOnToday = async () => {
+    const seen = await world.as("office", () =>
+      askSchool(seeAlarms, { schoolId: world.home.schoolId }),
+    );
+
+    return seen.status === "ready" ? seen.data.waiting : null;
+  };
 
   const listAwayDays = async () => {
     const { absences } = await readAll();
@@ -1054,6 +1070,38 @@ describe("an absence nobody explained", () => {
         code: "unexcused",
       });
     });
+
+    it("asks where a child is when the next class doesn't have them either, though they were coming later", async () => {
+      await announce(TODAY, TODAY, { as: "office", reason: "later" });
+      // Why she isn't there yet, from the words beside her name. It doesn't say that she came.
+      await sayAway("health-appointment", { slot: MORNING });
+      wait(2 * MINUTE);
+      await work();
+
+      expect(titles()).toStrictEqual([]);
+      await expect(desk()).resolves.toMatchObject([{ state: "later" }]);
+
+      wait(60 * MINUTE);
+      await sayAway("unexcused", { slot: AFTERNOON });
+      wait(2 * MINUTE);
+      await work();
+
+      expect(titles()).toStrictEqual(["Ava isn’t at school today."]);
+      await expect(desk()).resolves.toMatchObject([{ state: "sent" }]);
+    });
+
+    it("takes back every mark an illness excused once they're said to be on their way", async () => {
+      await announce(TODAY, TODAY, { as: "office" });
+      await sayAway("excused", { slot: MORNING });
+      wait(60 * MINUTE);
+      await sayAway("excused", { slot: AFTERNOON });
+      await announce(TODAY, TODAY, { as: "office", reason: "later" });
+
+      const { marks } = await readAll();
+
+      expect(marks.map(({ code }) => code)).toStrictEqual(["unexcused", "unexcused"]);
+      await expect(desk()).resolves.toMatchObject([{ state: "later" }]);
+    });
   });
 
   it("tells a family nothing of a child who didn't have to come, since nobody saw them", async () => {
@@ -1279,6 +1327,68 @@ describe("an absence nobody explained", () => {
     });
   });
 
+  it("forgets the days after a child came back early, and asks about the first they're missing", async () => {
+    const [WEDNESDAY, THURSDAY] = ["2026-09-09", "2026-09-10"];
+
+    await announce("2026-09-15", "2026-09-16", { reason: "other" });
+    await announce(TODAY, "2026-09-11", { as: "office" });
+    await sayAway("excused");
+    wait(DAY);
+    await sayAway(null, { day: WEDNESDAY });
+
+    // Next week's trip was said another time.
+    await expect(listAwayDays()).resolves.toStrictEqual([
+      TODAY,
+      WEDNESDAY,
+      "2026-09-15",
+      "2026-09-16",
+    ]);
+
+    wait(DAY);
+    await sayAway("unexcused", { day: THURSDAY });
+    wait(2 * MINUTE);
+    await work();
+
+    expect(titles()).toStrictEqual(["Ava isn’t at school today."]);
+    await expect(desk()).resolves.toMatchObject([{ day: THURSDAY }]);
+  });
+
+  it("asks about a child excused today, once yesterday's attendance says they had come back", async () => {
+    const TOMORROW = "2026-09-09";
+
+    await announce(TODAY, "2026-09-11", { as: "office" });
+    await sayAway("excused");
+    wait(DAY);
+    await sayAway("excused", { day: TOMORROW });
+    await sayAway(null);
+    wait(2 * MINUTE);
+    await work();
+
+    expect(titles()).toStrictEqual(["Ava isn’t at school today."]);
+
+    const { marks } = await readAll();
+
+    expect(marks).toMatchObject([{ code: "unexcused" }]);
+    await expect(listAwayDays()).resolves.toStrictEqual([TODAY, TOMORROW]);
+  });
+
+  it("keeps a trip that starts tomorrow when they only come later today", async () => {
+    await announce("2026-09-09", "2026-09-11", { reason: "other" });
+    await announce(TODAY, TODAY, { as: "office", reason: "later" });
+
+    await expect(listAwayDays()).resolves.toStrictEqual([
+      TODAY,
+      "2026-09-09",
+      "2026-09-10",
+      "2026-09-11",
+    ]);
+
+    // What's said of one of its days ends the rest of it.
+    await announce("2026-09-10", "2026-09-10");
+
+    await expect(listAwayDays()).resolves.toStrictEqual([TODAY, "2026-09-09", "2026-09-10"]);
+  });
+
   it("shows a family the days it said, and takes back those no class has counted yet", async () => {
     const { personId } = world.home;
 
@@ -1398,10 +1508,131 @@ describe("an absence nobody explained", () => {
       expect(mail.sent).toStrictEqual([]);
       await expect(desk()).resolves.toMatchObject([{ state: "later" }]);
 
+      await expect(countOnToday()).resolves.toBe(1);
+
       await sayAway("tardy");
 
       await expect(desk()).resolves.toStrictEqual([]);
+      await expect(countOnToday()).resolves.toBe(0);
+
+      wait(2 * 60 * MINUTE);
+      await work();
+
+      expect(mail.sent).toStrictEqual([]);
     });
+
+    it("asks the family two hours after a class began without whoever was coming later", async () => {
+      await phoned("later");
+      await sayAway("unexcused");
+      wait(2 * MINUTE);
+      await work();
+      wait(117 * MINUTE);
+      await work();
+
+      expect(mail.sent).toStrictEqual([]);
+
+      wait(2 * MINUTE);
+      await expect(work()).resolves.toMatchObject({ alarmed: [], died: [] });
+
+      expect(titles()).toStrictEqual(["Ava isn’t at school today."]);
+      await expect(desk()).resolves.toMatchObject([{ state: "sent" }]);
+
+      wait(DAY);
+
+      await expect(desk()).resolves.toMatchObject([{ day: TODAY }]);
+      await expect(countOnToday()).resolves.toBe(1);
+    });
+
+    it("waits two hours more each time they say later, and asks again after that", async () => {
+      await send();
+      await answer(mail.sent[0], "later");
+      wait(60 * MINUTE);
+      await work();
+      await answer(mail.sent[0], "later");
+      wait(61 * MINUTE);
+      await work();
+      wait(MINUTE);
+      await work();
+
+      expect(mail.sent).toHaveLength(1);
+
+      wait(60 * MINUTE);
+      await work();
+
+      expect(titles()).toStrictEqual(["Ava isn’t at school today.", "Ava isn’t at school today."]);
+
+      await answer(mail.sent[1], "sick");
+
+      await expect(desk()).resolves.toStrictEqual([]);
+      await expect(readAll()).resolves.toMatchObject({ marks: [{ code: "excused" }] });
+    });
+
+    it("looks for a child who was sick and is said to be on her way", async () => {
+      await phoned("sick");
+      await sayAway("excused");
+
+      await expect(desk()).resolves.toStrictEqual([]);
+
+      wait(60 * MINUTE);
+
+      await expect(phoned("later")).resolves.toMatchObject({ status: "ready" });
+      await expect(readAll()).resolves.toMatchObject({ marks: [{ code: "unexcused" }] });
+      await expect(desk()).resolves.toMatchObject([{ state: "later" }]);
+
+      await work();
+      wait(121 * MINUTE);
+      await work();
+
+      expect(titles()).toStrictEqual(["Ava isn’t at school today."]);
+    });
+
+    it("looks for her also when it was her mother's answer that said she's sick", async () => {
+      await send();
+      await answer(mail.sent[0], "sick");
+
+      await expect(phoned("later")).resolves.toMatchObject({ status: "ready" });
+      await expect(readAll()).resolves.toMatchObject({ marks: [{ code: "unexcused" }] });
+      await expect(desk()).resolves.toMatchObject([{ state: "later" }]);
+    });
+
+    it("saves nothing about a child a class has today, and says which class", async () => {
+      await sayAway(null);
+
+      await expect(phoned("sick", "office", "2026-09-10")).resolves.toStrictEqual({
+        reason: "isHere",
+        status: "refused",
+      });
+
+      await expect(listAwayDays()).resolves.toStrictEqual([]);
+
+      const { personId } = world.home;
+      const said = await world.as("office", () => askSchool(seeSaidAway, { personId }));
+
+      expect(said).toMatchObject({ data: { here: { classId: world.home.classId, slot: 1 } } });
+
+      await sayAway("unexcused");
+
+      await expect(phoned("sick")).resolves.toMatchObject({ status: "ready" });
+    });
+  });
+
+  it("keeps what a family says of a child a class has for somebody at school to read", async () => {
+    await sayAway(null);
+
+    await expect(announce(TODAY, "2026-09-10")).resolves.toStrictEqual({
+      data: { next: "sent" },
+      status: "ready",
+    });
+
+    // Nobody knows who's right, so the days after it are nobody's excuse.
+    await expect(listAwayDays()).resolves.toStrictEqual([TODAY]);
+    await expect(work()).resolves.toMatchObject({ toRead: [world.staffId("office")] });
+
+    await expect(desk()).resolves.toMatchObject([
+      { heard: [{ choice: "sick", until: "2026-09-10" }], state: "toRead" },
+    ]);
+
+    await expect(readAva()).resolves.toMatchObject({ code: null });
   });
 
   describe("on a link that went to an address of theirs", () => {

@@ -96,6 +96,33 @@ export async function excuseMarks(
   return changed;
 }
 
+/**
+ * The marks that started as excused because the family had said "sick" already, and that `story` doesn't have yet.
+ * Written down as if the answer had excused them, they're taken back with it.
+ */
+export async function listStartedExcused(
+  db: SchoolsDb,
+  { day, personId, story }: OfDay & { story: readonly StoryStep[] },
+): Promise<NonNullable<StoryStep["excused"]>> {
+  const known = new Set(story.flatMap(({ excused = [] }) => excused.map(({ markId }) => markId)));
+
+  const marks = await db.query.attendanceMarks.findMany({
+    where: {
+      enrollment: { personId: { in: await listPersonIds(db, personId) } },
+      meaning: "excused",
+      roll: { day: { eq: day } },
+    },
+    with: WITH_ROLL,
+  });
+
+  return marks.flatMap(({ code, id: markId, roll: taken }) => {
+    const rules = yearRulesSchema.parse(taken.schoolClass.year.rules);
+    const was = findCode(rules, "unexcused");
+    const isOurs = code === findCode(rules, "excused")?.key && !known.has(markId);
+    return isOurs && was ? [{ code: was.key, markId }] : [];
+  });
+}
+
 /** Takes back exactly what the family's answers did. A mark a teacher changed since is the teacher's. */
 export async function unexcuseMarks(db: SchoolsDb, story: readonly StoryStep[]): Promise<void> {
   const before = new Map(

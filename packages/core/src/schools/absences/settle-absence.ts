@@ -9,13 +9,27 @@ import { listWholePerson } from "../people/person-ids";
 import { type AbsenceCase, type StoryStep, readCase } from "./absence-story";
 import { excuseMarks, holdDayRolls, unexcuseMarks } from "./excuse-marks";
 import { addToCase, holdAbsence, withSteps } from "./hold-absence";
+import { isAwaited } from "./when-outdated";
 
 export const ALARM_WORK = "raiseAlarm";
 export const WORDS_WORK = "tellWords";
 export const TELL_WORK = "tellAbsence";
 
+/** Whoever comes later is waited for, and then asked about: `tellAbsence` knows for how long. */
+export async function oweWait(
+  db: SchoolsDb,
+  { id, now, ...so }: Pick<AbsenceCase, "reason" | "state"> & { id: string; now: Date },
+): Promise<void> {
+  if (isAwaited(so)) {
+    await oweSchoolWork(db, { dueAt: now, kind: TELL_WORK, rowId: id });
+  }
+}
+
 /** One email for all a family writes about one absence, until somebody at school closes it. */
-async function oweWords(db: SchoolsDb, { id, story }: Pick<AbsenceCase, "story"> & { id: string }) {
+export async function oweWords(
+  db: SchoolsDb,
+  { id, story }: Pick<AbsenceCase, "story"> & { id: string },
+) {
   const closed = story.findLastIndex(({ step }) => step === "found" || step === "here");
 
   if (!story.slice(closed + 1).some(({ step }) => step === "told")) {
@@ -23,8 +37,8 @@ async function oweWords(db: SchoolsDb, { id, story }: Pick<AbsenceCase, "story">
   }
 }
 
-/** An illness excuses the day while nobody says anything worse. */
-async function followExcuse({
+/** An illness excuses the day while nobody says anything worse. Whatever takes its place takes that back. */
+export async function followExcuse({
   absence,
   answered,
   db,
@@ -116,6 +130,8 @@ export async function answerAbsence({
     absence,
     steps: [answered, ...(raises ? [{ at: now, personId: adultId, step: "alarm" as const }] : [])],
   });
+
+  await oweWait(db, { ...after, id: absenceId, now });
 
   if (raises) {
     await oweSchoolWork(db, { dueAt: now, kind: ALARM_WORK, rowId: absenceId });

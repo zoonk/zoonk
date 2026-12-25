@@ -61,7 +61,12 @@ export const seeSaidAway = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seeSaidAway",
-  output: z.object({ days: saidAwaySchema, today: z.iso.date() }),
+  output: z.object({
+    days: saidAwaySchema,
+    /** The attendance that has them here today, which has to be put right before anybody says they aren't. */
+    here: z.object({ classId: z.string(), className: z.string(), slot: z.int() }).nullable(),
+    today: z.iso.date(),
+  }),
   run: async ({ db, now, school: { timeZone } }, { personId: askedId }) => {
     const today = getSchoolDay({ now, timeZone });
     const [personId = askedId] = await listWholePerson(db, askedId);
@@ -72,14 +77,21 @@ export const seeSaidAway = defineSchoolRead({
       where: { day: { gte: today }, personId, state: "announced" },
     });
 
-    const seen = await readSeenDays({ day: today, db, personIds: [personId], timeZone });
+    const seenDays = await readSeenDays({ day: today, db, personIds: [personId], timeZone });
+    const seen = seenDays.get(personId);
+    const roll = seen?.isHere ? seen.roll : null;
+
+    const inClass =
+      roll &&
+      (await db.query.schoolClasses.findFirst({
+        columns: { id: true, name: true },
+        where: { id: roll.classId },
+      }));
 
     return {
-      days: readSaidAway({
-        days,
-        isCounted: Boolean(seen.get(personId)?.isAway),
-        today: toIsoDay(today),
-      }),
+      days: readSaidAway({ days, isCounted: Boolean(seen?.isAway), today: toIsoDay(today) }),
+      here:
+        roll && inClass ? { classId: inClass.id, className: inClass.name, slot: roll.slot } : null,
       today: toIsoDay(today),
     };
   },

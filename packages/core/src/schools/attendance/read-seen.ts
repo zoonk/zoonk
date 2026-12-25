@@ -21,6 +21,8 @@ export function readLooks<One extends Look>(looks: readonly One[]) {
   const last = said.at(-1) ?? null;
 
   return {
+    /** Every one since a class last had them. */
+    aways: said.slice(said.findLastIndex((look) => isHere(look)) + 1),
     isHere: last !== null && isHere(last),
     last,
     lastHere: said.findLast((look) => isHere(look)) ?? null,
@@ -28,9 +30,13 @@ export function readLooks<One extends Look>(looks: readonly One[]) {
 }
 
 export type SeenDay = {
+  /** The classes that counted them as away since one last had them, in the order of the day. */
+  aways: { slot: number; takenAt: Date }[];
   /** Every class that expected them says they didn't have to come. */
   isExcepted: boolean;
   isHere: boolean;
+  /** The attendance that spoke last. */
+  roll: { classId: string; slot: number } | null;
   /** The last thing a class said, when it's that they're away. */
   isAway: "known" | "unknown" | null;
   /** Their own class, and not a support group they also go to. */
@@ -39,7 +45,7 @@ export type SeenDay = {
   lastSeenAt: Date | null;
 };
 
-type Row = Look & { kind: string; personId: string };
+type Row = Look & { classId: string; kind: string; personId: string };
 
 /** One school day of these children, by the id each is kept under now, from every class that took attendance. */
 export async function readSeenDays({
@@ -59,7 +65,7 @@ export async function readSeenDays({
   const rows = (
     await db.execute<Row>(sql`
     SELECT COALESCE(person.merged_into_id, person.id) AS "personId", enrollment.kind::text AS kind, roll.slot,
-      roll.taken_at AS "takenAt", COALESCE(mark.meaning::text, 'present') AS meaning
+      roll.class_id AS "classId", roll.taken_at AS "takenAt", COALESCE(mark.meaning::text, 'present') AS meaning
     FROM school_people person
       JOIN enrollments enrollment ON enrollment.person_id = person.id
       JOIN attendance_rolls roll ON roll.class_id = enrollment.class_id AND roll.day = ${day}::date
@@ -77,17 +83,19 @@ export async function readSeenDays({
 
   return new Map(
     [...Map.groupBy(rows, ({ personId }) => personId)].map(([personId, own]) => {
-      const { isHere: isIn, last, lastHere } = readLooks(own);
+      const { aways, isHere: isIn, last, lastHere } = readLooks(own);
       const away = last?.meaning === "excused" ? "known" : "unknown";
 
       return [
         personId,
         {
+          aways,
           isAway: last && !isIn ? away : null,
           isExcepted: last === null,
           isHere: isIn,
           isOwnClass: last?.kind === "main",
           lastSeenAt: lastHere && toSeenAt(lastHere),
+          roll: last && { classId: last.classId, slot: last.slot },
         },
       ];
     }),

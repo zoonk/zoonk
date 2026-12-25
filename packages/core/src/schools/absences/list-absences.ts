@@ -21,7 +21,7 @@ import { mayOpenSickNotes } from "../messages/may-answer";
 import { readAsks } from "../messages/message-asks";
 import { nameAnswerFile } from "../messages/message-files";
 import { findPlace } from "../places/find-place";
-import { type StoryStep, readStory, wasCounted } from "./absence-story";
+import { type StoryStep, readStory } from "./absence-story";
 import { WITH_PLACES, findPlaceOn } from "./find-place-on";
 import { NEXT_PERSON_MS } from "./plan-alarm";
 import { WITH_MESSAGES } from "./who-heard";
@@ -54,6 +54,8 @@ const waitingSchema = z.object({
       name: z.string().nullable(),
       /** Its place in the story, which opens the recording. */
       step: z.int(),
+      /** The last day it's about, when that's a later one. */
+      until: z.iso.date().nullable(),
       words: z.string().nullable(),
     }),
   ),
@@ -164,9 +166,13 @@ function listCopies(
     : [...new Map(copies.map((copy) => [copy.personId, copy])).values()];
 }
 
+const hasStep = (step: StoryStep["step"]) =>
+  ({ RAW: (row) => jsonAt(row.story).contains([{ step }]) }) satisfies Filter<"absences">;
+
 /**
- * What waits for somebody at school: today's absences nobody explained, and from any day an alarm, what a family
- * said that a person has to read, and what reached us too late to ask about.
+ * What waits for somebody at school: today's absences nobody explained, whoever was to come later and a class
+ * counted as away, and from any day an alarm, what a family said that a person has to read, what reached us too
+ * late to ask about, and whoever never came though somebody said they would.
  */
 function listWaiting(today: Date) {
   return {
@@ -176,13 +182,26 @@ function listWaiting(today: Date) {
       { state: { in: ["alarm", "toRead"] } },
       { day: { eq: today }, state: "asked" },
       { day: { lt: today }, messages: false, state: "asked" },
+      { ...hasStep("outdated"), day: { lt: today }, state: "asked" },
+      { ...hasStep("away"), reason: "later", state: { in: ["announced", "explained"] } },
     ],
   } satisfies Filter<"absences">;
 }
 
-function listHeard({ nameOf, story }: { nameOf: ReadonlyMap<string, string>; story: StoryStep[] }) {
+function listHeard({
+  day,
+  nameOf,
+  story,
+}: {
+  day: string;
+  nameOf: ReadonlyMap<string, string>;
+  story: StoryStep[];
+}) {
   return story.flatMap(
-    ({ at, choice, deliveryId, file, isUnsure = false, personId, step, voice, words }, index) =>
+    (
+      { at, choice, deliveryId, endsOn, file, isUnsure = false, personId, step, voice, words },
+      index,
+    ) =>
       step === "answered" || step === "announced"
         ? [
             {
@@ -194,6 +213,7 @@ function listHeard({ nameOf, story }: { nameOf: ReadonlyMap<string, string>; sto
               isUnsure,
               name: nameOf.get(personId ?? "") ?? null,
               step: index,
+              until: endsOn && endsOn > day ? endsOn : null,
               words: words ? unseal(words) : null,
             },
           ]
@@ -218,19 +238,11 @@ export const seeAbsences = defineSchoolRead({
   run: async ({ db, may, now, school }) => {
     const today = getSchoolDay({ now, timeZone: school.timeZone });
 
-    const found = await db.query.absences.findMany({
+    const absences = await db.query.absences.findMany({
       orderBy: (row) => [desc(row.day), asc(row.createdAt)],
-      where: {
-        OR: [
-          listWaiting(today),
-          { day: { eq: today }, reason: "later", state: { in: ["announced", "explained"] } },
-        ],
-      },
+      where: listWaiting(today),
       with: { ...WITH_MESSAGES.with, person: WITH_PLACES },
     });
-
-    // Whoever said ahead that they come later is waited for once a class began without them.
-    const absences = found.filter(({ state, story }) => state !== "announced" || wasCounted(story));
 
     const personIds = absences.map(({ personId }) => personId);
 
@@ -276,7 +288,7 @@ export const seeAbsences = defineSchoolRead({
         className: place?.schoolClass.name ?? null,
         day: toIsoDay(absence.day),
         gradeKey: place?.gradeKey ?? null,
-        heard: listHeard({ nameOf, story }),
+        heard: listHeard({ day: toIsoDay(absence.day), nameOf, story }),
         initials: getInitials(person),
         lastSeenAt: away?.lastSeenAt?.toISOString() ?? null,
         name: getFullName(person),
@@ -331,7 +343,10 @@ export const seeAlarms = defineSchoolRead({
         name: z.string(),
       }),
     ),
-    /** Children whose family nobody could reach, hasn't answered, or wrote what nobody settled. */
+    /**
+     * Children whose family nobody could reach, hasn't answered, or wrote what nobody settled, and whoever was to
+     * come later and isn't here yet.
+     */
     waiting: z.int(),
   }),
   run: async ({ db, now, school }) => {

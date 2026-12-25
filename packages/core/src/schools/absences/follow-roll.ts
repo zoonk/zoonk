@@ -1,15 +1,24 @@
 import "server-only";
-import { type Absence, eq, foundRow, sql, tables } from "@zoonk/db";
+import { type Absence, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { type SeenDay, readSeenDays } from "../attendance/read-seen";
-import { finishSchoolWork, hurrySchoolWorks, oweSchoolWork } from "../due/school-due";
+import { finishSchoolWork, hurrySchoolWorks } from "../due/school-due";
 import { askOn, tellArrived } from "./absence-news";
-import { type AbsenceCase, type StoryStep, readCase } from "./absence-story";
+import {
+  type AbsenceCase,
+  type StoryStep,
+  getSaidStart,
+  readCase,
+  wasCounted,
+} from "./absence-story";
+import { listStartedExcused } from "./excuse-marks";
 import { addToCase, startCase } from "./hold-absence";
 import { ALARM_WORK, TELL_WORK, closeEarlierAlarms, stopLooking } from "./settle-absence";
+import { isAwaited } from "./when-outdated";
 import { type ToldCase, WITH_MESSAGES } from "./who-heard";
 
 /**
@@ -56,7 +65,31 @@ async function forgetCase(db: SchoolsDb, id: string): Promise<void> {
 
 function oweTelling(db: SchoolsDb, { now, rowId }: { now: Date; rowId: string }): Promise<void> {
   const dueAt = new Date(now.getTime() + BEFORE_TELLING_MS);
-  return oweSchoolWork(db, { dueAt, kind: TELL_WORK, rowId });
+  return hurrySchoolWorks(db, { dueAt, kind: TELL_WORK, rowIds: [rowId] });
+}
+
+/**
+ * "Sick until Friday", and she's back on Wednesday: nobody knows about Thursday anymore, so what was said with
+ * Wednesday goes, and her family is asked if she isn't there. A day a class counted already is asked about now.
+ */
+async function endWhatWasSaid({ day, db, now, personId }: Following): Promise<void> {
+  const ahead = await db.query.absences.findMany({
+    where: { day: { gt: day }, personId, state: "announced" },
+  });
+
+  const after = ahead
+    .map(({ id, ...absence }) => ({ id, story: readCase(absence).story }))
+    .filter(({ story }) => (getSaidStart(story) ?? "") <= toIsoDay(day));
+
+  const counted = after.filter(({ story }) => wasCounted(story)).map(({ id }) => id);
+  const goes = after.map(({ id }) => id).filter((id) => !counted.includes(id));
+
+  await db.delete(tables.absences).where(matching.absences({ id: { in: goes } }));
+
+  for (const rowId of counted) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await oweTelling(db, { now, rowId });
+  }
 }
 
 /** A class has them in the room, so nobody looks for them, and whoever heard they weren't there hears that they are. */
@@ -79,18 +112,32 @@ async function followHere(following: Following): Promise<void> {
   await addToCase(db, { absence: found.absence, steps: [{ at: now, personId: by, step: "here" }] });
 
   await stopLooking(db, found.absence.id);
+  await endWhatWasSaid(following);
   await tellArrived({ absence: found.absence, db, now, school });
 }
 
+/** A class had them that day and nobody knows where they went, which their case doesn't say yet. */
+function isGone({ found, seen: { isAway, lastSeenAt } }: Following): boolean {
+  const last = found?.before.story.findLast(({ step }) => step === "away");
+  return isAway === "unknown" && lastSeenAt !== null && !last?.lastSeenAt;
+}
+
 /** What the class's last word adds to the case, when it isn't what the case says already. */
-function toAway({ by, found, now, seen: { lastSeenAt } }: Following): StoryStep | null {
+function toAway(following: Following): StoryStep | null {
+  const {
+    by,
+    found,
+    now,
+    seen: { lastSeenAt },
+  } = following;
+
   const away = { at: now, personId: by, step: "away" as const };
 
   if (!found) {
     return lastSeenAt ? { ...away, lastSeenAt } : away;
   }
 
-  const { isExplained, isSeen, reason, state, story } = found.before;
+  const { isExplained, isSeen, state, story } = found.before;
 
   if (isSeen) {
     return lastSeenAt ? { ...away, lastSeenAt } : { ...away, isCorrection: true };
@@ -101,17 +148,15 @@ function toAway({ by, found, now, seen: { lastSeenAt } }: Following): StoryStep 
     return null;
   }
 
-  const last = story.findLast(({ step }) => step === "away");
-
   // An earlier lesson's attendance came later than this one's, or was put right.
-  if (lastSeenAt && !last?.lastSeenAt) {
-    return { ...away, lastSeenAt };
+  if (isGone(following)) {
+    return { ...away, lastSeenAt: lastSeenAt ?? undefined };
   }
 
-  // Said to be coming later, and a class is waiting for them.
-  const isAwaited = state === "announced" && reason === "later" && !last;
+  const last = story.findLast(({ step }) => step === "away");
+  const isFirst = state === "announced" && !last;
 
-  return isAwaited || isExplained || (last?.lastSeenAt && !lastSeenAt) ? away : null;
+  return isFirst || isExplained || (last?.lastSeenAt && !lastSeenAt) ? away : null;
 }
 
 /**
@@ -181,6 +226,39 @@ async function saveSteps({
   return made?.id ?? null;
 }
 
+/**
+ * Said to be coming later, and a class counted them as away, with a reason or without one. The first begins the wait,
+ * and `tellAbsence` finds whether this one ends it.
+ */
+async function followLater({ by, db, found, now }: OpenCase): Promise<void> {
+  const { absence, before } = found;
+
+  if (!wasCounted(before.story)) {
+    await addToCase(db, { absence, steps: [{ at: now, personId: by, step: "away" }] });
+  }
+
+  await oweTelling(db, { now, rowId: absence.id });
+}
+
+/** Away as their family said, with the marks that started as excused for it, to take back if that changes. */
+async function followSaid({ by, db, found, now }: OpenCase): Promise<void> {
+  const { absence, before } = found;
+  const { reason, story } = before;
+
+  // Whoever was in class and left keeps when they were last seen.
+  if (story.some(({ lastSeenAt }) => lastSeenAt)) {
+    return;
+  }
+
+  const excused =
+    reason === "sick" ? await listStartedExcused(db, { ...absence, story: before.story }) : [];
+
+  if (!wasCounted(story) || excused.length > 0) {
+    const away = { at: now, personId: by, step: "away" as const };
+    await addToCase(db, { absence, steps: [{ ...away, ...(excused.length > 0 && { excused }) }] });
+  }
+}
+
 /** They're away and the school wrote down why. Nobody saw the child, so an alarm stays as it is. */
 async function followKnown(following: Following): Promise<void> {
   const { by, db, found, now, seen } = following;
@@ -208,7 +286,12 @@ async function followKnown(following: Following): Promise<void> {
     return;
   }
 
-  const isOpen = before.state === "asked" || before.state === "toRead" || before.reason === "later";
+  if (seen.isAway && (before.state === "announced" || before.reason === "sick")) {
+    await followSaid({ ...following, found });
+    return;
+  }
+
+  const isOpen = before.state === "asked" || before.state === "toRead";
 
   if (isOpen && !before.isExplained) {
     await addToCase(db, { absence, steps: [explained] });
@@ -220,6 +303,11 @@ async function followChild(following: Following): Promise<boolean> {
   const { found, seen } = following;
 
   if (found?.before.isForgotten) {
+    return false;
+  }
+
+  if (found && seen.isAway && isAwaited(found.before) && !isGone(following)) {
+    await followLater({ ...following, found });
     return false;
   }
 

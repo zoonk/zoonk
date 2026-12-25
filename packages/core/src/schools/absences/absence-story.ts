@@ -5,7 +5,8 @@ import { z } from "zod";
  * `away`: a class says they aren't here. `here`: a class saw them. `explained`: the school wrote down why.
  * `announced` and `answered`: the family. `alarm`: nobody knows where they are. `told`: someone at school heard of
  * the alarm, or that the family wrote. `calling`: they're on it. `reached`: an adult heard it by phone. `found`:
- * somebody at school wrote where they are.
+ * somebody at school wrote where they are. `outdated`: what the family said doesn't hold anymore, so nobody knows
+ * where they are ([when-outdated.ts](when-outdated.ts)).
  */
 const storySchema = z.array(
   z.object({
@@ -14,7 +15,9 @@ const storySchema = z.array(
     at: z.coerce.date(),
     choice: z.enum(["later", "other", "sick", "unknown"]).nullable().optional(),
     deliveryId: z.string().optional(),
-    /** The marks this answer excused, with the code each had. */
+    /** The last day it was said about, when it was said ahead. */
+    endsOn: z.iso.date().optional(),
+    /** The marks an illness excused, with the code each had or would have had. */
     excused: z.array(z.object({ code: z.string(), markId: z.string() })).optional(),
     /** The paper that came with it, which is about the child's health. */
     file: z.string().nullable().optional(),
@@ -27,6 +30,8 @@ const storySchema = z.array(
     /** When a class last had them, for someone who was here and then wasn't. */
     lastSeenAt: z.coerce.date().optional(),
     personId: z.string().nullable(),
+    /** The first day it was said about, when it was said ahead. */
+    startsOn: z.iso.date().optional(),
     step: z.enum([
       "alarm",
       "announced",
@@ -36,6 +41,7 @@ const storySchema = z.array(
       "explained",
       "found",
       "here",
+      "outdated",
       "reached",
       "told",
     ]),
@@ -52,8 +58,13 @@ export function readStory(stored: unknown): StoryStep[] {
 }
 
 /** Whether a class has said they aren't here. */
-export function wasCounted(stored: unknown): boolean {
-  return readStory(stored).some(({ step }) => step === "away");
+export function wasCounted(story: readonly StoryStep[]): boolean {
+  return story.some(({ step }) => step === "away");
+}
+
+/** The first day of what was last said ahead. Everything said at once is about one stretch of days. */
+export function getSaidStart(story: readonly StoryStep[]): string | null {
+  return story.findLast(({ step }) => step === "announced")?.startsOn ?? null;
 }
 
 type Said = { choice: StoryStep["choice"]; isUnread: boolean };
@@ -117,7 +128,14 @@ function addStep(so: Standing, step: StoryStep): Standing {
     case "alarm":
       return { ...so, isAlarm: true };
     case "announced":
-      return { ...so, announced: step.choice ?? "other" };
+      // Whoever says it last settles what was said before.
+      return {
+        ...so,
+        announced: step.choice ?? "other",
+        answers: new Map(),
+        hasUnread: so.hasUnread || step.isUnread === true,
+        isExplained: false,
+      };
     case "answered":
       return addAnswer(so, step);
     case "away":
@@ -134,6 +152,14 @@ function addStep(so: Standing, step: StoryStep): Standing {
         isSeen: so.isSeen || step.step === "here",
         wasAlarm: so.wasAlarm || so.isAlarm,
       };
+    case "outdated":
+      return {
+        ...so,
+        announced: null,
+        answers: new Map(),
+        hasUnread: so.hasUnread || [...so.answers.values()].some(({ isUnread }) => isUnread),
+        isExplained: false,
+      };
     case "calling":
     case "reached":
     case "told":
@@ -144,14 +170,13 @@ function addStep(so: Standing, step: StoryStep): Standing {
 }
 
 /** Adults may contradict each other, so the worst thing anybody said is what counts. */
-function getReason({ announced, answers, isClosed, isExplained }: Standing): string | null {
+function getReason({ announced, answers, isClosed }: Standing): string | null {
   if (isClosed) {
     return null;
   }
 
   if (answers.size === 0) {
-    // As below: they aren't coming later once the school knows why.
-    return announced === "later" && isExplained ? null : (announced ?? null);
+    return announced ?? null;
   }
 
   const said = new Set([...answers.values()].map(({ choice }) => choice ?? "unknown"));
@@ -160,12 +185,8 @@ function getReason({ announced, answers, isClosed, isExplained }: Standing): str
     return null;
   }
 
-  if (!said.has("later")) {
-    return "sick";
-  }
-
-  // Once the school knows why, nobody waits for them to come later.
-  return isExplained ? null : "later";
+  // A mark that says why they aren't here yet, such as a doctor's, ends no wait: only a class that has them does.
+  return said.has("later") ? "later" : "sick";
 }
 
 function getState(so: Standing): Absence["state"] {
