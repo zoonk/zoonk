@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -58,9 +57,7 @@ fun StopRows(
     nextKey: String?,
     modifier: Modifier = Modifier,
     following: FollowingBlock? = null,
-    row: @Composable (stop: PathStop, isNext: Boolean, divider: Boolean) -> Unit = { stop, isNext, divider ->
-        StopRow(stop, isNext, divider = divider)
-    },
+    row: @Composable (stop: PathStop, isNext: Boolean, divider: Boolean) -> Unit,
 ) {
     Column(modifier) {
         stops.forEachIndexed { index, stop ->
@@ -74,7 +71,7 @@ fun StopRows(
 
 /**
  * One stop: its kind's mark, its title and its minutes. The next one is the tile, in bold with the lesson's one line or a
- * long task's facts under its title, then [footer]. One that's over is its mark and a quiet title.
+ * long task's facts under its title. One that's over is its mark and a quiet title.
  */
 @Composable
 fun StopRow(
@@ -87,8 +84,6 @@ fun StopRow(
     openFailed: Boolean = false,
     mission: Boolean = false,
     divider: Boolean = true,
-    footer: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null,
     /** Shown where a long task's minutes go, such as the stage a fight left to win ends. */
     detail: String? = null,
 ) {
@@ -99,58 +94,62 @@ fun StopRow(
     val hasValue = mission || stop.minutes != null || busy
     val facts = stopFacts(stop)
     val line = if (stop.kind.isLong) null else stopLine(stop)
-    val hasFooter = tile && (facts.isNotEmpty() || line != null || footer != null)
+    val hasFooter = tile && (facts.isNotEmpty() || line != null)
 
-    DayQueueRow(
-        onClick = onOpen,
-        modifier = modifier,
-        leading = {
-            if (writing) {
-                CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else {
-                StopMark(stop)
-            }
-        },
-        isNext = tile,
-        waiting = waiting,
-        busy = busy,
-        divider = divider,
-        stateDescription =
-            listOfNotNull(
-                stopState(stop, tile, writing),
-                if (mission) stringResource(R.string.today_step_counts_toward_mission) else null,
-            ).joinToString(", ").ifEmpty { null },
-        supporting = if (openFailed) ({ StepOpenFailed() }) else null,
-        footer =
-            if (hasFooter && !openFailed) {
-                {
-                    line?.let { ReadingText(it) }
-                    if (facts.isNotEmpty()) StopFacts(facts)
-                    footer?.invoke()
-                }
-            } else {
-                null
-            },
-        headlineStyle = style,
-        meta =
-            when {
-                detail != null -> (
-                    {
-                        Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data)
-                    }
+    Column(modifier) {
+        ListRow(
+            headline = {
+                Text(
+                    title,
+                    style = if (tile) style.copy(fontWeight = FontWeight.SemiBold) else LocalTextStyle.current,
+                    color = if (stop.isOver) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 )
-
-                stop.isOver || !hasValue -> null
-
-                else -> ({ StopValue(stop, mission) })
             },
-        trailing = trailing,
-    ) {
-        Text(
-            title,
-            style = if (tile) style.copy(fontWeight = FontWeight.SemiBold) else LocalTextStyle.current,
-            color = if (stop.isOver) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            onClick = onOpen,
+            enabled = !waiting,
+            focusableWhenDisabled = waiting,
+            busy = busy,
+            highlighted = tile,
+            highlightColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            highlightShape = RoundedCornerShape(ZoonkRadius.xl),
+            stateDescription =
+                listOfNotNull(
+                    stopState(stop, tile, writing),
+                    if (mission) stringResource(R.string.today_step_counts_toward_mission) else null,
+                ).joinToString(", ").ifEmpty { null },
+            leading = {
+                if (writing) {
+                    CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    StopMark(stop)
+                }
+            },
+            supporting = if (openFailed) ({ StepOpenFailed() }) else null,
+            footer =
+                if (hasFooter && !openFailed) {
+                    {
+                        line?.let { ReadingText(it) }
+                        if (facts.isNotEmpty()) StopFacts(facts)
+                    }
+                } else {
+                    null
+                },
+            headlineStyle = style,
+            meta =
+                when {
+                    detail != null -> (
+                        {
+                            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data)
+                        }
+                    )
+
+                    stop.isOver || !hasValue -> null
+
+                    else -> ({ StopValue(stop, mission) })
+                },
+            chevron = false,
         )
+        if (divider) HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
     }
 }
 
@@ -237,44 +236,3 @@ private fun stopState(
         tile -> stringResource(R.string.today_step_next)
         else -> null
     }
-
-/** A row of Today's list: the next one as a highlighted tile, the others over a hairline. */
-@Composable
-fun DayQueueRow(
-    onClick: (() -> Unit)?,
-    modifier: Modifier,
-    leading: @Composable () -> Unit,
-    isNext: Boolean = false,
-    busy: Boolean = false,
-    waiting: Boolean = false,
-    divider: Boolean = true,
-    stateDescription: String? = null,
-    supporting: (@Composable () -> Unit)? = null,
-    footer: (@Composable () -> Unit)? = null,
-    headlineStyle: TextStyle = MaterialTheme.typography.titleSmall,
-    meta: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null,
-    headline: @Composable () -> Unit,
-) {
-    Column(modifier) {
-        ListRow(
-            headline = headline,
-            onClick = onClick,
-            enabled = !waiting,
-            focusableWhenDisabled = waiting,
-            busy = busy,
-            highlighted = isNext,
-            highlightColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            highlightShape = RoundedCornerShape(ZoonkRadius.xl),
-            stateDescription = stateDescription,
-            leading = leading,
-            supporting = supporting,
-            footer = footer,
-            headlineStyle = headlineStyle,
-            meta = meta,
-            trailing = trailing,
-            chevron = false,
-        )
-        if (divider) HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
-    }
-}

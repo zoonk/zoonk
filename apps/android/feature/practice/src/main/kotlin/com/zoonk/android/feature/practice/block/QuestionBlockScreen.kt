@@ -21,7 +21,6 @@ import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.play.toPlaySet
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
-import com.zoonk.android.feature.player.BlockStory
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
@@ -51,7 +50,10 @@ import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.blockTitle
 import com.zoonk.android.feature.session.studyBlockSkip
+import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryTask
+import com.zoonk.android.feature.story.storyBeats
+import com.zoonk.android.feature.story.storyNext
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -214,12 +216,15 @@ internal fun BlockFinished(
         return
     }
 
-    BlockStory(
-        completion = completion,
-        task = if (review) StoryTask.Review else StoryTask.Practice,
-        onLeave = onLeave,
+    val beats = remember(completion, review) { completion.storyBeats(if (review) StoryTask.Review else StoryTask.Practice) }
+    val next = remember(completion) { completion.storyNext }
+    Story(
+        beats = beats,
+        live = true,
         onClose = onClose,
         navigate = navigate,
+        next = next,
+        onDone = { onLeave(next.route) },
     )
 }
 

@@ -35,7 +35,6 @@ import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SavingProgressTitle
@@ -173,16 +172,12 @@ fun RunColumn(
 fun RunIntro(
     title: String,
     detail: String? = null,
-    facts: List<String> = emptyList(),
     titleFocus: FocusRequester? = null,
 ) {
     val titleModifier = titleFocus?.let { Modifier.focusRequester(it).focusable() } ?: Modifier
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            StepTitle(text = title, modifier = titleModifier)
-            detail?.let { Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
-        }
-        if (facts.isNotEmpty()) Facts(facts)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        StepTitle(text = title, modifier = titleModifier)
+        detail?.let { Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
     }
 }
 
