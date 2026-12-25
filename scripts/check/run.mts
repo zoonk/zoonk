@@ -20,8 +20,7 @@ const FIXES: Check[] = [
 
 /**
  * Turborepo tasks, so a check whose files haven't changed since it last passed, here, in another
- * worktree or on CI, replays instead of running. `turbo.json` says which files each one reads, and
- * leaves uncached the ones that also read Git's history or the stores' releases.
+ * worktree or on CI, replays instead of running. `turbo.json` says which files each one reads.
  */
 const CHECKS = [
   "//#lint",
@@ -75,9 +74,14 @@ async function runFixes(): Promise<Failure[]> {
   return failures;
 }
 
-/** Turborepo prints each failing check's output and names it. */
+/** CI replays nothing: a pass from a Mac doesn't show that a path's letter case works on Linux. */
 function runChecks(): boolean {
-  const options = ["--continue=always", "--output-logs=errors-only", "--concurrency=4"];
+  const options = [
+    "--continue=always",
+    "--output-logs=errors-only",
+    "--concurrency=4",
+    ...(process.env.CI ? ["--force"] : []),
+  ];
 
   const { status } = spawnSync("pnpm", ["exec", "turbo", "run", ...CHECKS, ...options], {
     cwd: ROOT,
