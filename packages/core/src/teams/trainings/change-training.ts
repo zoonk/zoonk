@@ -1,3 +1,5 @@
+import { addMonths } from "@zoonk/utils/calendar-day";
+import { toUTCMidnight } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -15,9 +17,7 @@ const MAX_TITLE = 80;
 const KEEPER_MONTHS = 6;
 
 export function getKeeperDay(from: Date): Date {
-  return new Date(
-    Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + KEEPER_MONTHS, from.getUTCDate()),
-  );
+  return addMonths(toUTCMidnight(from), KEEPER_MONTHS);
 }
 
 /**
