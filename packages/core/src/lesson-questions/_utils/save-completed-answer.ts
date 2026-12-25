@@ -3,6 +3,7 @@ import "server-only";
 import { replaceEmDashes } from "@zoonk/utils/string";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { toProvenanceData } from "../../library/_utils/library-rows";
 import { questionsOf } from "./questions-of";
 import { getSharedAnswerKey, saveSharedAnswer } from "./shared-answers";
 
@@ -24,12 +25,7 @@ export function saveCompletedAnswer({
   const { questionId, revision, shareAnswer, ...generated } = input;
   const completion = { ...generated, answer: replaceEmDashes(generated.answer) };
 
-  const provenance = {
-    generatedAt: new Date(completion.generatedAt),
-    model: completion.model,
-    promptVersion: completion.promptVersion,
-    runId: completion.runId,
-  };
+  const provenance = toProvenanceData(completion);
 
   return writeLearnerChange({ userId: learner.userId }, async (transaction) => {
     const updated = await transaction.lessonQuestion.updateMany({

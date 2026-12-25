@@ -1,7 +1,7 @@
 import "server-only";
 import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type TutorLink } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
-import { type Goal, type PlanItemKind, prisma } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import {
   NO_CONNECTIONS,
@@ -17,10 +17,8 @@ import { type GoalStop } from "../../stops/goal-next-contract";
 
 export type LinkScope = { activeGoal: boolean };
 
-export function toChallengeLink(item: { id: string | null; kind: PlanItemKind }): TutorLink | null {
-  return item.id && (item.kind === "boss" || item.kind === "checkpoint")
-    ? { kind: "challenge", planItemId: item.id }
-    : null;
+export function toChallengeLink(planItemId: string | null): TutorLink | null {
+  return planItemId ? { kind: "challenge", planItemId } : null;
 }
 
 const STOP_STATES = {
@@ -133,7 +131,7 @@ export async function loadPlanDayContext({
     ...(facts?.longTask && { mocksInPlan: facts.longTask.mocksAllowed }),
     challenges:
       end && end.kind !== "practice" && end.state === "todo"
-        ? [{ link: toChallengeLink({ id: end.planItemId, kind: "boss" }) }]
+        ? [{ link: toChallengeLink(end.planItemId) }]
         : [],
     today:
       stops.length > 0

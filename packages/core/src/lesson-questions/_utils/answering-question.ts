@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { type LearnerScope, goalsOf } from "../../learner/_utils/learner-scope";
 import { questionsOf } from "./questions-of";
 import { findThreadSubject } from "./tutor-subject";
@@ -40,11 +40,4 @@ export async function findAnsweringQuestion({
   ]);
 
   return access.status === "ready" && goal ? { goal, question, subject: access.subject } : null;
-}
-
-export async function findAnsweringGoal(
-  input: Parameters<typeof findAnsweringQuestion>[0],
-): Promise<Goal | null> {
-  const answering = await findAnsweringQuestion(input);
-  return answering?.goal ?? null;
 }

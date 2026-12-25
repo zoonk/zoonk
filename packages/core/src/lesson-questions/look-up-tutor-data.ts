@@ -5,28 +5,25 @@ import {
   isLearnerLookUp,
   isPlanLookUp,
 } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getLearnerScope } from "../learner/_utils/learner-scope";
-import { findAnsweringGoal } from "./_utils/answering-question";
+import { findAnsweringQuestion } from "./_utils/answering-question";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 import { lookUpLearnerData } from "./_utils/lookups/learner-lookups";
 import { lookUpLesson } from "./_utils/lookups/lesson-lookup";
 import { lookUpMistakes } from "./_utils/lookups/mistake-lookup";
 import { lookUpMocks } from "./_utils/lookups/mock-lookup";
-import { lookUpPlanData } from "./_utils/lookups/plan-lookups";
+import { lookUpChallenges } from "./_utils/lookups/plan-lookups";
 import { lookUpNoticeTopics, lookUpSubjectProgress } from "./_utils/lookups/syllabus-lookups";
 import { type LinkScope } from "./_utils/plan-day-context";
 
 type Lookup = { area: string | null; goal: Goal; query: string | null };
 
-async function loadLinkScope(questionId: string): Promise<LinkScope> {
-  const question = await prisma.lessonQuestion.findUnique({
-    select: { contextSnapshot: true },
-    where: { id: questionId },
-  });
+type AskedQuestion = NonNullable<Awaited<ReturnType<typeof findAnsweringQuestion>>>["question"];
 
-  const snapshot = question ? parseLessonQuestionContextSnapshot(question.contextSnapshot) : null;
+function readLinkScope({ contextSnapshot }: AskedQuestion): LinkScope {
+  const snapshot = parseLessonQuestionContextSnapshot(contextSnapshot);
 
   return {
     activeGoal: snapshot !== null && "selectedGoal" in snapshot && snapshot.selectedGoal === true,
@@ -34,16 +31,16 @@ async function loadLinkScope(questionId: string): Promise<LinkScope> {
 }
 
 async function lookUp({
-  questionId,
+  question,
   what,
   ...lookup
-}: Lookup & Pick<GoalTutorLookUpRequest, "what"> & { questionId: string }) {
+}: Lookup & Pick<GoalTutorLookUpRequest, "what"> & { question: AskedQuestion }) {
   if (isPlanLookUp(what)) {
-    return lookUpPlanData({ goal: lookup.goal });
+    return lookUpChallenges(lookup.goal);
   }
 
   if (isLearnerLookUp(what)) {
-    return lookUpLearnerData({ ...lookup, linkScope: await loadLinkScope(questionId), what });
+    return lookUpLearnerData({ ...lookup, linkScope: readLinkScope(question), what });
   }
 
   switch (what) {
@@ -82,13 +79,19 @@ export async function lookUpTutorData({
     return { status: "unauthorized" };
   }
 
-  const goal = isUuid(questionId)
-    ? await findAnsweringGoal({ learner, questionId, revision })
+  const asked = isUuid(questionId)
+    ? await findAnsweringQuestion({ learner, questionId, revision })
     : null;
 
-  if (!goal) {
+  if (!asked) {
     return { status: "notFound", what };
   }
 
-  return lookUp({ area: toWords(area), goal, query: toWords(query), questionId, what });
+  return lookUp({
+    area: toWords(area),
+    goal: asked.goal,
+    query: toWords(query),
+    question: asked.question,
+    what,
+  });
 }
