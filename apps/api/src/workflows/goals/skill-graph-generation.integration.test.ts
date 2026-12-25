@@ -270,12 +270,7 @@ describe("durable skill graph generation", () => {
     const goal = await goalFixture({ kind: "learn", userId: user.id });
     const written = sectionResult(FRAME.sections[0]!);
 
-    const graph = {
-      courses: FRAME.courses,
-      estimatedHours: 0.4,
-      phases: FRAME.phases.map((phase) => ({ ...phase, estimatedHours: 0.4 })),
-      skills: written.output.skills,
-    };
+    const graph = { courses: FRAME.courses, estimatedHours: 0.4, skills: written.output.skills };
 
     vi.mocked(generateWholeSkillGraph).mockImplementation(async ({ model }) => {
       if (model) {

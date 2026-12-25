@@ -83,7 +83,6 @@ describe("skill graph retries and course resolution", () => {
         },
       ],
       estimatedHours: 0.4,
-      phases: [{ estimatedHours: 0.4, milestone: "Solve problems", title: "Foundations" }],
       skills: [written],
     };
 

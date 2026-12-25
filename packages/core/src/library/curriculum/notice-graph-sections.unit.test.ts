@@ -35,7 +35,6 @@ const OPENING = {
 const GRAPH: GoalSkillGraph = {
   courses: [{ countrySpecific: false, key: "bio", levels: ["beginner"], title: "Biology" }],
   estimatedHours: 1,
-  phases: [{ estimatedHours: 1, milestone: "Explain cell structures", title: "Foundations" }],
   skills: [OPENING],
 };
 
@@ -200,7 +199,6 @@ describe(addNoticeSections, () => {
         { area: "Statistics", estimatedLessons: 8, key: "notice-s2-sample", topics: ["Sampling"] },
       ]);
 
-      expect(result.graph.phases).toStrictEqual(GRAPH.phases);
       expect(result.graph.courses.map(({ key }) => key)).toStrictEqual(["bio", "stats"]);
       expect(result.provenanceByKey).toStrictEqual({ "notice-s2-sample": WRITTEN.provenance });
       expect(result.needsCoverage).toBe(expected);

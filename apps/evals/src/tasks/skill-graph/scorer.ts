@@ -21,7 +21,7 @@ import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 
 type SkillGraphResult = Awaited<ReturnType<typeof generateSkillGraph>>;
 
-export type SkillGraphOutput = Omit<SkillGraphResult["data"], "phases"> &
+export type SkillGraphOutput = SkillGraphResult["data"] &
   Partial<Pick<SkillGraphResult, "repaired">>;
 
 type GraphCheck =

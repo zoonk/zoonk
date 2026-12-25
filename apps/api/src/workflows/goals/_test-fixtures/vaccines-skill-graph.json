@@ -1,13 +1,6 @@
 {
   "courses": [{ "key": "immunology", "levels": ["overview"], "title": "Immunology" }],
   "estimatedHours": 3.6,
-  "phases": [
-    {
-      "estimatedHours": 3.6,
-      "milestone": "Explain how vaccines prompt immune responses and prepare the body for later exposure.",
-      "title": "How vaccination builds protection"
-    }
-  ],
   "skills": [
     {
       "area": "Immunology",

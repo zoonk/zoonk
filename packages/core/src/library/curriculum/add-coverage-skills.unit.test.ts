@@ -25,10 +25,6 @@ const graph: GoalSkillGraph = {
     { countrySpecific: false, key: "bio", levels: ["beginner", "intermediate"], title: "Biology" },
   ],
   estimatedHours: 3,
-  phases: [
-    { estimatedHours: 1, milestone: "Cells", title: "Cells" },
-    { estimatedHours: 2, milestone: "Genes", title: "Genes" },
-  ],
   skills: [
     skill({ key: "cell" }),
     skill({ key: "dna", level: "intermediate", phase: 2, prerequisites: ["cell"] }),
@@ -397,7 +393,6 @@ describe(applyGraphCoverage, () => {
       coverage: { examWeights: [], missing: [], placements: [] },
       graph: {
         ...examGraph,
-        phases: [...examGraph.phases, { estimatedHours: 1, milestone: "Harder", title: "Harder" }],
         skills: [
           mathSkill({ key: "linear", phase: 1, topics: ["Linear equations"] }),
           mathSkill({ key: "functions", phase: 1, topics: ["Linear functions"] }),

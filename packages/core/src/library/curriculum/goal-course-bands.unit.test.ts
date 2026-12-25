@@ -30,11 +30,6 @@ const graph: GoalSkillGraph = {
     { countrySpecific: false, key: "c", levels: ["beginner"], title: "Course C" },
   ],
   estimatedHours: 5,
-  phases: [
-    { estimatedHours: 1, milestone: "One", title: "Phase one" },
-    { estimatedHours: 2, milestone: "Two", title: "Phase two" },
-    { estimatedHours: 2, milestone: "Three", title: "Phase three" },
-  ],
   skills: [
     skill({ course: "b", key: "b1", level: "overview", phase: 1 }),
     skill({ key: "a2", level: "intermediate", phase: 3 }),

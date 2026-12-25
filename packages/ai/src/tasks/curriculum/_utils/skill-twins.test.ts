@@ -49,10 +49,6 @@ describe(mergeSkillTwins, () => {
       { countrySpecific: false, key: "portugues", levels: ["intermediate"], title: "Português" },
     ],
     estimatedHours: 1.2,
-    phases: [
-      { estimatedHours: 0.6, milestone: "Ler", title: "Base" },
-      { estimatedHours: 0.6, milestone: "Escrever", title: "Escrita" },
-    ],
     skills: [
       skill({ key: "graficos", name: "Interpretar gráficos e tabelas", topics: ["1 Gráficos"] }),
       skill({ key: "coesao", name: "Analisar a coesão do texto", prerequisites: ["graficos"] }),
@@ -85,7 +81,6 @@ describe(mergeSkillTwins, () => {
       twins: new Map([["ler", "graficos"]]),
     });
 
-    expect(merged.phases).toHaveLength(1);
     expect(merged.skills.map((item) => item.key)).toStrictEqual(["graficos"]);
     expect(merged.extraSkills).toStrictEqual([{ ...extra, phase: 1 }]);
   });
@@ -102,6 +97,5 @@ describe(mergeSkillTwins, () => {
     // The twin needed the skill that needs it: that edge would close a loop, so it goes.
     expect(merged.skills[0]).toMatchObject({ outcome: true, topics: ["1 Gráficos", "2 Tabelas"] });
     expect(merged.estimatedHours).toBe(0.9);
-    expect(merged.phases.map((phase) => phase.estimatedHours)).toStrictEqual([0.6, 0.3]);
   });
 });

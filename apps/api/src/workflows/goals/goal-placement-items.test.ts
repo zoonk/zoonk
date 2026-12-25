@@ -207,7 +207,6 @@ function oneCoursePerSkill(keys: string[]): GoalSkillGraph {
       title: `Course ${key}`,
     })),
     estimatedHours: 10,
-    phases: [{ estimatedHours: 10, milestone: "Milestone", title: "Phase 1" }],
     skills: keys.map((key) => ({
       area: `Course ${key}`,
       course: key,
