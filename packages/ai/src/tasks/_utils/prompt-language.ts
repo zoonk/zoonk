@@ -43,7 +43,7 @@ export function getPromptLanguageName(params: {
   return (
     getPromptVarietyName(params) ??
     PROMPT_LANGUAGE_NAMES[params.language] ??
-    getFallbackLanguageName(params)
+    getLanguageName({ targetLanguage: params.language, userLanguage: params.userLanguage })
   );
 }
 
@@ -147,12 +147,4 @@ export function fillPromptLanguages({
   });
 
   return withLearner.replaceAll("{{TARGET_LANGUAGE}}", () => targetLanguageName);
-}
-
-function getFallbackLanguageName(params: { language: string; userLanguage?: string }): string {
-  if (params.userLanguage) {
-    return getLanguageName({ targetLanguage: params.language, userLanguage: params.userLanguage });
-  }
-
-  return getLanguageName({ targetLanguage: params.language });
 }

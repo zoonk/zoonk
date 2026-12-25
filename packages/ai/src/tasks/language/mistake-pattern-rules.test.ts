@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  type MistakePattern,
-  isWellFormedDrillQuestion,
-  normalizeMistakePattern,
-} from "./mistake-pattern-rules";
+import { type FindMistakePatternSchema } from "./mistake-pattern";
+import { isWellFormedDrillQuestion, normalizeMistakePattern } from "./mistake-pattern-rules";
 
-function drillQuestion(overrides: Partial<MistakePattern["drill"][number]> = {}) {
+function drillQuestion(overrides: Partial<FindMistakePatternSchema["drill"][number]> = {}) {
   return {
     answer: "since",
     feedback: "Use since with a starting point.",
@@ -16,7 +13,7 @@ function drillQuestion(overrides: Partial<MistakePattern["drill"][number]> = {})
   };
 }
 
-function pattern(overrides: Partial<MistakePattern> = {}): MistakePattern {
+function pattern(overrides: Partial<FindMistakePatternSchema> = {}): FindMistakePatternSchema {
   return {
     contrast: [{ example: "since 2020", label: "since + quando começou" }],
     drill: [drillQuestion()],

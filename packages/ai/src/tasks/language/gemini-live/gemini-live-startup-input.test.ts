@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { type LiveCallTurn } from "../_utils/live-call-turn";
+import { type ConversationTurn } from "../_utils/conversation-transcript";
 import { getGeminiLiveStartupInput } from "./gemini-live-startup-input";
 
-function turnsOf(count: number, text: string): LiveCallTurn[] {
+function turnsOf(count: number, text: string): ConversationTurn[] {
   return Array.from({ length: count }, (_turn, index) => ({
     speaker: index % 2 === 0 ? "character" : "learner",
     text: `${text} ${index}`,

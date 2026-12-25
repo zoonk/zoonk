@@ -159,12 +159,7 @@ export async function writeListeningSet(params: WriteListeningSetParams, redraft
   const { analytics, model = defaultModel, reasoning, serviceTier, useFallback = true } = params;
   const formats = getFormats(params.formats);
 
-  const request = {
-    count: getCount(params.count),
-    formats,
-    optionCount: params.optionCount ?? null,
-    skillCount: params.skills.length,
-  };
+  const request = { count: getCount(params.count), formats, skillCount: params.skills.length };
 
   const systemPrompt = buildSystemPrompt({ formats, params });
   const userPrompt = buildUserPrompt(params);

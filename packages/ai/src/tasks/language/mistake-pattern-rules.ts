@@ -1,3 +1,5 @@
+import { type FindMistakePatternSchema } from "./mistake-pattern";
+
 const DRILL_BLANK = "___";
 
 /** A pattern needs at least two mistakes that show it; one mistake is just a mistake. */
@@ -5,24 +7,9 @@ const MIN_PATTERN_MISTAKES = 2;
 
 const BLANK_PATTERN = /_+/gu;
 
-type DrillQuestion = {
-  sentence: string;
-  answer: string;
-  translation: string;
-  options: string[];
-  feedback: string;
-};
+type DrillQuestion = FindMistakePatternSchema["drill"][number];
 
-export type MistakePattern = {
-  kind: "pattern" | "typos" | "none";
-  title: string;
-  rule: string;
-  mistakeNumbers: number[];
-  contrast: { label: string; example: string }[];
-  drill: DrillQuestion[];
-};
-
-const NO_PATTERN: MistakePattern = {
+const NO_PATTERN: FindMistakePatternSchema = {
   contrast: [],
   drill: [],
   kind: "none",
@@ -74,9 +61,9 @@ export function normalizeMistakePattern({
   sameLanguage,
 }: {
   mistakeCount: number;
-  pattern: MistakePattern;
+  pattern: FindMistakePatternSchema;
   sameLanguage: boolean;
-}): MistakePattern {
+}): FindMistakePatternSchema {
   const mistakeNumbers = toValidMistakeNumbers({ mistakeCount, numbers: pattern.mistakeNumbers });
 
   if (pattern.kind === "none") {
