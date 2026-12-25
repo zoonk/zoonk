@@ -17,8 +17,8 @@ final class CanvasAction {
 }
 
 extension View {
-  /// The canvas's own action, in the bar. Where the screen has no bar for it, it sits under the
-  /// canvas.
+  /// The canvas's own action, in the bar. Where the screen has no bar for it, such as the
+  /// tutor's chat, it sits under the canvas.
   func canvasAction(_ press: CanvasAction.Press?) -> some View {
     modifier(CanvasActionInBar(press: press))
   }
@@ -49,11 +49,11 @@ private struct CanvasActionInBar: ViewModifier {
     } else {
       VStack(alignment: .leading, spacing: 16) {
         content
-        if let press {
-          Button(action: press.run) { Text(press.title) }
+        if let start = press {
+          Button(action: start.run) { Text(start.title) }
             .buttonStyle(.mainAction)
             .controlSize(.large)
-            .disabled(press.isDisabled)
+            .disabled(start.isDisabled)
         }
       }
     }
