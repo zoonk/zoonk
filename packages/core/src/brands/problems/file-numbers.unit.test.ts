@@ -36,14 +36,14 @@ describe(toCheckedChart, () => {
     });
   });
 
-  it.each([[["12,600", "3.5", "1,234,567.8"]], [["12.600", "3,5", "1.234.567,8"]]])(
+  it.each([[["12,600", "3.5", "0.125"]], [["12.600", "3,5", "0,125"]]])(
     "reads %s however the file groups its digits",
     (values) => {
       const points = values.map((value, index) => ({ label: `Day ${index}`, value }));
       const lines = points.map(({ label, value }) => `${label} | ${value}`).join("\n");
       const drawn = toCheckedChart({ chart: { ...chart, points }, file: { id, text: lines } });
 
-      expect(drawn?.series[0]?.values).toStrictEqual([12_600, 3.5, 1_234_567.8]);
+      expect(drawn?.series[0]?.values).toStrictEqual([12_600, 3.5, 0.125]);
     },
   );
 
@@ -81,5 +81,16 @@ describe(shortenTable, () => {
     expect(text.length).toBeLessThanOrEqual(4000);
     expect(text).toContain("3333 | 99999");
     expect(text).toContain("minute | visits");
+  });
+
+  it("keeps the highest value written with a decimal comma", () => {
+    const rows = Array.from(
+      { length: 5000 },
+      (_, index) => `Loja ${index};${index === 3333 ? "1.234.567,80" : "987,65"}`,
+    );
+
+    const text = shortenTable({ maxCharacters: 4000, text: ["loja;vendas", ...rows].join("\n") });
+
+    expect(text).toContain("Loja 3333 | 1.234.567,80");
   });
 });

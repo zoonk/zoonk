@@ -43,19 +43,47 @@ function pickDelimiter(text: string): string {
   return DELIMITERS.reduce((best, next) => (count(next) > count(best) ? next : best));
 }
 
-function toNumber(cell: string): number | null {
-  const compact = cell.replaceAll(/[^\d.,-]/gu, "");
-  const value = Number(compact.replaceAll(",", ""));
+type DecimalMark = "," | ".";
+
+const toCompact = (cell: string) => cell.replaceAll(/[^\d.,-]/gu, "");
+
+/** "987,65" and "1.234,5" can only have a decimal comma, and "1.234.567" can only group with dots. */
+const DECIMAL_COMMA =
+  /^-?(?:[\d.]*,(?:\d{1,2}|\d{4,})|\d{1,3}(?:\.\d{3})+,\d+|\d{1,3}(?:\.\d{3}){2,})$/u;
+
+const DECIMAL_POINT =
+  /^-?(?:[\d,]*\.(?:\d{1,2}|\d{4,})|\d{1,3}(?:,\d{3})+\.\d+|\d{1,3}(?:,\d{3}){2,})$/u;
+
+/** How these cells write decimals; null when they're all like "12.345", which reads both ways. */
+function findDecimalMark(cells: readonly string[]): DecimalMark | null {
+  const numbers = cells.map((cell) => toCompact(cell));
+  const commas = numbers.filter((number) => DECIMAL_COMMA.test(number)).length;
+  const points = numbers.filter((number) => DECIMAL_POINT.test(number)).length;
+
+  if (commas === points) {
+    return null;
+  }
+
+  return commas > points ? "," : ".";
+}
+
+function toNumber(cell: string, decimalMark: DecimalMark): number | null {
+  const compact = toCompact(cell);
+  const groupMark = decimalMark === "," ? "." : ",";
+  const value = Number(compact.replaceAll(groupMark, "").replace(decimalMark, "."));
   return /\d/u.test(compact) && !Number.isNaN(value) ? value : null;
 }
 
 /** The rows that hold each column's highest and lowest number, which is what a person asks about. */
 function listPeaks(rows: readonly string[][]): number[] {
   const columns = Math.max(0, ...rows.map((row) => row.length));
+  const tableMark = findDecimalMark(rows.flat()) ?? ".";
 
   return Array.from({ length: columns }, (_, column) => column).flatMap((column) => {
+    const decimalMark = findDecimalMark(rows.map((row) => row[column] ?? "")) ?? tableMark;
+
     const numbers = rows.flatMap((row, index) => {
-      const value = toNumber(row[column] ?? "");
+      const value = toNumber(row[column] ?? "", decimalMark);
       return value === null ? [] : [{ index, value }];
     });
 

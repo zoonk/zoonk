@@ -14,13 +14,32 @@ const MAX_ADDRESSES = 20_000;
 /** Leaves the step running it time to finish before the platform ends it at 800 seconds. */
 const READING_MS = 600_000;
 
-type Results = { gone: string[]; problems: PageProblem[]; read: number };
+type Results = {
+  gone: string[];
+  problems: PageProblem[];
+  read: number;
+  /** Each page read, under the address it ended at. */
+  readKeys: Set<string>;
+  /** Addresses that now lead to another page. */
+  redirected: string[];
+};
 
 /** What a reading that brought nothing says went wrong: the reason most of its pages gave. */
-function toOutcome({ gone, problems, read }: Results, addresses: number): ReadingOutcome {
+function toOutcome(
+  { gone, problems, read, readKeys, redirected }: Results,
+  addresses: number,
+): ReadingOutcome {
   if (read > 0) {
-    const empty = problems.filter((problem) => problem === "empty").length;
-    return { found: addresses - gone.length - empty, gone, status: "read" };
+    const missing = problems.filter((problem) => problem === "empty" || problem === "notFound");
+    const repeated = read - readKeys.size;
+    // A site that sends many of its pages to one may do so for a day, such as while it's repaired.
+    const moved = redirected.length <= readKeys.size ? redirected : [];
+
+    return {
+      found: addresses - missing.length - repeated,
+      gone: [...gone, ...moved],
+      status: "read",
+    };
   }
 
   if (problems.includes("blocked")) {
@@ -71,6 +90,8 @@ export async function readSite({
     gone: known.filter((url) => !isPageOf({ base, url })),
     problems: [],
     read: 0,
+    readKeys: new Set(),
+    redirected: [],
   };
 
   const enqueue = (found: readonly string[]) => {
@@ -112,12 +133,23 @@ export async function readSite({
     results.read += pages.length;
 
     reads.forEach((read, position) => {
-      if (read.status !== "read") {
-        results.problems.push(read.status);
+      const url = batch[position] ?? "";
+
+      if (read.status === "read") {
+        const key = toAddressKey(read.page.url);
+        results.readKeys.add(key);
+
+        if (key !== toAddressKey(url)) {
+          results.redirected.push(url);
+        }
+
+        return;
       }
 
+      results.problems.push(read.status);
+
       if (read.status === "notFound") {
-        results.gone.push(batch[position] ?? "");
+        results.gone.push(url);
       }
     });
 
