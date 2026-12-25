@@ -6,7 +6,7 @@ import Observation
 @MainActor
 @Observable
 final class SchoolClock {
-  private(set) var now: Date
+  var now: Date
   private let isStopped: Bool
 
   /// A test's day stands still at the moment its answers were recorded.

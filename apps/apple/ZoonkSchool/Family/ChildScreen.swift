@@ -6,15 +6,18 @@ struct ChildPage: SchoolPage {
   let childID: String
 
   var failureScreen: FailureScreen { .children }
-  var screen: some View { WithChild(id: childID) { ChildScreen(child: $0) } }
+  var screen: some View { WithChild(id: childID, isOfToday: true) { ChildScreen(child: $0) } }
 }
 
 /// The child as Today knows them, so a page a tap leads to is drawn at once. One who isn't theirs
 /// anymore isn't there.
 struct WithChild<Content: View>: View {
   @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolSessions.self) private var sessions
 
   let id: String
+  /// It says how their day goes, which another day's doesn't.
+  var isOfToday = false
   @ViewBuilder let content: (FamilyChild) -> Content
 
   var body: some View {
@@ -22,6 +25,10 @@ struct WithChild<Content: View>: View {
 
     Group {
       switch family.state {
+      case .loaded
+      where isOfToday
+        && dependencies.today.isAnotherDays(in: sessions.current?.who.schools ?? []):
+        AnotherDay(family: family)
       case .loaded(let day):
         if let child = day.children.first(where: { $0.id == id }) {
           content(child)

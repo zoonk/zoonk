@@ -33,8 +33,12 @@
     },
     "That didn’t get through. Try again." : {},
     "That didn’t play. Try again." : {},
+    "That file couldn’t be opened" : {},
     "The school keeps these messages." : {
       "comment" : "Under where a family and a teacher write to each other."
+    },
+    "Their file" : {
+      "comment" : "A paper a family sent back."
     },
     "Their voice" : {
       "comment" : "On a button that plays what a family said aloud."

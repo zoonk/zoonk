@@ -89,10 +89,88 @@ struct FamilyUITests {
     #expect(app.buttons["Send me a code"].waitForExistence(timeout: 30))
   }
 
-  private func start(_ file: String) throws {
+  @Test func anotherDaysPageIsNeverShownAsTodays() throws {
+    // The phone lost its signal overnight, with the app left open.
+    let lost: [String: Any] = ["operation": "listChildren", "after": "listChildren", "status": 0]
+    try start("family", with: [lost], later: "2026-12-25T12:00:00Z")
+    defer { app.terminate() }
+    try openAva()
+    try find("Won’t be at school")
+    XCUIDevice.shared.press(.home)
+    _ = app.wait(for: .runningBackground, timeout: 10)
+    app.activate()
+
+    try find("This page didn’t load")
+    #expect(!text("Won’t be at school").exists)
+    app.navigationBars.buttons.firstMatch.tap()
+    try find("Today")
+    try find("This page didn’t load")
+    #expect(!text("Ava").exists)
+  }
+
+  @Test func aTeacherOpensThePaperAFamilySentBack() throws {
+    let family = try answers(of: "family")
+    let paper = try #require(family.first { $0["operation"] as? String == "printPapers" })
+    var talk = try #require(
+      family.last {
+        $0["operation"] as? String == "seeThread"
+          && String(describing: $0["body"] ?? "").contains("signed trip paper")
+      })
+    var body = try #require(talk["body"] as? [String: Any])
+    var data = try #require(body["data"] as? [String: Any])
+    var said = try #require(data["messages"] as? [[String: Any]])
+    said[0]["isMine"] = true
+    said[0]["answer"] = [
+      "choice": NSNull(), "hasFile": true, "hasVoice": false, "mayOpenFile": true,
+      "words": NSNull(),
+    ]
+    data["messages"] = said
+    data["other"] = ["initials": "MM", "name": "Maya Moss"]
+    body["data"] = data
+    talk["body"] = body
+
+    var file = paper
+    file["operation"] = "file"
+    file["sent"] = nil
+    let talks = family.filter {
+      $0["operation"] as? String == "listTalks" && $0["after"] == nil
+    }
+
+    try start("teacher", with: [talk, file] + talks)
+    defer { app.terminate() }
+    try press("Messages")
+    try #require(text("signed trip paper").waitForExistence(timeout: 10))
+    app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "signed trip paper")).firstMatch
+      .tap()
+    let theirs = app.buttons["Their file"].firstMatch
+    try #require(theirs.waitForExistence(timeout: 10))
+    theirs.tap()
+
+    // The system's own viewer covers the talk.
+    for _ in 0..<30 where theirs.exists && theirs.isHittable { Thread.sleep(forTimeInterval: 0.5) }
+    #expect(!theirs.exists || !theirs.isHittable)
+    #expect(!text("couldn’t be opened").exists)
+  }
+
+  private func answers(of file: String) throws -> [[String: Any]] {
+    try #require(try stored(file)["answers"] as? [[String: Any]])
+  }
+
+  private func stored(_ file: String) throws -> [String: Any] {
     let url = try #require(
       Bundle(for: FamilyToken.self).url(forResource: file, withExtension: "json"))
-    app.launchEnvironment["ZOONK_STORED_PERSON"] = try String(contentsOf: url, encoding: .utf8)
+    return try #require(
+      JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+  }
+
+  /// Opens the app as somebody from this folder. `first` come before their answers.
+  private func start(_ file: String, with first: [[String: Any]] = [], later: String? = nil) throws
+  {
+    var person = try stored(file)
+    person["answers"] = first + (try answers(of: file))
+    person["later"] = later
+    app.launchEnvironment["ZOONK_STORED_PERSON"] = String(
+      decoding: try JSONSerialization.data(withJSONObject: person), as: UTF8.self)
     app.launch()
   }
 

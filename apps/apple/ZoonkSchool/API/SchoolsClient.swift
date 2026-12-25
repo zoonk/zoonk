@@ -47,6 +47,29 @@ struct SchoolsClient: Sendable {
     try await ask(session) { try await operation($0, key.uuidString.lowercased()) }
   }
 
+  /// A file somebody handed in or sent, for whoever may see it now. It's only ever in memory.
+  @MainActor
+  func file(_ path: String, _ session: AuthenticatedSession) async throws -> Data {
+    let request = HTTPRequest(method: .get, scheme: nil, authority: nil, path: "/schools/\(path)")
+
+    do {
+      let (response, body) = try await SchoolDoorMiddleware(session: session).intercept(
+        request, body: nil, baseURL: baseURL.appending(path: "v1"), operationID: "file"
+      ) { [transport] in
+        try await transport.send($0, body: $1, baseURL: $2, operationID: "file")
+      }
+
+      switch response.status.code {
+      case 200: return try await Data(collecting: body ?? HTTPBody(), upTo: 20_000_000)
+      case 401: throw APIError.unauthorized
+      case 404: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    } catch {
+      throw apiError(from: error)
+    }
+  }
+
   @MainActor
   private func send<Value: Sendable>(
     as session: AuthenticatedSession?,

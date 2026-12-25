@@ -15,6 +15,7 @@ final class SchoolDependencies {
   let images: ImageLoader
   let clock: SchoolClock
   let today: TodayStore
+  let schoolFiles: SchoolFiles
   let family: FamilyStore
   let familyMessages: FamilyMessages
   let talks: TalksStore
@@ -32,13 +33,16 @@ final class SchoolDependencies {
     waysIn = LiveWaysIn(client: client)
     images = ImageLoader(apiBaseURL: client.baseURL, fetch: fetch)
     self.clock = clock
-    today = TodayStore(client: client, cache: cache)
+    today = TodayStore(client: client, cache: cache, clock: clock)
     family = FamilyStore(client: client, cache: cache)
     familyMessages = FamilyMessages(client: client, cache: cache)
     talks = TalksStore(client: client, cache: cache)
+    let schoolFiles = SchoolFiles(client: client, sessions: sessions)
+    self.schoolFiles = schoolFiles
     // Whoever left can't prove anything anymore, and what waited for it is theirs.
     sessions.whenLeft { [secondStep, papers] _ in
       secondStep.settle(passed: false)
+      schoolFiles.forgetAll()
       papers.forget()
     }
     papers.forget()
