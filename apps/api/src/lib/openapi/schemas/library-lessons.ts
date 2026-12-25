@@ -201,7 +201,6 @@ const lessonOutlineShape = {
   title: z.string(),
 };
 
-/** A lesson's screens, as the lesson player and an explanation play them. */
 export const playableLessonSchema = z.object({
   ...lessonOutlineShape,
   appliedFigures: z.array(appliedFigureSchema).optional(),

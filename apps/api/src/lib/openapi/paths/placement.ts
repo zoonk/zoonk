@@ -44,7 +44,7 @@ export const placementPaths = {
         ...authenticatedResourceErrors,
         "200": jsonResponse(focusTestSummarySchema, "The Focus test as the plan's row shows it"),
       },
-      summary: "Change a Focus test's session questions or suggestion",
+      summary: "Dismiss a Focus test's suggestion",
     },
   },
   "/goals/{goalId}/placement/answers": {
@@ -68,7 +68,7 @@ export const placementPaths = {
   "/goals/{goalId}/placement/completion": {
     post: {
       description:
-        "Ends placement at any time. Skills placement is sure about become known and the plan skips what they cover. With fromScratch, nothing changes and every area starts at its beginning. For an exam goal it closes the open Focus test sitting and returns the test with its result (`focusTest.checkpoint`); with no sitting and no answer it postpones the test (\"Skip\"): sessions ask no test questions until it starts; on a plan the learner has seen, a focus the answers suggest arrives as a proposed plan change (`source: focusTest`), never applied by itself; and `fromScratch` is refused with 422. Finishing before the goal's skill map exists places nothing: `complete` is false. The lesson the plan now opens with starts being written, counted as its start like opening it, so it's ready when the learner reaches it; for a learner with an account, the rest of the current block's lessons and the first lesson of each of the two blocks after it are written too.",
+        "Ends placement at any time. Skills placement is sure about become known and the plan skips what they cover. With fromScratch, nothing changes and every area starts at its beginning. For an exam goal it closes the open Focus test sitting and returns the test with its result (`focusTest.checkpoint`); with no sitting and no answer it postpones the test (\"Skip\"); on a plan the learner has seen, a focus the answers suggest arrives as a proposed plan change (`source: focusTest`), never applied by itself; and `fromScratch` is refused with 422. Finishing before the goal's skill map exists places nothing: `complete` is false. The lesson the plan now opens with starts being written, counted as its start like opening it, so it's ready when the learner reaches it; for a learner with an account, the rest of the current block's lessons and the first lesson of each of the two blocks after it are written too.",
       operationId: "completeGoalPlacement",
       requestBody: jsonBody(placementCompletionInputSchema),
       requestParams: { path: goalPathParamsSchema },
@@ -84,7 +84,7 @@ export const placementPaths = {
   "/goals/{goalId}/placement/sittings": {
     post: {
       description:
-        "Starts or resumes a course placement attempt. The default is quick. A quick attempt can continue as the whole course without repeating its first part. For an exam goal, opens the sitting `focusTest.offer` describes, whose number of questions is fixed then (`sitting.questions`), and turns the test's session questions on. Asking again while a sitting is open returns that sitting. A learner whose plan wrote no test questions (they started from scratch) gets them written now, free: the state comes back `waitingForQuestions`; ask GET /goals/{goalId}/placement again soon. Every sitting is included in every plan, so it never answers a usage refusal. 404 when the goal has no test available.",
+        "Starts or resumes a course placement attempt. The default is quick. A quick attempt can continue as the whole course without repeating its first part. For an exam goal, opens the sitting `focusTest.offer` describes, whose number of questions is fixed then (`sitting.questions`). Asking again while a sitting is open returns that sitting. A learner whose plan wrote no test questions (they started from scratch) gets them written now, free: the state comes back `waitingForQuestions`; ask GET /goals/{goalId}/placement again soon. Every sitting is included in every plan, so it never answers a usage refusal. 404 when the goal has no test available.",
       operationId: "createPlacementSitting",
       requestBody: jsonBody(placementSittingInputSchema),
       requestParams: { path: goalPathParamsSchema },

@@ -9,8 +9,7 @@ import {
   type LearningProfileUpdateResult,
   updateLearningProfile,
 } from "@zoonk/core/profile/update-learning-profile";
-import { type NextRequest } from "next/server";
-import { createLearningProfileResponse } from "./_utils/learning-profile-response";
+import { type NextRequest, NextResponse } from "next/server";
 
 async function getProfile(request: Request) {
   const { language } = readQueryParams(request, countryLanguageQuerySchema);
@@ -20,7 +19,7 @@ async function getProfile(request: Request) {
     return errors.unauthorized();
   }
 
-  return createLearningProfileResponse(profile);
+  return NextResponse.json({ profile });
 }
 
 function getUpdateErrorResponse(
@@ -63,7 +62,7 @@ async function updateProfile(request: NextRequest) {
     return getUpdateErrorResponse(result);
   }
 
-  return createLearningProfileResponse(result.profile);
+  return NextResponse.json({ profile: result.profile });
 }
 
 export const GET = withApiErrorBoundary("/v1/me/learning-profile", getProfile);

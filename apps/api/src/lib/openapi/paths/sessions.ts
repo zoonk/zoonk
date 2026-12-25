@@ -23,10 +23,10 @@ import {
 } from "../schemas/sessions";
 import { PUBLIC_SECURITY } from "../security";
 
-const sessionTokenResponse = {
-  content: { "application/json": { schema: sessionTokenResponseSchema } },
-  description: "Zoonk bearer session created",
-} as const;
+const sessionTokenResponse = jsonResponse(
+  sessionTokenResponseSchema,
+  "Zoonk bearer session created",
+);
 
 const accountDisabledResponse = errorResponse(
   `Account disabled. Error code: ${sessionErrorCodes.accountDisabled}.`,

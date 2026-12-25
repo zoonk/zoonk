@@ -63,13 +63,13 @@ import { z } from "zod";
 import { loadPlacementPlan } from "../../../../../packages/core/src/learner/_utils/goal-skill-graph";
 import { loadPlacementState } from "../../../../../packages/core/src/learner/placement/_utils/load-placement-state";
 import { saveAnswerInputs } from "../../../../../packages/core/src/view-models/onboarding/_utils/save-onboarding-answer";
+import { workflowWriteMock } from "../../../mocks/workflow";
 import { mockNoticeSubjectWriter } from "../_test-utils/notice-subject-writer";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedOutput, replayStreamedOutline, taskResult } from "../_test-utils/recorded-outputs";
 import { solveAsKeyed, solveLikeTheKeys } from "../_test-utils/solved-items";
 import { getStartMock } from "../_test-utils/start-mock";
 import { serveStoredFiles } from "../_test-utils/stored-files";
-import { getWorkflowWriteMock } from "../_test-utils/workflow-mock";
 import { courseDetailsWorkflow } from "../courses/course-details-workflow";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { levelTestBankWorkflow } from "../language/level-test-bank-workflow";
@@ -570,9 +570,7 @@ describe(goalContentWorkflow, () => {
       await placementItemsWorkflow({ goalId: goal.id });
     }
 
-    const write = getWorkflowWriteMock();
-
-    write.mockImplementation(async (chunk) => {
+    workflowWriteMock.mockImplementation(async (chunk) => {
       if (
         typeof chunk === "string" &&
         chunk.includes('"step":"createPlan"') &&
@@ -592,7 +590,7 @@ describe(goalContentWorkflow, () => {
       loadPlacementState({ goalId: goal.id, plan, userId: goal.userId }),
     ).resolves.toMatchObject({ next: null, status: "unavailable" });
 
-    write.mockReset().mockResolvedValue(null);
+    workflowWriteMock.mockReset().mockResolvedValue(null);
     getStartMock().mockClear();
 
     await expect(goalContentWorkflow({ goalId: goal.id })).resolves.toMatchObject({
@@ -664,7 +662,7 @@ describe(goalContentWorkflow, () => {
     const close = vi.fn(async () => {});
 
     vi.mocked(getWritable).mockReturnValue({
-      getWriter: () => ({ close, releaseLock: vi.fn(), write: getWorkflowWriteMock() }),
+      getWriter: () => ({ close, releaseLock: vi.fn(), write: workflowWriteMock }),
     } as never);
 
     const run = goalContentWorkflow({ goalId: goal.id });

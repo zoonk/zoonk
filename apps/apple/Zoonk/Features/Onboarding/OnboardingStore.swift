@@ -453,7 +453,7 @@ final class OnboardingStore {
     }
   }
 
-  /// Start or Continue the test: opens its next sitting, which turns its session questions on.
+  /// Start or Continue the test: opens its next sitting.
   func startPlacementSitting(goalID: String) async throws -> GoalPlacement {
     try await cache.onboardingWrite(invalidating: [.goals]) { [api] identity in
       try await api.startPlacementSitting(goalID: goalID, token: identity.bearerToken)

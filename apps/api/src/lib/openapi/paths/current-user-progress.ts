@@ -6,40 +6,20 @@ import {
   currentUserScorePatternsResponseSchema,
   currentUserScoreResponseSchema,
 } from "../schemas/current-user-progress";
-import { internalErrorResponse, unauthorizedResponse } from "../schemas/responses";
+import { jsonResponse, unauthorizedResponse } from "../schemas/responses";
 
 const requestTimeZoneDescription =
   "Calendar boundaries use the validated timezone resolved from the request and fall back to UTC.";
-
-function getCurrentUserProgressResponses({
-  description,
-  schema,
-}: {
-  description: string;
-  schema:
-    | typeof currentUserActivityResponseSchema
-    | typeof currentUserEnergyResponseSchema
-    | typeof currentUserLevelResponseSchema
-    | typeof currentUserProgressResponseSchema
-    | typeof currentUserScorePatternsResponseSchema
-    | typeof currentUserScoreResponseSchema;
-}) {
-  return {
-    "200": { content: { "application/json": { schema } }, description },
-    "401": unauthorizedResponse,
-    "500": internalErrorResponse,
-  };
-}
 
 export const currentUserProgressPaths = {
   "/me/progress": {
     get: {
       description: `Compact progress totals for Home and overview surfaces. ${requestTimeZoneDescription}`,
       operationId: "getCurrentUserProgress",
-      responses: getCurrentUserProgressResponses({
-        description: "Current learner progress summary",
-        schema: currentUserProgressResponseSchema,
-      }),
+      responses: {
+        "200": jsonResponse(currentUserProgressResponseSchema, "Current learner progress summary"),
+        "401": unauthorizedResponse,
+      },
       summary: "Get current learner progress",
     },
   },
@@ -47,10 +27,10 @@ export const currentUserProgressPaths = {
     get: {
       description: `Lifetime activity totals and a bounded 53-week completion calendar. ${requestTimeZoneDescription}`,
       operationId: "getCurrentUserActivity",
-      responses: getCurrentUserProgressResponses({
-        description: "Current learner activity",
-        schema: currentUserActivityResponseSchema,
-      }),
+      responses: {
+        "200": jsonResponse(currentUserActivityResponseSchema, "Current learner activity"),
+        "401": unauthorizedResponse,
+      },
       summary: "Get current learner activity",
     },
   },
@@ -58,20 +38,20 @@ export const currentUserProgressPaths = {
     get: {
       description: `Current Energy, a bounded 53-week timeline, and lifetime insights. ${requestTimeZoneDescription}`,
       operationId: "getCurrentUserEnergy",
-      responses: getCurrentUserProgressResponses({
-        description: "Current learner Energy",
-        schema: currentUserEnergyResponseSchema,
-      }),
+      responses: {
+        "200": jsonResponse(currentUserEnergyResponseSchema, "Current learner Energy"),
+        "401": unauthorizedResponse,
+      },
       summary: "Get current learner Energy",
     },
   },
   "/me/progress/level": {
     get: {
       operationId: "getCurrentUserLevel",
-      responses: getCurrentUserProgressResponses({
-        description: "Current learner belt and level",
-        schema: currentUserLevelResponseSchema,
-      }),
+      responses: {
+        "200": jsonResponse(currentUserLevelResponseSchema, "Current learner belt and level"),
+        "401": unauthorizedResponse,
+      },
       summary: "Get current learner level",
     },
   },
@@ -79,10 +59,10 @@ export const currentUserProgressPaths = {
     get: {
       description: `Weighted Score and bounded 90-day weekly history. ${requestTimeZoneDescription}`,
       operationId: "getCurrentUserScore",
-      responses: getCurrentUserProgressResponses({
-        description: "Current learner Score",
-        schema: currentUserScoreResponseSchema,
-      }),
+      responses: {
+        "200": jsonResponse(currentUserScoreResponseSchema, "Current learner Score"),
+        "401": unauthorizedResponse,
+      },
       summary: "Get current learner Score",
     },
   },
@@ -90,10 +70,13 @@ export const currentUserProgressPaths = {
     get: {
       description: `Complete weekday and daypart breakdowns for the bounded 90-day Score window. ${requestTimeZoneDescription}`,
       operationId: "getCurrentUserScorePatterns",
-      responses: getCurrentUserProgressResponses({
-        description: "Current learner Score patterns",
-        schema: currentUserScorePatternsResponseSchema,
-      }),
+      responses: {
+        "200": jsonResponse(
+          currentUserScorePatternsResponseSchema,
+          "Current learner Score patterns",
+        ),
+        "401": unauthorizedResponse,
+      },
       summary: "Get current learner Score patterns",
     },
   },

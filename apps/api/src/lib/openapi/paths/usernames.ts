@@ -1,4 +1,4 @@
-import { internalErrorResponse, jsonResponse, validationErrorResponse } from "../schemas/responses";
+import { jsonResponse, validationErrorResponse } from "../schemas/responses";
 import {
   usernameAvailabilityPathSchema,
   usernameAvailabilityResponseSchema,
@@ -15,7 +15,6 @@ export const usernamePaths = {
       responses: {
         "200": jsonResponse(usernameAvailabilityResponseSchema, "Current username availability"),
         "400": validationErrorResponse,
-        "500": internalErrorResponse,
       },
       security: PUBLIC_SECURITY,
       summary: "Get username availability",

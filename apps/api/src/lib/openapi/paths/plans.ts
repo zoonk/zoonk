@@ -149,14 +149,7 @@ export const planPaths = {
       description:
         "Starts a goal from a shared plan’s public outline. The owner receives their own goal, and a learner whose copy of this plan is still active receives that one. For an exam, targetDate sets the exam date. A link without a public subject requires a title. The new goal’s preparation run is available on its onboarding view.",
       operationId: "createGoalFromPlanLink",
-      requestBody: {
-        content: {
-          "application/json": {
-            schema: pathLinkStartInputSchema.meta({ id: "PlanLinkStartInput" }),
-          },
-        },
-        required: true,
-      },
+      requestBody: jsonBody(pathLinkStartInputSchema.meta({ id: "PlanLinkStartInput" })),
       requestParams: { path: planLinkPathParamsSchema },
       responses: {
         ...authenticatedResourceErrors,

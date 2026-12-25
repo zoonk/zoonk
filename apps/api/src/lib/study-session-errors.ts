@@ -10,7 +10,6 @@ export const studySessionErrorCodes = {
   invalidItem: "INVALID_ITEM",
   lessonNotFinished: "LESSON_NOT_FINISHED",
   noAnswers: "NO_ANSWERS",
-  notSkippable: "STOP_NOT_SKIPPABLE",
   nothingToPractice: "NOTHING_TO_PRACTICE",
   plusRequired: "PLUS_REQUIRED",
   questionsNeeded: "QUESTIONS_NEEDED",
@@ -19,23 +18,7 @@ export const studySessionErrorCodes = {
 
 type StudySessionRefusal =
   | { refusal: Exclude<UsageDecision, { status: "allowed" }>; status: "lessonRefused" }
-  | {
-      status:
-        | "alreadyAnswered"
-        | "blockFinished"
-        | "blockNotActive"
-        | "goalNotActive"
-        | "invalidItem"
-        | "lessonNotFinished"
-        | "noAnswers"
-        | "notFound"
-        | "notSkippable"
-        | "nothingToPractice"
-        | "plusRequired"
-        | "questionsNeeded"
-        | "unanswered"
-        | "unauthorized";
-    };
+  | { status: keyof typeof REFUSALS | "notFound" | "unauthorized" };
 
 const REFUSALS = {
   alreadyAnswered: { message: "This question was already answered", status: httpStatus.conflict },
@@ -51,7 +34,6 @@ const REFUSALS = {
     message: "Answer at least one question first",
     status: httpStatus.unprocessableEntity,
   },
-  notSkippable: { message: "This stop can't be skipped", status: httpStatus.unprocessableEntity },
   nothingToPractice: {
     message: "There is nothing more to practice today",
     status: httpStatus.unprocessableEntity,

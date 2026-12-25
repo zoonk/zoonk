@@ -86,9 +86,6 @@ export const goalNextPaths = {
         ),
         ...authenticatedResourceErrors,
         "409": errorResponse(`${notActive}.`),
-        "422": errorResponse(
-          `The stop can't be skipped (its \`canSkip\` is false). Error code: ${studySessionErrorCodes.notSkippable}.`,
-        ),
       },
       summary: "Skip a stop",
     },

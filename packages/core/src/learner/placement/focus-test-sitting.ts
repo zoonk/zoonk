@@ -14,7 +14,7 @@ export type AskingNow = {
 
 /**
  * The open sitting asks nothing more: its promised count was reached, every starting point is
- * set, or no question is ready for what's left, which the next sessions ask.
+ * set, or no question is ready for what's left.
  */
 export function isSittingOver({
   asking,

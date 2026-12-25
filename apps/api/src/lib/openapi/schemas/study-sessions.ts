@@ -1,5 +1,6 @@
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { playScoreSchema } from "@zoonk/core/library/instruments/play-score-contract";
+import { listeningSetViewSchema } from "@zoonk/core/library/listening/listening-set-view";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
 import {
   formattedAnswerSchema,
@@ -8,7 +9,6 @@ import {
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { checkpointAnsweredQuestionsSchema } from "./checkpoint-evidence";
-import { listeningTranscriptSchema } from "./item-set";
 import { lessonReplaySchema } from "./mistakes";
 import { studyBlockQuestionSchema } from "./study-block-question";
 
@@ -84,7 +84,7 @@ export const studyAnswerFeedbackResponseSchema = z
           "Actual available reinforcement lessons for the checkpoint's misses, using the same selection as the rematch scheduler; null for other blocks",
       }),
     savedToNotebook: z.boolean(),
-    transcript: listeningTranscriptSchema.meta({
+    transcript: listeningSetViewSchema.shape.transcript.meta({
       description:
         "A recording's transcript (who said what, in order) once this answer completes its questions in the block; null otherwise, and always before, since it would answer them",
     }),

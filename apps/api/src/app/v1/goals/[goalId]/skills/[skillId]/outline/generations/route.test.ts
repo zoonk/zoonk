@@ -12,8 +12,6 @@ import { POST as writeOutline } from "./route";
 
 vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
-/** Past the two weeks the plan writes ahead. */
-
 async function farTopic() {
   const [user, course, skill] = await Promise.all([
     userFixture(),

@@ -1,7 +1,8 @@
 "use client";
 
-import { LoginSocial, LoginWithApple, LoginWithGoogle } from "@/components/login";
+import { LoginSocial, LoginWithProvider } from "@/components/login";
 import { authClient } from "@zoonk/auth/client";
+import { AppleBrandIcon, GoogleBrandIcon } from "@zoonk/ui/components/brand-icons";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { reportFailure } from "@zoonk/utils/logger";
 import { useExtracted } from "next-intl";
@@ -36,13 +37,21 @@ export function SocialLogin() {
 
   return (
     <LoginSocial>
-      <LoginWithGoogle isLoading={state === "loadingGoogle"} onClick={() => signIn("google")}>
+      <LoginWithProvider
+        icon={GoogleBrandIcon}
+        isLoading={state === "loadingGoogle"}
+        onClick={() => signIn("google")}
+      >
         {t("Continue with Google")}
-      </LoginWithGoogle>
+      </LoginWithProvider>
 
-      <LoginWithApple isLoading={state === "loadingApple"} onClick={() => signIn("apple")}>
+      <LoginWithProvider
+        icon={AppleBrandIcon}
+        isLoading={state === "loadingApple"}
+        onClick={() => signIn("apple")}
+      >
         {t("Continue with Apple")}
-      </LoginWithApple>
+      </LoginWithProvider>
     </LoginSocial>
   );
 }

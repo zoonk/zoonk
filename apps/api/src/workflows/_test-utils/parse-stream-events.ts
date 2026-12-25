@@ -1,5 +1,5 @@
 import { isJsonObject } from "@zoonk/utils/json";
-import { getWorkflowWriteMock } from "./workflow-mock";
+import { workflowWriteMock } from "../../../mocks/workflow";
 
 function parseEvent(raw: unknown): Record<string, unknown> {
   const parsed: unknown = JSON.parse(String(raw).replace("data: ", "").trim());
@@ -17,7 +17,7 @@ function withoutTime(event: Record<string, unknown>): Record<string, unknown> {
 }
 
 export function getStreamedEvents(
-  writeMock: { mock: { calls: unknown[][] } } = getWorkflowWriteMock(),
+  writeMock: { mock: { calls: unknown[][] } } = workflowWriteMock,
 ): Record<string, unknown>[] {
   return writeMock.mock.calls.map(([raw]) => withoutTime(parseEvent(raw)));
 }

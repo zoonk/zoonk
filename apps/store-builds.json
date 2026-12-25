@@ -120,6 +120,11 @@
         ]
       },
       "why": "Only a tune has this answer. iOS keeps an activity's answer as JSON it reads only for templates it knows, and Android has an unknown answer. A lesson half played elsewhere opens in both and keeps its notes."
+    },
+    {
+      "builds": ["ios-v2.14.0", "ios-v2.13.0", "android-v2.13.0"],
+      "changes": { "422 removed": ["POST /goals/{goalId}/stop-skips"] },
+      "why": "The API never sent it: a stop that can't be skipped answers 200 with `changed`. iOS reads any other status as unavailable, and no app reads its error code."
     }
   ]
 }

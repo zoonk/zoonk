@@ -71,7 +71,7 @@ export function readFocusTestRecord(goal: GoalDetails): FocusTestRecord | null {
 
 /**
  * A goal placed before the Focus test kept its own state counts as started when it passed
- * placement without declining it, so its sessions go on asking.
+ * placement without declining it.
  */
 export function isFocusTestStarted(goal: GoalDetails): boolean {
   const record = readFocusTestRecord(goal);

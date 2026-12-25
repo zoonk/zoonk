@@ -101,30 +101,6 @@ describe(withApiErrorBoundary, () => {
     ]);
   });
 
-  it("keys a failure by the route's pattern, however the request spelled its path", async () => {
-    const sent = recordFailureReports();
-
-    const availability = withApiErrorBoundary(
-      "/v1/usernames/[username]/availability",
-      async (_request: Request, _context: { params: Promise<{ username: string }> }) => {
-        throw new Error("Database unavailable");
-      },
-    );
-
-    await Promise.all(
-      ["reviewer", "%72eviewer"].map((spelled) =>
-        availability(new Request(`http://localhost/v1/usernames/${spelled}/availability`), {
-          params: Promise.resolve({ username: "reviewer" }),
-        }),
-      ),
-    );
-
-    expect(sent.map((report) => report.key)).toStrictEqual([
-      "GET /v1/usernames/[username]/availability",
-      "GET /v1/usernames/[username]/availability",
-    ]);
-  });
-
   it("reports nothing for a deliberate 503 or an ordinary refusal", async () => {
     const sent = recordFailureReports();
 

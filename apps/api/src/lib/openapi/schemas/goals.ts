@@ -5,14 +5,11 @@ import { onboardingFirstLessonSchema } from "@zoonk/core/view-models/onboarding/
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-export { pathGoalCreateInputSchema as goalCreateRequestSchema } from "@zoonk/core/goals/goal-path-contract";
-const goalResponseSchema = pathGoalSchema;
-
 export const goalListResponseSchema = z
   .object({
     activeGoalId: uuidSchema().nullable(),
     goals: z
-      .array(goalResponseSchema)
+      .array(pathGoalSchema)
       .meta({ description: "The main goal first, then the rest oldest first" }),
   })
   .meta({ id: "GoalList" });
@@ -64,7 +61,7 @@ export const goalCreateResponseSchema = z
         description:
           "The run writing each `explain` goal's explanation: stream GET /generations/{generationId}/events for live progress. A goal with a plan isn't here: its run starts after this response, and `generationId` at GET /goals/{goalId}/onboarding names it once it has",
       }),
-    goals: z.array(goalResponseSchema),
+    goals: z.array(pathGoalSchema),
     onboardingMissions: onboardingMissionsSchema.nullable(),
     refused: z
       .array(
@@ -83,7 +80,7 @@ export const replacementGoalResponseSchema = z.object({
     description:
       "What is being written for the goal: stream GET /generations/{generationId}/events for live progress",
   }),
-  goal: goalResponseSchema,
+  goal: pathGoalSchema,
   research: z
     .array(z.object({ goalId: uuidSchema(), researchId: z.string() }))
     .meta({
@@ -93,7 +90,7 @@ export const replacementGoalResponseSchema = z.object({
 
 export const goalStartResponseSchema = z
   .object({
-    goal: goalResponseSchema,
+    goal: pathGoalSchema,
     onboardingMissions: onboardingMissionsSchema
       .nullable()
       .meta({
@@ -104,5 +101,5 @@ export const goalStartResponseSchema = z
   .meta({ id: "GoalStart" });
 
 export const goalUpdateResponseSchema = z
-  .object({ goal: goalResponseSchema })
+  .object({ goal: pathGoalSchema })
   .meta({ id: "GoalUpdateResponse" });
