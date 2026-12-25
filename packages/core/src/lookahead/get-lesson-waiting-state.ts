@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { io } from "next/cache";
 import { findReadyPractice } from "../brands/problems/first-stop-practice";
 import { goalsOf } from "../learner/_utils/learner-scope";
@@ -41,28 +41,29 @@ type ObserveWriter = (input: {
 type Waiting = { lessonId: string; organizationId?: string; userId: string };
 
 async function findNextReadyLesson({ lessonId, organizationId, userId }: Waiting) {
-  const holdsLesson = { plan: { items: { some: { lessonId } } } };
+  const holdsLesson = { plan: { items: { lessonId } } } satisfies Filter<"goals">;
 
-  const item = await prisma.planItem.findFirst({
+  const item = await db.query.planItems.findFirst({
+    columns: {},
     orderBy: { position: "asc" },
-    select: { lesson: { select: { id: true, title: true } } },
     where: {
-      lesson: { contentStatus: "completed", id: { not: lessonId } },
+      lesson: { contentStatus: "completed", id: { ne: lessonId } },
       plan: {
         goal: organizationId
           ? {
               ...goalsOf({ organizationId, userId }),
-              OR: [{ currentFor: { some: { organizationId, userId } } }, holdsLesson],
+              OR: [{ currentFor: { organizationId, userId } }, holdsLesson],
             }
           : {
               OR: [
                 { activeProfile: { userId } },
-                { ...holdsLesson, organizationId: { not: null }, userId },
+                { ...holdsLesson, organizationId: { isNotNull: true }, userId },
               ],
             },
       },
       status: "todo",
     },
+    with: { lesson: { columns: { id: true, title: true } } },
   });
 
   return item?.lesson
@@ -77,15 +78,14 @@ async function findReadyAlternative(waiting: Waiting): Promise<ReadyAlternative 
   const [lesson, practice, dueSkills] = await Promise.all([
     findNextReadyLesson(waiting),
     findReadyPractice(waiting),
-    prisma.learnerSkill.count({
-      where: {
+    db.$count(
+      tables.learnerSkills,
+      matching.learnerSkills({
         due: { lte: new Date() },
-        ...(organizationId && {
-          skill: { planItems: { some: { plan: { goal: goalsOf(waiting) } } } },
-        }),
+        ...(organizationId && { skill: { planItems: { plan: { goal: goalsOf(waiting) } } } }),
         userId,
-      },
-    }),
+      }),
+    ),
   ]);
 
   if (lesson) {

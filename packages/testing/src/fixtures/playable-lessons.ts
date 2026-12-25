@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type LessonIcon, prisma } from "@zoonk/db";
+import { type LessonIcon, db, foundRow, tables } from "@zoonk/db";
 import { fixtureProvenance } from "./_utils/fixture-attrs";
 import { type LessonAttrs, libraryLessonFixture } from "./library-lessons";
 import { organizationFixture } from "./orgs";
@@ -30,20 +30,24 @@ export async function playableLessonFixture({
 
   const entries = steps.map((step) => (typeof step === "string" ? { kind: step } : step));
 
-  await prisma.step.createMany({
-    data: entries.map((entry, position) => ({
-      content: entry.content ?? playableStepContent[entry.kind],
-      kind: entry.kind,
-      lessonId: created.id,
-      marks: entry.marks,
-      mediaAssetId: entry.mediaAssetId ?? null,
-      position,
-      skillId: entry.skillId ?? null,
-      ...fixtureProvenance(),
-    })),
-  });
+  if (entries.length > 0) {
+    await db
+      .insert(tables.steps)
+      .values(
+        entries.map((entry, position) => ({
+          content: entry.content ?? playableStepContent[entry.kind],
+          kind: entry.kind,
+          lessonId: created.id,
+          marks: entry.marks,
+          mediaAssetId: entry.mediaAssetId ?? null,
+          position,
+          skillId: entry.skillId ?? null,
+          ...fixtureProvenance(),
+        })),
+      );
+  }
 
-  const createdSteps = await prisma.step.findMany({
+  const createdSteps = await db.query.steps.findMany({
     orderBy: { position: "asc" },
     where: { lessonId: created.id },
   });
@@ -55,8 +59,9 @@ export async function playableLessonFixture({
 export async function lessonIconFixture(attrs: Partial<LessonIcon> = {}) {
   const key = randomUUID();
 
-  return prisma.lessonIcon.create({
-    data: {
+  return db
+    .insert(tables.lessonIcons)
+    .values({
       description: "A test drawing.",
       generatedAt: new Date(),
       name: `test icon ${key}`,
@@ -67,8 +72,9 @@ export async function lessonIconFixture(attrs: Partial<LessonIcon> = {}) {
       tags: ["test"],
       url: `https://example.test/icons/${key}-256.webp`,
       ...attrs,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 function savedMarks(marks: {
@@ -159,33 +165,35 @@ export async function languageLessonFixture({
 
   const [lesson, word, sentence] = await Promise.all([
     libraryLessonFixture({ contentStatus: "completed", language, targetLanguage: "en" }),
-    prisma.word.create({
-      data: {
-        organizationId: organization.id,
-        pronunciations: {
-          create: {
-            pronunciation: "rént",
-            tip: "O r do começo é suave, não como em rato.",
-            userLanguage: language,
-          },
-        },
-        targetLanguage: "en",
-        word: wordText,
-      },
-    }),
-    prisma.sentence.create({
-      data: {
+    db
+      .insert(tables.words)
+      .values({ organizationId: organization.id, targetLanguage: "en", word: wordText })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.sentences)
+      .values({
         audioUrl: sentenceAudioUrl,
         organizationId: organization.id,
         sentence: sentenceText,
         targetLanguage: "en",
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
   ]);
 
   await Promise.all([
-    prisma.lessonWord.create({
-      data: {
+    db
+      .insert(tables.wordPronunciations)
+      .values({
+        pronunciation: "rént",
+        tip: "O r do começo é suave, não como em rato.",
+        userLanguage: language,
+        wordId: word.id,
+      }),
+    db
+      .insert(tables.lessonWords)
+      .values({
         distractors: ["deposit", "bill"],
         lessonId: lesson.id,
         note: "Não confunda com renda, que é income.",
@@ -193,10 +201,10 @@ export async function languageLessonFixture({
         translation: wordTranslation,
         wordId: word.id,
         ...fixtureProvenance(),
-      },
-    }),
-    prisma.lessonSentence.create({
-      data: {
+      }),
+    db
+      .insert(tables.lessonSentences)
+      .values({
         distractors: ["are", "many"],
         explanation: "How much vem antes do verbo, como quanto em português.",
         lessonId: lesson.id,
@@ -205,10 +213,9 @@ export async function languageLessonFixture({
         translation: sentenceTranslation,
         translationDistractors: ["renda", "custa"],
         ...fixtureProvenance(),
-      },
-    }),
-    prisma.step.createMany({
-      data: [
+      }),
+    db.insert(tables.steps).values(
+      [
         { kind: "vocabulary" as const, sentenceId: null, wordId: word.id },
         { kind: "translation" as const, sentenceId: null, wordId: word.id },
         { kind: "reading" as const, sentenceId: sentence.id, wordId: null },
@@ -231,10 +238,10 @@ export async function languageLessonFixture({
         position,
         ...fixtureProvenance(),
       })),
-    }),
+    ),
   ]);
 
-  const steps = await prisma.step.findMany({
+  const steps = await db.query.steps.findMany({
     orderBy: { position: "asc" },
     where: { lessonId: lesson.id },
   });

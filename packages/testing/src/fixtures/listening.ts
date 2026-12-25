@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type ItemSet, prisma } from "@zoonk/db";
+import { type ItemSet, db, tables } from "@zoonk/db";
 import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
 import { goalFixture, planFixture } from "./goals";
 import { itemSetFixture, skillFixture } from "./skills";
@@ -113,15 +113,15 @@ export async function listeningExamFixture() {
     })),
   };
 
-  await prisma.examSkillGraph.create({
-    data: {
+  await db
+    .insert(tables.examSkillGraphs)
+    .values({
       examBlueprintId: blueprint.id,
       generatedAt: new Date(),
       graph,
       language: blueprint.language,
       ...fixtureProvenance(),
-    },
-  });
+    });
 
   return { blueprint, graph, listeningSkills: [listeningDetail, listeningGist], reading };
 }

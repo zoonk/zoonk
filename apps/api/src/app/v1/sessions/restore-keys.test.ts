@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { auth } from "@zoonk/auth";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { decodePlayIntegrityToken } from "../../../../../../packages/auth/src/play-integrity/decode-play-integrity-token";
@@ -177,7 +177,7 @@ describe("restore keys through the API", () => {
 
     expect(body).toStrictEqual({ isGuest: true, token: expect.any(String) });
 
-    const session = await prisma.session.findUnique({
+    const session = await db.query.sessions.findFirst({
       where: { token: (body as { token: string }).token },
     });
 
@@ -224,7 +224,7 @@ describe("restore keys through the API", () => {
 
   it("answers 403 for a disabled account", async () => {
     const { guest, key } = await guestWithRestoreKey();
-    await prisma.user.update({ data: { banned: true }, where: { id: guest.user.id } });
+    await db.update(tables.users).set({ banned: true }).where(eq(tables.users.id, guest.user.id));
 
     const response = await redeem({ key });
 
@@ -271,7 +271,9 @@ describe("restore keys through the API", () => {
     expect(accepted.status).toBe(204);
 
     await expect(
-      prisma.restoreKey.findMany({ where: { id: { in: [unproven.id, otherKey.id, proven.id] } } }),
+      db.query.restoreKeys.findMany({
+        where: { id: { in: [unproven.id, otherKey.id, proven.id] } },
+      }),
     ).resolves.toStrictEqual([expect.objectContaining({ id: proven.id })]);
   });
 });

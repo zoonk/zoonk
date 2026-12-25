@@ -1,8 +1,8 @@
-import { type MasteryState, type TransactionClient, prisma } from "@zoonk/db";
+import { type MasteryState, type TransactionClient, db } from "@zoonk/db";
 import { type SessionAnswer } from "./session-answers";
 
 export async function loadBlockSkillStates({
-  db = prisma,
+  db: client = db,
   answers,
   userId,
 }: {
@@ -14,9 +14,9 @@ export async function loadBlockSkillStates({
     ...new Set(answers.flatMap((answer) => (answer.skillId ? [answer.skillId] : []))),
   ];
 
-  const rows = await db.learnerSkill.findMany({
-    select: { skillId: true, state: true },
-    where: { skillId: { in: skillIds }, userId },
+  const rows = await client.query.learnerSkills.findMany({
+    columns: { skillId: true, state: true },
+    where: { skillId: { in: [...skillIds] }, userId },
   });
 
   return Object.fromEntries(rows.map((row): [string, MasteryState] => [row.skillId, row.state]));

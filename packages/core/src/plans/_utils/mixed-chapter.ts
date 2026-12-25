@@ -101,23 +101,24 @@ export async function resolveMixedLessons({
     return lessons;
   }
 
-  const rows = await db.chapterLesson.findMany({
-    select: {
-      chapter: { select: { courses: { select: { courseId: true } }, title: true } },
-      chapterId: true,
-      lesson: {
-        select: {
-          skills: {
-            select: { skill: { select: { name: true } }, skillId: true },
-            where: { skill: libraryRowsVisibleTo(userId) },
-          },
-        },
-      },
-      lessonId: true,
-    },
+  const rows = await db.query.chapterLessons.findMany({
+    columns: { chapterId: true, lessonId: true },
     where: {
       chapterId: { in: [...new Set(mixed.flatMap((lesson) => lesson.chapterId ?? []))] },
       lessonId: { in: mixed.map((lesson) => lesson.lessonId) },
+    },
+    with: {
+      chapter: { columns: { title: true }, with: { courses: { columns: { courseId: true } } } },
+      lesson: {
+        columns: {},
+        with: {
+          skills: {
+            columns: { skillId: true },
+            where: { skill: libraryRowsVisibleTo(userId) },
+            with: { skill: { columns: { name: true } } },
+          },
+        },
+      },
     },
   });
 

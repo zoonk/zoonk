@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
@@ -92,8 +92,8 @@ async function missed({
 }
 
 function mistakesBlocks(goalId: string) {
-  return prisma.studySessionBlock.findMany({
-    where: { mistakesStage: { not: null }, session: { goalId } },
+  return db.query.studySessionBlocks.findMany({
+    where: { mistakesStage: { isNotNull: true }, session: { goalId } },
   });
 }
 
@@ -226,10 +226,12 @@ describe("a stage's mistakes", () => {
       answered(elsewhere?.id ?? null, 1),
       answered(here?.id ?? null, 2),
       missed({ days: 0, fixture, skill: 3 }).then((row) =>
-        prisma.mistake.update({
-          data: { createdAt: before, missedAt: before },
-          where: { id: row.id },
-        }),
+        db
+          .update(tables.mistakes)
+          .set({ createdAt: before, missedAt: before })
+          .where(eq(tables.mistakes.id, row.id))
+          .returning()
+          .then(foundRow),
       ),
       missed({ days: 0, fixture, skill: 4 }),
     ]);
@@ -239,7 +241,7 @@ describe("a stage's mistakes", () => {
 
     expect(readBlockPayload(block ?? { payload: {} }).mistakeIds).toStrictEqual([own.id]);
 
-    const untouched = await prisma.mistake.findMany({
+    const untouched = await db.query.mistakes.findMany({
       where: { id: { in: [foreign.id, inherited.id, today.id] }, status: "open" },
     });
 
@@ -258,7 +260,10 @@ describe("a stage's mistakes", () => {
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ mistakes: null });
 
-    await prisma.mistake.update({ data: { missedAt: daysAgo(2) }, where: { id: today.id } });
+    await db
+      .update(tables.mistakes)
+      .set({ missedAt: daysAgo(2) })
+      .where(eq(tables.mistakes.id, today.id));
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ mistakes: { key } });
 
@@ -447,11 +452,14 @@ describe("a stage's mistakes", () => {
 
     // Each day's answers count on the day they were given.
     await expect(
-      prisma.learningEvent.count({ where: { lessonKind: "mistakePractice", userId: user.id } }),
+      db.$count(
+        tables.learningEvents,
+        matching.learningEvents({ lessonKind: "mistakePractice", userId: user.id }),
+      ),
     ).resolves.toBe(2);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: blockId } }).then(foundRow),
     ).resolves.toMatchObject({ status: "completed" });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ mistakes: null });
@@ -559,8 +567,8 @@ describe("a stage's mistakes", () => {
     ).resolves.toMatchObject({ result: { total: 1 }, status: "ready" });
 
     await expect(
-      prisma.learningEvent.findMany({
-        select: { goalId: true },
+      db.query.learningEvents.findMany({
+        columns: { goalId: true },
         where: { lessonKind: "mistakePractice", userId: user.id },
       }),
     ).resolves.toStrictEqual([{ goalId: goal.id }]);
@@ -590,11 +598,17 @@ describe("a stage's mistakes", () => {
     });
 
     await expect(
-      prisma.learningEvent.count({ where: { lessonKind: "mistakePractice", userId: user.id } }),
+      db.$count(
+        tables.learningEvents,
+        matching.learningEvents({ lessonKind: "mistakePractice", userId: user.id }),
+      ),
     ).resolves.toBe(0);
 
     await expect(
-      prisma.mistake.count({ where: { id: { in: rows.map(({ id }) => id) }, status: "open" } }),
+      db.$count(
+        tables.mistakes,
+        matching.mistakes({ id: { in: rows.map(({ id }) => id) }, status: "open" }),
+      ),
     ).resolves.toBe(2);
   });
 });

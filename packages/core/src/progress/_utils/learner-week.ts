@@ -20,7 +20,7 @@ export async function loadLearnerWeek({
   today,
   userId,
 }: {
-  client?: Pick<TransactionClient, "learningEvent">;
+  client?: TransactionClient;
   goalId: string | null;
   today: Date;
   userId: string;

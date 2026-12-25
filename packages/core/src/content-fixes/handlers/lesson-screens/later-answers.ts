@@ -77,9 +77,9 @@ export async function readLaterAnswers(
 
   const [rows, drawings] = await Promise.all([
     readAnswerRows(db, stepIds),
-    db.tutorFigure.findMany({
-      select: { form: true, id: true, stepId: true },
-      where: { status: "ready", stepId: { in: stepIds } },
+    db.query.tutorFigures.findMany({
+      columns: { form: true, id: true, stepId: true },
+      where: { status: "ready", stepId: { in: [...stepIds] } },
     }),
   ]);
 

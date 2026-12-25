@@ -13,7 +13,7 @@ const SCREEN_COLUMNS: AdminTableColumn[] = [
 ];
 
 export function MediaUsage({ asset }: { asset: AdminMediaAsset }) {
-  const total = asset._count.steps;
+  const total = asset.totals.steps;
 
   return (
     <AdminSection

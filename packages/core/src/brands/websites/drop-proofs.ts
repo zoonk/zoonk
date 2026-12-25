@@ -1,4 +1,4 @@
-import { type BrandDocumentWhereInput, DbNull, type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, matching, tables } from "@zoonk/db";
 import { DOCUMENT_USES } from "../documents/contract";
 import { listOwnWebsites } from "./own-websites";
 
@@ -8,24 +8,26 @@ import { listOwnWebsites } from "./own-websites";
  */
 async function dropProofs(
   tx: TransactionClient,
-  where: BrandDocumentWhereInput,
+  where: Filter<"brandDocuments">,
 ): Promise<string[]> {
-  const websites = await tx.brandDocument.findMany({
-    select: { id: true, organizationId: true },
-    where: { ...where, AND: { provedDomain: { not: null } } },
+  const websites = await tx.query.brandDocuments.findMany({
+    columns: { id: true, organizationId: true },
+    where: { ...where, AND: [{ provedDomain: { isNotNull: true } }] },
   });
 
   const ids = websites.map((website) => website.id);
 
-  await tx.brandDocument.updateMany({
-    data: { findings: DbNull, proof: null, provedAt: null, provedDomain: null },
-    where: { id: { in: ids } },
-  });
+  await tx
+    .update(tables.brandDocuments)
+    .set({ findings: null, proof: null, provedAt: null, provedDomain: null })
+    .where(matching.brandDocuments({ id: { in: [...ids] } }));
 
-  await tx.product.updateMany({
-    data: { archivedAt: new Date() },
-    where: { archivedAt: null, websiteDocumentId: { in: ids } },
-  });
+  await tx
+    .update(tables.products)
+    .set({ archivedAt: new Date() })
+    .where(
+      matching.products({ archivedAt: { isNull: true }, websiteDocumentId: { in: [...ids] } }),
+    );
 
   return [...new Set(websites.map((website) => website.organizationId))];
 }
@@ -39,7 +41,7 @@ export function takeBackDomain(
   { domain, organizationId }: { domain: string; organizationId: string },
 ): Promise<string[]> {
   return dropProofs(tx, {
-    organizationId: { not: organizationId },
+    organizationId: { ne: organizationId },
     proof: { in: ["email", "link"] },
     provedDomain: domain,
   });
@@ -56,15 +58,17 @@ export async function dropTeamWebsites(
   await dropProofs(tx, { organizationId });
   const { websites } = await listOwnWebsites(organizationId, tx);
 
-  await tx.brandDocument.updateMany({
-    data: { archivedAt: new Date() },
-    where: {
-      ...DOCUMENT_USES.product,
-      archivedAt: null,
-      id: { notIn: websites.map(({ id }) => id) },
-      isMain: false,
-      organizationId,
-      origin: "site",
-    },
-  });
+  await tx
+    .update(tables.brandDocuments)
+    .set({ archivedAt: new Date() })
+    .where(
+      matching.brandDocuments({
+        ...DOCUMENT_USES.product,
+        archivedAt: { isNull: true },
+        id: { notIn: websites.map(({ id }) => id) },
+        isMain: false,
+        organizationId,
+        origin: "site",
+      }),
+    );
 }

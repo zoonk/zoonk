@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type Page, expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
@@ -15,9 +15,9 @@ async function openEditor(page: Page) {
 }
 
 async function lessonOrder(goalId: string) {
-  const items = await prisma.planItem.findMany({
+  const items = await db.query.planItems.findMany({
+    columns: { lessonId: true, skillId: true },
     orderBy: { position: "asc" },
-    select: { lessonId: true, skillId: true },
     where: { kind: "lesson", plan: { goalId } },
   });
 
@@ -31,7 +31,7 @@ async function openFocus(page: Page) {
 }
 
 async function loadFocusAreas(goalId: string): Promise<unknown> {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { goalId } }));
   return isJsonObject(plan.settings) ? (plan.settings.focusAreas ?? []) : null;
 }
 
@@ -51,9 +51,9 @@ test.describe("Journey", () => {
 
     await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      planRevealedAt: expect.any(Date),
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ planRevealedAt: expect.any(Date) });
   });
 
   test("practice taken out of the plan and weekly mocks stay as the learner set them", async ({
@@ -79,7 +79,7 @@ test.describe("Journey", () => {
       await expect(editor.getByRole("combobox", { name: "Mock exams" })).toHaveValue("weekly");
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { goalId: user.goalId } }),
+        db.query.plans.findFirst({ where: { goalId: user.goalId } }).then(foundRow),
       ).resolves.toMatchObject({
         settings: { mocks: { cadence: "weekly" }, practice: { amount: "off" } },
       });

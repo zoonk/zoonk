@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { holdTransaction, waitForBlocked } from "./_test-utils/blocked-sessions";
 import { createGoal, createLearner, createLesson } from "./_test-utils/learner-data";
@@ -24,8 +24,9 @@ function askTutor({
   status?: "completed" | "failed" | "pending" | "running";
   threadId: string;
 }) {
-  return prisma.lessonQuestion.create({
-    data: {
+  return db
+    .insert(tables.lessonQuestions)
+    .values({
       answer: status === "completed" ? `About: ${question}` : null,
       contextKind: "lesson",
       contextSnapshot: {},
@@ -37,8 +38,9 @@ function askTutor({
       status,
       threadId,
       updatedAt: createdAt,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 async function createSameLessonThreads({
@@ -53,12 +55,22 @@ async function createSameLessonThreads({
   const provenance = { model: "test-model", promptVersion: "test", runId: `test-run-${lesson.id}` };
 
   const [accountThread, guestThread, ...steps] = await Promise.all([
-    prisma.lessonQuestionThread.create({ data: { ...thread, userId: accountUserId } }),
-    prisma.lessonQuestionThread.create({ data: { ...thread, userId: guestUserId } }),
+    db
+      .insert(tables.lessonQuestionThreads)
+      .values({ ...thread, userId: accountUserId })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.lessonQuestionThreads)
+      .values({ ...thread, userId: guestUserId })
+      .returning()
+      .then(foundRow),
     ...[0, 1].map((position) =>
-      prisma.step.create({
-        data: { ...provenance, content: {}, kind: "explanation", lessonId: lesson.id, position },
-      }),
+      db
+        .insert(tables.steps)
+        .values({ ...provenance, content: {}, kind: "explanation", lessonId: lesson.id, position })
+        .returning()
+        .then(foundRow),
     ),
   ]);
 
@@ -68,7 +80,9 @@ async function createSameLessonThreads({
 function readStatuses(questionIds: string[]) {
   return Promise.all(
     questionIds.map((id) =>
-      prisma.lessonQuestion.findUniqueOrThrow({ select: { status: true }, where: { id } }),
+      db.query.lessonQuestions
+        .findFirst({ columns: { status: true }, where: { id } })
+        .then(foundRow),
     ),
   );
 }
@@ -84,15 +98,21 @@ describe("guest tutor link", () => {
     const goal = await createGoal(guestId);
 
     const [lessonThread, planThread, secondPlanThread] = await Promise.all([
-      prisma.lessonQuestionThread.create({
-        data: { kind: "lesson", libraryLessonId: lesson.id, userId: guestId },
-      }),
-      prisma.lessonQuestionThread.create({
-        data: { goalId: goal.id, kind: "plan", updatedAt: OLDER, userId: guestId },
-      }),
-      prisma.lessonQuestionThread.create({
-        data: { goalId: goal.id, kind: "plan", updatedAt: NEWER, userId: guestId },
-      }),
+      db
+        .insert(tables.lessonQuestionThreads)
+        .values({ kind: "lesson", libraryLessonId: lesson.id, userId: guestId })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.lessonQuestionThreads)
+        .values({ goalId: goal.id, kind: "plan", updatedAt: OLDER, userId: guestId })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.lessonQuestionThreads)
+        .values({ goalId: goal.id, kind: "plan", updatedAt: NEWER, userId: guestId })
+        .returning()
+        .then(foundRow),
     ]);
 
     const questions = await Promise.all([
@@ -108,9 +128,9 @@ describe("guest tutor link", () => {
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    await expect(prisma.user.findUnique({ where: { id: guestId } })).resolves.toBeNull();
+    await expect(db.query.users.findFirst({ where: { id: guestId } })).resolves.toBeUndefined();
 
-    const threads = await prisma.lessonQuestionThread.findMany({
+    const threads = await db.query.lessonQuestionThreads.findMany({
       orderBy: { id: "asc" },
       where: { userId: accountId },
     });
@@ -122,7 +142,7 @@ describe("guest tutor link", () => {
     expect(threads).toContainEqual({ ...planThread, userId: accountId });
     expect(threads).toContainEqual({ ...secondPlanThread, userId: accountId });
 
-    const moved = await prisma.lessonQuestion.findMany({
+    const moved = await db.query.lessonQuestions.findMany({
       where: { id: { in: questions.map((question) => question.id) } },
     });
 
@@ -141,24 +161,28 @@ describe("guest tutor link", () => {
     ]);
 
     const [accountThread, guestThread] = await Promise.all([
-      prisma.lessonQuestionThread.create({
-        data: {
+      db
+        .insert(tables.lessonQuestionThreads)
+        .values({
           createdAt: NEWER,
           kind: "lesson",
           libraryLessonId: lesson.id,
           updatedAt: NEWER,
           userId: accountId,
-        },
-      }),
-      prisma.lessonQuestionThread.create({
-        data: {
+        })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.lessonQuestionThreads)
+        .values({
           createdAt: OLDER,
           kind: "lesson",
           libraryLessonId: lesson.id,
           updatedAt: NEWEST,
           userId: guestId,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     ]);
 
     const sharedRequestId = randomUUID();
@@ -181,11 +205,11 @@ describe("guest tutor link", () => {
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    await expect(prisma.user.findUnique({ where: { id: guestId } })).resolves.toBeNull();
+    await expect(db.query.users.findFirst({ where: { id: guestId } })).resolves.toBeUndefined();
 
-    const threads = await prisma.lessonQuestionThread.findMany({
-      include: { questions: { orderBy: { createdAt: "asc" } } },
+    const threads = await db.query.lessonQuestionThreads.findMany({
       where: { libraryLessonId: lesson.id },
+      with: { questions: { orderBy: { createdAt: "asc" } } },
     });
 
     expect(threads).toHaveLength(1);
@@ -226,9 +250,12 @@ describe("guest tutor link", () => {
       createLesson(),
     ]);
 
-    const guestThread = await prisma.lessonQuestionThread.create({
-      data: { kind: "lesson", libraryLessonId: lesson.id, userId: guestId },
-    });
+    const guestThread = foundRow(
+      await db
+        .insert(tables.lessonQuestionThreads)
+        .values({ kind: "lesson", libraryLessonId: lesson.id, userId: guestId })
+        .returning(),
+    );
 
     const guestQuestion = await askTutor({
       createdAt: OLDER,
@@ -237,20 +264,23 @@ describe("guest tutor link", () => {
     });
 
     const asking = await holdTransaction(async (transaction) => {
-      const thread = await transaction.lessonQuestionThread.create({
-        data: { kind: "lesson", libraryLessonId: lesson.id, userId: accountId },
-      });
+      const thread = foundRow(
+        await transaction
+          .insert(tables.lessonQuestionThreads)
+          .values({ kind: "lesson", libraryLessonId: lesson.id, userId: accountId })
+          .returning(),
+      );
 
-      await transaction.lessonQuestion.create({
-        data: {
+      await transaction
+        .insert(tables.lessonQuestions)
+        .values({
           contextKind: "lesson",
           contextSnapshot: {},
           question: "Asked on the account",
           requestFingerprint: "fingerprint:account",
           requestId: randomUUID(),
           threadId: thread.id,
-        },
-      });
+        });
 
       return thread;
     });
@@ -266,9 +296,9 @@ describe("guest tutor link", () => {
     const accountThread = await asking.held;
     await linking;
 
-    const threads = await prisma.lessonQuestionThread.findMany({
-      include: { questions: { orderBy: { createdAt: "asc" } } },
+    const threads = await db.query.lessonQuestionThreads.findMany({
       where: { libraryLessonId: lesson.id },
+      with: { questions: { orderBy: { createdAt: "asc" } } },
     });
 
     expect(threads).toHaveLength(1);

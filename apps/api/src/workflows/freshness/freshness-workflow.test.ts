@@ -33,7 +33,7 @@ import { SOURCE_READ_VERSION } from "@zoonk/core/library/sources/source-contract
 import { PDF_CONTENT_TYPE } from "@zoonk/core/library/sources/source-limits";
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { blobStoreFixture } from "@zoonk/testing/fixtures/blobs";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -134,16 +134,18 @@ function usePdfCopyStore() {
 }
 
 async function markAsOlderPdfAnnex({ contentHash, id }: { contentHash: string; id: string }) {
-  return prisma.source.update({
-    data: {
+  return db
+    .update(tables.sources)
+    .set({
       contentHash,
       extractedText: OLD_PDF_ANNEX_TEXT,
       fetchedAt: new Date("2026-11-01T12:00:00Z"),
       mimeType: PDF_CONTENT_TYPE,
       readVersion: 1,
-    },
-    where: { id },
-  });
+    })
+    .where(eq(tables.sources.id, id))
+    .returning()
+    .then(foundRow);
 }
 
 function withExamDate({
@@ -475,8 +477,8 @@ describe(freshnessWorkflow, () => {
     await freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" });
 
     const [stored, notices] = await Promise.all([
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } }),
-      prisma.sourceChangeNotice.findMany({ where: { examBlueprintId: blueprint.id } }),
+      db.query.examBlueprints.findFirst({ where: { id: blueprint.id } }).then(foundRow),
+      db.query.sourceChangeNotices.findMany({ where: { examBlueprintId: blueprint.id } }),
     ]);
 
     expect(stored.examDate).toStrictEqual(new Date("2026-11-29T00:00:00.000Z"));
@@ -545,9 +547,9 @@ describe(freshnessWorkflow, () => {
     expect(extractExamBlueprint).toHaveBeenCalledOnce();
 
     const [stored, changes, kept] = await Promise.all([
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } }),
-      prisma.planChange.count({ where: { plan: { goalId: goal.id } } }),
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      db.query.examBlueprints.findFirst({ where: { id: blueprint.id } }).then(foundRow),
+      db.$count(tables.planChanges, matching.planChanges({ plan: { goalId: goal.id } })),
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
     ]);
 
     expect(stored.examDate).toStrictEqual(new Date("2026-11-22T00:00:00.000Z"));
@@ -629,7 +631,7 @@ describe(freshnessWorkflow, () => {
     );
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: annex.id } }),
+      db.query.sources.findFirst({ where: { id: annex.id } }).then(foundRow),
     ).resolves.toMatchObject({
       extractedText: expect.stringContaining("| Physics Chemistry Biology | 14 13 13 |"),
       fetchedAt: kept.fetchedAt,
@@ -668,7 +670,7 @@ describe(freshnessWorkflow, () => {
     );
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: annex.id } }),
+      db.query.sources.findFirst({ where: { id: annex.id } }).then(foundRow),
     ).resolves.toStrictEqual(kept);
 
     expect(vi.mocked(extractExamBlueprint).mock.calls[0]?.[0].documents[1]).toMatchObject({
@@ -711,7 +713,7 @@ describe(freshnessWorkflow, () => {
       { status: "read" },
     );
 
-    const saved = await prisma.source.findUniqueOrThrow({ where: { id: annex.id } });
+    const saved = foundRow(await db.query.sources.findFirst({ where: { id: annex.id } }));
 
     expect(saved).toMatchObject({
       extractedText: expect.stringContaining("| Physics Chemistry Biology | 14 13 13 |"),
@@ -731,10 +733,10 @@ describe(freshnessWorkflow, () => {
     const { blueprint, extraction, notice } = await examWithLearner();
     const nextUrl = `https://cdn.cebraspe.org.br/concursos/tc_df_27_analista/${randomUUID()}.txt`;
 
-    await prisma.examBlueprint.update({
-      data: { board: "FGV", examDate: new Date(Date.now() - 30 * MS_PER_DAY) },
-      where: { id: blueprint.id },
-    });
+    await db
+      .update(tables.examBlueprints)
+      .set({ board: "FGV", examDate: new Date(Date.now() - 30 * MS_PER_DAY) })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
 
     const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
 
@@ -746,9 +748,9 @@ describe(freshnessWorkflow, () => {
       userId: user.id,
     });
 
-    await prisma.examBlueprintWords.create({
-      data: { examBlueprintId: blueprint.id, language: goal.language },
-    });
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({ examBlueprintId: blueprint.id, language: goal.language });
 
     await planFixture({
       goalId: goal.id,
@@ -794,10 +796,12 @@ describe(freshnessWorkflow, () => {
     });
 
     vi.mocked(translateExamWords).mockImplementation(async ({ lines }) => {
-      const current = await prisma.examBlueprint.findUniqueOrThrow({
-        select: { board: true },
-        where: { id: blueprint.id },
-      });
+      const current = foundRow(
+        await db.query.examBlueprints.findFirst({
+          columns: { board: true },
+          where: { id: blueprint.id },
+        }),
+      );
 
       expect(current.board).toBe("FGV");
 
@@ -825,9 +829,9 @@ describe(freshnessWorkflow, () => {
     );
 
     const [stored, proposals, kept] = await Promise.all([
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } }),
-      prisma.planChange.findMany({ where: { plan: { goalId: goal.id }, status: "proposed" } }),
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      db.query.examBlueprints.findFirst({ where: { id: blueprint.id } }).then(foundRow),
+      db.query.planChanges.findMany({ where: { plan: { goalId: goal.id }, status: "proposed" } }),
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
     ]);
 
     expect(stored).toMatchObject({
@@ -851,10 +855,10 @@ describe(freshnessWorkflow, () => {
   it("doesn't read the stored notice again when the search finds it with nothing new, whatever instructions read it", async () => {
     const { blueprint, source } = await examWithLearner();
 
-    await prisma.examBlueprint.update({
-      data: { examDate: new Date(Date.now() - 30 * MS_PER_DAY) },
-      where: { id: blueprint.id },
-    });
+    await db
+      .update(tables.examBlueprints)
+      .set({ examDate: new Date(Date.now() - 30 * MS_PER_DAY) })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
 
     const user = await userFixture();
 
@@ -949,8 +953,9 @@ describe(freshnessWorkflow, () => {
     });
 
     await Promise.all([
-      prisma.examSkillGraph.create({
-        data: {
+      db
+        .insert(tables.examSkillGraphs)
+        .values({
           examBlueprintId: blueprint.id,
           generatedAt: new Date(),
           graph,
@@ -958,8 +963,7 @@ describe(freshnessWorkflow, () => {
           model: "test/fixture",
           promptVersion: "test",
           runId: randomUUID(),
-        },
-      }),
+        }),
       planFixture({ goalId: goal.id, graph }),
     ]);
 
@@ -990,8 +994,10 @@ describe(freshnessWorkflow, () => {
     expect(generateSkillGraphSection).toHaveBeenCalledOnce();
 
     const [shared, plan] = await Promise.all([
-      prisma.examSkillGraph.findFirstOrThrow({ where: { examBlueprintId: blueprint.id } }),
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      db.query.examSkillGraphs
+        .findFirst({ where: { examBlueprintId: blueprint.id } })
+        .then(foundRow),
+      db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
     ]);
 
     for (const stored of [shared, plan]) {
@@ -1028,8 +1034,9 @@ describe(freshnessWorkflow, () => {
       skillFixture(),
     ]);
 
-    await prisma.examSkillGraph.create({
-      data: {
+    await db
+      .insert(tables.examSkillGraphs)
+      .values({
         examBlueprintId: blueprint.id,
         generatedAt: new Date(),
         graph: {
@@ -1048,8 +1055,7 @@ describe(freshnessWorkflow, () => {
         model: "test/fixture",
         promptVersion: "test",
         runId: randomUUID(),
-      },
-    });
+      });
 
     const level = "beginner" as const;
 
@@ -1112,9 +1118,9 @@ describe(freshnessWorkflow, () => {
 
     expect(courseSearches).toHaveLength(subjects.length);
 
-    const stored = await prisma.examSkillGraph.findFirstOrThrow({
-      where: { examBlueprintId: blueprint.id },
-    });
+    const stored = foundRow(
+      await db.query.examSkillGraphs.findFirst({ where: { examBlueprintId: blueprint.id } }),
+    );
 
     const { skills } = parsePlanGraph(stored.graph);
 
@@ -1153,7 +1159,10 @@ describe(freshnessWorkflow, () => {
     });
 
     const check = await freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" });
-    const checked = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+
+    const checked = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: blueprint.id } }),
+    );
 
     expect(check).toStrictEqual({
       nextCheckAt: checked.nextCheckAt?.toISOString(),
@@ -1165,15 +1174,15 @@ describe(freshnessWorkflow, () => {
     const leftOut = { kind: "countsOffTotal" as const, sum: 79, total: 80 };
     const edition = examEditionSchema.parse(checked.edition);
 
-    await prisma.examBlueprint.update({
-      data: {
+    await db
+      .update(tables.examBlueprints)
+      .set({
         edition: {
           ...edition,
           check: { checkedAt: new Date().toISOString(), problems: [leftOut] },
         },
-      },
-      where: { id: blueprint.id },
-    });
+      })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
 
     await expect(readNoticeAgainWorkflow({ examBlueprintId: blueprint.id })).resolves.toStrictEqual(
       { status: "read" },
@@ -1188,7 +1197,7 @@ describe(freshnessWorkflow, () => {
     ).toStrictEqual([source.url, annex.url]);
 
     await expect(
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } }),
+      db.query.examBlueprints.findFirst({ where: { id: blueprint.id } }).then(foundRow),
     ).resolves.toMatchObject({ runId: "read-again" });
 
     await expect(readNoticeAgainWorkflow({ examBlueprintId: randomUUID() })).resolves.toStrictEqual(
@@ -1207,7 +1216,7 @@ describe(freshnessWorkflow, () => {
     );
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
     ).resolves.toMatchObject({ noticeFailures: 1 });
 
     writeLawNotice();
@@ -1218,11 +1227,11 @@ describe(freshnessWorkflow, () => {
     );
 
     await expect(
-      prisma.sourceChangeNotice.findMany({ where: { sourceId: source.id } }),
+      db.query.sourceChangeNotices.findMany({ where: { sourceId: source.id } }),
     ).resolves.toMatchObject([{ message: LAW_NOTICE, previousHash: source.contentHash }]);
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
     ).resolves.toMatchObject({ noticeFailures: 0, unnoticedChanges: null });
   });
 
@@ -1253,7 +1262,7 @@ describe(freshnessWorkflow, () => {
       expect.objectContaining({ changes: LAW_CHANGES }),
     );
 
-    const flags = await prisma.contentReviewFlag.findMany({
+    const flags = await db.query.contentReviewFlags.findMany({
       where: { itemId: { in: [fromOldText.id, fromNewText.id] } },
     });
 
@@ -1284,7 +1293,10 @@ describe(freshnessWorkflow, () => {
     );
 
     await expect(
-      prisma.contentReviewFlag.count({ where: { itemId: fromBriefVersion.id } }),
+      db.$count(
+        tables.contentReviewFlags,
+        eq(tables.contentReviewFlags.itemId, fromBriefVersion.id),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -1329,10 +1341,12 @@ describe(freshnessWorkflow, () => {
 
     expect(started).toStrictEqual([[{ courseId: followed?.id }]]);
 
-    const saved = await prisma.product.findUniqueOrThrow({
-      include: { releases: { orderBy: { releasedAt: "asc" } } },
-      where: { id: product.id },
-    });
+    const saved = foundRow(
+      await db.query.products.findFirst({
+        where: { id: product.id },
+        with: { releases: { orderBy: { releasedAt: "asc" } } },
+      }),
+    );
 
     expect(saved.releasesHash).not.toBe(page.contentHash);
 
@@ -1360,10 +1374,10 @@ describe(freshnessWorkflow, () => {
       status: "checked",
     });
 
-    const unreadable = await prisma.source.findUniqueOrThrow({ where: { id: page.id } });
+    const unreadable = foundRow(await db.query.sources.findFirst({ where: { id: page.id } }));
 
     await expect(
-      prisma.product.findUniqueOrThrow({ where: { id: product.id } }),
+      db.query.products.findFirst({ where: { id: product.id } }).then(foundRow),
     ).resolves.toMatchObject({
       releasesHash: page.contentHash,
       unreadableReleasesHash: unreadable.contentHash,
@@ -1378,7 +1392,10 @@ describe(freshnessWorkflow, () => {
     await freshnessWorkflow({ kind: "source", sourceId: page.id });
 
     await expect(
-      prisma.productRelease.findMany({ select: { name: true }, where: { productId: product.id } }),
+      db.query.productReleases.findMany({
+        columns: { name: true },
+        where: { productId: product.id },
+      }),
     ).resolves.toStrictEqual([{ name: "Test Product 2" }]);
   });
 
@@ -1392,14 +1409,17 @@ describe(freshnessWorkflow, () => {
     );
 
     await expect(
-      prisma.product.findUniqueOrThrow({ where: { id: product.id } }),
+      db.query.products.findFirst({ where: { id: product.id } }).then(foundRow),
     ).resolves.toMatchObject({ unreadableReleasesHash: null });
 
     readReleaseTwo();
     await freshnessWorkflow({ kind: "source", sourceId: page.id });
 
     await expect(
-      prisma.productRelease.findMany({ select: { name: true }, where: { productId: product.id } }),
+      db.query.productReleases.findMany({
+        columns: { name: true },
+        where: { productId: product.id },
+      }),
     ).resolves.toStrictEqual([{ name: "Test Product 2" }]);
   });
 
@@ -1414,8 +1434,8 @@ describe(freshnessWorkflow, () => {
     expect(generateSourceChangeNotice).not.toHaveBeenCalled();
 
     const [stored, notices] = await Promise.all([
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
-      prisma.sourceChangeNotice.count({ where: { sourceId: source.id } }),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
+      db.$count(tables.sourceChangeNotices, eq(tables.sourceChangeNotices.sourceId, source.id)),
     ]);
 
     expect(stored.contentHash).not.toBe(source.contentHash);

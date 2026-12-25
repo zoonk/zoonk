@@ -1,4 +1,4 @@
-import { type LearnerSkill, type TransactionClient } from "@zoonk/db";
+import { type LearnerSkill, type TransactionClient, jsonAt, sql } from "@zoonk/db";
 import { isSecondTakeIdentityKey } from "../../library/second-takes/second-take-identity";
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { type LearnerAnswer } from "../record-learner-answer";
@@ -22,9 +22,10 @@ async function getLessonAnswerEvidence({
   stepId: string;
   userId: string;
 }): Promise<"guided" | "independent"> {
-  const lesson = await db.lesson.findUnique({
-    select: { identityKey: true, skills: { select: { skillId: true }, where: { skillId } } },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { identityKey: true },
     where: { id: run.lessonId },
+    with: { skills: { columns: { skillId: true }, where: { skillId } } },
   });
 
   // A first-take check can be independent only when it tests a skill taught elsewhere.
@@ -33,18 +34,18 @@ async function getLessonAnswerEvidence({
   }
 
   const [finished, earlierAnswer] = await Promise.all([
-    db.learningEvent.findFirst({
-      select: { id: true },
+    db.query.learningEvents.findFirst({
+      columns: { id: true },
       where: {
-        OR: [{ lessonKind: null }, { lessonKind: { not: CAPSULE_LEDGER_KIND } }],
-        contentIds: { equals: run.lessonId, path: ["lessonId"] },
+        OR: [{ lessonKind: { isNull: true } }, { lessonKind: { ne: CAPSULE_LEDGER_KIND } }],
+        RAW: (row) => jsonAt(row.contentIds, ["lessonId"]).eq(run.lessonId),
         endedAt: { lte: answeredAt },
         kind: { in: ["lesson", "review"] },
         userId,
       },
     }),
-    db.attempt.findFirst({
-      select: { id: true },
+    db.query.attempts.findFirst({
+      columns: { id: true },
       where: { answeredAt: { gte: run.startedAt, lte: answeredAt }, stepId, userId },
     }),
   ]);
@@ -57,7 +58,9 @@ async function getLessonAnswerEvidence({
     return "independent";
   }
 
-  const [earlierTeaching] = await db.$queryRaw<{ taught: boolean }[]>`
+  const {
+    rows: [earlierTeaching],
+  } = await db.execute<{ taught: boolean }>(sql`
     SELECT EXISTS (
       SELECT 1 FROM learning_events event
       JOIN lesson_skills link ON event.content_ids @> jsonb_build_object('lessonId', link.lesson_id)
@@ -65,7 +68,7 @@ async function getLessonAnswerEvidence({
         AND event.kind IN ('lesson', 'review') AND event.ended_at <= ${run.startedAt}
         AND event.lesson_kind IS DISTINCT FROM ${CAPSULE_LEDGER_KIND}
     ) AS taught
-  `;
+  `);
 
   return earlierTeaching?.taught ? "independent" : "guided";
 }

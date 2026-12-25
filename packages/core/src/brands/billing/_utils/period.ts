@@ -1,5 +1,5 @@
 import "server-only";
-import { type BrandPeriod, type TransactionClient } from "@zoonk/db";
+import { type BrandPeriod, type TransactionClient, foundRow, tables } from "@zoonk/db";
 import { findBrandSubscription } from "../../sites/subscription";
 import { SUBSCRIPTION_MICROS } from "./bill-amounts";
 
@@ -16,11 +16,21 @@ export async function openPeriod(
 
   const { periodEnd: endsAt, periodStart: startsAt } = subscription;
 
-  const period = await tx.brandPeriod.upsert({
-    create: { endsAt, organizationId, startsAt, subscriptionId: subscription.id },
-    update: {},
-    where: { subscriptionStart: { startsAt, subscriptionId: subscription.id } },
-  });
+  const [made] = await tx
+    .insert(tables.brandPeriods)
+    .values({ endsAt, organizationId, startsAt, subscriptionId: subscription.id })
+    .onConflictDoNothing({
+      target: [tables.brandPeriods.subscriptionId, tables.brandPeriods.startsAt],
+    })
+    .returning();
+
+  const period =
+    made ??
+    foundRow(
+      await tx.query.brandPeriods.findFirst({
+        where: { startsAt: { eq: startsAt }, subscriptionId: subscription.id },
+      }),
+    );
 
   return period.closedAt ? null : period;
 }
@@ -41,8 +51,8 @@ export async function readLimit(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<bigint | null> {
-  const site = await tx.brandSite.findUnique({
-    select: { monthlyLimitMicros: true },
+  const site = await tx.query.brandSites.findFirst({
+    columns: { monthlyLimitMicros: true },
     where: { organizationId },
   });
 

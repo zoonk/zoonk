@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { loadPlanChangeView } from "../../../plans/_utils/owned-plan";
 import { proposePathChange } from "../../../plans/path/edit-path";
 import { FOCUS_TEST_SOURCE } from "../../../plans/plan-change-sources";
@@ -14,8 +14,8 @@ import { saveTestSummary } from "./test-sitting";
  * the learner touches it. Workflow bridge: the goal comes from the run that built its plan.
  */
 export async function startFocusTestSummary(goalId: string): Promise<void> {
-  const goal = await prisma.goal.findUnique({
-    select: { kind: true, userId: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { kind: true, userId: true },
     where: { id: goalId },
   });
 

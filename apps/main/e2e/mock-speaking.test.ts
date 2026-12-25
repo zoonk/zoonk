@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { createAnytimeMockLearner } from "./anytime-mock-fixtures";
 import { expect, test } from "./fixtures";
 import { CHARACTER_REPLY, answerLiveCalls } from "./live-peer";
@@ -37,8 +37,9 @@ function taskCall({
   task: string;
   userId: string;
 }) {
-  return prisma.languageConversation.create({
-    data: {
+  return db
+    .insert(tables.languageConversations)
+    .values({
       goalId,
       kind: "examSpeaking",
       language: "en",
@@ -62,18 +63,19 @@ function taskCall({
       ...(done
         ? { endedAt: new Date(), spokenSeconds: 380, startedAt: new Date(), status: "completed" }
         : {}),
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 async function createSpeakingMock() {
   const { goal, user } = await createAnytimeMockLearner({ plus: true });
   const sectionId = randomUUID();
 
-  await prisma.goal.update({
-    data: { targetLanguage: "es", title: "DELE B2" },
-    where: { id: goal.id },
-  });
+  await db
+    .update(tables.goals)
+    .set({ targetLanguage: "es", title: "DELE B2" })
+    .where(eq(tables.goals.id, goal.id));
 
   const calls = await Promise.all(
     TASKS.map(({ name, task }, index) =>
@@ -81,40 +83,43 @@ async function createSpeakingMock() {
     ),
   );
 
-  const mock = await prisma.mockExam.create({
-    data: {
-      conditions: {
-        day: null,
-        examQuestions: null,
-        fullLength: true,
-        partialCredit: "allOrNothing",
-        purpose: "practice",
-        reused: 0,
-        scoring: "raw",
-        sections: [
-          {
-            essays: [],
-            itemIds: [],
-            kind: "speaking",
-            minutes: 40,
-            name: SPEAKING,
-            questions: 0,
-            routing: null,
-            speakingSectionId: sectionId,
-          },
-        ],
-        shape: { area: null, day: null, kind: "full" },
-        startTime: null,
-        timeZone: null,
-        timedOutSections: [],
-        wrongPenalty: 1,
-      },
-      goalId: goal.id,
-      sectionStartedAt: new Date(),
-      startedAt: new Date(),
-      userId: user.id,
-    },
-  });
+  const mock = foundRow(
+    await db
+      .insert(tables.mockExams)
+      .values({
+        conditions: {
+          day: null,
+          examQuestions: null,
+          fullLength: true,
+          partialCredit: "allOrNothing",
+          purpose: "practice",
+          reused: 0,
+          scoring: "raw",
+          sections: [
+            {
+              essays: [],
+              itemIds: [],
+              kind: "speaking",
+              minutes: 40,
+              name: SPEAKING,
+              questions: 0,
+              routing: null,
+              speakingSectionId: sectionId,
+            },
+          ],
+          shape: { area: null, day: null, kind: "full" },
+          startTime: null,
+          timeZone: null,
+          timedOutSections: [],
+          wrongPenalty: 1,
+        },
+        goalId: goal.id,
+        sectionStartedAt: new Date(),
+        startedAt: new Date(),
+        userId: user.id,
+      })
+      .returning(),
+  );
 
   return { calls, goal, mock, user };
 }
@@ -146,7 +151,9 @@ test.describe("Mock speaking sections", () => {
     await expect(page.getByRole("listitem").nth(1)).toContainText("Done");
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: calls[1]?.id } }),
+      db.query.languageConversations
+        .findFirst({ where: { id: foundRow(calls[1]).id } })
+        .then(foundRow),
     ).resolves.toMatchObject({ status: "completed" });
 
     await page.getByRole("button", { exact: true, name: "Hand in" }).click();

@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, prisma } from "@zoonk/db";
+import { type StudySessionBlock, asc, db } from "@zoonk/db";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { REINFORCEMENT_LESSONS, getMissedSkills } from "../checkpoint-rules";
@@ -9,23 +9,22 @@ export async function loadCheckpointReinforcement({
   block,
   userId,
 }: {
-  block: StudySessionBlock | null;
+  block: StudySessionBlock;
   userId: string;
 }) {
-  const payload = block ? readBlockPayload(block) : null;
+  const payload = readBlockPayload(block);
 
   if (
-    !block ||
     block.kind !== "checkpoint" ||
-    !payload?.checkpoint?.passMark ||
+    !payload.checkpoint?.passMark ||
     payload.checkpoint.kind === "weekly"
   ) {
     return [];
   }
 
-  const answers = await prisma.attempt.findMany({
-    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-    select: { isCorrect: true, itemId: true, skillId: true },
+  const answers = await db.query.attempts.findMany({
+    columns: { isCorrect: true, itemId: true, skillId: true },
+    orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
     where: { itemId: { in: getBlockItemIds(payload) }, studySessionId: block.sessionId, userId },
   });
 
@@ -36,11 +35,11 @@ export async function loadCheckpointReinforcement({
     return [];
   }
 
-  return prisma.lesson.findMany({
+  return db.query.lessons.findMany({
+    columns: { id: true },
+    limit: REINFORCEMENT_LESSONS,
     orderBy: { id: "asc" },
-    select: { id: true },
-    take: REINFORCEMENT_LESSONS,
-    where: { ...startableLessonWhere(userId), skills: { some: { skillId: { in: skillIds } } } },
+    where: { ...startableLessonWhere(userId), skills: { skillId: { in: [...skillIds] } } },
   });
 }
 
@@ -55,7 +54,7 @@ export async function loadResultReinforcement({
     return [];
   }
 
-  const block = await prisma.studySessionBlock.findFirst({
+  const block = await db.query.studySessionBlocks.findFirst({
     where: {
       id: result.studySessionBlockId,
       session: { userId },
@@ -63,5 +62,5 @@ export async function loadResultReinforcement({
     },
   });
 
-  return loadCheckpointReinforcement({ block, userId });
+  return block ? loadCheckpointReinforcement({ block, userId }) : [];
 }

@@ -29,7 +29,7 @@ function parsePageNumber(value: SearchParamValue): number {
   return Math.max(page, MIN_PAGE);
 }
 
-/** Bounded, so an edited URL never makes an unbounded Prisma `take`. */
+/** Bounded, so an edited URL never makes an unbounded query `limit`. */
 function parsePageSize(value: SearchParamValue): number {
   const pageSize = parseIntegerParam(value);
 

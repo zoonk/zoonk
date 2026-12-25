@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Attempt, type Mistake, type TransactionClient } from "@zoonk/db";
+import { type Attempt, type Mistake, type TransactionClient, jsonAt } from "@zoonk/db";
 import { gradeLessonAnswer } from "../lesson-player/_utils/grade-lesson-answer";
 import { type PlayableLibraryStep } from "../lesson-player/playable-lesson";
 import { type ArrangeBankSentence } from "../player/contracts/arrange-bank-words";
@@ -135,12 +135,13 @@ export async function refreshSentenceMistakes(
   const written = new Map(sentences.map((sentence) => [sentence.sentenceId, sentence]));
 
   // oxlint-disable-next-line zoonk/visible-mistakes -- A content repair updates every saved copy, including one a mock still hides.
-  const mistakes = await tx.mistake.findMany({
-    select: { attempt: { select: { answer: true } }, id: true, snapshot: true, userId: true },
+  const mistakes = await tx.query.mistakes.findMany({
+    columns: { id: true, snapshot: true, userId: true },
     where: {
-      snapshot: { equals: lessonId, path: ["replay", "lesson", "lessonId"] },
+      RAW: (row) => jsonAt(row.snapshot, ["replay", "lesson", "lessonId"]).eq(lessonId),
       status: "open",
     },
+    with: { attempt: { columns: { answer: true } } },
   });
 
   const refreshed = await Promise.all(mistakes.map((mistake) => refreshMistake(mistake, written)));

@@ -1,6 +1,6 @@
 import { requestClaimQuestionsFor } from "@zoonk/core/lookahead/claim-questions";
 import { requestFightQuestionsFor } from "@zoonk/core/stops/fight-questions";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { passedOverTopic } from "./_test-utils/passed-over-topic";
@@ -42,11 +42,11 @@ describe("session preparation", () => {
     expect(requestClaimQuestionsFor).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
     ).resolves.toBe(1);
 
     await expect(
-      prisma.item.count({ where: { format: "order", skillId: nucleus.id } }),
+      db.$count(tables.items, matching.items({ format: "order", skillId: nucleus.id })),
     ).resolves.toBe(3);
   });
 });

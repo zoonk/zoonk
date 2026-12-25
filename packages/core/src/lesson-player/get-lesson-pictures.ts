@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
@@ -21,23 +21,20 @@ export async function getLessonPictures({
 
   const [session, lesson] = await Promise.all([
     getLearnerSession(),
-    prisma.lesson.findUnique({
-      select: {
-        id: true,
-        organizationId: true,
-        ownerId: true,
+    db.query.lessons.findFirst({
+      columns: { id: true, organizationId: true, ownerId: true, visibility: true },
+      where: { id: lessonId },
+      with: {
         steps: {
-          include: { mediaAsset: true, optionPictures: { include: { mediaAsset: true } } },
           orderBy: { position: "asc" },
           where: {
-            OR: [{ mediaAssetId: { not: null } }, { optionPictures: { some: {} } }],
+            OR: [{ mediaAssetId: { isNotNull: true } }, { optionPictures: true }],
             staged: false,
             ...(stepIds ? { id: { in: [...stepIds] } } : {}),
           },
+          with: { mediaAsset: true, optionPictures: { with: { mediaAsset: true } } },
         },
-        visibility: true,
       },
-      where: { id: lessonId },
     }),
   ]);
 

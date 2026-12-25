@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { trackOnboardingProgress } from "../analytics/track-onboarding-progress";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -38,7 +38,13 @@ async function replaceWithExamGoal({
   const details = isJsonObject(goal.details) ? goal.details : {};
   const id = randomUUID();
 
-  await tx.goal.update({ data: { status: "archived" }, where: { id: goal.id } });
+  foundRow(
+    await tx
+      .update(tables.goals)
+      .set({ status: "archived" })
+      .where(eq(tables.goals.id, goal.id))
+      .returning({ id: tables.goals.id }),
+  );
 
   await insertGoalWithPlan(tx, {
     card: getCardPlace(goal),
@@ -87,14 +93,14 @@ export async function moveLanguageGoalToExam(goalId: string): Promise<MoveLangua
   const outcome = await writeLearnerChange<MoveOutcome>(
     { planInputs: true, userId },
     async (tx) => {
-      const goal = await tx.goal.findFirst({ where: { id: goalId, userId } });
+      const goal = await tx.query.goals.findFirst({ where: { id: goalId, userId } });
 
       if (!goal) {
         return unchanged({ status: "notFound" });
       }
 
-      const replacement = await tx.goal.findUnique({
-        select: { id: true },
+      const replacement = await tx.query.goals.findFirst({
+        columns: { id: true },
         where: { kind: "exam", replacesGoalId: goal.id },
       });
 
@@ -130,8 +136,8 @@ export async function moveLanguageGoalToExam(goalId: string): Promise<MoveLangua
   }
 
   const [exam, profile] = await Promise.all([
-    prisma.goal.findUniqueOrThrow({ where: { id: outcome.goalId } }),
-    prisma.userLearningProfile.findUnique({ select: { activeGoalId: true }, where: { userId } }),
+    db.query.goals.findFirst({ where: { id: outcome.goalId } }).then(foundRow),
+    db.query.userLearningProfiles.findFirst({ columns: { activeGoalId: true }, where: { userId } }),
   ]);
 
   const [goal] = await loadGoalViews({

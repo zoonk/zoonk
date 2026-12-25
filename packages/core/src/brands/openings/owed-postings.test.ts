@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type ReadJobPosting, readJobPosting } from "@zoonk/ai/tasks/brands/read-job-posting";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
@@ -51,7 +51,11 @@ async function hiringCompany({ limit }: { limit?: number } = {}) {
   const company = await payingCompany({ limit });
   const { organizationId } = company;
   const domain = `halden-${randomUUID()}.com`;
-  await prisma.organization.update({ data: { domain }, where: { id: organizationId } });
+
+  await db
+    .update(tables.organizations)
+    .set({ domain })
+    .where(eq(tables.organizations.id, organizationId));
 
   return {
     brandSlug: company.organization.slug,
@@ -67,7 +71,7 @@ async function readOwed(organizationId: string) {
 }
 
 function listOpenings(organizationId: string) {
-  return prisma.brandOpening.findMany({ where: { organizationId } });
+  return db.query.brandOpenings.findMany({ where: { organizationId } });
 }
 
 describe("Postings a model still has to read", () => {
@@ -124,10 +128,12 @@ describe("Postings a model still has to read", () => {
     const [opening] = await listOpenings(organizationId);
     const edited = { applicantsKnow: null, status: "closed", title: "My title" };
 
-    const owner = await prisma.member.findFirstOrThrow({
-      include: { user: true },
-      where: { organizationId, role: "owner" },
-    });
+    const owner = foundRow(
+      await db.query.members.findFirst({
+        where: { organizationId, role: "owner" },
+        with: { user: true },
+      }),
+    );
 
     await signInAs(owner.user);
     serve(toPage("You repair gears."));
@@ -201,7 +207,10 @@ describe("Postings a model still has to read", () => {
 
     await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
 
-    await prisma.brandSite.update({ data: { languages: ["en", "pt"] }, where: { organizationId } });
+    await db
+      .update(tables.brandSites)
+      .set({ languages: ["en", "pt"] })
+      .where(eq(tables.brandSites.organizationId, organizationId));
 
     await expect(listOwedPostings(organizationId)).resolves.toHaveLength(1);
 
@@ -246,10 +255,10 @@ describe("Postings a model still has to read", () => {
     await expect(hold(open)).resolves.toMatchObject({ status: "held" });
 
     // The same words again, once the month filled up: nothing rides on the hold they had.
-    await prisma.brandSite.update({
-      data: { monthlyLimitMicros: 49_350_000n },
-      where: { organizationId: open.organizationId },
-    });
+    await db
+      .update(tables.brandSites)
+      .set({ monthlyLimitMicros: 49_350_000n })
+      .where(eq(tables.brandSites.organizationId, open.organizationId));
 
     await expect(hold(open)).resolves.toStrictEqual({ status: "full" });
     await expect(hold(full)).resolves.toStrictEqual({ status: "full" });
@@ -294,10 +303,10 @@ describe("Postings a model still has to read", () => {
     serve("<body>Workshop Mechanic.</body>");
     await readPosting({ organizationId, url });
 
-    await prisma.organization.update({
-      data: { domain: `${randomUUID()}.com` },
-      where: { id: organizationId },
-    });
+    await db
+      .update(tables.organizations)
+      .set({ domain: `${randomUUID()}.com` })
+      .where(eq(tables.organizations.id, organizationId));
 
     await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
   });

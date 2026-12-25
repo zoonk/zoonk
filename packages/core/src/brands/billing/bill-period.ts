@@ -1,7 +1,18 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
-import { type BrandChargeKind, type BrandPeriod, prisma } from "@zoonk/db";
+import {
+  type BrandChargeKind,
+  type BrandPeriod,
+  count,
+  db,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  sum,
+  tables,
+} from "@zoonk/db";
 import { toCents } from "./_utils/bill-amounts";
 import { COMPANY_PLAN } from "./_utils/company-plan";
 import { lockBill } from "./_utils/lock-bill";
@@ -19,55 +30,65 @@ type Line = { cents: number; count: number; kind: BrandChargeKind };
  * nothing.
  */
 async function closePeriod(period: BrandPeriod): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockBill(tx, period.organizationId);
     const now = new Date();
 
-    const { count } = await tx.brandPeriod.updateMany({
-      data: { closedAt: now, reservedMicros: 0 },
-      where: { closedAt: null, id: period.id },
-    });
+    const closed =
+      (
+        await tx
+          .update(tables.brandPeriods)
+          .set({ closedAt: now, reservedMicros: 0n })
+          .where(matching.brandPeriods({ closedAt: { isNull: true }, id: period.id }))
+      ).rowCount ?? 0;
 
-    if (count === 0) {
+    if (closed === 0) {
       return;
     }
 
     const next = await findNextPeriod(tx, { now, period });
 
-    const running = await tx.brandHold.updateManyAndReturn({
-      data: next ? { periodId: next.id } : { settledAt: now },
-      where: { periodId: period.id, settledAt: null },
-    });
+    const running = await tx
+      .update(tables.brandHolds)
+      .set(next ? { periodId: next.id } : { settledAt: now })
+      .where(matching.brandHolds({ periodId: period.id, settledAt: { isNull: true } }))
+      .returning();
 
     if (next) {
-      await tx.brandPeriod.update({
-        data: {
-          reservedMicros: { increment: running.reduce((sum, hold) => sum + getHeldLeft(hold), 0) },
-        },
-        where: { id: next.id },
-      });
+      foundRow(
+        await tx
+          .update(tables.brandPeriods)
+          .set({
+            reservedMicros: sql`${tables.brandPeriods.reservedMicros} + ${running.reduce((total, hold) => total + getHeldLeft(hold), 0)}`,
+          })
+          .where(eq(tables.brandPeriods.id, next.id))
+          .returning({ id: tables.brandPeriods.id }),
+      );
     }
   });
 }
 
 /** What the ledger says a closed period owes, in whole cents, rounded down. */
 async function readLines(periodId: string): Promise<Line[]> {
-  const sums = await prisma.brandCharge.groupBy({
-    _count: { id: true },
-    _sum: { amountMicros: true },
-    by: ["kind"],
-    where: { amountMicros: { gt: 0 }, periodId },
-  });
+  const charged = await db
+    .select({
+      charges: count(),
+      kind: tables.brandCharges.kind,
+      micros: sum(tables.brandCharges.amountMicros),
+    })
+    .from(tables.brandCharges)
+    .where(matching.brandCharges({ amountMicros: { gt: 0 }, periodId }))
+    .groupBy(tables.brandCharges.kind);
 
   return KINDS.flatMap((kind) => {
-    const sum = sums.find((row) => row.kind === kind);
-    const cents = toCents(BigInt(sum?._sum.amountMicros ?? 0));
-    return sum && cents > 0 ? [{ cents, count: sum._count.id, kind }] : [];
+    const row = charged.find((line) => line.kind === kind);
+    const cents = toCents(BigInt(row?.micros ?? 0));
+    return row && cents > 0 ? [{ cents, count: row.charges, kind }] : [];
   });
 }
 
-function describe({ count, kind }: Line): string {
-  return kind === "ai" ? "AI usage" : `Finished lessons (${count})`;
+function describe(line: Line): string {
+  return line.kind === "ai" ? "AI usage" : `Finished lessons (${line.count})`;
 }
 
 type Bill = {
@@ -238,30 +259,40 @@ export async function billPeriod({
     await invoicePeriod({ cardId, customerId, draft, lines, period });
   }
 
-  await prisma.brandPeriod.update({ data: { billedAt: new Date() }, where: { id: period.id } });
+  foundRow(
+    await db
+      .update(tables.brandPeriods)
+      .set({ billedAt: new Date() })
+      .where(eq(tables.brandPeriods.id, period.id))
+      .returning({ id: tables.brandPeriods.id }),
+  );
 }
 
 /** The company's periods that ended and aren't billed yet: all but the one each live plan is in. */
 export async function listPeriodsToBill(organizationId: string): Promise<BrandPeriod[]> {
-  const live = await prisma.subscription.findMany({
-    select: { id: true, periodStart: true },
+  const live = await db.query.subscriptions.findMany({
+    columns: { id: true, periodStart: true },
     where: {
-      endedAt: null,
+      endedAt: { isNull: true },
       plan: COMPANY_PLAN.name,
       provider: "stripe",
       referenceId: organizationId,
     },
   });
 
-  return prisma.brandPeriod.findMany({
+  return db.query.brandPeriods.findMany({
     orderBy: { startsAt: "asc" },
     where: {
-      NOT: live.map(({ id, periodStart }) => ({
-        startsAt: periodStart ?? undefined,
-        subscriptionId: id,
-      })),
-      billedAt: null,
+      billedAt: { isNull: true },
       organizationId,
+      ...(live.length > 0 && {
+        NOT: {
+          OR: live.map(({ id, periodStart }) => ({
+            ...(periodStart && { startsAt: { eq: periodStart } }),
+            subscriptionId: id,
+          })),
+        },
+      }),
     },
   });
 }

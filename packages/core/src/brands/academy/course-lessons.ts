@@ -1,23 +1,28 @@
+import { asc, type tables } from "@zoonk/db";
 import { academyPlanSchema } from "./academy-plan";
-
-const inOrder = "asc" as const;
 
 /** The lessons a course has, to read beside the ones its page promised. */
 export const COURSE_LESSONS_SELECT = {
-  courseChapters: {
-    orderBy: [{ level: inOrder }, { position: inOrder }],
-    select: {
-      chapter: {
-        select: {
-          lessons: {
-            orderBy: { position: inOrder },
-            select: { lesson: { select: { title: true } } },
+  columns: {},
+  with: {
+    courseChapters: {
+      columns: {},
+      orderBy: (row: typeof tables.courseChapters) => [asc(row.level), asc(row.position)],
+      with: {
+        chapter: {
+          columns: {},
+          with: {
+            lessons: {
+              columns: {},
+              orderBy: { position: "asc" },
+              with: { lesson: { columns: { title: true } } },
+            },
           },
         },
       },
     },
   },
-};
+} as const;
 
 type CourseLessons = {
   courseChapters: { chapter: { lessons: { lesson: { title: string } }[] } }[];

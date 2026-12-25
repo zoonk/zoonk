@@ -1,11 +1,11 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, asc, db } from "@zoonk/db";
 import { parsePlanChangePayload } from "./plan-change-payload";
 
-export async function loadCourseStartFacts(goalId: string, tx: TransactionClient = prisma) {
-  const changes = await tx.planChange.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { createdAt: true, id: true, kind: true, payload: true },
+export async function loadCourseStartFacts(goalId: string, tx: TransactionClient = db) {
+  const changes = await tx.query.planChanges.findMany({
+    columns: { createdAt: true, id: true, kind: true, payload: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { kind: { in: ["testedOut", "relearn"] }, plan: { goalId }, status: "applied" },
   });
 
@@ -36,7 +36,7 @@ export async function loadCourseStartFacts(goalId: string, tx: TransactionClient
   return { itemLines, starts };
 }
 
-export async function loadCourseStarts(goalId: string, tx: TransactionClient = prisma) {
+export async function loadCourseStarts(goalId: string, tx: TransactionClient = db) {
   const { starts } = await loadCourseStartFacts(goalId, tx);
   return starts;
 }

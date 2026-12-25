@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sameAs } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
@@ -27,20 +27,17 @@ export async function settleLearnerMissions({
 
   const day = getActivityDay({ finishedAt: now, goal: null, timeZone });
   // Goal time zones may differ from the device. Load nearby date labels, then use each goal's clock.
-  const sessions = await prisma.studySession.findMany({
-    select: {
-      goal: { select: { id: true, timezone: true, userId: true } },
-      id: true,
-      localDate: true,
-    },
+  const sessions = await db.query.studySessions.findMany({
+    columns: { id: true, localDate: true },
     where: {
-      ...(done && { goal: { organizationId: done.organizationId } }),
+      ...(done && { goal: { organizationId: sameAs(done.organizationId) } }),
       localDate: {
         gte: new Date(day.getTime() - MS_PER_DAY),
         lte: new Date(day.getTime() + MS_PER_DAY),
       },
       userId,
     },
+    with: { goal: { columns: { id: true, timezone: true, userId: true } } },
   });
 
   await Promise.all(

@@ -1,6 +1,6 @@
 import "server-only";
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -38,7 +38,7 @@ export type LessonPreview = {
 };
 
 async function readReadyAnswers(stepIds: readonly string[]): Promise<Record<string, ReadyAnswers>> {
-  const answers = await prisma.tutorSharedAnswer.findMany({
+  const answers = await db.query.tutorSharedAnswers.findMany({
     where: { stepId: { in: [...stepIds] } },
   });
 
@@ -191,13 +191,13 @@ export async function checkPreviewAnswer({
   const { userId } = actor;
 
   // Any version: the lesson may have been published again while they were in it.
-  const row = await prisma.step.findFirst({
-    include: { ...playableStepInclude, lesson: true },
+  const row = await db.query.steps.findFirst({
     where: {
       id: stepId,
-      lesson: { organizationId: actor.organizationId, ownerId: null },
+      lesson: { organizationId: actor.organizationId, ownerId: { isNull: true } },
       staged: false,
     },
+    with: { ...playableStepInclude.with, lesson: true },
   });
 
   if (!row) {

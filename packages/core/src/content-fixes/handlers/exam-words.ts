@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { changedExamNames } from "../../library/exams/words/changed-exam-names";
 import { changedWordingProblems } from "../../library/exams/words/exam-word-problems";
@@ -14,13 +14,13 @@ const wordsSchema = z.record(z.string().min(1), z.string().trim().min(1));
 export const examWordsSet = sharedRowHandler({
   fields: { words: wordsSchema },
   load: async (db, id) => {
-    const row = await db.examBlueprintWords.findUnique({
-      include: { examBlueprint: true },
+    const row = await db.query.examBlueprintWords.findFirst({
       where: { id },
+      with: { examBlueprint: true },
     });
 
     if (!row) {
-      return null;
+      return;
     }
 
     const { examBlueprint: blueprint } = row;
@@ -36,7 +36,7 @@ export const examWordsSet = sharedRowHandler({
   model: "ExamBlueprintWords",
   rules:
     "Public blueprints with no owner. `words` is the whole map of official text to its wording in the row's language: reword a text, never remove one. Plans, picks, the shared graph and results kept under a changed wording are renamed with it.",
-  table: sql`exam_blueprint_words`,
+  table: "exam_blueprint_words",
   validate: (row, next) => {
     const kept = Object.keys(toExamWords(next.words));
     const removed = Object.keys(toExamWords(row.words)).filter((text) => !kept.includes(text));
@@ -44,10 +44,9 @@ export const examWordsSet = sharedRowHandler({
     return removed.length > 0 ? "A text's wording can be changed, never removed." : null;
   },
   write: async (tx, id, values) => {
-    const current = await tx.examBlueprintWords.findUniqueOrThrow({
-      include: { examBlueprint: true },
-      where: { id },
-    });
+    const current = foundRow(
+      await tx.query.examBlueprintWords.findFirst({ where: { id }, with: { examBlueprint: true } }),
+    );
 
     const words = wordsSchema.parse(values.words);
     const exam = toExamText(current.examBlueprint);
@@ -63,7 +62,13 @@ export const examWordsSet = sharedRowHandler({
       throw new Error("The new wording would make two of the exam's names read the same.");
     }
 
-    await tx.examBlueprintWords.update({ data: { words }, where: { id } });
+    foundRow(
+      await tx
+        .update(tables.examBlueprintWords)
+        .set({ words })
+        .where(eq(tables.examBlueprintWords.id, id))
+        .returning({ id: tables.examBlueprintWords.id }),
+    );
 
     await renameExamNames(tx, {
       after: words,
@@ -83,9 +88,9 @@ export async function lockExamWordCorrections(
     fields: readonly { field: string; before: unknown; after: unknown }[];
   }[],
 ) {
-  const rows = await tx.examBlueprintWords.findMany({
-    include: { examBlueprint: true },
+  const rows = await tx.query.examBlueprintWords.findMany({
     where: { examBlueprintId, id: { in: changes.map((change) => change.id) } },
+    with: { examBlueprint: true },
   });
 
   const byId = new Map(rows.map((row) => [row.id, row]));

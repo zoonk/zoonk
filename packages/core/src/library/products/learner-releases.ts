@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type PlanGraph } from "../../plans/path/plan-state";
 import { isNewer } from "./current-release";
@@ -19,7 +19,7 @@ export function followedCourseIds({ goal, graph }: Follower) {
 
 export async function loadLearnerReleases({
   chapterId,
-  db = prisma,
+  db: client = db,
   goal,
   graph,
 }: Follower & { chapterId?: string; db?: TransactionClient }) {
@@ -29,25 +29,25 @@ export async function loadLearnerReleases({
     return [];
   }
 
-  const courses = await db.course.findMany({
+  const courses = await client.query.courses.findMany({
+    columns: { audience: true, id: true, isPinned: true, productReleaseId: true },
     orderBy: { id: "asc" },
-    select: {
-      audience: true,
-      id: true,
-      isPinned: true,
+    where: {
+      id: { in: [...ids] },
+      productId: { isNotNull: true },
+      productReleaseId: { isNotNull: true },
+      userId: { isNull: true },
+      visibility: "public",
+    },
+    with: {
       product: {
-        select: {
-          releases: { select: { id: true, name: true, releasedAt: true, releasedMonthOnly: true } },
+        columns: {},
+        with: {
+          releases: {
+            columns: { id: true, name: true, releasedAt: true, releasedMonthOnly: true },
+          },
         },
       },
-      productReleaseId: true,
-    },
-    where: {
-      id: { in: ids },
-      productId: { not: null },
-      productReleaseId: { not: null },
-      userId: null,
-      visibility: "public",
     },
   });
 
@@ -80,22 +80,18 @@ export async function loadLearnerReleases({
   const placements =
     eligible.length === 0
       ? []
-      : await db.courseChapter.findMany({
-          select: {
-            chapter: { select: { identityKey: true, title: true } },
-            chapterId: true,
-            courseId: true,
-            position: true,
-          },
+      : await client.query.courseChapters.findMany({
+          columns: { chapterId: true, courseId: true, position: true },
           where: {
             OR: eligible,
             chapter: {
-              lessons: { some: { lesson: { setAsideAt: null, visibility: "public" } } },
+              lessons: { lesson: { setAsideAt: { isNull: true }, visibility: "public" } },
               outlineStatus: "completed",
               visibility: "public",
             },
-            chapterId,
+            ...(chapterId !== undefined && { chapterId }),
           },
+          with: { chapter: { columns: { identityKey: true, title: true } } },
         });
 
   return followed.map(({ courseId, release, keys }) => {

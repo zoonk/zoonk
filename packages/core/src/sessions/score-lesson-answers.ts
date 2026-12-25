@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { loadSessionAnswers } from "./_utils/session-answers";
 import { STUDY_SESSION_INCLUDE } from "./_utils/study-session-access";
 import { type AnswerRecord, classifyAnswers, isSameQuestion } from "./answer-material";
@@ -19,8 +19,8 @@ export async function loadStudySessionAnswers({
     return [];
   }
 
-  const session = await prisma.studySession.findFirst({
-    include: STUDY_SESSION_INCLUDE,
+  const session = await db.query.studySessions.findFirst({
+    ...STUDY_SESSION_INCLUDE,
     where: { id: studySessionId, userId },
   });
 
@@ -98,10 +98,10 @@ export async function scoreLessonAnswers({
   const stepIds = firstAnswers.flatMap((answer) => (answer.stepId ? [answer.stepId] : []));
   const itemIds = firstAnswers.flatMap((answer) => (answer.itemId ? [answer.itemId] : []));
 
-  const history = await prisma.attempt.findMany({
-    select: { answeredAt: true, id: true, isCorrect: true, itemId: true, stepId: true },
+  const history = await db.query.attempts.findMany({
+    columns: { answeredAt: true, id: true, isCorrect: true, itemId: true, stepId: true },
     where: {
-      OR: [{ stepId: { in: stepIds } }, { itemId: { in: itemIds } }],
+      OR: [{ stepId: { in: [...stepIds] } }, { itemId: { in: [...itemIds] } }],
       isCorrect: true,
       userId,
     },

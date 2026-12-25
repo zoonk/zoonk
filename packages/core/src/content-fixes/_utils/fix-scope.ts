@@ -1,3 +1,4 @@
+import { sameAs } from "@zoonk/db";
 import { COMPANY_WRITER, STAFF_WRITER } from "../../library/courses/whole-course";
 
 /**
@@ -16,9 +17,14 @@ export type FixScope =
 
 export const STAFF_SCOPE: FixScope = { kind: "staff" };
 
-/** The fixes of a scope, as a filter on every read and claim and as what a new fix stores. */
-export function ofScope(scope: FixScope): { organizationId: string | null } {
-  return { organizationId: scope.kind === "company" ? scope.organizationId : null };
+/** The company whose fixes a scope holds, as a new fix stores it. Zoonk's own have none. */
+export function scopeOrganizationId(scope: FixScope): string | null {
+  return scope.kind === "company" ? scope.organizationId : null;
+}
+
+/** The fixes of a scope, as a filter on every read and claim. */
+export function ofScope(scope: FixScope) {
+  return { organizationId: sameAs(scopeOrganizationId(scope)) };
 }
 
 /**

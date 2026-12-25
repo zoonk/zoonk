@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { readSavedPlan } from "../learner/facts/saved-plan";
 import {
   type GoalConnections,
@@ -36,10 +36,10 @@ export async function findLessonConnection({
   }
 
   const [plan, skills] = await Promise.all([
-    prisma.plan.findUnique({ select: { graph: true }, where: { goalId: goal.id } }),
-    prisma.lessonSkill.findMany({
+    db.query.plans.findFirst({ columns: { graph: true }, where: { goalId: goal.id } }),
+    db.query.lessonSkills.findMany({
+      columns: { skillId: true },
       orderBy: { createdAt: "asc" },
-      select: { skillId: true },
       where: { lessonId },
     }),
   ]);

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag, getUserProgressCacheTag } from "../../cache/tags";
 import { fromIsoDate } from "../../plans/path/plan-date";
@@ -10,7 +10,7 @@ export async function readDayProgress(userId: string, isoDate: string) {
 
   cacheTag(getUserProgressCacheTag(userId), getLearnerModelCacheTag(userId));
 
-  return prisma.dailyProgress.findUnique({
-    where: { userDate: { date: fromIsoDate(isoDate), userId } },
-  });
+  return db.query.dailyProgress
+    .findFirst({ where: { date: { eq: fromIsoDate(isoDate) }, userId } })
+    .then((row) => row ?? null);
 }

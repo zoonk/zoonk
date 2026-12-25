@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 
 function seconds(date: Date): number {
   return Math.floor(date.getTime() / 1000);
@@ -28,7 +28,7 @@ export async function stripeE2EFetch(
   init?: RequestInit,
 ): Promise<Response> {
   const url = new URL(input instanceof Request ? input.url : String(input));
-  const id = url.pathname.split("/").at(-1);
+  const id = url.pathname.slice(url.pathname.lastIndexOf("/") + 1);
   const method = init?.method ?? "GET";
   const body = new URLSearchParams(typeof init?.body === "string" ? init.body : "");
 
@@ -39,9 +39,9 @@ export async function stripeE2EFetch(
     throw new Error(`Unsupported E2E Stripe request: ${method} ${url.pathname}`);
   }
 
-  const subscription = await prisma.subscription.findFirstOrThrow({
-    where: { stripeSubscriptionId: id },
-  });
+  const subscription = foundRow(
+    await db.query.subscriptions.findFirst({ where: { stripeSubscriptionId: id } }),
+  );
 
   if (!subscription.periodStart || !subscription.periodEnd) {
     throw new Error("E2E Stripe subscriptions need a billing period");

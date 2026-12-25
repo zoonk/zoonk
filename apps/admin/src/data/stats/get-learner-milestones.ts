@@ -7,9 +7,9 @@ import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity"
 import { lessonRunSql } from "@/data/stats/_utils/lesson-run";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type LearnerMilestoneKind } from "@/lib/learner-milestone-filters";
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type SQL, db, foundRow, matching, sql, tables } from "@zoonk/db";
 
-type LearnerMilestoneQueryParts = { havingFilter: Sql; primaryOrder: Sql };
+type LearnerMilestoneQueryParts = { havingFilter: SQL; primaryOrder: SQL };
 
 const completedLessonsSql = sql`SUM(days.lessons_completed)`;
 const learningDaysSql = sql`COUNT(*)`;
@@ -47,7 +47,7 @@ export async function getLearnerMilestoneSummary(
           threshold: learningDaysThreshold,
         }),
       }),
-      prisma.user.count({ where: registeredAnalyticsUserWhere }),
+      db.$count(tables.users, matching.users(registeredAnalyticsUserWhere)),
       getLessonsPerLearner(),
     ]);
 
@@ -99,18 +99,19 @@ function getLearnerMilestoneQueryParts({
 
 /** Lessons completed, all time, over the learners who completed at least one. */
 async function getLessonsPerLearner() {
-  const result = await prisma.$queryRaw<[{ learners: bigint; lessons: bigint }]>`
+  const { rows } = await db.execute<{ learners: bigint; lessons: bigint }>(sql`
     SELECT
       COUNT(*) AS lessons,
       COUNT(DISTINCT learning_events.user_id) AS learners
     FROM learning_events
     JOIN users ON users.id = learning_events.user_id
     WHERE ${registeredAnalyticsUserSql} AND ${lessonRunSql} AND learning_events.ended_at IS NOT NULL
-  `;
+  `);
 
-  const learners = Number(result[0].learners);
+  const totals = foundRow(rows);
+  const learners = Number(totals.learners);
 
-  return learners === 0 ? null : Number(result[0].lessons) / learners;
+  return learners === 0 ? null : Number(totals.lessons) / learners;
 }
 
 async function countUsersByLearnerMilestone({
@@ -118,7 +119,7 @@ async function countUsersByLearnerMilestone({
 }: {
   queryParts: LearnerMilestoneQueryParts;
 }) {
-  const result = await prisma.$queryRaw<[{ count: bigint }]>`
+  const { rows } = await db.execute<{ count: bigint }>(sql`
     SELECT COUNT(*) AS count
     FROM (
       SELECT user_id
@@ -128,9 +129,9 @@ async function countUsersByLearnerMilestone({
       GROUP BY user_id
       HAVING ${queryParts.havingFilter}
     ) qualifying_users
-  `;
+  `);
 
-  return Number(result[0].count);
+  return Number(foundRow(rows).count);
 }
 
 async function listUsersByLearnerMilestone({
@@ -142,7 +143,8 @@ async function listUsersByLearnerMilestone({
   offset: number;
   queryParts: LearnerMilestoneQueryParts;
 }) {
-  return prisma.$queryRaw<LearnerMilestoneUser[]>`
+  return db
+    .execute<LearnerMilestoneUser>(sql`
     SELECT
       users.id,
       users.name,
@@ -173,5 +175,6 @@ async function listUsersByLearnerMilestone({
       users.created_at DESC
     LIMIT ${limit}
     OFFSET ${offset}
-  `;
+  `)
+    .then(({ rows }) => rows);
 }

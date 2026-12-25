@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { stepsOfVersion } from "../lessons/lesson-versions";
 import { parseStepContent } from "../steps/contract/step-contract";
 
@@ -31,15 +31,15 @@ export async function findTaught({
   skillId: string | null;
   version: number;
 }): Promise<string[]> {
-  const steps = await prisma.step.findMany({
+  const steps = await db.query.steps.findMany({
+    columns: { content: true, kind: true },
     orderBy: { position: "asc" },
-    select: { content: true, kind: true },
     where: {
       kind: { in: ["explanation", "workedExample"] },
       lessonId,
       position: { lt: position },
       ...stepsOfVersion(version),
-      ...(skillId ? { OR: [{ skillId }, { skillId: null }] } : {}),
+      ...(skillId ? { OR: [{ skillId }, { skillId: { isNull: true } }] } : {}),
     },
   });
 

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, sql, tables } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { describe, expect, it } from "vitest";
 import { holdTransaction, waitForBlocked } from "./_test-utils/blocked-sessions";
@@ -7,10 +7,10 @@ import { createGoal, createLearner } from "./_test-utils/learner-data";
 import { linkGuestAccount } from "./link-guest-account";
 
 async function readMarks({ goalIds }: { goalIds: string[] }) {
-  const plans = await prisma.plan.findMany({
+  const plans = await db.query.plans.findMany({
+    columns: { goalId: true, inputVersion: true },
     orderBy: { goalId: "asc" },
-    select: { goalId: true, inputVersion: true },
-    where: { goalId: { in: goalIds } },
+    where: { goalId: { in: [...goalIds] } },
   });
 
   return { plans };
@@ -23,7 +23,12 @@ async function createLearnersWithPlans() {
   ]);
 
   const goals = await Promise.all([createGoal(accountId), createGoal(guestId)]);
-  await Promise.all(goals.map((goal) => prisma.plan.create({ data: { goalId: goal.id } })));
+
+  await Promise.all(
+    goals.map((goal) =>
+      db.insert(tables.plans).values({ goalId: goal.id }).returning().then(foundRow),
+    ),
+  );
 
   return { accountId, goalIds: goals.map((goal) => goal.id), guestId };
 }
@@ -37,8 +42,9 @@ function createMindMap({
   ownerId: string | null;
   visibility: "private" | "public";
 }) {
-  return prisma.mindMap.create({
-    data: {
+  return db
+    .insert(tables.mindMaps)
+    .values({
       identityKey,
       language: "en",
       normalizedTitle: "cells",
@@ -46,8 +52,9 @@ function createMindMap({
       scope: "",
       title: "Cells",
       visibility,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 function mapRequest({
@@ -76,20 +83,23 @@ describe(linkGuestAccount, () => {
       createLearner({ isAnonymous: true }),
     ]);
 
-    const receipt = await prisma.writingAdmission.create({
-      data: {
-        extra: true,
-        id: randomUUID(),
-        itemIds: [randomUUID()],
-        localDate: new Date("2026-11-20"),
-        userId: guestId,
-      },
-    });
+    const receipt = foundRow(
+      await db
+        .insert(tables.writingAdmissions)
+        .values({
+          extra: true,
+          id: randomUUID(),
+          itemIds: [randomUUID()],
+          localDate: new Date("2026-11-20"),
+          userId: guestId,
+        })
+        .returning(),
+    );
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
     await expect(
-      prisma.writingAdmission.findUnique({ where: { id: receipt.id } }),
+      db.query.writingAdmissions.findFirst({ where: { id: receipt.id } }),
     ).resolves.toStrictEqual({ ...receipt, userId: accountId });
   });
 
@@ -101,16 +111,18 @@ describe(linkGuestAccount, () => {
 
     const goal = await createGoal(guestId);
 
-    const sitting = await prisma.testOut.create({
-      data: { chapterId: randomUUID(), goalId: goal.id, userId: guestId },
-    });
+    const sitting = foundRow(
+      await db
+        .insert(tables.testOuts)
+        .values({ chapterId: randomUUID(), goalId: goal.id, userId: guestId })
+        .returning(),
+    );
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    await expect(prisma.testOut.findUnique({ where: { id: sitting.id } })).resolves.toStrictEqual({
-      ...sitting,
-      userId: accountId,
-    });
+    await expect(db.query.testOuts.findFirst({ where: { id: sitting.id } })).resolves.toStrictEqual(
+      { ...sitting, userId: accountId },
+    );
   });
 
   it("marks the account's and the guest's plans changed", async () => {
@@ -135,8 +147,9 @@ describe(linkGuestAccount, () => {
     const provenance = { model: "test-model", promptVersion: "test", runId: `test-run-${id}` };
 
     const [skill, picture] = await Promise.all([
-      prisma.skill.create({
-        data: {
+      db
+        .insert(tables.skills)
+        .values({
           ...privateRow,
           ...provenance,
           description: "A private idea in one sentence",
@@ -144,29 +157,32 @@ describe(linkGuestAccount, () => {
           language: "en",
           name: `Private skill ${id}`,
           normalizedName: `private skill ${id}`,
-        },
-      }),
-      prisma.mediaAsset.create({
-        data: {
+        })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.mediaAssets)
+        .values({
           ...privateRow,
           ...provenance,
           kind: "image",
           reuseKey: `private:${guestId}:image:${id}`,
           url: `https://store.private.blob.vercel-storage.com/images/${guestId}/step-${id}.webp`,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     ]);
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    await expect(prisma.user.findUnique({ where: { id: guestId } })).resolves.toBeNull();
+    await expect(db.query.users.findFirst({ where: { id: guestId } })).resolves.toBeUndefined();
 
     await expect(
-      prisma.skill.findUnique({ select: { ownerId: true }, where: { id: skill.id } }),
+      db.query.skills.findFirst({ columns: { ownerId: true }, where: { id: skill.id } }),
     ).resolves.toStrictEqual({ ownerId: accountId });
 
     await expect(
-      prisma.mediaAsset.findUnique({ select: { ownerId: true }, where: { id: picture.id } }),
+      db.query.mediaAssets.findFirst({ columns: { ownerId: true }, where: { id: picture.id } }),
     ).resolves.toStrictEqual({ ownerId: accountId });
   });
 
@@ -194,40 +210,46 @@ describe(linkGuestAccount, () => {
 
     const saved = `saved:${publicMap.id}`;
 
-    await prisma.learnerMindMap.createMany({
-      data: [
+    await db
+      .insert(tables.learnerMindMaps)
+      .values([
         mapRequest({ clientKey: "guest-request", mindMapId: privateMap.id, userId: guestId }),
         mapRequest({ clientKey: saved, mindMapId: publicMap.id, userId: guestId }),
         mapRequest({ clientKey: saved, mindMapId: publicMap.id, userId: accountId }),
-      ],
-    });
+      ]);
 
-    const reading = await prisma.learnerMindMap.create({
-      data: { clientKey: "reading", inputHash: "reading", language: "en", userId: guestId },
-    });
+    const reading = foundRow(
+      await db
+        .insert(tables.learnerMindMaps)
+        .values({ clientKey: "reading", inputHash: "reading", language: "en", userId: guestId })
+        .returning(),
+    );
 
-    const owedRun = await prisma.followUp.create({
-      data: {
-        input: { learnerMapId: reading.id },
-        key: reading.id,
-        kind: "makeMindMap",
-        userId: guestId,
-      },
-    });
+    const owedRun = foundRow(
+      await db
+        .insert(tables.followUps)
+        .values({
+          input: { learnerMapId: reading.id },
+          key: reading.id,
+          kind: "makeMindMap",
+          userId: guestId,
+        })
+        .returning(),
+    );
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
     await expect(
-      prisma.mindMap.findUniqueOrThrow({ where: { id: privateMap.id } }),
+      db.query.mindMaps.findFirst({ where: { id: privateMap.id } }).then(foundRow),
     ).resolves.toMatchObject({ ownerId: accountId });
 
     await expect(
-      prisma.followUp.findUniqueOrThrow({ where: { id: owedRun.id } }),
+      db.query.followUps.findFirst({ where: { id: owedRun.id } }).then(foundRow),
     ).resolves.toMatchObject({ userId: accountId });
 
-    const rows = await prisma.learnerMindMap.findMany({
+    const rows = await db.query.learnerMindMaps.findMany({
+      columns: { clientKey: true, mindMapId: true, userId: true },
       orderBy: { clientKey: "asc" },
-      select: { clientKey: true, mindMapId: true, userId: true },
       where: { userId: { in: [accountId, guestId] } },
     });
 
@@ -264,8 +286,8 @@ describe(linkGuestAccount, () => {
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    const maps = await prisma.mindMap.findMany({
-      select: { id: true, identityKey: true, ownerId: true },
+    const maps = await db.query.mindMaps.findMany({
+      columns: { id: true, identityKey: true, ownerId: true },
       where: { id: { in: [guestMap.id, guestDuplicate.id, accountMap.id] } },
     });
 
@@ -286,9 +308,10 @@ describe(linkGuestAccount, () => {
   it("marks the account before it takes any lock of its own rows", async () => {
     const { accountId, guestId } = await createLearnersWithPlans();
 
-    const writing = await holdTransaction(
-      (transaction) =>
-        transaction.$queryRaw`SELECT id FROM users WHERE id = ${accountId}::uuid FOR UPDATE`,
+    const writing = await holdTransaction((transaction) =>
+      transaction
+        .execute<{ id: string }>(sql`SELECT id FROM users WHERE id = ${accountId}::uuid FOR UPDATE`)
+        .then(({ rows }) => rows),
     );
 
     const linking = linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
@@ -297,14 +320,18 @@ describe(linkGuestAccount, () => {
       await waitForBlocked({ blocker: writing.blocker, count: 1 });
 
       const [advisory, guestRows] = await Promise.all([
-        prisma.$queryRaw<{ pid: number }[]>`
+        db
+          .execute<{ pid: number }>(sql`
           SELECT lock.pid FROM pg_locks AS lock
           WHERE lock.locktype = 'advisory' AND ${writing.blocker}::int = ANY(pg_blocking_pids(lock.pid))
-        `,
-        prisma.$transaction(
-          (transaction) => transaction.$queryRaw<{ id: string }[]>`
+        `)
+          .then(({ rows }) => rows),
+        db.transaction((transaction) =>
+          transaction
+            .execute<{ id: string }>(sql`
             SELECT id FROM users WHERE id = ${guestId}::uuid FOR UPDATE SKIP LOCKED
-          `,
+          `)
+            .then(({ rows }) => rows),
         ),
       ]);
 
@@ -319,7 +346,7 @@ describe(linkGuestAccount, () => {
     await writing.held;
     await linking;
 
-    await expect(prisma.user.findUnique({ where: { id: guestId } })).resolves.toBeNull();
+    await expect(db.query.users.findFirst({ where: { id: guestId } })).resolves.toBeUndefined();
   });
 
   it("marks a plan another link moved into the account while this one waited", async () => {
@@ -331,12 +358,19 @@ describe(linkGuestAccount, () => {
 
     const goals = await Promise.all(guestIds.map((guestId) => createGoal(guestId)));
     const goalIds = goals.map((goal) => goal.id);
-    await Promise.all(goalIds.map((goalId) => prisma.plan.create({ data: { goalId } })));
+
+    await Promise.all(
+      goalIds.map((goalId) =>
+        db.insert(tables.plans).values({ goalId }).returning().then(foundRow),
+      ),
+    );
+
     const before = await readMarks({ goalIds });
 
-    const writing = await holdTransaction(
-      (transaction) =>
-        transaction.$queryRaw`SELECT id FROM users WHERE id = ${accountId}::uuid FOR UPDATE`,
+    const writing = await holdTransaction((transaction) =>
+      transaction
+        .execute<{ id: string }>(sql`SELECT id FROM users WHERE id = ${accountId}::uuid FOR UPDATE`)
+        .then(({ rows }) => rows),
     );
 
     const linking = Promise.all(

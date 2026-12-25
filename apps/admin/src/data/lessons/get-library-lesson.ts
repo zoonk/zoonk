@@ -1,63 +1,71 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { CURRENT_STEPS } from "@zoonk/core/library/lessons/lesson-versions";
-import { prisma } from "@zoonk/db";
+import { count, db, eq, inArray, tables } from "@zoonk/db";
 
 const libraryLessonInclude = {
-  _count: { select: { planItems: true, questionThreads: true, studyBlocks: true } },
-  chapters: {
-    include: {
-      chapter: {
-        select: {
-          courses: { select: { course: { select: { id: true, title: true } }, level: true } },
-          homeCourse: { select: { id: true, title: true } },
-          id: true,
-          title: true,
+  with: {
+    chapters: {
+      orderBy: { createdAt: "asc" },
+      with: {
+        chapter: {
+          columns: { id: true, title: true },
+          with: {
+            courses: {
+              columns: { level: true },
+              with: { course: { columns: { id: true, title: true } } },
+            },
+            homeCourse: { columns: { id: true, title: true } },
+          },
         },
       },
     },
-    orderBy: { createdAt: "asc" as const },
-  },
-  homeChapter: {
-    select: { homeCourse: { select: { id: true, title: true } }, id: true, title: true },
-  },
-  owner: { select: { email: true, id: true, name: true } },
-  sentences: {
-    include: { sentence: { select: { audioUrl: true, sentence: true } } },
-    orderBy: { position: "asc" as const },
-  },
-  skills: { include: { skill: { select: { id: true, name: true } } } },
-  steps: {
-    include: {
-      item: { select: { format: true, id: true } },
-      mediaAsset: { select: { id: true, kind: true, url: true } },
-      sentence: { select: { sentence: true } },
-      word: { select: { word: true } },
+    homeChapter: {
+      columns: { id: true, title: true },
+      with: { homeCourse: { columns: { id: true, title: true } } },
     },
-    orderBy: { position: "asc" as const },
-    where: CURRENT_STEPS,
+    owner: { columns: { email: true, id: true, name: true } },
+    sentences: {
+      orderBy: { position: "asc" },
+      with: { sentence: { columns: { audioUrl: true, sentence: true } } },
+    },
+    skills: { with: { skill: { columns: { id: true, name: true } } } },
+    steps: {
+      orderBy: { position: "asc" },
+      where: CURRENT_STEPS,
+      with: {
+        item: { columns: { format: true, id: true } },
+        mediaAsset: { columns: { id: true, kind: true, url: true } },
+        sentence: { columns: { sentence: true } },
+        word: { columns: { word: true } },
+      },
+    },
+    words: {
+      orderBy: { position: "asc" },
+      with: { word: { columns: { audioUrl: true, word: true } } },
+    },
   },
-  words: {
-    include: { word: { select: { audioUrl: true, word: true } } },
-    orderBy: { position: "asc" as const },
-  },
-};
+} as const;
 
 /** Attempts point at steps with SetNull, so a rewritten lesson starts over at zero. */
 async function countStepAnswers(stepIds: string[]) {
-  const rows = await prisma.attempt.groupBy({
-    _count: { id: true },
-    by: ["stepId", "isCorrect"],
-    where: { stepId: { in: stepIds } },
-  });
+  const rows = await db
+    .select({
+      isCorrect: tables.attempts.isCorrect,
+      stepId: tables.attempts.stepId,
+      total: count(),
+    })
+    .from(tables.attempts)
+    .where(inArray(tables.attempts.stepId, stepIds))
+    .groupBy(tables.attempts.stepId, tables.attempts.isCorrect);
 
   return rows.reduce((answers, row) => {
     const stepId = row.stepId ?? "";
     const current = answers.get(stepId) ?? { correct: 0, total: 0 };
 
     return answers.set(stepId, {
-      correct: current.correct + (row.isCorrect ? row._count.id : 0),
-      total: current.total + row._count.id,
+      correct: current.correct + (row.isCorrect ? row.total : 0),
+      total: current.total + row.total,
     });
   }, new Map<string, { correct: number; total: number }>());
 }
@@ -66,10 +74,15 @@ export async function getLibraryLesson(lessonId: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const lesson = await prisma.lesson.findUnique({
-    include: libraryLessonInclude,
-    where: { id: lessonId },
-  });
+  const [lesson, planItems, questionThreads, studyBlocks] = await Promise.all([
+    db.query.lessons.findFirst({ ...libraryLessonInclude, where: { id: lessonId } }),
+    db.$count(tables.planItems, eq(tables.planItems.lessonId, lessonId)),
+    db.$count(
+      tables.lessonQuestionThreads,
+      eq(tables.lessonQuestionThreads.libraryLessonId, lessonId),
+    ),
+    db.$count(tables.studySessionBlocks, eq(tables.studySessionBlocks.lessonId, lessonId)),
+  ]);
 
   if (!lesson) {
     return null;
@@ -77,7 +90,10 @@ export async function getLibraryLesson(lessonId: string) {
 
   const stepIds = lesson.steps.map((step) => step.id);
 
-  return { answers: await countStepAnswers(stepIds), lesson };
+  return {
+    answers: await countStepAnswers(stepIds),
+    lesson: { ...lesson, totals: { planItems, questionThreads, studyBlocks } },
+  };
 }
 
 export type LibraryLessonDetail = NonNullable<Awaited<ReturnType<typeof getLibraryLesson>>>;

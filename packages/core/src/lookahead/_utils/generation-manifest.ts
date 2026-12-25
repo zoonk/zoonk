@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { loadGoalPlannerLessons } from "../../plans/_utils/planner-lessons";
@@ -30,8 +30,8 @@ async function readManifestAtToken({
   goalId,
   lessonIds,
 }: ManifestRequest): Promise<PlanGenerationManifest | null> {
-  const token = await prisma.plan.findUnique({ where: { goalId } });
-  const goal = token ? await prisma.goal.findUnique({ where: { id: goalId } }) : null;
+  const token = await db.query.plans.findFirst({ where: { goalId } });
+  const goal = token ? await db.query.goals.findFirst({ where: { id: goalId } }) : null;
 
   if (!token || !goal || goal.status !== "active") {
     return null;
@@ -39,7 +39,7 @@ async function readManifestAtToken({
 
   const graph = parsePlanGraph(token.graph);
 
-  const items = await prisma.planItem.findMany({
+  const items = await db.query.planItems.findMany({
     orderBy: { position: "asc" },
     where: { kind: "lesson", planId: token.id },
   });
@@ -53,9 +53,13 @@ async function readManifestAtToken({
   const skipped = getSkippedSkillIds({ graph, settings: token.settings });
   const placementAhead = isPlacementAhead(isJsonObject(goal.details) ? goal.details : {});
 
-  const lessons = await prisma.lesson.findMany({
-    select: { id: true, updatedAt: true, visibility: true },
-    where: { ...libraryRowsVisibleTo(goal.userId), id: { in: [...lessonIds] }, setAsideAt: null },
+  const lessons = await db.query.lessons.findMany({
+    columns: { id: true, updatedAt: true, visibility: true },
+    where: {
+      ...libraryRowsVisibleTo(goal.userId),
+      id: { in: [...lessonIds] },
+      setAsideAt: { isNull: true },
+    },
   });
 
   const targets = lessons.flatMap((lesson) => {
@@ -88,8 +92,8 @@ async function readManifestAtToken({
       : [];
   });
 
-  const current = await prisma.plan.findUnique({
-    select: { inputVersion: true, version: true },
+  const current = await db.query.plans.findFirst({
+    columns: { inputVersion: true, version: true },
     where: { id: token.id },
   });
 
@@ -134,7 +138,7 @@ export async function readCurrentGenerationTargets({
 
   const { basis } = manifest;
 
-  const rows = await prisma.$queryRaw<{ lessonId: string }[]>`
+  const { rows } = await db.execute<{ lessonId: string }>(sql`
     SELECT t.value->>'lessonId' AS "lessonId"
     FROM plans p
     JOIN goals g ON g.id = p.goal_id
@@ -152,7 +156,7 @@ export async function readCurrentGenerationTargets({
         WHERE i.plan_id = p.id AND i.status = 'todo' AND i.kind = 'lesson'
           AND i.id::text IN (SELECT jsonb_array_elements_text(t.value->'sourceItemIds'))
       )
-  `;
+  `);
 
   const current = new Set(rows.map((row) => row.lessonId));
   return lessonIds.filter((lessonId) => current.has(lessonId));

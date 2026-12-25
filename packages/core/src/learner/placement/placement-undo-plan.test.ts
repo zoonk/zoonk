@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { keepRequestReads } from "../../_test-utils/keep-request-reads";
@@ -18,16 +18,18 @@ import { finishGoalPlacement } from "./finish-goal-placement";
 import { startPlacementSitting } from "./start-placement-sitting";
 
 async function readLessons(goalId: string) {
-  const { graph, items } = await prisma.plan.findUniqueOrThrow({
-    include: {
-      items: {
-        orderBy: { position: "asc" },
-        select: { lessonId: true, skillId: true, stage: true, status: true },
-        where: { kind: "lesson" },
+  const { graph, items } = foundRow(
+    await db.query.plans.findFirst({
+      where: { goalId },
+      with: {
+        items: {
+          columns: { lessonId: true, skillId: true, stage: true, status: true },
+          orderBy: { position: "asc" },
+          where: { kind: "lesson" },
+        },
       },
-    },
-    where: { goalId },
-  });
+    }),
+  );
 
   return { graph: parsePlanGraph(graph), items };
 }
@@ -117,7 +119,7 @@ describe("placement Undo restores the plan", () => {
 
         await refreshTestedOutPlan({ goalId, userId });
 
-        const change = await prisma.planChange.findUniqueOrThrow({ where: { id: changeId } });
+        const change = foundRow(await db.query.planChanges.findFirst({ where: { id: changeId } }));
 
         expect(change.payload).toMatchObject({
           testOutRescheduled: true,

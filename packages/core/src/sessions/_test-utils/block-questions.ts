@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -8,7 +8,7 @@ import { buildDailyReview, toReviewPayload } from "../../stops/_utils/daily-revi
 import { loadPathFacts } from "../../stops/_utils/path-facts";
 
 async function questionFacts(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
   const now = new Date();
   const facts = await loadPathFacts({ goal, now });
 

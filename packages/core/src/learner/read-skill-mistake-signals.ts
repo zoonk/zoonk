@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, sql } from "@zoonk/db";
 import { SECOND_TAKE_IDENTITY_PATTERN } from "../library/second-takes/second-take-identity";
 import { CAPSULE_LEDGER_KIND } from "../milestones/award-milestones";
 import {
@@ -15,7 +15,7 @@ type SignalRow = SkillTeachingHistory & ({ skillId: string } & (SkillSignalAttem
 
 /** Pass authorized candidate skills. The transaction can see changes made while opening the day. */
 export async function readSkillMistakeSignals({
-  db = prisma,
+  db: client = db,
   now,
   skillIds,
   userId,
@@ -29,9 +29,9 @@ export async function readSkillMistakeSignals({
     return new Map();
   }
 
-  const rows = await db.$queryRaw<SignalRow[]>`
+  const { rows } = await client.execute<SignalRow>(sql`
     WITH candidates AS (
-      SELECT DISTINCT unnest(${[...skillIds]}::uuid[]) AS skill_id
+      SELECT DISTINCT unnest(${sql.param([...skillIds])}::uuid[]) AS skill_id
     ), completed_lessons AS (
       SELECT lesson.id, lesson.identity_key, event.kind, event.ended_at,
         block.payload->>'returning' AS returning, block.payload->'skillIds' AS block_skill_ids
@@ -77,7 +77,7 @@ export async function readSkillMistakeSignals({
         AND answered_at <= ${now}
         AND evidence IS NOT NULL
         AND ((is_correct AND evidence = 'independent') OR
-          (NOT is_correct AND cause = ANY(${TEACHING_MISS_CAUSES}::"MistakeCause"[])))
+          (NOT is_correct AND cause = ANY(${sql.param(TEACHING_MISS_CAUSES)}::"MistakeCause"[])))
     )
     SELECT boundary.skill_id AS "skillId", boundary.helped_at AS "helpedAt",
       boundary.replayed_at AS "replayedAt", boundary.second_take_at AS "secondTakeAt",
@@ -87,7 +87,7 @@ export async function readSkillMistakeSignals({
     FROM boundaries boundary
     LEFT JOIN recent_attempts attempt ON attempt.skill_id = boundary.skill_id
       AND (boundary.helped_at IS NULL OR attempt.answered_at > boundary.helped_at)
-  `;
+  `);
 
   const grouped = new Map<
     string,

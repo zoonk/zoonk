@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -28,8 +28,8 @@ describe("preparing course placement", () => {
     const goalId = goal.id;
 
     const read = async () =>
-      readPlacementAttempt(await prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).attempt
-        ?.search;
+      readPlacementAttempt(foundRow(await db.query.goals.findFirst({ where: { id: goalId } })))
+        .attempt?.search;
 
     await expect(startPlacementSitting({ goalId, input: {} })).resolves.toMatchObject({
       placement: { next: null, status: "waitingForQuestions" },
@@ -46,31 +46,37 @@ describe("preparing course placement", () => {
     const held = Promise.withResolvers<number>();
     const write = Promise.withResolvers<true>();
 
-    const edit = prisma.$transaction(async (tx) => {
+    const edit = db.transaction(async (tx) => {
       await lockLearner(tx, { userId: user.id });
-      const snapshot = await tx.goal.findUniqueOrThrow({ where: { id: goalId } });
-      const [connection] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+      const snapshot = foundRow(await tx.query.goals.findFirst({ where: { id: goalId } }));
+
+      const {
+        rows: [connection],
+      } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
+
       held.resolve(connection!.pid);
       await write.promise;
 
-      await tx.goal.update({
-        data: {
+      await tx
+        .update(tables.goals)
+        .set({
           details: {
             ...(isJsonObject(snapshot.details) ? snapshot.details : {}),
             placementDeclined: false,
           },
-        },
-        where: { id: goalId },
-      });
+        })
+        .where(eq(tables.goals.id, goalId));
     });
 
     const owner = await held.promise;
     const freeze = recordPlacementPrepared({ goalId, planRunId: plan.runId });
 
     const blocked = async (): Promise<void> => {
-      const [wait] = await prisma.$queryRaw<{ waiting: boolean }[]>`SELECT EXISTS (
+      const {
+        rows: [wait],
+      } = await db.execute<{ waiting: boolean }>(sql`SELECT EXISTS (
         SELECT 1 FROM pg_stat_activity WHERE ${owner}::int = ANY(pg_blocking_pids(pid))
-      ) AS waiting`;
+      ) AS waiting`);
 
       if (!wait?.waiting) {
         await delay(5);

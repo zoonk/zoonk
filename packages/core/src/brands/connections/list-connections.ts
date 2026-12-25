@@ -1,6 +1,6 @@
 import "server-only";
 import { BRANDS_CLI_CLIENT_ID } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { getPersonName } from "../_utils/person-name";
@@ -45,23 +45,26 @@ export async function listBrandConnections({
 
   const company = actor.organizationId;
 
-  const [site, tokens] = await Promise.all([
-    prisma.brandSite.findUniqueOrThrow({ where: { organizationId: company } }),
-    prisma.oauthRefreshToken.findMany({
-      distinct: ["clientId", "userId"],
-      include: {
-        client: { select: { name: true, uri: true } },
-        user: { select: { email: true, name: true } },
-      },
+  const [site, issued] = await Promise.all([
+    db.query.brandSites.findFirst({ where: { organizationId: company } }).then(foundRow),
+    db.query.oauthRefreshTokens.findMany({
       orderBy: { createdAt: "desc" },
       where: {
         OR: [{ referenceId: company }, { clientId: BRANDS_CLI_CLIENT_ID }],
         expiresAt: { gt: new Date() },
-        revoked: null,
-        user: { members: { some: { organizationId: company } } },
+        revoked: { isNull: true },
+        user: { members: { organizationId: company } },
+      },
+      with: {
+        client: { columns: { name: true, uri: true } },
+        user: { columns: { email: true, name: true } },
       },
     }),
   ]);
+
+  const tokens = [
+    ...Map.groupBy(issued, ({ clientId, userId }) => `${clientId}:${userId}`).values(),
+  ].flatMap(([token]) => token ?? []);
 
   return {
     connections: tokens.map(({ client, clientId, createdAt, user, userId }) => {

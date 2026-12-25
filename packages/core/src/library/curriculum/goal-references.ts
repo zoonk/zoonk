@@ -1,11 +1,11 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { listProductPageIds } from "../products/product-pages";
 
 const MAX_REFERENCE_CHARACTERS = 30_000;
 const MAX_REFERENCES = 3;
 
-const REFERENCE_SELECT = { extractedText: true, title: true } as const;
+const REFERENCE_SELECT = { columns: { extractedText: true, title: true } } as const;
 
 type ReferenceRequest = { goalId: string; ownMaterial: boolean; productId: string | null };
 
@@ -13,23 +13,27 @@ async function loadSources({ goalId, ownMaterial, productId }: ReferenceRequest)
   if (productId) {
     const pageIds = await listProductPageIds({ id: productId });
 
-    return prisma.source.findMany({
+    return db.query.sources.findMany({
+      ...REFERENCE_SELECT,
+      limit: MAX_REFERENCES,
       orderBy: { createdAt: "asc" },
-      select: REFERENCE_SELECT,
-      take: MAX_REFERENCES,
-      where: { extractedText: { not: null }, id: { in: pageIds } },
+      where: { extractedText: { isNotNull: true }, id: { in: [...pageIds] } },
     });
   }
 
-  return prisma.goalSource
+  return db.query.goalSources
     .findMany({
+      columns: {},
+      limit: MAX_REFERENCES,
       orderBy: { createdAt: "asc" },
-      select: { source: { select: REFERENCE_SELECT } },
-      take: MAX_REFERENCES,
       where: {
         goalId,
-        source: { extractedText: { not: null }, ...(!ownMaterial && { visibility: "public" }) },
+        source: {
+          extractedText: { isNotNull: true },
+          ...(!ownMaterial && { visibility: "public" }),
+        },
       },
+      with: { source: { ...REFERENCE_SELECT } },
     })
     .then((linked) => linked.map(({ source }) => source));
 }

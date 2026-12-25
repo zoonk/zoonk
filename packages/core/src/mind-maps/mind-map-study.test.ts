@@ -1,5 +1,5 @@
 import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { DbNull, prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   chapterLessonFixture,
@@ -36,16 +36,18 @@ const structure: MindMapStructure = {
 const lessonMap = { ideas: [{ text: "Atoms are tiny." }] };
 
 function writeLessons(lessonIds: readonly string[]) {
-  return prisma.lesson.updateMany({
-    data: { contentStatus: "completed", summary: lessonMap },
-    where: { id: { in: [...lessonIds] } },
-  });
+  return db
+    .update(tables.lessons)
+    .set({ contentStatus: "completed", summary: lessonMap })
+    .where(matching.lessons({ id: { in: [...lessonIds] } }));
 }
 
 function drawMap(chapterId: string) {
-  return prisma.chapterMindMap.create({
-    data: { chapterId, language: "en", status: "completed", structure },
-  });
+  return db
+    .insert(tables.chapterMindMaps)
+    .values({ chapterId, language: "en", status: "completed", structure })
+    .returning()
+    .then(foundRow);
 }
 
 async function readyList(goalId: string) {
@@ -72,7 +74,7 @@ async function writtenCourseGoal() {
 }
 
 function countMapClaims(userId: string) {
-  return prisma.usageRecord.count({ where: { kind: "mindMap", userId } });
+  return db.$count(tables.usageRecords, matching.usageRecords({ kind: "mindMap", userId }));
 }
 
 describe("mind maps study page", () => {
@@ -108,7 +110,7 @@ describe("mind maps study page", () => {
 
   it("keeps an exam goal to its plan's chapters", async () => {
     const { beginner, goal } = await writtenCourseGoal();
-    await prisma.goal.update({ data: { kind: "exam" }, where: { id: goal.id } });
+    await db.update(tables.goals).set({ kind: "exam" }).where(eq(tables.goals.id, goal.id));
 
     const list = await readyList(goal.id);
 
@@ -124,12 +126,18 @@ describe("mind maps study page", () => {
     const [labelless, staged, unwritten, broken] = lessons;
 
     await Promise.all([
-      prisma.lesson.update({
-        data: { stagedSummary: lessonMap, summary: DbNull },
-        where: { id: staged?.id },
-      }),
-      prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: unwritten?.id } }),
-      prisma.lesson.update({ data: { summary: { ideas: [] } }, where: { id: broken?.id } }),
+      db
+        .update(tables.lessons)
+        .set({ stagedSummary: lessonMap, summary: null })
+        .where(eq(tables.lessons.id, foundRow(staged).id)),
+      db
+        .update(tables.lessons)
+        .set({ contentStatus: "pending" })
+        .where(eq(tables.lessons.id, foundRow(unwritten).id)),
+      db
+        .update(tables.lessons)
+        .set({ summary: { ideas: [] } })
+        .where(eq(tables.lessons.id, foundRow(broken).id)),
     ]);
 
     const list = await readyList(goal.id);
@@ -168,10 +176,10 @@ describe("mind maps study page", () => {
     await Promise.all([
       chapterLessonFixture({ chapterId: second, lessonId: shared?.id ?? "", position: 2 }),
       chapterLessonFixture({ chapterId: beginner.id, lessonId: shared?.id ?? "", position: 1 }),
-      prisma.lesson.updateMany({
-        data: { contentStatus: "pending" },
-        where: { id: { in: secondLessons.map((lesson) => lesson.id) } },
-      }),
+      db
+        .update(tables.lessons)
+        .set({ contentStatus: "pending" })
+        .where(matching.lessons({ id: { in: secondLessons.map((lesson) => lesson.id) } })),
     ]);
 
     await saveMindMap({ goalId: goal.id, kind: "lesson", saved: true, targetId: shared?.id ?? "" });
@@ -209,12 +217,21 @@ describe("mind maps study page", () => {
     const saves = await Promise.all(asks.map((ask) => saveMindMap(ask)));
 
     expect(saves).toStrictEqual(asks.map(() => ({ saved: true, status: "ready" })));
-    await expect(prisma.savedMindMap.count({ where: { goalId: goal.id } })).resolves.toBe(3);
 
     await expect(
-      prisma.milestone.count({
-        where: { key: "hexagon", kind: "glasses", shownAt: null, userId: goal.userId },
-      }),
+      db.$count(tables.savedMindMaps, eq(tables.savedMindMaps.goalId, goal.id)),
+    ).resolves.toBe(3);
+
+    await expect(
+      db.$count(
+        tables.milestones,
+        matching.milestones({
+          key: "hexagon",
+          kind: "glasses",
+          shownAt: { isNull: true },
+          userId: goal.userId,
+        }),
+      ),
     ).resolves.toBe(1);
 
     const list = await readyList(goal.id);
@@ -283,9 +300,11 @@ describe("mind maps study page", () => {
     await saveMindMap({ goalId: goal.id, kind: "chapter", saved: true, targetId: first });
 
     await Promise.all([
-      prisma.planItem.deleteMany({ where: { chapterId: first } }),
-      prisma.courseChapter.deleteMany({ where: { chapterId: first, courseId: course.id } }),
-      prisma.chapter.update({ data: { title: "Renamed" }, where: { id: first } }),
+      db.delete(tables.planItems).where(eq(tables.planItems.chapterId, first)),
+      db
+        .delete(tables.courseChapters)
+        .where(matching.courseChapters({ chapterId: first, courseId: course.id })),
+      db.update(tables.chapters).set({ title: "Renamed" }).where(eq(tables.chapters.id, first)),
     ]);
 
     const list = await readyList(goal.id);
@@ -348,14 +367,17 @@ describe("making all of a goal's chapter maps", () => {
     await expect(countMapClaims(user.id)).resolves.toBe(3);
 
     await expect(
-      prisma.chapterMindMap.findMany({
-        select: { chapterId: true },
+      db.query.chapterMindMaps.findMany({
+        columns: { chapterId: true },
         where: { chapterId: { in: [first, second, beginner.id] }, status: "running" },
       }),
     ).resolves.toStrictEqual([{ chapterId: first }]);
 
     await expect(
-      prisma.followUp.findMany({ select: { input: true, kind: true }, where: { userId: user.id } }),
+      db.query.followUps.findMany({
+        columns: { input: true, kind: true },
+        where: { userId: user.id },
+      }),
     ).resolves.toStrictEqual([
       {
         input: {
@@ -381,10 +403,10 @@ describe("making all of a goal's chapter maps", () => {
     const { beginner, first, goal, lessons, second } = await writtenCourseGoal();
     await drawMap(first);
 
-    await prisma.lesson.update({
-      data: { contentStatus: "pending" },
-      where: { id: lessons[2]?.id },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "pending" })
+      .where(eq(tables.lessons.id, foundRow(lessons[2]).id));
 
     await expect(readyList(goal.id)).resolves.toMatchObject({
       createOffer: { eligible: 1, needLessons: 1, startable: 1, stop: null },
@@ -402,9 +424,9 @@ describe("making all of a goal's chapter maps", () => {
     const { first, goal, user } = await writtenCourseGoal();
     const input = { chapterId: first, goalId: goal.id };
 
-    await prisma.chapterMindMap.create({
-      data: { chapterId: first, language: "en", status: "failed" },
-    });
+    await db
+      .insert(tables.chapterMindMaps)
+      .values({ chapterId: first, language: "en", status: "failed" });
 
     await usageRecordsFixture({
       count: 3,
@@ -432,18 +454,22 @@ describe("making all of a goal's chapter maps", () => {
     const unwritten = [...lessons.slice(2), extra].map((lesson) => lesson.id);
 
     await Promise.all([
-      prisma.lesson.updateMany({
-        data: { contentStatus: "pending" },
-        where: { id: { in: unwritten } },
-      }),
+      db
+        .update(tables.lessons)
+        .set({ contentStatus: "pending" })
+        .where(matching.lessons({ id: { in: [...unwritten] } })),
       usageRecordsFixture({ count: 2, createdAt: new Date(), kind: "mindMap", userId: user.id }),
     ]);
 
     await requestGoalMindMaps({ goalId: goal.id });
 
     // Its run started, then failed.
-    await prisma.followUp.deleteMany({ where: { userId: user.id } });
-    await prisma.chapterMindMap.update({ data: { status: "failed" }, where: { chapterId: first } });
+    await db.delete(tables.followUps).where(eq(tables.followUps.userId, user.id));
+
+    await db
+      .update(tables.chapterMindMaps)
+      .set({ status: "failed" })
+      .where(eq(tables.chapterMindMaps.chapterId, first));
 
     await expect(readyList(goal.id)).resolves.toMatchObject({
       chapters: [{ status: "failed" }, { status: "available" }, { chapterId: beginner.id }],
@@ -504,7 +530,7 @@ describe("making all of a goal's chapter maps", () => {
 
 async function guestCourseGoal() {
   const guest = await userFixture();
-  await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+  await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
   const fixture = await courseGoalFixture({ userId: guest.id });
   await writeLessons(fixture.lessons.map((lesson) => lesson.id));
   mockGuestSession(guest.id);
@@ -512,16 +538,20 @@ async function guestCourseGoal() {
 }
 
 function spendGuestDay() {
-  return prisma.guestSpendDay.create({
-    data: {
+  return db
+    .insert(tables.guestSpendDays)
+    .values({
       day: getUsagePeriodStarts(new Date()).day,
       spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 function readGuestSpend() {
-  return prisma.guestSpendDay.findUnique({ where: { day: getUsagePeriodStarts(new Date()).day } });
+  return db.query.guestSpendDays.findFirst({
+    where: { day: { eq: getUsagePeriodStarts(new Date()).day } },
+  });
 }
 
 describe("a guest making all chapter maps", () => {
@@ -561,12 +591,12 @@ describe("a guest making all chapter maps", () => {
   });
 
   it("starts nothing once the day all guests share is spent", async () => {
-    await prisma.guestSpendDay.create({
-      data: {
+    await db
+      .insert(tables.guestSpendDays)
+      .values({
         day: getUsagePeriodStarts(new Date()).day,
         spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
-      },
-    });
+      });
 
     const { goal, guest } = await guestCourseGoal();
 
@@ -578,6 +608,9 @@ describe("a guest making all chapter maps", () => {
     });
 
     await expect(countMapClaims(guest.id)).resolves.toBe(0);
-    await expect(prisma.followUp.count({ where: { userId: guest.id } })).resolves.toBe(0);
+
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, guest.id))).resolves.toBe(
+      0,
+    );
   });
 });

@@ -32,7 +32,7 @@ function getUsageDescription(total: number): string | undefined {
 
 export async function SkillUsage({ skill }: { skill: AdminSkill }) {
   const usage = await getSkillUsage(skill.id);
-  const counts = skill._count;
+  const counts = skill.totals;
 
   return (
     <div className="flex flex-col gap-8">

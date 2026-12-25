@@ -19,19 +19,19 @@ export async function SourceTotals({ source }: { source: AdminPublicSource }) {
       <StatTile
         icon={<GraduationCapIcon />}
         title="Exams"
-        value={source._count.examBlueprints.toLocaleString("en")}
+        value={source.totals.examBlueprints.toLocaleString("en")}
       />
 
       <StatTile
         icon={<ListChecksIcon />}
         title="Practice questions"
-        value={source._count.items.toLocaleString("en")}
+        value={source.totals.items.toLocaleString("en")}
       />
 
       <StatTile
         icon={<UsersIcon />}
         title="Learners"
-        value={source._count.learnerSources.toLocaleString("en")}
+        value={source.totals.learnerSources.toLocaleString("en")}
       />
 
       <StatTile

@@ -1,5 +1,6 @@
 import { get } from "@vercel/blob";
-import { type SpokenTake, prisma } from "@zoonk/db";
+import { type SpokenTake, db, eq, foundRow, tables } from "@zoonk/db";
+import { beforeNextStatement } from "@zoonk/testing/before-next-statement";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { logInfo } from "@zoonk/utils/logger";
@@ -27,15 +28,17 @@ async function sentTake({
   assert(grade.disputeId);
   const at = new Date(Date.now() - daysAgo * MS_PER_DAY);
 
-  return prisma.spokenTake.update({
-    data: {
+  return db
+    .update(tables.spokenTakes)
+    .set({
       disputedAt: at,
       language,
       recordingUrl: `https://store.private.blob.vercel-storage.com/audio/${learner.id}/${grade.disputeId}.webm`,
       sharedAt: at,
-    },
-    where: { id: grade.disputeId },
-  });
+    })
+    .where(eq(tables.spokenTakes.id, grade.disputeId))
+    .returning()
+    .then(foundRow);
 }
 
 async function signInStaff() {
@@ -183,21 +186,16 @@ describe("disputed takes in Admin", () => {
     });
 
     await expect(
-      prisma.spokenTake.findUniqueOrThrow({ where: { id: take.id } }),
+      db.query.spokenTakes.findFirst({ where: { id: take.id } }).then(foundRow),
     ).resolves.toMatchObject({ flaggedWords: [], label: "understandable", unscoredWords: [] });
   });
 
   it("answers not found when the take goes while staff label it", async () => {
     const take = await sentTake();
     await signInStaff();
-    const findFirst = prisma.spokenTake.findFirst.bind(prisma.spokenTake);
 
-    vi.spyOn(prisma.spokenTake, "findFirst").mockImplementationOnce(
-      (args) =>
-        findFirst(args).then(async (found) => {
-          await prisma.spokenTake.delete({ where: { id: take.id } });
-          return found;
-        }) as ReturnType<typeof findFirst>,
+    beforeNextStatement(/^update "spoken_takes"/u, () =>
+      db.delete(tables.spokenTakes).where(eq(tables.spokenTakes.id, take.id)),
     );
 
     await expect(

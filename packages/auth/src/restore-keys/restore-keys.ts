@@ -1,6 +1,6 @@
 import { verifyAuthenticationResponse, verifyRegistrationResponse } from "@simplewebauthn/server";
 import { COSEALG, parseAuthenticatorData } from "@simplewebauthn/server/helpers";
-import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
+import { db, isUniqueConstraintError, sql, tables } from "@zoonk/db";
 import { getAndroidApps } from "@zoonk/utils/android-apps";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { safeAsync } from "@zoonk/utils/error";
@@ -166,15 +166,19 @@ async function bindRestoreKey({
   publicKey: Uint8Array<ArrayBuffer>;
   sessionId: string;
 }): Promise<boolean> {
+  const key = { id, publicKey: Buffer.from(publicKey) };
+
   const { error } = await safeAsync(() =>
-    prisma.restoreKey.upsert({
-      create: { id, publicKey, sessionId },
-      update: { createdAt: new Date(), id, publicKey },
-      where: { sessionId },
-    }),
+    db
+      .insert(tables.restoreKeys)
+      .values({ ...key, sessionId })
+      .onConflictDoUpdate({
+        set: { ...key, createdAt: new Date() },
+        target: tables.restoreKeys.sessionId,
+      }),
   );
 
-  if (isPrismaUniqueConstraintError(error)) {
+  if (isUniqueConstraintError(error)) {
     return false;
   }
 
@@ -257,13 +261,15 @@ export async function registerRestoreKey({
 type RestoreKeyOwner = { isAnonymous: boolean; publicKey: Uint8Array<ArrayBuffer>; userId: string };
 
 function findRestoreKeyOwner(keyId: string) {
-  return prisma.$queryRaw<RestoreKeyOwner[]>`
+  return db
+    .execute<RestoreKeyOwner>(sql`
     SELECT k.public_key AS "publicKey", u.id AS "userId", u.is_anonymous AS "isAnonymous"
     FROM restore_keys k
     JOIN sessions s ON s.id = k.session_id
     JOIN users u ON u.id = s.user_id
     WHERE k.id = ${keyId} AND s.expires_at > ${new Date()}
-  `;
+  `)
+    .then(({ rows }) => rows);
 }
 
 /**

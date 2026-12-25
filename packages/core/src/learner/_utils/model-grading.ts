@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type ClaimSubject } from "../../entitlements/_utils/find-sponsor";
 import { claimGuestShare } from "../../entitlements/_utils/guest-spend-budget";
@@ -31,9 +32,14 @@ export async function claimModelGrade({
   const questionId = "stepId" in question ? question.stepId : question.itemId;
 
   return writeLearnerChange({ userId }, async (tx) => {
-    const graded = await tx.modelGrade.count({
-      where: { createdAt: { gte: new Date(Date.now() - MS_PER_DAY) }, questionId, userId },
-    });
+    const graded = await tx.$count(
+      tables.modelGrades,
+      matching.modelGrades({
+        createdAt: { gte: new Date(Date.now() - MS_PER_DAY) },
+        questionId,
+        userId,
+      }),
+    );
 
     if (
       graded >= MAX_MODEL_GRADED_ANSWERS_PER_DAY ||
@@ -43,11 +49,15 @@ export async function claimModelGrade({
     }
 
     // The first row owns the cached result. Each subsequent call needs its own spend record.
-    const retry = id && (await tx.modelGrade.findUnique({ where: { id } }));
+    const retry =
+      id && (await tx.query.modelGrades.findFirst({ columns: { id: true }, where: { id } }));
 
-    const grade = await tx.modelGrade.create({
-      data: { id: retry ? undefined : id, questionId, userId },
-    });
+    const grade = foundRow(
+      await tx
+        .insert(tables.modelGrades)
+        .values({ id: retry ? undefined : id, questionId, userId })
+        .returning({ id: tables.modelGrades.id }),
+    );
 
     const holdId = await holdHelp({
       costMicros: TYPED_GRADE_COST_MICROS,

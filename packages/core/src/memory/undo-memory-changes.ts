@@ -1,5 +1,5 @@
 import "server-only";
-import { type MemoryFact, type TransactionClient, prisma } from "@zoonk/db";
+import { type MemoryFact, type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
@@ -36,10 +36,13 @@ async function takeBackAddedFact({
   transaction: TransactionClient;
   userId: string;
 }) {
-  const { count } = await transaction.memoryFact.updateMany({
-    data: { deletedAt: new Date(), status: "deleted" },
-    where: { id: factId, status: "active", userId },
-  });
+  const count =
+    (
+      await transaction
+        .update(tables.memoryFacts)
+        .set({ deletedAt: new Date(), status: "deleted" })
+        .where(matching.memoryFacts({ id: factId, status: "active", userId }))
+    ).rowCount ?? 0;
 
   if (count === 0) {
     throw new MemoryUndoConflictError();
@@ -59,17 +62,27 @@ async function restoreReplacedFact({
   transaction: TransactionClient;
   userId: string;
 }): Promise<MemoryFact> {
-  const { count } = await transaction.memoryFact.updateMany({
-    data: { status: "active", supersededById: null },
-    where: { id: previousFactId, status: "superseded", supersededById: factId, userId },
-  });
+  const count =
+    (
+      await transaction
+        .update(tables.memoryFacts)
+        .set({ status: "active", supersededById: null })
+        .where(
+          matching.memoryFacts({
+            id: previousFactId,
+            status: "superseded",
+            supersededById: factId,
+            userId,
+          }),
+        )
+    ).rowCount ?? 0;
 
   if (count === 0) {
     throw new MemoryUndoConflictError();
   }
 
   await takeBackAddedFact({ factId, transaction, userId });
-  return transaction.memoryFact.findUniqueOrThrow({ where: { id: previousFactId } });
+  return transaction.query.memoryFacts.findFirst({ where: { id: previousFactId } }).then(foundRow);
 }
 
 async function restoreRemovedFact({
@@ -152,8 +165,8 @@ export async function undoMemoryChanges(input: MemoryUndoInput): Promise<MemoryU
     return { removedFactIds: [], restored: [], status: "undone" };
   }
 
-  const result = await prisma
-    .$transaction(async (transaction) => {
+  const result = await db
+    .transaction(async (transaction) => {
       await markLearnerChanged(transaction, { planInputs: false, userId });
       return undoInOrder({ changes: input.changes, transaction, userId });
     })

@@ -1,3 +1,4 @@
+import { eq, foundRow, jsonAt, sql, tables } from "@zoonk/db";
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
@@ -75,7 +76,7 @@ export async function updateLessonClock({
 
   return writeLearnerChange({ userId }, async (tx) => {
     if (!sessionId) {
-      const current = await tx.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
+      const current = foundRow(await tx.query.learningEvents.findFirst({ where: { id: run.id } }));
 
       const timing =
         current.endedAt || getRunStudySessionId(current)
@@ -90,11 +91,11 @@ export async function updateLessonClock({
       return { status: "updated" as const };
     }
 
-    const found = await tx.studySessionBlock.findFirst({
+    const found = await tx.query.studySessionBlocks.findFirst({
       where: {
+        RAW: (row) => jsonAt(row.payload, ["timing", "clock", "id"]).eq(input.clockId),
         kind: "learn",
         lessonId,
-        payload: { equals: input.clockId, path: ["timing", "clock", "id"] },
         session: { userId },
         sessionId,
         status: "active",
@@ -105,8 +106,14 @@ export async function updateLessonClock({
       return unchanged({ status: "ignored" as const });
     }
 
-    await tx.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${found.id}::uuid FOR UPDATE`;
-    const block = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: found.id } });
+    await tx.execute(
+      sql`SELECT id FROM study_session_blocks WHERE id = ${found.id}::uuid FOR UPDATE`,
+    );
+
+    const block = foundRow(
+      await tx.query.studySessionBlocks.findFirst({ where: { id: found.id } }),
+    );
+
     const payload = readBlockPayload(block);
     const timing = moveClock({ input, timing: payload.timing });
 
@@ -114,10 +121,13 @@ export async function updateLessonClock({
       return unchanged({ status: "ignored" as const });
     }
 
-    await tx.studySessionBlock.update({
-      data: { payload: { ...payload, timing } },
-      where: { id: block.id },
-    });
+    foundRow(
+      await tx
+        .update(tables.studySessionBlocks)
+        .set({ payload: { ...payload, timing } })
+        .where(eq(tables.studySessionBlocks.id, block.id))
+        .returning({ id: tables.studySessionBlocks.id }),
+    );
 
     return { status: "updated" as const };
   });

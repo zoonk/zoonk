@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { withoutTeamOnly } from "../../../content-fixes/_utils/team-only-batches";
@@ -73,16 +73,14 @@ export const getCompany = defineCapability({
   role: "member",
   run: async ({ organizationId, role, seesTeam, slug }) => {
     const [company, subscription, waiting] = await Promise.all([
-      prisma.organization.findUniqueOrThrow({
-        include: { brandSite: true },
-        where: { id: organizationId },
-      }),
+      db.query.organizations
+        .findFirst({ where: { id: organizationId }, with: { brandSite: true } })
+        .then(foundRow),
       findBrandSubscription({ organizationId }),
-      prisma.contentFix.findMany({
-        distinct: ["batchId"],
-        select: { batchId: true },
-        where: { organizationId, status: "proposed" },
-      }),
+      db
+        .selectDistinct({ batchId: tables.contentFixes.batchId })
+        .from(tables.contentFixes)
+        .where(matching.contentFixes({ organizationId, status: "proposed" })),
     ]);
 
     const seen = await withoutTeamOnly(waiting, { organizationId, seesTeam });
@@ -150,7 +148,7 @@ export const getPage = defineCapability({
   path: "/page",
   role: "member",
   run: async ({ organizationId }) => {
-    const pages = await prisma.brandPage.findMany({
+    const pages = await db.query.brandPages.findMany({
       orderBy: { language: "asc" },
       where: { organizationId },
     });

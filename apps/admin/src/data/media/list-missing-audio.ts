@@ -1,13 +1,16 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getSilentAudioWhere } from "@zoonk/core/library/language/silent-audio";
-import { type Lesson, prisma } from "@zoonk/db";
+import { type Lesson, asc, count, db, inArray, matching, tables } from "@zoonk/db";
 
 export const MAX_MISSING_AUDIO_ROWS = 100;
 
 const MAX_LESSONS_PER_ROW = 5;
 
-const lessonLinkSelect = { lesson: { select: { id: true, title: true } } } as const;
+const lessonLinkSelect = {
+  columns: {},
+  with: { lesson: { columns: { id: true, title: true } } },
+} as const;
 
 type LessonLink = { lesson: Pick<Lesson, "id" | "title"> };
 
@@ -34,8 +37,8 @@ export async function countMissingAudio() {
   const where = await getSilentAudioWhere();
 
   const [words, sentences] = await Promise.all([
-    prisma.word.count({ where }),
-    prisma.sentence.count({ where }),
+    db.$count(tables.words, matching.words(where)),
+    db.$count(tables.sentences, matching.sentences(where)),
   ]);
 
   return words + sentences;
@@ -50,54 +53,60 @@ export async function listMissingAudio() {
   const where = await getSilentAudioWhere();
 
   const [words, wordTotal, sentences, sentenceTotal] = await Promise.all([
-    prisma.word.findMany({
-      include: {
+    db.query.words.findMany({
+      limit: MAX_MISSING_AUDIO_ROWS,
+      orderBy: (row) => [asc(row.targetLanguage), asc(row.word)],
+      where,
+      with: {
         lessonWords: {
+          ...lessonLinkSelect,
+          limit: MAX_LESSONS_PER_ROW,
           orderBy: { createdAt: "asc" },
-          select: lessonLinkSelect,
-          take: MAX_LESSONS_PER_ROW,
         },
       },
-      orderBy: [{ targetLanguage: "asc" }, { word: "asc" }],
-      take: MAX_MISSING_AUDIO_ROWS,
-      where,
     }),
-    prisma.word.count({ where }),
-    prisma.sentence.findMany({
-      include: {
+    db.$count(tables.words, matching.words(where)),
+    db.query.sentences.findMany({
+      limit: MAX_MISSING_AUDIO_ROWS,
+      orderBy: (row) => [asc(row.targetLanguage), asc(row.sentence)],
+      where,
+      with: {
         lessonSentences: {
+          ...lessonLinkSelect,
+          limit: MAX_LESSONS_PER_ROW,
           orderBy: { createdAt: "asc" },
-          select: lessonLinkSelect,
-          take: MAX_LESSONS_PER_ROW,
         },
       },
-      orderBy: [{ targetLanguage: "asc" }, { sentence: "asc" }],
-      take: MAX_MISSING_AUDIO_ROWS,
-      where,
     }),
-    prisma.sentence.count({ where }),
+    db.$count(tables.sentences, matching.sentences(where)),
   ]);
 
-  // Counted for the listed words and sentences only: a relation `_count` would count every
-  // word's and sentence's lessons.
   const [wordLessons, sentenceLessons] = await Promise.all([
-    prisma.lessonWord.groupBy({
-      _count: { lessonId: true },
-      by: ["wordId"],
-      where: { wordId: { in: words.map((word) => word.id) } },
-    }),
-    prisma.lessonSentence.groupBy({
-      _count: { lessonId: true },
-      by: ["sentenceId"],
-      where: { sentenceId: { in: sentences.map((sentence) => sentence.id) } },
-    }),
+    db
+      .select({ lessons: count(), wordId: tables.lessonWords.wordId })
+      .from(tables.lessonWords)
+      .where(
+        inArray(
+          tables.lessonWords.wordId,
+          words.map((word) => word.id),
+        ),
+      )
+      .groupBy(tables.lessonWords.wordId),
+    db
+      .select({ lessons: count(), sentenceId: tables.lessonSentences.sentenceId })
+      .from(tables.lessonSentences)
+      .where(
+        inArray(
+          tables.lessonSentences.sentenceId,
+          sentences.map((sentence) => sentence.id),
+        ),
+      )
+      .groupBy(tables.lessonSentences.sentenceId),
   ]);
 
-  const lessonsByWord = new Map(wordLessons.map((row) => [row.wordId, row._count.lessonId]));
+  const lessonsByWord = new Map(wordLessons.map((row) => [row.wordId, row.lessons]));
 
-  const lessonsBySentence = new Map(
-    sentenceLessons.map((row) => [row.sentenceId, row._count.lessonId]),
-  );
+  const lessonsBySentence = new Map(sentenceLessons.map((row) => [row.sentenceId, row.lessons]));
 
   return {
     sentenceTotal,

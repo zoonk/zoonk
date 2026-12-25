@@ -2,8 +2,8 @@ import { type Page, type Route } from "@playwright/test";
 import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { pathOperationSchema } from "@zoonk/core/plans/path-plan-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
-import { prisma } from "@zoonk/db";
-import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
+import { db, eq, foundRow, tables } from "@zoonk/db";
+import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import { z } from "zod";
 
 function uiMessageEvent(event: object) {
@@ -49,15 +49,18 @@ export async function stubBuddy({ answers, page }: { answers: BuddyAnswer[]; pag
     const questionId = answering?.groups?.id;
     const next = queue.shift() ?? { answer: "Okay." };
 
-    const saved = await prisma.lessonQuestion.update({
-      data: {
-        answer: next.answer,
-        planChangeId: next.planChange?.id,
-        status: "completed",
-        toolOffer: next.toolOffer,
-      },
-      where: { id: questionId },
-    });
+    const saved = foundRow(
+      await db
+        .update(tables.lessonQuestions)
+        .set({
+          answer: next.answer,
+          planChangeId: next.planChange?.id,
+          status: "completed",
+          toolOffer: next.toolOffer,
+        })
+        .where(eq(tables.lessonQuestions.id, questionId ?? ""))
+        .returning(),
+    );
 
     asked.push({ question: saved.question });
 

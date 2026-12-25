@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type LanguageConversation, prisma } from "@zoonk/db";
+import { type LanguageConversation, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -58,8 +58,9 @@ async function finishedCall({
 }) {
   const call = await anotherLiveConversation({ kind, userId });
 
-  return prisma.languageConversation.update({
-    data: {
+  return db
+    .update(tables.languageConversations)
+    .set({
       endedAt: new Date(),
       feedback: feedback ?? undefined,
       goalId,
@@ -80,9 +81,10 @@ async function finishedCall({
       spoke: true,
       spokenSeconds: 90,
       status: "completed",
-    },
-    where: { id: call.id },
-  });
+    })
+    .where(eq(tables.languageConversations.id, call.id))
+    .returning()
+    .then(foundRow);
 }
 
 function ask({
@@ -107,9 +109,9 @@ async function askedSnapshot(callId: string) {
     throw new Error(`Expected a created question, received ${created.status}`);
   }
 
-  const saved = await prisma.lessonQuestion.findUniqueOrThrow({
-    where: { id: created.question.id },
-  });
+  const saved = foundRow(
+    await db.query.lessonQuestions.findFirst({ where: { id: created.question.id } }),
+  );
 
   return { questionId: created.question.id, snapshot: saved.contextSnapshot };
 }
@@ -193,15 +195,15 @@ describe("questions about a call", () => {
       { alt: "Farmers harvesting wheat at sunset", url: "https://example.com/farm.jpg" },
     ];
 
-    await prisma.languageConversation.update({
-      data: {
+    await db
+      .update(tables.languageConversations)
+      .set({
         scenario: {
           ...scenario,
           examTask: { ...scenario.examTask, card: { ...scenario.examTask.card, photos } },
         },
-      },
-      where: { id: task.id },
-    });
+      })
+      .where(eq(tables.languageConversations.id, task.id));
 
     mockSession(user.id);
 
@@ -251,9 +253,18 @@ describe("questions about a call", () => {
 
     await expect(
       Promise.all([
-        prisma.lessonQuestionThread.count({ where: { languageConversationId: first.id } }),
-        prisma.lessonQuestion.count({ where: { thread: { languageConversationId: first.id } } }),
-        prisma.usageRecord.count({ where: { kind: "tutorMessage", userId: user.id } }),
+        db.$count(
+          tables.lessonQuestionThreads,
+          eq(tables.lessonQuestionThreads.languageConversationId, first.id),
+        ),
+        db.$count(
+          tables.lessonQuestions,
+          matching.lessonQuestions({ thread: { languageConversationId: first.id } }),
+        ),
+        db.$count(
+          tables.usageRecords,
+          matching.usageRecords({ kind: "tutorMessage", userId: user.id }),
+        ),
       ]),
     ).resolves.toStrictEqual([1, 1, 1]);
 
@@ -309,15 +320,15 @@ describe("questions about a call", () => {
     });
 
     await expect(
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: questionId } }),
+      db.query.lessonQuestions.findFirst({ where: { id: questionId } }).then(foundRow),
     ).resolves.toMatchObject({ goalId: own.id });
 
-    await prisma.lessonQuestion.update({
-      data: { answer: "Agree on a time.", status: "completed" },
-      where: { id: questionId },
-    });
+    await db
+      .update(tables.lessonQuestions)
+      .set({ answer: "Agree on a time.", status: "completed" })
+      .where(eq(tables.lessonQuestions.id, questionId));
 
-    await prisma.goal.delete({ where: { id: own.id } });
+    await db.delete(tables.goals).where(eq(tables.goals.id, own.id));
 
     const alone = await askedSnapshot(call.id);
 
@@ -331,13 +342,19 @@ describe("questions about a call", () => {
 
     await expect(ask({ callId: checkpoint.id })).resolves.toStrictEqual({ status: "notFound" });
 
-    const plus = await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    });
+    const plus = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
+        .returning(),
+    );
 
     const { questionId } = await askedSnapshot(checkpoint.id);
 
-    await prisma.subscription.update({ data: { status: "canceled" }, where: { id: plus.id } });
+    await db
+      .update(tables.subscriptions)
+      .set({ status: "canceled" })
+      .where(eq(tables.subscriptions.id, plus.id));
 
     await expect(
       Promise.all([
@@ -368,10 +385,10 @@ describe("questions about a call", () => {
       Promise.all([ask({ callId: task.id }), ask({ callId: standalone.id })]),
     ).resolves.toMatchObject([{ status: "notFound" }, { status: "created" }]);
 
-    await prisma.mockExam.update({
-      data: { finishedAt: new Date(), status: "finished" },
-      where: { id: sitting.id },
-    });
+    await db
+      .update(tables.mockExams)
+      .set({ finishedAt: new Date(), status: "finished" })
+      .where(eq(tables.mockExams.id, sitting.id));
 
     await expect(ask({ callId: task.id })).resolves.toMatchObject({ status: "created" });
   });
@@ -382,35 +399,43 @@ describe("questions about a call", () => {
     mockSession(user.id);
 
     await askedSnapshot(call.id);
-    await prisma.languageConversation.delete({ where: { id: call.id } });
 
-    await expect(prisma.lessonQuestionThread.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await db
+      .delete(tables.languageConversations)
+      .where(eq(tables.languageConversations.id, call.id));
+
+    await expect(
+      db.$count(tables.lessonQuestionThreads, eq(tables.lessonQuestionThreads.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("gives a Latin reader of a Serbian call the buddy's answer in Latin", async () => {
     const user = await userFixture();
     const call = await finishedCall({ userId: user.id });
 
-    await prisma.$transaction([
-      prisma.languageConversation.update({
-        data: { targetLanguage: "sr" },
-        where: { id: call.id },
-      }),
-      prisma.learnerLanguage.create({
-        data: { language: "sr", readingScript: "Latn", userId: user.id },
-      }),
-    ]);
+    await db.transaction(async (tx) => {
+      await tx
+        .update(tables.languageConversations)
+        .set({ targetLanguage: "sr" })
+        .where(eq(tables.languageConversations.id, call.id))
+        .returning()
+        .then(foundRow);
+
+      await tx
+        .insert(tables.learnerLanguages)
+        .values({ language: "sr", readingScript: "Latn", userId: user.id })
+        .returning()
+        .then(foundRow);
+    });
 
     mockSession(user.id);
 
     const { questionId } = await askedSnapshot(call.id);
 
-    await prisma.lessonQuestion.update({
-      data: { answer: "Рекао си „Да ли је слободан?“.", status: "completed" },
-      where: { id: questionId },
-    });
+    await db
+      .update(tables.lessonQuestions)
+      .set({ answer: "Рекао си „Да ли је слободан?“.", status: "completed" })
+      .where(eq(tables.lessonQuestions.id, questionId));
 
     await expect(getLessonQuestion({ questionId })).resolves.toMatchObject({
       question: { answer: "Rekao si „Da li je slobodan?“." },

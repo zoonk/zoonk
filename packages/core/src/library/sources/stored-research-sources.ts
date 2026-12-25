@@ -7,7 +7,7 @@ import {
   type LibraryIdentityCandidate,
   type LibraryIdentitySubject,
 } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { SOURCE_DOCUMENT } from "../identity/_utils/search-documents";
 import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text-search-sql";
@@ -109,14 +109,14 @@ export async function loadResearchSourceCandidates(
     return [];
   }
 
-  const rows = await prisma.$queryRaw<CandidateRow[]>`
+  const { rows } = await db.execute<CandidateRow>(sql`
     SELECT s.id, s.title, s.publisher, s.url, s.structure,
       char_length(s.extracted_text)::int AS length,
       s.read_version AS "readVersion",
       s.replaced_by_id AS "replacedById",
       left(s.extracted_text, ${LEAD_CHARACTERS}) AS lead
     FROM sources s
-    WHERE s.id = ANY(${[...ids]}::uuid[])`;
+    WHERE s.id = ANY(${sql.param([...ids])}::uuid[])`);
 
   return orderByIds(ids, rows).map((row) => ({
     id: row.id,

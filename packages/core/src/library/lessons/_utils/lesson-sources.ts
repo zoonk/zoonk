@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type Source, prisma } from "@zoonk/db";
+import { type Filter, type Source, db, jsonAt } from "@zoonk/db";
 import { findAnsweringCompany, selectCompanyPages } from "../../../brands/problems/company-pages";
 import { toPrivateTo } from "../../private-to";
 import { listProductPageIds } from "../../products/product-pages";
@@ -27,15 +27,17 @@ const MIN_SHARED_TERMS = 3;
 const FACT_TOPICS = ["guideline", "product", "regulation", "software"] satisfies SourceTopic[];
 
 const SOURCE_SELECT = {
-  contentHash: true,
-  extractedText: true,
-  id: true,
-  mimeType: true,
-  structure: true,
-  title: true,
+  columns: {
+    contentHash: true,
+    extractedText: true,
+    id: true,
+    mimeType: true,
+    structure: true,
+    title: true,
+  },
 } as const;
 
-type LessonSourceRow = Pick<Source, keyof typeof SOURCE_SELECT>;
+type LessonSourceRow = Pick<Source, keyof (typeof SOURCE_SELECT)["columns"]>;
 
 type FactSource = MaterialSource & { topic: SourceTopic | null };
 
@@ -48,10 +50,11 @@ function toFactSource(source: LessonSourceRow): FactSource[] {
 }
 
 async function findLinkedLaws(lessonId: string) {
-  const links = await prisma.lessonSource.findMany({
+  const links = await db.query.lessonSources.findMany({
+    columns: { articles: true, searchTerms: true },
     orderBy: { createdAt: "asc" },
-    select: { articles: true, searchTerms: true, source: { select: SOURCE_SELECT } },
-    where: { lessonId, source: { extractedText: { not: null } } },
+    where: { lessonId, source: { extractedText: { isNotNull: true } } },
+    with: { source: { ...SOURCE_SELECT } },
   });
 
   return links.flatMap((link) => toFactSource(link.source).map((source) => ({ ...link, source })));
@@ -66,34 +69,36 @@ async function findFactSources({
   lessonId: string;
   productPageIds: string[];
 }): Promise<FactSource[]> {
-  const sources = await prisma.source.findMany({
+  const sources = await db.query.sources.findMany({
+    ...SOURCE_SELECT,
+    limit: MAX_LESSON_SOURCES,
     orderBy: { fetchedAt: "desc" },
-    select: SOURCE_SELECT,
-    take: MAX_LESSON_SOURCES,
     where: {
       AND: [
         {
           OR: [
-            { goalSources: { some: { goal: goals } } },
-            { steps: { some: { lessonId } } },
-            { stepSources: { some: { step: { lessonId } } } },
-            { id: { in: productPageIds } },
+            { goalSources: { goal: goals } },
+            { steps: { lessonId } },
+            { stepSources: { step: { lessonId } } },
+            { id: { in: [...productPageIds] } },
           ],
         },
         {
           OR: [
-            { structure: { equals: DbNull } },
-            ...FACT_TOPICS.map((topic) => ({ structure: { equals: topic, path: ["topic"] } })),
+            { structure: { isNull: true } },
+            ...FACT_TOPICS.map((topic): Filter<"sources"> => ({
+              RAW: (row) => jsonAt(row.structure, ["topic"]).eq(topic),
+            })),
           ],
         },
       ],
-      extractedText: { not: null },
-      kind: { not: "upload" },
-      lessons: { none: { lessonId } },
+      NOT: { lessons: { lessonId } },
+      extractedText: { isNotNull: true },
+      kind: { ne: "upload" },
       // A company's pages come through its Docs, which leave out what it took out.
-      organizationId: null,
+      organizationId: { isNull: true },
       // A withdrawn edition's steps still point at it; the lesson reads its successor through its link.
-      replacedById: null,
+      replacedById: { isNull: true },
       visibility: "public",
     },
   });
@@ -143,9 +148,7 @@ async function loadLessonSourcePages({
 }: LessonPlace & { company: Awaited<ReturnType<typeof findAnsweringCompany>> }): Promise<
   MaterialPage[]
 > {
-  const productPageIds = courseId
-    ? await listProductPageIds({ courses: { some: { id: courseId } } })
-    : [];
+  const productPageIds = courseId ? await listProductPageIds({ courses: { id: courseId } }) : [];
 
   const [laws, sources, companyPages] = await Promise.all([
     findLinkedLaws(lessonId),

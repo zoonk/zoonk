@@ -2,7 +2,7 @@
 
 import { assertAdmin } from "@/lib/admin-guard";
 import { type AdminActionState } from "@/lib/use-admin-action-state";
-import { FeedbackStatus, prisma } from "@zoonk/db";
+import { FeedbackStatus, db, eq, foundRow, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -27,7 +27,12 @@ export async function updateMessageStatusAction(
   }
 
   const { error } = await safeAsync(() =>
-    prisma.feedback.update({ data: { status }, where: { id: messageId } }),
+    db
+      .update(tables.feedback)
+      .set({ status })
+      .where(eq(tables.feedback.id, messageId))
+      .returning()
+      .then(foundRow),
   );
 
   if (error) {

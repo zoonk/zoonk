@@ -73,8 +73,7 @@ export const scoreLessonQualityCheck: TaskScorer<LessonQualityCheckExpected> = (
         )
       : issues;
 
-  const verdict = blocking.length > 0 ? "fail" : "pass";
-  const predicted = issues === null ? null : verdict;
+  const predicted = blocking.length > 0 ? "fail" : "pass";
   const classification = { expected: expected.verdict, predicted };
 
   const score =
