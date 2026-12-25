@@ -278,18 +278,8 @@ function storeLawAgain(source: { publisher: string | null; title: string; url: s
 
 function writeLawNotice() {
   vi.mocked(generateSourceChangeNotice).mockResolvedValue({
+    ...TASK,
     data: { message: LAW_NOTICE },
-    provenance: {
-      ...PROVENANCE,
-      costUsd: 0,
-      latencyMs: 1,
-      provider: "openai",
-      requestedModel: "openai/gpt-6-luna",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
   });
 }
 
@@ -371,18 +361,8 @@ describe(freshnessWorkflow, () => {
     });
 
     vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) => ({
+      ...TASK,
       data: { supportedIds: facts.map((fact) => fact.id) },
-      provenance: {
-        ...PROVENANCE,
-        costUsd: 0,
-        latencyMs: 1,
-        provider: "google",
-        requestedModel: PROVENANCE.model,
-        usage: {},
-      },
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
     }));
   });
 
@@ -441,35 +421,14 @@ describe(freshnessWorkflow, () => {
     serveNotice(`${notice}\n${NEW_DATE_LINE}`);
 
     vi.mocked(extractExamBlueprint).mockResolvedValue({
+      ...TASK,
       data: withExamDate({ extraction, line: NEW_DATE_LINE }),
-      provenance: {
-        ...PROVENANCE,
-        costUsd: 0,
-        latencyMs: 1,
-        provider: "google",
-        requestedModel: PROVENANCE.model,
-        runId: "r2",
-        usage: {},
-      },
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
     });
 
     vi.mocked(generateSourceChangeNotice).mockResolvedValue({
+      ...TASK,
       data: { message: "O edital mudou: a prova agora é em 29 de novembro de 2026." },
-      provenance: {
-        ...PROVENANCE,
-        costUsd: 0,
-        latencyMs: 1,
-        provider: "openai",
-        requestedModel: "openai/gpt-6-luna",
-        runId: "r3",
-        usage: {},
-      },
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
+      provenance: { ...TASK.provenance, runId: "r3" },
     });
 
     await freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" });
@@ -1137,19 +1096,9 @@ describe(freshnessWorkflow, () => {
     });
 
     vi.mocked(extractExamBlueprint).mockResolvedValue({
+      ...TASK,
       data: withExamDate({ extraction, line: NEW_DATE_LINE }),
-      provenance: {
-        ...PROVENANCE,
-        costUsd: 0,
-        latencyMs: 1,
-        provider: "google",
-        requestedModel: PROVENANCE.model,
-        runId: "read-again",
-        usage: {},
-      },
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
+      provenance: { ...TASK.provenance, runId: "read-again" },
     });
 
     const check = await freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" });

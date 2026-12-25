@@ -51,13 +51,7 @@ describe("a learner's owed rebuild", () => {
       taskResult({ generalGoal: "Foundations", personalDetails: [], privateCourse: false }),
     );
 
-    vi.mocked(classifyMistakeCause).mockResolvedValue({
-      data: { cause: "trap" as const },
-      provenance: {} as never,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(classifyMistakeCause).mockResolvedValue(taskResult({ cause: "trap" as const }));
   });
 
   afterEach(() => {

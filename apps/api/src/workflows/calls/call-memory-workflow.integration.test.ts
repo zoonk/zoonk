@@ -8,28 +8,14 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { startOnce } from "../_shared/run-token";
+import { taskResult } from "../_test-utils/recorded-outputs";
 import { callMemoryWorkflow, getCallMemoryToken } from "./call-memory-workflow";
 
 vi.mock("@zoonk/ai/tasks/memory/memory-extraction", () => ({ extractMemoryFacts: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/memory/memory-gate", () => ({ gateMemoryFact: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/memory/memory-reconcile", () => ({ reconcileMemoryFact: vi.fn() }));
 
-const NOTHING_TO_REMEMBER = {
-  data: { facts: [] },
-  provenance: {
-    generatedAt: new Date().toISOString(),
-    latencyMs: 1,
-    model: "openai/gpt-6-luna",
-    promptVersion: "v-test",
-    provider: "openai",
-    requestedModel: "openai/gpt-6-luna",
-    runId: "run-test",
-    usage: {},
-  },
-  systemPrompt: "",
-  usage: undefined as never,
-  userPrompt: "",
-};
+const NOTHING_TO_REMEMBER = taskResult({ facts: [] });
 
 async function settledCall() {
   const user = await userFixture();

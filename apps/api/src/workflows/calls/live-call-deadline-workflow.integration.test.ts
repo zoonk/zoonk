@@ -22,7 +22,7 @@ async function liveConnection() {
   const startedAt = new Date();
   const providerSessionId = `live_${crypto.randomUUID()}`;
 
-  const connection = await prisma.liveCallConnection.create({
+  return prisma.liveCallConnection.create({
     data: {
       conversationId: crypto.randomUUID(),
       costMicros: 72_500,
@@ -35,18 +35,6 @@ async function liveConnection() {
       userId: user.id,
     },
   });
-
-  await prisma.usageRecord.create({
-    data: {
-      costMicros: connection.costMicros,
-      kind: "conversation",
-      seconds: HELD_SECONDS,
-      targetId: connection.id,
-      userId: user.id,
-    },
-  });
-
-  return connection;
 }
 
 describe(liveCallDeadlineWorkflow, () => {
@@ -73,10 +61,6 @@ describe(liveCallDeadlineWorkflow, () => {
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
     ).resolves.toMatchObject({ endReason: "deadline", state: "ended" });
-
-    await expect(
-      prisma.usageRecord.findFirstOrThrow({ where: { targetId: connection.id } }),
-    ).resolves.toMatchObject({ seconds: expect.any(Number) });
   });
 
   it("[1] asks again about a call an app still holds, and settles it once that app is gone", async () => {

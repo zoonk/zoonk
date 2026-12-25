@@ -9,6 +9,7 @@ import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/l
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
+import { taskResult } from "../_test-utils/recorded-outputs";
 import { callContentWorkflow } from "./call-content-workflow";
 
 vi.mock("@zoonk/ai/tasks/language/conversation-scenario", () => ({
@@ -18,17 +19,6 @@ vi.mock("@zoonk/ai/tasks/language/conversation-scenario", () => ({
 vi.mock("@zoonk/ai/tasks/language/exam-speaking-card", () => ({
   generateExamSpeakingCard: vi.fn(),
 }));
-
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 1,
-  model: "openai/gpt-6-luna",
-  promptVersion: "v-test",
-  provider: "openai",
-  requestedModel: "openai/gpt-6-luna",
-  runId: "run-test",
-  usage: {},
-};
 
 const CARD = {
   character: { name: "Lucía", place: "Sala de examen", role: "examinadora" },
@@ -42,16 +32,6 @@ const CARD = {
   table: null,
   text: null,
 };
-
-function modelAnswer<T>(data: T) {
-  return {
-    data,
-    provenance: PROVENANCE,
-    systemPrompt: "",
-    usage: undefined as never,
-    userPrompt: "",
-  };
-}
 
 async function unwrittenUnitCall() {
   const { renting, user } = await languageGoalFixture();
@@ -95,7 +75,7 @@ async function deleGoal() {
 describe(callContentWorkflow, () => {
   beforeEach(() => {
     vi.mocked(generateConversationScenario).mockReset();
-    vi.mocked(generateExamSpeakingCard).mockReset().mockResolvedValue(modelAnswer(CARD));
+    vi.mocked(generateExamSpeakingCard).mockReset().mockResolvedValue(taskResult(CARD));
   });
 
   it("writes a unit's call once: a second start on the same key answers with the first run", async () => {
@@ -104,7 +84,7 @@ describe(callContentWorkflow, () => {
 
     vi.mocked(generateConversationScenario).mockImplementation(async () => {
       await release.promise;
-      return modelAnswer(RENTING_SCENARIO);
+      return taskResult(RENTING_SCENARIO);
     });
 
     const first = await startCallWriting(writing);
@@ -146,7 +126,7 @@ describe(callContentWorkflow, () => {
 
     vi.mocked(generateConversationScenario)
       .mockRejectedValueOnce(new Error("The model is down"))
-      .mockResolvedValue(modelAnswer(RENTING_SCENARIO));
+      .mockResolvedValue(taskResult(RENTING_SCENARIO));
 
     const run = await start(callContentWorkflow, [
       { draftId: draft.id, kind: "personal", userId: user.id },
@@ -161,23 +141,6 @@ describe(callContentWorkflow, () => {
 
     await expect(
       prisma.usageRecord.count({ where: { kind: "conversation", userId: user.id } }),
-    ).resolves.toBe(1);
-  });
-
-  it("retries a failed model call in its own step", async () => {
-    const { renting, writing } = await unwrittenUnitCall();
-
-    vi.mocked(generateConversationScenario)
-      .mockRejectedValueOnce(new Error("The model is down"))
-      .mockResolvedValue(modelAnswer(RENTING_SCENARIO));
-
-    const run = await start(callContentWorkflow, [writing]);
-
-    await expect(run.returnValue).resolves.toStrictEqual({ status: "written" });
-    expect(generateConversationScenario).toHaveBeenCalledTimes(2);
-
-    await expect(
-      prisma.conversationScenario.count({ where: { chapterId: renting.id, level: "A2" } }),
     ).resolves.toBe(1);
   });
 

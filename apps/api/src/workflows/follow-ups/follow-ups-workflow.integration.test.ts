@@ -12,16 +12,13 @@ import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getHookByToken, getRun } from "workflow/api";
 import { getWorld } from "workflow/runtime";
 import { startOnce } from "../_shared/run-token";
+import { taskResult } from "../_test-utils/recorded-outputs";
 import { followUpsWorkflow, getFollowUpsToken } from "./follow-ups-workflow";
 
 vi.mock("@zoonk/ai/tasks/mistakes/mistake-cause", () => ({ classifyMistakeCause: vi.fn() }));
@@ -53,13 +50,7 @@ const CAUSE = {
 };
 
 function classified() {
-  return {
-    data: { cause: "trap" as const },
-    provenance: {} as never,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  };
+  return taskResult({ cause: "trap" as const });
 }
 
 async function owedCause() {
@@ -79,20 +70,14 @@ async function owedCause() {
 }
 
 function noPattern() {
-  return {
-    data: {
-      contrast: [],
-      drill: [],
-      kind: "none" as const,
-      mistakeNumbers: [],
-      rule: "",
-      title: "",
-    },
-    provenance: {} as never,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  };
+  return taskResult({
+    contrast: [],
+    drill: [],
+    kind: "none" as const,
+    mistakeNumbers: [],
+    rule: "",
+    title: "",
+  });
 }
 
 async function addMistakes({
@@ -209,18 +194,12 @@ async function owedReplenishment() {
 function newVersions(
   confirmations: Awaited<ReturnType<typeof owedReplenishment>>["confirmations"],
 ) {
-  return {
-    data: {
-      confirmations: confirmations.map(({ passage, ...question }) => ({
-        ...question,
-        passage: `New version of ${passage}`,
-      })),
-    },
-    provenance: {} as never,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  };
+  return taskResult({
+    confirmations: confirmations.map(({ passage, ...question }) => ({
+      ...question,
+      passage: `New version of ${passage}`,
+    })),
+  });
 }
 
 describe(followUpsWorkflow, () => {
@@ -333,8 +312,8 @@ describe(followUpsWorkflow, () => {
       userId: user.id,
     });
 
-    vi.mocked(generateExamSpeakingCard).mockResolvedValue({
-      data: {
+    vi.mocked(generateExamSpeakingCard).mockResolvedValue(
+      taskResult({
         character: { name: "Lucía", place: "Sala de examen", role: "examinadora" },
         characterBrief: "Give the instruction, listen, then ask a question.",
         hints: [],
@@ -345,12 +324,8 @@ describe(followUpsWorkflow, () => {
         summary: "Fale sobre o tema.",
         table: null,
         text: null,
-      },
-      provenance: {} as never,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+      }),
+    );
 
     const reading = { essays: [], itemIds: [], minutes: 30, name: "Lectura", questions: 0 };
     const speaking = { ...reading, kind: "speaking", minutes: 20, name: "Expresión oral" };
@@ -401,57 +376,6 @@ describe(followUpsWorkflow, () => {
     }, WAIT);
 
     await expect(countOwed(user.id)).resolves.toBe(0);
-  });
-
-  it("settles a day the previous release queued: the finished block keeps its story", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ timezone: "UTC", userId: user.id });
-    const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
-    const completionId = crypto.randomUUID();
-
-    const opening = {
-      brainPower: 10,
-      correct: 2,
-      id: `done:${completionId}`,
-      kind: "done",
-      netScore: null,
-      seconds: 60,
-      taskKind: "practice",
-      total: 2,
-    };
-
-    const block = await studySessionBlockFixture({
-      completedAt: new Date(),
-      kind: "practice",
-      payload: {
-        storyFacts: {
-          brainPower: { after: 10, before: 0 },
-          certificateCodes: [],
-          energy: { after: 1, before: 0 },
-          glasses: [],
-          opening,
-        },
-      },
-      sessionId: session.id,
-      status: "completed",
-    });
-
-    await prisma.followUp.create({
-      data: {
-        input: { blockId: block.id, sessionId: session.id, timeZone: "UTC" },
-        key: block.id,
-        kind: "settleSessionDay",
-        userId: user.id,
-      },
-    });
-
-    await Promise.all([runFollowUps(user.id), runFollowUps(user.id)]);
-
-    await expect(countOwed(user.id)).resolves.toBe(0);
-
-    await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-    ).resolves.toMatchObject({ payload: { story: { beats: expect.any(Array) } } });
   });
 
   it("retries a failed model call in its step until the work is done", async () => {

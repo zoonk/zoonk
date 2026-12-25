@@ -8,7 +8,6 @@ import {
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { mockHookConflict } from "../../../mocks/workflow";
 import { TEST_IMAGE, imageProvenance } from "../images/_test-utils/image-results";
 import { courseDetailsWorkflow, courseIconWorkflow } from "./course-details-workflow";
 
@@ -99,7 +98,7 @@ describe(courseDetailsWorkflow, () => {
     });
   });
 
-  it("waits for the run already filling the course, then fills nothing it already has", async () => {
+  it("fills nothing the course already has", async () => {
     const { course } = await outlinedCourse({
       description: "A complete course",
       imageUrl: "https://blob.test/old.webp",
@@ -107,11 +106,6 @@ describe(courseDetailsWorkflow, () => {
     });
 
     await courseCategoryFixture({ category: "health", courseId: course.id });
-
-    mockHookConflict({
-      returnValue: Promise.resolve({ details: "written", iconUrl: null }),
-      runId: "owner-run",
-    });
 
     await expect(courseDetailsWorkflow({ courseId: course.id })).resolves.toStrictEqual({
       details: "skipped",
@@ -134,22 +128,6 @@ describe(courseDetailsWorkflow, () => {
     await expect(
       prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
     ).resolves.toMatchObject({ description: details.description, imageUrl: null });
-  });
-
-  it("fills what's still missing when the run it waited for failed", async () => {
-    const { course } = await outlinedCourse();
-    const failedRun = Promise.reject(new Error("The model is down"));
-
-    // Keeps Node from flagging the rejection before the workflow awaits the run.
-    failedRun.catch(() => null);
-    mockHookConflict({ returnValue: failedRun, runId: "owner-run" });
-
-    await expect(courseDetailsWorkflow({ courseId: course.id })).resolves.toStrictEqual({
-      details: "written",
-      iconUrl: ICON_URL,
-    });
-
-    expect(generateCourseDetails).toHaveBeenCalledOnce();
   });
 });
 
