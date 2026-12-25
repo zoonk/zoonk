@@ -1,6 +1,8 @@
 import { DAYS_PER_WEEK, MS_PER_DAY } from "./date";
 import { getDateInTimeZone } from "./time-zone";
 
+const MONTHS_A_YEAR = 12;
+
 /** Days are UTC midnights, as `@db.Date` columns store them. */
 export function toIsoDay(day: Date): string {
   return day.toISOString().slice(0, "YYYY-MM-DD".length);
@@ -30,6 +32,16 @@ export function addMonths(from: Date, months: number): Date {
   const moved = new Date(from);
   moved.setUTCMonth(from.getUTCMonth() + months, day);
   return moved;
+}
+
+/** How many whole months after `from` this day is. Both are UTC midnights. */
+export function countWholeMonths(from: Date, day: Date): number {
+  const months =
+    (day.getUTCFullYear() - from.getUTCFullYear()) * MONTHS_A_YEAR +
+    day.getUTCMonth() -
+    from.getUTCMonth();
+
+  return addMonths(from, months) > day ? months - 1 : months;
 }
 
 export function getIsoDay({ now, timeZone }: { now: Date; timeZone: string }): string {
