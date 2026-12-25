@@ -29,7 +29,10 @@ fun showComingDay(
     day: LocalDate,
     today: LocalDate,
     locale: Locale,
-): String = formatDate(day, locale, if (day <= today.plusDays(DAYS_A_NAME_IS_ENOUGH)) DateStyle.Weekday else DateStyle.WeekdayDayNoYear, today)
+): String {
+    val isSoon = day <= today.plusDays(DAYS_A_NAME_IS_ENOUGH)
+    return formatDate(day, locale, if (isSoon) DateStyle.Weekday else DateStyle.WeekdayDayNoYear, today)
+}
 
 /** A school's `HH:mm` without AM or PM, as the web writes it: a timetable's hours all fall in one day. */
 @Composable
