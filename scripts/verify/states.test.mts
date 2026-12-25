@@ -1,27 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
+import { at, change as baseChange } from "./moved-fixtures.mts";
 import { stateLeads } from "./states-checks.mts";
 import { type Moved, type Place } from "./states-probe.mts";
 import { type Step } from "./states-step.mts";
 
-function at(top: number, overrides: Partial<Place> = {}): Place {
-  return { height: 36, left: 16, top, width: 120, ...overrides };
-}
-
 function change(label: string, before: Place, after: Place, overrides: Partial<Moved> = {}): Moved {
-  return {
-    after,
-    anchor: false,
-    before,
-    carried: false,
-    drawn: true,
-    holds: false,
-    inside: false,
-    isTarget: false,
-    label,
-    reworded: false,
-    ...overrides,
-  };
+  return baseChange(label, before, after, { drawn: true, ...overrides });
 }
 
 function step(kind: Step["action"]["kind"], moved: Moved[], target: Place | null = at(100)): Step {
