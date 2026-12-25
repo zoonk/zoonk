@@ -6,7 +6,7 @@ struct GoogleAuthorizationButton: View {
   @State private var presentationContext = GoogleAuthenticationPresentationContext()
 
   let isDisabled: Bool
-  let action: (GoogleAuthenticationAnchor) -> Void
+  let action: (UIViewController) -> Void
 
   var body: some View {
     Button {
@@ -14,7 +14,7 @@ struct GoogleAuthorizationButton: View {
         return
       }
 
-      action(GoogleAuthenticationAnchor(viewController: viewController))
+      action(viewController)
     } label: {
       HStack(spacing: 12) {
         Image("GoogleSignInLogo")
