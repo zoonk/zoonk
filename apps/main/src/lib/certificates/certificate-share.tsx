@@ -1,8 +1,7 @@
 import { OpenGraphLogo } from "@/lib/metadata/open-graph-logo";
 import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { type FittedShare } from "./certificate-fit";
-import { CertificateGraph, RouteLabel } from "./certificate-graph";
-import { getShareGraphKind } from "./certificate-layout";
+import { CertificateLadder, RouteLabel } from "./certificate-graph";
 import { ShapedImage } from "./certificate-parts";
 import { FONT_WEIGHTS, SHARE } from "./certificate-spec";
 import { type CertificateView } from "./certificate-view";
@@ -117,7 +116,7 @@ export function CertificateLink({ fitted, view }: { fitted: FittedShare; view: C
 
       {view.graph.kind === "ladder" && (
         <div style={{ display: "flex", marginTop: link.graph.above }}>
-          <CertificateGraph ladder={link.ladder} route={link.route} scale={1} view={view} />
+          <CertificateLadder graph={view.graph} scale={1} spec={link.ladder} />
         </div>
       )}
 
@@ -139,21 +138,18 @@ function FreeSpace() {
 /** A language's ladder, or a course's level in words: a route line out of its topics' sight says nothing. */
 function PostGraph({ view }: { view: CertificateView }) {
   const { post } = SHARE;
-  const kind = getShareGraphKind(view.graph);
+  const { graph } = view;
 
-  if (kind === "none") {
-    return null;
-  }
+  const drawing =
+    graph.kind === "ladder" ? (
+      <CertificateLadder graph={graph} scale={1} spec={post.ladder} />
+    ) : (
+      graph.label && <RouteLabel label={graph.label} spec={post.route} />
+    );
 
-  return (
-    <div style={{ display: "flex", marginTop: post.graph.above }}>
-      {view.graph.kind === "route" && view.graph.label ? (
-        <RouteLabel label={view.graph.label} spec={post.route} />
-      ) : (
-        <CertificateGraph ladder={post.ladder} route={post.route} scale={1} view={view} />
-      )}
-    </div>
-  );
+  return drawing ? (
+    <div style={{ display: "flex", marginTop: post.graph.above }}>{drawing}</div>
+  ) : null;
 }
 
 function PostStats({ view }: { view: CertificateView }) {

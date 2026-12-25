@@ -38,7 +38,7 @@ export async function AskHero() {
 
   return (
     <div className="st-start st-tool-hero">
-      <AskBox bar id="ask-box" note={<ToolNote>{t("No account needed.")}</ToolNote>} />
+      <AskBox id="ask-box" note={<ToolNote>{t("No account needed.")}</ToolNote>} />
     </div>
   );
 }
@@ -54,13 +54,13 @@ export async function HeroMap({
   ...placed
 }: Placed & { id: ExampleMindMapId; priority?: boolean }) {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
-  const { outline, picture } = getExampleMindMap({ id, locale });
+  const { picture, title } = getExampleMindMap({ id, locale });
 
   if (!picture) {
     return null;
   }
 
-  const slug = await findFinishedPublicMindMapSlug({ language: locale, title: outline.title });
+  const slug = await findFinishedPublicMindMapSlug({ language: locale, title });
 
   const image = (
     <Image
@@ -70,9 +70,9 @@ export async function HeroMap({
               description:
                 "Describes a mind map the maker drew, for screen readers; the link opens the map's own page.",
               message: "A mind map of {title}. Open the map",
-              values: { title: outline.title },
+              values: { title },
             })
-          : `${t("A mind map of")} ${outline.title}`
+          : `${t("A mind map of")} ${title}`
       }
       height={picture.height}
       // In the hero: on screen from the first frame.

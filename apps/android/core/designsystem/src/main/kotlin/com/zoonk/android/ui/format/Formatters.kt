@@ -168,7 +168,7 @@ fun formatDuration(
     return if (minutes == 0L) hours else "$hours$separator${unit(minutes, MeasureUnit.MINUTE)}"
 }
 
-/** Main's `getTotalDuration`: minutes under an hour, rounded hours ("~3 hr") after. */
+/** Main's `getTotalDurationLabel`: minutes under an hour, rounded hours ("~3 hr") after. */
 fun formatTotalDuration(
     minutes: Long,
     locale: Locale,

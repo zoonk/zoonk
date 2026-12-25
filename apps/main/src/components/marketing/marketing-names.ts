@@ -185,11 +185,8 @@ export async function getFeatureGroupNames(): Promise<Record<FeatureGroupId, str
 }
 
 /** The tools' names, as people search for them, and their lines; their pages keep the feature's place too. */
-export async function getToolNames(locale?: string): Promise<Record<ToolSlug, PageName>> {
-  const t = await getExtracted({
-    locale: locale ?? (await getAppLocale()),
-    namespace: "marketing",
-  });
+export async function getToolNames(): Promise<Record<ToolSlug, PageName>> {
+  const t = await getExtracted("marketing");
 
   return {
     "mind-maps": {

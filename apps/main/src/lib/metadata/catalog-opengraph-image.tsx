@@ -33,7 +33,6 @@ const TITLE_LINE_HEIGHT = 1.02;
 /** Geist's average advance at the title's weight and tracking. */
 export const NARROW_EM = 0.51;
 
-/** What a card says on its left: an optional line above the title, and the title. */
 type ShareCardText = {
   language: string;
   lead?: string | null;
@@ -159,7 +158,6 @@ export function ArtTile({ children, tilt = 3 }: { children: ReactNode; tilt?: nu
   );
 }
 
-/** A course's or a subject's picture on its card. */
 export function CoverTile({ src }: { src: string }) {
   return (
     <ArtTile>

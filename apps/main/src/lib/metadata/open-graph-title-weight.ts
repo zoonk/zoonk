@@ -9,9 +9,6 @@ const GEIST_DRAWS =
  * A script Geist doesn't draw falls back to a font that comes in one weight, so a title with any of
  * it is regular throughout: a bold "?" after regular Korean reads as a mistake.
  */
-export function getOpenGraphTitleWeight(
-  title: string,
-  weight: number = FONT_WEIGHTS.title,
-): number {
-  return GEIST_DRAWS.test(title) ? weight : REGULAR_WEIGHT;
+export function getOpenGraphTitleWeight(title: string): number {
+  return GEIST_DRAWS.test(title) ? FONT_WEIGHTS.title : REGULAR_WEIGHT;
 }

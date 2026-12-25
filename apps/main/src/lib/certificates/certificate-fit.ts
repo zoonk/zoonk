@@ -139,10 +139,6 @@ function shrinkUntil({
   });
 }
 
-function toSheetCovered(view: CertificateView): SheetCovered {
-  return view.covered && { topics: view.covered.topics };
-}
-
 export type FittedSheet = {
   covered: SheetCovered;
   moreTopics: string | null;
@@ -203,7 +199,7 @@ export async function fitSheet({
     });
 
   const covered =
-    getCoveredFallbacks(toSheetCovered(view)).find(
+    getCoveredFallbacks(view.covered).find(
       (option) => overflow({ covered: option, name: nameShaped, title: titleShaped }) <= 0,
     ) ?? null;
 

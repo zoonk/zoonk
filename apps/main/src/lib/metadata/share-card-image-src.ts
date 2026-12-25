@@ -15,10 +15,6 @@ type CatalogImageSource =
   | { kind: "remote"; url: string }
   | { kind: "root" };
 
-function isImageSource(source: CatalogImageSource | null): source is CatalogImageSource {
-  return Boolean(source);
-}
-
 /**
  * Typed sources avoid dynamic filesystem joins, which make the build trace too much: a local file is
  * read only from the chapter art's own folder, so the rest of `public` stays out of the function.
@@ -50,7 +46,7 @@ export async function getRenderableImageSrc({
     getImageSource(imageUrl),
     getImageSource(fallbackImagePath),
     { kind: "root" } as const,
-  ].filter((source) => isImageSource(source));
+  ].filter((source) => source !== null);
 
   return getFirstRenderableImageSrc(sources);
 }

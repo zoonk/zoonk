@@ -24,7 +24,6 @@ const EXAMPLE_SETS: Record<SupportedLocale, ExampleSet> = {
   tr,
 };
 
-/** Takes the locale, so the Open Graph image, which can't read root params, uses it too. */
 export function getLocaleExampleSet(locale: SupportedLocale): ExampleSet {
   return EXAMPLE_SETS[locale];
 }

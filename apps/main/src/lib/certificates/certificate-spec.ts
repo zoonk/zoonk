@@ -1,5 +1,5 @@
 /*
- * The design's numbers (design.md sections 3 and 4), read by both the drawing and the fit rules. The
+ * The design's numbers, read by both the drawing and the fit rules. The
  * sheet is in u, 1/1123 of its width (1 u = 1 px of A4 at 96 dpi); the share pictures in pixels.
  */
 
@@ -70,18 +70,7 @@ export const SHEET = {
     weight: 650,
     width: 979,
   },
-  route: {
-    height: 34,
-    labelGap: 8,
-    labelHeight: 18,
-    labelSize: 12.5,
-    ring: 6.5,
-    square: 7,
-    squareRadius: 3,
-    station: 3.6,
-    stroke: 3,
-    width: 979,
-  },
+  route: { height: 34, ring: 6.5, square: 7, squareRadius: 3, station: 3.6, stroke: 3, width: 979 },
   /** Two pixels per unit: twice the widest place a certificate shows on screen. */
   screenHeight: 1588,
   screenWidth: 2246,
@@ -110,7 +99,6 @@ export const SHEET = {
   width: 3508,
 } as const;
 
-/** The sheet's pixels per design unit, at print and on screen. */
 export const SHEET_SCALES = {
   print: SHEET.width / SHEET.units,
   screen: SHEET.screenWidth / SHEET.units,
@@ -138,18 +126,6 @@ export const SHARE = {
     },
     padding: { bottom: 38, top: 44, x: 56 },
     radius: 8,
-    route: {
-      height: 34,
-      labelGap: 0,
-      labelHeight: 0,
-      labelSize: 0,
-      ring: 8,
-      square: 9,
-      squareRadius: 3,
-      station: 4.5,
-      stroke: 4,
-      width: 1032,
-    },
     title: {
       above: 18,
       largest: 42,
@@ -182,18 +158,7 @@ export const SHARE = {
     },
     padding: { bottom: 64, top: 72, x: 76 },
     radius: 10,
-    route: {
-      height: 44,
-      labelGap: 10,
-      labelHeight: 30,
-      labelSize: 21,
-      ring: 9,
-      square: 10,
-      squareRadius: 3,
-      station: 5,
-      stroke: 4.5,
-      width: 848,
-    },
+    route: { labelGap: 10, labelHeight: 30, labelSize: 21 },
     stats: { above: 60, gap: 72, labelGap: 10, labelSize: 25, size: 80, unitGap: 8, unitSize: 34 },
     title: {
       above: 34,
