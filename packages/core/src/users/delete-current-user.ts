@@ -63,11 +63,7 @@ async function getAccountDeletionAuthorization({
 
   const appleAccount = await prisma.account.findFirst({ where: { providerId: "apple", userId } });
 
-  if (!appleAccount) {
-    return { headers: requestHeaders };
-  }
-
-  if (!appleCredentials) {
+  if (!appleAccount || !appleCredentials) {
     return { headers: requestHeaders };
   }
 
