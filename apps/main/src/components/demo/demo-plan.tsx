@@ -49,17 +49,8 @@ const DEMO_TODAY_ACTIONS: TodayActions = {
   undoExamChoice: nothing,
 };
 
-/**
- * A plan's next lessons as the learner's Today draws them: its stage, then its block. `pictured` draws
- * it inside another page, which keeps its own heading.
- */
-export function DemoPlan({
-  pictured = false,
-  today,
-}: {
-  pictured?: boolean;
-  today: GoalTodayView;
-}) {
+/** A plan's next lessons as the learner's Today draws them: its stage, then its block. */
+export function DemoPlan({ today }: { today: GoalTodayView }) {
   return (
     <TodayScreenProvider
       value={{
@@ -71,7 +62,7 @@ export function DemoPlan({
       }}
     >
       <div className="pb-6">
-        <TodayHeading pictured={pictured} />
+        <TodayHeading />
         {today.next.status === "study" && today.next.stage && today.next.stage.lessonsTotal > 0 && (
           <TodayPathStage className="mt-7" next={today.next} stage={today.next.stage} />
         )}
