@@ -7,6 +7,7 @@ import { sendEmail } from "@zoonk/mailer";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { keepBlobStoreInMemory, storedAt } from "../../_test-utils/blob-uploads";
+import { endOfPlan } from "../_test-utils/plan-end";
 import { type SchoolWorld, type WorldPlace, makeSchoolWorld } from "../_test-utils/school-world";
 import { startCase } from "../absences/hold-absence";
 import { type SchoolsDb } from "../access/in-schools";
@@ -606,7 +607,7 @@ describe("records whose time is over", () => {
 
     await db
       .update(tables.subscriptions)
-      .set({ periodEnd: new Date(Date.now() - 121 * MS_PER_DAY) })
+      .set({ periodEnd: endOfPlan(121) })
       .where(matching.subscriptions({ referenceId: { in: [schoolId, world.townId] } }));
 
     await expect(tendClosedSchool({ schoolId })).resolves.toStrictEqual({ is: "told" });
@@ -663,7 +664,7 @@ describe("records whose time is over", () => {
 
     await db
       .update(tables.subscriptions)
-      .set({ periodEnd: new Date(Date.now() - 121 * MS_PER_DAY) })
+      .set({ periodEnd: endOfPlan(121) })
       .where(matching.subscriptions({ referenceId: { in: [schoolId, world.townId] } }));
 
     await tendClosedSchool({ schoolId });
@@ -686,7 +687,7 @@ describe("records whose time is over", () => {
 
     await db
       .update(tables.subscriptions)
-      .set({ periodEnd: new Date(Date.now() - 121 * MS_PER_DAY) })
+      .set({ periodEnd: endOfPlan(121) })
       .where(matching.subscriptions({ referenceId: { in: [schoolId, world.townId] } }));
 
     await expect(tendClosedSchool({ schoolId })).resolves.toStrictEqual({ is: "told" });
@@ -722,7 +723,7 @@ describe("records whose time is over", () => {
         .set({ periodEnd })
         .where(matching.subscriptions({ referenceId: { in: [schoolId, world.townId] } }));
 
-    await setEnd(new Date(Date.now() - 121 * MS_PER_DAY));
+    await setEnd(endOfPlan(121));
 
     await tendClosedSchool({ schoolId });
 

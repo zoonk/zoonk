@@ -4,6 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
+import { endOfPlan } from "../_test-utils/plan-end";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import {
   defineSchoolChange,
@@ -65,7 +66,7 @@ describe("a school's plan", () => {
   function endPlan(daysAgo: number) {
     return db
       .update(tables.subscriptions)
-      .set({ periodEnd: new Date(Date.now() - daysAgo * MS_PER_DAY) })
+      .set({ periodEnd: endOfPlan(daysAgo) })
       .where(eq(tables.subscriptions.referenceId, world.townId));
   }
 

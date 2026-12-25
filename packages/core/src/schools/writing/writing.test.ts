@@ -6,8 +6,8 @@ import {
 } from "@zoonk/ai/tasks/schools/read-student-writing";
 import { checkStudentDanger } from "@zoonk/ai/tasks/schools/student-danger";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { endOfPlan } from "../_test-utils/plan-end";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
@@ -173,7 +173,7 @@ const watch = (rowId: string, tries = 1) =>
 function endPlan(daysAgo: number) {
   return db
     .update(tables.subscriptions)
-    .set({ periodEnd: new Date(Date.now() - daysAgo * MS_PER_DAY) })
+    .set({ periodEnd: endOfPlan(daysAgo) })
     .where(eq(tables.subscriptions.referenceId, world.townId));
 }
 
