@@ -568,9 +568,7 @@ describe(goalContentWorkflow, () => {
       await placementItemsWorkflow({ goalId: goal.id });
     }
 
-    const write = workflowWriteMock;
-
-    write.mockImplementation(async (chunk) => {
+    workflowWriteMock.mockImplementation(async (chunk) => {
       if (
         typeof chunk === "string" &&
         chunk.includes('"step":"createPlan"') &&
@@ -590,7 +588,7 @@ describe(goalContentWorkflow, () => {
       loadPlacementState({ goalId: goal.id, plan, userId: goal.userId }),
     ).resolves.toMatchObject({ next: null, status: "unavailable" });
 
-    write.mockReset().mockResolvedValue(null);
+    workflowWriteMock.mockReset().mockResolvedValue(null);
     getStartMock().mockClear();
 
     await expect(goalContentWorkflow({ goalId: goal.id })).resolves.toMatchObject({
