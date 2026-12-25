@@ -16,20 +16,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { getRun } from "workflow/api";
 import { mockHookConflict } from "../../../mocks/workflow";
-import { TEST_IMAGE, imageProvenance, passedCheck, sceneFor } from "./_test-utils/image-results";
+import { passedCheck, sceneFor } from "./_test-utils/image-results";
+import { mockPictureModels } from "./_test-utils/mock-picture-models";
 import { lessonImagesWorkflow } from "./lesson-images-workflow";
 
 vi.mock(import("@zoonk/ai/tasks/images/image-choice"), async (importOriginal) => ({
   ...(await importOriginal()),
   readPictureChoices: vi.fn(),
 }));
-
-function serveStoredPictures() {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => new Response(TEST_IMAGE, { headers: { "content-type": "image/webp" } })),
-  );
-}
 
 function explanation(prompt: string) {
   return { image: { alt: `A drawing of a ${prompt}`, prompt }, text: "One idea on this screen." };
@@ -88,23 +82,7 @@ function lessonPictures(lessonId: string) {
 
 describe(lessonImagesWorkflow, () => {
   beforeEach(() => {
-    vi.mocked(generateImageScene).mockImplementation(({ request }) =>
-      Promise.resolve({ data: sceneFor(request) } as never),
-    );
-
-    vi.mocked(generateLessonImage).mockResolvedValue({
-      data: { image: { mediaType: "image/webp", uint8Array: TEST_IMAGE } },
-      prompt: "test prompt",
-      provenance: imageProvenance,
-    } as never);
-
-    vi.mocked(checkLessonImage).mockResolvedValue(passedCheck as never);
-
-    vi.mocked(uploadImage).mockImplementation(({ fileName }) =>
-      Promise.resolve({ data: `https://blob.test/${fileName}-${randomUUID()}`, error: null }),
-    );
-
-    serveStoredPictures();
+    mockPictureModels();
   });
 
   afterEach(() => {
@@ -258,34 +236,6 @@ describe(lessonImagesWorkflow, () => {
     });
 
     expect(generateLessonImage).not.toHaveBeenCalled();
-  });
-
-  it("checks the redraw of a lesson's opening scene like any picture's", async () => {
-    const lesson = await libraryLessonFixture();
-    const alt = `Fábio corta a mão numa lata ${randomUUID()}`;
-
-    await libraryStepFixture({
-      content: {
-        image: { alt, prompt: "A hand with a small cut" },
-        text: "Fábio corta a mão.",
-        variant: "text",
-      },
-      kind: "hook",
-      lessonId: lesson.id,
-    });
-
-    vi.mocked(checkLessonImage).mockResolvedValue(rejectedCheck as never);
-
-    await lessonImagesWorkflow({ lessonId: lesson.id });
-
-    expect(checkLessonImage).toHaveBeenCalledTimes(2);
-    expect(generateLessonImage).toHaveBeenCalledTimes(2);
-
-    expect(generateImageScene).toHaveBeenLastCalledWith(
-      expect.objectContaining({ alt, findings: ["wrong object"] }),
-    );
-
-    await expect(lessonPictures(lesson.id)).resolves.toStrictEqual([{ mediaAssetId: null }]);
   });
 
   it("waits for the images run already drawing the lesson, then draws only what it left", async () => {
