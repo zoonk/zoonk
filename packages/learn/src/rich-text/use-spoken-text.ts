@@ -61,7 +61,7 @@ function useNotationWords() {
       }),
     composed: t({
       description:
-        'Screen reader words for the ring between two functions in a formula: "f composed with g".',
+        'Screen reader words for the ring ∘ between two functions in a formula, said in its place between their names, as a math teacher reads the symbol aloud: "f composed with g".',
       message: "composed with",
     }),
     either: t({

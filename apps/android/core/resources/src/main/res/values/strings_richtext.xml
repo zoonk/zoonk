@@ -84,7 +84,7 @@
     <string name="richtext_math_arrow">right arrow</string>
     <!-- Screen reader words for a remainder operation in a formula. -->
     <string name="richtext_math_modulo">modulo</string>
-    <!-- Screen reader words for the ring between two functions in a formula: "f composed with g". -->
+    <!-- Screen reader words for the ring ∘ between two functions in a formula, said in its place between their names, as a math teacher reads the symbol aloud: "f composed with g". -->
     <string name="richtext_math_composed">composed with</string>
     <!-- Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2". -->
     <string name="richtext_math_from_to">from %1$s to %2$s</string>

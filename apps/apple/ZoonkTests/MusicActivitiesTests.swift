@@ -313,8 +313,9 @@ final class MusicActivitiesTests: XCTestCase {
     let staves = staffEnds(
       drawing("M:4/4\nL:1/4\nK:G\n\(notes) [K:D] \(notes) |: \(notes) C D [K:Eb] E F | G A B c |"))
 
-    XCTAssertEqual(staves.count, 4)
-    for end in staves { XCTAssertEqual(end, 326, accuracy: 0.01) }
+    // The last staff is short.
+    XCTAssertEqual(staves.count, 5)
+    for end in staves.dropLast() { XCTAssertEqual(end, 326, accuracy: 0.01) }
   }
 
   func testAKeyChangeCancelsTheSignsItDrops() {

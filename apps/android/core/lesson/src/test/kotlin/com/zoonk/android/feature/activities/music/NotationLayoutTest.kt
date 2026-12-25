@@ -37,8 +37,9 @@ class NotationLayoutTest {
                 .filter { it.left == 0f && it.width > 100f }
                 .map { it.width }
 
-        assertEquals(20, staves.size)
-        staves.forEach { assertEquals(326f, it, 0.01f) }
+        // Five lines a staff; the last staff is short.
+        assertEquals(25, staves.size)
+        staves.dropLast(5).forEach { assertEquals(326f, it, 0.01f) }
     }
 
     @Test

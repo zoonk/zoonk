@@ -233,7 +233,8 @@ public enum LessonGrading {
   /// rounds it (251.495 is 251.5, though the double sits just below it).
   public static func roundToPlaces(_ value: Double, _ places: Int) -> Double {
     guard
-      var decimal = Decimal(string: JavaScriptNumber.text(value), locale: Locale(identifier: "en_US_POSIX"))
+      var decimal = Decimal(
+        string: JavaScriptNumber.text(value), locale: Locale(identifier: "en_US_POSIX"))
     else {
       return value
     }
