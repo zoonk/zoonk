@@ -193,7 +193,7 @@ private fun TimeField(
             time,
             stringResource(label),
             stringResource(R.string.school_attendance_done),
-            stringResource(R.string.school_meetings_cancel),
+            stringResource(R.string.school_cancel),
             onPick,
             onDismiss = { isOpen = false },
         )

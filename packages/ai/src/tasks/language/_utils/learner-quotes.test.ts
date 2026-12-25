@@ -42,8 +42,8 @@ describe(checkLearnerQuotes, () => {
     expect(checked.corrections).toStrictEqual([
       {
         occurrences: [
-          { better: "io scrivevo", said: "Io scriveva" },
-          { better: "io giocavo", said: "io giocava" },
+          { better: "io scrivevo", line: 4, said: "Io scriveva" },
+          { better: "io giocavo", line: 6, said: "io giocava" },
         ],
         why: "-avo",
       },

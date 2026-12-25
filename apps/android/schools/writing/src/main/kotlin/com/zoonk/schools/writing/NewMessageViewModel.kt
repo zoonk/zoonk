@@ -4,16 +4,17 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.schools.R
 import com.zoonk.schools.data.NewMessage
+import com.zoonk.schools.data.SavedKey
 import com.zoonk.schools.data.WritingStore
 import com.zoonk.schools.data.refusal
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 /** A message that just left, by the delivery that opens it. */
 internal data class JustSent(
@@ -25,6 +26,7 @@ internal data class JustSent(
 /** A message on its way to families. */
 internal class NewMessageViewModel(
     private val store: WritingStore,
+    handle: SavedStateHandle,
 ) : ViewModel() {
     val visit = Visit(onEnd = { failed = null })
 
@@ -37,17 +39,15 @@ internal class NewMessageViewModel(
         private set
     val sent = visit.outcome<JustSent>()
 
-    private var tried: Pair<NewMessage, UUID>? = null
+    private val tried = SavedKey(handle)
 
-    /** The same message sent again after a lost answer is the same one, and other words are another. */
     fun send(
         message: NewMessage,
         isTalk: Boolean,
     ) {
         if (isSending) return
         val started = visit.number
-        val key = tried?.takeIf { it.first == message }?.second ?: UUID.randomUUID()
-        tried = message to key
+        val key = tried.of(message)
         isSending = true
         failed = null
         viewModelScope.launch {
@@ -55,7 +55,7 @@ internal class NewMessageViewModel(
             isSending = false
             when (result) {
                 is MutationResult.Done -> {
-                    tried = null
+                    tried.forget()
                     sent.send(started, JustSent(result.value, isTalk))
                 }
 

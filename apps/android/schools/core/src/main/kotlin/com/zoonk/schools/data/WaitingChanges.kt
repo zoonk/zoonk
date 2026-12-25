@@ -73,12 +73,14 @@ abstract class WaitingKind<T : Any>(
     ): Sent<T>
 }
 
+/** One the school turned down. It waits, sealed, until its person has heard so: it may have been sent with the app closed. */
+@Serializable
 data class RefusedChange(
     val key: String,
+    val kind: String,
     val accountId: String,
     val place: String,
     val label: String,
-    @param:StringRes val words: Int,
 )
 
 /**
@@ -123,9 +125,15 @@ class WaitingChanges(
 
     fun leftBy(accountId: String): List<Waiting<*>> = all.value.filter { it.accountId == accountId }
 
+    @StringRes
+    fun wordsOf(change: RefusedChange): Int = kinds.getValue(change.kind).refusedWords
+
     fun acknowledge(change: RefusedChange) {
         mutableRefused.value -= change
+        onDisk { kept.forget(nameOf(change)) }
     }
+
+    private fun nameOf(change: RefusedChange) = "$REFUSED${change.accountId}:${change.key}"
 
     /** Reads what an earlier run of the app left, once. */
     suspend fun load() {
@@ -139,10 +147,18 @@ class WaitingChanges(
                 }
             all.value += left
         }
+        mutableRefused.value += readRefused()
         all.value = all.value.sortedBy { it.saidAtMillis }
         loaded.complete(Unit)
         if (all.value.isNotEmpty()) onWaiting(true)
     }
+
+    private suspend fun readRefused(): List<RefusedChange> =
+        try {
+            kept.read(REFUSED, RefusedChange.serializer()).map { it.value }.filter { it.kind in kinds }
+        } catch (_: IOException) {
+            emptyList()
+        }
 
     private suspend fun <T : Any> read(kind: WaitingKind<T>): List<Waiting<T>> =
         kept.read("${KeptThings.UNSENT}${kind.name}:", Waiting.serializer(kind.content)).map { it.value }
@@ -221,8 +237,10 @@ class WaitingChanges(
             }
 
             Sent.Refused -> {
+                val refused = RefusedChange(one.key, one.kind, one.accountId, one.place, one.label)
+                mutableRefused.value += refused
+                onDisk { kept.keep(nameOf(refused), refused.accountId, RefusedChange.serializer(), refused) }
                 remove(one)
-                mutableRefused.value += RefusedChange(one.key, one.accountId, one.place, one.label, kind.refusedWords)
             }
 
             Sent.NotYet -> {
@@ -293,6 +311,11 @@ class WaitingChanges(
                 }
             }
         }
+    }
+
+    private companion object {
+        /** It stays when its person logs out, as the work did. No kind of change has this name. */
+        const val REFUSED = "${KeptThings.UNSENT}refused:"
     }
 }
 

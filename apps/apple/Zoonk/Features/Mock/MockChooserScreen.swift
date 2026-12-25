@@ -247,6 +247,8 @@ private struct MockChooser: View {
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
     } else if case .refused(let limit) = status {
+      LimitLogIn(limit: limit)
+
       LimitWayOn(limit: limit)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)

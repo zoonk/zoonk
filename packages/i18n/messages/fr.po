@@ -920,6 +920,10 @@ msgctxt "ECoGWK"
 msgid "Move left"
 msgstr "Déplacer vers la gauche"
 
+msgctxt "EUwnuq"
+msgid "This part didn’t load"
+msgstr "Le chargement de cette partie a échoué"
+
 #. A mock exam of both tests
 #. The option that takes both tests of an exam of two tests.
 msgctxt "EYTPjh"

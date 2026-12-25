@@ -61,6 +61,7 @@ import com.zoonk.schools.api.models.SeeTeachersOutputInner
 import com.zoonk.schools.data.ChildDetails
 import com.zoonk.schools.data.FamilyStore
 import com.zoonk.schools.ui.DaysAtSchool
+import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.cursorHere
 import com.zoonk.schools.ui.readName

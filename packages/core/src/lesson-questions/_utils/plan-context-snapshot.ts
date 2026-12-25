@@ -8,7 +8,7 @@ import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { readLanguageAim } from "../../language/aims/language-aims";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { getLibraryCourse } from "../../library/courses/get-library-course";
-import { mistakesOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { notebookOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { loadNotebookSkillIds } from "../../mistakes/notebook-skills";
 import { getGoalPath } from "../../plans/get-goal-plan";
@@ -111,15 +111,11 @@ function shorten(text: string | null | undefined): string | null {
 async function loadRecentMistakes(goal: Goal): Promise<NonNullable<PlanScopeContext["mistakes"]>> {
   const skillIds = await loadNotebookSkillIds({ goal });
 
-  if (skillIds.length === 0) {
-    return [];
-  }
-
   const mistakes = await prisma.mistake.findMany({
     orderBy: { createdAt: "desc" },
     select: { skill: { select: { name: true } }, snapshot: true, status: true },
     take: RECENT_MISTAKES,
-    where: { ...visibleMistakeWhere, ...mistakesOf(goal), skillId: { in: skillIds } },
+    where: { ...visibleMistakeWhere, ...notebookOf(goal, skillIds) },
   });
 
   return mistakes.map((mistake) => {

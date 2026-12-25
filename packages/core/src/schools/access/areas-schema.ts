@@ -7,3 +7,4 @@ const actionSchema = z.enum(["change", "see"]).meta({ id: "SchoolAreaAction" });
 export const schoolAreasSchema = z
   .partialRecord(z.enum(Object.keys(SCHOOL_AREAS)), actionSchema)
   .meta({ id: "SchoolAreas" });
+export type SchoolAreas = z.output<typeof schoolAreasSchema>;

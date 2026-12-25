@@ -46,6 +46,7 @@ import com.zoonk.schools.api.models.ListTodayOutputNext
 import com.zoonk.schools.api.models.ListTodayOutputSchoolsInner
 import com.zoonk.schools.data.RollOnPhone
 import com.zoonk.schools.data.Waiting
+import com.zoonk.schools.data.at
 import com.zoonk.schools.navigation.AttendancePage
 import com.zoonk.schools.navigation.ClassPage
 import com.zoonk.schools.navigation.SchoolNavigator
@@ -76,7 +77,7 @@ internal fun TeacherDay(
 ) {
     var aboutKey by rememberSaveable { mutableStateOf<String?>(null) }
     val now by rememberNow()
-    val today = remember(read, onPhone) { read.withOwn(onPhone) }
+    val today = remember(read, onPhone, now) { read.at(now).withOwn(onPhone) }
     val day = pickNow(today.meetings, now)
     val takeAttendance = { meeting: ListTodayOutputMeetingsInner ->
         navigator.open(AttendancePage(meeting.classId, meeting.day.toString(), meeting.roll?.slot))

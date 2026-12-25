@@ -351,7 +351,7 @@ class EnterViewModel(
     /** Somebody else's account, or one the school has as another person: it leaves, and the family gets a session of its own. */
     fun openWithoutAccount() {
         val typed = accountHere?.code ?: return
-        sessions.endCurrent()
+        sessions.signOut()
         passFamily(typed, joins = false)
     }
 

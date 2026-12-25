@@ -136,6 +136,7 @@ export const listChildren = defineSchoolList({
   },
   from: () => "everySchool",
   input: z.strictObject({}),
+  isOnPhone: true,
   name: "listChildren",
   output: z.array(childSchema),
   run: async ({ now, reach, schools }) => {
@@ -285,6 +286,7 @@ export const listQuestions = defineSchoolList({
   audiences: ["family"],
   from: () => "everySchool",
   input: z.strictObject({}),
+  isOnPhone: true,
   name: "listQuestions",
   output: z.array(questionSchema),
   run: async ({ now, personIds, reach, schools }) => {

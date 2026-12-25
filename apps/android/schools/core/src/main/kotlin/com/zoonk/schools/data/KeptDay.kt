@@ -4,12 +4,14 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.schools.api.models.OpenKeptDayOutput
 import com.zoonk.schools.api.models.SeeRollOutput
+import kotlinx.datetime.LocalDate
 import java.io.IOException
+import java.time.Instant
 import kotlin.time.Duration.Companion.minutes
 
 /**
- * A teacher's day and who's in each of its classes, kept on the phone so both open at once and in a room with no signal. First
- * names only, two days at most, and renewed whenever the app is open.
+ * A teacher's classes of today and tomorrow and who's in each, kept on the phone so they open at once and in a room with no signal.
+ * First names only, two days at most, and renewed whenever the app is open.
  */
 class KeptDay(
     private val api: suspend (AuthenticatedSession) -> OpenKeptDayOutput?,
@@ -24,13 +26,22 @@ class KeptDay(
     private var renewed: Pair<String, Long>? = null
 
     /** Of whoever is signed in. */
+    private val own get() = held?.takeIf { it.first == sessions.current?.accountId }?.second
+
+    /** Today's, by each school's own clock. */
     val rolls: List<SeeRollOutput>
-        get() =
-            held
-                ?.takeIf { it.first == sessions.current?.accountId }
-                ?.second
-                ?.rolls
-                .orEmpty()
+        get() {
+            val day = own ?: return emptyList()
+            val days = day.today.schools.daysAt(Instant.ofEpochMilli(now()))
+            return day.rolls.filter { days[it.schoolId] == it.day }
+        }
+
+    /** What day it is at the school of one class. Null for someone this phone keeps no day for. */
+    fun dayOf(classId: String): LocalDate? {
+        val day = own?.today ?: return null
+        val schoolId = day.meetings.firstOrNull { it.classId == classId }?.schoolId ?: day.schools.firstOrNull()?.id
+        return day.schools.daysAt(Instant.ofEpochMilli(now()))[schoolId]
+    }
 
     /** What the last opening left, before anything is asked of the school. */
     suspend fun restore() {

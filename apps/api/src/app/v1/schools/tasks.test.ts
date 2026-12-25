@@ -51,35 +51,6 @@ const inWork = ({ home: { given } }: SchoolWorld) => ({ assignmentId: given.assi
 
 /** One for each task, by someone it's for. A new one joins it, so nothing ships that an app can't read. */
 const CASES: Record<string, TaskCase> = {
-  acceptInvitation: {
-    as: "principal",
-    input: () => ({ code: null, proof: { link: "made-up" } }),
-    says: "NOT_FOUND",
-  },
-  answerAboutSchool: {
-    ...TEACHER,
-    input: (world) => ({
-      ...inSchool(world),
-      language: "en",
-      query: {
-        by: "class",
-        classIds: [],
-        gradeKeys: [],
-        kind: "students",
-        point: null,
-        subjectKeys: [],
-        termKey: null,
-        topic: null,
-        when: null,
-      },
-    }),
-  },
-  // No model answers in a test, and what it couldn't read is said as that.
-  askAboutSchool: {
-    ...TEACHER,
-    input: (world) => ({ ...inSchool(world), language: "en", said: "How many came today?" }),
-    says: "failed",
-  },
   askForCodeByAddress: {
     input: () => ({ address: "nobody@example.com", attemptId: randomUUID() }),
   },
@@ -88,27 +59,6 @@ const CASES: Record<string, TaskCase> = {
     ...MOTHER,
     input: ({ home: { personId } }) => ({ address: "not an address", personId }),
     says: "unreadable",
-  },
-  askForOwnLessons: {
-    ...TEACHER,
-    input: (world) => ({
-      ...inSubject(world),
-      gradeKey: "6",
-      mayUse: true,
-      text: "Our river is long.",
-      title: "Our river",
-      topics: [{ canDo: "Say how long it is", itemId: null, title: "Our river" }],
-    }),
-  },
-  askForTestQuestion: {
-    ...TEACHER,
-    input: (world) => ({ ...inWork(world), skillId: randomUUID() }),
-    says: "notATest",
-  },
-  askToChangePlan: {
-    ...TEACHER,
-    input: ({ home: { sessionId } }) => ({ revision: 0, said: "Shorter", sessionId }),
-    says: "NOT_FOUND",
   },
   askWhyWrong: {
     ...STUDENT,
@@ -122,68 +72,18 @@ const CASES: Record<string, TaskCase> = {
     },
   },
   findClass: { input: () => ({ code: "NOPE" }), says: "NOT_FOUND" },
-  findPlanForSkill: {
-    ...TEACHER,
-    input: (world) => ({ ...inSubject(world), skillId: randomUUID() }),
-  },
-  findTopics: { ...TEACHER, input: (world) => ({ ...inSchool(world), typed: "ratios" }) },
-  handInForThem: {
-    ...TEACHER,
-    files: [],
-    input: (world) => ({ ...inWork(world), enrollmentId: world.home.enrollmentId }),
-    says: "notTheirs",
-  },
   hearMyAnswer: { ...MOTHER, files: [noise], input: ({ deliveryId }) => ({ deliveryId }) },
   leaveDevice: {},
-  listFileClasses: { ...TEACHER, input: inSchool },
-  listPlanNews: TEACHER,
-  listPlans: { ...TEACHER, input: ({ home: { classId } }) => ({ classId }) },
-  listTextsToGive: { ...TEACHER, input: inSubject },
-  listWhatsNext: TEACHER,
-  makeTest: {
-    ...TEACHER,
-    input: (world) => ({ ...inSubject(world), isFirst: false, title: "Rivers" }),
-  },
-  openGiveMenu: { ...TEACHER, input: inSubject },
-  openInvitation: { input: () => ({ proof: { link: "made-up" } }), says: "NOT_FOUND" },
-  openItemStanding: {
-    ...TEACHER,
-    input: (world) => ({ ...inSubject(world), itemId: world.home.ownItemId, taughtItemIds: [] }),
-  },
   openKeptDay: TEACHER,
-  openLibrary: { ...TEACHER, input: inSchool },
-  openLibraryItem: {
-    ...TEACHER,
-    input: (world) => ({ ...inSchool(world), ...inSubject(world), itemId: world.home.ownItemId }),
-  },
   openMyDay: STUDENT,
   openMySubject: { ...STUDENT, input: inSubject },
   openMySubjects: STUDENT,
-  openOwnSearch: { ...STUDENT, input: () => ({ language: "en" }) },
-  openPlan: { ...TEACHER, input: ({ home: { sessionId } }) => ({ sessionId }) },
-  openPlanDraft: {
-    ...TEACHER,
-    input: (world) => ({ ...inSubject(world), gradeKey: null, itemId: world.home.ownItemId }),
-  },
   openReport: { ...MOTHER, input: ({ home: { personId } }) => ({ personId }) },
   openRoom: {
     ...TEACHER,
     input: (world) => ({ ...inSubject(world), classId: world.home.classId }),
   },
-  openSearch: { ...TEACHER, input: (world) => ({ ...inSchool(world), language: "en" }) },
-  openTestBank: { ...TEACHER, input: inWork, says: "given" },
   openTestRoom: { ...TEACHER, input: inWork },
-  openToGive: {
-    ...TEACHER,
-    input: (world) => ({ ...inSubject(world), lessonId: world.home.given.nextLessonId }),
-  },
-  openTraining: { ...TEACHER, input: (world) => ({ ...inSchool(world), language: "en" }) },
-  openTrainingLesson: {
-    ...TEACHER,
-    input: (world) => ({ ...inSchool(world), courseId: randomUUID(), lessonId: randomUUID() }),
-    says: "NOT_FOUND",
-  },
-  openWeek: { ...TEACHER, input: () => ({ day: "2026-09-16", firstWeekday: 1 }) },
   proveNewContact: {
     ...MOTHER,
     input: ({ home: { personId } }) => ({ address: "maya@example.com", code: "123456", personId }),
@@ -193,20 +93,6 @@ const CASES: Record<string, TaskCase> = {
   readPhotoText: {
     ...STUDENT,
     input: ({ home: { given } }) => ({ name: "a.webp", workId: given.workId }),
-  },
-  sayContentIsWrong: {
-    ...TEACHER,
-    input: (world) => ({
-      ...inSubject(world),
-      itemId: world.home.ownItemId,
-      message: "It isn't about our river",
-      platform: "ios",
-    }),
-    says: "NOT_FOUND",
-  },
-  searchLibrary: {
-    ...TEACHER,
-    input: (world) => ({ ...inSchool(world), place: "US-TX", typed: "river" }),
   },
   seeFamilyDoor: {},
   sendAnswerFile: {
@@ -222,12 +108,6 @@ const CASES: Record<string, TaskCase> = {
     says: "unreadable",
   },
   sendSecondStepCode: { ...STUDENT, says: "UNAUTHORIZED" },
-  sendTeacherFile: {
-    ...TEACHER,
-    files: [text],
-    input: (world) => ({ ...inSubject(world), gradeKey: "6" }),
-    says: "failed",
-  },
   sendTestSheet: {
     ...TEACHER,
     files: [],
@@ -261,11 +141,6 @@ const CASES: Record<string, TaskCase> = {
   },
   signInWithScan: { input: () => ({ isSharedDevice: true, link: "made-up" }), says: "NOT_FOUND" },
   signOutEverywhere: { as: "father" },
-  swapQuestion: {
-    ...TEACHER,
-    input: (world) => ({ ...inWork(world), questionId: randomUUID() }),
-    says: "nothingElse",
-  },
   whoAmI: TEACHER,
   writeToZoonk: {
     ...TEACHER,

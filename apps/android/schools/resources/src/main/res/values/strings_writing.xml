@@ -58,7 +58,6 @@
     <string name="school_meetings_starts">Starts</string>
     <!-- The hour the meetings end. -->
     <string name="school_meetings_ends">Ends</string>
-    <string name="school_meetings_cancel">Cancel</string>
     <string name="school_meetings_each">Each talk</string>
     <string name="school_meetings_how">How</string>
     <!-- How a meeting happens. -->

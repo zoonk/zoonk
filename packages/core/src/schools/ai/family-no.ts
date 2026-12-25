@@ -137,6 +137,7 @@ export const seeAiChoice = defineSchoolRead({
   area: "people",
   audiences: ["family"],
   input: aboutChild,
+  isOnPhone: true,
   name: "seeAiChoice",
   output: z.object({
     isMine: z.boolean(),
@@ -169,6 +170,7 @@ export const sayAiChoice = defineSchoolChange({
   area: "people",
   audiences: ["family"],
   input: aboutChild.extend({ mayUse: z.boolean() }),
+  isOnPhone: true,
   name: "sayAiChoice",
   output: z.object({}),
   run: async ({ actor, db, now }, { mayUse, personId }) => {

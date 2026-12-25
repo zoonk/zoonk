@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.data.MutationResult
+import com.zoonk.schools.data.SavedKey
 import com.zoonk.schools.data.TalksStore
 import com.zoonk.schools.data.refusal
 import kotlinx.coroutines.launch
@@ -22,29 +23,25 @@ class TalkViewModel(
     private val store: TalksStore,
     private val deliveryId: UUID,
     handle: SavedStateHandle,
-    private val newKey: () -> UUID = UUID::randomUUID,
 ) : ViewModel() {
     val words = handle.saveable(key = "words", saver = TextFieldState.Saver) { TextFieldState() }
+    private val sent = SavedKey(handle)
 
     var isSending by mutableStateOf(false)
         private set
     var problem by mutableStateOf<TalkProblem?>(null)
         private set
 
-    /** The words on their way with their own key: a try the phone never heard back from may have been saved. */
-    private var sent: Pair<String, UUID>? = null
-
     fun send() {
         val said = words.text.toString().trim()
         if (isSending || said.isEmpty()) return
-        val key = sent?.takeIf { it.first == said }?.second ?: newKey()
-        sent = said to key
+        val key = sent.of(said)
         isSending = true
         problem = null
         viewModelScope.launch {
             when (val result = store.write(deliveryId, said, key)) {
                 is MutationResult.Done -> {
-                    sent = null
+                    sent.forget()
                     // They may have gone on writing meanwhile.
                     if (words.text.toString().trim() == said) words.clearText()
                 }

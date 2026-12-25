@@ -39,7 +39,7 @@ import com.zoonk.schools.R
 import com.zoonk.schools.api.models.MarkScale
 import com.zoonk.schools.api.models.OpenReportOutput
 import com.zoonk.schools.api.models.PaperFactsStudentsInner
-import com.zoonk.schools.api.models.SeeGradesOutputStudentsInnerTermsValueFromBeforeInner
+import com.zoonk.schools.api.models.SharedPart
 import com.zoonk.schools.api.models.SharedSubject
 import com.zoonk.schools.api.models.SharedTerm
 import com.zoonk.schools.data.FamilyStore
@@ -240,7 +240,7 @@ private fun SubjectReport(
         }
         levels.forEach { part ->
             val on =
-                if (part.kind == SeeGradesOutputStudentsInnerTermsValueFromBeforeInner.Kind.HABIT) {
+                if (part.kind == SharedPart.Kind.HABIT) {
                     report.paper.habitScales[subject.gradeKey]
                 } else {
                     scale

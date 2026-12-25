@@ -920,6 +920,10 @@ msgctxt "ECoGWK"
 msgid "Move left"
 msgstr "左に動かす"
 
+msgctxt "EUwnuq"
+msgid "This part didn’t load"
+msgstr "この部分を読み込めませんでした"
+
 #. A mock exam of both tests
 #. The option that takes both tests of an exam of two tests.
 msgctxt "EYTPjh"

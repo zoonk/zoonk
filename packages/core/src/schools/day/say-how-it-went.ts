@@ -22,6 +22,7 @@ export const sayHowItWent = defineSchoolChange({
     slot: z.int().min(1).max(MOST_IN_A_DAY),
     state: z.enum(["skipped", "taught"]),
   }),
+  isOnPhone: true,
   name: "sayHowItWent",
   output: z.object({ id: z.string() }),
   run: async ({ db, now, school }, { classSubjectId, day, isFinished, note, slot, state }) => {

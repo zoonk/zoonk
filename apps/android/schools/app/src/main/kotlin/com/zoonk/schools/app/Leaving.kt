@@ -9,9 +9,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.seconds
+import com.zoonk.android.R as ZoonkR
+
+/** On a line that carries nothing, whoever has the phone next would find the app still open. */
+private val MOST_WAIT = 3.seconds
 
 /** Logging out sends what waits first, and says what can't be, which stays here for whoever did it. */
 @Stable
@@ -20,15 +27,22 @@ internal class Leaving(
     private val session: AuthenticatedSession,
     private val scope: CoroutineScope,
     asked: MutableState<List<String>>,
+    everywhere: MutableState<Boolean>,
 ) {
     /** The classes whose work is only on this phone, while somebody is being asked. */
     var unsent by asked
         private set
 
-    fun sendThenLeave() {
+    /** Every device is told, and none is left until the school hears it. */
+    var isLeaving by mutableStateOf(false)
+        private set
+    private var isEverywhere by everywhere
+
+    fun sendThenLeave(isEverywhere: Boolean = false) {
+        this.isEverywhere = isEverywhere
         if (waiting().isEmpty()) return leave()
         scope.launch {
-            app.waiting.sendAll()
+            withTimeoutOrNull(MOST_WAIT) { app.waiting.sendAll() }
             unsent = waiting()
             if (unsent.isEmpty()) leave()
         }
@@ -36,7 +50,17 @@ internal class Leaving(
 
     fun leave() {
         unsent = emptyList()
-        app.sessions.signOut(session)
+        if (!isEverywhere) return app.sessions.signOut(session)
+        isLeaving = true
+        scope.launch {
+            try {
+                app.sessions.signOutEverywhere(session)
+            } catch (_: ApiException) {
+                app.snackbars.show(ZoonkR.string.account_sign_out_failed)
+            } finally {
+                isLeaving = false
+            }
+        }
     }
 
     fun stay() {
@@ -58,5 +82,6 @@ internal fun rememberLeaving(
     val scope = rememberCoroutineScope()
     // The question stays while the phone turns or changes its colors.
     val asked = rememberSaveable(session.localId) { mutableStateOf(emptyList<String>()) }
-    return remember(app, session, asked) { Leaving(app, session, scope, asked) }
+    val everywhere = rememberSaveable(session.localId) { mutableStateOf(false) }
+    return remember(app, session, asked, everywhere) { Leaving(app, session, scope, asked, everywhere) }
 }

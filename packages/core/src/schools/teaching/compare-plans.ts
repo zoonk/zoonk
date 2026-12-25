@@ -1,30 +1,25 @@
 import { type SchoolClass } from "@zoonk/ai/tasks/schools/school-class-schema";
-import { z } from "zod";
-import { classPlanSchema } from "../library/plan-content";
 import { type OwnClass } from "./own-plan";
 
 type Step = SchoolClass["steps"][number];
 
-const stepChangeSchema = z.object({
-  isNew: z.boolean(),
+type StepChange = {
+  isNew: boolean;
   /** Its minutes before, when they changed. */
-  minutes: z.number().nullable(),
+  minutes: number | null;
   /** Whether what's done, said or written on the board changed. */
-  words: z.boolean(),
-});
+  words: boolean;
+};
 
-export const planChangesSchema = z
-  .object({
-    activity: z.boolean(),
-    /** Things to bring that weren't there. */
-    bring: classPlanSchema.shape.bring,
-    /** Steps that left the class. */
-    gone: z.array(z.object({ minutes: z.number(), title: z.string() })),
-    /** One for each step of the class as it is now. */
-    steps: z.array(stepChangeSchema.nullable()),
-  })
-  .meta({ id: "PlanChanges" });
-export type PlanChanges = z.output<typeof planChangesSchema>;
+export type PlanChanges = {
+  activity: boolean;
+  /** Things to bring that weren't there. */
+  bring: SchoolClass["bring"];
+  /** Steps that left the class. */
+  gone: { minutes: number; title: string }[];
+  /** One for each step of the class as it is now. */
+  steps: (StepChange | null)[];
+};
 
 function isSame(first: unknown, second: unknown): boolean {
   return JSON.stringify(first) === JSON.stringify(second);

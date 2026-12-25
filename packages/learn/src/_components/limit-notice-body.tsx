@@ -3,6 +3,7 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { LockOpenIcon, TimerIcon } from "lucide-react";
 import { type ReactNode } from "react";
+import { useLearnRoutes } from "../learn-context";
 import { useSubscribingLifts } from "./comes-back-words";
 import { CreateAccountLink } from "./create-account-link";
 import {
@@ -13,7 +14,13 @@ import {
 } from "./help-limit-notice";
 import { LimitRow } from "./limit-row";
 import { useComesBackDay } from "./limit-row-words";
-import { SaidLine, SignUpMainLink, SubscribeAction, SubscribeMainLink } from "./subscribe-gate";
+import {
+  LogInLink,
+  SaidLine,
+  SignUpMainLink,
+  SubscribeAction,
+  SubscribeMainLink,
+} from "./subscribe-gate";
 
 export function needsAccount(limit: NoticeLimit): boolean {
   return (
@@ -35,6 +42,11 @@ export function LimitMainLink({ limit }: { limit: NoticeLimit }) {
   }
 
   return subscribingLifts(limit) ? <SubscribeMainLink /> : null;
+}
+
+export function LimitLogInLink({ limit }: { limit: NoticeLimit }) {
+  const routes = useLearnRoutes();
+  return needsAccount(limit) ? <LogInLink href={routes.signUp} /> : null;
 }
 
 function useWayOn({

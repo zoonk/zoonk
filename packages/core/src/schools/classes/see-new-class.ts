@@ -19,7 +19,6 @@ export const seeNewClass = defineSchoolRead({
   area: "classes",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeNewClass",
-  notOnPhone: "setup",
   output: z.object({
     grades: z.array(gradeSchema),
     /** A teacher alone says which subjects are theirs. A school's class starts with every one. */

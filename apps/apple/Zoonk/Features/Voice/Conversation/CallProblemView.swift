@@ -78,6 +78,7 @@ struct CallProblemView: View {
         Text("Try again", tableName: "Voice", comment: "Calls again")
       }
     case .call(.limit, let limit?) where limit.needsAccount || limit.offersSubscription:
+      LimitLogIn(limit: limit)
       LimitWayOn(limit: limit)
     default:
       Button {

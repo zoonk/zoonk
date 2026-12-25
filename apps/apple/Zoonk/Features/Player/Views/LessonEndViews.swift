@@ -633,18 +633,16 @@ private struct LessonUnavailableBody: View {
         }
       }
       .bottomBar {
-        VStack(spacing: 8) {
-          action.buttonStyle(.mainAction)
-          if case .limitReached(tier: .guest, _) = refusal, !isReady {
-            Button {
-              routes.signIn()
-            } label: {
-              Text("Log in", tableName: "Player")
-            }
-            .buttonStyle(.ghost)
-            .controlSize(.small)
+        if case .limitReached(tier: .guest, _) = refusal, !isReady {
+          Button {
+            routes.signIn()
+          } label: {
+            Text("Log in", tableName: "Player")
           }
+          .quietAction()
         }
+
+        action.buttonStyle(.mainAction)
       }
       .task(id: refusal) {
         // Main's `LessonSlowDown`: the lesson opens on its own once the break is over.

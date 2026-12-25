@@ -58,7 +58,6 @@ export const listOwnLessons = defineSchoolList({
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "listOwnLessons",
-  notOnPhone: "step",
   output: z.object({ lessons: z.array(ownLessonSchema) }),
   run: async ({ reach }) => ({
     lessons: await reach.ownLesson.findMany({ orderBy: { createdAt: "desc" }, take: MOST_SHOWN }),
@@ -81,7 +80,6 @@ export const keepOwnLessons = defineSchoolChange({
     mayUse: z.literal(true),
   }),
   name: "keepOwnLessons",
-  notOnPhone: "step",
   output: z.object({ added: z.int() }),
   run: async ({ actor, db, now }, { classSubjectId, gradeKey, lessons }) => {
     const { gradeKeys, subject } = await readPlannedClass({ classSubjectId, db });

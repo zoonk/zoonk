@@ -1,55 +1,45 @@
 import "server-only";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { z } from "zod";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { nameItems } from "../library/name-items";
 import { listTrackItems } from "../library/teaching-tracks";
-import { defineSchoolTask } from "../phone/define-school-task";
 import {
+  type ClassTime,
+  type PlannedClass,
+  type Teaching,
+  type TeachingTrack,
   listTeaching,
-  plannedSchema,
-  teachingSchema,
-  timeSchema,
-  trackSchema,
 } from "./list-teaching";
-import { findFreeTime, listSuggestions, suggestionSchema } from "./teaching-days";
+import { type Suggestion, findFreeTime, listSuggestions } from "./teaching-days";
 
 const DAYS_AHEAD = 28;
 const MOST_NEXT = 3;
 
-const planTrackSchema = trackSchema
-  .pick({
-    classId: true,
-    className: true,
-    classSubjectId: true,
-    gradeKey: true,
-    isOneOfSeveral: true,
-    subjectKey: true,
-    subjectName: true,
-  })
-  .meta({ id: "PlanTrack" });
+type PlanTrack = Pick<
+  TeachingTrack,
+  | "classId"
+  | "className"
+  | "classSubjectId"
+  | "gradeKey"
+  | "isOneOfSeveral"
+  | "subjectKey"
+  | "subjectName"
+>;
 
-const listedPlanSchema = z
-  .object({ plan: plannedSchema, title: z.string(), track: planTrackSchema })
-  .meta({ id: "ListedPlan" });
-export type ListedPlan = z.output<typeof listedPlanSchema>;
+export type ListedPlan = { plan: PlannedClass; title: string; track: PlanTrack };
 
-export const planListSchema = z.object({
+export type PlanList = {
   /** What's planned from today on, the soonest first. */
-  coming: z.array(listedPlanSchema),
+  coming: ListedPlan[];
   /** The next time each has with nothing planned. Only for one class. */
-  free: z.array(z.object({ time: timeSchema, track: planTrackSchema }).meta({ id: "FreeTime" })),
+  free: { time: ClassTime; track: PlanTrack }[];
   /** The class diary: what was taught, or wasn't, the latest first. */
-  past: z.array(listedPlanSchema),
-  schools: teachingSchema.shape.schools,
+  past: ListedPlan[];
+  schools: Teaching["schools"];
   /** What would come next where nothing is planned. Only for one class. */
-  suggested: z.array(
-    suggestionSchema.extend({ track: planTrackSchema }).meta({ id: "SuggestedPlan" }),
-  ),
-  today: z.string(),
-});
-export type PlanList = z.output<typeof planListSchema>;
+  suggested: (Suggestion & { track: PlanTrack })[];
+  today: string;
+};
 
 function byDay(a: ListedPlan, b: ListedPlan): number {
   return a.plan.day.localeCompare(b.plan.day);
@@ -123,16 +113,15 @@ export async function getPlanList({
   };
 }
 
-const nextPlanSchema = z.object({
-  classSubjectId: z.string(),
-  day: z.string(),
+export type NextPlan = {
+  classSubjectId: string;
+  day: string;
   /** Null for the whole class. */
-  gradeKey: z.string().nullable(),
-  itemId: z.string(),
-  slot: z.number(),
-  title: z.string(),
-});
-export type NextPlan = z.output<typeof nextPlanSchema>;
+  gradeKey: string | null;
+  itemId: string;
+  slot: number;
+  title: string;
+};
 
 /** What each class would do the next time it's free, for the card that says a class is coming. */
 export async function listNextPlans(): Promise<NextPlan[]> {
@@ -165,17 +154,3 @@ export async function listNextPlans(): Promise<NextPlan[]> {
 
   return next.flat();
 }
-
-export const listPlans = defineSchoolTask({
-  input: z.strictObject({ classId: uuidSchema().optional() }),
-  name: "listPlans",
-  output: planListSchema,
-  run: getPlanList,
-});
-
-export const listWhatsNext = defineSchoolTask({
-  input: z.strictObject({}),
-  name: "listWhatsNext",
-  output: z.object({ next: z.array(nextPlanSchema) }),
-  run: async () => ({ data: { next: await listNextPlans() }, status: "ready" }),
-});

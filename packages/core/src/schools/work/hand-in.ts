@@ -72,6 +72,7 @@ export const keepDraft = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
   input: inAssignment.extend({ pasted, text: textSchema }),
+  isOnPhone: true,
   isOwnWork: true,
   name: "keepDraft",
   output: ownWork,
@@ -101,7 +102,6 @@ export const addWorkFile = defineSchoolChange({
   input: inAssignment.extend({ ending: z.enum(WORK_FILE_ENDINGS) }),
   isOwnWork: true,
   name: "addWorkFile",
-  notOnPhone: "step",
   output: withFiles.extend({ claimed: claimedFileSchema }),
   run: async (
     { actor: { personId }, db, now, school, target: { classId } },
@@ -138,6 +138,7 @@ export const removeWorkFile = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
   input: inAssignment.extend({ name: z.string() }),
+  isOnPhone: true,
   isOwnWork: true,
   name: "removeWorkFile",
   output: withFiles,
@@ -175,6 +176,7 @@ export const handIn = defineSchoolChange({
   audiences: STUDENT,
   /** Null keeps what's there, for work with no text. */
   input: inAssignment.extend({ pasted, text: textSchema.nullable() }),
+  isOnPhone: true,
   isOwnWork: true,
   name: "handIn",
   /** `isToRead` when a first read is owed before the teacher's: `startFirstRead` begins it. */
@@ -231,6 +233,7 @@ export const takeBackHandIn = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
   input: inWork,
+  isOnPhone: true,
   isOwnWork: true,
   name: "takeBackHandIn",
   output: ownWork,

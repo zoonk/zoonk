@@ -20,6 +20,7 @@ import { getMetObjectives } from "../conversation-rules";
 import { getSpeakingMockOverall, getSpeakingMockRating } from "../speaking-mock-format";
 import { type SavedScenario } from "./conversation-view";
 import { findFinishedMockParts } from "./finished-mock-parts";
+import { type SentenceMistake, listSentenceMistakes } from "./sentence-mistakes";
 
 type ReviewInput = {
   level: CefrLevel;
@@ -32,6 +33,7 @@ type ReviewInput = {
 
 export type WrittenFeedback = {
   feedback: ConversationFeedback;
+  mistakes?: SentenceMistake[];
   understood?: number;
   provenance: ReturnType<typeof toProvenanceData>;
 };
@@ -116,7 +118,13 @@ async function writeCallFeedback(input: ReviewInput): Promise<WrittenFeedback> {
   const { understood, ...feedback } = data;
 
   return {
-    feedback: { ...feedback, kind: "call" },
+    feedback: conversationFeedbackSchema.parse({ ...feedback, kind: "call" }),
+    mistakes: listSentenceMistakes({
+      ...feedback,
+      language: input.row.targetLanguage,
+      openingLine: input.scenario.openingLine,
+      turns: input.turns,
+    }),
     provenance: toProvenanceData(provenance),
     understood,
   };

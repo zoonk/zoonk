@@ -21,7 +21,6 @@ export const changePlan = defineSchoolChange({
     what: z.enum(["addLessons", "cardPage", "checkout", "renewAgain", "stop", "trial"]),
   }),
   name: "changePlan",
-  notOnPhone: "money",
   output: z.object({ url: z.string().nullable() }),
   run: async (_, { plan, what }) => ({
     after: { what, ...(plan && { plan }) },

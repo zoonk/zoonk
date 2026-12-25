@@ -139,6 +139,7 @@ export const takeAttendance = defineSchoolChange({
   area: "attendance",
   fromQueue: true,
   input: takeAttendanceInput,
+  isOnPhone: true,
   name: "takeAttendance",
   output: savedSchema,
   run: async (
@@ -186,7 +187,7 @@ export const takeAttendance = defineSchoolChange({
     const isToday = day === today;
     const seen = await readSeen({ db, earlier, personId: actor.personId, seen: sent });
 
-    const { expected, unseen } = await readExpected({
+    const { expected, reasons, unseen } = await readExpected({
       db,
       isNew,
       isToday,
@@ -204,10 +205,13 @@ export const takeAttendance = defineSchoolChange({
           where: { rollId: roll.id },
         });
 
+    const reasonOf = new Map(reasons.map(({ code, enrollmentId }) => [enrollmentId, code]));
+
     const { disagreements, marks } = mergeMarks({
+      codes: rules.attendance.codes,
       current,
       expected,
-      mine,
+      mine: mine.map((mark) => ({ ...mark, code: reasonOf.get(mark.enrollmentId) ?? mark.code })),
       seen: isNew ? { marks: current, revision: roll.revision } : seen,
     });
 

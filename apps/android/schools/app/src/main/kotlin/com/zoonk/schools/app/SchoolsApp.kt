@@ -182,11 +182,12 @@ private fun PersonApp(
 ) {
     val asksSecondStep by app.secondStep.isAsked.collectAsStateWithLifecycle()
     val leaving = rememberLeaving(app, signedIn.person.session)
+    var isHelpOpen by rememberSaveable(signedIn.person.session.localId) { mutableStateOf(false) }
     val bar =
         remember(app, signedIn, leaving) {
             TabRootBar(
                 title = { SchoolMenu(signedIn.here, onOpen = app.sessions::switchTo) },
-                actions = { AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave) },
+                actions = { AccountMenu(signedIn.person, onHelp = { isHelpOpen = true }, onLogOut = leaving::sendThenLeave) },
             )
         }
     OnlyFor(signedIn.person.session.localId) {
@@ -205,6 +206,9 @@ private fun PersonApp(
             SchoolShell(navigator, placesOf(signedIn.here), entries)
             WhichIsRight(app.attendance)
         }
+    }
+    signedIn.person.who.email?.takeIf { isHelpOpen }?.let { email ->
+        OnlyFor("help") { HelpSheet(app, email, leaving, onDismiss = { isHelpOpen = false }) }
     }
     SaysWhatWasRefused(app.waiting)
     if (leaving.unsent.isNotEmpty()) NotSentYet(leaving.unsent, onStay = leaving::stay, onLogOut = leaving::leave)

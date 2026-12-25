@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
@@ -67,6 +68,7 @@ import com.zoonk.schools.navigation.NewMessagePage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.StudentPage
 import com.zoonk.schools.ui.DaysAtSchool
+import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PAGE_WIDTH
@@ -174,20 +176,37 @@ private fun Parts(
             }
         }
     }
-    if (may.seeLearning) Loaded(remember(id) { app.classes.knows(id) }) { if (it.subjects.isNotEmpty()) Knows(it) }
-    if (may.seeAttendance) Loaded(remember(id) { app.classes.days(id) }) { DaysAtSchool(it) }
-    if (may.seeNotes) Loaded(remember(id) { app.classes.notes(id) }) { Notes(it, page, may.writeNotes, app, notes) }
-    if (may.seeFamily) Loaded(remember(id) { app.classes.family(id) }) { if (it.isNotEmpty()) Family(it) }
+    val learning = remember(id, may) { app.classes.knows(id).takeIf { may.seeLearning } }
+    val days = remember(id, may) { app.classes.days(id).takeIf { may.seeAttendance } }
+    val said = remember(id, may) { app.classes.notes(id).takeIf { may.seeNotes } }
+    val family = remember(id, may) { app.classes.family(id).takeIf { may.seeFamily } }
+    Loaded(learning) { if (it.subjects.isNotEmpty()) Knows(it) }
+    Loaded(days) { DaysAtSchool(it) }
+    Loaded(said) { Notes(it, page, may.writeNotes, app, notes) }
+    Loaded(family) { if (it.isNotEmpty()) Family(it) }
+    WhatDidNotLoad(listOfNotNull(learning, days, said, family))
 }
 
-/** One part of the page, there once it's read. One that couldn't be read says so by itself, and the rest stays. */
+/** One part of the page, there once it's read. */
 @Composable
 private fun <T : Any> Loaded(
-    resource: Resource<T>,
+    resource: Resource<T>?,
     content: @Composable (T) -> Unit,
 ) {
-    val state by resource.collectShown()
+    val state = resource?.collectShown()?.value
     (state as? LoadState.Loaded)?.let { content(it.value) }
+}
+
+/** Said once, however many parts couldn't be read, so a page with less on it never passes for the whole one. */
+@Composable
+private fun WhatDidNotLoad(parts: List<Resource<*>>) {
+    val scope = rememberCoroutineScope()
+    val failed =
+        parts.filter { part ->
+            val state by part.state.collectAsStateWithLifecycle()
+            state is LoadState.Failed
+        }
+    if (failed.isNotEmpty()) DidNotLoad(onRetry = { failed.forEach { scope.launch { it.refresh() } } }, R.string.school_student_part_failed)
 }
 
 @Composable

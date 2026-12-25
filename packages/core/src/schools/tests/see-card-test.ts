@@ -11,7 +11,6 @@ export const seeCardTest = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeCardTest",
-  notOnPhone: "step",
   output: z
     .object({
       classId: z.string(),

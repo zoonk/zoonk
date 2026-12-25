@@ -3,24 +3,21 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { defineSchoolTask } from "../phone/define-school-task";
-import { wordsSchema } from "../places/place-words-schema";
+import { type Words } from "../places/place-words-schema";
 import { readName } from "../places/read-name";
 import { getSchoolWords } from "../schools/get-school-words";
 import { getMyName } from "../schools/my-name";
-import { dayItemSchema } from "../student/day-contract";
+import { type DayItem } from "../student/day-contract";
 import { getWorkLessons } from "../student/get-my-day";
 import { listMyWork } from "../student/list-my-work";
 import { toItem } from "../student/plan-day";
 
-const ownSearchSchema = z.object({
-  subjects: z.array(z.object({ id: z.string(), key: z.string(), name: z.string() })),
-  words: wordsSchema.nullable(),
+export type OwnSearch = {
+  subjects: { id: string; key: string; name: string }[];
+  words: Words | null;
   /** What they can do now, and what they did, newest first. */
-  work: z.array(dayItemSchema),
-});
-
-export type OwnSearch = z.output<typeof ownSearchSchema>;
+  work: DayItem[];
+};
 
 export const openOwnSearchInput = z.strictObject({ language: z.enum(SUPPORTED_LOCALES) });
 
@@ -70,10 +67,3 @@ export async function readOwnSearch({
     status: answer.status,
   };
 }
-
-export const openOwnSearch = defineSchoolTask({
-  input: openOwnSearchInput,
-  name: "openOwnSearch",
-  output: ownSearchSchema,
-  run: readOwnSearch,
-});

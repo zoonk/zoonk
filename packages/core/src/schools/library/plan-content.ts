@@ -7,6 +7,7 @@ import { z } from "zod";
 
 /** Words that were wrong, and what they are now. */
 export const swapSchema = z.object({ from: z.string(), to: z.string() }).meta({ id: "Swap" });
+export type Swap = z.output<typeof swapSchema>;
 
 /** A whole class, step by step. */
 export const classPlanSchema = schoolClassSchema.meta({ id: "ClassPlan" });

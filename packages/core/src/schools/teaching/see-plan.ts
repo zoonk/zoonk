@@ -159,7 +159,6 @@ export const seeClassToPlan = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ classSubjectId: uuidSchema(), gradeKey: gradeKeySchema }),
   name: "seeClassToPlan",
-  notOnPhone: "step",
   output: classSchema,
   run: ({ db, now, school }, input) => readPlanClass({ ...input, db, now, school }),
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),

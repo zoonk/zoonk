@@ -204,7 +204,6 @@ export const seeContract = defineSchoolRead({
   input: z.strictObject({ schoolId: uuidSchema() }),
   load: ({ schoolId }) => readPlanSurroundings(schoolId),
   name: "seeContract",
-  notOnPhone: "money",
   output: outputSchema,
   run: async ({ db, loaded: { countInside, networkName, schoolCount }, now, school }) => {
     const { plan, timeZone } = school;

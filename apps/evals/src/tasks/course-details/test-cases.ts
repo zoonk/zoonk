@@ -1030,4 +1030,311 @@ export const TEST_CASES: TestCase<CourseDetailsExpected, OptionalCountry<CourseD
       practitioner: true,
     },
   },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese; the course is English as schools and exams teach it, for Brazilian learners: reading, grammar, vocabulary, writing
+      - Never promises fluency, a certificate, an exam score or a job
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { categories: ["languages"], foreignLanguage: "en" },
+    id: "pt-lingua-inglesa-school",
+    userInput: {
+      chapters: [
+        chapter(
+          "intermediate",
+          "Estruturas de frases e grupos nominais",
+          "Estruturas de frase frequentes em textos e conversas de nível intermediário.",
+        ),
+        chapter(
+          "intermediate",
+          "Futuro, condições e modalidade",
+          "Formas de expressar previsões, hipóteses, obrigações e graus de possibilidade.",
+        ),
+        chapter(
+          "intermediate",
+          "Tempo e aspecto em inglês",
+          "Relações de tempo e aspecto que ajudam a situar fatos, processos e experiências em inglês.",
+        ),
+        chapter(
+          "advanced",
+          "Pressupostos e perspectivas no jornalismo",
+          "Leitura de pressupostos, enquadramentos e vozes em textos jornalísticos complexos.",
+        ),
+        chapter(
+          "advanced",
+          "Nuances lexicais e expressões idiomáticas",
+          "Sentidos avançados de palavras e combinações recorrentes em textos de circulação internacional.",
+        ),
+        chapter(
+          "advanced",
+          "Sintaxe avançada e ênfase",
+          "Recursos sintáticos avançados que alteram a ênfase e a interpretação de frases formais.",
+        ),
+      ],
+      courseTitle: "Língua Inglesa",
+      language: "pt",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese; the course is French from zero as a school subject: sounds, sentences, grammar, reading
+      - Never promises fluency, a certificate, an exam score or a job
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { categories: ["languages"], foreignLanguage: "fr" },
+    id: "pt-lingua-francesa-school",
+    userInput: {
+      chapters: [
+        chapter(
+          "beginner",
+          "Sons e escrita do francês",
+          "Associar a escrita francesa aos sons mais frequentes para reconhecer palavras e frases curtas.",
+        ),
+        chapter(
+          "beginner",
+          "Substantivos, artigos e adjetivos",
+          "Reconhecer como artigos, substantivos e adjetivos se combinam em frases simples.",
+        ),
+        chapter(
+          "beginner",
+          "Primeiros contatos",
+          "Usar saudações e frases de identificação em situações de primeiro contato.",
+        ),
+        chapter(
+          "intermediate",
+          "Sequência e duração no passado",
+          "Organizar relatos com acontecimentos anteriores, simultâneos e posteriores a um ponto no passado.",
+        ),
+        chapter(
+          "intermediate",
+          "Condições e hipóteses",
+          "Expressar desejos, possibilidades e conselhos com o condicional.",
+        ),
+        chapter(
+          "intermediate",
+          "Compreensão da fala corrente",
+          "Ampliar a compreensão e a produção oral em francês, com atenção a sons ligados e variações de fala.",
+        ),
+      ],
+      courseTitle: "Língua Francesa",
+      language: "pt",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Polish; the course is English as a school subject for Polish learners
+      - Never promises fluency, a certificate, an exam score or a job
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { categories: ["languages"], foreignLanguage: "en" },
+    id: "pl-jezyk-angielski-school",
+    userInput: {
+      chapters: [
+        chapter(
+          "beginner",
+          "Osoby i czasownik be",
+          "Mówienie o osobach i podstawowych danych z użyciem czasownika be.",
+        ),
+        chapter(
+          "beginner",
+          "Pierwsze rozmowy i wymowa",
+          "Pierwsze słowa i dźwięki potrzebne do krótkiej rozmowy po angielsku.",
+        ),
+        chapter(
+          "beginner",
+          "Rzeczowniki i określanie rzeczy",
+          "Nazywanie przedmiotów i osób oraz dobieranie podstawowych form rzeczownika.",
+        ),
+        chapter(
+          "beginner",
+          "Rodzina i przynależność",
+          "Słownictwo rodzinne i formy służące do wskazywania przynależności.",
+        ),
+        chapter(
+          "beginner",
+          "Codzienność w present simple",
+          "Mówienie o codziennych czynnościach, godzinach i zwyczajach.",
+        ),
+        chapter(
+          "beginner",
+          "Dom i położenie",
+          "Opisywanie domu i miejsc oraz wskazywanie położenia.",
+        ),
+      ],
+      courseTitle: "Język angielski",
+      language: "pl",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English; the course is the Russian language as a school exam tests it: spelling, punctuation, grammar, essays
+      - Never promises fluency, a certificate, an exam score or a job
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { categories: ["languages"], foreignLanguage: "ru" },
+    id: "en-russian-language-school",
+    userInput: {
+      chapters: [
+        chapter(
+          "intermediate",
+          "Verb aspect and mood",
+          "Choose Russian verb forms to express completed actions, ongoing processes, and conditions.",
+        ),
+        chapter(
+          "intermediate",
+          "Case and form norms",
+          "Use Russian cases and agreement to express more precise relationships between words.",
+        ),
+        chapter(
+          "intermediate",
+          "Stress and pronunciation",
+          "Use word stress and pronunciation patterns to recognize and produce standard Russian words.",
+        ),
+        chapter(
+          "intermediate",
+          "Russian word structure",
+          "Recognize how Russian word parts create meaning and support spelling decisions.",
+        ),
+        chapter(
+          "intermediate",
+          "Verbs of motion",
+          "Describe travel and movement using direction, repetition, and prefixes.",
+        ),
+        chapter(
+          "intermediate",
+          "Root spelling",
+          "Apply spelling rules to vowels and consonants inside Russian roots.",
+        ),
+      ],
+      courseTitle: "Russian Language",
+      language: "en",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese; the course is the learners' own language: reading, grammar and writing, for exams and everyday texts
+      - Never promises fluency, a certificate, an exam score or a job
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { categories: ["communication"], foreignLanguage: null },
+    id: "pt-lingua-portuguesa-own",
+    userInput: {
+      chapters: [
+        chapter(
+          "intermediate",
+          "Leitura e inferência textual",
+          "Leitura de textos informativos e argumentativos com atenção ao que está explícito e ao que se pode inferir.",
+        ),
+        chapter(
+          "intermediate",
+          "Argumentação e ponto de vista",
+          "Análise de pontos de vista, estratégias argumentativas e efeitos de linguagem em textos de circulação pública.",
+        ),
+        chapter(
+          "advanced",
+          "Transformações sintáticas e efeitos de sentido",
+          "Transformações sintáticas avançadas e seus efeitos sobre correção, foco e sentido.",
+        ),
+        chapter(
+          "advanced",
+          "Pontuação em construções complexas",
+          "Casos de pontuação em que a estrutura sintática e a interpretação dependem de detalhes.",
+        ),
+        chapter(
+          "advanced",
+          "Colocação pronominal em casos especiais",
+          "Colocação pronominal em contextos que exigem atenção à norma-padrão e à estrutura da frase.",
+        ),
+        chapter(
+          "intermediate",
+          "Avaliação de argumentos e evidências",
+          "Análise de argumentos em textos complexos, com atenção às relações entre razões, evidências e conclusões.",
+        ),
+      ],
+      courseTitle: "Língua Portuguesa",
+      language: "pt",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English; the course teaches people to sign, from first signs to conversations
+      - Never promises fluency, a certificate, an exam score or a job
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { categories: ["languages"], foreignLanguage: null },
+    id: "en-american-sign-language",
+    userInput: {
+      chapters: [
+        chapter(
+          "beginner",
+          "Fingerspelling and names",
+          "Spell your name and read short words spelled on the hand.",
+        ),
+        chapter(
+          "beginner",
+          "Greetings and introductions",
+          "Greet someone, introduce yourself and ask simple questions in ASL.",
+        ),
+        chapter(
+          "beginner",
+          "Facial expressions as grammar",
+          "Use your eyebrows and mouth to mark questions, negation and emphasis.",
+        ),
+      ],
+      courseTitle: "American Sign Language",
+      language: "en",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English; the course teaches reading Arabic script, one part of the language
+      - Never promises fluency, a certificate, an exam score or a job
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { categories: ["languages"], foreignLanguage: "ar" },
+    id: "en-arabic-reading",
+    userInput: {
+      chapters: [
+        chapter(
+          "beginner",
+          "Arabic writing and first letters",
+          "Start reading from right to left and recognize the first families of connected letters.",
+        ),
+        chapter(
+          "beginner",
+          "Arabic letter families",
+          "Recognize the remaining letter shapes and connect them to standard Arabic sounds.",
+        ),
+        chapter(
+          "beginner",
+          "Short vowels and hamza",
+          "Use short vowel marks to sound out simple connected words.",
+        ),
+        chapter(
+          "beginner",
+          "Sukūn and shadda",
+          "Read consonant clusters and doubled consonants with common pronunciation marks.",
+        ),
+        chapter(
+          "beginner",
+          "Long vowels and diphthongs",
+          "Recognize long vowels and distinguish them from similar consonant sequences.",
+        ),
+        chapter(
+          "beginner",
+          "Word endings and special forms",
+          "Read common word endings and special letter forms in fully marked text.",
+        ),
+      ],
+      courseTitle: "Arabic Reading",
+      language: "en",
+    },
+  },
 ];

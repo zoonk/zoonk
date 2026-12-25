@@ -73,9 +73,12 @@ import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.StudentPage
 import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.readName
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.ZoneId
 import com.zoonk.android.R as ZoonkR
 
 /** Whom the note being written is about. */
@@ -97,6 +100,12 @@ internal fun ClassScreen(
     val scope = rememberCoroutineScope()
     val seen = state.value
     var aboutId by rememberSaveable { mutableStateOf<String?>(null) }
+    val timeZone =
+        LocalPeopleHere.current.current
+            ?.who
+            ?.schools
+            ?.firstOrNull { it.id == seen?.schoolId }
+            ?.timeZone
 
     PageScaffold(
         onBack = { navigator.back() },
@@ -109,7 +118,8 @@ internal fun ClassScreen(
             }
             if (seen?.may?.seeAttendance == true) {
                 TextButton(
-                    onClick = { navigator.open(AttendancePage(page.classId)) },
+                    // Names its day, since what this phone read of the class may be yesterday's.
+                    onClick = { navigator.open(AttendancePage(page.classId, timeZone?.let { LocalDate.now(ZoneId.of(it)).toString() })) },
                     edge = ButtonEdge.End,
                     leadingIcon = { Icon(painterResource(R.drawable.ic_assignment), contentDescription = null) },
                 ) { Text(stringResource(R.string.school_today_attendance)) }

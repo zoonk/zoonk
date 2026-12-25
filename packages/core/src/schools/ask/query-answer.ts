@@ -1,104 +1,80 @@
-import { QUESTION_GAPS } from "@zoonk/ai/tasks/schools/school-query-words";
-import { z } from "zod";
-import { creditSchema, itemWaitSchema } from "../library/library-contract";
-import { planListSchema } from "../teaching/get-plan-list";
+import { type QUESTION_GAPS } from "@zoonk/ai/tasks/schools/school-query-words";
+import { type Credit, type ItemWait } from "../library/library-contract";
+import { type PlanList } from "../teaching/get-plan-list";
 import { type Period } from "./query-period";
 import { type QuestionFacts } from "./question-facts";
-import { type SchoolQuery, schoolQuerySchema } from "./school-query";
+import { type SchoolQuery } from "./school-query";
 
-const partSchema = z.object({
+export type AnswerPart = {
   /** The same a term ago, or in the days before. Null when there's nothing to compare with. */
-  before: z.number().nullable(),
-  key: z.string(),
+  before: number | null;
+  key: string;
   /** Null for a day or a month, which each language says its own way, and for the whole of it. */
-  name: z.string().nullable(),
+  name: string | null;
   /** Null for a handful of students, whose number would be a child's. */
-  value: z.number().nullable(),
-});
+  value: number | null;
+};
 
-/** How a number changed, for whoever asked if it did. Our code works it out, so every app says the same. */
-const changeSchema = z
-  .discriminatedUnion("is", [
-    z.object({ before: z.number(), is: z.enum(["fell", "rose"]), value: z.number() }),
-    /** Within a point the whole time. Both ends, since two bars may still show 92% and 93%. */
-    z.object({ high: z.number(), is: z.literal("stayed"), low: z.number() }),
-    /** It ended where it began, with `away` in between. */
-    z.object({ away: z.number(), is: z.literal("cameBack"), value: z.number() }),
-    /** How many of several went that way, when none may be named or none is ahead of the others. */
-    z.object({ count: z.int(), is: z.literal("some"), of: z.int(), way: z.enum(["fell", "rose"]) }),
-    z.object({ is: z.literal("tooFew") }),
-  ])
-  .meta({ id: "SchoolNumberChange" });
+/** How a number changed, for whoever asked if it did. */
+export type Change =
+  | { before: number; is: "fell" | "rose"; value: number }
+  /** Within a point the whole time. Both ends, since two bars may still show 92% and 93%. */
+  | { high: number; is: "stayed"; low: number }
+  /** It ended where it began, with `away` in between. */
+  | { away: number; is: "cameBack"; value: number }
+  /** How many of several went that way, when none may be named or none is ahead of the others. */
+  | { count: number; is: "some"; of: number; way: "fell" | "rose" }
+  | { is: "tooFew" };
 
-export type Change = z.output<typeof changeSchema>;
-
-const periodSchema = z.object({ from: z.iso.date(), to: z.iso.date() });
-
-const answerSchema = z.object({
-  change: changeSchema.nullable(),
+export type NumbersAnswer = {
+  change: Change | null;
   /** What every part's `before` is from. */
-  comparedWith: z
-    .object({ period: periodSchema.nullable(), term: z.string().nullable() })
-    .nullable(),
-  is: z.literal("answer"),
+  comparedWith: { period: Period | null; term: string | null } | null;
+  is: "answer";
   /** It was asked of a subject and is only known for the whole day, so there are no parts. */
-  notBySubject: z.boolean(),
-  parts: z.array(partSchema),
-  period: periodSchema.nullable(),
+  notBySubject: boolean;
+  parts: AnswerPart[];
+  period: Period | null;
   /** The part it asked for, when there is one and it's nobody's in particular. */
-  pointKey: z.string().nullable(),
-  query: schoolQuerySchema,
+  pointKey: string | null;
+  query: SchoolQuery;
   /** What it was cut to, such as a subject and a class. */
-  scope: z.array(z.string()),
-  term: z.string().nullable(),
-  unit: z.enum(["count", "share"]),
-});
+  scope: string[];
+  term: string | null;
+  unit: "count" | "share";
+};
 
-const choiceSchema = z.object({
-  key: z.string(),
-  name: z.string().nullable(),
-  query: schoolQuerySchema,
-});
-
-export const askBackSchema = z.object({
-  choices: z.array(choiceSchema),
-  gap: z.enum([...QUESTION_GAPS, "subject", "when"]),
-  is: z.literal("askBack"),
-});
+export type AskBack = {
+  choices: { key: string; name: string | null; query: SchoolQuery }[];
+  gap: (typeof QUESTION_GAPS)[number] | "subject" | "when";
+  is: "askBack";
+};
 
 /** What a class does next, or when it's next free. */
-const plansSchema = planListSchema
-  .pick({ coming: true, free: true, suggested: true, today: true })
-  .extend({ classNames: z.array(z.string()), is: z.literal("plans"), query: schoolQuerySchema });
+export type PlansAnswer = Pick<PlanList, "coming" | "free" | "suggested" | "today"> & {
+  classNames: string[];
+  is: "plans";
+  query: SchoolQuery;
+};
 
 /** Official topics, each with how far its lesson plan is. */
-const topicsSchema = z.object({
-  is: z.literal("topics"),
-  items: z.array(
-    z.object({
-      code: z.string().nullable(),
-      /** The line its license asks for where its words are shown. */
-      credit: creditSchema.nullable(),
-      id: z.string(),
-      /** The class's subject it was looked at for. */
-      subjectId: z.string().nullable(),
-      title: z.string(),
-      /** Null when there's a class to give. */
-      wait: itemWaitSchema.nullable(),
-    }),
-  ),
-  query: schoolQuerySchema,
-});
+export type TopicsAnswer = {
+  is: "topics";
+  items: {
+    code: string | null;
+    /** The line its license asks for where its words are shown. */
+    credit: Credit | null;
+    id: string;
+    /** The class's subject it was looked at for. */
+    subjectId: string | null;
+    title: string;
+    /** Null when there's a class to give. */
+    wait: ItemWait | null;
+  }[];
+  query: SchoolQuery;
+};
 
-export const queryAnswerSchema = z
-  .discriminatedUnion("is", [answerSchema, askBackSchema, plansSchema, topicsSchema])
-  .meta({ id: "SchoolQueryAnswer" });
-
-export type QueryAnswer = z.output<typeof queryAnswerSchema>;
-export type PlansAnswer = z.output<typeof plansSchema>;
-export type TopicsAnswer = z.output<typeof topicsSchema>;
-export type NumbersAnswer = z.output<typeof answerSchema>;
-export type AnswerPart = NumbersAnswer["parts"][number];
+export type QueryAnswer = AskBack | NumbersAnswer | PlansAnswer | TopicsAnswer;
 
 /** What every part of an answer is worked out from. */
 export type QueryContext = {

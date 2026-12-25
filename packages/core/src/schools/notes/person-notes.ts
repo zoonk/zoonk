@@ -37,6 +37,7 @@ export const seeNotes = defineSchoolRead({
   area: "notes",
   audiences: ["staff", "family"],
   input: ofPerson,
+  isOnPhone: true,
   name: "seeNotes",
   output: z.object({ kinds: z.array(kindSchema), notes: z.array(noteSchema), today: z.iso.date() }),
   run: async ({ actor, db, may, now, school }, { personId }) => {
@@ -83,6 +84,7 @@ export const saveNote = defineSchoolChange({
     personId: uuidSchema(),
     words: z.string().trim().max(MAX_WORDS),
   }),
+  isOnPhone: true,
   name: "saveNote",
   /** `tells`: whoever the school named hears about it. */
   output: z.object({ id: z.string(), tells: z.boolean() }),
@@ -130,6 +132,7 @@ export const removeNote = defineSchoolChange({
   alsoChanges: ["care"],
   area: "notes",
   input: ofPerson.extend({ noteId: uuidSchema() }),
+  isOnPhone: true,
   name: "removeNote",
   /** False when it was already gone, or isn't theirs. */
   output: z.object({ removed: z.boolean() }),

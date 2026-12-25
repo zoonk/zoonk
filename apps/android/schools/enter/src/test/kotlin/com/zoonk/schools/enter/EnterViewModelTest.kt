@@ -114,7 +114,7 @@ class EnterViewModelTest {
     fun resetMain() = Dispatchers.resetMain()
 
     private suspend fun TestScope.sessions() =
-        SchoolSessions(api, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}, onSignedOut = {}).apply { restore() }
+        SchoolSessions(api, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}).apply { restore() }
 
     private fun enter(sessions: SchoolSessions) = EnterViewModel(cards, sessions, EnterStep.Card("ava"), SavedStateHandle())
 
@@ -181,16 +181,7 @@ class EnterViewModelTest {
     @Test
     fun `an account the school has as somebody else leaves before the same code opens the family's page`() =
         runTest(UnconfinedTestDispatcher()) {
-            val forgotten = mutableListOf<String>()
-            val sessions =
-                SchoolSessions(
-                    api,
-                    MemoryPeople(),
-                    backgroundScope,
-                    onChange = {},
-                    onLeft = {},
-                    onSignedOut = { forgotten += it.bearerToken },
-                ).apply { restore() }
+            val sessions = SchoolSessions(api, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}).apply { restore() }
             sessions.open(NewSession("grace", SessionKind.Account))
             val model = EnterViewModel(cards, sessions, EnterStep.Family(FamilyProof.Link("link"), sentTo = "m•••"), SavedStateHandle())
             cards.refusals += refusal("adultSignedIn", "Grace")
@@ -209,8 +200,6 @@ class EnterViewModelTest {
             )
             assertEquals("mara", sessions.current?.bearerToken)
             assertEquals(listOf("grace"), api.left)
-            // What she hasn't sent yet is still hers, sealed, for when she's back.
-            assertEquals(emptyList<String>(), forgotten)
             assertTrue(model.isIn)
         }
 

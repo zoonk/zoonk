@@ -76,7 +76,7 @@ class TalkViewModelTest {
     @After
     fun resetMain() = Dispatchers.resetMain()
 
-    private suspend fun TestScope.write(): TalkViewModel {
+    private suspend fun TestScope.write(handle: SavedStateHandle = SavedStateHandle()): TalkViewModel {
         val people = FakeSessionApi(mutableMapOf("mara" to who("family", "Mara", "a")))
         val sessions =
             SchoolSessions(
@@ -85,10 +85,9 @@ class TalkViewModelTest {
                 backgroundScope,
                 onChange = {},
                 onLeft = {},
-                onSignedOut = {},
             ).apply { restore() }
         sessions.open(NewSession("mara", SessionKind.School))
-        return TalkViewModel(TalksStore(api, AppCache(sessions, backgroundScope)), UUID.randomUUID(), SavedStateHandle())
+        return TalkViewModel(TalksStore(api, AppCache(sessions, backgroundScope)), UUID.randomUUID(), handle)
     }
 
     @Test
@@ -112,6 +111,22 @@ class TalkViewModelTest {
             model.words.setTextAndPlaceCursorAtEnd("She has a cough")
             model.send()
             assertNotEquals(api.written[1].second, api.written[2].second)
+        }
+
+    @Test
+    fun `a message on its way as Android closed the app is the same one when it's sent again`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val handle = SavedStateHandle()
+            val closed = write(handle)
+            api.gate = CompletableDeferred()
+            closed.words.setTextAndPlaceCursorAtEnd("Thank you")
+            closed.send()
+
+            api.gate = CompletableDeferred(Unit)
+            val model = write(handle)
+            model.words.setTextAndPlaceCursorAtEnd("Thank you")
+            model.send()
+            assertEquals(api.written[0], api.written[1])
         }
 
     @Test

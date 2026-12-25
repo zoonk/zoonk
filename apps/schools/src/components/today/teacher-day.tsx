@@ -1,6 +1,6 @@
 "use client";
 
-import { showComingDay } from "@/lib/school-clock";
+import { pickToday, showComingDay } from "@/lib/school-clock";
 import { getClassPath, getRollPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { usePhoneRolls } from "@/offline/use-phone-rolls";
@@ -188,7 +188,9 @@ export function TeacherDay({
   const { waiting } = usePhoneRolls();
   const [said, setSaid] = useState<readonly string[]>([]);
 
-  const meetings = useOwnRolls(today.meetings).map((meeting) =>
+  const meetings = useOwnRolls(
+    pickToday({ from: today.meetings, now, schools: today.schools }),
+  ).map((meeting) =>
     said.includes(getMeetingKey(meeting)) ? { ...meeting, state: "taught" as const } : meeting,
   );
 

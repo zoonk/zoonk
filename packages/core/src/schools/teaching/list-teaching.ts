@@ -35,7 +35,7 @@ const rangeSchema = z.discriminatedUnion("kind", [
 ]);
 export type TeachingRange = z.output<typeof rangeSchema>;
 
-export const timeSchema = z
+const timeSchema = z
   .object({
     day: z.iso.date(),
     ends: z.string().nullable(),
@@ -47,7 +47,7 @@ export const timeSchema = z
   .meta({ id: "ClassTime" });
 export type ClassTime = z.output<typeof timeSchema>;
 
-export const plannedSchema = z
+const plannedSchema = z
   .object({
     day: z.iso.date(),
     hasNote: z.boolean(),
@@ -63,7 +63,7 @@ export const plannedSchema = z
   .meta({ id: "PlannedClass" });
 export type PlannedClass = z.output<typeof plannedSchema>;
 
-export const trackSchema = z
+const trackSchema = z
   .object({
     /** How old the grade's students are. */
     age: z.int().nullable(),
@@ -89,7 +89,7 @@ export const trackSchema = z
   .meta({ id: "TeachingTrack" });
 export type TeachingTrack = z.output<typeof trackSchema>;
 
-export const teachingSchema = z.object({
+const teachingSchema = z.object({
   /** The days asked for that a school could have class, with why there's none on some. */
   days: z.array(z.object({ date: z.iso.date(), holiday: localizedSchema.nullable() })),
   /** The first and last day asked for. The times start today when that's sooner. */
@@ -204,7 +204,6 @@ export const listTeaching = defineSchoolList({
     schoolId: uuidSchema().optional(),
   }),
   name: "listTeaching",
-  notOnPhone: "step",
   output: teachingSchema,
   run: async ({ now, personIds, reach, schools }, { classId, range: asked }) => {
     const taught = await listTaughtSubjects({ classId, now, personIds, reach, schools });

@@ -74,7 +74,15 @@ async function forgetTeamWords(
   // oxlint-disable-next-line zoonk/visible-mistakes -- One still hidden, such as a mock's, holds the team's words too.
   const missed = await tx.mistake.findMany({
     select: { id: true },
-    where: { OR: [{ item }, { skill: own }, { step: { lesson: own } }], userId },
+    where: {
+      OR: [
+        { item },
+        { skill: own },
+        { step: { lesson: own } },
+        { conversation: { goalId: { in: goalIds } } },
+      ],
+      userId,
+    },
   });
 
   const { lessonIds, mistakeIds } = await followMistakes(tx, {

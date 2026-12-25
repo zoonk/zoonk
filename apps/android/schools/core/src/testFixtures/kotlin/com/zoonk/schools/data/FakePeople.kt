@@ -15,7 +15,7 @@ fun who(
     vararg schools: String,
 ): WhoAmIOutput =
     ApiJson.decodeFromString(
-        """{"accountId":${if (kind == "adult") "\"$name's account\"" else null},"kind":"$kind","name":"$name","schools":[${schools.joinToString {
+        """{"accountId":${if (kind == "adult") "\"$name's account\"" else null},"email":null,"kind":"$kind","name":"$name","schools":[${schools.joinToString {
             """{"areas":{"classes":"see"},"color":null,"crestUrl":null,"id":"$it","isFamily":${kind == "family"},"keepsRecords":true,
                "kind":"school","name":"School $it","personId":"$name at $it","place":"US-OR","roles":[],"timeZone":"UTC"}"""
         }}]}""",
@@ -42,6 +42,11 @@ class FakeSessionApi(
     override suspend fun leave(session: AuthenticatedSession) {
         if (isOffline) throw ApiException(ApiError.Network)
         left += session.bearerToken
+    }
+
+    override suspend fun leaveEverywhere(session: AuthenticatedSession) {
+        leave(session)
+        people.remove(session.bearerToken)
     }
 }
 

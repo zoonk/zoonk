@@ -17,7 +17,11 @@
     <!-- Read by a screen reader after a school's name, on the button that lists a person's schools. -->
     <string name="school_menu_open">, open another school</string>
     <string name="school_menu_have_code">I have a code</string>
+    <string name="school_cancel">Cancel</string>
     <string name="school_log_out">Log out</string>
+    <string name="school_log_out_everywhere">Log out everywhere</string>
+    <string name="school_log_out_everywhere_ask">Log out everywhere?</string>
+    <string name="school_log_out_everywhere_where">On every phone and computer, this one too.</string>
     <!-- What a day's page says of a grown-up with no school. -->
     <string name="school_none">You’re not in a school yet</string>
     <!-- A job at a school. -->

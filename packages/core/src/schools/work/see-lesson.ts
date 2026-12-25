@@ -22,6 +22,7 @@ export const seeGivenWork = defineSchoolRead({
   area: "learning",
   audiences: STUDENT,
   input: z.strictObject({ assignmentId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeGivenWork",
   output: z.object({
     classSubjectId: uuidSchema(),
@@ -57,6 +58,7 @@ export const seeGivenLesson = defineSchoolRead({
   area: "learning",
   audiences: STUDENT,
   input: z.strictObject(inAssignment),
+  isOnPhone: true,
   load: loadToPlay,
   name: "seeGivenLesson",
   output: z.object({
@@ -119,6 +121,7 @@ export const seeNextLesson = defineSchoolRead({
   area: "learning",
   audiences: STUDENT,
   input: z.strictObject({ classSubjectId: uuidSchema(), courseId: uuidSchema() }),
+  isOnPhone: true,
   load: ({ courseId }) => loadCourseLessons(courseId),
   name: "seeNextLesson",
   output: z.object({ lesson: z.object({ id: uuidSchema(), title: z.string() }).nullable() }),
@@ -143,7 +146,6 @@ export const seeLessonStart = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ workId: uuidSchema() }),
   name: "seeLessonStart",
-  notOnPhone: "step",
   output: z.date(),
   run: async ({ db }, { workId }) => {
     const work = await db.work.findUniqueOrThrow({

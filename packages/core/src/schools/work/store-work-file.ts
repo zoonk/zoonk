@@ -214,18 +214,6 @@ export const sendWorkFile = defineSchoolTask({
       : { status: "notFound" },
 });
 
-/** The same by a teacher, for a student with no device. With no file, there's only the paper. */
-export const handInForThem = defineSchoolTask({
-  files: "many",
-  input: z.strictObject({ assignmentId: uuidSchema(), enrollmentId: uuidSchema() }),
-  name: "handInForThem",
-  output: shownFilesSchema,
-  run: async (given, { files: [upload] }) =>
-    upload
-      ? toTaskAnswer(await storeWorkFileFor({ ...given, upload }))
-      : changeSchool(handInFor, { ...given, ending: null }),
-});
-
 /** One sheet of a test a phone read. Each file is named by the question whose box it was cut from. */
 export const sendTestSheet = defineSchoolTask({
   files: "many",

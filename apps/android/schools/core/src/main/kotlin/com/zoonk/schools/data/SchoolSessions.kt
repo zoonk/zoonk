@@ -71,6 +71,9 @@ interface SchoolSessionApi {
     suspend fun whoAmI(session: AuthenticatedSession): WhoAmIOutput
 
     suspend fun leave(session: AuthenticatedSession)
+
+    /** On every device. Throws [ApiException]. */
+    suspend fun leaveEverywhere(session: AuthenticatedSession)
 }
 
 /** Where [PeopleHere] is kept. Everything throws [IOException]. */
@@ -93,8 +96,8 @@ data class NewSession(
 
 /**
  * The only writer of who is signed in. [onLeft] runs on the main thread for each session that ends here, before anything draws
- * without it, so nothing of one person is left for the next: a phone goes from hand to hand in a classroom. [onSignedOut] runs
- * for one who logged out, whose copies of the day go too. What they did and the school doesn't have yet stays, sealed, for them.
+ * without it, so nothing of one person is left for the next: a phone goes from hand to hand in a classroom. Only what they did and
+ * the school doesn't have yet stays, sealed, for them.
  *
  * Call it on the main thread.
  */
@@ -104,7 +107,6 @@ class SchoolSessions(
     private val scope: CoroutineScope,
     private val onChange: () -> Unit,
     private val onLeft: (AuthenticatedSession) -> Unit,
-    private val onSignedOut: (AuthenticatedSession) -> Unit,
     private val now: () -> Long = System::currentTimeMillis,
     private val newLocalId: () -> String = { UUID.randomUUID().toString() },
 ) : SessionSource {
@@ -226,25 +228,18 @@ class SchoolSessions(
      */
     fun signOut(session: AuthenticatedSession? = current) {
         session ?: return
-        onSignedOut(session)
-        leave(session)
-    }
-
-    /**
-     * Before a student comes in, whose session is alone on a device. A teacher whose tablet it is comes back later, so what they
-     * did and the school doesn't have yet stays, sealed, for them.
-     */
-    fun endEveryone() = here.people.map { it.session }.forEach(::leave)
-
-    /** The same for the one on the screens, before somebody else's session takes its place. */
-    fun endCurrent() {
-        current?.let(::leave)
-    }
-
-    private fun leave(session: AuthenticatedSession) {
         tellLeft(session)
         keep(here.without(session))
     }
+
+    /** On a lost phone too. Throws [ApiException], and nobody left: what wasn't heard ended nothing there. */
+    suspend fun signOutEverywhere(session: AuthenticatedSession) {
+        api.leaveEverywhere(session)
+        expire(session)
+    }
+
+    /** Before a student comes in, whose session is alone on a device. */
+    fun endEveryone() = here.people.map { it.session }.forEach(::signOut)
 
     private fun tellLeft(session: AuthenticatedSession) {
         scope.launch {

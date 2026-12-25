@@ -46,6 +46,7 @@ export const answerMessage = defineSchoolChange({
     voice: storedFileSchema.nullable().default(null),
     words: z.string().trim().max(MAX_WORDS).nullable(),
   }),
+  isOnPhone: true,
   name: "answerMessage",
   output: z.object({
     /** What the school does with it: it's looking for their child now, or it knows. */

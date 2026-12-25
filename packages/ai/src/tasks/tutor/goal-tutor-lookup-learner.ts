@@ -155,5 +155,5 @@ export const LEARNER_LOOKUP_USES: Record<LearnerLookUp, string> = {
   progress:
     "their progress toward this goal as the Plan shows it: their preparation (a percent from 0 to 100 with its stage, the weakest area, and an estimated score range only after mocks), what's still needed by area (skills left; `area` for one), open mistakes, and for a language goal their level by skill, the target and the \"I can\" checks. Say preparation, never a pass or a result. For how ready they are or what's left.",
   weekly:
-    "their week in review: this week so far next to the whole week before (days studied, minutes, questions), the skill they improved most and how, badges, stages completed and the next lesson. Say in a sentence that Today shows their whole week, with its link. For how this week or last week went.",
+    "their week in review in this goal, never in the others: this week so far next to the whole week before (days studied, minutes, questions), the skill they improved most and how, badges, stages completed and the next lesson. Say in a sentence that Today shows this goal's week, with its link. For how this week or last week went.",
 };

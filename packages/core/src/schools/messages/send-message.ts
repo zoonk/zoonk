@@ -140,6 +140,7 @@ export const sendMessage = defineSchoolChange({
     /** Null for the whole class. */
     personIds: z.array(uuidSchema()).min(1).nullable(),
   }),
+  isOnPhone: true,
   name: "sendMessage",
   output: sentSchema,
   run: async ({ actor, db, now, school }, { asks, classId, personIds, words }) => {
@@ -188,6 +189,7 @@ export async function sendToEveryone({
 export const sendToSchool = defineSchoolChange({
   area: "messages",
   input: z.strictObject({ ...written, schoolId: uuidSchema() }),
+  isOnPhone: true,
   name: "sendToSchool",
   output: sentSchema,
   run: ({ actor, db, now, school }, { asks, words }) =>
@@ -201,6 +203,7 @@ export const sendToSchool = defineSchoolChange({
 export const takeBackMessage = defineSchoolChange({
   area: "messages",
   input: z.strictObject({ deliveryId: uuidSchema() }),
+  isOnPhone: true,
   name: "takeBackMessage",
   output: z.object({}),
   run: async ({ actor, db }, { deliveryId }) => {
@@ -241,6 +244,7 @@ export const writeInTalk = defineSchoolChange({
   area: "messages",
   audiences: ["family", "staff"],
   input: z.strictObject({ deliveryId: uuidSchema(), words: written.words }),
+  isOnPhone: true,
   name: "writeInTalk",
   output: z.object({}),
   run: async ({ actor, db, now, school }, { deliveryId, words }) => {

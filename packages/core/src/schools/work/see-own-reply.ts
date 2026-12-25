@@ -31,6 +31,7 @@ export const seeOwnReply = defineSchoolRead({
     return named;
   },
   input: z.strictObject({ assignmentId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeOwnReply",
   output: replySchema.nullable(),
   run: async ({ actor, db, now, school, target }, { assignmentId }) => {

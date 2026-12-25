@@ -920,6 +920,10 @@ msgctxt "ECoGWK"
 msgid "Move left"
 msgstr "Sola taşı"
 
+msgctxt "EUwnuq"
+msgid "This part didn’t load"
+msgstr "Bu bölüm yüklenemedi"
+
 #. A mock exam of both tests
 #. The option that takes both tests of an exam of two tests.
 msgctxt "EYTPjh"

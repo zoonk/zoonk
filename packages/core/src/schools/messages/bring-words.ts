@@ -24,7 +24,6 @@ export const bringWords = defineSchoolChange({
     words: z.string().trim().max(MAX_WORDS),
   }),
   name: "bringWords",
-  notOnPhone: "step",
   output: z.object({}),
   run: async ({ actor, db, now, school }, { childId, deliveryId, voice: sent, words: said }) => {
     const { childIds, personId } = await db.messageDelivery.findUniqueOrThrow({

@@ -140,6 +140,7 @@ export const listClasses = defineSchoolList({
   complete: completeClasses,
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ schoolId: uuidSchema(), yearId: uuidSchema().optional() }),
+  isOnPhone: true,
   name: "listClasses",
   output: listedClassesSchema,
   run: async ({ now, personIds, reach, schools }, { yearId }) => {

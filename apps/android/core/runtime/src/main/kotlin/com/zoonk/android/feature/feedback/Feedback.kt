@@ -10,11 +10,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
-import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.AuthenticatedSession
-import com.zoonk.android.data.BuildConfig
 import com.zoonk.android.data.SessionSource
-import com.zoonk.android.data.perform
 import com.zoonk.api.models.FeedbackSubmission
 import com.zoonk.api.models.FeedbackSubmissionContext
 import kotlinx.coroutines.launch
@@ -36,17 +33,6 @@ fun interface FeedbackApi {
     )
 }
 
-class LiveFeedbackApi(
-    private val api: ApiClients,
-) : FeedbackApi {
-    override suspend fun send(
-        session: AuthenticatedSession?,
-        submission: FeedbackSubmission,
-    ) {
-        perform { api.clients(session).feedback.createFeedback(submission) }
-    }
-}
-
 class FeedbackSender(
     private val api: FeedbackApi,
     private val sessions: SessionSource,
@@ -60,7 +46,6 @@ class FeedbackSender(
         try {
             val context =
                 FeedbackSubmissionContext(
-                    appVersion = BuildConfig.VERSION_NAME,
                     contentId = target.contentId,
                     contentKind = target.contentKind,
                     platform = FeedbackSubmissionContext.Platform.ANDROID,

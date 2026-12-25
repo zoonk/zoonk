@@ -21,7 +21,6 @@ export const takeSchoolRecords = defineSchoolChange({
   area: "exports",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "takeSchoolRecords",
-  notOnPhone: "records",
   output: z.object({ name: z.string() }),
   run: async ({ school }) => ({
     after: { alsoPrivate: PRIVATE_TABLES.join(", ") },
@@ -36,7 +35,6 @@ export const takeChildRecords = defineSchoolChange({
   area: "exports",
   input: z.strictObject({ personId: uuidSchema() }),
   name: "takeChildRecords",
-  notOnPhone: "records",
   output: z.object({ name: z.string(), schoolId: uuidSchema() }),
   run: async ({ db, school }, { personId }) => {
     const person = await db.schoolPerson.findUniqueOrThrow({ where: { id: personId } });

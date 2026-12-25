@@ -41,6 +41,7 @@ import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeMessageOutput
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.data.LinkedMessage
+import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.StepPage
 import com.zoonk.schools.ui.writtenIn

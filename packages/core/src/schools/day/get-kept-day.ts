@@ -7,7 +7,7 @@ import { defineSchoolTask } from "../phone/define-school-task";
 import { getToday } from "./get-day";
 import { todaySchema } from "./list-today";
 
-/** What a teacher's phone keeps for a day with no signal. */
+/** What a teacher's phone keeps for a room with no signal: today's classes and tomorrow's, each with its day. */
 const keptDaySchema = z.object({
   /** Who the phone keeps it for: their ids at each of their schools. */
   personIds: z.array(z.string()),
@@ -16,10 +16,11 @@ const keptDaySchema = z.object({
 });
 export type KeptDay = z.output<typeof keptDaySchema>;
 
-/** First names only, and nothing about anyone's health or what a family said. */
+/** First names only, and nothing about anyone's health or what a family said. It opens on its own day alone. */
 function toKept(roll: Roll): Roll {
   return {
     ...roll,
+    isOpen: roll.slots.length > 0,
     students: roll.students.map((student) => ({
       ...student,
       alerts: [],
@@ -27,15 +28,19 @@ function toKept(roll: Roll): Roll {
       name: { ...student.name, full: student.name.kept, short: student.name.kept },
       told: null,
     })),
+    today: roll.day,
   };
 }
 
 /**
- * Today's classes, and their attendance where it's taken. A day with none still says whose phone it is, since what
+ * Two days of classes, and their attendance where it's taken. With none it still says whose phone it is, since what
  * they saved before may be waiting there.
  */
 export async function getKeptDay(): Promise<KeptDay | null> {
-  const [answer, reader] = await Promise.all([getToday(), getSchoolReader()]);
+  const [answer, reader] = await Promise.all([
+    getToday({ bringsTomorrow: true }),
+    getSchoolReader(),
+  ]);
 
   if (answer.status !== "ready" || !reader) {
     return null;
@@ -45,7 +50,7 @@ export async function getKeptDay(): Promise<KeptDay | null> {
 
   const asked = new Map(
     today.meetings.flatMap(({ classId, day, roll }) =>
-      roll ? [[`${classId}:${roll.slot}`, { classId, day, slot: roll.slot }] as const] : [],
+      roll ? [[`${classId}:${day}:${roll.slot}`, { classId, day, slot: roll.slot }] as const] : [],
     ),
   );
 

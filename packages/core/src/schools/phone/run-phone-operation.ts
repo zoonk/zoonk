@@ -9,11 +9,11 @@ import { SCHOOL_TASKS } from "./school-tasks";
 export type PhoneOperation = SchoolCapability | SchoolTask;
 
 /**
- * Everything a phone app can ask for: the capabilities it has a use for, and the tasks made of several.
+ * Everything the phone apps can ask for: the capabilities they call, and the tasks made of several.
  * @lintignore Knip's production run doesn't see the script that writes the schools' contract from this.
  */
 export const PHONE_OPERATIONS: readonly PhoneOperation[] = [
-  ...SCHOOL_CAPABILITIES.filter(({ notOnPhone }) => notOnPhone === null),
+  ...SCHOOL_CAPABILITIES.filter(({ isOnPhone }) => isOnPhone),
   ...SCHOOL_TASKS,
 ];
 

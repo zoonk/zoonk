@@ -140,6 +140,7 @@ export const seeClassLearning = defineSchoolRead({
     return { ...learning, skills: skills.map(({ id }) => ({ id, name: names.get(id) ?? "" })) };
   },
   input: z.strictObject({ classSubjectId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeClassLearning",
   output: learningSchema,
   run: async ({ db, now, school, target }, { classSubjectId }) => {

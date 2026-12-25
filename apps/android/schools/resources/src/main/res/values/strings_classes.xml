@@ -40,6 +40,7 @@
     <string name="school_student_notes">Teachers’ notes</string>
     <string name="school_student_add_note">Add a note</string>
     <string name="school_student_family">Family</string>
+    <string name="school_student_part_failed">This part didn’t load</string>
     <!-- After who somebody is to a student, such as "Mother, can pick up". -->
     <string name="school_student_can_pick_up">can pick up</string>
     <string name="school_relation_aunt">Aunt</string>

@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import java.io.IOException
 import java.util.UUID
@@ -56,6 +57,8 @@ class RoomStore(
     private val waiting: WaitingChanges,
     private val kind: RoomKind,
     private val scope: CoroutineScope,
+    /** What day it is at the school of a class, when this phone knows. */
+    private val dayOf: (classId: String) -> LocalDate?,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val rooms =
@@ -94,7 +97,7 @@ class RoomStore(
             ready
                 .firstOrNull { it.classId == place.classId && place.classSubjectId in listOf(null, it.classSubjectId) }
                 ?.takeIf { place.testId == null && place.skillId == null }
-                ?.let { rooms[place].offer(it) }
+                ?.let { rooms[place].offer(it.askedOn(dayOf(it.classId))) }
         } catch (_: IOException) {
             // The school is asked.
         }
@@ -185,13 +188,13 @@ class RoomStore(
 
     private fun RoomRun.question(asked: AskedQuestion) = find(asked.questionId)?.choices ?: 0
 
-    /** Today's classes, so a room with no signal has questions to ask. Each is read once a day. */
-    suspend fun keepReady(places: List<RoomPlace>) {
+    /** Classes a room with no signal may ask, each with the day it is at its school. Each is read once a day. */
+    suspend fun keepReady(places: Map<RoomPlace, LocalDate>) {
         val session = cache.session.current ?: return
         try {
             val ready = kept.read(readyPrefix(session.accountId), RoomToAsk.serializer()).map { it.value }
-            for (place in places.distinct()) {
-                if (ready.any { it.classId == place.classId && it.classSubjectId == place.classSubjectId }) continue
+            for ((place, day) in places) {
+                if (ready.any { it.classId == place.classId && it.classSubjectId == place.classSubjectId && it.day == day }) continue
                 val room = read(session, place) ?: continue
                 if (cache.session.current != session) return
                 val name = "${readyPrefix(session.accountId)}${room.classId}:${room.classSubjectId}"
@@ -203,6 +206,10 @@ class RoomStore(
             // A phone with no room left asks with a signal.
         }
     }
+
+    /** What a class says counts for the day it's asked, and whoever was away when this phone read it may be back. */
+    private fun RoomToAsk.askedOn(today: LocalDate?) =
+        if (today == null || day == today) this else copy(day = today, students = students.map { it.copy(isAway = false) })
 
     private fun RoomToAsk.withFirstNames() =
         copy(students = students.map { it.copy(name = it.name.copy(full = it.name.kept, short = it.name.kept)) })

@@ -11,7 +11,6 @@ export const listOwnItem = defineSchoolList({
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ itemId: uuidSchema(), schoolId: uuidSchema() }),
   name: "listOwnItem",
-  notOnPhone: "step",
   output: z.object({ item: libraryItemSchema.nullable() }),
   run: async ({ reach }, { itemId }) => {
     const row = await findLibraryItem(reach, itemId);
@@ -39,7 +38,6 @@ export const listOwnItems = defineSchoolList({
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "listOwnItems",
-  notOnPhone: "step",
   output: z.object({ items: z.array(searchedSchema) }),
   run: async ({ reach }) => {
     const rows = await reach.curriculumItem.findMany({

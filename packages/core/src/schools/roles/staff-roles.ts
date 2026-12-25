@@ -115,7 +115,6 @@ export const giveRole = defineSchoolChange({
   area: "roles",
   input: giveRoleInput,
   name: "giveRole",
-  notOnPhone: "setup",
   output: z.object({ personId: z.string(), roleId: z.string() }),
   run: (given, asked) => giveRoleTo(given, asked),
   target: ({ schoolId }) => ({ school: schoolId }),
@@ -127,7 +126,6 @@ export const endRole = defineSchoolChange({
   area: "roles",
   input: z.strictObject({ roleId: uuidSchema(), schoolId: uuidSchema() }),
   name: "endRole",
-  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, now, school }, { roleId }) => {
     const held = await holdRoles({ db, school });

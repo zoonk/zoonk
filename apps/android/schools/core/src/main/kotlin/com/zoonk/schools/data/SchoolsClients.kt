@@ -68,6 +68,7 @@ class SchoolsClients(
 }
 
 private const val HELD = "HELD"
+private const val TOO_MANY_TRIES = "TOO_MANY_TRIES"
 
 private class HeldForOffice : IOException()
 
@@ -93,12 +94,12 @@ val ApiException.reason: String?
 val ApiException.nameInRefusal: String?
     get() = ((details as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull
 
-/** The same word, of a change that failed. */
+/** The same word, of a change that failed. Too many tries has a code of its own. */
 val MutationResult.Failed.refusal: String?
-    get() = ((details as? JsonObject)?.get("reason") as? JsonPrimitive)?.contentOrNull
+    get() = if (code == TOO_MANY_TRIES) "tooMany" else ((details as? JsonObject)?.get("reason") as? JsonPrimitive)?.contentOrNull
 
 /** Too many wrong tries for one day. */
-val ApiException.isTooManyTries: Boolean get() = code == "TOO_MANY_TRIES"
+val ApiException.isTooManyTries: Boolean get() = code == TOO_MANY_TRIES
 
 /** The person proves it's them first, and the same request goes again. */
 val ApiException.needsSecondStep: Boolean get() = code == "SECOND_STEP_NEEDED"

@@ -241,6 +241,7 @@ export const saveRoom = defineSchoolChange({
   area: "teaching",
   fromQueue: true,
   input: saveRoomInput,
+  isOnPhone: true,
   load: async ({ sealed }) => openRoomSet(sealed),
   name: "saveRoom",
   output: z.object({ questionIds: z.array(z.string()), saved: z.int() }),
