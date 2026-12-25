@@ -6,12 +6,11 @@ import { LabeledField } from "@/components/contracts/labeled-field";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";
-import { BanIcon, CreditCardIcon, GaugeIcon, XIcon } from "lucide-react";
+import { BanIcon, GaugeIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { declineRequestAction } from "./_actions/decline-request";
 import { endPlanAction } from "./_actions/end-plan";
 import { liftCeilingAction } from "./_actions/lift-ceiling";
-import { stopCardAction } from "./_actions/stop-card";
 
 function WhyField({ required }: { required: boolean }) {
   const [why, setWhy] = useState("");
@@ -36,28 +35,26 @@ export function TeamMenu({
   requestId,
   running,
   companyId,
-  hasCard,
   hasCeiling,
   today,
 }: {
   name: string;
   requestId: string | null;
-  hasCard: boolean;
   /** It never paid a bill, so ours holds its AI. */
   hasCeiling: boolean;
   running: { endsOn: string; id: string } | null;
   companyId: string | null;
   today: string;
 }) {
-  const [dialog, setDialog] = useState<"card" | "ceiling" | "decline" | "end" | null>(null);
+  const [dialog, setDialog] = useState<"ceiling" | "decline" | "end" | null>(null);
   const [lastDay, setLastDay] = useState(today);
 
-  const dialogOf = (kind: "card" | "ceiling" | "decline" | "end") => ({
+  const dialogOf = (kind: "ceiling" | "decline" | "end") => ({
     onOpenChange: (open: boolean) => setDialog(open ? kind : null),
     open: dialog === kind,
   });
 
-  if (!requestId && !running && !hasCard && !hasCeiling) {
+  if (!requestId && !running && !hasCeiling) {
     return null;
   }
 
@@ -74,12 +71,6 @@ export function TeamMenu({
           <DropdownMenuItem onClick={() => setDialog("ceiling")}>
             <GaugeIcon aria-hidden="true" />
             Lift our AI ceiling
-          </DropdownMenuItem>
-        )}
-        {hasCard && (
-          <DropdownMenuItem onClick={() => setDialog("card")}>
-            <CreditCardIcon aria-hidden="true" />
-            Stop the card
           </DropdownMenuItem>
         )}
         {running && (
@@ -137,21 +128,6 @@ export function TeamMenu({
         title={`Let ${name} use AI with no ceiling of ours?`}
       >
         <input name="companyId" type="hidden" value={companyId ?? ""} />
-      </AdminConfirmDialog>
-
-      <AdminConfirmDialog
-        {...dialogOf("card")}
-        action={stopCardAction}
-        confirmLabel="Stop it"
-        description="The card pays for its people and AI until the day before. Give the plan with the same first day."
-        title={`When does ${name}’s contract start?`}
-      >
-        <input name="companyId" type="hidden" value={companyId ?? ""} />
-        <LabeledField label="The contract’s first day">
-          {(id) => (
-            <Input defaultValue={today} id={id} min={today} name="startsOn" required type="date" />
-          )}
-        </LabeledField>
       </AdminConfirmDialog>
     </>
   );

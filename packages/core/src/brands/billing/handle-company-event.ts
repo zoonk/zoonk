@@ -17,6 +17,7 @@ import { getStripeId } from "./_utils/stripe-id";
 import { askBilling } from "./ask-billing";
 import { billContractPeriods } from "./bill-contract-period";
 import { billPeriod } from "./bill-period";
+import { followContract } from "./follow-contract";
 import { readCompanyId, saveCompanySubscription } from "./save-company-subscription";
 import { tidyBill } from "./tidy-bill";
 import type Stripe from "stripe";
@@ -69,7 +70,7 @@ export async function syncCompanySubscription(subscriptionId: string): Promise<v
 
   const lostAt = await findLostAt(found.organizationId);
 
-  const changed = lostAt && (await endPlan(found.subscription));
+  const changed = lostAt ? await endPlan(found.subscription) : await followContract(found);
 
   const saved = changed ? await saveCompanySubscription(subscriptionId) : found;
 
