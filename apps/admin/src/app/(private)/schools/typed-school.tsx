@@ -41,6 +41,31 @@ export function TimeZoneField({
   );
 }
 
+export function SchoolNameField({
+  label,
+  name,
+  onName,
+}: {
+  label: string;
+  name: string;
+  onName: (name: string) => void;
+}) {
+  return (
+    <LabeledField label={label}>
+      {(id) => (
+        <Input
+          autoComplete="off"
+          id={id}
+          name="name"
+          onChange={(event) => onName(event.target.value)}
+          required
+          value={name}
+        />
+      )}
+    </LabeledField>
+  );
+}
+
 /** For a school in no official list, or in a country whose list we don't have. */
 export function TypedSchoolFields({
   country,
@@ -55,18 +80,7 @@ export function TypedSchoolFields({
 }) {
   return (
     <>
-      <LabeledField label="Name">
-        {(id) => (
-          <Input
-            autoComplete="off"
-            id={id}
-            name="name"
-            onChange={(event) => onName(event.target.value)}
-            required
-            value={name}
-          />
-        )}
-      </LabeledField>
+      <SchoolNameField label="Name" name={name} onName={onName} />
       <LabeledField label="Country">
         {(id) => (
           <NativeSelect

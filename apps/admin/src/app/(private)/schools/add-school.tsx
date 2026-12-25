@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminSheetForm } from "@/components/admin-sheet-form";
 import { LabeledField } from "@/components/contracts/labeled-field";
 import { formatCount } from "@/lib/format";
 import { submitWithPasskey } from "@/lib/submit-with-passkey";
@@ -8,22 +9,18 @@ import { type SchoolToOpen } from "@zoonk/core/schools/staff/open-customer";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerFooter,
   DrawerHeader,
   DrawerPopup,
   DrawerTitle,
   DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { Input } from "@zoonk/ui/components/input";
 import { PlusIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { startTransition, useState } from "react";
+import { useState } from "react";
 import { openSchoolAction } from "./_actions/open-school";
 import { FoundSchools, useFoundSchools } from "./found-schools";
-import { TimeZoneField, TypedSchoolFields } from "./typed-school";
+import { SchoolNameField, TimeZoneField, TypedSchoolFields } from "./typed-school";
 
 const COUNTRY_CODE = 2;
 
@@ -85,18 +82,7 @@ function ListedSchoolFields({
       ))}
 
       {picked.length > 1 && (
-        <LabeledField label="Name of the network">
-          {(id) => (
-            <Input
-              autoComplete="off"
-              id={id}
-              name="name"
-              onChange={(event) => onName(event.target.value)}
-              required
-              value={name}
-            />
-          )}
-        </LabeledField>
+        <SchoolNameField label="Name of the network" name={name} onName={onName} />
       )}
     </>
   );
@@ -132,70 +118,40 @@ function AddSchoolForm({
   });
 
   return (
-    <form
-      className="contents"
-      // React resets a form after its action, and a select would go back to its first option.
-      onSubmit={(event) => {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        startTransition(() => formAction(formData));
-      }}
+    <AdminSheetForm
+      className="flex flex-col gap-5 pt-3"
+      disabled={count === 0}
+      isSending={isAdding}
+      onSend={formAction}
+      problem={state.error}
+      submissionId={state.submissionId}
+      submit={count > 1 ? `Add ${formatCount(count, "school")}` : "Add the school"}
     >
-      <DrawerContent className="flex flex-col gap-5 pt-3">
-        {request && <input name="requestId" type="hidden" value={request.id} />}
+      {request && <input name="requestId" type="hidden" value={request.id} />}
 
-        {isTyping ? (
-          <TypedSchoolFields
-            country={country}
-            name={name}
-            onCountry={setCountry}
-            onName={setName}
-          />
-        ) : (
-          <ListedSchoolFields name={name} onName={setName} onPick={setPicked} picked={picked} />
-        )}
+      {isTyping ? (
+        <TypedSchoolFields country={country} name={name} onCountry={setCountry} onName={setName} />
+      ) : (
+        <ListedSchoolFields name={name} onName={setName} onPick={setPicked} picked={picked} />
+      )}
 
-        {place && (
-          <TimeZoneField
-            country={place}
-            key={place}
-            suggested={isTyping ? null : (first?.timeZone ?? null)}
-          />
-        )}
-
-        <Button
-          className="self-start"
-          onClick={() => setIsTyping(!isTyping)}
-          size="sm"
-          variant="outline"
-        >
-          {isTyping ? "Look in the official lists" : "It isn’t in a list"}
-        </Button>
-      </DrawerContent>
-
-      <DrawerFooter
-        note={
-          <p
-            aria-live="polite"
-            className="text-destructive-text min-h-5 text-sm"
-            key={state.submissionId}
-          >
-            {state.error}
-          </p>
-        }
-      >
-        <DrawerClose
-          render={
-            <Button size="lg" variant="outline">
-              Cancel
-            </Button>
-          }
+      {place && (
+        <TimeZoneField
+          country={place}
+          key={place}
+          suggested={isTyping ? null : (first?.timeZone ?? null)}
         />
-        <EnterButton busy={isAdding} disabled={count === 0} type="submit">
-          {count > 1 ? `Add ${formatCount(count, "school")}` : "Add the school"}
-        </EnterButton>
-      </DrawerFooter>
-    </form>
+      )}
+
+      <Button
+        className="self-start"
+        onClick={() => setIsTyping(!isTyping)}
+        size="sm"
+        variant="outline"
+      >
+        {isTyping ? "Look in the official lists" : "It isn’t in a list"}
+      </Button>
+    </AdminSheetForm>
   );
 }
 
