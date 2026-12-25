@@ -38,17 +38,17 @@ jobs:
           install: false
       - &translations
         run: pnpm install --frozen-lockfile --prod --ignore-scripts --filter @zoonk/i18n
-      - &java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 25
       - &runner
         name: What the runner has
         run: |
           lscpu | grep -E "Model name|^CPU\(s\)"; free -g | sed -n 2p; df -h / | tail -1
           echo "ANDROID_HOME=$ANDROID_HOME"; ls "$ANDROID_HOME" "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/licenses" || true
           command -v aria2c zstd java || true
+      - name: Ubuntu's own JDK
+        run: |
+          ls /usr/lib/jvm "$RUNNER_TOOL_CACHE" || true
+          s=$(date +%s); sudo apt-get update -qq; sudo apt-get install -y -qq openjdk-25-jdk-headless > /dev/null; echo "apt took $(( $(date +%s) - s ))s"
+          echo "JAVA_HOME=/usr/lib/jvm/java-25-openjdk-arm64" >> "$GITHUB_ENV"; echo "/usr/lib/jvm/java-25-openjdk-arm64/bin" >> "$GITHUB_PATH"
       - uses: ./.github/actions/android-last-build
         with:
           build: ${{ matrix.build }}
@@ -86,7 +86,7 @@ jobs:
           make -C apps/android test TEST_TASKS="$tasks" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"$GRADLE_OPTS\" -Pzoonk.testJvms=4 --continue"
 
   android-r8:
-    if: contains(github.event.head_commit.message, 'android arm')
+    if: contains(github.event.head_commit.message, 'android shrinker')
     name: android-r8 (${{ matrix.variant }})
     strategy:
       fail-fast: false
@@ -98,9 +98,6 @@ jobs:
           - variant: more heap
             runner: ubuntu-latest
             jvm: -Xmx12g -Xmn7g -XX:+UseParallelGC -XX:+UseCompactObjectHeaders
-          - variant: arm
-            runner: ubuntu-26.04-arm
-            jvm: -Xmx8g -XX:+UseParallelGC
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
@@ -108,7 +105,11 @@ jobs:
       - *node
       - *pnpm
       - *translations
-      - *java
+      - &java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
       - *runner
       - uses: ./.github/actions/android-last-build
         with:
@@ -127,7 +128,7 @@ jobs:
           grep -E "Pause Full" /tmp/gc.txt | tail -5
 
   android-home:
-    if: contains(github.event.head_commit.message, 'android arm')
+    if: contains(github.event.head_commit.message, 'android shrinker')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -138,7 +139,7 @@ jobs:
       - name: Where the restore's time goes
         run: |
           actions="repos/$GITHUB_REPOSITORY/actions"
-          artifact=$(gh api "$actions/artifacts?name=android-build-tests-2&per_page=50" --jq '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main")][0].id')
+          artifact=$(gh api "$actions/artifacts?name=android-build-tests-2&per_page=50" --jq '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].id')
           link=$(curl -sS -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/$actions/artifacts/$artifact/zip")
           t() { local s; s=$(date +%s.%N); bash -c "$2"; printf '%-46s %6.1fs\n' "$1" "$(echo "$(date +%s.%N) - $s" | bc)"; }
           cd /mnt 2>/dev/null && sudo chown "$USER" /mnt || cd /tmp
