@@ -17,7 +17,7 @@ export type Chain = { aiTask: string; models: ChainModel[] };
 /** A model as its code writes it: an id, and a reasoning level when it names its own. */
 type NamedEntry = { model: string; reasoning?: string };
 
-const AI_TASK_IMPORT = /@zoonk\/ai\/tasks\/(?<aiTask>[\w/-]+)/gu;
+export const AI_TASK_IMPORT = /@zoonk\/ai\/tasks\/(?<aiTask>[\w/-]+)/gu;
 const VALUE_IMPORT = /import \{(?<names>[^}]*)\} from "(?<specifier>\.{1,2}\/[^"]+)";/gu;
 const MODEL_ENTRY = /\{[^{}]*\}|"[^"]+"/gu;
 const MODEL_ID = /"(?<id>[\w-]+\/[\w.-]+)"/u;
