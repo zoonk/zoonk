@@ -43,6 +43,13 @@ enum UnknownValueScreens {
       }),
     "FollowableBrand.kind": brandOfNewKind,
     "FollowedBrand.kind": brandOfNewKind,
+    // The row keeps its words, with no icon beside them.
+    "GuideRow.icon": check(
+      GuideBlock.Rows.self,
+      isNew: { $0.rows.contains { [Contract.unknownValue, unknownValue].contains($0.icon) } },
+      isLeftOut: { block in
+        block.rows.contains { $0.icon != nil && ProcessIcons.symbol(for: $0.icon) == nil }
+      }),
     // An instrument of a new family is drawn as a note, and played rather than sung.
     "InstrumentChoice.family": { answer in
       let choices = check(

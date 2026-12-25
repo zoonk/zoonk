@@ -438,7 +438,9 @@
       "comment" : "A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map."
     },
     "Lesson progress" : {},
-    "Listen" : {},
+    "Listen" : {
+      "comment" : "Button in a lesson's practice: plays the sound the screen is about."
+    },
     "Listen again" : {
       "comment" : "Hint on the first miss while arranging words by ear"
     },
@@ -570,7 +572,7 @@
       "comment" : "See how a completed plan turns out"
     },
     "Send" : {
-      "comment" : "Send a reply built from word tiles in a conversation"
+      "comment" : "Button beside a short field in a lesson's practice: sends what was typed.\nSend a reply built from word tiles in a conversation"
     },
     "Show solution" : {
       "comment" : "Finish a practice without a score and show how it works"
@@ -712,6 +714,12 @@
     "Getting the Trickster ready" : {},
     "It won’t count against you." : {
       "comment" : "Under the title of a lesson screen the installed app can't show: skipping it with Continue isn't a mistake."
+    },
+    "Run" : {
+      "comment" : "Button in a lesson's practice: runs the program on the screen."
+    },
+    "Show me" : {
+      "comment" : "Button that appears when the learner is stuck in a lesson's practice: the app does this step for them."
     }
   },
   "version" : "1.0"

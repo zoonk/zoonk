@@ -11,9 +11,7 @@
         }
       }
     },
-    "%@ BCE" : {
-
-    },
+    "%@ BCE" : {},
     "%@ belongs in %@." : {
       "comment" : "After the check: where a misplaced item goes",
       "localizations" : {
@@ -25,9 +23,7 @@
         }
       }
     },
-    "%@ CE" : {
-
-    },
+    "%@ CE" : {},
     "%@ didn’t lead straight to %@ here. Try another link." : {
       "localizations" : {
         "en" : {
@@ -116,18 +112,10 @@
         }
       }
     },
-    "%@ picked. Now pick what it led to." : {
-
-    },
-    "%@ taken off." : {
-
-    },
-    "%@ times less" : {
-
-    },
-    "%@ times more" : {
-
-    },
+    "%@ picked. Now pick what it led to." : {},
+    "%@ taken off." : {},
+    "%@ times less" : {},
+    "%@ times more" : {},
     "%@ with %lld places to explore: %@." : {
       "comment" : "VoiceOver: a map activity's map, its number of places, then each place",
       "localizations" : {
@@ -416,9 +404,7 @@
     "belongs in %@" : {
       "comment" : "VoiceOver suffix after a sorting card's text when it is in the wrong group. The placeholder is the correct group's name."
     },
-    "Borders are simplified." : {
-
-    },
+    "Borders are simplified." : {},
     "Bottom center" : {
       "comment" : "Where a region is on an unlabeled map."
     },
@@ -437,12 +423,8 @@
     "Choose a step, then its new place." : {
       "comment" : "Under the steps of a process to put in order"
     },
-    "Claim" : {
-
-    },
-    "Correct answer: %@" : {
-
-    },
+    "Claim" : {},
+    "Correct answer: %@" : {},
     "Corrected: %@" : {
       "comment" : "VoiceOver in Explain: what the wrong step of a worked answer should say"
     },
@@ -452,9 +434,7 @@
     "Europe" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
-    "Evidence" : {
-
-    },
+    "Evidence" : {},
     "France" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
@@ -473,9 +453,6 @@
     "Led to %@" : {
       "comment" : "VoiceOver action that links this cause to an effect"
     },
-    "Left to allocate" : {
-      "comment" : "Unassigned part of the total"
-    },
     "Linked: %@ led to %@." : {
       "localizations" : {
         "en" : {
@@ -489,33 +466,17 @@
     "Links it as what the picked cause led to." : {
       "comment" : "VoiceOver hint on an event while a cause is picked"
     },
-    "Map of Africa" : {
-
-    },
-    "Map of Asia" : {
-
-    },
-    "Map of Brazil by state" : {
-
-    },
-    "Map of Europe" : {
-
-    },
-    "Map of Europe in 1914" : {
-
-    },
-    "Map of Soho, London, in 1854" : {
-
-    },
-    "Map of the Americas" : {
-
-    },
+    "Map of Africa" : {},
+    "Map of Asia" : {},
+    "Map of Brazil by state" : {},
+    "Map of Europe" : {},
+    "Map of Europe in 1914" : {},
+    "Map of Soho, London, in 1854" : {},
+    "Map of the Americas" : {},
     "Map of the Roman Empire in 117 CE" : {
       "comment" : "A map's name: the Roman Empire in the year 117 AD."
     },
-    "Map of the United States by state" : {
-
-    },
+    "Map of the United States by state" : {},
     "Mark: %@" : {
       "comment" : "VoiceOver action that marks a passage of a source"
     },
@@ -538,45 +499,31 @@
     "Missed" : {
       "comment" : "[unmarked-passage] Legend: a passage the learner should have marked"
     },
-    "Missed link" : {
-
-    },
+    "Missed link" : {},
     "Move down" : {
       "comment" : "VoiceOver action on a step to order"
     },
-    "Move the slider to guess" : {
-
-    },
+    "Move the slider to guess" : {},
     "Move to" : {
       "comment" : "Title of the menu that moves a sorted card to another group."
     },
     "Move up" : {
       "comment" : "VoiceOver action on a step to order"
     },
-    "Next: explain how the quote proves the claim" : {
-
-    },
+    "Next: explain how the quote proves the claim" : {},
     "No cards here" : {
       "comment" : "A group that holds no cards once every card is sorted."
     },
-    "No change" : {
-
-    },
-    "No guess yet" : {
-
-    },
+    "No change" : {},
+    "No guess yet" : {},
     "North America" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
     "Not a link in this story" : {
       "comment" : "Marks a cause-and-effect link the learner made that isn't part of the story."
     },
-    "Not quite: %@" : {
-
-    },
-    "Nothing marked yet." : {
-
-    },
+    "Not quite: %@" : {},
+    "Nothing marked yet." : {},
     "Oceania" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
@@ -586,18 +533,10 @@
     "Parthian Empire" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
-    "Pick a name" : {
-
-    },
-    "Pick or drag how the quote proves the claim" : {
-
-    },
-    "Pick or drag the quote that best supports the claim" : {
-
-    },
-    "Place %@ on the timeline" : {
-
-    },
+    "Pick a name" : {},
+    "Pick or drag how the quote proves the claim" : {},
+    "Pick or drag the quote that best supports the claim" : {},
+    "Place %@ on the timeline" : {},
     "Problem" : {
       "comment" : "[exercise-heading] Above the problem of a worked answer"
     },
@@ -614,15 +553,9 @@
     "Put on spot %@" : {
       "comment" : "VoiceOver action that puts a name on a numbered spot"
     },
-    "Quotes" : {
-
-    },
-    "Real value: %@" : {
-
-    },
-    "Reasoning" : {
-
-    },
+    "Quotes" : {},
+    "Real value: %@" : {},
+    "Reasoning" : {},
     "Remove the link from %@ to %@" : {
       "localizations" : {
         "en" : {
@@ -646,9 +579,7 @@
     "Right" : {
       "comment" : "[tile-placement] VoiceOver: a tile the learner placed right"
     },
-    "Right: %@" : {
-
-    },
+    "Right: %@" : {},
     "Roman Empire" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
@@ -658,18 +589,10 @@
     "Serbia" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
-    "Show after: %@" : {
-
-    },
-    "Show the real dates" : {
-
-    },
-    "Simplified street plan, after John Snow’s 1854 map." : {
-
-    },
-    "Someone asked an AI assistant" : {
-
-    },
+    "Show after: %@" : {},
+    "Show the real dates" : {},
+    "Simplified street plan, after John Snow’s 1854 map." : {},
+    "Someone asked an AI assistant" : {},
     "South America" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
@@ -698,9 +621,7 @@
         }
       }
     },
-    "Spot %@: empty" : {
-
-    },
+    "Spot %@: empty" : {},
     "Spot %@: your answer %@, correct answer %@" : {
       "comment" : "VoiceOver after the check: a spot the learner named wrong",
       "localizations" : {
@@ -788,36 +709,18 @@
         }
       }
     },
-    "Strong" : {
-
-    },
-    "Stronger evidence" : {
-
-    },
-    "Stronger reasoning" : {
-
-    },
-    "Take the quote out" : {
-
-    },
-    "Take the reasoning out" : {
-
-    },
-    "The AI’s answer. One step is wrong: spot the AI’s mistake." : {
-
-    },
-    "The right order" : {
-
-    },
+    "Strong" : {},
+    "Stronger evidence" : {},
+    "Stronger reasoning" : {},
+    "Take the quote out" : {},
+    "Take the reasoning out" : {},
+    "The AI’s answer. One step is wrong: spot the AI’s mistake." : {},
+    "The right order" : {},
     "The wrong step" : {
       "comment" : "VoiceOver after the check: the step of a worked answer that was wrong"
     },
-    "The wrong step is step %lld." : {
-
-    },
-    "This map can’t be shown. Continue to the next screen." : {
-
-    },
+    "The wrong step is step %lld." : {},
+    "This map can’t be shown. Continue to the next screen." : {},
     "Took back %@." : {
       "comment" : "Read by screen readers after Undo: this card is back to be sorted again."
     },
@@ -830,18 +733,13 @@
     "Top right" : {
       "comment" : "Where a region is on an unlabeled map."
     },
-    "Total" : {
-      "comment" : "Amount available in a plan"
-    },
     "Triple Alliance" : {
       "comment" : "A historical alliance on a map of Europe in 1914: use its usual name in your language."
     },
     "Triple Entente" : {
       "comment" : "A historical alliance on a map of Europe in 1914: use its usual name in your language."
     },
-    "Undo" : {
-
-    },
+    "Undo" : {},
     "Unit: %@" : {
       "comment" : "Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times."
     },
@@ -871,75 +769,45 @@
         }
       }
     },
-    "Use as reasoning: %@" : {
-
-    },
-    "Weak" : {
-
-    },
+    "Use as reasoning: %@" : {},
+    "Weak" : {},
     "What goes in the highlighted square?" : {
       "comment" : "Above the values to put in a grid's highlighted square"
     },
-    "What to mark" : {
-
-    },
-    "What to mark: %@." : {
-
-    },
+    "What to mark" : {},
+    "What to mark: %@." : {},
     "Which group does it belong in?" : {
       "comment" : "Under the card being sorted, above the groups to choose from."
     },
-    "World map" : {
-
-    },
-    "World map of the continents" : {
-
-    },
+    "World map" : {},
+    "World map of the continents" : {},
     "Wrong" : {
       "comment" : "[tile-placement] VoiceOver: a tile the learner placed wrong"
     },
     "Wrong mark" : {
       "comment" : "Legend entry: a passage the learner marked by mistake."
     },
-    "You had it at %lld" : {
-
-    },
-    "You marked: %@." : {
-
-    },
+    "You had it at %lld" : {},
+    "You marked: %@." : {},
     "You’re %@ over the total." : {
       "comment" : "The allocation exceeds the available amount."
     },
     "You’ve allocated the full amount." : {
       "comment" : "The plan balances."
     },
-    "Your answer: %@" : {
-
-    },
+    "Your answer: %@" : {},
     "Your first pick: %@" : {
       "comment" : "Under a solved step: the move the learner first picked on it, which was wrong"
     },
     "Your guess" : {
       "comment" : "[slider-label] VoiceOver: the slider the learner guesses with"
     },
-    "Your guess is about %@ times too big." : {
-
-    },
-    "Your guess is about %@ times too small." : {
-
-    },
-    "Your guess is close to the real value." : {
-
-    },
-    "Your guess is off by %@." : {
-
-    },
-    "Your guess: %@" : {
-
-    },
-    "Your links" : {
-
-    },
+    "Your guess is about %@ times too big." : {},
+    "Your guess is about %@ times too small." : {},
+    "Your guess is close to the real value." : {},
+    "Your guess is off by %@." : {},
+    "Your guess: %@" : {},
+    "Your links" : {},
     "Your pick" : {
       "comment" : "VoiceOver after the check: the step the learner picked"
     },
@@ -1078,6 +946,17 @@
     },
     "“%@”" : {
       "comment" : "A quoted card in the explanation of a missed placement"
+    },
+    "%@ (%@)" : {
+      "comment" : "An event on a timeline, then its year",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

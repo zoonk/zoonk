@@ -85,8 +85,8 @@ struct PatternTesterCanvas: View {
       }
 
       // Checked, the hints shown stay and the button stays, dimmed; every hint and a working
-      // answer are in Explain after a miss.
-      if context.phase != .explore {
+      // answer are in Explain after a miss. A practice's way out is its solution.
+      if context.phase != .explore, !context.isPractice {
         hints
       }
     }.announcesStatus(status?.line ?? regexSummary)
