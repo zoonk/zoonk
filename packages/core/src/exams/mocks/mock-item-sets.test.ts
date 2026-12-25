@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   choiceItemContent,
@@ -92,9 +92,9 @@ async function setsSetup() {
         skillId: skill.id,
       }),
     ),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    }),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
   ]);
 
   mockSession(user.id);

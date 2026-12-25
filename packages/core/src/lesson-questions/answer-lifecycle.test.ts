@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { type Filter, asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -53,10 +53,10 @@ describe("lesson question answer lifecycle", () => {
       steps: ["explanation", "workedExample"],
     });
 
-    await prisma.lessonQuestion.update({
-      data: { answer: "Lesson summary", status: "completed" },
-      where: { id: question.id },
-    });
+    await db
+      .update(tables.lessonQuestions)
+      .set({ answer: "Lesson summary", status: "completed" })
+      .where(eq(tables.lessonQuestions.id, question.id));
 
     const created = await Promise.all(
       steps.map((step) =>
@@ -88,10 +88,10 @@ describe("lesson question answer lifecycle", () => {
       { claim: { priorTurns: [] }, status: "ready" },
     ]);
 
-    await prisma.lessonQuestion.update({
-      data: { answer: "First step explanation", status: "completed" },
-      where: { id: first.question.id },
-    });
+    await db
+      .update(tables.lessonQuestions)
+      .set({ answer: "First step explanation", status: "completed" })
+      .where(eq(tables.lessonQuestions.id, first.question.id));
 
     const firstStep = steps[0];
 
@@ -146,7 +146,7 @@ describe("lesson question answer lifecycle", () => {
     });
 
     await expect(
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: question.id } }),
+      db.query.lessonQuestions.findFirst({ where: { id: question.id } }).then(foundRow),
     ).resolves.toMatchObject({
       generationRevision: 1,
       requestedModel: "openai/gpt-6-luna",
@@ -157,24 +157,24 @@ describe("lesson question answer lifecycle", () => {
   it("allows only the earliest unfinished turn to claim generation", async () => {
     const { lesson, question } = await createLessonQuestionFixture();
 
-    await prisma.lessonQuestion.update({
-      data: { answer: "Temporary completed answer", status: "completed" },
-      where: { id: question.id },
-    });
+    await db
+      .update(tables.lessonQuestions)
+      .set({ answer: "Temporary completed answer", status: "completed" })
+      .where(eq(tables.lessonQuestions.id, question.id));
 
     const followUp = await createFollowUpQuestion({
       lessonId: lesson.id,
       question: "Can we go deeper?",
     });
 
-    await prisma.lessonQuestion.update({
-      data: {
+    await db
+      .update(tables.lessonQuestions)
+      .set({
         answer: null,
         status: "pending",
         updatedAt: new Date(Date.now() - ABANDONED_ANSWER_MS - 1),
-      },
-      where: { id: question.id },
-    });
+      })
+      .where(eq(tables.lessonQuestions.id, question.id));
 
     const [first, second] = await Promise.all([
       claimLessonQuestionAnswer({ questionId: question.id }),
@@ -185,8 +185,8 @@ describe("lesson question answer lifecycle", () => {
     expect(second).toStrictEqual({ status: "conflict" });
 
     await expect(
-      prisma.lessonQuestion.findMany({
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      db.query.lessonQuestions.findMany({
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
         where: { id: { in: [question.id, followUp.id] } },
       }),
     ).resolves.toMatchObject([{ status: "running" }, { status: "pending" }]);
@@ -195,14 +195,14 @@ describe("lesson question answer lifecycle", () => {
   it("does not answer retained history after its lesson is removed", async () => {
     const { lesson, question } = await createLessonQuestionFixture();
 
-    await prisma.lesson.delete({ where: { id: lesson.id } });
+    await db.delete(tables.lessons).where(eq(tables.lessons.id, lesson.id));
 
     await expect(claimLessonQuestionAnswer({ questionId: question.id })).resolves.toStrictEqual({
       status: "notFound",
     });
 
     await expect(
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: question.id } }),
+      db.query.lessonQuestions.findFirst({ where: { id: question.id } }).then(foundRow),
     ).resolves.toMatchObject({ generationRevision: 0, status: "pending" });
   });
 
@@ -216,10 +216,10 @@ describe("lesson question answer lifecycle", () => {
     }
 
     if (cause === "abandoned") {
-      await prisma.lessonQuestion.update({
-        data: { updatedAt: new Date(Date.now() - 180_000) },
-        where: { id: question.id },
-      });
+      await db
+        .update(tables.lessonQuestions)
+        .set({ updatedAt: new Date(Date.now() - 180_000) })
+        .where(eq(tables.lessonQuestions.id, question.id));
     } else {
       await failLessonQuestionAnswer({
         answerShown: true,
@@ -237,9 +237,10 @@ describe("lesson question answer lifecycle", () => {
     expect(retry.claim.revision).toBe(2);
 
     await expect(
-      prisma.usageRecord.count({
-        where: { kind: "tutorMessage", targetId: question.id, userId: user.id },
-      }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "tutorMessage", targetId: question.id, userId: user.id }),
+      ),
     ).resolves.toBe(1);
 
     await expect(
@@ -266,7 +267,9 @@ describe("lesson question answer lifecycle", () => {
       }),
     ).resolves.toStrictEqual({ status: "updated" });
 
-    const stored = await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: question.id } });
+    const stored = foundRow(
+      await db.query.lessonQuestions.findFirst({ where: { id: question.id } }),
+    );
 
     expect(stored).toMatchObject({
       answer: "Current answer",
@@ -300,18 +303,23 @@ describe("lesson question answer lifecycle", () => {
       throw new Error(`Expected a ready claim, received ${claim.status}`);
     }
 
-    const charged = { kind: "tutorMessage" as const, targetId: question.id, userId: user.id };
+    const charged = {
+      kind: "tutorMessage",
+      targetId: question.id,
+      userId: user.id,
+    } satisfies Filter<"usageRecords">;
+
     const failure = { answerShown: false, questionId: question.id, revision: claim.claim.revision };
 
     await expect(failLessonQuestionAnswer(failure)).resolves.toStrictEqual({ status: "updated" });
     await expect(failLessonQuestionAnswer(failure)).resolves.toStrictEqual({ status: "stale" });
-    await expect(prisma.usageRecord.count({ where: charged })).resolves.toBe(0);
+    await expect(db.$count(tables.usageRecords, matching.usageRecords(charged))).resolves.toBe(0);
 
     await expect(claimLessonQuestionAnswer({ questionId: question.id })).resolves.toMatchObject({
       status: "ready",
     });
 
-    await expect(prisma.usageRecord.count({ where: charged })).resolves.toBe(1);
+    await expect(db.$count(tables.usageRecords, matching.usageRecords(charged))).resolves.toBe(1);
   });
 
   it.each(["failed", "abandoned"])(
@@ -324,10 +332,10 @@ describe("lesson question answer lifecycle", () => {
       if (cause === "failed") {
         await failLessonQuestionAnswer({ ...original, answerShown: false, revision: 1 });
       } else {
-        await prisma.lessonQuestion.update({
-          data: { updatedAt: new Date(Date.now() - 180_000) },
-          where: { id: question.id },
-        });
+        await db
+          .update(tables.lessonQuestions)
+          .set({ updatedAt: new Date(Date.now() - 180_000) })
+          .where(eq(tables.lessonQuestions.id, question.id));
       }
 
       const next = await createFollowUpQuestion({
@@ -383,9 +391,10 @@ describe("lesson question answer lifecycle", () => {
     await failLessonQuestionAnswer({ answerShown: false, questionId: question.id, revision: 2 });
 
     await expect(
-      prisma.usageRecord.count({
-        where: { kind: "tutorMessage", targetId: question.id, userId: user.id },
-      }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "tutorMessage", targetId: question.id, userId: user.id }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -394,19 +403,31 @@ describe("lesson question answer lifecycle", () => {
     [2, 1],
   ])("settles a pre-deploy message after empty attempt %i", async (revision, remaining) => {
     const { question, user } = await createLessonQuestionFixture();
-    const where = { kind: "tutorMessage" as const, targetId: question.id, userId: user.id };
-    await prisma.usageRecord.updateMany({ data: { tutorRevision: null }, where });
 
-    await prisma.lessonQuestion.update({
-      data: { generationRevision: revision, status: "running" },
-      where: { id: question.id },
-    });
+    const where = {
+      kind: "tutorMessage",
+      targetId: question.id,
+      userId: user.id,
+    } satisfies Filter<"usageRecords">;
+
+    await db
+      .update(tables.usageRecords)
+      .set({ tutorRevision: null })
+      .where(matching.usageRecords(where));
+
+    await db
+      .update(tables.lessonQuestions)
+      .set({ generationRevision: revision, status: "running" })
+      .where(eq(tables.lessonQuestions.id, question.id));
 
     await failLessonQuestionAnswer({ answerShown: false, questionId: question.id, revision });
 
-    await expect(prisma.usageRecord.count({ where: { ...where, releasedAt: null } })).resolves.toBe(
-      remaining,
-    );
+    await expect(
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ ...where, releasedAt: { isNull: true } }),
+      ),
+    ).resolves.toBe(remaining);
   });
 
   it("admits another attempt on a paid question only while the daily spend budget allows it", async () => {
@@ -415,10 +436,10 @@ describe("lesson question answer lifecycle", () => {
     await claimLessonQuestionAnswer({ questionId });
     await failLessonQuestionAnswer({ answerShown: true, questionId, revision: 1 });
 
-    await prisma.usageRecord.updateMany({
-      data: { costMicros: getDailySpendBudgetMicros("free") },
-      where: { targetId: questionId, userId: user.id },
-    });
+    await db
+      .update(tables.usageRecords)
+      .set({ costMicros: getDailySpendBudgetMicros("free") })
+      .where(matching.usageRecords({ targetId: questionId, userId: user.id }));
 
     await expect(claimLessonQuestionAnswer({ questionId })).resolves.toMatchObject({
       decision: { limit: { resource: "aiSpend" }, status: "limitReached" },
@@ -426,9 +447,14 @@ describe("lesson question answer lifecycle", () => {
     });
 
     await expect(
-      prisma.usageRecord.count({
-        where: { kind: "tutorMessage", releasedAt: null, userId: user.id },
-      }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({
+          kind: "tutorMessage",
+          releasedAt: { isNull: true },
+          userId: user.id,
+        }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -441,10 +467,10 @@ describe("lesson question answer lifecycle", () => {
       thread: { questions: [expect.objectContaining({ status: "running" })] },
     });
 
-    await prisma.lessonQuestion.update({
-      data: { updatedAt: new Date(Date.now() - 180_000) },
-      where: { id: question.id },
-    });
+    await db
+      .update(tables.lessonQuestions)
+      .set({ updatedAt: new Date(Date.now() - 180_000) })
+      .where(eq(tables.lessonQuestions.id, question.id));
 
     await expect(getLessonQuestionThread({ target })).resolves.toMatchObject({
       thread: { questions: [expect.objectContaining({ status: "failed" })] },
@@ -454,9 +480,9 @@ describe("lesson question answer lifecycle", () => {
   it("limits generation history to the latest twelve completed turns", async () => {
     const { lesson, question } = await createLessonQuestionFixture();
 
-    const storedQuestion = await prisma.lessonQuestion.findUniqueOrThrow({
-      where: { id: question.id },
-    });
+    const storedQuestion = foundRow(
+      await db.query.lessonQuestions.findFirst({ where: { id: question.id } }),
+    );
 
     const contextSnapshot = toDatabaseLessonQuestionContextSnapshot(
       parseLessonQuestionContextSnapshot(storedQuestion.contextSnapshot),
@@ -464,18 +490,21 @@ describe("lesson question answer lifecycle", () => {
 
     const firstCreatedAt = new Date("2026-01-01T00:00:00.000Z");
 
-    await prisma.$transaction([
-      prisma.lessonQuestion.update({
-        data: {
+    await db.transaction(async (tx) => {
+      await tx
+        .update(tables.lessonQuestions)
+        .set({
           answer: "Answer 1",
           createdAt: firstCreatedAt,
           status: "completed",
           updatedAt: firstCreatedAt,
-        },
-        where: { id: question.id },
-      }),
-      prisma.lessonQuestion.createMany({
-        data: Array.from({ length: 14 }, (_, index) => {
+        })
+        .where(eq(tables.lessonQuestions.id, question.id))
+        .returning()
+        .then(foundRow);
+
+      await tx.insert(tables.lessonQuestions).values(
+        Array.from({ length: 14 }, (_, index) => {
           const questionNumber = index + 2;
           const createdAt = new Date(firstCreatedAt.getTime() + questionNumber * 1000);
 
@@ -492,8 +521,8 @@ describe("lesson question answer lifecycle", () => {
             updatedAt: createdAt,
           };
         }),
-      }),
-    ]);
+      );
+    });
 
     const followUp = await createFollowUpQuestion({ lessonId: lesson.id, question: "Question 16" });
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Mistake, type MistakeCause, prisma } from "@zoonk/db";
+import { type Mistake, type MistakeCause, count, db, desc, matching, tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag, io } from "next/cache";
 import { getLearnerModelCacheTag } from "../cache/tags";
@@ -70,14 +70,14 @@ function toTopic({
 }
 
 async function countMistakes(where: ReturnType<typeof scopedMistakes>) {
-  const groups = await prisma.mistake.groupBy({
-    _count: { id: true },
-    by: ["cause", "status"],
-    where: { ...visibleMistakeWhere, ...where },
-  });
+  const groups = await db
+    .select({ cause: tables.mistakes.cause, count: count(), status: tables.mistakes.status })
+    .from(tables.mistakes)
+    .where(matching.mistakes({ ...visibleMistakeWhere, ...where }))
+    .groupBy(tables.mistakes.cause, tables.mistakes.status);
 
   const sum = (match: (group: (typeof groups)[number]) => boolean) =>
-    groups.filter((group) => match(group)).reduce((total, group) => total + group._count.id, 0);
+    groups.filter((group) => match(group)).reduce((total, group) => total + group.count, 0);
 
   return {
     byCause: {
@@ -133,16 +133,21 @@ export async function listCurrentUserMistakes(
   const filter = filterMistakes(input.status, readyIds);
 
   const [rows, round, counts] = await Promise.all([
-    prisma.mistake.findMany({
-      include: {
-        conversation: { select: { id: true, titleSnapshot: true } },
-        skill: { select: { id: true, name: true } },
-        step: { select: { lessonId: true } },
+    db.query.mistakes.findMany({
+      limit: input.limit + 1,
+      offset: input.offset,
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+      where: {
+        ...visibleMistakeWhere,
+        ...scope,
+        ...(input.cause && { cause: input.cause }),
+        ...filter,
       },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      skip: input.offset,
-      take: input.limit + 1,
-      where: { ...visibleMistakeWhere, ...scope, cause: input.cause, ...filter },
+      with: {
+        conversation: { columns: { id: true, titleSnapshot: true } },
+        skill: { columns: { id: true, name: true } },
+        step: { columns: { lessonId: true } },
+      },
     }),
     openPracticeRound({
       input,
@@ -217,5 +222,9 @@ function filterMistakes(status: MistakeListInput["status"], readyIds: ReadonlySe
     return { id: { notIn: [...readyIds] }, status: "open" as const };
   }
 
-  return status === "open" ? { id: { in: [...readyIds] }, status } : { status };
+  if (status === "open") {
+    return { id: { in: [...readyIds] }, status };
+  }
+
+  return status ? { status } : {};
 }

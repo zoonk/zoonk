@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamBlueprint, prisma } from "@zoonk/db";
+import { type ExamBlueprint, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
@@ -68,8 +68,8 @@ export function readBlueprintContent(blueprint: StoredContent): BlueprintContent
 }
 
 function findLastDate(dates: ExamDate[], kind: ExamDate["kind"]): Date | null {
-  const matching = dates.filter((date) => date.kind === kind).map((date) => date.date);
-  const last = matching.toSorted().at(-1);
+  const days = dates.filter((date) => date.kind === kind).map((date) => date.date);
+  const last = days.toSorted().at(-1);
 
   return last ? new Date(`${last}T00:00:00.000Z`) : null;
 }
@@ -138,10 +138,10 @@ async function updateBlueprint({
     stored: { board: current.board, read: readBlueprintContent(current) },
   });
 
-  const { blueprint, noticeId } = await prisma.$transaction(async (tx) => {
+  const { blueprint, noticeId } = await db.transaction(async (tx) => {
     await lockExamPlans(tx, { examBlueprintId: current.id });
 
-    const locked = await tx.examBlueprint.findUnique({ where: { id: current.id } });
+    const locked = await tx.query.examBlueprints.findFirst({ where: { id: current.id } });
 
     const written = toWrittenContent({
       changes,
@@ -151,15 +151,18 @@ async function updateBlueprint({
       read,
     });
 
-    const updated = await tx.examBlueprint.update({
-      data: {
-        ...toContentColumns(written),
-        board,
-        sourceId: input.sourceId,
-        ...(changes.length > 0 ? toProvenanceData(input.provenance) : {}),
-      },
-      where: { id: current.id },
-    });
+    const updated = foundRow(
+      await tx
+        .update(tables.examBlueprints)
+        .set({
+          ...toContentColumns(written),
+          board,
+          sourceId: input.sourceId,
+          ...(changes.length > 0 ? toProvenanceData(input.provenance) : {}),
+        })
+        .where(eq(tables.examBlueprints.id, current.id))
+        .returning(),
+    );
 
     await requireExamWording(tx, current.id, {
       captions: input.notice ? [{ kind: "changeNotice", text: input.notice.message }] : [],
@@ -224,10 +227,10 @@ async function keepNoticeUntilExam({
     return;
   }
 
-  await prisma.source.updateMany({
-    data: { validUntil: blueprint.examDate },
-    where: { id: sourceId, kind: { not: "upload" } },
-  });
+  await db
+    .update(tables.sources)
+    .set({ validUntil: blueprint.examDate })
+    .where(matching.sources({ id: sourceId, kind: { ne: "upload" } }));
 }
 
 /** A notice read from an upload that was merged into a shared copy meanwhile is saved as that copy. */
@@ -239,8 +242,9 @@ export async function saveExamBlueprint(sent: SaveExamBlueprintInput): Promise<S
 
   const { created, row } = await createOrFindByIdentity({
     create: () =>
-      prisma.examBlueprint.create({
-        data: {
+      db
+        .insert(tables.examBlueprints)
+        .values({
           board: input.board ?? null,
           country: identity.country,
           identityKey,
@@ -254,8 +258,9 @@ export async function saveExamBlueprint(sent: SaveExamBlueprintInput): Promise<S
             structure: withWrittenTaskKeys({ current: null, next: input.content.structure }),
           }),
           ...toProvenanceData(input.provenance),
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     findExisting: () => findExamBlueprintByKey({ identityKey, language: identity.language }),
   });
 

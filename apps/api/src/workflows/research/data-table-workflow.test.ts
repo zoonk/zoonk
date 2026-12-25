@@ -3,7 +3,7 @@ import { findDataTable } from "@zoonk/ai/tasks/data-tables/find-data-table";
 import { readDataTable } from "@zoonk/ai/tasks/data-tables/read-data-table";
 import { checkCitedFacts } from "@zoonk/ai/tasks/research/check-cited-facts";
 import { readDataTableLookup } from "@zoonk/core/library/data-tables/data-table-lookups";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { Response as DocumentResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { taskResult } from "../_test-utils/recorded-outputs";
@@ -112,7 +112,10 @@ describe(dataTableWorkflow, () => {
     });
 
     await expect(
-      prisma.source.count({ where: { url: { in: [candidate.artifactUrl, candidate.pageUrl] } } }),
+      db.$count(
+        tables.sources,
+        matching.sources({ url: { in: [candidate.artifactUrl, candidate.pageUrl] } }),
+      ),
     ).resolves.toBe(2);
 
     expect(findDataTable).toHaveBeenCalledOnce();

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getExamCalendar, toStageDates } from "../../exams/_utils/exam-calendar";
 import { getExamStage } from "../../exams/final-stretch/final-stretch-rules";
@@ -60,10 +60,10 @@ export async function findGoalsWithNext({
   userId: string;
 }): Promise<GoalWithNext[]> {
   const [goals, activeGoalId] = await Promise.all([
-    prisma.goal.findMany({
-      include: { plan: { select: { id: true } } },
+    db.query.goals.findMany({
       orderBy: { createdAt: "asc" },
-      where: { OR: [{ kind: "exam" }, { plan: { isNot: null } }], status: "active", userId },
+      where: { OR: [{ kind: "exam" }, { plan: true }], status: "active", userId },
+      with: { plan: { columns: { id: true } } },
     }),
     findActiveGoalId(userId),
   ]);
@@ -103,16 +103,16 @@ export async function getStudyReminderHold({
   const since = new Date(now.getTime() - RECENT_STUDY_MS);
 
   const [studied, answer, block] = await Promise.all([
-    prisma.dailyProgress.findFirst({
-      select: { id: true },
+    db.query.dailyProgress.findFirst({
+      columns: { id: true },
       where: { ...LEARNING_DAY_WHERE, date: { gte: localDate }, userId },
     }),
-    prisma.attempt.findFirst({
-      select: { id: true },
+    db.query.attempts.findFirst({
+      columns: { id: true },
       where: { answeredAt: { gte: since }, userId },
     }),
-    prisma.studySessionBlock.findFirst({
-      select: { id: true },
+    db.query.studySessionBlocks.findFirst({
+      columns: { id: true },
       where: {
         OR: [{ startedAt: { gte: since } }, { completedAt: { gte: since } }],
         session: { userId },

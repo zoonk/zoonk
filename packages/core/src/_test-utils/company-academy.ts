@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 
 type AcademyRow = { hidden?: boolean; position: number; shelfId: string; title: string };
 
@@ -12,41 +12,55 @@ export async function companyAcademy({
   productId: string;
 }) {
   const [first, second] = await Promise.all(
-    ["Freelancers", "Accountants"].map((title, position) =>
-      prisma.academyShelf.create({
-        data: { organizationId, position, titles: { create: { language: "en", title } } },
-      }),
-    ),
+    ["Freelancers", "Accountants"].map(async (title, position) => {
+      const shelf = foundRow(
+        await db.insert(tables.academyShelves).values({ organizationId, position }).returning(),
+      );
+
+      await db
+        .insert(tables.academyShelfTitles)
+        .values({ language: "en", shelfId: shelf.id, title });
+
+      return shelf;
+    }),
   );
 
   if (!first || !second) {
     throw new Error("Expected two groups");
   }
 
-  const add = ({ hidden = false, position, shelfId, title }: AcademyRow) =>
-    prisma.course.create({
-      data: {
-        academyCourse: {
-          create: {
-            hiddenAt: hidden ? new Date() : null,
-            kind: "idea",
-            language: "en",
-            line: `${title}, in one line.`,
-            plan: ["Start", "Finish"].map((lesson) => ({ does: null, title: lesson })),
-            position,
-            productId,
-            shelfId,
-          },
-        },
+  const add = async ({ hidden = false, position, shelfId, title }: AcademyRow) => {
+    const course = foundRow(
+      await db
+        .insert(tables.courses)
+        .values({
+          language: "en",
+          normalizedTitle: title.toLowerCase(),
+          organizationId,
+          outlineStatus: "pending",
+          slug: randomUUID(),
+          title,
+          visibility: "public",
+        })
+        .returning(),
+    );
+
+    await db
+      .insert(tables.academyCourses)
+      .values({
+        courseId: course.id,
+        hiddenAt: hidden ? new Date() : null,
+        kind: "idea",
         language: "en",
-        normalizedTitle: title.toLowerCase(),
-        organizationId,
-        outlineStatus: "pending",
-        slug: randomUUID(),
-        title,
-        visibility: "public",
-      },
-    });
+        line: `${title}, in one line.`,
+        plan: ["Start", "Finish"].map((lesson) => ({ does: null, title: lesson })),
+        position,
+        productId,
+        shelfId,
+      });
+
+    return course;
+  };
 
   const [lead, hidden, last, other] = await Promise.all([
     add({ position: 0, shelfId: first.id, title: "Ask for a deposit" }),

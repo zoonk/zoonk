@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -133,15 +133,15 @@ describe("rolling lesson admission", () => {
     const user = await learner();
     const oldTarget = randomUUID();
 
-    await prisma.usageRecord.create({
-      data: {
+    await db
+      .insert(tables.usageRecords)
+      .values({
         countedAt: new Date(CUTOFF.getTime() - 1000),
         createdAt: new Date(CUTOFF.getTime() - 1000),
         kind: "lessonStart",
         targetId: oldTarget,
         userId: user.id,
-      },
-    });
+      });
 
     await usageRecordsFixture({ count: 19, createdAt: NOW, userId: user.id });
     const held = holdLearnerLock({ userId: user.id });
@@ -161,7 +161,10 @@ describe("rolling lesson admission", () => {
     await expect(start(oldTarget)).resolves.toStrictEqual({ status: "allowed" });
     await expect(start(oldTarget)).resolves.toStrictEqual({ status: "allowed" });
     await expect(lessonAllowance()).resolves.toMatchObject({ usedLast30Days: 20 });
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(21);
+
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(21);
   });
 
   it("counts a predecessor's claim after waiting for the learner lock", async () => {
@@ -170,15 +173,17 @@ describe("rolling lesson admission", () => {
 
     const held = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.usageRecord.create({
-          data: {
+        tx
+          .insert(tables.usageRecords)
+          .values({
             countedAt: new Date(NOW.getTime() + 1000),
             createdAt: new Date(NOW.getTime() + 1000),
             kind: "lessonStart",
             targetId: randomUUID(),
             userId: user.id,
-          },
-        }),
+          })
+          .returning()
+          .then(foundRow),
       userId: user.id,
     });
 
@@ -198,6 +203,8 @@ describe("rolling lesson admission", () => {
       status: "limitReached",
     });
 
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(20);
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(20);
   });
 });

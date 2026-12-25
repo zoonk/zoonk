@@ -1,4 +1,13 @@
-import { type LearningEvent, type TransactionClient } from "@zoonk/db";
+import {
+  type LearningEvent,
+  type TransactionClient,
+  eq,
+  foundRow,
+  matching,
+  sameAs,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { type JsonObject } from "@zoonk/utils/json";
 import { getLearnerLocalTime } from "../learner/_utils/local-time";
 import { clampEnergy } from "../progress/energy";
@@ -39,7 +48,11 @@ type Ended = { endedAt: Date; hour: number; localDate: Date };
 
 function writeRow(tx: TransactionClient, row: ActivityRow, ended: Ended, userId: string) {
   if (!("id" in row)) {
-    return tx.learningEvent.create({ data: { ...row, ...ended, userId } });
+    return tx
+      .insert(tables.learningEvents)
+      .values({ ...row, ...ended, userId })
+      .returning()
+      .then(foundRow);
   }
 
   const {
@@ -53,18 +66,20 @@ function writeRow(tx: TransactionClient, row: ActivityRow, ended: Ended, userId:
     ...rest
   } = row;
 
-  return tx.learningEvent.update({
-    data: {
+  return tx
+    .update(tables.learningEvents)
+    .set({
       ...rest,
       ...ended,
-      brainPower: { increment: brainPower },
-      correctAnswers: { increment: correctAnswers },
-      energyDelta: { increment: energyDelta },
-      incorrectAnswers: { increment: incorrectAnswers },
-      seconds: { increment: seconds },
-    },
-    where: { endedAt, id, userId },
-  });
+      brainPower: sql`${tables.learningEvents.brainPower} + ${brainPower}`,
+      correctAnswers: sql`${tables.learningEvents.correctAnswers} + ${correctAnswers}`,
+      energyDelta: sql`${tables.learningEvents.energyDelta} + ${energyDelta}`,
+      incorrectAnswers: sql`${tables.learningEvents.incorrectAnswers} + ${incorrectAnswers}`,
+      seconds: sql`${tables.learningEvents.seconds} + ${seconds}`,
+    })
+    .where(matching.learningEvents({ endedAt: sameAs(endedAt), id, userId }))
+    .returning()
+    .then(foundRow);
 }
 
 function sum(rows: readonly ActivityRow[], field: keyof Outcome): number {
@@ -104,17 +119,20 @@ export async function creditActivity(
   const energy = clampEnergy(lock.currentEnergy + sum(rows, "energyDelta"));
   const finished = rows.some((row) => !("id" in row) || row.endedAt === null);
 
-  const progress = await tx.userProgress.update({
-    data: {
-      currentEnergy: energy,
-      lastActiveAt:
-        lock.lastActiveAt && lock.lastActiveAt > lock.completedAt
-          ? lock.lastActiveAt
-          : lock.completedAt,
-      totalBrainPower: { increment: brainPower },
-    },
-    where: { userId },
-  });
+  const progress = foundRow(
+    await tx
+      .update(tables.userProgress)
+      .set({
+        currentEnergy: energy,
+        lastActiveAt:
+          lock.lastActiveAt && lock.lastActiveAt > lock.completedAt
+            ? lock.lastActiveAt
+            : lock.completedAt,
+        totalBrainPower: sql`${tables.userProgress.totalBrainPower} + ${brainPower}`,
+      })
+      .where(eq(tables.userProgress.userId, userId))
+      .returning(),
+  );
 
   const day = {
     brainPowerEarned: brainPower,
@@ -124,25 +142,27 @@ export async function creditActivity(
   };
 
   // One row per learner and day across all goals; the day's first credit makes it studied.
-  await tx.dailyProgress.upsert({
-    create: {
+  await tx
+    .insert(tables.dailyProgress)
+    .values({
       ...day,
       date: ended.localDate,
       dayOfWeek: ended.localDate.getUTCDay(),
       energyAtEnd: energy,
       lessonsCompleted: 1,
       userId,
-    },
-    update: {
-      brainPowerEarned: { increment: day.brainPowerEarned },
-      correctAnswers: { increment: day.correctAnswers },
-      energyAtEnd: energy,
-      incorrectAnswers: { increment: day.incorrectAnswers },
-      lessonsCompleted: { increment: Number(finished) },
-      timeSpentSeconds: { increment: day.timeSpentSeconds },
-    },
-    where: { userDate: { date: ended.localDate, userId } },
-  });
+    })
+    .onConflictDoUpdate({
+      set: {
+        brainPowerEarned: sql`${tables.dailyProgress.brainPowerEarned} + ${day.brainPowerEarned}`,
+        correctAnswers: sql`${tables.dailyProgress.correctAnswers} + ${day.correctAnswers}`,
+        energyAtEnd: energy,
+        incorrectAnswers: sql`${tables.dailyProgress.incorrectAnswers} + ${day.incorrectAnswers}`,
+        lessonsCompleted: sql`${tables.dailyProgress.lessonsCompleted} + ${Number(finished)}`,
+        timeSpentSeconds: sql`${tables.dailyProgress.timeSpentSeconds} + ${day.timeSpentSeconds}`,
+      },
+      target: [tables.dailyProgress.userId, tables.dailyProgress.date],
+    });
 
   const after = Number(progress.totalBrainPower);
 

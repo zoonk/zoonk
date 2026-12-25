@@ -1,5 +1,5 @@
 import "server-only";
-import { type Attempt, type TransactionClient, prisma } from "@zoonk/db";
+import { type Attempt, type TransactionClient, db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
@@ -26,7 +26,7 @@ import { recordSessionAttempt } from "./_utils/record-session-attempt";
 import { type FoundSayIt, findSayIt, toSayItAnswer, trackSayIt } from "./_utils/say-it-answer";
 
 async function readSavedGrade(attempt: Attempt): Promise<SpokenAnswerGrade | null> {
-  const saved = await prisma.modelGrade.findUnique({ where: { id: attempt.id } });
+  const saved = await db.query.modelGrades.findFirst({ where: { id: attempt.id } });
 
   const grade = recordingGradeSchema.safeParse(
     isJsonObject(saved?.result) ? saved.result.grade : null,
@@ -37,7 +37,10 @@ async function readSavedGrade(attempt: Attempt): Promise<SpokenAnswerGrade | nul
 
 async function replaySpokenSayIt(found: FoundSayIt): Promise<GradeSpokenAnswerResult | null> {
   const attemptId = found.sayIt.attemptId;
-  const attempt = attemptId ? await prisma.attempt.findUnique({ where: { id: attemptId } }) : null;
+
+  const attempt = attemptId
+    ? await db.query.attempts.findFirst({ where: { id: attemptId } })
+    : null;
 
   if (!attempt) {
     return null;
@@ -276,6 +279,6 @@ export async function gradeSayIt({
 
     return result;
   } finally {
-    await releaseWorkClaim(prisma, { claimedAt: claim.createdAt, key: claim.key });
+    await releaseWorkClaim(db, { claimedAt: claim.createdAt, key: claim.key });
   }
 }

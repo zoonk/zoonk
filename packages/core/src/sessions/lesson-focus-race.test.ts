@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import {
@@ -65,7 +65,7 @@ async function twoSittings() {
 }
 
 async function creditedSeconds(runIds: readonly string[]) {
-  const rows = await prisma.learningEvent.findMany({ where: { id: { in: [...runIds] } } });
+  const rows = await db.query.learningEvents.findMany({ where: { id: { in: [...runIds] } } });
   return rows.reduce((sum, row) => sum + row.seconds, 0);
 }
 
@@ -120,7 +120,7 @@ describe("session lesson focus settlement", () => {
     });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
     ).resolves.toMatchObject({ brainPower: first.completion.brainPower });
   });
 
@@ -132,7 +132,7 @@ describe("session lesson focus settlement", () => {
     await expect(creditedSeconds(runIds)).resolves.toBe(120);
 
     await expect(
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
+      db.query.dailyProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ timeSpentSeconds: 120 });
   });
 

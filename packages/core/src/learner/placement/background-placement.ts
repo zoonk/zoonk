@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { judgeBackgroundPlacement } from "@zoonk/ai/tasks/profile/background-placement";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, eq, foundRow, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -79,7 +79,7 @@ function withVerdict(details: unknown, verdict: { covers: boolean | null; source
  */
 async function claimCheck({ due, goal }: { due: Due; goal: Goal }): Promise<boolean> {
   return writeLearnerChange({ goalIds: [goal.id], userId: goal.userId }, async (tx) => {
-    const current = await tx.goal.findUnique({ where: { id: goal.id } });
+    const current = await tx.query.goals.findFirst({ where: { id: goal.id } });
     const state = await loadProfileQuestionState({ client: tx, userId: goal.userId });
 
     if (!current || readDue({ goal: current, state })?.source !== due.source) {
@@ -98,15 +98,18 @@ async function claimCheck({ due, goal }: { due: Due; goal: Goal }): Promise<bool
       }
     }
 
-    await tx.goal.update({
-      data: {
-        details: withVerdict(
-          current.details,
-          due.source === null ? null : { covers: null, source: due.source },
-        ),
-      },
-      where: { id: goal.id },
-    });
+    foundRow(
+      await tx
+        .update(tables.goals)
+        .set({
+          details: withVerdict(
+            current.details,
+            due.source === null ? null : { covers: null, source: due.source },
+          ),
+        })
+        .where(eq(tables.goals.id, goal.id))
+        .returning({ id: tables.goals.id }),
+    );
 
     return due.source !== null;
   });
@@ -124,7 +127,10 @@ async function saveVerdict({
   return writeLearnerChange(
     { goalIds: [goal.id], planInputs: covers, userId: goal.userId },
     async (tx) => {
-      const current = await tx.goal.findUnique({ include: { plan: true }, where: { id: goal.id } });
+      const current = await tx.query.goals.findFirst({
+        where: { id: goal.id },
+        with: { plan: true },
+      });
 
       if (!current || readBackgroundVerdict(current.details)?.source !== source) {
         return unchanged(false);
@@ -138,7 +144,14 @@ async function saveVerdict({
       }
 
       const details = withVerdict(current.details, { covers, source });
-      await tx.goal.update({ data: { details }, where: { id: goal.id } });
+
+      foundRow(
+        await tx
+          .update(tables.goals)
+          .set({ details })
+          .where(eq(tables.goals.id, goal.id))
+          .returning({ id: tables.goals.id }),
+      );
 
       const preparation = covers
         ? await getPlacementPreparation({ goal: { ...current, details }, plan: current.plan, tx })
@@ -156,7 +169,7 @@ async function saveVerdict({
  * screen depends on it; a failed call leaves the goal as a beginner's.
  */
 export async function settleExamBackgroundPlacement(goalId: string): Promise<void> {
-  const goal = await prisma.goal.findUnique({ where: { id: goalId, kind: "exam" } });
+  const goal = await db.query.goals.findFirst({ where: { id: goalId, kind: "exam" } });
   const state = goal ? await loadProfileQuestionState({ userId: goal.userId }) : null;
   const due = goal && state ? readDue({ goal, state }) : null;
 

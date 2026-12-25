@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { pickInPlacement } from "../_test-utils/shown-choice";
@@ -104,12 +104,15 @@ describe("a chapter test with its lessons on Today", () => {
   it("asks for the next lessons when a pass leaves nothing outlined", async () => {
     const { goalId, lessons, pass, userId } = await chapterTest();
     const ids = lessons.slice(4).map(({ id }) => id);
-    await prisma.lessonSkill.deleteMany({ where: { lessonId: { in: ids } } });
 
-    await prisma.planItem.updateMany({
-      data: { lessonId: null },
-      where: { lessonId: { in: ids }, plan: { goalId } },
-    });
+    await db
+      .delete(tables.lessonSkills)
+      .where(matching.lessonSkills({ lessonId: { in: [...ids] } }));
+
+    await db
+      .update(tables.planItems)
+      .set({ lessonId: null })
+      .where(matching.planItems({ lessonId: { in: [...ids] }, plan: { goalId } }));
 
     await pass();
 
@@ -141,21 +144,26 @@ describe("a chapter test with its lessons on Today", () => {
     const { goalId, lessons, pass } = await chapterTest();
     const lessonId = pick(lessons, 4).id;
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: new Date(), status: "done" },
-      where: { lessonId: { in: lessons.slice(4).map(({ id }) => id) }, plan: { goalId } },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: new Date(), status: "done" })
+      .where(
+        matching.planItems({
+          lessonId: { in: lessons.slice(4).map(({ id }) => id) },
+          plan: { goalId },
+        }),
+      );
 
-    await prisma.plan.update({
-      data: {
+    await db
+      .update(tables.plans)
+      .set({
         settings: {
           lessonRedos: [
             { from: "2026-09-30", id: "again", lessonId, minutes: 4, status: "pending" },
           ],
         },
-      },
-      where: { goalId },
-    });
+      })
+      .where(eq(tables.plans.goalId, goalId));
 
     const stopKey = "redo:again";
 

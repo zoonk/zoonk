@@ -1,6 +1,6 @@
 import "server-only";
 import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { limitFunction } from "p-limit";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getOnboardingDraftsCacheTag } from "../../cache/tags";
@@ -13,8 +13,8 @@ import { PDF_CONTENT_TYPE } from "./source-limits";
 import { readUploadedBlob, stagePdf } from "./upload-blob";
 
 export async function findOwedUpload(sourceId: string) {
-  const source = await prisma.source.findFirst({
-    select: {
+  const source = await db.query.sources.findFirst({
+    columns: {
       blobUrl: true,
       mimeType: true,
       organizationId: true,
@@ -145,10 +145,14 @@ export async function saveUploadReading({
   sourceId: string;
   updatedAt?: Date;
 }): Promise<boolean> {
-  const where = { id: sourceId, readState: "owed" as const, updatedAt };
+  const where = {
+    id: sourceId,
+    readState: "owed",
+    ...(updatedAt && { updatedAt: { eq: updatedAt } }),
+  } satisfies Filter<"sources">;
 
-  const source = await prisma.source.findFirst({
-    select: { extractedText: true, ownerId: true },
+  const source = await db.query.sources.findFirst({
+    columns: { extractedText: true, ownerId: true },
     where,
   });
 
@@ -156,15 +160,15 @@ export async function saveUploadReading({
     return false;
   }
 
-  const { count } = await prisma.source.updateMany({
-    data: {
+  const { rowCount } = await db
+    .update(tables.sources)
+    .set({
       extractedText: withPageReadings({ pages, text: source.extractedText }),
       readState: failed ? "failed" : "read",
-    },
-    where,
-  });
+    })
+    .where(matching.sources(where));
 
-  if (count === 0) {
+  if (!rowCount) {
     return false;
   }
 

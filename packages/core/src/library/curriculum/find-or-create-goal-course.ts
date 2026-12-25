@@ -1,6 +1,6 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
-import { type Course, type CourseFormat, prisma } from "@zoonk/db";
+import { type Course, type CourseFormat, db, foundRow, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
@@ -75,9 +75,9 @@ async function getCourseHome(ownerId: string | null) {
     return { homeId: ownerId, organizationId: null };
   }
 
-  const organization = await prisma.organization.findUniqueOrThrow({
-    where: { slug: AI_ORG_SLUG },
-  });
+  const organization = foundRow(
+    await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }),
+  );
 
   return { homeId: organization.id, organizationId: organization.id };
 }
@@ -114,7 +114,7 @@ async function createCourse({
   const { homeId, organizationId } = await getCourseHome(scope.ownerId);
   const listedAsId = await findListedAs({ format, provenance, scope });
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockCourseHome({ homeId, transaction: tx });
 
     const existing = await findCourseByTitle({ ...scope, format, title }, tx);
@@ -123,29 +123,32 @@ async function createCourse({
       return { course: existing, created: false };
     }
 
-    const course = await tx.course.create({
-      data: {
-        ...toProvenanceData(provenance),
-        audience: scope.audience ?? null,
-        country: getContentCountryScope(scope),
-        format,
-        isPublished: false,
-        language: scope.language,
-        listedAsId,
-        normalizedTitle: normalizeString(title),
-        organizationId,
-        outlineStatus: "pending",
-        slug: await getAvailableCourseSlug(tx, {
-          home: scope.ownerId ? { userId: homeId } : { organizationId: homeId },
+    const course = foundRow(
+      await tx
+        .insert(tables.courses)
+        .values({
+          ...toProvenanceData(provenance),
+          audience: scope.audience ?? null,
+          country: getContentCountryScope(scope),
+          format,
+          isPublished: false,
           language: scope.language,
+          listedAsId,
+          normalizedTitle: normalizeString(title),
+          organizationId,
+          outlineStatus: "pending",
+          slug: await getAvailableCourseSlug(tx, {
+            home: scope.ownerId ? { userId: homeId } : { organizationId: homeId },
+            language: scope.language,
+            title,
+          }),
+          targetLanguage: scope.targetLanguage,
           title,
-        }),
-        targetLanguage: scope.targetLanguage,
-        title,
-        userId: scope.ownerId,
-        visibility: scope.ownerId ? "private" : "public",
-      },
-    });
+          userId: scope.ownerId,
+          visibility: scope.ownerId ? "private" : "public",
+        })
+        .returning(),
+    );
 
     return { course, created: true };
   });
@@ -194,7 +197,7 @@ export async function findOrCreateGoalCourse({
   });
 
   if (resolution.kind === "existing") {
-    const course = await prisma.course.findUniqueOrThrow({ where: { id: resolution.id } });
+    const course = foundRow(await db.query.courses.findFirst({ where: { id: resolution.id } }));
     return { course, created: false };
   }
 

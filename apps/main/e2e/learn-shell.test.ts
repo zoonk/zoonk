@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -24,7 +24,7 @@ async function createTwoGoalLearner() {
 }
 
 async function readActiveGoalId(userId: string) {
-  const profile = await prisma.userLearningProfile.findUnique({ where: { userId } });
+  const profile = await db.query.userLearningProfiles.findFirst({ where: { userId } });
   return profile?.activeGoalId;
 }
 

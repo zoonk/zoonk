@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import { releaseComparisonSchema } from "../../library/products/release-comparison";
 import { type FixScope } from "../_utils/fix-scope";
@@ -28,8 +28,12 @@ export async function resolveReleaseMove(
 ): Promise<Resolution<z.infer<typeof releaseMoveSchema>>> {
   const course =
     scope.kind === "company"
-      ? await db.course.findUnique({
-          where: { archivedAt: null, id: move.id, organizationId: scope.organizationId },
+      ? await db.query.courses.findFirst({
+          where: {
+            archivedAt: { isNull: true },
+            id: move.id,
+            organizationId: scope.organizationId,
+          },
         })
       : null;
 
@@ -53,7 +57,7 @@ export const courseRelease = defineFixHandler({
   resolve: resolveReleaseMove,
   revert: async () => refuse("The course teaches the new release now. Edit a lesson to change it."),
   stored: releaseMoveSchema,
-  table: sql`courses`,
+  table: "courses",
   targets: ({ id }) => [{ id, model: "Course", part: "release" }],
   toProposed: ({ comparison, fromReleaseId, id, toReleaseId }) => ({
     comparison,

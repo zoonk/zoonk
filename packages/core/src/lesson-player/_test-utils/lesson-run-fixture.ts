@@ -1,4 +1,4 @@
-import { type LearningEvent, prisma } from "@zoonk/db";
+import { type LearningEvent, db, foundRow, tables } from "@zoonk/db";
 
 export function lessonRunFixture({
   endedAt = null,
@@ -21,8 +21,9 @@ export function lessonRunFixture({
     Date.UTC(startedAt.getUTCFullYear(), startedAt.getUTCMonth(), startedAt.getUTCDate()),
   );
 
-  return prisma.learningEvent.create({
-    data: {
+  return db
+    .insert(tables.learningEvents)
+    .values({
       contentIds: { lessonId, ...(studySessionId && { studySessionId }) },
       endedAt,
       hour: startedAt.getUTCHours(),
@@ -32,6 +33,7 @@ export function lessonRunFixture({
       startedAt,
       titleSnapshot: "Test lesson",
       userId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }

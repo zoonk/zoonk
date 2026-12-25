@@ -1,20 +1,23 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 
 const STUDY_DAY = new Date("2026-09-20T00:00:00Z");
 const STUDY_HOUR = 10;
 const STUDY_WEEKDAY = 0;
 
 export async function createLearner({ isAnonymous }: { isAnonymous: boolean }) {
-  const { id } = await prisma.user.create({
-    data: {
+  const id = randomUUID();
+
+  await db
+    .insert(tables.users)
+    .values({
       email: `guest-link-${randomUUID()}@example.test`,
+      id,
       isAnonymous,
       name: "Guest link learner",
-      progress: { create: {} },
-    },
-    select: { id: true },
-  });
+    });
+
+  await db.insert(tables.userProgress).values({ userId: id });
 
   return id;
 }
@@ -23,8 +26,9 @@ export async function createLearner({ isAnonymous }: { isAnonymous: boolean }) {
 export async function createSkill() {
   const id = randomUUID();
 
-  return prisma.skill.create({
-    data: {
+  return db
+    .insert(tables.skills)
+    .values({
       description: "A test idea in one sentence",
       identityKey: `guest-link-skill-${id}`,
       language: "en",
@@ -33,13 +37,15 @@ export async function createSkill() {
       normalizedName: `guest link skill ${id}`,
       promptVersion: "test",
       runId: `test-run-${id}`,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 export function createGoal(userId: string) {
-  return prisma.goal.create({
-    data: {
+  return db
+    .insert(tables.goals)
+    .values({
       displayName: "Photosynthesis",
       kind: "learn",
       language: "en",
@@ -47,15 +53,17 @@ export function createGoal(userId: string) {
       subjectIsDiscipline: false,
       title: "Photosynthesis",
       userId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 export async function createLesson() {
   const id = randomUUID();
 
-  return prisma.lesson.create({
-    data: {
+  return db
+    .insert(tables.lessons)
+    .values({
       description: "A test lesson",
       estimatedMinutes: 5,
       identityKey: `guest-link-lesson-${id}`,
@@ -67,8 +75,9 @@ export async function createLesson() {
       runId: `test-run-${id}`,
       slug: `guest-link-lesson-${id}`,
       title: `Guest link lesson ${id}`,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 export async function seedLearnerData({
@@ -87,13 +96,14 @@ export async function seedLearnerData({
   const studyTime = { hour: STUDY_HOUR, localDate: STUDY_DAY };
 
   await Promise.all([
-    prisma.plan.create({ data: { goalId: goal.id } }),
-    prisma.onboardingDraft.create({
-      data: { language: "en", prompt: "Learn chemistry", timeZone: "UTC", userId },
-    }),
-    prisma.learnerSkill.create({ data: { reps: brainPower, skillId, userId } }),
-    prisma.attempt.create({
-      data: {
+    db.insert(tables.plans).values({ goalId: goal.id }),
+    db
+      .insert(tables.onboardingDrafts)
+      .values({ language: "en", prompt: "Learn chemistry", timeZone: "UTC", userId }),
+    db.insert(tables.learnerSkills).values({ reps: brainPower, skillId, userId }),
+    db
+      .insert(tables.attempts)
+      .values({
         answer: {},
         durationMs: 1000,
         fromLesson: false,
@@ -101,22 +111,22 @@ export async function seedLearnerData({
         skillId,
         userId,
         ...studyTime,
-      },
-    }),
-    prisma.memoryFact.create({
-      data: { category: "learning", origin: "said", statement: "Prefers examples", userId },
-    }),
-    prisma.learningEvent.create({
-      data: { brainPower, kind: "lesson", startedAt: STUDY_DAY, userId, ...studyTime },
-    }),
-    prisma.feedback.create({ data: { message: "Loved it", userId } }),
-    prisma.milestone.create({ data: { key: "star", kind: "glasses", userId } }),
-    prisma.dailyProgress.create({
-      data: { brainPowerEarned: brainPower, date: STUDY_DAY, dayOfWeek: STUDY_WEEKDAY, userId },
-    }),
-    prisma.usageRecord.create({ data: { kind: "lessonStart", targetId: randomUUID(), userId } }),
-    prisma.aiCall.create({
-      data: {
+      }),
+    db
+      .insert(tables.memoryFacts)
+      .values({ category: "learning", origin: "said", statement: "Prefers examples", userId }),
+    db
+      .insert(tables.learningEvents)
+      .values({ brainPower, kind: "lesson", startedAt: STUDY_DAY, userId, ...studyTime }),
+    db.insert(tables.feedback).values({ message: "Loved it", userId }),
+    db.insert(tables.milestones).values({ key: "star", kind: "glasses", userId }),
+    db
+      .insert(tables.dailyProgress)
+      .values({ brainPowerEarned: brainPower, date: STUDY_DAY, dayOfWeek: STUDY_WEEKDAY, userId }),
+    db.insert(tables.usageRecords).values({ kind: "lessonStart", targetId: randomUUID(), userId }),
+    db
+      .insert(tables.aiCalls)
+      .values({
         contentScope: "personal",
         costUsd: 0.01,
         goalId: goal.id,
@@ -128,10 +138,10 @@ export async function seedLearnerData({
         runId: `test-run-${contentId}`,
         task: "test-task",
         userId,
-      },
-    }),
-    prisma.languageConversation.create({
-      data: {
+      }),
+    db
+      .insert(tables.languageConversations)
+      .values({
         goalId: goal.id,
         kind: "practice",
         language: "en",
@@ -141,10 +151,10 @@ export async function seedLearnerData({
         targetLanguage: "es",
         titleSnapshot: "At the market",
         userId,
-      },
-    }),
-    prisma.mistakePattern.create({
-      data: {
+      }),
+    db
+      .insert(tables.mistakePatterns)
+      .values({
         content: {},
         kind: "pattern",
         language: "es",
@@ -153,14 +163,14 @@ export async function seedLearnerData({
         runId: `test-run-${contentId}`,
         title: "Ser and estar",
         userId,
-      },
-    }),
-    prisma.mockExam.create({
-      data: { conditions: {}, goalId: goal.id, sectionStartedAt: STUDY_DAY, userId },
-    }),
-    prisma.examResult.create({ data: { examName: "Test exam", goalId: goal.id, userId } }),
-    prisma.evaluationRun.create({
-      data: {
+      }),
+    db
+      .insert(tables.mockExams)
+      .values({ conditions: {}, goalId: goal.id, sectionStartedAt: STUDY_DAY, userId }),
+    db.insert(tables.examResults).values({ examName: "Test exam", goalId: goal.id, userId }),
+    db
+      .insert(tables.evaluationRuns)
+      .values({
         answers: [],
         contentScope: "personal",
         goalId: goal.id,
@@ -172,38 +182,40 @@ export async function seedLearnerData({
         runId: `test-run-${contentId}`,
         task: "test-task",
         userId,
-      },
-    }),
-    prisma.userProgress.update({ data: { totalBrainPower: brainPower }, where: { userId } }),
+      }),
+    db
+      .update(tables.userProgress)
+      .set({ totalBrainPower: BigInt(brainPower) })
+      .where(eq(tables.userProgress.userId, userId)),
   ]);
 
-  await prisma.userLearningProfile.create({
-    data: { activeGoalId: goal.id, buddyKind: "zu", buddyName: "Zuzu", userId },
-  });
+  await db
+    .insert(tables.userLearningProfiles)
+    .values({ activeGoalId: goal.id, buddyKind: "zu", buddyName: "Zuzu", userId });
 
   return { goal };
 }
 
 export async function countLearnerRows(userId: string) {
-  const byUser = { where: { userId } };
+  const byUser = { userId };
 
   const counts = await Promise.all([
-    prisma.goal.count(byUser),
-    prisma.onboardingDraft.count(byUser),
-    prisma.learnerSkill.count(byUser),
-    prisma.attempt.count(byUser),
-    prisma.memoryFact.count(byUser),
-    prisma.learningEvent.count(byUser),
-    prisma.feedback.count(byUser),
-    prisma.milestone.count(byUser),
-    prisma.dailyProgress.count(byUser),
-    prisma.usageRecord.count(byUser),
-    prisma.aiCall.count(byUser),
-    prisma.languageConversation.count(byUser),
-    prisma.mistakePattern.count(byUser),
-    prisma.mockExam.count(byUser),
-    prisma.examResult.count(byUser),
-    prisma.evaluationRun.count(byUser),
+    db.$count(tables.goals, matching.goals(byUser)),
+    db.$count(tables.onboardingDrafts, matching.onboardingDrafts(byUser)),
+    db.$count(tables.learnerSkills, matching.learnerSkills(byUser)),
+    db.$count(tables.attempts, matching.attempts(byUser)),
+    db.$count(tables.memoryFacts, matching.memoryFacts(byUser)),
+    db.$count(tables.learningEvents, matching.learningEvents(byUser)),
+    db.$count(tables.feedback, matching.feedback(byUser)),
+    db.$count(tables.milestones, matching.milestones(byUser)),
+    db.$count(tables.dailyProgress, matching.dailyProgress(byUser)),
+    db.$count(tables.usageRecords, matching.usageRecords(byUser)),
+    db.$count(tables.aiCalls, matching.aiCalls(byUser)),
+    db.$count(tables.languageConversations, matching.languageConversations(byUser)),
+    db.$count(tables.mistakePatterns, matching.mistakePatterns(byUser)),
+    db.$count(tables.mockExams, matching.mockExams(byUser)),
+    db.$count(tables.examResults, matching.examResults(byUser)),
+    db.$count(tables.evaluationRuns, matching.evaluationRuns(byUser)),
   ]);
 
   const [
@@ -252,8 +264,9 @@ export function createCertificate({
   key?: string;
   userId: string;
 }) {
-  return prisma.certificate.create({
-    data: {
+  return db
+    .insert(tables.certificates)
+    .values({
       code: randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase(),
       completedOn: new Date("2026-09-01T00:00:00Z"),
       createdAt: new Date("2026-09-01T00:00:00Z"),
@@ -264,6 +277,7 @@ export function createCertificate({
       level: "A1",
       targetLanguage: "es",
       userId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }

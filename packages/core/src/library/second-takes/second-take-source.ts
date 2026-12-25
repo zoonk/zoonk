@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { type ContentOwner, LIBRARY_OWNER, sharedLessonsOf } from "../_utils/content-organization";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { readLessonMap } from "../lessons/lesson-map";
@@ -18,17 +18,10 @@ export async function findSecondTakeSource({
   ownerId: string | null;
   skillId: string;
 }) {
-  const lessons = await prisma.lesson.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: {
+  const lessons = await db.query.lessons.findMany({
+    columns: {
       canDo: true,
       description: true,
-      homeChapter: {
-        select: {
-          homeCourse: { select: { audience: true, country: true, format: true, title: true } },
-          title: true,
-        },
-      },
       id: true,
       identityKey: true,
       level: true,
@@ -36,15 +29,24 @@ export async function findSecondTakeSource({
       targetLanguage: true,
       title: true,
     },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: {
-      AND: ownerId ? libraryRowsVisibleTo(ownerId) : sharedLessonsOf(contentOwner),
+      AND: [ownerId ? libraryRowsVisibleTo(ownerId) : sharedLessonsOf(contentOwner)],
       NOT: SECOND_TAKE_KEY_WHERE,
       contentStatus: "completed",
       language,
-      setAsideAt: null,
-      skills: { some: { skillId } },
-      steps: { some: CURRENT_STEPS },
-      summary: { not: DbNull },
+      setAsideAt: { isNull: true },
+      skills: { skillId },
+      steps: CURRENT_STEPS,
+      summary: { isNotNull: true },
+    },
+    with: {
+      homeChapter: {
+        columns: { title: true },
+        with: {
+          homeCourse: { columns: { audience: true, country: true, format: true, title: true } },
+        },
+      },
     },
   });
 

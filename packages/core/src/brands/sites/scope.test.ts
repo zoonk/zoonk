@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -83,9 +83,12 @@ describe("Company boundaries", () => {
     account.mockResolvedValue({ session: { id: randomUUID() }, user: first.owner });
     visit("www.zoonk.com");
 
-    const member = await prisma.member.create({
-      data: { organizationId: second.organization.id, role: "member", userId },
-    });
+    const member = foundRow(
+      await db
+        .insert(tables.members)
+        .values({ organizationId: second.organization.id, role: "member", userId })
+        .returning(),
+    );
 
     const choices = await getMyCompanies();
 
@@ -93,7 +96,7 @@ describe("Company boundaries", () => {
       [first, second].map(({ organization }) => `${organization.slug}.zoonk.app`).toSorted(),
     );
 
-    await prisma.member.delete({ where: { id: member.id } });
+    await db.delete(tables.members).where(eq(tables.members.id, member.id));
 
     await expect(getMyCompanies()).resolves.toMatchObject({
       companies: [{ id: first.organization.id }],
@@ -119,7 +122,7 @@ describe("Company boundaries", () => {
     ]);
 
     await learningProfileFixture({ activeGoalId: main.id, userId });
-    await setActiveGoal(prisma, { activeGoalId: first.id, organizationId, userId });
+    await setActiveGoal(db, { activeGoalId: first.id, organizationId, userId });
     visit(hostname);
 
     await expect(getSession()).resolves.toBeNull();
@@ -147,14 +150,16 @@ describe("Company boundaries", () => {
 
     await expect(getActiveGoalId()).resolves.toBe(second.id);
 
-    await prisma.$transaction(async (tx) => {
-      await tx.goal.update({ data: { status: "archived" }, where: { id: second.id } });
+    await db.transaction(async (tx) => {
+      await tx
+        .update(tables.goals)
+        .set({ status: "archived" })
+        .where(eq(tables.goals.id, second.id));
+
       await moveActiveGoalAway({ goalId: second.id, status: "archived", tx, userId });
     });
 
-    await expect(findActiveGoalId(userId, undefined, prisma, organizationId)).resolves.toBe(
-      first.id,
-    );
+    await expect(findActiveGoalId(userId, undefined, db, organizationId)).resolves.toBe(first.id);
 
     visit(`${other.organization.slug}.zoonk.app`);
 
@@ -192,7 +197,7 @@ describe("Company boundaries", () => {
     });
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } }),
+      db.query.userLearningProfiles.findFirst({ where: { userId } }).then(foundRow),
     ).resolves.toMatchObject({ homeCountry: "BR", shareUsageData: false, soundsEnabled: false });
   });
 
@@ -202,9 +207,9 @@ describe("Company boundaries", () => {
     const organizationId = organization.id;
     const userId = owner.id;
 
-    await prisma.subscription.create({
-      data: { plan: "brand", referenceId: organizationId, status: "active" },
-    });
+    await db
+      .insert(tables.subscriptions)
+      .values({ plan: "brand", referenceId: organizationId, status: "active" });
 
     account.mockResolvedValue({ session: { id: randomUUID() }, user: owner });
     visit(hostname);
@@ -260,7 +265,7 @@ describe("Company boundaries", () => {
 
     account.mockResolvedValue({ session: { id: randomUUID() }, user: owner });
 
-    await prisma.member.deleteMany({ where: { organizationId, userId } });
+    await db.delete(tables.members).where(matching.members({ organizationId, userId }));
 
     await expect(getMemberSession()).resolves.toBeNull();
   });
@@ -269,9 +274,12 @@ describe("Company boundaries", () => {
     const organizationId = randomUUID();
     const periodStart = new Date();
 
-    const subscription = await prisma.subscription.create({
-      data: { periodStart, plan: "brand", referenceId: organizationId, status: "past_due" },
-    });
+    const subscription = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({ periodStart, plan: "brand", referenceId: organizationId, status: "past_due" })
+        .returning(),
+    );
 
     const cutoff = periodStart.getTime() + MS_PER_WEEK;
 
@@ -290,22 +298,25 @@ describe("Company boundaries", () => {
     const organizationId = organization.id;
     account.mockResolvedValue({ session: { id: randomUUID() }, user });
 
-    await prisma.brandDomain.create({
-      data: { challenge: randomUUID(), hostname, organizationId },
-    });
+    await db
+      .insert(tables.brandDomains)
+      .values({ challenge: randomUUID(), hostname, organizationId });
 
     await expect(getSite(hostname)).resolves.toBeNull();
 
-    await prisma.brandDomain.update({
-      data: { verifiedAt: new Date() },
-      where: { organizationId },
-    });
+    await db
+      .update(tables.brandDomains)
+      .set({ verifiedAt: new Date() })
+      .where(eq(tables.brandDomains.organizationId, organizationId));
 
     await expect(getSite(hostname)).resolves.toBeNull();
 
-    const subscription = await prisma.subscription.create({
-      data: { plan: "brand", referenceId: organizationId, status: "active" },
-    });
+    const subscription = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({ plan: "brand", referenceId: organizationId, status: "active" })
+        .returning(),
+    );
 
     visit(hostname);
 
@@ -317,14 +328,18 @@ describe("Company boundaries", () => {
     await expect(getMemberSession()).resolves.toBeNull();
     await expect(getLearnerSession()).resolves.toBeNull();
 
-    await prisma.subscription.update({
-      data: { status: "canceled" },
-      where: { id: subscription.id },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ status: "canceled" })
+      .where(eq(tables.subscriptions.id, subscription.id));
 
     await expect(getSite(hostname)).resolves.toBeNull();
 
-    await prisma.brandSite.update({ data: { removedAt: new Date() }, where: { organizationId } });
+    await db
+      .update(tables.brandSites)
+      .set({ removedAt: new Date() })
+      .where(eq(tables.brandSites.organizationId, organizationId));
+
     visit(`${organization.slug}.zoonk.app`);
 
     await expect(getLearnerSession()).resolves.toBeNull();

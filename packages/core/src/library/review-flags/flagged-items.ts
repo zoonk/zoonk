@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, jsonAt, matching, min, sameAs, tables } from "@zoonk/db";
 import { type PlacementQuickFormat } from "../../learner/placement/placement-quick-format";
 import { toItemExam } from "../../lookahead/item-exam";
 import { type ItemSetTarget } from "../../lookahead/item-set-targets";
@@ -60,15 +60,15 @@ async function toSetRewrite({
   setId: string;
   sourceId: string | null;
 }): Promise<FlaggedItemRewrite | null> {
-  const set = await prisma.itemSet.findUnique({
-    include: {
+  const set = await db.query.itemSets.findFirst({
+    where: { id: setId },
+    with: {
       items: {
+        columns: { format: true, id: true, skillId: true },
         orderBy: { setPosition: "asc" },
-        select: { format: true, id: true, skillId: true },
-        where: { retiredAt: null },
+        where: { retiredAt: { isNull: true } },
       },
     },
-    where: { id: setId },
   });
 
   const format = set?.items[0]?.format;
@@ -86,7 +86,10 @@ async function toSetRewrite({
   const skillIds = [...new Set(set.items.map((item) => item.skillId))];
 
   const [skills, blueprint] = await Promise.all([
-    prisma.skill.findMany({ select: ITEM_WRITING_SKILL_SELECT, where: { id: { in: skillIds } } }),
+    db.query.skills.findMany({
+      ...ITEM_WRITING_SKILL_SELECT,
+      where: { id: { in: [...skillIds] } },
+    }),
     set.examBlueprintId
       ? loadLearnerBlueprint({ examBlueprintId: set.examBlueprintId, language: set.language })
       : null,
@@ -126,8 +129,8 @@ async function toFieldRewrite({
 
   const skill =
     first &&
-    (await prisma.skill.findUnique({
-      select: { ...ITEM_WRITING_SKILL_SELECT, example: true },
+    (await db.query.skills.findFirst({
+      columns: { ...ITEM_WRITING_SKILL_SELECT.columns, example: true },
       where: { id: first.skillId },
     }));
 
@@ -158,54 +161,69 @@ export async function listFlaggedItemRewrites({
   preparedAt: Date;
 }): Promise<FlaggedItemRewrite[]> {
   const flags = {
-    status: "open" as const,
-    ...(flagIds ? { id: { in: [...flagIds] } } : { rewriteFailedAt: null }),
+    status: "open",
+    ...(flagIds ? { id: { in: [...flagIds] } } : { rewriteFailedAt: { isNull: true } }),
+  } satisfies Filter<"contentReviewFlags">;
+
+  const where = {
+    retiredAt: { isNull: true },
+    reviewFlags: flags,
+    sourceCitation: { isNull: true },
+  } satisfies Filter<"items">;
+
+  const key = {
+    field: tables.items.field,
+    organizationId: tables.items.organizationId,
+    setId: tables.items.setId,
+    skillId: tables.items.skillId,
+    teamOnly: tables.items.teamOnly,
   };
 
-  const where = { retiredAt: null, reviewFlags: { some: flags }, sourceCitation: null };
+  const order = [key.setId, key.field, key.skillId, key.organizationId, key.teamOnly];
 
-  const keys = await prisma.item.groupBy({
-    by: ["setId", "field", "skillId", "organizationId", "teamOnly"],
-    orderBy: [
-      { _min: { createdAt: "asc" } },
-      { setId: "asc" },
-      { field: "asc" },
-      { skillId: "asc" },
-      { organizationId: "asc" },
-      { teamOnly: "asc" },
-    ],
-    take: MAX_ITEM_REWRITES,
-    where,
-  });
+  const keys = await db
+    .select(key)
+    .from(tables.items)
+    .where(matching.items(where))
+    .groupBy(...order)
+    .orderBy(min(tables.items.createdAt), ...order)
+    .limit(MAX_ITEM_REWRITES);
 
-  const flagged = await prisma.item.findMany({
-    orderBy: { createdAt: "asc" },
-    select: {
+  if (keys.length === 0) {
+    return [];
+  }
+
+  const flagged = await db.query.items.findMany({
+    columns: {
       field: true,
       id: true,
       organizationId: true,
-      reviewFlags: {
-        orderBy: { createdAt: "desc" },
-        select: { notice: { select: { sourceId: true } } },
-        take: 1,
-        where: {
-          ...flags,
-          notice: { source: { structure: { equals: "guideline", path: ["topic"] } } },
-        },
-      },
       setId: true,
       skillId: true,
       teamOnly: true,
     },
+    orderBy: { createdAt: "asc" },
     where: {
       ...where,
       OR: keys.map(({ field, organizationId, setId, skillId, teamOnly }) => ({
-        field,
-        organizationId,
-        setId,
+        field: sameAs(field),
+        organizationId: sameAs(organizationId),
+        setId: sameAs(setId),
         skillId,
         teamOnly,
       })),
+    },
+    with: {
+      reviewFlags: {
+        columns: {},
+        limit: 1,
+        orderBy: { createdAt: "desc" },
+        where: {
+          ...flags,
+          notice: { source: { RAW: (row) => jsonAt(row.structure, ["topic"]).eq("guideline") } },
+        },
+        with: { notice: { columns: { sourceId: true } } },
+      },
     },
   });
 
@@ -244,18 +262,24 @@ export async function retireRewrittenItems({
   itemIds: readonly string[];
   preparedAt: Date;
 }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     const now = new Date();
     await lockItems(tx, itemIds);
 
-    await tx.item.updateMany({
-      data: { retiredAt: now },
-      where: { id: { in: [...itemIds] }, retiredAt: null },
-    });
+    await tx
+      .update(tables.items)
+      .set({ retiredAt: now })
+      .where(matching.items({ id: { in: [...itemIds] }, retiredAt: { isNull: true } }));
 
-    await tx.contentReviewFlag.updateMany({
-      data: { resolvedAt: now, status: "rewritten" },
-      where: { createdAt: { lte: preparedAt }, itemId: { in: [...itemIds] }, status: "open" },
-    });
+    await tx
+      .update(tables.contentReviewFlags)
+      .set({ resolvedAt: now, status: "rewritten" })
+      .where(
+        matching.contentReviewFlags({
+          createdAt: { lte: preparedAt },
+          itemId: { in: [...itemIds] },
+          status: "open",
+        }),
+      );
   });
 }

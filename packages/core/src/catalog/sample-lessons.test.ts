@@ -1,4 +1,4 @@
-import { type GoalKind, prisma } from "@zoonk/db";
+import { type GoalKind, db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -76,15 +76,15 @@ describe(listPopularOpenings, () => {
       { course: { title: "Physics" }, kind: "learn", lesson: { id: firstLessonId(physics) } },
     ]);
 
-    await prisma.lesson.update({
-      data: { setAsideAt: new Date() },
-      where: { id: spanish.chapters[0]?.lessons[0]?.id },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ setAsideAt: new Date() })
+      .where(eq(tables.lessons.id, foundRow(spanish.chapters[0]?.lessons[0]).id));
 
-    await prisma.lesson.update({
-      data: { contentStatus: "pending" },
-      where: { id: spanish.chapters[0]?.lessons[1]?.id },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "pending" })
+      .where(eq(tables.lessons.id, foundRow(spanish.chapters[0]?.lessons[1]).id));
 
     const refilled = await listPopularOpenings(language);
 

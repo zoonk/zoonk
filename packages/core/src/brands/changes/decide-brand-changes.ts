@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { BRAND_PROPOSE_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { PASSKEY_REGISTRATION_ORIGIN } from "@zoonk/auth/passkeys/relying-party";
-import { type ContentFix, prisma } from "@zoonk/db";
+import { type ContentFix, type Filter, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type PasskeyHold, passPasskeyGate } from "../../approvals/passkey-gate";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -71,12 +71,12 @@ export async function approveBrandChanges({
   const waiting = {
     ...ofScope(companyScope(actor)),
     batchId,
-    id: { in: selected },
-    mediaOwedAt: null,
-    status: "proposed" as const,
-  };
+    id: { in: [...selected] },
+    mediaOwedAt: { isNull: true },
+    status: "proposed",
+  } satisfies Filter<"contentFixes">;
 
-  const fixes = await prisma.contentFix.findMany({ where: waiting });
+  const fixes = await db.query.contentFixes.findMany({ where: waiting });
 
   if (fixes.length !== selected.length || digestReview(actor, fixes) !== reviewed) {
     return { status: "changed" };
@@ -93,10 +93,10 @@ export async function approveBrandChanges({
     return gate;
   }
 
-  await prisma.contentFix.updateMany({
-    data: { deciderId: actor.userId, status: "approved" },
-    where: waiting,
-  });
+  await db
+    .update(tables.contentFixes)
+    .set({ deciderId: actor.userId, status: "approved" })
+    .where(matching.contentFixes(waiting));
 
   return applyDecided("approve", actor, batchId);
 }

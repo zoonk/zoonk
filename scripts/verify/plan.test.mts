@@ -9,7 +9,7 @@ import { planChecks } from "./plan.mts";
 const WORKSPACES: Workspace[] = [
   { dir: "apps/main", name: "main", scripts: ["i18n", "i18n:lint", "test", "typecheck"] },
   { dir: "packages/core", name: "@zoonk/core", scripts: ["test", "typecheck"] },
-  { dir: "packages/db", name: "@zoonk/db", scripts: ["db:generate", "typecheck"] },
+  { dir: "packages/db", name: "@zoonk/db", scripts: ["typecheck"] },
 ];
 
 const PAGES = [
@@ -287,7 +287,7 @@ describe("planning the checks a diff needs", () => {
   });
 
   it("asks for a migration with a schema change", () => {
-    const result = plan([file("packages/db/src/prisma/models/goals.prisma", ["  focus String"])]);
+    const result = plan([file("packages/db/src/tables/goals.ts", ["  focus: text().notNull(),"])]);
 
     assert.ok(result.questions.some((question) => question.id === "migration"));
   });

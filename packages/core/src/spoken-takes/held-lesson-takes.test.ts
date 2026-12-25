@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
+import { beforeNextStatement } from "@zoonk/testing/before-next-statement";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_HOUR, toUTCMidnight } from "@zoonk/utils/date";
@@ -64,10 +65,10 @@ function typeRightAnswer({
 
 async function learnerRows(userId: string) {
   const [attempts, mistakes, reviews, takes] = await Promise.all([
-    prisma.attempt.findMany({ orderBy: { answeredAt: "asc" }, where: { userId } }),
-    prisma.mistake.findMany({ where: { userId } }),
-    prisma.pronunciationReview.findMany({ where: { userId } }),
-    prisma.spokenTake.findMany({ where: { userId } }),
+    db.query.attempts.findMany({ orderBy: { answeredAt: "asc" }, where: { userId } }),
+    db.query.mistakes.findMany({ where: { userId } }),
+    db.query.pronunciationReviews.findMany({ where: { userId } }),
+    db.query.spokenTakes.findMany({ where: { userId } }),
   ]);
 
   return { attempts, mistakes, reviews, takes };
@@ -114,7 +115,7 @@ describe("held lesson takes", () => {
     expect(right).toMatchObject({ disputeId: null, isCorrect: true });
 
     await expect(
-      prisma.attempt.findUniqueOrThrow({ where: { id: right.attemptId } }),
+      db.query.attempts.findFirst({ where: { id: right.attemptId } }).then(foundRow),
     ).resolves.toMatchObject({ isCorrect: true, stepId: second.id });
   });
 
@@ -128,10 +129,13 @@ describe("held lesson takes", () => {
     const retried = await sayInLesson({ attemptId, heard: MISSED, stepId: step.id });
 
     expect(retried).toStrictEqual(first);
-    await expect(prisma.spokenTake.count({ where: { userId: learner.id } })).resolves.toBe(1);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: learner.id } }),
+      db.$count(tables.spokenTakes, eq(tables.spokenTakes.userId, learner.id)),
+    ).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: learner.id })),
     ).resolves.toBe(1);
   });
 
@@ -141,7 +145,7 @@ describe("held lesson takes", () => {
     assert(first && second);
 
     const held = await sayInLesson({ heard: MISSED, stepId: first.id });
-    const take = await prisma.spokenTake.findUniqueOrThrow({ where: { id: held.attemptId } });
+    const take = foundRow(await db.query.spokenTakes.findFirst({ where: { id: held.attemptId } }));
 
     await typeRightAnswer({ runId: run.id, stepId: second.id });
 
@@ -187,7 +191,7 @@ describe("held lesson takes", () => {
     });
 
     await expect(
-      prisma.attempt.count({ where: { id: held.attemptId, userId: learner.id } }),
+      db.$count(tables.attempts, matching.attempts({ id: held.attemptId, userId: learner.id })),
     ).resolves.toBe(0);
   });
 
@@ -199,11 +203,13 @@ describe("held lesson takes", () => {
     const held = await sayInLesson({ heard: MISSED, stepId: first.id });
 
     // The database drops the request while it reads the sentence the word was missed in.
-    vi.spyOn(prisma.sentence, "findFirst").mockRejectedValueOnce(new Error("Connection lost"));
+    beforeNextStatement(/^select .* from "sentences" as "d0"/su, () => {
+      throw new Error("Connection lost");
+    });
 
-    await expect(typeRightAnswer({ runId: run.id, stepId: second.id })).rejects.toThrow(
-      "Connection lost",
-    );
+    await expect(typeRightAnswer({ runId: run.id, stepId: second.id })).rejects.toMatchObject({
+      cause: { message: "Connection lost" },
+    });
 
     await typeRightAnswer({ runId: run.id, stepId: second.id });
 
@@ -223,8 +229,8 @@ describe("held lesson takes", () => {
     // The database drops the first try after its grade is saved, before its take is held.
     dropNextHeldTake();
 
-    await expect(sayInLesson({ attemptId, heard: MISSED, stepId: first.id })).rejects.toThrow(
-      "Connection lost",
+    await expect(sayInLesson({ attemptId, heard: MISSED, stepId: first.id })).rejects.toMatchObject(
+      { cause: { message: "Connection lost" } },
     );
 
     const later = await sayInLesson({ heard: MISSED, stepId: second.id });
@@ -272,7 +278,7 @@ describe("held lesson takes", () => {
     ]);
 
     await expect(
-      prisma.attempt.findUniqueOrThrow({ where: { id: held.attemptId } }),
+      db.query.attempts.findFirst({ where: { id: held.attemptId } }).then(foundRow),
     ).resolves.toMatchObject({ userId: learner.id });
   });
 
@@ -321,7 +327,9 @@ describe("held lesson takes", () => {
       status: "completed",
     });
 
-    await expect(prisma.spokenTake.count({ where: { userId: learner.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.spokenTakes, eq(tables.spokenTakes.userId, learner.id)),
+    ).resolves.toBe(0);
   });
 
   it("counts no take held in a newer run when a finished run's completion is sent again", async () => {
@@ -489,16 +497,16 @@ describe("held lesson takes", () => {
       assert(completed.status === "completed");
 
       const [attempts, mistakes, reviews, memory, levels] = await Promise.all([
-        prisma.attempt.count({ where: { userId: learner.id } }),
-        prisma.mistake.count({ where: { userId: learner.id } }),
-        prisma.pronunciationReview.count({ where: { userId: learner.id } }),
-        prisma.learnerSkill.findMany({
-          select: { lapses: true, reps: true, state: true },
+        db.$count(tables.attempts, eq(tables.attempts.userId, learner.id)),
+        db.$count(tables.mistakes, eq(tables.mistakes.userId, learner.id)),
+        db.$count(tables.pronunciationReviews, eq(tables.pronunciationReviews.userId, learner.id)),
+        db.query.learnerSkills.findMany({
+          columns: { lapses: true, reps: true, state: true },
           where: { skillId: skill.id, userId: learner.id },
         }),
-        prisma.languageSkillLevel.findMany({
+        db.query.languageSkillLevels.findMany({
+          columns: { skill: true, windowCorrect: true, windowTotal: true },
           orderBy: { skill: "asc" },
-          select: { skill: true, windowCorrect: true, windowTotal: true },
           where: { userId: learner.id },
         }),
       ]);
@@ -535,21 +543,26 @@ describe("held lesson takes", () => {
 
     await countAbandonedSpokenTakes();
 
-    await expect(prisma.spokenTake.count({ where: { id: held.attemptId } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.spokenTakes, eq(tables.spokenTakes.id, held.attemptId)),
+    ).resolves.toBe(1);
 
-    await prisma.spokenTake.update({
-      data: { createdAt: new Date(Date.now() - 2 * MS_PER_HOUR) },
-      where: { id: held.attemptId },
-    });
+    await db
+      .update(tables.spokenTakes)
+      .set({ createdAt: new Date(Date.now() - 2 * MS_PER_HOUR) })
+      .where(eq(tables.spokenTakes.id, held.attemptId));
 
     const swept = await countAbandonedSpokenTakes();
     await flush();
 
     expect(swept.counted).toBeGreaterThanOrEqual(1);
-    await expect(prisma.spokenTake.count({ where: { id: held.attemptId } })).resolves.toBe(0);
 
     await expect(
-      prisma.attempt.findUniqueOrThrow({ where: { id: held.attemptId } }),
+      db.$count(tables.spokenTakes, eq(tables.spokenTakes.id, held.attemptId)),
+    ).resolves.toBe(0);
+
+    await expect(
+      db.query.attempts.findFirst({ where: { id: held.attemptId } }).then(foundRow),
     ).resolves.toMatchObject({ isCorrect: false, userId: learner.id });
 
     const learnerEvents = vi
@@ -566,12 +579,12 @@ describe("held lesson takes", () => {
     assert(step);
 
     const held = await sayInLesson({ heard: MISSED, stepId: step.id });
-    const take = await prisma.spokenTake.findUniqueOrThrow({ where: { id: held.attemptId } });
+    const take = foundRow(await db.query.spokenTakes.findFirst({ where: { id: held.attemptId } }));
     let retry: Promise<unknown> = Promise.resolve();
 
-    await prisma.$transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       await lockLearner(tx, { userId: learner.id });
-      await tx.spokenTake.deleteMany({ where: { id: take.id } });
+      await tx.delete(tables.spokenTakes).where(eq(tables.spokenTakes.id, take.id));
 
       retry = asAnotherRequest(() =>
         holdSpokenTake({
@@ -587,8 +600,9 @@ describe("held lesson takes", () => {
 
       const answeredAt = new Date();
 
-      await tx.attempt.create({
-        data: {
+      await tx
+        .insert(tables.attempts)
+        .values({
           answer: { text: MISSED },
           answeredAt,
           durationMs: 2400,
@@ -599,21 +613,25 @@ describe("held lesson takes", () => {
           localDate: toUTCMidnight(answeredAt),
           stepId: step.id,
           userId: learner.id,
-        },
-      });
+        });
     });
 
     await expect(retry).resolves.toBe("counted");
-    await expect(prisma.spokenTake.count({ where: { id: take.id } })).resolves.toBe(0);
+
+    await expect(db.$count(tables.spokenTakes, eq(tables.spokenTakes.id, take.id))).resolves.toBe(
+      0,
+    );
   });
 });
 
 /** Whether another connection is waiting on a row the test's transaction holds. */
 async function waitingOnALock(): Promise<boolean> {
-  const [waiting] = await prisma.$queryRaw<{ count: bigint }[]>`
+  const [waiting] = (
+    await db.execute<{ count: bigint }>(sql`
     SELECT count(*) FROM pg_stat_activity
     WHERE datname = current_database() AND wait_event_type = 'Lock' AND pid <> pg_backend_pid()
-  `;
+  `)
+  ).rows;
 
   return (waiting?.count ?? 0n) > 0n;
 }

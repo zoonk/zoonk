@@ -1,6 +1,6 @@
 import "server-only";
 import { answerFromMaterial } from "@zoonk/ai/tasks/material/answer-from-material";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { type UsageDecision } from "../../entitlements/contract";
@@ -30,9 +30,9 @@ export type MaterialQuestionResult =
 async function findOwnMaterial({ sourceIds, ...learner }: LearnerScope & { sourceIds: string[] }) {
   const { resolved } = await findOwnSources({ ...learner, sourceIds });
 
-  const sources = await prisma.source.findMany({
-    select: materialSourceFields,
-    where: { id: { in: resolved } },
+  const sources = await db.query.sources.findMany({
+    ...materialSourceFields,
+    where: { id: { in: [...resolved] } },
   });
 
   return resolved.flatMap((sourceId) => sources.find((source) => source.id === sourceId) ?? []);

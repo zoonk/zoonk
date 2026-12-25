@@ -1,4 +1,4 @@
-import { sql } from "@zoonk/db";
+import { matching, sql, tables } from "@zoonk/db";
 import { writeSkillsPrerequisites } from "../../library/skills/create-skill";
 import { collectionHandler, collectionIds, sharedProblem } from "./collection-handler";
 
@@ -10,11 +10,11 @@ export const chapterSkills = collectionHandler({
     const after = collectionIds.parse(value);
 
     const [row, skills] = await Promise.all([
-      db.chapter.findUnique({
-        include: { goalSkills: { orderBy: { skillId: "asc" } } },
+      db.query.chapters.findFirst({
         where: { id },
+        with: { goalSkills: { orderBy: { skillId: "asc" } } },
       }),
-      db.skill.findMany({ where: { id: { in: after } } }),
+      db.query.skills.findMany({ where: { id: { in: [...after] } } }),
     ]);
 
     return (
@@ -33,15 +33,20 @@ export const chapterSkills = collectionHandler({
   op: "setSkills",
   rules: `setSkills: [skillId, …], the final skills. ${rules}`,
   schema: collectionIds.transform((ids) => ids.toSorted()),
-  table: sql`library_chapters`,
+  table: "library_chapters",
   write: async (tx, id, value) => {
     const skillIds = collectionIds.parse(value);
-    await tx.chapterSkill.deleteMany({ where: { chapterId: id, skillId: { notIn: skillIds } } });
 
-    await tx.chapterSkill.createMany({
-      data: skillIds.map((skillId) => ({ chapterId: id, skillId })),
-      skipDuplicates: true,
-    });
+    await tx
+      .delete(tables.chapterSkills)
+      .where(matching.chapterSkills({ chapterId: id, skillId: { notIn: [...skillIds] } }));
+
+    if (skillIds.length > 0) {
+      await tx
+        .insert(tables.chapterSkills)
+        .values(skillIds.map((skillId) => ({ chapterId: id, skillId })))
+        .onConflictDoNothing();
+    }
   },
 });
 
@@ -55,8 +60,11 @@ export const lessonSkills = collectionHandler({
     const after = collectionIds.parse(value);
 
     const [row, skills] = await Promise.all([
-      db.lesson.findUnique({ include: { skills: { orderBy: { skillId: "asc" } } }, where: { id } }),
-      db.skill.findMany({ where: { id: { in: after } } }),
+      db.query.lessons.findFirst({
+        where: { id },
+        with: { skills: { orderBy: { skillId: "asc" } } },
+      }),
+      db.query.skills.findMany({ where: { id: { in: [...after] } } }),
     ]);
 
     return (
@@ -75,15 +83,20 @@ export const lessonSkills = collectionHandler({
   op: "setSkills",
   rules: `setSkills: [skillId, …], the final skills. ${rules}`,
   schema: collectionIds.transform((ids) => ids.toSorted()),
-  table: sql`library_lessons`,
+  table: "library_lessons",
   write: async (tx, id, value) => {
     const skillIds = collectionIds.parse(value);
-    await tx.lessonSkill.deleteMany({ where: { lessonId: id, skillId: { notIn: skillIds } } });
 
-    await tx.lessonSkill.createMany({
-      data: skillIds.map((skillId) => ({ lessonId: id, skillId })),
-      skipDuplicates: true,
-    });
+    await tx
+      .delete(tables.lessonSkills)
+      .where(matching.lessonSkills({ lessonId: id, skillId: { notIn: [...skillIds] } }));
+
+    if (skillIds.length > 0) {
+      await tx
+        .insert(tables.lessonSkills)
+        .values(skillIds.map((skillId) => ({ lessonId: id, skillId })))
+        .onConflictDoNothing();
+    }
   },
 });
 
@@ -92,30 +105,32 @@ export const skillPrerequisites = collectionHandler({
     const after = collectionIds.parse(value);
 
     const [row, skills] = await Promise.all([
-      db.skill.findUnique({
-        include: { prerequisites: { orderBy: { prerequisiteId: "asc" } } },
+      db.query.skills.findFirst({
         where: { id },
+        with: { prerequisites: { orderBy: { prerequisiteId: "asc" } } },
       }),
-      db.skill.findMany({ where: { id: { in: after } } }),
+      db.query.skills.findMany({ where: { id: { in: [...after] } } }),
     ]);
 
     if (!row) {
-      return null;
+      return;
     }
 
     const before = row.prerequisites.map((edge) => edge.prerequisiteId);
     const added = after.filter((skillId) => !before.includes(skillId));
 
-    const [result] = await db.$queryRaw<{ cycle: boolean }[]>`
+    const [result] = (
+      await db.execute<{ cycle: boolean }>(sql`
       WITH RECURSIVE reachable(id) AS (
-        SELECT unnest(${added}::uuid[])
+        SELECT unnest(${sql.param(added)}::uuid[])
         UNION
         SELECT edge.prerequisite_id FROM skill_prerequisites edge
         JOIN reachable ON edge.skill_id = reachable.id
         WHERE edge.skill_id <> ${id}::uuid
       )
       SELECT EXISTS(SELECT 1 FROM reachable WHERE id = ${id}::uuid) AS cycle
-    `;
+    `)
+    ).rows;
 
     const cycle = result?.cycle ?? false;
 
@@ -132,11 +147,11 @@ export const skillPrerequisites = collectionHandler({
   op: "setPrerequisites",
   rules: `setPrerequisites: [skillId, …], the skill's final prerequisites. ${rules} Only new edges that make a cycle are refused.`,
   schema: collectionIds.transform((ids) => ids.toSorted()),
-  table: sql`skills`,
+  table: "skills",
   write: async (tx, id, value) => {
     const ids = collectionIds.parse(value);
 
-    const previous = await tx.skillPrerequisite.findMany({ where: { skillId: id } });
+    const previous = await tx.query.skillPrerequisites.findMany({ where: { skillId: id } });
 
     await writeSkillsPrerequisites(tx, {
       among: new Set([...ids, ...previous.map((edge) => edge.prerequisiteId)]),

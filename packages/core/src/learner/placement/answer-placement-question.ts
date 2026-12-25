@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { gradedTestAnswer, testEventContext, trackTestEvents } from "../../analytics/test-events";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -45,8 +45,8 @@ async function findGoalItem({
 }): Promise<(PlacementItem & { difficulty: number | null }) | null> {
   const bank = await loadQuestionBank({ goal });
 
-  const item = await prisma.item.findFirst({
-    include: ITEM_IMAGE_INCLUDE,
+  const item = await db.query.items.findFirst({
+    ...ITEM_IMAGE_INCLUDE,
     where: {
       id: itemId,
       skill: libraryRowsVisibleTo(goal.userId),
@@ -96,7 +96,10 @@ function countSittingAnswers(
   tx: TransactionClient,
 ) {
   return sitting
-    ? tx.attempt.count({ where: { ...SITTING_ANSWER_FILTER, focusTestId: sitting.id, userId } })
+    ? tx.$count(
+        tables.attempts,
+        matching.attempts({ ...SITTING_ANSWER_FILTER, focusTestId: sitting.id, userId }),
+      )
     : 0;
 }
 
@@ -111,15 +114,17 @@ function readStoredAnswer({
   userId: string;
   tx: TransactionClient;
 }) {
-  return tx.attempt.findFirst({
-    select: { isCorrect: true },
-    where: {
-      ...SITTING_ANSWER_FILTER,
-      ...(attemptId && { focusTestId: attemptId }),
-      itemId,
-      userId,
-    },
-  });
+  return tx.query.attempts
+    .findFirst({
+      columns: { isCorrect: true },
+      where: {
+        ...SITTING_ANSWER_FILTER,
+        ...(attemptId && { focusTestId: attemptId }),
+        itemId,
+        userId,
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 function answerTarget({
@@ -167,7 +172,7 @@ async function recordPlacementAnswer({
   const { attemptId, itemId } = request;
 
   const saved = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-    const goal = await tx.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goal = foundRow(await tx.query.goals.findFirst({ where: { id: goalId } }));
     const target = answerTarget({ goal, observed, request });
 
     if (!target) {

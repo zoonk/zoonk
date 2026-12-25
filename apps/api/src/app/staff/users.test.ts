@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import * as logger from "@zoonk/utils/logger";
 import { describe, expect, it, vi } from "vitest";
@@ -23,13 +23,14 @@ describe("staff user routes", () => {
     const user = await userFixture();
     const username = `staff_${randomUUID()}`;
 
-    await prisma.user.update({
-      data: { banReason: "Fixture ban", banned: true, username },
-      where: { id: user.id },
-    });
+    await db
+      .update(tables.users)
+      .set({ banReason: "Fixture ban", banned: true, username })
+      .where(eq(tables.users.id, user.id));
 
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         periodEnd: new Date("2020-01-01"),
         plan: "plus",
         provider: "apple",
@@ -37,8 +38,7 @@ describe("staff user routes", () => {
         referenceId: user.id,
         status: "active",
         userId: user.id,
-      },
-    });
+      });
 
     await Promise.all(
       [user.email.toUpperCase(), username.toUpperCase(), user.id].map(async (query) => {
@@ -67,9 +67,9 @@ describe("staff user routes", () => {
     expect(missing.status).toBe(200);
     await expect(missing.json()).resolves.toStrictEqual({ user: null });
 
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    });
+    await db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
 
     const subscribed = await find(user.id);
 
@@ -86,10 +86,10 @@ describe("staff user routes", () => {
       userFixture(),
     ]);
 
-    await prisma.user.update({
-      data: { username: `before${marker}after` },
-      where: { id: usernameMatch.id },
-    });
+    await db
+      .update(tables.users)
+      .set({ username: `before${marker}after` })
+      .where(eq(tables.users.id, usernameMatch.id));
 
     const response = await search({ query: marker.toUpperCase() });
 

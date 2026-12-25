@@ -1,6 +1,6 @@
 import "server-only";
 import { type AcademyLine, translateAcademy } from "@zoonk/ai/tasks/brands/translate-academy";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { type LibraryProvenance, toProvenanceData } from "../../library/_utils/library-rows";
 import { owePageAcademy } from "../academy/owe-academy";
@@ -10,15 +10,15 @@ import { type PageRun } from "./generation";
 
 /** The page as its main language says it. Null unless this language was turned on and isn't written. */
 async function findMainPage({ language, organizationId }: PageRun) {
-  const site = await prisma.brandSite.findUnique({
-    include: { organization: { include: { brandPages: true } } },
+  const site = await db.query.brandSites.findFirst({
     where: {
-      claimedAt: { not: null },
-      languages: { has: language },
+      claimedAt: { isNotNull: true },
+      languages: { arrayContains: [language] },
       organizationId,
-      removedAt: null,
+      removedAt: { isNull: true },
       state: "ready",
     },
+    with: { organization: { with: { brandPages: true } } },
   });
 
   const pages = site?.organization.brandPages ?? [];
@@ -84,11 +84,11 @@ export async function publishTranslatedPage({
   organizationId,
   translated: { provenance, ...words },
 }: PageRun & { translated: TranslatedPage }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    await tx.brandPage.createMany({
-      data: { ...toProvenanceData(provenance), ...words, language, organizationId },
-      skipDuplicates: true,
-    });
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(tables.brandPages)
+      .values({ ...toProvenanceData(provenance), ...words, language, organizationId })
+      .onConflictDoNothing();
 
     await owePageAcademy(tx, { organizationId });
   });

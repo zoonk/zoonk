@@ -5,7 +5,7 @@ import {
   joinListeningParts,
   splitListeningParts,
 } from "@zoonk/ai/tasks/audio/voice-listening-script";
-import { type ItemSet, prisma } from "@zoonk/db";
+import { type ItemSet, db, foundRow, matching, tables } from "@zoonk/db";
 import { uploadAudio } from "../../audio/upload-audio";
 import { createOrFindByIdentity, toProvenanceData } from "../_utils/library-rows";
 import { getListeningAudioKey } from "./listening-audio-key";
@@ -15,19 +15,25 @@ import { type ListeningContent, listeningContentSchema } from "./listening-conte
 export { storeListeningPart } from "./listening-audio-part";
 
 function findRecording(reuseKey: string) {
-  return prisma.mediaAsset.findUnique({ where: { reuseKey } });
+  return db.query.mediaAssets.findFirst({ where: { reuseKey } }).then((row) => row ?? null);
 }
 
 async function attachRecording(set: ItemSet, mediaAssetId: string) {
-  await prisma.$transaction(async (tx) => {
-    const updated = await tx.itemSet.updateMany({
-      data: { mediaAssetId },
-      where: { id: set.id, mediaAssetId: null, updatedAt: set.updatedAt },
-    });
+  await db.transaction(async (tx) => {
+    const updated = await tx
+      .update(tables.itemSets)
+      .set({ mediaAssetId })
+      .where(
+        matching.itemSets({
+          id: set.id,
+          mediaAssetId: { isNull: true },
+          updatedAt: { eq: set.updatedAt },
+        }),
+      );
 
-    if (!updated.count) {
-      const current = await tx.itemSet.findUnique({
-        select: { mediaAssetId: true },
+    if (!updated.rowCount) {
+      const current = await tx.query.itemSets.findFirst({
+        columns: { mediaAssetId: true },
         where: { id: set.id },
       });
 
@@ -60,7 +66,7 @@ function splitScript(content: ListeningContent) {
 }
 
 async function loadRecording(setId: string) {
-  const set = await prisma.itemSet.findUnique({ where: { id: setId } });
+  const set = await db.query.itemSets.findFirst({ where: { id: setId } });
 
   if (!set || set.kind !== "audio") {
     return { status: "missing" } as const;
@@ -144,8 +150,9 @@ export async function publishListeningRecording({
 
   const { row } = await createOrFindByIdentity({
     create: () =>
-      prisma.mediaAsset.create({
-        data: {
+      db
+        .insert(tables.mediaAssets)
+        .values({
           durationMs: voiced.durationMs,
           kind: "audio",
           language: content.scriptLanguage,
@@ -155,8 +162,9 @@ export async function publishListeningRecording({
           url: upload.data,
           visibility: "public",
           ...toProvenanceData(provenance),
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     findExisting: () => findRecording(reuseKey),
   });
 

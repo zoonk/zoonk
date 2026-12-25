@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
@@ -17,15 +17,19 @@ import { finishGoalPlacement } from "./finish-goal-placement";
 import { getGoalPlacement } from "./get-goal-placement";
 
 async function readProgress(userId: string) {
-  const [energy, daily] = await Promise.all([
-    prisma.userProgress.findUnique({ where: { userId } }),
-    prisma.dailyProgress.aggregate({
-      _sum: { correctAnswers: true, incorrectAnswers: true, timeSpentSeconds: true },
-      where: { userId },
-    }),
+  const [energy, [daily]] = await Promise.all([
+    db.query.userProgress.findFirst({ where: { userId } }),
+    db
+      .select({
+        correctAnswers: sql<number>`sum(${tables.dailyProgress.correctAnswers})::int`,
+        incorrectAnswers: sql<number>`sum(${tables.dailyProgress.incorrectAnswers})::int`,
+        timeSpentSeconds: sql<number>`sum(${tables.dailyProgress.timeSpentSeconds})::int`,
+      })
+      .from(tables.dailyProgress)
+      .where(eq(tables.dailyProgress.userId, userId)),
   ]);
 
-  return { energy: energy?.currentEnergy ?? 0, ...daily._sum };
+  return { energy: energy?.currentEnergy ?? 0, ...daily };
 }
 
 describe("overlapping Focus tests", () => {
@@ -93,8 +97,8 @@ describe("overlapping Focus tests", () => {
       });
 
       await expect(
-        prisma.learningEvent.findMany({
-          select: { energyDelta: true, goalId: true },
+        db.query.learningEvents.findMany({
+          columns: { energyDelta: true, goalId: true },
           where: { lessonKind: "focusTest", userId: user.id },
         }),
       ).resolves.toStrictEqual([{ energyDelta: ENERGY_PER_CORRECT, goalId: goal.id }]);
@@ -111,7 +115,7 @@ describe("a Focus test closed after a plan edit", () => {
     const started = await startSitting(goal.id);
     const itemId = started.next?.itemId ?? "";
     const subject = started.focusTest?.sitting?.subject?.name ?? "";
-    const answered = await prisma.item.findUniqueOrThrow({ where: { id: itemId } });
+    const answered = foundRow(await db.query.items.findFirst({ where: { id: itemId } }));
 
     await expect(
       answerPlacementQuestion({
@@ -146,8 +150,8 @@ describe("a Focus test closed after a plan edit", () => {
     });
 
     await expect(
-      prisma.learningEvent.findMany({
-        select: { correctAnswers: true, energyDelta: true, seconds: true },
+      db.query.learningEvents.findMany({
+        columns: { correctAnswers: true, energyDelta: true, seconds: true },
         where: { lessonKind: "focusTest", userId: user.id },
       }),
     ).resolves.toStrictEqual([{ correctAnswers: 1, energyDelta: ENERGY_PER_CORRECT, seconds: 20 }]);

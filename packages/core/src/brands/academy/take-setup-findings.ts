@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { toNameKey } from "../../library/products/product-keys";
 import { publishForOwner } from "../changes/publish-brand-changes";
@@ -10,7 +10,7 @@ import { listTakenNames } from "../websites/taken-names";
 /** What one website sells that the page doesn't have, taken whole: another may have brought some. */
 async function takeWebsite(id: string, organizationId: string): Promise<void> {
   const [document, taken] = await Promise.all([
-    prisma.brandDocument.findUnique({ select: { findings: true }, where: { id } }),
+    db.query.brandDocuments.findFirst({ columns: { findings: true }, where: { id } }),
     listTakenNames(organizationId),
   ]);
 
@@ -47,8 +47,13 @@ async function takeWebsite(id: string, organizationId: string): Promise<void> {
  */
 export async function takeSetupFindings(organizationId: string): Promise<void> {
   const [site, written] = await Promise.all([
-    prisma.brandSite.findUnique({ where: { organizationId, removedAt: null, state: "draft" } }),
-    prisma.academyWrite.count({ where: { product: { organizationId }, status: "completed" } }),
+    db.query.brandSites.findFirst({
+      where: { organizationId, removedAt: { isNull: true }, state: "draft" },
+    }),
+    db.$count(
+      tables.academyWrites,
+      matching.academyWrites({ product: { organizationId }, status: "completed" }),
+    ),
   ]);
 
   if (!site || written > 0) {

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
@@ -24,26 +24,28 @@ async function targets({ written }: { written: boolean }) {
     libraryLessonFixture({ contentStatus: written ? "completed" : "pending" }),
   ]);
 
-  await prisma.lessonSkill.createMany({
-    data: [outline, generating, ready, familiar].map((lesson, index) => ({
-      createdAt: new Date(Date.UTC(2026, 8, index + 1)),
-      lessonId: lesson.id,
-      skillId: skill.id,
-    })),
-  });
+  await db
+    .insert(tables.lessonSkills)
+    .values(
+      [outline, generating, ready, familiar].map((lesson, index) => ({
+        createdAt: new Date(Date.UTC(2026, 8, index + 1)),
+        lessonId: lesson.id,
+        skillId: skill.id,
+      })),
+    );
 
   await Promise.all([
     learningEventFixture({ contentIds: { lessonId: outline.id }, userId: other.id }),
-    prisma.learningEvent.create({
-      data: {
+    db
+      .insert(tables.learningEvents)
+      .values({
         contentIds: { lessonId: outline.id },
         hour: 12,
         kind: "lesson",
         localDate: new Date("2026-09-01"),
         startedAt: new Date("2026-09-01T12:00:00Z"),
         userId: user.id,
-      },
-    }),
+      }),
   ]);
 
   mockSession(user.id);
@@ -116,10 +118,10 @@ describe("The mistakes notebook's lesson target", () => {
     const { familiar, outline, ready, skill, user } = await targets({ written: true });
     const owner = await userFixture();
 
-    await prisma.lesson.updateMany({
-      data: { ownerId: owner.id, visibility: "private" },
-      where: { id: { in: [ready.id, familiar.id] } },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ ownerId: owner.id, visibility: "private" })
+      .where(matching.lessons({ id: { in: [ready.id, familiar.id] } }));
 
     await learningEventFixture({ contentIds: { lessonId: familiar.id }, userId: user.id });
     const mistake = await mistakeFixture({ skillId: skill.id, userId: user.id });
@@ -144,13 +146,15 @@ describe("The mistakes notebook's lesson target", () => {
       libraryLessonFixture({ targetLanguage: "es" }),
     ]);
 
-    await prisma.lessonSkill.createMany({
-      data: [exam, own].map((lesson, index) => ({
-        createdAt: new Date(Date.UTC(2026, 8, index + 1)),
-        lessonId: lesson.id,
-        skillId: skill.id,
-      })),
-    });
+    await db
+      .insert(tables.lessonSkills)
+      .values(
+        [exam, own].map((lesson, index) => ({
+          createdAt: new Date(Date.UTC(2026, 8, index + 1)),
+          lessonId: lesson.id,
+          skillId: skill.id,
+        })),
+      );
 
     const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
 
@@ -175,21 +179,18 @@ describe("The mistakes notebook's lesson target", () => {
 
     const goal = await goalFixture({ kind: "exam", userId: user.id });
 
-    const plan = await prisma.plan.upsert({
-      create: { goalId: goal.id },
-      update: {},
-      where: { goalId: goal.id },
-    });
+    await db.insert(tables.plans).values({ goalId: goal.id }).onConflictDoNothing();
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
 
-    await prisma.planItem.create({
-      data: {
+    await db
+      .insert(tables.planItems)
+      .values({
         kind: "lesson",
         lessonId: exam.id,
         planId: plan.id,
         position: 0,
         titleSnapshot: exam.title,
-      },
-    });
+      });
 
     await expect(read()).resolves.toMatchObject({ drill: exam.id });
   });

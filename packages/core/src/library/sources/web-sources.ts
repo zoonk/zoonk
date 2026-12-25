@@ -1,29 +1,20 @@
 import "server-only";
-import { type Source, prisma } from "@zoonk/db";
+import { type Source, db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { buildSourceIdentityKey } from "@zoonk/utils/identity-key";
 import { getSourceIdentitySearch } from "../identity/kinds/source-identity";
 import { resolveLibraryIdentity } from "../identity/resolve-library-identity";
 import { toRegistrableDomain } from "../products/registrable-domain";
-import { documentStructure } from "./_utils/page-readings";
 import { READABLE_SOURCE_FILTER } from "./_utils/readable-sources";
+import { SOURCE_COLUMNS } from "./_utils/source-columns";
+import { toSourceContent } from "./_utils/web-source-content";
 import { type FetchedDocument, PermanentDocumentError, fetchDocument } from "./fetch-document";
 import { getSourceValidUntil } from "./freshness-schedule";
 import { hashDocument, parseDocument } from "./parse-document";
 import { keepPublicFileCopy } from "./public-file-copy";
-import {
-  type ReadScan,
-  keepExamReading,
-  matchStoredReading,
-  readPublicText,
-} from "./read-public-pdf";
+import { type ReadScan, keepExamReading, matchStoredReading } from "./read-public-pdf";
 import { retitleFileNameSource } from "./retitle-source";
 import { getKnownReusePolicy } from "./reuse-policy";
-import {
-  SOURCE_READ_VERSION,
-  type SourceStructure,
-  type SourceTopic,
-  sourceStructureSchema,
-} from "./source-contract";
+import { SOURCE_READ_VERSION, type SourceTopic, sourceStructureSchema } from "./source-contract";
 import { PDF_CONTENT_TYPE } from "./source-limits";
 import { oweSourceChangeNotice } from "./unnoticed-changes";
 
@@ -73,42 +64,6 @@ export function toDownload(fetched: Awaited<ReturnType<typeof fetchAndParse>>) {
   return { bytes: document.bytes, contentHash, contentType };
 }
 
-async function toSourceContent({
-  edition,
-  fetched,
-  now,
-  readScan,
-  topic,
-  validUntil,
-}: {
-  edition?: string | null;
-  fetched: Awaited<ReturnType<typeof fetchAndParse>>;
-  now: Date;
-  readScan?: ReadScan;
-  topic: SourceTopic;
-  validUntil: Date | undefined;
-}) {
-  return {
-    contentHash: fetched.contentHash,
-    ...(await readPublicText({
-      bytes: fetched.document.bytes,
-      contentHash: fetched.contentHash,
-      parsed: fetched.parsed,
-      readScan,
-      topic,
-    })),
-    fetchedAt: now,
-    mimeType: fetched.contentType,
-    readVersion: SOURCE_READ_VERSION,
-    structure: {
-      ...documentStructure(fetched.parsed),
-      ...(edition && { edition }),
-      topic,
-    } satisfies SourceStructure,
-    validUntil,
-  };
-}
-
 function saveChangedContent({
   content,
   previousReading,
@@ -120,7 +75,7 @@ function saveChangedContent({
   sourceId: string;
   topic: SourceTopic;
 }): Promise<WebSource> {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const scanned =
       content.mimeType === PDF_CONTENT_TYPE &&
       (Boolean(content.structure.visualPages) || !content.extractedText);
@@ -135,11 +90,13 @@ function saveChangedContent({
       tx,
     });
 
-    const saved = await tx.source.update({
-      data: { ...content, ...owed },
-      omit: { extractedText: true },
-      where: { id: sourceId },
-    });
+    const saved = foundRow(
+      await tx
+        .update(tables.sources)
+        .set({ ...content, ...owed })
+        .where(eq(tables.sources.id, sourceId))
+        .returning(SOURCE_COLUMNS),
+    );
 
     if (previousReading?.sameFile && previousReading.hash !== saved.contentHash) {
       await keepExamReading({
@@ -168,7 +125,6 @@ export async function storeWebSource(
 
   const urlKey = buildSourceIdentityKey({ contentHash: null, url: fetched.url });
   const identityKey = input.topic === "dataArtifact" ? `data-artifact:${urlKey}` : urlKey;
-  const where = { languageIdentity: { identityKey, language: input.language } };
   const now = new Date();
 
   const content = await toSourceContent({
@@ -180,9 +136,9 @@ export async function storeWebSource(
     validUntil: getSourceValidUntil({ fetchedAt: now, topic: input.topic }),
   });
 
-  const stored = await prisma.source.findUnique({
-    select: { contentHash: true, id: true, readVersion: true },
-    where,
+  const stored = await db.query.sources.findFirst({
+    columns: { contentHash: true, id: true, readVersion: true },
+    where: { identityKey, language: input.language },
   });
 
   if (stored) {
@@ -197,7 +153,7 @@ export async function storeWebSource(
           sourceId: stored.id,
           topic: input.topic,
         })
-      : await upsertWebSource({ content, fetched, identityKey, input, where });
+      : await upsertWebSource({ content, fetched, identityKey, input });
 
   await keepPublicFileCopy({
     download: toDownload(fetched),
@@ -208,36 +164,38 @@ export async function storeWebSource(
   return saved;
 }
 
-function upsertWebSource({
+async function upsertWebSource({
   content,
   fetched,
   identityKey,
   input,
-  where,
 }: {
   content: Awaited<ReturnType<typeof toSourceContent>>;
   fetched: Awaited<ReturnType<typeof fetchAndParse>>;
   identityKey: string;
   input: StoreWebSourceInput;
-  where: { languageIdentity: { identityKey: string; language: string } };
 }): Promise<WebSource> {
-  return prisma.source.upsert({
-    create: {
-      ...content,
-      identityKey,
-      kind: input.kind,
-      language: input.language,
-      publisher: input.publisher,
-      reusePolicy:
-        getKnownReusePolicy({ publisher: input.publisher, url: fetched.url }) ?? undefined,
-      title: input.title,
-      url: fetched.url,
-      visibility: "public",
-    },
-    omit: { extractedText: true },
-    update: content,
-    where,
-  });
+  return foundRow(
+    await db
+      .insert(tables.sources)
+      .values({
+        ...content,
+        identityKey,
+        kind: input.kind,
+        language: input.language,
+        publisher: input.publisher,
+        reusePolicy:
+          getKnownReusePolicy({ publisher: input.publisher, url: fetched.url }) ?? undefined,
+        title: input.title,
+        url: fetched.url,
+        visibility: "public",
+      })
+      .onConflictDoUpdate({
+        set: content,
+        target: [tables.sources.language, tables.sources.identityKey],
+      })
+      .returning(SOURCE_COLUMNS),
+  );
 }
 
 export async function getWebSourceSearchSubject(
@@ -266,8 +224,8 @@ export async function findWebSourceCopy({
     return null;
   }
 
-  const copy = await prisma.source.findUnique({
-    select: { url: true },
+  const copy = await db.query.sources.findFirst({
+    columns: { url: true },
     where: { id: resolution.id },
   });
 
@@ -280,9 +238,9 @@ export async function listReadableSourceIds(sourceIds: readonly string[]): Promi
     return [];
   }
 
-  const rows = await prisma.$queryRaw<{ id: string }[]>`
+  const { rows } = await db.execute<{ id: string }>(sql`
     SELECT s.id FROM sources s
-    WHERE s.id = ANY(${[...sourceIds]}::uuid[]) AND ${READABLE_SOURCE_FILTER}`;
+    WHERE s.id = ANY(${sql.param([...sourceIds])}::uuid[]) AND ${READABLE_SOURCE_FILTER}`);
 
   const readable = new Set(rows.map((row) => row.id));
 
@@ -295,8 +253,8 @@ export async function refreshWebSource(
   sourceId: string,
   readScan?: ReadScan,
 ): Promise<SourceRefresh | null> {
-  const source = await prisma.source.findUnique({
-    omit: { extractedText: true },
+  const source = await db.query.sources.findFirst({
+    columns: { extractedText: false },
     where: { id: sourceId },
   });
 
@@ -323,11 +281,13 @@ export async function refreshWebSource(
 
   const saved =
     status === "unchanged" && !needsReading
-      ? await prisma.source.update({
-          data: { fetchedAt: now, readVersion: SOURCE_READ_VERSION, validUntil },
-          omit: { extractedText: true },
-          where: { id: source.id },
-        })
+      ? foundRow(
+          await db
+            .update(tables.sources)
+            .set({ fetchedAt: now, readVersion: SOURCE_READ_VERSION, validUntil })
+            .where(eq(tables.sources.id, source.id))
+            .returning(SOURCE_COLUMNS),
+        )
       : await saveChangedContent({
           content: await toSourceContent({ fetched, now, readScan, topic, validUntil }),
           previousReading: await matchStoredReading({ fetched, stored: source, topic }),

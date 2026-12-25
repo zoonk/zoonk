@@ -1,5 +1,5 @@
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
-import { type Sql, sql } from "@zoonk/db";
+import { type SQL, sql } from "@zoonk/db";
 
 export type AnswerSumsRow = { correct: bigint | null; incorrect: bigint | null };
 
@@ -10,7 +10,7 @@ export function getAnswerAccuracy({ correct, incorrect }: AnswerSumsRow): number
   return total === 0 ? null : (correctAnswers / total) * 100;
 }
 
-export function getAnswersSql({ end, start }: { end: Date; start: Date }): Sql {
+export function getAnswersSql({ end, start }: { end: Date; start: Date }): SQL {
   return sql`
     SELECT
       attempts.answered_at,

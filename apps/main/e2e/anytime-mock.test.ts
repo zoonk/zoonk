@@ -1,6 +1,6 @@
 import { type Page } from "@playwright/test";
 import { writtenAnswerSchema } from "@zoonk/core/exams/essays/writing-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, jsonAt, sameAs, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { isJsonObject } from "@zoonk/utils/json";
 import { WRITTEN_ESSAY } from "./anytime-mock-exams";
@@ -47,15 +47,18 @@ async function addMockEssayGrade({
   text: string;
   userId: string;
 }) {
-  const essay = await prisma.item.findFirstOrThrow({
-    where: { examBlueprintId: blueprintId, format: "essay" },
-  });
+  const essay = foundRow(
+    await db.query.items.findFirst({
+      where: { examBlueprintId: sameAs(blueprintId), format: "essay" },
+    }),
+  );
 
-  const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { id: mockId } });
+  const sitting = foundRow(await db.query.mockExams.findFirst({ where: { id: mockId } }));
   const conditions = sitting.conditions as { writingAdmissionId?: string };
 
-  await prisma.attempt.create({
-    data: {
+  await db
+    .insert(tables.attempts)
+    .values({
       answer: {
         conditions: {
           admissionId: conditions.writingAdmissionId ?? "",
@@ -105,8 +108,7 @@ async function addMockEssayGrade({
       localDate: new Date(new Date().toISOString().slice(0, 10)),
       mockExamId: mockId,
       userId,
-    },
-  });
+    });
 
   return essay;
 }
@@ -189,8 +191,8 @@ test.describe("Mocks whenever the learner wants", () => {
 
     await expect
       .poll(() =>
-        prisma.mockExamAnswer.findFirst({
-          where: { answer: { equals: { text: essayText } }, mockExamId: mockId },
+        db.query.mockExamAnswers.findFirst({
+          where: { RAW: (row) => jsonAt(row.answer).eq({ text: essayText }), mockExamId: mockId },
         }),
       )
       .toMatchObject({ flagged: true });
@@ -210,7 +212,7 @@ test.describe("Mocks whenever the learner wants", () => {
 
     await expect(page.getByText("Back the thesis with the law.")).toBeVisible();
 
-    await prisma.item.delete({ where: { id: essay.id } });
+    await db.delete(tables.items).where(eq(tables.items.id, essay.id));
     await page.reload();
 
     await expect(page.getByRole("heading", { level: 1, name: /^Mock exam 1/u })).toBeVisible();
@@ -268,7 +270,7 @@ test.describe("Mocks whenever the learner wants", () => {
       const mockId = new URL(reportUrl).pathname.split("/").at(-1) ?? "";
 
       const status = async () => {
-        const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { id: mockId } });
+        const sitting = foundRow(await db.query.mockExams.findFirst({ where: { id: mockId } }));
         return sitting.status;
       };
 
@@ -276,14 +278,23 @@ test.describe("Mocks whenever the learner wants", () => {
       const hold = async () => {
         await expect.poll(status).toBe("finished");
 
-        await prisma.mockExam.update({ data: { status: "handedIn" }, where: { id: mockId } });
+        await db
+          .update(tables.mockExams)
+          .set({ status: "handedIn" })
+          .where(eq(tables.mockExams.id, mockId));
+
         await page.goto(reportUrl);
 
         await expect(page.getByRole("img", { name: /^Step 1 of \d+$/u })).toBeVisible();
       };
 
       const settle = () =>
-        prisma.mockExam.update({ data: { status: "finished" }, where: { id: mockId } });
+        db
+          .update(tables.mockExams)
+          .set({ status: "finished" })
+          .where(eq(tables.mockExams.id, mockId))
+          .returning()
+          .then(foundRow);
 
       // Skip past a grade still on its way, or Continue while this tab grades it.
       const wayOnPending = page.getByRole("button", { name: /^(?:Continue|Skip)$/u });
@@ -383,10 +394,13 @@ test.describe("Mocks whenever the learner wants", () => {
       await page.reload();
 
       await expect(start).toBeEnabled();
-      await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+      await expect(db.$count(tables.mockExams, eq(tables.mockExams.goalId, goal.id))).resolves.toBe(
+        0,
+      );
 
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
       ).resolves.toMatchObject({ requestedMock: null });
 
       await start.click();
@@ -442,7 +456,10 @@ test.describe("Mocks whenever the learner wants", () => {
       events.push({ at: Date.now(), status: "completed", step: "mockPaperReady" });
 
       await expect(start).toBeEnabled();
-      await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+      await expect(db.$count(tables.mockExams, eq(tables.mockExams.goalId, goal.id))).resolves.toBe(
+        0,
+      );
 
       await start.click();
 

@@ -1,5 +1,5 @@
 import { type Page, expect } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, jsonAt } from "@zoonk/db";
 import { typesetNumbers } from "@zoonk/learn/rich-text/rich-text-typography";
 import { answerForMockHeading } from "./anytime-mock-fixtures";
 
@@ -28,16 +28,18 @@ function readOptions(content: unknown): ChoiceOption[] {
  * wrong option of each question its paper asks.
  */
 export async function readRunningMock({ goalId, userId }: { goalId: string; userId: string }) {
-  const block = await prisma.studySessionBlock.findFirstOrThrow({
-    where: {
-      payload: { equals: "mock", path: ["longTask", "kind"] },
-      session: { goalId },
-      status: "active",
-    },
-  });
+  const block = foundRow(
+    await db.query.studySessionBlocks.findFirst({
+      where: {
+        RAW: (row) => jsonAt(row.payload, ["longTask", "kind"]).eq("mock"),
+        session: { goalId },
+        status: "active",
+      },
+    }),
+  );
 
-  const paper = await prisma.item.findMany({
-    where: { format: "multipleChoice", mockUses: { some: { userId } } },
+  const paper = await db.query.items.findMany({
+    where: { format: "multipleChoice", mockUses: { userId } },
   });
 
   const answers = new Map(

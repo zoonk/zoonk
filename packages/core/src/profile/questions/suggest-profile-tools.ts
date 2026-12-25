@@ -1,6 +1,6 @@
 import "server-only";
 import { suggestProfileTools } from "@zoonk/ai/tasks/profile/suggest-profile-tools";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag } from "../../cache/tags";
 import { toUsageClaimTarget } from "../../entitlements/_utils/usage-claim-target";
@@ -14,7 +14,13 @@ import { MAX_PROFILE_FAVORITES_LENGTH } from "./profile-question-rules";
 type ToolsTask = Extract<OwedFollowUp, { kind: "suggestProfileTools" }>;
 
 function currentAsk({ id, revision, userId }: ToolsTask) {
-  return { failedAt: null, id, kind: "suggestProfileTools" as const, revision, userId };
+  return {
+    failedAt: { isNull: true },
+    id,
+    kind: "suggestProfileTools",
+    revision,
+    userId,
+  } satisfies Filter<"followUps">;
 }
 
 export async function writeProfileToolSuggestions(task: ToolsTask): Promise<string[] | null> {
@@ -25,15 +31,15 @@ export async function writeProfileToolSuggestions(task: ToolsTask): Promise<stri
     userId,
   } = task;
 
-  if (!(await prisma.followUp.findUnique({ where: currentAsk(task) }))) {
+  if (!(await db.query.followUps.findFirst({ where: currentAsk(task) }))) {
     return null;
   }
 
   const [state, goals] = await Promise.all([
     loadProfileQuestionState({ userId }),
-    prisma.goal.findMany({
+    db.query.goals.findMany({
+      columns: { title: true },
       orderBy: { createdAt: "desc" },
-      select: { title: true },
       where: { status: "active", userId },
     }),
   ]);
@@ -84,18 +90,23 @@ export async function finishProfileToolSuggestions({
   const where = currentAsk(task);
 
   if (result.status === "failed") {
-    await prisma.followUp.updateMany({ data: { failedAt: new Date() }, where });
+    await db
+      .update(tables.followUps)
+      .set({ failedAt: new Date() })
+      .where(matching.followUps(where));
+
     return;
   }
 
   const changed = await writeLearnerChange({ userId }, async (tx) => {
-    const { count } = await tx.followUp.deleteMany({ where });
+    const count =
+      (await tx.delete(tables.followUps).where(matching.followUps(where))).rowCount ?? 0;
 
     if (count === 0) {
       return unchanged(false);
     }
 
-    const profile = await tx.userLearningProfile.findUnique({ where: { userId } });
+    const profile = await tx.query.userLearningProfiles.findFirst({ where: { userId } });
 
     if (!result.tools || profile?.memoryEnabled === false) {
       return false;
@@ -103,11 +114,10 @@ export async function finishProfileToolSuggestions({
 
     const data = { suggestedTools: result.tools };
 
-    await tx.userLearningProfile.upsert({
-      create: { ...data, userId },
-      update: data,
-      where: { userId },
-    });
+    await tx
+      .insert(tables.userLearningProfiles)
+      .values({ ...data, userId })
+      .onConflictDoUpdate({ set: data, target: tables.userLearningProfiles.userId });
 
     return true;
   });

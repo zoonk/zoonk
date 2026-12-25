@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
@@ -22,34 +22,38 @@ async function finishedMocks({
 
   const mocks = await Promise.all(
     users.map((user) =>
-      prisma.mockExam.create({
-        data: {
+      db
+        .insert(tables.mockExams)
+        .values({
           conditions: {},
           examBlueprintId: blueprintId,
           finishedAt,
           sectionStartedAt: finishedAt,
           status: "finished",
           userId: user.id,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     ),
   );
 
-  await prisma.attempt.createMany({
-    data: mocks.flatMap((mock) =>
-      Array.from({ length: ANSWERS_PER_MOCK }, () => ({
-        answer: { selectedIndex: 0 },
-        answeredAt: finishedAt,
-        durationMs: seconds * MS_PER_SECOND,
-        fromLesson: false,
-        hour: finishedAt.getUTCHours(),
-        isCorrect: true,
-        localDate: new Date("2026-09-20T00:00:00Z"),
-        mockExamId: mock.id,
-        userId: mock.userId,
-      })),
-    ),
-  });
+  await db
+    .insert(tables.attempts)
+    .values(
+      mocks.flatMap((mock) =>
+        Array.from({ length: ANSWERS_PER_MOCK }, () => ({
+          answer: { selectedIndex: 0 },
+          answeredAt: finishedAt,
+          durationMs: seconds * MS_PER_SECOND,
+          fromLesson: false,
+          hour: finishedAt.getUTCHours(),
+          isCorrect: true,
+          localDate: new Date("2026-09-20T00:00:00Z"),
+          mockExamId: mock.id,
+          userId: mock.userId,
+        })),
+      ),
+    );
 }
 
 describe(loadMockPace, () => {
@@ -60,15 +64,17 @@ describe(loadMockPace, () => {
 
     const [learnerKey, mockKey] = [randomUUID(), randomUUID()];
 
-    await prisma.anonymousMockAnswer.createMany({
-      data: Array.from({ length: ANSWERS_PER_MOCK }, () => ({
-        durationMs: 120 * MS_PER_SECOND,
-        examBlueprintId: blueprint.id,
-        finishedOn: new Date("2026-09-21T00:00:00Z"),
-        learnerKey,
-        mockKey,
-      })),
-    });
+    await db
+      .insert(tables.anonymousMockAnswers)
+      .values(
+        Array.from({ length: ANSWERS_PER_MOCK }, () => ({
+          durationMs: 120 * MS_PER_SECOND,
+          examBlueprintId: blueprint.id,
+          finishedOn: new Date("2026-09-21T00:00:00Z"),
+          learnerKey,
+          mockKey,
+        })),
+      );
 
     await expect(loadMockPace(blueprint.id)).resolves.toBeCloseTo(1.2, 5);
   });

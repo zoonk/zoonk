@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { toNameKey } from "../../library/products/product-keys";
 import { type PageToPublish } from "./generation";
@@ -14,13 +14,13 @@ export async function saveProducts(
   }: Pick<PageToPublish, "organizationId" | "products" | "provenance" | "site">,
   { sourceId, websiteDocumentId }: { sourceId: string; websiteDocumentId: string },
 ): Promise<{ line: string; productId: string }[]> {
-  const products = await tx.product.findMany({ where: { organizationId } });
+  const products = await tx.query.products.findMany({ where: { organizationId } });
   const byName = new Map(products.map((row) => [row.normalizedName, row.id]));
   const taken = products.map((row) => row.slug);
   const names = new Map(found.map((product) => [toNameKey(product.name), product]));
   names.delete("");
 
-  const data = [...names.entries()]
+  const added = [...names.entries()]
     .filter(([key]) => !byName.has(key))
     .map(([normalizedName, { customersKnow, line, name }]) => {
       const slug = pickAvailableSlug({ base: toSlug(name) || normalizedName, taken });
@@ -40,12 +40,14 @@ export async function saveProducts(
       };
     });
 
-  const created = await tx.product.createManyAndReturn({
-    data,
-    select: { id: true, normalizedName: true },
-  });
+  if (added.length > 0) {
+    const created = await tx
+      .insert(tables.products)
+      .values(added)
+      .returning({ id: tables.products.id, normalizedName: tables.products.normalizedName });
 
-  created.forEach((product) => byName.set(product.normalizedName, product.id));
+    created.forEach((product) => byName.set(product.normalizedName, product.id));
+  }
 
   return [...names.entries()].flatMap(([key, { line }]) => {
     const productId = byName.get(key);

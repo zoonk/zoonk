@@ -1,4 +1,4 @@
-import { type Sql, sql } from "@zoonk/db";
+import { type SQL, sql } from "@zoonk/db";
 import { SECOND_TAKE_IDENTITY_PATTERN } from "../../library/second-takes/second-take-identity";
 
 /**
@@ -11,10 +11,10 @@ export function completedLessonRuns({
   organizationId,
   userId,
 }: {
-  goalId: Sql | null;
+  goalId: SQL | null;
   organizationId?: string;
-  userId: Sql;
-}): Sql {
+  userId: SQL;
+}): SQL {
   const scope = goalId
     ? sql`AND (
         run.goal_id = ${goalId}

@@ -1,6 +1,6 @@
 import "server-only";
 import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
-import { DbNull, prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { toNameKey } from "../../library/products/product-keys";
 import {
   type DocumentPage,
@@ -45,11 +45,20 @@ export async function readWebsitePages({
   documentId: string;
   runId: string;
 }): Promise<WebsiteReading> {
-  const document = await prisma.brandDocument.findFirst({
-    include: {
-      organization: { select: { brandSite: { select: { linkedSites: true } }, domain: true } },
+  const document = await db.query.brandDocuments.findFirst({
+    where: {
+      archivedAt: { isNull: true },
+      audience: "public",
+      id: documentId,
+      origin: "site",
+      runId,
     },
-    where: { archivedAt: null, audience: "public", id: documentId, origin: "site", runId },
+    with: {
+      organization: {
+        columns: { domain: true },
+        with: { brandSite: { columns: { linkedSites: true } } },
+      },
+    },
   });
 
   if (!document?.url) {
@@ -115,12 +124,9 @@ export async function readWebsitePages({
 type SavedPage = Pick<DocumentPage, "text" | "title" | "url"> & ReadPage;
 
 async function loadPages(documentId: string, read: readonly ReadPage[]): Promise<SavedPage[]> {
-  const sources = await prisma.source.findMany({
-    select: { extractedText: true, id: true, title: true, url: true },
-    where: {
-      brandDocuments: { some: { documentId } },
-      id: { in: read.map((page) => page.sourceId) },
-    },
+  const sources = await db.query.sources.findMany({
+    columns: { extractedText: true, id: true, title: true, url: true },
+    where: { brandDocuments: { documentId }, id: { in: read.map((page) => page.sourceId) } },
   });
 
   return read.flatMap((page) => {
@@ -156,17 +162,17 @@ export async function findWebsiteProducts({
   read: readonly ReadPage[];
   runId: string;
 }): Promise<FoundProduct[]> {
-  const document = await prisma.brandDocument.findFirst({
-    include: {
+  const document = await db.query.brandDocuments.findFirst({
+    where: { archivedAt: { isNull: true }, id: documentId, runId },
+    with: {
       organization: {
-        select: {
-          brandPages: { select: { language: true } },
-          brandSite: { select: { languages: true } },
-          domain: true,
+        columns: { domain: true },
+        with: {
+          brandPages: { columns: { language: true } },
+          brandSite: { columns: { languages: true } },
         },
       },
     },
-    where: { archivedAt: null, id: documentId, runId },
   });
 
   if (!document?.organization.domain) {
@@ -238,11 +244,11 @@ export async function saveFindings({
   products: FoundProduct[];
   runId: string;
 }): Promise<void> {
-  await prisma.brandDocument.updateMany({
-    data: {
-      findings: products.length > 0 ? { products, revision: runId } : DbNull,
+  await db
+    .update(tables.brandDocuments)
+    .set({
+      findings: products.length > 0 ? { products, revision: runId } : null,
       readAt: new Date(),
-    },
-    where: { archivedAt: null, id: documentId, runId },
-  });
+    })
+    .where(matching.brandDocuments({ archivedAt: { isNull: true }, id: documentId, runId }));
 }

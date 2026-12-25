@@ -6,7 +6,10 @@ import {
   type Mistake,
   type MistakeCause,
   type TransactionClient,
-  prisma,
+  db,
+  foundRow,
+  sql,
+  tables,
 } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { type LearnerAnswer } from "../record-learner-answer";
@@ -55,13 +58,17 @@ function toAttemptData({
 export function createLearnerAttempt({
   answeredAt,
   input,
-  transaction = prisma,
+  transaction = db,
 }: {
   answeredAt: Date;
   input: LearnerAnswer;
   transaction?: TransactionClient;
 }) {
-  return transaction.attempt.create({ data: toAttemptData({ answeredAt, input }) });
+  return transaction
+    .insert(tables.attempts)
+    .values(toAttemptData({ answeredAt, input }))
+    .returning()
+    .then(foundRow);
 }
 
 /**
@@ -79,33 +86,33 @@ export async function insertLearnerAttempts(
     cause: null,
   }));
 
-  // One statement with an array per column: Prisma's multi-row insert costs more than the write.
-  await transaction.$executeRaw`
+  // One statement with an array per column: a parameter per value costs more than the write.
+  await transaction.execute(sql`
     INSERT INTO attempts (id, user_id, step_id, item_id, skill_id, study_session_id, mock_exam_id,
       focus_test_id, answer, target_language, is_correct, from_lesson, evidence, is_placement, score,
       duration_ms, answered_at, local_date, hour)
     SELECT * FROM unnest(
-      ${rows.map((row) => row.id)}::uuid[],
-      ${rows.map((row) => row.userId)}::uuid[],
-      ${rows.map((row) => row.stepId)}::uuid[],
-      ${rows.map((row) => row.itemId)}::uuid[],
-      ${rows.map((row) => row.skillId)}::uuid[],
-      ${rows.map((row) => row.studySessionId)}::uuid[],
-      ${rows.map((row) => row.mockExamId)}::uuid[],
-      ${rows.map((row) => row.focusTestId)}::uuid[],
-      ${rows.map((row) => JSON.stringify(row.answer))}::jsonb[],
-      ${rows.map((row) => row.targetLanguage)}::varchar[],
-      ${rows.map((row) => row.isCorrect)}::boolean[],
-      ${rows.map((row) => row.fromLesson)}::boolean[],
-      ${rows.map((row) => row.evidence)}::"AttemptEvidence"[],
-      ${rows.map((row) => row.isPlacement)}::boolean[],
-      ${rows.map((row) => row.score)}::float8[],
-      ${rows.map((row) => row.durationMs)}::int[],
-      ${rows.map((row) => row.answeredAt.toISOString())}::timestamp[],
-      ${rows.map((row) => row.localDate.toISOString().slice(0, 10))}::date[],
-      ${rows.map((row) => row.hour)}::smallint[]
+      ${sql.param(rows.map((row) => row.id))}::uuid[],
+      ${sql.param(rows.map((row) => row.userId))}::uuid[],
+      ${sql.param(rows.map((row) => row.stepId))}::uuid[],
+      ${sql.param(rows.map((row) => row.itemId))}::uuid[],
+      ${sql.param(rows.map((row) => row.skillId))}::uuid[],
+      ${sql.param(rows.map((row) => row.studySessionId))}::uuid[],
+      ${sql.param(rows.map((row) => row.mockExamId))}::uuid[],
+      ${sql.param(rows.map((row) => row.focusTestId))}::uuid[],
+      ${sql.param(rows.map((row) => JSON.stringify(row.answer)))}::jsonb[],
+      ${sql.param(rows.map((row) => row.targetLanguage))}::varchar[],
+      ${sql.param(rows.map((row) => row.isCorrect))}::boolean[],
+      ${sql.param(rows.map((row) => row.fromLesson))}::boolean[],
+      ${sql.param(rows.map((row) => row.evidence))}::"AttemptEvidence"[],
+      ${sql.param(rows.map((row) => row.isPlacement))}::boolean[],
+      ${sql.param(rows.map((row) => row.score))}::float8[],
+      ${sql.param(rows.map((row) => row.durationMs))}::int[],
+      ${sql.param(rows.map((row) => row.answeredAt.toISOString()))}::timestamp[],
+      ${sql.param(rows.map((row) => row.localDate.toISOString().slice(0, 10)))}::date[],
+      ${sql.param(rows.map((row) => row.hour))}::smallint[]
     )
-  `;
+  `);
 
   return rows;
 }
@@ -165,17 +172,17 @@ export async function writeAttemptAttributions(
     return;
   }
 
-  await transaction.$executeRaw`
+  await transaction.execute(sql`
     UPDATE attempts AS attempt
     SET answer = change.answer::jsonb,
       cause = change.cause::"MistakeCause",
       evidence = change.evidence::"AttemptEvidence"
     FROM unnest(
-      ${attempts.map((attempt) => attempt.id)}::uuid[],
-      ${attempts.map((attempt) => JSON.stringify(attempt.answer))}::text[],
-      ${attempts.map((attempt) => attempt.cause)}::text[],
-      ${attempts.map((attempt) => attempt.evidence)}::text[]
+      ${sql.param(attempts.map((attempt) => attempt.id))}::uuid[],
+      ${sql.param(attempts.map((attempt) => JSON.stringify(attempt.answer)))}::text[],
+      ${sql.param(attempts.map((attempt) => attempt.cause))}::text[],
+      ${sql.param(attempts.map((attempt) => attempt.evidence))}::text[]
     ) AS change(id, answer, cause, evidence)
     WHERE attempt.id = change.id
-  `;
+  `);
 }

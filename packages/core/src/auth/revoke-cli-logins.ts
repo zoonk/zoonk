@@ -1,7 +1,7 @@
 import "server-only";
 import { CLI_CLIENT_ID } from "@zoonk/auth/cli-login-contract";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
@@ -29,12 +29,16 @@ export async function revokeCliLoginsForAdmin({
     return { status: "notFound" };
   }
 
-  const where = { clientId: CLI_CLIENT_ID, userId };
+  const where = { clientId: CLI_CLIENT_ID, userId } satisfies Filter<"oauthAccessTokens">;
 
-  const [accessTokens, refreshTokens] = await prisma.$transaction([
-    prisma.oauthAccessToken.deleteMany({ where }),
-    prisma.oauthRefreshToken.deleteMany({ where }),
-  ]);
+  const [accessTokens, refreshTokens] = await db.transaction(
+    async (tx) =>
+      [
+        await tx.delete(tables.oauthAccessTokens).where(matching.oauthAccessTokens(where)),
+        await tx.delete(tables.oauthRefreshTokens).where(matching.oauthRefreshTokens(where)),
+      ] as const,
+  );
 
-  return { status: accessTokens.count + refreshTokens.count > 0 ? "ready" : "notFound" };
+  const revoked = (accessTokens.rowCount ?? 0) + (refreshTokens.rowCount ?? 0);
+  return { status: revoked > 0 ? "ready" : "notFound" };
 }

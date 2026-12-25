@@ -1,7 +1,7 @@
 import { request } from "@playwright/test";
 import { readyLessonsResponseSchema } from "@zoonk/core/catalog/ready-lesson-contract";
 import { onboardingMissionsResponseSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { openingCourseFixture } from "../../../packages/core/src/goals/_test-utils/opening-course";
@@ -22,7 +22,7 @@ test.describe("Onboarding missions API", () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "onboarding-missions" });
 
     await goalFixture({ planRevealedAt: null, userId });
-    await prisma.onboardingMissions.create({ data: { done: ["goal"], userId } });
+    await db.insert(tables.onboardingMissions).values({ done: ["goal"], userId });
 
     const unsigned = await Promise.all([
       anonymous.get("/v1/onboarding-missions"),

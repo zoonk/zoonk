@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { EGE_PHYSICS, EGE_PHYSICS_SHARED_PAPER } from "./ege-physics-exam";
 
@@ -56,8 +56,10 @@ export async function writeForeignExamPlan({
   userId: string;
 }): Promise<void> {
   const [goal, plan] = await Promise.all([
-    prisma.goal.findUniqueOrThrow({ select: { language: true }, where: { id: goalId } }),
-    prisma.plan.findFirstOrThrow({ select: { graph: true, id: true }, where: { goalId } }),
+    db.query.goals.findFirst({ columns: { language: true }, where: { id: goalId } }).then(foundRow),
+    db.query.plans
+      .findFirst({ columns: { graph: true, id: true }, where: { goalId } })
+      .then(foundRow),
   ]);
 
   const graph = isJsonObject(plan.graph) ? plan.graph : {};
@@ -69,32 +71,37 @@ export async function writeForeignExamPlan({
     );
   }
 
-  const exam = await prisma.examBlueprint.create({
-    data: {
-      ...EGE_PHYSICS,
-      country: "RU",
-      identityKey: `persona-ege-physics-${goalId}`,
-      model: "zoonk/hand-written",
-      ownerId: userId,
-      promptVersion: "seed-v2",
-      runId: "seed-v2",
-      structure: { ...EGE_PHYSICS.structure, ...EGE_PHYSICS_SHARED_PAPER },
-    },
-  });
+  const exam = foundRow(
+    await db
+      .insert(tables.examBlueprints)
+      .values({
+        ...EGE_PHYSICS,
+        country: "RU",
+        identityKey: `persona-ege-physics-${goalId}`,
+        model: "zoonk/hand-written",
+        ownerId: userId,
+        promptVersion: "seed-v2",
+        runId: "seed-v2",
+        structure: { ...EGE_PHYSICS.structure, ...EGE_PHYSICS_SHARED_PAPER },
+      })
+      .returning(),
+  );
 
   const title = "Pass the ЕГЭ physics paper";
 
-  await prisma.goal.update({
-    data: {
+  await db
+    .update(tables.goals)
+    .set({
       displayName: title,
       examBlueprintId: exam.id,
       kind: "exam",
       prompt: "I want to pass the ЕГЭ physics paper",
       targetDate: EXAM_DATE,
       title,
-    },
-    where: { id: goalId },
-  });
+    })
+    .where(eq(tables.goals.id, goalId))
+    .returning({ id: tables.goals.id })
+    .then(foundRow);
 
   const placed = skills.map((skill) => {
     if (!isJsonObject(skill) || typeof skill.name !== "string") {
@@ -105,11 +112,13 @@ export async function writeForeignExamPlan({
     return { ...skill, area, ...(area === WRITTEN_AREA && { outcome: true }) };
   });
 
-  await prisma.plan.update({
-    data: { graph: { ...graph, skills: placed } },
-    where: { id: plan.id },
-  });
+  await db
+    .update(tables.plans)
+    .set({ graph: { ...graph, skills: placed } })
+    .where(eq(tables.plans.id, plan.id))
+    .returning({ id: tables.plans.id })
+    .then(foundRow);
 
   // The release that adds exam words registers every existing learner's language this way.
-  await prisma.examBlueprintWords.create({ data: { examBlueprintId: exam.id, language: "en" } });
+  await db.insert(tables.examBlueprintWords).values({ examBlueprintId: exam.id, language: "en" });
 }

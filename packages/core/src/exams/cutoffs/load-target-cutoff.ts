@@ -1,4 +1,4 @@
-import { type ExamBlueprint, prisma } from "@zoonk/db";
+import { type ExamBlueprint, db } from "@zoonk/db";
 import "server-only";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import {
@@ -91,7 +91,7 @@ async function findCutoff({
   noticeScale: NoticeScale;
   target: CutoffTarget;
 }): Promise<TargetCutoff | null> {
-  const row = await prisma.targetCutoff.findFirst({
+  const row = await db.query.targetCutoffs.findFirst({
     orderBy: { year: "desc" },
     where: { examBlueprintId, status: "found", targetKey: target.key },
   });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -114,11 +114,11 @@ describe("writing receipts and drafts", () => {
     const day = new Date("2040-11-24");
     const { block, user } = await setup(day);
     mockSession(user.id);
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id));
 
-    await prisma.guestSpendDay.create({
-      data: { day, spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS },
-    });
+    await db
+      .insert(tables.guestSpendDays)
+      .values({ day, spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS });
 
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(day);
@@ -128,10 +128,10 @@ describe("writing receipts and drafts", () => {
         status: "signUpRequired",
       });
 
-      await prisma.guestSpendDay.update({
-        data: { spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS - ESSAY_GRADE_COST_MICROS },
-        where: { day },
-      });
+      await db
+        .update(tables.guestSpendDays)
+        .set({ spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS - ESSAY_GRADE_COST_MICROS })
+        .where(eq(tables.guestSpendDays.day, day));
 
       const { overlaps, result: first } = await observeDatabaseQueries(() =>
         startWriting({ blockId: block.id }),
@@ -141,12 +141,12 @@ describe("writing receipts and drafts", () => {
       expect(overlaps).toStrictEqual([]);
       await expect(startWriting({ blockId: block.id })).resolves.toStrictEqual(first);
 
-      await expect(prisma.guestSpendDay.findUnique({ where: { day } })).resolves.toMatchObject({
-        spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
-      });
+      await expect(
+        db.query.guestSpendDays.findFirst({ where: { day: { eq: day } } }),
+      ).resolves.toMatchObject({ spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS });
     } finally {
       vi.useRealTimers();
-      await prisma.guestSpendDay.delete({ where: { day } });
+      await db.delete(tables.guestSpendDays).where(eq(tables.guestSpendDays.day, day));
     }
   });
 
@@ -168,7 +168,7 @@ describe("writing receipts and drafts", () => {
     }
 
     await expect(
-      prisma.writingAdmission.findMany({ where: { userId: user.id } }),
+      db.query.writingAdmissions.findMany({ where: { userId: user.id } }),
     ).resolves.toMatchObject([{ extra: false, id: first.admissionId, itemIds: [item.id] }]);
 
     const visibility = await getEssay({ blockId: block.id });
@@ -183,7 +183,7 @@ describe("writing receipts and drafts", () => {
     const request = { count: 1, taskKey: TASK.taskKey };
 
     await expect(
-      findWritingPrompts({ goalId: goal.id, requests: [request], tx: prisma, userId: user.id }),
+      findWritingPrompts({ goalId: goal.id, requests: [request], tx: db, userId: user.id }),
     ).resolves.toStrictEqual({ requests: [request], status: "missing" });
 
     const drafts = await Promise.all(
@@ -242,8 +242,9 @@ describe("writing receipts and drafts", () => {
     const legacy = { progress: { fixed: ["evidence"], persists: [] } };
 
     async function record(admissionId: string, version: "firstDraft" | "rewrite", saved?: object) {
-      return prisma.attempt.create({
-        data: {
+      return db
+        .insert(tables.attempts)
+        .values({
           answer: {
             conditions: { admissionId, estimatedLines: 3, origin: "block", timed: false, version },
             examBlueprintId: item.examBlueprintId,
@@ -275,8 +276,9 @@ describe("writing receipts and drafts", () => {
           localDate: LOCAL_DATE,
           studySessionId: session.id,
           userId: user.id,
-        },
-      });
+        })
+        .returning()
+        .then(foundRow);
     }
 
     const version = await record(initial.admissionId, "firstDraft");
@@ -315,7 +317,10 @@ describe("writing receipts and drafts", () => {
     await expect(rewrite()).resolves.toStrictEqual({ status: "invalidRewrite" });
 
     await expect(
-      prisma.writingAdmission.count({ where: { extra: true, userId: user.id } }),
+      db.$count(
+        tables.writingAdmissions,
+        matching.writingAdmissions({ extra: true, userId: user.id }),
+      ),
     ).resolves.toBe(2);
   });
 
@@ -328,20 +333,22 @@ describe("writing receipts and drafts", () => {
       ),
     );
 
-    await prisma.writingAdmission.createMany({
-      data: Array.from({ length: 5 }, () => ({
-        extra: true,
-        id: crypto.randomUUID(),
-        itemIds: [],
-        localDate: LOCAL_DATE,
-        userId: user.id,
-      })),
-    });
+    await db
+      .insert(tables.writingAdmissions)
+      .values(
+        Array.from({ length: 5 }, () => ({
+          extra: true,
+          id: crypto.randomUUID(),
+          itemIds: [],
+          localDate: LOCAL_DATE,
+          userId: user.id,
+        })),
+      );
 
     const start = ({ extra, id }: { extra: boolean; id: string }) =>
-      prisma.$transaction(async (tx) => {
+      db.transaction(async (tx) => {
         await lockUsageForViewer({ transaction: tx, userId: user.id });
-        const block = await tx.studySessionBlock.findUniqueOrThrow({ where: { id } });
+        const block = foundRow(await tx.query.studySessionBlocks.findFirst({ where: { id } }));
 
         return admitWriting({
           extra,
@@ -380,15 +387,18 @@ describe("writing receipts and drafts", () => {
   it("keeps a replacement grading claim when the expired worker releases", async () => {
     const { item, user } = await setup();
 
-    const { id: admissionId } = await prisma.writingAdmission.create({
-      data: {
-        extra: false,
-        id: crypto.randomUUID(),
-        itemIds: [item.id],
-        localDate: LOCAL_DATE,
-        userId: user.id,
-      },
-    });
+    const { id: admissionId } = foundRow(
+      await db
+        .insert(tables.writingAdmissions)
+        .values({
+          extra: false,
+          id: crypto.randomUUID(),
+          itemIds: [item.id],
+          localDate: LOCAL_DATE,
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     const attemptId = getWritingAttemptId({ admissionId, itemId: item.id });
     const key = `essay-grade:${attemptId}`;
@@ -397,24 +407,32 @@ describe("writing receipts and drafts", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(LOCAL_DATE);
     const original = await claimEssayGrades(input).finally(() => vi.useRealTimers());
-    await prisma.workClaim.update({ data: { createdAt: new Date(0) }, where: { key } });
+
+    await db
+      .update(tables.workClaims)
+      .set({ createdAt: new Date(0) })
+      .where(eq(tables.workClaims.key, key));
+
     await claimEssayGrades(input);
 
     await releaseEssayGradeClaims(original);
 
-    await expect(prisma.workClaim.count({ where: { key } })).resolves.toBe(1);
+    await expect(db.$count(tables.workClaims, eq(tables.workClaims.key, key))).resolves.toBe(1);
   });
 
   it("admits a written test as one unit and its complete answer set still grades the next day", async () => {
     const { goal, item, user } = await setup();
 
-    const mock = await prisma.mockExam.create({
-      data: { conditions: {}, goalId: goal.id, sectionStartedAt: LOCAL_DATE, userId: user.id },
-    });
+    const mock = foundRow(
+      await db
+        .insert(tables.mockExams)
+        .values({ conditions: {}, goalId: goal.id, sectionStartedAt: LOCAL_DATE, userId: user.id })
+        .returning(),
+    );
 
     const itemIds = [item.id, crypto.randomUUID()];
 
-    const receipt = await prisma.$transaction(async (tx) => {
+    const receipt = await db.transaction(async (tx) => {
       await lockUsageForViewer({ transaction: tx, userId: user.id });
 
       return admitWriting({
@@ -434,15 +452,17 @@ describe("writing receipts and drafts", () => {
     const { admissionId } = receipt;
     const nextDay = new Date("2026-11-21");
 
-    await prisma.writingAdmission.createMany({
-      data: Array.from({ length: 6 }, () => ({
-        extra: true,
-        id: crypto.randomUUID(),
-        itemIds: [],
-        localDate: nextDay,
-        userId: user.id,
-      })),
-    });
+    await db
+      .insert(tables.writingAdmissions)
+      .values(
+        Array.from({ length: 6 }, () => ({
+          extra: true,
+          id: crypto.randomUUID(),
+          itemIds: [],
+          localDate: nextDay,
+          userId: user.id,
+        })),
+      );
 
     const attemptIds = itemIds.map((itemId) => getWritingAttemptId({ admissionId, itemId }));
 
@@ -457,12 +477,13 @@ describe("writing receipts and drafts", () => {
     );
 
     await expect(
-      prisma.writingAdmission.count({
-        where: { extra: true, localDate: LOCAL_DATE, userId: user.id },
-      }),
+      db.$count(
+        tables.writingAdmissions,
+        matching.writingAdmissions({ extra: true, localDate: { eq: LOCAL_DATE }, userId: user.id }),
+      ),
     ).resolves.toBe(1);
 
-    await expect(prisma.mockExam.findUnique({ where: { id: mock.id } })).resolves.toMatchObject({
+    await expect(db.query.mockExams.findFirst({ where: { id: mock.id } })).resolves.toMatchObject({
       conditions: { writingAdmissionId: admissionId },
     });
   });

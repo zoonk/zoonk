@@ -1,4 +1,4 @@
-import { type MemoryFact } from "@zoonk/db";
+import { type Filter, type MemoryFact } from "@zoonk/db";
 import { type MemoryFactView, type MemorySource, memorySourceSchema } from "../memory-contract";
 
 function readMemorySource(value: unknown): MemorySource | null {
@@ -23,8 +23,8 @@ export function toMemoryFactView(fact: MemoryFact): MemoryFactView {
 
 export function currentFactsWhere({ now, userId }: { now: Date; userId: string }) {
   return {
-    OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-    status: "active" as const,
+    OR: [{ expiresAt: { isNull: true } }, { expiresAt: { gt: now } }],
+    status: "active",
     userId,
-  };
+  } satisfies Filter<"memoryFacts">;
 }

@@ -1,16 +1,18 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, jsonAt } from "@zoonk/db";
 
 export function findFinishedPronunciationRound({
   roundId,
-  tx = prisma,
+  tx = db,
   userId,
 }: {
   roundId: string;
   tx?: TransactionClient;
   userId: string;
 }) {
-  return tx.learningEvent.findFirst({
-    where: { contentIds: { equals: roundId, path: ["pronunciationRoundId"] }, userId },
-  });
+  return tx.query.learningEvents
+    .findFirst({
+      where: { RAW: (row) => jsonAt(row.contentIds, ["pronunciationRoundId"]).eq(roundId), userId },
+    })
+    .then((row) => row ?? null);
 }

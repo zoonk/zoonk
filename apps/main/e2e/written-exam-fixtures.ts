@@ -5,7 +5,7 @@ import {
   writtenAnswerSchema,
 } from "@zoonk/core/exams/essays/writing-contract";
 import { deliverWritingGrade } from "@zoonk/core/exams/essays/writing-guide";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -141,9 +141,11 @@ export async function createWrittenExamGoal({
     }),
     learningProfileFixture({ activeGoalId: goal.id, buddyKind: "zu", userId: user.id }),
     plus &&
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-      }),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
+        .returning()
+        .then(foundRow),
   ]);
 
   const { lesson } = await playableLessonFixture({ steps: ["check"] });
@@ -175,7 +177,7 @@ export async function startWrittenQuestion(page: Page) {
   await expect(page).toHaveURL(/\/essay\/[\w-]+/u);
 
   const blockId = new URL(page.url()).pathname.split("/").at(-1) ?? "";
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
 
   return { blockId, sessionId: block.sessionId };
 }
@@ -239,7 +241,7 @@ export async function addGradedAnswer({
 }) {
   const admissionId = existingAdmissionId ?? randomUUID();
   const today = toUTCMidnight(new Date());
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
 
   const payload = {
     ...(isJsonObject(block.payload) ? block.payload : {}),
@@ -248,48 +250,53 @@ export async function addGradedAnswer({
   };
 
   await Promise.all([
-    prisma.studySessionBlock.update({
-      data: { payload, startedAt: new Date(), status: "active" },
-      where: { id: blockId },
-    }),
+    db
+      .update(tables.studySessionBlocks)
+      .set({ payload, startedAt: new Date(), status: "active" })
+      .where(eq(tables.studySessionBlocks.id, blockId)),
     !existingAdmissionId &&
-      prisma.writingAdmission.create({
-        data: { extra: false, id: admissionId, itemIds: [itemId], localDate: today, userId },
-      }),
+      db
+        .insert(tables.writingAdmissions)
+        .values({ extra: false, id: admissionId, itemIds: [itemId], localDate: today, userId })
+        .returning()
+        .then(foundRow),
   ]);
 
-  const item = await prisma.item.findUniqueOrThrow({ where: { id: itemId } });
+  const item = foundRow(await db.query.items.findFirst({ where: { id: itemId } }));
 
-  const attempt = await prisma.attempt.create({
-    data: {
-      answer: {
-        conditions: {
-          admissionId,
-          estimatedLines: 2,
-          origin: "block",
-          timed: false,
-          version: "firstDraft",
+  const attempt = foundRow(
+    await db
+      .insert(tables.attempts)
+      .values({
+        answer: {
+          conditions: {
+            admissionId,
+            estimatedLines: 2,
+            origin: "block",
+            timed: false,
+            version: "firstDraft",
+          },
+          examBlueprintId: item.examBlueprintId,
+          grade,
+          itemId,
+          text,
+          writing: writtenAnswerSchema.shape.writing.parse(
+            isJsonObject(item.content) ? item.content.writing : undefined,
+          ),
+          writingTask: { distinctLines: true, lines: 30, number: 1, points: 30, total: 2 },
         },
-        examBlueprintId: item.examBlueprintId,
-        grade,
+        durationMs: 600_000,
+        fromLesson: false,
+        hour: 12,
+        isCorrect: true,
         itemId,
-        text,
-        writing: writtenAnswerSchema.shape.writing.parse(
-          isJsonObject(item.content) ? item.content.writing : undefined,
-        ),
-        writingTask: { distinctLines: true, lines: 30, number: 1, points: 30, total: 2 },
-      },
-      durationMs: 600_000,
-      fromLesson: false,
-      hour: 12,
-      isCorrect: true,
-      itemId,
-      localDate: today,
-      skillId: item.skillId,
-      studySessionId: sessionId,
-      userId,
-    },
-  });
+        localDate: today,
+        skillId: item.skillId,
+        studySessionId: sessionId,
+        userId,
+      })
+      .returning(),
+  );
 
   // As a submission returns it: the saved grade with the walk core derives for it.
   return {
