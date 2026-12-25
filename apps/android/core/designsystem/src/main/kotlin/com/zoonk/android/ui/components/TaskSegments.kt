@@ -38,16 +38,14 @@ enum class TaskSegment {
 }
 
 /**
- * Main's `TaskHeaderSegments`: a task's progress, one segment per screen, each as wide as its weight when [weights]
- * gives one. [groups] sizes runs of segments in order (a test's reading, listening and check), drawn with a wider gap
- * between them. Hidden from TalkBack unless [contentDescription] names it; with [done] too, TalkBack reads it as a
- * progress bar.
+ * Main's `TaskHeaderSegments`: a task's progress, one segment per screen. [groups] sizes runs of segments
+ * in order (a test's reading, listening and check), drawn with a wider gap between them. Hidden from TalkBack unless
+ * [contentDescription] names it; with [done] too, TalkBack reads it as a progress bar.
  */
 @Composable
 fun TaskSegments(
     segments: List<TaskSegment>,
     modifier: Modifier = Modifier,
-    weights: List<Float>? = null,
     groups: List<Int> = emptyList(),
     contentDescription: String? = null,
     done: Int? = null,
@@ -56,7 +54,6 @@ fun TaskSegments(
     val wrong = MaterialTheme.zoonk.destructive
     val almost = MaterialTheme.zoonk.warning
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val shares = segments.indices.map { weights?.getOrNull(it)?.coerceAtLeast(1f) ?: 1f }
     val groupEnds = groups.runningReduce(Int::plus).filter { it in 1 until segments.size }.toSet()
     val semantics =
         if (contentDescription == null) {
@@ -76,11 +73,10 @@ fun TaskSegments(
         val radius = CornerRadius(2.dp.toPx())
         val gaps = gap * ((segments.size - 1).coerceAtLeast(0) - groupEnds.size) + groupGap * groupEnds.size
         val shared = (size.width - gaps).coerceAtLeast(0f)
-        val total = shares.sum()
+        val width = shared / segments.size
         var start = 0f
 
         segments.forEachIndexed { index, segment ->
-            val width = if (total > 0f) shared * shares[index] / total else 0f
             val left = if (rtl) size.width - start - width else start
 
             val color =

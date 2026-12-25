@@ -174,8 +174,6 @@ data class ZoonkTypography(
     /** `text-compact`: a suggestion line's words under its summary. */
     val compact: TextStyle,
     val verdictLabel: TextStyle,
-    /** The word on a checked answer option (`ANSWER_TAG_CLASS`). */
-    val tag: TextStyle,
     /** A key's digits (`Kbd`) and a match pair's number: mono, with Geist Mono's plain zero (`ss09`) so a 0 never reads as Ø. */
     val key: TextStyle,
     /** The buddy's words on its page, its hello included, and the learner's bubble; a panel's answers stay `bodyMedium`, as main's. */
@@ -204,7 +202,6 @@ internal val ZoonkTypeRoles =
             wideAnswer = bodyLarge.role(18f, 400, 28f),
             compact = bodyMedium.role(13f, 400, 18f),
             verdictLabel = labelLarge.role(14f, 500, 20f).balanced(),
-            tag = labelSmall.role(11.5f, 550, 16f).balanced(),
             key = labelSmall.role(11.5f, 500, 16f, 0f, family = GeistMono).copy(fontFeatureSettings = "ss09").balanced(),
             message = bodyLarge.role(15f, 400, 23.25f),
             // Code wraps as an editor does: each row as full as it gets, never balanced.
@@ -270,7 +267,6 @@ internal fun ZoonkTypography.wrappedFor(language: String): ZoonkTypography {
     val labels =
         copy(
             label = label.byPhrase(phrase),
-            tag = tag.byPhrase(phrase),
             verdictLabel = verdictLabel.byPhrase(phrase),
             eyebrow = eyebrow.byPhrase(phrase),
             data = data.byPhrase(phrase),
@@ -332,7 +328,6 @@ internal fun ZoonkTypography.startingOn(direction: LayoutDirection): ZoonkTypogr
         shortReading = shortReading.startingOn(direction),
         wideAnswer = wideAnswer.startingOn(direction),
         verdictLabel = verdictLabel.startingOn(direction),
-        tag = tag.startingOn(direction),
         message = message.startingOn(direction),
     )
 

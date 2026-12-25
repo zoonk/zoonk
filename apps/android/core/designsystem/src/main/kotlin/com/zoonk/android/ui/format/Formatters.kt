@@ -244,8 +244,6 @@ enum class DateStyle(
 
     Short("yMMMd"),
 
-    Weekday("EEEE"),
-
     WeekdayDay("MMMMEEEEd", yearWhenAnotherYear = true),
 
     /** "Sunday, November 14, 2027": an exam's day, whose edition may be years ahead. */
@@ -253,9 +251,6 @@ enum class DateStyle(
 
     /** "Wed, Oct 28": Today's date line. */
     WeekdayDayShort("MMMEEEd", yearWhenAnotherYear = true),
-
-    /** "Wed 28": a day of a plan's first week, which never needs its month (main's weekday and day). */
-    WeekdayDayOfMonth("EEEd"),
 }
 
 fun formatDate(

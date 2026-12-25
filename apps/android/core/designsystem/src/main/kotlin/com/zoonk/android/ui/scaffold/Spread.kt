@@ -13,18 +13,9 @@ import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 
 /**
- * A screen that shows as two pages: across an unfolded book's fold, and down the middle of a window
- * Material calls expanded (840dp and wider) that's wider than it's tall. In portrait the turn fits
- * under the question, and two halves would leave the bottom of both blank. A tall window, such as a
- * tablet in landscape, also needs something that [fillsPage] beside the turn (a passage, a picture, a
- * chart): a title alone would face its answers across an empty half. It decides once for the whole
- * screen, so its frame, top bar, docked action bar, snackbars, sheets and pages ([spreadFold]) agree
- * on every frame. A short phone can split for [hasPassage]. Otherwise narrower windows stay one column, as does text too
- * large for two pages, except while the screen shows its [result] ([ResultPages]): the fold sets each
- * page's width, so a result keeps its two pages there at any text size. Dialogs keep to the fold alone
- * ([pageFold]): off a fold they stay centered. While the screen shows one column of its own, such as a
- * gate, it passes [spreads] false: then only a fold splits it, so its bars and title stay over that column.
- * A [singlePage] question keeps its whole frame on one page even at a fold.
+ * Decides once for the whole screen where its two pages meet, so its frame, bars, snackbars, sheets and pages ([spreadFold]) agree
+ * on every frame. A tall window splits only with something that [fillsPage] beside the turn, as a title alone would face its
+ * answers across an empty half. With [spreads] false a fold still splits it; a [singlePage] question stays on one page even there.
  */
 @Composable
 fun SpreadScreen(
@@ -68,11 +59,6 @@ fun spreadShows(): Boolean = LocalSpread.current?.shows == true
  */
 @Composable
 fun isOnBookPage(): Boolean = windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isNotEmpty() || spreadShows()
-
-/** Main's `sm` and `md`: a medium or wider window, except on a book's page ([isOnBookPage]), which lays out as on a phone. */
-@Composable
-fun isMediumLayout(): Boolean =
-    windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) && !isOnBookPage()
 
 /**
  * Where a page [width] wide splits, for what keeps off the split (a bar, a snackbar, a sheet): inside

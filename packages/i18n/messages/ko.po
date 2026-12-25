@@ -1976,10 +1976,6 @@ msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
 msgstr "보안을 위해 {arg1}로 보낸 코드를 입력해 주세요."
 
-msgctxt "W76ufh"
-msgid "Other options"
-msgstr "다른 방법"
-
 #. On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line.
 msgctxt "W7Pp5B"
 msgid "What you missed now comes sooner"

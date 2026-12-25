@@ -1,5 +1,6 @@
 package com.zoonk.android.ui.richtext
 
+import com.zoonk.android.ui.format.currencyFor
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
@@ -26,19 +27,6 @@ private val NUMBER_THEN_WORD = Regex("(?<=[0-9])[ \t]+(?=[\\p{L}%°])")
 /** A sign and its amount, apart by a space or by the no-break space a question's text already keeps them with. */
 private val CURRENCY_THEN_NUMBER = Regex("(\\p{Lu}{0,2}\\p{Sc})[ \\u00A0](?=[0-9])")
 
-private val CURRENCY_SYMBOLS =
-    mapOf(
-        "$" to "USD",
-        "A$" to "AUD",
-        "C$" to "CAD",
-        "R$" to "BRL",
-        "US$" to "USD",
-        "£" to "GBP",
-        "¥" to "JPY",
-        "€" to "EUR",
-        "₹" to "INR",
-    )
-
 /**
  * The gap the learner's money format puts after the sign: nothing in English ("R$80"), a no-break
  * space in Portuguese ("R$ 80"). Null for a language that writes money after the amount ("80 €").
@@ -47,7 +35,7 @@ internal fun moneySignGap(
     locale: Locale,
     sign: String,
 ): String? {
-    val currency = CURRENCY_SYMBOLS[sign] ?: return null
+    val currency = currencyFor(sign) ?: return null
     val format = NumberFormat.getCurrencyInstance(locale).apply { this.currency = Currency.getInstance(currency) }
     val formatted = format.formatToCharacterIterator(1)
     val text = format.format(1)

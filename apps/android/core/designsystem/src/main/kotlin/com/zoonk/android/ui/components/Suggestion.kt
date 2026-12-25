@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -43,11 +42,9 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -86,8 +83,7 @@ sealed interface SuggestionMark {
  * [SuggestionLayout.Panel] it shows [content] in full. Once [answered], [summary] is the answer's
  * result, read out when it shows, an open sheet closes, and a keyboard's or screen reader's focus
  * moves to it, as the control they used is gone. While [failed], a line reads [failure] in
- * place of [summary], as main's does when its [lineAction] didn't save. [lineDescription] goes under the
- * line's summary, for a suggestion whose line says all there is (main's `SuggestionLine` with a description).
+ * place of [summary], as main's does when its [lineAction] didn't save.
  */
 @Composable
 fun Suggestion(
@@ -99,7 +95,6 @@ fun Suggestion(
     answered: Boolean = false,
     failed: Boolean = false,
     lineAction: (@Composable () -> Unit)? = { SuggestionOpen() },
-    lineDescription: String? = null,
     failure: String = stringResource(R.string.suggestion_save_failed),
     content: @Composable SuggestionContentScope.() -> Unit,
 ) {
@@ -110,7 +105,7 @@ fun Suggestion(
     CompositionLocalProvider(LocalFrame provides frame) {
         when (layout) {
             SuggestionLayout.Line -> {
-                SuggestionLine(summary, answered, failure.takeIf { failed }, modifier.belowList(), lineAction, lineDescription)
+                SuggestionLine(summary, answered, failure.takeIf { failed }, modifier.belowList(), lineAction)
                 if (held.open) SuggestionSheet(label, onClose = held::close, onFocus = { moveFocus(frame.sheetFocus) }, content)
             }
 
@@ -303,13 +298,9 @@ fun SuggestionMainAction(
     onClick,
     enabled = enabled,
     busy = busy,
-    secondary = suggestionMainActionOutlined(),
+    secondary = LocalPresentation.current != Presentation.Sheet,
     leadingIcon = leadingIcon,
 )
-
-/** Whether a suggestion's main answer is outlined, as [SuggestionMainAction] draws it, for one drawn by another piece. */
-@Composable
-fun suggestionMainActionOutlined(): Boolean = LocalPresentation.current != Presentation.Sheet
 
 /** On a line it's always [secondary], beside the summary. */
 @Composable
@@ -330,7 +321,6 @@ fun SuggestionAction(
     busy: Boolean = false,
     secondary: Boolean = false,
     leadingIcon: (@Composable () -> Unit)? = null,
-    trailingIcon: (@Composable () -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val presentation = LocalPresentation.current
@@ -345,7 +335,6 @@ fun SuggestionAction(
             busy = busy,
             size = size,
             leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
             content = content,
         )
     } else {
@@ -356,7 +345,6 @@ fun SuggestionAction(
             busy = busy,
             size = size,
             leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
             content = content,
         )
     }
@@ -369,7 +357,6 @@ private fun SuggestionLine(
     failure: String?,
     modifier: Modifier,
     action: (@Composable () -> Unit)?,
-    description: String?,
 ) {
     val failed = failure != null
     // With nothing to open, the line is all there is to read.
@@ -414,7 +401,6 @@ private fun SuggestionLine(
                             color = if (failed && !answered) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                         )
                         if (answered && failure != null) SuggestionSaveError(failure)
-                        description?.let { SuggestionDescription(it) }
                     }
                 },
                 // The line's actions are one group, beside the summary or under it together.
@@ -618,33 +604,3 @@ val NOTICE_PADDING = 16.dp
 private val PANEL_MARK = 18.dp
 private val LINE_GAP = 10.dp
 private val STACKED_ACTION_GAP = 8.dp
-
-/** Main's `SuggestionMenu`: "Other options", a quiet button for a suggestion's other ways on; each [SuggestionMenuItem] closes it with done before acting. */
-@Composable
-fun SuggestionMenu(options: @Composable (done: () -> Unit) -> Unit) {
-    var open by rememberSaveable { mutableStateOf(false) }
-
-    Box {
-        SuggestionAction(
-            onClick = { open = true },
-            modifier = Modifier.semantics { role = Role.DropdownList },
-            secondary = true,
-            trailingIcon = { ButtonIcon(R.drawable.ic_expand_more) },
-        ) {
-            Text(stringResource(R.string.suggestion_other_options))
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) { options { open = false } }
-    }
-}
-
-@Composable
-fun SuggestionMenuItem(
-    text: String,
-    done: () -> Unit,
-    onClick: () -> Unit,
-) {
-    DropdownMenuItem(text = { Text(text) }, onClick = {
-        done()
-        onClick()
-    })
-}
