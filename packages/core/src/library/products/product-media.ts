@@ -1,7 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { optimizeImage } from "../../images/optimize-image";
-import { uploadImage } from "../../images/upload-image";
+import { uploadOptimizedImage } from "../../images/upload-optimized-image";
 import { fetchDocument } from "../sources/fetch-document";
 
 /**
@@ -15,19 +14,7 @@ async function copyImage({ fileName, url }: { fileName: string; url: string }): 
     throw new Error(`Not an image: ${fetched.url}`);
   }
 
-  const optimized = await optimizeImage({ image: Buffer.from(fetched.bytes) });
-
-  if (optimized.error) {
-    throw optimized.error;
-  }
-
-  const uploaded = await uploadImage({ fileName, image: optimized.data });
-
-  if (uploaded.error) {
-    throw uploaded.error;
-  }
-
-  return uploaded.data;
+  return uploadOptimizedImage({ fileName, image: fetched.bytes });
 }
 
 /** Internal workflow bridge for research. Keeps an image the product already has. */

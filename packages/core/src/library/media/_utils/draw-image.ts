@@ -19,7 +19,7 @@ type ImageReview = { usable: boolean; problems: string[] };
 
 const BLANK_FRAME = "the image was a blank frame";
 
-async function isBlank(image: Uint8Array): Promise<boolean> {
+export async function isBlank(image: Uint8Array): Promise<boolean> {
   const { data: blank, error } = await isNearSolidImage({ image: Buffer.from(image) });
 
   if (error) {
