@@ -227,7 +227,7 @@ export async function readPaperFacts({
         personId,
         scale,
         subjects: subjects.map(({ id, key }, index) => {
-          const own = attendance.ofSubject(personId, id);
+          const own = attendance.ofSubject(personId, key);
 
           return {
             absences: own && own.excused + own.unexcused,

@@ -128,6 +128,8 @@ export async function readMarkBook(asked: BookAsked) {
       readRecovery({ personId, rows, subjectKey }),
     rules,
     students: listStudents({ now: asked.now, rows, school: asked.school }),
+    /** Of a subject of this class, or of one a student left. Undefined for one this class doesn't have. */
+    subjectKeyOf: (classSubjectId: string) => rows.subjectKeyOf.get(classSubjectId),
     subjects,
     termOf,
     timeZone: asked.school.timeZone,

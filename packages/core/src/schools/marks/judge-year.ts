@@ -135,8 +135,15 @@ export async function readYearAttendance({
 
   return {
     allOf: (personId: string) => addCounts(countsOf(personId).map(({ all }) => all)),
-    ofSubject: (personId: string, classSubjectId: string) =>
-      addCounts(countsOf(personId).flatMap(({ bySubject }) => bySubject.get(classSubjectId) ?? [])),
+    /** The same subject in another class has an id of its own. */
+    ofSubject: (personId: string, subjectKey: string) =>
+      addCounts(
+        countsOf(personId).flatMap(({ bySubject }) =>
+          [...bySubject].flatMap(([id, count]) =>
+            book.subjectKeyOf(id) === subjectKey ? [count] : [],
+          ),
+        ),
+      ),
   };
 }
 
@@ -184,11 +191,11 @@ export function judgeYear({
 }): YearResult {
   const { personId } = student;
 
-  const years = subjects.map(({ id, key }): SubjectYear => {
+  const years = subjects.map(({ key }): SubjectYear => {
     const recovery = book.recoveryOf(personId, key);
 
     return {
-      attendance: attendance.ofSubject(personId, id) ?? undefined,
+      attendance: attendance.ofSubject(personId, key) ?? undefined,
       key,
       recovery: recovery?.state === "excused" ? MISSED : (recovery?.value ?? null),
       terms: Object.fromEntries(
