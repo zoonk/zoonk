@@ -75,6 +75,10 @@ describe("Hands-on practice", () => {
     await expect.element(input).toHaveValue("");
     await expect.element(button(/Moradia.*1.200/u)).toBeVisible();
 
+    await input.fill("1.900,00");
+
+    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "false");
+
     await input.fill("900");
     await button(/^Check/u).click();
     await expectVerdict("Correct!");
@@ -298,6 +302,40 @@ describe("Hands-on practice", () => {
     await expect
       .element(page.getByRole("region", { name: "Answer feedback" }))
       .not.toBeInTheDocument();
+  });
+
+  it("keeps the first recording's result and moves on when a second one can't be checked", async () => {
+    const step = activityStep({ content: activityContentFixtures.speak });
+    const lesson = buildLesson([step, teachingStep("check")]);
+    const transcript = "We could share a calendar.";
+    const place = lessonPlace({ stepId: step.id, view: "debrief" });
+
+    const saved = runAnswer({
+      answer: { answer: { kind: "assignment", pairs: { transcript } }, kind: "activity" },
+      isCorrect: false,
+      stepId: step.id,
+    });
+
+    saved.result = { ...saved.result, checked: false, readings: { kind: "speak", transcript } };
+
+    const adapters = buildAdapters(lesson, {
+      checkStep: async () => ({
+        result: { ...saved.result, practiceStatus: "deferred", readings: undefined },
+        status: "checked",
+      }),
+      startLesson: async () => ({ ...startedRun({ answers: [saved] }), place }),
+      updateLessonPlace,
+    });
+
+    renderLessonPlayer({ adapters, lesson, place, resume: [saved] });
+
+    await button("Try again").click();
+
+    await expect.element(page.getByText(transcript)).toBeVisible();
+
+    await button(/^Continue/u).click();
+
+    await expect.element(page.getByText(/What does the electron/u)).toBeVisible();
   });
 
   it("leaves speaking open before asking for the microphone and continues to the next check", async () => {
