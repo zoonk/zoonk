@@ -65,11 +65,16 @@ const giveRoleInput = z.strictObject({
   ]),
 });
 
-type Given = { db: SchoolsDb; may: May; now: Date; school: SchoolFacts };
+type Given = {
+  db: SchoolsDb;
+  mayUntil: (until: Date | null) => May;
+  now: Date;
+  school: SchoolFacts;
+};
 
 /** For a change that gives a role as part of something else, with everything that keeps one from being given. */
 export async function giveRoleTo(
-  { db, may, now, school }: Given,
+  { db, mayUntil, now, school }: Given,
   { classId, endsOn, role, studentId, who }: z.output<typeof giveRoleInput>,
 ) {
   if (endsOn && endsOn < getIsoDay({ now, timeZone: school.timeZone })) {
@@ -84,6 +89,14 @@ export async function giveRoleTo(
   }
 
   if (role === TOWN_ROLE) {
+    return refuse("notYours");
+  }
+
+  const endsAt = endsOn ? toRoleEnd({ endsOn, timeZone: school.timeZone }) : null;
+  const may = mayUntil(endsAt);
+
+  // A stand-in gives nothing past their own last day, to themselves least of all.
+  if (!may("change", "roles")) {
     return refuse("notYours");
   }
 
@@ -121,8 +134,6 @@ export async function giveRoleTo(
   }
 
   const row = { personId: person.id, role, ...reach } satisfies Filter<"schoolRoles">;
-
-  const endsAt = endsOn ? toRoleEnd({ endsOn, timeZone: school.timeZone }) : null;
 
   // Given again, it's the same role with the last day said now, or with none.
   const had = await db.query.schoolRoles.findFirst({ where: { ...row, ...liveRole(now) } });

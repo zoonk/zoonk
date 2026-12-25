@@ -122,7 +122,13 @@ const ADULTS = {
   with: {
     adult: {
       columns: { calledName: true, familyName: true, givenName: true, id: true },
-      with: { contacts: { columns: { address: true }, orderBy: { createdAt: "asc" } } },
+      with: {
+        contacts: {
+          columns: { address: true },
+          orderBy: { createdAt: "asc" },
+          where: { stoppedAt: { isNull: true } },
+        },
+      },
     },
   },
 } as const;

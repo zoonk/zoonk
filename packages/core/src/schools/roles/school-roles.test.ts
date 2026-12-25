@@ -330,6 +330,40 @@ describe("who sees what in a school", () => {
     await expect(give("principal")).resolves.toStrictEqual(refused);
   });
 
+  it("never lets a stand-in give a role, or what one sees, for longer than their own", async () => {
+    const { classId, schoolId } = world.home;
+
+    const give = (as: Persona, endsOn: string | null, role = "principal") =>
+      world.as(as, () =>
+        changeSchool(giveRole, {
+          classId: role === "teacher" ? classId : null,
+          endsOn,
+          role,
+          schoolId,
+          studentId: null,
+          who: { personId: world.staffId("coordinator") },
+        }),
+      );
+
+    await expect(give("principal", "2099-01-10")).resolves.toMatchObject({ status: "ready" });
+
+    const refused = { reason: "notYours", status: "refused" };
+
+    await expect(give("coordinator", null)).resolves.toStrictEqual(refused);
+    await expect(give("coordinator", "2099-01-11")).resolves.toStrictEqual(refused);
+    await expect(give("coordinator", null, "teacher")).resolves.toStrictEqual(refused);
+
+    await expect(give("coordinator", "2099-01-09", "teacher")).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    const teacher = await readRole("teacher");
+
+    await expect(
+      save({ access: { ...teacher?.access, roles: "change" }, as: "coordinator", role: "teacher" }),
+    ).resolves.toStrictEqual(refused);
+  });
+
   it("ends for someone at once here, while their other school goes on", async () => {
     const { classId, schoolId } = world.home;
     const account = world.accounts.teacherAndParent;

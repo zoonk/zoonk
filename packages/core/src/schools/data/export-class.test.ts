@@ -117,13 +117,26 @@ describe("a class as a spreadsheet", () => {
         );
     });
 
+    await school.within((db) =>
+      db.insert(tables.contacts).values([
+        { address: "+15035550123", channel: "text", personId: school.personId(MAYA) },
+        {
+          address: "+15035550199",
+          channel: "text",
+          personId: school.personId(MAYA),
+          stoppedAt: new Date(),
+        },
+      ]),
+    );
+
     const { rows } = await ready(changeSchool(exportStudents, { classId }));
     const ava = rows.find((row) => row.includes("Ava"));
 
     expect(rows).toHaveLength(2);
     expect(ava).toStrictEqual(expect.arrayContaining(["Moss", "Ava", "2015-04-09", "12 Elm St"]));
     expect(ava?.at(-1)).toContain("Maya Moss (mother)");
-    expect(JSON.stringify(rows)).not.toMatch(/Paul|Noah/u);
+    expect(ava?.at(-1)).toContain("+15035550123");
+    expect(JSON.stringify(rows)).not.toMatch(/Paul|Noah|5550199/u);
 
     const history = await school.within((db) =>
       db.query.schoolHistories.findMany({ where: { capability: "exportStudents" } }),

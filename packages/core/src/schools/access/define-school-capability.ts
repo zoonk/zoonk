@@ -37,6 +37,11 @@ type Given = {
   actor: SchoolActor;
   /** Whether they could also do this to the same target, so a screen offers only what they may. */
   may: (action: SchoolAction, area: SchoolArea) => boolean;
+  /**
+   * The same with no role that ends before then, or null for good. What somebody gives, or makes theirs, never
+   * outlasts what they have.
+   */
+  mayUntil: (until: Date | null) => (action: SchoolAction, area: SchoolArea) => boolean;
   now: Date;
   school: SchoolFacts;
 };

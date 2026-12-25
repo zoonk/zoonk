@@ -9,8 +9,7 @@ import {
   refuse,
 } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { getRoleAccess } from "../access/roles";
-import { type SchoolFacts } from "../access/school-facts";
+import { type May } from "../roles/role-rules";
 
 export const teacherSchema = z.object({
   familyName: z.string().nullable(),
@@ -45,15 +44,7 @@ export const listTeachers = defineSchoolRead({
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
-type Given = { actor: SchoolActor; db: SchoolsDb; school: SchoolFacts };
-
-function mayMark({ actor, school }: Pick<Given, "actor" | "school">): boolean {
-  const changes = Object.fromEntries(
-    Object.entries(school.settings.roles).map(([role, { access }]) => [role, access]),
-  );
-
-  return getRoleAccess({ changes, role: actor.role }).marks === "change";
-}
+type Given = { actor: SchoolActor; db: SchoolsDb; mayUntil: (until: Date | null) => May };
 
 type Place =
   | { classId: string; reach: "schoolClass" }
@@ -68,20 +59,16 @@ async function handOver({
   actor,
   classId,
   db,
+  mayUntil,
   personId,
   place,
-  school,
-}: Pick<Given, "actor" | "db" | "school"> & {
-  classId: string;
-  personId: string | null;
-  place: Place;
-}) {
+}: Given & { classId: string; personId: string | null; place: Place }) {
   await db.execute(sql`SELECT 1 FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`);
   // Whoever we waited for began after this change did.
   const now = new Date();
 
-  // Whoever keeps the classes gives them to others. Marking one's own takes someone who already may mark.
-  if (personId === actor.personId && !mayMark({ actor, school })) {
+  // Whoever keeps the classes gives them to others. Marking one's own takes someone who may mark for good.
+  if (personId === actor.personId && !mayUntil(null)("change", "marks")) {
     return refuse("notYourself");
   }
 
@@ -141,14 +128,14 @@ export const setClassTeacher = defineSchoolChange({
   input: z.strictObject({ classId: uuidSchema(), personId }),
   name: "setClassTeacher",
   output: z.object({}),
-  run: ({ actor, db, school }, { classId, personId: next }) =>
+  run: ({ actor, db, mayUntil }, { classId, personId: next }) =>
     handOver({
       actor,
       classId,
       db,
+      mayUntil,
       personId: next,
       place: { classId, reach: "schoolClass" },
-      school,
     }),
   target: ({ classId }) => ({ class: classId }),
 });
@@ -159,14 +146,14 @@ export const setSubjectTeacher = defineSchoolChange({
   input: z.strictObject({ classSubjectId: uuidSchema(), personId }),
   name: "setSubjectTeacher",
   output: z.object({}),
-  run: ({ actor, db, school, target }, { classSubjectId, personId: next }) =>
+  run: ({ actor, db, mayUntil, target }, { classSubjectId, personId: next }) =>
     handOver({
       actor,
       classId: target.classId ?? "",
       db,
+      mayUntil,
       personId: next,
       place: { classSubjectId, reach: "classSubject" },
-      school,
     }),
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
