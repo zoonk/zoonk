@@ -5,30 +5,12 @@ import { AdminConfirmDialog } from "@/components/admin-confirm-dialog";
 import { LabeledField } from "@/components/contracts/labeled-field";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Input } from "@zoonk/ui/components/input";
-import { Textarea } from "@zoonk/ui/components/textarea";
 import { BanIcon, GaugeIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { declineRequestAction } from "./_actions/decline-request";
 import { endPlanAction } from "./_actions/end-plan";
 import { liftCeilingAction } from "./_actions/lift-ceiling";
-
-function WhyField({ required }: { required: boolean }) {
-  const [why, setWhy] = useState("");
-
-  return (
-    <LabeledField label={required ? "Why" : "Why (optional)"}>
-      {(id) => (
-        <Textarea
-          id={id}
-          name="why"
-          onChange={(event) => setWhy(event.target.value)}
-          required={required}
-          value={why}
-        />
-      )}
-    </LabeledField>
-  );
-}
+import { WhyField } from "./why-field";
 
 export function TeamMenu({
   name,
