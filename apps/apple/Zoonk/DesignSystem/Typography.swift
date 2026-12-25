@@ -173,6 +173,13 @@ extension TypeStyle {
     return style
   }
 
+  /// For an SF Symbol, which has no lines to tighten.
+  func symbol() -> TypeStyle {
+    var style = self
+    style.lineHeight = nil
+    return style
+  }
+
   func bold() -> TypeStyle {
     weight(.bold)
   }
@@ -387,12 +394,19 @@ private struct TypeStyleModifier: ViewModifier {
 
     let extra = style.lineHeight.map { ($0 - style.face.ownLineHeight) * pointSize } ?? 0
 
-    // A role tighter than Geist's own line (a title, a readout) trims its box to main's line height,
-    // as CSS does, so the room around it is main's; one looser adds the rest between its lines.
-    if extra < 0 {
-      styled.padding(.vertical, extra / 2)
+    // A role tighter than Geist's own line (a title, a readout) takes main's line height, which
+    // `lineSpacing` can't: it ignores a negative gap. SwiftUI trims each line under its words, so
+    // half of that moves over them, as CSS splits it. A looser role adds the rest between its lines.
+    if extra < 0, let lineHeight = style.lineHeight {
+      styled
+        .lineSpacing(0)
+        .lineHeight(.multiple(factor: lineHeight))
+        .padding(.top, extra / 2)
+        .padding(.bottom, -extra / 2)
     } else {
-      styled.lineSpacing(extra)
+      styled
+        .lineSpacing(extra)
+        .lineHeight(nil)
     }
   }
 }

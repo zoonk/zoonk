@@ -17,7 +17,7 @@ struct RhythmTapPad: View {
   var body: some View {
     VStack(spacing: 4) {
       Image(systemName: "hand.tap")
-        .typeStyle(.pageTitle.weight(.regular))
+        .typeStyle(.pageTitle.weight(.regular).symbol())
       title
         .typeStyle(.body.weight(.semibold))
 

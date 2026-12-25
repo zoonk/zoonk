@@ -49,7 +49,7 @@ struct CourseArtwork: View {
       fallbackBackground
 
       Image(systemName: systemImage)
-        .typeStyle(.heroTitle.weight(.medium))
+        .typeStyle(.heroTitle.weight(.medium).symbol())
         .symbolRenderingMode(.hierarchical)
         .foregroundStyle(fallbackForeground)
     }
