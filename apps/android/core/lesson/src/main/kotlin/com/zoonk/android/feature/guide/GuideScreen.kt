@@ -495,7 +495,8 @@ private fun TurnPages(
                     focusOn = null,
                     if (hasDrawing) drawing else words,
                 )
-                TurnColumn(page.fillMaxSize().padding(start = fold.end), Alignment.Start, wordsScroll, shown.turn.id) {
+                // The page starts after the fold: one that spans the window hides the other from TalkBack.
+                TurnColumn(Modifier.fillMaxSize().padding(start = fold.end).then(page), Alignment.Start, wordsScroll, shown.turn.id) {
                     if (hasDrawing) words()
                 }
             }
