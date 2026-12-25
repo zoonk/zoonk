@@ -146,6 +146,7 @@ export function readSkillEdges(skillIds: readonly string[], from: LibrarySource)
     ? getSkillPrerequisiteRows(toIdKey(skillIds))
     : from.query.skillPrerequisites.findMany({
         columns: { prerequisiteId: true, skillId: true },
+        orderBy: { prerequisiteId: "asc" },
         where: { prerequisiteId: { in: [...skillIds] }, skillId: { in: [...skillIds] } },
       });
 }

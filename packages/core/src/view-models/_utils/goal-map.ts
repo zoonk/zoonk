@@ -1,12 +1,14 @@
-import { type Goal, db } from "@zoonk/db";
+import { type Goal, asc, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import "server-only";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
+import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
 import { toSkillStatus } from "../../learner/_utils/skill-status";
 import { readActiveLearnBlocks } from "../../learner/facts/active-learn-blocks";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
+import { getDayEndRecall } from "../../learner/fsrs-scheduler";
 import { type ActiveLearnBlock } from "../../plans/_utils/up-next-item";
 import { readPathItems } from "../../plans/path/path-items";
 import { isPathFinished } from "../../plans/path/path-stages";
@@ -17,6 +19,8 @@ export type GoalMap = {
   areas: MapArea[];
   /** Each chapter's displayed course comes first. */
   courseIds: string[];
+  /** Recall by skill as the learner's day ends, for an order that holds all day. */
+  dayEndRecall: ReadonlyMap<string, number | null>;
   finished: boolean;
   plan: GoalPlan;
   items: MapItem[];
@@ -53,7 +57,12 @@ async function loadAreaDetails({
   const chapters = await db.query.chapters.findMany({
     columns: { homeCourseId: true, id: true, title: true },
     where: { id: { in: [...chapterIds] } },
-    with: { courses: { columns: { courseId: true } } },
+    with: {
+      courses: {
+        columns: { courseId: true },
+        orderBy: (row) => [asc(row.createdAt), asc(row.courseId)],
+      },
+    },
   });
 
   return new Map(
@@ -106,6 +115,12 @@ export async function loadGoalMap({
 
   const textById = new Map(texts.map((row) => [row.id, row]));
   const learnerSkillById = new Map(learnerSkills.map((row) => [row.skillId, row]));
+  const timeZone = getAnswerTimeZone({ goal });
+
+  const dayEndRecall = new Map(
+    learnerSkills.map((row) => [row.skillId, getDayEndRecall({ memory: row, now, timeZone })]),
+  );
+
   const itemSkills = new Map(graph.items.map((entry) => [entry.id, entry.skillIds]));
 
   const nodes = graph.skills.flatMap((skill): MapNode[] => {
@@ -150,6 +165,7 @@ export async function loadGoalMap({
     ...built,
     activeBlocks,
     courseIds: [...new Set(courseIds)],
+    dayEndRecall,
     finished: isPathFinished(items),
     items,
     plan: graph,

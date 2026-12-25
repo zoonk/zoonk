@@ -1,18 +1,16 @@
 import "server-only";
 import { type CourseLevel, type Goal, db } from "@zoonk/db";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { loadCurrentLanguageLevel } from "../../language/levels/current-language-level";
 import { loadSkillEvidence } from "../../learner/_utils/load-skill-claims";
 import { type LibrarySource, readSurvivorOf } from "../../learner/_utils/plan-library-rows";
 import { type ClaimEvent, listClaimed } from "../../learner/_utils/skill-claims";
-import { getSkillRetrievability } from "../../learner/fsrs-scheduler";
+import { getDayEndRecall } from "../../learner/fsrs-scheduler";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { getSkillArea } from "../path/graph-areas";
-import { addDays } from "../path/plan-date";
 import { type DifficultyBias, type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { type MockMiss, type SkillReadiness } from "../path/skill-order";
 import { getLevelFloor } from "./level-bands";
@@ -103,10 +101,6 @@ async function loadSkillBands({
     : { bands };
 }
 
-/**
- * Recall as the learner's day ends, in whole days as reviews are scheduled: topics one test covered
- * stay tied, so the exam's own order decides between them and holds all day.
- */
 async function loadReadiness({
   now,
   skillIds,
@@ -123,18 +117,12 @@ async function loadReadiness({
     where: { skillId: { in: [...skillIds] }, userId },
   });
 
-  const toLocalDay = (date: Date) => getDateInTimeZone({ date, timeZone });
-  const dayEnd = addDays(toLocalDay(now), 1);
-
   return new Map(
     rows.map((row) => [
       row.skillId,
       {
         reps: row.reps,
-        retrievability: getSkillRetrievability({
-          memory: { ...row, lastReviewedAt: row.lastReviewedAt && toLocalDay(row.lastReviewedAt) },
-          now: dayEnd,
-        }),
+        retrievability: getDayEndRecall({ memory: row, now, timeZone }),
         stability: row.stability,
         state: row.state,
       },

@@ -58,6 +58,7 @@ export async function getSkillPrerequisiteRows(skillIds: string[]) {
 
   return db.query.skillPrerequisites.findMany({
     columns: { prerequisiteId: true, skillId: true },
+    orderBy: { prerequisiteId: "asc" },
     where: { prerequisiteId: { in: [...skillIds] }, skillId: { in: [...skillIds] } },
   });
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { type LibrarySource, readChapterTitles } from "../../../learner/_utils/plan-library-rows";
 import {
   getCourseCardRows,
@@ -72,7 +72,7 @@ async function loadLessonSkills({
   return lessonIds.length > 0
     ? from.query.lessonSkills.findMany({
         columns: { lessonId: true, skillId: true },
-        orderBy: { createdAt: "asc" },
+        orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
         where: { lessonId: { in: [...lessonIds] } },
       })
     : [];
@@ -90,7 +90,7 @@ async function loadContentSkills(items: readonly SyllabusItem[], from: LibrarySo
     chapterIds.length > 0
       ? db.query.chapterSkills.findMany({
           columns: { chapterId: true, skillId: true },
-          orderBy: { createdAt: "asc" },
+          orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
           where: { chapterId: { in: [...chapterIds] } },
         })
       : [],
