@@ -269,6 +269,40 @@ describe("fixing an exam's words", () => {
     });
   });
 
+  it("refuses changing an exam and its wording in one fix", async () => {
+    const blueprint = await examBlueprintFixture({
+      language: "ru",
+      structure: blueprintStructure(),
+    });
+
+    const stored = { [blueprint.name]: "Test exam" };
+
+    const words = await db
+      .insert(tables.examBlueprintWords)
+      .values({ examBlueprintId: blueprint.id, language: "en", words: stored })
+      .returning()
+      .then(foundRow);
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix({
+        changes: [
+          { id: blueprint.id, model: "ExamBlueprint", set: { name: "Название экзамена" } },
+          {
+            id: words.id,
+            model: "ExamBlueprintWords",
+            set: { words: { ...stored, "Название экзамена": "Exam name" } },
+          },
+        ],
+        reason: "The exam has a new name",
+      }),
+    ).resolves.toMatchObject({
+      message: expect.stringContaining("both an exam and its wording"),
+      status: "invalid",
+    });
+  });
+
   it("refuses a fix that removes a text's wording", async () => {
     const { words } = await wordedExam();
     const { Алгебра: _removed, ...rest } = EGE_WORDS;

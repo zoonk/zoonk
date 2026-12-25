@@ -55,7 +55,7 @@ export const examWordsSet = sharedRowHandler({
   },
   model: "ExamBlueprintWords",
   rules:
-    "Public blueprints with no owner. `words` is the whole map of official text to its wording in the row's language: reword a text, never remove one. Plans, picks, the shared graph and results kept under a changed wording are renamed with it.",
+    "Public blueprints with no owner. `words` is the whole map of official text to its wording in the row's language: reword a text, never remove one. A change to the exam itself goes in a fix of its own. Plans, picks, the shared graph and results kept under a changed wording are renamed with it.",
   table: "exam_blueprint_words",
   validate: async (row, next, { db, id }) => {
     const words = toExamWords(next.words);
@@ -71,13 +71,6 @@ export const examWordsSet = sharedRowHandler({
   write: async (tx, id, values) => {
     const current = await loadWordsRow(tx, id);
     const words = wordsSchema.parse(values.words);
-
-    // The fix's earlier changes may have changed the exam's text since it was checked.
-    const problem = wordingProblem(current, words);
-
-    if (problem) {
-      throw new Error(problem);
-    }
 
     foundRow(
       await tx
