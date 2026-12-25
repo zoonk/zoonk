@@ -1,11 +1,6 @@
 import { getSeedLearner, getSeedScreen } from "@/datasets/seed-learners";
-import { type OptionalCountry, type TestCase } from "@/lib/types";
-import { type GenerateExampleLinesParams } from "@zoonk/ai/tasks/variants/example-lines";
-
-type ExampleLinesInput = Omit<
-  OptionalCountry<GenerateExampleLinesParams>,
-  "analytics" | "learnerHomeCountry" | "model" | "reasoning" | "useFallback" | "wait"
-> & { learnerHomeCountry?: string | null };
+import { type TestCase } from "@/lib/types";
+import { type ExampleLinesInput } from "./test-cases";
 
 const SHARED_EXPECTATIONS = `
   - The output is \`lines\`: one entry for the one screen, a sentence or null when nothing the learner shared fits

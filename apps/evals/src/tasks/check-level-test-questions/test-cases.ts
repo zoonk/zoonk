@@ -29,7 +29,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
         "Terra at high reasoning's en-pt-second-1 bank, A2, from the 8 Nov 2026 audit (#2483, commit 4457ff2). Question 2 keys the washing machine as moving from the second floor to the ground floor, but a Brazilian segundo andar is a US third floor, so no option is right.",
       expected: { drop: [2], either: [] },
       id: "en-pt-floor-numbers-a2",
-      language: "en",
       userInput: {
         learnerLanguage: "en",
         questions: [
@@ -94,7 +93,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
         "Opus's pt-en-1 bank, A2, from the 8 Nov 2026 audit (#2483, commit 4457ff2). Question 2 keys the US second floor as the Brazilian segundo andar; in Brazil that apartment is on the primeiro andar, the option marked wrong.",
       expected: { drop: [2], either: [] },
       id: "pt-en-floor-numbers-a2",
-      language: "pt",
       userInput: {
         learnerLanguage: "pt",
         questions: [
@@ -159,7 +157,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
         "Opus's en-es-1 bank, B2, from the 8 Nov 2026 audit (#2483, commit 4457ff2). Question 2 keys the market pushing out longtime vendors, but the text also supports the rejected option that it brought in a café that charges far too much. Question 1's key is close to stated (Laura says she'll give the reports a chance).",
       expected: { drop: [2], either: [1] },
       id: "en-es-two-supported-answers-b2",
-      language: "en",
       userInput: {
         learnerLanguage: "en",
         questions: [
@@ -226,7 +223,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
         'Sonnet\'s en-fr-1 bank, A1, from the 8 Nov 2026 audit (#2483, commit 4457ff2). Question 1 keys "$4 (4 €) a kilo", but the sign gives no dollar price, and only the key has the extra currency.',
       expected: { drop: [1], either: [] },
       id: "en-fr-invented-dollar-price-a1",
-      language: "en",
       userInput: {
         learnerLanguage: "en",
         questions: [
@@ -270,7 +266,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
         'Terra at high reasoning\'s pt-es-1 bank, C1, from the 8 Nov 2026 audit (#2483, commit 4457ff2). Question 4 asks in Portuguese about "o taller da tia", leaving the Spanish word for workshop untranslated. Questions 1 to 3 have keys close to what the text states.',
       expected: { drop: [4], either: [1, 2, 3] },
       id: "pt-es-untranslated-word-c1",
-      language: "pt",
       userInput: {
         learnerLanguage: "pt",
         questions: [
@@ -336,7 +331,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
         "Sonnet's pt-es-1 bank, C1, from the 8 Nov 2026 audit (#2483, commit 4457ff2). Question 2's key restates the stated benefit (no traffic) and the stated worry (work that never stops), so a face-value reader answers it: it isn't C1. Question 3's key is close to stated too.",
       expected: { drop: [2], either: [3] },
       id: "pt-es-stated-point-c1",
-      language: "pt",
       userInput: {
         learnerLanguage: "pt",
         questions: [
@@ -401,7 +395,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
         "Fable's pt-ar-fable-1 bank, A1, from the 11 Nov 2026 eval. Every key is right. Question 2: the mother is at the aunt's house, and the lunch is in the kitchen.",
       expected: { drop: [], either: [] },
       id: "pt-ar-a1-clean",
-      language: "pt",
       userInput: {
         learnerLanguage: "pt",
         questions: [
@@ -446,7 +439,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
         "Fable's fr-de-fable-1 bank, A1, from the 11 Nov 2026 eval. Every key is right. Question 3 keeps S-Bahn, the name of a German train, which readers may take as a name or as a word left untranslated.",
       expected: { drop: [], either: [3] },
       id: "fr-de-a1-clean",
-      language: "fr",
       userInput: {
         learnerLanguage: "fr",
         questions: [
@@ -495,7 +487,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
       expectations: "Fable's pt-en-1 bank, A2, from the 11 Nov 2026 eval. Every key is right.",
       expected: { drop: [], either: [] },
       id: "pt-en-a2-clean",
-      language: "pt",
       userInput: {
         learnerLanguage: "pt",
         questions: [
@@ -559,7 +550,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
       expectations: "Fable's en-pt-1 bank, B1, from the 11 Nov 2026 eval. Every key is right.",
       expected: { drop: [], either: [] },
       id: "en-pt-b1-clean",
-      language: "en",
       userInput: {
         learnerLanguage: "en",
         questions: [
@@ -624,7 +614,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
         "Fable's es-en-1 bank, B2, from the 11 Nov 2026 eval. Every key is right and takes reading between the lines.",
       expected: { drop: [], either: [] },
       id: "es-en-b2-clean",
-      language: "es",
       userInput: {
         learnerLanguage: "es",
         questions: [
@@ -689,7 +678,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
         "Fable's en-ar-fable-1 bank, B2, from the 11 Nov 2026 eval. Every key is right. Question 4's purpose (to show she manages the app alone) is never said, but a face-value reader may still reach it.",
       expected: { drop: [], either: [4] },
       id: "en-ar-b2-clean",
-      language: "en",
       userInput: {
         learnerLanguage: "en",
         questions: [
@@ -755,7 +743,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
         "Fable's de-en-1 bank, C1, from the 11 Nov 2026 eval. Every key is right. In question 3, the guest's closing \"Make of that what you will\" can be read as leaving the verdict to listeners, which the second option says.",
       expected: { drop: [], either: [3] },
       id: "de-en-c1-clean",
-      language: "de",
       userInput: {
         learnerLanguage: "de",
         questions: [
@@ -824,7 +811,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
         'Fable\'s pt-en-1 bank, C1, from the 11 Nov 2026 eval. Every key is right. Questions 2 and 3 lean on figures of speech ("people who haven\'t had the chance to become us", "forgot the password"), but a face-value reader may still reach them.',
       expected: { drop: [], either: [2, 3] },
       id: "pt-en-c1-clean",
-      language: "pt",
       userInput: {
         learnerLanguage: "pt",
         questions: [
@@ -889,7 +875,6 @@ export const TEST_CASES: TestCase<CheckLevelTestQuestionsExpected, CheckLevelTes
         "Fable's en-pt-1 bank, C1, from the 11 Nov 2026 eval. Every key is right. Question 3's key is close to stated (the teacher says he'd pick the student who comes eager).",
       expected: { drop: [], either: [3] },
       id: "en-pt-c1-clean",
-      language: "en",
       userInput: {
         learnerLanguage: "en",
         questions: [

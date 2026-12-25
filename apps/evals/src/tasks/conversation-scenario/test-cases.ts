@@ -19,6 +19,13 @@ const PT_RENTING_UNIT = {
   unitTitle: "Alugando um apartamento",
 };
 
+const EN_RENTING_UNIT = {
+  canDo: ["Call about an apartment", "Ask what's included", "Arrange a viewing"],
+  learnerLanguage: "en",
+  unitDescription: "Find an apartment, ask about the rent and the deposit, and arrange a viewing",
+  unitTitle: "Renting an apartment",
+};
+
 export const TEST_CASES: TestCase<unknown, ConversationScenarioInput>[] = [
   {
     expectations:
@@ -45,12 +52,9 @@ export const TEST_CASES: TestCase<unknown, ConversationScenarioInput>[] = [
     expectations: `US English speaker learning Mexican Spanish at A2, renting an apartment in Mexico City. A call to a landlord ("dueño" or "dueña") about a "departamento", with pesos, Mexican vocabulary ("renta", "depósito", "servicios", "departamento", not "piso") and "usted". Opening line and hints short (A2). Title, situation, and role in US English, never Spanish.`,
     id: "en-es-a2-renting",
     userInput: {
-      canDo: ["Call about an apartment", "Ask what's included", "Arrange a viewing"],
-      learnerLanguage: "en",
+      ...EN_RENTING_UNIT,
       level: "A2",
       targetLanguage: "es",
-      unitDescription:
-        "Find an apartment, ask about the rent and the deposit, and arrange a viewing",
       unitTitle: "Renting an apartment in Mexico City",
     },
   },
@@ -173,28 +177,12 @@ export const TEST_CASES: TestCase<unknown, ConversationScenarioInput>[] = [
   {
     expectations: `US English speaker learning French at A2, renting an apartment in France. A call to a landlord about an appartement, with the loyer, charges and dépôt de garantie in euros. The landlord never says "tu" to the caller: a line that addresses them, in the opening line or the hints, uses "vous" ("Comment puis-je vous aider ?"), and the brief tells the voice model to use "vous". An opening that addresses no one is fine. Opening line and hints short (A2). Title, situation and role in US English.`,
     id: "en-fr-a2-renting",
-    userInput: {
-      canDo: ["Call about an apartment", "Ask what's included", "Arrange a viewing"],
-      learnerLanguage: "en",
-      level: "A2",
-      targetLanguage: "fr",
-      unitDescription:
-        "Find an apartment, ask about the rent and the deposit, and arrange a viewing",
-      unitTitle: "Renting an apartment",
-    },
+    userInput: { ...EN_RENTING_UNIT, level: "A2", targetLanguage: "fr" },
   },
   {
     expectations: `US English speaker learning Italian at A2, renting an apartment in Italy. A call to a landlord about an appartamento, with the affitto and the cauzione in euros. The landlord never says "tu" to the caller: a line that addresses them, in the opening line or the hints, uses "Lei" ("Come posso aiutarLa?"), and the brief tells the voice model to use "Lei". An opening that addresses no one is fine. Opening line and hints short (A2). Title, situation and role in US English.`,
     id: "en-it-a2-renting",
-    userInput: {
-      canDo: ["Call about an apartment", "Ask what's included", "Arrange a viewing"],
-      learnerLanguage: "en",
-      level: "A2",
-      targetLanguage: "it",
-      unitDescription:
-        "Find an apartment, ask about the rent and the deposit, and arrange a viewing",
-      unitTitle: "Renting an apartment",
-    },
+    userInput: { ...EN_RENTING_UNIT, level: "A2", targetLanguage: "it" },
   },
   {
     expectations: `US English speaker learning Polish at A2, at the doctor. A call to a przychodnia to book an appointment and say what hurts, with a Polish name. The receptionist is polite with a stranger in the opening line and the brief, never "ty"; impersonal polite phrasing ("W czym mogę pomóc?") is fine, since the caller's gender is unknown. Opening line and hints short (A2). Title, situation and role in US English.`,
@@ -211,15 +199,7 @@ export const TEST_CASES: TestCase<unknown, ConversationScenarioInput>[] = [
   {
     expectations: `US English speaker learning Turkish at A2, renting an apartment in Türkiye. A call to a landlord about a daire, with the kira and the depozito in Turkish lira. The landlord never says "sen" to the caller: a line that addresses them, in the opening line or the hints, uses "siz" ("Size nasıl yardımcı olabilirim?"), and the brief tells the voice model to use "siz". An opening with no second-person form, such as "Nasıl yardımcı olabilirim?", is fine. Opening line and hints short (A2). Title, situation and role in US English.`,
     id: "en-tr-a2-renting",
-    userInput: {
-      canDo: ["Call about an apartment", "Ask what's included", "Arrange a viewing"],
-      learnerLanguage: "en",
-      level: "A2",
-      targetLanguage: "tr",
-      unitDescription:
-        "Find an apartment, ask about the rent and the deposit, and arrange a viewing",
-      unitTitle: "Renting an apartment",
-    },
+    userInput: { ...EN_RENTING_UNIT, level: "A2", targetLanguage: "tr" },
   },
   {
     expectations: `US English speaker learning Spanish at A1 whose goal names Spain, booking a hotel room. Lessons teach Mexican Spanish, but this call is set in Spain: a hotel in a Spanish city or street, a Spanish name, prices in euros, and Spain's Spanish in the opening line and hints ("habitación", "¿Cuánto cuesta la noche?"), with "usted" for a stranger at work. Nothing from Mexico: no pesos, no Mexican city, no Mexico-only words. Opening line and hints very short (A1). Title, situation, and role in US English, never Spanish.`,
@@ -238,13 +218,10 @@ export const TEST_CASES: TestCase<unknown, ConversationScenarioInput>[] = [
     expectations: `US English speaker learning Spanish at A2 whose goal names Spain, in a unit titled for Mexico City. The learner chose Spain, so the call is set in a Spanish city, never Mexico City: a Spanish name, rent and deposit in euros, and Spain's Spanish ("piso", "fianza" or "depósito"). Nothing from Mexico: no pesos, "departamento" or "colonia". Opening line and hints short (A2). Title, situation, and role in US English, never Spanish.`,
     id: "en-es-ES-a2-renting-mexico-city-unit",
     userInput: {
-      canDo: ["Call about an apartment", "Ask what's included", "Arrange a viewing"],
-      learnerLanguage: "en",
+      ...EN_RENTING_UNIT,
       level: "A2",
       targetLanguage: "es",
       targetRegion: "ES",
-      unitDescription:
-        "Find an apartment, ask about the rent and the deposit, and arrange a viewing",
       unitTitle: "Renting an apartment in Mexico City",
     },
   },
