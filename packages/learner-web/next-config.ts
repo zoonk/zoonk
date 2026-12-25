@@ -94,6 +94,9 @@ export function createLearnerNextConfig({
       exposeTestingApiInProductionBuild: isE2E,
       prerenderEarlyExit: false,
       requestInsights: true,
+      // A new server read Today's code from 484 small files, now 280. Larger ones still read quicker,
+      // but repeat more code: 200 kB and up brings a function near Vercel's 250 MB limit.
+      turbopackChunking: { maxMergeServerChunkSize: 200_000, minServerChunkSize: 20_000 },
       turbopackCjsTreeShaking: true,
       turbopackFileSystemCacheForBuild: true,
       turbopackRustReactCompiler: true,
