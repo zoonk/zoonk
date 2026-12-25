@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { pickKeys } from "@zoonk/utils/records";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { giveAndTell } from "../../giving/give-and-tell";
 import { readToday } from "../../people/_utils/read-today";
@@ -66,10 +67,6 @@ async function addPeople(
     groups: [...made.groups, ...teams.groups],
     joined: [...made.joined, ...teams.joined],
   };
-}
-
-function pickKeys(from: object, keys: readonly string[]) {
-  return Object.fromEntries(Object.entries(from).filter(([key]) => keys.includes(key)));
 }
 
 async function saveChanges(db: SystemDb, lot: readonly PersonChange[]): Promise<Made["changed"]> {
