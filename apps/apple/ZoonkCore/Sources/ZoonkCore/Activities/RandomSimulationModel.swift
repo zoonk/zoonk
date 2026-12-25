@@ -133,6 +133,16 @@ public enum ChanceModel {
     }
   }
 
+  /// Whether a run is one try, which either gives the event or doesn't, so its result reads as yes
+  /// or no.
+  public static func isSingleTry(_ model: RandomSimulationFields.Model) -> Bool {
+    switch model {
+    case .binomial(let trials, _, _): trials == 1
+    case .diceSum: false
+    case .sharedBirthday: true
+    }
+  }
+
   /// Core's exact chance of a hit, the number the guess options are graded against.
   public static func exactChance(_ model: RandomSimulationFields.Model) -> Double {
     switch model {

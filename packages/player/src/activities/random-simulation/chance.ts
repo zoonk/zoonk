@@ -44,6 +44,11 @@ export function isHit(model: RandomModel, outcome: number): boolean {
   return comparison === "atMost" ? outcome <= value : outcome === value;
 }
 
+/** Whether a run is one try, which either gives the event or doesn't, so its result reads as yes or no. */
+export function isSingleTry(model: RandomModel): boolean {
+  return model.kind === "sharedBirthday" || (model.kind === "binomial" && model.trials === 1);
+}
+
 export function runSimulation({
   model,
   runs,

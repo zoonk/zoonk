@@ -109,6 +109,10 @@ internal fun isHit(
         else -> false
     }
 
+/** Whether a run is one try, which either gives the event or doesn't, so its result reads as yes or no. */
+internal fun isSingleTry(model: ChanceModel): Boolean =
+    model is SharedBirthdayModel || (model is BinomialModel && model.value.trials.toInt() == 1)
+
 internal fun hitProbability(model: ChanceModel): Double =
     when (model) {
         is BinomialModel -> {
