@@ -168,8 +168,6 @@ export async function isLevelTestOutOffered({
   return Boolean(lessonOffer);
 }
 
-const BANK_INCLUDE = ITEM_SET_INCLUDE;
-
 type BankRow = Awaited<ReturnType<typeof loadLevelBank>>[number];
 
 function loadLevelBank({
@@ -184,7 +182,7 @@ function loadLevelBank({
   userId: string;
 }) {
   return tx.query.items.findMany({
-    ...BANK_INCLUDE,
+    ...ITEM_SET_INCLUDE,
     orderBy: { id: "asc" },
     where: {
       AND: [

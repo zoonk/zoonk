@@ -13,8 +13,8 @@ import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { startRun } from "../lesson-player/_test-utils/start-run";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
-import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { getChapterMindMap } from "./get-chapter-mind-map";
 import { requestChapterMindMapFor } from "./request-chapter-mind-map";
 
@@ -67,16 +67,6 @@ async function learnerOf({ chapter, first, last }: Chapter, kind: GoalKind = "le
   return { goal, user };
 }
 
-async function startRun({ lessonId }: { lessonId: string }) {
-  const started = await startLibraryLesson({ input: { timeZone: TIME_ZONE }, lessonId });
-
-  if (started.status !== "started") {
-    throw new Error(`Expected a started run, got ${started.status}`);
-  }
-
-  return started.run.runId;
-}
-
 async function finishRun({ lessonId, runId }: { lessonId: string; runId: string }) {
   const outcome = await completeLibraryLesson({ input: { runId, timeZone: TIME_ZONE }, lessonId });
 
@@ -99,7 +89,7 @@ describe("a finished chapter", () => {
     const chapter = await chapterOfTwoLessons();
     const { goal, user } = await learnerOf(chapter);
     const lessonId = chapter.last.id;
-    const runId = await startRun({ lessonId });
+    const { runId } = await startRun(lessonId);
 
     const finishedChapter = { chapterId: chapter.chapter.id, goalId: goal.id, title: "Cells" };
 
@@ -126,9 +116,10 @@ describe("a finished chapter", () => {
       mindMap: { lessonsToWrite: 0, status: "drawing" },
     });
 
-    await expect(
-      finishRun({ lessonId, runId: await startRun({ lessonId }) }),
-    ).resolves.toMatchObject({ finishedChapter: null, isFirstCompletion: false });
+    await expect(finishRun({ lessonId, ...(await startRun(lessonId)) })).resolves.toMatchObject({
+      finishedChapter: null,
+      isFirstCompletion: false,
+    });
   });
 
   it.each(["quiet", "ended"])(
@@ -151,7 +142,7 @@ describe("a finished chapter", () => {
           updatedAt: live ? new Date(Date.now() - 11 * 60_000) : new Date(),
         });
 
-      await finishRun({ lessonId, runId: await startRun({ lessonId }) });
+      await finishRun({ lessonId, ...(await startRun(lessonId)) });
 
       await expect(owedMaps(user.id)).resolves.toStrictEqual([
         { input: { chapterId, goalId: goal.id }, key: chapterId },
@@ -191,9 +182,7 @@ describe("a finished chapter", () => {
       status: "ready",
     });
 
-    await expect(
-      finishRun({ lessonId, runId: await startRun({ lessonId }) }),
-    ).resolves.toMatchObject({
+    await expect(finishRun({ lessonId, ...(await startRun(lessonId)) })).resolves.toMatchObject({
       finishedChapter: { chapterId: chapter.chapter.id, goalId: goal.id, title: "Cells" },
     });
 
@@ -221,9 +210,9 @@ describe("a finished chapter", () => {
 
     const lessonId = chapter.last.id;
 
-    await expect(
-      finishRun({ lessonId, runId: await startRun({ lessonId }) }),
-    ).resolves.toMatchObject({ finishedChapter: null });
+    await expect(finishRun({ lessonId, ...(await startRun(lessonId)) })).resolves.toMatchObject({
+      finishedChapter: null,
+    });
 
     await expect(owedMaps(user.id)).resolves.toStrictEqual([]);
   });
@@ -234,7 +223,7 @@ describe("a finished chapter", () => {
     const lessonId = chapter.last.id;
 
     await learningProfileFixture({ activeGoalId: studied.id, userId: user.id });
-    await finishRun({ lessonId, runId: await startRun({ lessonId }) });
+    await finishRun({ lessonId, ...(await startRun(lessonId)) });
 
     const [other, later] = await Promise.all([
       goalFixture({ timezone: TIME_ZONE, userId: user.id }),
@@ -249,9 +238,10 @@ describe("a finished chapter", () => {
 
     await planItemFixture({ chapterId: chapter.chapter.id, lessonId, planId: otherPlan.id });
 
-    await expect(
-      finishRun({ lessonId, runId: await startRun({ lessonId }) }),
-    ).resolves.toMatchObject({ finishedChapter: null, isFirstCompletion: false });
+    await expect(finishRun({ lessonId, ...(await startRun(lessonId)) })).resolves.toMatchObject({
+      finishedChapter: null,
+      isFirstCompletion: false,
+    });
 
     await expect(owedMaps(user.id)).resolves.toStrictEqual([
       { input: { chapterId: chapter.chapter.id, goalId: other.id }, key: chapter.chapter.id },
@@ -265,9 +255,7 @@ describe("a finished chapter", () => {
         .where(eq(tables.userLearningProfiles.userId, user.id)),
     ]);
 
-    await expect(
-      finishRun({ lessonId, runId: await startRun({ lessonId }) }),
-    ).resolves.toMatchObject({
+    await expect(finishRun({ lessonId, ...(await startRun(lessonId)) })).resolves.toMatchObject({
       finishedChapter: { chapterId: chapter.chapter.id, goalId: later.id, title: "Cells" },
       isFirstCompletion: false,
     });
@@ -283,17 +271,17 @@ describe("a finished chapter", () => {
 
     const second = await learnerOf(chapter);
 
-    await expect(
-      finishRun({ lessonId, runId: await startRun({ lessonId }) }),
-    ).resolves.toMatchObject({ finishedChapter: { goalId: second.goal.id } });
+    await expect(finishRun({ lessonId, ...(await startRun(lessonId)) })).resolves.toMatchObject({
+      finishedChapter: { goalId: second.goal.id },
+    });
 
     await expect(owedMaps(second.user.id)).resolves.toStrictEqual([]);
 
     const language = await learnerOf(chapter, "language");
 
-    await expect(
-      finishRun({ lessonId, runId: await startRun({ lessonId }) }),
-    ).resolves.toMatchObject({ finishedChapter: null });
+    await expect(finishRun({ lessonId, ...(await startRun(lessonId)) })).resolves.toMatchObject({
+      finishedChapter: null,
+    });
 
     await expect(owedMaps(language.user.id)).resolves.toStrictEqual([]);
   });

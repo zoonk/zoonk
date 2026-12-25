@@ -172,23 +172,20 @@ async function findStartGoal({
   organizationId: string;
   userId: string;
 }) {
-  const siteGoalId = organizationId
-    ? await findActiveGoalId(userId, undefined, db, organizationId)
-    : null;
+  const siteGoalId = await findActiveGoalId(userId, undefined, db, organizationId);
 
   if (
-    organizationId &&
-    (!siteGoalId ||
-      (input.goalId &&
-        !(await db.query.goals.findFirst({
-          columns: { id: true },
-          where: { id: input.goalId, organizationId, userId },
-        }))) ||
-      (input.studySessionId &&
-        !(await db.query.studySessions.findFirst({
-          columns: { id: true },
-          where: { goal: { organizationId }, id: input.studySessionId, userId },
-        }))))
+    !siteGoalId ||
+    (input.goalId &&
+      !(await db.query.goals.findFirst({
+        columns: { id: true },
+        where: { id: input.goalId, organizationId, userId },
+      }))) ||
+    (input.studySessionId &&
+      !(await db.query.studySessions.findFirst({
+        columns: { id: true },
+        where: { goal: { organizationId }, id: input.studySessionId, userId },
+      })))
   ) {
     return null;
   }

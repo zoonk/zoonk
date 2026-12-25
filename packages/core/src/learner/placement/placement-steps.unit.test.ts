@@ -20,8 +20,6 @@ const CHAIN: PlacementSkill[] = [
   { id: "e", order: 4, prerequisiteIds: ["d"], round: 1, sectionTitle: null },
 ];
 
-const ALL_ASKABLE = new Set(CHAIN.map((skill) => skill.id));
-
 const EXAM: PlacementSkill[] = [
   { id: "m1", order: 0, prerequisiteIds: [], round: 0, sectionTitle: "Math" },
   { id: "h1", order: 1, prerequisiteIds: [], round: 0, sectionTitle: "History" },
@@ -30,8 +28,6 @@ const EXAM: PlacementSkill[] = [
   { id: "m3", order: 4, prerequisiteIds: ["m2"], round: 0, sectionTitle: "Math" },
   { id: "h3", order: 5, prerequisiteIds: ["h2"], round: 0, sectionTitle: "History" },
 ];
-
-const EXAM_ASKABLE = new Set(EXAM.map((skill) => skill.id));
 
 const BANDED: PlacementSkill[] = (
   [
@@ -229,6 +225,18 @@ describe(getPlacementBeliefs, () => {
   });
 
   it("settles only the skills its answers checked in a test from the learner's own material", () => {
+    const skills: PlacementSkill[] = [
+      ...BANDED,
+      {
+        band: "intermediate",
+        id: "law-cases",
+        order: BANDED.length,
+        prerequisiteIds: ["law-intermediate"],
+        round: 0,
+        sectionTitle: "Law",
+      },
+    ];
+
     const beliefs = getPlacementBeliefs({
       answeredOnly: true,
       evidence: [
@@ -236,17 +244,7 @@ describe(getPlacementBeliefs, () => {
         answer("law-intermediate", "correct", "typed"),
       ],
       ownLevel: "advanced",
-      skills: [
-        ...BANDED,
-        {
-          band: "intermediate",
-          id: "law-cases",
-          order: BANDED.length,
-          prerequisiteIds: ["law-intermediate"],
-          round: 0,
-          sectionTitle: "Law",
-        },
-      ],
+      skills,
     });
 
     expect(getSkillPlacementStatus(beliefs.get("law-intermediate"))).toBe("known");
@@ -258,17 +256,7 @@ describe(getPlacementBeliefs, () => {
     const missed = getPlacementBeliefs({
       answeredOnly: true,
       evidence: [answer("law-intermediate", "dontKnow")],
-      skills: [
-        ...BANDED,
-        {
-          band: "intermediate",
-          id: "law-cases",
-          order: BANDED.length,
-          prerequisiteIds: ["law-intermediate"],
-          round: 0,
-          sectionTitle: "Law",
-        },
-      ],
+      skills,
     });
 
     expect(getSkillPlacementStatus(missed.get("law-intermediate"))).toBe("unknown");
@@ -276,144 +264,47 @@ describe(getPlacementBeliefs, () => {
   });
 });
 
+type NextOptions = Partial<
+  Omit<Parameters<typeof chooseNextPlacementSkill>[0], "evidence" | "skills">
+> & { skills?: PlacementSkill[] };
+
+function nextFor(evidence: PlacementEvidence[], { skills = EXAM, ...options }: NextOptions = {}) {
+  return chooseNextPlacementSkill({
+    askableSkillIds: new Set(skills.map((skill) => skill.id)),
+    evidence,
+    skills,
+    statuses: place(evidence, skills).statuses,
+    ...options,
+  });
+}
+
 describe(chooseNextPlacementSkill, () => {
   it("starts in the middle of the plan", () => {
-    expect(
-      chooseNextPlacementSkill({
-        askableSkillIds: ALL_ASKABLE,
-        evidence: [],
-        skills: CHAIN,
-        statuses: place([]).statuses,
-      }),
-    ).toBe("c");
+    expect(nextFor([], { skills: CHAIN })).toBe("c");
   });
 
   it("starts where the learner's own level points", () => {
-    const { statuses } = place([]);
-
-    expect(
-      chooseNextPlacementSkill({
-        askableSkillIds: ALL_ASKABLE,
-        evidence: [],
-        ownLevel: "none",
-        skills: CHAIN,
-        statuses,
-      }),
-    ).toBe("a");
-
-    expect(
-      chooseNextPlacementSkill({
-        askableSkillIds: ALL_ASKABLE,
-        evidence: [],
-        ownLevel: "advanced",
-        skills: CHAIN,
-        statuses,
-      }),
-    ).toBe("d");
+    expect(nextFor([], { ownLevel: "none", skills: CHAIN })).toBe("a");
+    expect(nextFor([], { ownLevel: "advanced", skills: CHAIN })).toBe("d");
   });
 
   it("moves to harder skills after a right answer and to prerequisites after a wrong one", () => {
     const right = [answer("c", "correct"), answer("c", "correct", "typed")];
-    const wrong = [answer("c", "wrong")];
 
-    expect(
-      chooseNextPlacementSkill({
-        askableSkillIds: ALL_ASKABLE,
-        evidence: right,
-        skills: CHAIN,
-        statuses: place(right).statuses,
-      }),
-    ).toBe("d");
-
-    expect(
-      chooseNextPlacementSkill({
-        askableSkillIds: ALL_ASKABLE,
-        evidence: wrong,
-        skills: CHAIN,
-        statuses: place(wrong).statuses,
-      }),
-    ).toBe("a");
+    expect(nextFor(right, { skills: CHAIN })).toBe("d");
+    expect(nextFor([answer("c", "wrong")], { skills: CHAIN })).toBe("a");
   });
 
   it("asks nothing once placement is settled", () => {
-    const evidence = [answer("a", "dontKnow")];
-
-    expect(
-      chooseNextPlacementSkill({
-        askableSkillIds: ALL_ASKABLE,
-        evidence,
-        skills: CHAIN,
-        statuses: place(evidence).statuses,
-      }),
-    ).toBeNull();
+    expect(nextFor([answer("a", "dontKnow")], { skills: CHAIN })).toBeNull();
   });
 
   it("skips skills with no question to ask", () => {
-    const askable = new Set(["a", "b", "d", "e"]);
+    const askableSkillIds = new Set(["a", "b", "d", "e"]);
 
-    expect(
-      chooseNextPlacementSkill({
-        askableSkillIds: askable,
-        evidence: [],
-        skills: CHAIN,
-        statuses: place([]).statuses,
-      }),
-    ).not.toBe("c");
+    expect(nextFor([], { askableSkillIds, skills: CHAIN })).not.toBe("c");
   });
 });
-
-function nextFor(evidence: PlacementEvidence[], ownLevel: "basic" | "none" | null = null) {
-  return chooseNextPlacementSkill({
-    askableSkillIds: EXAM_ASKABLE,
-    evidence,
-    ownLevel,
-    skills: EXAM,
-    statuses: place(evidence, EXAM).statuses,
-  });
-}
-
-function nextForWeakHistory(evidence: PlacementEvidence[]) {
-  return chooseNextPlacementSkill({
-    askableSkillIds: EXAM_ASKABLE,
-    evidence,
-    focusAreas: ["History"],
-    ownLevel: null,
-    skills: EXAM,
-    statuses: place(evidence, EXAM).statuses,
-  });
-}
-
-function nextForHeavyHistory({
-  evidence,
-  focusAreas = [],
-}: {
-  evidence: PlacementEvidence[];
-  focusAreas?: string[];
-}) {
-  return chooseNextPlacementSkill({
-    areaShares: new Map([
-      ["History", 0.6],
-      ["Math", 0.4],
-    ]),
-    askableSkillIds: EXAM_ASKABLE,
-    evidence,
-    focusAreas,
-    ownLevel: null,
-    skills: EXAM,
-    statuses: place(evidence, EXAM).statuses,
-  });
-}
-
-function nextForOwnMaterial(evidence: PlacementEvidence[]) {
-  return chooseNextPlacementSkill({
-    answeredOnly: true,
-    areaOrder: ["History", "Math"],
-    askableSkillIds: EXAM_ASKABLE,
-    evidence,
-    skills: EXAM,
-    statuses: place(evidence, EXAM).statuses,
-  });
-}
 
 function targetFor(evidence: PlacementEvidence[], skillId = "m2") {
   return getTargetDifficulty({ evidence, ownLevel: "basic", skillId, skills: EXAM });
@@ -427,14 +318,19 @@ describe("placement across an exam's areas", () => {
   });
 
   it("asks first about the subjects the learner said are weak, among those asked least", () => {
-    expect(nextForWeakHistory([])).toBe("h2");
-    expect(nextForWeakHistory([answer("h2", "correct")])).toBe("m2");
+    expect(nextFor([], { focusAreas: ["History"] })).toBe("h2");
+    expect(nextFor([answer("h2", "correct")], { focusAreas: ["History"] })).toBe("m2");
   });
 
   it("asks the subject worth most of the exam first among those asked least, after weak ones", () => {
-    expect(nextForHeavyHistory({ evidence: [] })).toBe("h2");
-    expect(nextForHeavyHistory({ evidence: [answer("h2", "correct")] })).toBe("m2");
-    expect(nextForHeavyHistory({ evidence: [], focusAreas: ["Math"] })).toBe("m2");
+    const areaShares = new Map([
+      ["History", 0.6],
+      ["Math", 0.4],
+    ]);
+
+    expect(nextFor([], { areaShares })).toBe("h2");
+    expect(nextFor([answer("h2", "correct")], { areaShares })).toBe("m2");
+    expect(nextFor([], { areaShares, focusAreas: ["Math"] })).toBe("m2");
   });
 
   it("follows each area's own answers: harder after a right one, easier after a wrong one", () => {
@@ -445,14 +341,16 @@ describe("placement across an exam's areas", () => {
   });
 
   it("asks a Focus test from the learner's own material in its subject order", () => {
-    expect(nextForOwnMaterial([])).toBe("h1");
-    expect(nextForOwnMaterial([answer("m1", "correct")])).toBe("h1");
-    expect(nextForOwnMaterial([answer("h1", "correct")])).toBe("h2");
+    const ownMaterial = { answeredOnly: true, areaOrder: ["History", "Math"] };
+
+    expect(nextFor([], ownMaterial)).toBe("h1");
+    expect(nextFor([answer("m1", "correct")], ownMaterial)).toBe("h1");
+    expect(nextFor([answer("h1", "correct")], ownMaterial)).toBe("h2");
   });
 
   it("starts each area where the learner's own level points", () => {
-    expect(nextFor([], "none")).toBe("m1");
-    expect(nextFor([answer("m1", "correct")], "none")).toBe("h1");
+    expect(nextFor([], { ownLevel: "none" })).toBe("m1");
+    expect(nextFor([answer("m1", "correct")], { ownLevel: "none" })).toBe("h1");
   });
 
   it("isn't settled until every area has a confident start", () => {

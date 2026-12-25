@@ -3,61 +3,17 @@ import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-conten
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { publishLessonVersion } from "../_test-utils/publish-lesson-version";
+import { republishLesson } from "../_test-utils/publish-lesson-version";
 import { lessonPlace } from "./_test-utils/lesson-place";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
+import { startRun } from "./_test-utils/start-run";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
 import { getLessonVisit, hasStartedLesson } from "./get-lesson-progress";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
-import { startLibraryLesson } from "./start-library-lesson";
 import { updateLessonPlace } from "./update-lesson-place";
 
 const TIME_ZONE = "UTC";
-
-async function startRun(lessonId: string) {
-  const outcome = await startLibraryLesson({ input: { timeZone: TIME_ZONE }, lessonId });
-
-  if (outcome.status !== "started") {
-    throw new Error(`Expected a started run, got ${outcome.status}`);
-  }
-
-  return outcome.run;
-}
-
-async function republish({
-  language,
-  lessonId,
-  steps,
-}: {
-  language: string;
-  lessonId: string;
-  steps: { content: unknown; kind: string; skillId: string | null }[];
-}) {
-  const version = await publishLessonVersion({
-    language,
-    lessonId,
-    replaces: 1,
-    screens: steps.map((step) => ({
-      content: step.content as object,
-      kind: step.kind as never,
-      mathItem: null,
-      provenance: {
-        generatedAt: new Date(),
-        model: "fix",
-        promptVersion: "fix",
-        runId: "fix",
-        sources: [],
-      },
-      skillId: step.skillId,
-    })),
-    summary: { ideas: [{ text: "A fixed idea." }], shape: "hub" },
-  });
-
-  if (version === null) {
-    throw new Error("Expected the fix to publish");
-  }
-}
 
 async function playedStepIds(lessonId: string) {
   const played = await getPlayableLibraryLesson({ lessonId });
@@ -89,7 +45,7 @@ describe("a lesson replaced by its background fix while the learner plays it", (
       checkLessonStep({ input: { answer, durationMs: 1000, runId, timeZone: TIME_ZONE }, stepId }),
     ).resolves.toMatchObject({ result: { checked: false }, status: "checked" });
 
-    await republish({ language: lesson.language, lessonId, steps });
+    await republishLesson({ language: lesson.language, lessonId, steps });
 
     const saved = {
       answer,
@@ -120,7 +76,7 @@ describe("a lesson replaced by its background fix while the learner plays it", (
         updateLessonPlace({ input: { place, runId: run.runId }, lessonId }),
       ).resolves.toStrictEqual({ status: "updated" });
 
-      await republish({ language: lesson.language, lessonId, steps });
+      await republishLesson({ language: lesson.language, lessonId, steps });
 
       const firstVersion = steps.map((step) => step.id);
 
@@ -188,7 +144,7 @@ describe("a lesson replaced by its background fix while the learner plays it", (
     const place = lessonPlace(stepOfKind(steps, "explanation").id);
 
     await updateLessonPlace({ input: { place, runId: run.runId }, lessonId });
-    await republish({ language: lesson.language, lessonId, steps });
+    await republishLesson({ language: lesson.language, lessonId, steps });
 
     await expect(getPlayableLibraryLesson({ lessonId })).resolves.toMatchObject({
       lesson: { steps: steps.map((step) => ({ id: step.id })), summary: null },
@@ -215,7 +171,7 @@ describe("a lesson replaced by its background fix while the learner plays it", (
     const place = lessonPlace(stepOfKind(steps, "check").id);
 
     await updateLessonPlace({ input: { place, runId: run.runId }, lessonId });
-    await republish({ language: lesson.language, lessonId, steps });
+    await republishLesson({ language: lesson.language, lessonId, steps });
 
     await db
       .delete(tables.steps)

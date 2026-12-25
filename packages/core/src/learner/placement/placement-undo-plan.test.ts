@@ -34,18 +34,10 @@ async function readLessons(goalId: string) {
   return { graph: parsePlanGraph(graph), items };
 }
 
-async function finishPart({
-  goalId,
-  length,
-  skillIds,
-}: {
-  goalId: string;
-  length: "quick" | "wholeCourse";
-  skillIds: string[];
-}) {
+async function finishPart({ goalId, skillIds }: { goalId: string; skillIds: string[] }) {
   const bank = await placementItemBank(skillIds);
   const answers = new Map(bank.flat().map(({ answer, item }) => [item.id, answer]));
-  const started = await startPlacementSitting({ goalId, input: { length } });
+  const started = await startPlacementSitting({ goalId, input: {} });
 
   if (started.status !== "ready" || !started.placement.attempt) {
     throw new Error("Expected a saved placement attempt");
@@ -58,9 +50,9 @@ async function finishPart({
       return;
     }
 
-    const answer = itemId && answers.get(itemId);
+    const answer = answers.get(itemId);
 
-    if (!itemId || !answer) {
+    if (!answer) {
       throw new Error("Expected the next question from the bank");
     }
 
@@ -96,11 +88,7 @@ describe("placement Undo restores the plan", () => {
 
     mockSession(user.id);
 
-    const finished = await finishPart({
-      goalId: goal.id,
-      length: "quick",
-      skillIds: skills.map(({ id }) => id),
-    });
+    const finished = await finishPart({ goalId: goal.id, skillIds: skills.map(({ id }) => id) });
 
     if (finished.status !== "ready" || !finished.completion.changeId) {
       throw new Error("Expected a finish that skips lessons and offers Undo");
@@ -136,10 +124,7 @@ describe("placement Undo restores the plan", () => {
     });
   });
 
-  it.each([
-    { length: "quick", surface: "result" },
-    { length: "wholeCourse", surface: "result" },
-  ] as const)("restores every stage after $length Undo from $surface", async (scenario) => {
+  it("restores every stage after Undo", async () => {
     const user = await userFixture();
 
     const { goal, skills } = await learnerGoalFixture({
@@ -153,11 +138,7 @@ describe("placement Undo restores the plan", () => {
 
     const before = await readLessons(goal.id);
 
-    const finished = await finishPart({
-      goalId: goal.id,
-      length: scenario.length,
-      skillIds: skills.map(({ id }) => id),
-    });
+    const finished = await finishPart({ goalId: goal.id, skillIds: skills.map(({ id }) => id) });
 
     if (finished.status !== "ready" || !finished.completion.changeId) {
       throw new Error("Expected a finish that skips lessons and offers Undo");
@@ -196,11 +177,7 @@ describe("placement Undo restores the plan", () => {
     mockSession(user.id);
     const before = await readLessons(goal.id);
 
-    const finished = await finishPart({
-      goalId: goal.id,
-      length: "quick",
-      skillIds: skills.map(({ id }) => id),
-    });
+    const finished = await finishPart({ goalId: goal.id, skillIds: skills.map(({ id }) => id) });
 
     if (finished.status !== "ready" || !finished.completion.changeId) {
       throw new Error("Expected a finish that skips lessons and offers Undo");

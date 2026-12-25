@@ -57,7 +57,8 @@ export async function markTutorMemoryUsed({
   return facts.map((fact) => fact.statement);
 }
 
-async function learnFromExchange({
+/** Call after saving the answer; `rememberTutorAnswer` reports a failure without undoing the answer. */
+export async function rememberTutorExchange({
   questionId,
   userId,
 }: {
@@ -93,15 +94,4 @@ async function learnFromExchange({
     },
     userId,
   });
-}
-
-/** Call after saving the answer; `rememberTutorAnswer` reports a failure without undoing the answer. */
-export function rememberTutorExchange({
-  questionId,
-  userId,
-}: {
-  questionId: string;
-  userId: string;
-}): Promise<MemoryChange[]> {
-  return learnFromExchange({ questionId, userId });
 }

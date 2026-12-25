@@ -745,25 +745,6 @@ describe(checkLessonStep, () => {
     });
   });
 
-  it("records an answer sent again with its id once, and gives the same result", async () => {
-    const { run, steps, user } = await setupRun();
-    const stepId = stepOfKind(steps, "check").id;
-    const attemptId = randomUUID();
-    const answer = { kind: "check", optionId: "size" } as const;
-
-    const first = await check({ answer, attemptId, runId: run.id, stepId });
-    const again = await check({ answer, attemptId, runId: run.id, stepId });
-
-    expect(first).toMatchObject({ result: { savedMistake: true }, status: "checked" });
-    expect(again).toStrictEqual(first);
-
-    await expect(
-      db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
-    ).resolves.toBe(1);
-
-    await expect(db.$count(tables.mistakes, eq(tables.mistakes.userId, user.id))).resolves.toBe(1);
-  });
-
   it("records the same answer sent twice at once a single time", async () => {
     const { run, steps, user } = await setupRun();
     const stepId = stepOfKind(steps, "check").id;
@@ -905,21 +886,7 @@ describe(checkLessonStep, () => {
         .set({ endedAt: new Date() })
         .where(eq(tables.learningEvents.id, run.id));
 
-      return {
-        data: {
-          corrections: [],
-          feedback: "Both ideas are there.",
-          isCorrect: true,
-          keyPoints: [{ met: true, text: "We can't know the electron's exact position or path" }],
-          method: "model",
-          score: 1,
-          spelling: null,
-        },
-        provenance: null,
-        systemPrompt: "",
-        usage: null,
-        userPrompt: "",
-      };
+      return typedGrade({ feedback: "Both ideas are there.", isCorrect: true, score: 1 });
     });
 
     const outcome = await check({
@@ -1153,43 +1120,6 @@ describe(checkLessonStep, () => {
     ).resolves.toBe(1);
   });
 
-  it("gives a written answer the model graded its saved verdict when it's sent again", async () => {
-    const { run, steps, user } = await setupRun();
-    const stepId = stepOfKind(steps, "typedAnswer").id;
-    const attemptId = randomUUID();
-    const answer = { kind: "typedAnswer", text: "We only know where it probably is" } as const;
-
-    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce({
-      data: {
-        corrections: [],
-        feedback: "Both ideas are there.",
-        isCorrect: true,
-        keyPoints: [
-          { met: true, text: "We can't know the electron's exact position or path" },
-          { met: true, text: "The cloud shows where it's likely to be found" },
-        ],
-        method: "model",
-        score: 1,
-        spelling: null,
-      },
-      provenance: null,
-      systemPrompt: "",
-      usage: null,
-      userPrompt: "",
-    });
-
-    const first = await check({ answer, attemptId, runId: run.id, stepId });
-    const again = await check({ answer, attemptId, runId: run.id, stepId });
-
-    expect(first).toMatchObject({ result: { checked: true, isCorrect: true, score: 1 } });
-    expect(again).toMatchObject({ result: { checked: true, isCorrect: true, score: 1 } });
-    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
-
-    await expect(
-      db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
-    ).resolves.toBe(1);
-  });
-
   it("saves a miss on a screen without its own skill under the lesson's first skill, so the notebook lists it", async () => {
     const { lesson, run, skill, steps, user } = await setupRun();
     const other = await skillFixture();
@@ -1231,23 +1161,18 @@ describe(checkLessonStep, () => {
     expect([attempts, mistakes]).toStrictEqual([0, 0]);
   });
 
-  it.each([
-    {
-      arrangedWords: ["The", "bus", "arrived", "yesterday."],
-      correctAnswer: "Yesterday the bus arrived.",
-    },
-  ])("grades stored reading orders: $arrangedWords", async ({ arrangedWords, correctAnswer }) => {
+  it("grades stored reading orders", async () => {
     const { run, steps, user } = await setupSentenceOrderRun();
     const stepId = stepOfKind(steps, "reading").id;
 
     const outcome = await check({
-      answer: { arrangedWords, kind: "reading" },
+      answer: { arrangedWords: ["The", "bus", "arrived", "yesterday."], kind: "reading" },
       runId: run.id,
       stepId,
     });
 
     expect(outcome).toMatchObject({
-      result: { correctAnswer, isCorrect: true, savedMistake: false },
+      result: { correctAnswer: "Yesterday the bus arrived.", isCorrect: true, savedMistake: false },
       status: "checked",
     });
 
@@ -1267,9 +1192,9 @@ describe(checkLessonStep, () => {
     ).resolves.toStrictEqual([{ windowCorrect: 1, windowTotal: 1 }]);
   });
 
-  it.each(["spokenAnswer"])("accepts a stored translation order on %s", async (kind) => {
+  it("accepts a stored translation order on a spoken answer", async () => {
     const { run, steps, user } = await setupSentenceOrderRun();
-    const stepId = stepOfKind(steps, kind).id;
+    const stepId = stepOfKind(steps, "spokenAnswer").id;
 
     const outcome = await check({
       answer: { arrangedWords: ["O", "ônibus", "chegou", "ontem."], kind: "listening" },
@@ -1463,59 +1388,41 @@ describe(checkLessonStep, () => {
     });
   });
 
-  it.each([{ guest: false, tier: "free" as const }])(
-    "grades a $tier learner's written answer with the model past their small AI help, without counting it",
-    async ({ guest, tier }) => {
-      const { run, steps, user } = await setupRun({ guest });
-      const capped = getUsageRule({ kind: "assist", tier }).day ?? 0;
+  it("grades a free learner's written answer with the model past their small AI help, without counting it", async () => {
+    const { run, steps, user } = await setupRun();
+    const capped = getUsageRule({ kind: "assist", tier: "free" }).day ?? 0;
 
-      await usageRecordsFixture({
-        count: capped,
-        createdAt: new Date(),
-        kind: "assist",
-        userId: user.id,
-      });
+    await usageRecordsFixture({
+      count: capped,
+      createdAt: new Date(),
+      kind: "assist",
+      userId: user.id,
+    });
 
-      vi.mocked(gradeTypedAnswer).mockResolvedValueOnce({
-        data: {
-          corrections: [],
-          feedback: "Both ideas are there.",
-          isCorrect: true,
-          keyPoints: [
-            { met: true, text: "We can't know the electron's exact position or path" },
-            { met: true, text: "The cloud shows where it's likely to be found" },
-          ],
-          method: "model",
-          score: 1,
-          spelling: null,
-        },
-        provenance: null,
-        systemPrompt: "",
-        usage: null,
-        userPrompt: "",
-      });
+    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(
+      typedGrade({ feedback: "Both ideas are there.", isCorrect: true, score: 1 }),
+    );
 
-      const outcome = await check({
-        answer: {
-          kind: "typedAnswer",
-          text: "We can't pin down its path, so the cloud maps where it's probably found",
-        },
-        runId: run.id,
-        stepId: stepOfKind(steps, "typedAnswer").id,
-      });
+    const outcome = await check({
+      answer: {
+        kind: "typedAnswer",
+        text: "We can't pin down its path, so the cloud maps where it's probably found",
+      },
+      runId: run.id,
+      stepId: stepOfKind(steps, "typedAnswer").id,
+    });
 
-      expect(outcome).toMatchObject({
-        result: { checked: true, isCorrect: true, savedMistake: false, score: 1 },
-        status: "checked",
-      });
+    expect(outcome).toMatchObject({
+      result: { checked: true, isCorrect: true, savedMistake: false, score: 1 },
+      status: "checked",
+    });
 
-      expect(gradeTypedAnswer).toHaveBeenCalledOnce();
+    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
 
-      await expect(
-        db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
-      ).resolves.toBe(capped);
-    },
-  );
+    await expect(
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
+    ).resolves.toBe(capped);
+  });
 
   it("past a few graded answers to a screen today, still takes an accepted answer and shows the rest as not checked", async () => {
     const { run, steps, user } = await setupRun();

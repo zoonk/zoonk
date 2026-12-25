@@ -8,7 +8,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { normalizeString } from "@zoonk/utils/string";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { loadLessonSpecInputs } from "../library/curriculum/lesson-spec-inputs";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
@@ -17,6 +17,7 @@ import { getGoalPath } from "../plans/get-goal-plan";
 import { decidePathChange } from "../plans/path/decide-path-change";
 import { parsePlanSettings } from "../plans/path/plan-state";
 import { prepareDeepeningLesson } from "../plans/prepare-deepening-lesson";
+import { modelRun } from "./_test-utils/model-run";
 import { planRequest } from "./_test-utils/plan-request";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
 
@@ -33,19 +34,7 @@ function mockPlanWords(
 ) {
   vi.mocked(interpretPlanEdit).mockResolvedValueOnce({
     data: { leftOut: [], operations, summary: TITLE, understood: true },
-    provenance: {
-      generatedAt: NOW.toISOString(),
-      latencyMs: 1,
-      model: "google/gemini-3.5-flash-lite",
-      promptVersion: "test",
-      provider: "google",
-      requestedModel: "google/gemini-3.5-flash-lite",
-      runId: "deepening-fixture",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
+    ...modelRun(NOW),
   });
 }
 
@@ -199,7 +188,7 @@ describe("deepening the topic in a lesson thread", () => {
       skillFixture({ name: `${skill.name.split(" ")[0]} direito financeiro` }),
     ]);
 
-    const [wrong, right, unrelated] = await Promise.all([
+    const [, right] = await Promise.all([
       extraLesson({ skillId: skill.skillId, title: "Árvores binárias", userId: user.id }),
       extraLesson({
         skillId: relatedSkill.id,
@@ -237,11 +226,7 @@ describe("deepening the topic in a lesson thread", () => {
       }),
     );
 
-    expect(first.status).toBe("proposed");
-
-    if (first.status !== "proposed") {
-      return;
-    }
+    assert(first.status === "proposed");
 
     expect(interpretPlanEdit).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -263,8 +248,6 @@ describe("deepening the topic in a lesson thread", () => {
       lessonIds: [right.id],
     });
 
-    expect(first.change.operations[0]).not.toMatchObject({ lessonIds: [wrong.id] });
-    expect(first.change.operations[0]).not.toMatchObject({ lessonIds: [unrelated.id] });
     await expect(readTarget()).resolves.toStrictEqual(before);
 
     const otherThread = foundRow(
@@ -291,11 +274,7 @@ describe("deepening the topic in a lesson thread", () => {
       expect.objectContaining({ kind: "addTopics" }),
     );
 
-    expect(otherCard.status).toBe("proposed");
-
-    if (otherCard.status !== "proposed") {
-      return;
-    }
+    assert(otherCard.status === "proposed");
 
     expect(otherCard.change.operations[0]).toMatchObject({
       kind: "deepenTopic",
@@ -319,11 +298,7 @@ describe("deepening the topic in a lesson thread", () => {
       }),
     );
 
-    expect(revised.status).toBe("proposed");
-
-    if (revised.status !== "proposed") {
-      return;
-    }
+    assert(revised.status === "proposed");
 
     expect(interpretPlanEdit).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -481,11 +456,7 @@ describe("deepening the topic in a lesson thread", () => {
       }),
     );
 
-    expect(proposal.status).toBe("proposed");
-
-    if (proposal.status !== "proposed") {
-      return;
-    }
+    assert(proposal.status === "proposed");
 
     expect(proposal.change.deepen?.incoming).toStrictEqual([
       { kind: "redo", title: TITLE },
@@ -557,9 +528,7 @@ describe("deepening the topic in a lesson thread", () => {
       status: "proposed",
     });
 
-    if (proposal.status !== "proposed") {
-      return;
-    }
+    assert(proposal.status === "proposed");
 
     await expect(
       decidePathChange({

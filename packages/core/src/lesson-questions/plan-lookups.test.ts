@@ -1,5 +1,3 @@
-import { randomUUID } from "node:crypto";
-import { type GoalTutorLookUpRequest } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { db, foundRow } from "@zoonk/db";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -7,10 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createSetUpGoalPlan } from "../plans/_test-utils/set-up-plan";
-import { buddyTarget } from "./_test-utils/buddy-target";
-import { claimLessonQuestionAnswer } from "./answer-lifecycle";
-import { createLessonQuestion } from "./create-lesson-question";
-import { lookUpTutorData } from "./look-up-tutor-data";
+import { askBuddy, lookUp } from "./_test-utils/ask-buddy";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
@@ -43,34 +38,6 @@ async function plannedLearner({
   return { goal, plan, user };
 }
 
-async function answering({ goalId, userId }: { goalId: string; userId: string }) {
-  mockSession(userId);
-
-  const created = await createLessonQuestion({
-    input: { context: { kind: "plan" }, question: "What's ahead?", requestId: randomUUID() },
-    target: buddyTarget(goalId),
-  });
-
-  if (created.status !== "created") {
-    throw new Error(`Expected a created question, received ${created.status}`);
-  }
-
-  const claimed = await claimLessonQuestionAnswer({ questionId: created.question.id });
-
-  if (claimed.status !== "ready") {
-    throw new Error(`Expected a claimed answer, received ${claimed.status}`);
-  }
-
-  return { questionId: created.question.id, revision: claimed.claim.revision };
-}
-
-function lookUp(
-  asked: { questionId: string; revision: number },
-  request: Partial<GoalTutorLookUpRequest> & Pick<GoalTutorLookUpRequest, "what">,
-) {
-  return lookUpTutorData({ area: null, query: null, ...asked, ...request });
-}
-
 describe("the plan the buddy looks up", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -92,9 +59,9 @@ describe("the plan the buddy looks up", () => {
 
     expect(bosses).toHaveLength(2);
 
-    const found = await lookUp(await answering({ goalId: goal.id, userId: user.id }), {
-      what: "challenges",
-    });
+    mockSession(user.id);
+    const asked = await askBuddy({ goalId: goal.id, question: "What's ahead?" });
+    const found = await lookUp(asked, { what: "challenges" });
 
     expect(found).toStrictEqual({
       challenges: bosses.map((boss, index) => ({

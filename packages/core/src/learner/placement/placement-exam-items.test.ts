@@ -22,18 +22,7 @@ async function examGoalFixture() {
 
   const plan = await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: [
-        {
-          area: "Reading",
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        },
-      ],
-    },
+    graph: { skills: [graphSkill("Reading", skill)] },
   });
 
   const [general] = await Promise.all([
@@ -47,10 +36,6 @@ async function examGoalFixture() {
 
 function graphSkill(area: string, skill: { id: string; name: string }) {
   return { area, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null };
-}
-
-function readPlacement(goalId: string) {
-  return askPlacement(goalId);
 }
 
 function examItemFixture({ blueprintId, skillId }: { blueprintId: string; skillId: string }) {
@@ -165,18 +150,18 @@ describe("placement questions for an exam goal", () => {
   it("asks a general question while placement generation is still running", async () => {
     const { blueprint, general, goal, skill } = await examGoalFixture();
 
-    await expect(readPlacement(goal.id)).resolves.toMatchObject({
+    await expect(askPlacement(goal.id)).resolves.toMatchObject({
       next: { itemId: general.id },
       status: "asking",
     });
 
     const exam = await examItemFixture({ blueprintId: blueprint.id, skillId: skill.id });
 
-    await expect(readPlacement(goal.id)).resolves.toMatchObject({ next: { itemId: general.id } });
+    await expect(askPlacement(goal.id)).resolves.toMatchObject({ next: { itemId: general.id } });
 
     await db.delete(tables.items).where(eq(tables.items.id, general.id));
 
-    await expect(readPlacement(goal.id)).resolves.toMatchObject({ next: { itemId: exam.id } });
+    await expect(askPlacement(goal.id)).resolves.toMatchObject({ next: { itemId: exam.id } });
   });
 
   it("asks the general question when writing ended without the exam's", async () => {
@@ -187,7 +172,7 @@ describe("placement questions for an exam goal", () => {
       .set({ placementPreparedAt: new Date() })
       .where(eq(tables.plans.goalId, goal.id));
 
-    await expect(readPlacement(goal.id)).resolves.toMatchObject({
+    await expect(askPlacement(goal.id)).resolves.toMatchObject({
       next: { itemId: general.id },
       status: "asking",
     });
@@ -254,9 +239,7 @@ describe("placement questions for an exam goal", () => {
 
     mockSession(user.id);
 
-    await expect(readPlacement(goal.id)).resolves.toMatchObject({
-      next: { itemId: ethicsItem.id },
-    });
+    await expect(askPlacement(goal.id)).resolves.toMatchObject({ next: { itemId: ethicsItem.id } });
   });
 
   it("accepts a general multiple-choice question for a true-or-false exam", async () => {
@@ -281,7 +264,7 @@ describe("placement questions for an exam goal", () => {
       })
       .where(eq(tables.examBlueprints.id, blueprint.id));
 
-    await expect(readPlacement(goal.id)).resolves.toMatchObject({
+    await expect(askPlacement(goal.id)).resolves.toMatchObject({
       next: { format: "multipleChoice", itemId: general.id },
     });
   });

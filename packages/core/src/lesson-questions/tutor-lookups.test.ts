@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { type GoalTutorLookUpRequest } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { db, eq, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -22,6 +21,7 @@ import { createGoalPath } from "../plans/create-goal-plan";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
+import { askBuddy, lookUp } from "./_test-utils/ask-buddy";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
 import { createLessonQuestion } from "./create-lesson-question";
@@ -54,32 +54,6 @@ async function learnerWithEmptyPlan() {
   mockSession(user.id);
 
   return { goal, user };
-}
-
-async function answering(goalId: string) {
-  const created = await createLessonQuestion({
-    input: { context: { kind: "plan" }, question: "How am I doing?", requestId: randomUUID() },
-    target: buddyTarget(goalId),
-  });
-
-  if (created.status !== "created") {
-    throw new Error(`Expected a created question, received ${created.status}`);
-  }
-
-  const claimed = await claimLessonQuestionAnswer({ questionId: created.question.id });
-
-  if (claimed.status !== "ready") {
-    throw new Error(`Expected a claimed answer, received ${claimed.status}`);
-  }
-
-  return { questionId: created.question.id, revision: claimed.claim.revision };
-}
-
-function lookUp(
-  asked: { questionId: string; revision: number },
-  request: Partial<GoalTutorLookUpRequest> & Pick<GoalTutorLookUpRequest, "what">,
-) {
-  return lookUpTutorData({ area: null, query: null, ...asked, ...request });
 }
 
 const MOCK_CONDITIONS: MockConditions = {
@@ -146,7 +120,7 @@ describe(lookUpTutorData, () => {
       }),
     ).resolves.toMatchObject({ status: "applied" });
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(
       lookUp(asked, { area: "Biology", what: "subjectProgress" }),
@@ -179,7 +153,7 @@ describe(lookUpTutorData, () => {
       mistakeFixture({ skillId: math, status: "fixed", userId: user.id }),
     ]);
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { area: "math", what: "subjectProgress" })).resolves.toMatchObject({
       status: "found",
@@ -211,7 +185,7 @@ describe(lookUpTutorData, () => {
       .set({ summary: { ideas: [{ text: "Fractions are parts of a whole." }] } })
       .where(eq(tables.lessons.id, lesson.id));
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { query: lesson.title, what: "lesson" })).resolves.toMatchObject({
       lessons: [{ ideas: ["Fractions are parts of a whole."], studied: false, testedOut: false }],
@@ -248,7 +222,7 @@ describe(lookUpTutorData, () => {
       }),
     ]);
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { query: "concordancia", what: "mistakes" })).resolves.toMatchObject(
       {
@@ -290,7 +264,7 @@ describe(lookUpTutorData, () => {
       }),
     ]);
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { area: "Math", what: "mistakes" })).resolves.toMatchObject({
       mistakes: [{ answer: "3/4", question: "Add 1/2 and 1/4", status: "fixed" }],
@@ -325,7 +299,7 @@ describe(lookUpTutorData, () => {
     await mergeSkills({ duplicateId: math, survivorId: survivor.id });
     mockSession(user.id);
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { area: "Math", what: "mistakes" })).resolves.toMatchObject({
       mistakes: [{ question: "What is 3 × 5?" }],
@@ -351,7 +325,7 @@ describe(lookUpTutorData, () => {
     await mergeSkills({ duplicateId: math, survivorId: biology });
     await refreshGoalPath({ goalId: goal.id });
     mockSession(user.id);
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { area: "Math", what: "mistakes" })).resolves.toMatchObject({
       status: "found",
@@ -368,7 +342,7 @@ describe(lookUpTutorData, () => {
       userFixture().then((other) => goalFixture({ userId: other.id })),
     ]);
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { what: "mocks" })).resolves.toStrictEqual({
       status: "notFound",
@@ -443,7 +417,7 @@ describe(lookUpTutorData, () => {
     await planItemFixture({ planId: plan.id, position: 0 });
     mockSession(user.id);
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { query: "lei 8112", what: "noticeTopics" })).resolves.toMatchObject(
       {
@@ -469,7 +443,7 @@ describe(lookUpTutorData, () => {
 
   it("looks up only for the answer being written, in its learner's own goal", async () => {
     const [{ goal }, other] = await Promise.all([learnerWithEmptyPlan(), userFixture()]);
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { what: "noticeTopics" })).resolves.toStrictEqual({
       reason: "notExam",
@@ -493,7 +467,7 @@ describe(lookUpTutorData, () => {
 
   it("stops looking up once the answer is saved", async () => {
     const { goal } = await learnerWithEmptyPlan();
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await completeLessonQuestionAnswer({
       ...asked,
@@ -526,7 +500,7 @@ describe(lookUpTutorData, () => {
         }),
       );
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { area: "Math", what: "subjectProgress" })).resolves.toMatchObject({
       subjects: [
