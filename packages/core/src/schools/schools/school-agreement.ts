@@ -1,4 +1,4 @@
-import { type SchoolAgreement, tables } from "@zoonk/db";
+import { type SchoolAgreement, sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -76,16 +76,11 @@ export const acceptAgreement = defineSchoolChange({
       return refuse("alreadyConfirmed");
     }
 
-    await db
-      .insert(tables.schoolAgreements)
-      .values({
-        acceptedAs,
-        acceptedAt: now,
-        acceptedById: actor.personId,
-        acceptedByName: name,
-        version,
-      })
-      .onConflictDoNothing();
+    // Drizzle's insert names every column, and how our team checks a signer is closed to a school.
+    await db.execute(sql`
+      INSERT INTO school_agreements (version, accepted_at, accepted_by_id, accepted_by_name, accepted_as)
+      VALUES (${version}, ${now}::timestamp, ${actor.personId}::uuid, ${name}, ${acceptedAs})
+      ON CONFLICT DO NOTHING`);
 
     return { after: { acceptedAs, name, version }, before: null, output: {} };
   },

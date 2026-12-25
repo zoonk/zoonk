@@ -55,10 +55,12 @@ describe("the letter about a student who missed too much", () => {
           .returning()
           .then(foundRow);
 
-        // oxlint-disable-next-line no-await-in-loop -- As above.
-        await db
-          .insert(tables.attendanceMarks)
-          .values(away.map((mark) => ({ ...mark, classId, rollId })));
+        if (away.length > 0) {
+          // oxlint-disable-next-line no-await-in-loop -- As above.
+          await db
+            .insert(tables.attendanceMarks)
+            .values(away.map((mark) => ({ ...mark, classId, rollId })));
+        }
       }
     });
 
