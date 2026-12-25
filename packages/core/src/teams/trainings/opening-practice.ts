@@ -5,7 +5,7 @@ import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { finishWhoWaited } from "./finish-who-waited";
-import { lockTraining } from "./lock-training";
+import { holdTraining } from "./lock-training";
 
 const practiceSchema = z.union([
   z.strictObject({ situationId: uuidSchema() }),
@@ -36,11 +36,7 @@ export const setOpeningPractice = defineTeamsChange({
   reach: "company",
   run: async ({ actor, db, tx }, { practice, trainingId }) => {
     const { organizationId, userId } = actor;
-    const training = await lockTraining(tx, { organizationId, trainingId });
-
-    if (!training || training.state === "retired") {
-      return notThere();
-    }
+    const training = await holdTraining(tx, { organizationId, trainingId });
 
     if (training.cardId) {
       return refuse("required");

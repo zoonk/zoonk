@@ -1,4 +1,3 @@
-import { type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -8,24 +7,17 @@ import { readPlacedCompany } from "../required/law-facts";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { findCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
-import { lockTraining } from "./lock-training";
+import { holdTraining, lockTraining } from "./lock-training";
 import { putAway } from "./put-away";
 import { findNotYet, findWhatsLeft } from "./whats-left";
 
 const MAX_TITLE = 80;
 const KEEPER_MONTHS = 6;
 
-type Held = { organizationId: string; trainingId: string };
-
 export function getKeeperDay(from: Date): Date {
   return new Date(
     Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + KEEPER_MONTHS, from.getUTCDate()),
   );
-}
-
-async function holdTraining(tx: TransactionClient, given: Held) {
-  const training = await lockTraining(tx, given);
-  return training && training.state !== "retired" ? training : notThere();
 }
 
 /**

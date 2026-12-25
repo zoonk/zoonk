@@ -4,14 +4,14 @@ import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
-import { notThere, refuse } from "../access/teams-answer";
+import { refuse } from "../access/teams-answer";
 import { giveOut } from "../giving/give-out";
 import { markBehind } from "../languages/language-pair";
 import { findPayer, requestCheck } from "../writing/request-writing";
 import { dropWaitingLessons, listWaitingLessons } from "../writing/waiting-lessons";
 import { changeBrief, dateLessons, isUnchecked, readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
-import { lockTraining } from "./lock-training";
+import { holdCourse } from "./lock-training";
 import { publishWaitingLessons } from "./publish-waiting-lessons";
 
 const MAX_NEWS = 400;
@@ -19,12 +19,7 @@ const MAX_NEWS = 400;
 type Given = { organizationId: string; trainingId: string };
 
 async function findWaiting(tx: TransactionClient, given: Given) {
-  const training = await lockTraining(tx, given);
-  const [edition] = training?.editions ?? [];
-
-  if (!training || !edition || training.state === "retired") {
-    return notThere();
-  }
+  const { edition, training } = await holdCourse(tx, given);
 
   const { organizationId } = given;
   const course = await findTeachableCourse(tx, { ...edition, organizationId });

@@ -5,6 +5,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { isLawPoint } from "../required/_utils/law-lessons";
 import { isUnchecked, readBrief } from "./brief";
+import { EDITIONS_IN_ORDER, POINTS_IN_ORDER } from "./in-order";
 
 const pointSchema = z.object({
   document: z.string().nullable(),
@@ -35,12 +36,12 @@ export const listPoints = defineTeamsRead({
   run: async ({ actor: { organizationId, seesNames }, db }, { trainingId }) => {
     const [training, points] = await Promise.all([
       db.teamsTraining.findFirst({
-        include: { editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: 1 } },
+        include: { editions: { ...EDITIONS_IN_ORDER, take: 1 } },
         where: { id: trainingId },
       }),
       db.teamsPoint.findMany({
         include: { settledBy: { select: { id: true, name: true } } },
-        orderBy: [{ sourceId: "asc" }, { page: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+        orderBy: POINTS_IN_ORDER,
         where: { trainingId },
       }),
     ]);

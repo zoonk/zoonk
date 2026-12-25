@@ -12,6 +12,7 @@ import { isAsked } from "../required/_utils/is-asked";
 import { lawSchema, readLaw } from "../required/_utils/read-law";
 import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
 import { readBrief } from "./brief";
+import { EDITIONS_IN_ORDER } from "./in-order";
 import { editionSchema, readEdition } from "./read-edition";
 import { policySchema, readPolicy, readTest, situationSchema, testSchema } from "./training-parts";
 import { findNotYet, findWhatsLeft } from "./whats-left";
@@ -89,7 +90,7 @@ export const seeTraining = defineTeamsRead({
       readPlacedCompany(db),
       db.teamsTraining.findFirst({
         include: {
-          editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
+          editions: EDITIONS_IN_ORDER,
           keeper: { select: { id: true, name: true } },
           policy: true,
           situation: { select: { id: true, state: true, title: true } },

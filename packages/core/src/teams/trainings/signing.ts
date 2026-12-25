@@ -8,7 +8,7 @@ import { notThere, refuse } from "../access/teams-answer";
 import { giveOut } from "../giving/give-out";
 import { keepText } from "../work/texts";
 import { finishWhoWaited } from "./finish-who-waited";
-import { lockTraining } from "./lock-training";
+import { holdTraining } from "./lock-training";
 import { readPolicyDocument } from "./policy-document";
 
 const MAX_WORDS = 300_000;
@@ -84,11 +84,7 @@ export const setCoursePolicy = defineTeamsChange({
   reach: "company",
   run: async ({ actor, db, now, tx }, { documentId, trainingId }) => {
     const { organizationId, userId } = actor;
-    const training = await lockTraining(tx, { organizationId, trainingId });
-
-    if (!training || training.state === "retired") {
-      return notThere();
-    }
+    const training = await holdTraining(tx, { organizationId, trainingId });
 
     const isAlone = training.editions.length === 0;
 

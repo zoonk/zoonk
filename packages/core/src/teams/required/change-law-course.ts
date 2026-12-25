@@ -10,7 +10,7 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { type CopiedCourse, copyCourse } from "../trainings/copy-course";
-import { lockTraining } from "../trainings/lock-training";
+import { holdTraining } from "../trainings/lock-training";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import { listLawLessons, readWords, toLawPointKey } from "./_utils/law-lessons";
 import { listAsks } from "./_utils/list-asks";
@@ -89,10 +89,10 @@ export const changeLawCourse = defineTeamsChange({
   reach: "company",
   run: async ({ actor, db, now, tx }, { trainingId }) => {
     const { organizationId, personId } = actor;
-    const training = await lockTraining(tx, { organizationId, trainingId });
-    const card = training?.cardId ? findRequirement(training.cardId) : null;
+    const training = await holdTraining(tx, { organizationId, trainingId });
+    const card = training.cardId ? findRequirement(training.cardId) : null;
 
-    if (!training?.cardId || training.state === "retired") {
+    if (!training.cardId) {
       return notThere();
     }
 

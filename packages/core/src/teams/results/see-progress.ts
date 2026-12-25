@@ -15,6 +15,7 @@ import { findFeedback } from "../notes/find-notes";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { takesClass } from "../required/_utils/takes-class";
+import { EDITIONS_IN_ORDER } from "../trainings/in-order";
 import { signatureSchema } from "../work/work-facts";
 import { readTopics } from "./_utils/read-topics";
 import { countStates, toState, workStateSchema } from "./_utils/work-state";
@@ -79,10 +80,7 @@ async function isStillGoing(
 async function findTraining(db: PeopleDb, trainingId: string) {
   const training = await db.teamsTraining.findFirst({
     include: {
-      editions: {
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        where: { readyAt: { not: null } },
-      },
+      editions: { ...EDITIONS_IN_ORDER, where: { readyAt: { not: null } } },
       keeper: { select: { id: true, name: true } },
     },
     where: { id: trainingId },

@@ -11,6 +11,7 @@ import {
   readBrief,
 } from "../trainings/brief";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
+import { EDITIONS_IN_ORDER } from "../trainings/in-order";
 import { lockTraining } from "../trainings/lock-training";
 import { type PointCourse } from "../trainings/points/read-points";
 import { listWaitingLessons } from "./waiting-lessons";
@@ -31,7 +32,7 @@ function findEdition(tx: TransactionClient, { courseId, organizationId }: Course
       training: {
         select: {
           brief: true,
-          editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { courseId: true } },
+          editions: { ...EDITIONS_IN_ORDER, select: { courseId: true } },
           state: true,
         },
       },
