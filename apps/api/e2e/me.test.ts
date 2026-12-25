@@ -10,10 +10,7 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getString } from "@zoonk/utils/json";
 import { createAuthenticatedApiContext } from "./helpers/auth";
-
-const PASSWORD = "password123";
 
 async function expectApiError({
   code,
@@ -40,20 +37,18 @@ async function createBearerApiContext({
   uniqueId: string;
   withSubscription?: boolean;
 }) {
-  const email = `e2e-me-${uniqueId}@zoonk.test`;
-  const name = `E2E Me User ${uniqueId}`;
+  const {
+    apiContext: cookieContext,
+    token,
+    user,
+  } = await createAuthenticatedApiContext({ baseURL, prefix: "me" });
+
   const username = `e2e_me_${uniqueId}`;
-  const signupContext = await request.newContext({ baseURL });
 
-  const signupResponse = await signupContext.post("/v1/auth/sign-up/email", {
-    data: { email, name, password: PASSWORD, username },
-  });
-
-  expect(signupResponse.ok()).toBe(true);
-
-  await signupContext.dispose();
-
-  const user = foundRow(await db.query.users.findFirst({ where: { email } }));
+  await Promise.all([
+    cookieContext.dispose(),
+    db.update(tables.users).set({ username }).where(eq(tables.users.id, user.id)),
+  ]);
 
   if (withSubscription) {
     await db
@@ -67,29 +62,12 @@ async function createBearerApiContext({
       });
   }
 
-  const signInContext = await request.newContext({ baseURL });
-
-  const signInResponse = await signInContext.post("/v1/auth/sign-in/email", {
-    data: { email, password: PASSWORD },
-  });
-
-  expect(signInResponse.ok()).toBe(true);
-
-  const signInBody = await signInResponse.json();
-  await signInContext.dispose();
-
-  const token = getString(signInBody, "token");
-
-  if (!token) {
-    throw new Error("Sign-in response did not include a session token.");
-  }
-
   const apiContext = await request.newContext({
     baseURL,
     extraHTTPHeaders: { Authorization: `Bearer ${token}` },
   });
 
-  return { apiContext, email, name, token, userId: user.id, username };
+  return { apiContext, email: user.email, name: user.name, token, userId: user.id, username };
 }
 
 test.describe("Current User API", () => {

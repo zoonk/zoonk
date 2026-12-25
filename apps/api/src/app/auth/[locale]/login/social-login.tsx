@@ -10,18 +10,12 @@ import { useState } from "react";
 import { getCallbackHref } from "../../_utils/auth-redirect";
 import { readPageRedirectTo } from "./page-url";
 
-type SocialState = "initial" | "loadingGoogle" | "loadingApple";
-
-function getLoadingState(provider: "google" | "apple"): SocialState {
-  return provider === "google" ? "loadingGoogle" : "loadingApple";
-}
-
 export function SocialLogin() {
-  const [state, setState] = useState<SocialState>("initial");
+  const [state, setState] = useState<"google" | "apple" | null>(null);
   const t = useExtracted();
 
   const signIn = async (provider: "google" | "apple") => {
-    setState(getLoadingState(provider));
+    setState(provider);
 
     const { error } = await authClient.signIn.social({
       callbackURL: getCallbackHref(readPageRedirectTo()),
@@ -30,7 +24,7 @@ export function SocialLogin() {
 
     if (error) {
       reportFailure("Social login failed", { error, key: provider });
-      setState("initial");
+      setState(null);
       showErrorToast(t("We couldn’t log you in. Try again."));
     }
   };
@@ -39,7 +33,7 @@ export function SocialLogin() {
     <LoginSocial>
       <LoginWithProvider
         icon={GoogleBrandIcon}
-        isLoading={state === "loadingGoogle"}
+        isLoading={state === "google"}
         onClick={() => signIn("google")}
       >
         {t("Continue with Google")}
@@ -47,7 +41,7 @@ export function SocialLogin() {
 
       <LoginWithProvider
         icon={AppleBrandIcon}
-        isLoading={state === "loadingApple"}
+        isLoading={state === "apple"}
         onClick={() => signIn("apple")}
       >
         {t("Continue with Apple")}

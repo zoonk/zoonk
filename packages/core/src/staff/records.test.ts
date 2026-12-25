@@ -333,6 +333,7 @@ describe("staff reads", () => {
 
     expect(entry).toMatchObject({
       actorUserId: "staff-fixture",
+      clientId: "zoonk-cli",
       event: "staff.read",
       filters: [{ field: "email", op: "eq" }],
       outcome: "ready",

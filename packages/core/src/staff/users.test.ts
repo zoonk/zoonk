@@ -53,6 +53,7 @@ describe("staff user lookup", () => {
             email: user.email,
             id: user.id,
             isAnonymous: false,
+            name: user.name,
             role: "user",
             username,
           },

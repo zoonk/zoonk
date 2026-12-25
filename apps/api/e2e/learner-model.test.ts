@@ -49,7 +49,7 @@ async function createGoal(userId: string, testOut = false) {
     }),
   ]);
 
-  const items = await Promise.all(
+  await Promise.all(
     skills.map((skill) => itemFixture({ content: choiceItemContent(), skillId: skill.id })),
   );
 
@@ -71,16 +71,7 @@ async function createGoal(userId: string, testOut = false) {
     );
   }
 
-  return { chapter, goal, items, skills };
-}
-
-async function chapterSkillIds(goalId: string): Promise<string[]> {
-  const items = await db.query.planItems.findMany({
-    columns: { skillId: true },
-    where: { plan: { goalId } },
-  });
-
-  return items.flatMap((item) => item.skillId ?? []);
+  return { chapter, goal, skills };
 }
 
 test.describe("Learner model API", () => {
@@ -328,11 +319,12 @@ test.describe("Learner model API", () => {
       createAuthenticatedApiContext({ baseURL, prefix: "learner-test-out-other" }),
     ]);
 
-    const { chapter, goal } = await createGoal(user.id, true);
+    const { chapter, goal, skills } = await createGoal(user.id, true);
     const path = `/v1/goals/${goal.id}/test-outs`;
 
-    const skillIds = await chapterSkillIds(goal.id);
-    await db.delete(tables.items).where(matching.items({ skillId: { in: [...skillIds] } }));
+    await db
+      .delete(tables.items)
+      .where(matching.items({ skillId: { in: skills.map(({ id }) => id) } }));
 
     const writing = await apiContext.post(path, { data: { chapterId: chapter.id } });
     const started = await readBody({ response: writing, schema: testOutSchema, status: 202 });

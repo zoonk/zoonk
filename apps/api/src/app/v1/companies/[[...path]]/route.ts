@@ -20,10 +20,6 @@ function refuse(refusal: RunRefusal): Response {
   return NextResponse.json({ error }, { status });
 }
 
-async function readSentBody(request: NextRequest): Promise<unknown> {
-  return readBody(request, z.unknown(), { emptyBody: {} });
-}
-
 async function listCompanies(): Promise<Response> {
   const result = await listToolCompanies();
 
@@ -52,7 +48,7 @@ async function handle(request: NextRequest, { params }: Context): Promise<Respon
   const sent =
     method === "GET"
       ? readQuery(capability.input, nextUrl.searchParams)
-      : await readSentBody(request);
+      : await readBody(request, z.unknown(), { emptyBody: {} });
 
   const input = isJsonObject(sent) ? { ...sent, ...named } : sent;
   const result = await runBrandCapability({ capability, company, input });

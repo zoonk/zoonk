@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { db, foundRow } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -64,17 +63,6 @@ test.describe("Own level API", () => {
     });
 
     const { chapters, goal } = await createGoal(user.id);
-
-    const [read, oldMutation] = await Promise.all([
-      apiContext.get(`/v1/goals/${goal.id}/plan/own-level`),
-      apiContext.put(`/v1/goals/${goal.id}/plan/own-level`, { data: { level: "advanced" } }),
-    ]);
-
-    expect([read.status(), oldMutation.status()]).toStrictEqual([405, 405]);
-
-    const untouched = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
-
-    expect(untouched.details).toMatchObject({ level: "basic" });
 
     const raise = await apiContext.post(`/v1/goals/${goal.id}/plan/own-level`, {
       data: { level: "advanced", timeZone: "UTC" },

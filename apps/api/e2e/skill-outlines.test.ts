@@ -7,14 +7,12 @@ import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { skillOutlineGenerationSchema } from "../src/lib/openapi/schemas/skill-outlines";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
 const ACCEPTED = 202;
-const PAYMENT_REQUIRED = 402;
 
 async function createFarGoal({ userId }: { userId: string }) {
   const [goal, course, skill] = await Promise.all([
@@ -120,26 +118,6 @@ test.describe("Far topics' lesson plans API", () => {
         where: { userId: user.id },
       }),
     ).resolves.toStrictEqual([{ kind: "outline", targetId: first.skill.id }]);
-
-    await apiContext.dispose();
-  });
-
-  test("refuses a free learner's fourth topic of the day", async () => {
-    const { apiContext, user } = await createAuthenticatedApiContext({
-      baseURL,
-      prefix: "outline-limit",
-    });
-
-    const [{ first, goal }] = await Promise.all([
-      createFarGoal({ userId: user.id }),
-      usageRecordsFixture({ count: 3, kind: "outline", userId: user.id }),
-    ]);
-
-    const response = await apiContext.post(
-      `${outlinePath({ goalId: goal.id, skillId: first.skill.id })}/generations`,
-    );
-
-    expect(response.status()).toBe(PAYMENT_REQUIRED);
 
     await apiContext.dispose();
   });

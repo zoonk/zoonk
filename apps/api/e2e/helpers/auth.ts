@@ -36,7 +36,7 @@ export async function createAuthenticatedApiContext({
   apiContext: APIRequestContext;
   token: string;
   uniqueId: string;
-  user: { id: string };
+  user: { email: string; id: string; name: string };
 }> {
   const credentials = getAuthCredentials(prefix);
   const signupContext = await request.newContext({ baseURL });

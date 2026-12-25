@@ -1,4 +1,5 @@
-import { errors, httpStatus } from "@/lib/api-errors";
+import { acceptedGeneration } from "@/lib/accepted-generation";
+import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { plusRequiredError, usageDecisionError } from "@/lib/lesson-player-errors";
 import { challengePathParamsSchema } from "@/lib/openapi/schemas/paths";
@@ -19,12 +20,8 @@ async function createChallengeGeneration(
 
   const result = await requestChallengeQuestions(path);
 
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (result.status === "notFound") {
-    return errors.notFound();
+  if (result.status === "unauthorized" || result.status === "notFound") {
+    return accessError(result.status);
   }
 
   if (result.status === "refused") {
@@ -54,13 +51,7 @@ async function createChallengeGeneration(
     getChallengeQuestionsToken(result),
   );
 
-  return NextResponse.json(
-    { generationId, status: "generating" },
-    {
-      headers: { Location: `/v1/generations/${encodeURIComponent(generationId)}` },
-      status: httpStatus.accepted,
-    },
-  );
+  return acceptedGeneration(generationId);
 }
 
 export const POST = withApiErrorBoundary(

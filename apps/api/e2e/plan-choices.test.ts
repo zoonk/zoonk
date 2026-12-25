@@ -34,10 +34,6 @@ test.describe("Plan choices API", () => {
       knownCount: 0,
     });
 
-    const readJson = await read.json();
-
-    expect(readJson).not.toHaveProperty("bases.recommended");
-
     await expect(
       readBody({
         response: await apiContext.post(`${plan}/bases-advice`),

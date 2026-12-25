@@ -4,11 +4,7 @@ import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limit
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import {
-  examBlueprintFixture,
-  learnerSourceFixture,
-  sourceFixture,
-} from "@zoonk/testing/fixtures/sources";
+import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import {
   sourceResourceSchema,
   uploadResourceSchema,
@@ -47,19 +43,6 @@ test.describe("Sources API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test("returns not found for the retired blueprint route even for a public exam", async () => {
-    const blueprint = await examBlueprintFixture();
-    const anonymous = await request.newContext({ baseURL });
-
-    try {
-      const response = await anonymous.get(`/v1/exam-blueprints/${blueprint.id}`);
-
-      expect(response.status()).toBe(404);
-    } finally {
-      await anonymous.dispose();
-    }
   });
 
   test("requires a session for the learner's own material", async () => {

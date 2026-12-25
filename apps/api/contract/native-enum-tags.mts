@@ -74,7 +74,6 @@ function responseSchemas(document: NativeDocument, resolve: Resolve) {
     }
   }
 
-  visitResponses(document.components?.responses);
   return found;
 }
 

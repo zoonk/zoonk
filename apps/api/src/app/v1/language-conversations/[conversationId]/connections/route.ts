@@ -1,3 +1,4 @@
+import { httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { conversationRefusalError } from "@/lib/language-errors";
 import { scheduleLiveCallDeadline } from "@/lib/live-call-deadline";
@@ -6,8 +7,6 @@ import { readBody, readPathParams } from "@/lib/request-input";
 import { connectGptLiveCall } from "@zoonk/core/language/conversations/gpt-live/gpt-live-calls";
 import { gptLiveConnectInputSchema } from "@zoonk/core/language/conversations/gpt-live/gpt-live-contract";
 import { type NextRequest, NextResponse } from "next/server";
-
-const CREATED = 201;
 
 async function connectConversation(
   request: NextRequest,
@@ -30,7 +29,7 @@ async function connectConversation(
 
   return NextResponse.json(result.setup, {
     headers: { "Cache-Control": "no-store" },
-    status: CREATED,
+    status: httpStatus.created,
   });
 }
 

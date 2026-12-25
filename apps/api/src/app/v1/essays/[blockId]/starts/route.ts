@@ -20,7 +20,34 @@ async function postStart(request: Request, context: { params: Promise<{ blockId:
     readBody(request, writingStartInputSchema),
   ]);
 
-  const result = await startWriting({ blockId: path.blockId, ...input });
+  const start = () => startWriting({ blockId: path.blockId, ...input });
+  let result = await start();
+
+  if (result.status === "needsPrompt") {
+    if (!(await canFundWritingPrompts(result.input.userId, result.input.count))) {
+      return examError({ status: "signUpRequired" });
+    }
+
+    const supply = await ensureWritingPrompts(result.input);
+
+    if (supply.status === "writing") {
+      return NextResponse.json(supply, {
+        headers: { Location: `/v1/generations/${encodeURIComponent(supply.runId)}` },
+        status: 202,
+      });
+    }
+
+    result = await start();
+
+    if (
+      result.status !== "ready" &&
+      result.status !== "signUpRequired" &&
+      result.status !== "limitReached" &&
+      result.status !== "taskRemoved"
+    ) {
+      return writingConflict({ message: "Start writing again" });
+    }
+  }
 
   switch (result.status) {
     case "ready":
@@ -31,41 +58,6 @@ async function postStart(request: Request, context: { params: Promise<{ blockId:
       return writingConflict({ message: "Choose the latest answer to rewrite" });
     case "taskRemoved":
       return writingConflict({ message: "This writing task is no longer on the exam" });
-    case "needsPrompt": {
-      if (!(await canFundWritingPrompts(result.input.userId, result.input.count))) {
-        return examError({ status: "signUpRequired" });
-      }
-
-      const supply = await ensureWritingPrompts(result.input);
-
-      if (supply.status === "writing") {
-        return NextResponse.json(supply, {
-          headers: { Location: `/v1/generations/${encodeURIComponent(supply.runId)}` },
-          status: 202,
-        });
-      }
-
-      const replay = await startWriting({ blockId: path.blockId, ...input });
-
-      if (replay.status === "ready") {
-        return NextResponse.json(replay);
-      }
-
-      if (replay.status === "signUpRequired") {
-        return examError(replay);
-      }
-
-      if (replay.status === "limitReached") {
-        return NextResponse.json(replay, { status: httpStatus.tooManyRequests });
-      }
-
-      return writingConflict({
-        message:
-          replay.status === "taskRemoved"
-            ? "This writing task is no longer on the exam"
-            : "Start writing again",
-      });
-    }
     case "blockNotActive":
       return writingConflict({
         code: studySessionErrorCodes.blockNotActive,

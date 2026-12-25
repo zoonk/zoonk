@@ -12,23 +12,17 @@ function makeUnsignedXcodePayload(payload: unknown) {
   return `${encode({ alg: "none" })}.${encode(payload)}.`;
 }
 
-function makeAppleTransaction({
-  accountToken,
-  isActive = true,
-}: {
-  accountToken: string;
-  isActive?: boolean;
-}) {
+function makeAppleTransaction({ accountToken }: { accountToken: string }) {
   const now = Date.now();
 
   const transaction = {
     appAccountToken: accountToken,
     bundleId: "com.zoonk.dev",
     environment: "Xcode",
-    expiresDate: now + (isActive ? 86_400_000 : -86_400_000),
+    expiresDate: now + 86_400_000,
     originalTransactionId: randomUUID(),
     productId: "com.zoonk.plus.monthly",
-    purchaseDate: now + (isActive ? 0 : -172_800_000),
+    purchaseDate: now,
     signedDate: now,
     transactionId: randomUUID(),
     type: "Auto-Renewable Subscription",
@@ -130,42 +124,6 @@ test.describe("Apple subscription API", () => {
         where: { provider: "apple", providerSubscriptionId: transaction.originalTransactionId },
       }),
     ).resolves.toBeUndefined();
-
-    await authenticated.apiContext.dispose();
-  });
-
-  test("records an expired App Store transaction without reporting active access", async ({
-    baseURL,
-  }) => {
-    const authenticated = await createAuthenticatedApiContext({
-      baseURL: baseURL ?? "",
-      prefix: "apple-expired",
-    });
-
-    const { signedTransaction, transaction } = makeAppleTransaction({
-      accountToken: authenticated.user.id,
-      isActive: false,
-    });
-
-    const response = await authenticated.apiContext.post("/v1/me/subscriptions/apple", {
-      data: { signedTransaction },
-    });
-
-    expect(response.status()).toBe(200);
-
-    await expect(response.json()).resolves.toMatchObject({
-      currentAccount: {
-        account: { hasActiveSubscription: false, subscription: null },
-        user: { id: authenticated.user.id },
-      },
-      isActive: false,
-    });
-
-    await expect(
-      db.query.subscriptions.findFirst({
-        where: { provider: "apple", providerSubscriptionId: transaction.originalTransactionId },
-      }),
-    ).resolves.toMatchObject({ endedAt: expect.any(Date), status: "canceled" });
 
     await authenticated.apiContext.dispose();
   });

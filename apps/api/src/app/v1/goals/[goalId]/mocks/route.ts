@@ -10,8 +10,6 @@ import { type NextRequest, NextResponse } from "next/server";
 
 type MocksContext = RouteContext<"/v1/goals/[goalId]/mocks">;
 
-const CREATED = 201;
-
 async function listMocks(_request: Request, context: MocksContext) {
   const path = await readPathParams(context, goalPathParamsSchema);
 
@@ -50,7 +48,7 @@ async function startMock(request: NextRequest, context: MocksContext) {
   return result.status === "started"
     ? NextResponse.json(
         { id: result.id, status: result.status },
-        { headers: { Location: `/v1/mocks/${result.id}` }, status: CREATED },
+        { headers: { Location: `/v1/mocks/${result.id}` }, status: httpStatus.created },
       )
     : NextResponse.json({ id: result.id, status: result.status });
 }
