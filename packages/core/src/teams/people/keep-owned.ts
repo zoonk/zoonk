@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient, db, matching, tables } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
 import { endContractsOnClosing } from "../../contracts/end-contracts-on-closing";
 import { lockPlanDays } from "../../contracts/held-plans";
@@ -16,13 +16,10 @@ import { endStays } from "./stays";
 type Company = { now: Date; organizationId: string };
 
 /** Who has run it for the longest: since they got the role, or since they came when it was theirs from the start. */
-async function findNextOwner(
-  tx: TransactionClient,
-  organizationId: string,
-): Promise<string | null> {
+async function listNextOwners(tx: TransactionClient, organizationId: string): Promise<string[]> {
   const people = await findWhoCanAct(tx, { organizationIds: [organizationId], roles: ["runs"] });
 
-  const [first] = people
+  return people
     .flatMap(({ id, roleSince, stays: [stay] }) =>
       stay
         ? [{ came: stay.fromDay, id, since: latest(stay.fromDay, roleSince ?? stay.fromDay) }]
@@ -33,9 +30,8 @@ async function findNextOwner(
         Number(a.since) - Number(b.since) ||
         Number(a.came) - Number(b.came) ||
         a.id.localeCompare(b.id),
-    );
-
-  return first?.id ?? null;
+    )
+    .map(({ id }) => id);
 }
 
 /**
@@ -96,34 +92,39 @@ async function endPlaces(
     .where(matching.teamsPeople({ id: { in: [...personIds] } }));
 }
 
-/** For whoever takes a company over: nobody whose account is gone keeps a role or a place there. */
-export async function letGoneGo(tx: TransactionClient, company: Company): Promise<void> {
-  await endPlaces(tx, { ...company, personIds: await forgetGone(tx, company.organizationId) });
-}
-
-/** Somebody it asked to own or run it, who said yes and only waited for a place. An owner comes first. */
-async function findWhoWaits(tx: TransactionClient, organizationId: string): Promise<string | null> {
+/** Whoever it asked to own or run it, said yes and only waited for a place. Owners come first. */
+async function listWhoWaits(tx: TransactionClient, organizationId: string): Promise<string[]> {
   const people = await findWhoCanAct(tx, {
     organizationIds: [organizationId],
     roles: ["owns", "runs"],
     waits: true,
   });
 
-  const [first] = people.toSorted((a, b) => a.role.localeCompare(b.role));
-  return first?.id ?? null;
+  return people.toSorted((a, b) => a.role.localeCompare(b.role)).map(({ id }) => id);
 }
 
-async function handOverTo(
+/** The first who still can. An account can go at any moment, and then nothing of it stays and the next one gets it. */
+async function handOver(
   tx: TransactionClient,
-  { now, organizationId, personId }: Company & { personId: string },
-): Promise<void> {
-  await becomeOwner(tx, { now, organizationId, personId });
-  await oweMessages(tx, { about: personId, kind: "nowOwns", personIds: [personId] });
+  { now, organizationId, personIds }: Company & { personIds: readonly string[] },
+): Promise<boolean> {
+  for (const personId of personIds) {
+    // oxlint-disable-next-line no-await-in-loop -- The next one only if this one can't.
+    if (await becomeOwner(tx, { now, organizationId, personId })) {
+      // oxlint-disable-next-line no-await-in-loop -- The last thing it does.
+      await oweMessages(tx, { about: personId, kind: "nowOwns", personIds: [personId] });
 
-  await writeZoonkHistory(tx, {
-    entry: { aboutId: personId, after: { role: "owns" }, before: null, what: "handOver" },
-    organizationId,
-  });
+      // oxlint-disable-next-line no-await-in-loop -- The same.
+      await writeZoonkHistory(tx, {
+        entry: { aboutId: personId, after: { role: "owns" }, before: null, what: "handOver" },
+        organizationId,
+      });
+
+      return true;
+    }
+  }
+
+  return false;
 }
 
 /** As its owner would have closed it. Our hourly job sends the last bill and ends the card in Stripe. */
@@ -133,51 +134,73 @@ async function closeOwnerless(
 ): Promise<void> {
   await lockPlanDays(tx, { headId: organizationId, product: "teams" });
 
-  const closed = await systemDb(tx, organizationId)
+  const client = systemDb(tx, organizationId);
+  const isOpen = matching.teamsCompanies({ closedAt: { isNull: true } });
+
+  if ((await client.$count(tables.teamsCompanies, isOpen)) === 0) {
+    return;
+  }
+
+  // While it's open: once it closed, its contracts are over already.
+  await endContractsOnClosing(tx, { now, organizationId });
+
+  await client
     .update(tables.teamsCompanies)
     .set({ closedAt: now, closings: addClosing(now) })
-    .where(matching.teamsCompanies({ closedAt: { isNull: true } }));
+    .where(isOpen);
 
-  if (closed.rowCount) {
-    await endContractsOnClosing(tx, { now, organizationId });
-
-    await writeZoonkHistory(tx, {
-      entry: { after: null, before: null, what: "closeOwnerless" },
-      organizationId,
-    });
-  }
+  await writeZoonkHistory(tx, {
+    entry: { after: null, before: null, what: "closeOwnerless" },
+    organizationId,
+  });
 }
 
-async function passOn(tx: TransactionClient, { now, organizationId }: Company): Promise<void> {
+/**
+ * No company goes on without an owner: who has run it for the longest owns it from now, or else who was asked to and
+ * waited for a place. With neither it closes, since nobody could stop what it pays: its plan is over at that moment,
+ * and our hourly job ends its card in Stripe. Whatever finds one without an owner does this first and whole, so what
+ * comes next is the same whoever finds it: once an account is gone, on our hourly job, or as somebody comes in.
+ */
+async function settleOwner(tx: TransactionClient, organizationId: string): Promise<void> {
   await lockCompany(tx, organizationId);
+  // After the lock, so whoever came in while it waited came before it closed.
+  const now = new Date();
   const gone = await forgetGone(tx, organizationId);
-
-  // Read after the lock, so somebody who left a moment ago isn't who gets it.
   const [ownerless] = await listOwnerless(tx, [organizationId]);
 
   if (!ownerless) {
     return;
   }
 
-  const next = await findNextOwner(tx, organizationId);
+  const next = await listNextOwners(tx, organizationId);
 
-  if (next) {
-    await handOverTo(tx, { now, organizationId, personId: next });
+  if (await handOver(tx, { now, organizationId, personIds: next })) {
     return;
   }
 
   await endPlaces(tx, { now, organizationId, personIds: gone });
-  const waiting = ownerless.closedAt ? null : await findWhoWaits(tx, organizationId);
+  const waiting = ownerless.closedAt ? [] : await listWhoWaits(tx, organizationId);
 
-  await (waiting
-    ? handOverTo(tx, { now, organizationId, personId: waiting })
-    : closeOwnerless(tx, { now, organizationId }));
+  if (!(await handOver(tx, { now, organizationId, personIds: waiting }))) {
+    await closeOwnerless(tx, { now, organizationId });
+  }
 }
 
 /**
- * No company is left without an owner: who has run it for the longest owns it from now, or else who was asked to and
- * waited for a place. With neither it closes, since nobody could stop what it pays. It runs once somebody's account is gone, and our hourly job runs it
- * for any company that ended up without an owner some other way.
+ * Before anybody comes in: a company nobody runs anymore is handed over or closed first, so nobody gets one that still
+ * pays for the plan of whoever left. It answers whether it's closed.
  */
+export async function settle(tx: TransactionClient, organizationId: string): Promise<boolean> {
+  await settleOwner(tx, organizationId);
+
+  const { closedAt } = foundRow(
+    await systemDb(tx, organizationId).query.teamsCompanies.findFirst({
+      columns: { closedAt: true },
+    }),
+  );
+
+  return closedAt !== null;
+}
+
 export const keepOwned = (organizationId: string): Promise<void> =>
-  db.transaction((tx) => passOn(tx, { now: new Date(), organizationId }));
+  db.transaction((tx) => settleOwner(tx, organizationId));

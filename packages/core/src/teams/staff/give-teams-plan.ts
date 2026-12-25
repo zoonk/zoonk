@@ -12,6 +12,7 @@ import { writeZoonkHistory } from "../access/history";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { endAiCeiling } from "../money/_utils/ai-ceiling";
 import { fixTeamsCurrency, listTeamsBillSettings } from "../money/_utils/teams-bill-settings";
+import { keepOwned } from "../people/keep-owned";
 import { letWaitingIn } from "../people/let-waiting-in";
 import { findTeamsSigner } from "./teams-customers-db";
 
@@ -66,6 +67,9 @@ export async function giveTeamsPlan({
   if (!signer) {
     return { status: "notFound" };
   }
+
+  // One nobody runs anymore closes, and takes no plan until somebody opens it again.
+  await keepOwned(organizationId);
 
   const problem = findProblem(sent, signer);
 

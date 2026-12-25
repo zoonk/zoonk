@@ -1,4 +1,5 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { beforeNextStatement } from "@zoonk/testing/before-next-statement";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { contractFixture } from "../../_test-utils/contract-fixture";
@@ -179,6 +180,41 @@ describe("a company whose owner deletes their account", () => {
 
     await expect(read()).resolves.toMatchObject({ isClosed: true, owners: [] });
   });
+
+  it.each([
+    { others: ["Jo"], owners: ["Jo"], said: ["handOver"], what: "deletes their account" },
+    { others: [], owners: [], said: ["closeOwnerless"], what: "deletes their account" },
+    { others: ["Jo"], owners: ["Jo"], said: ["handOver"], what: "is banned for good" },
+    { others: [], owners: [], said: ["closeOwnerless"], what: "is banned for good" },
+  ])(
+    "goes to the next one in the same run when whoever was chosen $what right then, with $others left",
+    async ({ others, owners, said, what }) => {
+      const { getAccount, organizationId, read } = await makeTeam([
+        ADA,
+        { fromDay: "2026-02-01", name: "Kai", role: "runs", roleSince: "2026-02-01" },
+        ...others.map((name) => ({
+          fromDay: "2026-02-01",
+          name,
+          role: "runs" as const,
+          roleSince: "2026-03-01",
+        })),
+      ]);
+
+      await deleteAccount(getAccount("Ada"), "loses what comes after it");
+      const isKai = eq(tables.users.id, getAccount("Kai"));
+
+      // Chosen by now, and the first thing about them is about to be written.
+      beforeNextStatement('set "approved_at" =', () =>
+        what === "is banned for good"
+          ? db.update(tables.users).set({ banned: true }).where(isKai)
+          : db.delete(tables.users).where(isKai),
+      );
+
+      await expect(keepOwned(organizationId)).resolves.toBeUndefined();
+
+      await expect(read()).resolves.toMatchObject({ isClosed: owners.length === 0, owners, said });
+    },
+  );
 
   it("isn't handed to somebody who's losing the role at that moment", async () => {
     const { getAccount, organizationId, read } = await makeTeam([

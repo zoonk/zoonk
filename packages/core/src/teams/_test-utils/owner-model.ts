@@ -70,6 +70,11 @@ export class OwnerModel {
       return;
     }
 
+    if (what === "accepts an invitation to own it") {
+      this.acceptInvitation();
+      return;
+    }
+
     if (who === "Zoe" && deletion !== "fails") {
       this.hasZoeAccount &&= what !== "deletes";
     }
@@ -91,17 +96,39 @@ export class OwnerModel {
     }
   }
 
-  /** Lu, while it's open. */
+  /** Lu, and then Nia, while it's open. */
   private findWaiting(): Person | null {
-    const lu = this.people.get("Lu");
-    return lu?.waits && lu.account === "works" && !this.isClosed ? lu : null;
+    const waiting = (["Lu", "Nia"] as const)
+      .flatMap((name) => this.people.get(name) ?? [])
+      .find(({ account, waits }) => waits && account === "works");
+
+    return this.isClosed ? null : (waiting ?? null);
   }
 
-  /** With nobody to run it, it's hers, whether it closed or not. Else she waits for a yes, which nobody gives. */
-  private askByDomain(): void {
-    const isRun = [...this.people.values()].some((person) => mayPress(person));
+  /** What nobody runs anymore is settled first, and one that closed takes nobody in. There's no plan, so she waits. */
+  private acceptInvitation(): void {
+    this.keepOwned();
 
-    if (!this.hasZoeAccount || isRun || this.findWaiting()) {
+    if (!this.isClosed) {
+      this.people.set("Nia", {
+        account: "works",
+        isThere: false,
+        leaves: false,
+        role: "owns",
+        waits: true,
+      });
+    }
+  }
+
+  /** Somebody who runs it or waited to gets it first. With nobody it's hers. Else she waits for a yes nobody gives. */
+  private askByDomain(): void {
+    if (!this.hasZoeAccount) {
+      return;
+    }
+
+    this.keepOwned();
+
+    if ([...this.people.values()].some((person) => mayPress(person))) {
       return;
     }
 

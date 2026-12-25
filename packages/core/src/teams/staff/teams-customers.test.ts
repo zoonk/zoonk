@@ -150,16 +150,20 @@ describe("a company our team looks after", () => {
     const { organizationId } = opened;
     const database = systemDb(db, organizationId);
 
+    await expect(database.query.teamsMessages.findMany()).resolves.toMatchObject([
+      { kind: "invite" },
+    ]);
+
+    // Its owner came, and asked somebody in.
+    const { id: userId } = await userFixture();
+    await database.update(tables.teamsPeople).set({ userId });
+
     const waiting = foundRow(
       await database
         .insert(tables.teamsPeople)
         .values({ approvedAt: new Date(), name: "Ana" })
         .returning(),
     );
-
-    await expect(database.query.teamsMessages.findMany()).resolves.toMatchObject([
-      { kind: "invite" },
-    ]);
 
     await expect(giveTeamsPlan({ organizationId, sent: contract() })).resolves.toMatchObject({
       status: "given",

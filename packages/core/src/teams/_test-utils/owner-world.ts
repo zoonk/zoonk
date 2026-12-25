@@ -7,6 +7,8 @@ import { reconcileCompanyBill } from "../../brands/billing/handle-company-event"
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { askTeams, runTeamsCapability } from "../access/run-teams-capability";
 import { joinByDomain } from "../joining/ask-to-join";
+import { acceptInvitation } from "../joining/invitation";
+import { digestToken } from "../joining/tokens";
 import { changeLastDay } from "../leaving/change-last-day";
 import { authorizePayer } from "../money/change-plan";
 import { listOwnerless } from "../people/_utils/owners";
@@ -68,6 +70,19 @@ export async function makeOwnerWorld({ deletion, team }: Pick<OwnerCase, "deleti
     members.set(name, { personId, userId });
   }
 
+  const token = randomUUID();
+  const { id: niaId } = await userFixture({ name: "Nia" });
+
+  await client
+    .insert(tables.teamsPeople)
+    .values({
+      approvedAt: new Date(),
+      inviteDigest: digestToken(token),
+      inviteEndsAt: addDays(new Date(), 1),
+      name: "Nia",
+      role: "owns",
+    });
+
   const get = (name: Name): Member => foundRow(members.get(name));
 
   const press = (name: Name, capability: TeamsCapability, sent: object): Promise<void> =>
@@ -82,6 +97,11 @@ export async function makeOwnerWorld({ deletion, team }: Pick<OwnerCase, "deleti
   }
 
   async function act({ what, who }: Act): Promise<void> {
+    if (who === "Nia") {
+      await actAs(niaId, () => acceptInvitation(token, "en"));
+      return;
+    }
+
     if (who === "Zoe") {
       await actAsZoe({ what, who });
       return;
@@ -116,15 +136,17 @@ export async function makeOwnerWorld({ deletion, team }: Pick<OwnerCase, "deleti
       const everybody = [...members].map(([name, { userId }]) => ({ name, userId }));
 
       const answers = await Promise.all(
-        [...everybody, { name: "Zoe", userId: zoe.id }].map(async ({ name, userId }) => {
-          const { status } = (await hasAccount(userId))
-            ? await signedInAs(userId, () =>
-                askTeams(authorizePayer, { company: address, input: {} }),
-              )
-            : { status: "gone" };
+        [...everybody, { name: "Nia", userId: niaId }, { name: "Zoe", userId: zoe.id }].map(
+          async ({ name, userId }) => {
+            const { status } = (await hasAccount(userId))
+              ? await signedInAs(userId, () =>
+                  askTeams(authorizePayer, { company: address, input: {} }),
+                )
+              : { status: "gone" };
 
-          return status === "ready" ? [name] : [];
-        }),
+            return status === "ready" ? [name] : [];
+          },
+        ),
       );
 
       return answers.flat().toSorted();

@@ -10,11 +10,10 @@ import { getTeamsTag } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { oweMessages } from "../messages/owe-message";
 import { openClosed } from "../money/_utils/teams-bill-settings";
-import { lockCompany } from "../people/_utils/lock-company";
 import { findWhoCanAct } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
 import { becomeOwner } from "../people/become-owner";
-import { letGoneGo } from "../people/keep-owned";
+import { settle } from "../people/keep-owned";
 import { type OpenedStay, openStay } from "../people/stays";
 import { countEarlier } from "../work/count-earlier";
 import { findByDomain } from "./_utils/find-by-domain";
@@ -107,8 +106,6 @@ async function join(
     organizationId,
   }: Asking,
 ): Promise<Joined> {
-  await lockCompany(tx, organizationId);
-
   const client = systemDb(tx, organizationId);
   const listed = await findListed(tx, { account, now, organizationId });
 
@@ -217,17 +214,19 @@ export async function joinWithLink({
 
   const { groupId, id: linkId, maxPeople, organizationId } = link;
 
-  const joined = await db.transaction((tx) =>
-    join(tx, {
-      account,
-      groupId,
-      linkId,
-      locale,
-      maxPeople,
-      name,
-      now: new Date(),
-      organizationId,
-    }),
+  const joined = await db.transaction(async (tx): Promise<Joined> =>
+    (await settle(tx, organizationId))
+      ? { status: "ended" }
+      : join(tx, {
+          account,
+          groupId,
+          linkId,
+          locale,
+          maxPeople,
+          name,
+          now: new Date(),
+          organizationId,
+        }),
   );
 
   changed(organizationId, account);
@@ -235,24 +234,17 @@ export async function joinWithLink({
 }
 
 /**
- * Only once every account of whoever ran it is deleted, and never for somebody the company took out. An
- * account that's stopped for a while still counts, and so does somebody it asked who waits for a place while it's open:
- * they're next.
+ * One that closed since every account of whoever ran it is gone, and never for somebody the company took out. An
+ * account that's stopped for a while still counts.
  */
 async function isAbandoned(
   tx: TransactionClient,
-  {
-    account,
-    isClosed,
-    organizationId,
-  }: Pick<Asking, "account" | "organizationId"> & { isClosed: boolean },
+  { account, organizationId }: Pick<Asking, "account" | "organizationId">,
 ): Promise<boolean> {
   const door = systemDb(tx, organizationId);
-  const asked = { organizationIds: [organizationId], roles: ["owns", "runs"] } as const;
 
-  const [whoRuns, whoWaits, takenOut] = await Promise.all([
-    findWhoCanAct(tx, asked),
-    isClosed ? [] : findWhoCanAct(tx, { ...asked, waits: true }),
+  const [whoRuns, takenOut] = await Promise.all([
+    findWhoCanAct(tx, { organizationIds: [organizationId], roles: ["owns", "runs"] }),
     door.$count(
       tables.teamsPeople,
       matching.teamsPeople({
@@ -262,10 +254,13 @@ async function isAbandoned(
     ),
   ]);
 
-  return whoRuns.length + whoWaits.length + takenOut === 0;
+  return whoRuns.length + takenOut === 0;
 }
 
-/** They come in as anybody does, and own it in the same write, so nobody is left with a company they can't get into. */
+/**
+ * They come in as anybody does, open it again and own it in the same write, so nobody is left with a company they can't
+ * get into. Nothing of the plan it had is left: closing ended it.
+ */
 async function takeOver(tx: TransactionClient, asking: Asking): Promise<Joined> {
   const { account, now, organizationId } = asking;
   const client = systemDb(tx, organizationId);
@@ -275,7 +270,6 @@ async function takeOver(tx: TransactionClient, asking: Asking): Promise<Joined> 
     return asked;
   }
 
-  await letGoneGo(tx, { now, organizationId });
   await openClosed(client, now);
 
   const { id: personId, name } = foundRow(
@@ -284,7 +278,9 @@ async function takeOver(tx: TransactionClient, asking: Asking): Promise<Joined> 
     }),
   );
 
-  await becomeOwner(tx, { now, organizationId, personId });
+  if (!(await becomeOwner(tx, { now, organizationId, personId }))) {
+    throw new Error("Whoever opened a company again can't act as its owner, so nothing changed");
+  }
 
   await writeZoonkHistory(tx, {
     entry: {
@@ -327,24 +323,14 @@ export async function joinByDomain({
   const { organizationId } = company;
 
   const joined = await db.transaction(async (tx): Promise<Joined> => {
-    const now = new Date();
-    await lockCompany(tx, organizationId);
+    const isClosed = await settle(tx, organizationId);
+    const asking = { account, locale, name, now: new Date(), organizationId };
 
-    // Read again: somebody else can have opened it a moment ago.
-    const { closedAt } = foundRow(
-      await systemDb(tx, organizationId).query.teamsCompanies.findFirst({
-        columns: { closedAt: true },
-      }),
-    );
-
-    const isClosed = closedAt !== null;
-    const asking = { account, locale, name, now, organizationId };
-
-    if (await isAbandoned(tx, { account, isClosed, organizationId })) {
-      return takeOver(tx, asking);
+    if (!isClosed) {
+      return join(tx, asking);
     }
 
-    return isClosed ? { status: "ended" } : join(tx, asking);
+    return (await isAbandoned(tx, asking)) ? takeOver(tx, asking) : { status: "ended" };
   });
 
   changed(organizationId, account);

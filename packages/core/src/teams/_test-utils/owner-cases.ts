@@ -1,4 +1,5 @@
 const ACTS = [
+  "accepts an invitation to own it",
   "asks by their domain",
   "deletes",
   "is banned for good",
@@ -24,7 +25,7 @@ const TEAMS = {
 
 /** Whoever is on its list from the start. */
 export type OnList = "Ada" | "Bo" | "Jo" | "Kai" | "Lu" | "Mo";
-export type Name = OnList | "Zoe";
+export type Name = OnList | "Nia" | "Zoe";
 export type Act = { what: (typeof ACTS)[number]; who: Name };
 
 export type OwnerCase = {
@@ -47,7 +48,7 @@ const OF_WHO_WAITS = new Set<Act["what"]>([
 ]);
 
 function canBeOf(what: Act["what"], who: Name): boolean {
-  if (what === "asks by their domain") {
+  if (what === "asks by their domain" || what === "accepts an invitation to own it") {
     return false;
   }
 
@@ -56,7 +57,10 @@ function canBeOf(what: Act["what"], who: Name): boolean {
     : what !== "makes Mo an owner" || who === "Ada" || who === "Bo";
 }
 
-/** Mo learns there, and can be made an owner. Zoe has an email of the same company, and nobody there knows her. */
+/**
+ * Mo learns there, and can be made an owner. Nia was invited to own it. Zoe has an email of the same company, and
+ * nobody there knows her.
+ */
 function listActs(team: OwnerCase["team"]): Act[] {
   const own = TEAMS[team].flatMap((who) =>
     ACTS.filter((what) => canBeOf(what, who)).map((what): Act => ({ what, who })),
@@ -65,6 +69,7 @@ function listActs(team: OwnerCase["team"]): Act[] {
   return [
     ...own,
     { what: "deletes", who: "Mo" },
+    { what: "accepts an invitation to own it", who: "Nia" },
     { what: "asks by their domain", who: "Zoe" },
     { what: "deletes", who: "Zoe" },
   ];

@@ -1,19 +1,23 @@
 import "server-only";
 import { type TransactionClient, matching, tables } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
 import { systemDb } from "../access/system-db";
 import { giveRole } from "./_utils/give-role";
 import { findOwners } from "./_utils/owners";
 import { readToday } from "./_utils/read-today";
 import { openStay } from "./stays";
 
+type NewOwner = { now: Date; organizationId: string; personId: string };
+
+class CannotActError extends Error {
+  override name = "CannotActError";
+}
+
 /**
  * All it takes to own a company, in the write that gives it to them: a yes, a day that came, the role and a place of
- * their own, whatever the plan, since they're who can pay for one. When they still couldn't act, nothing of it stays.
+ * their own, whatever the plan, since they're who can pay for one.
  */
-export async function becomeOwner(
-  tx: TransactionClient,
-  { now, organizationId, personId }: { now: Date; organizationId: string; personId: string },
-): Promise<void> {
+async function become(tx: TransactionClient, { now, organizationId, personId }: NewOwner) {
   const db = systemDb(tx, organizationId);
   const { today } = await readToday(db, now);
 
@@ -33,6 +37,17 @@ export async function becomeOwner(
   const owners = await findOwners(tx, [organizationId]);
 
   if (!owners.some(({ id }) => id === personId)) {
-    throw new Error("Whoever just got a company can't act as its owner, so nothing changed");
+    throw new CannotActError();
   }
+}
+
+/** False when they still couldn't act, as when their account went at that moment, and then nothing of it stays. */
+export async function becomeOwner(tx: TransactionClient, owner: NewOwner): Promise<boolean> {
+  const { error } = await safeAsync(() => tx.transaction((inner) => become(inner, owner)));
+
+  if (error && !(error instanceof CannotActError)) {
+    throw error;
+  }
+
+  return !error;
 }
