@@ -66,12 +66,10 @@ function RichBlockView({
   block,
   markStyle,
   paragraphTag,
-  htmlFor,
 }: {
   block: RichBlock;
-  htmlFor?: string;
   markStyle?: RichMarkStyle;
-  paragraphTag: "p" | "h1" | "h2" | "h3" | "label";
+  paragraphTag: "p" | "h1" | "h2" | "h3";
 }) {
   if (block.kind === "table") {
     return <RichTableBlock block={block} />;
@@ -121,11 +119,7 @@ function RichBlockView({
     );
   });
 
-  return (
-    <Paragraph htmlFor={htmlFor}>
-      {paragraphTag === "p" ? lines : <SpokenMath>{lines}</SpokenMath>}
-    </Paragraph>
-  );
+  return <Paragraph>{paragraphTag === "p" ? lines : <SpokenMath>{lines}</SpokenMath>}</Paragraph>;
 }
 
 /** The size a lesson's own text reads at, in the player and wherever a page quotes a lesson. */
@@ -133,7 +127,6 @@ export const LESSON_BODY_CLASS = "text-foreground text-lg leading-relaxed";
 
 export function RichTextBlocks({
   className,
-  htmlFor,
   locale,
   mark,
   markStyle,
@@ -141,12 +134,11 @@ export function RichTextBlocks({
   text,
 }: {
   className?: string;
-  htmlFor?: string;
   locale?: string;
   /** A quote of the text to mark where it first appears. */
   mark?: string | null;
   markStyle?: RichMarkStyle;
-  paragraphTag?: "p" | "h1" | "h2" | "h3" | "label";
+  paragraphTag?: "p" | "h1" | "h2" | "h3";
   text: string;
 }) {
   const appLocale = useAppLocale();
@@ -166,7 +158,6 @@ export function RichTextBlocks({
             key={key}
             markStyle={markStyle}
             paragraphTag={paragraphTag}
-            htmlFor={htmlFor}
           />
         );
       })}

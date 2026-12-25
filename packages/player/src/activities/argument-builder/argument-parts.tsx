@@ -36,20 +36,18 @@ export function ArgumentText({ citation, text }: { citation?: string; text: stri
 
 export function ArgumentCandidate({
   citation,
-  disabled,
   id,
   label,
   onChoose,
   text,
 }: {
   citation?: string;
-  disabled: boolean;
   id: string;
   label: string;
   onChoose: () => void;
   text: string;
 }) {
-  const { dragProps, isClickAfterDrag, isDragging } = useActivityDraggable({ disabled, id });
+  const { dragProps, isClickAfterDrag, isDragging } = useActivityDraggable({ id });
 
   return (
     <button
@@ -58,12 +56,10 @@ export function ArgumentCandidate({
       className={cn(
         ACTIVITY_CARD_CLASS,
         ACTIVITY_PRESS_CLASS,
-        "focus-visible:border-ring hover:bg-accent flex w-full touch-manipulation items-start gap-2.5",
-        !disabled && "cursor-grab active:cursor-grabbing",
+        "focus-visible:border-ring hover:bg-accent flex w-full cursor-grab touch-manipulation items-start gap-2.5 active:cursor-grabbing",
         isDragging && "relative z-20 shadow-lg",
       )}
       data-slot="argument-candidate"
-      disabled={disabled}
       onClick={() => {
         if (!isClickAfterDrag()) {
           onChoose();

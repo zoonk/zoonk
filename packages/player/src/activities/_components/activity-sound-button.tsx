@@ -1,25 +1,22 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
 import { Volume2 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type InstrumentStatus } from "../_utils/use-instrument";
 
 export function ActivitySoundButton({
   children,
-  className,
   disabled,
   onPlay,
 }: {
   children: React.ReactNode;
-  className?: string;
   disabled?: boolean;
   onPlay: () => void;
 }) {
   return (
     <Button
-      className={cn("min-h-control h-auto min-w-0 py-1 text-start whitespace-normal", className)}
+      className="min-h-control h-auto min-w-0 justify-start py-1 text-start whitespace-normal"
       disabled={disabled}
       onClick={onPlay}
       size="lg"

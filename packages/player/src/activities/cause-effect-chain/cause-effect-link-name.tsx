@@ -1,23 +1,14 @@
 "use client";
 
-import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowRight } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** "Cause → effect", the arrow pointing along the reading direction and wrapping with its effect. */
-export function CauseEffectLinkName({
-  cause,
-  className,
-  effect,
-}: {
-  cause: string;
-  className?: string;
-  effect: string;
-}) {
+export function CauseEffectLinkName({ cause, effect }: { cause: string; effect: string }) {
   const t = useExtracted();
 
   return (
-    <span className={cn("flex flex-wrap items-center gap-x-1.5", className)}>
+    <span className="flex flex-wrap items-center gap-x-1.5">
       <span>{cause}</span>
       <span className="flex min-w-0 items-center gap-x-1.5">
         <ArrowRight

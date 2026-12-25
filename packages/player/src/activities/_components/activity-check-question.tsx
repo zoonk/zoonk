@@ -7,17 +7,15 @@ const QUESTION_CLASS = "text-base leading-snug font-semibold";
 export function ActivityCheckQuestion({
   children,
   className,
-  htmlFor,
   id,
 }: {
   children: string;
   className?: string;
-  htmlFor?: string;
   id?: string;
 }) {
   return (
     <div className={cn(QUESTION_CLASS, className)} data-slot="activity-check-question" id={id}>
-      <RichTextBlocks htmlFor={htmlFor} paragraphTag={htmlFor ? "label" : "p"} text={children} />
+      <RichTextBlocks text={children} />
     </div>
   );
 }

@@ -8,10 +8,8 @@ import {
   SliderThumb,
   SliderTrack,
 } from "@zoonk/ui/components/slider";
-import { cn } from "@zoonk/ui/lib/utils";
 
 export function ActivitySlider({
-  className,
   disabled,
   label,
   max,
@@ -24,7 +22,6 @@ export function ActivitySlider({
   valueLabel,
   valueText,
 }: {
-  className?: string;
   disabled?: boolean;
   label: string;
   max: number;
@@ -39,7 +36,7 @@ export function ActivitySlider({
 }) {
   return (
     <Slider
-      className={cn("gap-0", className)}
+      className="gap-0"
       disabled={disabled}
       max={max}
       min={min}
