@@ -600,11 +600,11 @@ struct WritingEditorPage: View {
   /// The app leaving the screen saves the last edit, with the time iOS gives a task to finish.
   private func flushInBackground() {
     let writer = writer
-    let task = UIApplication.shared.beginBackgroundTask(withName: "Save writing")
+    let time = BackgroundTime("Save writing")
 
     Task {
       await writer.flush()
-      UIApplication.shared.endBackgroundTask(task)
+      time.end()
     }
   }
 

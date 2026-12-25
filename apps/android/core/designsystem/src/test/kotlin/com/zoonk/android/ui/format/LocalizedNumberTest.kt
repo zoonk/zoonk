@@ -70,4 +70,13 @@ class LocalizedNumberTest {
         assertEquals(2, exactFractionDigitsFor(expected = 20.0, allowed = 0.5))
         assertEquals(3, exactFractionDigitsFor(expected = 20.0, allowed = 0.005, value = 20.01))
     }
+
+    @Test
+    fun readsATableAmountWithThousandsMarks() {
+        assertEquals("120000", readTableAmount("1.200", portuguese))
+        assertEquals("120050", readTableAmount("1.200,50", portuguese))
+        assertEquals("120000", readTableAmount("1200,", portuguese))
+        assertNull(readTableAmount("1,200", portuguese))
+        assertNull(readTableAmount("10.000.000", portuguese))
+    }
 }

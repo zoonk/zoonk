@@ -62,6 +62,8 @@ const OWNERS: Record<string, string> = {
     "The unit page, which holds its PaneSplit.",
   "Features/GoalContent/SubjectScreen.swift: cadenceChange, restoring":
     "The subject page, which holds its PaneSplit; the notice and the writing cadence drawn in a pane only borrow them.",
+  "Features/MindMaps/LinkedMindMapScreen.swift: maker":
+    "A linked map's page, a task with no split; closing it is leaving the map.",
   "Features/MindMaps/LinkedMindMapScreen.swift: saving":
     "A linked map's toolbar, outside its page, which has no split.",
   "Features/MindMaps/MindMapMaker.swift: maker":
@@ -128,8 +130,8 @@ const OWNERS: Record<string, string> = {
     "The challenge's action, owned above its layout.",
   "Features/Practice/Mistakes/MistakePracticeScreen.swift: again":
     "Mistake practice is a task with no split; closing it is leaving the run.",
-  "Features/Practice/Mistakes/MistakesScreen.swift: lesson":
-    "The notebook owns lesson navigation above both lists and their panes.",
+  "Features/Practice/Mistakes/MistakesScreen.swift: lesson, more, moreFixed":
+    "The notebook owns lesson navigation and each list's next page above both lists and their panes.",
   "Features/Reminders/RemindersView.swift: emailSave, newsletterSave, pushSetup, timeSave":
     "Reminders, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Saving/SaveControls.swift: visit":

@@ -572,7 +572,8 @@ private struct SQLRowsTable: View {
       guard case .number(let value) = row[index] else { return nil }
       let plain = value.formatted(
         .number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never).precision(
-          .fractionLength(0...SQLCell.precision(value))))
+          .fractionLength(0...SQLCell.precision(value))
+        ).rounded(rule: ActivityNumberFormat.halfUp))
       let fraction = plain.split(separator: ".").dropFirst().first
       digits = max(digits ?? 0, fraction?.count ?? 0)
     }
@@ -646,6 +647,7 @@ private struct SQLCell: View {
         .number.locale(.appLanguage).precision(
           .fractionLength((digits ?? 0)...(digits ?? precision(number)))
         )
+        .rounded(rule: ActivityNumberFormat.halfUp)
         .grouping(.never))
     case .string(let text): text
     default: "NULL"

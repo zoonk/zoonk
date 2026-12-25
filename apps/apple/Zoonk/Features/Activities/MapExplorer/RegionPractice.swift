@@ -63,24 +63,7 @@ struct RegionPractice: View {
           pickers(labels).disabled(context.phase.isChecked)
         }
       } else if let resource {
-        switch resource.state {
-        case .loading, .idle:
-          ProgressView()
-        case .failed, .empty:
-          PageLoadFailure(inBar: false) {
-            Label {
-              Text("This page didn’t load", tableName: "Progress")
-            } icon: {
-              Image(systemName: "exclamationmark.triangle")
-            }
-          } description: {
-            Text("Check your connection and try again.", tableName: "Progress")
-          } retry: {
-            await resource.refresh()
-          }
-        case .loaded:
-          EmptyView()
-        }
+        BaseMapLoad(resource: resource)
       }
       if context.showsDebrief {
         RegionResult(baseMapId: baseMapId, target: target, picked: picked)

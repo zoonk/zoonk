@@ -328,7 +328,7 @@ private struct StoryEnergyScreen: View {
   private var after: Double { energy.change?.after ?? Double(energy.reached) }
 
   private func percent(_ value: Double) -> String {
-    (value / 100).formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
+    (value / 100).formatted(.share())
   }
 
   /// Drawn like the level beat: the battery, its name, then its number under it.

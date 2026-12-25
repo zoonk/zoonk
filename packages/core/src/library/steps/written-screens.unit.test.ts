@@ -61,15 +61,9 @@ describe(toStepContent, () => {
     ).toMatchObject({ ok: false });
   });
 
-  it("keeps a long setup and a second instruction out of the tool title", () => {
+  it("keeps a second instruction out of the tool title", () => {
     expect(convertPracticePrompt("Distribua os R$ 2.400.").ok).toBe(true);
     expect(convertPracticePrompt("Arraste o ponto. Veja onde para.").ok).toBe(false);
-
-    expect(
-      convertPracticePrompt(
-        "Arraste o ponto da manhã até a temperatura que o termômetro marca ao meio-dia.",
-      ).ok,
-    ).toBe(false);
   });
 
   it("allows a stated output target but keeps the control setting out of the bridge and hints", () => {

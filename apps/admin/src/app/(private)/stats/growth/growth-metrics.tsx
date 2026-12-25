@@ -56,7 +56,7 @@ async function SignupAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
     <AdminAnalysisTrend
       comparison={{ comparisonLabel, current: currentValue, previous: previousValue }}
       description="Registered accounts created during the selected period."
-      value={currentValue.toLocaleString()}
+      value={currentValue.toLocaleString("en")}
     >
       <AdminMetricTrendChart dataPoints={dataPoints} label="New signups" valueFormat="number" />
     </AdminAnalysisTrend>
@@ -77,7 +77,7 @@ async function ActivationRateAnalysis({ statsPeriod }: { statsPeriod: StatsPerio
   return (
     <AdminAnalysisTrend
       comparison={{ comparisonLabel, current: currentValue.rate, previous: previousValue.rate }}
-      description={`${currentValue.activated.toLocaleString()} of ${currentValue.total.toLocaleString()} signups completed at least one lesson.`}
+      description={`${currentValue.activated.toLocaleString("en")} of ${currentValue.total.toLocaleString("en")} signups completed at least one lesson.`}
       value={formatPercent(currentValue.rate, { decimals: 1 })}
     >
       <AdminMetricTrendChart
@@ -106,7 +106,7 @@ async function PaidShareAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) 
   return (
     <AdminAnalysisTrend
       comparison={{ comparisonLabel, current: currentValue.rate, previous: previousValue.rate }}
-      description={`${currentValue.paid.toLocaleString()} of ${currentValue.total.toLocaleString()} learners had paid access at the end of the period. Each bar shows the share at that date.`}
+      description={`${currentValue.paid.toLocaleString("en")} of ${currentValue.total.toLocaleString("en")} learners had paid access at the end of the period. Each bar shows the share at that date.`}
       value={formatPercent(currentValue.rate, { decimals: 1 })}
     >
       <AdminMetricTrendChart dataPoints={dataPoints} label="Paid share" valueFormat="percent" />

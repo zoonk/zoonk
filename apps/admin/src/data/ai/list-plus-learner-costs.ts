@@ -1,7 +1,8 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
+import { getActiveSubscriptionFilter } from "@zoonk/auth/active-subscription";
 import { getStripePrices } from "@zoonk/auth/stripe/prices";
-import { db, sql } from "@zoonk/db";
+import { db, matching, sql } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { PLUS_PLAN } from "@zoonk/utils/subscription";
 import { getAiSpendMonthStart } from "./_utils/ai-spend-since";
@@ -69,9 +70,8 @@ export async function listPlusLearnerCosts(timeZone: string) {
         SELECT DISTINCT ON (reference_id)
           reference_id AS id, billing_interval, provider, status
         FROM subscriptions
-        WHERE plan != 'free'
-          AND status IN ('active', 'trialing')
-          AND (provider != 'apple' OR (ended_at IS NULL AND period_end > NOW()))
+        WHERE plan = ${PLUS_PLAN.name}
+          AND ${matching.subscriptions(getActiveSubscriptionFilter(new Date()))}
         ORDER BY reference_id, id DESC
       )
       SELECT plus.id, plus.billing_interval, plus.provider, plus.status,

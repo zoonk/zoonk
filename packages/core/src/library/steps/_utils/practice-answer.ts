@@ -1,4 +1,5 @@
 import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
+import { saysPhrase } from "@zoonk/utils/says-phrase";
 import { solutionInputs } from "../../activities/activity-expected";
 import { type ActivityStepContent, getActivityTemplate } from "../../activities/activity-templates";
 import { words } from "../../activities/templates/_utils/practice-words";
@@ -68,9 +69,9 @@ function cueProblem(content: ActivityStepContent, locale: string, lines: string[
 
     for (const item of content.fields.items) {
       const cues = groups.get(item.groupId);
-      const card = ` ${words(item.text)} `;
+      const text = words(item.text);
 
-      if (cues?.some((cue) => cue && card.includes(` ${cue} `))) {
+      if (cues?.some((phrase) => saysPhrase({ phrase, text }))) {
         return "practice: Give evidence without repeating the correct group label or rule on its card.";
       }
     }
@@ -136,9 +137,9 @@ export function practiceAnswerProblem({
   const choice = check.kind === "choice" ? check.options.find((option) => option.isCorrect) : null;
 
   if (choice) {
-    const answer = words(choice.text);
+    const phrase = words(choice.text);
 
-    if (answer && lines.some((line) => ` ${words(line)} `.includes(` ${answer} `))) {
+    if (lines.some((line) => saysPhrase({ phrase, text: words(line) }))) {
       return "practice: Keep the correct option out of the bridge and hints.";
     }
   }

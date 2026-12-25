@@ -1,5 +1,5 @@
 import "server-only";
-import { type SupportedLocale } from "@zoonk/utils/locale";
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { getRequestCountry } from "@zoonk/utils/locale-request";
 import { type AuthLoginError, buildAuthLoginUrl, buildClaimCodeUrl } from "@zoonk/utils/origin";
 import {
@@ -9,6 +9,7 @@ import {
 } from "@zoonk/utils/usage-data";
 import { type NextRequest } from "next/server";
 import { getRouterPayloadFallback } from "../navigation/document-route";
+import { getSafeAppRelativePath } from "./ott-redirect";
 import {
   ONE_TIME_TOKEN_LOGIN_STATE_COOKIE,
   ONE_TIME_TOKEN_LOGIN_STATE_MAX_AGE_SECONDS,
@@ -21,7 +22,7 @@ function getFirstHeaderValue({ name, request }: { name: string; request: Request
 }
 
 /** Forwarded headers identify the browser origin behind proxies; the callback must return to its state cookie. */
-export function getBrowserOrigin(request: Request): string {
+function getBrowserOrigin(request: Request): string {
   const url = new URL(request.url);
 
   const host =
@@ -31,6 +32,41 @@ export function getBrowserOrigin(request: Request): string {
     getFirstHeaderValue({ name: "x-forwarded-proto", request }) ?? url.protocol.replace(":", "");
 
   return host ? `${protocol}://${host}` : url.origin;
+}
+
+/** Signing in never comes back to signing in. */
+const SIGN_IN_PAGE = new RegExp(
+  `^/(?:(?:${SUPPORTED_LOCALES.join("|")})/)?(?:api|auth|login)(?:/|$)`,
+  "u",
+);
+
+/** The app's own page the browser was on, which it sends as Referer. */
+function getReferrerPath(request: Request): string | null {
+  const referrer = request.headers.get("referer");
+
+  if (!referrer || !URL.canParse(referrer)) {
+    return null;
+  }
+
+  const { origin, pathname, search } = new URL(referrer);
+
+  if (origin !== new URL(getBrowserOrigin(request)).origin || SIGN_IN_PAGE.test(pathname)) {
+    return null;
+  }
+
+  return getSafeAppRelativePath(`${pathname}${search}`);
+}
+
+/**
+ * Where signing in comes back to: the page the link names (`next`), else the page the person left.
+ * Null when neither is a page of this app.
+ */
+export function getLoginReturnPath(request: NextRequest): string | null {
+  const { searchParams } = request.nextUrl;
+
+  return searchParams.has("next")
+    ? getSafeAppRelativePath(searchParams.get("next"))
+    : getReferrerPath(request);
 }
 
 /** The callback needs the cookie outside `/login`; scripts never need access. */

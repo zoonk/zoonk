@@ -39,10 +39,12 @@ export function buildPlanLessonRows({
   /** Skills the learner studied, which finish a whole-chapter item's lessons while it's ahead. */
   studiedSkillIds?: ReadonlySet<string>;
 }): PlanLessonRow[] {
-  const chapterItem = items.find((item) => item.kind === "chapter" && item.chapterId === chapterId);
+  // A skipped item left the path, so its lessons read as ones the plan leaves out.
+  const path = items.filter((item) => item.status !== "skipped");
+  const chapterItem = path.find((item) => item.kind === "chapter" && item.chapterId === chapterId);
   // A lesson placed in several chapters counts only in the chapter its plan item names, as on the Plan.
   const lessonItems = new Map(
-    items.flatMap((item) =>
+    path.flatMap((item) =>
       item.kind === "lesson" && item.lessonId && item.chapterId === chapterId
         ? [[item.lessonId, item]]
         : [],
@@ -67,7 +69,7 @@ export function buildPlanLessonRows({
   const nextId = findUpNextLessonId({
     activeLessonIds,
     lessons: rows.filter((row) => row.plan === "planned"),
-    planLessonIds: items.flatMap((item) =>
+    planLessonIds: path.flatMap((item) =>
       item.lessonId && !isWorkFinished(item.status) ? [item.lessonId] : [],
     ),
   });
