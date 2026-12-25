@@ -30,9 +30,7 @@ function ContinueLink() {
 
 /** The page says what Done would, so what the questions earned starts after it. */
 function getEarned(completion: StudyBlockCompletionView): StoryBeat[] {
-  return getBlockStoryBeats({ result: completion, taskKind: "checkpoint" }).filter(
-    (beat) => beat.kind !== "done",
-  );
+  return getBlockStoryBeats(completion).filter((beat) => beat.kind !== "done");
 }
 
 /** Every question was removed before the first answer, so the fight ends with no verdict. */

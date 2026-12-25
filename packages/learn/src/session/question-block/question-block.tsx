@@ -4,8 +4,10 @@ import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { AnswerFeelContext, useQuestionRunFeel } from "../../_components/answer-feel";
+import { FinishReady } from "../../_components/finish-ready";
 import { QuestionOptionProvider, usePlacedQuestionOption } from "../../_components/question-option";
 import { type TaskSegment } from "../../_components/task-header";
+import { TaskBody } from "../../_components/task-layout";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { ContentFeedbackMenu } from "../../feedback/content-feedback-menu";
@@ -13,6 +15,7 @@ import { usePreloadBaseMaps } from "../../maps/base-map-store";
 import { type LessonHref } from "../../mistakes/drill/drill-types";
 import { type QuestionTutor } from "../../questions/question-tutor";
 import { usePreloadMath } from "../../rich-text/use-preload-math";
+import { PendingMoment } from "../pending-moment";
 import { SessionFrame } from "../session-frame";
 import { type SayItRenderer, type StoryMoment, type StudyBlockDetail } from "../session-types";
 import { SessionStory } from "../story/session-story";
@@ -21,8 +24,6 @@ import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../study-block-s
 import { useBlockTitle } from "../use-block-copy";
 import { useBlockAside } from "./block-aside";
 import { BlockBar } from "./block-bar";
-import { BlockBody } from "./block-body";
-import { FinishReadyBody } from "./block-finish-ready";
 import { BlockQuestion, useBlockDrill, useDraftAnswer } from "./block-question";
 import { getBlockTutorItem } from "./block-tutor-item";
 import { isWordBoard } from "./is-word-board";
@@ -32,7 +33,6 @@ import {
   type QuestionBlockState,
   type SayItSlot,
   countSlots,
-  getQuestionAt,
 } from "./question-block-state";
 import { getSayItRun } from "./say-it-run";
 import { SwipeScore } from "./swipe-score";
@@ -48,7 +48,7 @@ function getQuestionSegments({
   state: QuestionBlockState;
 }): TaskSegment[] {
   return Array.from({ length: countSlots(detail, sayIt) }, (_, index): TaskSegment => {
-    const question = getQuestionAt({ index, questions: detail.questions, sayIt });
+    const question = detail.questions[index] ?? null;
     const said = state.saidIt ?? detail.sayIt?.answered ?? null;
     const answer = question ? (state.answers[question.itemId] ?? question.answered) : said;
 
@@ -71,19 +71,17 @@ type SessionActions = QuestionBlockActions & {
 function FinishedBlock({
   actions,
   buddy,
-  detail,
   exitHref,
   moment,
 }: {
   actions: SessionActions;
   buddy?: LearnBuddy | null;
-  detail: StudyBlockDetail;
   exitHref: string;
   moment: Extract<QuestionBlockPhase, { kind: "finished" }>["moment"];
 }) {
   return (
     <SessionStory
-      beats={getBlockStoryBeats({ result: moment, taskKind: detail.block.kind })}
+      beats={getBlockStoryBeats(moment)}
       buddy={buddy ?? null}
       exitHref={exitHref}
       moment={moment}
@@ -183,13 +181,7 @@ export function QuestionBlock({
 
   if (phase.kind === "finished") {
     return (
-      <FinishedBlock
-        actions={actions}
-        buddy={buddy}
-        detail={detail}
-        exitHref={exitHref}
-        moment={phase.moment}
-      />
+      <FinishedBlock actions={actions} buddy={buddy} exitHref={exitHref} moment={phase.moment} />
     );
   }
 
@@ -256,10 +248,20 @@ function QuestionBlockBody({
   question: ReturnType<typeof useQuestionBlock>["question"];
   run: ReturnType<typeof useQuestionBlock>;
 }) {
+  const t = useExtracted();
+
+  if (phase.kind === "finishing") {
+    return (
+      <BottomBarBandSlot>
+        <PendingMoment action={t("Continue")} />
+      </BottomBarBandSlot>
+    );
+  }
+
   return (
     <BottomBarBandSlot>
-      <BlockBody phase={phase}>
-        <FinishReadyBody phase={phase} />
+      <TaskBody data-slot="question-block">
+        {phase.kind === "finishReady" && <FinishReady />}
         {question && <SwipeScore answers={run.state.answers} detail={detail} question={question} />}
 
         {question && (
@@ -272,19 +274,17 @@ function QuestionBlockBody({
             run={run}
           />
         )}
-      </BlockBody>
+      </TaskBody>
 
-      {phase.kind !== "finishing" && (
-        <BlockBar
-          ask={askButton}
-          blockDrill={blockDrill}
-          detail={detail}
-          draft={draft}
-          lessonHref={lessonHref}
-          question={question}
-          run={run}
-        />
-      )}
+      <BlockBar
+        ask={askButton}
+        blockDrill={blockDrill}
+        detail={detail}
+        draft={draft}
+        lessonHref={lessonHref}
+        question={question}
+        run={run}
+      />
     </BottomBarBandSlot>
   );
 }

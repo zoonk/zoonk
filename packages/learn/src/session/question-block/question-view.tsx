@@ -2,6 +2,8 @@
 
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { type QuestionTitleProps } from "../../_components/question-title";
+import { NumericAnswerField } from "../../questions/numeric-answer-field";
+import { TypedAnswerField } from "../../questions/typed-answer-field";
 import {
   type StudyBlockDetail,
   type StudyQuestion,
@@ -10,11 +12,9 @@ import {
 import { ChoiceQuestion, type ChoiceResult } from "./choice-question";
 import { isWordBoard } from "./is-word-board";
 import { MatchPairsQuestion } from "./match-pairs-question";
-import { NumericQuestion } from "./numeric-question";
 import { OrderQuestion, type OrderResult } from "./order-question";
 import { type QuestionBlockPhase } from "./question-block-state";
 import { TrueFalseQuestion, type TrueFalseResult } from "./true-false-question";
-import { TypedQuestion } from "./typed-question";
 
 function getPicks(answer: StudyQuestionAnswer | null): number[] {
   if (!answer) {
@@ -203,11 +203,11 @@ export function QuestionInputs({
 }) {
   if (question.format === "numeric") {
     return (
-      <NumericQuestion
-        disabled={disabled}
+      <NumericAnswerField
         entry={question.entry}
-        onChange={onChange}
-        onSubmit={onSubmit}
+        locked={disabled}
+        onChange={(number) => onChange(number === null ? null : { number })}
+        onSubmit={(number) => onSubmit({ number })}
         result={getAnswerMark(result)}
         unit={question.unit}
       />
@@ -216,10 +216,10 @@ export function QuestionInputs({
 
   if (question.format === "typed") {
     return (
-      <TypedQuestion
-        disabled={disabled}
-        onChange={onChange}
-        onSubmit={onSubmit}
+      <TypedAnswerField
+        locked={disabled}
+        onChange={(text) => onChange(text ? { text } : null)}
+        onSubmit={(text) => onSubmit({ text })}
         result={getAnswerMark(result)}
       />
     );

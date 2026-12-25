@@ -22,12 +22,29 @@ function completeWithMilestone(
           ...outcome,
           completion: {
             ...outcome.completion,
-            ceremony: {
-              beltStartBrainPower: null,
-              earnedAt: new Date().toISOString(),
-              id: "story-milestone",
-              shownAt: null,
-              ...milestone,
+            story: {
+              beats: [
+                {
+                  brainPower: 10,
+                  correct: 1,
+                  id: "done",
+                  kind: "done",
+                  netScore: null,
+                  stage: null,
+                  taskKind: "learn",
+                  total: 1,
+                },
+                {
+                  id: "milestone",
+                  key: milestone.key,
+                  kind: "milestone",
+                  milestoneId: "story-milestone",
+                  milestoneKind: milestone.kind,
+                  shownAt: null,
+                },
+              ],
+              completionId: "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff",
+              version: 1,
             },
           },
         }
