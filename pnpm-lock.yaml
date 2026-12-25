@@ -1714,9 +1714,6 @@ importers:
 
   packages/db:
     dependencies:
-      '@vercel/functions':
-        specifier: 'catalog:'
-        version: 4.0.5(ws@8.23.4)
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../utils

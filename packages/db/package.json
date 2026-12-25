@@ -28,7 +28,6 @@
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
-    "@vercel/functions": "catalog:",
     "@zoonk/utils": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",
     "pg": "8.23.1",

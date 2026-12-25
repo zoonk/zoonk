@@ -1,6 +1,5 @@
 import { db, sql } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
-import { keepAwakeUntilIdle } from "../../../db/src/keep-awake";
 import { createDatabasePool } from "../../../db/src/pool";
 import { withOneFreeConnection } from "./one-free-connection";
 
@@ -130,44 +129,5 @@ describe("a write's transaction", () => {
     });
 
     expect(outcome).toStrictEqual([{ status: "fulfilled", value: [{ ok: 1 }] }]);
-  });
-});
-
-describe(keepAwakeUntilIdle, () => {
-  it("holds a request open only while none has a connection, until the last one closes", async () => {
-    const waitUntil = vi.fn<(held: Promise<unknown>) => void>();
-    // Where Vercel's runtime puts a request's own `waitUntil`.
-    vi.stubGlobal(Symbol.for("@vercel/request-context"), { get: () => ({ waitUntil }) });
-
-    const pool = createDatabasePool(process.env.DATABASE_URL);
-    keepAwakeUntilIdle(pool);
-
-    const working = await pool.connect();
-
-    try {
-      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      await pool.query("SELECT 1");
-
-      expect(waitUntil).not.toHaveBeenCalled();
-
-      working.release();
-
-      expect(waitUntil).toHaveBeenCalledOnce();
-
-      const held = vi.fn();
-      void waitUntil.mock.lastCall?.[0].then(held);
-      await vi.advanceTimersByTimeAsync(2000);
-
-      expect(pool.totalCount).toBe(0);
-      expect(held).not.toHaveBeenCalled();
-
-      await vi.advanceTimersByTimeAsync(100);
-
-      expect(held).toHaveBeenCalledOnce();
-    } finally {
-      vi.useRealTimers();
-      vi.unstubAllGlobals();
-      await pool.end();
-    }
   });
 });
