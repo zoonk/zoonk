@@ -60,11 +60,6 @@ struct MoleculeBuilderCanvas: View {
 
   private var target: [(element: String, count: Int)] { MoleculeModel.parse(fields.formula) ?? [] }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   var body: some View {
     ChartsCanvas {
       if context.phase == .explore {
@@ -78,7 +73,8 @@ struct MoleculeBuilderCanvas: View {
   @ViewBuilder
   private var question: some View {
     let build = state.build
-    let selectedName: String? = build.atoms.first { !isChecked && $0.id == state.selectedId }
+    let selectedName: String? = build.atoms
+      .first { !context.phase.isChecked && $0.id == state.selectedId }
       .map { MoleculeWords.name($0) }
 
     drawing(build)
@@ -86,17 +82,18 @@ struct MoleculeBuilderCanvas: View {
     toolsRow(build, selectedName: selectedName)
 
     palette(selectedName: selectedName)
-      .opacity(isChecked ? 0.6 : 1)
-      .allowsHitTesting(!isChecked)
-      .accessibilityHidden(isChecked)
+      .opacity(context.phase.isChecked ? 0.6 : 1)
+      .allowsHitTesting(!context.phase.isChecked)
+      .accessibilityHidden(context.phase.isChecked)
   }
 
   private func drawing(_ build: MoleculeBuild) -> some View {
-    let onPress: ((String) -> Void)? = isChecked ? nil : { press($0) }
+    let onPress: ((String) -> Void)? = context.phase.isChecked ? nil : { press($0) }
     let selected = build.atoms.first { $0.id == state.selectedId }
 
     return MoleculeDrawing(
-      build: build, layout: state.layout, selectedId: isChecked ? nil : state.selectedId,
+      build: build, layout: state.layout,
+      selectedId: context.phase.isChecked ? nil : state.selectedId,
       atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: onPress,
       bondHint: selected.map { Self.bondHint(MoleculeWords.name($0)) }
     )
@@ -170,9 +167,9 @@ struct MoleculeBuilderCanvas: View {
       Spacer(minLength: 0)
 
       tools(selectedName: selectedName)
-        .opacity(isChecked ? 0.6 : 1)
-        .allowsHitTesting(!isChecked)
-        .accessibilityHidden(isChecked)
+        .opacity(context.phase.isChecked ? 0.6 : 1)
+        .allowsHitTesting(!context.phase.isChecked)
+        .accessibilityHidden(context.phase.isChecked)
     }
   }
 

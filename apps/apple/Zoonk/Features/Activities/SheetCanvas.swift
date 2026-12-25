@@ -18,8 +18,6 @@ private struct SheetCanvas: View {
   let context: ActivityCanvasContext
   let fields: SheetFields
 
-  private var checked: Bool { if case .checked = context.phase { true } else { false } }
-
   private var inputs: [String: Double] {
     if let positions = context.answer?.positions, fields.remainder(positions) != nil {
       return positions
@@ -55,7 +53,7 @@ private struct SheetCanvas: View {
     let values = inputs
     let left = fields.remainder(values) ?? 0
     VStack(alignment: .leading, spacing: 20) {
-      if checked { allocation(values, left: left) }
+      if context.phase.isChecked { allocation(values, left: left) }
       DividedRows {
         if context.preview {
           line(Text("Total", tableName: "Activities", comment: "Amount available in a plan")) {
@@ -66,7 +64,7 @@ private struct SheetCanvas: View {
           if !context.preview || row.edit == nil || row.initial != 0 {
             let value = values[row.id] ?? row.initial
             line(Text(verbatim: row.label)) {
-              if let edit = row.edit, !checked, !context.preview {
+              if let edit = row.edit, !context.phase.isChecked, !context.preview {
                 ActivityStepper(
                   label: row.label, value: format(value),
                   decrease: value <= edit.min
@@ -85,7 +83,7 @@ private struct SheetCanvas: View {
               "Left to allocate", tableName: "Activities", comment: "Unassigned part of the total")
           ) { Text(verbatim: format(left)) }
         }
-        if checked {
+        if context.phase.isChecked {
           ForEach(Array((fields.derived ?? []).enumerated()), id: \.offset) { _, item in
             let value = values[item.row] ?? fields.rows.first { $0.id == item.row }?.initial ?? 0
             line(Text(verbatim: item.label)) {
@@ -94,8 +92,8 @@ private struct SheetCanvas: View {
           }
         }
       }
-      if !context.preview && !checked { allocation(values, left: left) }
-      if !context.preview && (!checked || left != 0) {
+      if !context.preview && !context.phase.isChecked { allocation(values, left: left) }
+      if !context.preview && (!context.phase.isChecked || left != 0) {
         Text(verbatim: status(left)).typeWeight(.medium).announcesStatus(status(left))
       }
     }.typeStyle(.reading.monospacedDigit())

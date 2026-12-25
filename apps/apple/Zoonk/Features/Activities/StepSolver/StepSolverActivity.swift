@@ -132,10 +132,6 @@ private struct StepSolverCanvas: View {
       wrappedValue: StepSolver.picks(fields.steps, answer: context.answer), "picks")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-
   private var target: String? {
     guard case .numeric(_, _, _, _, _, _, let output) = context.check else { return nil }
     return output ?? fields.steps.last?.id
@@ -177,7 +173,7 @@ private struct StepSolverCanvas: View {
           .typeStyle(isDone || isCurrent ? .body.weight(.semibold) : .body)
           .foregroundStyle(isDone || isCurrent ? Color(.foreground) : .mutedForeground)
 
-        if isCurrent, !isChecked {
+        if isCurrent, !context.phase.isChecked {
           VStack(spacing: 8) {
             ForEach(Array(step.choices.enumerated()), id: \.element.id) { choiceIndex, choice in
               let isPicked = stepPicks.contains(choice.id)
@@ -200,7 +196,7 @@ private struct StepSolverCanvas: View {
 
         if isDone, let correct = step.correct {
           LessonRichText(correct.text).typeStyle(.note.weight(.medium))
-          if isChecked || step.id != target {
+          if context.phase.isChecked || step.id != target {
             StepSolverWork(step: step, maxValue: maxValue)
           }
           FeedbackLine(

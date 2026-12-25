@@ -62,11 +62,6 @@ struct ChartReaderCanvas: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ActivityState("selected") private var selected: [String] = []
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   /// Core's target: the span the check names, or the first when a number is asked of none.
   private var targetId: String? {
     switch context.check {
@@ -78,7 +73,9 @@ struct ChartReaderCanvas: View {
   }
 
   private var shownSpans: [ChartReaderFields.Span] {
-    fields.spans.filter { selected.contains($0.id) || (isChecked && $0.id == targetId) }
+    fields.spans.filter {
+      selected.contains($0.id) || (context.phase.isChecked && $0.id == targetId)
+    }
   }
 
   private var measuredSpans: [ChartReaderFields.Span] {
@@ -123,7 +120,7 @@ struct ChartReaderCanvas: View {
             }
           }
           .buttonStyle(ChartsChoiceStyle(state: state(of: span)))
-          .disabled(isChecked)
+          .disabled(context.phase.isChecked)
           .accessibilityAddTraits(selected.contains(span.id) ? .isSelected : [])
           .accessibilityValue(
             Text(verbatim: measuredSpans.contains(span) ? measureText(span) ?? "" : ""))

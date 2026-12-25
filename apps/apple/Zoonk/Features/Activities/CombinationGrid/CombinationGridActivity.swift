@@ -41,10 +41,7 @@ private struct CombinationGridCanvas: View {
 
   private var right: [String] { CombinationGrid.cells(fields) }
   private var isReadOnly: Bool { context.phase == .explore || !CombinationGrid.isFillable(fields) }
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-  private var isLocked: Bool { isChecked || isReadOnly }
+  private var isLocked: Bool { context.phase.isChecked || isReadOnly }
   private var output: String? { CombinationGrid.output(fields, check: context.check) }
   private var isAllele: Bool { fields.rule == .alleles }
   private var isCompact: Bool { fields.columns.values.count > 3 }
@@ -52,7 +49,7 @@ private struct CombinationGridCanvas: View {
   /// Cells the check's question counts, marked once checked (none for a filled-in grid, which is
   /// graded cell by cell).
   private var counted: Set<Int> {
-    guard isChecked, let output, !isInteraction else {
+    guard context.phase.isChecked, let output, !isInteraction else {
       return []
     }
 
@@ -64,7 +61,7 @@ private struct CombinationGridCanvas: View {
   }
 
   var body: some View {
-    let caption = caption(checked: isChecked)
+    let caption = caption(checked: context.phase.isChecked)
 
     VStack(alignment: .leading, spacing: 16) {
       board
@@ -72,7 +69,7 @@ private struct CombinationGridCanvas: View {
 
       if !isReadOnly, let activeCell {
         palette(activeCell)
-          .accessibilityHidden(isChecked)
+          .accessibilityHidden(context.phase.isChecked)
       }
     }
     .announcesStatus(caption)
@@ -138,9 +135,10 @@ private struct CombinationGridCanvas: View {
   /// moves nothing at any text size.
   private func cell(_ index: Int, row: String, column: String) -> some View {
     let learner = isReadOnly ? nil : fill[index]
-    let shown = isChecked ? right[index] : fill[index]
-    let isWrong = isChecked && learner.map { !CombinationGrid.same($0, right[index]) } ?? false
-    let isRight = isChecked && learner != nil && !isWrong
+    let shown = context.phase.isChecked ? right[index] : fill[index]
+    let isWrong =
+      context.phase.isChecked && learner.map { !CombinationGrid.same($0, right[index]) } ?? false
+    let isRight = context.phase.isChecked && learner != nil && !isWrong
     let sample = CombinationGrid.options(fields).first ?? right[index]
     let isActive = !isLocked && activeCell == index
     let shape = RoundedRectangle(
@@ -212,7 +210,7 @@ private struct CombinationGridCanvas: View {
       cellLabel(index, row: row, column: column, shown: shown, wrong: isWrong ? learner : nil)
     )
     .accessibilityValue(
-      isChecked && learner != nil
+      context.phase.isChecked && learner != nil
         ? (isWrong ? ActivityTileMark.wrong : ActivityTileMark.right).verdict ?? Text(verbatim: "")
         : Text(verbatim: "")
     )
@@ -327,7 +325,7 @@ private struct CombinationGridCanvas: View {
         comment: "Above the values to put in a grid's highlighted square"
       )
       .activityCheckQuestion()
-      .opacity(isChecked ? 0 : 1)
+      .opacity(context.phase.isChecked ? 0 : 1)
 
       let columns = fields.columns.values
       let row = fields.rows.values[activeCell / columns.count]
@@ -335,7 +333,7 @@ private struct CombinationGridCanvas: View {
       let symbol = fields.rule == .sum ? "+" : "×"
       Text(verbatim: "\(row) \(symbol) \(column)")
         .typeStyle(.reading.weight(.semibold))
-        .opacity(isChecked ? 0 : 1)
+        .opacity(context.phase.isChecked ? 0 : 1)
 
       LazyVGrid(
         columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: count), spacing: 8
@@ -350,7 +348,7 @@ private struct CombinationGridCanvas: View {
                 GridTrait(traits: traits, value: option)
               }
               if hasKeyboard && index < 10 {
-                KeyMarker(number: (index + 1) % 10).opacity(isChecked ? 0 : 1)
+                KeyMarker(number: (index + 1) % 10).opacity(context.phase.isChecked ? 0 : 1)
               }
             }
             .padding(.vertical, 4)
@@ -367,13 +365,13 @@ private struct CombinationGridCanvas: View {
       } action: {
         paletteWidth = $0
       }
-      .disabled(isChecked)
-      .opacity(isChecked ? 0.6 : 1)
+      .disabled(context.phase.isChecked)
+      .opacity(context.phase.isChecked ? 0.6 : 1)
     }
   }
 
   private func pick(_ value: String) {
-    guard !isChecked, let activeCell, fill.indices.contains(activeCell) else {
+    guard !context.phase.isChecked, let activeCell, fill.indices.contains(activeCell) else {
       return
     }
 

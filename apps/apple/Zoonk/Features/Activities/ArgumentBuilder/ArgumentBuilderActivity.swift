@@ -61,10 +61,6 @@ private struct ArgumentBuilderCanvas: View {
       wrappedValue: fields.reasoning.first { ids.contains($0.id) }?.id, "reasoningId")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-
   private var openPart: Part? {
     if evidenceId == nil {
       return .evidence
@@ -117,7 +113,7 @@ private struct ArgumentBuilderCanvas: View {
       }
 
       switch openPart {
-      case .evidence where !isChecked:
+      case .evidence where !context.phase.isChecked:
         candidates(
           title: Text(
             "Quotes", tableName: "Activities"),
@@ -129,7 +125,7 @@ private struct ArgumentBuilderCanvas: View {
                 tableName: "Activities")
             )
           }, part: .evidence)
-      case .reasoning where !isChecked:
+      case .reasoning where !context.phase.isChecked:
         candidates(
           title: Text(
             "Reasoning", tableName: "Activities"),
@@ -150,8 +146,9 @@ private struct ArgumentBuilderCanvas: View {
     content: () -> AnyView?
   ) -> some View {
     let filled = content()
-    let isOpen = !isChecked && openPart == part
-    let verdict: ActivityTileMark = isChecked ? (isStrong == true ? .right : .wrong) : .plain
+    let isOpen = !context.phase.isChecked && openPart == part
+    let verdict: ActivityTileMark =
+      context.phase.isChecked ? (isStrong == true ? .right : .wrong) : .plain
 
     let verdictColor = isStrong == true ? Color.successText : Color.destructiveText
     let labelColor = isOpen || filled != nil ? Color.vizAccent : .mutedForeground
@@ -159,7 +156,7 @@ private struct ArgumentBuilderCanvas: View {
     let title =
       label
       .typeStyle(.meta.weight(.semibold))
-      .foregroundStyle(isChecked ? verdictColor : labelColor)
+      .foregroundStyle(context.phase.isChecked ? verdictColor : labelColor)
 
     // The verdict takes the take-out button's place, in room both verdicts hold from the start, so
     // the slot holds still. Where the label and that room can't share a line, the room goes under
@@ -187,12 +184,12 @@ private struct ArgumentBuilderCanvas: View {
         }
         .buttonStyle(.borderless)
         .foregroundStyle(.mutedForeground)
-        .opacity(isChecked ? 0 : 1)
-        .disabled(isChecked)
-        .accessibilityHidden(isChecked)
+        .opacity(context.phase.isChecked ? 0 : 1)
+        .disabled(context.phase.isChecked)
+        .accessibilityHidden(context.phase.isChecked)
       }
 
-      if isChecked {
+      if context.phase.isChecked {
         verdictLabel(isStrong: isStrong == true)
           .foregroundStyle(verdictColor)
       }
@@ -313,7 +310,7 @@ private struct ArgumentBuilderCanvas: View {
   }
 
   private func pick(_ id: String, for part: Part) -> Bool {
-    guard !isChecked else {
+    guard !context.phase.isChecked else {
       return false
     }
 

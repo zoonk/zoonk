@@ -91,10 +91,6 @@ private struct ByEarChoiceBoard: View {
   let audio: MusicAudio
   let cantListen: Bool
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-
   var body: some View {
     FlowLayout(spacing: 12, alignment: .center) {
       if !cantListen {
@@ -111,14 +107,14 @@ private struct ByEarChoiceBoard: View {
       ZStack(alignment: .leading) {
         if cantListen || audio.isUnavailable {
           SoundAsText(notes: fields.target.spelling)
-            .opacity(isChecked ? 0 : 1)
-            .accessibilityHidden(isChecked)
+            .opacity(context.phase.isChecked ? 0 : 1)
+            .accessibilityHidden(context.phase.isChecked)
         }
 
         Text(targetName)
           .typeStyle(.section)
-          .opacity(isChecked ? 1 : 0)
-          .accessibilityHidden(!isChecked)
+          .opacity(context.phase.isChecked ? 1 : 0)
+          .accessibilityHidden(!context.phase.isChecked)
       }
     }
   }
@@ -143,16 +139,12 @@ private struct KeyboardFretboardState {
     if case .interaction = context.check { true } else { false }
   }
 
-  var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-
   private var revealsTarget: Bool {
     context.phase != .explore && (isInteraction ? !fields.isMelody : fields.isByEar)
   }
 
   var showsAnswer: Bool {
-    isChecked && revealsTarget
+    context.phase.isChecked && revealsTarget
   }
 
   /// The target the check reveals, or the learner's own notes where nothing is revealed.
@@ -205,7 +197,7 @@ private struct PianoBoard: View {
     let state = KeyboardFretboardState(fields: fields, context: context)
     let spell = state.spell
     let revealed = state.revealed(pressed: pressed)
-    let shown = state.isChecked ? revealed : pressed
+    let shown = context.phase.isChecked ? revealed : pressed
     let marks =
       state.showsAnswer
       ? KeyboardFretboard.checkedMarks(
@@ -243,20 +235,20 @@ private struct PianoBoard: View {
 
     PianoKeyboard(
       from: KeyboardFretboard.keyboardFrom, to: KeyboardFretboard.keyboardTo,
-      label: state.isChecked
+      label: context.phase.isChecked
         ? pressedSummary(spell: spell) : String(localized: "Piano keys", table: "ActivitiesMusic"),
       marks: marks, nameOf: { MusicLabels.display(spell($0)) },
       spokenNameOf: { MusicLabels.spoken(spell($0)) },
       isPressed: { !fields.isMelody && pressed.contains($0 % MusicNotes.octave) },
-      onPress: state.isChecked ? nil : { press($0) })
+      onPress: context.phase.isChecked ? nil : { press($0) })
 
     // Checked, the sound's words keep their room, so the name landing in the header moves nothing.
     if !context.preview, fields.isByEar, context.phase != .explore,
       cantListen || audio.isUnavailable
     {
       SoundAsText(notes: fields.target.spelling)
-        .opacity(state.isChecked ? 0 : 1)
-        .accessibilityHidden(state.isChecked)
+        .opacity(context.phase.isChecked ? 0 : 1)
+        .accessibilityHidden(context.phase.isChecked)
     }
 
     if fields.showsGuitar {
@@ -403,7 +395,7 @@ private struct GuitarOnlyBoard: View {
     GuitarFretboard(
       firstFret: firstFret, voicing: voicing, markOf: { markOf(string: $0, state: state) },
       spell: spell,
-      onChange: { change(string: $0, fret: $1) }, isLocked: state.isChecked,
+      onChange: { change(string: $0, fret: $1) }, isLocked: context.phase.isChecked,
       isMelody: fields.isMelody
     )
     .accessibilityElement(children: .contain)
@@ -417,8 +409,8 @@ private struct GuitarOnlyBoard: View {
       cantListen || audio.isUnavailable
     {
       SoundAsText(notes: fields.target.spelling)
-        .opacity(state.isChecked ? 0 : 1)
-        .accessibilityHidden(state.isChecked)
+        .opacity(context.phase.isChecked ? 0 : 1)
+        .accessibilityHidden(context.phase.isChecked)
     }
 
     // Checked, the neck stays as played, its window locked.
@@ -459,7 +451,7 @@ private struct GuitarOnlyBoard: View {
     }
     .buttonStyle(.outline.icon)
     .controlSize(.large)
-    .disabled(state.isChecked)
+    .disabled(context.phase.isChecked)
     .announcesStatus(fretWindow)
   }
 
@@ -492,7 +484,7 @@ private struct GuitarOnlyBoard: View {
   }
 
   private func change(string: Int, fret: Int?) {
-    guard !KeyboardFretboardState(fields: fields, context: context).isChecked else {
+    guard !context.phase.isChecked else {
       return
     }
 
@@ -591,7 +583,7 @@ private struct KeyboardFretboardHeader: View {
   private func noteLine(_ notes: [String]) -> AttributedString {
     guard !notes.isEmpty else { return AttributedString(noNotes) }
     let expected =
-      isChecked && isInteraction && fields.isMelody ? fields.expected : nil
+      phase.isChecked && isInteraction && fields.isMelody ? fields.expected : nil
     var line = AttributedString()
     for (index, note) in notes.enumerated() {
       if index > 0 { line.append(AttributedString(", ")) }
@@ -625,10 +617,6 @@ private struct KeyboardFretboardHeader: View {
     fields.isByEar && phase != .explore
   }
 
-  private var isChecked: Bool {
-    if case .checked = phase { true } else { false }
-  }
-
   @ViewBuilder
   private var buttons: some View {
     if asksByEar, let onPlayTarget {
@@ -643,7 +631,7 @@ private struct KeyboardFretboardHeader: View {
         title: asksByEar
           ? Text("Hear your notes", tableName: "ActivitiesMusic")
           : Text("Play the sound", tableName: "ActivitiesMusic"),
-        isDisabled: notes.isEmpty || (asksByEar && isChecked && !fields.isMelody),
+        isDisabled: notes.isEmpty || (asksByEar && phase.isChecked && !fields.isMelody),
         action: onHear)
 
       if fields.isMelody {
@@ -656,9 +644,9 @@ private struct KeyboardFretboardHeader: View {
           .labelStyle(.iconOnly)
         }
         .buttonStyle(.outline.icon)
-        .disabled(notes.isEmpty || isChecked)
-        .opacity(isChecked ? 0 : 1)
-        .accessibilityHidden(isChecked)
+        .disabled(notes.isEmpty || phase.isChecked)
+        .opacity(phase.isChecked ? 0 : 1)
+        .accessibilityHidden(phase.isChecked)
       }
     }
   }

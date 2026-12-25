@@ -26,11 +26,6 @@ struct LineCrossingCanvas: View {
 
   private var axis: LineCrossingModel.Axis { fields.axis }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   private var realOffset: Double { fields.realOffset }
 
   private func line(_ field: LineCrossingFields.Line, _ offsets: [String: Double])
@@ -53,7 +48,7 @@ struct LineCrossingCanvas: View {
   private var showsAnswer: Bool {
     let ids = Set(offsets.keys).union([fields.shift.line])
     let real = [fields.shift.line: realOffset]
-    return isChecked && ids.contains { (offsets[$0] ?? 0) != (real[$0] ?? 0) }
+    return context.phase.isChecked && ids.contains { (offsets[$0] ?? 0) != (real[$0] ?? 0) }
   }
 
   var body: some View {
@@ -267,7 +262,8 @@ struct LineCrossingCanvas: View {
     .chartsAdjustable(
       label: Text(
         "Move the line \(field.label)", tableName: "ActivitiesCharts"),
-      value: [movedText(field, offset: offset), changes].joinedSentences(), isEnabled: !isChecked,
+      value: [movedText(field, offset: offset), changes].joinedSentences(),
+      isEnabled: !context.phase.isChecked,
       drag: { location in
         let nearest = slide.nearest { stop in
           let spot = point(stop)

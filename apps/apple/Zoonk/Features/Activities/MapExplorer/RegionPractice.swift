@@ -8,8 +8,7 @@ struct RegionPractice: View {
   @Environment(\.colorSchemeContrast) private var contrast
   @Environment(\.locale) private var locale
   private var picked: [String] { context.answer?.ids ?? [] }
-  private var checked: Bool { if case .checked = context.phase { true } else { false } }
-  private var editable: Bool { !context.preview && !checked }
+  private var editable: Bool { !context.preview && !context.phase.isChecked }
 
   var body: some View {
     let labels = regionLabels(baseMapId, locale: locale)
@@ -26,7 +25,7 @@ struct RegionPractice: View {
             painter.paint(in: graphics, border: border, borderWidth: 0.6, insets: .border) {
               region in
               guard labels[region.id] != nil else { return .muted }
-              if checked {
+              if context.phase.isChecked {
                 if let color = colors[region.id] { return color }
                 if target.ids.contains(region.id) { return .success.opacity(0.4) }
                 if picked.contains(region.id) { return .destructive.opacity(0.2) }
@@ -36,9 +35,9 @@ struct RegionPractice: View {
             for region in geometry.regions {
               let selected = picked.contains(region.id)
               let correct = target.ids.contains(region.id)
-              if selected || (checked && correct) {
+              if selected || (context.phase.isChecked && correct) {
                 let color: Color =
-                  checked ? (correct ? .successText : .destructiveText) : .vizAccent
+                  context.phase.isChecked ? (correct ? .successText : .destructiveText) : .vizAccent
                 graphics.stroke(
                   painter.path(region.path), with: .color(color),
                   style: StrokeStyle(lineWidth: 2, lineJoin: .round, dash: selected ? [] : [4, 2]))
@@ -61,7 +60,7 @@ struct RegionPractice: View {
         )
         .frame(maxWidth: .infinity)
         if !context.preview && !context.showsDebrief {
-          pickers(labels).disabled(checked)
+          pickers(labels).disabled(context.phase.isChecked)
         }
       } else if let resource {
         switch resource.state {
@@ -98,10 +97,11 @@ struct RegionPractice: View {
     let choices = Dictionary(
       uniqueKeysWithValues: regions.map { region in
         let name = names[region.id] ?? region.name
-        let label = checked ? name : region.position.label
+        let label = context.phase.isChecked ? name : region.position.label
         let option =
-          !checked ? region.ordinal.map { "\(label) (\($0.formatted()))" } ?? label : label
-        let spoken = checked ? name : "\(option), \(name)"
+          !context.phase.isChecked
+          ? region.ordinal.map { "\(label) (\($0.formatted()))" } ?? label : label
+        let spoken = context.phase.isChecked ? name : "\(option), \(name)"
         return (
           region.id, (label: target.count == 1 ? label : option, option: option, spoken: spoken)
         )

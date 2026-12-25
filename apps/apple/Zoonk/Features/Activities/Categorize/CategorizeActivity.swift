@@ -58,7 +58,7 @@ private struct CategorizeCanvas: View {
   }
 
   private var expectedPairs: [String: String]? {
-    guard case .checked = context.phase, let pairs = context.result?.expectedPairs else {
+    guard context.phase.isChecked, let pairs = context.result?.expectedPairs else {
       return nil
     }
 

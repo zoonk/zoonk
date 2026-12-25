@@ -31,8 +31,7 @@ private struct CodeTracerCanvas: View {
     self.context = context
     self.fields = fields
     // A checked trace opened again shows how it ended.
-    let isChecked = if case .checked = context.phase { true } else { false }
-    let opening = isChecked ? fields.trace.count - 1 : fields.firstStep
+    let opening = context.phase.isChecked ? fields.trace.count - 1 : fields.firstStep
     _step = ActivityState(wrappedValue: opening, "step")
     _furthest = ActivityState(wrappedValue: opening, "furthest")
     _predictions = ActivityState(wrappedValue: context.answer?.pairs ?? [:], "predictions")
@@ -44,10 +43,6 @@ private struct CodeTracerCanvas: View {
 
   private var lastStep: Int {
     fields.trace.count - 1
-  }
-
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
   }
 
   private var asksNothing: Bool {
@@ -213,7 +208,7 @@ private struct CodeTracerCanvas: View {
         ForEach(Array(pause.options.enumerated()), id: \.element.id) { position, option in
           let isSelected = predictions[key] == option.id
           let mark: ActivityTileMark =
-            if isChecked {
+            if context.phase.isChecked {
               option.id == fields.rightOption(pause)?.id
                 ? .right : isSelected ? .wrong : .plain
             } else {
@@ -230,7 +225,7 @@ private struct CodeTracerCanvas: View {
               .typeStyle(.code)
           }
           .buttonStyle(ActivityTileStyle(mark: mark, isCompact: columns > 1, isGridChoice: true))
-          .disabled(isChecked)
+          .disabled(context.phase.isChecked)
           .modifier(PickKey(index: position))
           .accessibilityAddTraits(isSelected ? .isSelected : [])
           .accessibilityValue(mark.verdict ?? Text(verbatim: ""))
@@ -246,7 +241,7 @@ private struct CodeTracerCanvas: View {
       fields: fields, predictions: predictions,
       indices: fields.pauses.indices.filter { index in
         predictions[String(index)] != nil
-          && (isChecked ? index != upcoming : furthest >= fields.pauses[index].step)
+          && (context.phase.isChecked ? index != upcoming : furthest >= fields.pauses[index].step)
       })
   }
 

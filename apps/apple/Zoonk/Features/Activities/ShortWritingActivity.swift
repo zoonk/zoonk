@@ -26,7 +26,7 @@ private struct ShortWritingCanvas: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      if case .checked = context.phase {
+      if context.phase.isChecked {
         comparison
         if let note = context.result?.practiceFeedback {
           Text(verbatim: note.explanation).typeStyle(.lessonText).foregroundStyle(.primary)

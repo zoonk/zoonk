@@ -27,12 +27,8 @@ private struct TimelineCanvas: View {
       wrappedValue: context.answer?.timelinePlacements ?? [], "placements")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-
   private var isExploring: Bool { context.phase == .explore }
-  private var showsTruth: Bool { isRevealed || isChecked || isExploring }
+  private var showsTruth: Bool { isRevealed || context.phase.isChecked || isExploring }
 
   var body: some View {
     let unplaced = fields.events.filter { event in !placements.contains { $0.id == event.id } }
@@ -81,9 +77,9 @@ private struct TimelineCanvas: View {
           .accessibilityValue(
             Text("\(count) of \(fields.events.count) events placed", tableName: "Activities")
           )
-          .opacity(isChecked ? 0 : 1)
-          .disabled(isChecked)
-          .accessibilityHidden(isChecked)
+          .opacity(context.phase.isChecked ? 0 : 1)
+          .disabled(context.phase.isChecked)
+          .accessibilityHidden(context.phase.isChecked)
         }
 
         // Its room stays once the dates show, so a check moves nothing under it.
@@ -110,7 +106,8 @@ private struct TimelineCanvas: View {
   }
 
   private var track: [TimelineFields.TrackEvent] {
-    fields.trackEvents(placements: placements, answer: context.answer, isChecked: isChecked)
+    fields.trackEvents(
+      placements: placements, answer: context.answer, isChecked: context.phase.isChecked)
   }
 
   private func eventRow(_ item: TimelineFields.TrackEvent) -> some View {

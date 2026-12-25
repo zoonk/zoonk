@@ -52,11 +52,6 @@ private struct BlockBalance: View {
     _current = ActivityState(wrappedValue: start, "current")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   private var tilt: Double { BalanceModel.tilt(current, solution: solution) }
 
   var body: some View {
@@ -88,9 +83,9 @@ private struct BlockBalance: View {
     // Checked, the controls stay, dimmed, so the steps under them hold their place; the worked
     // solution is in Explain.
     controls
-      .disabled(isChecked)
-      .opacity(isChecked ? 0.6 : 1)
-      .accessibilityHidden(isChecked)
+      .disabled(context.phase.isChecked)
+      .opacity(context.phase.isChecked ? 0.6 : 1)
+      .accessibilityHidden(context.phase.isChecked)
 
     BalanceSteps(steps: fields.stepRows(symbol: fields.unknown.symbol), reached: reached)
   }
@@ -324,11 +319,6 @@ private struct SymbolicBalance: View {
   @ActivityState("reached") private var reached = 0
   @ActivityState("hint") private var hint: String? = nil
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   private var steps: [(move: String, equation: String, state: BalanceModel.State?)] {
     fields.steps.map { step in
       let state = BalanceModel.parse(left: step.left, right: step.right, variable: fields.variable)
@@ -356,7 +346,7 @@ private struct SymbolicBalance: View {
       .announcesStatus(current)
       .announcesStatus(hint.map(LessonRichText.spoken))
 
-    if reached < steps.count && !isChecked {
+    if reached < steps.count && !context.phase.isChecked {
       VStack(spacing: 8) {
         ForEach(
           BalanceModel.moveChoices(

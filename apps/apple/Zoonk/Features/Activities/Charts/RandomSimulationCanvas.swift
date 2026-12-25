@@ -340,11 +340,6 @@ private struct SamplingSimulationView: View {
     _sizeIndex = ActivityState(wrappedValue: max(fields.sampleSizes.count - 1, 0), "sizeIndex")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   private var isShare: Bool { fields.isShare }
 
   private var smallest: Int { fields.sampleSizes.first ?? 1 }
@@ -474,7 +469,7 @@ private struct SamplingSimulationView: View {
         spokenValue: Text(
           "\(ActivityNumberFormat.format(Double(size))). 95% of samples within \(marginText(margin)).",
           tableName: "ActivitiesCharts", comment: "A sample size slider's spoken value"),
-        isLocked: isChecked
+        isLocked: context.phase.isChecked
       ) { next in
         sizeIndex = Int(next)
       } scale: {

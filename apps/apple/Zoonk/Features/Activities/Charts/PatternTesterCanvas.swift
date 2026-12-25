@@ -25,11 +25,6 @@ struct PatternTesterCanvas: View {
         ? fields.solution : answered ?? "", "pattern")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   private var isRegex: Bool {
     if case .regex = fields { return true }
     return false
@@ -81,7 +76,7 @@ struct PatternTesterCanvas: View {
           snippets: snippetList,
           label: Text(
             "Symbols", tableName: "ActivitiesCharts"),
-          isEnabled: !isChecked
+          isEnabled: !context.phase.isChecked
         ) { snippet in
           snippet.insert(into: &pattern, selection: &selection)
           change(pattern)
@@ -112,7 +107,7 @@ struct PatternTesterCanvas: View {
 
         if !Task.isCancelled {
           regexOutcome = outcome
-          guard !isChecked, context.phase != .explore, !isEmpty else { return }
+          guard !context.phase.isChecked, context.phase != .explore, !isEmpty else { return }
           switch outcome {
           case .tested, .unavailable:
             context.setAnswer(try? ActivityAnswer(encoding: PatternTesterAnswer(pattern: pattern)))
@@ -144,7 +139,7 @@ struct PatternTesterCanvas: View {
       .textInputAutocapitalization(.never)
       .autocorrectionDisabled()
       .keyboardType(.asciiCapable)
-      .disabled(isChecked)
+      .disabled(context.phase.isChecked)
       .focused($isFocused)
       // SwiftUI gives an empty field a shorter intrinsic line at large text sizes.
       .frame(minHeight: isRegex ? regexLineHeight : nil)
@@ -535,9 +530,9 @@ struct PatternTesterCanvas: View {
       }
       .buttonStyle(.outline)
       .controlSize(.large)
-      .disabled(isChecked)
-      .opacity(isChecked ? 0.6 : 1)
-      .accessibilityHidden(isChecked)
+      .disabled(context.phase.isChecked)
+      .opacity(context.phase.isChecked ? 0.6 : 1)
+      .accessibilityHidden(context.phase.isChecked)
     }
   }
 

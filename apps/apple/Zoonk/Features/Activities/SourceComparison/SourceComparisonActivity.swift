@@ -55,7 +55,7 @@ struct SourceComparisonFields: Decodable, Hashable, Sendable {
       return ids
     }
 
-    if case .checked = phase {
+    if phase.isChecked {
       return nil
     }
 
@@ -145,10 +145,6 @@ private struct SourceComparisonCanvas: View {
     learnerMarks ?? fields.targets
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       LessonRichText(fields.markPrompt)
@@ -161,7 +157,7 @@ private struct SourceComparisonCanvas: View {
       // Its line is held from the start, so the check's legend moves nothing.
       if context.phase != .explore {
         legend(fields.legend(marked: marked))
-          .opacity(isChecked ? 1 : 0)
+          .opacity(context.phase.isChecked ? 1 : 0)
       }
     }
   }
@@ -227,7 +223,7 @@ private struct SourceComparisonCanvas: View {
 
       MarkedExcerpt(
         excerpt: source.excerpt, passages: source.passages, marked: marked,
-        checked: isChecked, showUnmarked: true, toggle: toggle
+        checked: context.phase.isChecked, showUnmarked: true, toggle: toggle
       )
       .lineSpacing(6).accessibilityValue(markedValue(source))
 
@@ -265,7 +261,7 @@ private struct SourceComparisonCanvas: View {
   }
 
   private func toggle(_ id: String) {
-    guard !isChecked, fields.sources.contains(where: { $0.passages.contains { $0.id == id } })
+    guard !context.phase.isChecked, fields.sources.contains(where: { $0.passages.contains { $0.id == id } })
     else {
       return
     }

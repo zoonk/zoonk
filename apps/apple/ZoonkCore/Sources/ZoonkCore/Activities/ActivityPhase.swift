@@ -4,4 +4,8 @@ public enum ActivityPhase: Hashable, Sendable {
   case answering
   case checked(isCorrect: Bool)
   case explore
+
+  public var isChecked: Bool {
+    if case .checked = self { true } else { false }
+  }
 }

@@ -95,11 +95,6 @@ struct PatternTableCanvas: View {
       wrappedValue: fields.nextOpenBlank(after: nil, filled: filled), "active")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   var body: some View {
     let modelStem = PatternTableFields.commonStem(fields.rows.map(\.model))
     let newStem = PatternTableFields.commonStem(fields.rows.map(\.answer))
@@ -148,8 +143,8 @@ struct PatternTableCanvas: View {
           "Which ending does \(row.label) take?", tableName: "ActivitiesCharts"
         )
         .activityCheckQuestion()
-        .opacity(isChecked ? 0.6 : 1)
-        .accessibilityHidden(isChecked)
+        .opacity(context.phase.isChecked ? 0.6 : 1)
+        .accessibilityHidden(context.phase.isChecked)
 
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: 8)], spacing: 8) {
           ForEach(fields.choices, id: \.self) { choice in
@@ -169,9 +164,9 @@ struct PatternTableCanvas: View {
           Text(
             "Endings for \(row.label)", tableName: "ActivitiesCharts")
         )
-        .disabled(isChecked)
-        .opacity(isChecked ? 0.6 : 1)
-        .accessibilityHidden(isChecked)
+        .disabled(context.phase.isChecked)
+        .opacity(context.phase.isChecked ? 0.6 : 1)
+        .accessibilityHidden(context.phase.isChecked)
       }
     }
   }
@@ -276,7 +271,7 @@ struct PatternTableCanvas: View {
     // Hold room for both forms even on a right answer, so the row never gives the verdict away.
     return ZStack(alignment: Alignment(horizontal: .leading, vertical: .firstTextBaseline)) {
       Text(line + right, strong: .semibold, legibility: legibility).hidden()
-      if isChecked {
+      if context.phase.isChecked {
         Text(isRight ? line : line + right, strong: .semibold, legibility: legibility)
           .accessibilityLabel(Text(verbatim: label))
       } else {

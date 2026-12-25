@@ -181,11 +181,6 @@ struct DistributionExplorerCanvas: View {
     _handles = ActivityState(wrappedValue: start, "handles")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   private var step: Double {
     DistributionModel.step(fields, domain: DistributionModel.domain(fields))
   }
@@ -239,7 +234,7 @@ struct DistributionExplorerCanvas: View {
             .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
         }
 
-        if isChecked {
+        if context.phase.isChecked {
           ForEach([fields.target.from, fields.target.to], id: \.self) { edge in
             RuleMark(x: .value(verbatim: "target", edge))
               .foregroundStyle(.vizHighlight)
@@ -345,14 +340,14 @@ struct DistributionExplorerCanvas: View {
     let lower = (proxy.position(forX: handles.from) ?? 0) + plot.minX
     let crowded = key == \.to && x - lower < 44
 
-    return ChartsHandle(tint: .vizAccent, isEnabled: !isChecked)
+    return ChartsHandle(tint: .vizAccent, isEnabled: !context.phase.isChecked)
       .chartsAdjustable(
         label: label,
         value: String(
           localized:
             "\(ActivityNumberFormat.format(value, unit: fields.unit)). \(percentText(between)) between the handles.",
           table: "ActivitiesCharts"),
-        isEnabled: !isChecked,
+        isEnabled: !context.phase.isChecked,
         drag: { point in
           if let raw: Double = proxy.value(atX: point.x - plot.minX) {
             move(key, to: raw, range: range)
