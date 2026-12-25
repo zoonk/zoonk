@@ -21,8 +21,8 @@ function toParagraphs(text: string): Piece[][] {
 }
 
 /**
- * A text in letters big enough to follow with a finger. While someone reads, what's behind them is dark and
- * the rest waits. Nothing marks a word as wrong: that's for afterward.
+ * A text in letters big enough to follow with a finger. While someone reads, what's behind them goes quiet, so
+ * the first dark word is where they are. Nothing marks a word as wrong: that's for afterward.
  */
 export function TextToRead({ at, text }: { at: number | null; text: string }) {
   return (
@@ -33,7 +33,7 @@ export function TextToRead({ at, text }: { at: number | null; text: string }) {
             <span
               className={cn(
                 "transition-colors duration-300 motion-reduce:transition-none",
-                at !== null && index >= at && "text-muted-foreground/60",
+                at !== null && index < at && "text-muted-foreground",
               )}
               data-word={index}
               key={index}

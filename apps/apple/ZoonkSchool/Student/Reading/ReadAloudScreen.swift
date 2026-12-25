@@ -176,8 +176,9 @@ private struct HeardNow: View {
   }
 }
 
-/// A text in letters big enough to follow with a finger. While someone reads, what's behind them is
-/// dark and the rest waits. Nothing marks a word as wrong: that's for afterward.
+/// A text in letters big enough to follow with a finger. While someone reads, what's behind them
+/// goes quiet, so the first dark word is where they are. Nothing marks a word as wrong: that's for
+/// afterward.
 private struct FollowedText: View {
   /// Where the word they're on is kept: the upper half of the screen, so nobody has to scroll.
   private static let low = 0.55
@@ -231,9 +232,8 @@ private struct FollowedText: View {
   private func shown(_ words: [ReadWord]) -> AttributedString {
     words.reduce(into: AttributedString()) { shown, word in
       var piece = AttributedString(word.text)
-      let isWaiting = at.map { word.index >= $0 } ?? false
-      piece.foregroundColor =
-        isWaiting ? .mutedForeground.opacity(0.6) : Color(.foreground)
+      let isRead = at.map { word.index < $0 } ?? false
+      piece.foregroundColor = isRead ? .mutedForeground : Color(.foreground)
       shown += piece
     }
   }
