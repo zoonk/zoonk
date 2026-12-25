@@ -6,7 +6,7 @@ import {
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { isValidLocale } from "@zoonk/utils/locale";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useSignUpHref } from "../components/learn/use-sign-up-href";
 import { switchLanguage } from "../i18n/switch-language";
 import { getGoalFocusTestHref } from "../lib/focus-test/focus-test-href";
@@ -125,7 +125,7 @@ const WEB_ONBOARDING_ROUTES = {
 
 export function useWebOnboardingRoutes(): OnboardingRoutes {
   const signUp = useSignUpHref();
-  return useMemo(() => ({ ...WEB_ONBOARDING_ROUTES, signUp }), [signUp]);
+  return { ...WEB_ONBOARDING_ROUTES, signUp };
 }
 
 function getPlanLinkOnboardingActions(planId: string): OnboardingActions {

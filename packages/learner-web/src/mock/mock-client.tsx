@@ -95,18 +95,15 @@ function MockVisit({ againHref, answersHrefs, continueHref, mock, tutor }: MockP
 
   const waiting = useReadAgainAfterWrites(mock);
 
-  const hrefs = useMemo(
-    () => ({
-      again: againHref,
-      answers: (itemId: string) => answersHrefs[itemId] ?? null,
-      continue: continueHref,
-      exit: "/today",
-      mistakes: (mockId: string) =>
-        `/mistakes/practice?${new URLSearchParams({ mockId, mockPage: blockId })}`,
-      speakingTask: (conversationId: string) => `/conversation/${conversationId}?mock=${blockId}`,
-    }),
-    [againHref, answersHrefs, blockId, continueHref],
-  );
+  const hrefs = {
+    again: againHref,
+    answers: (itemId: string) => answersHrefs[itemId] ?? null,
+    continue: continueHref,
+    exit: "/today",
+    mistakes: (mockId: string) =>
+      `/mistakes/practice?${new URLSearchParams({ mockId, mockPage: blockId })}`,
+    speakingTask: (conversationId: string) => `/conversation/${conversationId}?mock=${blockId}`,
+  };
 
   if (waiting) {
     return <MockSkeleton />;
