@@ -28,8 +28,8 @@ import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.activities.code.ScriptedCodeRuns
 import com.zoonk.android.feature.audio.FakeSpokenTakeApi
+import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpokenTakes
-import com.zoonk.android.feature.audio.previewSpeech
 import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.FakeCatalogApi
 import com.zoonk.android.feature.goalcontent.ChapterKey
@@ -112,7 +112,7 @@ internal class LessonPlayerHarness(
         pictures: PrivatePictures? = null,
         layoutDirection: LayoutDirection? = null,
         withTutor: Boolean = false,
-        withSpeech: Boolean = false,
+        speech: SpeechPlayer? = null,
         targetLanguage: String? = null,
         readingScript: ReadingScript? = null,
         heldAnswer: LessonAnswer? = null,
@@ -171,7 +171,7 @@ internal class LessonPlayerHarness(
                     LocalPrivatePictures provides pictures,
                     LocalBaseMaps provides FixtureBaseMaps,
                     LocalLayoutDirection provides (layoutDirection ?: LocalLayoutDirection.current),
-                    LocalLessonSpeech provides if (withSpeech) previewSpeech() else null,
+                    LocalLessonSpeech provides speech,
                 ) {
                     val state by viewModel.state.collectAsState()
                     val ending by viewModel.ending.collectAsState()

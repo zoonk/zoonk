@@ -25,7 +25,6 @@ import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.LessonStepCheckInput
 import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.LibraryLessonCompletion
-import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.PathChapterLesson
 import com.zoonk.api.models.PathGoalChapter
 import com.zoonk.api.models.SpokenAnswerGrade
@@ -122,8 +121,6 @@ class FakeLessonPlayerApi(
     val clockUpdates = mutableListOf<Pair<AuthenticatedSession, LessonClockInput>>()
     var clockResponse: suspend (LessonClockInput) -> LessonClockResult = { LessonClockResult(LessonClockResult.Status.UPDATED) }
 
-    /** The lesson opening an older server sent with the run, which the player ignores. */
-    var support = "null"
     var startFailures = 0
     var checkFailures = 0
     var completeFailures = 0
@@ -170,7 +167,7 @@ class FakeLessonPlayerApi(
                 } ?: "null"},"sessionId":${runSessionId?.let {
                     "\"$it\""
                 }},"answers":$runAnswers,"hyperdrive":{"knownStepIds":[],"streak":0},"optionalStepIds":$optionalStepIds,"runId":"$RUN_ID",
-                 "replay":false,"saved":false,"startedAt":"2026-10-28T10:00:00Z","support":$support}
+                 "replay":false,"saved":false,"startedAt":"2026-10-28T10:00:00Z"}
                 """.trimIndent(),
             ),
         )

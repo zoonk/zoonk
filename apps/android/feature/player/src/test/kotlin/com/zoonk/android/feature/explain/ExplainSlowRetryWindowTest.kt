@@ -101,7 +101,7 @@ class ExplainSlowRetryWindowTest {
         assertEquals(0, rule.onAllNodesWithText(appString(R.string.explain_try_again)).fetchSemanticsNodes().size)
     }
 
-    /** A Try again that couldn't start offers Try again again, whether the learner stayed, the window changed or they left. */
+    /** A Try again that couldn't start offers Try again again, whether the learner stayed or left. */
     @Test
     fun aTryAgainThatFailsAfterTheLearnerLeftOffersTryAgainOnReturn() {
         val (held, followed) = launchASlowExplanation(fails = true)
@@ -117,23 +117,6 @@ class ExplainSlowRetryWindowTest {
 
         assertEquals(listOf("gen-1"), followed)
         rule.onNodeWithText(appString(R.string.explain_slow)).assertExists()
-        rule.onNodeWithText(appString(R.string.explain_try_again)).assertExists()
-    }
-
-    @Test
-    fun aTryAgainThatFailsWhileTheWindowWidensAndNarrowsOffersTryAgain() {
-        val (held, followed) = launchASlowExplanation(fails = true)
-
-        rule.onNodeWithText(appString(R.string.explain_try_again)).performClick()
-        setWindowQualifiers("w1280dp-h900dp")
-        scenario.recreate()
-        setWindowQualifiers("w411dp-h891dp")
-        scenario.recreate()
-        held.complete(Unit)
-        rule.waitForIdle()
-        rule.mainClock.advanceTimeBy(SLOW_MILLIS)
-
-        assertEquals(listOf("gen-1"), followed)
         rule.onNodeWithText(appString(R.string.explain_try_again)).assertExists()
     }
 

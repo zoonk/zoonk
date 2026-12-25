@@ -13,7 +13,6 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
-import com.zoonk.android.feature.player.model.StepVisual
 import com.zoonk.android.feature.player.model.SummaryStepContent
 import com.zoonk.android.feature.player.model.TypedAnswerStepContent
 import com.zoonk.android.feature.player.model.WorkedExampleStepContent
@@ -35,7 +34,6 @@ val testTutor = LessonTutor(TutorIdentity("Sam", BuddyLook())) { _, _, _, _, _ -
 fun explanationStep(
     id: String,
     skillId: String? = null,
-    visual: StepVisual? = null,
     exampleIdea: String? = null,
     everydayExample: String? = null,
 ) = LessonStep(
@@ -45,7 +43,7 @@ fun explanationStep(
         ExplanationStepContent(
             text = "Idea $id",
             title = "Title $id",
-            visual = visual,
+            visual = null,
             exampleLineSlot =
                 if (exampleIdea == null && everydayExample == null) null else ExampleLineSlot(idea = exampleIdea, line = everydayExample),
         ),
@@ -105,28 +103,25 @@ fun hookGuessStep(id: String) =
         ),
     )
 
-fun typedAnswerStep(
-    id: String,
-    sampleAnswer: String = "Because it maps chances.",
-) = LessonStep(
-    id,
-    null,
-    StepContent.TypedAnswer(
-        TypedAnswerStepContent(
-            basis = null,
-            keyPoints = listOf("Names the cloud"),
-            question = "Why a cloud?",
-            sampleAnswer = sampleAnswer,
+fun typedAnswerStep(id: String) =
+    LessonStep(
+        id,
+        null,
+        StepContent.TypedAnswer(
+            TypedAnswerStepContent(
+                basis = null,
+                keyPoints = listOf("Names the cloud"),
+                question = "Why a cloud?",
+                sampleAnswer = "Because it maps chances.",
+            ),
         ),
-    ),
-)
+    )
 
 /** A spoken screen; [heardInstead] gives it the listening exercise a learner who can't talk does instead. */
 fun spokenStep(
     id: String,
     heardInstead: Boolean = false,
     targetText: String = "Tengo hambre",
-    translation: String = "I'm hungry",
 ) = LessonStep(
     id,
     null,
@@ -135,7 +130,7 @@ fun spokenStep(
             language = "es",
             prompt = "Say that you're hungry",
             targetText = targetText,
-            translation = translation,
+            translation = "I'm hungry",
         ),
         listening = if (heardInstead) (dictation("$id-heard").content as StepContent.Language).exercise else null,
     ),
@@ -165,9 +160,6 @@ fun stepResult(
     attemptId = attemptId,
 )
 
-private const val ACTIVITY_CHECK =
-    """{"kind":"choice","question":"Which line rises fastest?","options":[{"id":"a","isCorrect":true,"reason":"It doubles every step.","text":"Line A"},{"id":"b","isCorrect":false,"reason":"It stays flat.","text":"Line B"}]}"""
-
 /** A check only the template's own canvas can answer, so a template without a renderer can't be played. */
 const val INTERACTION_ACTIVITY_CHECK = """{"kind":"interaction","explanation":"The lines cross at x = 2."}"""
 
@@ -179,7 +171,7 @@ private const val RENDERERLESS_TEMPLATE = "notInTheApp"
 /** An activity whose template has no renderer: the frame alone asks it. */
 fun activityStep(
     id: String,
-    check: String = ACTIVITY_CHECK,
+    check: String,
 ): LessonStep {
     val content =
         ApiJson.decodeFromString(
