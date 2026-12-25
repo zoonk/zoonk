@@ -122,11 +122,15 @@ private fun usedUp(
 fun mindMapFileName(title: String): String {
     val words =
         WORD
-            .findAll(Normalizer.normalize(title, Normalizer.Form.NFD).replace(MARK, "").lowercase())
+            .findAll(withoutAccents(title).lowercase())
             .map { it.value }
             .toList()
     return "${words.ifEmpty { listOf("mind-map") }.joinToString("-")}.png"
 }
 
-private val MARK = Regex("\\p{M}")
-private val WORD = Regex("[\\p{L}\\p{N}]+")
+/** Main's `removeAccents`: put back together after, so "が" and "한" stay whole and "हिन्दी" keeps its marks. */
+private fun withoutAccents(text: String): String =
+    Normalizer.normalize(Normalizer.normalize(text, Normalizer.Form.NFD).replace(ACCENT, ""), Normalizer.Form.NFC)
+
+private val ACCENT = Regex("[\\u0300-\\u036f]")
+private val WORD = Regex("[\\p{L}\\p{M}\\p{N}]+")

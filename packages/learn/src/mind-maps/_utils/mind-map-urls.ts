@@ -1,4 +1,5 @@
 import { firstValue } from "@zoonk/utils/query-param";
+import { removeAccents } from "@zoonk/utils/string";
 import { OWN_FILES_WEB_PATH, getPrivateBlobPathname, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { isUuid } from "@zoonk/utils/uuid";
 
@@ -12,11 +13,9 @@ export function toMindMapDownloadHref(url: string): string {
 }
 
 export function toMindMapFileName(title: string, extension: "png" | "webp" = "webp"): string {
-  const words = title
-    .normalize("NFD")
-    .replaceAll(/\p{M}/gu, "")
+  const words = removeAccents(title)
     .toLowerCase()
-    .match(/[\p{L}\p{N}]+/gu);
+    .match(/[\p{L}\p{M}\p{N}]+/gu);
 
   return `${(words ?? ["mind-map"]).join("-")}.${extension}`;
 }

@@ -26,6 +26,9 @@ class MindMapRulesTest {
     fun aSavedPictureIsNamedForItsChapterInPlainLetters() {
         assertEquals("ondas-e-som.png", mindMapFileName("Ondas e Som!"))
         assertEquals("funcoes-e-graficos-1.png", mindMapFileName("Funções e Gráficos 1"))
+        assertEquals("がん遺伝子.png", mindMapFileName("がん遺伝子"))
+        assertEquals("हिन्दी.png", mindMapFileName("हिन्दी"))
+        assertEquals("한국어.png", mindMapFileName("한국어"))
         assertEquals("mind-map.png", mindMapFileName("…"))
     }
 }
