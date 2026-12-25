@@ -14,10 +14,14 @@ declare global {
     /** It draws a box: a fill that differs from what's behind it, a border on these sides, or a ring. */
     paints: (element: Element, sides?: readonly ("bottom" | "left" | "right" | "top")[]) => boolean;
     pixels: (value: string) => number;
+    /** A box in page coordinates, rounded, so it matches the full-page screenshot. */
+    pageBox: (rect: InkBox) => InkBox;
     place: (element: HTMLElement) => { height: number; left: number; top: number; width: number };
     rgba: (color: string) => [number, number, number, number];
     /** Its rings (`ring-*`), as their spread outside it; 0 for an inset one. */
     rings: (element: Element) => number[];
+    /** To a tenth of a pixel. */
+    round: (value: number) => number;
     shownInLayout: (element: HTMLElement) => boolean;
     shown: (element: Element) => boolean;
     union: (rects: InkBox[]) => InkBox | null;
@@ -82,6 +86,21 @@ export function installPageHelpers() {
 
   function pixels(value: string) {
     return Number(value.replace(/px$/u, "")) || 0;
+  }
+
+  const TENTH = 10;
+
+  function round(value: number) {
+    return Math.round(value * TENTH) / TENTH;
+  }
+
+  function pageBox(rect: InkBox): InkBox {
+    return {
+      bottom: round(rect.bottom + scrollY),
+      left: round(rect.left + scrollX),
+      right: round(rect.right + scrollX),
+      top: round(rect.top + scrollY),
+    };
   }
 
   const MIN_FILL_DIFFERENCE = 6;
@@ -305,11 +324,13 @@ export function installPageHelpers() {
   globalThis.zoonkPage = {
     ink,
     label,
+    pageBox,
     paints,
     pixels,
     place,
     rgba,
     rings,
+    round,
     shown,
     shownInLayout,
     union,
