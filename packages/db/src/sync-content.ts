@@ -12,7 +12,7 @@ import { matchLocalCourses } from "./_sync-content/local-courses";
 import { assertCompatibleSchemas, getOrganizationId } from "./_sync-content/metadata";
 import { restoreLearnerReferences, snapshotLearnerReferences } from "./_sync-content/preserve";
 import { readSourceCatalog } from "./_sync-content/source";
-import { upsertOrganizations } from "./_sync-content/upserts";
+import { renameLocalProducts, upsertOrganizations } from "./_sync-content/upserts";
 
 async function rollback(client: Client): Promise<void> {
   await client.query("ROLLBACK");
@@ -44,15 +44,16 @@ async function synchronizeConnectedClients({
       throw new Error("The source has no catalog courses");
     }
 
-    const localCatalog = await matchLocalCourses({
-      catalog: await upsertOrganizations({
-        catalog: sourceCatalog,
-        destination,
-        organizationId: destinationOrganizationId,
-        sourceOrganizationId,
-      }),
+    const organizedCatalog = await upsertOrganizations({
+      catalog: sourceCatalog,
       destination,
+      organizationId: destinationOrganizationId,
+      sourceOrganizationId,
     });
+
+    await renameLocalProducts({ catalog: organizedCatalog, destination });
+
+    const localCatalog = await matchLocalCourses({ catalog: organizedCatalog, destination });
 
     await markRemovedContent({ courses: localCatalog.courses, destination });
 

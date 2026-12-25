@@ -1,7 +1,7 @@
 import { logInfo } from "@zoonk/utils/logger";
 import { type Client } from "pg";
 import { type ContentTable, SEEDED_ROWS } from "./metadata";
-import { type TableRows, getRowKey, mapColumn, readRows } from "./rows";
+import { type DatabaseRow, type TableRows, getRowKey, mapColumn, readRows } from "./rows";
 import { type SourceCatalog } from "./source";
 
 const KEYED_TABLES = [
@@ -15,13 +15,14 @@ const KEYED_TABLES = [
 
 type KeyedTable = (typeof KEYED_TABLES)[number];
 
-const NATURAL_KEYS: Record<KeyedTable, readonly string[]> = {
-  courses: ["organization_id", "slug"],
-  item_sets: ["id"],
-  library_chapters: ["language", "identity_key"],
-  library_lessons: ["language", "identity_key"],
-  media_assets: ["reuse_key"],
-  skills: ["language", "identity_key"],
+/** A redrawn picture keeps its id and takes another reuse key, so either one finds it. */
+const KEYS: Record<KeyedTable, readonly (readonly string[])[]> = {
+  courses: [["organization_id", "slug"]],
+  item_sets: [["id"]],
+  library_chapters: [["language", "identity_key"]],
+  library_lessons: [["language", "identity_key"]],
+  media_assets: [["id"], ["reuse_key"]],
+  skills: [["language", "identity_key"]],
 };
 
 /** The local row's id by its key. */
@@ -61,14 +62,21 @@ async function readKeys({
   query: string;
   table: KeyedTable;
 }): Promise<KeptKeys[KeyedTable]> {
-  const columns = NATURAL_KEYS[table];
+  const keys = KEYS[table];
 
   const data = await readRows({
     client: destination,
-    query: `SELECT ${["id", ...columns].join(", ")} FROM ${table} WHERE ${query}`,
+    query: `SELECT ${[...new Set(["id", ...keys.flat()])].join(", ")} FROM ${table} WHERE ${query}`,
   });
 
-  return new Map(data.rows.map((row) => [getRowKey(row, columns), row.id ?? null]));
+  return new Map(
+    data.rows.flatMap((row) => keys.map((key) => [getRowKey(row, key), row.id ?? null] as const)),
+  );
+}
+
+function getKeptId({ keys, row, table }: { keys: KeptKeys; row: DatabaseRow; table: KeyedTable }) {
+  const kept = KEYS[table].map((key) => keys[table].get(getRowKey(row, key)));
+  return kept.find((id) => id) ?? null;
 }
 
 function readStayingKeys({ destination, table }: { destination: Client; table: KeyedTable }) {
@@ -131,7 +139,7 @@ function leaveOutKeptKeys({ catalog, keys }: { catalog: SourceCatalog; keys: Kep
     (current, table) => {
       const { data, left } = withoutRows({
         data: current.catalog[table],
-        drop: (row) => keys[table].has(getRowKey(row, NATURAL_KEYS[table])),
+        drop: (row) => getKeptId({ keys, row, table }) !== null,
       });
 
       return {
@@ -173,10 +181,7 @@ function pointAtKeptMedia({
   media: TableRows;
 }): SourceCatalog {
   const localIds = new Map(
-    media.rows.map((row) => [
-      row.id,
-      keys.media_assets.get(getRowKey(row, NATURAL_KEYS.media_assets)),
-    ]),
+    media.rows.map((row) => [row.id, getKeptId({ keys, row, table: "media_assets" })]),
   );
 
   const withLocalMedia = (data: TableRows) =>

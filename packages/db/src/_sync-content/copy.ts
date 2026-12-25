@@ -10,8 +10,8 @@ import {
   runInOrder,
 } from "./rows";
 import { type SourceCatalog } from "./source";
+import { type IdMap } from "./upsert-rows";
 import {
-  type IdMap,
   PRODUCT_DOCUMENT_COLUMN,
   PRODUCT_SOURCE_COLUMNS,
   upsertCourses,
