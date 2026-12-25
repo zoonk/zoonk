@@ -61,10 +61,16 @@ async function readPendingSql(client: Client): Promise<string> {
     .join("\n");
 }
 
-/** Brings the database at `url` up to the repository's migrations. Two runs at once take turns. */
-export async function migrateDatabase(url: string): Promise<void> {
+/** The driver's own, since the app's drops the words that say which table was busy. */
+export async function connectToMigrate(url: string): Promise<Client> {
   const client = new Client({ connectionString: url, connectionTimeoutMillis: CONNECT_TIMEOUT_MS });
   await client.connect();
+  return client;
+}
+
+/** Brings the database at `url` up to the repository's migrations. Two runs at once take turns. */
+export async function migrateDatabase(url: string): Promise<void> {
+  const client = await connectToMigrate(url);
 
   try {
     await client.query("SELECT pg_advisory_lock($1)", [MIGRATION_LOCK]);

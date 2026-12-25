@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { connectToMigrate } from "../../../db/src/_migrations/migrate-database";
 import { lockChangedTables, retryWhileBusy } from "../../../db/src/_migrations/table-locks";
 import { createDatabasePool } from "../../../db/src/pool";
 
@@ -45,26 +46,31 @@ async function makeTables() {
     },
     holds,
     migrate: async () => {
-      const client = await pool.connect();
+      const client = await connectToMigrate(process.env.DATABASE_URL ?? "");
 
       try {
         await retryWhileBusy((first) => attempt(client, first));
       } finally {
-        client.release();
+        await client.end();
       }
     },
     pool,
     said,
+    /** Half way through a write of the old release, and over whatever the test finds. */
+    startOldWrite: async () => {
+      const old = await pool.connect();
+      onTestFinished(() => old.release(true));
+      await old.query("BEGIN");
+      await old.query(`INSERT INTO ${holds} VALUES (1)`);
+      return old;
+    },
   };
 }
 
 describe("a migration while the release before it still writes", () => {
   it("lets go of what somebody half way through a write needs, and then goes in whole", async () => {
-    const { charges, countMore, holds, migrate, pool, said } = await makeTables();
-    const old = await pool.connect();
-    await old.query("BEGIN");
-    await old.query(`INSERT INTO ${holds} VALUES (1)`);
-
+    const { charges, countMore, holds, migrate, pool, said, startOldWrite } = await makeTables();
+    const old = await startOldWrite();
     const migrating = migrate();
 
     await vi.waitFor(() => expect(said).toHaveBeenCalledWith(expect.stringContaining(holds)), {
@@ -78,7 +84,6 @@ describe("a migration while the release before it still writes", () => {
 
     await old.query(`INSERT INTO ${charges} VALUES (2)`);
     await old.query("COMMIT");
-    old.release();
     await migrating;
 
     await expect(countMore()).resolves.toBe(2);
@@ -86,11 +91,8 @@ describe("a migration while the release before it still writes", () => {
   });
 
   it("starts the next attempt with the table it couldn't have", async () => {
-    const { holds, migrate, pool, said } = await makeTables();
-    const old = await pool.connect();
-    await old.query("BEGIN");
-    await old.query(`INSERT INTO ${holds} VALUES (1)`);
-
+    const { holds, migrate, pool, said, startOldWrite } = await makeTables();
+    const old = await startOldWrite();
     const migrating = migrate();
 
     await vi.waitFor(() => expect(said).toHaveBeenCalledWith(expect.stringContaining(holds)), {
@@ -115,7 +117,6 @@ describe("a migration while the release before it still writes", () => {
     });
 
     await old.query("COMMIT");
-    old.release();
     await migrating;
   });
 

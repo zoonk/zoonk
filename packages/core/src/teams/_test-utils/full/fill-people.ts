@@ -102,6 +102,7 @@ async function fillProofs(world: TeamsWorld): Promise<void> {
             language: "en",
             name: person.personName,
             on: "2026-04-08",
+            signedInWith: "google",
             textHash: "as-signed",
           },
         },

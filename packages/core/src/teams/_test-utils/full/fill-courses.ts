@@ -211,6 +211,7 @@ async function fillDone({ db: client, people, refunds }: TeamsWorld): Promise<vo
           language: "en",
           name: "Marcus Lee",
           on: "2026-04-08",
+          signedInWith: null,
           textHash: "how-we-refund",
         },
       },
