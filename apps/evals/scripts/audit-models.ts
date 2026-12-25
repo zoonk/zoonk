@@ -6,7 +6,14 @@ import { directory, listComparisons, readOptional } from "@/lib/comparisons/stor
 import { getTaskResults, loadExistingScoredResults } from "@/lib/eval-runner";
 import { formatDollars, formatMeasuredSeconds } from "@/lib/format";
 import { meetsLatencyBudget } from "@/lib/latency";
-import { DEFAULT_REASONING, getModelById, onlyClassifies } from "@/lib/models";
+import {
+  AI_TASKS_DIR,
+  type Chain,
+  type ChainModel,
+  readChain,
+  readChains,
+} from "@/lib/model-chains";
+import { getModelById, onlyClassifies } from "@/lib/models";
 import { isAtMostSlight, isNewerModel, missesSlightlyMore } from "@/lib/newer-model";
 import { type NamedModel, findNamedModels, readModelFiles } from "@/lib/newer-model-gaps";
 import { getAllOutputsForTask } from "@/lib/output-loader";
@@ -15,24 +22,15 @@ import { type TaskStats, getStatsFromResults } from "@/lib/stats";
 import { getBaseTestCaseId, getTestCaseRunIds } from "@/lib/test-case-runs";
 import { type EvalResult, type RegisteredTask } from "@/lib/types";
 import { TASK_GROUPS } from "@/tasks";
-import { JEV_MODEL_ID } from "@zoonk/ai/evaluate/evaluation-models";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 
-const TASKS_DIR = path.resolve("src/tasks");
-const AI_TASKS_DIR = path.resolve("../../packages/ai/src/tasks");
 const FAMILIES = ["openai", "anthropic", "google"] as const;
-
-/** Where an eval calls production: its `task.ts`, or the `generate.ts` a pipeline eval keeps apart. */
-const ENTRY_FILES = ["task.ts", "generate.ts"];
 
 /** Enough to count every saved run: comparisons run each case a few times. */
 const MAX_RUNS_READ = 10;
 
 /** A code check's score when it found nothing wrong. */
 const FULL_MARKS = 10;
-
-type ChainModel = { model: string; reasoning: string };
-type Chain = { aiTask: string; models: ChainModel[] };
 
 type ModelRuns = {
   gatewayModelId: string;
@@ -50,103 +48,6 @@ type ModelRuns = {
 };
 
 type Evidence = { compared: ChainModel[]; ran: ModelRuns[]; saved: string[] };
-
-/** A decision model id, or Jev's constant. */
-function readDecisionModel(match: RegExpExecArray | null): string | undefined {
-  return match?.groups?.id ?? (match ? JEV_MODEL_ID : undefined);
-}
-
-/**
- * A task that decides through `evaluateQuestions` or `classify` runs its decision chain in
- * production (`EVALUATION_MODEL` or `DECISION_MODEL`, else Jev, then its fallback), even when it
- * also keeps a text chain for evals.
- */
-function readDecisionChain(source: string): ChainModel[] | null {
-  if (!/\b(?:evaluateQuestions|classify)\(/u.test(source)) {
-    return null;
-  }
-
-  const model =
-    readDecisionModel(
-      /const (?:EVALUATION_MODEL|DECISION_MODEL)\b[^=]*=\s*(?:"(?<id>[^"]+)"|JEV_MODEL_ID)/u.exec(
-        source,
-      ),
-    ) ?? JEV_MODEL_ID;
-
-  const fallback =
-    readDecisionModel(/fallbackModel:\s*JEV_MODEL_ID/u.exec(source)) ??
-    readDecisionModel(
-      /const (?:FALLBACK_EVALUATION_MODEL|fallbackModel)\b[^=]*=\s*(?:"(?<id>[^"]+)"|JEV_MODEL_ID)/u.exec(
-        source,
-      ),
-    );
-
-  return [model, ...(fallback ? [fallback] : [])].map((id) => ({
-    model: id,
-    reasoning: DEFAULT_REASONING,
-  }));
-}
-
-/**
- * A chain as its AI task declares it (`defaultModel`, `defaultReasoning`, and `fallbackModels` or
- * `defaultFallbackModels`). A fallback runs at the call's reasoning unless the chain gives it its own.
- */
-function readChain(source: string): ChainModel[] | null {
-  const decisionChain = readDecisionChain(source);
-
-  if (decisionChain) {
-    return decisionChain;
-  }
-
-  const defaultModel = /const defaultModel\b[^=]*=\s*"(?<id>[^"]+)"/u.exec(source)?.groups?.id;
-
-  if (!defaultModel) {
-    return null;
-  }
-
-  const reasoning =
-    /const defaultReasoning\b[^=]*=\s*"(?<level>[^"]+)"/u.exec(source)?.groups?.level ??
-    DEFAULT_REASONING;
-
-  const fallbacks =
-    /const (?:fallbackModels|defaultFallbackModels)\b[^=]*=\s*\[(?<list>[\s\S]*?)\]/u.exec(source)
-      ?.groups?.list ?? "";
-
-  const entries = [...fallbacks.matchAll(/\{[^}]*\}|"[^"]+"/gu)].map(([entry]) => ({
-    model: /"(?<id>[\w.-]+\/[\w.-]+)"/u.exec(entry)?.groups?.id ?? "",
-    reasoning: /reasoning:\s*"(?<level>[^"]+)"/u.exec(entry)?.groups?.level ?? reasoning,
-  }));
-
-  return [{ model: defaultModel, reasoning }, ...entries.filter((entry) => entry.model)];
-}
-
-/** The production chains behind an eval: those of the AI tasks its entry files import. */
-async function readChains(taskId: string): Promise<Chain[]> {
-  const sources = await Promise.all(
-    ENTRY_FILES.map((file) => readFile(path.join(TASKS_DIR, taskId, file), "utf8").catch(() => "")),
-  );
-
-  const aiTasks = new Set(
-    sources.flatMap((source) =>
-      [...source.matchAll(/@zoonk\/ai\/tasks\/(?<aiTask>[\w/-]+)/gu)].flatMap((match) =>
-        match.groups?.aiTask ? [match.groups.aiTask] : [],
-      ),
-    ),
-  );
-
-  const chains = await Promise.all(
-    [...aiTasks].map(async (aiTask) => {
-      const source = await readFile(path.join(AI_TASKS_DIR, `${aiTask}.ts`), "utf8").catch(
-        () => "",
-      );
-
-      const models = readChain(source);
-      return models ? [{ aiTask, models }] : [];
-    }),
-  );
-
-  return chains.flat();
-}
 
 /**
  * Models a saved blind comparison generated for the task, counted only while every case it froze
@@ -542,7 +443,13 @@ async function auditTask(task: RegisteredTask, evalIds: ReadonlySet<string>) {
   const chains = imported.filter((chain) => isOwnChain({ chain, evalIds, task }));
 
   if (chains.length === 0) {
-    return { aiTasks: [], oneRunDefault: false, report: null, taskId: task.id };
+    return {
+      aiTasks: [],
+      oneRunDefault: false,
+      report: null,
+      taskId: task.id,
+      unread: imported.length === 0,
+    };
   }
 
   const evidence = await readEvidence(task);
@@ -559,6 +466,7 @@ async function auditTask(task: RegisteredTask, evalIds: ReadonlySet<string>) {
     oneRunDefault: audits.some((audit) => audit.oneRunDefault),
     report: findings.length > 0 ? [header, ...findings].join("\n") : null,
     taskId: task.id,
+    unread: false,
   };
 }
 
@@ -623,7 +531,7 @@ async function findNewerModelGaps(tasks: RegisteredTask[]): Promise<string[]> {
   return lines.flat();
 }
 
-/** AI tasks with a chain that no eval calls. */
+/** AI tasks with a chain that no eval calls: a file that names no task is a helper of one that does. */
 async function findUnevaluated(evaluated: ReadonlySet<string>): Promise<string[]> {
   const files = await readdir(AI_TASKS_DIR, { recursive: true });
 
@@ -633,7 +541,8 @@ async function findUnevaluated(evaluated: ReadonlySet<string>): Promise<string[]
       .map(async (file) => {
         const aiTask = file.replace(/\.ts$/u, "");
         const source = await readFile(path.join(AI_TASKS_DIR, file), "utf8");
-        return readChain(source) && !evaluated.has(aiTask) ? [aiTask] : [];
+        const missing = /\btask: "/u.test(source) && !evaluated.has(aiTask);
+        return missing && (await readChain(aiTask)) ? [aiTask] : [];
       }),
   );
 
@@ -648,6 +557,9 @@ async function main() {
   const audits = await Promise.all(tasks.map((task) => auditTask(task, evalIds)));
   const unevaluated = await findUnevaluated(new Set(audits.flatMap((audit) => audit.aiTasks)));
   const newerModelGaps = await findNewerModelGaps(tasks);
+
+  const unread = audits.filter((audit) => audit.unread).map((audit) => audit.taskId);
+
   const oneRun = audits.filter((audit) => audit.oneRunDefault).map((audit) => audit.taskId);
 
   process.stdout.write(
@@ -660,6 +572,7 @@ async function main() {
       ...(newerModelGaps.length > 0 ? newerModelGaps : ["none"]),
       "",
       `Defaults with fewer than two runs per case, so a miss that comes and goes can hide: ${oneRun.join(", ") || "none"}.`,
+      `Evals whose production models this couldn't read, so nothing above covers them: ${unread.join(", ") || "none"}.`,
       `AI tasks with a model chain that no eval calls: ${unevaluated.join(", ") || "none"}.`,
       "",
     ].join("\n"),
