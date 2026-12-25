@@ -86,7 +86,6 @@ async function happen(one: LastDayCase, world: PlanWorld): Promise<void> {
     const id = String(world.fake.rows.subscriptions[0]?.id);
     await (isLost ? world.fake.client.subscriptions.cancel(id) : world.stopTrying());
   } else if (event === "our team ends it today") {
-    // oxlint-disable-next-line vitest/no-standalone-expect -- The table's test calls it.
     await expect(world.endContract("a", inApril(whenOf(one).day))).resolves.toStrictEqual({
       status: "done",
     });
