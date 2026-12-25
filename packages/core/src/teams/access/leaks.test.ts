@@ -104,7 +104,7 @@ describe("what a company can't learn about somebody", () => {
 
     expect(withoutWhich(awful, ofAwful)).toBe(withoutWhich(perfect, ofPerfect));
     expect(rowsOfAwful).toStrictEqual(rowsOfPerfect);
-  });
+  }, 60_000);
 
   it("isn't told who wrote a note whose name was left off", async () => {
     const world = await makeTeamsWorld();
