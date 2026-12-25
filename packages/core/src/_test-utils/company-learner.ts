@@ -64,6 +64,28 @@ export async function companyLesson({
         .then(foundRow);
 }
 
+/** The learner accepted the company's notice, so it pays for their work in this goal. */
+export async function acceptCompany({
+  consented = true,
+  goalId,
+  organizationId,
+  userId,
+}: {
+  consented?: boolean;
+  goalId: string;
+  organizationId: string;
+  userId: string;
+}) {
+  await db
+    .insert(tables.brandPeople)
+    .values({
+      consentedAt: consented ? new Date() : null,
+      currentGoalId: goalId,
+      organizationId,
+      userId,
+    });
+}
+
 /** An account that accepted the company's notice and started a plan there that holds the lessons. */
 export async function companyLearner({
   consented = true,
@@ -83,14 +105,7 @@ export async function companyLearner({
       items: lessonIds.map((lessonId, position) => ({ kind: "lesson", lessonId, position })),
     }),
     studySessionFixture({ goalId: goal.id, userId: user.id }),
-    db
-      .insert(tables.brandPeople)
-      .values({
-        consentedAt: consented ? new Date() : null,
-        currentGoalId: goal.id,
-        organizationId,
-        userId: user.id,
-      }),
+    acceptCompany({ consented, goalId: goal.id, organizationId, userId: user.id }),
   ]);
 
   return { goal, user };

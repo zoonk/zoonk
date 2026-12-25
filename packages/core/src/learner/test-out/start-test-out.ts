@@ -19,7 +19,13 @@ import { type TestOutScope } from "./test-out-contract";
 export type TestOutStart =
   | { status: "ready"; testOutId: string }
   | {
-      analytics: { distinctId: string; goalId: string; platform: AnalyticsPlatform | null };
+      analytics: {
+        distinctId: string;
+        goalId: string;
+        /** The company's hold the writing is on, which the run writing the questions ends. */
+        holdId?: string;
+        platform: AnalyticsPlatform | null;
+      };
       status: "write";
       testOutId: string;
       write: { listening: boolean; skillIds: string[]; usageId: string };
@@ -31,7 +37,10 @@ export type TestOutStart =
 
 type OpenedSitting =
   | (Exclude<TestOutStart, { status: "write" }> & { questions?: number })
-  | (Omit<Extract<TestOutStart, { status: "write" }>, "analytics"> & { recorded: boolean });
+  | (Omit<Extract<TestOutStart, { status: "write" }>, "analytics"> & {
+      holdId?: string;
+      recorded: boolean;
+    });
 
 function toScopeColumns(scope: TestOutScope) {
   return "chapterId" in scope
@@ -147,6 +156,7 @@ export async function startTestOut({
       }
 
       return {
+        holdId: decision.holdId,
         recorded,
         status: "write" as const,
         testOutId: sitting.id,
@@ -173,7 +183,12 @@ export async function startTestOut({
     }
 
     return {
-      analytics: { distinctId: userId, goalId, platform: await getRequestPlatform() },
+      analytics: {
+        distinctId: userId,
+        goalId,
+        holdId: opened.holdId,
+        platform: await getRequestPlatform(),
+      },
       status: "write",
       testOutId: opened.testOutId,
       write: opened.write,

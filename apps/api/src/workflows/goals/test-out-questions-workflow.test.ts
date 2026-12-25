@@ -3,7 +3,12 @@ import { getTestOut } from "@zoonk/core/learner/test-out/get-test-out";
 import { startTestOut } from "@zoonk/core/learner/test-out/start-test-out";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { assert, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import {
+  acceptCompany,
+  payingCompany,
+  setAiPrice,
+} from "../../../../../packages/core/src/_test-utils/company-learner";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { learnerGoalFixture } from "../../../../../packages/core/src/learner/_test-utils/learner-goal";
 import { lowGuessTapItems } from "../../../../../packages/core/src/learner/_test-utils/placement-tap-items";
@@ -256,5 +261,49 @@ describe(testOutQuestionsWorkflow, () => {
     expect(retry.testOutId).toBe(request.testOutId);
 
     expect(streamedSteps()).toStrictEqual(["writeTestOutQuestions:started", "workflowError:error"]);
+  });
+
+  it("puts a company's learner's questions on its hold, and ends it even when none is written", async () => {
+    setAiPrice();
+
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    const { path } = await chapterNeedingQuestions();
+    const { chapterId, goalId } = path;
+    const { organizationId } = await payingCompany();
+
+    const { userId } = await db
+      .update(tables.goals)
+      .set({ organizationId })
+      .where(eq(tables.goals.id, goalId))
+      .returning({ userId: tables.goals.userId })
+      .then(foundRow);
+
+    await acceptCompany({ goalId, organizationId, userId });
+    vi.mocked(generatePlacementItems).mockRejectedValue(new Error("Provider unavailable"));
+
+    const started = await startTestOut({ goalId, scope: { chapterId } });
+    assert(started.status === "write");
+
+    await expect(
+      testOutQuestionsWorkflow({
+        analytics: started.analytics,
+        goalId,
+        testOutId: started.testOutId,
+        ...started.write,
+      }),
+    ).rejects.toThrow(StreamedRunFailureError);
+
+    const hold = await db.query.brandHolds.findFirst({ where: { organizationId } }).then(foundRow);
+    const { calls } = vi.mocked(generatePlacementItems).mock;
+
+    expect(calls.map(([{ analytics }]) => analytics?.holdId)).toStrictEqual(
+      calls.map(() => hold.id),
+    );
+
+    expect(calls).not.toHaveLength(0);
+    expect(hold.settledAt).toStrictEqual(expect.any(Date));
   });
 });

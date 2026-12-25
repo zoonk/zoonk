@@ -15,6 +15,7 @@ import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { storeKeyCheckedItemSet } from "../_shared/item-set-steps";
 import { acquireRunToken } from "../_shared/run-token";
+import { settleHoldStep } from "../brands/steps/hold-steps";
 import { voiceListeningRecording } from "../listening/voice-listening-recording";
 import { preparePlacementItems } from "./placement-items";
 import { type QuestionWritingResult, runQuestionWriting } from "./question-writing-run";
@@ -141,45 +142,51 @@ export async function testOutQuestionsWorkflow(
   const { workflowRunId } = getWorkflowMetadata();
   const analytics = input.analytics ?? { distinctId: goalId, goalId };
 
-  return runQuestionWriting<TestOutQuestionsStepName>({
-    steps: { ready: TEST_OUT_QUESTIONS_READY_STEP, write: "writeTestOutQuestions" },
-    write: async () => {
-      // oxlint-disable-next-line zoonk/no-silent-catch -- The first failure is rethrown below, once both have ended.
-      const results = await Promise.allSettled([
-        preparePlacementItems({
-          analytics: input.analytics,
-          exceptAnswered: true,
-          formats: TEST_OUT_FORMATS,
-          goalId,
-          skillIds,
-          workflowRunId,
-        }),
-        listening
-          ? writeListening({ analytics, testOutId, usageId: input.usageId, workflowRunId })
-          : null,
-      ]);
+  try {
+    return await runQuestionWriting<TestOutQuestionsStepName>({
+      steps: { ready: TEST_OUT_QUESTIONS_READY_STEP, write: "writeTestOutQuestions" },
+      write: async () => {
+        // oxlint-disable-next-line zoonk/no-silent-catch -- The first failure is rethrown below, once both have ended.
+        const results = await Promise.allSettled([
+          preparePlacementItems({
+            analytics: input.analytics,
+            exceptAnswered: true,
+            formats: TEST_OUT_FORMATS,
+            goalId,
+            skillIds,
+            workflowRunId,
+          }),
+          listening
+            ? writeListening({ analytics, testOutId, usageId: input.usageId, workflowRunId })
+            : null,
+        ]);
 
-      const failed = results.find((result) => result.status === "rejected");
+        const failed = results.find((result) => result.status === "rejected");
 
-      if (!failed && (await fillTestOutStep(testOutId, input.analytics?.platform ?? null))) {
-        return "written";
-      }
+        if (!failed && (await fillTestOutStep(testOutId, input.analytics?.platform ?? null))) {
+          return "written";
+        }
 
-      const [items] = results;
+        const [items] = results;
 
-      if (input.usageId) {
-        await settleWritingStep({
-          testOutId,
-          usageId: input.usageId,
-          written: items.status === "fulfilled" && items.value.written > 0,
-        });
-      }
+        if (input.usageId) {
+          await settleWritingStep({
+            testOutId,
+            usageId: input.usageId,
+            written: items.status === "fulfilled" && items.value.written > 0,
+          });
+        }
 
-      if (failed) {
-        throw failed.reason;
-      }
+        if (failed) {
+          throw failed.reason;
+        }
 
-      return "failed";
-    },
-  });
+        return "failed";
+      },
+    });
+  } finally {
+    if (analytics.holdId) {
+      await settleHoldStep(analytics.holdId);
+    }
+  }
 }

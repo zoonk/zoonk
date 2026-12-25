@@ -5,6 +5,7 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
+import { settleHoldStep } from "../brands/steps/hold-steps";
 import { startAll, whileLessonsAsked } from "../goals/goal-outlines";
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { prepareFocusTestItems, preparePlacementItems } from "../goals/placement-items";
@@ -22,17 +23,13 @@ import {
   outlineAndReselect,
   selectPlanLessons,
 } from "./prepare-plan-lessons";
+import { requestClaimQuestionsStep } from "./steps/claim-questions-step";
 import { writeLanguageCalls } from "./steps/language-call-steps";
 import {
-  type ClaimQuestions,
   type SessionPreparationRequest,
   decidePreparationStep,
 } from "./steps/preparation-decision-step";
 import { countLessonsBeingWrittenStep } from "./steps/session-preparation-steps";
-
-type SessionPreparationInput = PlanLessonPreparationInput & {
-  claimQuestions: ClaimQuestions | null;
-};
 
 export type SessionPreparationResult =
   | { laterLessonIds: string[]; lessonIds: string[]; status: "prepared" }
@@ -105,6 +102,42 @@ async function personalizeLessons({
 }
 
 /**
+ * Asked for only by the run about to write them, so a run that writes none sets no company's money
+ * aside, and the run that ends the hold is the only one using it.
+ */
+async function writeClaimQuestions({
+  analytics,
+  input: { goalId, userId },
+}: {
+  analytics: ContentAnalytics;
+  input: PlanLessonPreparationInput;
+}) {
+  const request = await requestClaimQuestionsStep({ goalId, userId });
+
+  if (request.status !== "start") {
+    return;
+  }
+
+  const { holdId, skillIds } = request;
+
+  try {
+    await preparePlacementItems({
+      analytics: { ...analytics, holdId },
+      exceptAnswered: true,
+      formats: ["tap"],
+      goalId,
+      later: true,
+      skillIds,
+      workflowRunId: getWorkflowMetadata().workflowRunId,
+    });
+  } finally {
+    if (holdId) {
+      await settleHoldStep(holdId);
+    }
+  }
+}
+
+/**
  * The goal's placement questions and the questions that confirm its claims are the skills' own tap
  * questions, so one run at a time writes them: a second preparation of the same goal writes none.
  */
@@ -113,7 +146,7 @@ async function writePlacementQuestions({
   input,
 }: {
   analytics: ContentAnalytics;
-  input: SessionPreparationInput;
+  input: PlanLessonPreparationInput;
 }) {
   using claim = await claimRunToken(`placement-items:${input.goalId}`);
 
@@ -124,20 +157,7 @@ async function writePlacementQuestions({
   const { workflowRunId } = getWorkflowMetadata();
 
   await prepareFocusTestItems({ analytics, goalId: input.goalId, workflowRunId });
-
-  const { claimQuestions } = input;
-
-  if (claimQuestions && claimQuestions.skillIds.length > 0) {
-    await preparePlacementItems({
-      analytics,
-      exceptAnswered: true,
-      formats: ["tap"],
-      goalId: input.goalId,
-      later: true,
-      skillIds: claimQuestions.skillIds,
-      workflowRunId,
-    });
-  }
+  await writeClaimQuestions({ analytics, input });
 }
 
 async function prepareLessons({
@@ -145,7 +165,7 @@ async function prepareLessons({
   input,
 }: {
   analytics: ContentAnalytics;
-  input: SessionPreparationInput;
+  input: PlanLessonPreparationInput;
 }): Promise<SessionPreparationResult> {
   const selected = selectPlanLessons({ analytics, input });
 
@@ -233,12 +253,6 @@ export async function sessionPreparationWorkflow(
 
   return prepareLessons({
     analytics,
-    input: {
-      claimQuestions: decision.status === "ready" ? decision.claimQuestions : null,
-      goalId,
-      guest: decision.status === "guest",
-      lessonsAskedAt,
-      userId,
-    },
+    input: { goalId, guest: decision.status === "guest", lessonsAskedAt, userId },
   });
 }
