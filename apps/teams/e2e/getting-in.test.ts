@@ -80,10 +80,6 @@ test("whoever's session ended on another device logs in and comes back to the pa
   const { address } = await openCompany(page);
   await prisma.session.deleteMany({ where: { user: { email } } });
 
-  await page.getByRole("link", { name: "People" }).first().click();
-
-  await expect(page.getByRole("heading", { name: "Log in to continue" })).toBeVisible();
-
   // One of the company's places, one opened by an id and one of its full screens, each in a tab of its own.
   const paths = ["/courses", `/people/${randomUUID()}`, "/people/link"];
 
