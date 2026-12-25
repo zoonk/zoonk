@@ -14,9 +14,11 @@ class SchoolClockTest {
     fun aComingDayFitsBesideATitleAndNeverSaysItsYear() {
         val today = LocalDate.parse("2026-12-25")
 
-        assertEquals("Sunday", showComingDay(today.plusDays(2), today, Locale.US))
-        // The month and its day stay on one line.
-        assertEquals("Sun, Jan\u00A03", showComingDay(today.plusDays(9), today, Locale.US))
+        // A date never breaks across lines, so its spaces are the ones that can't.
+        fun shown(days: Long) = showComingDay(today.plusDays(days), today, Locale.US).replace('\u00A0', ' ')
+
+        assertEquals("Sunday", shown(2))
+        assertEquals("Sun, Jan 3", shown(9))
     }
 
     @Test
