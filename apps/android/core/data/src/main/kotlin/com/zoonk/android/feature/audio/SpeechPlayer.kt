@@ -79,6 +79,8 @@ interface AudioOutput {
         endMs: Long,
     ): PlaybackEnd = PlaybackEnd.Failed
 
+    fun seekTo(ms: Long) = Unit
+
     fun stop()
 }
 
@@ -108,6 +110,14 @@ class SpeechPlayer(
 
     /** Null while [owner]'s sound isn't playing. */
     fun positionMs(owner: Any): Long? = output.positionMs.takeIf { state(owner) == SpeechState.Playing }
+
+    /** Another owner's sound stays where it is. */
+    fun seekTo(
+        owner: Any,
+        ms: Long,
+    ) {
+        if (state(owner) == SpeechState.Playing) output.seekTo(ms)
+    }
 
     /** The first of [segments] starts [fromMs] in. */
     fun speak(

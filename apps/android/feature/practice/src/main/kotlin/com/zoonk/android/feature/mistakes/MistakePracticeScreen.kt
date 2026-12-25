@@ -254,6 +254,7 @@ internal fun PracticeRun(
                 inlineSet = inlineSet,
                 draft = draft,
                 onDraft = { answer -> saved = Draft(state.place, it.itemId, answer) },
+                startsOver = true,
             )
         }
     }

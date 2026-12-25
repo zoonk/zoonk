@@ -117,6 +117,10 @@ class ExoAudioOutput(
             player.playWhenReady = true
         }
 
+    override fun seekTo(ms: Long) {
+        created?.seekTo(ms)
+    }
+
     override fun stop() {
         created?.stop()
         created?.clearMediaItems()

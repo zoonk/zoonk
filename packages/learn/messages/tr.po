@@ -6804,6 +6804,11 @@ msgid "Saved"
 msgstr "Kaydedilenler"
 
 #: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} / {total}"
+
+#: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
 msgid "Play it again"
 msgstr "Tekrar oynat"
@@ -6830,11 +6835,6 @@ msgstr "Duraklat"
 msgctxt "JbOjXc"
 msgid "Playing"
 msgstr "Oynatılıyor"
-
-#: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} / {total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"

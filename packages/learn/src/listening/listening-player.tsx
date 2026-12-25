@@ -3,6 +3,13 @@
 import { Button } from "@zoonk/ui/components/button";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import {
+  Slider,
+  SliderControl,
+  SliderIndicator,
+  SliderThumb,
+  SliderTrack,
+} from "@zoonk/ui/components/slider";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { HeadphonesIcon, PauseIcon, PlayIcon, RotateCcwIcon } from "lucide-react";
@@ -22,6 +29,56 @@ function formatClock(ms: number): string {
 
 /** A mock counts plays on the server. `record` resolves false when it had none left. */
 export type ServedPlays = { limit: number; played: number; record: () => Promise<boolean> };
+
+/** Dragged back to hear a line again; a mock's line only shows how far its play got. */
+function RecordingTimeline({
+  elapsedMs,
+  onSeek,
+  title,
+  totalMs,
+}: {
+  elapsedMs: number;
+  onSeek: ((ms: number) => void) | null;
+  title: string;
+  totalMs: number;
+}) {
+  const t = useExtracted();
+
+  const time = t("{elapsed} of {total}", {
+    elapsed: formatClock(elapsedMs),
+    total: formatClock(totalMs),
+  });
+
+  return (
+    <>
+      {onSeek ? (
+        <Slider
+          max={Math.max(totalMs, MS_PER_SECOND)}
+          onValueChange={(next) => onSeek(typeof next === "number" ? next : (next[0] ?? 0))}
+          step={MS_PER_SECOND}
+          value={elapsedMs}
+        >
+          <SliderControl className="-my-2 h-6">
+            <SliderTrack className="bg-surface-3 h-1.5">
+              <SliderIndicator className="bg-foreground" />
+              <SliderThumb
+                aria-label={title}
+                aria-valuetext={time}
+                className="bg-foreground size-3.5 border-0"
+              />
+            </SliderTrack>
+          </SliderControl>
+        </Slider>
+      ) : (
+        <Meter>
+          <MeterFill share={totalMs > 0 ? elapsedMs / totalMs : 0} />
+        </Meter>
+      )}
+
+      <p className="text-muted-foreground text-2xs font-mono tabular-nums">{time}</p>
+    </>
+  );
+}
 
 /**
  * Plays, pauses and goes on from there. With `mock`, a play runs to its end and asking past the limit
@@ -80,6 +137,13 @@ export function ListeningPlayer({
       await audio.play();
     } catch {
       setStatus("failed");
+    }
+  };
+
+  const seek = (ms: number) => {
+    if (audioRef.current) {
+      audioRef.current.currentTime = ms / MS_PER_SECOND;
+      setElapsedMs(ms);
     }
   };
 
@@ -147,16 +211,12 @@ export function ListeningPlayer({
             <span className="truncate">{title ?? t("Recording")}</span>
           </p>
 
-          <Meter>
-            <MeterFill share={totalMs > 0 ? elapsedMs / totalMs : 0} />
-          </Meter>
-
-          <p className="text-muted-foreground text-2xs font-mono tabular-nums">
-            {t("{elapsed} of {total}", {
-              elapsed: formatClock(elapsedMs),
-              total: formatClock(totalMs),
-            })}
-          </p>
+          <RecordingTimeline
+            elapsedMs={elapsedMs}
+            onSeek={mock ? null : seek}
+            title={title ?? t("Recording")}
+            totalMs={totalMs}
+          />
         </div>
       </div>
 

@@ -6804,6 +6804,11 @@ msgid "Saved"
 msgstr "저장됨"
 
 #: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed}/{total}"
+
+#: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
 msgid "Play it again"
 msgstr "다시 재생하기"
@@ -6830,11 +6835,6 @@ msgstr "일시 정지"
 msgctxt "JbOjXc"
 msgid "Playing"
 msgstr "재생 중"
-
-#: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed}/{total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"

@@ -178,6 +178,8 @@ private final class SetRecordings {
   var refused: Set<String> = []
   private(set) var playing: String?
   private var reached: [String: TimeInterval] = [:]
+  /// Where a seek under way is going: until it lands, the player still reads its old time.
+  private var sought: TimeInterval?
   @ObservationIgnored private var player: AVPlayer?
   @ObservationIgnored private var observers: Set<AnyCancellable> = []
   @ObservationIgnored private var shown: [String: Int] = [:]
@@ -193,11 +195,7 @@ private final class SetRecordings {
     player = next
     playing = key
     failed.remove(key)
-    if start > 0 {
-      next.seek(
-        to: CMTime(seconds: start, preferredTimescale: 600), toleranceBefore: .zero,
-        toleranceAfter: .zero)
-    }
+    if start > 0 { seek(key, to: start) }
     next.publisher(for: \.timeControlStatus)
       .first(where: { $0 == .playing })
       .receive(on: DispatchQueue.main)
@@ -237,7 +235,23 @@ private final class SetRecordings {
   /// How far the last play got, once it's over or paused.
   func elapsed(_ key: String) -> TimeInterval {
     guard playing == key else { return reached[key] ?? 0 }
+    if let sought { return sought }
     return player.map { $0.currentTime().seconds }.flatMap { $0.isFinite ? $0 : nil } ?? 0
+  }
+
+  func seek(_ key: String, to seconds: TimeInterval) {
+    guard playing == key, let player else {
+      reached[key] = seconds
+      return
+    }
+
+    sought = seconds
+    Task {
+      let landed = await player.seek(
+        to: CMTime(seconds: seconds, preferredTimescale: 600), toleranceBefore: .zero,
+        toleranceAfter: .zero)
+      if landed, self.player == player { sought = nil }
+    }
   }
 
   func ended(_ item: AVPlayerItem?) {
@@ -252,6 +266,7 @@ private final class SetRecordings {
   func stop() {
     observers.removeAll()
     if let playing { reached[playing] = elapsed(playing) }
+    sought = nil
     player?.pause()
     player = nil
     playing = nil
@@ -275,24 +290,78 @@ private struct RecordingProgress: View {
   let key: String
   let isPlaying: Bool
   let length: TimeInterval
+  let title: Text
+  /// Practice drags the line back to hear something again; a mock's only shows how far its play got.
+  let seeks: Bool
 
   var body: some View {
     TimelineView(.animation(minimumInterval: 0.5, paused: !isPlaying)) { _ in
       let elapsed = min(SetRecordings.shared.elapsed(key), length)
 
       VStack(alignment: .leading, spacing: 6) {
-        Meter(value: elapsed, total: max(length, 1), fill: Color(.foreground))
-          .accessibilityHidden(true)
+        if seeks {
+          SeekLine(elapsed: elapsed, length: length) { SetRecordings.shared.seek(key, to: $0) }
+            .accessibilityRepresentation {
+              Slider(
+                value: Binding(
+                  get: { elapsed }, set: { SetRecordings.shared.seek(key, to: $0) }),
+                in: 0...max(length, 1)
+              ) {
+                title
+              }
+              .accessibilityValue(time(elapsed))
+            }
+        } else {
+          Meter(value: elapsed, total: max(length, 1), fill: Color(.foreground))
+            .accessibilityHidden(true)
+        }
 
-        Text("\(clock(elapsed)) of \(clock(length))", tableName: "Practice")
+        time(elapsed)
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
       }
     }
   }
 
+  private func time(_ elapsed: TimeInterval) -> Text {
+    Text("\(clock(elapsed)) of \(clock(length))", tableName: "Practice")
+  }
+
   private func clock(_ seconds: TimeInterval) -> String {
     PlanDate.clock(seconds: Int(seconds.rounded()))
+  }
+}
+
+/// The line with a dot to drag, as small as the web's: the system slider's thumb would cover it.
+private struct SeekLine: View {
+  let elapsed: TimeInterval
+  let length: TimeInterval
+  let onSeek: (TimeInterval) -> Void
+
+  private static let dot: CGFloat = 14
+
+  var body: some View {
+    GeometryReader { line in
+      let travel = max(line.size.width - Self.dot, 1)
+      let share = min(max(elapsed / max(length, 1), 0), 1)
+
+      ZStack(alignment: .leading) {
+        Meter(
+          value: share * travel + Self.dot / 2, total: line.size.width, fill: Color(.foreground))
+        Circle()
+          .fill(Color(.foreground))
+          .frame(width: Self.dot, height: Self.dot)
+          .offset(x: share * travel)
+      }
+      .frame(maxHeight: .infinity)
+      .contentShape(Rectangle().inset(by: -Self.dot / 2))
+      .gesture(
+        DragGesture(minimumDistance: 0).onChanged { drag in
+          let place = (drag.location.x - Self.dot / 2) / travel
+          onSeek(min(max(place, 0), 1) * length)
+        })
+    }
+    .frame(height: Self.dot)
   }
 }
 
@@ -325,17 +394,14 @@ private struct ListeningPlayerView: View {
 
           VStack(alignment: .leading, spacing: 6) {
             Label {
-              if let title = listening.title {
-                Text(title).lineLimit(1)
-              } else {
-                Text("Recording", tableName: "Practice")
-              }
+              title.lineLimit(1)
             } icon: {
               Image(systemName: "headphones")
             }
             .typeStyle(.note.weight(.medium))
 
-            RecordingProgress(key: key, isPlaying: isPlaying, length: length)
+            RecordingProgress(
+              key: key, isPlaying: isPlaying, length: length, title: title, seeks: mock == nil)
           }
         }
 
@@ -416,6 +482,10 @@ private struct ListeningPlayerView: View {
   }
 
   private var recordings: SetRecordings { .shared }
+
+  private var title: Text {
+    listening.title.map { Text($0) } ?? Text("Recording", tableName: "Practice")
+  }
 
   private var length: TimeInterval { Double(listening.audio?.durationMs ?? 0) / 1000 }
 

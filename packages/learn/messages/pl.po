@@ -6804,6 +6804,11 @@ msgid "Saved"
 msgstr "Zapisane"
 
 #: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} z {total}"
+
+#: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
 msgid "Play it again"
 msgstr "Odtwórz ponownie"
@@ -6830,11 +6835,6 @@ msgstr "Wstrzymaj"
 msgctxt "JbOjXc"
 msgid "Playing"
 msgstr "Odtwarzanie"
-
-#: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} z {total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"

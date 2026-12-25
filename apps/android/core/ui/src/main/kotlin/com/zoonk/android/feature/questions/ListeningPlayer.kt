@@ -1,26 +1,36 @@
 package com.zoonk.android.feature.questions
 
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -30,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -203,13 +214,23 @@ private fun ListeningPlayer(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Meter(if (totalMs > 0) place.elapsedMs / totalMs.toFloat() else 0f, color = MaterialTheme.colorScheme.onSurface)
-                    Text(
+                    val time =
                         stringResource(
                             R.string.listening_elapsed,
                             formatClock(nearestSecond(place.elapsedMs)),
                             formatClock(nearestSecond(totalMs)),
-                        ),
+                        )
+                    val share = if (totalMs > 0) place.elapsedMs / totalMs.toFloat() else 0f
+                    if (mock != null) {
+                        Meter(share, color = MaterialTheme.colorScheme.onSurface)
+                    } else {
+                        SeekLine(share, title ?: stringResource(R.string.listening_recording), time) {
+                            place.elapsedMs = (it * totalMs).toLong()
+                            speech.seekTo(owner, place.elapsedMs)
+                        }
+                    }
+                    Text(
+                        time,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.zoonkType.data,
                     )
@@ -221,6 +242,42 @@ private fun ListeningPlayer(
         }
     }
 }
+
+/** The line, dragged back to hear something again. */
+@Composable
+private fun SeekLine(
+    share: Float,
+    title: String,
+    time: String,
+    onSeek: (Float) -> Unit,
+) {
+    val color = MaterialTheme.colorScheme.onSurface
+    val line = remember { SliderState(value = share) }
+    line.value = share
+
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        Slider(
+            state = line,
+            onValueChange = onSeek,
+            modifier =
+                Modifier.height(24.dp).semantics {
+                    contentDescription = title
+                    stateDescription = time
+                },
+            thumb = { Box(Modifier.size(SEEK_DOT).background(color, CircleShape)) },
+            track = { Meter(share, Modifier.pastTheInsets(), color = color) },
+        )
+    }
+}
+
+/** Material starts a slider's track half a thumb in; this one shares the edge of the words around it. */
+private fun Modifier.pastTheInsets() =
+    layout { measurable, constraints ->
+        val inset = SEEK_DOT.roundToPx() / 2
+        val width = constraints.maxWidth + 2 * inset
+        val line = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+        layout(constraints.maxWidth, line.height) { line.place(-inset, 0) }
+    }
 
 @Composable
 private fun PlayerNote(text: String) {
@@ -256,6 +313,8 @@ private fun Fold(
 
 /** `formatClock` rounds up, for a countdown; a recording's times go to the nearest second, as main's do. */
 private fun nearestSecond(millis: Long) = (millis + 500) / 1000 * 1000
+
+private val SEEK_DOT = 14.dp
 
 private const val TICK_MS = 250L
 

@@ -168,7 +168,7 @@ internal fun ChoiceQuestionsRun(
                 hint(question)?.let { Eyebrow(it) }
                 question.set?.let { set ->
                     if (set.listening != null) {
-                        ListeningSet(set, app)
+                        ListeningSet(set, app, playsFor = question.itemId)
                     } else if (inlineSet) {
                         ItemSetText(set)
                     }

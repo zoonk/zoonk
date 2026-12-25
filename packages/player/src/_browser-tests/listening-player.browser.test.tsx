@@ -2,7 +2,7 @@ import { type ServedPlays } from "@zoonk/learn/listening/listening-player";
 import { ListeningStimulus } from "@zoonk/learn/listening/listening-stimulus";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { commands, page } from "vitest/browser";
+import { commands, page, userEvent } from "vitest/browser";
 import { render } from "../_test-utils/render";
 import { wavClip } from "../_test-utils/speech-clips";
 
@@ -86,6 +86,30 @@ describe("a recording in practice", () => {
 
     await expect.element(page.getByRole("button", { name: "Pause" })).toBeVisible();
     await expect.element(refusal()).not.toBeInTheDocument();
+  });
+});
+
+describe("a recording's line", () => {
+  it("goes back to hear a line again in practice, and only shows the time in a mock", async () => {
+    const { unmount } = render(<ListeningStimulus set={setView(toneUrl(3))} />);
+    const line = page.getByRole("slider", { name: "Booking a hall" });
+
+    await play().click();
+
+    await expect.poll(() => audio()?.currentTime ?? 0).toBeGreaterThan(0.2);
+
+    await page.getByRole("button", { name: "Pause" }).click();
+    line.element().focus();
+    await userEvent.keyboard("{Home}");
+
+    await expect.poll(() => audio()?.currentTime).toBe(0);
+    await expect.element(line).toHaveAttribute("aria-valuetext", "0:00 of 0:03");
+
+    unmount();
+    render(<MockRecording limit={1} record={vi.fn(async () => true)} url={toneUrl(3)} />);
+
+    await expect.element(play()).toBeVisible();
+    await expect.element(line).not.toBeInTheDocument();
   });
 });
 

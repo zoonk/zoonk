@@ -6804,6 +6804,11 @@ msgid "Saved"
 msgstr "保存済み"
 
 #: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed}/{total}"
+
+#: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
 msgid "Play it again"
 msgstr "もう一度再生する"
@@ -6830,11 +6835,6 @@ msgstr "一時停止"
 msgctxt "JbOjXc"
 msgid "Playing"
 msgstr "再生中"
-
-#: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed}/{total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"

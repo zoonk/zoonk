@@ -235,16 +235,18 @@ fun RunLoadFailed(
 
 /**
  * Main's `SetRecording` in practice: a recording its set's questions are about, with its [transcript] once that may show. A caller that goes
- * on to the set's next question keys it by the set, so it keeps playing while the learner answers along.
+ * on to the set's next question keys it by the set, so it keeps playing while the learner answers along; one that starts it over
+ * for each question passes the question's id as [playsFor].
  */
 @Composable
 fun ListeningSet(
     set: ItemSet,
     app: AppContainer,
     transcript: List<TranscriptLine>? = null,
+    playsFor: String = set.id,
 ) {
     val listening = set.listening ?: return
-    ListeningStimulus(set.id, if (transcript == null) listening else listening.copy(transcript = transcript), app.speech)
+    ListeningStimulus(playsFor, if (transcript == null) listening else listening.copy(transcript = transcript), app.speech)
 }
 
 /** What a question already answered was about, its recording free to hear again: a mock's review and the mistakes notebook. */

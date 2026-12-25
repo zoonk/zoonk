@@ -369,7 +369,7 @@ internal val PAGE_SPACING = 16.dp
 
 /**
  * [part] says what of the question this page draws: the question, or the learner's turn and feedback. A new question starts
- * over, except a recording its set shares with the one before, which plays on.
+ * over, except a recording its set shares with the one before, which plays on unless each question [startsOver] with it.
  */
 @Composable
 internal fun RunQuestion(
@@ -385,6 +385,7 @@ internal fun RunQuestion(
     draft: Answer?,
     onDraft: (Answer?) -> Unit,
     netScore: NetTally? = null,
+    startsOver: Boolean = false,
 ) {
     val drill = question.drill
     val checked = run.phase as? RunPhase.Checked
@@ -413,6 +414,7 @@ internal fun RunQuestion(
                     it,
                     app,
                     transcript = checked?.feedback?.transcript,
+                    playsFor = if (startsOver) question.itemId else it.id,
                 )
             }
         }
