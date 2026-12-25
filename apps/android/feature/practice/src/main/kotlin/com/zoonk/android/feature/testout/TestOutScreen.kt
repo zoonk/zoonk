@@ -42,6 +42,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.placementtest.TestStop
 import com.zoonk.android.feature.plan.restoredLessonsLine
 import com.zoonk.android.feature.player.LessonTitle
@@ -100,10 +101,10 @@ fun TestOutScreen(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    val opened = remember(route.testOutId) { route.testOutId?.toUuid() }
+    val opened = remember(route.testOutId) { route.testOutId?.toUuidOrNull() }
     val subject =
         remember(route.chapterId, route.level) {
-            route.chapterId?.toUuid()?.let(TestOutSubject::Chapter)
+            route.chapterId?.toUuidOrNull()?.let(TestOutSubject::Chapter)
                 ?: TestOutScopeLevel.Level.entries
                     .firstOrNull { it.value == route.level }
                     ?.let(TestOutSubject::Level)
@@ -162,8 +163,6 @@ fun TestOutScreen(
         else -> TestOutBody(viewModel, testOutId, ui, app, navigator)
     }
 }
-
-private fun String.toUuid(): UUID? = runCatching { UUID.fromString(this) }.getOrNull()
 
 /** An offer read before the plan already skipped what it covers: good news, and the way back is the task's close. */
 @Composable

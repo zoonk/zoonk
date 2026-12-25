@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -33,11 +32,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -109,7 +106,6 @@ import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MoreButton
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TaskActionBar
@@ -478,26 +474,14 @@ private fun DuelAside(
     val toGo = count.plates - count.broken
     val left = score.questions - score.answered
     val facts =
-        when (count.decision) {
-            DuelDecision.Won -> {
-                listOf(stringResource(R.string.checkpoint_you_won))
-            }
-
-            DuelDecision.Lost -> {
-                listOf(stringResource(R.string.checkpoint_he_won))
-            }
-
-            null -> {
-                listOf(
-                    pluralStringResource(R.plurals.checkpoint_more_to_win, toGo, toGo),
-                    if (left == 0) {
-                        stringResource(R.string.checkpoint_no_questions_left)
-                    } else {
-                        pluralStringResource(R.plurals.checkpoint_questions_left, left, left)
-                    },
-                )
-            }
-        }
+        count.decision?.let { listOf(duelDecisionLine(it)) } ?: listOf(
+            pluralStringResource(R.plurals.checkpoint_more_to_win, toGo, toGo),
+            if (left == 0) {
+                stringResource(R.string.checkpoint_no_questions_left)
+            } else {
+                pluralStringResource(R.plurals.checkpoint_questions_left, left, left)
+            },
+        )
     Text(facts.factsLine(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     if (count.decision != DuelDecision.Lost) Prize(read)
 }
@@ -587,7 +571,7 @@ private fun DuelEndStory(
     if (reviewing) {
         ModalBottomSheet(onDismissRequest = { reviewing = false }) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
-                Review(duel, answers, app, titleStyle = MaterialTheme.typography.titleLarge)
+                Review(duel, answers, app)
             }
         }
     }
@@ -705,22 +689,6 @@ private fun NoVerdictPage(
     }
 }
 
-@Composable
-private fun Section(
-    title: String,
-    titleStyle: TextStyle? = null,
-    content: @Composable () -> Unit,
-) {
-    Column(Modifier.fillMaxWidth()) {
-        if (titleStyle == null) {
-            SectionHeader(title)
-        } else {
-            Text(title, modifier = Modifier.semantics { heading() }, style = titleStyle)
-        }
-        content()
-    }
-}
-
 private val Duel.reviewAnswers: List<CheckpointReviewAnswer>
     get() =
         state.completion?.checkpoint?.answers ?: read.checkpoint.result
@@ -733,9 +701,13 @@ private fun Review(
     duel: Duel,
     answers: List<CheckpointReviewAnswer>,
     app: AppContainer,
-    titleStyle: TextStyle? = null,
 ) {
-    Section(stringResource(R.string.checkpoint_answers), titleStyle) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            stringResource(R.string.checkpoint_answers),
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
+        )
         answers.forEachIndexed { index, answer ->
             val question = duel.read.questions.firstOrNull { it.itemId == answer.itemId.toString() } ?: return@forEachIndexed
             if (index > 0) HorizontalDivider()
