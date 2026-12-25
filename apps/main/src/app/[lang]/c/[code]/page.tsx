@@ -28,6 +28,7 @@ import {
   getCertificatePath,
 } from "@zoonk/utils/certificate-links";
 import { getBaseUrl } from "@zoonk/utils/origin";
+import { SHARE_CARD_SIZE } from "@zoonk/utils/share-card";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense, cache } from "react";
@@ -99,7 +100,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { imageUrls } = getLinks(facts);
   const title = getMetadataTitle(facts);
   const description = t("A certificate issued by Zoonk. Anyone with its link can check it.");
-  const images = [{ alt: title, height: 630, url: imageUrls.link, width: 1200 }];
+  const images = [{ ...SHARE_CARD_SIZE, alt: title, url: imageUrls.link }];
 
   return {
     description,
