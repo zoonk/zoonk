@@ -1,4 +1,5 @@
 import { type Filter, eq, foundRow, matching, tables } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { addPerson } from "../_test-utils/add-person";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
@@ -486,7 +487,9 @@ describe("an absence nobody explained", () => {
     expect(roll).toMatchObject({
       data: {
         students: expect.arrayContaining([
-          expect.objectContaining({ told: { words: "A fever since last night" } }),
+          expect.objectContaining({
+            told: { comesLater: false, words: "A fever since last night" },
+          }),
         ]),
       },
     });
@@ -1293,8 +1296,8 @@ describe("an absence nobody explained", () => {
     await announce("2026-09-15", "2026-09-15");
 
     await expect(listSaid()).resolves.toStrictEqual([
-      { canTakeBack: true, endsOn: "2026-09-10", startsOn: TODAY },
-      { canTakeBack: true, endsOn: "2026-09-15", startsOn: "2026-09-15" },
+      { canTakeBack: true, comesLater: false, endsOn: "2026-09-10", startsOn: TODAY },
+      { canTakeBack: true, comesLater: false, endsOn: "2026-09-15", startsOn: "2026-09-15" },
     ]);
 
     await takeBack("2026-09-15", "2026-09-15");
@@ -1302,8 +1305,103 @@ describe("an absence nobody explained", () => {
     await takeBack(TODAY, "2026-09-10");
 
     await expect(listSaid()).resolves.toStrictEqual([
-      { canTakeBack: false, endsOn: TODAY, startsOn: TODAY },
+      { canTakeBack: false, comesLater: false, endsOn: TODAY, startsOn: TODAY },
     ]);
+  });
+
+  const phoned = (reason: "later" | "sick", as: "homeroom" | "office" = "office", endsOn = TODAY) =>
+    world.as(as, () =>
+      changeSchool(announceAbsence, {
+        endsOn,
+        personId: world.home.personId,
+        reason,
+        startsOn: TODAY,
+        words: "Her grandmother called",
+      }),
+    );
+
+  const readAva = async () => {
+    const { students } = await see();
+    return students.find(({ personId }) => personId === world.home.personId);
+  };
+
+  describe("when a family phones the office", () => {
+    it("starts the attendance with what it wrote, and asks no family where their child is", async () => {
+      await expect(phoned("sick", "homeroom")).resolves.toStrictEqual({ status: "notFound" });
+      await expect(phoned("sick")).resolves.toMatchObject({ status: "ready" });
+
+      await expect(readAva()).resolves.toMatchObject({
+        code: "excused",
+        told: { comesLater: false, words: "Her grandmother called" },
+      });
+
+      await sayAway("excused");
+      wait(2 * MINUTE);
+      await work();
+
+      expect(mail.sent).toStrictEqual([]);
+    });
+
+    it("settles a case the attendance opened a minute before, and excuses the day", async () => {
+      await sayAway("unexcused");
+      await phoned("sick");
+      wait(2 * MINUTE);
+      await work();
+
+      expect(mail.sent).toStrictEqual([]);
+
+      await expect(readAll()).resolves.toMatchObject({
+        absences: [{ reason: "sick", state: "announced" }],
+        marks: [{ code: "excused" }],
+      });
+    });
+
+    it("keeps what a mother answered this morning when she calls to say until when", async () => {
+      await send();
+      await answer(mail.sent[0], "sick");
+
+      await expect(phoned("sick")).resolves.toMatchObject({ reason: "alreadyKnown" });
+
+      await expect(phoned("sick", "office", "2026-09-10")).resolves.toMatchObject({
+        status: "ready",
+      });
+
+      const { absences } = await readAll();
+      const states = new Map(absences.map(({ day, state }) => [toIsoDay(day), state]));
+
+      expect(states.get(TODAY)).toBe("explained");
+      expect(states.get("2026-09-10")).toBe("announced");
+    });
+
+    it("never writes over an alarm", async () => {
+      await send();
+      await answer(mail.sent[0], "unknown");
+
+      await expect(phoned("sick")).resolves.toMatchObject({ reason: "alreadyAsked" });
+      await expect(readAll()).resolves.toMatchObject({ absences: [{ state: "alarm" }] });
+    });
+
+    it("waits for whoever comes later until a class has them, and never counts them as here", async () => {
+      await phoned("later");
+
+      await expect(desk()).resolves.toStrictEqual([]);
+
+      await expect(readAva()).resolves.toMatchObject({
+        code: "unexcused",
+        told: { comesLater: true },
+      });
+
+      await sayAway("unexcused");
+      wait(2 * MINUTE);
+      await work();
+
+      expect(mail.sent).toStrictEqual([]);
+      await expect(desk()).resolves.toMatchObject([{ state: "later" }]);
+
+      await sayAway("tardy");
+
+      await expect(desk()).resolves.toStrictEqual([]);
+    });
   });
 
   describe("on a link that went to an address of theirs", () => {

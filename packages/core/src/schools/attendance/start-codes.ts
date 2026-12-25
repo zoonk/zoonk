@@ -12,7 +12,7 @@ export type Start = {
   /** Nobody knew where they were, and somebody at school wrote it since. */
   found: { words: string | null } | null;
   /** What the family said about this day, when it says why. */
-  told: { words: string | null } | null;
+  told: { comesLater: boolean; words: string | null } | null;
 };
 
 /**
@@ -78,7 +78,9 @@ export async function readStarts({
     return {
       code: meaning && (findCode(rules, meaning)?.key ?? null),
       found: getFound(own),
-      told: own?.reason ? { words: said ? unseal(said) : null } : null,
+      told: own?.reason
+        ? { comesLater: own.reason === "later", words: said ? unseal(said) : null }
+        : null,
     };
   };
 }

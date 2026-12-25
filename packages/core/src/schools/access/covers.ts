@@ -153,6 +153,10 @@ function coversPlace({
     return reach.schoolIds.includes(target.schoolId);
   }
 
+  if (target.isWholeSchool) {
+    return false;
+  }
+
   if (reach.kind === "student") {
     return target.personId === reach.studentId;
   }

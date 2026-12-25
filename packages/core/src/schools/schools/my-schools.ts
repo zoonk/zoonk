@@ -148,7 +148,14 @@ function listOpenAreas({
  * What the staff of a school may open there with the plan it has and what it uses, so a menu shows only that.
  * It opens nothing: each page and each change asks for itself.
  */
-export async function getMyAreas({ schoolId }: { schoolId: string }): Promise<SchoolAreas> {
+export async function getMyAreas({
+  isWide = false,
+  schoolId,
+}: {
+  /** Only what they may do in the whole school, and not in a class of theirs. */
+  isWide?: boolean;
+  schoolId: string;
+}): Promise<SchoolAreas> {
   "use cache: private";
 
   const reader = await getSchoolReader();
@@ -164,7 +171,7 @@ export async function getMyAreas({ schoolId }: { schoolId: string }): Promise<Sc
       grant.audience === "staff" &&
       (grant.reach.kind === "school"
         ? grant.reach.schoolIds.includes(schoolId)
-        : grant.schoolId === schoolId),
+        : !isWide && grant.schoolId === schoolId),
   );
 
   return listOpenAreas({

@@ -21,7 +21,7 @@ import { mayOpenSickNotes } from "../messages/may-answer";
 import { readAsks } from "../messages/message-asks";
 import { nameAnswerFile } from "../messages/message-files";
 import { findPlace } from "../places/find-place";
-import { type StoryStep, readStory } from "./absence-story";
+import { type StoryStep, readStory, wasCounted } from "./absence-story";
 import { WITH_PLACES, findPlaceOn } from "./find-place-on";
 import { NEXT_PERSON_MS } from "./plan-alarm";
 import { WITH_MESSAGES } from "./who-heard";
@@ -127,7 +127,7 @@ function readState({
     return state;
   }
 
-  if (state === "explained") {
+  if (state === "explained" || state === "announced") {
     return "later";
   }
 
@@ -218,13 +218,19 @@ export const seeAbsences = defineSchoolRead({
   run: async ({ db, may, now, school }) => {
     const today = getSchoolDay({ now, timeZone: school.timeZone });
 
-    const absences = await db.query.absences.findMany({
+    const found = await db.query.absences.findMany({
       orderBy: (row) => [desc(row.day), asc(row.createdAt)],
       where: {
-        OR: [listWaiting(today), { day: { eq: today }, reason: "later", state: "explained" }],
+        OR: [
+          listWaiting(today),
+          { day: { eq: today }, reason: "later", state: { in: ["announced", "explained"] } },
+        ],
       },
       with: { ...WITH_MESSAGES.with, person: WITH_PLACES },
     });
+
+    // Whoever said ahead that they come later is waited for once a class began without them.
+    const absences = found.filter(({ state, story }) => state !== "announced" || wasCounted(story));
 
     const personIds = absences.map(({ personId }) => personId);
 

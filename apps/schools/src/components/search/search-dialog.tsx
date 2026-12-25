@@ -119,10 +119,8 @@ function useSearchGroups({
 }): Group[] {
   const locale = useAppLocale();
   const today = useTodayInZone(school.timeZone);
-  const words = staff?.words ?? null;
   const classes = staff?.classes ?? [];
-
-  const classTasks = useClassTasks({ canWriteFamilies: school.keepsRecords, words });
+  const classTasks = useClassTasks({ keepsRecords: school.keepsRecords, staff });
   const pageTasks = usePageTasks({ menu, school });
   const ownPages = useOwnPages(own?.words ?? null);
 

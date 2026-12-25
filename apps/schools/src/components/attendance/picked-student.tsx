@@ -91,7 +91,19 @@ function Reasons({
           <DrawerTitle>{name.full}</DrawerTitle>
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-4">
-          {told?.words && <blockquote className="text-sm">{told.words}</blockquote>}
+          {told && (told.comesLater || told.words) && (
+            <div className="flex flex-col gap-1 text-sm">
+              {told.comesLater && (
+                <span className="font-medium">
+                  {t({
+                    description: "A family said their child comes later.",
+                    message: "Coming later",
+                  })}
+                </span>
+              )}
+              {told.words && <blockquote>{told.words}</blockquote>}
+            </div>
+          )}
           <ReasonList nameOf={nameOf} onPick={pick} picked={picked} reasons={reasons} />
         </DrawerContent>
       </DrawerPopup>

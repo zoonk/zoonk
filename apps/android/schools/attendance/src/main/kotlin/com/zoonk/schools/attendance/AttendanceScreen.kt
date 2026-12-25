@@ -267,7 +267,9 @@ private fun Student(
         listOfNotNull(
             code?.label?.readName(currentLocale().language, languages),
             stringResource(R.string.school_attendance_found).takeIf { isAway && student.found != null },
-            stringResource(R.string.school_attendance_told).takeIf { student.told != null },
+            student.told?.let {
+                stringResource(if (it.comesLater) R.string.school_family_away_later else R.string.school_attendance_told)
+            },
         ) + student.alerts
     FaceTile(
         initials = student.name.initials,
@@ -398,7 +400,12 @@ private fun Why(
     )
     if (!isOpen) return
     TitledSheet(student.name.full, onDismiss = { isOpen = false }) {
-        student.told?.words?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        student.told?.let { told ->
+            if (told.comesLater) {
+                Text(stringResource(R.string.school_family_away_later), style = MaterialTheme.typography.titleSmall)
+            }
+            told.words?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        }
         Column(Modifier.bleed(16.dp).dividedRows()) {
             reasons.forEachIndexed { index, reason ->
                 if (index > 0) ListDivider()

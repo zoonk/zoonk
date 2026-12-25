@@ -2,7 +2,7 @@
 
 import { takeBackAbsenceAction } from "@/lib/family-actions";
 import { useChange } from "@/lib/use-change";
-import { type FamilyChild } from "@zoonk/core/schools/families/list-children";
+import { type SaidAwayDays } from "@zoonk/core/schools/absences/said-away";
 import {
   ListGroup,
   ListRow,
@@ -18,23 +18,32 @@ import { formatIsoDate, formatIsoDateRange } from "@zoonk/utils/date-format";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** The days a family said their child won't come, until they pass or the family takes them back. */
+/** The days a child won't come or comes later, until they pass or somebody takes them back. */
 export function SaidAway({
-  child: {
-    id,
-    saidAway,
-    today: { day: today },
-  },
+  days,
+  isStaff = false,
+  personId,
+  today,
 }: {
-  child: FamilyChild;
+  days: SaidAwayDays;
+  /** Whoever wrote it down at the school, who knows that the school knows. */
+  isStaff?: boolean;
+  personId: string;
+  today: string;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const { change, pending } = useChange();
+  const known = isStaff ? t("Won’t be at school") : t("The school knows");
+
+  const later = t({
+    description: "A family said their child comes later.",
+    message: "Coming later",
+  });
 
   return (
     <ListGroup>
-      {saidAway.map(({ canTakeBack, endsOn, startsOn }) => (
+      {days.map(({ canTakeBack, comesLater, endsOn, startsOn }) => (
         <ListRow className="items-center" key={startsOn}>
           <ListRowIcon>
             <CheckIcon aria-hidden="true" className="text-success" />
@@ -45,15 +54,13 @@ export function SaidAway({
                 ? formatIsoDate({ isoDate: startsOn, locale, today, weekday: true })
                 : formatIsoDateRange({ end: endsOn, locale, start: startsOn, today })}
             </ListRowTitle>
-            <ListRowDescription>{t("The school knows")}</ListRowDescription>
+            <ListRowDescription>{comesLater ? later : known}</ListRowDescription>
           </ListRowContent>
           {canTakeBack && (
             <ListRowTrailing>
               <Button
                 disabled={pending}
-                onClick={() =>
-                  change(() => takeBackAbsenceAction({ endsOn, personId: id, startsOn }))
-                }
+                onClick={() => change(() => takeBackAbsenceAction({ endsOn, personId, startsOn }))}
                 size="sm"
                 variant="ghost"
               >

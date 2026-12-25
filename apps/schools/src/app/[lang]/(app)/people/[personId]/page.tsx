@@ -3,6 +3,7 @@ import { Face } from "@/components/class/face";
 import { AdultParts } from "@/components/people/adult-parts";
 import { OfficeParts } from "@/components/people/office-parts";
 import { PersonHealth } from "@/components/people/person-health";
+import { StudentAway } from "@/components/student/student-away";
 import { TeacherParts, hasSideColumn } from "@/components/student/teacher-parts";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath, getNewMessagePath, getStudentPath } from "@/lib/school-paths";
@@ -26,8 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t({ description: "A page about one person at a school.", message: "Person" }) };
 }
 
-async function Person({ params }: Pick<Props, "params">) {
-  const [t, { personId }] = await Promise.all([getExtracted(), params]);
+async function Person({ params, searchParams }: Props) {
+  const [t, { personId }, { away }] = await Promise.all([getExtracted(), params, searchParams]);
 
   if (!isUuid(personId)) {
     notFound();
@@ -40,7 +41,12 @@ async function Person({ params }: Pick<Props, "params">) {
   }
 
   const { student, ...person } = readyOrMissing(answer);
-  const areas = await getMyAreas({ schoolId: person.schoolId });
+
+  const [areas, wide] = await Promise.all([
+    getMyAreas({ schoolId: person.schoolId }),
+    getMyAreas({ isWide: true, schoolId: person.schoolId }),
+  ]);
+
   const keepsPeople = areas.people === "change";
   const [schoolClass] = student.classes;
   const isStudent = person.enrollments.length > 0;
@@ -81,7 +87,22 @@ async function Person({ params }: Pick<Props, "params">) {
       }
     >
       {isStudent ? (
-        <TeacherParts hasFamily={hasFamily} personId={personId} student={student}>
+        <TeacherParts
+          away={
+            schoolClass &&
+            wide.attendance === "change" &&
+            person.keepsRecords && (
+              <StudentAway
+                name={student.name.full}
+                personId={personId}
+                startsOpen={away !== undefined}
+              />
+            )
+          }
+          hasFamily={hasFamily}
+          personId={personId}
+          student={student}
+        >
           {areas.health && person.keepsRecords && (
             <PersonHealth canChange={areas.health === "change"} personId={personId} />
           )}
@@ -106,12 +127,12 @@ function PersonSkeleton({ back }: { back: { href: string; label: string } }) {
   );
 }
 
-export default async function PersonPage({ params }: Props) {
+export default async function PersonPage({ params, searchParams }: Props) {
   const t = await getExtracted();
 
   return (
     <Suspense fallback={<PersonSkeleton back={{ href: "/today", label: t("Today") }} />}>
-      <Person params={params} />
+      <Person params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

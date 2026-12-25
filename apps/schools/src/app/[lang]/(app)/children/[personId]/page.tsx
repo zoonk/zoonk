@@ -88,7 +88,9 @@ async function Child({ params }: Pick<Props, "params">) {
     >
       <div className="flex flex-col items-start gap-4">
         <TellAbsence name={child.name} personId={personId} today={child.today.day} />
-        {child.saidAway.length > 0 && <SaidAway child={child} />}
+        {child.saidAway.length > 0 && (
+          <SaidAway days={child.saidAway} personId={personId} today={child.today.day} />
+        )}
       </div>
       <StudentDays personId={personId} />
       <Suspense fallback={null}>

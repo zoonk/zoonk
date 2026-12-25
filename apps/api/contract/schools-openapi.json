@@ -10647,6 +10647,7 @@
           "reason": {
             "type": "string",
             "enum": [
+              "later",
               "other",
               "sick"
             ]
@@ -18779,6 +18780,9 @@
                   "canTakeBack": {
                     "type": "boolean"
                   },
+                  "comesLater": {
+                    "type": "boolean"
+                  },
                   "endsOn": {
                     "type": "string",
                     "format": "date",
@@ -18792,6 +18796,7 @@
                 },
                 "required": [
                   "canTakeBack",
+                  "comesLater",
                   "endsOn",
                   "startsOn"
                 ],
@@ -43172,12 +43177,16 @@
                   "nullable": true,
                   "type": "object",
                   "properties": {
+                    "comesLater": {
+                      "type": "boolean"
+                    },
                     "words": {
                       "nullable": true,
                       "type": "string"
                     }
                   },
                   "required": [
+                    "comesLater",
                     "words"
                   ],
                   "additionalProperties": false

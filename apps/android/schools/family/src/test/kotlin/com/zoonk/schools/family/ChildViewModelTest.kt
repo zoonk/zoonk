@@ -70,6 +70,7 @@ class ChildViewModelTest {
             val said =
                 ListChildrenOutputInnerSaidAwayInner(
                     canTakeBack = true,
+                    comesLater = false,
                     endsOn = LocalDate(2026, 12, 26),
                     startsOn = LocalDate(2026, 12, 24),
                 )

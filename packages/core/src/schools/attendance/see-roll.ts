@@ -36,7 +36,7 @@ const studentSchema = z.object({
   number: z.int().nullable(),
   personId: z.string(),
   /** What the family told the school about this day. */
-  told: z.object({ words: z.string().nullable() }).nullable(),
+  told: z.object({ comesLater: z.boolean(), words: z.string().nullable() }).nullable(),
 });
 
 const slotSchema = z.object({

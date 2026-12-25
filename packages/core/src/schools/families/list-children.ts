@@ -1,9 +1,9 @@
 import "server-only";
-import { type Absence, type Enrollment } from "@zoonk/db";
+import { type Enrollment } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
-import { readStory } from "../absences/absence-story";
+import { readSaidAway, saidAwaySchema } from "../absences/said-away";
 import { WITH_MESSAGES, isStillNews } from "../absences/who-heard";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, isOpenOnDay, openOn } from "../access/school-day";
@@ -42,13 +42,7 @@ const childSchema = z.object({
   initials: z.string(),
   languages: z.array(z.string()),
   name: z.string(),
-  /**
-   * The days from today on that their family said they won't come, one for each time it was said. `canTakeBack` is
-   * false once a class counted them as away today and no other day is left.
-   */
-  saidAway: z.array(
-    z.object({ canTakeBack: z.boolean(), endsOn: z.iso.date(), startsOn: z.iso.date() }),
-  ),
+  saidAway: saidAwaySchema,
   schoolId: z.string(),
   /**
    * Whether they're at school today, from what the class said. `unknown` until somebody took attendance, or
@@ -78,26 +72,6 @@ function readToday(said: readonly Said[]) {
   }
 
   return { at, state: last.meaning === "late" ? ("late" as const) : ("here" as const) };
-}
-
-/** What a family said, in the spans it said it in. */
-function readSaidAway({
-  days,
-  isCounted,
-  today,
-}: {
-  days: readonly Pick<Absence, "day" | "story">[];
-  /** A class has already said they're away today. */
-  isCounted: boolean;
-  today: string;
-}): FamilyChild["saidAway"] {
-  const spans = Map.groupBy(days, ({ story }) => readStory(story).at(0)?.at.getTime());
-
-  return [...spans.values()].map((span) => {
-    const inOrder = span.map(({ day }) => toIsoDay(day)).toSorted();
-    const [startsOn = today, endsOn = startsOn] = [inOrder.at(0), inOrder.at(-1)];
-    return { canTakeBack: !isCounted || endsOn > today, endsOn, startsOn };
-  });
 }
 
 type Place = Pick<Enrollment, "endsOn" | "personId" | "startsOn">;

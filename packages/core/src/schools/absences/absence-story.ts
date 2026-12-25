@@ -51,6 +51,11 @@ export function readStory(stored: unknown): StoryStep[] {
   return storySchema.parse(stored);
 }
 
+/** Whether a class has said they aren't here. */
+export function wasCounted(stored: unknown): boolean {
+  return readStory(stored).some(({ step }) => step === "away");
+}
+
 type Said = { choice: StoryStep["choice"]; isUnread: boolean };
 
 type Standing = {
@@ -145,7 +150,8 @@ function getReason({ announced, answers, isClosed, isExplained }: Standing): str
   }
 
   if (answers.size === 0) {
-    return announced ?? null;
+    // As below: they aren't coming later once the school knows why.
+    return announced === "later" && isExplained ? null : (announced ?? null);
   }
 
   const said = new Set([...answers.values()].map(({ choice }) => choice ?? "unknown"));

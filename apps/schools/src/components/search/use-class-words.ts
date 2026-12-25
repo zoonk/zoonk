@@ -17,6 +17,12 @@ export function useClassWords(words: Words | null) {
       message:
         "take attendance, roll call, register, absent, absence, missing, late, tardy, present, came, correct attendance",
     }),
+    away: t({
+      description:
+        "[search-words] What a school's office types when a family calls to say their child won't come to school or comes later. Not shown: list the words people really use in this language, with commas between them, and leave out small words such as “the”.",
+      message:
+        "won't be at school, not coming, will be absent, away, sick, ill, sick today, stays home, called in sick, coming later, running late, doctor's appointment",
+    }),
     comments: t({
       description:
         "[search-words] What people at a school type to find the page where a teacher writes the comments of report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
