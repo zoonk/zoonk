@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
@@ -133,7 +134,7 @@ class GuidedPracticeTest {
         listOf(run, next, run, next, next).forEach(harness::tap)
 
         val dayOne = appString(R.string.player_board_day, 1, 5)
-        harness.tap(appString(R.string.player_board_advance))
+        rule.onNodeWithText(appString(R.string.player_board_advance)).performScrollTo().performClick()
         rule.onNodeWithText(dayOne).assertExists()
         rule.onNodeWithContentDescription(appString(R.string.player_previous_screen)).performClick()
         harness.tap(next)
