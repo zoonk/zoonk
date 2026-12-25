@@ -141,6 +141,7 @@ export function toActor(grant: Grant): SchoolActor {
 
   return {
     audience,
+    isLasting: grant.audience !== "staff" || grant.endsAt === null,
     personId: grant.personId,
     role: grant.audience === "staff" ? grant.role : audience,
   };
