@@ -86,8 +86,8 @@ class DraftStore internal constructor(
 
     /**
      * Runs [transition] under the lock handles wait on, then switches files: the same account keeps
-     * its handles, the previous account's pending saves land in its file, a guest's upgrade merges
-     * into the account's (the guest's entries winning), and a forgotten account's file is deleted.
+     * its handles, the previous account's pending saves land in its file, a guest's upgrade leaves the
+     * guest's file to the account, and a forgotten account's files are deleted.
      */
     suspend fun follow(transition: suspend () -> DraftsChange?) {
         lock.withLock {
@@ -103,10 +103,17 @@ class DraftStore internal constructor(
                 }
                 withContext(io) {
                     directory.mkdirs()
-                    if (change.next != null && change.moveFrom != null) merge(change.moveFrom, into = change.next)
-                    listOfNotNull(change.moveFrom, change.forget).forEach { File(directory, fileName(it)).delete() }
+                    if (change.next != null && change.moveFrom != null) {
+                        File(directory, fileName(change.moveFrom)).renameTo(
+                            File(
+                                directory,
+                                leftPrefix(change.next) + fileName(change.moveFrom),
+                            ),
+                        )
+                    }
+                    change.forget?.let { forgotten -> (leftTo(forgotten) + File(directory, fileName(forgotten))).forEach { it.delete() } }
                 }
-                if (switching) current = change.next?.let { AccountDrafts(it) }
+                if (switching) current = change.next?.let { next -> AccountDrafts(next).also { it.takeInGuests() } }
             }
         }
     }
@@ -117,21 +124,11 @@ class DraftStore internal constructor(
 
     private fun fileName(accountId: String) = "$accountId.json"
 
-    private fun merge(
-        from: String,
-        into: String,
-    ) {
-        val guest = read(File(directory, fileName(from))) ?: return
-        val account = read(File(directory, fileName(into))) ?: LearnerDrafts()
-        // Lesson checks stay separate until the lesson confirms which runs moved with this guest.
-        val moved = guest.entries.mapKeys { (key, _) -> if (key.startsWith("player.unsent.")) "guest.$from.$key" else key }
-        File(directory, fileName(into)).writeText(
-            json.encodeToString(
-                LearnerDrafts.serializer(),
-                LearnerDrafts(account.entries + moved),
-            ),
-        )
-    }
+    /** Before a guest's file name, once its drafts are [accountId]'s but aren't in the account's file yet. */
+    private fun leftPrefix(accountId: String) = "$accountId.from."
+
+    private fun leftTo(accountId: String): List<File> =
+        directory.listFiles { file -> file.name.startsWith(leftPrefix(accountId)) }.orEmpty().toList()
 
     private fun read(file: File): LearnerDrafts? =
         try {
@@ -163,6 +160,29 @@ class DraftStore internal constructor(
         val data: Flow<LearnerDrafts> =
             flow { if (owner == accountId) emitAll(store.data) else emit(LearnerDrafts()) }
                 .catch { if (owner == accountId) throw it else emit(LearnerDrafts()) }
+
+        /**
+         * Moves what guests left to this account into its file. A disk that refuses leaves theirs as it is, and the next time the
+         * account opens tries again; what the account wrote since then wins.
+         */
+        suspend fun takeInGuests() =
+            withContext(io) {
+                leftTo(accountId).forEach { left ->
+                    try {
+                        val guest = left.name.removePrefix(leftPrefix(accountId)).removeSuffix(fileName(""))
+                        // Lesson checks stay separate until the lesson confirms which runs moved with this guest.
+                        val moved =
+                            read(left)?.entries.orEmpty().mapKeys { (key, _) ->
+                                if (key.startsWith("player.unsent.")) "guest.$guest.$key" else key
+                            }
+                        val wroteSince = File(directory, fileName(accountId)).lastModified() > left.lastModified()
+                        store.updateData { LearnerDrafts(if (wroteSince) moved + it.entries else it.entries + moved) }
+                        left.delete()
+                    } catch (e: IOException) {
+                        // Kept for the next time.
+                    }
+                }
+            }
 
         suspend fun write(
             key: String,
