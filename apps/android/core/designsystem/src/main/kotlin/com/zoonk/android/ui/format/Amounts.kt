@@ -103,13 +103,17 @@ fun formatMoney(
     return withSign(text, value, locale, signed)
 }
 
-/** A number answer with its unit, as main's `formatMathAnswer` writes it: money in its currency, and the digits it was typed with. */
+/**
+ * A number answer with its unit, as main's `formatMathAnswer` writes it: money in its currency. A [typed] number keeps every
+ * digit; a calculated one, such as a fraction's value, shows a rounded answer when it's long.
+ */
 fun formatMathAnswer(
     value: Double,
     locale: Locale,
     unit: String? = null,
+    typed: Boolean = true,
 ): String {
-    val amount = mathValue(value)
+    val amount = if (typed) value else mathValue(value)
     moneyUnit(unit)?.let { money ->
         val cents = if (amount == floor(amount)) 0 else MONEY_FRACTION_DIGITS
         val written =

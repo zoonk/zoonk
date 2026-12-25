@@ -35,7 +35,19 @@ class AnswerParsingTest {
         val plain = { text: String -> text.replace(Regex("[\\u00A0\\u202F]"), " ") }
 
         assertEquals(
-            listOf("2.5", "0.004 m", "12%", "1,234.567 km", "R$3.50", "7°", "12.345 km", "R$45 per hour", "13.33", "R$12.501", "R$0.00125"),
+            listOf(
+                "2.5",
+                "0.004 m",
+                "12%",
+                "1,234.567 km",
+                "R$3.50",
+                "7°",
+                "12.345 km",
+                "R$45 per hour",
+                "12.3456789 km",
+                "R$12.501",
+                "R$0.00125",
+            ),
             mathAnswers(en).map(plain),
         )
         assertEquals(
@@ -48,12 +60,13 @@ class AnswerParsingTest {
                 "7°",
                 "12,345 km",
                 "R$ 45 per hour",
-                "13,33",
+                "12,3456789 km",
                 "R$ 12,501",
                 "R$ 0,00125",
             ),
             mathAnswers(pt).map(plain),
         )
+        assertEquals("13.33", formatMathAnswer(40.0 / 3, en, typed = false))
     }
 
     private fun mathAnswers(locale: Locale) =
@@ -66,7 +79,7 @@ class AnswerParsingTest {
             7.0 to "°",
             12.345 to "km",
             45.0 to "R$ per hour",
-            40.0 / 3 to null,
+            12.3456789 to "km",
             12.501 to "R$",
             0.00125 to "R$",
         ).map { (value, unit) -> formatMathAnswer(value, locale, unit) }
