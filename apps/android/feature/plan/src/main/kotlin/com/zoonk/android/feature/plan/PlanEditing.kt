@@ -49,24 +49,3 @@ internal fun planEdits(
         outcomes = viewModel.outcomes,
     )
 }
-
-@Composable
-internal fun PlanEditSheets(
-    page: PlanEditorState,
-    edits: PlanEdits,
-    choosingFocus: Boolean,
-    closeFocus: () -> Unit,
-    onFocusTest: () -> Unit,
-) {
-    if (choosingFocus) {
-        ChooseFocusSheet(
-            page = page,
-            edits = edits,
-            onFocusTest = {
-                closeFocus()
-                onFocusTest()
-            },
-            onDismiss = closeFocus,
-        )
-    }
-}

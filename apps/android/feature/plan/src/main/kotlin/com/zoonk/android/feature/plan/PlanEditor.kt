@@ -86,7 +86,6 @@ import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
 import com.zoonk.android.ui.components.iconButtonEdge
-import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.scaffold.CloseButton
 import com.zoonk.android.ui.scaffold.pageFold
@@ -521,14 +520,13 @@ internal fun <T> ChoiceRows(
 @Composable
 internal fun ChoiceRow(
     label: String,
-    description: String?,
     selected: Boolean,
     onSelect: () -> Unit,
     enabled: Boolean = true,
     markRoom: String? = null,
     marked: Boolean = false,
     trailing: String? = null,
-    supporting: (@Composable () -> Unit)? = listRowDescription(description),
+    supporting: (@Composable () -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     ListRow(
@@ -603,7 +601,7 @@ private fun PlanExamSettings(
                 row()
             }
             // Main's `SettingRow`: a switch has an outline of its own, so no hairline goes over it.
-            KeepStudyingRow(page, edits, Modifier)
+            KeepStudyingRow(page, edits)
         }
         if (edits.hasFailed(PlanPart.ExamChoices) && several.isEmpty()) SaveFailedText()
         if (studyParts.any(edits::hasFailed)) SaveFailedText()
@@ -639,7 +637,7 @@ private fun PlanExamDate(
     drafts: EditorDrafts,
     modifier: Modifier,
 ) {
-    val examDate = page.plan.examDate?.takeIf { page.isExam } ?: return
+    val examDate = page.plan.examDate ?: return
     ExamDateRow(examDate, busy = edits.isPending(PlanPart.Date), onOpen = { drafts.datePicking = true }, modifier = modifier)
     if (drafts.datePicking) {
         ExamDateSheet(
@@ -658,9 +656,7 @@ private fun PlanExamDate(
 private fun KeepStudyingRow(
     page: PlanEditorState,
     edits: PlanEdits,
-    modifier: Modifier,
 ) {
-    if (!page.isExam) return
     val on =
         edits
             .asked(PlanPart.FullCourse)
@@ -672,7 +668,7 @@ private fun KeepStudyingRow(
         leading = { MarkIcon(R.drawable.ic_footprint) },
         trailing = { Switch(checked = on, onCheckedChange = null) },
         modifier =
-            modifier.toggleable(
+            Modifier.toggleable(
                 value = on,
                 role = Role.Switch,
                 enabled = !edits.isPending(PlanPart.FullCourse),

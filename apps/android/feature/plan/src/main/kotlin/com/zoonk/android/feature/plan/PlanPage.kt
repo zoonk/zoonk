@@ -255,7 +255,7 @@ internal fun PlanPage(
         focusTest =
             focusTest?.let { { PlanFocusTestRow(it, links::focusTest) } }
                 ?: page.plan.placementTest?.takeIf { it.isShown() }?.let { test ->
-                    { PlanPlacementTestRow(test, page.goal.targetLanguage) { links.placementTest(test.opensLevelTest) } }
+                    { PlanPlacementTestRow(test, page.goal.targetLanguage) { links.placementTest(test.isLanguage) } }
                 },
         structure = syllabus.value?.takeIf { it.hasSubjectPages },
         resume = Resume.Plain,
@@ -323,19 +323,22 @@ internal fun PlanPage(
         )
     }
 
-    PlanEditSheets(
-        editorPage,
-        edits,
-        choosingFocus = choosingFocus,
-        closeFocus = {
+    if (choosingFocus) {
+        val closeFocus: () -> Unit = {
             choosingFocus = false
             if (focus == CHOOSE_FOCUS) navigator.open(AppRoute.Plan())
-        },
-        onFocusTest = {
-            editing = false
-            links.focusTest()
-        },
-    )
+        }
+        ChooseFocusSheet(
+            page = editorPage,
+            edits = edits,
+            onFocusTest = {
+                closeFocus()
+                editing = false
+                links.focusTest()
+            },
+            onDismiss = closeFocus,
+        )
+    }
 
     FarTopicSheet(farTopics, navigator) { links.chapter(it.toString()) }
 }

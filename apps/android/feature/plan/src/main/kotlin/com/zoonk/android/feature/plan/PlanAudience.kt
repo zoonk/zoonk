@@ -102,7 +102,6 @@ internal fun PlanAudienceChoice(
         ChoiceRows(AUDIENCE_CHOICES, selected = { it.audience == audience.shown }) { choice ->
             ChoiceRow(
                 label = audienceName(practitioner = choice.audience == PRACTITIONER),
-                description = null,
                 selected = choice.audience == audience.shown,
                 onSelect = { if (choice.audience != audience.shown) drafts.audienceAsked = AudienceAsked(choice.audience) },
                 enabled = !pending,
