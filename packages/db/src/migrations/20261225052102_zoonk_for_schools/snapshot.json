@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "230f3579-f747-418f-9666-8d8476d2f523",
+  "id": "2192a627-bdf7-4e21-bca5-43c64f2840c8",
   "prevIds": ["6c76ed5e-d160-47bf-9324-dda01ff37ee9"],
   "footprints": [
     {
@@ -8220,6 +8220,22 @@
       "row": {
         "schema": "public",
         "table": "class_sessions",
+        "name": "photo_urls",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "class_sessions",
         "name": "created_at",
         "type": "timestamp(3)",
         "typeSchema": null,
@@ -13997,6 +14013,22 @@
         "schema": "public",
         "table": "school_people",
         "name": "official_numbers",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "school_people",
+        "name": "home_address",
         "type": "text",
         "typeSchema": null,
         "notNull": false,

@@ -186,6 +186,7 @@ CREATE TABLE "class_sessions" (
 	"review" jsonb,
 	"open_until" timestamp(3),
 	"board" jsonb,
+	"photo_urls" text[] DEFAULT '{}'::text[] NOT NULL,
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
 );
@@ -639,6 +640,7 @@ CREATE TABLE "school_people" (
 	"buddy_name" varchar(24),
 	"wants_signing" boolean DEFAULT false NOT NULL,
 	"official_numbers" text,
+	"home_address" text,
 	"official_number_digest" text,
 	"merged_into_id" uuid,
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
@@ -1205,9 +1207,9 @@ GRANT SELECT (id, school_id, version, accepted_at, accepted_by_id, accepted_by_n
 SET ROLE zoonk_schools_owner;
 
 CREATE POLICY school_records ON school_people AS RESTRICTIVE FOR INSERT TO zoonk_schools
-  WITH CHECK ((birth_date IS NULL AND official_numbers IS NULL AND official_number_digest IS NULL AND photo_url IS NULL) OR (SELECT current_setting('app.keeps_records')) = 'on');
+  WITH CHECK ((birth_date IS NULL AND official_numbers IS NULL AND official_number_digest IS NULL AND photo_url IS NULL AND home_address IS NULL) OR (SELECT current_setting('app.keeps_records')) = 'on');
 CREATE POLICY school_records_update ON school_people AS RESTRICTIVE FOR UPDATE TO zoonk_schools USING (TRUE)
-  WITH CHECK ((birth_date IS NULL AND official_numbers IS NULL AND official_number_digest IS NULL AND photo_url IS NULL) OR (SELECT current_setting('app.keeps_records')) = 'on');
+  WITH CHECK ((birth_date IS NULL AND official_numbers IS NULL AND official_number_digest IS NULL AND photo_url IS NULL AND home_address IS NULL) OR (SELECT current_setting('app.keeps_records')) = 'on');
 CREATE POLICY school_records ON guardians AS RESTRICTIVE FOR INSERT TO zoonk_schools
   WITH CHECK ((SELECT current_setting('app.keeps_records')) = 'on');
 CREATE POLICY school_records ON school_consents AS RESTRICTIVE FOR INSERT TO zoonk_schools
