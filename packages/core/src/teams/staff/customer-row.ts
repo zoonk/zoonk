@@ -42,6 +42,8 @@ export type StoredTeamsCompany = {
   people: number;
   timeZone: string;
   trainings: number;
+  /** Since when a bill of its card waits, the oldest. */
+  unpaidSince: Date | null;
 };
 
 const NEED_ORDER: TeamsNeed["kind"][] = [
@@ -118,13 +120,19 @@ export function toTeamsCustomer({
   now: Date;
   plans: Plans;
 }): TeamsCustomer {
-  const { ceiling, people, timeZone, trainings, ...shown } = company;
+  const { ceiling, people, timeZone, trainings, unpaidSince, ...shown } = company;
   const today = getIsoDay({ now, timeZone });
   const plan = toPlan(plans);
   const card = findCard(plans.cards);
 
+  const ofContracts = listContractNeeds({ ...plans, people, today });
+  const isKnown = card?.status === "past_due" || ofContracts.some(({ kind }) => kind === "late");
+
   const needs: TeamsNeed[] = [
-    ...listContractNeeds({ ...plans, people, today }),
+    ...ofContracts,
+    ...(unpaidSince && !isKnown
+      ? [{ days: daysSince(unpaidSince, now), kind: "late" as const }]
+      : []),
     ...(ceiling ? [CEILING_NEEDS[ceiling]] : []),
     ...(card?.status === "past_due"
       ? [{ days: daysSince(card.periodStart, now), kind: "cardFailed" as const }]

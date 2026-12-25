@@ -42,6 +42,8 @@ export type TeamMonth = {
   id: string;
   /** Nothing closed it, and its plan is in it. */
   isNow: boolean;
+  /** The card was refused on its invoice, and nobody paid it since. */
+  isUnpaid: boolean;
   /** What's on it, for whoever asks how much of a limit is left. Nothing was used in one nobody opened yet. */
   used: Pick<BrandPeriod, "reservedMicros" | "settledMicros" | "usdRate">;
   lastDay: Date;
@@ -152,6 +154,7 @@ function toTeamMonth({
     fixedIds: fixed.map(({ id }) => id),
     id: period.id,
     isNow: period.closedAt === null && isMonthOf({ card, contract }, { now, period }),
+    isUnpaid: period.unpaidSince !== null,
     lastDay: latest(days.charged.from, days.charged.to),
     organizationId: period.organizationId,
     people,

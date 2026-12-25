@@ -5050,6 +5050,10 @@
                           "id": {
                             "type": "string"
                           },
+                          "isUnpaid": {
+                            "type": "boolean",
+                            "description": "Their card was refused for it, and it wasn't paid since"
+                          },
                           "lastDay": {
                             "type": "string",
                             "format": "date",
@@ -5101,6 +5105,7 @@
                           "firstDay",
                           "fixedCents",
                           "id",
+                          "isUnpaid",
                           "lastDay",
                           "people",
                           "personCents",
@@ -5267,6 +5272,10 @@
                             "id": {
                               "type": "string"
                             },
+                            "isUnpaid": {
+                              "type": "boolean",
+                              "description": "Their card was refused for it, and it wasn't paid since"
+                            },
                             "lastDay": {
                               "type": "string",
                               "format": "date",
@@ -5318,6 +5327,7 @@
                             "firstDay",
                             "fixedCents",
                             "id",
+                            "isUnpaid",
                             "lastDay",
                             "people",
                             "personCents",

@@ -91,7 +91,7 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
 
   const companies = await readCompanies(db);
 
-  const [organizations, requests, plans, counts, ceilings] = await Promise.all([
+  const [organizations, requests, plans, counts, ceilings, unpaid] = await Promise.all([
     db.query.organizations.findMany({
       columns: { id: true, logo: true, name: true },
       where: { kind: "teams" },
@@ -104,7 +104,15 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
     }),
     countTeams(now),
     readCeilings(now, companies),
+    db.query.brandPeriods.findMany({
+      columns: { organizationId: true, unpaidSince: true },
+      orderBy: { unpaidSince: "desc" },
+      where: { organization: { kind: "teams" }, unpaidSince: { isNotNull: true } },
+    }),
   ]);
+
+  // The oldest of each is the last one written.
+  const unpaidSince = new Map(unpaid.map((month) => [month.organizationId, month.unpaidSince]));
 
   const looks = new Map(organizations.map((organization) => [organization.id, organization]));
 
@@ -125,6 +133,7 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
               people: counts.people.get(id) ?? 0,
               timeZone,
               trainings: counts.trainings.get(id) ?? 0,
+              unpaidSince: unpaidSince.get(id) ?? null,
             },
             now,
             plans: {

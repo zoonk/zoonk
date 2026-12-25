@@ -14,6 +14,8 @@ function findCustomer(rows: Rows, asked: unknown): string | null {
   return typeof own?.customer === "string" ? own.customer : null;
 }
 
+export const STRIPE_DOWN = "Stripe is down";
+
 /** Calls that go unanswered, by whose they are. */
 export function makeFailures(rows: Rows) {
   /** How many more calls about a customer nobody answers. */
@@ -30,7 +32,7 @@ export function makeFailures(rows: Rows) {
 
           if (left > 0) {
             failures.set(customer, left - 1);
-            return Promise.reject(new Error("Stripe is down"));
+            return Promise.reject(new Error(STRIPE_DOWN));
           }
 
           return call?.(first, ...others);

@@ -16,7 +16,7 @@ import {
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
-import { DownloadIcon, SparklesIcon, UsersIcon } from "lucide-react";
+import { DownloadIcon, SparklesIcon, TriangleAlertIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useMoney } from "./use-money";
 
@@ -115,6 +115,16 @@ function PastBill({
             })}
           </ListRowDescription>
         )}
+        {month.isUnpaid && (
+          <ListRowDescription className="text-warning-text flex items-center gap-1.5">
+            <TriangleAlertIcon aria-hidden="true" className="text-warning size-4 shrink-0" />
+            {t({
+              description:
+                "On a list of a company's bills, under one whose card was refused. A button beside it pays it.",
+              message: "Not paid",
+            })}
+          </ListRowDescription>
+        )}
         {hasParts && (
           <ListRowDescription>
             {t({
@@ -144,7 +154,22 @@ function PastBill({
       <ListRowTrailing className="text-foreground min-w-16 justify-end">
         {money(totalCents)}
       </ListRowTrailing>
-      {page ? (
+      {page && month.isUnpaid && (
+        <a
+          aria-label={t("Pay the bill of {dates}", { dates: name })}
+          className={buttonVariants({ size: "sm" })}
+          href={page}
+          rel="noreferrer"
+          target="_blank"
+        >
+          {t({
+            description:
+              "A button on a company's bill whose card was refused. It opens Stripe's page.",
+            message: "Pay",
+          })}
+        </a>
+      )}
+      {page && !month.isUnpaid && (
         <a
           aria-label={t("Open the bill of {dates}", { dates: name })}
           className={buttonVariants({ edge: "end", size: "icon-sm", variant: "ghost" })}
@@ -154,9 +179,8 @@ function PastBill({
         >
           <DownloadIcon aria-hidden="true" />
         </a>
-      ) : (
-        <GivenMenuSpace />
       )}
+      {!page && <GivenMenuSpace />}
     </ListRow>
   );
 }

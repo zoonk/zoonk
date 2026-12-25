@@ -6,6 +6,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { vi } from "vitest";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
+import { STRIPE_DOWN } from "../../_test-utils/fake-stripe-failures";
 import { chargeHold } from "../../brands/billing/charges";
 import {
   handleCompanyEvent,
@@ -149,6 +150,17 @@ async function join(
   await database.insert(tables.teamsStays).values({ fromDay: toDay(day), personId });
 }
 
+/** Nothing but Stripe not answering may stop what our events and our job do. */
+async function unlessDown<Result>(run: () => Promise<Result>) {
+  const answer = await safeAsync(run);
+
+  if (answer.error && answer.error.message !== STRIPE_DOWN) {
+    throw answer.error;
+  }
+
+  return answer;
+}
+
 /** As a card has from before we kept it. */
 async function forgetFirstDay(organizationId: string): Promise<void> {
   await db
@@ -224,9 +236,9 @@ export async function makePlanWorld({
   /** Stripe's clock, then what our hourly job does, twice at once as a repeated event would. */
   async function passHour() {
     // Our job reports a company that failed, and asks again the next hour.
-    await safeAsync(turnClock);
+    await unlessDown(turnClock);
 
-    await Promise.all([1, 2].map(() => safeAsync(() => reconcileCompanyBill(organizationId))));
+    await Promise.all([1, 2].map(() => unlessDown(() => reconcileCompanyBill(organizationId))));
   }
 
   async function agree(name: string, agreed: Agreed) {
@@ -294,10 +306,10 @@ export async function makePlanWorld({
         await handleCompanyEvent(companyEvent("subscription", id));
       }
     },
-    hearNews: () => safeAsync(turnClock),
+    hearNews: () => unlessDown(turnClock),
     isOpenOn: async (day: string) => {
       at(day, NIGHT);
-      await safeAsync(turnClock);
+      await unlessDown(turnClock);
       return hasLivePlan(organizationId);
     },
     join: (name: string, day: string) => join(database, { day, name }),
@@ -335,7 +347,7 @@ export async function makePlanWorld({
 
       return recordContractPayment({ paidOn, paymentId: payment?.id ?? randomUUID() });
     },
-    runJob: () => safeAsync(() => reconcileCompanyBill(organizationId)),
+    runJob: () => unlessDown(() => reconcileCompanyBill(organizationId)),
     spendOnAi: (micros: number) => chargeAi(organizationId, micros),
     /** It stops trying the card, and ends the plan. */
     stopTrying: async () => {

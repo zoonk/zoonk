@@ -639,6 +639,8 @@ export const brandPeriods = pgTable(
     startsAt: timestamp("starts_at", { precision: 3 }).notNull(),
     /** The plan it's a month of. Work a plan admitted is never on another plan's bill. */
     subscriptionId: uuid("subscription_id").notNull(),
+    /** When the card was first refused on its invoice. Null once it's paid, and while Stripe hasn't tried. */
+    unpaidSince: timestamp("unpaid_since", { precision: 3 }),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
       .$defaultFn(appNow)

@@ -1,0 +1,34 @@
+import "server-only";
+import { stripeClient } from "@zoonk/auth/stripe/client";
+import { safeAsync } from "@zoonk/utils/error";
+
+/**
+ * An event and our hourly job can find the same thing to do at the same moment, and Stripe answers whoever asks second
+ * that there's no such thing. What counts is that it's done.
+ */
+async function unlessDone(
+  ask: () => Promise<unknown>,
+  isDone: () => Promise<boolean>,
+): Promise<void> {
+  const { error } = await safeAsync(ask);
+
+  if (error && !(await isDone())) {
+    throw error;
+  }
+}
+
+/** Nothing goes back by itself: what a plan cost is on the bill we make for its days. */
+export function cancelNow(subscriptionId: string): Promise<void> {
+  return unlessDone(
+    () => stripeClient.subscriptions.cancel(subscriptionId, { prorate: false }),
+    async () => (await stripeClient.subscriptions.retrieve(subscriptionId)).ended_at !== null,
+  );
+}
+
+/** From here Stripe charges it by itself. */
+export function sendInvoice(invoiceId: string): Promise<void> {
+  return unlessDone(
+    () => stripeClient.invoices.finalizeInvoice(invoiceId, { auto_advance: true }),
+    async () => (await stripeClient.invoices.retrieve(invoiceId)).status !== "draft",
+  );
+}

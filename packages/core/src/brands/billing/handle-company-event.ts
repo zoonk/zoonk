@@ -4,10 +4,13 @@ import { db, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { hasNoDay } from "../../contracts/card";
+import { getTeamsTag } from "../../teams/access/run-teams-capability";
 import { TEAMS_PLAN } from "../../teams/money/_utils/teams-plan";
 import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
 import { letWaitingIn } from "../../teams/people/let-waiting-in";
+import { cancelNow } from "./_utils/ask-stripe-once";
 import { readBillTerms } from "./_utils/bill-terms";
 import { COMPANY_PLAN } from "./_utils/company-plan";
 import { lockBill } from "./_utils/lock-bill";
@@ -18,6 +21,7 @@ import { getStripeId } from "./_utils/stripe-id";
 import { askBilling } from "./ask-billing";
 import { billContractPeriods } from "./bill-contract-period";
 import { billPeriod } from "./bill-period";
+import { checkUnpaid, noteInvoice } from "./note-unpaid";
 import {
   type SavedSubscription,
   readCompanyId,
@@ -77,7 +81,7 @@ async function endTaken({ card, isKept, subscription }: SavedSubscription): Prom
     return false;
   }
 
-  await stripeClient.subscriptions.cancel(subscription.id, { prorate: false });
+  await cancelNow(subscription.id);
 
   if (isUnused) {
     reportFailure("A company paid by card beside another plan, so the card's plan was stopped", {
@@ -212,7 +216,7 @@ async function endPlan(subscription: Stripe.Subscription): Promise<boolean> {
     return false;
   }
 
-  await stripeClient.subscriptions.cancel(subscription.id, { prorate: false });
+  await cancelNow(subscription.id);
   return true;
 }
 
@@ -236,6 +240,15 @@ export async function handleCompanyEvent(event: Stripe.Event): Promise<void> {
 
   if (id) {
     await syncCompanySubscription(id);
+  }
+
+  // The last bill of a plan that ended is on an invoice that names no plan.
+  if (event.data.object.object === "invoice" && event.data.object.id) {
+    const organizationId = await noteInvoice(event.data.object.id);
+
+    if (organizationId) {
+      revalidateCourseContent([getTeamsTag(organizationId)]);
+    }
   }
 }
 
@@ -280,7 +293,9 @@ async function syncWithStripe(organizationId: string): Promise<void> {
   });
 
   if (company?.stripeCustomerId) {
-    await syncAll(company.stripeCustomerId);
+    const customer = company.stripeCustomerId;
+    await syncAll(customer);
+    await checkUnpaid({ customer, organizationId });
   }
 }
 

@@ -5,6 +5,7 @@ import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-cur
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
+import { cancelNow } from "../../brands/billing/_utils/ask-stripe-once";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { getPortalConfigurationId } from "../../brands/billing/_utils/portal-configuration";
 import { type BillingPressAnswer } from "../../brands/billing/billing-ask";
@@ -209,7 +210,7 @@ export async function endTeamsCard(organizationId: string): Promise<BillingPress
     return GONE;
   }
 
-  await stripeClient.subscriptions.cancel(plan.stripeSubscriptionId, { prorate: false });
+  await cancelNow(plan.stripeSubscriptionId);
   await syncCompanySubscription(plan.stripeSubscriptionId);
   return { status: "done" };
 }

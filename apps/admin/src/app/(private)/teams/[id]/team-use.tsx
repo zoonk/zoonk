@@ -3,6 +3,7 @@ import { AdminTableColumns } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { formatMoney } from "@/components/contracts/contract-words";
 import { DetailField, DetailFields } from "@/components/detail-field";
+import { StateMark } from "@/components/state-mark";
 import { formatDay } from "@/lib/format";
 import { type TeamsCustomerDetail } from "@zoonk/core/teams/staff/get-teams-customer";
 import { TableCell } from "@zoonk/ui/components/table";
@@ -78,7 +79,10 @@ export function TeamUse({ months }: Pick<TeamsCustomerDetail, "months">) {
     <AdminTableColumns columns={columns} emptyLabel="Nothing yet." isEmpty={months.length === 0}>
       {months.map((month) => (
         <AdminTableRow key={month.id}>
-          <TableCell>{`${formatDay(month.firstDay)} to ${formatDay(month.lastDay)}`}</TableCell>
+          <TableCell>
+            {`${formatDay(month.firstDay)} to ${formatDay(month.lastDay)}`}
+            {month.isUnpaid && <StateMark state="unpaid">Not paid</StateMark>}
+          </TableCell>
           {hasFixed && (
             <TableCell numeric>{formatMoney(month.fixedCents, month.currency)}</TableCell>
           )}

@@ -69,6 +69,11 @@ function change(list: Row[], id: string, data: Record<string, unknown>): Row {
   return get(list, id);
 }
 
+const withLines = (invoice: Row, items: readonly Row[]) => ({
+  ...invoice,
+  lines: { data: items.filter((item) => item.invoice === invoice.id) },
+});
+
 const ofCustomer = (list: Row[], customer?: string) =>
   structuredClone(list.filter((row) => !customer || row.customer === customer));
 
@@ -153,6 +158,20 @@ function makeCheckouts(checkouts: Row[], insert: ReturnType<typeof makeInsert>["
   };
 }
 
+function makeRefunds(refunds: Row[], insert: ReturnType<typeof makeInsert>["insert"]) {
+  return {
+    paymentIntents: {
+      retrieve: async (id: string) => ({
+        latest_charge: { amount_refunded: sumRefunds(refunds, id) },
+      }),
+    },
+    refunds: {
+      create: async (input: Record<string, unknown>, options?: Options) =>
+        insert(refunds, input, options),
+    },
+  };
+}
+
 /** Stripe's side of company billing: what it accepted stays, and a repeated key gets the same answer. */
 export function createFakeStripe() {
   const rows = makeRows();
@@ -179,30 +198,30 @@ export function createFakeStripe() {
     invoices: {
       create: async (input: Record<string, unknown>, options?: Options) =>
         insert(rows.invoices, { ...input, billing_reason: "manual", status: "draft" }, options),
-      finalizeInvoice: async (id: string, input: Record<string, unknown> = {}) =>
-        change(rows.invoices, id, { ...input, status: "open" }),
-      list: ({ customer }: { customer: string }) => page(ofCustomer(rows.invoices, customer)),
-      retrieve: async (id: string) => ({
-        ...get(rows.invoices, id),
-        lines: { data: rows.items.filter((item) => item.invoice === id) },
-      }),
+      finalizeInvoice: async (id: string, input: Record<string, unknown> = {}) => {
+        if (get(rows.invoices, id).status !== "draft") {
+          throw new Error("This invoice is not a draft and cannot be finalized again.");
+        }
+
+        return change(rows.invoices, id, { ...input, status: "open" });
+      },
+      list: ({ customer }: { customer: string }) =>
+        page(ofCustomer(rows.invoices, customer).map((one) => withLines(one, rows.items))),
+      retrieve: async (id: string) => withLines(get(rows.invoices, id), rows.items),
     },
-    paymentIntents: {
-      retrieve: async (id: string) => ({
-        latest_charge: { amount_refunded: sumRefunds(rows.refunds, id) },
-      }),
-    },
+    ...makeRefunds(rows.refunds, insert),
     prices,
-    refunds: {
-      create: async (input: Record<string, unknown>, options?: Options) =>
-        insert(rows.refunds, input, options),
-    },
     subscriptions: {
-      cancel: async (id: string) =>
-        change(rows.subscriptions, id, {
+      cancel: async (id: string) => {
+        if (get(rows.subscriptions, id).ended_at) {
+          throw new Error(`No such subscription: '${id}'`);
+        }
+
+        return change(rows.subscriptions, id, {
           ended_at: Math.floor(Date.now() / 1000),
           status: "canceled",
-        }),
+        });
+      },
       list: async ({ customer, status }: { customer: string; status: string }) => ({
         data: ofCustomer(rows.subscriptions, customer).filter(
           (row) => status === "all" || row.status === status,
@@ -324,8 +343,17 @@ export function companyEvent(
   subscription: string,
 ): Stripe.Event {
   const details = { parent: { subscription_details: { subscription } }, subscription };
-  const event = { data: { object: { ...details, id: subscription, object } } };
+  const id = object === "invoice" ? undefined : subscription;
+  const event = { data: { object: { ...details, id, object } } };
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The handler reads the object fresh from Stripe, so an event needs nothing else.
+  return event as unknown as Stripe.Event;
+}
+
+/** One of ours, for the last bill of a plan that ended, names no plan. */
+export function ownInvoiceEvent(id: string): Stripe.Event {
+  const event = { data: { object: { id, object: "invoice", parent: null } } };
+
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The same.
   return event as unknown as Stripe.Event;
 }

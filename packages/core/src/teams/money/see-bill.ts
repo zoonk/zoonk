@@ -40,6 +40,7 @@ export const monthSchema = z.object({
     "What a contract has for everybody, due in these days, or received before it ended early",
   ),
   id: z.string(),
+  isUnpaid: z.boolean().describe("Their card was refused for it, and it wasn't paid since"),
   lastDay: z.date(),
   people: z.object({
     cents: cents.describe("By the day, for everybody who was there, so whoever left is in it too"),
