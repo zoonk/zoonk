@@ -36,6 +36,11 @@ export async function POST(request: Request): Promise<Response> {
   const { company, input } = body;
   const asked = await askHelp({ company, sent: input });
 
+  // The same question again: the first one has its answer.
+  if (asked.status === "refused" && asked.reason === "busy") {
+    return new Response(null, { status: httpStatus.conflict });
+  }
+
   if (asked.status === "refused") {
     return toRefusal(asked.reason);
   }
