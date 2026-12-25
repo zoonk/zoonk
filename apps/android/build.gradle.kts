@@ -1,3 +1,10 @@
+buildscript {
+    dependencies {
+        // The Plugin Portal has no 7.29.0 plugin yet, so the 7.28.0 one runs this generator. Remove once it does.
+        classpath(libs.openapi.generator)
+    }
+}
+
 plugins {
     alias(libs.plugins.aboutlibraries.android) apply false
     alias(libs.plugins.android.application) apply false

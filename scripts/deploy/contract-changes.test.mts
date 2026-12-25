@@ -277,6 +277,18 @@ describe("Someone reads the release's code", () => {
     expect(found.map((change) => change.asked)).toStrictEqual([asked]);
   });
 
+  it("when a body becomes required, which breaks an app that leaves it out", async () => {
+    const { get, post } = contract({}).paths["/today"];
+    const requestBody = { ...post.requestBody, required: true };
+
+    const found = await contractChanges({
+      current: contract(released, { "/today": { get, post: { ...post, requestBody } } }),
+      released: contract(released),
+    });
+
+    expect(found.map(({ asked }) => asked)).toStrictEqual(["request body became required"]);
+  });
+
   it("when one error takes another's place, which an app that acts on the first ignores", async () => {
     const { get, post } = contract({}).paths["/today"];
 

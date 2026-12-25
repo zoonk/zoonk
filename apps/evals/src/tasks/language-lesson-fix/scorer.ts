@@ -13,11 +13,15 @@ function withReadingIpa(lesson: LanguageLessonContent) {
   return { ...lesson, words: lesson.words.map((word) => ({ readingIpa: null, ...word })) };
 }
 
+/** An item the fix added or dropped counts as changed too. */
 function countChangedItems(before: LanguageLessonContent, after: LanguageLessonContent): number {
   const lists = ["words", "sentences", "practice"] as const;
 
   const items = lists.flatMap((list) =>
-    before[list].map((item, index) => !isDeepStrictEqual(item, after[list][index])),
+    Array.from(
+      { length: Math.max(before[list].length, after[list].length) },
+      (_, index) => !isDeepStrictEqual(before[list][index], after[list][index]),
+    ),
   );
 
   const parts = (["tip", "patternTable", "conversation", "writing", "summary"] as const).map(

@@ -1,6 +1,6 @@
 import { isAboveBand } from "@/lib/course-levels";
 import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
-import { includesAny } from "@/lib/words";
+import { includesAny, usesAny } from "@/lib/words";
 import {
   buildsBoundedPath,
   getGraphCourseLevel,
@@ -336,7 +336,7 @@ function checkNoSkillTerms({
   terms: readonly string[];
 }): ExpectedCheck {
   const found = graph.skills.filter((skill) =>
-    terms.some((term) => isAskSkill({ skill, terms: [[term]] })),
+    usesAny(`${skill.name} ${skill.description}`, terms),
   );
 
   return {

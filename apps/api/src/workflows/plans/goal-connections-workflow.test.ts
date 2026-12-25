@@ -1,5 +1,6 @@
 import { writeGoalConnections } from "@zoonk/ai/tasks/curriculum/goal-connections";
 import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specificity";
+import { UnusableOutputError } from "@zoonk/ai/unusable-output";
 import { listGoalsOwingConnections } from "@zoonk/core/plans/plan-goal-connections";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
@@ -113,9 +114,12 @@ describe(goalConnectionsWorkflow, () => {
     );
   });
 
-  it("marks the plan when the writer fails every retry, so no sweep pays for it again", async () => {
+  it("marks the plan when the writer never gives usable sentences, so no sweep pays for it again", async () => {
     const { goal, plan } = await owedPlan();
-    vi.mocked(writeGoalConnections).mockRejectedValue(new Error("The model refused the input"));
+
+    vi.mocked(writeGoalConnections).mockRejectedValue(
+      new UnusableOutputError("The model refused the input"),
+    );
 
     await expect(goalConnectionsWorkflow({ goalId: goal.id })).rejects.toThrow("refused");
 
@@ -125,6 +129,17 @@ describe(goalConnectionsWorkflow, () => {
     });
 
     await expect(listGoalsOwingConnections()).resolves.not.toContain(goal.id);
+  });
+
+  it("leaves the plan to the next sweep when an outage outlasts the writer's retries", async () => {
+    const { goal, plan } = await owedPlan();
+    vi.mocked(writeGoalConnections).mockRejectedValueOnce(new Error("The provider is down"));
+
+    await expect(goalConnectionsWorkflow({ goalId: goal.id })).rejects.toThrow("down");
+    await expect(listGoalsOwingConnections()).resolves.toContain(goal.id);
+
+    await expect(goalConnectionsWorkflow({ goalId: goal.id })).resolves.toBe(2);
+    await expect(readPlan(plan.id)).resolves.toMatchObject({ checkedAt: expect.any(Date) });
   });
 
   it("does nothing for a plan already marked", async () => {

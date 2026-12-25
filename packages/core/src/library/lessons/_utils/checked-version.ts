@@ -5,8 +5,6 @@ import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { type writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type CitedDocuments, citeMaterial } from "@zoonk/ai/tasks/material/cite-material";
-import { safeAsync } from "@zoonk/utils/error";
-import { logWarning } from "@zoonk/utils/logger";
 import { recordPracticeLosses, writtenPracticeLosses } from "../../quality/lesson-quality-decision";
 import { type LessonWritingContext, runLessonQualityGate } from "../../quality/lesson-quality-gate";
 import { repairWrittenLesson } from "../../quality/lesson-repairs";
@@ -75,12 +73,10 @@ function withTableSources({
 }
 
 export function toScreensToSave({
-  citations,
   inputs,
   screens,
   version,
 }: {
-  citations: readonly (ScreenCitation | null)[];
   inputs: LessonWritingInputs;
   screens: readonly ConvertedScreen[];
   version: WrittenVersion;
@@ -111,7 +107,6 @@ export function toScreensToSave({
 
     return [
       {
-        citation: citations[index] ?? null,
         content: withOwnNumbers({ content: screen.content, pages: inputs.material }),
         kind: screen.kind,
         mathItem: screen.mathItem,
@@ -130,7 +125,7 @@ type CiteScreensInput = {
   serviceTier?: ServiceTier;
 };
 
-/** Model failures throw so the citation step can retry; use `citeScreensIfPossible` when citations are optional. */
+/** Model failures throw so the citation step can retry. */
 export async function citeScreens({
   analytics,
   inputs,
@@ -156,19 +151,6 @@ export async function citeScreens({
     pages,
     screenCount: lesson.screens.length,
   });
-}
-
-/** Citation failures are omitted; use `citeScreens` when the caller must retry them. */
-export async function citeScreensIfPossible(
-  input: CiteScreensInput,
-): Promise<(ScreenCitation | null)[]> {
-  const { data, error } = await safeAsync(() => citeScreens(input));
-
-  if (error) {
-    logWarning("Citing a lesson's screens failed; they're kept without citations", error.name);
-  }
-
-  return data ?? [];
 }
 
 export async function checkFixedLesson({

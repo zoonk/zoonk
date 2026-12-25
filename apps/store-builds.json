@@ -141,6 +141,11 @@
         ]
       },
       "why": "Optional, never sent, and neither app reads it: both take the level to skip from the plan's nextTestOutLevel."
+    },
+    {
+      "builds": ["ios-v2.14.0", "ios-v2.13.0", "android-v2.13.0"],
+      "changes": { "request body became required": ["POST /goals/{goalId}/area-practice"] },
+      "why": "Each app's only call sends the area. The API already refused a request without it."
     }
   ]
 }
