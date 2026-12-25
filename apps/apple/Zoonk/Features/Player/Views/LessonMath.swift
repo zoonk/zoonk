@@ -287,7 +287,13 @@ enum LessonMath {
       if index < source.count, source[index] == "[" { _ = optional(style: style) }
       skipSpaces()
       guard !source[index...].starts(with: Array(#"\end{"#)) else { return Piece() }
-      return Piece(text: run("\n", style: style, italic: false).text, spoken: ", ")
+      // Each row wears the brackets, since text can't draw one as tall as the rows.
+      let brackets = environments.last.flatMap { Self.brackets[$0] }
+      let rows =
+        bracket(brackets, opens: false, style: style)
+        + run("\n", style: style, italic: false)
+        + bracket(brackets, opens: true, style: style)
+      return Piece(text: rows.text, spoken: ", ")
     }
 
     private mutating func bracket(_ brackets: (String, String)?, opens: Bool, style: Style)
@@ -635,8 +641,9 @@ enum LessonMath {
     static let limitOperators: Set<Character> = ["∑", "∏", "∫", "∮"]
 
     static let brackets: [String: (String, String)] = [
-      "pmatrix": ("(", ")"), "bmatrix": ("[", "]"), "Bmatrix": ("{", "}"), "vmatrix": ("|", "|"),
-      "Vmatrix": ("‖", "‖"), "cases": ("{", ""),
+      "pmatrix": ("(", ")"), "bmatrix": ("[", "]"), "Bmatrix": ("{", "}"),
+      "vmatrix": ("|\u{00A0}", "\u{00A0}|"),
+      "Vmatrix": ("‖\u{00A0}", "\u{00A0}‖"), "cases": ("{", ""),
     ]
 
     /// Marks an exponent attaches to its base, said as themselves ("90°", "f′").

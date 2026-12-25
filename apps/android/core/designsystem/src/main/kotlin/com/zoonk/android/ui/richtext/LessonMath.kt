@@ -350,13 +350,16 @@ private class MathParser(
         if (source.getOrNull(index) == '[') optional(style)
         skipWhitespace()
         if (source.startsWith("\\end{", index)) return Piece.Empty
-        return run("\n", style, italic = false).copy(spoken = ", ")
+        // Each row wears the brackets, since text can't draw one as tall as the rows.
+        val brackets = BRACKETS[environments.lastOrNull()]
+        val rows = bracket(brackets?.second, style) + run("\n", style, italic = false) + bracket(brackets?.first, style)
+        return rows.copy(spoken = ", ")
     }
 
     private fun bracket(
-        text: Char?,
+        text: String?,
         style: Script,
-    ): Piece = if (text == null) Piece.Empty else run(text.toString(), style, italic = false).copy(spoken = "")
+    ): Piece = if (text == null) Piece.Empty else run(text, style, italic = false).copy(spoken = "")
 
     private fun scriptArgument(style: Script): Piece {
         if (index >= source.length) return Piece.Empty
@@ -837,13 +840,13 @@ private class MathParser(
                 listOf("big", "Big", "bigg", "Bigg").flatMap { listOf(it, "${it}l", "${it}r") }
 
         val BRACKETS =
-            mapOf<String, Pair<Char, Char?>>(
-                "pmatrix" to ('(' to ')'),
-                "bmatrix" to ('[' to ']'),
-                "Bmatrix" to ('{' to '}'),
-                "vmatrix" to ('|' to '|'),
-                "Vmatrix" to ('‖' to '‖'),
-                "cases" to ('{' to null),
+            mapOf<String, Pair<String, String?>>(
+                "pmatrix" to ("(" to ")"),
+                "bmatrix" to ("[" to "]"),
+                "Bmatrix" to ("{" to "}"),
+                "vmatrix" to ("|$OPERATOR_GAP" to "$OPERATOR_GAP|"),
+                "Vmatrix" to ("‖$OPERATOR_GAP" to "$OPERATOR_GAP‖"),
+                "cases" to ("{" to null),
             )
 
         /** Marks an exponent attaches to its base, said as themselves ("90°", "f′"). */
