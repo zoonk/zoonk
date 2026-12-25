@@ -18,6 +18,7 @@ import { ChangeIt } from "./change-it";
 import { NewerNotice } from "./newer-notice";
 import { NotWritten } from "./not-written";
 import { EditOwnLinks, StepOwnLinks } from "./own-links";
+import { OwnVersion } from "./own-version";
 import { PickTime, useTimeName } from "./pick-time";
 import { PlanBar } from "./plan-bar";
 import { type PlanView, getLength } from "./plan-parts";
@@ -228,6 +229,7 @@ export function PlanScreen({ fit, ...view }: PlanView & { fit: React.ReactNode }
           onAnswer={actions.answerNewer}
         />
       )}
+      <OwnVersion view={view} />
       {draft && !at && (
         <p className="text-muted-foreground text-sm" role="status">
           {t("This class has no free time in the next weeks.")}

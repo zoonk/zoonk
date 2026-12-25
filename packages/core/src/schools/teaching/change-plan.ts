@@ -38,14 +38,14 @@ export const saidSchema = z.string().trim().min(1).max(MOST_SAID);
 /** Saves the school's own copy. The shared plan stays as it is for everyone else. */
 export const changeClassPlan = defineSchoolChange({
   area: "teaching",
-  input: onPlan.extend({ ...seen, content: ownClassSchema, said: saidSchema }),
+  input: onPlan.extend({ ...seen, content: ownClassSchema, said: saidSchema.nullable() }),
   name: "changeClassPlan",
   output: z.object({ revision: z.int() }),
-  run: async ({ db }, { content, revision, said, sessionId }) => {
+  run: async ({ actor, db }, { content, revision, said, sessionId }) => {
     const session = await lockPlan(db, sessionId);
     const own = checkSeen({ ownPlan: session.ownPlan, revision });
     const planId = await findPinnedPlan({ db, session });
-    const next = stepOwnPlan({ content, own, planId, said });
+    const next = stepOwnPlan({ byId: actor.personId, content, own, planId, said });
 
     foundRow(
       await db
@@ -72,7 +72,7 @@ export const changePlanLinks = defineSchoolChange({
   load: ({ planId }) => getSharedPlan(planId),
   name: "changePlanLinks",
   output: z.object({ revision: z.int() }),
-  run: async ({ db, loaded }, { links, planId, revision, sessionId }) => {
+  run: async ({ actor, db, loaded }, { links, planId, revision, sessionId }) => {
     const { ownPlan, planId: planned } = await lockPlan(db, sessionId);
     const own = checkSeen({ ownPlan, revision });
 
@@ -86,7 +86,13 @@ export const changePlanLinks = defineSchoolChange({
       return refuse("notThere");
     }
 
-    const next = stepOwnPlan({ content: { ...content, links }, own, planId, said: null });
+    const next = stepOwnPlan({
+      byId: actor.personId,
+      content: { ...content, links },
+      own,
+      planId,
+      said: null,
+    });
 
     foundRow(
       await db
@@ -224,7 +230,7 @@ export const answerNewerPlan = defineSchoolChange({
           ownPlan: toJson(
             before === null
               ? moveOn(clearOwnPlan(own))
-              : stepOwnPlan({ content, own, planId: before, said: null }),
+              : stepOwnPlan({ byId: null, content, own, planId: before, said: null }),
           ),
           planId,
           seenPlanId: planId,

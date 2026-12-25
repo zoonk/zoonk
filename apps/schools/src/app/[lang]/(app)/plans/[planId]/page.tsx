@@ -27,7 +27,7 @@ async function Plan({ params }: Props) {
     return <SignInGate next={getPlanPath(sessionId)} />;
   }
 
-  const { seen, ...page } = readyOrMissing(answer);
+  const { next, seen, ...page } = readyOrMissing(answer);
 
   return (
     <PlanScreen
@@ -46,6 +46,7 @@ async function Plan({ params }: Props) {
         </Suspense>
       }
       key={sessionId}
+      next={next}
       page={page}
       schoolClass={seen.class}
       seen={seen}

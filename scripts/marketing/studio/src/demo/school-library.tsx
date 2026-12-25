@@ -207,6 +207,7 @@ export function ClassPlan() {
         back={{ href: "#", label: t("Tables of equal ratios") }}
         draft={{ gradeKey: null, isAgain: false, itemId: toId(1), time }}
         fit={null}
+        next={null}
         page={{
           changes: null,
           content: { ...content, hasCheck: true, hasWorksheet: true, links: [] },
@@ -232,6 +233,7 @@ export function ClassPlan() {
           names: {},
           newer: null,
           otherLanguages: [],
+          own: null,
           shared: null,
           wait: null,
         }}

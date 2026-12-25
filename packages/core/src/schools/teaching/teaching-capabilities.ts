@@ -4,6 +4,7 @@ import { listOwnItem, listOwnItems } from "../library/list-own-items";
 import { askOwnLessonAgain, keepOwnLessons, listOwnLessons } from "../library/own-lessons";
 import { answerNewerPlan, changeClassPlan, changePlanLinks, undoPlanChange } from "./change-plan";
 import { listTeaching } from "./list-teaching";
+import { listOwnVersions } from "./own-versions";
 import { answerPlan, listPlansToRead, sendPlans } from "./review-plans";
 import { movePlan, removePlan, savePlans } from "./save-plan";
 import { seeClassToPlan, seePlan } from "./see-plan";
@@ -19,6 +20,7 @@ export const TEACHING_CAPABILITIES: readonly SchoolCapability[] = [
   listOwnItem,
   listOwnItems,
   listOwnLessons,
+  listOwnVersions,
   listPlansToRead,
   listTeaching,
   movePlan,

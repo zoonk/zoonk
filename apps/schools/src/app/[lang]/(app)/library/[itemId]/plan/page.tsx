@@ -39,7 +39,8 @@ async function Draft({ params, searchParams }: Props) {
   const itemId = readId(askedItem) ?? notFound();
   const classSubjectId = readId(query.class) ?? notFound();
   const gradeKey = typeof query.grade === "string" ? query.grade : null;
-  const answer = await getPlanDraft({ classSubjectId, gradeKey, itemId });
+  const versionId = readId(query.mine);
+  const answer = await getPlanDraft({ classSubjectId, gradeKey, itemId, versionId });
 
   if (answer.status === "signedOut") {
     return <SignInGate next={getNewPlanPath({ gradeKey, itemId, subjectId: classSubjectId })} />;
@@ -57,7 +58,8 @@ async function Draft({ params, searchParams }: Props) {
           <MadeToFit page={page} schoolClass={schoolClass} />
         </Suspense>
       }
-      key={itemId}
+      key={`${itemId}:${versionId}`}
+      next={null}
       page={page}
       schoolClass={schoolClass}
       seen={null}

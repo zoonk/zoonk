@@ -175,6 +175,8 @@ export const planSchema = z.object({
   /** Null for the whole class. */
   gradeKey: gradeKeySchema,
   id: z.string(),
+  /** Whoever is asking planned it. */
+  isMine: z.boolean(),
   itemIds: z.array(z.string()),
   may: z.object({
     /** Who is asking, for the day's count, when their school lets them ask AI to change it. */
@@ -298,6 +300,7 @@ export const seePlan = defineSchoolRead({
       ends: time?.ends ?? null,
       gradeKey,
       id: row.id,
+      isMine: plannedById === actor.personId,
       itemIds: row.itemIds,
       may: {
         askAi: mayChange && isAiToolOn(school.settings, "plansAndTests") ? actor.personId : null,
