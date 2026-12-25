@@ -1,11 +1,6 @@
-import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import {
-  checkLocalBudget,
-  formatUsd,
-} from "../../../../packages/ai/src/local-spend/local-budget.ts";
+import { runWithModels } from "../_utils/run-with-models.ts";
 
 const USAGE = `Usage: pnpm --filter api exam:reread <examBlueprintId> [--runs <n>] [--out <file>]
 
@@ -22,7 +17,6 @@ const MAX_RUNS = 5;
 /** A re-read with long scanned PDFs, the usage's costliest, since the launcher can't tell which. */
 const RUN_FORECAST_USD = 7;
 const USAGE_ERROR = 2;
-const API_FOLDER = resolve(import.meta.dirname, "../..");
 
 function readArguments() {
   const { positionals, values } = parseArgs({
@@ -36,60 +30,26 @@ function readArguments() {
 
   const [examBlueprintId] = positionals;
   const runs = Number(values.runs);
-  const isValid = Boolean(examBlueprintId) && Number.isSafeInteger(runs) && runs >= 1;
+  const isCount = Number.isSafeInteger(runs) && runs >= 1 && runs <= MAX_RUNS;
 
-  return isValid && runs <= MAX_RUNS && !values.help
+  return examBlueprintId && isCount && !values.help
     ? { examBlueprintId, out: values.out, runs }
     : null;
-}
-
-async function readAgain({
-  examBlueprintId,
-  out,
-  runs,
-}: NonNullable<ReturnType<typeof readArguments>>) {
-  const envFile = resolve(API_FOLDER, ".env");
-
-  if (existsSync(envFile)) {
-    process.loadEnvFile(envFile);
-  }
-
-  // A re-read the budget stops halfway has paid for nothing it can show, so it checks first.
-  const forecast = RUN_FORECAST_USD * runs;
-
-  process.stdout.write(
-    `Forecast: up to ${formatUsd(forecast)} (most re-reads cost $1 to $2; long scanned PDFs about $7).\n`,
-  );
-
-  const overBudget = await checkLocalBudget({ needUsd: forecast });
-
-  if (overBudget) {
-    process.stderr.write(`${overBudget}\n`);
-    return 1;
-  }
-
-  const { status } = spawnSync(
-    "pnpm",
-    ["exec", "vitest", "run", "--config", "vitest.reread.config.mts", "scripts/exam-reread"],
-    {
-      cwd: API_FOLDER,
-      env: {
-        ...process.env,
-        EXAM_REREAD_ID: examBlueprintId,
-        EXAM_REREAD_OUT: out ? resolve(out) : "",
-        EXAM_REREAD_RUNS: String(runs),
-      },
-      stdio: "inherit",
-    },
-  );
-
-  return status ?? 1;
 }
 
 const input = readArguments();
 
 if (input) {
-  process.exitCode = await readAgain(input);
+  process.exitCode = await runWithModels({
+    env: {
+      EXAM_REREAD_ID: input.examBlueprintId,
+      EXAM_REREAD_OUT: input.out ? resolve(input.out) : "",
+      EXAM_REREAD_RUNS: String(input.runs),
+    },
+    folder: "scripts/exam-reread",
+    forecastUsd: RUN_FORECAST_USD * input.runs,
+    usually: " (most re-reads cost $1 to $2; long scanned PDFs about $7)",
+  });
 } else {
   process.stderr.write(USAGE);
   process.exitCode = USAGE_ERROR;

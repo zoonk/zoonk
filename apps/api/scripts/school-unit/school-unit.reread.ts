@@ -1,8 +1,7 @@
 /* oxlint-disable no-console -- This tool reports what it wrote and what it cost. */
-import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { type checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { type readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
 import { type reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
@@ -13,6 +12,7 @@ import { expect, test, vi } from "vitest";
 import { start } from "workflow/api";
 import { z } from "zod";
 import { writeContentWorkflow } from "../../src/workflows/schools/write-content-workflow";
+import { spend } from "../_utils/model-spend";
 import { type ItemInput, readWritten, setUpItems } from "./item-rows";
 import { saveAnswers } from "./saved-answers";
 
@@ -21,20 +21,7 @@ const MINUTE_MS = 60_000;
 const RUN_MINUTES = 180;
 const RUN_TIMEOUT_MS = RUN_MINUTES * MINUTE_MS;
 
-const spend = vi.hoisted(() => ({ usd: 0 }));
-
-/** Each call is kept as it ends, since a run that fails has still paid for them. */
-vi.mock("@zoonk/ai/provenance/ai-generation-sink", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  captureAiGeneration: async (generation: AiGeneration) => {
-    spend.usd += generation.provenance.costUsd ?? 0;
-
-    appendFileSync(
-      join(process.env.SCHOOL_UNIT_OUT ?? "", "calls.jsonl"),
-      `${JSON.stringify({ at: new Date().toISOString(), ...generation })}\n`,
-    );
-  },
-}));
+vi.mock("@zoonk/ai/provenance/ai-generation-sink", () => import("../_utils/model-spend"));
 
 /** What each reader said, since a lesson or a class that gets fixed keeps only the last word. */
 const keepReading = vi.hoisted(
