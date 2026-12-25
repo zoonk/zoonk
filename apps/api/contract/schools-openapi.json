@@ -41643,10 +41643,11 @@
                 "nullable": true,
                 "type": "string"
               },
-              "paperCount": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
+              "papers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               },
               "words": {
                 "nullable": true,
@@ -41655,7 +41656,7 @@
             },
             "required": [
               "choice",
-              "paperCount",
+              "papers",
               "words"
             ],
             "additionalProperties": false

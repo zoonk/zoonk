@@ -13,12 +13,18 @@ import { answerChoiceSchema } from "./answer-choice";
 import { getFamilyWords } from "./family-words/family-words";
 import { isStillHere, listHeard } from "./may-answer";
 import { type MessageAsks, readAnswer, readAsks, showsMarks } from "./message-asks";
+import { listPapers } from "./message-files";
 import { getPastDay, pickLanguage, readMessageFor } from "./read-message";
 
 const seenMessageSchema = z.object({
   /** What they said already. */
   answer: z
-    .object({ choice: z.string().nullable(), paperCount: z.int(), words: z.string().nullable() })
+    .object({
+      choice: z.string().nullable(),
+      /** The names of what they sent with it. */
+      papers: z.array(z.string()),
+      words: z.string().nullable(),
+    })
     .nullable(),
   /** Who at school said they're calling them. Null while nobody did, so nobody waits for a call that isn't coming. */
   calledBy: z.string().nullable(),
@@ -174,7 +180,7 @@ export const seeMessage = defineSchoolRead({
     return {
       answer: answer && {
         choice: answer.choice,
-        paperCount: answer.papers.length,
+        papers: listPapers(answer),
         words: answer.words ? unseal(answer.words) : null,
       },
       calledBy: state === "alarm" ? await nameCaller(db, readStory(absence?.story ?? [])) : null,

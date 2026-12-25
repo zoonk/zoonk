@@ -42,7 +42,7 @@ export function SendPapers({
   const t = useExtracted();
   const sayWhyNot = useWhyNotSent();
   const [isSending, startSending] = useTransition();
-  const hasSent = answer !== null && answer.paperCount > 0;
+  const hasSent = answer !== null && answer.papers.length > 0;
   const isNote = kind === "absence" && answer?.choice === "sick";
 
   if (kind !== "file" && !isNote) {

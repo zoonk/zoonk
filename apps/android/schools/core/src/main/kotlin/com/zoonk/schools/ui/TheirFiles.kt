@@ -34,13 +34,35 @@ fun TheirFiles(
     modifier: Modifier = Modifier,
     mayOpen: Boolean = true,
 ) {
+    if (!mayOpen) return PapersThatCame(papers, modifier)
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        papers.forEachIndexed { index, name -> key(name) { OpenPaper(app, app.messageFileUrl(deliveryId, name), nameOf(name, index)) } }
+    }
+}
+
+/** What came, by name, for whoever doesn't open it: the family that sent it, or a teacher when it's about a child's health. */
+@Composable
+fun PapersThatCame(
+    papers: List<String>,
+    modifier: Modifier = Modifier,
+) {
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    FlowRow(modifier, Arrangement.spacedBy(16.dp), Arrangement.spacedBy(4.dp)) {
         papers.forEachIndexed { index, name ->
-            val words = stringResource(if (name.endsWith(PHOTO)) R.string.school_work_photo else R.string.school_work_file, index + 1)
-            key(name) { if (mayOpen) OpenPaper(app, app.messageFileUrl(deliveryId, name), words) else PaperCame(words) }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(ZoonkR.drawable.ic_attach_file), contentDescription = null, Modifier.size(18.dp), tint = quiet)
+                Text(nameOf(name, index), color = quiet, style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }
+
+/** "Photo 1" and "File 2", as a student's own work is called. */
+@Composable
+private fun nameOf(
+    paper: String,
+    index: Int,
+) = stringResource(if (paper.endsWith(PHOTO)) R.string.school_work_photo else R.string.school_work_file, index + 1)
 
 @Composable
 private fun OpenPaper(
@@ -55,13 +77,4 @@ private fun OpenPaper(
         size = ButtonSize.Small,
         leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_attach_file) },
     ) { Text(words) }
-}
-
-@Composable
-private fun PaperCame(words: String) {
-    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(painterResource(ZoonkR.drawable.ic_attach_file), contentDescription = null, Modifier.size(18.dp), tint = quiet)
-        Text(words, color = quiet, style = MaterialTheme.typography.bodyMedium)
-    }
 }

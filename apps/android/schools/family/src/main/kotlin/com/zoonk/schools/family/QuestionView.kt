@@ -56,6 +56,7 @@ import com.zoonk.schools.api.models.SeeMessageOutput
 import com.zoonk.schools.data.FamilyMessages
 import com.zoonk.schools.files.AddFile
 import com.zoonk.schools.files.rememberFilePicker
+import com.zoonk.schools.ui.PapersThatCame
 import com.zoonk.schools.ui.showSchoolMoment
 import com.zoonk.schools.ui.writtenIn
 import java.util.UUID
@@ -205,6 +206,7 @@ private fun AfterAnswer(
     isAlarm: Boolean,
 ) {
     val calledBy = message.calledBy
+    val papers = message.answer?.papers.orEmpty()
     // Words alone may say that nobody knows where the child is, so nothing here says the school does.
     val isToRead = message.state == SeeMessageOutput.State.TO_READ
     val said =
@@ -234,6 +236,7 @@ private fun AfterAnswer(
             Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
                 Text(said, style = MaterialTheme.typography.titleMedium.writtenIn(message.language))
                 detail?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+                if (papers.isNotEmpty()) PapersThatCame(papers)
             }
         }
     }
@@ -299,7 +302,7 @@ private fun SendPapers(
     isMain: Boolean,
 ) {
     val picker = rememberFilePicker(model::sendPapers)
-    val hasSent = (message.answer?.paperCount ?: 0) > 0
+    val hasSent = !message.answer?.papers.isNullOrEmpty()
     val isSending = model.busy == AnswerViewModel.FILE
     val modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
     val words: @Composable () -> Unit = {

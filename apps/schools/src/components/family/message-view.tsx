@@ -17,6 +17,7 @@ import { getTextDirection } from "@zoonk/utils/text-direction";
 import { LanguagesIcon, PhoneIncomingIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { TheirFiles } from "../messages/their-file";
 import { useLanguageName } from "../messages/use-language-name";
 import { AnswerButtons } from "./answer-buttons";
 import { MeetingTimes } from "./meeting-times";
@@ -108,6 +109,11 @@ function AfterAnswer({ isAlarm, message }: { isAlarm: boolean; message: SeenMess
         {isAlarm && calledBy && <span className="text-base">{calledBy}</span>}
         {isToRead && answer?.words && (
           <span className="text-base wrap-anywhere">{answer.words}</span>
+        )}
+        {answer && answer.papers.length > 0 && (
+          <span className="text-muted-foreground text-base">
+            <TheirFiles deliveryId={message.id} mayOpen={false} papers={answer.papers} />
+          </span>
         )}
       </span>
     </div>

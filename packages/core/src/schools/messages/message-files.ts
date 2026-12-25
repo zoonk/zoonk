@@ -45,6 +45,11 @@ export function nameAnswerFile({
   return `${which}-${place}.${pathname.split(".").at(-1)}`;
 }
 
+/** What a family sent with an answer, in the order it came, each by the name that opens it. */
+export function listPapers({ papers }: { papers: readonly string[] }): string[] {
+  return papers.map((pathname, place) => nameAnswerFile({ pathname, place, which: "paper" }));
+}
+
 export function readStoredFile({
   deliveryId,
   file,

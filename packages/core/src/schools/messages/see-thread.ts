@@ -17,7 +17,7 @@ import {
   showsMarks,
 } from "./message-asks";
 import { audienceSchema, readAudience } from "./message-audience";
-import { nameAnswerFile } from "./message-files";
+import { listPapers } from "./message-files";
 import { getPastDay, pickLanguage } from "./read-message";
 
 const answerSchema = z
@@ -34,15 +34,7 @@ function toAnswer(
   answer: MessageAnswer | null,
   mayOpenPapers = true,
 ): z.output<typeof answerSchema> | null {
-  return (
-    answer && {
-      choice: answer.choice,
-      mayOpenPapers,
-      papers: answer.papers.map((pathname, place) =>
-        nameAnswerFile({ pathname, place, which: "paper" }),
-      ),
-    }
-  );
+  return answer && { choice: answer.choice, mayOpenPapers, papers: listPapers(answer) };
 }
 
 const deliveryStates = z
