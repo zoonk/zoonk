@@ -8,10 +8,10 @@ import com.zoonk.android.data.WritingRuns
 import com.zoonk.android.feature.mock.MockApi
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ExamResult
+import com.zoonk.api.models.ExamResultInput
 import com.zoonk.api.models.ExamView
 import com.zoonk.api.models.MockOptions
 import com.zoonk.api.models.MockWriting
-import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
@@ -68,9 +68,16 @@ class FakeExamApi(
     override suspend fun report(
         session: AuthenticatedSession,
         goalId: UUID,
-        report: ExamResultReport,
+        report: ExamResultInput,
         timeZone: String,
-    ): ExamResult = ExamResult(report.maxScore, report.passed, Clock.System.now(), report.scale, report.score)
+    ): ExamResult =
+        ExamResult(
+            report.maxScore,
+            report.passed,
+            Clock.System.now(),
+            report.scale?.let { ExamResult.Scale.valueOf(it.name) },
+            report.score,
+        )
 }
 
 /** [writing] is what the wait on a preparing mock finds, nothing by default; [runs] the runs it follows. */

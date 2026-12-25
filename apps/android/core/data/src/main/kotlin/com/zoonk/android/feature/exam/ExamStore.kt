@@ -14,14 +14,6 @@ import com.zoonk.api.models.ExamResultInput
 import com.zoonk.api.models.ExamView
 import java.util.UUID
 
-/** What the learner reports after the exam: a score on [scale], whether they passed, or both. */
-data class ExamResultReport(
-    val score: Double?,
-    val scale: ExamResult.Scale?,
-    val maxScore: Double?,
-    val passed: Boolean?,
-)
-
 interface ExamApi {
     /** Null for a goal that isn't an exam. */
     suspend fun exam(
@@ -33,7 +25,7 @@ interface ExamApi {
     suspend fun report(
         session: AuthenticatedSession,
         goalId: UUID,
-        report: ExamResultReport,
+        report: ExamResultInput,
         timeZone: String,
     ): ExamResult
 }
@@ -50,23 +42,11 @@ class LiveExamApi(
     override suspend fun report(
         session: AuthenticatedSession,
         goalId: UUID,
-        report: ExamResultReport,
+        report: ExamResultInput,
         timeZone: String,
-    ) = perform {
-        api.clients(session).exams.reportExamResult(
-            goalId,
-            ExamResultInput(
-                maxScore = report.maxScore,
-                passed = report.passed,
-                scale = report.scale?.let { ExamResultInput.Scale.valueOf(it.name) },
-                score = report.score,
-            ),
-            timeZone,
-        )
-    }
+    ) = perform { api.clients(session).exams.reportExamResult(goalId, report, timeZone) }
 }
 
-/** The exam page's read, by goal. */
 class ExamStore(
     private val api: ExamApi,
     private val cache: AppCache,
@@ -77,7 +57,7 @@ class ExamStore(
 
     suspend fun report(
         goalId: UUID,
-        report: ExamResultReport,
+        report: ExamResultInput,
     ): MutationResult<ExamResult> =
         cache.mutate(invalidating = setOf(DataDomain.LearnerModel)) { api.report(it, goalId, report, timeZone()) }
 

@@ -9,6 +9,7 @@ import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanOp
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.api.models.ExamResult
+import com.zoonk.api.models.ExamResultInput
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,7 +41,7 @@ class ExamVisitFailureTest {
             override suspend fun report(
                 session: AuthenticatedSession,
                 goalId: UUID,
-                report: ExamResultReport,
+                report: ExamResultInput,
                 timeZone: String,
             ): ExamResult {
                 held.await()
@@ -77,7 +78,7 @@ class ExamVisitFailureTest {
     }
 
     private fun report(leaveFirst: Boolean) =
-        check(leaveFirst, { report(ExamResultReport(score = null, scale = null, maxScore = null, passed = true)) }) { report }
+        check(leaveFirst, { report(ExamResultInput(score = null, scale = null, maxScore = null, passed = true)) }) { report }
 
     private fun date(leaveFirst: Boolean) = check(leaveFirst, { useDate(sitting) }) { date }
 

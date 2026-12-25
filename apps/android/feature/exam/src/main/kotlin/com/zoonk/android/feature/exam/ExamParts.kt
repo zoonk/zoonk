@@ -59,6 +59,7 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.parseLocalizedNumber
 import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.ExamResult
+import com.zoonk.api.models.ExamResultInput
 import com.zoonk.api.models.ExamView
 import com.zoonk.api.models.ExamViewScoring
 import kotlinx.coroutines.launch
@@ -255,9 +256,9 @@ internal fun ExamResultSection(
             busy = status == SaveStatus.Pending,
             onClick = {
                 viewModel.report(
-                    ExamResultReport(
+                    ExamResultInput(
                         score = parsedScore,
-                        scale = scale.takeIf { parsedScore != null },
+                        scale = scale.takeIf { parsedScore != null }?.let { ExamResultInput.Scale.valueOf(it.name) },
                         maxScore = parsedMax.takeIf { scale == ExamResult.Scale.POINTS },
                         passed = passed,
                     ),
