@@ -137,7 +137,8 @@ function siteRoute(path: string) {
   return (
     (root &&
       learnerGroups.has(root) &&
-      !path.includes("mind-map") &&
+      // A goal's list of maps is a page of zoonk.com's.
+      !/mind-maps(?:\/generations)?$/u.test(path) &&
       !path.includes("certificates") &&
       // Only the first apps in the stores call these.
       !path.includes("/connections") &&

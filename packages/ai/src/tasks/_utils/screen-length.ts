@@ -24,7 +24,7 @@ function countMatches(text: string, pattern: RegExp): number {
   return text.match(pattern)?.length ?? 0;
 }
 
-export function countScreenCharacters(text: string): number {
+function countScreenCharacters(text: string): number {
   return countMatches(text, CHARACTER) + countMatches(text, DOUBLE_WEIGHT);
 }
 

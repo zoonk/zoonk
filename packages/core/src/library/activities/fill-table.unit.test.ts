@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { checkActivityAnswer } from "./activity-answers";
 import { getActivityExpected } from "./activity-expected";
 import { activityContentSchema } from "./activity-templates";
-import { visibleTable } from "./templates/fill-table";
+import { tableAmountText, visibleTable } from "./templates/fill-table";
 import { tableKey } from "./templates/table-layout";
 import { validateActivity } from "./validate-activity";
 
@@ -34,6 +34,13 @@ describe("fillTable", () => {
 
     expect(view?.grid).toBeDefined();
     expect(JSON.stringify(view)).not.toMatch(/chip|sum|subtract|rowOrder|90000|balance/u);
+  });
+
+  it("writes Spanish amounts Mexico's way, as the lesson's text does", () => {
+    const view = visibleTable(tableKey.parse(budget.fields), "es");
+
+    expect(view?.facts.map((fact) => fact.text)).toContain("R$ 1,200");
+    expect(tableAmountText("120050", "es")).toBe("1200.5");
   });
 
   it("keeps a swapped record and marks only its wrong price", () => {

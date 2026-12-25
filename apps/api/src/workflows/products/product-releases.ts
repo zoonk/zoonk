@@ -1,7 +1,7 @@
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { isUnusableOutput } from "@zoonk/ai/unusable-output";
 import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
-import { claimRunToken, startOnce, waitForRunToken } from "../_shared/run-token";
+import { acquireRunToken, startOnce } from "../_shared/run-token";
 import { readReleasePage } from "../research/release-page";
 import { findProductByIdStep } from "../research/steps/product-steps";
 import { courseReleaseWorkflow } from "./course-release-workflow";
@@ -83,14 +83,13 @@ async function readNewestReleasePage({
 
 /** One run at a time per product; a run that finds another reading waits for it. */
 async function underProductClaim(productId: string, work: () => Promise<void>): Promise<void> {
-  const token = `product:${productId}`;
-  using claim = await claimRunToken(token);
+  const claim = await acquireRunToken(`product:${productId}`);
 
-  if (claim.conflict) {
-    await waitForRunToken(token);
+  try {
+    await work();
+  } finally {
+    claim[Symbol.dispose]();
   }
-
-  await work();
 }
 
 /** Research's refresh of a stale product, before its goal is linked: the releases page alone. */

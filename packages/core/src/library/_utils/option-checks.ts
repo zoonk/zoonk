@@ -4,6 +4,7 @@ import { parseInlineMarkupRanges } from "@zoonk/utils/inline-markup";
 import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
 import { findMarkdownTables } from "@zoonk/utils/markdown-table";
 import { splitAtMath } from "@zoonk/utils/math-spans";
+import { saysPhrase } from "@zoonk/utils/says-phrase";
 import { normalizeString } from "@zoonk/utils/string";
 
 const MARKS = /[*_`~"'“”‘’«»()[\]{}.,;:!?¿¡]/gu;
@@ -239,8 +240,10 @@ function fromLatex(text: string): string {
 }
 
 function says({ accepted, sample }: { accepted: string; sample: string }): boolean {
-  const key = normalizeTypedAnswer(fromLatex(accepted));
-  return Boolean(key) && ` ${normalizeTypedAnswer(fromLatex(sample))} `.includes(` ${key} `);
+  return saysPhrase({
+    phrase: normalizeTypedAnswer(fromLatex(accepted)),
+    text: normalizeTypedAnswer(fromLatex(sample)),
+  });
 }
 
 export function findAnswerKeyProblems({

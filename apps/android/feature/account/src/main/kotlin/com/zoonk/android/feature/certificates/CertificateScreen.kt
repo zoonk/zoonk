@@ -46,7 +46,6 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.catalog.courseLevelName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -455,7 +454,7 @@ private fun certificateFacts(certificate: OwnedCertificate): List<CertificateFac
     fun number(value: Long) = formatNumber(value.toDouble(), locale)
 
     return listOfNotNull(
-        certificate.courseLevel?.let { courseLevelName(it.value) }?.let {
+        certificate.naming.levelWord()?.let {
             CertificateFact(stringResource(R.string.certificates_detail_level), it, mono = false)
         },
         CertificateFact(

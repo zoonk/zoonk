@@ -8,11 +8,10 @@ export type OwnMindMapActions = {
   stopSharing: (id: string) => Promise<boolean>;
 };
 
-/** Addresses the page links to or copies; copied ones are whole URLs. */
+/** Addresses the page links to or shares. */
 export type OwnMindMapLinks = {
   list: string;
   publicPage: (slug: string) => string;
-  publicUrl: (slug: string) => string;
-  sharedUrl: (code: string) => string;
+  sharedPage: (code: string) => string;
   signUp: string;
 };

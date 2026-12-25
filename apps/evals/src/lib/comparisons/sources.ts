@@ -118,7 +118,13 @@ async function legacySlotRefresher({
   taskId: TaskId;
 }): Promise<(slot: Slot) => Slot> {
   const saved = await loadModelOutputs(taskId, model.id);
-  const byHash = new Map((saved?.outputs ?? []).map((entry) => [hash(entry.output), entry]));
+
+  const byHash = new Map(
+    (saved?.outputs ?? []).map((entry) => [
+      model.kind === "image" ? evalImageDigest(imagePathFor(entry.output)) : hash(entry.output),
+      entry,
+    ]),
+  );
 
   return (slot) => {
     if (slot.wait) {

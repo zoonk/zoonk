@@ -6,10 +6,23 @@ import UIKit
 /// squared", "1 over 4".
 enum LessonMath {
   static func typeset(_ latex: String) -> RichInline {
-    // Structured AI output can over-escape a command (`\\rightarrow`); main accepts it, so this does too.
-    let source = latex.replacing(/\\\\[A-Za-z]+/) { $0.output.dropFirst() }
+    // A raised ring is a degree sign (`90^\circ`); on the line it composes functions (`f \circ g`).
+    let source = repaired(latex).replacing(/(\^\s*\{?\s*)\\circ(?![A-Za-z])/) {
+      "\($0.output.1)\\degree"
+    }
     var parser = Parser(source: Array(source))
     var piece = parser.parse(until: nil, style: .normal)
+
+    // The font has no composition ring, and the system's is as faint as a dot. Its degree sign is the
+    // same ring in the letters' weight, so that stands on the line instead.
+    while let ring = piece.text.range(of: "∘") {
+      let style = piece.text[ring][Style.self] ?? .normal
+      let lowered = Style(offset: style.offset - 0.33 * style.size, size: style.size)
+      piece.text[ring][Style.self] = lowered
+      piece.text[ring][AttributeScopes.SwiftUIAttributes.BaselineOffsetAttribute.self] =
+        lowered.baselineOffset
+      piece.text.characters.replaceSubrange(ring, with: "°")
+    }
 
     // Keep short terms together between natural breaks in prose or before ±, even in a compound formula.
     let terms = piece.text.characters.split(separator: " ")
@@ -22,6 +35,16 @@ enum LessonMath {
     return RichInline(
       text: piece.text,
       spoken: piece.spoken.split(whereSeparator: \.isWhitespace).joined(separator: " "))
+  }
+
+  /// Structured AI output can over-escape a command (`\\rightarrow`); main accepts it, so this does
+  /// too. Over-escaping doubles `\begin` as well, so beside a plain `\begin` it's a row break.
+  private static func repaired(_ latex: String) -> String {
+    guard !latex.replacing(#"\\begin"#, with: "").contains(/\\begin\s*\{/) else { return latex }
+
+    return latex.replacing(/(\\\\){2}|\\\\[A-Za-z]+/) {
+      $0.output.0.dropFirst($0.output.0.last == "\\" ? 2 : 1)
+    }
   }
 
   struct Style: Equatable, Hashable, AttributedStringKey {
@@ -132,6 +155,12 @@ enum LessonMath {
   fileprivate struct Parser {
     let source: [Character]
     var index = 0
+    /// The matrices and systems being read, innermost last.
+    private var environments: [String] = []
+
+    init(source: [Character]) {
+      self.source = source
+    }
 
     mutating func parse(until end: Character?, style: Style) -> Piece {
       var result = Piece()
@@ -158,11 +187,20 @@ enum LessonMath {
             followedByScript && (!group.single(style) || group.endsInScript(style))
             ? scriptBase(group, style: style) : group
         case "^", "_":
-          result += script(raised: character == "^", style: style)
+          if let symbol = result.text.characters.last, Self.limitOperators.contains(symbol) {
+            index -= 1
+            result += limits(style: style)
+          } else {
+            result += script(raised: character == "^", style: style)
+          }
         case "~":
           result += run(" ", style: style, italic: false)
         case "&":
-          break
+          let isAligned = environments.last?.contains("align") ?? true
+          result += Piece(
+            text: isAligned
+              ? AttributedString() : run("\u{00A0}\u{00A0}", style: style, italic: false).text,
+            spoken: " ")
         case _ where Self.spaces.contains(character):
           break
         default:
@@ -185,7 +223,7 @@ enum LessonMath {
         return piece
       }
 
-      if isBinary, result.text.characters.last.map({ "\u{00A0}([{,".contains($0) }) ?? true {
+      if isBinary, result.text.characters.last.map({ "\u{00A0}\n([{,".contains($0) }) ?? true {
         return piece
       }
 
@@ -226,6 +264,55 @@ enum LessonMath {
         }
 
       return Piece(text: piece.text, spoken: spoken)
+    }
+
+    /// Where a sum or an integral starts and ends, said as limits and never as an index and a power.
+    private mutating func limits(style: Style) -> Piece {
+      var result = Piece()
+      var lower = ""
+      var upper = ""
+      skipSpaces()
+
+      while index < source.count, "^_".contains(source[index]) {
+        let raised = source[index] == "^"
+        index += 1
+        let piece = argument(style: style.child(raised: raised))
+        result += piece
+        if raised { upper = piece.said } else { lower = piece.said }
+        skipSpaces()
+      }
+
+      result.spoken =
+        switch (lower.isEmpty, upper.isEmpty) {
+        case (false, false): " \(Words.fromTo(lower, upper)) "
+        case (false, true): " \(Words.over(lower)) "
+        case (true, false): " \(Words.upTo(upper)) "
+        case (true, true): ""
+        }
+      return result
+    }
+
+    /// The end of a row, with its optional gap: `\\[4pt]`.
+    private mutating func rowBreak(style: Style) -> Piece {
+      // A bracket after a space starts the next row instead.
+      if index < source.count, source[index] == "[" { _ = optional(style: style) }
+      skipSpaces()
+      guard !source[index...].starts(with: Array(#"\end{"#)) else { return Piece() }
+      // Each row wears the brackets, since text can't draw one as tall as the rows.
+      let brackets = environments.last.flatMap { Self.brackets[$0] }
+      let rows =
+        bracket(brackets, opens: false, style: style)
+        + run("\n", style: style, italic: false)
+        + bracket(brackets, opens: true, style: style)
+      return Piece(text: rows.text, spoken: ", ")
+    }
+
+    private mutating func bracket(_ brackets: (String, String)?, opens: Bool, style: Style)
+      -> Piece
+    {
+      guard let brackets else { return Piece() }
+      let bracket = run(opens ? brackets.0 : brackets.1, style: style, italic: false)
+      return Piece(text: bracket.text)
     }
 
     /// KaTeX skips the spaces before an argument: `x^ 2` is x².
@@ -312,6 +399,7 @@ enum LessonMath {
 
       switch name {
       case "text", "mathrm", "textrm", "operatorname", "mbox", "textnormal":
+        if name == "operatorname", index < source.count, source[index] == "*" { index += 1 }
         var word = textArgument(style: style)
         word.text[Word.self] = true
         return word
@@ -403,11 +491,26 @@ enum LessonMath {
         return followedByScript ? scriptBase(fraction, style: style) : fraction
       case "sqrt":
         return root(style: style)
-      case "color", "textcolor", "begin", "end":
+      case "begin":
+        let environment = textArgument(style: style).plain
+        if environment == "array" { _ = textArgument(style: style) }
+        environments.append(environment)
+        return bracket(Self.brackets[environment], opens: true, style: style)
+      case "end":
+        let environment = textArgument(style: style).plain
+        _ = environments.popLast()
+        return bracket(Self.brackets[environment], opens: false, style: style)
+      case "color", "textcolor":
         _ = textArgument(style: style)
         return Piece()
-      case "left", "right", "big", "Big", "bigl", "bigr", "Bigl", "Bigr", "displaystyle",
-        "textstyle", "limits":
+      case "left", "right", "middle", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr",
+        "biggl", "biggr", "Biggl", "Biggr":
+        // A dot is a side with no bracket: `\left.`.
+        let start = index
+        skipSpaces()
+        if index < source.count, source[index] == "." { index += 1 } else { index = start }
+        return Piece()
+      case "displaystyle", "textstyle", "limits", "nolimits", "hline":
         return Piece()
       case "quad", "qquad":
         return run("  ", style: style, italic: false)
@@ -432,6 +535,10 @@ enum LessonMath {
 
       let character = source[index]
       index += 1
+
+      if character == "\\", !environments.isEmpty {
+        return rowBreak(style: style)
+      }
 
       return switch character {
       case "!": Piece()
@@ -507,6 +614,7 @@ enum LessonMath {
         case "∧": " \(Words.both) "
         case "∴": " \(Words.therefore) "
         case "∵": " \(Words.because) "
+        case "∘": " \(Words.composed) "
         case "mod": " \(Words.modulo) "
         default: Self.spokenSymbols[text] ?? text
         }
@@ -537,7 +645,16 @@ enum LessonMath {
     ]
     static let binaryOperators: Set<String> = [
       "∖", "⊕", "⊗", "∨", "∧", "⊻", "mod", "+", "\u{2212}", "×", "÷", "·", "±", "∓", "∪", "∩", "∗",
-      "⋆",
+      "⋆", "∘",
+    ]
+
+    /// Their scripts are where they start and end, never an index and a power.
+    static let limitOperators: Set<Character> = ["∑", "∏", "∫", "∮"]
+
+    static let brackets: [String: (String, String)] = [
+      "pmatrix": ("(", ")"), "bmatrix": ("[", "]"), "Bmatrix": ("{", "}"),
+      "vmatrix": ("|\u{00A0}", "\u{00A0}|"),
+      "Vmatrix": ("‖\u{00A0}", "\u{00A0}‖"), "cases": ("{", ""),
     ]
 
     /// Marks an exponent attaches to its base, said as themselves ("90°", "f′").
@@ -570,7 +687,7 @@ enum LessonMath {
       "rightarrow": "→", "leftarrow": "←", "leftrightarrow": "↔", "uparrow": "↑", "downarrow": "↓",
       "mapsto": "↦", "Rightarrow": "⇒", "Leftarrow": "⇐", "Leftrightarrow": "⇔", "implies": "⇒",
       "iff": "⇔", "sum": "∑", "prod": "∏", "int": "∫", "oint": "∮", "partial": "∂", "nabla": "∇",
-      "circ": "°", "degree": "°", "angle": "∠", "triangle": "△", "square": "□", "perp": "⊥",
+      "circ": "∘", "degree": "°", "angle": "∠", "triangle": "△", "square": "□", "perp": "⊥",
       "parallel": "∥", "mid": "∣", "in": "∈", "notin": "∉", "subset": "⊂", "subseteq": "⊆",
       "cup": "∪", "cap": "∩", "emptyset": "∅", "varnothing": "∅", "forall": "∀", "exists": "∃",
       "lfloor": "⌊", "rfloor": "⌋", "lceil": "⌈", "rceil": "⌉", "wedge": "∧", "vee": "∨",
@@ -696,6 +813,38 @@ enum LessonMath {
       String(
         localized: "right arrow", table: "Player",
         comment: "Screen reader words for a right-pointing arrow in a formula.")
+    }
+
+    static var composed: String {
+      String(
+        localized: "composed with", table: "Player",
+        comment:
+          "Screen reader words for the ring ∘ between two functions in a formula, said in its place between their names, as a math teacher reads the symbol aloud: \"f composed with g\"."
+      )
+    }
+
+    static func fromTo(_ lower: String, _ upper: String) -> String {
+      String(
+        localized: "from \(lower) to \(upper)", table: "Player",
+        comment:
+          "Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: \"∫ from 0 to 2\"."
+      )
+    }
+
+    static func over(_ lower: String) -> String {
+      String(
+        localized: "over \(lower)", table: "Player",
+        comment:
+          "Screen reader words for what a sum or an integral covers when it has no upper limit, said after its symbol: \"∑ over i\"."
+      )
+    }
+
+    static func upTo(_ upper: String) -> String {
+      String(
+        localized: "up to \(upper)", table: "Player",
+        comment:
+          "Screen reader words for the upper limit of a sum or an integral that has no lower one, said after its symbol: \"∑ up to n\"."
+      )
     }
 
     static var modulo: String {

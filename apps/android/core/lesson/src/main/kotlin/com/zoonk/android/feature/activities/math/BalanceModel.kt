@@ -129,9 +129,16 @@ internal fun panText(
     symbol: String,
     format: (Double) -> String,
 ): String {
-    val unknown = if (pan.x == 0.0) "" else "${if (pan.x == 1.0) "" else format(pan.x)}$symbol"
-    val units = if (pan.units == 0.0 && unknown.isNotEmpty()) "" else format(pan.units)
-    return listOf(unknown, units).filter { it.isNotEmpty() }.joinToString(" + ")
+    if (pan.x == 0.0) return format(pan.units)
+    val coefficient =
+        when (pan.x) {
+            1.0 -> ""
+            -1.0 -> "−"
+            else -> format(pan.x)
+        }
+    val unknown = coefficient + symbol
+    if (pan.units == 0.0) return unknown
+    return "$unknown ${if (pan.units < 0) "−" else "+"} ${format(abs(pan.units))}"
 }
 
 internal data class ItemPosition(

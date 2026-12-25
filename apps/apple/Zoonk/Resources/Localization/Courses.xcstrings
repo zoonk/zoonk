@@ -256,9 +256,7 @@
     "No account needed." : {
       "comment" : "Under a lesson's start button for someone who isn't signed in"
     },
-    "No courses here yet" : {
-
-    },
+    "No courses here yet" : {},
     "Once you build your plan, we prepare this course’s lessons, starting from what you already know." : {
       "comment" : "A course outline before its chapters are written"
     },
@@ -393,9 +391,7 @@
     "understand why prices go up" : {
       "comment" : "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation."
     },
-    "We build you a study plan that starts at this chapter, a few lessons at a time." : {
-
-    },
+    "We build you a study plan that starts at this chapter, a few lessons at a time." : {},
     "We couldn’t switch goals. Try again." : {
       "comment" : "Continuing the plan of a goal that follows this course didn't go through"
     },
@@ -431,6 +427,9 @@
     },
     "Your plan follows this course" : {
       "comment" : "A course page's last call for a learner whose goal follows the course"
+    },
+    "Get ready for the %@" : {
+      "comment" : "The headline of an exam's course page. The value is the exam's name, such as “SAT” or “ENEM”. Say getting ready for it, never passing it: we don't promise a result."
     }
   },
   "version" : "1.0"

@@ -109,8 +109,7 @@ export async function prepareMockRecordings({
 }) {
   const wait = later ? "later" : "learner";
 
-  /* oxlint-disable no-await-in-loop -- The next part can reuse an unvoiced set until this part voices it. */
-  for (const part of recordings.parts) {
+  const prepare = async (part: (typeof recordings.parts)[number]) => {
     const setId = await preparePartSet({
       exam: recordings.exam,
       mockGoalId: goalId,
@@ -122,6 +121,10 @@ export async function prepareMockRecordings({
     if (setId) {
       await voiceListeningRecording({ setId, wait, workflowRunId });
     }
+  };
+
+  for (const part of recordings.parts) {
+    // oxlint-disable-next-line no-await-in-loop -- The next part can reuse an unvoiced set until this part voices it.
+    await settle("mockRecordings", [prepare(part)]);
   }
-  /* oxlint-enable no-await-in-loop */
 }

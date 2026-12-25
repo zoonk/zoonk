@@ -84,7 +84,7 @@ const COURSE_LEVEL_NAMES: Readonly<Record<SupportedLocale, Record<LevelName, str
 
 export function getCourseLevelNames(
   language: string,
-  audience?: string | null,
+  audience: string | null,
 ): Readonly<Record<CourseLevel, string>> {
   const { essentials, ...names } = COURSE_LEVEL_NAMES[getSupportedLocaleFromLanguage(language)];
   return audience === "practitioner" ? { ...names, beginner: essentials } : names;

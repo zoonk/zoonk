@@ -124,7 +124,7 @@ internal class LessonPlayerHarness(
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         cache = AppCache(session, scope)
         catalog = CatalogStore(catalogApi, cache)
-        chapters = GoalContentStore(chapterApi, cache)
+        chapters = GoalContentStore(chapterApi, cache, timeZone = { "UTC" })
         val drafts = DraftStore(newFolder(), scope, io = Dispatchers.Main.immediate)
         runBlocking { drafts.follow { DraftsChange(ana.accountId) } }
         saved = SavedStateHandle()

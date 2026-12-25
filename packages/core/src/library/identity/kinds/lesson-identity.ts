@@ -58,6 +58,7 @@ async function findExactLesson({
     where: {
       identityKey,
       language: request.language,
+      setAsideAt: { isNull: true },
       ...(audience
         ? {
             OR: [
@@ -113,6 +114,7 @@ function toEligibleLessonSql(request: LessonIdentityRequest): SQL {
   const contentOwner = getRequestOwner(request);
 
   return sql`l.language = ${request.language}
+    AND l.set_aside_at IS NULL
     AND NOT EXISTS (
       SELECT 1 FROM library_chapters ch JOIN courses home ON home.id = ch.home_course_id
       WHERE ch.id = l.home_chapter_id AND (home.country IS DISTINCT FROM ${getContentCountryScope(request)}

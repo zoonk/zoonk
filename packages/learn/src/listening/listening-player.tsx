@@ -99,6 +99,11 @@ export function ListeningPlayer({
       return;
     }
 
+    // A failed recording stays failed until it's loaded again: `play` alone never asks for the file.
+    if (audio.error) {
+      audio.load();
+    }
+
     if (!isReview || audio.ended) {
       audio.currentTime = 0;
     }

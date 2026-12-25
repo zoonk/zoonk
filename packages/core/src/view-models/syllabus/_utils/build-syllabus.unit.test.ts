@@ -618,6 +618,21 @@ describe(buildSyllabus, () => {
     ]);
   });
 
+  it("says a subject is out because the learner skipped the basics it's made of", () => {
+    const syllabus = buildSyllabus({
+      ...EMPTY_INPUT,
+      items: [],
+      knownSkillIds: new Set(["s-sums"]),
+      skills: [
+        { area: "Base math", name: "Fractions", skillId: "s-fractions", topics: [] },
+        { area: "Base math", name: "Sums", skillId: "s-sums", topics: [] },
+      ],
+      skippedBaseIds: new Set(["s-fractions"]),
+    });
+
+    expect(syllabus.subjects[0]?.notPlannedReason).toBe("skippedBase");
+  });
+
   it("names a subject by the notice's short name before its areas' and courses' names", () => {
     const shortNames = ["Português", "Direito Constitucional e Regimento", "Processo Legislativo"];
     const subjects = notice?.subjects ?? [];

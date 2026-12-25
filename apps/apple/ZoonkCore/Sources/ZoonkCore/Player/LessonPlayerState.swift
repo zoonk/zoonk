@@ -1180,9 +1180,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     answers[stepId] = nil
     results[stepId] = nil
     rounds[stepId, default: 0] += 1
+    helped.remove(stepId)
     if steps[stepId]?.practice != nil {
       revealed[stepId] = nil
-      helped.remove(stepId)
       drafts[stepId] = nil
     }
   }

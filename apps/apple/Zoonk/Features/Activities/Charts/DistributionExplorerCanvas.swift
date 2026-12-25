@@ -76,7 +76,7 @@ enum DistributionModel {
       digits = 1
     }
     return ActivityNumberFormat.format(
-      value, unit: "%", digits: digits, rounding: .toNearestOrAwayFromZero)
+      value, unit: "%", digits: digits)
   }
 
   static func farEnds(_ distribution: DistributionExplorerFields.Distribution)

@@ -184,7 +184,13 @@ private struct CourseHeroSection: View {
           CourseSubjectLabel(subject: subject)
         }
 
-        HeroTitle(detail.course.title)
+        HeroTitle(
+          detail.course.isExam
+            ? String(
+              localized: "Get ready for the \(detail.course.title)", table: "Courses",
+              comment:
+                "The headline of an exam's course page. The value is the exam's name, such as “SAT” or “ENEM”. Say getting ready for it, never passing it: we don't promise a result."
+            ) : detail.course.title)
 
         if let promise {
           Text(promise)
