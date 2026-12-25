@@ -130,10 +130,7 @@ private struct SentPage: View {
         } header: {
           SectionTitle(
             Text(
-              "\(Image(systemName: "exclamationmark.triangle")) Tell them another way (\(lost.count + sent.withoutAdult.count))",
-              tableName: "Teacher",
-              comment:
-                "Families a message couldn't get to, so the school calls or writes on paper. The first variable is a warning mark and the second how many."
+              "\(Image(systemName: "exclamationmark.triangle")) \(anotherWay(lost.count + sent.withoutAdult.count))"
             ))
         }
       }
@@ -149,6 +146,12 @@ private struct SentPage: View {
   }
 
   /// Each answer and how many gave it, or how many read what asks for nothing.
+  private func anotherWay(_ count: Int) -> Text {
+    Text(
+      "Tell them another way (\(count))", tableName: "Teacher",
+      comment: "Families a message couldn't get to, so the school calls or writes on paper.")
+  }
+
   @ViewBuilder private var counts: some View {
     let families = sent.families
 

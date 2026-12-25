@@ -99,8 +99,12 @@ struct FamilyAccountStep: View {
       Button(action: flow.notMe) { Text("That’s not me", tableName: "Enter") }
         .buttonStyle(.outline)
         .disabled(flow.isBusy)
-      BusyButton(isBusy: flow.isBusy, action: flow.joinAccount) { Text("Yes", tableName: "Enter") }
-        .buttonStyle(.mainAction)
+      BusyButton(isBusy: flow.isBusy, action: flow.joinAccount) {
+        Text(
+          "Yes", tableName: "Enter", comment: "[pass-option] An answer to a question on the screen."
+        )
+      }
+      .buttonStyle(.mainAction)
     }
   }
 }

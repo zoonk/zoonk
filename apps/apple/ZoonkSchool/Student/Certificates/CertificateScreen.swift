@@ -53,7 +53,7 @@ private struct CertificateScreen: View {
             print(paper)
           } label: {
             Label {
-              Text("Print", tableName: "Study", comment: "[button] Prints this page.")
+              Text("Print", tableName: "Study", comment: "Prints this page.")
             } icon: {
               Image(systemName: "printer")
             }

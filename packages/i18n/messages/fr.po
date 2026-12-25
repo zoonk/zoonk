@@ -852,6 +852,11 @@ msgctxt "CRUUB5"
 msgid "The lessons are back in your plan."
 msgstr "Les leçons sont de retour dans ton plan."
 
+#. [button] Opens what the school asked a family.
+msgctxt "CcZE6M"
+msgid "Answer the school"
+msgstr "Répondre à l’école"
+
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
 msgstr "Dans tes examens blancs : {arg1} bonnes réponses sur {arg2} quand tu étais sûr de ta réponse, {arg3} bonnes réponses sur {arg4} quand tu as répondu « J’hésite »."
@@ -1206,6 +1211,7 @@ msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
 msgstr "L’appareil photo est désactivé ici. Active-le, ou utilise le code de ta classe."
 
+#. The variable is a class, such as 6A.
 #. %1$s is a class.
 msgctxt "Jx2x0r"
 msgid "A test from {arg1} wasn’t saved. Read it again."
@@ -2365,6 +2371,7 @@ msgctxt "ba9-H7"
 msgid "Plus isn’t on yet. We’ll try again when you come back."
 msgstr "Plus n’est pas encore activé. On réessaiera quand tu reviendras."
 
+#. A student's days this term.
 #. A student's days this term, read by a screen reader.
 msgctxt "bcREKg"
 msgid "{count, plural, one {# here} other {# here}}"
@@ -2576,6 +2583,11 @@ msgstr "À suivre"
 msgctxt "eR_yOv"
 msgid "{count, plural, one {{arg1} of {arg2} lesson} other {{arg1} of {arg2} lessons}}"
 msgstr "{count, plural, one {Leçon {arg1} sur {arg2}} many {Leçon {arg1} sur {arg2}} other {Leçon {arg1} sur {arg2}}}"
+
+#. The system asks for the camera with this reason. A teacher scans answer cards and paper tests. Anyone can photograph something for the school.
+msgctxt "eVCYj6"
+msgid "Zoonk reads the cards and tests you hold up, and takes the photos you send to your school."
+msgstr "Zoonk lit les cartes et les contrôles présentés devant l’appareil photo, et prend les photos envoyées à l’école."
 
 #. A query returned no rows
 msgctxt "eW1muz"
@@ -2976,6 +2988,11 @@ msgctxt "mTdZPs"
 msgid "{count, plural, one {Split both sides into # equal group} other {Split both sides into # equal groups}}"
 msgstr "{count, plural, one {Forme # groupe de même taille de chaque côté} other {Forme # groupes de même taille de chaque côté}}"
 
+#. VoiceOver: what pressing the school's name does.
+msgctxt "mbAm-i"
+msgid "Open another school"
+msgstr "Ouvrir une autre école"
+
 #. A test-out with no lessons left to skip.
 #. Title of a test's screen when the learner's plan already skips everything it covers.
 msgctxt "mfc_vv"
@@ -3029,6 +3046,11 @@ msgstr "D’après ton dernier examen blanc"
 msgctxt "ngz1pL"
 msgid "{arg1} and {arg2}: single bond."
 msgstr "{arg1} et {arg2} : liaison simple."
+
+#. To a student who asked for a person: the adults at school who know now.
+msgctxt "nmDg64"
+msgid "{arg1} know"
+msgstr "{arg1} sont au courant"
 
 #. A course outline before its chapters are written
 msgctxt "nmoygU"
@@ -3203,6 +3225,7 @@ msgctxt "sMeiIL"
 msgid "Start from this chapter"
 msgstr "Commencer par ce chapitre"
 
+#. How far one table got in a race. The second variable is a share, such as 40%.
 #. How far one table got in a race. %2$s is a share, such as 40%.
 msgctxt "sRE4RD"
 msgid "Table {arg1}: {arg2}"
@@ -3284,6 +3307,11 @@ msgstr "Appuie sur Enregistrer et autorise l’accès au micro."
 msgctxt "ttV3ZS"
 msgid "{count, plural, one {Knows {arg1} of {arg2} skill, learning {arg3}} other {Knows {arg1} of {arg2} skills, learning {arg3}}}"
 msgstr "{count, plural, one {{arg1} compétence acquise sur {arg2}, {arg3} en cours} other {{arg1} compétences acquises sur {arg2}, {arg3} en cours}}"
+
+#. To a student who asked for a person: the one adult at school who knows now.
+msgctxt "tvhGvE"
+msgid "{arg1} knows"
+msgstr "{arg1} est au courant"
 
 #. Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d).
 #. %1$d answers right of %2$d asked on one subject.
@@ -3501,6 +3529,11 @@ msgctxt "wdYlMB"
 msgid "{count, plural, one {Your result: # row} other {Your result: # rows}}"
 msgstr "{count, plural, one {Ton résultat : # ligne} other {Ton résultat : # lignes}}"
 
+#. The menu with who is signed in
+msgctxt "whHQJL"
+msgid "Your account, {arg1}"
+msgstr "Compte de {arg1}"
+
 msgctxt "wjkQhp"
 msgid "Each one is a different exam, so I need yours to build your plan."
 msgstr "Chaque option correspond à un examen différent, alors j’ai besoin de connaître le tien pour préparer ton plan."
@@ -3515,6 +3548,11 @@ msgstr "plus tard aujourd’hui"
 msgctxt "wl_bDZ"
 msgid "−{arg1} to −{arg2}"
 msgstr "−{arg1} à −{arg2}"
+
+#. The system asks for the microphone with this reason. Only what someone chooses to send, such as a spoken answer, is recorded.
+msgctxt "woO0_Y"
+msgid "Zoonk hears you play in lessons and read aloud, which it never keeps, and records what you send to your school."
+msgstr "Zoonk écoute ce qui est joué pendant les leçons et la lecture à voix haute, sans jamais le garder, et enregistre ce qui est envoyé à l’école."
 
 msgctxt "wq4wgU"
 msgid "{count, plural, one {{arg1} across {arg2} answer} other {{arg1} across {arg2} answers}}"
@@ -3645,6 +3683,7 @@ msgctxt "yEE1eI"
 msgid "Reading the official documents"
 msgstr "Lecture des documents officiels"
 
+#. The label is a test's title. Its time had ended when the answer arrived.
 #. %1$s is the test's title. Its time had ended when the answer arrived.
 msgctxt "yFCI7-"
 msgid "An answer in {arg1} couldn’t be saved."

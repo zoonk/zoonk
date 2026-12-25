@@ -26,7 +26,7 @@ runs:
       id: inputs
       shell: bash
       run: |
-        git rev-parse HEAD:apps/apple HEAD:apps/api/contract HEAD:packages/i18n HEAD:{apps/main,apps/api,packages/learn,packages/player}/messages HEAD:packages/utils/src/locale.ts | shasum -a 256 | awk '{ print "tree=" $1 }' >> "$GITHUB_OUTPUT"
+        git rev-parse HEAD:apps/apple HEAD:apps/api/contract HEAD:packages/i18n HEAD:{apps/main,apps/api,apps/schools,packages/learn,packages/learner-web,packages/player}/messages HEAD:packages/utils/src/locale.ts | shasum -a 256 | awk '{ print "tree=" $1 }' >> "$GITHUB_OUTPUT"
         echo "xcode=$(sh apps/apple/scripts/xcode-digest.sh)" >> "$GITHUB_OUTPUT"
 
     - name: Restore the last build

@@ -103,7 +103,7 @@ private struct RollView: View {
           }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Found", tableName: "Teacher"))
+        .accessibilityLabel(Text(StudentFace.found))
       }
 
       Section {
@@ -253,8 +253,12 @@ private struct TakingBar: ViewModifier {
   func body(content: Content) -> some View {
     if isShown {
       content.bottomBar(note: note) {
-        Button(action: finish) { Text("Done", tableName: "Teacher") }
-          .buttonStyle(.mainAction)
+        Button(action: finish) {
+          Text(
+            "Done", tableName: "Teacher",
+            comment: "[button] Ends what a person was doing and closes it.")
+        }
+        .buttonStyle(.mainAction)
       }
     } else {
       content
@@ -332,6 +336,10 @@ private struct WhySheet: View {
 }
 
 private struct StudentFace: View {
+  static let found = LocalizedStringResource(
+    "Found", table: "Teacher",
+    comment: "[status] A missing child was found somewhere at school.")
+
   static let comingLater = LocalizedStringResource(
     "Coming later", table: "Teacher", comment: "A family said their child comes later.")
 
@@ -355,7 +363,7 @@ private struct StudentFace: View {
   private func note(isAway: Bool) -> String {
     ([
       code?.name(in: languages),
-      isAway && student.isFound ? String(localized: "Found", table: "Teacher") : nil,
+      isAway && student.isFound ? String(localized: Self.found) : nil,
       student.told.map {
         $0.comesLater
           ? String(localized: Self.comingLater)

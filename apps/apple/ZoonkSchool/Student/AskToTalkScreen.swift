@@ -43,7 +43,7 @@ private struct AskToTalkScreen: View {
           Label {
             Text(
               "Close", tableName: "Study",
-              comment: "[button] Leaves a task for the page under it.")
+              comment: "Leaves a task for the page under it.")
           } icon: {
             Image(systemName: "xmark")
           }

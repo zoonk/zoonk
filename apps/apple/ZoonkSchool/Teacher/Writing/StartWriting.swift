@@ -48,7 +48,7 @@ struct StartWriting: View {
       Label {
         Text(
           "Write", tableName: "Teacher",
-          comment: "[button] On the page of messages: writes to families.")
+          comment: "On the page of messages: writes to families.")
       } icon: {
         Image(systemName: "plus")
       }

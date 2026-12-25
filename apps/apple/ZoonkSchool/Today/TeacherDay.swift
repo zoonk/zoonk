@@ -245,7 +245,8 @@ private struct ClassCard: View {
           .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("Attendance, \(count)", tableName: "Today"))
+        .accessibilityLabel(
+          Text(verbatim: "\(String(localized: "Attendance", table: "Today")), \(count)"))
       }
 
       action

@@ -43,8 +43,12 @@ struct RoomEnd: View {
         .buttonStyle(.outline)
       }
 
-      Button(action: leave) { Text("Done", tableName: "Teacher") }
-        .buttonStyle(.mainAction)
+      Button(action: leave) {
+        Text(
+          "Done", tableName: "Teacher",
+          comment: "[button] Ends what a person was doing and closes it.")
+      }
+      .buttonStyle(.mainAction)
     }
   }
 

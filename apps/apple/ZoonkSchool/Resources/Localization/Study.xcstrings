@@ -116,10 +116,10 @@
     },
     "Choose your buddy" : {},
     "Close" : {
-      "comment" : "[button] Leaves a task for the page under it."
+      "comment" : "Leaves a task for the page under it."
     },
     "Continue" : {
-      "comment" : "[button] Goes on with work already begun."
+      "comment" : "Goes on with work already begun."
     },
     "Doesn’t count" : {
       "comment" : "A mark this student doesn't owe."
@@ -173,7 +173,7 @@
       "comment" : "[button] A student wrote on paper and takes a photo of the page."
     },
     "Print" : {
-      "comment" : "[button] Prints this page."
+      "comment" : "Prints this page."
     },
     "Question %lld, answered" : {
       "comment" : "For VoiceOver: a question of a test, by its number."

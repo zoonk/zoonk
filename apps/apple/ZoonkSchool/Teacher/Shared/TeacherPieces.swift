@@ -57,7 +57,9 @@ struct PickDaySheet: View {
         pick(PlanDate.isoDate(date))
         dismiss()
       } label: {
-        Text("Done", tableName: "Teacher")
+        Text(
+          "Done", tableName: "Teacher",
+          comment: "[button] Ends what a person was doing and closes it.")
       }
       .buttonStyle(.mainAction)
     }

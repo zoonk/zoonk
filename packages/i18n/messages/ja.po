@@ -852,6 +852,11 @@ msgctxt "CRUUB5"
 msgid "The lessons are back in your plan."
 msgstr "レッスンが学習計画に戻ります。"
 
+#. [button] Opens what the school asked a family.
+msgctxt "CcZE6M"
+msgid "Answer the school"
+msgstr "学校に返事する"
+
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
 msgstr "模試では、自信があるときは{arg1}/{arg2}問正解、自信なしのときは{arg3}/{arg4}問正解でした。"
@@ -1206,6 +1211,7 @@ msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
 msgstr "カメラがオフです。オンにするか、クラスのコードを使ってね。"
 
+#. The variable is a class, such as 6A.
 #. %1$s is a class.
 msgctxt "Jx2x0r"
 msgid "A test from {arg1} wasn’t saved. Read it again."
@@ -2365,6 +2371,7 @@ msgctxt "ba9-H7"
 msgid "Plus isn’t on yet. We’ll try again when you come back."
 msgstr "Plusはまだ有効になっていません。アプリに戻ったときにもう一度試します。"
 
+#. A student's days this term.
 #. A student's days this term, read by a screen reader.
 msgctxt "bcREKg"
 msgid "{count, plural, one {# here} other {# here}}"
@@ -2576,6 +2583,11 @@ msgstr "次"
 msgctxt "eR_yOv"
 msgid "{count, plural, one {{arg1} of {arg2} lesson} other {{arg1} of {arg2} lessons}}"
 msgstr "{count, plural, other {{arg1} / {arg2}レッスン}}"
+
+#. The system asks for the camera with this reason. A teacher scans answer cards and paper tests. Anyone can photograph something for the school.
+msgctxt "eVCYj6"
+msgid "Zoonk reads the cards and tests you hold up, and takes the photos you send to your school."
+msgstr "掲げたカードやテストを読み取り、学校に送る写真を撮ります。"
 
 #. A query returned no rows
 msgctxt "eW1muz"
@@ -2976,6 +2988,11 @@ msgctxt "mTdZPs"
 msgid "{count, plural, one {Split both sides into # equal group} other {Split both sides into # equal groups}}"
 msgstr "{count, plural, other {両側をそれぞれ#等分する}}"
 
+#. VoiceOver: what pressing the school's name does.
+msgctxt "mbAm-i"
+msgid "Open another school"
+msgstr "別の学校を開く"
+
 #. A test-out with no lessons left to skip.
 #. Title of a test's screen when the learner's plan already skips everything it covers.
 msgctxt "mfc_vv"
@@ -3029,6 +3046,11 @@ msgstr "前回の模試をもとに算出"
 msgctxt "ngz1pL"
 msgid "{arg1} and {arg2}: single bond."
 msgstr "{arg1}と{arg2}は単結合でつながっています。"
+
+#. To a student who asked for a person: the adults at school who know now.
+msgctxt "nmDg64"
+msgid "{arg1} know"
+msgstr "{arg1}先生につたわりました"
 
 #. A course outline before its chapters are written
 msgctxt "nmoygU"
@@ -3203,6 +3225,7 @@ msgctxt "sMeiIL"
 msgid "Start from this chapter"
 msgstr "この章から始める"
 
+#. How far one table got in a race. The second variable is a share, such as 40%.
 #. How far one table got in a race. %2$s is a share, such as 40%.
 msgctxt "sRE4RD"
 msgid "Table {arg1}: {arg2}"
@@ -3284,6 +3307,11 @@ msgstr "「録音する」を押して、マイクを許可してください。
 msgctxt "ttV3ZS"
 msgid "{count, plural, one {Knows {arg1} of {arg2} skill, learning {arg3}} other {Knows {arg1} of {arg2} skills, learning {arg3}}}"
 msgstr "{count, plural, other {全{arg2}スキル中、習得{arg1}、学習中{arg3}}}"
+
+#. To a student who asked for a person: the one adult at school who knows now.
+msgctxt "tvhGvE"
+msgid "{arg1} knows"
+msgstr "{arg1}先生につたわりました"
 
 #. Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d).
 #. %1$d answers right of %2$d asked on one subject.
@@ -3501,6 +3529,11 @@ msgctxt "wdYlMB"
 msgid "{count, plural, one {Your result: # row} other {Your result: # rows}}"
 msgstr "{count, plural, other {実行結果：#行}}"
 
+#. The menu with who is signed in
+msgctxt "whHQJL"
+msgid "Your account, {arg1}"
+msgstr "アカウント、{arg1}"
+
 msgctxt "wjkQhp"
 msgid "Each one is a different exam, so I need yours to build your plan."
 msgstr "試験ごとに内容が異なるため、学習計画を作成するには受験する試験を知る必要があります。"
@@ -3515,6 +3548,11 @@ msgstr "今日の後半"
 msgctxt "wl_bDZ"
 msgid "−{arg1} to −{arg2}"
 msgstr "−{arg1}〜−{arg2}"
+
+#. The system asks for the microphone with this reason. Only what someone chooses to send, such as a spoken answer, is recorded.
+msgctxt "woO0_Y"
+msgid "Zoonk hears you play in lessons and read aloud, which it never keeps, and records what you send to your school."
+msgstr "レッスンでの演奏や音読を聴き取りますが、保存することはありません。学校に送る音声は録音します。"
 
 msgctxt "wq4wgU"
 msgid "{count, plural, one {{arg1} across {arg2} answer} other {{arg1} across {arg2} answers}}"
@@ -3645,6 +3683,7 @@ msgctxt "yEE1eI"
 msgid "Reading the official documents"
 msgstr "公式資料を読み込んでいます"
 
+#. The label is a test's title. Its time had ended when the answer arrived.
 #. %1$s is the test's title. Its time had ended when the answer arrived.
 msgctxt "yFCI7-"
 msgid "An answer in {arg1} couldn’t be saved."

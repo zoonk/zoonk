@@ -46,7 +46,9 @@ private struct StudentScreen: View {
               NewMessagePage(to: .schoolClass(schoolClass.id), personID: page.personID))
           } label: {
             Label {
-              Text("Write to their family", tableName: "Teacher")
+              Text(
+                "Write to their family", tableName: "Teacher",
+                comment: "[button] Writes a message to one student's family.")
             } icon: {
               Image(systemName: "bubble")
             }

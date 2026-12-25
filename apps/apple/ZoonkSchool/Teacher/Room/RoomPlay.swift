@@ -213,7 +213,9 @@ private struct QuestionInRoom: View {
         if isRight {
           Image(systemName: "checkmark")
             .foregroundStyle(Color(.success))
-            .accessibilityLabel(Text("Right", tableName: "Teacher"))
+            .accessibilityLabel(
+              Text(
+                "Right", tableName: "Teacher", comment: "[button] A student's answer is right."))
         }
         if let hands {
           CountButton(

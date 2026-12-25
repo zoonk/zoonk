@@ -2,7 +2,27 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%lld for your teacher" : {
-      "comment" : "How many written answers at a lesson’s end wait for the teacher to read them, under an envelope for each"
+      "comment" : "How many written answers at a lesson’s end wait for the teacher to read them, under an envelope for each",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld for your teacher"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld for your teacher"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld right answers" : {
       "comment" : "How many of a finished lesson’s answers were right, under a check mark for each",
@@ -28,7 +48,27 @@
       }
     },
     "%lld to see again" : {
-      "comment" : "How many of a finished lesson’s answers weren’t right yet, under a mark for each"
+      "comment" : "How many of a finished lesson’s answers weren’t right yet, under a mark for each",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld to see again"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld to see again"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Done" : {
       "comment" : "[button] Leaves a finished lesson."

@@ -12,7 +12,9 @@
     "Messages" : {},
     "Not everything is sent yet" : {},
     "Office" : {},
-    "Open another school" : {},
+    "Open another school" : {
+      "comment" : "VoiceOver: what pressing the school's name does."
+    },
     "Parent or guardian" : {},
     "Principal" : {},
     "Stay" : {},

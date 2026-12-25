@@ -1,17 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ Tell them another way (%lld)" : {
-      "comment" : "Families a message couldn't get to, so the school calls or writes on paper. The first variable is a warning mark and the second how many.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ Tell them another way (%2$lld)"
-          }
-        }
-      }
-    },
     "%@ They said %@" : {
       "comment" : "What some students answered: what they were asked, then the wrong answer they all gave.",
       "localizations" : {
@@ -117,59 +106,9 @@
       }
     },
     "%lld of %lld did it" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "new",
-                      "value" : "%arg of %2$lld did it"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "new",
-                      "value" : "%arg of %2$lld did it"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
       "comment" : "How many students, of how many in the class."
     },
     "%lld read" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld read"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld read"
-                }
-              }
-            }
-          }
-        }
-      },
       "comment" : "How many tests of a pile were read."
     },
     "%lld students" : {
@@ -295,7 +234,9 @@
     "Class" : {},
     "Close" : {},
     "Day" : {},
-    "Done" : {},
+    "Done" : {
+      "comment" : "[button] Ends what a person was doing and closes it."
+    },
     "Each talk" : {},
     "Ends" : {
       "comment" : "The hour the meetings end."
@@ -311,7 +252,9 @@
     "Finish" : {
       "comment" : "[finish-button] Ends the questions."
     },
-    "Found" : {},
+    "Found" : {
+      "comment" : "[status] A missing child was found somewhere at school."
+    },
     "Good to know" : {},
     "Hands" : {
       "comment" : "Students raise their hands to answer."
@@ -372,7 +315,9 @@
     "Move %@ to the next table" : {
       "comment" : "The variable is a student."
     },
-    "New message" : {},
+    "New message" : {
+      "comment" : "[button] Writes to families."
+    },
     "Next question" : {},
     "No adult gets messages" : {},
     "No class this day" : {},
@@ -427,7 +372,9 @@
       "comment" : "[button] Reads a pile of paper tests with the phone's camera."
     },
     "Read this sheet again" : {},
-    "Right" : {},
+    "Right" : {
+      "comment" : "[button] A student's answer is right."
+    },
     "Room" : {},
     "Save" : {},
     "Save the answers" : {
@@ -481,6 +428,9 @@
       "comment" : "[button] A teacher taps the answer of a student who has no card."
     },
     "Teachers’ notes" : {},
+    "Tell them another way (%lld)" : {
+      "comment" : "Families a message couldn't get to, so the school calls or writes on paper."
+    },
     "That didn’t get through. Try again." : {},
     "That didn’t save. Try again." : {},
     "The camera is off here. Turn it on to read the cards." : {},
@@ -553,13 +503,15 @@
       "comment" : "Opens the other reasons a student isn't in class."
     },
     "Write" : {
-      "comment" : "[button] On the page of messages: writes to families."
+      "comment" : "On the page of messages: writes to families."
     },
     "Write a note about %@" : {
       "comment" : "On a student's face. The variable is the student."
     },
     "Write to the families" : {},
-    "Write to their family" : {},
+    "Write to their family" : {
+      "comment" : "[button] Writes a message to one student's family."
+    },
     "Yes or no" : {
       "comment" : "What a message to families asks back."
     },

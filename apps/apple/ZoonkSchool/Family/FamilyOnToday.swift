@@ -44,9 +44,13 @@ struct QuestionCard: View {
           if $0 == .looking { open() }
         }
       } else {
-        Button(action: open) { Text("Answer the school", tableName: "Family") }
-          .buttonStyle(.mainAction)
-          .controlSize(.large)
+        Button(action: open) {
+          Text(
+            "Answer the school", tableName: "Family",
+            comment: "[button] Opens what the school asked a family.")
+        }
+        .buttonStyle(.mainAction)
+        .controlSize(.large)
       }
 
       if let problem = flow.problem { FailureLine(message: problem.words) }

@@ -53,7 +53,10 @@ private struct SchoolMenu: View {
         .menuStyle(.button)
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: current.name))
-        .accessibilityHint(Text("Open another school", tableName: "Places"))
+        .accessibilityHint(
+          Text(
+            "Open another school", tableName: "Places",
+            comment: "VoiceOver: what pressing the school's name does."))
       } else {
         name(of: current, isMenu: false)
       }

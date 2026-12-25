@@ -18,8 +18,8 @@ const run = promisify(execFile);
 const repository = path.resolve(import.meta.dirname, "../../..");
 
 const INPUTS = [
-  "{apps/main,apps/api,packages/learn,packages/player,packages/i18n}/messages/*.po",
-  "apps/apple/Zoonk/Resources/Localization/*.xcstrings",
+  "{apps,packages}/*/messages/*.po",
+  "apps/apple/{Zoonk,ZoonkSchool}/Resources/Localization/*.xcstrings",
   "apps/apple/scripts/add-translations.mts",
   "packages/i18n/{package.json,src/{native,translations}/*.ts}",
   "packages/utils/src/locale.ts",
@@ -63,7 +63,11 @@ const isCurrent =
   readdirSync(tables).every((language) => existsSync(path.join(resources, language)));
 
 if (!isCurrent) {
-  const { files, languages, missing } = await generateTranslations("apple");
+  const { files, languages, missing } = await generateTranslations(
+    "apple",
+    buildSetting("TARGET_NAME") === "ZoonkSchool" ? "schools" : "learners",
+  );
+
   reportMissing({ missing, strict: buildSetting("CONFIGURATION") !== "Debug" });
   rmSync(directory, { force: true, recursive: true });
   mkdirSync(catalogs, { recursive: true });

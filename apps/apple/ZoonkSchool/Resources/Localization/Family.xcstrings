@@ -28,7 +28,9 @@
     },
     "Another time" : {},
     "Answer by voice" : {},
-    "Answer the school" : {},
+    "Answer the school" : {
+      "comment" : "[button] Opens what the school asked a family."
+    },
     "Artificial intelligence" : {},
     "As it was written" : {},
     "Ask the office" : {},

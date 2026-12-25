@@ -156,7 +156,7 @@ struct StartButton: View {
     } label: {
       if item.isStarted {
         Text(
-          "Continue", tableName: "Study", comment: "[button] Goes on with work already begun.")
+          "Continue", tableName: "Study", comment: "Goes on with work already begun.")
       } else {
         StartLabel()
       }

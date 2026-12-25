@@ -6,6 +6,7 @@
     "That code isn’t right. Try again." : {},
     "That code no longer works." : {},
     "That didn’t work. Try again." : {},
+    "This link doesn’t open anything anymore." : {},
     "Too many tries today. Try again tomorrow." : {},
     "Try again" : {},
     "%lld of %lld" : {
@@ -64,7 +65,6 @@
     "The camera is off here. Turn it on, or use your class’s code." : {},
     "The code on your card" : {},
     "The school’s" : {},
-    "This link doesn’t open anything anymore. Ask the school." : {},
     "Too many tries. Try again in a minute." : {},
     "Tree" : {},
     "Turn on the camera" : {},
@@ -83,7 +83,9 @@
     "Whose device is this?" : {},
     "Write an email address, or a phone with its area code." : {},
     "Write an email address." : {},
-    "Yes" : {},
+    "Yes" : {
+      "comment" : "[pass-option] An answer to a question on the screen."
+    },
     "You stay logged in for a month" : {},
     "You’re logged out tonight" : {},
     "Your class’s code" : {},

@@ -2,41 +2,24 @@ import { globSync, readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import createAndroidXmlCodec from "@eloqnt/format-android-xml";
+import { NATIVE_APPS, type NativeApp, readCatalogName, toCatalogName } from "./native-apps.ts";
 
 const ANDROID_ROOT = fileURLToPath(new URL("../../../../apps/android/", import.meta.url));
 
-/** Each app's strings are in a module of their own, so neither ships the other's. */
-const MODULES = { learners: "core/resources", schools: "schools/resources" } as const;
+const MODULES = {
+  learners: "core/resources",
+  schools: "schools/resources",
+} as const satisfies Record<NativeApp, string>;
 
-export type AndroidApp = keyof typeof MODULES;
-
-export const ANDROID_APPS = ["learners", "schools"] as const satisfies readonly AndroidApp[];
-
-const valuesOf = (app: AndroidApp) => `${MODULES[app]}/src/main/res/values`;
-
-/** A catalog's file and whose it is: `strings_today`, or `schools/strings_today` for the schools' app. */
-function readCatalogName(catalog: string): { app: AndroidApp; file: string } {
-  return catalog.startsWith("schools/")
-    ? { app: "schools", file: basename(catalog) }
-    : { app: "learners", file: catalog };
-}
+const valuesOf = (app: NativeApp) => `${MODULES[app]}/src/main/res/values`;
 
 export function androidCatalogNames(root = ANDROID_ROOT) {
-  return ANDROID_APPS.flatMap((app) =>
+  return NATIVE_APPS.flatMap((app) =>
     globSync(`${valuesOf(app)}/strings*.xml`, { cwd: root })
       .map((file) => basename(file, ".xml"))
       .toSorted()
-      .map((name) => (app === "learners" ? name : `${app}/${name}`)),
+      .map((file) => toCatalogName({ app, file })),
   );
-}
-
-/** Whether the app draws this catalog's strings from its own module. */
-export function isAndroidCatalogOf(catalog: string, app: AndroidApp) {
-  return readCatalogName(catalog).app === app;
-}
-
-export function androidCatalogFile(catalog: string) {
-  return readCatalogName(catalog).file;
 }
 
 export function androidEnglishPath({

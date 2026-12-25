@@ -1,3 +1,4 @@
+import { readCatalogName } from "../native/native-apps.ts";
 import { type Kinds, type Shape, comparable, shapeOf } from "./messages.ts";
 
 /** The web's packages that hold translations, in the order a recommended fix prefers. */
@@ -126,7 +127,8 @@ export function groupsOf<CatalogType extends Catalog>(catalogs: CatalogType[]) {
 const FORMAL_AT_SCHOOL = new Set(["de", "fr", "tr"]);
 
 function isSchools({ catalog: { name, packageName } }: Occurrence) {
-  return packageName === "schools" || (packageName === "android" && name.startsWith("schools/"));
+  const isNative = packageName === "android" || packageName === "apple";
+  return packageName === "schools" || (isNative && readCatalogName(name).app === "schools");
 }
 
 /** The copies of one string that owe each other the same words in this language. */

@@ -11,15 +11,10 @@ import {
   groupsOf,
   isStored,
 } from "../translations/groups.ts";
-import {
-  ANDROID_APPS,
-  type AndroidApp,
-  androidCatalogFile,
-  isAndroidCatalogOf,
-} from "./android-catalogs.ts";
 import { writeAndroidLocale } from "./android-codec.ts";
 import createXcstringsCodec from "./apple-codec.ts";
 import { type NativeCatalog, readNativeEnglish } from "./english.ts";
+import { NATIVE_APPS, type NativeApp, readCatalogName } from "./native-apps.ts";
 import { translationFor } from "./translate.ts";
 
 type Translations = Map<string, Map<string, string>>;
@@ -27,7 +22,7 @@ type Translations = Map<string, Map<string, string>>;
 function androidFiles(catalog: NativeCatalog, translations: Translations) {
   return [...translations].map(([locale, byId]) => ({
     content: writeAndroidLocale({ english: catalog.content, locale, translations: byId }),
-    path: `values-${locale}/${androidCatalogFile(catalog.name)}.xml`,
+    path: `values-${locale}/${readCatalogName(catalog.name).file}.xml`,
   }));
 }
 
@@ -46,17 +41,20 @@ function appleFiles(catalog: NativeCatalog, translations: Translations) {
   );
 
   return [
-    { content: codec.encodeAll(messages, { sourceLocale: DEFAULT_LOCALE }), path: catalog.name },
+    {
+      content: codec.encodeAll(messages, { sourceLocale: DEFAULT_LOCALE }),
+      path: readCatalogName(catalog.name).file,
+    },
   ];
 }
 
 /**
- * Every file one app's build reads its translations from, and the strings no catalog translates yet. `app` keeps to one of
- * Android's two, each of which has its strings in a module of its own.
+ * Every file one app's build reads its translations from, and the strings no catalog translates yet: both
+ * apps' without `app`.
  */
-export async function generateTranslations(platform: NativePlatform, app?: AndroidApp) {
+export async function generateTranslations(platform: NativePlatform, app?: NativeApp) {
   const [stored, everyone] = await Promise.all([readCatalogs(), readNativeEnglish([platform])]);
-  const english = app ? everyone.filter(({ name }) => isAndroidCatalogOf(name, app)) : everyone;
+  const english = app ? everyone.filter(({ name }) => readCatalogName(name).app === app) : everyone;
   const missing: string[] = [];
 
   const translations = new Map<Catalog, Translations>(
@@ -118,7 +116,7 @@ if (import.meta.main) {
   });
 
   const [platform, directory] = positionals;
-  const app = ANDROID_APPS.find((one) => one === values.app);
+  const app = NATIVE_APPS.find((one) => one === values.app);
 
   if ((platform !== "android" && platform !== "apple") || !directory || !app) {
     throw new Error(
@@ -126,10 +124,7 @@ if (import.meta.main) {
     );
   }
 
-  const { files, missing } = await generateTranslations(
-    platform,
-    platform === "android" ? app : undefined,
-  );
+  const { files, missing } = await generateTranslations(platform, app);
 
   reportMissing({ missing, strict: values.strict });
   rmSync(directory, { force: true, recursive: true });

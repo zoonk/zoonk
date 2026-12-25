@@ -12,7 +12,7 @@ extension EnterProblem {
     case .invalidAddress: LocalizedStringResource("Write an email address.", table: "Enter")
     case .linkGone:
       LocalizedStringResource(
-        "This link doesn’t open anything anymore. Ask the school.", table: "Enter")
+        "This link doesn’t open anything anymore.", table: "Enter")
     case .phoneNotReached:
       LocalizedStringResource(
         "We can’t send a code to that phone. Type your email.", table: "Enter")

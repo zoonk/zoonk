@@ -220,7 +220,8 @@ jobs:
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO
         run: |
           built=apps/apple/DerivedData/Make/zoonk-school-sources
-          sources=$(git rev-parse HEAD:.github/workflows/apple.yml HEAD:apps/api/contract HEAD:apps/apple/Zoonk/Resources/Localization \
+          sources=$(git rev-parse HEAD:.github/workflows/apple.yml HEAD:apps/api/contract HEAD:packages/i18n \
+            HEAD:{apps/main,apps/api,apps/schools,packages/learn,packages/learner-web,packages/player}/messages HEAD:apps/apple/Zoonk/Resources/Localization \
             HEAD:apps/apple/{Configuration,Makefile,Zoonk.xcodeproj,ZoonkAPI,ZoonkAPIGenerator,ZoonkCore,ZoonkSchool,ZoonkSchoolsAPI,ZoonkShared,scripts})
           if [[ "$sources" == "$(cat "$built" 2>/dev/null)" ]]; then
             echo "The last build of Zoonk School had the same sources."

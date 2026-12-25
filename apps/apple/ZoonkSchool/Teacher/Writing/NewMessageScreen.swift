@@ -6,6 +6,9 @@ struct NewMessagePage: SchoolPage {
   let to: MessageTo
   var personID: String?
 
+  fileprivate static let title = LocalizedStringResource(
+    "New message", table: "Teacher", comment: "[button] Writes to families.")
+
   var isTask: Bool { true }
   var failureScreen: FailureScreen { .messages }
   var screen: some View { NewMessageScreen(page: self) }
@@ -25,7 +28,7 @@ private struct NewMessageScreen: View {
         case .schoolClass(let id): toClass(dependencies.teacher.writing.recipients[id])
         }
       }
-      .barTitleAfterHero(String(localized: "New message", table: "Teacher"))
+      .barTitleAfterHero(String(localized: NewMessagePage.title))
       .taskClose { CloseButton { dismiss() } }
     }
   }
@@ -68,7 +71,7 @@ private struct Writing: View {
 
     ZoonkList {
       Section {
-        PageHeader(LocalizedStringResource("New message", table: "Teacher"))
+        PageHeader(NewMessagePage.title)
           .listBlock()
       }
 
