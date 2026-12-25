@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, matching, tables } from "@zoonk/db";
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type SupportedLocale } from "@zoonk/utils/locale";
@@ -146,8 +146,8 @@ async function readGoalInstrument({
     return null;
   }
 
-  const course = await prisma.course.findUnique({
-    select: { instrument: true },
+  const course = await db.query.courses.findFirst({
+    columns: { instrument: true },
     where: { id: primaryCourseId },
   });
 
@@ -200,7 +200,7 @@ export async function readPathOnboarding({
       readRecentCountries,
       userId,
     }),
-    findActiveGoalId(userId, undefined, prisma, goal.organizationId),
+    findActiveGoalId(userId, undefined, db, goal.organizationId),
     findOnboardingGoalIds(goal),
     findExamNotice({ details, goal, goalDate, today }),
     readPlanReadiness({ goalId: goal.id, userId }),
@@ -210,14 +210,15 @@ export async function readPathOnboarding({
   ]);
 
   const [earlierGoals, [view]] = await Promise.all([
-    prisma.goal.count({
-      where: {
-        id: { notIn: goalIds },
-        kind: { not: "explain" },
-        organizationId: goal.organizationId ?? undefined,
+    db.$count(
+      tables.goals,
+      matching.goals({
+        id: { notIn: [...goalIds] },
+        kind: { ne: "explain" },
+        ...(goal.organizationId && { organizationId: goal.organizationId }),
         userId,
-      },
-    }),
+      }),
+    ),
     loadGoalViews({
       activeGoalId,
       goals: [goal],

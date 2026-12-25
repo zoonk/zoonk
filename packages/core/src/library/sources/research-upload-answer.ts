@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
 import { researchUploadAnswerSchema } from "../../follow-ups/follow-up-contract";
@@ -9,9 +9,9 @@ import { followSourceRedirects } from "./own-sources";
 import { getSourceReadStatus, sourceReadStatusFields } from "./source-read-status";
 
 export async function getOwedResearchUploadAnswer({ answerId, userId }: ResearchUploadAnswerKey) {
-  const row = await prisma.followUp.findUnique({
-    select: { id: true, input: true, revision: true },
-    where: { userKindKey: { key: answerId, kind: "answerResearchUpload", userId } },
+  const row = await db.query.followUps.findFirst({
+    columns: { id: true, input: true, revision: true },
+    where: { key: answerId, kind: "answerResearchUpload", userId },
   });
 
   if (!row) {
@@ -35,9 +35,9 @@ export async function getReadableResearchUploadIds({
     followSourceRedirects(claimedSourceIds),
   ]);
 
-  const sources = await prisma.source.findMany({
-    select: { ...sourceReadStatusFields, id: true },
-    where: { id: { in: ids } },
+  const sources = await db.query.sources.findMany({
+    columns: { ...sourceReadStatusFields.columns, id: true },
+    where: { id: { in: [...ids] } },
   });
 
   const readable = new Set(
@@ -55,18 +55,18 @@ export async function reopenResearchUploadAnswer({
   userId,
 }: OwedResearchUploadAnswer): Promise<void> {
   const reopened = await writeLearnerChange({ userId }, async (tx) => {
-    const ended = await tx.followUp.deleteMany({ where: { id, revision } });
+    const ended = await tx.delete(tables.followUps).where(matching.followUps({ id, revision }));
 
-    if (ended.count === 0) {
+    if (!ended.rowCount) {
       return unchanged(false);
     }
 
-    const { count } = await tx.goal.updateMany({
-      data: { researchUploadReason: reason },
-      where: { id: goalId, researchUploadReason: null, userId },
-    });
+    const { rowCount } = await tx
+      .update(tables.goals)
+      .set({ researchUploadReason: reason })
+      .where(matching.goals({ id: goalId, researchUploadReason: { isNull: true }, userId }));
 
-    return count > 0;
+    return Boolean(rowCount);
   });
 
   if (reopened) {

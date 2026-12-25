@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { del } from "@vercel/blob";
 import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile } from "../_test-utils/blob-uploads";
@@ -57,7 +57,7 @@ describe(checkSpeechClipEnding, () => {
     });
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: clip.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: clip.id } }).then(foundRow),
     ).resolves.toMatchObject({ checkOwedAt: null });
   });
 
@@ -71,7 +71,7 @@ describe(checkSpeechClipEnding, () => {
     });
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: clip.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: clip.id } }).then(foundRow),
     ).resolves.toMatchObject({ checkOwedAt: clip.checkOwedAt });
   });
 
@@ -116,7 +116,7 @@ describe(replaceSpeechClip, () => {
     ).resolves.toBe(true);
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: clip.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: clip.id } }).then(foundRow),
     ).resolves.toMatchObject({
       checkOwedAt: null,
       durationMs: 1200,
@@ -132,14 +132,17 @@ describe(replaceSpeechClip, () => {
     const fixed = `https://blob.test/${randomUUID()}.mp3`;
     const late = candidate();
 
-    await prisma.mediaAsset.update({ data: { url: fixed }, where: { id: clip.id } });
+    await db
+      .update(tables.mediaAssets)
+      .set({ url: fixed })
+      .where(eq(tables.mediaAssets.id, clip.id));
 
     await expect(
       replaceSpeechClip({ assetId: clip.id, candidate: late, replacing: clip.url }),
     ).resolves.toBe(false);
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: clip.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: clip.id } }).then(foundRow),
     ).resolves.toMatchObject({ model: ADDED_BY, url: fixed });
 
     expect(del).toHaveBeenCalledExactlyOnceWith(late.url);
@@ -154,7 +157,7 @@ describe(replaceSpeechClip, () => {
     await expect(replaceSpeechClip(input)).resolves.toBe(true);
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: clip.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: clip.id } }).then(foundRow),
     ).resolves.toMatchObject({ url: replacement.url });
 
     expect(del).not.toHaveBeenCalled();
@@ -169,13 +172,13 @@ describe(keepSpeechClip, () => {
     await keepSpeechClip({ assetId: clip.id, url: fixed });
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: clip.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: clip.id } }).then(foundRow),
     ).resolves.toMatchObject({ checkOwedAt: clip.checkOwedAt });
 
     await keepSpeechClip({ assetId: clip.id, url: clip.url });
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: clip.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: clip.id } }).then(foundRow),
     ).resolves.toMatchObject({ checkOwedAt: null });
   });
 });

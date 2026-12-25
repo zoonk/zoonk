@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheLife, cacheTag } from "next/cache";
@@ -42,9 +42,9 @@ export async function getSiteProduct({
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  const product = await prisma.product.findUnique({
-    select: { id: true, imageUrl: true, name: true, slug: true },
-    where: { archivedAt: null, organizationSlug: { organizationId, slug: productSlug } },
+  const product = await db.query.products.findFirst({
+    columns: { id: true, imageUrl: true, name: true, slug: true },
+    where: { archivedAt: { isNull: true }, organizationId, slug: productSlug },
   });
 
   if (!product) {
@@ -99,15 +99,15 @@ export async function searchSite({ language, organizationId, query }: Place & { 
   const [products, academy, lessons] = await Promise.all([
     listSiteProducts({ language, organizationId }),
     getAcademy({ language, organizationId }),
-    prisma.lesson.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { id: true, title: true },
-      take: SEARCH_LIMIT,
+    db.query.lessons.findMany({
+      columns: { id: true, title: true },
+      limit: SEARCH_LIMIT,
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: {
         contentStatus: "completed",
-        homeChapter: { homeCourse: { ...PUBLIC_ANSWER, archivedAt: null } },
+        homeChapter: { homeCourse: { ...PUBLIC_ANSWER, archivedAt: { isNull: true } } },
         language,
-        normalizedTitle: { contains: escapeLike(words) },
+        normalizedTitle: { like: `%${escapeLike(words)}%` },
         organizationId,
         visibility: "public",
       },

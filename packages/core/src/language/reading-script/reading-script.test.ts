@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -130,8 +130,8 @@ describe("reading Serbian in Latin", () => {
     expect(filled).toMatchObject({ result: { feedback: "Ljubav is love.", isCorrect: true } });
     expect(arranged).toMatchObject({ result: { isCorrect: true } });
 
-    const attempts = await prisma.attempt.findMany({
-      select: { answer: true, stepId: true },
+    const attempts = await db.query.attempts.findMany({
+      columns: { answer: true, stepId: true },
       where: { userId: user.id },
     });
 
@@ -156,7 +156,7 @@ describe("reading Serbian in Latin", () => {
     expect(again).toStrictEqual(first);
 
     await expect(
-      prisma.learnerLanguage.findMany({ where: { userId: user.id } }),
+      db.query.learnerLanguages.findMany({ where: { userId: user.id } }),
     ).resolves.toMatchObject([{ language: "sr", readingScript: "Latn" }]);
 
     await expect(
@@ -171,8 +171,8 @@ describe("reading Serbian in Latin", () => {
     await setReadingScript({ input: { readingScript: "Cyrl" }, language: "sr" });
 
     await expect(
-      prisma.learnerLanguage.findMany({
-        select: { language: true, readingScript: true },
+      db.query.learnerLanguages.findMany({
+        columns: { language: true, readingScript: true },
         where: { userId: user.id },
       }),
     ).resolves.toStrictEqual([{ language: "sr", readingScript: "Cyrl" }]);

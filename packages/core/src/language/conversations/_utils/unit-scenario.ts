@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { getTaughtRegion } from "@zoonk/utils/language-regions";
 import { z } from "zod";
@@ -38,9 +38,9 @@ export async function findUnitScenario(
 }
 
 export async function findSavedScenario(chapterLevelRegion: ScenarioKey) {
-  const saved = await prisma.conversationScenario.findUnique({
-    select: { content: true, id: true },
-    where: { chapterLevelRegion },
+  const saved = await db.query.conversationScenarios.findFirst({
+    columns: { content: true, id: true },
+    where: { ...chapterLevelRegion },
   });
 
   const parsed = withoutGoals.safeParse(saved?.content);

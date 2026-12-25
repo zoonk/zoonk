@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { readAiPrice } from "./_utils/ai-price";
 import { LESSON_HOLD_MICROS } from "./_utils/bill-amounts";
 import { holdCompanyWork } from "./hold-company-work";
@@ -16,8 +16,8 @@ export async function holdLessonUpkeep({
   lessonId: string;
   runId: string;
 }): Promise<{ holdId: string | null; status: "ready" } | { status: "waiting" }> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { organizationId: true },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { organizationId: true },
     where: { id: lessonId },
   });
 

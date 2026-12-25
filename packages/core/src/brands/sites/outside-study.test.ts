@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { get } from "@vercel/blob";
 import { answerFromMaterial } from "@zoonk/ai/tasks/material/answer-from-material";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, matching, tables } from "@zoonk/db";
 import { engineModeFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -83,9 +83,9 @@ async function learnerOfBoth() {
 
   await Promise.all([
     learningProfileFixture({ activeGoalId: personal.id, homeCountry: "PT", userId }),
-    prisma.brandPerson.create({
-      data: { consentedAt: new Date(), currentGoalId: goal.id, organizationId, userId },
-    }),
+    db
+      .insert(tables.brandPeople)
+      .values({ consentedAt: new Date(), currentGoalId: goal.id, organizationId, userId }),
   ]);
 
   return { goal, organizationId, personal, slug: organization.slug, user: owner };
@@ -107,10 +107,10 @@ async function payslipOf(userId: string) {
 
   await learnerSourceFixture({ sourceId: payslip.id, userId });
 
-  await prisma.userLearningProfile.update({
-    data: { startRevision: randomUUID(), startSourceIds: [payslip.id] },
-    where: { userId },
-  });
+  await db
+    .update(tables.userLearningProfiles)
+    .set({ startRevision: randomUUID(), startSourceIds: [payslip.id] })
+    .where(eq(tables.userLearningProfiles.userId, userId));
 
   return { ...payslip, pathname };
 }
@@ -254,13 +254,16 @@ describe("A company's site and what someone does outside it", () => {
 
     const startedAt = new Date(Date.now() - MS_PER_HOUR);
     const open = await lessonRunFixture({ lessonId, startedAt, userId });
-    const runs = { id: { in: [finished.id, open.id] } };
+    const runs = { id: { in: [finished.id, open.id] } } satisfies Filter<"learningEvents">;
 
     await Promise.all([
-      prisma.learningEvent.updateMany({ data: { goalId: personal.id }, where: runs }),
-      prisma.savedLesson.create({
-        data: { goalId: personal.id, lessonId, title: "Saved", userId },
-      }),
+      db
+        .update(tables.learningEvents)
+        .set({ goalId: personal.id })
+        .where(matching.learningEvents(runs)),
+      db
+        .insert(tables.savedLessons)
+        .values({ goalId: personal.id, lessonId, title: "Saved", userId }),
       attemptFixture({
         answeredAt: new Date(startedAt.getTime() + 1000),
         isCorrect: false,
@@ -307,10 +310,10 @@ describe("A company's site and what someone does outside it", () => {
       userId: user.id,
     });
 
-    await prisma.learningEvent.update({
-      data: { goalId: personal.id },
-      where: { id: finished.id },
-    });
+    await db
+      .update(tables.learningEvents)
+      .set({ goalId: personal.id })
+      .where(eq(tables.learningEvents.id, finished.id));
 
     visit(user, organizationId);
 
@@ -398,7 +401,9 @@ describe("A company's site and what someone does outside it", () => {
 
     await saveLesson({ ...input, saved: false });
 
-    await expect(prisma.savedLesson.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.savedLessons, eq(tables.savedLessons.userId, user.id)),
+    ).resolves.toBe(1);
 
     await saveLesson({ ...input, saved: true });
 
@@ -410,15 +415,15 @@ describe("A company's site and what someone does outside it", () => {
     const userId = user.id;
 
     await Promise.all([
-      prisma.learnerCondition.create({
-        data: { condition: "other", note: "Migraines on bright screens", userId },
-      }),
-      prisma.learnerSaying.create({
-        data: { source: "settings", text: "Explain it with cooking", userId },
-      }),
-      prisma.learnerSaying.create({
-        data: { goalId: goal.id, source: "buddy", text: "Use shorter examples", userId },
-      }),
+      db
+        .insert(tables.learnerConditions)
+        .values({ condition: "other", note: "Migraines on bright screens", userId }),
+      db
+        .insert(tables.learnerSayings)
+        .values({ source: "settings", text: "Explain it with cooking", userId }),
+      db
+        .insert(tables.learnerSayings)
+        .values({ goalId: goal.id, source: "buddy", text: "Use shorter examples", userId }),
       memoryFactFixture({ statement: "Works nights as a nurse", userId }),
     ]);
 
@@ -450,7 +455,7 @@ describe("A company's site and what someone does outside it", () => {
     const { lesson, steps } = await playableLessonFixture({ steps: ["check", "summary"] });
 
     await Promise.all([
-      prisma.goal.update({ data: { contentCountry: "BR" }, where: { id: personal.id } }),
+      db.update(tables.goals).set({ contentCountry: "BR" }).where(eq(tables.goals.id, personal.id)),
       planFixture({ goalId: goal.id, items: [{ kind: "lesson", lessonId: lesson.id }] }),
       attemptFixture({
         answeredAt: new Date(Date.now() - MS_PER_HOUR),
@@ -515,15 +520,15 @@ describe("A company's site and what someone does outside it", () => {
       goalFixture({ contentCountry: "BR", status: "paused", userId }),
       usageRecordsFixture({ count: 2, kind: "tutorMessage", userId }),
       userProgressFixture({ currentEnergy: 60, totalBrainPower: 90_000n, userId }),
-      prisma.milestone.create({ data: { key: "catEye", kind: "glasses", userId } }),
+      db.insert(tables.milestones).values({ key: "catEye", kind: "glasses", userId }),
     ]);
 
     await expect(getAllowance()).resolves.toStrictEqual(before.allowance);
 
     // Plus changes what they can open there, so only the summary keeps it to itself.
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "stripe", referenceId: userId, status: "active" },
-    });
+    await db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "stripe", referenceId: userId, status: "active" });
 
     const after = await readAccount();
 
@@ -539,7 +544,7 @@ describe("A company's site and what someone does outside it", () => {
 
     const { lesson } = await playableLessonFixture({ steps: ["explanation", "summary"] });
     await userProgressFixture({ currentEnergy: 60, totalBrainPower: 249n, userId });
-    await prisma.milestone.create({ data: { key: "catEye", kind: "glasses", userId } });
+    await db.insert(tables.milestones).values({ key: "catEye", kind: "glasses", userId });
 
     visit(user, organizationId);
     const started = await startLibraryLesson({ input: { goalId: goal.id }, lessonId: lesson.id });

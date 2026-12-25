@@ -5,7 +5,7 @@ How Vitest and E2E runs reach their databases, and what breaks them. [Which chec
 ## Vitest and its database
 
 - Suites that use the database run on their own copy of the test database (`zoonk_test`, or the worktree's), made when the run starts and dropped when it ends; the next run drops copies a crashed run left.
-- In Core and the API, name a test whose code never reaches the database `*.unit.test.ts`. It runs with no database copy (and in Core no Library seed), so one file takes under a second instead of about two. A run makes the copy only when it selects a database test. Prisma throws in a unit test, naming the file to rename to `*.test.ts`.
+- In Core and the API, name a test whose code never reaches the database `*.unit.test.ts`. It runs with no database copy (and in Core no Library seed), so one file takes under a second instead of about two. A run makes the copy only when it selects a database test. The database client throws in a unit test, naming the file to rename to `*.test.ts`.
 - The test database itself is only the template: tests never write to it, `pnpm --filter @zoonk/db db:setup:test` migrates it (turbo's `test` task runs it first), and a migration edited in place needs its change and new checksum applied to it too. A run refuses a template whose migrations don't match the repository's.
 - A timed-out test keeps running after Vitest moves on. In a shared worker it moves the clock, session mock and rows of whatever runs next, so core's and the API's setups skip every later test in that worker (`skipAfterTimeout`). Those skips are untested, not passed: fix the timed-out test, or rerun once the machine is less loaded, before trusting the run.
 - Run by an agent or in CI, Vitest prints console output only from failing tests, and `--silent=false` doesn't change that: a diagnostic writes its lines to a file, or fails on purpose.
@@ -21,5 +21,5 @@ How Vitest and E2E runs reach their databases, and what breaks them. [Which chec
 
 ## When a database or a build gets in the way
 
-- When a branch replaces its migrations (a squash), `migrate deploy` stops on a worktree's own databases with P3018 ("type … already exists"). Reset the one that failed (`pnpm --filter @zoonk/db db:reset` for the `_dev` copy, `db:reset:test`, `db:reset:e2e`), never the primary checkout's `zoonk`; check the "Datasource" line names the worktree's copy first. Prisma refuses a reset an agent starts without the user's consent: ask, unless their own instructions already allow resetting these test-only databases.
+- When a branch replaces its migrations (a squash), applying them stops on a worktree's own databases ("type … already exists"). Reset the one that failed (`pnpm --filter @zoonk/db db:reset` for the `_dev` copy, `db:reset:test`, `db:reset:e2e`), never the primary checkout's `zoonk`.
 - Building `apps/api` for production (`pnpm --filter api build`) clears the local workflow store at `apps/api/.next/workflow-data`, which a running API dev server from the same checkout uses: its in-flight workflow runs are lost.

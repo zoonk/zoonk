@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { getBrandActor } from "../_utils/brand-actor";
@@ -39,7 +39,7 @@ export async function goLive({
     return { status: picked };
   }
 
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     await lockNames(tx);
     await lockTeam(tx, organizationId);
 
@@ -55,28 +55,46 @@ export async function goLive({
     }
 
     // Nobody opens an empty academy.
-    const courses = await tx.academyCourse.count({
-      where: { AND: [LISTED_COURSE, { course: { organizationId } }] },
-    });
+    const courses = await tx.$count(
+      tables.academyCourses,
+      matching.academyCourses({ AND: [LISTED_COURSE, { course: { organizationId } }] }),
+    );
 
     if (courses === 0) {
       return { status: "changed" as const };
     }
 
-    const { count } = await tx.brandSite.updateMany({
-      data: { state: "ready" },
-      where: { claimedAt: { not: null }, organizationId, removedAt: null, state: "draft" },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.brandSites)
+          .set({ state: "ready" })
+          .where(
+            matching.brandSites({
+              claimedAt: { isNotNull: true },
+              organizationId,
+              removedAt: { isNull: true },
+              state: "draft",
+            }),
+          )
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return { status: "changed" as const };
     }
 
     // What the company wrote meanwhile joins zoonk.com's catalog with its page.
-    await tx.course.updateMany({
-      data: { isPublished: true },
-      where: { archivedAt: null, model: COMPANY_WRITER, organizationId, visibility: "public" },
-    });
+    await tx
+      .update(tables.courses)
+      .set({ isPublished: true })
+      .where(
+        matching.courses({
+          archivedAt: { isNull: true },
+          model: COMPANY_WRITER,
+          organizationId,
+          visibility: "public",
+        }),
+      );
 
     return { status: "live" as const, tags: await moveAddress({ organizationId, slug, tx }) };
   });

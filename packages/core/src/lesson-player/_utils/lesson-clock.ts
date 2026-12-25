@@ -1,6 +1,13 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type LearningEvent, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import {
+  type LearningEvent,
+  type StudySessionBlock,
+  type TransactionClient,
+  eq,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import {
   type FocusTiming,
@@ -94,7 +101,7 @@ export async function startLessonClock({
     return id;
   }
 
-  const blocks = await tx.studySessionBlock.findMany({
+  const blocks = await tx.query.studySessionBlocks.findMany({
     where: { kind: "learn", lessonId, session: { userId }, sessionId, status: "active" },
   });
 
@@ -111,21 +118,24 @@ export async function startLessonClock({
   }
 
   const lockedIds = await lockStudyBlockClocks({ blockId: found.id, tx, userId });
-  const block = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: found.id } });
+  const block = foundRow(await tx.query.studySessionBlocks.findFirst({ where: { id: found.id } }));
   const now = new Date();
   await pauseOtherStudyBlocks({ blockId: block.id, lockedIds, now, tx });
 
   const timing = await resumeBlockTiming({ block, now, run, tx });
 
-  await tx.studySessionBlock.update({
-    data: {
-      payload: {
-        ...readBlockPayload(block),
-        timing: { ...timing, activeAt: now.toISOString(), clock },
-      },
-    },
-    where: { id: block.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.studySessionBlocks)
+      .set({
+        payload: {
+          ...readBlockPayload(block),
+          timing: { ...timing, activeAt: now.toISOString(), clock },
+        },
+      })
+      .where(eq(tables.studySessionBlocks.id, block.id))
+      .returning({ id: tables.studySessionBlocks.id }),
+  );
 
   return id;
 }

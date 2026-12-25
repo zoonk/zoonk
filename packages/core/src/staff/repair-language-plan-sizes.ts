@@ -1,6 +1,6 @@
 import "server-only";
 import { STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { logInfo } from "@zoonk/utils/logger";
 import { readLanguageAim } from "../language/aims/language-aims";
@@ -35,7 +35,10 @@ function toSizes(graph: unknown): Sizes {
 
 /** Each language skill graph's lessons per situation, by the run that wrote it and its plans keep. */
 async function loadGraphSizes(): Promise<ReadonlyMap<string, Sizes>> {
-  const rows = await prisma.languageSkillGraph.findMany({ select: { graph: true, runId: true } });
+  const rows = await db.query.languageSkillGraphs.findMany({
+    columns: { graph: true, runId: true },
+  });
+
   return new Map(rows.map((row) => [row.runId, toSizes(row.graph)]));
 }
 
@@ -48,8 +51,8 @@ async function loadNamedSizes(graphId: string | undefined): Promise<Sizes | unde
     return undefined;
   }
 
-  const row = await prisma.languageSkillGraph.findUnique({
-    select: { graph: true },
+  const row = await db.query.languageSkillGraphs.findFirst({
+    columns: { graph: true },
     where: { id: graphId },
   });
 
@@ -57,8 +60,8 @@ async function loadNamedSizes(graphId: string | undefined): Promise<Sizes | unde
 }
 
 async function loadBands(graph: PlanGraph): Promise<Map<string, CourseLevel | null>> {
-  const skills = await prisma.skill.findMany({
-    select: { id: true, level: true },
+  const skills = await db.query.skills.findMany({
+    columns: { id: true, level: true },
     where: { id: { in: graph.skills.map((skill) => skill.skillId) } },
   });
 
@@ -160,20 +163,16 @@ export async function repairLanguagePlanSizes({
   }
 
   const [plans, graphSizes, namedSizes] = await Promise.all([
-    prisma.plan.findMany({
+    db.query.plans.findMany({
+      columns: { goalId: true, graph: true, id: true, runId: true },
+      limit: PAGE_SIZE,
       orderBy: { id: "asc" },
-      select: {
-        goal: { select: { details: true } },
-        goalId: true,
-        graph: true,
-        id: true,
-        runId: true,
-      },
-      take: PAGE_SIZE,
       where: {
         goal: { kind: "language", status: "active" },
-        id: named?.id ?? (after ? { gt: after } : undefined),
+        ...(after && { id: { gt: after } }),
+        ...(named && { id: named.id }),
       },
+      with: { goal: { columns: { details: true } } },
     }),
     loadGraphSizes(),
     loadNamedSizes(named?.graphId),

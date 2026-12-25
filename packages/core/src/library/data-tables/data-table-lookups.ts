@@ -1,7 +1,7 @@
 import "server-only";
 import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import { type DataTableSearchRequest } from "@zoonk/ai/tasks/data-tables/find-data-table";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { getSourceValidUntil } from "../sources/freshness-schedule";
 import { type PreparedDataTable } from "./confirm-data-table";
@@ -11,8 +11,8 @@ import { toConfirmedDataTable } from "./load-data-tables";
 export async function readDataTableLookup(
   request: DataTableSearchRequest,
 ): Promise<{ fresh: boolean; table: ConfirmedDataTable | null }> {
-  const lookup = await prisma.dataTable.findUnique({
-    omit: { cells: true },
+  const lookup = await db.query.dataTables.findFirst({
+    columns: { cells: false },
     where: { requestKey: toDataTableKey(request) },
   });
 
@@ -42,9 +42,10 @@ export async function recordDataTableLookup({
   const { geography, language, measure, period, population, publication, publisher } = request;
   const result = confirmed ? { ...confirmed.table, cells: confirmed.cells } : {};
 
-  await prisma.$transaction(async (tx) => {
-    await tx.dataTable.upsert({
-      create: {
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(tables.dataTables)
+      .values({
         checkedAt,
         geography,
         language,
@@ -55,10 +56,8 @@ export async function recordDataTableLookup({
         publisher,
         requestKey,
         ...result,
-      },
-      update: { checkedAt, ...result },
-      where: { requestKey },
-    });
+      })
+      .onConflictDoUpdate({ set: { checkedAt, ...result }, target: tables.dataTables.requestKey });
 
     if (confirmed) {
       await scheduleFreshnessChecks({

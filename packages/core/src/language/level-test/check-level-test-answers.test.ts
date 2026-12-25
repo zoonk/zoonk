@@ -1,5 +1,5 @@
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   levelTestBankFixture,
@@ -21,7 +21,7 @@ async function learnerOfStoredBank() {
   const { pair, questions, runId } = await levelTestBankFixture({ levels: LEVEL_TEST_LEVELS });
   const setup = await languageGoalFixture();
 
-  await prisma.goal.update({ data: pair, where: { id: setup.goal.id } });
+  await db.update(tables.goals).set(pair).where(eq(tables.goals.id, setup.goal.id));
   mockSession(setup.user.id);
 
   return { goalId: setup.goal.id, pair, questions, runId, userId: setup.user.id };
@@ -52,13 +52,13 @@ async function answerShownQuestion(goalId: string) {
   return questionId;
 }
 
-async function readRecordId(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
-  return levelTestProgressSchema.parse(readGoalDetails(goal).levelTest).recordId;
+async function readRecordId(goalId: string): Promise<string> {
+  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
+  return foundRow(levelTestProgressSchema.parse(readGoalDetails(goal).levelTest).recordId);
 }
 
 async function storedQuestionIds(pair: Pair) {
-  const row = await prisma.languageLevelTest.findUniqueOrThrow({ where: { languagePair: pair } });
+  const row = foundRow(await db.query.languageLevelTests.findFirst({ where: { ...pair } }));
   return levelTestBankSchema.parse(row.content).questions.map((question) => question.id);
 }
 
@@ -83,7 +83,7 @@ describe("level test answers kept for checking the bank", () => {
     const recordId = await readRecordId(goalId);
 
     await expect(
-      prisma.anonymousLevelTest.findUniqueOrThrow({ where: { id: recordId } }),
+      db.query.anonymousLevelTests.findFirst({ where: { id: recordId } }).then(foundRow),
     ).resolves.toStrictEqual({
       ...pair,
       answers: [firstId, secondId].map((id) => ({
@@ -115,7 +115,10 @@ describe("level test answers kept for checking the bank", () => {
     ]);
 
     const recordId = await readRecordId(goalId);
-    const record = await prisma.anonymousLevelTest.findUniqueOrThrow({ where: { id: recordId } });
+
+    const record = foundRow(
+      await db.query.anonymousLevelTests.findFirst({ where: { id: recordId } }),
+    );
 
     expect(record.answers).toStrictEqual([
       {
@@ -133,9 +136,11 @@ describe("level test answers kept for checking the bank", () => {
     await answerShownQuestion(goalId);
     const recordId = await readRecordId(goalId);
 
-    await prisma.user.delete({ where: { id: userId } });
+    await db.delete(tables.users).where(eq(tables.users.id, userId));
 
-    await expect(prisma.anonymousLevelTest.count({ where: { id: recordId } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.anonymousLevelTests, eq(tables.anonymousLevelTests.id, recordId)),
+    ).resolves.toBe(1);
   });
 });
 

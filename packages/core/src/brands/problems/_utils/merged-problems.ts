@@ -1,8 +1,8 @@
-import { type Sql, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type SQL, type TransactionClient, db, sql } from "@zoonk/db";
 import { ANSWERED_PROBLEM } from "./answered-problem";
 
 /** Each of a company's problems with the one it counts under: itself, or the end of its merges. */
-export function problemRoots(organizationId: string): Sql {
+export function problemRoots(organizationId: string): SQL {
   return sql`
     WITH RECURSIVE rooted AS (
       SELECT id, id AS root_id FROM brand_problems
@@ -18,9 +18,10 @@ export function problemRoots(organizationId: string): Sql {
 /** The problem this one is part of now, and every step on the way there, itself first. */
 export async function listMergeSteps(
   problemId: string,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<string[]> {
-  const steps = await db.$queryRaw<{ id: string }[]>`
+  const steps = (
+    await client.execute<{ id: string }>(sql`
     WITH RECURSIVE step AS (
       SELECT id, merged_into_id, 0 AS depth FROM brand_problems WHERE id = ${problemId}::uuid
       UNION
@@ -28,7 +29,8 @@ export async function listMergeSteps(
       JOIN step ON problem.id = step.merged_into_id
     )
     SELECT id::text AS id FROM step ORDER BY depth
-  `;
+  `)
+  ).rows;
 
   return steps.map((step) => step.id);
 }
@@ -44,9 +46,9 @@ export async function findAnsweringProblemId(problemId: string): Promise<string>
     return problemId;
   }
 
-  const answered = await prisma.brandProblem.findMany({
-    select: { id: true },
-    where: { ...ANSWERED_PROBLEM, id: { in: steps } },
+  const answered = await db.query.brandProblems.findMany({
+    columns: { id: true },
+    where: { ...ANSWERED_PROBLEM, id: { in: [...steps] } },
   });
 
   const ids = new Set(answered.map((problem) => problem.id));

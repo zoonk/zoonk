@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uploadAudio } from "../audio/upload-audio";
@@ -27,8 +27,8 @@ async function resourceExists({
 
   const count =
     resourceKind === "word"
-      ? await prisma.word.count({ where: { id: resourceId } })
-      : await prisma.sentence.count({ where: { id: resourceId } });
+      ? await db.$count(tables.words, eq(tables.words.id, resourceId))
+      : await db.$count(tables.sentences, eq(tables.sentences.id, resourceId));
 
   return count > 0;
 }
@@ -43,11 +43,24 @@ async function saveAudioUrl({
   resourceKind: MissingAudioResourceKind;
 }) {
   if (resourceKind === "word") {
-    await prisma.word.update({ data: { audioUrl }, where: { id: resourceId } });
+    foundRow(
+      await db
+        .update(tables.words)
+        .set({ audioUrl })
+        .where(eq(tables.words.id, resourceId))
+        .returning({ id: tables.words.id }),
+    );
+
     return;
   }
 
-  await prisma.sentence.update({ data: { audioUrl }, where: { id: resourceId } });
+  foundRow(
+    await db
+      .update(tables.sentences)
+      .set({ audioUrl })
+      .where(eq(tables.sentences.id, resourceId))
+      .returning({ id: tables.sentences.id }),
+  );
 }
 
 /**

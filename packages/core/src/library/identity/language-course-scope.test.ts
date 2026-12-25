@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -126,7 +126,7 @@ describe("a language's own course", () => {
     });
 
     await expect(
-      prisma.course.findMany({ select: { id: true }, where: { ...pair, format: "language" } }),
+      db.query.courses.findMany({ columns: { id: true }, where: { ...pair, format: "language" } }),
     ).resolves.toStrictEqual([{ id: course.listedAsId }]);
   });
 });

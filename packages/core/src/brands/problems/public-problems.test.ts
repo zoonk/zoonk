@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany } from "../../_test-utils/company-learner";
@@ -51,7 +51,11 @@ describe("a problem a visitor brought", () => {
     const { answer, look, organizationId, owner, problem, show } = await visitorProblem();
     const { id } = answer.course;
     const words = { description: "Ask the day you finish.", title: "Get paid sooner" };
-    await prisma.course.update({ data: { ...words, outlineStatus: "completed" }, where: { id } });
+
+    await db
+      .update(tables.courses)
+      .set({ ...words, outlineStatus: "completed" })
+      .where(eq(tables.courses.id, id));
 
     await expect(look()).resolves.toStrictEqual(HIDDEN);
 
@@ -100,16 +104,15 @@ describe("a problem a visitor brought", () => {
       const theirs = "My boss at Acme shouts";
       const title = isNamed ? theirs : words.title;
 
-      await prisma.brandProblem.update({
-        data: {
-          courseId: null,
-          identityKey: getProblemIdentityKey(title),
-          products: { updateMany: { data: { line: theirs }, where: {} } },
-          summary: theirs,
-          title,
-        },
-        where: { id: problem.id },
-      });
+      await db
+        .update(tables.brandProblems)
+        .set({ courseId: null, identityKey: getProblemIdentityKey(title), summary: theirs, title })
+        .where(eq(tables.brandProblems.id, problem.id));
+
+      await db
+        .update(tables.brandProblemProducts)
+        .set({ line: theirs })
+        .where(eq(tables.brandProblemProducts.problemId, problem.id));
 
       await signInAs(owner);
 
@@ -143,10 +146,12 @@ describe("a problem a visitor brought", () => {
         }),
       ).resolves.toMatchObject({ status: "published" });
 
-      const shown = await prisma.brandProblem.findUniqueOrThrow({
-        include: { products: true },
-        where: { id: problem.id },
-      });
+      const shown = foundRow(
+        await db.query.brandProblems.findFirst({
+          where: { id: problem.id },
+          with: { products: true },
+        }),
+      );
 
       expect(shown).toMatchObject({ summary: words.description, title: words.title });
 

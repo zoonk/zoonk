@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -16,12 +16,12 @@ async function setup() {
 }
 
 async function versions(fixture: Awaited<ReturnType<typeof setup>>) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: fixture.plan.id } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { id: fixture.plan.id } }));
   return { inputVersion: plan.inputVersion };
 }
 
 async function activeGoal(userId: string) {
-  const profile = await prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } });
+  const profile = foundRow(await db.query.userLearningProfiles.findFirst({ where: { userId } }));
   return profile.activeGoalId;
 }
 

@@ -3,7 +3,7 @@ import { readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -45,7 +45,7 @@ async function createChoiceGoal(userId: string) {
 }
 
 async function loadPicks(goalId: string): Promise<unknown> {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { goalId } }));
   return isJsonObject(plan.settings) ? (plan.settings.examChoices ?? []) : null;
 }
 
@@ -54,10 +54,6 @@ test.describe("Exam choices API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires authentication", async () => {

@@ -1,7 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
-import { type Course, type ExamBlueprint, type Skill, prisma } from "@zoonk/db";
+import {
+  type Course,
+  type ExamBlueprint,
+  type Filter,
+  type Skill,
+  db,
+  eq,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -56,15 +65,15 @@ async function examGraphFixture({
   blueprint: ExamBlueprint;
   graph: PlanGraph;
 }) {
-  await prisma.examSkillGraph.create({
-    data: {
+  await db
+    .insert(tables.examSkillGraphs)
+    .values({
       ...provenance,
       examBlueprintId: blueprint.id,
       graph,
       language: blueprint.language,
       runId: randomUUID(),
-    },
-  });
+    });
 }
 
 function graphSkill(
@@ -225,11 +234,14 @@ describe("Library skills", () => {
       { language: "pt", level: "intermediate" },
     );
 
-    await prisma.skill.update({ data: { mergedIntoId: base?.id }, where: { id: merged?.id } });
+    await db
+      .update(tables.skills)
+      .set({ mergedIntoId: base!.id })
+      .where(eq(tables.skills.id, merged!.id));
 
-    await prisma.skillPrerequisite.create({
-      data: { prerequisiteId: base!.id, skillId: placed!.id },
-    });
+    await db
+      .insert(tables.skillPrerequisites)
+      .values({ prerequisiteId: base!.id, skillId: placed!.id });
 
     await Promise.all([
       examGraphFixture({
@@ -309,12 +321,10 @@ describe(findExamLibrary, () => {
       ),
     ]);
 
-    await prisma.skillPrerequisite.createMany({
-      data: [
-        { prerequisiteId: arithmetic!.id, skillId: equations!.id },
-        { prerequisiteId: equations!.id, skillId: speeds!.id },
-      ],
-    });
+    await db.insert(tables.skillPrerequisites).values([
+      { prerequisiteId: arithmetic!.id, skillId: equations!.id },
+      { prerequisiteId: equations!.id, skillId: speeds!.id },
+    ]);
 
     await examGraphFixture({
       blueprint: otherBlueprint,
@@ -349,12 +359,12 @@ describe("reusing another exam's skills", () => {
       language: "pt",
     });
 
-    await prisma.skillPrerequisite.create({
-      data: { prerequisiteId: base!.id, skillId: placed!.id },
-    });
+    await db
+      .insert(tables.skillPrerequisites)
+      .values({ prerequisiteId: base!.id, skillId: placed!.id });
 
-    const where = { name: { in: [base!.name, placed!.name] } };
-    const skillCount = await prisma.skill.count({ where });
+    const where = { name: { in: [base!.name, placed!.name] } } satisfies Filter<"skills">;
+    const skillCount = await db.$count(tables.skills, matching.skills(where));
 
     const skills = [
       graphSkill(base!, { key: "base", libraryId: base!.id }),
@@ -364,11 +374,11 @@ describe("reusing another exam's skills", () => {
     const idsByKey = await saveGoalSkills({ provenance, scope, skills });
 
     expect(idsByKey).toStrictEqual({ base: base!.id, placed: placed!.id });
-    await expect(prisma.skill.count({ where })).resolves.toBe(skillCount);
+    await expect(db.$count(tables.skills, matching.skills(where))).resolves.toBe(skillCount);
 
     await linkGoalSkillPrerequisites({ idsByKey, skills });
 
-    const links = await prisma.skillPrerequisite.findMany({ where: { skillId: placed!.id } });
+    const links = await db.query.skillPrerequisites.findMany({ where: { skillId: placed!.id } });
 
     expect(links.map((link) => link.prerequisiteId)).toStrictEqual([base!.id]);
   });
@@ -409,9 +419,9 @@ describe("reusing another exam's skills", () => {
 
     const planned = await Promise.all(
       goals.map((goal) =>
-        prisma.planItem.findMany({
+        db.query.planItems.findMany({
           orderBy: { position: "asc" },
-          where: { lessonId: { not: null }, plan: { goalId: goal.id } },
+          where: { lessonId: { isNotNull: true }, plan: { goalId: goal.id } },
         }),
       ),
     );

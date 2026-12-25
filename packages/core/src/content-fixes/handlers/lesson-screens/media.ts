@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, jsonAt } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { type FixScope } from "../../_utils/fix-scope";
@@ -62,15 +62,19 @@ async function prepareAlphabetClip(
   const existing =
     typeof audioUrl === "string" &&
     typeof audioText === "string" &&
-    (await db.step.findFirst({
-      select: { id: true },
+    (await db.query.steps.findFirst({
+      columns: { id: true },
       where: {
         AND: [
-          { content: { equals: audioUrl, path: ["audioUrl"] } },
-          { content: { equals: audioText, path: ["audioText"] } },
+          { RAW: (row) => jsonAt(row.content, ["audioUrl"]).eq(audioUrl) },
+          { RAW: (row) => jsonAt(row.content, ["audioText"]).eq(audioText) },
         ],
         kind: "alphabet",
-        lesson: { ownerId: null, targetLanguage: lesson.targetLanguage, visibility: "public" },
+        lesson: {
+          ownerId: { isNull: true },
+          targetLanguage: lesson.targetLanguage,
+          visibility: "public",
+        },
       },
     }));
 

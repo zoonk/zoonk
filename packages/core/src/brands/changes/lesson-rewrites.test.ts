@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { productFixture, productReleaseFixture } from "@zoonk/testing/fixtures/products";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { signBrandChanges, signInAs, signInWithPasskey } from "../../_test-utils/brand-member";
-import { type CompanyWorld, companyWorld, readCompanyView } from "../../_test-utils/company-world";
+import { readCompanyView } from "../../_test-utils/company-view";
+import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
 import {
   claimLibraryGeneration,
   finishLibraryGeneration,
@@ -54,7 +55,7 @@ async function editByHand({ lessonId, organizationId, owner }: CompanyWorld) {
 }
 
 function rewritesOwed(batchId: string) {
-  return prisma.followUp.count({ where: { key: batchId, kind: "rewriteLessons" } });
+  return db.$count(tables.followUps, matching.followUps({ key: batchId, kind: "rewriteLessons" }));
 }
 
 async function approvedRewrite() {
@@ -85,10 +86,10 @@ async function releasedProduct() {
   const learner = await userFixture();
 
   await Promise.all([
-    prisma.course.update({
-      data: { productId: product.id, productReleaseId: first?.id },
-      where: { id: courseId },
-    }),
+    db
+      .update(tables.courses)
+      .set({ productId: product.id, productReleaseId: first?.id })
+      .where(eq(tables.courses.id, courseId)),
     goalFixture({ primaryCourseId: courseId, userId: learner.id }),
   ]);
 
@@ -120,9 +121,9 @@ describe(proposeLessonRewrites, () => {
     expect(batchOf(newer)).not.toBe(batchOf(first));
 
     await expect(
-      prisma.contentFix.findMany({
+      db.query.contentFixes.findMany({
+        columns: { proposerId: true, status: true },
         orderBy: { id: "asc" },
-        select: { proposerId: true, status: true },
         where: { organizationId: world.organizationId },
       }),
     ).resolves.toStrictEqual([
@@ -142,7 +143,7 @@ describe(proposeLessonRewrites, () => {
       [monday, tuesday].map((batchId) => getBrandChangeReview({ batchId })),
     );
 
-    const fixes = await prisma.contentFix.findMany({
+    const fixes = await db.query.contentFixes.findMany({
       orderBy: { id: "asc" },
       where: { organizationId: world.organizationId },
     });
@@ -164,7 +165,10 @@ describe(proposeLessonRewrites, () => {
       companyWorld(),
     ]);
 
-    await prisma.subscription.deleteMany({ where: { referenceId: unpaid.organizationId } });
+    await db
+      .delete(tables.subscriptions)
+      .where(eq(tables.subscriptions.referenceId, unpaid.organizationId));
+
     await documentChanged(world, "v2", [other.lessonId, world.lessonId, randomUUID()]);
 
     await expect(documentChanged(world, "v3", [other.lessonId])).resolves.toStrictEqual({
@@ -174,8 +178,8 @@ describe(proposeLessonRewrites, () => {
     await expect(documentChanged(unpaid)).resolves.toStrictEqual({ status: "nothing" });
 
     await expect(
-      prisma.contentFix.findMany({
-        select: { unitId: true },
+      db.query.contentFixes.findMany({
+        columns: { unitId: true },
         where: { organizationId: { in: [other.organizationId, world.organizationId] } },
       }),
     ).resolves.toStrictEqual([{ unitId: world.lessonId }]);
@@ -258,7 +262,7 @@ describe(openLessonRewrite, () => {
     await expect(readCompanyView(world)).resolves.toStrictEqual(before);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
+      db.query.lessons.findFirst({ where: { id: lessonId } }).then(foundRow),
     ).resolves.toMatchObject({ contentStatus: "completed" });
   });
 

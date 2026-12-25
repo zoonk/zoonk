@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type Filter, db, desc } from "@zoonk/db";
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
@@ -6,7 +6,6 @@ import { getBuddyConversationsCacheTag } from "../cache/tags";
 import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
 import { mistakeQuestionWhere } from "./_utils/mistake-scope";
 import {
-  lessonQuestionResourceOmit,
   lessonQuestionResourceQuery,
   markItemTurnsAnswered,
   toLessonQuestionThreadResource,
@@ -31,22 +30,24 @@ type QuestionScope = {
 
 function getScopeWhere({ contextKind, learner, mistakeId, stepId, threadId }: QuestionScope) {
   return {
-    contextKind,
+    ...(contextKind && { contextKind }),
     ...questionsOf(learner),
     threadId,
     ...mistakeQuestionWhere(mistakeId),
-    ...(mistakeId ? {} : { libraryStepId: stepId }),
-  };
+    ...(!mistakeId && stepId && { libraryStepId: stepId }),
+  } satisfies Filter<"lessonQuestions">;
 }
 
 async function getCursorQuestion({ cursor, ...scope }: QuestionScope & { cursor: string }) {
-  return prisma.lessonQuestion.findFirst({
-    omit: lessonQuestionResourceOmit,
+  return db.query.lessonQuestions.findFirst({
+    columns: { createdAt: true, id: true },
     where: { id: cursor, ...getScopeWhere(scope) },
   });
 }
 
-function getOlderQuestionsWhere(cursorQuestion: { createdAt: Date; id: string } | null) {
+function getOlderQuestionsWhere(
+  cursorQuestion: { createdAt: Date; id: string } | null | undefined,
+) {
   if (!cursorQuestion) {
     return {};
   }
@@ -54,9 +55,9 @@ function getOlderQuestionsWhere(cursorQuestion: { createdAt: Date; id: string } 
   return {
     OR: [
       { createdAt: { lt: cursorQuestion.createdAt } },
-      { createdAt: cursorQuestion.createdAt, id: { lt: cursorQuestion.id } },
+      { createdAt: { eq: cursorQuestion.createdAt }, id: { lt: cursorQuestion.id } },
     ],
-  };
+  } satisfies Filter<"lessonQuestions">;
 }
 
 async function getQuestionPage({
@@ -69,10 +70,10 @@ async function getQuestionPage({
     return { status: "invalidCursor" as const };
   }
 
-  const questions = await prisma.lessonQuestion.findMany({
+  const questions = await db.query.lessonQuestions.findMany({
     ...lessonQuestionResourceQuery,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: MAX_LESSON_QUESTION_THREAD_TURNS + 1,
+    limit: MAX_LESSON_QUESTION_THREAD_TURNS + 1,
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: { ...getScopeWhere(scope), ...getOlderQuestionsWhere(cursorQuestion) },
   });
 

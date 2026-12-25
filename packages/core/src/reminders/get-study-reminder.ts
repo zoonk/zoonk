@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import {
@@ -44,8 +44,8 @@ export async function getStudyReminderForAdmin(userId: string): Promise<StudyRem
     return null;
   }
 
-  const user = await prisma.user.findUnique({
-    select: { email: true, id: true, isAnonymous: true },
+  const user = await db.query.users.findFirst({
+    columns: { email: true, id: true, isAnonymous: true },
     where: { id: userId },
   });
 

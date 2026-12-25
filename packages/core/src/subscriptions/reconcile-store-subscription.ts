@@ -2,10 +2,14 @@ import { getActiveSubscriptionQuery } from "@zoonk/auth/active-subscription";
 import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
 import { readStorePurchaseLocale } from "@zoonk/auth/stripe/duplicate-plus-emails";
 import {
+  type Filter,
   type Subscription,
   type TransactionClient,
-  isPrismaUniqueConstraintError,
-  prisma,
+  db,
+  foundRow,
+  isUniqueConstraintError,
+  matching,
+  tables,
 } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -15,6 +19,7 @@ import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { owePlusMocks } from "./owe-plus-mocks";
 import { StoreSubscriptionChangedError } from "./store-subscription-changed-error";
+import { updateSubscriptionVersion } from "./update-subscription-version";
 
 type StoreProvider = "apple" | "google";
 
@@ -87,34 +92,37 @@ async function updateSignedSnapshot(tx: TransactionClient, input: WriteInput) {
     return unchanged(existing);
   }
 
-  const { count } = await tx.subscription.updateMany({
-    data,
-    where: {
-      OR: [{ providerSignedAt: null }, { providerSignedAt: { lt: data.providerSignedAt } }],
-      id: existing.id,
-    },
-  });
+  const [updated] = await tx
+    .update(tables.subscriptions)
+    .set(data)
+    .where(
+      matching.subscriptions({
+        OR: [
+          { providerSignedAt: { isNull: true } },
+          { providerSignedAt: { lt: data.providerSignedAt } },
+        ],
+        id: existing.id,
+      }),
+    )
+    .returning();
 
-  const current = await tx.subscription.findUniqueOrThrow({ where: { id: existing.id } });
-  return count === 0 ? unchanged(current) : current;
+  if (updated) {
+    return updated;
+  }
+
+  const current = await tx.query.subscriptions.findFirst({ where: { id: existing.id } });
+  return unchanged(foundRow(current));
 }
 
-async function updateReadSnapshot(
+function updateReadSnapshot(
   tx: TransactionClient,
   { data, existing, expectedSignedAt }: WriteInput & { expectedSignedAt: Date | null },
 ) {
-  const { count } = expectedSignedAt
-    ? await tx.subscription.updateMany({
-        data,
-        where: { id: existing.id, providerSignedAt: expectedSignedAt },
-      })
-    : { count: 0 };
-
-  if (count === 0) {
+  if (!expectedSignedAt) {
     throw new StoreSubscriptionChangedError();
   }
 
-  return tx.subscription.findUniqueOrThrow({ where: { id: existing.id } });
+  return updateSubscriptionVersion(tx, { data, id: existing.id, signedAt: expectedSignedAt });
 }
 
 /** Ending moves the version on too, so a read that started earlier can't save the row as active. */
@@ -137,13 +145,8 @@ async function endPreviousSubscription({
   snapshot: StoreSubscriptionSnapshot;
   tx: TransactionClient;
 }) {
-  const previous = await tx.subscription.findUnique({
-    where: {
-      provider_providerSubscriptionId: {
-        provider: snapshot.provider,
-        providerSubscriptionId: previousSubscriptionId,
-      },
-    },
+  const previous = await tx.query.subscriptions.findFirst({
+    where: { provider: snapshot.provider, providerSubscriptionId: previousSubscriptionId },
   });
 
   if (!previous) {
@@ -154,10 +157,10 @@ async function endPreviousSubscription({
     throw new StoreSubscriptionConflictError("previous");
   }
 
-  await tx.subscription.updateMany({
-    data: getEndedData({ endedAt: snapshot.periodStart, signedAt: snapshot.providerSignedAt }),
-    where: { endedAt: null, id: previous.id },
-  });
+  await tx
+    .update(tables.subscriptions)
+    .set(getEndedData({ endedAt: snapshot.periodStart, signedAt: snapshot.providerSignedAt }))
+    .where(matching.subscriptions({ endedAt: { isNull: true }, id: previous.id }));
 }
 
 function writeSnapshotRow(
@@ -167,7 +170,7 @@ function writeSnapshotRow(
     existing,
     expectedSignedAt,
   }: Omit<WriteInput, "existing"> & {
-    existing: Subscription | null;
+    existing: Subscription | undefined;
     expectedSignedAt?: Date | null;
   },
 ) {
@@ -176,7 +179,7 @@ function writeSnapshotRow(
       throw new StoreSubscriptionChangedError();
     }
 
-    return tx.subscription.create({ data });
+    return tx.insert(tables.subscriptions).values(data).returning().then(foundRow);
   }
 
   if (existing.referenceId !== data.referenceId) {
@@ -196,7 +199,7 @@ function writeSnapshotRow(
  */
 async function findPlusSettlements(
   tx: TransactionClient,
-  { chain, existing }: { chain: Subscription | null; existing: Subscription | null },
+  { chain, existing }: { chain: Subscription | undefined; existing: Subscription | undefined },
 ): Promise<FollowUp[]> {
   if (!chain || !isActiveStoreSubscription(chain)) {
     return [];
@@ -216,11 +219,13 @@ async function findPlusSettlements(
   // A website checkout can complete after this save; once the learner is a Stripe customer, the
   // settlement asks Stripe rather than our copy, which its webhook may not have written yet.
   const [webCheckout, otherStorePlus] = await Promise.all([
-    tx.subscription.findFirst({ where: { provider: "stripe", referenceId: chain.referenceId } }),
+    tx.query.subscriptions.findFirst({
+      where: { provider: "stripe", referenceId: chain.referenceId },
+    }),
     startsPlus
-      ? tx.subscription.findFirst({
+      ? tx.query.subscriptions.findFirst({
           orderBy,
-          where: { ...where, id: { not: chain.id }, provider: { in: ["apple", "google"] } },
+          where: { ...where, id: { ne: chain.id }, provider: { in: ["apple", "google"] } },
         })
       : null,
   ]);
@@ -251,14 +256,12 @@ function writeSnapshot(
   const data = { ...snapshot, userId: snapshot.referenceId };
 
   const chainKey = {
-    provider_providerSubscriptionId: {
-      provider: snapshot.provider,
-      providerSubscriptionId: snapshot.providerSubscriptionId,
-    },
-  };
+    provider: snapshot.provider,
+    providerSubscriptionId: snapshot.providerSubscriptionId,
+  } satisfies Filter<"subscriptions">;
 
   return writeLearnerChange({ planInputs: true, userId: snapshot.referenceId }, async (tx) => {
-    const existing = await tx.subscription.findUnique({ where: chainKey });
+    const existing = await tx.query.subscriptions.findFirst({ where: chainKey });
     const written = await writeSnapshotRow(tx, { data, existing, expectedSignedAt });
 
     if (previousSubscriptionId) {
@@ -268,7 +271,7 @@ function writeSnapshot(
     await oweFollowUps({
       db: tx,
       followUps: await findPlusSettlements(tx, {
-        chain: await tx.subscription.findUnique({ where: chainKey }),
+        chain: await tx.query.subscriptions.findFirst({ where: chainKey }),
         existing,
       }),
       userId: snapshot.referenceId,
@@ -291,9 +294,9 @@ export async function findStoreSubscription({
   provider: StoreProvider;
   providerSubscriptionId: string;
 }) {
-  return prisma.subscription.findUnique({
-    where: { provider_providerSubscriptionId: { provider, providerSubscriptionId } },
-  });
+  return db.query.subscriptions
+    .findFirst({ where: { provider, providerSubscriptionId } })
+    .then((row) => row ?? null);
 }
 
 /**
@@ -315,7 +318,7 @@ export async function findNotificationOwner({
     return null;
   }
 
-  const user = await prisma.user.findUnique({ where: { id: accountId } });
+  const user = await db.query.users.findFirst({ where: { id: accountId } });
   return user?.id ?? null;
 }
 
@@ -325,18 +328,12 @@ export async function endStoreSubscription(subscription: Subscription) {
 
   const ended = await writeLearnerChange(
     { planInputs: true, userId: subscription.referenceId },
-    async (tx) => {
-      const { count } = await tx.subscription.updateMany({
+    (tx) =>
+      updateSubscriptionVersion(tx, {
         data: getEndedData({ endedAt, signedAt: endedAt }),
-        where: { id: subscription.id, providerSignedAt: subscription.providerSignedAt },
-      });
-
-      if (count === 0) {
-        throw new StoreSubscriptionChangedError();
-      }
-
-      return tx.subscription.findUniqueOrThrow({ where: { id: subscription.id } });
-    },
+        id: subscription.id,
+        signedAt: subscription.providerSignedAt,
+      }),
   );
 
   revalidateCacheTags([getUserSubscriptionCacheTag(subscription.referenceId)]);
@@ -349,7 +346,7 @@ export async function reconcileStoreSubscription(
   options: ReconcileOptions = {},
 ) {
   const subscription = await writeSnapshot(snapshot, options).catch((error: unknown) => {
-    if (!isPrismaUniqueConstraintError(error)) {
+    if (!isUniqueConstraintError(error)) {
       throw error;
     }
 

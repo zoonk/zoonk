@@ -1,7 +1,7 @@
 import "server-only";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { count, db, matching, tables } from "@zoonk/db";
 
 export type ItemAnswerStats = { attempts: number; correct: number };
 
@@ -17,20 +17,23 @@ async function cachedGetItemAnswerStats(itemIdsKey: string) {
     return new Map<string, ItemAnswerStats>();
   }
 
-  const rows = await prisma.attempt.groupBy({
-    _count: { id: true },
-    by: ["itemId", "isCorrect"],
-    where: { itemId: { in: itemIds }, ...trackedAnalyticsUserRelationWhere },
-  });
+  const rows = await db
+    .select({
+      isCorrect: tables.attempts.isCorrect,
+      itemId: tables.attempts.itemId,
+      total: count(),
+    })
+    .from(tables.attempts)
+    .where(matching.attempts({ itemId: { in: itemIds }, ...trackedAnalyticsUserRelationWhere }))
+    .groupBy(tables.attempts.itemId, tables.attempts.isCorrect);
 
   return rows.reduce((stats, row) => {
     const itemId = row.itemId ?? "";
     const current = stats.get(itemId) ?? EMPTY_STATS;
-    const count = row._count.id;
 
     return stats.set(itemId, {
-      attempts: current.attempts + count,
-      correct: current.correct + (row.isCorrect ? count : 0),
+      attempts: current.attempts + row.total,
+      correct: current.correct + (row.isCorrect ? row.total : 0),
     });
   }, new Map<string, ItemAnswerStats>());
 }

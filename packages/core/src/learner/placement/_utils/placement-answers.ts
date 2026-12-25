@@ -1,24 +1,24 @@
-import { sql } from "@zoonk/db";
+import { type Filter, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { NOT_MISTAKE_PRACTICE } from "../../../mistakes/practice-answer";
 
 const STANDALONE_ANSWER_FILTER = {
   fromLesson: false,
-  itemId: { not: null },
-  studySessionId: null,
-} as const;
+  itemId: { isNotNull: true },
+  studySessionId: { isNull: true },
+} satisfies Filter<"attempts">;
 
 export const COVERAGE_ANSWER_FILTER = {
   ...NOT_MISTAKE_PRACTICE,
   OR: [{ isPlacement: true }, STANDALONE_ANSWER_FILTER],
-  mockExamId: null,
-};
+  mockExamId: { isNull: true },
+} satisfies Filter<"attempts">;
 
 export const SITTING_ANSWER_FILTER = {
   ...STANDALONE_ANSWER_FILTER,
   isPlacement: true,
-  mockExamId: null,
-} as const;
+  mockExamId: { isNull: true },
+} satisfies Filter<"attempts">;
 
 const STANDALONE_ANSWER_SQL = sql`item_id IS NOT NULL AND NOT from_lesson AND study_session_id IS NULL`;
 

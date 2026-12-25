@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -172,15 +172,15 @@ describe("profile write analytics", () => {
       userId: user.id,
     });
 
-    await prisma.profileAnswer.create({
-      data: {
+    await db
+      .insert(tables.profileAnswers)
+      .values({
         answeredAt: new Date(),
         outcome: "answered",
         question: "watch",
         userId: user.id,
         version: 1,
-      },
-    });
+      });
 
     const flush = runDeferredWork();
 

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
@@ -22,14 +22,17 @@ vi.mock("../_utils/daily-count", () => ({ countOnceToday: vi.fn(async () => true
 const newDomain = () => `moss${randomUUID()}.com`;
 
 async function organizationIdOf(domain: string) {
-  const { id } = await prisma.organization.findUniqueOrThrow({ where: { domain } });
+  const { id } = foundRow(await db.query.organizations.findFirst({ where: { domain } }));
   return id;
 }
 
-/** Ages the page past Prisma's own `updatedAt`. */
+/** Ages the page past Drizzle's own `updatedAt`. */
 async function lastTouched(organizationId: string, ago: number) {
   const updatedAt = new Date(Date.now() - ago);
-  await prisma.$executeRaw`UPDATE brand_sites SET updated_at = ${updatedAt} WHERE organization_id = ${organizationId}::uuid`;
+
+  await db.execute(
+    sql`UPDATE brand_sites SET updated_at = ${updatedAt} WHERE organization_id = ${organizationId}::uuid`,
+  );
 }
 
 describe("Asking for company pages", () => {
@@ -55,9 +58,9 @@ describe("Asking for company pages", () => {
       { status: "invalid", website: "http://127.0.0.1" },
     ]);
 
-    await expect(prisma.organization.count({ where: { domain: { in: domains } } })).resolves.toBe(
-      48,
-    );
+    await expect(
+      db.$count(tables.organizations, matching.organizations({ domain: { in: [...domains] } })),
+    ).resolves.toBe(48);
 
     expect(startPages).toHaveBeenCalledOnce();
 
@@ -92,7 +95,9 @@ describe("Asking for company pages", () => {
       status: "limited",
     });
 
-    await expect(prisma.organization.count({ where: { domain: late } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.organizations, eq(tables.organizations.domain, late)),
+    ).resolves.toBe(0);
 
     await requestBrandPage({ locale: "en", website: scam });
 
@@ -103,10 +108,10 @@ describe("Asking for company pages", () => {
 
     expect(claimGuestSpend).not.toHaveBeenCalled();
 
-    await prisma.brandSite.update({
-      data: { siteKind: "deceptive", state: "refused" },
-      where: { organizationId: await organizationIdOf(scam) },
-    });
+    await db
+      .update(tables.brandSites)
+      .set({ siteKind: "deceptive", state: "refused" })
+      .where(eq(tables.brandSites.organizationId, await organizationIdOf(scam)));
 
     await expect(requestBrandPage({ locale: "en", website: scam })).resolves.toStrictEqual({
       status: "invalid",
@@ -126,18 +131,20 @@ describe("Asking for company pages", () => {
       throw new Error("Missing pages");
     }
 
-    await prisma.brandSite.updateMany({
-      data: { claimedAt: new Date(), languages: ["en", "pt"], state: "ready" },
-      where: { organizationId: { in: [claimed, old] } },
-    });
+    await db
+      .update(tables.brandSites)
+      .set({ claimedAt: new Date(), languages: ["en", "pt"], state: "ready" })
+      .where(matching.brandSites({ organizationId: { in: [claimed, old] } }));
 
-    await prisma.brandPage.createMany({
-      data: [claimed, old].map((organizationId) => ({
-        example: "keep my moss green",
-        language: "en",
-        organizationId,
-      })),
-    });
+    await db
+      .insert(tables.brandPages)
+      .values(
+        [claimed, old].map((organizationId) => ({
+          example: "keep my moss green",
+          language: "en",
+          organizationId,
+        })),
+      );
 
     await Promise.all([
       lastTouched(lost, MS_PER_HOUR),

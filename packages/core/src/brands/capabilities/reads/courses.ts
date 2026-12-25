@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, asc, db, eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
@@ -33,7 +33,11 @@ const courseFields = {
 
 /** A plan written for one customer's own case is a course too, and is theirs: never listed or read here. */
 function companyCourses(actor: BrandActor) {
-  return { organizationId: actor.organizationId, userId: null, ...contentSeenBy(actor) };
+  return {
+    organizationId: actor.organizationId,
+    userId: { isNull: true },
+    ...contentSeenBy(actor),
+  } satisfies Filter<"courses">;
 }
 
 function toCourse(course: {
@@ -86,12 +90,23 @@ export const listCourses = defineCapability({
   run: async (actor, { archived, page }) => {
     const { organizationId } = actor;
 
-    const found = await prisma.course.findMany({
-      include: {
-        _count: { select: { courseChapters: true, goals: { where: { organizationId } } } },
+    const found = await db.query.courses.findMany({
+      extras: {
+        started: (row) =>
+          db.$count(
+            tables.goals,
+            and(
+              eq(tables.goals.primaryCourseId, row.id),
+              eq(tables.goals.organizationId, organizationId),
+            ),
+          ),
       },
       orderBy: { id: "desc" },
-      where: { ...companyCourses(actor), archivedAt: archived ? { not: null } : null },
+      where: {
+        ...companyCourses(actor),
+        archivedAt: archived ? { isNotNull: true } : { isNull: true },
+      },
+      with: { courseChapters: { columns: { chapterId: true } } },
       ...readPage(page),
     });
 
@@ -101,8 +116,8 @@ export const listCourses = defineCapability({
       data: {
         courses: rows.map((course) => ({
           ...toCourse(course),
-          chapters: course._count.courseChapters,
-          started: course.visibility === "private" ? null : course._count.goals,
+          chapters: course.courseChapters.length,
+          started: course.visibility === "private" ? null : course.started,
         })),
         nextPage,
       },
@@ -145,25 +160,27 @@ export const getCourse = defineCapability({
   run: async (actor, { courseId }) => {
     const { organizationId } = actor;
 
-    const course = await prisma.course.findFirst({
-      include: {
+    const course = await db.query.courses.findFirst({
+      where: { ...companyCourses(actor), id: courseId },
+      with: {
         courseChapters: {
-          include: {
+          orderBy: (row) => [asc(row.level), asc(row.position)],
+          where: {
+            chapter: { organizationId, ownerId: { isNull: true }, ...contentSeenBy(actor) },
+          },
+          with: {
             chapter: {
-              include: {
+              with: {
                 lessons: {
-                  include: { lesson: true },
                   orderBy: { position: "asc" },
                   where: { lesson: contentSeenBy(actor) },
+                  with: { lesson: true },
                 },
               },
             },
           },
-          orderBy: [{ level: "asc" }, { position: "asc" }],
-          where: { chapter: { organizationId, ownerId: null, ...contentSeenBy(actor) } },
         },
       },
-      where: { ...companyCourses(actor), id: courseId },
     });
 
     return course
@@ -237,19 +254,15 @@ export const getLesson = defineCapability({
   path: "/lessons/{lessonId}",
   role: "member",
   run: async (actor, { lessonId }) => {
-    const lesson = await prisma.lesson.findFirst({
-      include: {
-        steps: {
-          include: SCREEN_PARTS_INCLUDE,
-          orderBy: { position: "asc" },
-          where: CURRENT_STEPS,
-        },
-      },
+    const lesson = await db.query.lessons.findFirst({
       where: {
         id: lessonId,
         organizationId: actor.organizationId,
-        ownerId: null,
+        ownerId: { isNull: true },
         ...contentSeenBy(actor),
+      },
+      with: {
+        steps: { ...SCREEN_PARTS_INCLUDE, orderBy: { position: "asc" }, where: CURRENT_STEPS },
       },
     });
 

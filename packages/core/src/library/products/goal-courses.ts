@@ -1,5 +1,5 @@
 import "server-only";
-import { type Course, prisma } from "@zoonk/db";
+import { type Course, db } from "@zoonk/db";
 import { findOrCreateGoalCourse } from "../curriculum/find-or-create-goal-course";
 import { type GoalProduct } from "./goal-product";
 import { findOrCreateProductCourse } from "./product-course";
@@ -11,10 +11,11 @@ type GoalCourseRequest = Parameters<typeof findOrCreateGoalCourse>[0] & {
 
 /** Only when exactly one product has that name or alias, so a namesake never decides. */
 async function findKnownProductId(nameKey: string): Promise<string | null> {
-  const products = await prisma.product.findMany({
-    select: { id: true },
-    take: 2,
-    where: { archivedAt: null, ...whereProductNamed(nameKey) },
+  const products = await db.query.products.findMany({
+    columns: { id: true },
+    limit: 2,
+    orderBy: { id: "asc" },
+    where: { archivedAt: { isNull: true }, ...whereProductNamed(nameKey) },
   });
 
   const [only] = products;

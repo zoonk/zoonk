@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -32,16 +32,18 @@ async function oneStepShort(mission: OnboardingMissionKey, step: string) {
   const user = await userFixture();
   const done = ONBOARDING_MISSIONS[mission].filter((key) => key !== step);
 
-  await prisma.onboardingMissions.create({ data: { done, userId: user.id } });
+  await db.insert(tables.onboardingMissions).values({ done, userId: user.id });
   mockSession(user.id);
 
   return user;
 }
 
 function saveLessonRecord(userId: string) {
-  return prisma.savedLesson.create({
-    data: { goalId: randomUUID(), lessonId: randomUUID(), title: "Saved", userId },
-  });
+  return db
+    .insert(tables.savedLessons)
+    .values({ goalId: randomUUID(), lessonId: randomUUID(), title: "Saved", userId })
+    .returning()
+    .then(foundRow);
 }
 
 function createLearnGoal(title: string) {
@@ -78,16 +80,16 @@ describe("the missions a write finished", () => {
     const rolledBack = await oneStepShort("studyTools", "saveLesson");
 
     const { finished } = await trackFinishedMissions(() =>
-      prisma
-        .$transaction(async (tx) => {
-          await tx.savedLesson.create({
-            data: {
+      db
+        .transaction(async (tx) => {
+          await tx
+            .insert(tables.savedLessons)
+            .values({
               goalId: randomUUID(),
               lessonId: randomUUID(),
               title: "Saved",
               userId: rolledBack.id,
-            },
-          });
+            });
 
           await settleOnboardingMissions(tx, { userId: rolledBack.id });
           throw new Error("rolled back");

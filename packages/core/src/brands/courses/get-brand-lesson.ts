@@ -1,5 +1,5 @@
 import "server-only";
-import { type GenerationStatus, type ItemFormat, prisma } from "@zoonk/db";
+import { type GenerationStatus, type ItemFormat, asc, db } from "@zoonk/db";
 import { type JsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { toOriginId } from "../../content-fixes/_utils/origin-id";
@@ -86,18 +86,23 @@ export async function getBrandLesson({
   }
 
   const lesson = isUuid(lessonId)
-    ? await prisma.lesson.findFirst({
-        include: {
-          chapters: { select: { chapter: { select: { _count: { select: { lessons: true } } } } } },
+    ? await db.query.lessons.findFirst({
+        where: { id: lessonId, organizationId: reader.organizationId, ownerId: { isNull: true } },
+        with: {
+          chapters: {
+            columns: {},
+            with: { chapter: { columns: {}, with: { lessons: { columns: { lessonId: true } } } } },
+          },
           homeChapter: {
-            select: { homeCourse: { select: { archivedAt: true, id: true, title: true } } },
+            columns: {},
+            with: { homeCourse: { columns: { archivedAt: true, id: true, title: true } } },
           },
           skills: {
-            orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-            select: { skill: { select: { id: true, name: true } } },
+            columns: {},
+            orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
+            with: { skill: { columns: { id: true, name: true } } },
           },
         },
-        where: { id: lessonId, organizationId: reader.organizationId, ownerId: null },
       })
     : null;
 
@@ -112,24 +117,24 @@ export async function getBrandLesson({
   const practiced = practicedWith({ organizationId: ownerId, skillIds });
 
   const [items, retired, otherWays, steps, topics] = await Promise.all([
-    prisma.item.findMany({
-      include: {
+    db.query.items.findMany({
+      orderBy: (row) => [asc(row.generatedAt), asc(row.id)],
+      where: { ...practiced, retiredAt: { isNull: true } },
+      with: {
         answerExplanations: { orderBy: { id: "asc" } },
-        mediaAsset: { select: { url: true } },
+        mediaAsset: { columns: { url: true } },
       },
-      orderBy: [{ generatedAt: "asc" }, { id: "asc" }],
-      where: { ...practiced, retiredAt: null },
     }),
-    prisma.item.findMany({
-      select: { id: true },
-      where: { ...practiced, retiredAt: { not: null } },
+    db.query.items.findMany({
+      columns: { id: true },
+      where: { ...practiced, retiredAt: { isNotNull: true } },
     }),
     findOtherWays({ actor: reader, lessonId, skillIds }),
     findEditedSteps(lessonId),
     Promise.all(
       skills.map(async (skill) => ({
         ...skill,
-        isShared: await isSkillShared(prisma, { organizationId: ownerId, skillId: skill.id }),
+        isShared: await isSkillShared(db, { organizationId: ownerId, skillId: skill.id }),
       })),
     ),
   ]);
@@ -152,7 +157,7 @@ export async function getBrandLesson({
       history,
       id: lesson.id,
       ideas: readIdeas(lesson.summary),
-      isOnlyOne: lesson.chapters.some(({ chapter }) => chapter._count.lessons === 1),
+      isOnlyOne: lesson.chapters.some(({ chapter }) => chapter.lessons.length === 1),
       language: lesson.language,
       otherWays,
       questions: items.map(({ answerExplanations, content, format, id, mediaAsset, originId }) => ({

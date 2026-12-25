@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { describe, expect, it, vi } from "vitest";
@@ -37,9 +37,9 @@ describe(setMissingAudioForAdmin, () => {
       ),
     ).resolves.toStrictEqual({ status: "saved" });
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioUrl: `https://blob.example/audio/admin/word/${word.id}.mp3`,
-    });
+    await expect(
+      db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
+    ).resolves.toMatchObject({ audioUrl: `https://blob.example/audio/admin/word/${word.id}.mp3` });
   });
 
   it("refuses a signature for one recording on another", async () => {
@@ -63,8 +63,8 @@ describe(setMissingAudioForAdmin, () => {
       }),
     ).resolves.toStrictEqual({ status: "approvalRefused" });
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioUrl: null,
-    });
+    await expect(
+      db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
+    ).resolves.toMatchObject({ audioUrl: null });
   });
 });

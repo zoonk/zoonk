@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
@@ -35,18 +35,19 @@ export async function serbianLessonFixture() {
   ]);
 
   await Promise.all([
-    prisma.lessonWord.create({
-      data: {
+    db
+      .insert(tables.lessonWords)
+      .values({
         distractors: ["мир", "чај"],
         lessonId: lesson.id,
         position: 0,
         translation: "love",
         wordId: word.id,
         ...provenance(),
-      },
-    }),
-    prisma.lessonSentence.create({
-      data: {
+      }),
+    db
+      .insert(tables.lessonSentences)
+      .values({
         distractors: ["ноћ"],
         explanation: "Добар дан greets in the afternoon.",
         lessonId: lesson.id,
@@ -55,12 +56,11 @@ export async function serbianLessonFixture() {
         translation: "Good afternoon, Ljubljana.",
         translationDistractors: ["night"],
         ...provenance(),
-      },
-    }),
+      }),
   ]);
 
-  await prisma.step.createMany({
-    data: [
+  await db.insert(tables.steps).values(
+    [
       {
         content: { text: "**Љубав** means love. Say it with a soft љ.", title: "Љубав" },
         kind: "explanation" as const,
@@ -86,9 +86,9 @@ export async function serbianLessonFixture() {
       position,
       ...provenance(),
     })),
-  });
+  );
 
-  const steps = await prisma.step.findMany({
+  const steps = await db.query.steps.findMany({
     orderBy: { position: "asc" },
     where: { lessonId: lesson.id },
   });

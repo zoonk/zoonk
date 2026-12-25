@@ -1,24 +1,29 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { count, db, eq, foundRow, sum, tables } from "@zoonk/db";
 
 export async function getRunAiUsage(runId: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const usage = await prisma.aiCall.aggregate({
-    _count: { id: true },
-    _sum: { costUsd: true, inputTokens: true, outputTokens: true },
-    where: { runId },
-  });
+  const usage = await db
+    .select({
+      calls: count(),
+      costUsd: sum(tables.aiCalls.costUsd).mapWith(Number),
+      inputTokens: sum(tables.aiCalls.inputTokens).mapWith(Number),
+      outputTokens: sum(tables.aiCalls.outputTokens).mapWith(Number),
+    })
+    .from(tables.aiCalls)
+    .where(eq(tables.aiCalls.runId, runId))
+    .then(foundRow);
 
-  if (usage._count.id === 0) {
+  if (usage.calls === 0) {
     return null;
   }
 
   return {
-    costUsd: usage._sum.costUsd,
-    inputTokens: usage._sum.inputTokens ?? 0,
-    outputTokens: usage._sum.outputTokens ?? 0,
+    costUsd: usage.costUsd,
+    inputTokens: usage.inputTokens ?? 0,
+    outputTokens: usage.outputTokens ?? 0,
   };
 }

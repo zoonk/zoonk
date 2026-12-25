@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -9,9 +9,9 @@ describe("authenticated users", () => {
     const user = await userFixture();
     mockSession(user.id);
 
-    await prisma.userProgress.create({
-      data: { totalBrainPower: BigInt(15_000), userId: user.id },
-    });
+    await db
+      .insert(tables.userProgress)
+      .values({ totalBrainPower: BigInt(15_000), userId: user.id });
 
     const result = await getBeltLevel();
 
@@ -31,7 +31,7 @@ describe("authenticated users", () => {
     const user = await userFixture();
     mockSession(user.id);
 
-    await prisma.userProgress.create({ data: { totalBrainPower: BigInt(0), userId: user.id } });
+    await db.insert(tables.userProgress).values({ totalBrainPower: BigInt(0), userId: user.id });
 
     const result = await getBeltLevel();
 

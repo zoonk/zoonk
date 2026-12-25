@@ -1,5 +1,5 @@
 import "server-only";
-import { type Attempt, prisma } from "@zoonk/db";
+import { type Attempt, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
   type GradeSpokenAnswerResult,
@@ -26,7 +26,7 @@ export async function replaySpokenPractice({
     return null;
   }
 
-  const cached = await prisma.modelGrade.findUnique({ where: { id: attempt.id } });
+  const cached = await db.query.modelGrades.findFirst({ where: { id: attempt.id } });
 
   const grade = recordingGradeSchema.safeParse(
     isJsonObject(cached?.result) ? cached.result.grade : null,

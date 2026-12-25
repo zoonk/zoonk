@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { mockAnswersSql } from "@zoonk/db/anonymous-records";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 
@@ -20,11 +20,13 @@ export async function loadMockPace(examBlueprintId: string | null): Promise<numb
     return null;
   }
 
-  const [row] = await prisma.$queryRaw<PaceRow[]>`
+  const {
+    rows: [row],
+  } = await db.execute<PaceRow>(sql`
     SELECT count(*)::int AS answers, count(DISTINCT learner)::int AS learners,
       avg(duration_ms)::float AS ms
     FROM ${mockAnswersSql({ examBlueprintId, mocks: RECENT_MOCKS })} a
-    WHERE duration_ms BETWEEN ${MIN_ANSWER_MS} AND ${MAX_ANSWER_MS}`;
+    WHERE duration_ms BETWEEN ${MIN_ANSWER_MS} AND ${MAX_ANSWER_MS}`);
 
   if (!row || row.ms === null || row.answers < MIN_ANSWERS || row.learners < MIN_LEARNERS) {
     return null;

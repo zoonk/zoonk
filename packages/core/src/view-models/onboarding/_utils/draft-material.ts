@@ -1,5 +1,5 @@
 import "server-only";
-import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
+import { type OnboardingDraft, type TransactionClient, db } from "@zoonk/db";
 import { type MaterialSource } from "../../../library/sources/material-pages";
 import { findOwnSources } from "../../../library/sources/own-sources";
 import {
@@ -24,29 +24,29 @@ function inOrder<TSource extends { id: string }>({
   return ids.flatMap((id) => sources.find((source) => source.id === id) ?? []);
 }
 
-function findDraftUploads(draft: DraftMaterialKey, db: TransactionClient = prisma) {
+function findDraftUploads(draft: DraftMaterialKey, client: TransactionClient = db) {
   const { organizationId, sourceIds, userId } = draft;
-  return findOwnSources({ db, organizationId, origin: "upload", sourceIds, userId });
+  return findOwnSources({ db: client, organizationId, origin: "upload", sourceIds, userId });
 }
 
 /** The draft's uploads the goal is created with; `materialMissing` when one is gone. */
 export async function readDraftSources(
   draft: DraftMaterialKey,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<{ materialMissing: boolean; sources: DraftSource[] }> {
   if (draft.sourceIds.length === 0) {
     return { materialMissing: false, sources: [] };
   }
 
-  const uploads = await findDraftUploads(draft, db);
+  const uploads = await findDraftUploads(draft, client);
 
   if (uploads.resolved.length === 0) {
     return { materialMissing: true, sources: [] };
   }
 
-  const found = await db.source.findMany({
-    select: { ...sourceReadStatusFields, id: true, title: true },
-    where: { id: { in: uploads.resolved } },
+  const found = await client.query.sources.findMany({
+    columns: { ...sourceReadStatusFields.columns, id: true, title: true },
+    where: { id: { in: [...uploads.resolved] } },
   });
 
   return {
@@ -67,9 +67,9 @@ export async function loadDraftMaterial(draft: DraftMaterialKey): Promise<Materi
 
   const { resolved } = await findDraftUploads(draft);
 
-  const sources = await prisma.source.findMany({
-    select: materialSourceFields,
-    where: { extractedText: { not: null }, id: { in: resolved } },
+  const sources = await db.query.sources.findMany({
+    ...materialSourceFields,
+    where: { extractedText: { isNotNull: true }, id: { in: [...resolved] } },
   });
 
   return toReadableMaterial(inOrder({ ids: resolved, sources }));

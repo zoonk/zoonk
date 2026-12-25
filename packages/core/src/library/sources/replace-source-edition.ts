@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, eq, matching, tables } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
@@ -12,8 +12,8 @@ export type SourceEditionNotice = {
 };
 
 async function readCurrentEdition(tx: TransactionClient, sourceId: string): Promise<string> {
-  const source = await tx.source.findUnique({
-    select: { replacedById: true },
+  const source = await tx.query.sources.findFirst({
+    columns: { replacedById: true },
     where: { id: sourceId },
   });
 
@@ -38,19 +38,19 @@ export async function replaceSourceEdition({
     return { noticeId: null, sourceId };
   }
 
-  return prisma.$transaction(async (tx) => {
-    const next = await tx.source.findUnique({
-      select: { contentHash: true, replacedById: true },
+  return db.transaction(async (tx) => {
+    const next = await tx.query.sources.findFirst({
+      columns: { contentHash: true, replacedById: true },
       where: { id: sourceId },
     });
 
     const claimed =
       next && !next.replacedById
-        ? await tx.source.updateManyAndReturn({
-            data: { nextCheckAt: null, replacedById: sourceId },
-            select: { contentHash: true },
-            where: { id: previousSourceId, replacedById: null },
-          })
+        ? await tx
+            .update(tables.sources)
+            .set({ nextCheckAt: null, replacedById: sourceId })
+            .where(matching.sources({ id: previousSourceId, replacedById: { isNull: true } }))
+            .returning({ contentHash: tables.sources.contentHash })
         : [];
 
     const [previous] = claimed;
@@ -60,22 +60,27 @@ export async function replaceSourceEdition({
     }
 
     // Editions the old one replaced point at the newest, so every replaced edition is one step from it.
-    await tx.source.updateMany({
-      data: { replacedById: sourceId },
-      where: { replacedById: previousSourceId },
-    });
+    await tx
+      .update(tables.sources)
+      .set({ replacedById: sourceId })
+      .where(eq(tables.sources.replacedById, previousSourceId));
 
-    await tx.sourceLookup.updateMany({
-      data: { checkedAt: new Date(), sourceId },
-      where: { sourceId: previousSourceId },
-    });
+    await tx
+      .update(tables.sourceLookups)
+      .set({ checkedAt: new Date(), sourceId })
+      .where(eq(tables.sourceLookups.sourceId, previousSourceId));
 
     // A law's articles keep their numbers and a guideline's pages are picked when read.
-    await tx.lessonSource.deleteMany({
-      where: { lesson: { sources: { some: { sourceId } } }, sourceId: previousSourceId },
-    });
+    await tx
+      .delete(tables.lessonSources)
+      .where(
+        matching.lessonSources({ lesson: { sources: { sourceId } }, sourceId: previousSourceId }),
+      );
 
-    await tx.lessonSource.updateMany({ data: { sourceId }, where: { sourceId: previousSourceId } });
+    await tx
+      .update(tables.lessonSources)
+      .set({ sourceId })
+      .where(eq(tables.lessonSources.sourceId, previousSourceId));
 
     const created = await createSourceChangeNotice({
       data: {
@@ -92,17 +97,21 @@ export async function replaceSourceEdition({
       tx,
     });
 
-    const flagged = await tx.contentReviewFlag.findMany({
-      select: { lessonId: true },
-      where: { lessonId: { not: null }, noticeId: created.id },
+    const flagged = await tx.query.contentReviewFlags.findMany({
+      columns: { lessonId: true },
+      where: { lessonId: { isNotNull: true }, noticeId: created.id },
     });
 
     const lessonIds = flagged.flatMap((flag) => flag.lessonId ?? []);
 
     if (lessonIds.length > 0) {
-      await tx.tutorSharedAnswer.deleteMany({
-        where: { step: { lessonId: { in: lessonIds }, ...CURRENT_STEPS } },
-      });
+      await tx
+        .delete(tables.tutorSharedAnswers)
+        .where(
+          matching.tutorSharedAnswers({
+            step: { lessonId: { in: [...lessonIds] }, ...CURRENT_STEPS },
+          }),
+        );
     }
 
     await scheduleFreshnessChecks({ db: tx, targets: [{ kind: "source", sourceId }] });
