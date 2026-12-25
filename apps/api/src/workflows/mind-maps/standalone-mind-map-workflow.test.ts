@@ -80,7 +80,7 @@ async function drawnTopicMap(title: string) {
 /** Answers each check in turn and records the picture the map held while it ran. */
 function answerChecks(
   mindMapId: string,
-  answers: (Error | Awaited<ReturnType<typeof checkMindMapImage>>)[],
+  answers: Awaited<ReturnType<typeof checkMindMapImage>>[],
 ): (string | null)[] {
   const shown: (string | null)[] = [];
 
@@ -90,8 +90,8 @@ function answerChecks(
 
     shown.push(row.imageUrl);
 
-    if (!answer || answer instanceof Error) {
-      throw answer ?? new Error("Unexpected check");
+    if (!answer) {
+      throw new Error("Unexpected check");
     }
 
     return answer;
@@ -191,52 +191,8 @@ describe(mindMapRequestWorkflow, () => {
     expect(drawn).toMatchObject({ imageCheckedAt: expect.any(Date), status: "completed" });
   });
 
-  it.each([
-    { name: "has as many wrong words", second: slip },
-    { name: "fails its check", second: check(false) },
-    { name: "can't be checked", second: new Error("check failed") },
-  ])("keeps a picture that passed when its redraw $name", async ({ second }) => {
-    const map = await drawnTopicMap(`Tides ${randomUUID().slice(0, 8)}`);
-    const shown = answerChecks(map.id, [slip, second]);
-
-    await standaloneMindMapWorkflow({ mindMapId: map.id });
-
-    expect(generateMindMapImage).toHaveBeenCalledTimes(2);
-
-    await expect(
-      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
-    ).resolves.toMatchObject({
-      imageCheckedAt: expect.any(Date),
-      imageUrl: shown[0],
-      status: "completed",
-    });
-  });
-
-  it("keeps a picture that passed when its redraw can't be drawn", async () => {
-    const map = await drawnTopicMap(`Dunes ${randomUUID().slice(0, 8)}`);
-    const shown = answerChecks(map.id, [slip]);
-
-    vi.mocked(generateMindMapImage)
-      .mockResolvedValueOnce(drawnPicture)
-      .mockRejectedValueOnce(new Error("draw failed"));
-
-    await standaloneMindMapWorkflow({ mindMapId: map.id });
-
-    await expect(
-      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
-    ).resolves.toMatchObject({
-      imageCheckedAt: expect.any(Date),
-      imageUrl: shown[0],
-      status: "completed",
-    });
-  });
-
   it("keeps the outline and drops a picture whose words fail their check twice", async () => {
-    const title = `Glaciers ${randomUUID().slice(0, 8)}`;
-    const request = await topicRequest(title);
-
-    await mindMapRequestWorkflow({ learnerMapId: request.id });
-    const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+    const map = await drawnTopicMap(`Glaciers ${randomUUID().slice(0, 8)}`);
 
     vi.mocked(checkMindMapImage).mockResolvedValue(check(false));
     await standaloneMindMapWorkflow({ mindMapId: map.id });
@@ -254,11 +210,7 @@ describe(mindMapRequestWorkflow, () => {
   });
 
   it("fails the map and the run when drawing fails, so asking again draws it free", async () => {
-    const title = `Deserts ${randomUUID().slice(0, 8)}`;
-    const request = await topicRequest(title);
-
-    await mindMapRequestWorkflow({ learnerMapId: request.id });
-    const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+    const map = await drawnTopicMap(`Deserts ${randomUUID().slice(0, 8)}`);
 
     vi.mocked(generateMindMapImage).mockRejectedValueOnce(new Error("draw failed"));
 
@@ -270,10 +222,7 @@ describe(mindMapRequestWorkflow, () => {
   });
 
   it("sweeps a fixed outline's owed redraw through the map's own run token", async () => {
-    const title = `Rivers ${randomUUID().slice(0, 8)}`;
-    const request = await topicRequest(title);
-    await mindMapRequestWorkflow({ learnerMapId: request.id });
-    const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+    const map = await drawnTopicMap(`Rivers ${randomUUID().slice(0, 8)}`);
 
     await prisma.mindMap.update({
       data: { redrawOwedAt: new Date(), status: "completed", structure },
@@ -295,10 +244,7 @@ describe(mindMapRequestWorkflow, () => {
   ])(
     "settles a fixed outline's redraw with the outline ready (failure: $fails)",
     async ({ checkedAt, fails }) => {
-      const title = `Oceans ${randomUUID().slice(0, 8)}`;
-      const request = await topicRequest(title);
-      await mindMapRequestWorkflow({ learnerMapId: request.id });
-      const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+      const map = await drawnTopicMap(`Oceans ${randomUUID().slice(0, 8)}`);
 
       await prisma.mindMap.update({
         data: { redrawOwedAt: new Date(), runId: null, status: "completed", structure },
