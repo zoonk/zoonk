@@ -100,7 +100,7 @@ final class LearnerSummaryStore {
 
   /// False when it didn't save, such as a country the goal's language doesn't offer.
   func setTargetRegion(_ region: String?, goalID: String) async -> Bool {
-    await save(invalidating: [.goals]) { api, token in
+    await save(invalidating: [.goals]) { [api] token in
       try await api.setTargetRegion(token: token, goalID: goalID, region: region)
     } shown: {
       self.changeGoal(goalID) { $0.variety?.region = region }
@@ -110,7 +110,7 @@ final class LearnerSummaryStore {
   /// False when it didn't save. The learner reads the language in it everywhere, so every goal in
   /// that language shows it, and lessons are read again in it.
   func setReadingScript(_ script: ReadingScript, language: String) async -> Bool {
-    await save(invalidating: [.goals, .learningProfile]) { api, token in
+    await save(invalidating: [.goals, .learningProfile]) { [api] token in
       try await api.setReadingScript(token: token, language: language, script: script)
     } shown: {
       self.summary.update { summary in
@@ -243,12 +243,12 @@ final class LearnerSummaryStore {
 
   private func save(
     invalidating domains: Set<DataDomain>,
-    _ request: @escaping (any LearnerSummaryAPIClient, String) async throws -> Bool,
+    _ request: @escaping @MainActor (_ token: String) async throws -> Bool,
     shown show: @escaping @MainActor () -> Void
   ) async -> Bool {
-    let result = await saves.save { [api, cache] in
+    let result = await saves.save { [cache] in
       let result = await cache.mutate { identity in
-        try await request(api, identity.bearerToken)
+        try await request(identity.bearerToken)
       }
 
       switch result {
