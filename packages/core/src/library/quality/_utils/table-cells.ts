@@ -6,10 +6,6 @@ import { type SourceVersion } from "../../sources/content-review-flags";
 
 export type DataTables = readonly ConfirmedDataTable[];
 
-export type CellRead =
-  | { observation: DataObservation; ok: true; value: number }
-  | { ok: false; problem: string };
-
 /** "IBGE, Censo Demográfico 2022": the period joins only when the publication doesn't name it. */
 export function formatTableSource(table: ConfirmedDataTable): string {
   const parts = table.publication.includes(table.period)
@@ -76,7 +72,9 @@ export function readObservation({
   return { observation, ok: true };
 }
 
-export function readCell(input: Parameters<typeof readObservation>[0]): CellRead {
+export function readCell(
+  input: Parameters<typeof readObservation>[0],
+): ReturnType<typeof readObservation> {
   const result = readObservation(input);
 
   if (!result.ok) {
@@ -93,7 +91,7 @@ export function readCell(input: Parameters<typeof readObservation>[0]): CellRead
     };
   }
 
-  return { observation, ok: true, value: observation.value };
+  return result;
 }
 
 export function findRepeatedCells(ids: readonly string[]): string[] {
