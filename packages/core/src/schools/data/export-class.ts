@@ -126,7 +126,7 @@ const ADULTS = {
         contacts: {
           columns: { address: true },
           orderBy: { createdAt: "asc" },
-          where: { stoppedAt: { isNull: true } },
+          where: { returnedAt: { isNull: true }, stoppedAt: { isNull: true } },
         },
       },
     },
