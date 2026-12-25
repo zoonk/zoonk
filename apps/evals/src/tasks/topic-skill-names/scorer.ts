@@ -14,15 +14,6 @@ function includesText(haystack: string, needle: string): boolean {
   return normalizeString(haystack).includes(normalizeString(needle));
 }
 
-function parseSkills(output: string): (TopicSkillName | null)[] {
-  try {
-    const parsed: unknown = JSON.parse(output);
-    return Array.isArray(parsed) ? (parsed as (TopicSkillName | null)[]) : [];
-  } catch {
-    return [];
-  }
-}
-
 /** A syllabus line longer than this reads as a line copied, never as a skill's name. */
 const MAX_COPIED_LINE = 60;
 
@@ -78,7 +69,7 @@ export const scoreTopicSkillNames: TaskScorer<TopicSkillNamesExpected> = ({ outp
     throw new Error(`Test case ${testCase.id} needs expected values.`);
   }
 
-  const skills = parseSkills(output);
+  const skills = JSON.parse(output) as (TopicSkillName | null)[];
   const { topics } = testCase.userInput as TopicSkillNamesInput;
 
   const problems = expected.topics.map((topic, index) =>

@@ -76,15 +76,6 @@ function show(value: unknown): string {
   return JSON.stringify(value) ?? "undefined";
 }
 
-function readOutput(output: string): Output | null {
-  try {
-    const parsed: unknown = JSON.parse(output);
-    return isJsonObject(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
 function matchesText({ pattern, value }: { pattern: RegExp | undefined; value: unknown }) {
   return !pattern || (typeof value === "string" && pattern.test(value));
 }
@@ -352,7 +343,7 @@ function checkQuestion({
 
 export const scoreUnderstandGoal: TaskScorer<UnderstandGoalExpected> = ({ output, testCase }) => {
   const expected = testCase.expected;
-  const parsed = readOutput(output);
+  const parsed = JSON.parse(output) as Output;
 
   if (!expected) {
     return createFixedScore({ conclusion: "Unreadable output", score: MIN_SCORE });
@@ -360,12 +351,12 @@ export const scoreUnderstandGoal: TaskScorer<UnderstandGoalExpected> = ({ output
 
   const classification = {
     expected: expected.route,
-    predicted: typeof parsed?.route === "string" ? parsed.route : null,
+    predicted: typeof parsed.route === "string" ? parsed.route : null,
   };
 
-  if (parsed?.route !== expected.route) {
+  if (parsed.route !== expected.route) {
     return {
-      ...createFixedScore({ conclusion: `Route ${show(parsed?.route)}`, score: MIN_SCORE }),
+      ...createFixedScore({ conclusion: `Route ${show(parsed.route)}`, score: MIN_SCORE }),
       classification,
     };
   }
