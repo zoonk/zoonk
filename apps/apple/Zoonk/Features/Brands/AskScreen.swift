@@ -109,7 +109,7 @@ struct AskScreen: View {
       GenerationFollower(
         generationID: request.generationID, kind: .understanding,
         restart: { try await store.readAgain(id: request.id).generationID },
-        readResult: { await readResult(request.id) },
+        readResult: { await store.request(id: request.id).reread { $0.status != .reading } },
         content: { reading(words: request.words, files: request.files, run: $0) })
     } else {
       CompanyStepList(title: String(localized: title(of: request)), company: request.company) {
@@ -383,25 +383,6 @@ struct AskScreen: View {
         return refusal.isFailure ? .planFailed : refusal
       }
     }
-  }
-
-  /// A run that ended before its answer was saved reads it again a moment later.
-  private func readResult(_ id: String) async -> Bool {
-    let resource = store.request(id: id)
-
-    for attempt in 0..<5 {
-      await resource.refresh()
-
-      if let status = resource.value?.status, status != .reading {
-        return true
-      }
-
-      guard (try? await Task.sleep(for: .seconds(attempt + 1))) != nil else {
-        return true
-      }
-    }
-
-    return false
   }
 }
 
