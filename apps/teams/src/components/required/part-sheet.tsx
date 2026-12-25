@@ -24,13 +24,14 @@ type Said = Omit<z.input<typeof saveLawPart.input>, "trainingId">;
 
 type SheetProps = {
   busy: boolean;
+  description?: string;
   label: string;
   onClose: () => void;
   onSave: (said: Said) => void;
   part: Part;
 };
 
-function PolicySheet({ busy, label, onClose, onSave, part: { policy } }: SheetProps) {
+function PolicySheet({ busy, description, label, onClose, onSave, part: { policy } }: SheetProps) {
   const t = useExtracted();
   const id = useId();
   const locale = useAppLocale();
@@ -44,6 +45,7 @@ function PolicySheet({ busy, label, onClose, onSave, part: { policy } }: SheetPr
   return (
     <FactSheet
       busy={busy}
+      description={description}
       disabled={title.trim() === "" || words.trim() === ""}
       done={t("Save")}
       onClose={onClose}
@@ -103,7 +105,14 @@ function PolicySheet({ busy, label, onClose, onSave, part: { policy } }: SheetPr
 }
 
 /** Who answers for the training, as Brazil's rules want on each certificate. */
-function LeadSheet({ busy, label, onClose, onSave, part: { technicalLead } }: SheetProps) {
+function LeadSheet({
+  busy,
+  description,
+  label,
+  onClose,
+  onSave,
+  part: { technicalLead },
+}: SheetProps) {
   const t = useExtracted();
   const id = useId();
   const [name, setName] = useState(technicalLead?.name ?? "");
@@ -112,6 +121,7 @@ function LeadSheet({ busy, label, onClose, onSave, part: { technicalLead } }: Sh
   return (
     <FactSheet
       busy={busy}
+      description={description}
       disabled={name.trim() === "" || qualification.trim() === ""}
       done={t("Save")}
       onClose={onClose}
@@ -152,7 +162,15 @@ function LeadSheet({ busy, label, onClose, onSave, part: { technicalLead } }: Sh
 
 type WrittenId = Exclude<PartRow["id"], "answerer" | "otherAnswerer" | "policy" | "technicalLead">;
 
-function WordsSheet({ busy, id, label, onClose, onSave, part }: SheetProps & { id: WrittenId }) {
+function WordsSheet({
+  busy,
+  description,
+  id,
+  label,
+  onClose,
+  onSave,
+  part,
+}: SheetProps & { id: WrittenId }) {
   const t = useExtracted();
   const field = useId();
   const before = part.words[id] ?? "";
@@ -161,6 +179,7 @@ function WordsSheet({ busy, id, label, onClose, onSave, part }: SheetProps & { i
   return (
     <FactSheet
       busy={busy}
+      description={description}
       disabled={words.trim() === "" && before === ""}
       done={t("Save")}
       onClose={onClose}
@@ -183,13 +202,18 @@ function WordsSheet({ busy, id, label, onClose, onSave, part }: SheetProps & { i
 
 export function PartSheet({
   company,
+  isAsked = false,
   onClose,
+  onSaved = onClose,
   part,
   row: { id, label },
   trainingId,
 }: {
   company: string;
+  /** On the way to giving the course, where nothing around it says what the answer is for. */
+  isAsked?: boolean;
   onClose: () => void;
+  onSaved?: () => void;
   part: Part;
   row: PartRow;
   trainingId: string;
@@ -199,7 +223,7 @@ export function PartSheet({
 
   const save = (said: Said) =>
     change(() => saveLawPartAction({ company, input: { ...said, trainingId } }), {
-      onReady: onClose,
+      onReady: onSaved,
       refusals: {
         samePerson: t({
           description: "Somebody picked one person for both places that answer questions.",
@@ -222,11 +246,19 @@ export function PartSheet({
           save(id === "answerer" ? { answererId: person.id } : { otherAnswererId: person.id })
         }
         title={label}
+        withoutId={(id === "answerer" ? part.otherAnswerer : part.answerer)?.id}
       />
     );
   }
 
-  const sheet = { busy: pending, label, onClose, onSave: save, part };
+  const sheet = {
+    busy: pending,
+    label,
+    onClose,
+    onSave: save,
+    part,
+    ...(isAsked && { description: t("People read it in the course.") }),
+  };
 
   if (id === "policy") {
     return <PolicySheet {...sheet} />;

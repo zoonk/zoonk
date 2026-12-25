@@ -8,11 +8,10 @@ export function FactSheet({
   done,
   onDone,
   ...sheet
-}: Pick<React.ComponentProps<typeof FormSheet>, "busy" | "children" | "onClose" | "title"> & {
-  disabled?: boolean;
-  done: string;
-  onDone: () => void;
-}) {
+}: Pick<
+  React.ComponentProps<typeof FormSheet>,
+  "busy" | "children" | "description" | "onClose" | "title"
+> & { disabled?: boolean; done: string; onDone: () => void }) {
   return (
     <FormSheet
       actions={

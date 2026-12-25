@@ -1,5 +1,5 @@
 import { Give } from "@/components/give/give";
-import { type GiveFrom } from "@/components/give/giving";
+import { type GiveFrom, type NamedThing } from "@/components/give/giving";
 import { readWords } from "@/lib/laws";
 import { getRequirementPath } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
@@ -25,12 +25,13 @@ import { Coming } from "./coming";
 import { CoveredBar } from "./covered";
 import { Duties } from "./duties";
 import { FillNext } from "./fill-next";
+import { GiveLaw } from "./give-law";
 import { LawColumns, LawFacts } from "./law-facts";
 import { LawLines } from "./law-lines";
 import { MissingPeople } from "./missing-people";
 import { NoCourseNote } from "./no-course";
 import { PartRows } from "./part-rows";
-import { type Requirement, usePartRows } from "./part-words";
+import { type PartRow, type Requirement, usePartRows } from "./part-words";
 import { RecordRow } from "./record-row";
 import { Reminder } from "./reminder";
 import { WaitingSheets } from "./waiting-sheets";
@@ -63,8 +64,14 @@ function PeopleCovered({ required: { all, done } }: Pick<Shown, "required">) {
   );
 }
 
-export function getGiveFrom({ id, lawGiving: law, title }: Requirement): GiveFrom {
-  return { what: { law, thing: { kind: "training", trainingId: id }, title } };
+const NOTHING_MISSING: readonly PartRow[] = [];
+
+function toNamedThing({ id, lawGiving: law, title }: Requirement): NamedThing {
+  return { law, thing: { kind: "training", trainingId: id }, title };
+}
+
+export function getGiveFrom(required: Requirement): GiveFrom {
+  return { what: toNamedThing(required) };
 }
 
 export function canGive(required: Requirement): boolean {
@@ -202,9 +209,26 @@ function CompanyPart({ card, company, required: { id, part }, runs }: OfLaw) {
 }
 
 function MainAction({ card, company, required, runs }: OfLaw) {
-  const { id, isReady, part } = required;
+  const { id, isGiven, isReady, part, today } = required;
   const rows = usePartRows(card, part);
   const fills = runs && !isReady;
+
+  if (isTaughtHere(required) && !isGiven && (runs || isReady)) {
+    return (
+      <BottomBar>
+        <BottomBarActions>
+          <GiveLaw
+            company={company}
+            part={part}
+            rows={isReady ? NOTHING_MISSING : rows}
+            today={today}
+            trainingId={id}
+            what={toNamedThing(required)}
+          />
+        </BottomBarActions>
+      </BottomBar>
+    );
+  }
 
   return (
     (fills || hasNextStep(required)) && (
