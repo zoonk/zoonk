@@ -20,9 +20,9 @@ import { startAnytimeMock } from "../exams/mocks/start-anytime-mock";
 import * as subscription from "../learner/facts/subscription";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
+import { askBuddy } from "./_test-utils/ask-buddy";
 import { buddyTarget } from "./_test-utils/buddy-target";
-import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
-import { createLessonQuestion } from "./create-lesson-question";
+import { completeLessonQuestionAnswer } from "./answer-lifecycle";
 import { getLessonQuestion } from "./get-lesson-question";
 import { getLessonQuestionThread } from "./get-lesson-question-thread";
 import { offerTutorTool } from "./offer-tutor-tool";
@@ -157,25 +157,6 @@ async function examSetup({
   return { goal };
 }
 
-async function askBuddy(goalId: string, question = "The English lessons are too basic") {
-  const created = await createLessonQuestion({
-    input: { context: { kind: "plan" }, question, requestId: randomUUID() },
-    target: buddyTarget(goalId),
-  });
-
-  if (created.status !== "created") {
-    throw new Error(`Expected a created question, received ${created.status}`);
-  }
-
-  const claimed = await claimLessonQuestionAnswer({ questionId: created.question.id });
-
-  if (claimed.status !== "ready") {
-    throw new Error(`Expected a claimed answer, received ${claimed.status}`);
-  }
-
-  return { questionId: created.question.id, revision: claimed.claim.revision };
-}
-
 describe("app tools the buddy offers", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -200,7 +181,7 @@ describe("app tools the buddy offers", () => {
       userId: user.id,
     });
 
-    const asked = await askBuddy(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(
       offerTutorTool({ ...asked, area: "english", tool: "chapterTest" }),
@@ -209,7 +190,7 @@ describe("app tools the buddy offers", () => {
 
   it("offers the test of the area's next chapter and keeps it with the answer", async () => {
     const { goal, library } = await setup();
-    const asked = await askBuddy(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     const result = await offerTutorTool({ ...asked, area: "english", tool: "chapterTest" });
 
@@ -248,7 +229,7 @@ describe("app tools the buddy offers", () => {
 
   it("says when a tool can't help now instead of offering it", async () => {
     const { goal } = await setup();
-    const asked = await askBuddy(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(
       offerTutorTool({ ...asked, area: "Law", tool: "chapterTest" }),
@@ -267,7 +248,7 @@ describe("app tools the buddy offers", () => {
   it("only lets the generation answering the learner's own question offer a tool", async () => {
     const { goal } = await learnSetup();
     const other = await userFixture();
-    const asked = await askBuddy(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(
       offerTutorTool({ ...asked, revision: asked.revision - 1, tool: "chapterTest" }),
@@ -288,7 +269,7 @@ describe("app tools the buddy offers", () => {
 
   it("offers choosing a mock to a learner whose plan includes mock exams, and keeps it", async () => {
     const { goal } = await examSetup({ plus: true });
-    const asked = await askBuddy(goal.id, ASKED_FOR_MOCK);
+    const asked = await askBuddy({ goalId: goal.id, question: ASKED_FOR_MOCK });
 
     await expect(offerTutorTool({ ...asked, tool: "mockExam" })).resolves.toStrictEqual({
       offer: {
@@ -307,7 +288,7 @@ describe("app tools the buddy offers", () => {
 
   it("offers a free learner's mock locked with what Plus unlocks, never hidden", async () => {
     const free = await examSetup({ plus: false });
-    const freeAsked = await askBuddy(free.goal.id, ASKED_FOR_MOCK);
+    const freeAsked = await askBuddy({ goalId: free.goal.id, question: ASKED_FOR_MOCK });
 
     await expect(offerTutorTool({ ...freeAsked, tool: "mockExam" })).resolves.toStrictEqual({
       offer: {
@@ -326,7 +307,7 @@ describe("app tools the buddy offers", () => {
 
   it("opens a saved free mock with Plus and checks membership again at start", async () => {
     const { goal } = await examSetup({ notice: false, plus: false });
-    const asked = await askBuddy(goal.id, ASKED_FOR_MOCK);
+    const asked = await askBuddy({ goalId: goal.id, question: ASKED_FOR_MOCK });
     await offerTutorTool({ ...asked, tool: "mockExam" });
     await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
 
@@ -364,7 +345,7 @@ describe("app tools the buddy offers", () => {
 
   it("offers a mock that can be prepared from the plan's topics without an exam notice", async () => {
     const { goal } = await examSetup({ notice: false, plus: true });
-    const asked = await askBuddy(goal.id, ASKED_FOR_MOCK);
+    const asked = await askBuddy({ goalId: goal.id, question: ASKED_FOR_MOCK });
 
     await expect(offerTutorTool({ ...asked, tool: "mockExam" })).resolves.toMatchObject({
       offer: { access: "open", goalId: goal.id, kind: "mockExam" },
@@ -381,7 +362,7 @@ describe("app tools the buddy offers", () => {
 
   it("never offers a mock for an exam without topics or a notice, or for a non-exam goal", async () => {
     const unbuilt = await examSetup({ areas: [], notice: false, plus: true });
-    const unbuiltAsked = await askBuddy(unbuilt.goal.id, ASKED_FOR_MOCK);
+    const unbuiltAsked = await askBuddy({ goalId: unbuilt.goal.id, question: ASKED_FOR_MOCK });
 
     await expect(offerTutorTool({ ...unbuiltAsked, tool: "mockExam" })).resolves.toStrictEqual({
       reason: "noMock",
@@ -389,7 +370,7 @@ describe("app tools the buddy offers", () => {
     });
 
     const { goal } = await learnSetup();
-    const learnAsked = await askBuddy(goal.id, ASKED_FOR_MOCK);
+    const learnAsked = await askBuddy({ goalId: goal.id, question: ASKED_FOR_MOCK });
 
     await expect(offerTutorTool({ ...learnAsked, tool: "mockExam" })).resolves.toStrictEqual({
       reason: "notExam",
@@ -435,7 +416,7 @@ describe("every feature the buddy can suggest", () => {
   it("starts a new goal with the learner's words and the catalog's course while the free plan has room", async () => {
     const { goal } = await learnSetup();
     const { brand, course, title } = await catalogCourseFixture(goal.language);
-    const asked = await askBuddy(goal.id, "I also want to learn the guitar");
+    const asked = await askBuddy({ goalId: goal.id, question: "I also want to learn the guitar" });
 
     await expect(
       offerTutorTool({
@@ -471,7 +452,7 @@ describe("every feature the buddy can suggest", () => {
     const { goal } = await learnSetup();
     const userId = goal.userId;
     await usageRecordsFixture({ count: 3, createdAt: NOW, kind: "goal", userId });
-    const asked = await askBuddy(goal.id, "I also want to learn the guitar");
+    const asked = await askBuddy({ goalId: goal.id, question: "I also want to learn the guitar" });
 
     await expect(
       offerTutorTool({ ...asked, goalWords: "Learn the guitar", tool: "startGoal", topic: null }),
@@ -557,7 +538,7 @@ describe("every feature the buddy can suggest", () => {
 
   it("starts a new goal openly with Plus, without a course when none matches", async () => {
     const { goal } = await examSetup({ plus: true });
-    const asked = await askBuddy(goal.id, "I want to study for another exam");
+    const asked = await askBuddy({ goalId: goal.id, question: "I want to study for another exam" });
     const topic = `Nothing like this ${randomUUID()}`;
 
     await expect(
@@ -580,7 +561,7 @@ describe("every feature the buddy can suggest", () => {
     const message =
       "gostaria de passar no concurso do IBRAM com folga. Me ajude a montar um plano de estudos, analise as questoes passadas.";
 
-    const asked = await askBuddy(goal.id, message);
+    const asked = await askBuddy({ goalId: goal.id, question: message });
 
     await expect(
       offerTutorTool({ ...asked, goalWords: null, tool: "startGoal", topic: "Concurso do IBRAM" }),
@@ -592,7 +573,11 @@ describe("every feature the buddy can suggest", () => {
 
   it("opens the mistakes notebook while the goal has mistakes to fix", async () => {
     const { goal, library, user } = await setup();
-    const asked = await askBuddy(goal.id, "I keep getting the same things wrong");
+
+    const asked = await askBuddy({
+      goalId: goal.id,
+      question: "I keep getting the same things wrong",
+    });
 
     await expect(offerTutorTool({ ...asked, tool: "mistakes" })).resolves.toStrictEqual({
       reason: "noMistakes",
@@ -617,7 +602,7 @@ describe("every feature the buddy can suggest", () => {
     ]);
 
     await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
-    const again = await askBuddy(goal.id, "Can I review my mistakes?");
+    const again = await askBuddy({ goalId: goal.id, question: "Can I review my mistakes?" });
 
     await expect(offerTutorTool({ ...again, tool: "mistakes" })).resolves.toStrictEqual({
       offer: { goalId: goal.id, kind: "mistakes" },
@@ -627,7 +612,11 @@ describe("every feature the buddy can suggest", () => {
 
   it("says the words to say again for a language goal, and that other goals have none", async () => {
     const { goal } = await learnSetup();
-    const asked = await askBuddy(goal.id, "How do I improve my pronunciation?");
+
+    const asked = await askBuddy({
+      goalId: goal.id,
+      question: "How do I improve my pronunciation?",
+    });
 
     await expect(offerTutorTool({ ...asked, tool: "pronunciation" })).resolves.toStrictEqual({
       reason: "notLanguage",
@@ -647,7 +636,11 @@ describe("every feature the buddy can suggest", () => {
     const organization = await organizationFixture();
     const word = await wordFixture({ organizationId: organization.id, targetLanguage: "en" });
     mockSession(learner.id);
-    const languageAsked = await askBuddy(language.id, "I want to work on my pronunciation");
+
+    const languageAsked = await askBuddy({
+      goalId: language.id,
+      question: "I want to work on my pronunciation",
+    });
 
     await expect(
       offerTutorTool({ ...languageAsked, tool: "pronunciation" }),
@@ -663,7 +656,7 @@ describe("every feature the buddy can suggest", () => {
       completeLessonQuestionAnswer({ ...ANSWER_RUN, ...languageAsked }),
     ]);
 
-    const again = await askBuddy(language.id, "Pronunciation practice?");
+    const again = await askBuddy({ goalId: language.id, question: "Pronunciation practice?" });
 
     await expect(offerTutorTool({ ...again, tool: "pronunciation" })).resolves.toStrictEqual({
       offer: { count: 1, goalId: language.id, kind: "pronunciation", words: [word.word] },
@@ -673,7 +666,7 @@ describe("every feature the buddy can suggest", () => {
 
   it("offers a language goal one of its language's countries without saving it", async () => {
     const { goal } = await learnSetup();
-    const asked = await askBuddy(goal.id, "Can I learn Argentine Spanish?");
+    const asked = await askBuddy({ goalId: goal.id, question: "Can I learn Argentine Spanish?" });
 
     await expect(
       offerTutorTool({ ...asked, country: "AR", tool: "variety" }),
@@ -691,7 +684,11 @@ describe("every feature the buddy can suggest", () => {
     await planFixture({ goalId: spanish.id, graph: { skills: [] } });
 
     mockSession(learner.id);
-    const spanishAsked = await askBuddy(spanish.id, "Can I learn Argentine Spanish?");
+
+    const spanishAsked = await askBuddy({
+      goalId: spanish.id,
+      question: "Can I learn Argentine Spanish?",
+    });
 
     await expect(
       offerTutorTool({ ...spanishAsked, country: "PT", tool: "variety" }),
@@ -722,7 +719,11 @@ describe("every feature the buddy can suggest", () => {
 
   it("offers content-country and home-country cards without saving either choice", async () => {
     const { goal } = await learnSetup();
-    const asked = await askBuddy(goal.id, "I live in Portugal and need Portugal's finance lessons");
+
+    const asked = await askBuddy({
+      goalId: goal.id,
+      question: "I live in Portugal and need Portugal's finance lessons",
+    });
 
     await expect(
       offerTutorTool({ ...asked, country: "PT", tool: "contentCountry" }),
@@ -750,7 +751,11 @@ describe("every feature the buddy can suggest", () => {
 
   it("keeps a country card saved when it still named the lessons' language", async () => {
     const { goal } = await learnSetup();
-    const asked = await askBuddy(goal.id, "I live in Portugal and need Portugal's finance lessons");
+
+    const asked = await askBuddy({
+      goalId: goal.id,
+      question: "I live in Portugal and need Portugal's finance lessons",
+    });
 
     await prisma.lessonQuestion.update({
       data: {
@@ -788,7 +793,7 @@ describe("every feature the buddy can suggest", () => {
 
   it("keeps a notebook card saved when it still counted the open mistakes", async () => {
     const { goal } = await learnSetup();
-    const asked = await askBuddy(goal.id, "Can I go over my mistakes?");
+    const asked = await askBuddy({ goalId: goal.id, question: "Can I go over my mistakes?" });
 
     await prisma.lessonQuestion.update({
       data: { toolOffer: { goalId: goal.id, kind: "mistakes", open: 2 } },
@@ -809,7 +814,7 @@ describe("every feature the buddy can suggest", () => {
 
   it("keeps an essay card saved with its old lock and says how many lessons apart it comes", async () => {
     const { goal } = await learnSetup();
-    const asked = await askBuddy(goal.id, "Can I practice the essay?");
+    const asked = await askBuddy({ goalId: goal.id, question: "Can I practice the essay?" });
 
     await prisma.lessonQuestion.update({
       data: {

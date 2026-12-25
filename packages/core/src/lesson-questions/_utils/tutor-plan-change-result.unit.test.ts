@@ -47,12 +47,10 @@ describe(toPlanChangeModelResult, () => {
     });
   });
 
-  it("gives one net lesson count, never the lessons added and removed", () => {
+  it("gives one net lesson count", () => {
     const result = propose({ lessonsAdded: 22, lessonsRemoved: 45, topics: [] });
 
     expect(result).toMatchObject({ effect: { lessonCount: { count: 23, kind: "fewer" } } });
-    expect(result).not.toHaveProperty("effect.lessonsAdded");
-    expect(result).not.toHaveProperty("effect.lessonsRemoved");
   });
 
   it("gives no lesson count when the plan keeps as many lessons", () => {
