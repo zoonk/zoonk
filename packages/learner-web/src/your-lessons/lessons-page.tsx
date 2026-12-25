@@ -17,17 +17,10 @@ export async function getLessonsMetadata(): Promise<Metadata> {
   return { title: t("Your lessons") };
 }
 
-async function LessonsBar({ listed = false }: { listed?: boolean }) {
+async function LessonsBar() {
   const t = await getExtracted();
 
-  return (
-    <LearnPageBar
-      back={{ href: "/today" }}
-      listed={listed ? "learner" : undefined}
-      root
-      title={t("Your lessons")}
-    />
-  );
+  return <LearnPageBar back={{ href: "/today" }} root title={t("Your lessons")} />;
 }
 
 async function LessonsBody() {
@@ -80,12 +73,7 @@ async function LessonsSkeleton() {
   const t = await getExtracted();
 
   return (
-    <DetailSkeleton
-      aside={false}
-      bar={<LessonsBar listed />}
-      measure="list"
-      title={t("Your lessons")}
-    />
+    <DetailSkeleton aside={false} bar={<LessonsBar />} measure="list" title={t("Your lessons")} />
   );
 }
 

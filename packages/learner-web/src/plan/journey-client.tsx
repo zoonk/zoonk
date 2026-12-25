@@ -165,23 +165,12 @@ export function JourneyClient({
     return true;
   };
 
-  const openNextLevel = async () => {
-    const here = currentVisit();
-    const started = await startNextLevel();
-
-    if (started && here()) {
-      router.refresh();
-    }
-
-    return started;
-  };
-
   const { rebuild } = props.goal;
   const { places } = useLearnerSite();
 
-  const retryThenRead = (onRetry: () => Promise<boolean>) => async () => {
+  const startThenRead = (start: () => Promise<boolean>) => async () => {
     const here = currentVisit();
-    const started = await onRetry();
+    const started = await start();
 
     if (started && here()) {
       router.refresh();
@@ -205,11 +194,11 @@ export function JourneyClient({
             unclaimed: certificates.unclaimed,
             view: getCertificatesView(certificates.earned),
           },
-          startNextLevel: openNextLevel,
+          startNextLevel: startThenRead(startNextLevel),
         }}
         goal={{
           ...props.goal,
-          rebuild: rebuild && { ...rebuild, onRetry: retryThenRead(rebuild.onRetry) },
+          rebuild: rebuild && { ...rebuild, onRetry: startThenRead(rebuild.onRetry) },
         }}
         goalStatus={status}
         links={getJourneyLinks({

@@ -7,7 +7,6 @@ import {
   CheckpointScreen,
 } from "@zoonk/learn/checkpoints/checkpoint-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useMemo } from "react";
 import { useRouter } from "../i18n/navigation";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { useReadAgainAfterWrites } from "../lib/http/use-read-again-after-writes";
@@ -26,43 +25,38 @@ function CheckpointVisit({ buddy, checkpoint, continueHref, soundsEnabled }: Che
   const { blockId, sessionId } = checkpoint;
   const router = useRouter();
 
-  const actions = useMemo<CheckpointActions>(() => {
-    const ids = { blockId, sessionId };
+  const ids = { blockId, sessionId };
 
-    return {
-      answer: async (input) => {
-        const outcome = await sendStudyAnswer({ ...ids, ...input });
+  const actions: CheckpointActions = {
+    answer: async (input) => {
+      const outcome = await sendStudyAnswer({ ...ids, ...input });
 
-        if (outcome.status !== "answered") {
-          router.refresh();
-        }
+      if (outcome.status !== "answered") {
+        router.refresh();
+      }
 
-        return outcome.status === "answered"
-          ? {
-              isCorrect: outcome.feedback.isCorrect,
-              reinforcementLessons: outcome.feedback.reinforcementLessons,
-              transcript: outcome.feedback.transcript,
-            }
-          : null;
-      },
-      finish: async () => {
-        const outcome = await noteAppWrite(
-          finishStudyBlockAction({ ...ids, timeZone: getLocalTimeZone() }),
-        );
+      return outcome.status === "answered"
+        ? {
+            isCorrect: outcome.feedback.isCorrect,
+            reinforcementLessons: outcome.feedback.reinforcementLessons,
+            transcript: outcome.feedback.transcript,
+          }
+        : null;
+    },
+    finish: async () => {
+      const outcome = await noteAppWrite(
+        finishStudyBlockAction({ ...ids, timeZone: getLocalTimeZone() }),
+      );
 
-        return outcome.status === "finished" ? outcome.moment : null;
-      },
-    };
-  }, [blockId, router, sessionId]);
+      return outcome.status === "finished" ? outcome.moment : null;
+    },
+  };
 
-  const hrefs = useMemo(
-    () => ({
-      challenge: (planItemId: string) => `/challenge/${planItemId}`,
-      continue: continueHref,
-      exit: "/today",
-    }),
-    [continueHref],
-  );
+  const hrefs = {
+    challenge: (planItemId: string) => `/challenge/${planItemId}`,
+    continue: continueHref,
+    exit: "/today",
+  };
 
   const waiting = useReadAgainAfterWrites(checkpoint);
 

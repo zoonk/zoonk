@@ -8,11 +8,7 @@ import { FollowedRun } from "@zoonk/learn/generation/generation-follower";
 import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
 import { useRefreshUntilShown } from "@zoonk/learn/generation/use-refresh-until-shown";
 import { GoalErrorAlert, GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
-import {
-  type GoalError,
-  useGoalLimitError,
-  useStartError,
-} from "@zoonk/learn/onboarding/goal-errors";
+import { type GoalError, useStartError } from "@zoonk/learn/onboarding/goal-errors";
 import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { safeAsync } from "@zoonk/utils/error";
@@ -25,10 +21,10 @@ import { getLoginPath } from "../lib/auth/login-href";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { CompanyHomeLink } from "./company-home-link";
 import { readCompanyRequest, retryCompanyRequest, startCompanyPlan } from "./company-request";
-import { getConsentPath } from "./consent-path";
 import { ProblemStart } from "./problem-start";
 import { RequestActions } from "./request-actions";
 import { findSentRequest } from "./sent-request";
+import { useSettlePlan } from "./start-academy-course";
 
 /** How long a finished reading may take to show before the wait ends. */
 const SHOWS_WITHIN_MS = 60_000;
@@ -195,13 +191,13 @@ export function RequestClient({
   const router = useRouter();
   const signUpHref = useSignUpHref();
   const startError = useStartError();
-  const limitError = useGoalLimitError();
   const locale = useAppLocale();
   const [request, setRequest] = useState(initialRequest);
   const [error, setError] = useState<GoalError | null>(null);
   const [changing, setChanging] = useState(false);
   const [asking, startTransition] = useTransition();
   const { leave, leaving } = useLeavePage();
+  const settlePlan = useSettlePlan({ leave, next: `/ask/${request.id}`, setError });
   const title = useRequestTitle(request);
 
   const read = async () => {
@@ -241,35 +237,7 @@ export function RequestClient({
     startTransition(async () => {
       setError(null);
       const { data } = await safeAsync(() => noteAppWrite(startCompanyPlan(request.id)));
-      const outcome = data ?? ({ status: "failed" } as const);
-
-      if (outcome.status === "started") {
-        router.push("/today");
-        return;
-      }
-
-      if (outcome.status === "gone") {
-        router.refresh();
-        return;
-      }
-
-      if (outcome.status === "loginNeeded") {
-        leave(getLoginPath({ locale, next: `/ask/${request.id}` }));
-        return;
-      }
-
-      if (outcome.status === "consentNeeded") {
-        const { companySlug: slug } = outcome;
-        const next = `/ask/${request.id}`;
-        leave(getConsentPath({ companySlug: slug, locale, next }));
-        return;
-      }
-
-      setError(
-        outcome.status === "failed"
-          ? { message: t("We couldn’t start your plan. Try again."), needsAccount: false }
-          : limitError(outcome),
-      );
+      settlePlan(data ?? { status: "failed" });
     });
 
   const mark = <CompanyHomeLink />;

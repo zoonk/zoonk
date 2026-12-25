@@ -64,7 +64,6 @@ export function AboutYouSplit({
   children,
   list,
 }: {
-  /** A picked question, or the one a wide screen opens before a pick. */
   children: React.ReactNode;
   list: React.ReactNode;
 }) {
@@ -93,14 +92,12 @@ export function AboutYouSplit({
   );
 }
 
-/** The list, with the question open beside it marked as the current one. */
 export function AboutYouCurrentScreen({
   fallback,
   memory,
   sayings,
   view,
 }: {
-  /** The question a wide screen opens before a pick. */
   fallback: string | null;
   memory: MemoryView;
   sayings: SayingView[];

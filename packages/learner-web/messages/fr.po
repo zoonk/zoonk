@@ -752,7 +752,6 @@ msgid "What you’d do"
 msgstr "Ce que tu ferais"
 
 #: src/company/job-plan.tsx
-#: src/company/request-client.tsx
 #: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
@@ -1047,14 +1046,14 @@ msgid "Page not found"
 msgstr "Page introuvable"
 
 #: src/components/errors/page-error-message.tsx
-msgctxt "shell.xUnZ3u"
-msgid "Check your connection and try again."
-msgstr "Vérifie ta connexion et réessaie."
-
-#: src/components/errors/page-error-message.tsx
 msgctxt "shell.moTYVb"
 msgid "This page didn’t load"
 msgstr "Cette page ne s’est pas chargée"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.xUnZ3u"
+msgid "Check your connection and try again."
+msgstr "Vérifie ta connexion et réessaie."
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.FazwRl"
@@ -1065,17 +1064,6 @@ msgstr "Réessayer"
 msgctxt "iFsDVR"
 msgid "Loading"
 msgstr "Chargement"
-
-#: src/components/learn/journey-page-bar.tsx
-#: src/plan/missing-subject.tsx
-#: src/plan/plan-no-goal.tsx
-#: src/plan/plan-page.tsx
-#: src/plan/plan-skeleton.tsx
-#: src/plan/subject-data.tsx
-#: src/plan/subject-page.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plan"
 
 #: src/components/learn/not-found-words.tsx
 msgctxt "EdX_cR"
@@ -1549,6 +1537,16 @@ msgctxt "9dC4eV"
 msgid "A unit of your language plan, with its lessons and how far you are."
 msgstr "Une unité de ton plan de langue, avec ses leçons et ta progression."
 
+#: src/plan/missing-subject.tsx
+#: src/plan/plan-no-goal.tsx
+#: src/plan/plan-page.tsx
+#: src/plan/plan-skeleton.tsx
+#: src/plan/subject-data.tsx
+#: src/plan/subject-page.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Plan"
+
 #: src/plan/plan-no-goal.tsx
 #: src/plan/subject-page.tsx
 msgctxt "u5_tO9"
@@ -1579,7 +1577,6 @@ msgctxt "40quiV"
 msgid "Your answers shape your examples and your buddy. Everything is optional."
 msgstr "Tes réponses servent à personnaliser tes exemples et ton binôme. Tout est facultatif."
 
-#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
 #. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
 #: src/settings/appearance-page.tsx
 #: src/settings/settings-links.tsx

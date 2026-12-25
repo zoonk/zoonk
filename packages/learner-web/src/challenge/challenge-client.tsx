@@ -7,7 +7,7 @@ import {
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type ChallengeActions, ChallengeScreen } from "@zoonk/learn/challenge/challenge-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useEffect, useEffectEvent, useMemo, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { useRouter } from "../i18n/navigation";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { useReadAgainAfterWrites } from "../lib/http/use-read-again-after-writes";
@@ -78,96 +78,85 @@ function ChallengeVisit({
   const [rereading, startRereading] = useTransition();
   const waiting = useReadAgainAfterWrites(challenge);
 
-  const { actions, openWritten, startAfterWriting } = useMemo(() => {
-    const open = ({ blockId }: Pick<ChallengeDestination, "blockId">): StartOutcome => {
-      router.push(getBlockHref({ blockId, search }));
-      return "started";
-    };
+  const open = ({ blockId }: Pick<ChallengeDestination, "blockId">): StartOutcome => {
+    router.push(getBlockHref({ blockId, search }));
+    return "started";
+  };
 
-    const startOnce = async (
-      afterWriting: boolean,
-      here: () => Promise<boolean>,
-    ): Promise<StartOutcome | "questionsNeeded"> => {
-      const answered = await answerHere(
-        noteAppWrite(startChallengeAction(planItemId, getLocalTimeZone(), afterWriting)),
-        here,
-      );
+  const startOnce = async (
+    afterWriting: boolean,
+    here: () => Promise<boolean>,
+  ): Promise<StartOutcome | "questionsNeeded"> => {
+    const answered = await answerHere(
+      noteAppWrite(startChallengeAction(planItemId, getLocalTimeZone(), afterWriting)),
+      here,
+    );
 
-      if (typeof answered === "string") {
-        return answered === "left" ? "started" : "failed";
-      }
+    if (typeof answered === "string") {
+      return answered === "left" ? "started" : "failed";
+    }
 
-      const started = answered.answer;
+    const started = answered.answer;
 
-      // None of these is worth retrying: the intro, read again, says where it stands.
-      if (started === "notToday") {
-        startRereading(() => router.refresh());
-        return started;
-      }
+    // None of these is worth retrying: the intro, read again, says where it stands.
+    if (started === "notToday") {
+      startRereading(() => router.refresh());
+      return started;
+    }
 
-      // A kept intro can say Continue after another tab already finished this block.
-      if (started === "blockFinished" && challenge.blockId) {
-        return open({ blockId: challenge.blockId });
-      }
+    // A kept intro can say Continue after another tab already finished this block.
+    if (started === "blockFinished" && challenge.blockId) {
+      return open({ blockId: challenge.blockId });
+    }
 
-      if (started === "plusRequired") {
-        router.refresh();
-        return "plusRequired";
-      }
+    if (started === "plusRequired") {
+      router.refresh();
+      return "plusRequired";
+    }
 
-      if (!started || typeof started === "string") {
-        return started === "blockFinished" ? "failed" : (started ?? "failed");
-      }
+    if (!started || typeof started === "string") {
+      return started === "blockFinished" ? "failed" : (started ?? "failed");
+    }
 
-      return open(started);
-    };
+    return open(started);
+  };
 
-    const write = async (here: () => Promise<boolean>): Promise<StartOutcome> => {
-      const asked = await answerHere(requestChallengeWriting(planItemId), here);
+  const write = async (here: () => Promise<boolean>): Promise<StartOutcome> => {
+    const asked = await answerHere(requestChallengeWriting(planItemId), here);
 
-      if (typeof asked === "string") {
-        return asked === "left" ? "started" : "failed";
-      }
+    if (typeof asked === "string") {
+      return asked === "left" ? "started" : "failed";
+    }
 
-      const result = asked.answer;
+    const result = asked.answer;
 
-      if (result.status === "writing") {
-        setWriting({ generationId: result.generationId, kind: "writing" });
-        return "writing";
-      }
+    if (result.status === "writing") {
+      setWriting({ generationId: result.generationId, kind: "writing" });
+      return "writing";
+    }
 
-      if (result.status === "refused") {
-        setWriting({ kind: "refused", limit: result.limit });
-        return "writing";
-      }
+    if (result.status === "refused") {
+      setWriting({ kind: "refused", limit: result.limit });
+      return "writing";
+    }
 
-      const again = result.status === "ready" ? await startOnce(true, here) : "failed";
-      return again === "questionsNeeded" ? "failed" : again;
-    };
+    const again = result.status === "ready" ? await startOnce(true, here) : "failed";
+    return again === "questionsNeeded" ? "failed" : again;
+  };
 
-    const start = async (afterWriting: boolean): Promise<StartOutcome> => {
-      onDone();
-      const here = openingHere();
-      const outcome = await startOnce(afterWriting, here);
-      return outcome === "questionsNeeded" ? write(here) : outcome;
-    };
+  const start = async (afterWriting: boolean): Promise<StartOutcome> => {
+    onDone();
+    const here = openingHere();
+    const outcome = await startOnce(afterWriting, here);
+    return outcome === "questionsNeeded" ? write(here) : outcome;
+  };
 
-    const challengeActions: ChallengeActions = { start: () => start(false) };
+  const actions: ChallengeActions = { start: () => start(false) };
 
-    return {
-      actions: challengeActions,
-      openWritten: () => startOnce(true, openingHere()),
-      startAfterWriting: () => start(true),
-    };
-  }, [challenge.blockId, onDone, planItemId, router, search, startRereading]);
-
-  const hrefs = useMemo(
-    () => ({
-      exit: "/today",
-      open: challenge.blockId ? getBlockHref({ blockId: challenge.blockId, search }) : null,
-    }),
-    [challenge.blockId, search],
-  );
+  const hrefs = {
+    exit: "/today",
+    open: challenge.blockId ? getBlockHref({ blockId: challenge.blockId, search }) : null,
+  };
 
   if (waiting) {
     return <ChallengeSkeleton />;
@@ -182,9 +171,9 @@ function ChallengeVisit({
   return (
     <WritingChallenge
       generationId={writing.generationId}
-      onEnded={() => void openWritten()}
+      onEnded={() => void startOnce(true, openingHere())}
       onReady={() =>
-        void startAfterWriting().then((outcome) => {
+        void start(true).then((outcome) => {
           if (outcome !== "started" && outcome !== "writing") {
             setWriting(null);
           }
