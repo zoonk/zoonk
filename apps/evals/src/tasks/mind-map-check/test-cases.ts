@@ -1,8 +1,7 @@
 import { type TestCase } from "@/lib/types";
 import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { TEST_CASES as DRAWN_CASES } from "../mind-map-image/test-cases";
 import { LETTER_MARK_CASES } from "./letter-mark-cases";
-import { PLANTED_CASES } from "./planted-cases";
+import { PLANTED_CASES, structureOf } from "./planted-cases";
 import { SITE_CASES } from "./site-cases";
 
 export type MindMapCheckInput = {
@@ -24,16 +23,6 @@ export type MindMapCheckExpected = { errors: PictureError[]; unsure?: string[] }
 
 type CheckCase = TestCase<MindMapCheckExpected, MindMapCheckInput>;
 
-function structureOf(caseId: string): Pick<MindMapCheckInput, "language" | "structure"> {
-  const found = DRAWN_CASES.find((testCase) => testCase.id === caseId);
-
-  if (!found) {
-    throw new Error(`Unknown mind-map-image case: ${caseId}`);
-  }
-
-  return { language: found.userInput.language, structure: found.userInput.structure };
-}
-
 function drawnCase({
   caseId,
   errors,
@@ -43,7 +32,6 @@ function drawnCase({
   return {
     expected: { errors, unsure },
     id: imageFile.replace(/\.webp$/u, ""),
-    language: structureOf(caseId).language,
     userInput: { imageFile, ...structureOf(caseId) },
   };
 }

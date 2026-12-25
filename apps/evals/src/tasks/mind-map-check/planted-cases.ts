@@ -3,7 +3,7 @@ import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema
 import { TEST_CASES as DRAWN_CASES } from "../mind-map-image/test-cases";
 import { type MindMapCheckExpected, type MindMapCheckInput, type PictureError } from "./test-cases";
 
-type PlantedCase = {
+export type PlantedCase = {
   errors: PictureError[];
   unsure?: string[];
   id: string;
@@ -11,14 +11,28 @@ type PlantedCase = {
   structure: MindMapStructure;
 };
 
-function drawnStructure(caseId: string): MindMapStructure {
+export function structureOf(caseId: string): Pick<MindMapCheckInput, "language" | "structure"> {
   const found = DRAWN_CASES.find((testCase) => testCase.id === caseId);
 
   if (!found) {
     throw new Error(`Unknown mind-map-image case: ${caseId}`);
   }
 
-  return found.userInput.structure;
+  return { language: found.userInput.language, structure: found.userInput.structure };
+}
+
+export function toCheckCase({
+  errors,
+  id,
+  language,
+  structure,
+  unsure,
+}: PlantedCase): TestCase<MindMapCheckExpected, MindMapCheckInput> {
+  return {
+    expected: { errors, unsure },
+    id,
+    userInput: { imageFile: `${id}.webp`, language, structure },
+  };
 }
 
 /** Haiku 5.5's map of the mind-map-structure eval's en-percent-and-interest chapter. */
@@ -83,8 +97,7 @@ const PLANTED: PlantedCase[] = [
       { right: "membrane", shown: "membrain" },
     ],
     id: "flare-planted-en-cell-structure",
-    language: "en",
-    structure: drawnStructure("en-cell-structure"),
+    ...structureOf("en-cell-structure"),
     unsure: ["ana"],
   },
   {
@@ -93,8 +106,7 @@ const PLANTED: PlantedCase[] = [
       { right: "contínua", shown: "continua", within: "Painéis produzem" },
     ],
     id: "flare-planted-pt-solar-energy",
-    language: "pt",
-    structure: drawnStructure("pt-solar-energy"),
+    ...structureOf("pt-solar-energy"),
   },
   {
     errors: [
@@ -107,11 +119,4 @@ const PLANTED: PlantedCase[] = [
   },
 ];
 
-export const PLANTED_CASES: TestCase<MindMapCheckExpected, MindMapCheckInput>[] = PLANTED.map(
-  ({ errors, id, language, structure, unsure }) => ({
-    expected: { errors, unsure },
-    id,
-    language,
-    userInput: { imageFile: `${id}.webp`, language, structure },
-  }),
-);
+export const PLANTED_CASES = PLANTED.map((planted) => toCheckCase(planted));

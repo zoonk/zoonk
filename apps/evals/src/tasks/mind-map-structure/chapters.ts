@@ -1,5 +1,43 @@
 import { type MindMapChapter } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
 
+const AUTHENTICATION_LESSON = {
+  canDo: "Distinguir confirmar uma identidade de permitir uma ação no aplicativo",
+  screens: [
+    {
+      text: "Quando Tainá digita a senha, o sistema confere se ela é mesmo a dona da conta que diz ser. Só ela deveria saber aquela senha. Essa conferência da identidade se chama **autenticação**.",
+      title: "Provar quem você é",
+    },
+    {
+      text: "A cada pedido, o sistema consulta as regras do momento: Tainá pode aprovar pagamentos? Agora, não. Essa consulta é a **autorização**. Estar conectada só mostra quem ela é e não guarda uma permissão retirada.",
+      title: "Conferir o que você pode fazer",
+    },
+    {
+      text: "Na empresa de Tainá, só gestores podem aprovar pagamentos. Saber quem fez o pedido não basta: o sistema precisa impedir a operação de quem não é gestor. Fazer valer essa regra é o **controle de acesso**.",
+      title: "Barrar quem não pode",
+    },
+    {
+      text: "Imagine que o botão _Aprovar_ some da tela de quem não é gestor. Mesmo assim, alguém pode mandar o pedido direto ao servidor, o computador da empresa que executa as operações. Por isso a permissão precisa ser conferida no servidor, não só na tela.",
+      title: "Esconder o botão não protege",
+    },
+    {
+      text: "A loja virtual de uma farmácia deixa qualquer pessoa ver produtos e preços sem login. Ninguém é identificado, e está tudo certo, porque a regra da loja libera essa consulta. Falta de autenticação não torna um acesso indevido quando a regra libera esse acesso para todos.",
+      title: "Acesso livre também é regra",
+    },
+    {
+      text: "Davi trabalha no estoque e não pode aprovar compras. Se o sistema pede a senha dele outra vez antes da aprovação, só confirma de novo que é Davi. A permissão continua faltando, então a compra deve ser negada.",
+      title: "Senha de novo não dá permissão",
+    },
+  ],
+  summary: [
+    "A autenticação confere se a pessoa é mesmo quem diz ser, por exemplo pela senha.",
+    "A autorização consulta, a cada pedido, as regras do momento para saber se aquela conta pode fazer a ação.",
+    "O controle de acesso faz valer as regras, impedindo a operação de quem não tem permissão.",
+    "A permissão precisa ser conferida no servidor, porque esconder um botão na tela não impede que o pedido chegue até ele.",
+    "Uma regra pode liberar acesso sem login, e pedir a senha de novo só confirma a identidade, sem dar uma permissão que falta.",
+  ],
+  title: "Autenticação e autorização em aplicações",
+};
+
 /**
  * Chapters as production passes them to the task (`loadMindMapSource`): each written lesson's
  * teaching screens and map sentences. The Portuguese ones are published Library chapters read
@@ -187,45 +225,7 @@ export const CHAPTERS = {
   "pt-app-threats": {
     description: "Identifique ameaças a aplicações e priorize controles conforme o contexto.",
     language: "pt",
-    lessons: [
-      {
-        canDo: "Distinguir confirmar uma identidade de permitir uma ação no aplicativo",
-        screens: [
-          {
-            text: "Quando Tainá digita a senha, o sistema confere se ela é mesmo a dona da conta que diz ser. Só ela deveria saber aquela senha. Essa conferência da identidade se chama **autenticação**.",
-            title: "Provar quem você é",
-          },
-          {
-            text: "A cada pedido, o sistema consulta as regras do momento: Tainá pode aprovar pagamentos? Agora, não. Essa consulta é a **autorização**. Estar conectada só mostra quem ela é e não guarda uma permissão retirada.",
-            title: "Conferir o que você pode fazer",
-          },
-          {
-            text: "Na empresa de Tainá, só gestores podem aprovar pagamentos. Saber quem fez o pedido não basta: o sistema precisa impedir a operação de quem não é gestor. Fazer valer essa regra é o **controle de acesso**.",
-            title: "Barrar quem não pode",
-          },
-          {
-            text: "Imagine que o botão _Aprovar_ some da tela de quem não é gestor. Mesmo assim, alguém pode mandar o pedido direto ao servidor, o computador da empresa que executa as operações. Por isso a permissão precisa ser conferida no servidor, não só na tela.",
-            title: "Esconder o botão não protege",
-          },
-          {
-            text: "A loja virtual de uma farmácia deixa qualquer pessoa ver produtos e preços sem login. Ninguém é identificado, e está tudo certo, porque a regra da loja libera essa consulta. Falta de autenticação não torna um acesso indevido quando a regra libera esse acesso para todos.",
-            title: "Acesso livre também é regra",
-          },
-          {
-            text: "Davi trabalha no estoque e não pode aprovar compras. Se o sistema pede a senha dele outra vez antes da aprovação, só confirma de novo que é Davi. A permissão continua faltando, então a compra deve ser negada.",
-            title: "Senha de novo não dá permissão",
-          },
-        ],
-        summary: [
-          "A autenticação confere se a pessoa é mesmo quem diz ser, por exemplo pela senha.",
-          "A autorização consulta, a cada pedido, as regras do momento para saber se aquela conta pode fazer a ação.",
-          "O controle de acesso faz valer as regras, impedindo a operação de quem não tem permissão.",
-          "A permissão precisa ser conferida no servidor, porque esconder um botão na tela não impede que o pedido chegue até ele.",
-          "Uma regra pode liberar acesso sem login, e pedir a senha de novo só confirma a identidade, sem dar uma permissão que falta.",
-        ],
-        title: "Autenticação e autorização em aplicações",
-      },
-    ],
+    lessons: [AUTHENTICATION_LESSON],
     objectives: [
       "Modelar e priorizar ameaças",
       "Distinguir autenticação de autorização",
@@ -294,45 +294,7 @@ export const CHAPTERS = {
   "pt-privacy-objectives-beyond-lesson": {
     description: "Controles de segurança, recuperação e proteção de dados pessoais.",
     language: "pt",
-    lessons: [
-      {
-        canDo: "Distinguir confirmar uma identidade de permitir uma ação no aplicativo",
-        screens: [
-          {
-            text: "Quando Tainá digita a senha, o sistema confere se ela é mesmo a dona da conta que diz ser. Só ela deveria saber aquela senha. Essa conferência da identidade se chama **autenticação**.",
-            title: "Provar quem você é",
-          },
-          {
-            text: "A cada pedido, o sistema consulta as regras do momento: Tainá pode aprovar pagamentos? Agora, não. Essa consulta é a **autorização**. Estar conectada só mostra quem ela é e não guarda uma permissão retirada.",
-            title: "Conferir o que você pode fazer",
-          },
-          {
-            text: "Na empresa de Tainá, só gestores podem aprovar pagamentos. Saber quem fez o pedido não basta: o sistema precisa impedir a operação de quem não é gestor. Fazer valer essa regra é o **controle de acesso**.",
-            title: "Barrar quem não pode",
-          },
-          {
-            text: "Imagine que o botão _Aprovar_ some da tela de quem não é gestor. Mesmo assim, alguém pode mandar o pedido direto ao servidor, o computador da empresa que executa as operações. Por isso a permissão precisa ser conferida no servidor, não só na tela.",
-            title: "Esconder o botão não protege",
-          },
-          {
-            text: "A loja virtual de uma farmácia deixa qualquer pessoa ver produtos e preços sem login. Ninguém é identificado, e está tudo certo, porque a regra da loja libera essa consulta. Falta de autenticação não torna um acesso indevido quando a regra libera esse acesso para todos.",
-            title: "Acesso livre também é regra",
-          },
-          {
-            text: "Davi trabalha no estoque e não pode aprovar compras. Se o sistema pede a senha dele outra vez antes da aprovação, só confirma de novo que é Davi. A permissão continua faltando, então a compra deve ser negada.",
-            title: "Senha de novo não dá permissão",
-          },
-        ],
-        summary: [
-          "A autenticação confere se a pessoa é mesmo quem diz ser, por exemplo pela senha.",
-          "A autorização consulta, a cada pedido, as regras do momento para saber se aquela conta pode fazer a ação.",
-          "O controle de acesso faz valer as regras, impedindo a operação de quem não tem permissão.",
-          "A permissão precisa ser conferida no servidor, porque esconder um botão na tela não impede que o pedido chegue até ele.",
-          "Uma regra pode liberar acesso sem login, e pedir a senha de novo só confirma a identidade, sem dar uma permissão que falta.",
-        ],
-        title: "Autenticação e autorização em aplicações",
-      },
-    ],
+    lessons: [AUTHENTICATION_LESSON],
     objectives: [
       "Relacionar ameaças a controles de segurança",
       "Distinguir mecanismos de proteção e recuperação",
@@ -386,43 +348,7 @@ export const CHAPTERS = {
         ],
         title: "Seleção de cadeias de filtros no Spring Security",
       },
-      {
-        canDo: "Distinguir confirmar uma identidade de permitir uma ação no aplicativo",
-        screens: [
-          {
-            text: "Quando Tainá digita a senha, o sistema confere se ela é mesmo a dona da conta que diz ser. Só ela deveria saber aquela senha. Essa conferência da identidade se chama **autenticação**.",
-            title: "Provar quem você é",
-          },
-          {
-            text: "A cada pedido, o sistema consulta as regras do momento: Tainá pode aprovar pagamentos? Agora, não. Essa consulta é a **autorização**. Estar conectada só mostra quem ela é e não guarda uma permissão retirada.",
-            title: "Conferir o que você pode fazer",
-          },
-          {
-            text: "Na empresa de Tainá, só gestores podem aprovar pagamentos. Saber quem fez o pedido não basta: o sistema precisa impedir a operação de quem não é gestor. Fazer valer essa regra é o **controle de acesso**.",
-            title: "Barrar quem não pode",
-          },
-          {
-            text: "Imagine que o botão _Aprovar_ some da tela de quem não é gestor. Mesmo assim, alguém pode mandar o pedido direto ao servidor, o computador da empresa que executa as operações. Por isso a permissão precisa ser conferida no servidor, não só na tela.",
-            title: "Esconder o botão não protege",
-          },
-          {
-            text: "A loja virtual de uma farmácia deixa qualquer pessoa ver produtos e preços sem login. Ninguém é identificado, e está tudo certo, porque a regra da loja libera essa consulta. Falta de autenticação não torna um acesso indevido quando a regra libera esse acesso para todos.",
-            title: "Acesso livre também é regra",
-          },
-          {
-            text: "Davi trabalha no estoque e não pode aprovar compras. Se o sistema pede a senha dele outra vez antes da aprovação, só confirma de novo que é Davi. A permissão continua faltando, então a compra deve ser negada.",
-            title: "Senha de novo não dá permissão",
-          },
-        ],
-        summary: [
-          "A autenticação confere se a pessoa é mesmo quem diz ser, por exemplo pela senha.",
-          "A autorização consulta, a cada pedido, as regras do momento para saber se aquela conta pode fazer a ação.",
-          "O controle de acesso faz valer as regras, impedindo a operação de quem não tem permissão.",
-          "A permissão precisa ser conferida no servidor, porque esconder um botão na tela não impede que o pedido chegue até ele.",
-          "Uma regra pode liberar acesso sem login, e pedir a senha de novo só confirma a identidade, sem dar uma permissão que falta.",
-        ],
-        title: "Autenticação e autorização em aplicações",
-      },
+      AUTHENTICATION_LESSON,
       {
         canDo: "Determinar se uma configuração permite um pedido à API",
         screens: [

@@ -1,6 +1,5 @@
-import { type TestCase } from "@/lib/types";
 import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { type MindMapCheckExpected, type MindMapCheckInput, type PictureError } from "./test-cases";
+import { type PlantedCase, toCheckCase } from "./planted-cases";
 
 /** The public Mind maps page's example outlines (Main's `examples/mind-maps/outlines.json`). */
 const PL_ATOM: MindMapStructure = {
@@ -120,14 +119,6 @@ const TR_PERCENT: MindMapStructure = {
   title: "Yüzde değişim",
 };
 
-type MarkCase = {
-  errors: PictureError[];
-  unsure?: string[];
-  id: string;
-  language: string;
-  structure: MindMapStructure;
-};
-
 /**
  * Wrong marks on letters (a missing tail, dot or stroke, an added one), which a fluent reader's
  * eye corrects. Production's image model drew each picture on 16 Dec 2026, the planted ones from a
@@ -136,7 +127,7 @@ type MarkCase = {
  * planted words and got others wrong by itself ('Sano', 'Samb', 'porównuję', 'bül'). No model read
  * 'Kazdą' as written (16 Dec 2026): that case stays as the failure it is.
  */
-const MARK_CASES: MarkCase[] = [
+const MARK_CASES: PlantedCase[] = [
   {
     errors: [
       { right: "Maleńkie", shown: "Waleńkie", within: "1. Maleńkie cegiełki" },
@@ -190,10 +181,4 @@ const MARK_CASES: MarkCase[] = [
   },
 ];
 
-export const LETTER_MARK_CASES: TestCase<MindMapCheckExpected, MindMapCheckInput>[] =
-  MARK_CASES.map(({ errors, id, language, structure, unsure }) => ({
-    expected: { errors, unsure },
-    id,
-    language,
-    userInput: { imageFile: `${id}.webp`, language, structure },
-  }));
+export const LETTER_MARK_CASES = MARK_CASES.map((markCase) => toCheckCase(markCase));

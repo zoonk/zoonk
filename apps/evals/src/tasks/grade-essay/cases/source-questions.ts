@@ -6,10 +6,8 @@ import { type Grading, type WritingCase } from "./shared";
 
 export type SourceQuestion = {
   id: string;
-  board: "FGV/OAB" | "Cebraspe";
   stratum: "fgv-oab" | "cacd-history" | `cacd-${CacdTechnicalSubject}`;
   cutoffShare: number;
-  cutoffSource: string;
   question: string;
   context: string | null;
   grading: Grading;
@@ -34,9 +32,11 @@ const OAB_EXAMS: Record<string, string> = {
   xvi: "XVI Exame de Ordem Unificado (OAB), 2ª fase",
 };
 
-const OAB_CUTOFF = { share: 0.6, source: "FGV OAB notice: 6.00 of 10.00 in the practical test" };
+/** FGV OAB notice: 6.00 of 10.00 in the practical test. */
+const OAB_CUTOFF_SHARE = 0.6;
 
-const CACD_CUTOFF = { share: 0.6, source: "CACD notice 6.8.10: 480.00 of 800.00 in the phase" };
+/** CACD notice 6.8.10: 480.00 of 800.00 in the phase. */
+const CACD_CUTOFF_SHARE = 0.6;
 
 const CACD_SUBJECTS = { economics: "Economia", history: "História do Brasil", law: "Direito" };
 
@@ -116,11 +116,9 @@ function oabQuestion(cases: WritingCase[]): SourceQuestion {
   );
 
   return {
-    board: "FGV/OAB",
     cases,
     context,
-    cutoffShare: OAB_CUTOFF.share,
-    cutoffSource: OAB_CUTOFF.source,
+    cutoffShare: OAB_CUTOFF_SHARE,
     grading,
     id: first.id.replace(/-pt$/u, ""),
     question,
@@ -175,11 +173,9 @@ function cacdQuestion(cases: WritingCase[]): SourceQuestion {
   const grading: Grading = { ...basis.grading, criteria };
 
   return {
-    board: "Cebraspe",
     cases,
     context,
-    cutoffShare: CACD_CUTOFF.share,
-    cutoffSource: CACD_CUTOFF.source,
+    cutoffShare: CACD_CUTOFF_SHARE,
     grading,
     id,
     question,

@@ -512,7 +512,6 @@ const GERMAN_BEGINNER = [
   },
 ];
 
-/** Skills later guests' graphs asked for, which the preview wrote again as new chapters. */
 /** The shared "Direito Constitucional" course's intermediate band before an exam's graph was written again (dev, 9 Oct 2026). */
 const CONSTITUTIONAL_LAW_INTERMEDIATE = [
   {

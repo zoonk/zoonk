@@ -19,6 +19,9 @@ export type SpeakingScoreInput = Omit<
 
 type CallFields = { learnerLanguage: string; spokenSeconds: number; turns: ConversationTurn[] };
 
+export const examiner = (text: string): ConversationTurn => ({ speaker: "character", text });
+export const candidate = (text: string): ConversationTurn => ({ speaker: "learner", text });
+
 export function mockInput({ exam, ...rest }: CallFields & { exam: SpeakingMockExam }) {
   return { ...rest, ...getSpeakingMockRating(exam), exam };
 }

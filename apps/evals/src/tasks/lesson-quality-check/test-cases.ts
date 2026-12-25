@@ -413,11 +413,7 @@ export const TEST_CASES: TestCase<
       visual: null,
     }),
   },
-  {
-    expected: { verdict: "pass" },
-    id: "en-temperature-clean",
-    userInput: { ...temperature, lesson: temperature.lesson },
-  },
+  { expected: { verdict: "pass" }, id: "en-temperature-clean", userInput: temperature },
   { expected: { verdict: "pass" }, id: "en-doorways-picture-options-clean", userInput: doorways },
   {
     expected: { verdict: "pass" },
@@ -457,11 +453,7 @@ export const TEST_CASES: TestCase<
       visual: null,
     }),
   },
-  {
-    expected: { verdict: "pass" },
-    id: "pt-regra-clean",
-    userInput: { ...regra, lesson: regra.lesson },
-  },
+  { expected: { verdict: "pass" }, id: "pt-regra-clean", userInput: regra },
   {
     expected: { screen: 4, verdict: "fail" },
     id: "en-temperature-wrong-math",

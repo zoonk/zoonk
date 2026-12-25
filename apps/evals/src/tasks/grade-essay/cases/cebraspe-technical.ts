@@ -2,11 +2,11 @@ import economics2024 from "./cebraspe-2024-economics.json";
 import law2024 from "./cebraspe-2024-law.json";
 import economics2025 from "./cebraspe-2025-economics.json";
 import law2025 from "./cebraspe-2025-law.json";
-import { type GradeWritingExpected, publishedCase, publishedQuestion } from "./shared";
+import { type GradeWritingExpected, cacdZeroing, publishedCase, publishedQuestion } from "./shared";
 
 export type CacdTechnicalSubject = NonNullable<GradeWritingExpected["cacd"]>["subject"];
 
-const SOURCES = {
+export const SOURCES = {
   2024: {
     comparative: false,
     guide:
@@ -121,17 +121,7 @@ function technicalCases({
       throw new Error(`Wrong rubric total for ${taskKey} Q${number}.`);
     }
 
-    const zeroing = [
-      ["blank", "Ausência de texto"],
-      ["offTopic", "Fuga ao tema"],
-      ["identification", "Marca identificadora na resposta"],
-    ] as const;
-
-    input.basis.grading.zeroing = zeroing.map(([kind, text]) => ({
-      citation: { passage: text, sourceId: notice },
-      kinds: [kind],
-      text,
-    }));
+    input.basis.grading.zeroing = cacdZeroing(notice);
 
     return answers.map(({ author, lines: writtenLines, mark, page, shortOfFull, text }, index) => {
       const expected: Partial<GradeWritingExpected> = {
