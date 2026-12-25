@@ -20,6 +20,23 @@ describe(hasPersonalDetails, () => {
     expect(hasPersonalDetails({ ...person, shared: ["Keep checkout fast", text] })).toBe(true);
   });
 
+  it.each([
+    ["田中 太郎", "田中様の請求書を送る"],
+    ["김민수", "김민수님의 환불 처리하기"],
+    ["กิตติ", "Refund กิตติ"],
+    ["Jo Li", "Refund Jo Li"],
+  ])("keeps the name of %s from being shared", (name, text) => {
+    expect(hasPersonalDetails({ ...person, names: [name], shared: [text] })).toBe(true);
+  });
+
+  it.each([
+    ["リン", "リンクが開かないのを直す"],
+    ["maria@papertrail.com", "Falar com um atendente"],
+    ["Ana de Souza", "Mudar a data de entrega"],
+  ])("doesn't take a word for the name of %s", (name, text) => {
+    expect(hasPersonalDetails({ ...person, names: [name], shared: [text] })).toBe(false);
+  });
+
   it.each([["Keep checkout fast at 9 am"], ["Get ready for ISO 9001"]])(
     "lets everyone read %s",
     (text) => {

@@ -1,5 +1,6 @@
 import { CsvError } from "csv-parse";
 import { parse } from "csv-parse/sync";
+import { withoutNames } from "../_utils/customer-names";
 
 const MAX_BYTES = 5_000_000;
 const SAMPLE = 100;
@@ -33,32 +34,92 @@ const SUBJECT_COLUMNS = new Set([
   "제목",
 ]);
 
-const PERSON_COLUMN =
-  /(?:^|[ -])(?:name|requester|submitter|reporter|sender|user|from|by|assignee|agent|customer|author|contact|nome|cliente|solicitante|nombre|kunde|absender|nom|client|expéditeur|mittente|imię|klient|nadawca|ad|müşteri|gönderen)(?:[ -]|$)|名|様|顧客|送信者|이름|고객|보낸/u;
+const PERSON_WORDS = new Set([
+  "name",
+  "requester",
+  "submitter",
+  "reporter",
+  "sender",
+  "user",
+  "from",
+  "by",
+  "assignee",
+  "agent",
+  "customer",
+  "author",
+  "contact",
+  "nome",
+  "sobrenome",
+  "nombre",
+  "apellido",
+  "apellidos",
+  "cliente",
+  "solicitante",
+  "remetente",
+  "remitente",
+  "usuário",
+  "usuario",
+  "agente",
+  "atribuído",
+  "asignado",
+  "por",
+  "vorname",
+  "nachname",
+  "kunde",
+  "kunden",
+  "kundenname",
+  "absender",
+  "benutzer",
+  "anfragender",
+  "anfragesteller",
+  "mitarbeiter",
+  "bearbeiter",
+  "von",
+  "nom",
+  "prénom",
+  "client",
+  "demandeur",
+  "expéditeur",
+  "utilisateur",
+  "assigné",
+  "par",
+  "cognome",
+  "richiedente",
+  "mittente",
+  "utente",
+  "assegnatario",
+  "imię",
+  "nazwisko",
+  "klient",
+  "zgłaszający",
+  "nadawca",
+  "użytkownik",
+  "ad",
+  "adı",
+  "soyad",
+  "soyadı",
+  "müşteri",
+  "gönderen",
+  "eden",
+  "kullanıcı",
+  "성",
+]);
+
+/** Alone it names a person, but "Canal de contato" is how they wrote. */
+const CONTACT_COLUMNS = new Set(["contato", "contacto", "contatto", "kontakt"]);
+
+const JOINED_PERSON_WORD =
+  /名|姓|様|氏|顧客|送信者|依頼者|担当者|リクエスタ|ユーザー|이름|성명|고객|보낸|요청자|신청자|문의자|작성자|담당자|사용자/u;
 
 const CONTACT = /(?:https?:\/\/|www\.)\S+|\S*@\S*/giu;
 /** An order, invoice or phone number. "2FA" and "error 404" say what the problem is, so they stay. */
 const LONG_NUMBER = /#\S*\p{N}\S*|\S*\p{N}(?:[^\s\p{N}]*\p{N}){3,}\S*/gu;
-const NO_WORD_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
-const WORD = /[\p{L}\p{M}]+/gu;
-const NOT_LETTERS = /[^\p{L}\p{M}]+/u;
-const MIN_NAME_LENGTH = 2;
 
 export type Ticket = {
-  /** Its sender's, from the file's own columns: already gone from `text`. */
+  /** Its sender's, as the file's own columns write them: already gone from `text`. */
   names: string[];
   text: string;
 };
-
-/** A name goes wherever it's a word of its own, or anywhere in a script that writes no spaces. */
-function withoutNames(text: string, names: readonly string[]): string {
-  const known = new Set(names.map((name) => name.toLowerCase()));
-  const words = text.replaceAll(WORD, (word) => (known.has(word.toLowerCase()) ? " " : word));
-
-  return names
-    .filter((name) => NO_WORD_SPACES.test(name))
-    .reduce((rest, name) => rest.replaceAll(name, " "), words);
-}
 
 function clean(subject: string, names: readonly string[]): string {
   const text = subject
@@ -70,12 +131,12 @@ function clean(subject: string, names: readonly string[]): string {
   return withoutNames(text, names).replaceAll(/\s+/gu, " ").trim().slice(0, MAX_LENGTH);
 }
 
-function readNames(row: readonly string[], columns: readonly number[]): string[] {
-  const words = columns.flatMap(
-    (column) => row[column]?.normalize("NFKC").split(NOT_LETTERS) ?? [],
+function holdsPerson(field: string): boolean {
+  return (
+    CONTACT_COLUMNS.has(field) ||
+    JOINED_PERSON_WORD.test(field) ||
+    field.split(/[ -]/u).some((word) => PERSON_WORDS.has(word))
   );
-
-  return [...new Set(words)].filter((word) => word.length >= MIN_NAME_LENGTH);
 }
 
 /** A file separates its columns the way its first line does most. */
@@ -116,7 +177,7 @@ function findSubjects(rows: string[][]) {
   return {
     index,
     people: fields.flatMap((field, position) =>
-      position !== index && PERSON_COLUMN.test(field) ? [position] : [],
+      position !== index && holdsPerson(field) ? [position] : [],
     ),
     rows: rows.slice(1).filter((row) => row[index]),
   };
@@ -151,7 +212,7 @@ export function ticketSubjects(csv: string): { tickets: Ticket[]; total: number 
 
   const tickets = Array.from({ length: read }, (_, position) => {
     const row = found.rows[Math.round((position * (total - 1)) / Math.max(1, read - 1))] ?? [];
-    const names = readNames(row, found.people);
+    const names = found.people.flatMap((column) => row[column] ?? []);
     return { names, text: clean(row[found.index] ?? "", names) };
   }).filter((ticket) => /\p{L}/u.test(ticket.text));
 
