@@ -73,6 +73,8 @@ export type TeamsMessageFacts = {
     path: string;
   };
   newPeople: NewPeopleFacts;
+  /** Nothing to read: it says what they are now. */
+  nowOwns: { isOwner: true };
   question: { answerBy: Date | null; from: string | null; question: string; title: string };
   leadWeek: LeadWeekFacts;
   shown: ShownFacts;
@@ -287,6 +289,9 @@ export const MESSAGE_READERS: Readers = {
       person.noticeHash === message.about ? null : { hasReadBefore: person.noticeHash !== null },
     to: "themselves",
   },
+
+  // Whoever gave it to somebody else since has nothing to hear.
+  nowOwns: { read: () => Promise.resolve({ isOwner: true }), to: "owns" },
 
   nudge: { read: readNudge, to: "themselves" },
 

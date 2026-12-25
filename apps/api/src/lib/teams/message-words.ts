@@ -5,6 +5,7 @@ import { writeBill } from "./bill-words";
 import { writeCeiling } from "./ceiling-words";
 import { type MessageWords, type Written, present, writeDay, writeOpen } from "./message-parts";
 import { writeBuddy, writeFirstMonth, writeNewPeople } from "./month-words";
+import { writeNowOwns } from "./now-owns-words";
 import { writeAnswer, writeQuestion } from "./question-words";
 import { writeShown } from "./shown-words";
 import { writeAnswered, writeWrong } from "./wrong-words";
@@ -264,6 +265,8 @@ export const MESSAGE_WRITERS: Writers = {
           }),
     };
   },
+
+  nowOwns: writeNowOwns,
 
   nudge: async ({ company, facts: { from, title }, locale }) => {
     const t = await getExtracted({ locale });

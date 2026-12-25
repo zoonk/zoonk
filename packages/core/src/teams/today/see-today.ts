@@ -1,5 +1,7 @@
 import "server-only";
 import { asc, db } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -261,6 +263,7 @@ export const seeToday = defineOwnRead({
     comingBack: z.array(z.object({ situationId: uuidSchema(), title: z.string() })),
     leavesOn: z.date().nullable(),
     month: myMonthTodaySchema.extend({ open: z.array(itemSchema) }).nullable(),
+    nowOwns: z.boolean().describe("The last owner left, and they own the company since this week"),
     open: z.array(itemSchema),
     returns: z.int(),
     returnsLater: z.boolean(),
@@ -280,14 +283,18 @@ export const seeToday = defineOwnRead({
     const timeZone = await readTimeZone(database);
     const today = getDateInTimeZone({ date: now, timeZone });
 
-    const [answers, asked, everything, returns, person, { month, notListed }] = await Promise.all([
-      readAnswersWaiting(database),
-      readAsked(database, now),
-      readOpenWork(database, { ...actor, now, today }),
-      readReturns(database, { now, timeZone }),
-      database.query.teamsPeople.findFirst(),
-      readMyMonthToday(db, { ...actor, today }),
-    ]);
+    const [answers, asked, everything, returns, person, { month, notListed }, news] =
+      await Promise.all([
+        readAnswersWaiting(database),
+        readAsked(database, now),
+        readOpenWork(database, { ...actor, now, today }),
+        readReturns(database, { now, timeZone }),
+        database.query.teamsPeople.findFirst(),
+        readMyMonthToday(db, { ...actor, today }),
+        database.query.teamsMessages.findFirst({
+          where: { day: { gt: addDays(today, -DAYS_PER_WEEK) }, kind: "nowOwns" },
+        }),
+      ]);
 
     const open = everything.filter(({ id }) => !notListed.has(id));
     const comingBack = await readComingBack(database, { open: everything, timeZone, today });
@@ -302,6 +309,7 @@ export const seeToday = defineOwnRead({
           month.items.some(({ kind, workId }) => workId === id && OPENED.has(kind)),
         ),
       },
+      nowOwns: news !== undefined && person?.role === "owns",
       open,
       returns: returns.due.length,
       returnsLater: returns.laterToo,

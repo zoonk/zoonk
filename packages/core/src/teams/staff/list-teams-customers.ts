@@ -17,7 +17,7 @@ import {
   toTeamsCustomer,
   toTeamsRequest,
 } from "./customer-row";
-import { countTeams, readCompanies } from "./teams-customers-db";
+import { countTeams, listOwnedCompanies, readCompanies } from "./teams-customers-db";
 
 export const TEAMS_VIEWS = ["todo", "all", "alone", "active", "ended"] as const;
 export type TeamsView = (typeof TEAMS_VIEWS)[number];
@@ -91,7 +91,7 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
 
   const companies = await readCompanies(db);
 
-  const [organizations, requests, plans, counts, ceilings, unpaid] = await Promise.all([
+  const [organizations, requests, plans, counts, ceilings, unpaid, owners] = await Promise.all([
     db.query.organizations.findMany({
       columns: { id: true, logo: true, name: true },
       where: { kind: "teams" },
@@ -109,41 +109,47 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
       orderBy: { unpaidSince: "desc" },
       where: { organization: { kind: "teams" }, unpaidSince: { isNotNull: true } },
     }),
+    listOwnedCompanies(db),
   ]);
+
+  const owned = new Set(owners.map(({ organizationId }) => organizationId));
 
   // The oldest of each is the last one written.
   const unpaidSince = new Map(unpaid.map((month) => [month.organizationId, month.unpaidSince]));
 
   const looks = new Map(organizations.map((organization) => [organization.id, organization]));
 
-  const customers = companies.flatMap(({ color, country, organizationId: id, timeZone }) => {
-    const look = looks.get(id);
+  const customers = companies.flatMap(
+    ({ closedAt, color, country, organizationId: id, timeZone }) => {
+      const look = looks.get(id);
 
-    return look
-      ? [
-          toTeamsCustomer({
-            company: {
-              ceiling: ceilings.get(id) ?? null,
-              color,
-              country,
-              id,
-              learned: counts.learned.get(id) ?? 0,
-              logo: look.logo,
-              name: look.name,
-              people: counts.people.get(id) ?? 0,
-              timeZone,
-              trainings: counts.trainings.get(id) ?? 0,
-              unpaidSince: unpaidSince.get(id) ?? null,
-            },
-            now,
-            plans: {
-              cards: plans.cards.filter(({ referenceId }) => referenceId === id),
-              contracts: plans.contracts.filter(({ organizationId }) => organizationId === id),
-            },
-          }),
-        ]
-      : [];
-  });
+      return look
+        ? [
+            toTeamsCustomer({
+              company: {
+                ceiling: ceilings.get(id) ?? null,
+                color,
+                country,
+                id,
+                isOwnerless: closedAt !== null && !owned.has(id),
+                learned: counts.learned.get(id) ?? 0,
+                logo: look.logo,
+                name: look.name,
+                people: counts.people.get(id) ?? 0,
+                timeZone,
+                trainings: counts.trainings.get(id) ?? 0,
+                unpaidSince: unpaidSince.get(id) ?? null,
+              },
+              now,
+              plans: {
+                cards: plans.cards.filter(({ referenceId }) => referenceId === id),
+                contracts: plans.contracts.filter(({ organizationId }) => organizationId === id),
+              },
+            }),
+          ]
+        : [];
+    },
+  );
 
   return [...requests.map((contract) => toTeamsRequest(contract)), ...customers];
 });

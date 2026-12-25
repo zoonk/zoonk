@@ -5,7 +5,9 @@ import { type Said } from "./history-entry";
 
 type Kind =
   | "askOwnerToPay"
+  | "closeOwnerless"
   | "givePlan"
+  | "handOver"
   | "liftAiCeiling"
   | "markClosed"
   | "openAgain"
@@ -24,7 +26,20 @@ export async function getMoneyWords(locale: SupportedLocale): Promise<Said<Kind>
 
   return {
     askOwnerToPay: () => t("asked the owner to add a card"),
+    closeOwnerless: () =>
+      t({
+        description:
+          "In a company's history, after “Zoonk”. Its only owner deleted their account, and nobody else runs it.",
+        message: "closed the account, which had no owner anymore",
+      }),
     givePlan: () => t("started the plan"),
+    handOver: ({ about }) =>
+      t({
+        description:
+          "In a company's history, after “Zoonk”. {name} ran the company, whose last owner deleted their account.",
+        message: "made {name} the owner, since the last one left",
+        values: { name: about ?? "" },
+      }),
     liftAiCeiling: () => t("let AI go on before the first bill is paid"),
     markClosed: () => t("closed the account"),
     openAgain: () => t("opened the account again"),

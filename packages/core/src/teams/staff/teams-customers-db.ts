@@ -22,6 +22,14 @@ export function readCompanies(client: TransactionClient) {
   });
 }
 
+/** Somebody with an account owns them. */
+export function listOwnedCompanies(client: TransactionClient) {
+  return everyCompanyDb(client).query.teamsPeople.findMany({
+    columns: { organizationId: true },
+    where: { leftOn: { isNull: true }, role: "owns", userId: { isNotNull: true } },
+  });
+}
+
 type Counted = { count: number; organizationId: string };
 
 export async function countTeams(

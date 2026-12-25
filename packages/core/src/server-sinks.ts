@@ -2,6 +2,7 @@ import "server-only";
 import { registerEvaluationRunSink } from "@zoonk/ai/evaluate/evaluation-run-sink";
 import { registerAiGenerationSink } from "@zoonk/ai/provenance/ai-generation-sink";
 import { registerAuthEventSink } from "@zoonk/auth/auth-events";
+import { registerCompanyLeaver } from "@zoonk/auth/company-leaver";
 import { registerGuestLinkSink } from "@zoonk/auth/guests/guest-link-sink";
 import { registerOwedWorkStarter } from "@zoonk/auth/owed-work";
 import { registerCompanyEventHandler } from "@zoonk/auth/stripe/company-events";
@@ -63,6 +64,11 @@ export function registerServerSinks(): void {
   registerCompanyEventHandler(async (event) => {
     const { handleCompanyEvent } = await import("./brands/billing/handle-company-event");
     await handleCompanyEvent(event);
+  });
+
+  registerCompanyLeaver(async (tx, userId) => {
+    const { leaveCompanies } = await import("./teams/people/leave-with-account");
+    await leaveCompanies(tx, userId);
   });
 
   registerSubscriptionChangeSink(async (change) => {

@@ -5,6 +5,7 @@ import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { AnswerRow } from "./answer-row";
 import { LastDayRow } from "./last-day-row";
+import { NowOwnsRow } from "./now-owns-row";
 import { PracticeRows } from "./practice-rows";
 import { TodayNext, TodayNow } from "./today-list";
 
@@ -45,6 +46,7 @@ export function MyToday({ company, companyName, month, open, today, ...rest }: P
         today={today}
         {...rest}
       />
+      <NowOwnsRow company={company} isShown={rest.nowOwns} />
       <LastDayRow company={company} day={rest.leavesOn} today={today} />
       <OwnZoonkRow />
     </>
@@ -73,6 +75,7 @@ export function MyTodayAfterHome({
         today={today}
         {...rest}
       />
+      <NowOwnsRow company={company} isShown={rest.nowOwns} />
       <LastDayRow company={company} day={rest.leavesOn} today={today} />
       <OwnZoonkRow />
     </>
