@@ -1,10 +1,10 @@
 import { pickReviewers } from "../../_utils/model-family";
 
 /**
- * On the lessons Opus writes, Astra 6 caught every error with no false flag (8 Nov 2026), and no model
- * outside OpenAI caught enough of them in the `lesson-quality-check` eval. GPT-6.3 Astra caught more but
- * blocked 15 of 36 clean runs to 1 (11 Dec 2026), and a block that fixes don't clear sets a live lesson
- * aside.
+ * On the lessons Opus writes, GPT-6 Astra caught every error with no false flag (8 Nov 2026), and no
+ * model outside OpenAI caught as many in the `lesson-quality-check` eval. GPT-6.3 Astra caught more but
+ * blocked 15 of 36 clean runs to 1 (11 Dec 2026), and a block that fixes don't clear sets a live
+ * lesson aside.
  */
 const WRITTEN_REVIEWERS = [
   "openai/gpt-6-astra",
