@@ -1,4 +1,4 @@
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -23,32 +23,13 @@ const SKILLS = AREAS.flatMap((area) => [
   { area, lessons: 6, round: 1, topic: `${area}: aplicação` },
 ]);
 
-async function setup({
-  daysAway,
-  mockMinutes = null,
-  lessonMinutes = 3,
-}: {
-  daysAway: number;
-  mockMinutes?: number | null;
-  lessonMinutes?: number;
-}) {
+async function setup() {
   const user = await userFixture();
 
   const blueprint = await examBlueprintFixture({
     structure: examStructureSchema.parse({
       formats: [],
-      mock:
-        mockMinutes === null
-          ? null
-          : {
-              adaptive: false,
-              citations: [citation],
-              order: null,
-              scoring: { description: "Correct answers", method: "raw" },
-              sections: [],
-              timeLimitMinutes: mockMinutes,
-              totalQuestions: 30,
-            },
+      mock: null,
       rules: [],
       subjects: AREAS.map((area) => ({
         citation,
@@ -62,11 +43,6 @@ async function setup({
 
   const library = await planLibraryFixture({ rounds: ["Basics", "Further"], skills: SKILLS });
 
-  await db
-    .update(tables.lessons)
-    .set({ estimatedMinutes: lessonMinutes })
-    .where(matching.lessons({ id: { in: library.lessons.map((lesson) => lesson.id) } }));
-
   const graph = {
     ...library.graph,
     skills: library.graph.skills.map((skill, index) => ({
@@ -79,7 +55,7 @@ async function setup({
     examBlueprintId: blueprint.id,
     kind: "exam",
     settings: { startDate: "2020-09-28" },
-    targetDate: new Date(NOW.getTime() + daysAway * 86_400_000),
+    targetDate: new Date("2020-10-12"),
     userId: user.id,
   });
 
@@ -87,23 +63,6 @@ async function setup({
   mockSession(user.id);
 
   return { goal, library, plan };
-}
-
-async function plannedTopics({
-  library,
-  planId,
-}: {
-  library: { skills: readonly { id: string }[] };
-  planId: string;
-}): Promise<Set<string>> {
-  const items = await db.query.planItems.findMany({ where: { kind: "lesson", planId } });
-  const skillIds = new Set(items.flatMap((item) => (item.skillId ? [item.skillId] : [])));
-
-  return new Set(
-    library.skills.flatMap((skill, index) =>
-      skillIds.has(skill.id) ? [SKILLS[index]?.topic ?? ""] : [],
-    ),
-  );
 }
 
 describe("a change the learner didn't make names the topics it moves", () => {
@@ -123,16 +82,8 @@ describe("a change the learner didn't make names the topics it moves", () => {
   });
 
   it("names the topics the learner tested out of", async () => {
-    const { goal, library, plan } = await setup({
-      daysAway: 14,
-      lessonMinutes: 7,
-      mockMinutes: 30,
-    });
-
-    const before = await plannedTopics({ library, planId: plan.id });
+    const { goal, library, plan } = await setup();
     const [known] = library.skills;
-
-    expect(before.has("Matemática: fundamentos")).toBe(true);
 
     if (!known) {
       throw new Error("The library has no skills.");

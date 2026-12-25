@@ -12,6 +12,11 @@ import { getLinkSubject, type loadLinkedPlan } from "./_utils/linked-plan";
 import { copyLinkedPlan, loadWordedLinkedPlan } from "./copy-linked-plan";
 import { type PathLinkStartInput, pathLinkStartInputSchema } from "./plan-link-contract";
 
+export type PathLinkStartResult =
+  | { goal: GoalView; status: "created" | "existing" | "owner" }
+  | { refusals: GoalRefusal[]; status: "refused" }
+  | { status: "invalidReference" | "notExam" | "notFound" | "titleRequired" | "unauthorized" };
+
 async function getOwnGoalView({ goalId, userId }: { goalId: string; userId: string }) {
   const [goal, activeGoalId] = await Promise.all([
     db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
@@ -21,15 +26,6 @@ async function getOwnGoalView({ goalId, userId }: { goalId: string; userId: stri
   const [view] = await loadGoalViews({ activeGoalId, goals: [goal] });
   return view;
 }
-
-/**
- * Copies only the plan's structure: the owner's answers, dates, pace and progress stay theirs.
- * Guests can start one too.
- */
-export type PathLinkStartResult =
-  | { goal: GoalView; status: "created" | "existing" | "owner" }
-  | { refusals: GoalRefusal[]; status: "refused" }
-  | { status: "invalidReference" | "notExam" | "notFound" | "titleRequired" | "unauthorized" };
 
 function createLinkedGoal({
   input,
@@ -128,6 +124,10 @@ async function startLinkedGoal({
   return goal ? { goal, status: created.status } : { status: "notFound" };
 }
 
+/**
+ * Copies only the plan's structure: the owner's answers, dates, pace and progress stay theirs.
+ * Guests can start one too.
+ */
 export function startGoalFromPathLink({
   input,
   planId,

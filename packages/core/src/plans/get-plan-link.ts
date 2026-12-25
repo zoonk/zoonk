@@ -10,7 +10,14 @@ import { DEFAULT_LESSON_MINUTES } from "./path/plan-units";
 import { type PathLinkOutline } from "./plan-link-contract";
 
 /** Anyone with the link reads the subject and the plan's shape; `owner` is set only for its owner. */
-async function readLink(planId: string) {
+export async function getPathLink(
+  planId: string,
+): Promise<
+  | { outline: PathLinkOutline; owner: { goalId: string } | null; status: "ready" }
+  | { status: "notFound" }
+> {
+  "use cache: private";
+
   if (!isUuid(planId)) {
     return { status: "notFound" };
   }
@@ -45,18 +52,6 @@ async function readLink(planId: string) {
       targetLanguage: plan.goal.targetLanguage,
     },
     owner: isOwner ? { goalId: plan.goal.id } : null,
-    status: "ready" as const,
+    status: "ready",
   };
-}
-
-export async function getPathLink(
-  planId: string,
-): Promise<
-  | { outline: PathLinkOutline; owner: { goalId: string } | null; status: "ready" }
-  | { status: "notFound" }
-> {
-  "use cache: private";
-
-  const link = await readLink(planId);
-  return link.outline ? link : { status: "notFound" };
 }

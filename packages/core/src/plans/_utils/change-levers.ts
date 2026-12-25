@@ -1,4 +1,5 @@
-import { type PathOperation, isPathOperation } from "../path/path-operations";
+import { type PathOperation } from "../path-plan-contract";
+import { isPathOperation } from "../path/path-operations";
 import { type StudyOperation, isStudyOperation } from "../path/study-operations";
 import { NOTICE_SOURCE } from "../plan-change-contract";
 import { type PlanOperation } from "../plan-contract";

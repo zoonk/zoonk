@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@zoonk/db";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
-import { type PathOperation } from "../path/path-operations";
+import { type PathOperation } from "../path-plan-contract";
 import { type PlanContext } from "./plan-context";
 import { loadPrerequisiteGaps } from "./prerequisite-gaps";
 

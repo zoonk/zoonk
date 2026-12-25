@@ -1,10 +1,10 @@
 import { type GoalKind } from "@zoonk/db";
 import { REPLACES_EXAM_SUBJECT } from "../../exams/choices/exam-choice-contract";
+import { type PathOperation } from "../path-plan-contract";
 import { type AddedSkill, type PlanOperation } from "../plan-contract";
 import { applyAreaOperation, isAreaOperation } from "./area-operations";
 import { applyDeepening } from "./deepen-units";
 import { applyLanguageOperation } from "./language-operations";
-import { type PathOperation } from "./path-operations";
 import { toIsoDate } from "./plan-date";
 import { type PlanState } from "./plan-state";
 import { applyStudyOperation, isStudyOperation } from "./study-operations";
@@ -12,12 +12,8 @@ import { applyStudyOperation, isStudyOperation } from "./study-operations";
 export type PlanOperationError =
   | "audienceChangeUnavailable"
   | "badMockDay"
-  | "badMove"
   | "baseChoiceClosed"
   | "extraUnavailable"
-  | "mockCollision"
-  | "moveBeforeNextMonday"
-  | "noStudyDays"
   | "notExam"
   | "notLanguage"
   | "nothingLeft"
@@ -25,7 +21,6 @@ export type PlanOperationError =
   | "plusRequired"
   | "tooCloseToExam"
   | "tooManyMocks"
-  | "unfundedMove"
   | "unknownArea";
 
 type OperationResult = { error: PlanOperationError } | { state: PlanState };

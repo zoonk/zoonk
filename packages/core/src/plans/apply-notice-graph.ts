@@ -73,10 +73,6 @@ function describeDropped({
 }
 
 function addSharedExtras(graph: PlanGraph, shared: readonly PlanGraphSkill[]): PlanGraph {
-  if (shared.length === 0) {
-    return graph;
-  }
-
   const existing = new Set(
     [...graph.skills, ...(graph.optionSkills ?? []), ...(graph.extraSkills ?? [])].map(
       (skill) => skill.skillId,
@@ -96,11 +92,6 @@ function addSharedExtras(graph: PlanGraph, shared: readonly PlanGraphSkill[]): P
 
 function withoutSkills(graph: PlanGraph, removed: ReadonlySet<string>): PlanGraph {
   const keep = (skill: { skillId: string }) => !removed.has(skill.skillId);
-  const all = [...graph.skills, ...(graph.optionSkills ?? []), ...(graph.extraSkills ?? [])];
-
-  if (all.every((skill) => keep(skill))) {
-    return graph;
-  }
 
   return {
     ...graph,

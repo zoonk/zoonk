@@ -17,8 +17,8 @@ import { withOnboardingMissions } from "../../onboarding-missions/with-onboardin
 import { levelTestReceipt } from "../../plans/_utils/test-out-receipt";
 import { withPlanRetry } from "../../plans/plan-conflict";
 import { recordTestOutChange } from "../../plans/record-test-out-change";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { refreshTestedOutPlan } from "../../plans/refresh-tested-out-plan";
-import { replanAfterPlacement } from "../../plans/replan-after-placement";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { readGoalDetails } from "../_utils/language-goal";
 import { getLevelTestEnd } from "./_utils/level-test-end";
@@ -287,7 +287,10 @@ async function finishOwnLevelTest(
       await refreshTestedOutPlan({ goalId, userId });
     } else {
       const now = new Date();
-      await withPlanRetry(() => replanAfterPlacement({ goalId, now, timeZone }));
+
+      await withPlanRetry(() =>
+        refreshGoalPath({ goalId, keepsOpenUndo: true, now, onConflict: "throw" }),
+      );
     }
   }
 

@@ -23,12 +23,7 @@ import { evaluatePathEdit, loadPathEditResult } from "./edit-path";
 import { isPathOperation, isPathProposal } from "./path-operations";
 import { undoPathChange } from "./undo-path-change";
 
-type Input = {
-  changeId: string;
-  decision: PlanChangeDecision;
-  goalId: string;
-  trackAnalytics?: boolean;
-};
+type Input = { changeId: string; decision: PlanChangeDecision; goalId: string };
 
 async function acceptChange({
   change,
@@ -199,7 +194,7 @@ export function decidePathChange(input: Input) {
   });
 }
 
-async function decideOwnedChange({ changeId, decision, goalId, trackAnalytics = true }: Input) {
+async function decideOwnedChange({ changeId, decision, goalId }: Input) {
   const result = await unlessPlanConflict(() =>
     withPlanRetry(async () => {
       const owned = await findOwnedPlan({ goalId, timeZone: decision.timeZone });
@@ -228,7 +223,7 @@ async function decideOwnedChange({ changeId, decision, goalId, trackAnalytics = 
 
       const view = await loadPathEditResult({ changeId, context });
 
-      if (trackAnalytics && view && view.status !== change.status) {
+      if (view && view.status !== change.status) {
         trackPlanEdited({
           changeKind: decision.status === "undone" ? `today:undo:${change.kind}` : "today:proposal",
           goalId,

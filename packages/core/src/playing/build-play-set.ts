@@ -36,8 +36,6 @@ type PartHistory = z.infer<typeof playedAnswerSchema>;
 export type PlaySkill = {
   /** Null for a part the learner hasn't played. */
   last: ReadonlyMap<string, PartHistory>;
-  /** The lesson it was taught in, in the path's order. */
-  lesson: number;
   /** Its own parts, in the order its lesson teaches them. */
   parts: MethodPart[];
   skillId: string;
@@ -81,10 +79,10 @@ export async function loadPlaySkills({
 
   const idOf = new Map(skills.map((skill) => [skill.identityKey, skill.id]));
 
-  return methodOf(instrument).flatMap((lesson, index) => {
+  return methodOf(instrument).flatMap((lesson) => {
     const skillId = idOf.get(instrumentIdentityKey({ instrument, key: lesson.key }));
     const parts = lesson.play.filter((part) => partSkillKey(part.key) === lesson.key);
-    return skillId && parts.length > 0 ? [{ last, lesson: index, parts, skillId }] : [];
+    return skillId && parts.length > 0 ? [{ last, parts, skillId }] : [];
   });
 }
 

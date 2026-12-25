@@ -1,9 +1,9 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { listFinishedLessonIds } from "../../catalog/_utils/finished-lessons";
+import { type DeepenTopicOperation } from "../deepen-operation-contract";
 import { getSkillArea } from "../path/graph-areas";
 import { type PlanGraphSkill } from "../path/plan-state";
-import { type DeepenTopicOperation } from "../plan-contract";
 import {
   type DeepenLesson,
   findDeepenLessons,

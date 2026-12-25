@@ -8,7 +8,6 @@ const APPLIED_LEVERS = ["phaseDates"];
 
 type ProposalReplacement = {
   applied: boolean;
-  except?: string | null;
   operations: readonly PlanOperation[];
   source: string;
 };
@@ -31,9 +30,7 @@ function getReplacedProposalIds({
     const payload = parsePlanChangePayload(change.payload);
     const levers = getChangeLevers({ operations: payload.operations, source: payload.source });
 
-    return change.id !== replacement.except && replacesProposal({ newer, waiting: levers })
-      ? [change.id]
-      : [];
+    return replacesProposal({ newer, waiting: levers }) ? [change.id] : [];
   });
 }
 
@@ -58,7 +55,7 @@ export async function replaceWaitingProposals({
   });
 
   const replaced = getReplacedProposalIds({
-    replacement: { applied, except, operations, source },
+    replacement: { applied, operations, source },
     waiting,
   });
 
