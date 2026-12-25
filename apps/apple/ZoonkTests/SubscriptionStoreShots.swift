@@ -42,7 +42,7 @@
 
     private func write(
       scheme: ColorScheme, size: DynamicTypeSize, to file: URL,
-      account: CurrentAccount? = .freeLearner
+      account: CurrentAccount? = .planTestAccount
     ) async throws {
       let dependencies = AppDependencies(
         clients: .test(FreeLearnerServer()),
@@ -90,15 +90,6 @@
       }
       return try XCTUnwrap(image.pngData())
     }
-  }
-
-  extension CurrentAccount {
-    fileprivate static let freeLearner = CurrentAccount(
-      account: AccountAccess(
-        deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
-      user: AccountUser(
-        email: "learner@zoonk.test", id: "7846d3f5-b9c4-4ded-b283-35f70a48af86", image: nil,
-        name: "Learner", username: "learner"))
   }
 
   /// A free learner partway through the month, with no Plus from the website.

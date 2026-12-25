@@ -388,7 +388,7 @@ final class WritingDraftTests: XCTestCase {
       in: defaults)
     let server = WritingServer(draft: .init(revision: 0, text: ""))
     let api = ExamAPI(clients: .test(server))
-    let store = ExamStore(api: api, cache: AppCache(session: .preview(account: .writingTest)))
+    let store = ExamStore(api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
     let view = try! decode(
       EssayView.self,
       Self.essay(blockId: blockId, draft: "null", drafts: "[]")
@@ -837,7 +837,7 @@ final class WritingDraftTests: XCTestCase {
 
   private static func store(_ server: WritingServer) -> ExamStore {
     let api = ExamAPI(clients: .test(server))
-    return ExamStore(api: api, cache: AppCache(session: .preview(account: .writingTest)))
+    return ExamStore(api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
   }
 
   nonisolated static func essay(blockId: String, draft: String, drafts: String) -> String {
@@ -1102,13 +1102,4 @@ private func decode<Value: Decodable>(_ type: Value.Type, _ json: String) throws
   let decoder = JSONDecoder()
   decoder.dateDecodingStrategy = .iso8601
   return try decoder.decode(type, from: Data(json.utf8))
-}
-
-extension CurrentAccount {
-  fileprivate static let writingTest = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test", id: "writing-test-user",
-      image: nil, name: "Learner", username: "learner"))
 }
