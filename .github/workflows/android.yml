@@ -38,7 +38,9 @@ env:
   # Gradle's build cache stays off here, because a compile restored from it has nothing to compile
   # incrementally from, so the next change to that module would recompile all of it.
   # ParallelGC avoids G1 pause overhead during batch Kotlin, Lint, and R8 runs on 16 GB runners.
-  GRADLE_ARGUMENTS: --no-daemon --console=plain --profile --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC"
+  # Maven Central refuses a busy runner now and then (429). Eight tries wait two minutes in all, where
+  # Gradle's own three give up after three seconds.
+  GRADLE_ARGUMENTS: --no-daemon --console=plain --profile --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC" -Dorg.gradle.internal.repository.max.tentatives=8
 
 jobs:
   # A push to a pull request that changes nothing the app reads since the last passing run skips these

@@ -196,6 +196,7 @@ jobs:
           GRADLE_ARGUMENTS: >-
             --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC"
             -Dorg.gradle.jvmargs="-Xmx8g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+            -Dorg.gradle.internal.repository.max.tentatives=8
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           UPLOAD_KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE }}
           UPLOAD_STORE: ${{ runner.temp }}/upload.jks
