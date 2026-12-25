@@ -42,10 +42,7 @@ enum WaitEstimate {
 struct WaitStrip: View {
   let label: Text
   let seconds: Double
-  /// When the wait began: once its usual time has passed by the clock, no time is shown. The ring
-  /// only eases toward its end, so it alone would keep "about 1 min" up long after.
   let since: Date
-  /// The progress at a moment, from 0 to 1.
   let share: (Date) -> Double
 
   @Environment(\.showWaitSteps) private var showSteps
