@@ -5,7 +5,7 @@ import { readCase, readStory } from "./absence-story";
 
 /** What a case takes to say who heard what. */
 export const WITH_MESSAGES = {
-  with: { messages: { orderBy: { createdAt: "asc" }, with: { deliveries: true } } },
+  with: { messages: { orderBy: { createdAt: "asc", id: "asc" }, with: { deliveries: true } } },
 } as const;
 
 export type ToldCase = Pick<Absence, "reason" | "state" | "story"> & {
