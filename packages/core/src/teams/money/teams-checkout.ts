@@ -54,6 +54,8 @@ async function ensureCustomer({ email, organizationId }: Checkout): Promise<stri
       );
 
       if (stripeCustomerId && !(await isCustomerGone(stripeCustomerId))) {
+        // Stripe writes to whoever pays now, who isn't always who paid first.
+        await stripeClient.customers.update(stripeCustomerId, { email });
         return stripeCustomerId;
       }
 

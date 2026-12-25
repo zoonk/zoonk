@@ -137,5 +137,7 @@ export function makeCustomers(customers: Row[], insert: ReturnType<typeof makeIn
       insert(customers, input, options),
     retrieve: async (id: string) =>
       customers.find((one) => one.id === id) ?? { deleted: false, id },
+    update: async (id: string, data: Record<string, unknown>) =>
+      Object.assign(customers.find((one) => one.id === id) ?? { id }, data),
   };
 }

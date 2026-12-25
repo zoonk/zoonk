@@ -56,6 +56,20 @@ describe(openTeamsCheckout, () => {
     ]);
   });
 
+  it("has Stripe write to whoever pays now, when somebody else paid first", async () => {
+    const { organizationId } = await makeCompany();
+    await ask(organizationId);
+
+    await openTeamsCheckout({
+      email: "new@finch.example",
+      locale: "en",
+      organizationId,
+      words: "$5",
+    });
+
+    expect(fake.rows.customers).toMatchObject([{ email: "new@finch.example" }]);
+  });
+
   it("comes back to the page that asked, and never to another company's or another site", async () => {
     const [mine, forged] = await Promise.all([makeCompany(), makeCompany()]);
 
