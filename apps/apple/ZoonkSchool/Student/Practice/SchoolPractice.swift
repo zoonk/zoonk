@@ -4,10 +4,21 @@ import ZoonkSchoolsAPI
 /// What a teacher gave to practice, with what this student already answered.
 struct SchoolPractice: Hashable, Sendable {
   let title: String
-  let questions: [PracticeQuestion]
+  var questions: [PracticeQuestion]
   /// Nil until they start.
-  let workID: String?
+  var workID: String?
   let signing: SignedPages?
+
+  mutating func answer(_ id: String, _ feedback: SchoolFeedback) {
+    guard let index = questions.firstIndex(where: { $0.itemId == id }) else { return }
+    questions[index].answered = .init(blank: feedback.blank, isCorrect: feedback.isCorrect)
+  }
+
+  /// One that's done begins again when it's opened.
+  mutating func startOver() {
+    workID = nil
+    for index in questions.indices { questions[index].answered = nil }
+  }
 }
 
 /// The questions a translator may sign: a teacher's own words may name somebody.
@@ -39,6 +50,7 @@ struct SchoolPracticeAPI: PracticeAPI {
   let cache: SchoolCache
   /// Whoever opened the page.
   let owner: AuthenticatedSession?
+  let shown: Resource<SchoolPractice>
 
   static func read(
     _ assignmentID: String, client: SchoolsClient, _ session: AuthenticatedSession?
@@ -59,11 +71,13 @@ struct SchoolPracticeAPI: PracticeAPI {
 
   func start() async throws -> String {
     try await cache.changed(as: owner) { session in
-      try await client.change(session) {
+      let workID = try await client.change(session) {
         try await $0.startPractice(
           headers: .init(idempotencyKey: $1), body: .json(.init(assignmentId: assignmentID))
         ).ok.body.json.data.workId
       }
+      shown.note(as: session) { $0.workID = workID }
+      return workID
     }
   }
 
@@ -71,7 +85,7 @@ struct SchoolPracticeAPI: PracticeAPI {
     let answer: SchoolSchemas.QuestionAnswer = try PracticeJSON.recode(given.answer)
 
     return try await cache.changed(as: owner) { session in
-      try await client.change(session, key: given.submissionID) {
+      let feedback: SchoolFeedback? = try await client.change(session, key: given.submissionID) {
         try await $0.answerPractice(
           headers: .init(idempotencyKey: $1),
           body: .json(
@@ -80,18 +94,22 @@ struct SchoolPracticeAPI: PracticeAPI {
               submissionId: given.submissionID.uuidString.lowercased(), workId: given.workID))
         ).ok.body.json.data.feedback.map { try PracticeJSON.recode($0.value1) }
       }
+      if let feedback { shown.note(as: session) { $0.answer(given.questionID, feedback) } }
+      return feedback
     }
   }
 
   func finish(_ workID: String) async throws -> StudyMarks? {
     try await cache.changed(as: owner, invalidating: .ownWork) { session in
-      try await client.change(session) {
+      let marks = try await client.change(session) {
         try await $0.finishPractice(
           headers: .init(idempotencyKey: $1), body: .json(.init(workId: workID))
         ).ok.body.json.data.finished.map {
           StudyMarks(right: $0.right, wrong: $0.wrong, waiting: $0.waiting)
         }
       }
+      if marks != nil { shown.note(as: session) { $0.startOver() } }
+      return marks
     }
   }
 }

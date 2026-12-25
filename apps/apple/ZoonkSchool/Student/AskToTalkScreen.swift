@@ -64,6 +64,7 @@ private struct AskToTalkScreen: View {
       }
     }
     .onVisitEnd { asking.leave() }
+    .task { await dependencies.student.openTalk() }
     // While someone is on their way, the page says who, without the student doing anything.
     .task(id: isWaiting && scenePhase == .active) {
       guard isWaiting, scenePhase == .active else { return }

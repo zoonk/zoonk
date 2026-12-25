@@ -14,7 +14,7 @@ struct TextToReadAloud: Hashable, Sendable {
   let thisMonth: String
   let months: [ReadingMonth]
   /// Nil until they've read it.
-  let result: ReadingResult?
+  var result: ReadingResult?
 
   var words: Int { paragraphs.reduce(0) { $0 + $1.count } }
 
@@ -43,6 +43,7 @@ struct LiveReadingAPI: ReadingAPI {
   let cache: SchoolCache
   /// Whoever opened the page.
   let owner: AuthenticatedSession?
+  let shown: Resource<TextToReadAloud>
 
   func start() async throws -> ReadingTry {
     try await cache.changed(as: owner) { session in
@@ -80,7 +81,9 @@ struct LiveReadingAPI: ReadingAPI {
           body: .json(.init(attemptId: reading.attemptID, workId: reading.workID))
         ).ok.body.json.data
       }
-      return ReadingResult(hardWords: finished.hardWords, pace: finished.pace)
+      let result = ReadingResult(hardWords: finished.hardWords, pace: finished.pace)
+      shown.note(as: session) { $0.result = result }
+      return result
     }
   }
 }

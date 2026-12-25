@@ -11,7 +11,10 @@ public struct SaidOnTest<Answer: Codable & Equatable & Sendable>: Codable, Equat
   public let durationMs: Int
   public let submissionID: UUID
 
-  var place: String { "\(workID):\(questionID)" }
+  var place: String { "\(Self.places(in: workID))\(questionID)" }
+
+  /// What the place of each answer in one test starts with.
+  static func places(in workID: String) -> String { "\(workID):" }
 }
 
 /// What the school says each time it hears from a test being taken.
@@ -71,21 +74,20 @@ public final class TestAnswers<Question: Sendable, Answer: Codable & Equatable &
     _ waiting: Waiting<SaidOnTest<Answer>>, as session: AuthenticatedSession
   ) async throws -> Sent<SaidOnTest<Answer>> {
     let said = waiting.content
+    let beat: TestBeat<Question>
 
     do {
-      tell(said.workID, try await answer(said, waiting.key, session))
-      return .saved
+      beat = try await answer(said, waiting.key, session)
     } catch let refusal as SchoolRefusal where refusal.reason == "otherQuestion" {
       // The year's first test already went on from this question.
       return .saved
-    } catch {
+    } catch  where Self.isFinal(error) {
       // Nobody can answer it anymore, such as after the school year closed.
-      if Self.isFinal(error) {
-        tell(said.workID, TestBeat(isOver: true, endsAt: nil, now: said.at))
-      }
-
-      throw error
+      beat = TestBeat(isOver: true, endsAt: nil, now: said.at)
     }
+
+    tell(said.workID, beat)
+    return beat.isOver ? .ended(under: SaidOnTest<Answer>.places(in: said.workID)) : .saved
   }
 
   private static func isFinal(_ error: any Error) -> Bool {

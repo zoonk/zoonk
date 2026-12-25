@@ -21,6 +21,8 @@ private struct OwnWorkScreen: View {
 
   let page: OwnWorkPage
 
+  /// Handed in now, the work would go without it.
+  private var isRecording: Bool { recorder.isRecording || recorder.status == .acquiring }
   private var read: Resource<OwnWork> { dependencies.student.handIn[page.assignmentID] }
 
   var body: some View {
@@ -53,7 +55,7 @@ private struct OwnWorkScreen: View {
       ?? HandInFlow(
         api: LiveHandInAPI(
           assignmentID: page.assignmentID, client: dependencies.client, cache: dependencies.cache,
-          owner: dependencies.sessions.authenticatedSession),
+          owner: dependencies.sessions.authenticatedSession, shown: read),
         draft: dependencies.drafts.draft("handIn.\(page.assignmentID)"))
     self.flow = flow
     await flow.take(HandInTask(work))
@@ -74,7 +76,7 @@ private struct OwnWorkScreen: View {
             Text("Hand it in", tableName: "Study")
           }
           .buttonStyle(.mainAction)
-          .disabled(!flow.mayHandIn && !flow.isSending)
+          .disabled((!flow.mayHandIn || isRecording) && !flow.isSending)
         } else if flow.task?.state == .handedIn, flow.task?.workID != nil {
           BusyButton(isBusy: flow.isSending) {
             flow.takeBack()

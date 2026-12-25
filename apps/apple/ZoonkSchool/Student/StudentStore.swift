@@ -25,6 +25,20 @@ struct OwnMarks: Equatable {
   let shared: SharedMarks?
 }
 
+extension Resource {
+  /// Writes what the school just saved for `session` into what was read before. Another student may
+  /// have the device by the time it answers, and theirs stays as it is.
+  func note(as session: AuthenticatedSession, _ change: (inout Value) -> Void) {
+    guard reader == AnyHashable(session) else { return }
+
+    update {
+      var now = $0
+      change(&now)
+      return now
+    }
+  }
+}
+
 /// One read for each thing somebody opened, made on first use.
 @MainActor
 final class ReadsByID<ID: Hashable, Value: Equatable & Sendable> {
@@ -58,6 +72,8 @@ final class StudentStore {
   @ObservationIgnored let subject: ReadsByID<String, OwnSubjectPage>
   @ObservationIgnored let testResult: ReadsByID<String, OwnTestResult>
   @ObservationIgnored let work: ReadsByID<String, GivenWork>
+  // What a student does on these pages is written into the read as the school saves it, and each
+  // opening asks again, so one opened again is as they left it, with no signal too.
   @ObservationIgnored let practice: ReadsByID<String, SchoolPractice>
   @ObservationIgnored let handIn: ReadsByID<String, OwnWork>
   @ObservationIgnored let reading: ReadsByID<String, TextToReadAloud>
@@ -138,21 +154,20 @@ final class StudentStore {
       }
     }
     practice = ReadsByID { id in
-      cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+      cache.resource(audience: .signedIn, domains: [.ownWork], maxAge: .zero) { session in
         try await SchoolPracticeAPI.read(id, client: client, session)
       }
     }
     handIn = ReadsByID { id in
-      cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+      cache.resource(audience: .signedIn, domains: [.ownWork], maxAge: .zero) { session in
         try await OwnWork.read(id, client: client, session)
       }
     }
     reading = ReadsByID { id in
-      cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+      cache.resource(audience: .signedIn, domains: [.ownWork], maxAge: .zero) { session in
         try await TextToReadAloud.read(id, client: client, session)
       }
     }
-    // Each opening asks again: it may have opened, closed or been handed in since.
     test = ReadsByID { [serverClock] id in
       cache.resource(audience: .signedIn, domains: [.ownWork], maxAge: .zero) { session in
         let seen = try await client.ask(session) {
@@ -181,17 +196,59 @@ final class StudentStore {
     "test:\(owner):\(id)"
   }
 
-  /// Puts on the screen the open test an earlier run of the app left, until the school answers.
+  /// Puts on the screen the open test an earlier run of the app left, until the school answers. Time
+  /// nobody was here for is given back, so its clock goes on from now.
   func restoreTest(_ id: String) async {
     guard let owner = cache.session.current?.ownerID, test[id].value == nil else { return }
     let left = try? await kept.read(
       TestToTake.self, prefix: Self.name(ofTest: id, of: owner)
     ).first
-    guard let left, let read = try? TestRead(left), cache.session.current?.ownerID == owner else {
+    guard var left, cache.session.current?.ownerID == owner else { return }
+    left.now = serverClock.now
+    if let read = try? TestRead(left) { test[id].offer(read) }
+  }
+
+  /// Everything said in it on this device, sent or not, and how long is left.
+  /// `session` is whoever opened it.
+  func keepTest(
+    _ id: String, _ answers: [String: PracticeAnswer], left: Duration?,
+    as session: AuthenticatedSession?
+  ) {
+    guard session == cache.session.authenticatedSession,
+      let owner = cache.session.current?.ownerID, let before = test[id].value,
+      let read = try? before.saying(answers, left: left, at: serverClock.now)
+    else {
       return
     }
-    test[id].offer(read)
+
+    // One on its way says more than this, such as what was said on another device.
+    if !test[id].isRefreshing { test[id].update { _ in read } }
+    kept.keep(read.shown, as: Self.name(ofTest: id, of: owner), of: owner)
   }
+
+  /// Keeps the free lines on the device, since a call needs no signal. Who's there and who's coming
+  /// changes by the minute.
+  func keepLines() async {
+    await talk.prepare()
+    guard let owner = cache.session.current?.ownerID, var lines = talk.value else { return }
+    lines.asked = nil
+    lines.helper = nil
+    kept.keep(lines, as: Self.lines(of: owner), of: owner)
+  }
+
+  /// Shows those until the school answers, and asks it though an earlier try failed.
+  func openTalk() async {
+    if let owner = cache.session.current?.ownerID, talk.value == nil,
+      let lines = try? await kept.read(OwnTalk.self, prefix: Self.lines(of: owner)).first,
+      cache.session.current?.ownerID == owner
+    {
+      talk.offer(lines)
+    }
+
+    await talk.load()
+  }
+
+  private static func lines(of owner: String) -> String { "own-lines:\(owner)" }
 
   func startTest(_ id: String, key: UUID) async -> MutationResult<SchoolAnswer<Void>> {
     let started = await cache.change { [client] session in

@@ -24,7 +24,9 @@ private struct OwnTestScreen: View {
 
     Group {
       if let run, run.isOver {
-        TestStop(assignmentID: assignmentID, state: .done, seesResults: test?.seesResults == true)
+        TestStop(
+          assignmentID: assignmentID, state: run.hasLost ? .closed : .done,
+          seesResults: test?.seesResults == true)
       } else if let run, let running = run.running {
         TakenTest(run: run, running: running, signing: signing, signed: signed)
       } else if let test, test.state != .open {
@@ -53,13 +55,15 @@ private struct OwnTestScreen: View {
   }
 
   private func newRun() -> SchoolTestRun {
-    let (student, cache) = (dependencies.student, dependencies.cache)
+    let (student, cache, id) = (dependencies.student, dependencies.cache, assignmentID)
+    let owner = dependencies.sessions.authenticatedSession
 
     return SchoolTestRun(
       api: LiveOwnTestAPI(
-        client: dependencies.client, cache: cache, owner: dependencies.sessions.authenticatedSession
+        client: dependencies.client, cache: cache, owner: owner
       ),
       waiting: dependencies.waiting, kind: dependencies.testAnswers, clock: student.serverClock,
+      keep: { student.keepTest(id, $0, left: $1, as: owner) },
       whenOver: { cache.invalidate(.ownWork) })
   }
 }
@@ -300,12 +304,21 @@ private struct TimedTask<Content: View>: View {
   let endsAt: Date?
   let signing: SigningChoice
   @ViewBuilder let content: Content
+  @Environment(\.scenePhase) private var scenePhase
   @State private var left: Duration?
 
+  /// The school's clock waits for a device that's locked or in another app, so nothing ends there.
+  private struct Shown: Hashable {
+    let endsAt: Date?
+    let isSeen: Bool
+  }
+
   var body: some View {
+    let shown = Shown(endsAt: endsAt, isSeen: scenePhase != .background)
+
     StudyTask(title: clock, titleName: timeLeft, signing: signing) { content }
-      .task(id: endsAt) {
-        while !Task.isCancelled {
+      .task(id: shown) {
+        while shown.isSeen, !Task.isCancelled {
           left = run.left
           guard let left else { return }
           guard left > .zero else { return run.timeUp() }

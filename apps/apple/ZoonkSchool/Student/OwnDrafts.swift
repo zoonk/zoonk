@@ -17,10 +17,12 @@ private struct OwnDraft: DraftKeeping {
   let owner: String
   let name: String
 
-  func read() async -> String? { try? await kept.read(String.self, prefix: name).first }
+  func read() async -> UnsavedText? {
+    try? await kept.read(UnsavedText.self, prefix: name).first
+  }
 
-  func keep(_ text: String) async {
-    kept.keep(text, as: name, of: owner, isUnsent: true)
+  func keep(_ left: UnsavedText) async {
+    kept.keep(left, as: name, of: owner, isUnsent: true)
   }
 
   func forget() async {
@@ -29,7 +31,7 @@ private struct OwnDraft: DraftKeeping {
 }
 
 private struct NoDraft: DraftKeeping {
-  func read() async -> String? { nil }
-  func keep(_ text: String) async {}
+  func read() async -> UnsavedText? { nil }
+  func keep(_ left: UnsavedText) async {}
   func forget() async {}
 }

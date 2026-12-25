@@ -4,6 +4,7 @@ import ZoonkSchoolsAPI
 struct StudentDayPage: View {
   /// The page's own, since its rows leave as they're scrolled.
   @State private var opener = ItemOpener()
+  @Environment(SchoolDependencies.self) private var dependencies
 
   let day: Resource<StudentToday>
 
@@ -14,6 +15,7 @@ struct StudentDayPage: View {
       StudentDay(opener: opener, day: $0)
     }
     .onVisitEnd { opener.leave() }
+    .task(id: day.revision) { if day.value != nil { await dependencies.student.keepLines() } }
   }
 }
 
@@ -49,10 +51,20 @@ private struct FirstCard: View {
 
 /// A student's Today: one thing to do, what's due, and nothing about what they owe.
 private struct StudentDay: View {
+  @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolSessions.self) private var sessions
 
   let opener: ItemOpener
   let day: StudentToday
+
+  /// What day it is at their school. A day kept for an opening with no signal may be yesterday's,
+  /// whose "tomorrow" is today.
+  private var today: String {
+    let now = sessions.here.school.flatMap {
+      SchoolDays(at: dependencies.clock.now, zones: [$0.id: $0.timeZone]).today(at: $0.id)
+    }
+    return max(day.today, now ?? day.today)
+  }
 
   var body: some View {
     let order = OwnDayOrder(day)
@@ -74,7 +86,7 @@ private struct StudentDay: View {
           ListRow(event.title) {
             RowSymbol("calendar")
           } trailing: {
-            DayDetail(words: SchoolDay.near(event.day, today: day.today))
+            DayDetail(words: SchoolDay.near(event.day, today: today))
           }
         }
       }
@@ -118,7 +130,7 @@ private struct StudentDay: View {
 
   /// A day that passed isn't shown: something late is simply next.
   private func dueDay(_ item: StudentItem) -> String? {
-    item.dueOn.flatMap { $0 >= day.today ? SchoolDay.coming($0, today: day.today) : nil }
+    item.dueOn.flatMap { $0 >= today ? SchoolDay.coming($0, today: today) : nil }
   }
 }
 
