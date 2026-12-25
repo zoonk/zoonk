@@ -1346,6 +1346,7 @@
     "./teams/today/do-it": "./src/teams/today/do-it.ts",
     "./teams/today/see-my-courses": "./src/teams/today/see-my-courses.ts",
     "./teams/today/see-today": "./src/teams/today/see-today.ts",
+    "./teams/trainings/add-lesson": "./src/teams/trainings/add-lesson.ts",
     "./teams/trainings/answer-question": "./src/teams/trainings/answer-question.ts",
     "./teams/trainings/change-training": "./src/teams/trainings/change-training.ts",
     "./teams/trainings/check-course": "./src/teams/trainings/check-course.ts",

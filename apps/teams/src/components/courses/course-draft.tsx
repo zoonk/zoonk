@@ -15,6 +15,7 @@ import { Spinner } from "@zoonk/ui/components/spinner";
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { AddLesson } from "./add-lesson";
 import { CoursePractice, type Situations } from "./course-practice";
 import { CourseQuestion } from "./course-question";
 import { CourseSigning, DocumentToSign, type SignableDocument } from "./course-signing";
@@ -119,6 +120,20 @@ function WrittenFrom({
   );
 }
 
+/** A course people have changes for all of them at once, so a lesson that's still empty never goes in one. */
+function mayAddLesson(
+  { editions, isOwn, isRequired, state }: SeenTraining,
+  cost: WritingCost,
+): boolean {
+  return (
+    isOwn &&
+    !isRequired &&
+    state === "draft" &&
+    editions[0]?.naming === "done" &&
+    cost.kind !== "noPlan"
+  );
+}
+
 export function CourseDraft({
   company,
   cost,
@@ -146,6 +161,10 @@ export function CourseDraft({
     first.isGoing ||
     first.lessons.some((lesson) => lesson.id !== training.test?.id && isOnItsWay(lesson));
 
+  const addLesson = !isGoing && mayAddLesson(training, cost) && (
+    <AddLesson company={company} trainingId={id} />
+  );
+
   return (
     <>
       {isNaming ? (
@@ -161,6 +180,7 @@ export function CourseDraft({
                 !isRequired &&
                 !isGoing && (
                   <>
+                    {addLesson}
                     {isOwn && <CourseTest company={company} cost={cost} training={training} />}
                     <CourseSigning company={company} documents={signable} training={training} />
                   </>
@@ -175,11 +195,13 @@ export function CourseDraft({
               trainingId={id}
             />
           ) : (
-            <p>
-              {first.naming === "failed"
-                ? t("This couldn’t be written.")
-                : t("There’s nothing in it yet.")}
-            </p>
+            (addLesson && <ListGroup as="ul">{addLesson}</ListGroup>) || (
+              <p>
+                {first.naming === "failed"
+                  ? t("This couldn’t be written.")
+                  : t("There’s nothing in it yet.")}
+              </p>
+            )
           )}
           {!isGoing && <WrittenFrom company={company} training={training} />}
         </>
