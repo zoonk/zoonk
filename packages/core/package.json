@@ -829,6 +829,7 @@
     "./library/second-takes/ensure-second-take": "./src/library/second-takes/ensure-second-take.ts",
     "./library/skills/create-skill": "./src/library/skills/create-skill.ts",
     "./library/skills/merge-skill": "./src/library/skills/merge-skill.ts",
+    "./library/skills/skill-merge-scope": "./src/library/skills/skill-merge-scope.ts",
     "./library/skills/tag-skill-levels": "./src/library/skills/tag-skill-levels.ts",
     "./library/sources/answer-material-question": "./src/library/sources/answer-material-question.ts",
     "./library/sources/check-source-facts": "./src/library/sources/check-source-facts.ts",
