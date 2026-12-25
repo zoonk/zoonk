@@ -3328,6 +3328,7 @@
                                       "type": "string",
                                       "enum": [
                                         "asTheyGo",
+                                        "empty",
                                         "failed",
                                         "notStarted",
                                         "written",
@@ -3818,6 +3819,7 @@
                                   "type": "string",
                                   "enum": [
                                     "asTheyGo",
+                                    "empty",
                                     "failed",
                                     "notStarted",
                                     "written",

@@ -540,6 +540,7 @@ msgstr "법적 요구 사항 보기"
 #. Puts something a document says in a course.
 #: src/app/[lang]/(app)/c/[company]/(places)/required/page.tsx
 #: src/components/courses/add-document.tsx
+#: src/components/courses/add-lesson.tsx
 #: src/components/courses/left-out.tsx
 #: src/components/courses/start-from.tsx
 #: src/components/path/add-row.tsx
@@ -2085,6 +2086,22 @@ msgctxt "e6Ph5-"
 msgid "Address"
 msgstr "주소"
 
+#. A row with a plus. Adds an empty lesson to a course, for somebody to write.
+#: src/components/courses/add-lesson.tsx
+msgctxt "P0RDEK"
+msgid "A lesson"
+msgstr "레슨"
+
+#. [item-name] A field: what a course is called.
+#. [item-name] A field: what the plan of a new person's first month is called.
+#: src/components/courses/add-lesson.tsx
+#: src/components/courses/course-menu.tsx
+#: src/components/courses/start-from.tsx
+#: src/components/path/path-menu.tsx
+msgctxt "itemName"
+msgid "Name"
+msgstr "이름"
+
 #: src/components/courses/ask-for-change.tsx
 msgctxt "aHUdFa"
 msgid "What should it say?"
@@ -2433,15 +2450,6 @@ msgstr "내용 관리 담당자 선택"
 msgctxt "Acw0Lv"
 msgid "Anybody can take it"
 msgstr "누구나 학습 가능"
-
-#. [item-name] A field: what a course is called.
-#. [item-name] A field: what the plan of a new person's first month is called.
-#: src/components/courses/course-menu.tsx
-#: src/components/courses/start-from.tsx
-#: src/components/path/path-menu.tsx
-msgctxt "itemName"
-msgid "Name"
-msgstr "이름"
 
 #: src/components/courses/course-menu.tsx
 msgctxt "fGbZBI"
@@ -11138,6 +11146,11 @@ msgstr "Zoonk 이용 전에 받은 교육 목록을 취소했어요"
 msgctxt "history.eENeD6"
 msgid "added a document: {title}"
 msgstr "문서를 추가했어요: {title}"
+
+#: src/lib/history/source-words.ts
+msgctxt "history.wpgYe5"
+msgid "added the lesson {title} to {course}"
+msgstr "{course}에 {title} 레슨을 추가했어요"
 
 #: src/lib/history/source-words.ts
 msgctxt "history.276uKi"

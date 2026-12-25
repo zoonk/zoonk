@@ -4,10 +4,15 @@ import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { isCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 
+/** How a lesson somebody writes in their own words says so, from before there is any word in it. */
+export const BY_HAND = "byHand";
+
 type CourseAsk = { chapterIds?: readonly string[]; courseId: string };
 
 export type TeachableLesson = {
   chapterId: string;
+  /** Nobody asked an AI for it. */
+  isByHand: boolean;
   isTest: boolean;
   isWritten: boolean;
   minutes: number;
@@ -60,6 +65,7 @@ function findCourses(
                       estimatedMinutes: true,
                       id: true,
                       identityKey: true,
+                      promptVersion: true,
                       title: true,
                     },
                   },
@@ -109,9 +115,13 @@ function toTeachable(
     isOwn: course.organizationId === organizationId,
     language: course.language,
     lessons: lessons.map(
-      ({ chapterId, lesson: { contentStatus, estimatedMinutes, id, identityKey, title } }) => ({
+      ({
+        chapterId,
+        lesson: { contentStatus, estimatedMinutes, id, identityKey, promptVersion, title },
+      }) => ({
         chapterId,
         id,
+        isByHand: promptVersion === BY_HAND,
         isTest: isCourseTestKey(identityKey),
         isWritten: contentStatus === "completed",
         minutes: estimatedMinutes,

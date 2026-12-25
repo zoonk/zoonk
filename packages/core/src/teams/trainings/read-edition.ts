@@ -129,7 +129,7 @@ export async function readEdition(
     isGoing: isGoing(brief, courseId),
     isOwn,
     isWhole: gap.isWhole && lessons.every(({ id, isWritten }) => isWritten || later.has(id)),
-    lessons: lessons.map(({ chapterId, id, isTest, isWritten, minutes, title }) => ({
+    lessons: lessons.map(({ chapterId, id, isByHand, isTest, isWritten, minutes, title }) => ({
       chapterId,
       ...toShown({ id, read, said: said.get(id) }),
       minutes,
@@ -137,6 +137,7 @@ export async function readEdition(
       writing: toShownWriting(
         id,
         toWriting({
+          isByHand,
           isGoing: isTest ? isWorkedOn(...testWorks) : isWorkedOn(courseId),
           isWritten,
           state: states.get(id)?.status,

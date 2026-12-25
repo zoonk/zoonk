@@ -344,3 +344,47 @@ test("a subject on our shelf opens as if they had typed it, and one we don't hav
   await expect(page.getByRole("link", { name: "Write a course of your own" })).toBeVisible();
   await expect(page.getByRole("link", { name: /chapter/u })).toHaveCount(0);
 });
+
+test("somebody with their own words writes a course by hand, and gives it", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const email = await signInNewPerson({ baseURL, context, name: "Paula Nunes" });
+  const { address } = await openTwoTeams([{ email, name: "Paula Nunes", role: "owns" }]);
+
+  await page.goto(`/c/${address}/courses/new`);
+  await page.getByRole("button", { name: "A blank one" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill("Close the shop");
+  await page.getByRole("button", { name: "Start" }).click();
+  await page.getByRole("button", { name: "A lesson" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill("Lock up");
+  await page.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("button", { name: "Explain something" }).click();
+  await page.getByRole("button", { name: "Say it in a few short sentences" }).click();
+  await page.keyboard.type("Lock the back door first. Then the front one.");
+  await page.getByRole("button", { name: "Add a screen" }).click();
+  await page.getByRole("button", { name: "Ask a question" }).click();
+  const question = page.getByRole("article").nth(1);
+
+  const write = async (button: string, words: string) => {
+    await question.getByRole("button", { exact: true, name: button }).first().click();
+    await page.keyboard.type(words);
+  };
+
+  await question.getByRole("textbox", { name: "Question" }).fill("Which door do you lock first?");
+  await write("Answer", "The back one");
+  await write("Why it’s right", "Nobody sees it from the street.");
+  await write("Answer", "The front one");
+  await write("Why it’s wrong", "Then nobody looks at the back one.");
+  await write("Answer", "Neither");
+  await write("Why it’s wrong", "A shop is never left open.");
+  await page.getByRole("button", { name: "Publish" }).click();
+
+  await expect(page.getByText("The lesson is updated")).toBeVisible();
+
+  await page.getByRole("link", { name: "Back to Close the shop" }).click();
+  await page.getByRole("button", { name: "Give it to…" }).click();
+
+  await expect(page.getByRole("dialog", { name: "Close the shop" })).toContainText("Beto Lima");
+});
