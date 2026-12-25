@@ -89,7 +89,7 @@ fun BuddyActor(
     reaction: ActReaction<BuddyAct>? = null,
     state: BuddyActorState = rememberBuddyActorState(),
 ) {
-    CharacterActor(rememberBuddyDrawing(look, crop), expression, reaction, state, label = null, modifier)
+    CharacterActor(rememberBuddyDrawing(look, crop), expression, reaction, state, modifier)
 }
 
 @Composable

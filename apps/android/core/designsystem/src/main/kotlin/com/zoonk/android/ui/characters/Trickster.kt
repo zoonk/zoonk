@@ -63,7 +63,7 @@ fun TricksterArt(
         }
 
     val reaction = ActReaction(shown, if (act == null) ZoonkMotion.BEAT_MILLIS else 0).takeIf { reacts }
-    CharacterActor(drawing, expression, reaction, state, label = null, modifier)
+    CharacterActor(drawing, expression, reaction, state, modifier)
 }
 
 /** One mark once a right answer lands, the second from half the pass mark on; the last one breaks it. */

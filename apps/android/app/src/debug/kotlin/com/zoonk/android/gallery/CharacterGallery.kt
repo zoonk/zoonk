@@ -149,7 +149,6 @@ internal fun Acts() {
                 TricksterExpression.Sly,
                 null,
                 trickster,
-                null,
                 Modifier.size(120.dp),
             )
         }
