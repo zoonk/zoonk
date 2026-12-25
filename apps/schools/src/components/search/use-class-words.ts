@@ -21,7 +21,7 @@ export function useClassWords(words: Words | null) {
       description:
         "[search-words] What a school's office types when a family calls to say their child won't come to school or comes later. Not shown: list the words people really use in this language, with commas between them, and leave out small words such as “the”.",
       message:
-        "won't be at school, not coming, will be absent, away, sick, ill, sick today, stays home, called in sick, coming later, running late, doctor's appointment",
+        "won’t be at school, not coming, will be absent, away, sick, ill, sick today, stays home, called in sick, coming later, running late, doctor’s appointment",
     }),
     comments: t({
       description:
