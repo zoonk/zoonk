@@ -175,7 +175,7 @@ private fun YourData(
             ?.subscription
             ?.provider
     val plusNotices =
-        deletionPlusNotices(app.subscriptions.websiteSubscription, provider, providerUnknown = account is LoadState.Failed)
+        deletionPlusNotices(app.subscriptions.websiteSubscription, provider, providerUnknown = account.value == null)
     DeletionDialogs(app, navigator, data, signedIn, plusNotices)
 }
 

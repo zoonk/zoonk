@@ -17,10 +17,23 @@ async function readPlan<Plan>(read: () => Promise<Plan>) {
   return result;
 }
 
-/**
- * Only a store can end what it sells, so a store's subscriber is told to cancel there. When we
- * can't tell who they are, everyone is told, since a store would keep charging.
- */
+/** Everyone is told while we don't know who pays through a store, which would keep charging them. */
+export async function StoreCancelNotice() {
+  const t = await getExtracted();
+
+  return (
+    <p>
+      {t({
+        description:
+          "In the box that deletes an account, when we couldn't check how the person pays, if they do.",
+        message:
+          "If you pay for Zoonk through the App Store or Google Play, cancel it there. Deleting your account doesn’t cancel it.",
+      })}
+    </p>
+  );
+}
+
+/** Only a store can end what it sells, so a store's subscriber is told to cancel there. */
 export async function DeletionPlusNotice() {
   const t = await getExtracted();
 
@@ -39,16 +52,7 @@ export async function DeletionPlusNotice() {
           })}
         </p>
       )}
-      {activeError && (
-        <p>
-          {t({
-            description:
-              "In the box that deletes an account, when we couldn't check how the person pays, if they do.",
-            message:
-              "If you pay for Zoonk through the App Store or Google Play, cancel it there. Deleting your account doesn’t cancel it.",
-          })}
-        </p>
-      )}
+      {activeError && <StoreCancelNotice />}
       {active?.provider === "apple" && (
         <p>
           {t({

@@ -657,17 +657,17 @@ msgctxt "RpdJZF"
 msgid "For your security, log in again, then delete your account."
 msgstr "보안을 위해 다시 로그인한 다음 계정을 삭제해 주세요."
 
-#. Shown only to subscribers, in the box that deletes their account.
-#: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
-msgctxt "B62Z1j"
-msgid "Deleting your account ends Plus right away."
-msgstr "계정을 삭제하면 Plus 이용이 바로 종료돼요."
-
 #. In the box that deletes an account, when we couldn't check how the person pays, if they do.
 #: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
 msgctxt "1UbFqG"
 msgid "If you pay for Zoonk through the App Store or Google Play, cancel it there. Deleting your account doesn’t cancel it."
 msgstr "App Store 또는 Google Play를 통해 Zoonk 요금제를 구독 중이라면 해당 스토어에서 해지해 주세요. 계정을 삭제해도 구독은 해지되지 않아요."
+
+#. Shown only to subscribers, in the box that deletes their account.
+#: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
+msgctxt "B62Z1j"
+msgid "Deleting your account ends Plus right away."
+msgstr "계정을 삭제하면 Plus 이용이 바로 종료돼요."
 
 #. Shown only to subscribers, in the box that deletes their account.
 #: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx

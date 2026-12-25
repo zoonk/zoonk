@@ -9,7 +9,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.api.models.StripeSubscriptionCancellation
 
-/** Main's `DeletionPlusNotice`: when we can't tell who pays through a store, everyone is told to cancel there. */
+/** Main's `DeletionPlusNotice`: until we know who pays through a store, everyone is told to cancel there. */
 @Composable
 internal fun deletionPlusNotices(
     website: Resource<StripeSubscriptionCancellation>,
