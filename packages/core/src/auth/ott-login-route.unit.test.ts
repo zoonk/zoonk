@@ -2,7 +2,7 @@ import { API_URL } from "@zoonk/utils/url";
 import { USAGE_DATA_COOKIE } from "@zoonk/utils/usage-data";
 import { describe, expect, it, vi } from "vitest";
 import { getUsageDataSharing, startOneTimeTokenLogin } from "./ott-login-route";
-import { ONE_TIME_TOKEN_LOGIN_STATE_COOKIE } from "./ott-state";
+import { getLoginStateCookieName } from "./ott-state";
 import type * as NextServer from "next/server";
 
 const { NextRequest } = await vi.importActual<typeof NextServer>("next/server");
@@ -53,7 +53,7 @@ describe(startOneTimeTokenLogin, () => {
 
     expect(callbackUrl.searchParams.get("next")).toBe("/pt/today");
     expect(state).toMatch(/^[\da-f]{64}$/u);
-    expect(cookie).toContain(`${ONE_TIME_TOKEN_LOGIN_STATE_COOKIE}=${state};`);
+    expect(cookie).toContain(`${getLoginStateCookieName(state ?? "")}=${state};`);
     expect(cookie).toContain("Path=/;");
     expect(cookie).toContain("HttpOnly");
     expect(cookie).not.toContain("Secure");

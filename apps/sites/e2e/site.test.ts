@@ -185,7 +185,7 @@ test("refuses an expired domain's cookie and an unknown host", async ({ request,
   expect(unknown.status()).toBe(404);
 });
 
-test("binds a custom sign-in to the browser that started it", async ({
+test("binds a custom sign-in to the browser that started it, which can have others open", async ({
   playwright,
   request,
   baseURL,
@@ -197,15 +197,7 @@ test("binds a custom sign-in to the browser that started it", async ({
   const state = destination.searchParams.get("state");
   const challenge = destination.searchParams.get("challenge");
 
-  const cookie = login
-    .headersArray()
-    .find(
-      (entry) =>
-        entry.name.toLowerCase() === "set-cookie" && entry.value.startsWith("__Host-zoonk-login="),
-    )
-    ?.value.split(";")[0];
-
-  if (!state || !challenge || !cookie) {
+  if (!state || !challenge) {
     throw new Error("Missing browser sign-in state");
   }
 
@@ -222,7 +214,9 @@ test("binds a custom sign-in to the browser that started it", async ({
 
   const callback = `${baseURL}/auth/callback?${new URLSearchParams({ code, state })}`;
 
-  // `request` keeps the sign-in's cookie, so the thief gets a browser of their own.
+  await request.get(`${baseURL}/login`, { headers: { host }, maxRedirects: 0 });
+
+  // `request` keeps the sign-ins' cookies, so the thief gets a browser of their own.
   const thief = await playwright.request.newContext();
   const stolen = await thief.get(callback, { headers: { host }, maxRedirects: 0 });
 
@@ -236,7 +230,7 @@ test("binds a custom sign-in to the browser that started it", async ({
 
   await thief.dispose();
 
-  const response = await request.get(callback, { headers: { cookie, host }, maxRedirects: 0 });
+  const response = await request.get(callback, { headers: { host }, maxRedirects: 0 });
 
   const session = response
     .headersArray()

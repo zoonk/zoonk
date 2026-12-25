@@ -1,4 +1,4 @@
-import { STATE_COOKIE, signIn } from "@/lib/site-login";
+import { EARLIER_STATE_COOKIE, getStateCookieName, signIn } from "@/lib/site-login";
 import { authFailure, verifyOneTimeTokenCallback } from "@zoonk/core/auth/ott-callback";
 import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
 import { completeSiteSignIn, getSignInSite } from "@zoonk/core/brands/sites/sign-in";
@@ -6,6 +6,24 @@ import { safeAsync } from "@zoonk/utils/error";
 import { getString, parseJsonOrNull } from "@zoonk/utils/json";
 import { reportFailure } from "@zoonk/utils/logger";
 import { type NextRequest, NextResponse } from "next/server";
+
+/** What this browser kept when it started the login, or nothing when another browser did. */
+function findStartedLogin(request: NextRequest) {
+  const state = request.nextUrl.searchParams.get("state");
+
+  if (!state) {
+    return null;
+  }
+
+  return (
+    [getStateCookieName(state), EARLIER_STATE_COOKIE]
+      .map((cookie) => ({
+        cookie,
+        saved: parseJsonOrNull(request.cookies.get(cookie)?.value ?? ""),
+      }))
+      .find(({ saved }) => getString(saved, "state") === state) ?? null
+  );
+}
 
 export async function GET(request: NextRequest) {
   const site = await getSignInSite();
@@ -20,16 +38,10 @@ export async function GET(request: NextRequest) {
 
   const params = request.nextUrl.searchParams;
   const code = params.get("code");
-  const saved = request.cookies.get(STATE_COOKIE)?.value;
-  const state: unknown = saved ? parseJsonOrNull(saved) : null;
-  const verifier = getString(state, "verifier");
+  const login = findStartedLogin(request);
+  const verifier = getString(login?.saved, "verifier");
 
-  if (
-    !code ||
-    !verifier ||
-    !params.get("state") ||
-    getString(state, "state") !== params.get("state")
-  ) {
+  if (!code || !login || !verifier) {
     return authFailure(request);
   }
 
@@ -43,8 +55,8 @@ export async function GET(request: NextRequest) {
     return authFailure(request, error ? "failed" : "auth");
   }
 
-  const next = getSafeAppRelativePath(getString(state, "next")) ?? "/today";
+  const next = getSafeAppRelativePath(getString(login.saved, "next")) ?? "/today";
   const response = NextResponse.redirect(new URL(next, `https://${site.hostname}`));
-  response.cookies.set(STATE_COOKIE, "", { httpOnly: true, maxAge: 0, path: "/", secure: true });
+  response.cookies.set(login.cookie, "", { httpOnly: true, maxAge: 0, path: "/", secure: true });
   return signIn(response, token);
 }

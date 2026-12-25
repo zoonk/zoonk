@@ -1,4 +1,4 @@
-import { COOKIE_OPTIONS, STATE_COOKIE } from "@/lib/site-login";
+import { COOKIE_OPTIONS, getStateCookieName } from "@/lib/site-login";
 import { siteLoginState } from "@zoonk/auth/site-login";
 import { readLoginError, startOneTimeTokenLogin } from "@zoonk/core/auth/ott-login-route";
 import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
@@ -72,7 +72,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
 
   const response = NextResponse.redirect(error ? login : destination);
 
-  response.cookies.set(STATE_COOKIE, JSON.stringify({ next, state, verifier }), {
+  response.cookies.set(getStateCookieName(state), JSON.stringify({ next, state, verifier }), {
     ...COOKIE_OPTIONS,
     maxAge: LOGIN_SECONDS,
   });

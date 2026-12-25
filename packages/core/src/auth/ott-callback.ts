@@ -8,19 +8,12 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { type NextRequest, after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { getSafeAppRelativePath } from "./ott-redirect";
-import { ONE_TIME_TOKEN_LOGIN_STATE_COOKIE } from "./ott-state";
+import { EARLIER_LOGIN_STATE_COOKIE, getLoginStateCookieName } from "./ott-state";
 
 const AUTH_SUCCESS_REDIRECT = "/";
 
-function getExpiredLoginStateCookie(): string {
-  return `${ONE_TIME_TOKEN_LOGIN_STATE_COOKIE}=; Max-Age=0; Path=/; SameSite=Lax`;
-}
-
-function redirectTo(location: string): Response {
-  const headers = new Headers({ Location: location });
-  headers.append("set-cookie", getExpiredLoginStateCookie());
-
-  return new Response(null, { headers, status: 302 });
+function getExpiredCookie(name: string): string {
+  return `${name}=; Max-Age=0; Path=/; SameSite=Lax`;
 }
 
 function getSafeNextPath(request: NextRequest): string | null {
@@ -40,28 +33,43 @@ function getAuthErrorRedirect(request: NextRequest, error: "auth" | "failed"): s
 
 /** Back to login with its notice: Zoonk's login waits for a press there, so a failing login can't loop. */
 export function authFailure(request: NextRequest, error: "auth" | "failed" = "auth"): Response {
-  return redirectTo(getAuthErrorRedirect(request, error));
+  return new Response(null, {
+    headers: { Location: getAuthErrorRedirect(request, error) },
+    status: 302,
+  });
 }
 
-function isValidLoginState({
-  request,
-  state,
-}: {
-  request: NextRequest;
-  state: string | null;
-}): boolean {
+/** The cookie this browser got when it started the login, or nothing when another browser did. */
+function findLoginStateCookie(request: NextRequest): string | null {
+  const state = request.nextUrl.searchParams.get("state");
+
   if (!state) {
-    return false;
+    return null;
   }
 
-  return request.cookies.get(ONE_TIME_TOKEN_LOGIN_STATE_COOKIE)?.value === state;
+  return (
+    [getLoginStateCookieName(state), EARLIER_LOGIN_STATE_COOKIE].find(
+      (name) => request.cookies.get(name)?.value === state,
+    ) ?? null
+  );
 }
 
 export async function verifyOneTimeTokenCallback(request: NextRequest): Promise<Response> {
-  const state = request.nextUrl.searchParams.get("state");
+  const stateCookie = findLoginStateCookie(request);
+
+  if (!stateCookie) {
+    return authFailure(request);
+  }
+
+  const response = await finishLogin(request);
+  response.headers.append("set-cookie", getExpiredCookie(stateCookie));
+  return response;
+}
+
+async function finishLogin(request: NextRequest): Promise<Response> {
   const token = request.nextUrl.searchParams.get("token");
 
-  if (!token || !isValidLoginState({ request, state })) {
+  if (!token) {
     return authFailure(request);
   }
 
@@ -80,7 +88,6 @@ export async function verifyOneTimeTokenCallback(request: NextRequest): Promise<
   }
 
   const headers = new Headers({ Location: getSafeNextPath(request) ?? AUTH_SUCCESS_REDIRECT });
-  headers.append("set-cookie", getExpiredLoginStateCookie());
 
   for (const cookie of verified.headers.getSetCookie()) {
     headers.append("set-cookie", cookie);
