@@ -100,6 +100,7 @@ test("she answers at once, says the rest once our rules let her, and hangs up wh
   await expect(page.getByRole("button", { name: "Delete this practice" })).toBeVisible();
 
   expect(voice.lines()).toStrictEqual([ASK, OFFER]);
+  expect(voice.woken()).toBe(2);
 });
 
 test("a call that drops, or a phone that locks, loses nothing: they call again and go on", async ({
