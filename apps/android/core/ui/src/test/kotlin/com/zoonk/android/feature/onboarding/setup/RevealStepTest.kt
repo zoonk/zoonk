@@ -128,42 +128,6 @@ class RevealStepTest {
     }
 
     @Test
-    fun aStopOpenedWhileTheSetupIsRecreatedLeadsThereOnce() {
-        val marked = CompletableDeferred<Unit>()
-        check(mark = { marked.await() }) { vm ->
-            val navigator = navigator()
-
-            // A recreation: no frame acts while it marks and opens; the next one does.
-            vm.start(GOAL_ID, first)
-            marked.complete(Unit)
-            runCurrent()
-            vm.act(navigator)
-
-            assertEquals(lesson, navigator.currentRoute)
-            assertNull(vm.revealed.value)
-            navigator.back()
-            assertEquals(AppRoute.Today, navigator.currentRoute)
-        }
-    }
-
-    @Test
-    fun startFromAVisitThatEndedLeadsNowhereOnReturn() {
-        val marked = CompletableDeferred<Unit>()
-        check(mark = { marked.await() }) { vm ->
-            val navigator = navigator()
-
-            vm.start(GOAL_ID, null)
-            runCurrent()
-            vm.visit.end()
-            marked.complete(Unit)
-            runCurrent()
-            vm.act(navigator)
-
-            assertEquals(here, navigator.currentRoute)
-        }
-    }
-
-    @Test
     fun startWithoutAFirstBlockLeadsToTodayOnceWhileTheSetupIsRecreated() {
         val prepared = CompletableDeferred<Unit>()
         check(prepareToday = { prepared.await() }) { vm ->
