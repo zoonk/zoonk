@@ -68,20 +68,16 @@ async function queryRows({ databaseUrl, sql }: { databaseUrl: string; sql: strin
   return rowsSchema.parse(JSON.parse(stdout));
 }
 
-function escapeRegExp(value: string): string {
-  return value.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
-}
-
 function getNamePatterns(users: Row[]): RegExp[] {
   const names = users.flatMap((user) => (user.name ? [user.name.trim()] : []));
 
   const fullNames = names
     .filter((name) => name.includes(" "))
-    .map((name) => new RegExp(String.raw`\b${escapeRegExp(name)}\b`, "giu"));
+    .map((name) => new RegExp(String.raw`\b${RegExp.escape(name)}\b`, "giu"));
 
   const nameParts = [...new Set(names.flatMap((name) => name.split(/\s+/u)))]
     .filter((part) => part.length >= MIN_NAME_PART_LENGTH && /^\p{Lu}/u.test(part))
-    .map((part) => new RegExp(String.raw`\b${escapeRegExp(part)}\b`, "gu"));
+    .map((part) => new RegExp(String.raw`\b${RegExp.escape(part)}\b`, "gu"));
 
   return [...fullNames, ...nameParts];
 }
