@@ -2832,6 +2832,16 @@ msgid "Another color"
 msgstr "다른 색"
 
 #: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "로고 변경"
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "로고 추가"
+
+#: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
 msgstr "이미지가 4MB를 넘어요. 더 작은 이미지를 선택해 주세요."
@@ -2845,16 +2855,6 @@ msgstr "이미지가 너무 작아 선명하게 보이지 않아요. 더 큰 이
 msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
 msgstr "이미지를 열 수 없어요. PNG나 JPEG 파일을 사용해 보세요."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "P3mLup"
-msgid "Change logo"
-msgstr "로고 변경"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "pkHKHk"
-msgid "Add logo"
-msgstr "로고 추가"
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "133esS"
