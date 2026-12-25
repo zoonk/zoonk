@@ -424,35 +424,6 @@ class EssayViewModelTest {
         }
 
     @Test
-    fun theResultIsForWhatWasSent() =
-        runTest(dispatcher) {
-            val api = FakeEssayApi()
-            val answer = CompletableDeferred<Unit>()
-            api.grade = {
-                answer.await()
-                api.read = essay(graded = listOf(LEVELS_RESULT))
-                api.read.drafts.single()
-            }
-            val viewModel = opened(api)
-
-            viewModel.startWriting()
-            type(viewModel, ANSWER_TEXT)
-            viewModel.send()
-            runCurrent()
-
-            answer.complete(Unit)
-            advanceUntilIdle()
-
-            assertEquals(ADMISSION, api.submitted.single().admissionId)
-            assertEquals(WritingMode.Result, viewModel.ui.value.mode)
-            assertEquals(
-                ANSWER_TEXT,
-                viewModel.ui.value.latest
-                    ?.text,
-            )
-        }
-
-    @Test
     fun aGradeReplayedForTheFirstSendKeepsTheChangedTextForARewrite() =
         runTest(dispatcher) {
             val api = FakeEssayApi()

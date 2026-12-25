@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.mock.runner
 
+import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.models.MockExamSectionsInnerNavigation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -67,27 +68,9 @@ class MockRulesTest {
 
     @Test
     fun aBlankPickListOrBlankTextIsNoAnswer() {
-        assertFalse(
-            MockDraft(
-                "a",
-                com.zoonk.android.feature.questions.Answer
-                    .Choices(emptyList()),
-            ).isAnswered,
-        )
-        assertFalse(
-            MockDraft(
-                "a",
-                com.zoonk.android.feature.questions.Answer
-                    .Text("  "),
-            ).isAnswered,
-        )
-        assertTrue(
-            MockDraft(
-                "a",
-                com.zoonk.android.feature.questions.Answer
-                    .Choice(0),
-            ).isAnswered,
-        )
+        assertFalse(MockDraft("a", Answer.Choices(emptyList())).isAnswered)
+        assertFalse(MockDraft("a", Answer.Text("  ")).isAnswered)
+        assertTrue(MockDraft("a", Answer.Choice(0)).isAnswered)
         assertFalse(null.isAnswered)
     }
 }

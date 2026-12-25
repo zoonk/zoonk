@@ -10,7 +10,6 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.WritingRuns
 import com.zoonk.android.data.value
 import com.zoonk.android.data.writingWaits
-import com.zoonk.android.feature.mock.result.ESSAY_TWO
 import com.zoonk.android.feature.mock.result.finishedMock
 import com.zoonk.android.feature.mock.result.gradedEssay
 import com.zoonk.android.feature.mock.result.pendingEssay
