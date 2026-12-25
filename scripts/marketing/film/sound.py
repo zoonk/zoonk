@@ -16,7 +16,7 @@ from scipy.ndimage import median_filter
 from scipy.signal import istft, stft
 
 HERE = Path(__file__).resolve().parent
-APP = HERE.parents[2] / "apps/main/public/sounds"
+APP = HERE.parents[2] / "packages/ui/src/sounds"
 RATE = 48000
 FILM = HERE / "films" / sys.argv[1]
 SPEC = json.loads((FILM / "sound.json").read_text())
@@ -35,7 +35,9 @@ def starts():
     return out, beat
 
 
-def load(path, semitones=0.0):
+def load(clip, semitones=0.0):
+    """`clip` leaves out the file type: a clip made again can come back in another, and the newest is the one to use."""
+    path = max(clip.parent.glob(f"{clip.name}.*"), key=lambda file: file.stat().st_mtime)
     rate = round(RATE * 2 ** (-semitones / 12))
     command = ["ffmpeg", "-v", "error", "-i", str(path), "-ac", "2", "-ar", str(rate), "-f", "f32le", "-"]
     raw = subprocess.run(command, capture_output=True, check=True).stdout
@@ -108,7 +110,7 @@ def score(folder, bars):
     for piece in SPEC["score"]:
         name, first, count, level, *more = piece
         if name not in tracks:
-            track = load(folder / "music" / f"{name}.mp3")
+            track = load(folder / "music" / name)
             tracks[name] = track / loudness(track)
         begin = int((SPEC["phase"][name] + first * BAR) * RATE)
         size = int(count * BAR * RATE)
@@ -148,7 +150,7 @@ def main(lang, folder, out):
         if kind == "note":
             clip = note(clip_name)
         else:
-            source = APP / f"{clip_name}.wav" if kind == "app" else next((folder / kind).glob(f"{clip_name}.*"))
+            source = (APP if kind == "app" else folder / kind) / clip_name
             clip = tight(load(source, more[0] if more else 0.0))
         if "phone" in more:
             clip = phone(clip)

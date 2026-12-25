@@ -1,5 +1,6 @@
 "use client";
 
+import { firstCharacter } from "@zoonk/ui/lib/first-character";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FactSegments } from "../_components/task-meta";
 
@@ -30,7 +31,7 @@ export function CharacterAvatar({ name, talking }: { name: string; talking: bool
       )}
       data-slot="character-avatar"
     >
-      {name.trim().charAt(0).toUpperCase()}
+      {firstCharacter(name).toUpperCase()}
     </span>
   );
 }

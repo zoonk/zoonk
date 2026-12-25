@@ -886,6 +886,20 @@ msgctxt "uGPB-f"
 msgid "Join {company}"
 msgstr "{company}에 합류하기"
 
+#: src/app/[lang]/(app)/layout.tsx
+#: src/components/billing/limit-row.tsx
+#: src/components/billing/start-paying.tsx
+#: src/components/site-header.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "닫기"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/[lang]/(app)/layout.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "알림"
+
 #. Title of the page that opens a company.
 #: src/app/[lang]/(app)/new/page.tsx
 #: src/components/company/already-open.tsx
@@ -1527,13 +1541,6 @@ msgstr "없음"
 msgctxt "7PrPdn"
 msgid "Full. New lessons and practice wait for next month."
 msgstr "한도가 다 찼어요. 새 레슨과 연습은 다음 달에 다시 만들 수 있어요."
-
-#: src/components/billing/limit-row.tsx
-#: src/components/billing/start-paying.tsx
-#: src/components/site-header.tsx
-msgctxt "rbrahO"
-msgid "Close"
-msgstr "닫기"
 
 #: src/components/billing/limit-row.tsx
 msgctxt "64IVkq"

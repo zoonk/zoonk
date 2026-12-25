@@ -886,6 +886,20 @@ msgctxt "uGPB-f"
 msgid "Join {company}"
 msgstr "Rejoindre {company}"
 
+#: src/app/[lang]/(app)/layout.tsx
+#: src/components/billing/limit-row.tsx
+#: src/components/billing/start-paying.tsx
+#: src/components/site-header.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Fermer"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/[lang]/(app)/layout.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "Notifications"
+
 #. Title of the page that opens a company.
 #: src/app/[lang]/(app)/new/page.tsx
 #: src/components/company/already-open.tsx
@@ -1527,13 +1541,6 @@ msgstr "Aucun"
 msgctxt "7PrPdn"
 msgid "Full. New lessons and practice wait for next month."
 msgstr "Limite atteinte. Les nouvelles leçons et les nouveaux entraînements attendront le mois prochain."
-
-#: src/components/billing/limit-row.tsx
-#: src/components/billing/start-paying.tsx
-#: src/components/site-header.tsx
-msgctxt "rbrahO"
-msgid "Close"
-msgstr "Fermer"
 
 #: src/components/billing/limit-row.tsx
 msgctxt "64IVkq"

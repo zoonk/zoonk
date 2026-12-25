@@ -115,6 +115,17 @@ msgctxt "dqGyqS"
 msgid "Log in to Zoonk"
 msgstr "Zoonkにログイン"
 
+#: src/app/auth/[locale]/layout.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "閉じる"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/auth/[locale]/layout.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "通知"
+
 #. Before someone signs up on a company's site, what the company gets to know. {company} is its name, like “Halden Bikes”.
 #: src/app/auth/[locale]/login/company/page.tsx
 msgctxt "Kotmk7"

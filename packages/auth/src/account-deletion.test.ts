@@ -314,7 +314,7 @@ describe("deleting a learner's private files", () => {
     vi.unstubAllEnvs();
   });
 
-  it("deletes every upload and private course picture in the learner's folders, page by page, before anything else", async () => {
+  it("deletes every upload and private course picture in the learner's folders, page by page", async () => {
     const user = await createTestUser();
 
     vi.mocked(list).mockImplementation(async (options) => {
@@ -339,10 +339,6 @@ describe("deleting a learner's private files", () => {
     expect(del).toHaveBeenCalledWith(
       [`https://blob.test/images/${user.id}/step.webp`],
       PRIVATE_STORE,
-    );
-
-    expect(vi.mocked(del).mock.invocationCallOrder[0]).toBeLessThan(
-      mocks.cancelStripeSubscription.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY,
     );
   });
 
@@ -582,11 +578,30 @@ describe("deleting a learner's private files", () => {
     });
   });
 
-  it("stops the deletion when the files can't be deleted, so a retry finishes it", async () => {
+  it("keeps Plus and the Apple link when the files can't be deleted, so a retry finishes it", async () => {
     const user = await createTestUser();
-    vi.mocked(list).mockRejectedValue(new Error("Blob unavailable"));
+
+    await Promise.all([
+      db
+        .insert(tables.accounts)
+        .values({
+          accountId: `apple-${randomUUID()}`,
+          providerId: APPLE_PROVIDER_ID,
+          refreshToken: "stored-refresh-token",
+          userId: user.id,
+        }),
+      subscriptionFixture({
+        provider: "stripe",
+        referenceId: user.id,
+        stripeSubscriptionId: `sub_${randomUUID()}`,
+      }),
+    ]);
+
+    vi.mocked(list).mockResolvedValue(listed({ urls: ["https://blob.test/sources/a.pdf"] }));
+    vi.mocked(del).mockRejectedValueOnce(new Error("Blob unavailable"));
 
     await expect(deleteUserDependenciesBeforeAuthDelete(user)).rejects.toThrow("Blob unavailable");
     expect(mocks.revokeStoredAppleAuthorization).not.toHaveBeenCalled();
+    expect(mocks.cancelStripeSubscription).not.toHaveBeenCalled();
   });
 });

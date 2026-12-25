@@ -47,8 +47,10 @@ export function useAddressWords() {
 }
 
 function AddressMark({ status }: Pick<Address, "status">) {
+  const t = useExtracted();
+
   if (status === "checking") {
-    return <Spinner className="size-4" />;
+    return <Spinner aria-label={t("Checking...")} className="size-4" />;
   }
 
   return status === "available" ? <DoneMark /> : null;
