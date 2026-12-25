@@ -6965,12 +6965,6 @@ msgstr "Na obrazku były błędy, więc pokazujemy mapę myśli w formie tekstu
 
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
-msgctxt "RIuQL5"
-msgid "Mind map"
-msgstr "Mapa myśli"
-
-#: src/mind-maps/mind-map-aside.tsx
-#: src/mind-maps/mind-map-row.tsx
 msgctxt "VzzYJk"
 msgid "Create"
 msgstr "Utwórz"
@@ -6996,9 +6990,9 @@ msgid "Shown as text"
 msgstr "W formie tekstu"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "ah8nSu"
-msgid "This takes a few minutes. You can leave; it’ll be here."
-msgstr "To potrwa kilka minut. Możesz wyjść, a mapa będzie tu czekać."
+msgctxt "RIuQL5"
+msgid "Mind map"
+msgstr "Mapa myśli"
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "gAZmi-"
@@ -7006,14 +7000,19 @@ msgid "Writing the lessons, then the mind map…"
 msgstr "Przygotowujemy lekcje, a potem mapę myśli…"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "c8RRHT"
-msgid "About half a minute. You can leave; it’ll be here."
-msgstr "Około pół minuty. Możesz wyjść, a mapa będzie tu czekać."
+msgctxt "ah8nSu"
+msgid "This takes a few minutes. You can leave; it’ll be here."
+msgstr "To potrwa kilka minut. Możesz wyjść, a mapa będzie tu czekać."
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "DSQIYK"
 msgid "Drawing the mind map…"
 msgstr "Rysujemy mapę myśli…"
+
+#: src/mind-maps/mind-map-copy.ts
+msgctxt "c8RRHT"
+msgid "About half a minute. You can leave; it’ll be here."
+msgstr "Około pół minuty. Możesz wyjść, a mapa będzie tu czekać."
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "vT6voC"

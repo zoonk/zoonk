@@ -6965,12 +6965,6 @@ msgstr "図に間違いがあったため、マインドマップをテキスト
 
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
-msgctxt "RIuQL5"
-msgid "Mind map"
-msgstr "マインドマップ"
-
-#: src/mind-maps/mind-map-aside.tsx
-#: src/mind-maps/mind-map-row.tsx
 msgctxt "VzzYJk"
 msgid "Create"
 msgstr "作成する"
@@ -6996,9 +6990,9 @@ msgid "Shown as text"
 msgstr "テキストで表示"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "ah8nSu"
-msgid "This takes a few minutes. You can leave; it’ll be here."
-msgstr "数分かかります。画面を離れても、後でここから確認できます。"
+msgctxt "RIuQL5"
+msgid "Mind map"
+msgstr "マインドマップ"
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "gAZmi-"
@@ -7006,14 +7000,19 @@ msgid "Writing the lessons, then the mind map…"
 msgstr "レッスン、マインドマップの順に作成しています…"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "c8RRHT"
-msgid "About half a minute. You can leave; it’ll be here."
-msgstr "30秒ほどかかります。画面を離れても、後でここから確認できます。"
+msgctxt "ah8nSu"
+msgid "This takes a few minutes. You can leave; it’ll be here."
+msgstr "数分かかります。画面を離れても、後でここから確認できます。"
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "DSQIYK"
 msgid "Drawing the mind map…"
 msgstr "マインドマップを作成しています…"
+
+#: src/mind-maps/mind-map-copy.ts
+msgctxt "c8RRHT"
+msgid "About half a minute. You can leave; it’ll be here."
+msgstr "30秒ほどかかります。画面を離れても、後でここから確認できます。"
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "vT6voC"

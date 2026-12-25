@@ -9,11 +9,6 @@ import { type createDocumentUpload } from "@zoonk/core/brands/documents/add-bran
 import { createContext, use } from "react";
 import { type ChangeActions } from "../changes/change-actions";
 
-type Upload = Extract<
-  Awaited<ReturnType<typeof createDocumentUpload>>,
-  { status: "ready" }
->["upload"];
-
 /**
  * What the editor asks of its app's server. Each is a Server Action over core's function of the same
  * job, which reads whose lesson it is from the request.
@@ -24,7 +19,9 @@ export type LessonEditorActions = ChangeActions & {
     pathname: string;
   }) => ReturnType<typeof addLessonPicture>;
   /** Where the browser sends a picture straight to storage. */
-  createUpload: (fileName: string) => Promise<Upload | null>;
+  createUpload: (
+    fileName: string,
+  ) => Promise<Awaited<ReturnType<typeof createDocumentUpload>> | { status: "invalid" }>;
   /** Deletes what our AI explained on a screen or a practice question for answers people typed. */
   deleteExplanations: (placeId: string) => Promise<PublishAnswer>;
   findSources: (lessonId: string, words: string) => ReturnType<typeof findLessonSources>;
