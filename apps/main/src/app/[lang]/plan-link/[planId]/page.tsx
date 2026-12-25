@@ -1,4 +1,5 @@
 import { CatalogAsideBlock } from "@/components/catalog/catalog-aside";
+import { SafariBannerTag } from "@/components/marketing/app-download/app-banner";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { PublicPage, PublicPageSkeleton } from "@/components/public/public-page";
 import { StartBlock, getStartControlClassName } from "@/components/public/public-start";
@@ -232,8 +233,11 @@ async function PlanLinkBody({ params }: Props) {
 
 export default function PlanLinkPage(props: Props) {
   return (
-    <Suspense fallback={<PublicPageSkeleton />}>
-      <PlanLinkBody {...props} />
-    </Suspense>
+    <>
+      <SafariBannerTag />
+      <Suspense fallback={<PublicPageSkeleton />}>
+        <PlanLinkBody {...props} />
+      </Suspense>
+    </>
   );
 }

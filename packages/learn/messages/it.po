@@ -4995,11 +4995,6 @@ msgid "Your exam"
 msgstr "Il tuo esame"
 
 #: src/journey/plan-sections.tsx
-msgctxt "jWfWEA"
-msgid "Brands"
-msgstr "Brand"
-
-#: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
 #: src/syllabus/subject-chapters.tsx
 msgctxt "E7pYSQ"

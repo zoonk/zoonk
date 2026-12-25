@@ -1,4 +1,5 @@
 import { MainLearnerSite } from "@/components/learn/main-learner-site";
+import { AppBannerScript } from "@/components/marketing/app-download/app-banner-script";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getShareCardImage } from "@/lib/metadata/share-card-image";
 import { LearnerFeedbackProvider } from "@zoonk/learner-web/components/feedback/learner-feedback-provider";
@@ -167,6 +168,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <SignedInHintScript />
         <InlineScript script={timeZoneCookieScript(["/today", "/session"])} />
         <UsageNoticeScript />
+        <AppBannerScript />
         <SidebarStateScript />
         <KeepTypingScript />
         <PendingLinkScript />

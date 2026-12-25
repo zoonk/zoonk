@@ -1,4 +1,5 @@
 import {
+  type MarketingQuestion,
   getAiLessonsQuestion,
   getFreeQuestion,
   getListeningQuestion,
@@ -15,16 +16,14 @@ import { getSentenceSpace } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type CourseKind } from "./course-kind";
 
-type Question = { answer: string; id: string; pricing?: boolean; question: string };
-
-async function getQuestions({ kind }: { kind: CourseKind }): Promise<Question[]> {
+async function getQuestions({ kind }: { kind: CourseKind }): Promise<MarketingQuestion[]> {
   const [t, aiLessons, free] = await Promise.all([
     getExtracted("marketing"),
     getAiLessonsQuestion(),
     getFreeQuestion(),
   ]);
 
-  const beginning: Question = {
+  const beginning: MarketingQuestion = {
     answer: t(
       "No. A few quick questions find what you already know, and your plan starts after it.",
     ),
@@ -46,7 +45,7 @@ async function getQuestions({ kind }: { kind: CourseKind }): Promise<Question[]>
     ];
   }
 
-  const length: Question = {
+  const length: MarketingQuestion = {
     answer: t(
       "Your plan skips what you already know, so it depends on where you start. Each lesson takes a few minutes.",
     ),
@@ -106,7 +105,7 @@ export async function CourseQuestions({ kind }: { kind: CourseKind }) {
           <Disclosure key={item.id} open={index === 0} summary={item.question}>
             <p className={cn(DISCLOSURE_ANSWER_CLASS, "pr-9")}>
               {item.answer}
-              {item.pricing && (
+              {item.more === "pricing" && (
                 <>
                   {space}
                   <Link className={DISCLOSURE_LINK_CLASS} href="/pricing">

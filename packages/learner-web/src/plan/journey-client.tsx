@@ -213,7 +213,6 @@ export function JourneyClient({
         }}
         goalStatus={status}
         links={getJourneyLinks({
-          brands: places.brands ?? null,
           goalId,
           goalKind: props.goal.kind,
           lessons,
