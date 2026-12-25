@@ -164,14 +164,11 @@ private fun PlanMeter(
                 ?.value
                 ?.toFloat() ?: 0f,
             Modifier.padding(top = 12.dp),
-            height = METER_HEIGHT,
         )
         return
     }
     if (page.isExam) return
     val lessons = page.plan.numbers
     if (lessons.total == 0L) return
-    Meter((lessons.known + lessons.studied).toFloat() / lessons.total, Modifier.padding(top = 12.dp), height = METER_HEIGHT)
+    Meter((lessons.known + lessons.studied).toFloat() / lessons.total, Modifier.padding(top = 12.dp))
 }
-
-private val METER_HEIGHT = 6.dp
