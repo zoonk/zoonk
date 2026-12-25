@@ -30,6 +30,47 @@ async function startCourse(
   return startAcademyCourseAction(input);
 }
 
+/** `next` is the page that logging in or giving consent comes back to. */
+export function useSettlePlan({
+  leave,
+  next,
+  setError,
+}: {
+  leave: ReturnType<typeof useLeavePage>["leave"];
+  next: string;
+  setError: (error: GoalError) => void;
+}): (outcome: PlanOutcome) => void {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const router = useRouter();
+  const limitError = useGoalLimitError();
+
+  return (outcome) => {
+    switch (outcome.status) {
+      case "started":
+        router.push("/today");
+        return;
+      case "consentNeeded":
+        leave(getConsentPath({ companySlug: outcome.companySlug, locale, next }));
+        return;
+      case "gone":
+        router.refresh();
+        return;
+      case "loginNeeded":
+        leave(getLoginPath({ locale, next }));
+        return;
+      case "failed":
+        setError({ message: t("We couldn’t start your plan. Try again."), needsAccount: false });
+        return;
+      case "limitReached":
+        setError(limitError(outcome));
+        return;
+      default:
+        outcome satisfies never;
+    }
+  };
+}
+
 /**
  * Starts a course on a company's page, then opens Today on it. A course the
  * company took away meanwhile reads the page again, which shows what's there now.
@@ -41,14 +82,12 @@ export function useStartAcademyCourse({
   companySlug: string;
   courseId: string;
 }): { busy: boolean; error: GoalError | null; start: () => void } {
-  const t = useExtracted();
   const locale = useAppLocale();
   const pathname = usePathname();
-  const router = useRouter();
-  const limitError = useGoalLimitError();
   const [error, setError] = useState<GoalError | null>(null);
   const [asking, startTransition] = useTransition();
   const { leave, leaving } = useLeavePage();
+  const settlePlan = useSettlePlan({ leave, next: pathname, setError });
 
   const start = () =>
     startTransition(async () => {
@@ -60,30 +99,7 @@ export function useStartAcademyCourse({
         ),
       );
 
-      const outcome = data ?? FAILED;
-
-      switch (outcome.status) {
-        case "started":
-          router.push("/today");
-          return;
-        case "consentNeeded":
-          leave(getConsentPath({ companySlug: outcome.companySlug, locale, next: pathname }));
-          return;
-        case "gone":
-          router.refresh();
-          return;
-        case "loginNeeded":
-          leave(getLoginPath({ locale, next: pathname }));
-          return;
-        case "failed":
-          setError({ message: t("We couldn’t start your plan. Try again."), needsAccount: false });
-          return;
-        case "limitReached":
-          setError(limitError(outcome));
-          return;
-        default:
-          outcome satisfies never;
-      }
+      settlePlan(data ?? FAILED);
     });
 
   return { busy: asking || leaving, error, start };

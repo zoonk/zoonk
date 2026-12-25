@@ -1,6 +1,6 @@
 "use client";
 
-import { type OnboardingMissionKey } from "@zoonk/core/onboarding-missions/catalog";
+import { ONBOARDING_MISSION_KEYS } from "@zoonk/core/onboarding-missions/catalog";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import {
   AlertDialog,
@@ -41,15 +41,6 @@ import {
 } from "./onboarding-mission-links";
 import { useMissionName } from "./onboarding-mission-name";
 import { MissionBar, StepRow } from "./onboarding-mission-steps";
-
-const MISSION_KEYS: readonly OnboardingMissionKey[] = [
-  "firstSteps",
-  "studyTools",
-  "practice",
-  "courses",
-  "languages",
-  "exams",
-];
 
 function useSkipSaver(save: () => Promise<boolean>) {
   const [pending, startTransition] = useTransition();
@@ -232,7 +223,7 @@ function SkipAllDialog({
             busy={pending}
             onClick={() =>
               startTransition(async () => {
-                await safeAsync(() => links.skip([...MISSION_KEYS]));
+                await safeAsync(() => links.skip([...ONBOARDING_MISSION_KEYS]));
                 onOpenChange(false);
               })
             }
@@ -245,10 +236,6 @@ function SkipAllDialog({
   );
 }
 
-/**
- * The missions sheet, open on the current mission: its steps, the next one tinted, then the other
- * missions one row each. Skipping a mission sits at its foot; a step and all of them in ⋯.
- */
 export function OnboardingMissionsSheet({
   buddy,
   links,

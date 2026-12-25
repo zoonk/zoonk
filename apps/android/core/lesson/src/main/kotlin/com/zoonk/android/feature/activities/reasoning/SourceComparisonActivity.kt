@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +59,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityLegendItem
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.rememberWork
@@ -476,12 +476,12 @@ private fun Legend(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (found) {
-            LegendEntry(stringResource(R.string.activities_reasoning_source_what_to_mark)) {
+            ActivityLegendItem(stringResource(R.string.activities_reasoning_source_what_to_mark)) {
                 Box(Modifier.tint(MaterialTheme.colorScheme.tertiary))
             }
         }
         if (missed) {
-            LegendEntry(stringResource(R.string.activities_reasoning_source_missed)) {
+            ActivityLegendItem(stringResource(R.string.activities_reasoning_source_missed)) {
                 Box(
                     Modifier.width(16.dp).height(2.dp).drawBehind {
                         drawLine(
@@ -496,21 +496,10 @@ private fun Legend(
             }
         }
         if (wrong) {
-            LegendEntry(stringResource(R.string.activities_reasoning_source_wrong_mark)) {
+            ActivityLegendItem(stringResource(R.string.activities_reasoning_source_wrong_mark)) {
                 Box(Modifier.tint(MaterialTheme.colorScheme.error))
             }
         }
-    }
-}
-
-@Composable
-private fun LegendEntry(
-    label: String,
-    swatch: @Composable () -> Unit,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        swatch()
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
 }
 

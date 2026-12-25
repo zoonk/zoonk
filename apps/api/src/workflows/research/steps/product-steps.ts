@@ -44,25 +44,10 @@ import { PermanentDocumentError } from "@zoonk/core/library/sources/fetch-docume
 import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { refreshWebSource, storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { safeAsync } from "@zoonk/utils/error";
-import { FatalError } from "workflow";
+import { failPermanently } from "../../_shared/fail-permanently";
 
 /** The goal's courses wait on research, so its calls run at the learner's tier by default. */
 const learnerTier = chooseServiceTier({ wait: "learner" });
-
-/** A page that can never be downloaded fails at once instead of retrying. */
-async function failPermanently<T>(work: () => Promise<T>): Promise<T> {
-  const { data, error } = await safeAsync(work);
-
-  if (error instanceof PermanentDocumentError) {
-    throw new FatalError(error.message);
-  }
-
-  if (error) {
-    throw error;
-  }
-
-  return data;
-}
 
 export async function findCourseProductStep(goalId: string): Promise<GoalProductLink | null> {
   "use step";

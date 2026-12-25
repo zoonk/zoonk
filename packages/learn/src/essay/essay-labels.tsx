@@ -6,7 +6,6 @@ import { formatFixedPoints } from "../writing/format-points-range";
 /** A quoted passage: a rule at its start, then the text, the same gap wherever the essay quotes. */
 export const ESSAY_QUOTE_CLASS = "border-l-2 pl-3";
 
-/** The box an essay is written in: reading size at every width, since it holds long text. */
 /**
  * A written answer's field holds focus for the whole answer, so its focus is a soft line, as the
  * lesson's question composer draws it; the usual ring returns with more contrast.

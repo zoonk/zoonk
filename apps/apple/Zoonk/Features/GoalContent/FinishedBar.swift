@@ -25,8 +25,6 @@ struct LessonListHeader: View {
   }
 }
 
-/// Main's `LessonsMeter`: a chapter's or a unit's lessons as a cell each, the place it holds on the
-/// left and its minutes on the right. Once every lesson is done the place turns to a check.
 struct LessonsMeter: View {
   let lessons: [GoalChapter.Lesson]
   let place: String?
@@ -71,7 +69,7 @@ struct LessonsMeter: View {
     .accessibilityValue(
       Text(
         verbatim: [
-          place, minutes > 0 ? planDurationText(minutes: Double(minutes)) : nil,
+          place, minutes > 0 ? studyDuration(minutes: minutes) : nil,
         ].compactMap(\.self).joinedFacts())
     )
     .layoutBlock(.graphic)
@@ -98,7 +96,7 @@ struct LessonsMeter: View {
   @ViewBuilder
   private func minutesLine(_ minutes: Int) -> some View {
     if minutes > 0 {
-      Text(verbatim: planDurationText(minutes: Double(minutes)))
+      Text(verbatim: studyDuration(minutes: minutes))
         .foregroundStyle(.mutedForeground)
     }
   }

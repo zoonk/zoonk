@@ -2,15 +2,14 @@ import "server-only";
 import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { type PlanOperation } from "../plan-contract";
 import { getChangeLevers, replacesProposal } from "./change-levers";
-import { type PlanChangeSource, parsePlanChangePayload } from "./plan-change-payload";
+import { parsePlanChangePayload } from "./plan-change-payload";
 
 const APPLIED_LEVERS = ["phaseDates"];
 
 type ProposalReplacement = {
   applied: boolean;
-  except?: string | null;
   operations: readonly PlanOperation[];
-  source: PlanChangeSource;
+  source: string;
 };
 
 function getReplacedProposalIds({
@@ -31,9 +30,7 @@ function getReplacedProposalIds({
     const payload = parsePlanChangePayload(change.payload);
     const levers = getChangeLevers({ operations: payload.operations, source: payload.source });
 
-    return change.id !== replacement.except && replacesProposal({ newer, waiting: levers })
-      ? [change.id]
-      : [];
+    return replacesProposal({ newer, waiting: levers }) ? [change.id] : [];
   });
 }
 
@@ -49,7 +46,7 @@ export async function replaceWaitingProposals({
   except?: string | null;
   operations: readonly PlanOperation[];
   planId: string;
-  source: PlanChangeSource;
+  source: string;
   tx: TransactionClient;
 }): Promise<string[]> {
   const waiting = await tx.query.planChanges.findMany({
@@ -58,7 +55,7 @@ export async function replaceWaitingProposals({
   });
 
   const replaced = getReplacedProposalIds({
-    replacement: { applied, except, operations, source },
+    replacement: { applied, operations, source },
     waiting,
   });
 

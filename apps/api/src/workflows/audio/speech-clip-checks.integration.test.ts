@@ -6,6 +6,7 @@ import { uploadAudio } from "@zoonk/core/audio/upload-audio";
 import { findOwedMediaCheck } from "@zoonk/core/library/media/media-checks";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { taskResult } from "@zoonk/testing/task-result";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -47,9 +48,10 @@ function hearAdditionsIn(...added: string[]) {
   vi.mocked(checkClipEnding).mockImplementation(async ({ audio }) => {
     const url = new TextDecoder().decode(audio);
 
-    return {
-      data: { added: added.some((part) => url.includes(part)) ? "speech" : "none", heard: "" },
-    } as never;
+    return taskResult({
+      added: added.some((part) => url.includes(part)) ? "speech" : "none",
+      heard: "",
+    });
   });
 }
 
@@ -60,16 +62,7 @@ function voiceWithEachModel() {
       audio: new TextEncoder().encode(model),
       durationMs: 900,
       format: "mp3",
-      provenance: {
-        generatedAt: new Date().toISOString(),
-        latencyMs: 1,
-        model,
-        promptVersion: "test",
-        provider: "test",
-        requestedModel: model,
-        runId: randomUUID(),
-        usage: {},
-      },
+      provenance: taskResult(null, { model }).provenance,
     },
     status: "voiced",
   }));
@@ -177,7 +170,7 @@ describe("checking a clip a learner waited on", () => {
         throw new Error("Gateway unavailable");
       }
 
-      return { data: { added: "speech", heard: "" } } as never;
+      return taskResult({ added: "speech", heard: "" });
     });
 
     const run = await start(speechClipChecksWorkflow, [{ assetIds: [clip.id] }]);

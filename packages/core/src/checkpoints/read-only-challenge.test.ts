@@ -2,7 +2,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import {
   SESSION_NOW,
@@ -34,7 +34,7 @@ async function dueFightFixture() {
 }
 
 async function readIntro(planItemId: string) {
-  const read = await getChallenge({ input: { timeZone: "UTC" }, planItemId });
+  const read = await getChallenge({ planItemId });
 
   if (read.status !== "ready") {
     throw new Error("Expected the actual owned challenge intro");
@@ -48,8 +48,6 @@ describe("a challenge intro is a read", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("previews only the topics of its own stage that Start asks", async () => {
     const user = await userFixture();

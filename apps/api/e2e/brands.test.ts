@@ -6,6 +6,7 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { brandFixture } from "@zoonk/testing/fixtures/products";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import {
   brandFollowSchema,
   brandListSchema,
@@ -29,9 +30,7 @@ const FOLLOWED_IN = "de";
 async function subscribedCompany(name: string) {
   const { organization } = await brandSiteFixture({ name });
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "brand", provider: "stripe", referenceId: organization.id, status: "active" });
+  await subscriptionFixture({ plan: "brand", referenceId: organization.id });
 
   return organization;
 }

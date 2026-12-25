@@ -139,14 +139,11 @@ object KeyboardFretboard {
     fun midis(voicing: GuitarVoicing): List<Int> = voicing.mapIndexedNotNull { string, fret -> fret?.let { Guitar.noteMidi(string, it) } }
 
     /** The frets shown for a shape: from the nut unless the shape sits higher up the neck. */
-    fun fretWindowStart(
-        voicing: GuitarVoicing?,
-        span: Int = Guitar.FRETBOARD_SPAN,
-    ): Int {
+    fun fretWindowStart(voicing: GuitarVoicing?): Int {
         val fretted = voicing.orEmpty().filterNotNull().filter { it > 0 }
         val highest = fretted.maxOrNull() ?: 0
 
-        return if (highest <= span) 1 else fretted.min()
+        return if (highest <= Guitar.FRETBOARD_SPAN) 1 else fretted.min()
     }
 
     /** The server's notes for the target, or the target's own before it answers. */

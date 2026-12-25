@@ -11,12 +11,10 @@ import { type PlanChangeCaution, findChangeCautions } from "../plans/_utils/chan
 import { type PlannedTopic } from "../plans/_utils/deepen-request";
 import { describePlanOperation } from "../plans/_utils/describe-plan-operation";
 import { findOwnedPlan, loadPlanChangeView } from "../plans/_utils/owned-plan";
-import { type PlanContext } from "../plans/_utils/plan-context";
 import { resolvePlanRequests } from "../plans/_utils/plan-requests";
 import { proposePathChange } from "../plans/path/edit-path";
 import { isPathOperation } from "../plans/path/path-operations";
 import { type PlanOperationError } from "../plans/path/plan-operations";
-import { type PlanOperation } from "../plans/plan-contract";
 import { type PlanChangeView } from "../plans/plan-view-contract";
 import { findAnsweringQuestion } from "./_utils/answering-question";
 import { type AnsweringQuestion, loadTutorDeepenInput } from "./_utils/tutor-deepen-input";
@@ -52,16 +50,7 @@ async function proposeForGoal({
   questionId: string;
   requests: readonly PlanChangeRequest[];
   revision: number;
-}): Promise<
-  | Exclude<TutorPlanChangeResult, { status: "proposed" }>
-  | (LeftOut & {
-      changeId: string;
-      goal: PlanContext["goal"];
-      operations: PlanOperation[];
-      replaced: string[];
-      status: "proposed";
-    })
-> {
+}): Promise<TutorPlanChangeResult> {
   const owned = await findOwnedPlan({ goalId: answering.goal.id });
 
   if (owned.status !== "ready") {
@@ -123,7 +112,10 @@ async function proposeForGoal({
   }
 
   if (result.status === "proposed") {
-    return { ...result, entries, goal: owned.context.goal, operations };
+    const change = await loadPlanChangeView(result.changeId);
+    const cautions = await findChangeCautions({ goal: owned.context.goal, operations });
+
+    return { cautions, change, entries, replaced: result.replaced, status: "proposed" };
   }
 
   return { status: "notFound" };
@@ -156,24 +148,5 @@ export async function proposeTutorPlanChange({
     return { status: "notFound" };
   }
 
-  const proposed = await proposeForGoal({ answering, questionId, requests, revision });
-
-  if (proposed.status !== "proposed") {
-    return proposed;
-  }
-
-  const change = await loadPlanChangeView(proposed.changeId);
-
-  const cautions = await findChangeCautions({
-    goal: proposed.goal,
-    operations: proposed.operations,
-  });
-
-  return {
-    cautions,
-    change,
-    entries: proposed.entries,
-    replaced: proposed.replaced,
-    status: "proposed",
-  };
+  return proposeForGoal({ answering, questionId, requests, revision });
 }

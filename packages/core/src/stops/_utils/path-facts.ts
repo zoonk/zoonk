@@ -19,7 +19,8 @@ import {
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
 import { hasSavedPath } from "../../plans/path/compute-path";
-import { type PathItem, loadPathItems } from "../../plans/path/path-items";
+import { type PathItem } from "../../plans/path/path-item";
+import { loadPathItems } from "../../plans/path/path-items";
 import { getStartOfWeek } from "../../plans/path/plan-date";
 import {
   type MockCadence,
@@ -83,15 +84,11 @@ export type PathFacts = {
 export type ReadBlueprint = () => Promise<LearnerExamBlueprint | null>;
 
 /** Only the exam text is shared between planning and the reply. The locked start reads fresh. */
-export function startBlueprint({ examBlueprintId, language }: Goal): ReadBlueprint {
+export function startBlueprint(goal: Goal): ReadBlueprint {
   const attempt: { blueprint?: ReturnType<typeof loadLearnerBlueprint> } = {};
 
   return () => {
-    if (!examBlueprintId) {
-      return Promise.resolve(null);
-    }
-
-    attempt.blueprint ??= loadLearnerBlueprint({ examBlueprintId, language });
+    attempt.blueprint ??= loadLearnerBlueprint(goal);
     return attempt.blueprint;
   };
 }
@@ -110,12 +107,7 @@ export async function hasWritingTasks({
     return false;
   }
 
-  const blueprint = await (knownBlueprint
-    ? knownBlueprint()
-    : loadLearnerBlueprint(
-        { examBlueprintId: goal.examBlueprintId, language: goal.language },
-        client,
-      ));
+  const blueprint = await (knownBlueprint ? knownBlueprint() : loadLearnerBlueprint(goal, client));
 
   if (!blueprint || (blueprint.ownerId !== goal.userId && blueprint.visibility !== "public")) {
     return false;
@@ -244,7 +236,7 @@ async function loadActiveBlocks({
 /**
  * Reads fresh, for a write, a worker or a read that already authorized the goal. Null until the
  * goal has a plan with items. Inside a transaction the plan's path must be saved already
- * (`savePathFor`), since an unsaved one is worked out on connections of its own.
+ * (`loadSavedFacts`), since an unsaved one is worked out on connections of its own.
  */
 export async function loadPathFacts({
   client = db,

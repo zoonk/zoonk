@@ -23,7 +23,6 @@
     "typecheck": "node ../../scripts/dev/typegen.mts main && tsrs --noEmit"
   },
   "dependencies": {
-    "@sentry/nextjs": "catalog:",
     "@vercel/analytics": "catalog:",
     "@zoonk/auth": "workspace:*",
     "@zoonk/brand-prices": "workspace:*",
@@ -56,6 +55,7 @@
     "@mdx-js/loader": "catalog:",
     "@mdx-js/react": "catalog:",
     "@next/mdx": "catalog:",
+    "@sentry/nextjs": "catalog:",
     "@tailwindcss/turbopack": "catalog:",
     "@types/mdx": "catalog:",
     "@types/node": "catalog:",

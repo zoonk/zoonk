@@ -36,7 +36,6 @@ function LessonChapters({ lesson }: { lesson: Lesson }) {
   );
 }
 
-/** Beside the screens: what the lesson teaches, where it sits and who is using it. */
 export function LessonAbout({ lesson }: { lesson: Lesson }) {
   return (
     <>

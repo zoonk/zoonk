@@ -1,7 +1,6 @@
 export type Fft = {
   /** Transforms in place. */
   forward: (re: Float64Array, im: Float64Array) => void;
-  size: number;
 };
 
 function bitReversed(size: number): Uint32Array {
@@ -60,5 +59,5 @@ export function createFft(size: number): Fft {
     }
   }
 
-  return { forward, size };
+  return { forward };
 }

@@ -44,6 +44,7 @@ const CHECKS: Check[][] = [
     },
     { command: "pnpm i18n:lint --continue --output-logs=errors-only", name: "translations" },
     { command: "pnpm verify:catalog", name: "catalog wording" },
+    { command: "node scripts/verify/diff.mts --copies", name: "copied code" },
     { command: "git lfs fsck --pointers HEAD", name: "eval results and site pictures in LFS" },
   ],
 ];

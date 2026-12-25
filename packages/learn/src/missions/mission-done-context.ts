@@ -1,7 +1,7 @@
 "use client";
 
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
-import { createContext, use, useCallback, useRef } from "react";
+import { createContext, use, useRef } from "react";
 
 type SentMissions = OnboardingMissionsView | null | undefined;
 
@@ -27,14 +27,11 @@ type Reply =
 export function useHearMissions() {
   const play = usePlayMissionDone();
 
-  return useCallback(
-    async <Sent extends Reply>(sent: Promise<Sent>): Promise<Sent> => {
-      const reply = await sent;
-      play(reply?.onboardingMissions);
-      return reply;
-    },
-    [play],
-  );
+  return async <Sent extends Reply>(sent: Promise<Sent>): Promise<Sent> => {
+    const reply = await sent;
+    play(reply?.onboardingMissions);
+    return reply;
+  };
 }
 
 /**

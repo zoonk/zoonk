@@ -27,15 +27,9 @@ export function unique<TValue>(values: readonly (TValue | null)[]): TValue[] {
   return [...new Set(values.filter((value) => value !== null))];
 }
 
-const TOPIC_AREA = "skill:";
-
 /** The area of a topic whose lessons have no chapter yet. */
 export function getTopicAreaId(skillId: string): string {
-  return `${TOPIC_AREA}${skillId}`;
-}
-
-export function isTopicArea(areaId: string): boolean {
-  return areaId.startsWith(TOPIC_AREA);
+  return `skill:${skillId}`;
 }
 
 export function expandItems({

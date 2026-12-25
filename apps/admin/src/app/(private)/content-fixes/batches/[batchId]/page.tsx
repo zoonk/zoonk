@@ -17,7 +17,6 @@ import { getMainPageUrl } from "@zoonk/utils/url";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { Suspense } from "react";
 import { ContentFixChanges } from "../../_components/content-fix-changes";
 import {
   FixReviewBar,
@@ -56,10 +55,8 @@ export const metadata: Metadata = { title: "Content fixes" };
 
 export default function ContentFixBatchPage({ params }: Props) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<BatchSkeleton />}>
-        <BatchContent params={params} />
-      </Suspense>
+    <AdminDetailPage fallback={<BatchSkeleton />}>
+      <BatchContent params={params} />
     </AdminDetailPage>
   );
 }

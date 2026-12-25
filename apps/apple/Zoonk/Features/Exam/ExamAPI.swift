@@ -82,7 +82,6 @@ struct ExamAPI {
 
   private var timeZone: String { TimeZone.current.identifier }
 
-  /// A shape's keys are required but nullable.
   /// The API takes every key of a shape: the client leaves out nils, and these go as nulls.
   private static let shapeNulls = ["shape.area", "shape.day"]
 
@@ -339,15 +338,14 @@ struct ExamAPI {
 
   /// Skips the lessons the mock showed the learner knows.
   func skipKnownLessons(token: String, blockId: String) async throws -> MockPlanOfferOutcome {
-    let body: Components.Schemas.MockPlanOfferInput = try PracticeJSON.recode(
-      MockPlanOfferRequest(offer: "skip", timeZone: timeZone))
-
-    return try await clients.perform(token: token) { client in
-      switch try await client.adaptPlanFromMock(path: .init(blockId: blockId), body: .json(body)) {
+    try await clients.perform(token: token) { client in
+      switch try await client.adaptPlanFromMock(
+        path: .init(blockId: blockId), body: .json(.init(offer: .skip, timeZone: timeZone)))
+      {
       case .ok(let response):
-        let result: MockPlanOfferResponse = try PracticeJSON.recode(try response.body.json)
-        return result.status == "unchanged"
-          ? .unchanged : .applied(lessonsSkipped: result.lessonsSkipped ?? 0)
+        let result = try response.body.json
+        return result.status == .unchanged
+          ? .unchanged : .applied(lessonsSkipped: result.lessonsSkipped)
       case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
       }
@@ -509,14 +507,4 @@ private struct MockAnswerRequest: Encodable {
     try container.encode(draft.unsure, forKey: .flagged)
     try container.encode(draft.itemId, forKey: .itemId)
   }
-}
-
-private struct MockPlanOfferRequest: Encodable {
-  let offer: String
-  let timeZone: String
-}
-
-private struct MockPlanOfferResponse: Decodable {
-  let lessonsSkipped: Int?
-  let status: String
 }

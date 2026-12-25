@@ -2,27 +2,14 @@ import { db, eq, tables } from "@zoonk/db";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
-import { signInAs } from "../../_test-utils/brand-member";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
-import { undoBrandChanges } from "../changes/publish-brand-changes";
-import { edited, keep, press, readLesson } from "./_test-utils/lesson-draft";
+import { edited, keep, ownWorld, press, readLesson, undo } from "./_test-utils/lesson-draft";
 import { findLessonSources } from "./find-lesson-sources";
 import { type LessonScreen } from "./get-brand-lesson";
 import { type LessonDraft } from "./lesson-draft-contract";
 
 type Entry = LessonDraft["screens"]["list"][number];
 type Answers = NonNullable<LessonDraft["answers"]>;
-
-async function ownWorld() {
-  const world = await companyWorld();
-  await signInAs(world.owner);
-  return world;
-}
-
-function undo({ organizationId }: CompanyWorld, answer: object) {
-  const batchId = "batchId" in answer ? answer.batchId : null;
-  return undoBrandChanges({ input: { batchId }, organizationId });
-}
 
 function besides(screen: LessonScreen, change: Partial<LessonScreen["beside"]>): Entry {
   const pictureId = screen.picture?.id ?? null;

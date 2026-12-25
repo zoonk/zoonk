@@ -8,6 +8,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { toProduceBlock } from "./produce-block";
@@ -15,20 +16,14 @@ import { startWriting } from "./start-writing";
 
 const ESSAY = "Redação";
 
-const STRUCTURE: ExamStructure = {
-  formats: [],
+const STRUCTURE: ExamStructure = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "raw" },
     sections: [{ day: null, kind: "written", minutes: 90, name: ESSAY, questions: 1 }],
     timeLimitMinutes: 90,
     totalQuestions: 1,
   },
-  rules: [],
-  subjects: [],
-};
+});
 
 describe("a written section the notice lists no tasks for, read in another language", () => {
   it("keeps the task key its official name gives, so a planned writing block still finds its task", async () => {

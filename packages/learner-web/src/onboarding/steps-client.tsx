@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
-import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
 import { type InitialTest, type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
 import { StepsFlow } from "@zoonk/learn/onboarding/steps-flow";
@@ -58,7 +58,7 @@ export function StepsClient({
 }: {
   initialPlan: RevealedPlan | null;
   initialTest: InitialTest | null;
-  onboarding: PathOnboardingView;
+  onboarding: OnboardingView;
   overview: boolean;
   questionsLeft: boolean;
   readyLessons: ReadyLessonsPage;

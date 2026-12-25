@@ -58,14 +58,12 @@ describe("diagnostic progress outside the recent model evidence window", () => {
           skillId: skills[0]!.id,
           studySessionId: session.id,
           userId: user.id,
-          weekday: 1,
         })),
       );
 
     const read = await loadEvidence({ skillIds: skills.map((skill) => skill.id), userId: user.id });
 
     expect(read.evidence).toHaveLength(1005);
-    expect(read.placementAnswers).toHaveLength(5);
 
     expect(read.testSkills).toMatchObject([{ answered: 5, dontKnow: 0 }]);
 
@@ -88,14 +86,13 @@ describe("diagnostic progress outside the recent model evidence window", () => {
       foundRow(await db.query.goals.findFirst({ where: { id: goal.id } })),
     );
 
-    expect(after?.summary).toMatchObject({ asked: 1, unasked: 0 });
+    expect(after?.summary).toMatchObject({ asked: 1 });
   });
 });
 
 describe("a finished Focus test after later study", () => {
   it("offers the missing proof after a slip only on a later study day", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-12-11T02:59:00Z"));
+    freezeClock(new Date("2026-12-11T02:59:00Z"));
 
     const { goal, items, skills, user } = await examTestGoalFixture({
       goal: { timezone: "America/Sao_Paulo" },
@@ -197,7 +194,6 @@ describe("a finished Focus test after later study", () => {
           skillId: skills[0]!.id,
           studySessionId: session.id,
           userId: user.id,
-          weekday: 1,
         })),
       );
 

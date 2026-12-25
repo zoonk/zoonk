@@ -115,7 +115,6 @@ function ScreenPicture({ item }: { item: MediaItem }) {
   );
 }
 
-/** A new idea's icon, drawn at proposal time like the other media. */
 export function IdeaIcon({ item }: { item: MediaItem }) {
   const { result } = item;
 
@@ -146,7 +145,6 @@ export function IdeaIcon({ item }: { item: MediaItem }) {
   );
 }
 
-/** A proposed screen's own picture and alphabet clip, or a link to the picture it keeps. */
 export function ScreenAttachments({
   context,
   proposed,

@@ -101,10 +101,8 @@ function MilestoneScreen({
 
   const copy = useCeremonyCopy({
     buddy,
-    canWear: false,
     milestone: {
       beltStartBrainPower: beat.beltStartBrainPower,
-      id: beat.milestoneId,
       key: beat.key,
       kind: beat.milestoneKind,
     },
@@ -170,7 +168,7 @@ function ChapterScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"chapte
   return (
     <>
       <StageObject>
-        <StageChapter arrives={arrives} lessons={null} />
+        <StageChapter arrives={arrives} />
       </StageObject>
       <StageTitle>{t("Chapter finished")}</StageTitle>
       <StageLabel>{beat.title}</StageLabel>

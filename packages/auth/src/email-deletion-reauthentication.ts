@@ -8,22 +8,6 @@ import {
 import { type EmailOTPStorage, createEmailOTPPlugin } from "./email-otp-plugin";
 import { baseAuthConfig, baseAuthPlugins } from "./server";
 
-async function throwAfterSessionCleanup({
-  error,
-  sessionToken,
-}: {
-  error: unknown;
-  sessionToken: string;
-}): Promise<never> {
-  try {
-    await db.delete(tables.sessions).where(eq(tables.sessions.token, sessionToken));
-  } catch (cleanupError) {
-    throw new Error("Email reauthentication session cleanup failed", { cause: cleanupError });
-  }
-
-  throw error;
-}
-
 export function createEmailDeletionReauthentication({
   rateLimit,
   storeOTP,
@@ -48,12 +32,11 @@ export function createEmailDeletionReauthentication({
     const session = await emailDeletionAuth.api.signInEmailOTP({ body: credentials });
 
     if (session.user.id !== expectedUserId) {
-      return throwAfterSessionCleanup({
-        error: new AccountDeletionEmailMismatchError(
-          "Email reauthorization does not match the current user",
-        ),
-        sessionToken: session.token,
-      });
+      await db.delete(tables.sessions).where(eq(tables.sessions.token, session.token));
+
+      throw new AccountDeletionEmailMismatchError(
+        "Email reauthorization does not match the current user",
+      );
     }
 
     return { sessionToken: session.token } as const;

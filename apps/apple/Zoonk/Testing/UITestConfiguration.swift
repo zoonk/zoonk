@@ -44,9 +44,6 @@
           imageLoader: .live(),
           subscriptionStore: .live(),
           buddyAPI: buddyStatus.map(UITestBuddyAPI.init),
-          certificatesAPI: try fixtures.decode(
-            [OwnedCertificate].self, "ZOONK_UI_TEST_CERTIFICATES"
-          ).map(UITestCertificatesAPI.init),
           learnerSummaryAPI: summary.map {
             UITestLearnerSummaryAPI(summary: makeLearnerSummary($0))
           },
@@ -101,17 +98,6 @@
         throw Failure(key: key, error: error)
       }
     }
-  }
-
-  private struct UITestCertificatesAPI: CertificatesAPIClient {
-    let certificates: [OwnedCertificate]
-
-    func list(token: String) async throws -> [OwnedCertificate] {
-      return certificates
-    }
-
-    func claim(token: String, goalID: String) async throws -> [ClaimedCertificate] { [] }
-    func markShown(token: String, code: String) async throws {}
   }
 
   private struct UITestProgressSnapshot: Decodable, Sendable {
@@ -245,7 +231,7 @@
     func wear(_ glasses: BuddyGlasses, token: String) async throws {}
   }
 
-  private struct UITestTutorAPI: TutorAPIClient {
+  struct UITestTutorAPI: TutorAPIClient {
     func thread(_ scope: TutorScope, cursor: String?, token: String) async throws
       -> TutorThreadPage
     {

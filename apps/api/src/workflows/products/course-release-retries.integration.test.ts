@@ -10,10 +10,10 @@ import {
 } from "@zoonk/testing/fixtures/products";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { NoObjectGeneratedError } from "ai";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { courseReleaseWorkflow } from "./course-release-workflow";
 
 // The release pages keep their stored text when a refresh doesn't answer.

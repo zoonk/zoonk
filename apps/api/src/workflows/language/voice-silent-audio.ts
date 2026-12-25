@@ -39,7 +39,7 @@ export async function voiceSilentAudio({
   }
 
   const voiced = await voiceClip({
-    ...(analytics ? { analytics } : {}),
+    analytics,
     destination: { kind: "library", orgSlug: row.orgSlug },
     language: row.language,
     ...(row.reading ? { reading: row.reading } : {}),
@@ -64,7 +64,5 @@ export async function voiceSilentRows({
   items: readonly SilentAudio[];
 }): Promise<void> {
   // oxlint-disable-next-line zoonk/no-silent-catch -- A row that fails stays silent, and the daily sweep's run voices it again and reports what still fails.
-  await Promise.allSettled(
-    items.map((item) => voiceSilentAudio({ ...(analytics ? { analytics } : {}), item })),
-  );
+  await Promise.allSettled(items.map((item) => voiceSilentAudio({ analytics, item })));
 }

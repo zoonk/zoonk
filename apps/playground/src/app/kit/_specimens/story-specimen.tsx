@@ -63,12 +63,20 @@ const GUEST_HOST: StoryHost = {
   reminder: { claim: succeed, signUpHref: "/kit", turnOn: succeed },
 };
 
-function Told({ beats, live }: { beats: readonly StoryBeat[]; live: boolean }) {
+function Told({
+  beats,
+  live,
+  rematch,
+}: {
+  beats: readonly StoryBeat[];
+  live: boolean;
+  rematch?: React.ComponentProps<typeof Story>["facts"]["rematch"];
+}) {
   return (
     <Story
       beats={beats}
       exitHref="/kit"
-      facts={{ buddy: BUDDY, testedOut: false }}
+      facts={{ buddy: BUDDY, rematch, testedOut: false }}
       live={live}
       onDone={succeed}
       track={ignore}
@@ -135,6 +143,14 @@ function Specimen({ state }: { state: string }) {
           alternative={getReview()}
           availability={HELD}
           next={readSet("mid-block-review-later")}
+        />
+      );
+    case "duel-lost":
+      return (
+        <Told
+          beats={BEATS["duel-lost"] ?? [DONE]}
+          live={false}
+          rematch={{ href: "/kit", later: "/kit", title: "Rematch" }}
         />
       );
     case "week-ask-guest":

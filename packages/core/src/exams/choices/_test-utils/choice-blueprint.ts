@@ -1,4 +1,5 @@
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { blueprintStructure } from "../../../library/exams/_test-utils/exam-structure";
 
 const citation = { passage: "Língua Estrangeira (Inglês ou Espanhol)", sourceId: "notice" };
 
@@ -21,19 +22,17 @@ export function choiceBlueprintFixture() {
   return examBlueprintFixture({
     language: "pt",
     name: "ENEM",
-    structure: {
+    structure: blueprintStructure({
       formats: [
         { citation, description: "Cinco alternativas", kind: "multipleChoice", options: 5 },
       ],
-      mock: null,
-      rules: [],
       subjects: [
         subject(LANGUAGES, AREA_QUESTIONS),
         subject(ENGLISH, LANGUAGE_QUESTIONS, { ...option, shortName: "Inglês" }),
         subject(SPANISH, LANGUAGE_QUESTIONS, { ...option, shortName: "Espanhol" }),
         subject(MATH, AREA_QUESTIONS),
       ],
-    },
+    }),
   });
 }
 
@@ -60,7 +59,7 @@ export function twoChoiceBlueprintFixture() {
     country: "ES",
     language: "es",
     name: "PAU",
-    structure: {
+    structure: blueprintStructure({
       formats: [
         {
           citation,
@@ -70,9 +69,6 @@ export function twoChoiceBlueprintFixture() {
         },
       ],
       mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
         scoring: { description: "", method: "raw" },
         sections: [
           {
@@ -86,7 +82,6 @@ export function twoChoiceBlueprintFixture() {
         timeLimitMinutes: PAU_DAY_MINUTES,
         totalQuestions: PAU_DAY_QUESTIONS,
       },
-      rules: [],
       subjects: [
         { ...written, name: "Lengua Castellana y Literatura II" },
         { ...written, choiceGroup: HISTORY, name: SPANISH_HISTORY },
@@ -94,7 +89,7 @@ export function twoChoiceBlueprintFixture() {
         { ...written, choiceGroup: FOREIGN_LANGUAGE, name: ENGLISH_II },
         { ...written, choiceGroup: FOREIGN_LANGUAGE, name: FRENCH },
       ],
-    },
+    }),
   });
 }
 
@@ -128,10 +123,8 @@ export function specialtyBlueprintFixture() {
     language: "pt",
     name: "CGU",
     role: "Auditor Federal de Finanças e Controle",
-    structure: {
+    structure: blueprintStructure({
       formats: [{ citation, description: "Certo ou errado", kind: "trueFalse", options: null }],
-      mock: null,
-      rules: [],
       subjects: [
         subject("Ética Pública e Responsabilidade Profissional", SHARED_QUESTIONS, {
           group: "Conhecimentos básicos (P1)",
@@ -153,7 +146,7 @@ export function specialtyBlueprintFixture() {
           "Arquitetura de Sistemas",
         ]),
       ],
-    },
+    }),
   });
 }
 
@@ -175,12 +168,9 @@ function commonTestSubject(name: string, test: { questions: number }, extra: obj
 
 const foreignJa = { choiceGroup: FOREIGN_JA };
 
-export const COMMON_TEST_STRUCTURE = {
+export const COMMON_TEST_STRUCTURE = blueprintStructure({
   formats: [{ citation, description: "マーク式", kind: "multipleChoice" as const, options: 4 }],
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "raw" as const },
     sections: [
       commonTestSection({ minutes: 90, name: KOKUGO, questions: 35 }),
@@ -194,7 +184,6 @@ export const COMMON_TEST_STRUCTURE = {
     timeLimitMinutes: 510,
     totalQuestions: 262,
   },
-  rules: [],
   subjects: [
     commonTestSubject(KOKUGO, { questions: 35 }),
     commonTestSubject(MATH_I_A, { questions: 30 }),
@@ -203,7 +192,7 @@ export const COMMON_TEST_STRUCTURE = {
     commonTestSubject(GERMAN_JA, { questions: 50 }, foreignJa),
     commonTestSubject(INFORMATICS, { questions: 30 }),
   ],
-};
+});
 
 export function commonTestBlueprintFixture() {
   return examBlueprintFixture({
@@ -230,15 +219,12 @@ const SKILL_QUESTIONS = 30;
 
 const moduleOption = { choiceGroup: MODULES };
 
-export const EXANI_STRUCTURE = {
+export const EXANI_STRUCTURE = blueprintStructure({
   choiceGroups: [{ fixedPicks: [[PREMED], [EXPERIMENTAL, SOCIAL]], name: MODULES, take: 2 }],
   formats: [
     { citation, description: "Tres opciones", kind: "multipleChoice" as const, options: 3 },
   ],
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "raw" as const },
     sections: [
       { day: 1, kind: "objective" as const, minutes: 270, name: "EXANI-II", questions: 138 },
@@ -246,7 +232,6 @@ export const EXANI_STRUCTURE = {
     timeLimitMinutes: 270,
     totalQuestions: 138,
   },
-  rules: [],
   subjects: [
     subject(BIOLOGY, MODULE_QUESTIONS, moduleOption),
     subject(LAW, MODULE_QUESTIONS, moduleOption),
@@ -259,7 +244,7 @@ export const EXANI_STRUCTURE = {
     subject("Redacción indirecta", SKILL_QUESTIONS),
     subject("Pensamiento matemático", SKILL_QUESTIONS),
   ],
-};
+});
 
 export function moduleBlueprintFixture() {
   return examBlueprintFixture({

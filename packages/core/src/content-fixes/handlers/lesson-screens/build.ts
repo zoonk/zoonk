@@ -4,7 +4,6 @@ import { getLessonScreenSkillId } from "../../../library/lessons/_utils/lesson-s
 import { getOptionPictureRequests } from "../../../library/media/_utils/step-image-request";
 import { STEP_CONTRACT_VERSION } from "../../../library/steps/contract/step-contract";
 import { toOriginId } from "../../_utils/origin-id";
-import { type ContentFixEffect } from "../../contract";
 import { redrawTableReads } from "../screen-content";
 import { fillAddedContent, prepareAdded } from "./added";
 import { checkBasis, remapBasis } from "./basis";
@@ -142,7 +141,6 @@ export function buildScreens({
   problems: string[];
 }) {
   const map = mapIdeas({ byCompany, lesson, list, problems });
-  const effects: ContentFixEffect[] = [];
   const newItems: StoredScreens["newItems"] = [];
   const used = new Set<string>();
 
@@ -270,5 +268,5 @@ export function buildScreens({
     }
   }
 
-  return { effects, newItems, screens, summary: map.summary };
+  return { newItems, screens, summary: map.summary };
 }

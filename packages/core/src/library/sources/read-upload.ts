@@ -145,10 +145,6 @@ export async function readUploadedFile(pathname: string): Promise<ReadContent> {
     return { status: "unsupported" };
   }
 
-  if (!parsed) {
-    return { status: "unsupported" };
-  }
-
   return {
     content: {
       blobUrl: blob.url,

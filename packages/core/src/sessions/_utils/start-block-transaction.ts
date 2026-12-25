@@ -90,14 +90,12 @@ async function admitLessonBlock({
 
 async function loadStartableBlock({
   blockId,
-  expectedLessonId,
   now,
   session,
   timeZone,
   tx,
 }: {
   blockId: string;
-  expectedLessonId?: string;
   now: Date;
   session: StudySessionRow;
   timeZone: string;
@@ -106,10 +104,6 @@ async function loadStartableBlock({
   const saved = await tx.query.studySessionBlocks.findFirst({ where: { id: blockId } });
 
   if (!saved || saved.sessionId !== session.id) {
-    throw new StudyBlockStartUnchangedError({ status: "notFound" });
-  }
-
-  if (expectedLessonId !== undefined && saved.lessonId !== expectedLessonId) {
     throw new StudyBlockStartUnchangedError({ status: "notFound" });
   }
 
@@ -167,7 +161,6 @@ async function lockStartableSession({
 
 export async function startBlockInTransaction({
   blockId,
-  expectedLessonId,
   input,
   mockSetup,
   owe,
@@ -177,7 +170,6 @@ export async function startBlockInTransaction({
   userId,
 }: {
   blockId: string;
-  expectedLessonId?: string;
   input: StudyBlockStartInput;
   mockSetup?: AnytimeMockSetup;
   /** What writes the work a mock's start owes; the seed records it without a request to run it after. */
@@ -199,7 +191,6 @@ export async function startBlockInTransaction({
 
   const { block: current, changed } = await loadStartableBlock({
     blockId,
-    expectedLessonId,
     now,
     session,
     timeZone,

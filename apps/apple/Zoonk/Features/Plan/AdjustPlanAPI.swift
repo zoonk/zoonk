@@ -6,11 +6,7 @@ enum PlanEdit: Encodable, Equatable, Sendable {
   /// The subjects to focus on: they come first and get more depth.
   case focusAreas([String])
   case languageFocus(LanguageFocus)
-  /// An operation the API offered as it is (a fit offer's), sent back unchanged.
-  case operation(JSONValue)
-  case baseChoices([(skillId: String, choice: BaseChoice)])
-  /// `easier`, `standard` or `harder`.
-  case difficultyBias(String)
+  case baseChoices([BaseChoiceInput])
   /// Keep studying the plan after the exam.
   case fullCourse(Bool)
   case mockCadence(MockCadence)
@@ -27,19 +23,11 @@ enum PlanEdit: Encodable, Equatable, Sendable {
   /// `weekly`, `biweekly` or `finalWeeks`.
   case writtenCadence(String)
 
-  /// Two edits are the same when they send the same operation.
-  static func == (lhs: PlanEdit, rhs: PlanEdit) -> Bool {
-    let encoder = JSONEncoder()
-    encoder.outputFormatting = .sortedKeys
-    return (try? encoder.encode(lhs)) == (try? encoder.encode(rhs))
-  }
-
   private enum CodingKeys: String, CodingKey {
     case activities
     case aim
     case amount
     case areas
-    case bias
     case cadence
     case choices
     case focus
@@ -50,17 +38,12 @@ enum PlanEdit: Encodable, Equatable, Sendable {
     case until
   }
 
-  private struct BaseChoiceInput: Encodable {
+  struct BaseChoiceInput: Encodable, Equatable {
     let choice: BaseChoice
     let skillId: String
   }
 
   func encode(to encoder: any Encoder) throws {
-    if case .operation(let operation) = self {
-      try operation.encode(to: encoder)
-      return
-    }
-
     var container = encoder.container(keyedBy: CodingKeys.self)
 
     switch self {
@@ -75,11 +58,7 @@ enum PlanEdit: Encodable, Equatable, Sendable {
       try container.encode(focus, forKey: .focus)
     case .baseChoices(let choices):
       try container.encode("setBaseChoices", forKey: .kind)
-      try container.encode(
-        choices.map { BaseChoiceInput(choice: $0.choice, skillId: $0.skillId) }, forKey: .choices)
-    case .difficultyBias(let bias):
-      try container.encode("setDifficultyBias", forKey: .kind)
-      try container.encode(bias, forKey: .bias)
+      try container.encode(choices, forKey: .choices)
     case .fullCourse(let fullCourse):
       try container.encode("setFullCourse", forKey: .kind)
       try container.encode(fullCourse, forKey: .fullCourse)
@@ -109,8 +88,6 @@ enum PlanEdit: Encodable, Equatable, Sendable {
     case .writtenCadence(let cadence):
       try container.encode("setWrittenCadence", forKey: .kind)
       try container.encode(cadence, forKey: .cadence)
-    case .operation:
-      break
     }
   }
 }

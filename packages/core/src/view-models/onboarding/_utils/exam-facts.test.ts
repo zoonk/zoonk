@@ -4,7 +4,9 @@ import { type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decision";
 import { db, tables } from "@zoonk/db";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../../library/exams/empty-blueprint-content";
 import { buildExamIdentityKey } from "../../../library/exams/exam-identity";
 import {
   type ExamLookup,
@@ -23,13 +25,7 @@ const NOTICE_URL = "https://cdn.cebraspe.org.br/concursos/camara_25/edital.pdf";
 type Finding = Awaited<ReturnType<typeof findExamDate>>["data"];
 
 function lookupAnswers(data: Finding) {
-  vi.mocked(findExamDate).mockResolvedValue({
-    data,
-    provenance: {} as never,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(findExamDate).mockResolvedValue(taskResult(data));
 }
 
 function lookupFor(
@@ -101,8 +97,7 @@ async function storedExam({
 
   const blueprint = await examBlueprintFixture({
     edition: {
-      check: null,
-      citations: [],
+      ...EMPTY_BLUEPRINT_CONTENT.edition,
       dates: [
         {
           citation,
@@ -119,10 +114,6 @@ async function storedExam({
           startTime: null,
         })),
       ],
-      noticeUrl: null,
-      questionCount: null,
-      sourceHash: null,
-      timeZone: null,
       year,
     },
     identityKey: buildExamIdentityKey({ country: "BR", name, ownerId: null, role }),

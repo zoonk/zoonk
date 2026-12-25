@@ -50,11 +50,7 @@ async function getMockNumber(owned: OwnedMock): Promise<number> {
   return earlier + 1;
 }
 
-function getStatus(mock: MockSitting | null): MockView["status"] {
-  if (!mock) {
-    return "ready";
-  }
-
+function getStatus(mock: MockSitting): MockView["status"] {
   if (mock.status === "handedIn") {
     return mock.result ? "finished" : "handedIn";
   }
@@ -76,11 +72,6 @@ function getMockPassMarks({
     : null;
 }
 
-/** The sitting once the mock started; a mock still to take has none. */
-function getSittingId({ mock }: OwnedMock): string | null {
-  return mock?.id ?? null;
-}
-
 function describeOwner({
   conditions,
   owned,
@@ -89,7 +80,7 @@ function describeOwner({
   year,
 }: {
   conditions: MockConditions;
-  owned: OwnedMock;
+  owned: OwnedMock & { mock: MockSitting };
   result: MockResult | null;
   typed: readonly MockTypedPart[];
   year: number | null;
@@ -105,7 +96,7 @@ function describeOwner({
     examName: owned.blueprint ? formatExamName(owned.blueprint) : (owned.goal?.title ?? null),
     goalId: owned.goal?.id ?? null,
     leftOut,
-    mockId: getSittingId(owned),
+    mockId: owned.mock.id,
     passMarks: getMockPassMarks({ conditions, owned }),
     scoreNotes: getScoreNotes({
       blueprint: owned.blueprint,

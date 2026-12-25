@@ -1,7 +1,8 @@
 import { STATE_COOKIE, signIn } from "@/lib/site-login";
 import { authFailure, verifyOneTimeTokenCallback } from "@zoonk/core/auth/ott-callback";
 import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
-import { completeSiteSignIn, getSignInSite } from "@zoonk/core/brands/sites/sign-in";
+import { getSignInSite } from "@zoonk/core/brands/sites/get-site";
+import { completeSiteSignIn } from "@zoonk/core/brands/sites/sign-in";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString, parseJsonOrNull } from "@zoonk/utils/json";
 import { reportFailure } from "@zoonk/utils/logger";

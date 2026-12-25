@@ -10,7 +10,6 @@ import {
   createContext,
   use,
   useId,
-  useMemo,
   useRef,
   useState,
 } from "react";
@@ -99,22 +98,19 @@ export function ChartInspector({
   const [point, setPoint] = useState<InspectedPoint | null>(null);
   const [open, setOpen] = useState(false);
 
-  const value = useMemo<ChartInspectorContextValue>(
-    () => ({
-      activeIndex: point?.index ?? defaultIndex,
-      anchor: point?.anchor ?? null,
-      close: () => setOpen(false),
-      details,
-      groupRef,
-      inspect: (next) => {
-        setPoint((current) => (isSamePoint(current, next) ? current : next));
-        setOpen(true);
-      },
-      liveRegionId,
-      open,
-    }),
-    [defaultIndex, details, liveRegionId, open, point],
-  );
+  const value: ChartInspectorContextValue = {
+    activeIndex: point?.index ?? defaultIndex,
+    anchor: point?.anchor ?? null,
+    close: () => setOpen(false),
+    details,
+    groupRef,
+    inspect: (next) => {
+      setPoint((current) => (isSamePoint(current, next) ? current : next));
+      setOpen(true);
+    },
+    liveRegionId,
+    open,
+  };
 
   return <ChartInspectorContext value={value}>{children}</ChartInspectorContext>;
 }

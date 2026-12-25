@@ -6,7 +6,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** What each tap does to a match board. */
 class MatchWorkTest {
     /** Left 0 goes with right 1, and left 1 with right 0. */
     private val key = listOf(1, 0)

@@ -7,6 +7,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mistakeShowing, shownMistakeOptions } from "../_test-utils/shown-choice";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { parseMathItem } from "../learner/_utils/math-items";
 import { discountMath, discountQuestion } from "../library/items/_test-utils/math-problems";
 import { withRecordedNumbers } from "../library/items/item-math";
@@ -232,8 +233,7 @@ describe("Original notebook questions", () => {
 
   it("refuses a foreign notebook context even when its public lesson is visible", async () => {
     const { lesson, step, mistake } = await setup();
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     const created = await createLessonQuestion({
       input: {

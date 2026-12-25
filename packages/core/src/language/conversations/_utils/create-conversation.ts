@@ -13,7 +13,6 @@ type NewConversation = {
   kind: LanguageConversationKind;
   language: string;
   level: CefrLevel;
-  markChanged: true;
   minutes: number;
   scenario:
     | SpeakingMockScenario
@@ -30,7 +29,7 @@ type NewConversation = {
 /** Speaking mocks and exam tasks speak their exam's own variety, whatever the learner's country. */
 const CALLS_IN_LEARNER_VARIETY = new Set<LanguageConversationKind>(["practice", "checkpoint"]);
 
-export function toConversationData(input: Omit<NewConversation, "markChanged">) {
+export function toConversationData(input: NewConversation) {
   return {
     chapterId: input.chapterId,
     goalId: input.goal?.id ?? null,

@@ -5,7 +5,6 @@ export const spokenTakePathParamsSchema = z
   .object({ takeId: uuidSchema().meta({ description: "The `disputeId` of a graded take" }) })
   .meta({ id: "SpokenTakePathParams" });
 
-/** The recording has no other fields. */
 export const spokenTakeRecordingFieldsSchema = z.object({}).strict();
 
 export const spokenTakeRecordingRequestSchema = z

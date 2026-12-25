@@ -34,9 +34,7 @@ enum FailureScreen: String, Sendable {
   /// Main's `/b/[brandSlug]`: one brand's page.
   case brand = "b"
   case catalog = "courses"
-  case certificate = "c"
-  case certificates, challenge, checkpoint,
-    collection
+  case challenge, checkpoint, collection
   case content, conversation, energy, essay, exam,
     explain
   case focusTest = "focus-test"
@@ -155,8 +153,6 @@ extension AppRoute {
     case .ask: .ask
     case .brands: .following
     case .brand, .brandCourse, .job: .brand
-    case .certificates: .certificates
-    case .certificate: .certificate
     case .catalog, .course: .catalog
     case .search: .search
     case .session, .questionBlock: .session

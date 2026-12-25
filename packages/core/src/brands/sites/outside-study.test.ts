@@ -13,10 +13,10 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
-import { headers } from "next/headers";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { readOwnFile } from "../../files/read-own-file";
 import { loadGoalCountryViews } from "../../goals/_utils/goal-country-views";
@@ -152,10 +152,6 @@ async function readAccount() {
 }
 
 describe("A company's site and what someone does outside it", () => {
-  beforeEach(() => {
-    vi.mocked(headers).mockResolvedValue(new Headers());
-  });
-
   it("never lists, opens, asks about or takes a file they attached on zoonk.com", async () => {
     const { organizationId, slug, user } = await learnerOfBoth();
     const payslip = await payslipOf(user.id);
@@ -526,9 +522,7 @@ describe("A company's site and what someone does outside it", () => {
     await expect(getAllowance()).resolves.toStrictEqual(before.allowance);
 
     // Plus changes what they can open there, so only the summary keeps it to itself.
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "stripe", referenceId: userId, status: "active" });
+    await subscriptionFixture({ provider: "stripe", referenceId: userId });
 
     const after = await readAccount();
 

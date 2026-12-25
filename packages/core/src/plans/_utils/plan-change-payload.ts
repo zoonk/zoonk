@@ -42,8 +42,6 @@ function canUndoRelearning(value: unknown): boolean {
   return Boolean(payload.livingPlanDay ?? payload.pathEffect);
 }
 
-export type PlanChangeSource = string;
-
 // Old content changes still supply lesson counts and topic names.
 const storedPlanEffectSchema = z.object({
   audience: audienceMoveSchema.optional(),
@@ -71,7 +69,6 @@ const planChangePayloadSchema = z.object({
   planItemIds: z.array(z.string()).default([]),
   recheckedSkillIds: z.array(z.string()).default([]),
   replannedSince: z.literal(true).optional(),
-  seenAt: z.iso.datetime().nullable().default(null),
   source: z.string().default("system"),
   startedPastSkillIds: z.array(uuidSchema()).optional(),
   /** The test's own reschedule is part of its undo, unlike a refresh that lands new lessons. */

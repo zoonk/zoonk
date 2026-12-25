@@ -4,40 +4,24 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickItemInBlock } from "../_test-utils/shown-choice";
 import { lowGuessTapItems } from "../learner/_test-utils/placement-tap-items";
 import { loadPlacementPlan } from "../learner/_utils/goal-skill-graph";
 import { markPlanItemsTestedOut, markSkillsKnown } from "../learner/_utils/known-skills";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { getPathGoalPreparation } from "../preparation/get-goal-preparation";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { blockPracticeFixture } from "../sessions/_test-utils/block-questions";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { readBlockPayload } from "../sessions/block-payload";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
+import { planClock } from "./_test-utils/plan-clock";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
 import { type PlanGraph } from "./path/plan-state";
 
-const TODAY = new Date("2026-10-08T00:00:00Z");
-
-function day(offset: number): Date {
-  return new Date(TODAY.getTime() + offset * MS_PER_DAY);
-}
-
-function setClock(offset: number) {
-  const now = new Date(day(offset).getTime() + 12 * 60 * 60 * 1000);
-
-  vi.setSystemTime(now);
-
-  vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-    currentDate: day(offset),
-    currentInstant: now,
-    timeZone: "UTC",
-  });
-}
+const { day, setClock } = planClock(new Date("2026-10-08T00:00:00Z"));
 
 const NOTES = "4) Organelas (CAI MUITO!!)";
 const ANNOUNCEMENT = "A prof disse: vai ter uma dissertativa sobre osmose!";
@@ -77,7 +61,7 @@ type Shape = {
   topics: string[];
 };
 
-async function setup(shape: Shape, { testOut = true }: { testOut?: boolean } = {}) {
+async function setup(shape: Shape) {
   const user = await userFixture();
 
   const [blueprint, library] = await Promise.all([
@@ -98,8 +82,8 @@ async function setup(shape: Shape, { testOut = true }: { testOut?: boolean } = {
 
   const [missed, frequent, ordinary, studied] = library.skills as [Skill, Skill, Skill, Skill];
 
-  const { goal, plan } = await unplannedGoalFixture({
-    createdAt: TODAY,
+  const { goal } = await unplannedGoalFixture({
+    createdAt: day(0),
 
     details: { placementDeclined: true },
     examBlueprintId: blueprint.id,
@@ -173,10 +157,6 @@ async function setup(shape: Shape, { testOut = true }: { testOut?: boolean } = {
 
   await markSkillsKnown({ knownAt: day(-1), skillIds: known, timeZone: "UTC", userId: user.id });
 
-  if (!testOut) {
-    return { frequent, goal, itemsOf, missed, ordinary, plan, studied, user };
-  }
-
   await markPlanItemsTestedOut({
     goalId: goal.id,
     items: placed.items,
@@ -186,7 +166,7 @@ async function setup(shape: Shape, { testOut = true }: { testOut?: boolean } = {
     timeZone: "UTC",
   });
 
-  return { frequent, goal, itemsOf, missed, ordinary, plan, studied, user };
+  return { frequent, goal, itemsOf, ordinary, user };
 }
 
 async function startPractice(goalId: string) {
@@ -208,7 +188,7 @@ async function readCoverage(goalId: string) {
 const PEDRO: Shape = {
   blueprint: {
     name: "Prova de biologia",
-    structure: {
+    structure: blueprintStructure({
       formats: [
         {
           citation: { passage: ANNOUNCEMENT, sourceId: "notes" },
@@ -217,10 +197,8 @@ const PEDRO: Shape = {
           options: null,
         },
       ],
-      mock: null,
-      rules: [],
       subjects: [subject({ name: "Biologia", topics: ["Osmose", "Organelas", "Núcleo", "Vírus"] })],
-    },
+    }),
     topicFrequency: [frequency({ level: "high", topic: "Organelas" })],
   },
   days: 2,
@@ -231,14 +209,11 @@ const PEDRO: Shape = {
 const PUBLIC_EXAM: Shape = {
   blueprint: {
     name: "Vestibular de biologia",
-    structure: {
-      formats: [],
-      mock: null,
-      rules: [],
+    structure: blueprintStructure({
       subjects: [
         subject({ name: "Biologia", topics: ["Evolução", "Genética", "Ecologia", "Citologia"] }),
       ],
-    },
+    }),
     topicFrequency: [
       frequency({ level: "high", topic: "Genética" }),
       frequency({ level: "low", topic: "Ecologia" }),
@@ -256,10 +231,6 @@ describe.each([
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     setClock(0);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("counts a known topic as covered only once practice confirms it", async () => {
@@ -289,10 +260,6 @@ describe("a free learner's known topic on an older exam goal", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     setClock(0);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("keeps confirming it in practice after seven days", async () => {

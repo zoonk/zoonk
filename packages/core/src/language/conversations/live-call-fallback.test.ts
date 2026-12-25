@@ -78,8 +78,7 @@ function geminiIsDown() {
 
 describe("a live call's fallback", () => {
   beforeEach(() => {
-    freezeClock();
-    vi.setSystemTime(new Date("2031-01-02T12:00:00Z"));
+    freezeClock(new Date("2031-01-02T12:00:00Z"));
   });
 
   it("follows the order of the models list, so swapping two lines changes the default", () => {

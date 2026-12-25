@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { auth } from "../../../../auth/src/testing";
 import { PREVIEW_COOKIE } from "../sites/request";
+import { ownersOf } from "./_test-utils/owners-of";
 import { beginBrandClaim, finishBrandClaim, finishProvenClaim } from "./claim";
 import {
   enterClaimCode,
@@ -92,7 +93,6 @@ function lastCode() {
   return code;
 }
 
-/** The session the last sign-in to `email` started. */
 function newestSession(email: string) {
   return db.query.sessions
     .findFirst({ orderBy: { createdAt: "desc" }, where: { user: { email } } })
@@ -112,16 +112,8 @@ function wrong(code: string) {
   return code === "12345678" ? "87654321" : "12345678";
 }
 
-function ownersOf(organizationId: string) {
-  return db.query.members.findMany({
-    columns: { role: true, userId: true },
-    where: { organizationId },
-  });
-}
-
 describe("Claiming a page with no account", () => {
   beforeEach(() => {
-    vi.mocked(sendEmail).mockReset();
     vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
   });
 

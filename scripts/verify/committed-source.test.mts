@@ -1,28 +1,15 @@
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { expect, test } from "vitest";
 import { committedSourceProblems } from "./committed-source.mts";
+import { gitIn } from "./fixture-git.mts";
 
 test("reports unknown root entries and each kind of task identifier in committed text", () => {
   const root = mkdtempSync(join(tmpdir(), "committed-source-"));
 
   try {
-    const git = (...args: string[]) =>
-      execFileSync(
-        "git",
-        [
-          "-c",
-          "commit.gpgsign=false",
-          "-c",
-          "user.name=Test",
-          "-c",
-          "user.email=test@example.com",
-          ...args,
-        ],
-        { cwd: root },
-      );
+    const git = gitIn(root);
 
     const markers = [
       ["FS-D", "35"].join(""),

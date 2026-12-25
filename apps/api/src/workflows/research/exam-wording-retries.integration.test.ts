@@ -2,10 +2,10 @@ import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-word
 import { ensureGoalExamWords } from "@zoonk/core/library/exams/words/ensure-exam-words";
 import { db } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { EGE_ROW } from "../../../../../packages/core/src/library/exams/words/_test-utils/ege-exam";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { wordExamWorkflow } from "./word-exam-workflow";
 
 vi.mock("@zoonk/ai/tasks/research/translate-exam-words", async (importOriginal) => ({

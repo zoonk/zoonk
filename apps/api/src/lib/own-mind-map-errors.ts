@@ -1,6 +1,6 @@
 import { type MindMapRequestResult } from "@zoonk/core/mind-maps/request-mind-map";
 import { NextResponse } from "next/server";
-import { createErrorResponse, errors, httpStatus } from "./api-errors";
+import { errors, httpStatus, materialUnavailableError } from "./api-errors";
 import { withApiImageUrls } from "./file-urls";
 import { usageDecisionError } from "./lesson-player-errors";
 
@@ -12,12 +12,7 @@ export function mindMapRequestResponse(result: MindMapRequestResult) {
     case "conflict":
       return errors.conflict("This clientKey was already sent with other input");
     case "materialUnavailable":
-      return createErrorResponse({
-        code: "MATERIAL_UNAVAILABLE",
-        details: { sourceIds: result.sourceIds },
-        message: "Material in sourceIds names none of the learner's uploads",
-        status: httpStatus.unprocessableEntity,
-      });
+      return materialUnavailableError(result.sourceIds);
     case "refused":
       return usageDecisionError(result.decision);
     case "ready": {

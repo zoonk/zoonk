@@ -175,7 +175,6 @@ function OutputComparison({
   status: string | null;
 }) {
   const t = useExtracted();
-  const comparesCells = expected !== null;
 
   const difference =
     showsDifference && run?.stop === "done" && expected !== null
@@ -187,7 +186,7 @@ function OutputComparison({
       className={cn(
         ACTIVITY_BOX_CLASS,
         "grid grid-cols-1 overflow-hidden",
-        comparesCells && "@md:grid-cols-2",
+        expected !== null && "@md:grid-cols-2",
       )}
     >
       <OutputCell
@@ -206,10 +205,7 @@ function OutputComparison({
       </OutputCell>
 
       {expected !== null && (
-        <OutputCell
-          className={cn(comparesCells && "border-t @md:border-t-0 @md:border-l")}
-          label={t("Expected")}
-        >
+        <OutputCell className="border-t @md:border-t-0 @md:border-l" label={t("Expected")}>
           <ProgramOutput difference={difference?.expected} text={expected} />
         </OutputCell>
       )}

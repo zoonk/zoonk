@@ -104,21 +104,9 @@ function useKeptMonthRow() {
   };
 }
 
-function readExamYear({
-  dates,
-  draft,
-}: {
-  dates: OnboardingExamDate[];
-  draft: GoalDraft;
-}): number | null {
-  const named = draft.details?.examYear;
-
-  if (typeof named === "number") {
-    return named;
-  }
-
-  const [first] = dates;
-  return first ? yearOf(first.date) : null;
+function readExamYear(draft: GoalDraft): number | null {
+  const year = draft.details?.examYear;
+  return typeof year === "number" ? year : null;
 }
 
 function useExamDaysValue() {
@@ -304,10 +292,7 @@ export function useDateRow(timeZone: string) {
         id: "targetDate",
         label: t("Exam date"),
         note: unknownDateNote(draft),
-        value: toBeConfirmed({
-          month: readExamMonth(draft),
-          year: readExamYear({ dates: examDates, draft }),
-        }),
+        value: toBeConfirmed({ month: readExamMonth(draft), year: readExamYear(draft) }),
       };
     }
 

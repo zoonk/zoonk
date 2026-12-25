@@ -7,9 +7,9 @@ import { useNotPlannedReason } from "./topic-note";
 
 export type SubjectBar = { known: number; studied: number };
 
-type SubjectProgress = { bar: SubjectBar | null; known: string | null; label: string };
+type SubjectProgress = { bar: SubjectBar | null; label: string };
 
-function getSubjectBar(
+export function getSubjectBar(
   subject: Pick<SyllabusSubject, "lessonsDone" | "lessonsKnown" | "lessonsTotal" | "preparation">,
 ): SubjectBar {
   if (subject.preparation !== null) {
@@ -58,22 +58,17 @@ export function useKnownLine() {
 
 export function useSubjectProgress({ isModule }: { isModule: boolean }) {
   const t = useExtracted();
-  const knownLine = useKnownLine();
   const reasonText = useNotPlannedReason({ isModule });
 
   return (subject: SyllabusSectionSubject): SubjectProgress => {
-    const total = subject.topicCount;
-
     if (subject.notPlannedReason) {
       const label =
         subject.notPlannedReason === "skipped"
           ? t("Skipped · your choice")
           : reasonText(subject.notPlannedReason);
 
-      return { bar: null, known: null, label: label ?? "" };
+      return { bar: null, label: label ?? "" };
     }
-
-    const known = knownLine({ subject, topicCount: total });
 
     const lessons = t(
       "{total, plural, one {{done, number} of # lesson} other {{done, number} of # lessons}}",
@@ -82,32 +77,13 @@ export function useSubjectProgress({ isModule }: { isModule: boolean }) {
 
     // The exam doesn't test it, so its row counts lessons where the others show preparation.
     if (subject.extra) {
-      return { bar: null, known, label: lessons };
+      return { bar: null, label: lessons };
     }
 
     if (!isModule && subject.preparation === null) {
-      return { bar: null, known, label: t("Not measured yet") };
+      return { bar: null, label: t("Not measured yet") };
     }
 
-    if (total > 0 && subject.topicsStudied !== null) {
-      return {
-        bar: getSubjectBar(subject),
-        known,
-        label: t(
-          "{total, plural, one {{done, number} of # topic} other {{done, number} of # topics}}",
-          { done: subject.topicsStudied, total },
-        ),
-      };
-    }
-
-    if (total > 0) {
-      return {
-        bar: getSubjectBar(subject),
-        known,
-        label: t("{total, plural, one {# topic} other {# topics}}", { total }),
-      };
-    }
-
-    return { bar: getSubjectBar(subject), known, label: lessons };
+    return { bar: getSubjectBar(subject), label: lessons };
   };
 }

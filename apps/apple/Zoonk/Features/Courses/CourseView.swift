@@ -9,7 +9,7 @@ struct CourseView: View {
   var body: some View {
     Group {
       switch catalog.course(id: course.id).state {
-      case .idle, .loading:
+      case .idle, .loading, .empty:
         PageLoading()
           .accessibilityLabel(
             Text(
@@ -20,8 +20,6 @@ struct CourseView: View {
           .onAppear {
             UsageAnalytics.track(.publicPageViewed(contentID: course.id, page: .course))
           }
-      case .empty:
-        CourseDetailEmptyView()
       case .failed(let failure):
         CatalogFailureRecoveryView(context: .course, failure: failure) {
           await catalog.course(id: course.id).refresh()
@@ -396,26 +394,5 @@ struct CatalogClosing<Line: View, Start: View>: View {
           .padding(.top, 8)
       }
     }
-  }
-}
-
-private struct CourseDetailEmptyView: View {
-  var body: some View {
-    StateMessage {
-      Label {
-        Text(
-          "Course unavailable",
-          tableName: "Courses",
-          comment: "Title when a course cannot be loaded.")
-      } icon: {
-        Image(systemName: "book.closed")
-      }
-    } description: {
-      Text(
-        "Please return to the catalog and choose another course.",
-        tableName: "Courses",
-        comment: "Guidance when a course request returns no content.")
-    }
-    .lonePage()
   }
 }

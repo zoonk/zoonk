@@ -1,12 +1,9 @@
-import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getEssay } from "@zoonk/core/exams/essays/get-essay";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getOwnStudyBlock } from "@zoonk/core/sessions/get-study-block";
-import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
 import { LearnerProvider } from "../components/learn/learner-provider";
@@ -15,6 +12,7 @@ import { TaskStudyBlockSkip } from "../components/session/task-study-block-skip"
 import { type RouteProps } from "../i18n/route-props";
 import { getAnswersHref } from "../lib/essays/answers-href";
 import { readBlockSkip } from "../lib/session/read-stop-skip";
+import { tagStudyRead } from "../lib/session/tag-study-read";
 import { EssayClient } from "./essay-client";
 import { EssaySkeleton } from "./essay-skeleton";
 import { WritingStartClient } from "./writing-start-client";
@@ -64,11 +62,7 @@ async function getUnadmittedWriting(blockId: string) {
 async function loadStartedEssay(blockId: string) {
   "use cache: private";
 
-  const session = await getLearnerSession();
-
-  if (session) {
-    cacheTag(getUserProgressCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
-  }
+  await tagStudyRead();
 
   const result = await getEssay({ blockId });
   return result.status === "ready" ? result : null;

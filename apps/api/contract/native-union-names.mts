@@ -1,10 +1,7 @@
 export type Node = Record<string, unknown>;
 export type Resolve = (value: unknown) => Node | undefined;
 
-export type NativeDocument = {
-  components?: { schemas?: Node; responses?: object };
-  paths?: object;
-};
+export type NativeDocument = { components?: { schemas?: Node }; paths?: object };
 
 export function isObject(value: unknown): value is Node {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -51,7 +48,6 @@ const TAG_FIELDS = [
   "rule",
   "variant",
   "measure",
-  "mock",
   "isExample",
 ];
 
@@ -207,9 +203,5 @@ export function nameNativeUnionBranches(document: NativeDocument, fallbackBranch
         nestedSchema({ owner: namePart(id), value: operation, visit });
       }
     }
-  }
-
-  for (const [name, response] of Object.entries(components.responses ?? {})) {
-    nestedSchema({ owner: name, value: response, visit });
   }
 }

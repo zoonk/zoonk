@@ -11,7 +11,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@zoonk/ui/components/alert-dialog";
-import { cn } from "@zoonk/ui/lib/utils";
 import { FastForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
@@ -48,12 +47,10 @@ export function useTestOutStart(onStart: () => Promise<TestOutStart>) {
 
 export function TestOutStartStatus({
   className,
-  compact = false,
   isPending,
   result,
 }: {
   className?: string;
-  compact?: boolean;
   isPending: boolean;
   result: TestOutStart | null;
 }) {
@@ -68,9 +65,7 @@ export function TestOutStartStatus({
       )}
 
       {shown?.status === "failed" && (
-        <p className={cn("text-muted-foreground", compact ? "text-xs leading-4" : "text-sm")}>
-          {t("The test didn’t open. Try again.")}
-        </p>
+        <p className="text-muted-foreground text-sm">{t("The test didn’t open. Try again.")}</p>
       )}
     </StatusRegion>
   );

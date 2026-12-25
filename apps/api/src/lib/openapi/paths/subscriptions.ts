@@ -10,7 +10,6 @@ import {
   badRequestResponse,
   conflictResponse,
   errorResponse,
-  internalErrorResponse,
   jsonBody,
   jsonResponse,
   unauthorizedResponse,
@@ -27,10 +26,7 @@ export const subscriptionPaths = {
   "/free-plan": {
     get: {
       operationId: "getFreePlan",
-      responses: {
-        "200": jsonResponse(freePlanResponseSchema, "The free plan's limits"),
-        "500": internalErrorResponse,
-      },
+      responses: { "200": jsonResponse(freePlanResponseSchema, "The free plan's limits") },
       security: PUBLIC_SECURITY,
       summary: "Get the free plan",
     },
@@ -81,7 +77,6 @@ export const subscriptionPaths = {
         "409": errorResponse(
           "Plus isn't set to end with its paid period; read the saved state again",
         ),
-        "500": internalErrorResponse,
       },
       summary: "Keep a web subscription",
     },
@@ -96,7 +91,6 @@ export const subscriptionPaths = {
         ),
         "401": unauthorizedResponse,
         "404": errorResponse("No website subscription, including signed-in guests"),
-        "500": internalErrorResponse,
       },
       summary: "Read a web subscription",
     },
@@ -109,7 +103,6 @@ export const subscriptionPaths = {
         "401": unauthorizedResponse,
         "404": errorResponse("A signed-in guest has no website subscription"),
         "409": errorResponse("No renewing web subscription to cancel; read the saved state again"),
-        "500": internalErrorResponse,
       },
       summary: "Cancel a web subscription",
     },

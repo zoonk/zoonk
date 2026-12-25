@@ -14,7 +14,6 @@ export type PatternStatusState =
 
 const MISTAKES: ReadonlySet<PatternStatusState["kind"]> = new Set(["unknownName", "unreadable"]);
 
-/** The end of what the learner typed, so a long formula still fits on the line. */
 function tail(text: string): string {
   return text.length > SHOWN_START ? `…${text.slice(-SHOWN_START)}` : text;
 }

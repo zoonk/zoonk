@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { pathOnboardingViewSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
+import { onboardingViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
 import { db, eq, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -23,6 +23,8 @@ import { createAuthenticatedApiContext } from "./helpers/auth";
 import { createGuest } from "./helpers/bearer";
 import { tapOption } from "./helpers/choices";
 import { readBody } from "./helpers/response";
+
+const baseURL = process.env.E2E_BASE_URL ?? "";
 
 const SKILLS = 4;
 const TAPS_PER_SKILL = 3;
@@ -49,7 +51,7 @@ async function createGoal(userId: string, testOut = false) {
     }),
   ]);
 
-  const items = await Promise.all(
+  await Promise.all(
     skills.map((skill) => itemFixture({ content: choiceItemContent(), skillId: skill.id })),
   );
 
@@ -71,25 +73,10 @@ async function createGoal(userId: string, testOut = false) {
     );
   }
 
-  return { chapter, goal, items, skills };
-}
-
-async function chapterSkillIds(goalId: string): Promise<string[]> {
-  const items = await db.query.planItems.findMany({
-    columns: { skillId: true },
-    where: { plan: { goalId } },
-  });
-
-  return items.flatMap((item) => item.skillId ?? []);
+  return { chapter, goal, skills };
 }
 
 test.describe("Learner model API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication for every learner-model resource", async () => {
     const apiContext = await request.newContext({ baseURL });
     const goalId = randomUUID();
@@ -248,7 +235,7 @@ test.describe("Learner model API", () => {
       result: { lessonsSkipped: 0 },
     });
 
-    await readBody({ response: await complete(), schema: pathOnboardingViewSchema });
+    await readBody({ response: await complete(), schema: onboardingViewSchema });
     const retake = await readBody({ response: await begin(), schema: placementResponseSchema });
 
     expect(retake.attempt).toMatchObject({ answered: 0, questions: 8 });
@@ -328,11 +315,12 @@ test.describe("Learner model API", () => {
       createAuthenticatedApiContext({ baseURL, prefix: "learner-test-out-other" }),
     ]);
 
-    const { chapter, goal } = await createGoal(user.id, true);
+    const { chapter, goal, skills } = await createGoal(user.id, true);
     const path = `/v1/goals/${goal.id}/test-outs`;
 
-    const skillIds = await chapterSkillIds(goal.id);
-    await db.delete(tables.items).where(matching.items({ skillId: { in: [...skillIds] } }));
+    await db
+      .delete(tables.items)
+      .where(matching.items({ skillId: { in: skills.map(({ id }) => id) } }));
 
     const writing = await apiContext.post(path, { data: { chapterId: chapter.id } });
     const started = await readBody({ response: writing, schema: testOutSchema, status: 202 });

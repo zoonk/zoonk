@@ -3,8 +3,8 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { actorOf, getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-stripe";
 import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
@@ -60,14 +60,7 @@ async function subscribedCompany(days = LIVE_DAYS) {
 
   await handleCompanyEvent(companyEvent("checkout.session", subscription.id));
 
-  const actor = {
-    clientId: "dashboard",
-    organizationId,
-    role: "owner",
-    seesTeam: true,
-    slug: organization.slug,
-    userId: owner.id,
-  } as const;
+  const actor = actorOf(organization, owner);
 
   return { actor, customer, organizationId, subscriptionId: subscription.id };
 }
@@ -161,11 +154,6 @@ describe("a company's invoices", () => {
     setAiPrice();
     fake = createFakeStripe();
     stripe.client = fake.client;
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllEnvs();
   });
 
   it("adds a month's usage to the renewal once, however often and in whatever order we hear", async () => {
@@ -549,14 +537,7 @@ describe("a company's invoices", () => {
 
     await signInOnSite({ organizationId, role: "owner", user: owner });
 
-    const actor = {
-      clientId: "dashboard",
-      organizationId,
-      role: "owner",
-      seesTeam: true,
-      slug: organization.slug,
-      userId: owner.id,
-    } as const;
+    const actor = actorOf(organization, owner);
 
     const subscribe = subscribeCompany.bind({});
 
@@ -659,14 +640,7 @@ describe("a company's invoices", () => {
     const { organization, owner } = await brandSiteFixture();
     const organizationId = organization.id;
 
-    const actor = {
-      clientId: "dashboard",
-      organizationId,
-      role: "owner",
-      seesTeam: true,
-      slug: organization.slug,
-      userId: owner.id,
-    } as const;
+    const actor = actorOf(organization, owner);
 
     const subscribe = subscribeCompany.bind({});
     const [first, second] = await Promise.all([subscribe?.run(actor), subscribe?.run(actor)]);

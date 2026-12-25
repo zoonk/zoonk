@@ -90,9 +90,8 @@ internal fun MockResult(
     val essays = essaySteps(view)
     val speaking = view.speaking
     val preparation = result?.preparation
-    val offered = planOffers(view.adapt)
     val movedTopics = result?.movedTopics?.takeIf { it.isNotEmpty() }
-    val planChanged = offered.isNotEmpty() || movedTopics != null
+    val planChanged = view.adapt != null || movedTopics != null
     val measuring = view.settling && view.goalId != null
     // Known from the first answer, while what the mock earned is still being recorded, so the steps and the aside drawn
     // then never change while the learner reads.
@@ -174,12 +173,12 @@ internal fun MockResult(
                     }
 
                 val steps =
-                    resultSteps(has).flatMap { part ->
-                        when (part.part) {
+                    MockResultPart.entries.filter { it in has }.flatMap { part ->
+                        when (part) {
                             MockResultPart.Score -> {
                                 listOfNotNull(
                                     result?.let {
-                                        ResultStep(SCORE, part.beside) {
+                                        ResultStep(SCORE) {
                                             ScoreStep(
                                                 view,
                                                 it,
@@ -198,7 +197,7 @@ internal fun MockResult(
 
                             MockResultPart.Answers -> {
                                 listOf(
-                                    ResultStep(ANSWERS, part.beside) {
+                                    ResultStep(ANSWERS, beside = true) {
                                         Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                                             StepTitle(stringResource(R.string.mock_result_answers), Modifier.stepHeading())
                                             answers()
@@ -220,7 +219,7 @@ internal fun MockResult(
                             MockResultPart.Speaking -> {
                                 listOfNotNull(
                                     speaking?.let { paper ->
-                                        ResultStep(SPEAKING, part.beside) {
+                                        ResultStep(SPEAKING) {
                                             SpeakingEstimate(paper) { task ->
                                                 navigator.open(AppRoute.Conversation(task.conversationId.toString(), mock = blockId))
                                             }
@@ -231,7 +230,7 @@ internal fun MockResult(
 
                             MockResultPart.Plan -> {
                                 listOf(
-                                    ResultStep(PLAN, part.beside) {
+                                    ResultStep(PLAN, beside = true) {
                                         PlanStep(view.adapt, preparation, movedTopics, offers, measuring = measuring)
                                     },
                                 )
@@ -248,10 +247,7 @@ internal fun MockResult(
                         queuedCount = null
                     }
                 val current = pager.outer
-                val asking =
-                    view.adapt
-                        ?.let { adapt -> offers.open(adapt)?.let { offerCopy(it, adapt) to it } }
-                        ?.takeIf { current.id == PLAN && pager.atEnd }
+                val asking = view.adapt != null && offers.isOpen && current.id == PLAN && pager.atEnd
                 // The earned screens count on from the report's steps, as Main's do.
                 val goOn = { count: Int -> page.next?.invoke(count) ?: onContinue() }
                 val advance = { if (view.settling) queuedCount = pager.count else goOn(pager.count) }
@@ -260,7 +256,7 @@ internal fun MockResult(
                     val count = queuedCount ?: return@LaunchedEffect
                     if (view.settling) return@LaunchedEffect
                     queuedCount = null
-                    if (asking == null) goOn(count)
+                    if (!asking) goOn(count)
                 }
 
                 val actions: @Composable () -> Unit = {
@@ -280,20 +276,19 @@ internal fun MockResult(
                                         Text(stringResource(R.string.mistakes_practice))
                                     }
                                 }
-                            } else if (asking != null) {
-                                val (copy, offer) = asking
+                            } else if (asking) {
                                 OutlinedButton(
-                                    onClick = { offersViewModel.decline(offer) },
+                                    onClick = offersViewModel::decline,
                                     enabled = !offers.applying && !view.settling,
                                     focusableWhenDisabled = true,
-                                ) { Text(copy.decline) }
+                                ) { Text(stringResource(R.string.mock_result_keep_them)) }
                                 Button(
                                     busy = offers.applying,
                                     enabled = !view.settling,
                                     focusableWhenDisabled = true,
-                                    onClick = { offersViewModel.accept(offer) },
+                                    onClick = offersViewModel::accept,
                                     modifier = main,
-                                ) { Text(copy.accept) }
+                                ) { Text(stringResource(R.string.mock_result_skip_them)) }
                             } else if (page.next != null || view.settling) {
                                 Button(
                                     busy = queuedCount != null,
@@ -348,11 +343,9 @@ internal fun MockResult(
                                         if (planChanged) {
                                             AsideSection(stringResource(R.string.mock_result_your_plan)) {
                                                 movedTopics?.let { MovedTopics(it) }
-                                                view.adapt?.takeIf { offered.isNotEmpty() }?.let { adapt ->
-                                                    PlanChange(adapt, offers, true) { offer ->
+                                                view.adapt?.let { adapt ->
+                                                    PlanChange(adapt, offers, true) {
                                                         InlinePlanAnswers(
-                                                            adapt,
-                                                            offer,
                                                             offers,
                                                             view.settling,
                                                             offersViewModel::accept,
@@ -466,6 +459,8 @@ private fun AsideSection(
         content()
     }
 }
+
+private enum class MockResultPart { Score, Answers, Essays, Speaking, Plan }
 
 private const val SCORE = "score"
 private const val ANSWERS = "answers"

@@ -54,7 +54,6 @@ class MindMapViewModel(
     private val pictures =
         MapPictureSaves(store.pictureScope, visit, store::picture, currentSession, files, io, encode)
 
-    /** Whether a picture was written where the learner chose, which the screen says in the app's snackbars. */
     val pictureSaved get() = pictures.saved
 
     private val locals = MutableStateFlow<Map<UUID, MindMapLocal>>(emptyMap())
@@ -74,7 +73,6 @@ class MindMapViewModel(
 
     private val mapSaves = store.saves(visit, goalId)
 
-    /** A map's save that didn't, which the screen says in the app's snackbars. */
     val saveFailed get() = mapSaves.failed
 
     /** Each map that shows otherwise than the reads: a tap on its way, or one saved or removed on this visit. */
@@ -105,7 +103,6 @@ class MindMapViewModel(
         }
     }
 
-    /** Create and Try again. */
     fun create(chapterId: UUID) {
         if (locals.value[chapterId]?.pending == true) return
         locals.update { it + (chapterId to MindMapLocal(pending = true)) }
@@ -178,7 +175,6 @@ class MapPictureSaves(
     private val io: CoroutineDispatcher,
     private val encode: (ByteArray) -> ByteArray?,
 ) {
-    /** Whether a picture was written where the learner chose, which the screen says in the app's snackbars. */
     val saved = visit.outcome<PictureSave>()
 
     fun save(

@@ -1,25 +1,17 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type GeneratedItem, OPTION_LETTERS, type OptionSelect } from "./item-schemas";
 import promptTemplate from "./solve-items.prompt.md";
 
 /**
- * A missed wrong key reaches every learner who gets the item, so catching them comes first. On the
- * solve-items eval (11 Nov 2026, each of 13 cases run 10 times), Terra caught all 60 planted wrong
- * keys and dropped 2 of 500 right items, at $2.73 per 1,000 checks and 4.6 s p50, and at low
- * reasoning it caught them all too, faster and cheaper. In 5 runs each, Luna missed 3 of 30 at
- * high and at xhigh reasoning, and Gemini 4 Argon missed the assembly key in every run. Sonnet and
- * Opus at low missed 6 of 30, so Sonnet backs Terra up at high, its default, where it caught all
- * 30. Terra writes most of these items, and its blind solve still caught its own air fryer key.
- * Amazon Ergo 1.0 (2 Dec 2026, 3 runs of 16 cases) missed a wrong key in 7 of 48 runs, every run
- * of the CF/88 "desumano e degradante" and assembly-notice cases, at $4.83/1k against Terra low's
- * $2.01.
+ * A missed wrong key reaches every learner who gets the item, so catching them comes first. In the
+ * `solve-items` eval (11 Nov 2026), Terra caught every planted wrong key at low; Sonnet missed 6 of 30 at
+ * low and none at high, so it backs Terra up at high.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";
@@ -153,28 +145,18 @@ export async function solveItems(params: SolveItemsParams) {
     QUESTIONS: JSON.stringify(questions, null, 1),
   });
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
+    libraryInput: !params.mockOnly,
     model,
     reasoning,
+    schema,
     serviceTier,
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
-    libraryInput: !params.mockOnly,
     systemPrompt,
     task: "solve-items",
+    useFallback,
+    userPrompt,
   });
 
   const solutions = items.map((item, index) => {

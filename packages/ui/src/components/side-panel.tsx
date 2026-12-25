@@ -17,10 +17,6 @@ function SidePanel({ ...props }: SidePanelPrimitive.Root.Props) {
   return <SidePanelPrimitive.Root data-slot="side-panel" {...props} />;
 }
 
-function SidePanelPortal({ ...props }: SidePanelPrimitive.Portal.Props) {
-  return <SidePanelPrimitive.Portal data-slot="side-panel-portal" {...props} />;
-}
-
 /** Drawn for a nested overlay too, which Base UI skips, so whatever it opened from dims under it. */
 function SidePanelOverlay({ className, ...props }: SidePanelPrimitive.Backdrop.Props) {
   return (
@@ -50,7 +46,7 @@ function SidePanelContent({
   const opening = useOpeningFocus<HTMLDivElement>({ initialFocus });
 
   return (
-    <SidePanelPortal>
+    <SidePanelPrimitive.Portal>
       <SidePanelOverlay />
       <SidePanelPrimitive.Popup
         className={cn(
@@ -67,7 +63,7 @@ function SidePanelContent({
         <MenuOpenerNotice onOpen={handoff.onOpen} />
         <PopupShortcutLayer value>{children}</PopupShortcutLayer>
       </SidePanelPrimitive.Popup>
-    </SidePanelPortal>
+    </SidePanelPrimitive.Portal>
   );
 }
 

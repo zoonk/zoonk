@@ -81,7 +81,6 @@ import com.zoonk.api.models.MockExamCurrent
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
-/** Main's `/mock/{blockId}`: a mock in exam-room conditions, from its first section to its result. */
 @Composable
 fun MockScreen(
     route: AppRoute.Mock,
@@ -222,7 +221,6 @@ internal fun MockStepFrame(
     ) { padding -> StepColumn(Modifier.padding(padding), content = content) }
 }
 
-/** Main's step header: an icon set apart, then what says where the learner is, close together. */
 @Composable
 internal fun StepHeader(
     icon: Int? = null,
@@ -248,7 +246,6 @@ internal fun mockStepNote(
     return if (says) ({ Column { MockStepStatus(viewModel, run) } }) else null
 }
 
-/** Main's `MockStepStatus`: whether answers are saving, and a step that didn't go through or is slow. */
 @Composable
 private fun MockStepStatus(
     viewModel: MockRunnerViewModel,
@@ -321,23 +318,6 @@ private fun MockStepStatus(
 }
 
 @Composable
-internal fun MockMainButton(
-    text: String,
-    busy: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    trailingIcon: (@Composable () -> Unit)? = null,
-) = Button(
-    busy = busy,
-    onClick = onClick,
-    modifier = modifier,
-    enabled = enabled,
-    trailingIcon = trailingIcon,
-) { Text(text) }
-
-/** "Mock exam", or "Mock exam · Mathematics" for one subject. */
-@Composable
 internal fun MockEyebrow(view: MockExam) {
     val subject = mockSubject(view.shape)
     Eyebrow(if (subject.isEmpty()) stringResource(R.string.mock_label) else stringResource(R.string.mock_label_shape, subject))
@@ -359,10 +339,6 @@ private fun MockTimeUp(
     onClose: () -> Unit,
 ) {
     val saveStatus by viewModel.saveStatus.collectAsStateWithLifecycle()
-    val isLast =
-        run.view.current
-            ?.section
-            ?.toInt() == run.view.sections.lastIndex
     val handingIn = run.busy == MockStep.Submit
 
     MockStepFrame(
@@ -371,13 +347,12 @@ private fun MockTimeUp(
         onClose,
         actions = {
             TaskActions { main ->
-                MockMainButton(
-                    text = stringResource(if (isLast) R.string.mock_see_result else R.string.mock_continue_section),
+                Button(
                     busy = handingIn,
                     enabled = !run.pending,
                     onClick = viewModel::submitSection,
                     modifier = main,
-                )
+                ) { Text(stringResource(if (run.isLastSection) R.string.mock_see_result else R.string.mock_continue_section)) }
             }
         },
     ) {
@@ -402,13 +377,12 @@ private fun MockHandInAgain(
         onClose,
         actions = {
             TaskActions { main ->
-                MockMainButton(
-                    text = stringResource(R.string.mock_see_result),
+                Button(
                     busy = run.busy == MockStep.Finish,
                     enabled = !run.pending,
                     onClick = viewModel::finish,
                     modifier = main,
-                )
+                ) { Text(stringResource(R.string.mock_see_result)) }
             }
         },
     ) {
@@ -433,13 +407,12 @@ private fun MockScorePending(
         title = { StepsTitle(mockTitle(run.view.number), count = 1, index = 0) },
         actions = {
             TaskActions { main ->
-                MockMainButton(
-                    text = stringResource(R.string.steps_continue),
+                Button(
                     busy = false,
                     enabled = false,
                     onClick = {},
                     modifier = main,
-                )
+                ) { Text(stringResource(R.string.steps_continue)) }
             }
         },
     ) {
@@ -476,13 +449,12 @@ private fun MockBreak(
         onClose,
         actions = {
             TaskActions { main ->
-                MockMainButton(
-                    stringResource(R.string.mock_start_now),
+                Button(
                     busy = run.busy == MockStep.EndBreak,
                     enabled = !run.pending,
                     onClick = viewModel::endBreak,
                     modifier = main,
-                )
+                ) { Text(stringResource(R.string.mock_start_now)) }
             }
         },
         aside =

@@ -1,15 +1,12 @@
-import { createFixedScore } from "@/lib/score";
+import { scoreFlaws } from "@/lib/score";
 import { type Task } from "@/lib/types";
 import {
   type PickCompanyPagesParams,
   pickCompanyPages,
 } from "@zoonk/ai/tasks/brands/pick-company-pages";
-import { z } from "zod";
 import { type PickExpected, TEST_CASES } from "./test-cases";
 
 type Output = { pages: number[] };
-
-const outputSchema = z.object({ pages: z.array(z.int()) });
 
 function findFlaws({
   expected: { fits = [], needs },
@@ -41,13 +38,10 @@ export const pickCompanyPagesTask: Task<PickCompanyPagesParams, Output, PickExpe
   },
   score: ({ output, testCase }) => {
     const flaws = testCase.expected
-      ? findFlaws({ expected: testCase.expected, output: outputSchema.parse(JSON.parse(output)) })
+      ? findFlaws({ expected: testCase.expected, output: JSON.parse(output) as Output })
       : [];
 
-    return createFixedScore({
-      conclusion: flaws.length > 0 ? flaws.join(". ") : "None",
-      score: flaws.length > 0 ? 1 : 10,
-    });
+    return scoreFlaws(flaws);
   },
   testCases: TEST_CASES,
 };

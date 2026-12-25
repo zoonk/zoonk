@@ -64,7 +64,7 @@ async function hasFollower(courseId: string): Promise<boolean> {
 
 function loadMainCourses(where: { id?: string | { in: string[] }; productId?: string }) {
   return db.query.courses.findMany({
-    columns: { id: true, isPinned: true, organizationId: true, productReleaseId: true },
+    columns: { id: true, organizationId: true, productReleaseId: true },
     where: {
       archivedAt: { isNull: true },
       isPinned: false,

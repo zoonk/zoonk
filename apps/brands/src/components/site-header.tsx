@@ -29,7 +29,6 @@ function HomeLink() {
   );
 }
 
-/** The page the header marks, in both its row and the phone's menu. */
 export type SitePlace = "docs" | "pricing";
 
 function PageLinks({ className, current }: { className: string; current?: SitePlace }) {

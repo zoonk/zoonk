@@ -21,7 +21,7 @@ FROM pg_database WHERE datname ~ ${WORKTREE_DATABASES}
 }
 
 /** Every worktree git still lists, removed folders included until git prunes them. */
-async function listRegisteredWorktrees(worktree: string): Promise<string[]> {
+export async function listRegisteredWorktrees(worktree: string): Promise<string[]> {
   const listing = await run({
     args: ["worktree", "list", "--porcelain"],
     command: "git",

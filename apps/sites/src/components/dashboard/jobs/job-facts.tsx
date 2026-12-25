@@ -34,7 +34,6 @@ export function JobFacts({ address, job }: { address: string; job: CompanyJobDet
   return <FactList facts={facts} />;
 }
 
-/** Where a job is, or that it's closed. */
 export function JobSummary({ job: { isOpen, place, team } }: { job: CompanyJobDetail }) {
   const t = useExtracted();
 

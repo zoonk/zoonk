@@ -85,7 +85,7 @@ describe("formatting rule fixtures", () => {
   });
 });
 
-test("the CLI reports warnings but fails for errors and allows the shared module", () => {
+test("the CLI fails for a violation and allows the shared module", () => {
   const temporary = mkdtempSync(path.join(tmpdir(), "native-formatting-"));
 
   try {
@@ -93,15 +93,9 @@ test("the CLI reports warnings but fails for errors and allows the shared module
     mkdirSync(path.join(temporary, "Zoonk/Features/Plan"), { recursive: true });
     const checker = path.join(temporary, "scripts/check-formatting.mts");
     const rules = path.join(temporary, "scripts/formatting-rules.mts");
-    const source = readFileSync(new URL("formatting-rules.mts", import.meta.url), "utf8");
     writeFileSync(checker, readFileSync(new URL("check-formatting.mts", import.meta.url)));
-    const severity = /[=] "(?:warning|error)";/u;
-    writeFileSync(rules, source.replace(severity, '= "warning";'));
+    writeFileSync(rules, readFileSync(new URL("formatting-rules.mts", import.meta.url)));
     writeFileSync(path.join(temporary, "Zoonk/Screen.swift"), "DateFormatter()");
-
-    expect(spawnSync(process.execPath, [checker]).status).toBe(0);
-
-    writeFileSync(rules, source.replace(severity, '= "error";'));
 
     expect(spawnSync(process.execPath, [checker]).status).toBe(1);
 

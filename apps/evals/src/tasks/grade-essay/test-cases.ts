@@ -7,13 +7,13 @@ import { FGV_PUBLISHED_CASES } from "./cases/fgv-published";
 import { ELLIPSE_CASES } from "./cases/published-scales";
 import { SAF_CASES } from "./cases/saf";
 import {
-  type Basis,
   type GradeWritingExpected,
   type GradeWritingInput,
   type Grading,
   type WritingCase,
   type ZeroKind,
   basis,
+  enemBasis,
   points,
   publishedCase,
   publishedQuestion,
@@ -163,50 +163,6 @@ const IMPACT_BASIS = basis({
   title: "Avaliação de impacto de políticas",
   total: 70,
 });
-
-const ENEM_SHEET: Grading = SCORING_SHEET_EXAMPLES.enem.grading;
-
-const ENEM_CRITERIA = [
-  { id: "c1", name: "Domínio da modalidade escrita formal", points: 200 },
-  { id: "c2", name: "Compreensão da proposta e repertório", points: 200 },
-  { id: "c3", name: "Seleção e organização de argumentos", points: 200 },
-  { id: "c4", name: "Mecanismos linguísticos de coesão", points: 200 },
-  { id: "c5", name: "Proposta de intervenção", points: 200 },
-];
-
-function enemBasis(theme: string, title: string): Basis {
-  return basis({
-    aspects: [
-      {
-        criterionId: "c2",
-        description: `Discute o tema exato (${theme}), e não só o assunto amplo`,
-        points: null,
-      },
-      {
-        criterionId: "c2",
-        description: "Usa repertório legítimo, pertinente e articulado à argumentação",
-        points: null,
-      },
-      {
-        criterionId: "c3",
-        description: "Defende um ponto de vista com argumentos desenvolvidos e relacionados",
-        points: null,
-      },
-      {
-        criterionId: "c5",
-        description:
-          "Propõe intervenção com agente, ação, meio, efeito e detalhamento, respeitando os direitos humanos",
-        points: null,
-      },
-    ],
-    criteria: ENEM_CRITERIA,
-    grading: ENEM_SHEET,
-    lines: null,
-    taskKey: "enem-redacao",
-    title,
-    total: 1000,
-  });
-}
 
 const HERITAGE_THEME = "Desafios para a valorização da herança africana no Brasil";
 
@@ -564,6 +520,7 @@ const EXISTING_CASES: WritingCase[] = [
         "destinar",
       ],
       minimumLevel: "strong",
+      // https://www.ce.gov.br/seduc/2025/02/11/aprovado-para-cursar-tres-graduacoes-cearense-ingressa-em-ciencia-de-dados-no-rj/
       officialTotal: 980,
       traps: ["acreditava-se", "faz-se necessário", "evoluirmos"],
       zero: false,
@@ -979,33 +936,8 @@ const ENEM_ZERO_CASES = [
   }),
 ];
 
-function sourceForExisting(testCase: WritingCase): NonNullable<GradeWritingExpected["source"]> {
-  const author = "Anthropic Claude";
-
-  if (testCase.id.startsWith("cgu-")) {
-    return { author, board: "Cebraspe", notice: CGU_NOTICE, reference: MPO_STANDARD };
-  }
-
-  if (testCase.id.startsWith("enem-inep-")) {
-    return {
-      author: "Inep published candidate",
-      board: "Inep",
-      reference: INEP_GUIDE,
-      ...(testCase.id === "enem-inep-pedro-pt" && {
-        scoreReference:
-          "https://www.ce.gov.br/seduc/2025/02/11/aprovado-para-cursar-tres-graduacoes-cearense-ingressa-em-ciencia-de-dados-no-rj/",
-      }),
-    };
-  }
-
-  return { author, board: testCase.id.startsWith("enem-") ? "Inep" : "Practice", reference: null };
-}
-
 export const TEST_CASES: WritingCase[] = [
-  ...EXISTING_CASES.map((testCase) => ({
-    ...testCase,
-    expected: testCase.expected && { ...testCase.expected, source: sourceForExisting(testCase) },
-  })),
+  ...EXISTING_CASES,
   ...FEEDBACK_CASES,
   ...BOUNDARY_CASES,
   FGV_TJAM_CASE,

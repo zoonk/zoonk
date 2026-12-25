@@ -16,14 +16,9 @@ import { answerChanged, answerStarted } from "./_utils/answer-start";
 import { oweDatedPaper } from "./_utils/dated-mock-paper";
 import { loadNewDayMissions } from "./_utils/day-record";
 import { buildGoalNext } from "./_utils/goal-agenda";
-import {
-  type PathFacts,
-  type ReadBlueprint,
-  loadPathFacts,
-  startBlueprint,
-} from "./_utils/path-facts";
+import { type PathFacts, type ReadBlueprint, startBlueprint } from "./_utils/path-facts";
 import { requestStopWriting } from "./_utils/request-stop-writing";
-import { savePathFor } from "./_utils/save-path";
+import { loadSavedFacts } from "./_utils/save-path";
 import { loadStartMistakesInputs } from "./_utils/stage-mistakes";
 import {
   type StopStart,
@@ -232,16 +227,6 @@ async function answerUnready({
   }
 
   return !plan.starts && !facts.subscribed ? { status: "plusRequired" } : null;
-}
-
-async function loadSavedFacts(
-  input: Pick<Parameters<typeof loadPathFacts>[0], "goal" | "now" | "readBlueprint" | "timeZone">,
-): Promise<PathFacts | null> {
-  const facts = await loadPathFacts(input);
-
-  return facts && (await savePathFor({ facts, goalId: input.goal.id }))
-    ? loadPathFacts(input)
-    : facts;
 }
 
 async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {

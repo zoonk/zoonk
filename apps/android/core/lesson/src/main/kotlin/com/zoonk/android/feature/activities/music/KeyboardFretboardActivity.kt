@@ -438,7 +438,6 @@ private fun KeyboardFretboardExplain(checked: ActivityChecked) {
         kindOf = { NoteMarkKind.Correct },
         labels = rememberMusicLabels(),
         caption = stringResource(R.string.activities_music_answer_on_guitar),
-        divided = false,
     )
 }
 
@@ -593,17 +592,16 @@ private fun GuitarMirror(
     kindOf: (Int) -> NoteMarkKind,
     labels: MusicLabels,
     caption: String? = null,
-    divided: Boolean = true,
 ) {
     if (pitches.isEmpty()) return
 
     val voicing = KeyboardFretboard.voicing(pitches)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (divided) HorizontalDivider(Modifier.padding(bottom = 4.dp))
         if (caption != null) {
             ActivityCanvasLabel(caption)
         } else {
+            HorizontalDivider(Modifier.padding(bottom = 4.dp))
             val chord = MusicNotes.nameChord(pitches) != null
             Box {
                 ActivityCanvasLabel(

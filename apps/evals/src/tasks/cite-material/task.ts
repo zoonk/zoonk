@@ -1,4 +1,4 @@
-import { createFixedScore } from "@/lib/score";
+import { scoreCheckShare } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import {
   type CiteMaterialInput,
@@ -9,38 +9,21 @@ import { type CiteMaterialExpected, TEST_CASES } from "./test-cases";
 
 type CiteMaterialOutput = { citations: ScreenMaterialRef[] };
 
-const MIN_SCORE = 6;
-const SCORE_RANGE = 4;
-
-function parseOutput(output: string): CiteMaterialOutput | null {
-  try {
-    return JSON.parse(output) as CiteMaterialOutput;
-  } catch {
-    return null;
-  }
-}
-
 const scoreCiteMaterial: TaskScorer<CiteMaterialExpected> = ({ output, testCase }) => {
-  const parsed = parseOutput(output);
+  const { citations } = JSON.parse(output) as CiteMaterialOutput;
   const expected = testCase.expected?.refs ?? [];
 
-  if (!parsed) {
-    return createFixedScore({ conclusion: "No citations", score: MIN_SCORE });
-  }
+  const checks = expected.map((allowed, index) => {
+    const ref = citations.find((citation) => citation.screen === index + 1)?.ref ?? null;
 
-  const misses = expected.flatMap((allowed, index) => {
-    const ref = parsed.citations.find((citation) => citation.screen === index + 1)?.ref ?? null;
-
-    const isRight =
-      ref === null ? allowed.length === 0 || allowed.includes("none") : allowed.includes(ref);
-
-    return isRight ? [] : [`screen ${index + 1}: ${ref ?? "none"}`];
+    return {
+      label: `screen ${index + 1}: ${ref ?? "none"}`,
+      passed:
+        ref === null ? allowed.length === 0 || allowed.includes("none") : allowed.includes(ref),
+    };
   });
 
-  return createFixedScore({
-    conclusion: misses.length === 0 ? "None" : `Wrong: ${misses.join(", ")}`,
-    score: MIN_SCORE + (SCORE_RANGE * (expected.length - misses.length)) / expected.length,
-  });
+  return scoreCheckShare(checks);
 };
 
 export const citeMaterialTask: Task<CiteMaterialInput, CiteMaterialOutput, CiteMaterialExpected> = {

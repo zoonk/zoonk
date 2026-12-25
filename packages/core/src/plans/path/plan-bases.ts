@@ -14,7 +14,7 @@ import {
 } from "./plan-state";
 import { DEFAULT_LESSON_MINUTES, type PlannerLesson, assignLessonSkills } from "./plan-units";
 import { getSettledSkillIds } from "./settled-skills";
-import { keepTeachingOrder } from "./skill-order";
+import { keepTeachingOrder, listBuiltOnSkills } from "./skill-order";
 import { countStandInLessons } from "./stand-in-size";
 import { listStudiedCores } from "./studied-cores";
 
@@ -127,21 +127,12 @@ function listBuiltOn({
     return map;
   }, new Map<string, string[]>());
 
-  const walk = (skillId: string, seen: Set<string>): Set<string> => {
-    (dependents.get(skillId) ?? [])
-      .filter((id) => !seen.has(id))
-      .forEach((id) => {
-        seen.add(id);
-        walk(id, seen);
-      });
-
-    return seen;
-  };
-
   return new Map(
     skillIds.map((skillId) => [
       skillId,
-      [...walk(skillId, new Set())].toSorted((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0)),
+      [...listBuiltOnSkills({ prerequisites: dependents, skillIds: [skillId] })].toSorted(
+        (a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0),
+      ),
     ]),
   );
 }
@@ -193,7 +184,7 @@ function listFinished({
   );
 }
 
-function findBaseDepths(input: BaseInput) {
+export function findPathBases(input: BaseInput) {
   const { graph } = input;
   const skipped = new Set(input.settings.skippedAreas);
   const settled = getSettledSkillIds(input);
@@ -250,9 +241,8 @@ function findBaseDepths(input: BaseInput) {
       {
         area: getSkillArea(skill),
         choices: getOpenChoices({ depth: minutes.length > core, known, studied: done }),
-        core,
         known,
-        lessonMinutes: minutes,
+        lessons: { deep: minutes.length, essential: core, quick: 1 },
         name: skill.name,
         neededFor: [
           ...new Set(
@@ -267,13 +257,6 @@ function findBaseDepths(input: BaseInput) {
       },
     ];
   });
-}
-
-export function findPathBases(input: BaseInput) {
-  return findBaseDepths(input).map(({ core, lessonMinutes, ...base }) => ({
-    ...base,
-    lessons: { deep: lessonMinutes.length, essential: core, quick: 1 },
-  }));
 }
 
 export function getBaseChoices({

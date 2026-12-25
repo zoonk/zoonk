@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.subscription
 
 import android.app.Activity
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -17,7 +16,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.zoonk.android.R
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
@@ -29,7 +27,7 @@ import com.zoonk.android.data.MemoryCredentials
 import com.zoonk.android.data.SessionStore
 import com.zoonk.android.data.StoredSession
 import com.zoonk.android.data.account
-import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.MeResponse
@@ -46,8 +44,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -199,13 +195,7 @@ class CheckoutWindowTest {
 
     /** The plan offer, signed in, with the checkout's plan read held until the returned read completes. */
     private fun launchACheckout(): Pair<CompletableDeferred<MeResponse>, HostRecordingBilling> {
-        val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = CheckoutTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
+        registerTestActivity<CheckoutTestActivity>()
         val session = AuthenticatedSession(ANA, "token-a", "local-a")
         val main = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val sessions =

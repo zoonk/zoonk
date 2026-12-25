@@ -16,7 +16,6 @@ vi.mock("next/headers", () => ({ headers: vi.fn() }));
 
 describe(getSession, () => {
   beforeEach(() => {
-    vi.mocked(headers).mockResolvedValue(new Headers());
     authMocks.getSession.mockResolvedValue(null);
   });
 

@@ -118,18 +118,10 @@ function checkFeedback({
   };
 }
 
-function getTurns(userInput: Record<string, unknown>): ConversationTurn[] {
-  if (!Array.isArray(userInput.turns)) {
-    throw new TypeError("Conversation feedback test cases require turns.");
-  }
-
-  return userInput.turns as ConversationTurn[];
-}
-
 export const checkConversationFeedbackOutput: TaskCodeChecks = ({ output, testCase }) =>
   checkFeedback({
     output,
     planted: testCase.expected as string[],
     repeated: testCase.id === "en-a2-repeat",
-    turns: getTurns(testCase.userInput),
+    turns: testCase.userInput.turns as ConversationTurn[],
   });

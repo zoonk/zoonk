@@ -9,7 +9,7 @@ import { type OpenStop } from "@zoonk/learn/onboarding/onboarding-actions";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 import { useLearnerSite } from "../../components/learn/learner-site";
 import { useRouter } from "../../i18n/navigation";
 import { addBackToPlanAction } from "../../plan/journey-actions";
@@ -57,91 +57,85 @@ export function useStartStop({
   const openSession = useOpenSession();
   const { upgradeHref } = useLearnerSite();
 
-  const apply = useCallback(
-    (outcome: StopStartOutcome, tapped: TappedStop, here: () => Promise<boolean>) => {
-      const { fightId, goalId, stopKey } = tapped;
+  const apply = (outcome: StopStartOutcome, tapped: TappedStop, here: () => Promise<boolean>) => {
+    const { fightId, goalId, stopKey } = tapped;
 
-      switch (outcome.status) {
-        case "started":
-          return go(outcome.opening, { here });
-        case "changed":
-          onNext(outcome.next);
+    switch (outcome.status) {
+      case "started":
+        return go(outcome.opening, { here });
+      case "changed":
+        onNext(outcome.next);
+        return true;
+      case "writing":
+        // His intro waits for his questions itself and opens the fight on its one Start.
+        if (fightId && outcome.kind === "questions") {
+          router.push(`/challenge/${fightId}`);
           return true;
-        case "writing":
-          // His intro waits for his questions itself and opens the fight on its one Start.
-          if (fightId && outcome.kind === "questions") {
-            router.push(`/challenge/${fightId}`);
-            return true;
-          }
+        }
 
-          onWriting?.(stopKey);
+        onWriting?.(stopKey);
 
-          openSession({
-            generationId: outcome.generationId ?? undefined,
+        openSession({
+          generationId: outcome.generationId ?? undefined,
+          goalId,
+          limit: null,
+          stopKey,
+          wait: STOP_WAITS[outcome.kind],
+        });
+
+        return true;
+      case "refused":
+        openSession({ goalId, limit: outcome.limit, stopKey });
+        return true;
+      case "setAside":
+        openSession({ goalId, limit: null, reason: outcome.status, stopKey });
+        return true;
+      case "plusRequired":
+        if (upgradeHref) {
+          router.push(upgradeHref);
+        }
+
+        return Boolean(upgradeHref);
+      case "needsChoice":
+        router.push(MOCK_ENTRY_HREFS.choose);
+        return true;
+      case "failed":
+      case "questionsNeeded":
+        return false;
+      default:
+        return outcome satisfies never;
+    }
+  };
+
+  return async (tapped: TappedStop, { afterWriting }: { afterWriting?: boolean } = {}) => {
+    const here = openingHere(learner);
+    const { goalId, stopKey } = tapped;
+
+    const send = (afterRun?: boolean) =>
+      answerHere(
+        noteAppWrite(
+          startStopAction({
+            afterWriting: afterRun,
             goalId,
-            limit: null,
             stopKey,
-            wait: STOP_WAITS[outcome.kind],
-          });
+            timeZone: getLocalTimeZone(),
+          }),
+        ),
+        here,
+      );
 
-          return true;
-        case "refused":
-          openSession({ goalId, limit: outcome.limit, stopKey });
-          return true;
-        case "setAside":
-          openSession({ goalId, limit: null, reason: outcome.status, stopKey });
-          return true;
-        case "plusRequired":
-          if (upgradeHref) {
-            router.push(upgradeHref);
-          }
+    const first = await send(afterWriting);
 
-          return Boolean(upgradeHref);
-        case "needsChoice":
-          router.push(MOCK_ENTRY_HREFS.choose);
-          return true;
-        case "failed":
-        case "questionsNeeded":
-          return false;
-        default:
-          return outcome satisfies never;
-      }
-    },
-    [go, onNext, onWriting, openSession, router, upgradeHref],
-  );
+    // A run that wrote too little leaves nothing to start with, so the same press asks for another.
+    const answered =
+      afterWriting && typeof first !== "string" && first.answer.status === "questionsNeeded"
+        ? await send()
+        : first;
 
-  return useCallback(
-    async (tapped: TappedStop, { afterWriting }: { afterWriting?: boolean } = {}) => {
-      const here = openingHere(learner);
-      const { goalId, stopKey } = tapped;
-
-      const send = (afterRun?: boolean) =>
-        answerHere(
-          noteAppWrite(
-            startStopAction({
-              afterWriting: afterRun,
-              goalId,
-              stopKey,
-              timeZone: getLocalTimeZone(),
-            }),
-          ),
-          here,
-        );
-
-      const first = await send(afterWriting);
-
-      // A run that wrote too little leaves nothing to start with, so the same press asks for another.
-      const answered =
-        afterWriting && typeof first !== "string" && first.answer.status === "questionsNeeded"
-          ? await send()
-          : first;
-
-      return typeof answered === "string"
-        ? answered === "left"
-        : apply(answered.answer, tapped, here);
-    },
-    [apply, learner],
-  );
+    return typeof answered === "string"
+      ? answered === "left"
+      : apply(answered.answer, tapped, here);
+  };
 }
 
 const BLOCK_KINDS: Readonly<Record<StopKind, StudyBlockKind>> = {
@@ -168,27 +162,24 @@ function useOfferUndo() {
   const t = useExtracted();
   const saveFailed = useChangeSaveFailed();
 
-  return useCallback(
-    ({ goalId, stop }: { goalId: string; stop: Pick<GoalStop, "key" | "kind"> }) => {
-      if (stop.kind !== "lesson") {
-        return;
-      }
+  return ({ goalId, stop }: { goalId: string; stop: Pick<GoalStop, "key" | "kind"> }) => {
+    if (stop.kind !== "lesson") {
+      return;
+    }
 
-      showSuccessToast(
-        t({
-          description: "A short notice after the learner skipped a lesson, beside an Undo button.",
-          message: "Lesson skipped",
-        }),
-        {
-          label: t("Undo"),
-          onClick: () => {
-            void addBackToPlanAction(goalId, stop.key).then((added) => added ?? saveFailed());
-          },
+    showSuccessToast(
+      t({
+        description: "A short notice after the learner skipped a lesson, beside an Undo button.",
+        message: "Lesson skipped",
+      }),
+      {
+        label: t("Undo"),
+        onClick: () => {
+          void addBackToPlanAction(goalId, stop.key).then((added) => added ?? saveFailed());
         },
-      );
-    },
-    [saveFailed, t],
-  );
+      },
+    );
+  };
 }
 
 /**
@@ -205,47 +196,44 @@ export function useSkipStop({
   const tellStory = useTellStory();
   const offerUndo = useOfferUndo();
 
-  return useCallback(
-    async ({
-      goalId,
-      stop,
-    }: {
-      goalId: string;
-      stop: Pick<GoalStop, "key" | "kind">;
-    }): Promise<boolean> => {
-      const answered = await answerHere(
-        noteAppWrite(skipStopAction({ goalId, stopKey: stop.key, timeZone: getLocalTimeZone() })),
-        stayingHere(),
-      );
+  return async ({
+    goalId,
+    stop,
+  }: {
+    goalId: string;
+    stop: Pick<GoalStop, "key" | "kind">;
+  }): Promise<boolean> => {
+    const answered = await answerHere(
+      noteAppWrite(skipStopAction({ goalId, stopKey: stop.key, timeZone: getLocalTimeZone() })),
+      stayingHere(),
+    );
 
-      if (typeof answered === "string") {
-        return answered === "left";
-      }
+    if (typeof answered === "string") {
+      return answered === "left";
+    }
 
-      const { answer } = answered;
+    const { answer } = answered;
 
-      if (!answer) {
-        return false;
-      }
+    if (!answer) {
+      return false;
+    }
 
-      if (answer.status === "skipped") {
-        trackEvent({
-          name: "Study Block Skipped",
-          properties: { block_kind: BLOCK_KINDS[stop.kind], surface },
-        });
+    if (answer.status === "skipped") {
+      trackEvent({
+        name: "Study Block Skipped",
+        properties: { block_kind: BLOCK_KINDS[stop.kind], surface },
+      });
 
-        offerUndo({ goalId, stop });
-      }
+      offerUndo({ goalId, stop });
+    }
 
-      if (answer.status === "skipped" && answer.story && earnedSomething(answer.story)) {
-        return tellStory({ goalId, goalNext: answer.next, story: answer.story });
-      }
+    if (answer.status === "skipped" && answer.story && earnedSomething(answer.story)) {
+      return tellStory({ goalId, goalNext: answer.next, story: answer.story });
+    }
 
-      onNext(answer.next);
-      return true;
-    },
-    [offerUndo, onNext, surface, tellStory],
-  );
+    onNext(answer.next);
+    return true;
+  };
 }
 
 /**
@@ -271,28 +259,25 @@ export function useStopTaps({
   const startStop = useStartStop({ learner, onNext });
   const skipStop = useSkipStop({ onNext, surface: "today" });
 
-  return useMemo(
-    () => ({
-      prepare: async (): Promise<boolean> => {
-        const prepared = await answerHere(
-          noteAppWrite(prepareGoalNextAction({ goalId, timeZone: getLocalTimeZone() })),
-          stayingHere(learner),
-        );
+  return {
+    prepare: async (): Promise<boolean> => {
+      const prepared = await answerHere(
+        noteAppWrite(prepareGoalNextAction({ goalId, timeZone: getLocalTimeZone() })),
+        stayingHere(learner),
+      );
 
-        if (typeof prepared === "string") {
-          return prepared === "left";
-        }
+      if (typeof prepared === "string") {
+        return prepared === "left";
+      }
 
-        if (prepared.answer) {
-          onNext(prepared.answer);
-        }
+      if (prepared.answer) {
+        onNext(prepared.answer);
+      }
 
-        return prepared.answer !== null;
-      },
-      skip: (stop: GoalStop) => skipStop({ goalId, stop }),
-      start: (input: Omit<TappedStop, "goalId">) => startStop({ ...input, goalId }),
-      startStop,
-    }),
-    [goalId, learner, onNext, skipStop, startStop],
-  );
+      return prepared.answer !== null;
+    },
+    skip: (stop: GoalStop) => skipStop({ goalId, stop }),
+    start: (input: Omit<TappedStop, "goalId">) => startStop({ ...input, goalId }),
+    startStop,
+  };
 }

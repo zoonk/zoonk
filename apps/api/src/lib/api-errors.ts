@@ -3,21 +3,9 @@ import { NextResponse } from "next/server";
 import { type z } from "zod";
 
 export const httpStatus = {
-  accepted: 202,
-  badRequest: 400,
-  conflict: sharedHttpStatus.conflict,
-  created: 201,
-  forbidden: 403,
-  internalError: sharedHttpStatus.internalError,
-  notFound: 404,
-  ok: 200,
-  paymentRequired: 402,
+  ...sharedHttpStatus,
   preconditionRequired: 428,
   seeOther: 303,
-  serviceUnavailable: 503,
-  tooManyRequests: 429,
-  unauthorized: 401,
-  unprocessableEntity: 422,
 } as const;
 
 const quietServerErrors = new WeakSet<Response>();
@@ -86,6 +74,24 @@ export function slowDownError({
 
   response.headers.set("Retry-After", String(retryAfterSeconds));
   return response;
+}
+
+export function materialUnavailableError(sourceIds?: readonly string[]) {
+  return createErrorResponse({
+    code: "MATERIAL_UNAVAILABLE",
+    details: sourceIds && { sourceIds },
+    message: "Material in sourceIds names none of the learner's uploads",
+    status: httpStatus.unprocessableEntity,
+  });
+}
+
+/** Answers a caught error's own response; one without a response goes on to the route's error boundary. */
+export function respondOrThrow(error: Error, response: Response | null) {
+  if (response) {
+    return response;
+  }
+
+  throw error;
 }
 
 /** Another learner's resource reads as missing too. */

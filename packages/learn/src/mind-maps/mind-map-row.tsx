@@ -26,13 +26,6 @@ import { type MindMapRequest, type MindMapShown, useLiveRefusal } from "./use-mi
 
 const ACTION_CLASS = buttonVariants({ size: "sm", variant: "outline" });
 
-/**
- * Room for a title and the two lines a map being made shows, so pressing Create moves nothing
- * under it. A chapter's row is one line: it's the last of its list, so the lines it grows when
- * Create is pressed move nothing.
- */
-const MIND_MAP_ROW_CLASS = "min-h-20";
-
 function isMaking(shown: MindMapShown): boolean {
   return shown === "drawing" || shown === "writingLessons";
 }
@@ -186,7 +179,7 @@ export function MindMapRowView({
       {ready && (
         <button
           aria-haspopup="dialog"
-          className={cn(LIST_ROW_INTERACTIVE_CLASS, place !== "chapter" && MIND_MAP_ROW_CLASS)}
+          className={LIST_ROW_INTERACTIVE_CLASS}
           onClick={() => setOpen(true)}
           type="button"
         >
@@ -198,7 +191,7 @@ export function MindMapRowView({
       )}
 
       {!ready && (
-        <div className={cn(LIST_ROW_CLASS, !compact && place !== "chapter" && MIND_MAP_ROW_CLASS)}>
+        <div className={LIST_ROW_CLASS}>
           {body}
           <span className="flex shrink-0 items-center empty:hidden">
             <RowAction

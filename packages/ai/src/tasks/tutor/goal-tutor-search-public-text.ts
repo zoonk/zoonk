@@ -101,10 +101,6 @@ function screenText(screen: TutorScreenContext | undefined): (string | null)[] {
   return mockText(screen);
 }
 
-function isText(text: string | null): text is string {
-  return Boolean(text);
-}
-
 /**
  * Counts only when the context says all of it is public (`privateContent: false`, an exam not read
  * from their material). The goal, the plan, their mistakes and answers are always personal.
@@ -117,5 +113,5 @@ export function collectPublicText(context: PlanScopeContext): string[] {
   const exam = context.exam ? examText(context.exam) : [];
   const texts = [...exam, ...courseText(context.course), ...screenText(context.screen)];
 
-  return texts.filter((text) => isText(text));
+  return texts.filter((text) => text !== null);
 }

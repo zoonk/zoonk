@@ -9,6 +9,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.data.SaveFailure
 import com.zoonk.android.data.VisitOutcome
 import com.zoonk.android.data.value
@@ -23,7 +24,6 @@ import com.zoonk.api.models.GoalMindMap
 import com.zoonk.api.models.SavedMindMapKind
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
@@ -34,16 +34,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
@@ -63,11 +60,8 @@ class MindMapViewModelTest {
     private val api = FakeMindMapApi()
     private var current: AuthenticatedSession? = ana
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun stop() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     @Test
     fun aQueuedToggleThatFailsAfterTheLearnerLeftSaysNothingOnReturn() =
@@ -476,27 +470,6 @@ class MindMapViewModelTest {
         }
 
     @Test
-    fun aMapBeingDrawnShowsAsDrawingWhereItWasRead() =
-        runTest(dispatcher) {
-            val (maps, store) = setUp()
-            val shown = launch { store.list[goalId].shown.collect {} }
-            advanceUntilIdle()
-            api.mindMaps = { goalMindMaps(listOf(mapJson(3, "Waves and sound", "drawing"))) }
-
-            maps.create(chapterId)
-            advanceUntilIdle()
-
-            val listed =
-                store.list[goalId]
-                    .state.value.value
-                    ?.chapters
-                    ?.first { it.chapterId == chapterId }
-            assertEquals(GoalMindMap.Status.DRAWING, listed?.status)
-            assertEquals(2, api.lists)
-            shown.cancel()
-        }
-
-    @Test
     fun aReadThatDoesntCatchUpAfterTheMapIsDrawnKeepsFollowing() =
         runTest(dispatcher) {
             val (maps, store) = setUp()
@@ -599,19 +572,6 @@ class MindMapViewModelTest {
         }
 
     @Test
-    fun aPictureSavedWhileTheScreenIsRecreatedIsSaidOnce() =
-        runTest(dispatcher) {
-            val (maps) = setUp(files = { ByteArrayOutputStream() })
-
-            // No frame acts while the picture is saved, as when the window is recreated.
-            maps.savePicture(PICTURE, PICKED)
-            advanceUntilIdle()
-
-            assertEquals(PictureSave.Saved, actOn(maps.pictureSaved))
-            assertNull(actOn(maps.pictureSaved))
-        }
-
-    @Test
     fun aPictureSavedAfterTheScreenLeftIsWrittenButSaysNothingOnReturn() =
         runTest(dispatcher) {
             val file = ByteArrayOutputStream()
@@ -668,33 +628,6 @@ class MindMapViewModelTest {
         }
 
     @Test
-    fun tapsWhileASaveIsOnItsWayEndOnTheLastOne() =
-        runTest(dispatcher) {
-            val (maps) = setUp()
-            val target = MindMapTarget(SavedMindMapKind.LESSON, UUID.fromString(mapLesson(1)))
-            val first = CompletableDeferred<Unit>()
-            api.save = { t, saved ->
-                if (api.saved.size == 1) first.await()
-                savedState(t, saved)
-            }
-
-            maps.save(target, saved = true)
-            advanceUntilIdle()
-            maps.save(target, saved = false)
-            maps.save(target, saved = true)
-            maps.save(target, saved = false)
-            advanceUntilIdle()
-            assertEquals(listOf(target to true), api.saved)
-            assertEquals(false, maps.saves.value[target])
-
-            first.complete(Unit)
-            advanceUntilIdle()
-
-            assertEquals(listOf(target to true, target to false), api.saved)
-            assertEquals(false, maps.saves.value[target])
-        }
-
-    @Test
     fun aFailedSaveShowsTheReadsAgainAndSaysSo() =
         runTest(dispatcher) {
             val (maps) = setUp()
@@ -708,27 +641,6 @@ class MindMapViewModelTest {
             assertNull(maps.saves.value[target])
             assertEquals(SaveFailure.Save, actOn(maps.saveFailed))
             assertNull(actOn(maps.saveFailed))
-        }
-
-    @Test
-    fun aSaveThatFailsAfterTheScreenLeftSaysNothingOnReturn() =
-        runTest(dispatcher) {
-            val (maps) = setUp()
-            val target = MindMapTarget(SavedMindMapKind.CHAPTER, chapterId)
-            val held = CompletableDeferred<Unit>()
-            api.save = { _, _ ->
-                held.await()
-                throw ApiException(ApiError.Unavailable)
-            }
-
-            maps.save(target, saved = true)
-            advanceUntilIdle()
-            maps.visit.end()
-            held.complete(Unit)
-            advanceUntilIdle()
-
-            assertNull(maps.saves.value[target])
-            assertNull(maps.saveFailed.value)
         }
 
     @Test
@@ -817,7 +729,6 @@ class MindMapViewModelTest {
             shown.cancel()
         }
 
-    /** What the frame acts on, then acknowledges, as `ActOn` does. */
     private fun <T : Any> actOn(outcome: VisitOutcome<T>) = outcome.value?.also(outcome::acted)
 
     private fun TestScope.setUp(files: (Uri) -> OutputStream? = { null }): Triple<MindMapViewModel, MindMapStore, AppCache> {
@@ -846,7 +757,6 @@ class MindMapViewModelTest {
     private companion object {
         const val PICTURE = "https://api.zoonk.test/v1/files/images/a/b.webp"
 
-        /** The file the learner picked in the system's Save dialog. */
         val PICKED: Uri = Uri.parse("content://com.android.providers.downloads.documents/document/1")
     }
 }

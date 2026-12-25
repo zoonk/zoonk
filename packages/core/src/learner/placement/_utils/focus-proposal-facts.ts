@@ -68,24 +68,19 @@ export async function loadFocusProposalFacts({
   goal,
   ownership,
   plan,
-  record,
   suggested,
   tx,
 }: {
   asks: boolean;
   goal: Pick<Goal, "planRevealedAt">;
-  ownership?: Awaited<ReturnType<typeof loadFocusOwnership>>;
+  ownership: Awaited<ReturnType<typeof loadFocusOwnership>>;
   plan: TestSetup["plan"];
-  record: FocusTestRecord | null;
   suggested: string[];
   tx: TransactionClient;
 }): Promise<FocusFacts> {
   const { focusAreas, id } = plan;
   const planShown = goal.planRevealedAt !== null;
   const proposes = asks && planShown;
-
-  const { canSuggest, handPicked } =
-    ownership ?? (await loadFocusOwnership({ focusAreas, planId: id, record, tx }));
 
   const changes = proposes
     ? await tx.query.planChanges.findMany({
@@ -105,13 +100,17 @@ export async function loadFocusProposalFacts({
   const declined = statuses.has("declined") || statuses.has("undone");
 
   const due =
-    proposes && !declined && !waiting && !isSameFocus(focusAreas, suggested) && canSuggest;
+    proposes &&
+    !declined &&
+    !waiting &&
+    !isSameFocus(focusAreas, suggested) &&
+    ownership.canSuggest;
 
   return {
     declined,
     due: due ? suggested : null,
     focusAreas,
-    handPicked,
+    handPicked: ownership.handPicked,
     waitingId: waiting?.id ?? null,
   };
 }

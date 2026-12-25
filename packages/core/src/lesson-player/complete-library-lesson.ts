@@ -16,12 +16,7 @@ import { getLearnerSession } from "../users/get-session";
 import { findOptionalStepIds, loadCompletionSteps } from "./_utils/completion-steps";
 import { announceFinishedRun, finishLessonRun } from "./_utils/finish-lesson-run";
 import { isOwnExplanation } from "./_utils/lesson-rows";
-import {
-  findCountedGoals,
-  findLessonRun,
-  getRunStudySessionId,
-  toSittings,
-} from "./_utils/lesson-runs";
+import { findCountedGoals, findLessonRun, toSittings } from "./_utils/lesson-runs";
 import {
   type LessonProgress,
   type RunCompletion,
@@ -40,7 +35,7 @@ import { lessonPlacementOfferSchema } from "./placement-offer-contract";
 
 export type LibraryLessonCompletionOutcome =
   | { completion: LibraryLessonCompletion; status: "completed" }
-  | { missingTimeline?: { sessionId: string | null }; status: "invalid" }
+  | { status: "invalid" }
   | { status: "notFound" }
   | { status: "unauthorized" };
 
@@ -177,23 +172,12 @@ function tallyCompletion({
 }) {
   const optionalStepIds = findOptionalStepIds({ answers: attempts, completionSteps });
 
-  const tally = tallyLessonRun({
+  return tallyLessonRun({
     attempts,
     completedStepIds,
     optionalStepIds,
     steps: completionSteps.steps,
   });
-
-  const missingTimeline =
-    !tally.isComplete &&
-    completionSteps.steps.some(
-      (step) =>
-        step.isInteractiveTimeline &&
-        !optionalStepIds.has(step.id) &&
-        !attempts.some((attempt) => attempt.stepId === step.id),
-    );
-
-  return { missingTimeline, tally };
 }
 
 /** Requires all answerable screens completed or a valid skip; late numbered-picture screens are optional. Retries return the saved outcome without recounting. */
@@ -283,16 +267,10 @@ export async function completeLibraryLesson({
     practiceAnswers(sittings).flatMap((item) => (item.retryOf ? [] : [item.stepId])),
   );
 
-  const { missingTimeline, tally } = tallyCompletion({
-    attempts,
-    completedStepIds,
-    completionSteps,
-  });
+  const tally = tallyCompletion({ attempts, completedStepIds, completionSteps });
 
   if (!tally.isComplete) {
-    return missingTimeline
-      ? { missingTimeline: { sessionId: getRunStudySessionId(run) }, status: "invalid" }
-      : { status: "invalid" };
+    return { status: "invalid" };
   }
 
   const [{ brainPower: answerPoints }, heldSkillIds] = await Promise.all([

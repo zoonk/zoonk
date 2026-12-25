@@ -11,7 +11,6 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,7 +20,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -33,6 +31,7 @@ import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionHeader
@@ -164,7 +163,6 @@ private fun AllBasesChoice(
             val count = lessonsOf(items) { it.chooseFor(choice) }.toInt()
             ChoiceRow(
                 label = baseChoiceName(choice),
-                description = null,
                 selected = choice == value,
                 onSelect = { onChoose(choice) },
                 enabled = enabled,
@@ -268,38 +266,24 @@ private fun PreviewOutcome(
     ) {
         when (check) {
             Check.Loading -> {
-                Note(stringResource(R.string.plan_checking_changes))
+                MutedText(stringResource(R.string.plan_checking_changes))
             }
 
             Check.Failed -> {
-                Note(stringResource(R.string.plan_check_failed))
+                MutedText(stringResource(R.string.plan_check_failed))
                 OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.load_failed_try_again)) }
             }
 
             is Check.Ready -> {
                 val preview = check.preview
                 if (preview.unchanged) {
-                    Note(stringResource(R.string.plan_stays_as_it_is))
+                    MutedText(stringResource(R.string.plan_stays_as_it_is))
                 } else {
                     PlanEffectDiff(preview.effect)
                 }
             }
         }
     }
-}
-
-@Composable
-private fun Note(
-    text: String,
-    modifier: Modifier = Modifier,
-    live: Boolean = false,
-) {
-    Text(
-        text = text,
-        modifier = if (live) modifier.semantics { liveRegion = LiveRegionMode.Polite } else modifier,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 private sealed interface Check {
@@ -372,9 +356,6 @@ internal fun lessonsOf(
     items: List<PathBase>,
     choiceOf: (PathBase) -> PathBase.Choice,
 ): Long = items.sumOf { it.lessonsFor(choiceOf(it)) }
-
-@Composable
-private fun lessonCount(count: Int): String = pluralStringResource(R.plurals.plan_lesson_count, count, count)
 
 internal fun PathBase.chooseFor(proposed: PathBase.Choice): PathBase.Choice =
     if (choices.any { it.value == proposed.value }) proposed else choice

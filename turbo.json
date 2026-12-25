@@ -75,6 +75,8 @@
       "env": ["DATABASE_*"],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "!**/AGENTS.md",
+        "!**/README.md",
         "!e2e/**/*.test.ts",
         "!e2e/**/*.spec.ts",
         "$TURBO_ROOT$/packages/db/.env.e2e.local",
@@ -95,13 +97,22 @@
     },
     "build:clear": { "cache": false, "inputs": ["package.json"] },
     "build:e2e:clear": { "cache": false, "inputs": ["package.json"] },
-    "db:setup:test": { "cache": false, "dependsOn": ["^db:setup:test"] },
+    "db:setup:test": {
+      "cache": false,
+      "dependsOn": ["^db:setup:test"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/AGENTS.md", "!**/README.md"]
+    },
     "dev": { "cache": false, "dependsOn": ["^dev"], "persistent": true },
     "dev:direct": { "cache": false, "dependsOn": ["^dev:direct"], "persistent": true },
     "e2e": {
       "dependsOn": ["build:e2e"],
       "env": ["CI"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/db/.env.e2e.local"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/AGENTS.md",
+        "!**/README.md",
+        "$TURBO_ROOT$/packages/db/.env.e2e.local"
+      ],
       "passThroughEnv": ["PLAYWRIGHT_*"]
     },
     "e2e:suite": {
@@ -109,6 +120,8 @@
       "env": ["CI"],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "!**/AGENTS.md",
+        "!**/README.md",
         "$TURBO_ROOT$/packages/db/.env.e2e.local",
         "$TURBO_ROOT$/scripts/dev/process.mts",
         "$TURBO_ROOT$/scripts/e2e/**",
@@ -121,15 +134,24 @@
     "@zoonk/i18n#i18n:lint": { "cache": false },
     "i18n": { "cache": false },
     "start": { "cache": false, "dependsOn": ["build", "^start"], "persistent": true },
-    "test": { "dependsOn": ["^db:setup:test", "transit"], "inputs": ["$TURBO_DEFAULT$"] },
-    "test:workflow": { "dependsOn": ["^db:setup:test", "transit"], "inputs": ["$TURBO_DEFAULT$"] },
+    "test": {
+      "dependsOn": ["^db:setup:test", "transit"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/AGENTS.md", "!**/README.md"]
+    },
+    "test:workflow": {
+      "dependsOn": ["^db:setup:test", "transit"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/AGENTS.md", "!**/README.md"]
+    },
     "test:watch": {
       "cache": false,
       "dependsOn": ["^db:setup:test"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/db/.env.test.local"],
       "persistent": true
     },
-    "transit": { "dependsOn": ["^transit"] },
+    "transit": {
+      "dependsOn": ["^transit"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/AGENTS.md", "!**/README.md"]
+    },
     "typecheck": { "dependsOn": ["transit"], "outputs": [".next/types/**", "next-env.d.ts"] }
   }
 }

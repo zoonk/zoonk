@@ -8,6 +8,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.practice.DrillStage
@@ -15,7 +16,6 @@ import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.segments
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.session.fixture
-import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepCheckResult
@@ -23,22 +23,18 @@ import com.zoonk.api.models.MistakePracticeProgress
 import com.zoonk.api.models.MistakePracticeProgress.Verdict
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.jsonObject
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.util.UUID
 import com.zoonk.api.models.MistakePracticeAnswerInput.MistakePracticeAnswerInputItemValue as BankInput
@@ -49,11 +45,8 @@ class MistakePracticeViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun reset() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private val twoMistakes =
         practice(
@@ -145,22 +138,6 @@ class MistakePracticeViewModelTest {
             assertEquals(RunPhase.Answering, viewModel.now.run.phase)
             assertEquals(emptyList<UUID>(), viewModel.now.answerIds)
             assertEquals(api.read.roundId, viewModel.now.read.roundId)
-        }
-
-    @Test
-    fun theScoreComesFromTheRunsOwnAnswersEvenWhenTheFinishCountedNothing() =
-        runTest(dispatcher) {
-            val api = FakeMistakesApi(twoMistakes)
-            api.answer = {
-                val itemId = (it as BankInput).value.itemId.toString()
-                practiceFeedback(isCorrect = itemId == FIRST)
-            }
-            api.finish = { completion(correct = 0, total = 0) }
-            val viewModel = viewModel(api)
-            started(viewModel)
-            playToEnd(viewModel)
-
-            assertEquals(MomentScore(answered = 2, correct = 1), viewModel.now.score)
         }
 
     @Test
@@ -382,7 +359,7 @@ class MistakePracticeViewModelTest {
         }
 
     @Test
-    fun resumingKeepsTheEarlierGradesAndAllIdsButExcludesDisputesFromTheScore() =
+    fun resumingKeepsThePlaceAndEveryEarlierAnswersId() =
         runTest(dispatcher) {
             val first = UUID.fromString(FIRST_ANSWER)
             val second = UUID.fromString(SECOND_ANSWER)
@@ -399,13 +376,11 @@ class MistakePracticeViewModelTest {
             val viewModel = viewModel(api, key = key)
             val resumed = started(viewModel)
             assertEquals(2, resumed.place)
-            assertEquals(MomentScore(1, 1), resumed.score)
             playToEnd(viewModel)
             val run = requireNotNull(api.answers.single().run)
             assertEquals(read.roundId, run.roundId)
             assertEquals(key.skillId, run.skillId)
             assertEquals(listOf(first, second), run.answerIds)
-            assertEquals(MomentScore(2, 2), viewModel.now.score)
             assertEquals(read.roundId, api.finishes.single().roundId)
             assertEquals(
                 listOf(first, second),
@@ -436,7 +411,6 @@ class MistakePracticeViewModelTest {
             advanceUntilIdle()
             assertEquals(1, api.answers.size)
             assertEquals(emptyList<UUID>(), api.finishes.single().answerIds)
-            assertEquals(MomentScore(0, 0), viewModel.now.score)
             assertTrue(viewModel.now.unsaved)
             api.finish = { completion() }
             viewModel.retryFinish()

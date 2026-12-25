@@ -14,13 +14,11 @@ struct DaySegments: View {
   @Environment(\.colorSchemeContrast) private var contrast
 
   let segments: [Segment]
-  /// The block that just finished, which fills from empty on the moment's first beat.
-  var finished: Int?
 
   var body: some View {
     HStack(spacing: Self.gap) {
-      ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
-        mark(segment, fills: index == finished)
+      ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
+        mark(segment)
       }
     }
     .frame(height: Self.height)
@@ -28,11 +26,11 @@ struct DaySegments: View {
   }
 
   @ViewBuilder
-  private func mark(_ segment: Segment, fills: Bool) -> some View {
+  private func mark(_ segment: Segment) -> some View {
     let shape = RoundedRectangle(cornerRadius: 3, style: .continuous)
 
     switch segment {
-    case .done: MeterSegment(share: 1, from: fills ? 0 : nil, color: .success)
+    case .done: shape.fill(.success)
     case .current: shape.strokeBorder(.success, lineWidth: 1.5)
     case .ahead: shape.fill(Color.studyTrack(contrast))
     }

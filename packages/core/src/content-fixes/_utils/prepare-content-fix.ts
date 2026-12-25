@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { getScreenReadingTexts, holdsQuote } from "../../library/steps/question-bases";
@@ -63,15 +64,17 @@ export function targetsOf(change: StoredChange): FixTarget[] {
   return findStoredHandler(change).targets(change);
 }
 
-function targetKey({ id, model, part }: FixTarget): string {
-  return `${model}:${id}:${part}`;
+export function writtenKeys(changes: readonly StoredChange[]): Set<string> {
+  return new Set(
+    changes.flatMap((change) =>
+      targetsOf(change).map(({ id, model, part }) => `${model} ${id} ${part}`),
+    ),
+  );
 }
 
 /** Two changes of one fix writing the same thing would leave only the last one's value. */
 function overlapProblem(changes: readonly StoredChange[]): string | null {
-  const keys = changes.flatMap((change) => [
-    ...new Set(targetsOf(change).map((target) => targetKey(target))),
-  ]);
+  const keys = changes.flatMap((change) => [...writtenKeys([change])]);
 
   return new Set(keys).size === keys.length
     ? null
@@ -136,17 +139,6 @@ function screenContents(changes: readonly StoredChange[]): Map<string, Json> {
         : [],
     ),
   );
-}
-
-function uniqueEffects(effects: readonly ContentFixEffect[]): ContentFixEffect[] {
-  const seen = new Set<string>();
-
-  return effects.filter((effect) => {
-    const key = JSON.stringify(effect);
-    const isNew = !seen.has(key);
-    seen.add(key);
-    return isNew;
-  });
 }
 
 /** Applying a screen fix deletes what our models explained about it, so the same fix can't edit one. */
@@ -306,5 +298,5 @@ export async function withEffects(
     ...(isVocabularyUnit(unit) ? await vocabularyEffects(db, { changes, unit }) : []),
   ];
 
-  return { changes, effects: uniqueEffects(effects), media, unit };
+  return { changes, effects: uniqueBy(effects, (effect) => JSON.stringify(effect)), media, unit };
 }

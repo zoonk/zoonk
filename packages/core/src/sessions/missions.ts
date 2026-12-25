@@ -1,15 +1,7 @@
-import { type MissionDetail, type MissionKind, type MissionOpens } from "./missions/catalog";
+import { type z } from "zod";
+import { type missionSchema } from "./mission-contract";
 
-type MissionStatus = "done" | "todo";
-
-export type Mission = {
-  done: number;
-  kind: MissionKind;
-  status: MissionStatus;
-  total: number;
-  opens?: MissionOpens;
-  detail?: MissionDetail;
-};
+export type Mission = z.infer<typeof missionSchema>;
 
 export function countDoneMissions(missions: readonly Pick<Mission, "status">[]): number {
   return missions.filter((mission) => mission.status === "done").length;

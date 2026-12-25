@@ -5,8 +5,6 @@ import { type LessonSpec } from "../lesson-spec/lesson-spec-rules";
 import { writeLessonActivities } from "./lesson-activities";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
   return { ...actual, generateText: vi.fn() };
@@ -49,7 +47,7 @@ function spec(): LessonSpec {
   };
 }
 
-function write(problems?: Parameters<typeof writeLessonActivities>[0]["problems"]) {
+function write() {
   return writeLessonActivities({
     activityTemplates: [{ description: "Run and fix real code.", id: "codeRunner", schema: "{}" }],
     chapterTitle: "Basics",
@@ -58,7 +56,6 @@ function write(problems?: Parameters<typeof writeLessonActivities>[0]["problems"
     indexes: [1],
     language: "en",
     level: "beginner",
-    problems,
     screens: [
       { content: { problem: "Print two lines." }, kind: "workedExample" },
       { content: { question: "What prints?" }, kind: "check" },
@@ -89,15 +86,5 @@ describe(writeLessonActivities, () => {
     ]);
 
     expect(systemPrompt).not.toContain("`template`");
-  });
-
-  it("tells a second try what held the first one back", async () => {
-    vi.mocked(generateText).mockResolvedValueOnce(createGenerateTextResult({ screens: [] }));
-
-    const { data } = await write([
-      { problem: "The solution prints 3.", screen: 1, source: "check" },
-    ]);
-
-    expect(data).toStrictEqual([]);
   });
 });

@@ -13,6 +13,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.audio.MicrophoneOff
 import com.zoonk.android.feature.livecall.LiveCallFailure
 import com.zoonk.android.feature.livecall.LiveCallPhase
+import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitActions
@@ -86,7 +87,7 @@ internal fun DroppedCallScreen(
     BackHandler(onBack = actions.onEnd)
     val reached = limit ?: Limit.Reached(LimitTier.Plus, LimitPeriod.Day)
     CallFrame(
-        title = { CallTitle(title) },
+        title = { LessonTitle(title) },
         onClose = actions.onEnd,
         showCloseButton = false,
         bottomBar = { DroppedActions(shown.retry, actions) },

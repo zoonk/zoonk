@@ -54,7 +54,6 @@ async function examWithUnvoicedSet(content = listeningContent()) {
 
 describe("listening recording recovery", { timeout: 60_000 }, () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     serveListeningAudio();
   });
 

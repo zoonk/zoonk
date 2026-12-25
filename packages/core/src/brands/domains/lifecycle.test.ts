@@ -2,8 +2,9 @@ import { randomUUID } from "node:crypto";
 import { resolveTxt } from "node:dns/promises";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { pressAsOwner } from "../../_test-utils/brand-member";
 import { customHostname } from "../pages/address";
 import { findLiveSite } from "../sites/get-site";
@@ -71,11 +72,6 @@ function fakeVercel(hostname: string) {
 }
 
 describe("Custom domains", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.unstubAllEnvs();
-  });
-
   it("requires a subscription, fresh exact TXT and working DNS before routing and detaches only the project host", async () => {
     const { organization, owner } = await brandSiteFixture();
     const organizationId = organization.id;
@@ -87,9 +83,7 @@ describe("Custom domains", () => {
 
     await expect(connect()).resolves.toMatchObject({ status: "refused" });
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "brand", referenceId: organizationId, status: "active" });
+    await subscriptionFixture({ plan: "brand", referenceId: organizationId });
 
     await expect(connect()).resolves.toStrictEqual({ status: "done" });
 
@@ -167,9 +161,7 @@ describe("Custom domains", () => {
 
     const [mine, theirs] = await Promise.all(
       [first, second].map(async ({ organization }) => {
-        await db
-          .insert(tables.subscriptions)
-          .values({ plan: "brand", referenceId: organization.id, status: "active" });
+        await subscriptionFixture({ plan: "brand", referenceId: organization.id });
 
         return db
           .insert(tables.brandDomains)

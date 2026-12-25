@@ -23,11 +23,6 @@ export async function getAppearanceMetadata(): Promise<Metadata> {
   const t = await getExtracted();
 
   return {
-    description: t({
-      description:
-        "[app-settings] The Preferences page for configuring the buddy, sounds, and app language.",
-      message: "Preferences",
-    }),
     robots: { follow: false, index: false },
     title: t({
       description:

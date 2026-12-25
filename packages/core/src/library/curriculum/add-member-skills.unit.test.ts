@@ -24,7 +24,6 @@ function skill(key: string, attrs: Partial<GraphSkill> = {}): GraphSkill {
 const GRAPH: GoalSkillGraph = {
   courses: [],
   estimatedHours: 10,
-  phases: [],
   skills: [
     skill("letters"),
     skill("part-5", { phase: 2 }),

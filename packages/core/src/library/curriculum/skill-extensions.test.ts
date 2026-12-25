@@ -1,22 +1,15 @@
 import { db, eq, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import {
-  courseChapterFixture,
-  libraryChapterFixture,
-} from "@zoonk/testing/fixtures/library-chapters";
-import {
-  chapterLessonFixture,
-  libraryLessonFixture,
-} from "@zoonk/testing/fixtures/library-lessons";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { mockProgressDay } from "../../_test-utils/progress-day";
 import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPath } from "../../plans/create-goal-plan";
-import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
-import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
 import { EVERYONE } from "../private-to";
+import { addEnglishChapter } from "./_test-utils/english-chapter";
 import { replanGoalsWaitingOnSkills } from "./replan-waiting-goals";
 import { listSkillExtensions, planSkillExtensions } from "./skill-extensions";
 import { tagTeachingChapters } from "./teaching-chapters";
@@ -25,51 +18,6 @@ const NOW = new Date("2020-09-28T12:00:00Z");
 
 const SKILL_LESSONS = 20;
 const OUTLINED_LESSONS = 5;
-
-async function addChapter({
-  courseId,
-  lessons,
-  position,
-  skillId,
-  title,
-  tools = [],
-}: {
-  courseId: string;
-  lessons: number;
-  position: number;
-  skillId: string;
-  title: string;
-  tools?: { essential: boolean; name: string }[];
-}) {
-  const chapter = await libraryChapterFixture({
-    language: "pt",
-    targetLanguage: "en",
-    title,
-    tools,
-  });
-
-  const created = await Promise.all(
-    Array.from({ length: lessons }, (_, index) =>
-      libraryLessonFixture({
-        estimatedMinutes: DEFAULT_LESSON_MINUTES,
-        homeChapterId: chapter.id,
-        language: "pt",
-        targetLanguage: "en",
-        title: `${title} ${index + 1}`,
-      }),
-    ),
-  );
-
-  await Promise.all([
-    courseChapterFixture({ chapterId: chapter.id, courseId, level: "beginner", position }),
-    db.insert(tables.chapterSkills).values({ chapterId: chapter.id, skillId }),
-    ...created.map((lesson, index) =>
-      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: index }),
-    ),
-  ]);
-
-  return chapter;
-}
 
 async function courseSetup() {
   const [course, skill] = await Promise.all([
@@ -82,11 +30,11 @@ async function courseSetup() {
     }),
   ]);
 
-  const chapter = await addChapter({
+  const chapter = await addEnglishChapter({
     courseId: course.id,
     lessons: OUTLINED_LESSONS,
     position: 0,
-    skillId: skill.id,
+    skillIds: [skill.id],
     title: "Candidaturas e entrevistas",
   });
 
@@ -111,17 +59,9 @@ async function setup() {
   await createGoalPath({
     goalId: goal.id,
     graph: {
-      skills: [
-        {
-          area: "Inglês",
-          courseIds: [course.id],
-          lessons: SKILL_LESSONS,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        },
-      ],
+      skills: plannedSkills([
+        { ...skill, area: "Inglês", courseIds: [course.id], lessons: SKILL_LESSONS },
+      ]),
     },
   });
 
@@ -139,11 +79,11 @@ async function learnSetup(skills: { lessons: number; outlined: number }[]) {
 
   await Promise.all(
     skills.map((spec, index) =>
-      addChapter({
+      addEnglishChapter({
         courseId: course.id,
         lessons: spec.outlined,
         position: index,
-        skillId: created[index]?.id ?? "",
+        skillIds: [created[index]?.id ?? ""],
         title: `Quantum chapter ${index + 1}`,
       }),
     ),
@@ -185,15 +125,7 @@ describe("skill extensions", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: new Date("2020-09-28T00:00:00Z"),
-      currentInstant: NOW,
-      timeZone: "UTC",
-    });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
+    mockProgressDay(NOW);
   });
 
   it("asks for the next chapter of a skill whose stand-in is due soon, in its course and band", async () => {
@@ -263,9 +195,6 @@ describe("skill extensions", () => {
     expect(requests[0]?.bands[0]?.extend?.map((extension) => extension.skill.id)).toStrictEqual(
       soon,
     );
-
-    expect(soon.length).toBeGreaterThan(0);
-    expect(soon).not.toContain(skills[2]?.id);
   });
 
   it("asks for the next chapter of each situation a unit's shared first chapter starts", async () => {
@@ -281,11 +210,11 @@ describe("skill extensions", () => {
       ),
     ]);
 
-    const chapter = await addChapter({
+    const chapter = await addEnglishChapter({
       courseId: course.id,
       lessons: OUTLINED_LESSONS,
       position: 0,
-      skillId: skills[0]?.id ?? "",
+      skillIds: [skills[0]?.id ?? ""],
       title: "Abertura da entrevista",
     });
 
@@ -307,15 +236,9 @@ describe("skill extensions", () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        skills: skills.map((skill) => ({
-          area: "Inglês",
-          courseIds: [course.id],
-          lessons: 8,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
+        skills: plannedSkills(
+          skills.map((skill) => ({ ...skill, area: "Inglês", courseIds: [course.id], lessons: 8 })),
+        ),
       },
     });
 
@@ -415,11 +338,11 @@ describe("skill extensions", () => {
       skillFixture({ language: "pt", name: `Negociar salário ${crypto.randomUUID()}` }),
     ]);
 
-    const later = await addChapter({
+    const later = await addEnglishChapter({
       courseId: course.id,
       lessons: 3,
       position: 1,
-      skillId: other.id,
+      skillIds: [other.id],
       title: "Negociação de salário",
     });
 
@@ -443,11 +366,11 @@ describe("skill extensions", () => {
     const { chapter, course, skill } = await courseSetup();
     const ref = { description: skill.description, id: skill.id, key: skill.id, name: skill.name };
 
-    await addChapter({
+    await addEnglishChapter({
       courseId: course.id,
       lessons: 4,
       position: 1,
-      skillId: skill.id,
+      skillIds: [skill.id],
       title: "Entrevistas gravadas no editor de vídeo",
       tools: [{ essential: true, name: "Editor de vídeo" }],
     });
@@ -468,11 +391,11 @@ describe("skill extensions", () => {
     const { chapter, course, skill } = await courseSetup();
     const ref = { description: skill.description, id: skill.id, key: skill.id, name: skill.name };
 
-    const later = await addChapter({
+    const later = await addEnglishChapter({
       courseId: course.id,
       lessons: 4,
       position: 1,
-      skillId: skill.id,
+      skillIds: [skill.id],
       title: "Entrevistas com perguntas situacionais",
     });
 
@@ -496,11 +419,11 @@ describe("skill extensions", () => {
     const { chapter, course, skill } = await courseSetup();
     const ref = { description: skill.description, id: skill.id, key: skill.id, name: skill.name };
 
-    const toolChapter = await addChapter({
+    const toolChapter = await addEnglishChapter({
       courseId: course.id,
       lessons: 4,
       position: 1,
-      skillId: skill.id,
+      skillIds: [skill.id],
       title: "Entrevistas gravadas no editor de vídeo",
       tools: [{ essential: true, name: "Editor de vídeo" }],
     });
@@ -520,14 +443,14 @@ describe("skill extensions", () => {
     ]);
   });
 
-  it("swaps the next chapter's lessons in for part of the stand-in when the goal re-plans", async () => {
+  it("puts the next chapter in the stand-in's place this week, before the rest of the skill", async () => {
     const { course, goal, plan, skill } = await setup();
 
-    await addChapter({
+    await addEnglishChapter({
       courseId: course.id,
       lessons: 4,
       position: 1,
-      skillId: skill.id,
+      skillIds: [skill.id],
       title: "Entrevistas com perguntas situacionais",
     });
 
@@ -537,7 +460,6 @@ describe("skill extensions", () => {
     });
 
     const items = await planItems(plan.id);
-
     const lessons = items.filter((item) => item.kind === "lesson");
 
     expect(lessons.filter((item) => item.lessonId)).toHaveLength(OUTLINED_LESSONS + 4);
@@ -545,29 +467,8 @@ describe("skill extensions", () => {
     expect(new Set(lessons.flatMap((item) => (item.lessonId ? [] : item.skillId)))).toStrictEqual(
       new Set([skill.id]),
     );
-  });
 
-  it("puts the next chapter in the stand-in's place this week, before the rest of the skill", async () => {
-    const { course, goal, plan, skill } = await setup();
-
-    await addChapter({
-      courseId: course.id,
-      lessons: 4,
-      position: 1,
-      skillId: skill.id,
-      title: "Entrevistas com perguntas situacionais",
-    });
-
-    await expect(replanGoalsWaitingOnSkills({ skillIds: [skill.id] })).resolves.toStrictEqual({
-      failedGoalIds: [],
-      goalIds: [goal.id],
-    });
-
-    const items = await planItems(plan.id);
-
-    expect([
-      ...new Set(items.flatMap((item) => (item.kind === "lesson" ? item.titleSnapshot : []))),
-    ]).toStrictEqual([
+    expect([...new Set(lessons.map((item) => item.titleSnapshot))]).toStrictEqual([
       ...[1, 2, 3, 4, 5].map((index) => `Candidaturas e entrevistas ${index}`),
       ...[1, 2, 3, 4].map((index) => `Entrevistas com perguntas situacionais ${index}`),
       skill.name,

@@ -31,11 +31,7 @@ export function neutralTextOnly(violations: Violation[]): Violation[] {
         const data: unknown = node.any[0]?.data;
 
         return (
-          Boolean(data) &&
-          typeof data === "object" &&
-          data !== null &&
-          "fgColor" in data &&
-          isNeutral(data.fgColor)
+          typeof data === "object" && data !== null && "fgColor" in data && isNeutral(data.fgColor)
         );
       }),
     }))

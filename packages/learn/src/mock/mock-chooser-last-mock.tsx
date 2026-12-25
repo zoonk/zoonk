@@ -10,14 +10,10 @@ export function ChooserLastMock({
   mock,
   resultHref,
 }: {
-  mock: ExamMockSummary | null;
+  mock: ExamMockSummary;
   resultHref: (id: string) => string;
 }) {
   const t = useExtracted();
-
-  if (!mock) {
-    return null;
-  }
 
   return (
     <DetailAsideSection title={t("Your last mock exam")} titleId="mock-chooser-last-mock-title">

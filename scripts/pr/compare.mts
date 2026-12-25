@@ -1,8 +1,9 @@
 import { join } from "node:path";
 import { VIEWPORTS, VIEWPORT_NAMES } from "../verify/viewports.mts";
 import { type Sides, pairShots } from "./media.mts";
-import { BYTES_PER_PIXEL, type Pixels, UNSEEN_LEVELS, offsetOf, readPixels } from "./pixels.mts";
-import { type Box, CELL, guessScale, placesOf } from "./places.mts";
+import { type Box, type Pixels, UNSEEN_LEVELS, offsetOf, readPixels } from "./pixels.mts";
+import { differsBy } from "./place-edges.mts";
+import { CELL, placesOf } from "./places.mts";
 
 /** How many device pixels make one CSS pixel in a shot taken at this viewport. */
 function viewportScale(viewport: string): number | undefined {
@@ -29,15 +30,7 @@ function differs(first: Pixels, second: Pixels, x: number, y: number): boolean {
     return false;
   }
 
-  for (let channel = 0; channel < BYTES_PER_PIXEL; channel += 1) {
-    const moved = first.data.readUInt8(left + channel) - second.data.readUInt8(right + channel);
-
-    if (Math.abs(moved) > UNSEEN_LEVELS) {
-      return true;
-    }
-  }
-
-  return false;
+  return differsBy({ first, left, levels: UNSEEN_LEVELS, right, second });
 }
 
 /** Shots of different sizes compare from their top-left corner: what only one covers changed. */
@@ -48,7 +41,7 @@ export async function compareShots({
 }: {
   after: Buffer | string;
   before: Buffer | string;
-  scale?: number;
+  scale: number;
 }): Promise<ShotChange> {
   const [first, second] = await Promise.all([readPixels(before), readPixels(after)]);
   const width = Math.max(first.width, second.width);
@@ -88,13 +81,7 @@ export async function compareShots({
   return {
     box: { height: bottom - top + 1, width: right - left + 1, x: left, y: top },
     height,
-    places: placesOf({
-      cells,
-      columns,
-      images: [first, second],
-      rows,
-      scale: scale ?? guessScale({ height: first.height, width: first.width }),
-    }),
+    places: placesOf({ cells, columns, images: [first, second], rows, scale }),
     share: changed / covered,
     width,
   };

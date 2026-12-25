@@ -110,10 +110,6 @@ export async function publishAlphabetLesson({
 
   const { error } = await safeAsync(() =>
     db.transaction(async (tx) => {
-      if (!(await tx.query.lessons.findFirst({ columns: { id: true }, where: claim }))) {
-        throw new AlphabetClaimLostError();
-      }
-
       const claimed = await tx
         .update(tables.lessons)
         .set({ contentStatus: "completed", setAsideAt: null, ...toProvenanceData(provenance) })

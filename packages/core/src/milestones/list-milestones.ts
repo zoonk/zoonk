@@ -48,7 +48,7 @@ export async function listCurrentUserMilestones(): Promise<MilestoneListResult> 
   ]);
 
   const offers = await loadCollectionOffers({ goal, owned, tier, userId });
-  const progress = getGlassesProgress(counts, owned);
+  const progress = getGlassesProgress(counts);
   const actionable = new Set(Object.values(BuddyGlasses).filter((key) => offers[key]?.actionable));
 
   const glasses = Object.values(BuddyGlasses).flatMap((key): CollectionGlasses[] => {
@@ -59,7 +59,7 @@ export async function listCurrentUserMilestones(): Promise<MilestoneListResult> 
       return [];
     }
 
-    const meter = progress.find(({ glasses: pair, target }) => pair === key && target > 1);
+    const meter = progress.find((pair) => pair.glasses === key);
 
     return [
       {

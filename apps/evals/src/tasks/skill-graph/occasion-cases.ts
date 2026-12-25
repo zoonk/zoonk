@@ -13,9 +13,7 @@ const OCCASION_EXPECTATIONS = `
 
 const CAREER_TERMS = [
   "portfolio",
-  "portfólio",
   "resume",
-  "résumé",
   "job search",
   "networking",
   "linkedin",

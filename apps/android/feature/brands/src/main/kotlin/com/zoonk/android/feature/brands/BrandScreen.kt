@@ -150,12 +150,7 @@ private fun OwnGoalBox(
             placeholder = example,
             note = madeByNote(brand),
         )
-        GoalErrorAlert(
-            sender.error,
-            onCreateAccount = { navigator.open(AppRoute.Login) },
-            onOpenPlan = { navigator.open(AppRoute.Plan()) },
-            onSubscribe = { navigator.open(AppRoute.Subscription) },
-        )
+        GoalErrorAlert(sender.error, navigator::open)
     }
 }
 

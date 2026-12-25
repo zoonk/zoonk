@@ -29,6 +29,5 @@ vi.mock("next/cache", () => ({
 }));
 
 beforeEach(() => {
-  vi.clearAllMocks();
   vi.mocked(headers).mockResolvedValue(new Headers());
 });

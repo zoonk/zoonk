@@ -6,21 +6,7 @@ import {
   mergeLatestQuestions,
 } from "./lesson-question-state-helpers";
 
-type LessonQuestionThreadAction = Extract<
-  LessonQuestionAction,
-  {
-    type:
-      | "earlierThreadLoaded"
-      | "earlierThreadLoadFailed"
-      | "earlierThreadLoadStarted"
-      | "latestThreadReconciled"
-      | "threadLoaded"
-      | "threadLoadFailed"
-      | "threadLoadStarted";
-  }
->;
-
-const LESSON_QUESTION_THREAD_ACTION_TYPES: ReadonlySet<LessonQuestionAction["type"]> = new Set([
+const LESSON_QUESTION_THREAD_ACTION_TYPES = [
   "earlierThreadLoaded",
   "earlierThreadLoadFailed",
   "earlierThreadLoadStarted",
@@ -28,7 +14,12 @@ const LESSON_QUESTION_THREAD_ACTION_TYPES: ReadonlySet<LessonQuestionAction["typ
   "threadLoaded",
   "threadLoadFailed",
   "threadLoadStarted",
-]);
+] as const satisfies readonly LessonQuestionAction["type"][];
+
+type LessonQuestionThreadAction = Extract<
+  LessonQuestionAction,
+  { type: (typeof LESSON_QUESTION_THREAD_ACTION_TYPES)[number] }
+>;
 
 function getRefreshedPagination({
   state,
@@ -128,7 +119,7 @@ function reduceThreadLoaded({
 export function isLessonQuestionThreadAction(
   action: LessonQuestionAction,
 ): action is LessonQuestionThreadAction {
-  return LESSON_QUESTION_THREAD_ACTION_TYPES.has(action.type);
+  return LESSON_QUESTION_THREAD_ACTION_TYPES.some((type) => type === action.type);
 }
 
 export function reduceLessonQuestionThreadAction({

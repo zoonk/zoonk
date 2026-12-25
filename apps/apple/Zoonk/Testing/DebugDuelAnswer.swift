@@ -10,8 +10,7 @@
     init(hit: Bool) {
       var state = CheckpointDuelState(load: Self.load)
       state.answered(
-        .choice(hit ? 1 : 0), isCorrect: hit, itemId: "c", reinforcementLessons: nil,
-        transcript: nil, setId: nil)
+        .choice(hit ? 1 : 0), isCorrect: hit, itemId: "c", transcript: nil, setId: nil)
       _state = State(initialValue: state)
       _draft = State(initialValue: .choice(hit ? 1 : 0))
     }
