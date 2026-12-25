@@ -8,7 +8,7 @@ import { AdminPagination } from "@/components/pagination";
 import { listNewsletterSubscribers } from "@/data/newsletter/list-newsletter-subscribers";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
-import { getNewsletterQueryParams, parseNewsletterFilters } from "./_utils/newsletter-list-params";
+import { parseNewsletterFilters } from "./_utils/newsletter-list-params";
 import { NewsletterRow } from "./newsletter-row";
 
 const columns: AdminTableColumn[] = [
@@ -53,7 +53,7 @@ export async function NewsletterList({
         basePath="/newsletter"
         limit={limit}
         page={shownPage}
-        queryParams={getNewsletterQueryParams({ language, source })}
+        queryParams={{ language, source }}
         search={search}
         totalPages={totalPages}
       />

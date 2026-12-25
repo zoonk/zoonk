@@ -25,16 +25,9 @@ export function parseNewsletterFilters(params: SearchParams): NewsletterFilters 
   };
 }
 
-export function getNewsletterQueryParams({ language, source }: NewsletterFilters) {
-  return { language, source };
-}
-
 export function buildNewsletterHref<Path extends "/newsletter" | "/newsletter/export">(
   path: Path,
   filters: NewsletterFilters,
 ) {
-  return buildAdminHref({
-    params: { ...getNewsletterQueryParams(filters), search: filters.search },
-    path,
-  });
+  return buildAdminHref({ params: filters, path });
 }
