@@ -19,7 +19,6 @@ export type TrackLayout = {
   xs: readonly number[];
 };
 
-/** Where the line that marks now stands. */
 export function lineAt(width: number): number {
   return Math.round(width * LINE_SHARE);
 }
@@ -45,7 +44,6 @@ function placeOf(beat: number, { beats, xs }: TrackLayout): number {
   return x + ((beat - from) / length) * ((xs[step + 1] ?? x) - x);
 }
 
-/** Where the strip sits while a step waits. */
 export function restingOffset({
   layout,
   step,

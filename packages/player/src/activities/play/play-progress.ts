@@ -13,7 +13,6 @@ export function readPlayWork(work: Record<string, string> | undefined): PlayWork
   return parsed.success ? parsed.data : null;
 }
 
-/** One segment per part, as the header counts them. */
 export function partSegments({
   current,
   parts,

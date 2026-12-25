@@ -12,7 +12,6 @@ const CHIP_CLASS: Record<StepState, string> = {
   rest: "",
 };
 
-/** One step of a strip, as wide as it lasts. */
 export function StepChip({
   className,
   name,
