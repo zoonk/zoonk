@@ -301,6 +301,8 @@ export const subscriptions = pgTable(
     providerTransactionId: text("provider_transaction_id"),
     referenceId: uuid("reference_id").notNull(),
     seats: integer(),
+    /** When a company's plan by card began, which `periodStart` stops saying after a month. Null for older ones. */
+    startedAt: timestamp("started_at", { precision: 3 }),
     status: text().default("incomplete"),
     stripeCustomerId: text("stripe_customer_id"),
     stripeScheduleId: text("stripe_schedule_id"),
