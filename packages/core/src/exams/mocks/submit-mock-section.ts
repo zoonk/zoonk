@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import "server-only";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -173,10 +174,13 @@ async function submitOwnSection({
     const nextStart = new Date(now.getTime() + breakMs);
     const conditions = advanceConditions({ items, mock: current, now });
 
-    await tx.mockExam.update({
-      data: { conditions, sectionIndex: section + 1, sectionStartedAt: nextStart },
-      where: { id: mock.id },
-    });
+    foundRow(
+      await tx
+        .update(tables.mockExams)
+        .set({ conditions, sectionIndex: section + 1, sectionStartedAt: nextStart })
+        .where(eq(tables.mockExams.id, mock.id))
+        .returning({ id: tables.mockExams.id }),
+    );
 
     await spendSection({
       conditions,

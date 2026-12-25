@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { findLessonSponsor } from "../../entitlements/_utils/find-sponsor";
 import { LESSON_HOLD_MICROS } from "./_utils/bill-amounts";
 import { findHold, placeHolds } from "./holds";
@@ -36,7 +36,7 @@ export async function holdLessonWriting({
     return null;
   }
 
-  const held = await prisma.$transaction((tx) =>
+  const held = await db.transaction((tx) =>
     placeHolds(tx, {
       asks: [{ id: lessonId, micros: LESSON_HOLD_MICROS, work: "lesson" }],
       goalId,

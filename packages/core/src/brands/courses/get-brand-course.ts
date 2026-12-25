@@ -3,7 +3,7 @@ import {
   type MindMapStructure,
   mindMapStructureSchema,
 } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { type CourseLevel, type GenerationStatus, prisma } from "@zoonk/db";
+import { type CourseLevel, type GenerationStatus, asc, db, matching, sql, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
@@ -77,7 +77,7 @@ function toOutline(
 
 /** Where the course stands on the page, which a translation takes from the one it translates. */
 async function readOnPage(courseId: string): Promise<BrandCourseDetail["onPage"]> {
-  const row = await prisma.academyCourse.findUnique({ where: { courseId } });
+  const row = await db.query.academyCourses.findFirst({ where: { courseId } });
 
   if (!row) {
     return null;
@@ -85,10 +85,13 @@ async function readOnPage(courseId: string): Promise<BrandCourseDetail["onPage"]
 
   const placeId = row.originalId ?? row.courseId;
 
-  const versions = await prisma.academyCourse.findMany({
-    include: { course: { select: { imageUrl: true } } },
-    orderBy: [{ originalId: { nulls: "first", sort: "asc" } }, { language: "asc" }],
-    where: { OR: [{ courseId: placeId }, { originalId: placeId }], course: { archivedAt: null } },
+  const versions = await db.query.academyCourses.findMany({
+    orderBy: (place) => [sql`${place.originalId} asc nulls first`, asc(place.language)],
+    where: {
+      OR: [{ courseId: placeId }, { originalId: placeId }],
+      course: { archivedAt: { isNull: true } },
+    },
+    with: { course: { columns: { imageUrl: true } } },
   });
 
   const original = versions.find((version) => version.courseId === placeId);
@@ -129,33 +132,33 @@ export async function getBrandCourse({
   }
 
   const course = isUuid(courseId)
-    ? await prisma.course.findFirst({
-        include: {
-          brandProblems: { select: { id: true }, take: 1 },
+    ? await db.query.courses.findFirst({
+        where: {
+          archivedAt: { isNull: true },
+          id: courseId,
+          organizationId: reader.organizationId,
+          userId: { isNull: true },
+        },
+        with: {
+          brandProblems: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } },
           courseChapters: {
-            include: {
+            orderBy: (row) => [asc(row.level), asc(row.position)],
+            with: {
               chapter: {
-                include: {
+                with: {
                   lessons: {
-                    include: {
+                    orderBy: { position: "asc" },
+                    with: {
                       lesson: {
-                        select: { contentStatus: true, description: true, id: true, title: true },
+                        columns: { contentStatus: true, description: true, id: true, title: true },
                       },
                     },
-                    orderBy: { position: "asc" },
                   },
-                  mindMap: { select: { id: true, imageUrl: true, status: true, structure: true } },
+                  mindMap: { columns: { id: true, imageUrl: true, status: true, structure: true } },
                 },
               },
             },
-            orderBy: [{ level: "asc" }, { position: "asc" }],
           },
-        },
-        where: {
-          archivedAt: null,
-          id: courseId,
-          organizationId: reader.organizationId,
-          userId: null,
         },
       })
     : null;
@@ -170,15 +173,16 @@ export async function getBrandCourse({
 
   const [onPage, proposed] = await Promise.all([
     readOnPage(course.id),
-    prisma.contentFix.findMany({
-      distinct: ["unitId"],
-      select: { unitId: true },
-      where: {
-        organizationId: reader.organizationId,
-        status: "proposed",
-        unitId: { in: lessonIds },
-      },
-    }),
+    db
+      .selectDistinct({ unitId: tables.contentFixes.unitId })
+      .from(tables.contentFixes)
+      .where(
+        matching.contentFixes({
+          organizationId: reader.organizationId,
+          status: "proposed",
+          unitId: { in: [...lessonIds] },
+        }),
+      ),
   ]);
 
   const waiting = new Set(proposed.map((fix) => fix.unitId));

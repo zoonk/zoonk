@@ -16,14 +16,11 @@ function makeCheckout(): { root: string; write: (file: string, text: string) => 
     writeFileSync(path, text);
   };
 
-  write(
-    "packages/db/src/prisma/migrations/20260101000000_init/migration.sql",
-    "CREATE TABLE lessons ();",
-  );
+  write("packages/db/src/migrations/20260101000000_init/migration.sql", "CREATE TABLE lessons ();");
 
-  write("packages/db/src/prisma/seed/library/lesson.ts", "export const lesson = 1;");
-  write("packages/db/src/prisma/seed-library.ts", "await writeSeedLibrary();");
-  write("packages/db/src/prisma/seed.ts", "await seed();");
+  write("packages/db/src/seed/library/lesson.ts", "export const lesson = 1;");
+  write("packages/db/src/seed-library.ts", "await writeSeedLibrary();");
+  write("packages/db/src/seed-database.ts", "await seed();");
   write("packages/utils/src/identity-key.ts", 'export const key = "old";');
 
   return { root, write };
@@ -39,19 +36,11 @@ describe(readLibrarySource, () => {
   it.each([
     [
       "a new migration",
-      "packages/db/src/prisma/migrations/20260102000000_reset_lessons/migration.sql",
+      "packages/db/src/migrations/20260102000000_reset_lessons/migration.sql",
       "UPDATE lessons;",
     ],
-    [
-      "an edited seed file",
-      "packages/db/src/prisma/seed/library/lesson.ts",
-      "export const lesson = 2;",
-    ],
-    [
-      "an edited Library entry",
-      "packages/db/src/prisma/seed-library.ts",
-      "await writeSeedLibrary({});",
-    ],
+    ["an edited seed file", "packages/db/src/seed/library/lesson.ts", "export const lesson = 2;"],
+    ["an edited Library entry", "packages/db/src/seed-library.ts", "await writeSeedLibrary({});"],
     ["an edited seed utility", "packages/utils/src/identity-key.ts", 'export const key = "new";'],
   ])("changes with %s", async (_name, file, text) => {
     const { root, write } = makeCheckout();
@@ -66,8 +55,8 @@ describe(readLibrarySource, () => {
     const { root, write } = makeCheckout();
     const before = await readLibrarySource(root);
 
-    write("packages/db/src/prisma/seed.ts", "await seed({ learners: true });");
-    write("packages/db/src/prisma/migrations/migration_lock.toml", 'provider = "postgresql"');
+    write("packages/db/src/seed-database.ts", "await seed({ learners: true });");
+    write("packages/db/src/migrations/migration_lock.toml", 'provider = "postgresql"');
     write("packages/utils/src/identity-key.test.ts", 'export const test = "utility test";');
 
     await expect(readLibrarySource(root)).resolves.toBe(before);

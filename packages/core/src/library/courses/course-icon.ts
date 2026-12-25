@@ -1,6 +1,6 @@
 import "server-only";
 import { type CourseIconParams, generateCourseIcon } from "@zoonk/ai/tasks/courses/course-icon";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag } from "../../cache/tags";
 import { uploadOptimizedImage } from "../../images/upload-optimized-image";
@@ -28,7 +28,7 @@ export async function drawCourseIcon({
   analytics?: IconAnalytics;
   courseId: string;
 }): Promise<DrawnIcon | null> {
-  const course = await prisma.course.findUnique({ where: { id: courseId } });
+  const course = await db.query.courses.findFirst({ where: { id: courseId } });
 
   if (!course || course.imageUrl || course.visibility !== "public" || course.targetLanguage) {
     return null;
@@ -57,7 +57,7 @@ export async function saveCourseIcon({
   courseId: string;
   icon: DrawnIcon | null;
 }): Promise<string | null> {
-  const course = await prisma.course.findUnique({ where: { id: courseId } });
+  const course = await db.query.courses.findFirst({ where: { id: courseId } });
 
   if (!course || course.imageUrl || !icon) {
     return course?.imageUrl ?? null;
@@ -68,10 +68,10 @@ export async function saveCourseIcon({
     image: icon.image,
   });
 
-  await prisma.course.updateMany({
-    data: { imageUrl: url, ...toIconProvenanceData(icon.provenance) },
-    where: { id: courseId, imageUrl: null },
-  });
+  await db
+    .update(tables.courses)
+    .set({ imageUrl: url, ...toIconProvenanceData(icon.provenance) })
+    .where(matching.courses({ id: courseId, imageUrl: { isNull: true } }));
 
   revalidateCourseContent([getCourseCacheTag(courseId), COURSE_LIST_CACHE_TAG]);
 

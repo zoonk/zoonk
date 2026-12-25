@@ -1,7 +1,7 @@
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import "server-only";
 import { getUserSearchWhere } from "@zoonk/core/users/user-search";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { normalizeString } from "@zoonk/utils/string";
@@ -26,34 +26,34 @@ export async function searchAdminRecords(query: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const normalizedTitle = { contains: escapeLike(normalizeString(query)) };
+  const normalizedTitle = { like: `%${escapeLike(normalizeString(query))}%` };
   const params = new URLSearchParams({ search: query });
 
   const [users, courses, lessons, skills] = await Promise.all([
-    prisma.user.findMany({
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-      take: RESULTS_PER_KIND,
+    db.query.users.findMany({
+      limit: RESULTS_PER_KIND,
+      orderBy: (row) => [asc(row.name), asc(row.id)],
       where: getUserSearchWhere({ search: query }),
     }),
-    prisma.course.findMany({
-      omit: { landingPage: true },
-      orderBy: [{ title: "asc" }, { id: "asc" }],
-      take: RESULTS_PER_KIND,
+    db.query.courses.findMany({
+      columns: { landingPage: false },
+      limit: RESULTS_PER_KIND,
+      orderBy: (row) => [asc(row.title), asc(row.id)],
       where: { normalizedTitle },
     }),
-    prisma.lesson.findMany({
-      include: { homeChapter: { select: { homeCourse: { select: { title: true } } } } },
-      omit: { spec: true, summary: true },
-      orderBy: [{ title: "asc" }, { id: "asc" }],
-      take: RESULTS_PER_KIND,
+    db.query.lessons.findMany({
+      columns: { spec: false, summary: false },
+      limit: RESULTS_PER_KIND,
+      orderBy: (row) => [asc(row.title), asc(row.id)],
       where: { normalizedTitle },
+      with: { homeChapter: { columns: {}, with: { homeCourse: { columns: { title: true } } } } },
     }),
-    prisma.skill.findMany({
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-      take: RESULTS_PER_KIND,
+    db.query.skills.findMany({
+      limit: RESULTS_PER_KIND,
+      orderBy: (row) => [asc(row.name), asc(row.id)],
       where: {
-        mergedIntoId: null,
-        normalizedName: { contains: escapeLike(normalizeString(query)) },
+        mergedIntoId: { isNull: true },
+        normalizedName: { like: `%${escapeLike(normalizeString(query))}%` },
       },
     }),
   ]);

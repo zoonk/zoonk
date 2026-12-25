@@ -1,5 +1,5 @@
 import "server-only";
-import { type Milestone, type TransactionClient, prisma } from "@zoonk/db";
+import { type Milestone, type TransactionClient, asc, db, foundRow, sql } from "@zoonk/db";
 import {
   CERTIFICATE_FACTS_INCLUDE,
   toOwnedCertificateFacts,
@@ -136,10 +136,12 @@ export async function assembleStory(
 }
 
 async function loadBlockOffer({ blockId, userId }: { blockId: string; userId: string }) {
-  const block = await prisma.studySessionBlock.findFirstOrThrow({
-    select: { id: true, payload: true },
-    where: { id: blockId, session: { userId } },
-  });
+  const block = foundRow(
+    await db.query.studySessionBlocks.findFirst({
+      columns: { id: true, payload: true },
+      where: { id: blockId, session: { userId } },
+    }),
+  );
 
   const { story, storyFacts } = readBlockPayload(block);
 
@@ -157,13 +159,17 @@ export async function keepBlockStory({
 }): Promise<{ completedAt: Date | null; story?: CompletionStory }> {
   const offer = await loadBlockOffer({ blockId, userId });
 
-  return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${blockId}::uuid FOR UPDATE`;
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT id FROM study_session_blocks WHERE id = ${blockId}::uuid FOR UPDATE`,
+    );
 
-    const block = await tx.studySessionBlock.findFirstOrThrow({
-      select: { completedAt: true, id: true, payload: true },
-      where: { id: blockId, session: { userId } },
-    });
+    const block = foundRow(
+      await tx.query.studySessionBlocks.findFirst({
+        columns: { completedAt: true, id: true, payload: true },
+        where: { id: blockId, session: { userId } },
+      }),
+    );
 
     const { missionResult, planItemId, story, storyFacts } = readBlockPayload(block);
 
@@ -181,11 +187,11 @@ export async function keepBlockStory({
       userId,
     });
 
-    await tx.$executeRaw`
+    await tx.execute(sql`
       UPDATE study_session_blocks
       SET payload = payload || jsonb_build_object('story', ${JSON.stringify(stored)}::jsonb)
       WHERE id = ${blockId}::uuid
-    `;
+    `);
 
     return { completedAt: block.completedAt, story: stored };
   });
@@ -207,25 +213,25 @@ export async function withLiveAwards({
   const earnedCertificate = story.beats.find((beat) => beat.kind === "certificate");
 
   const [milestones, certificate, week] = await Promise.all([
-    prisma.milestone.findMany({
+    db.query.milestones.findMany({
       where: {
         ...(earnedMilestone
           ? { id: earnedMilestone.milestoneId }
           : {
               ...(completedAt && { earnedAt: { lt: completedAt } }),
-              kind: { not: "badge" },
-              shownAt: null,
+              kind: { ne: "badge" },
+              shownAt: { isNull: true },
             }),
         userId,
       },
     }),
-    prisma.certificate.findFirst({
-      include: CERTIFICATE_FACTS_INCLUDE,
-      orderBy: [{ createdAt: "asc" }, { code: "asc" }],
+    db.query.certificates.findFirst({
+      ...CERTIFICATE_FACTS_INCLUDE,
+      orderBy: (row) => [asc(row.createdAt), asc(row.code)],
       where: {
         ...(earnedCertificate
           ? { code: earnedCertificate.code }
-          : { ...(completedAt && { createdAt: { lt: completedAt } }), shownAt: null }),
+          : { ...(completedAt && { createdAt: { lt: completedAt } }), shownAt: { isNull: true } }),
         userId,
       },
     }),

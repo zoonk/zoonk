@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { uploadOptimizedImage } from "../../images/upload-optimized-image";
 import { fetchDocument } from "../sources/fetch-document";
 
@@ -25,8 +25,8 @@ export async function copyProductImage({
   imageUrl: string;
   productId: string;
 }): Promise<void> {
-  const product = await prisma.product.findUnique({
-    select: { imageUrl: true },
+  const product = await db.query.products.findFirst({
+    columns: { imageUrl: true },
     where: { id: productId },
   });
 
@@ -36,14 +36,19 @@ export async function copyProductImage({
 
   const copied = await copyImage({ fileName: `products/${productId}/image.webp`, url: imageUrl });
 
-  await prisma.product.updateMany({
-    data: { imageUrl: copied },
-    where: {
-      id: productId,
-      imageUrl: null,
-      organization: {
-        OR: [{ brandSite: null }, { brandSite: { claimedAt: null, removedAt: null } }],
-      },
-    },
-  });
+  await db
+    .update(tables.products)
+    .set({ imageUrl: copied })
+    .where(
+      matching.products({
+        id: productId,
+        imageUrl: { isNull: true },
+        organization: {
+          OR: [
+            { brandSite: false },
+            { brandSite: { claimedAt: { isNull: true }, removedAt: { isNull: true } } },
+          ],
+        },
+      }),
+    );
 }

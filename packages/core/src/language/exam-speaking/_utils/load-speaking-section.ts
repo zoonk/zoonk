@@ -1,6 +1,6 @@
 import "server-only";
 import { SPEAKING_EXAM_LANGUAGES } from "@zoonk/ai/tasks/language/exam-speaking-exams";
-import { type LanguageConversation, prisma } from "@zoonk/db";
+import { type LanguageConversation, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { findRunningMockId } from "../../../exams/mocks/_utils/running-mock";
 import { type LearnerScope } from "../../../learner/_utils/learner-scope";
@@ -51,8 +51,8 @@ export async function loadSpeakingSection({
   sectionId: string;
 }): Promise<SpeakingSectionView | null> {
   const [rows, runningMockId] = await Promise.all([
-    prisma.languageConversation.findMany({
-      select: { feedback: true, id: true, scenario: true, spokenSeconds: true, status: true },
+    db.query.languageConversations.findMany({
+      columns: { feedback: true, id: true, scenario: true, spokenSeconds: true, status: true },
       where: {
         ...(organizationId && { goal: { organizationId } }),
         kind: "examSpeaking",

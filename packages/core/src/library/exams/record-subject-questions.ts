@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
@@ -20,7 +20,7 @@ export async function findSubjectQuestionsLookup({
 }: {
   examBlueprintId: string;
 }): Promise<SubjectQuestionsLookup | null> {
-  const blueprint = await prisma.examBlueprint.findUnique({ where: { id: examBlueprintId } });
+  const blueprint = await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } });
   const structure = examStructureSchema.safeParse(blueprint?.structure).data;
 
   if (
@@ -61,7 +61,7 @@ export async function recordSubjectQuestions({
   source: { title: string | null; url: string } | null;
   subjects: readonly string[];
 }): Promise<void> {
-  const blueprint = await prisma.examBlueprint.findUnique({ where: { id: examBlueprintId } });
+  const blueprint = await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } });
   const structure = examStructureSchema.safeParse(blueprint?.structure).data;
 
   if (!blueprint || !structure) {
@@ -83,13 +83,13 @@ export async function recordSubjectQuestions({
     subjects: counted,
   };
 
-  await prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`
       UPDATE exam_blueprints
       SET structure = jsonb_set(structure, '{pastQuestions}', ${JSON.stringify(pastQuestions)}::jsonb),
         updated_at = ${now}
       WHERE id = ${examBlueprintId}::uuid
-    `;
+    `);
 
     await requireExamWording(tx, examBlueprintId, { deferred, published: true });
   });

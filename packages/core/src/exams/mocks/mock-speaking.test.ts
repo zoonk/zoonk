@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { generateExamSpeakingCard } from "@zoonk/ai/tasks/language/exam-speaking-card";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -99,9 +99,9 @@ async function speakingSetup() {
         skillId: reading.id,
       }),
     ),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    }),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
   ]);
 
   mockSession(user.id);
@@ -123,7 +123,7 @@ async function startFullMock(goalId: string) {
 }
 
 async function readSpeakingSectionId(mockId: string) {
-  const mock = await prisma.mockExam.findUniqueOrThrow({ where: { id: mockId } });
+  const mock = foundRow(await db.query.mockExams.findFirst({ where: { id: mockId } }));
   return mockConditionsSchema.parse(mock.conditions).sections[1]?.speakingSectionId ?? null;
 }
 
@@ -165,14 +165,14 @@ describe(startMockSpeaking, () => {
     const mockId = await startFullMock(goal.id);
 
     await submitMockSection({ blockId: mockId, input: { timeZone: "UTC" }, section: 0 });
-    const before = await prisma.mockExam.findUniqueOrThrow({ where: { id: mockId } });
+    const before = foundRow(await db.query.mockExams.findFirst({ where: { id: mockId } }));
 
     await expect(startMockSpeaking({ blockId: mockId })).resolves.toStrictEqual({
       status: "preparing",
       writing: { kind: "speakingPaper", mockId, userId: goal.userId },
     });
 
-    const after = await prisma.mockExam.findUniqueOrThrow({ where: { id: mockId } });
+    const after = foundRow(await db.query.mockExams.findFirst({ where: { id: mockId } }));
 
     expect(after.conditions).toStrictEqual(before.conditions);
     expect(generateExamSpeakingCard).not.toHaveBeenCalled();
@@ -189,8 +189,8 @@ describe(startMockSpeaking, () => {
 
     expect(sectionId).toStrictEqual(expect.any(String));
 
-    const calls = await prisma.languageConversation.findMany({
-      select: { sectionId: true },
+    const calls = await db.query.languageConversations.findMany({
+      columns: { sectionId: true },
       where: { kind: "examSpeaking", userId: goal.userId },
     });
 

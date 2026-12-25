@@ -1,6 +1,6 @@
-import { prisma } from "@zoonk/db";
-import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
 import { changeGoalPath } from "../../plans/change-goal-plan";
@@ -16,7 +16,11 @@ async function legacyGoalFixture() {
     goal: { ...PLAN_SHOWN, timezone: "UTC" },
   });
 
-  await prisma.goal.update({ data: { details: PLAN_SHOWN.details }, where: { id: goal.id } });
+  await db
+    .update(tables.goals)
+    .set({ details: PLAN_SHOWN.details })
+    .where(eq(tables.goals.id, goal.id));
+
   const areas = ["Direito"];
 
   const original = await planChangeFixture({
@@ -35,10 +39,10 @@ async function legacyGoalFixture() {
     userId: user.id,
   });
 
-  await prisma.plan.update({
-    data: { settings: { ...parsePlanSettings(plan.settings), focusAreas: areas } },
-    where: { id: plan.id },
-  });
+  await db
+    .update(tables.plans)
+    .set({ settings: { ...parsePlanSettings(plan.settings), focusAreas: areas } })
+    .where(eq(tables.plans.id, plan.id));
 
   return { areas, goal, plan };
 }
@@ -64,10 +68,10 @@ describe("a legacy Focus test's ownership", () => {
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
-    const undone = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const undone = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
     await startSitting(goal.id);
-    const started = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-    const restored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const started = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
+    const restored = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     expect(readFocusTestRecord(started)?.focus).toStrictEqual(areas);
     expect(parsePlanSettings(restored.settings).focusAreas).toStrictEqual(areas);
@@ -97,17 +101,17 @@ describe("a legacy Focus test's ownership", () => {
         throw new Error(`Expected an applied change, received ${edited?.status}`);
       }
 
-      const snapshot = await prisma.planChangeSnapshot.findUniqueOrThrow({
-        where: { changeId: edited.change.id },
-      });
+      const snapshot = foundRow(
+        await db.query.planChangeSnapshots.findFirst({ where: { changeId: edited.change.id } }),
+      );
 
       if (oldSnapshot && isJsonObject(snapshot.plan)) {
         const { testFocus: _testFocus, ...oldPlan } = snapshot.plan;
 
-        await prisma.planChangeSnapshot.update({
-          data: { plan: oldPlan },
-          where: { changeId: edited.change.id },
-        });
+        await db
+          .update(tables.planChangeSnapshots)
+          .set({ plan: oldPlan })
+          .where(eq(tables.planChangeSnapshots.changeId, edited.change.id));
       }
 
       const placement = await startSitting(goal.id);
@@ -127,7 +131,7 @@ describe("a legacy Focus test's ownership", () => {
         }
       }
 
-      const started = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+      const started = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
       expect(readFocusTestRecord(started)?.focus).toStrictEqual(editFocus ? null : areas);
 
@@ -139,8 +143,8 @@ describe("a legacy Focus test's ownership", () => {
         }),
       ).resolves.toMatchObject({ status: "updated" });
 
-      const undone = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-      const restored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+      const undone = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
+      const restored = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
       expect(readFocusTestRecord(undone)?.focus).toStrictEqual(areas);
       expect(parsePlanSettings(restored.settings).focusAreas).toStrictEqual(areas);

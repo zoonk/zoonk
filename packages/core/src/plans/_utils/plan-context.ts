@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Plan, type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type Plan, type PlanItem, type TransactionClient, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readLanguageAim } from "../../language/aims/language-aims";
@@ -33,7 +33,7 @@ export type PlanContext = {
   today: Date;
 };
 
-const itemSelect = {
+const itemColumns = {
   chapterId: true,
   completedAt: true,
   facts: true,
@@ -49,7 +49,7 @@ const itemSelect = {
 } as const;
 
 /** The same item fields whether the plan was read here or by `readSavedPlan`. */
-function toContextItem(item: Pick<PlanItem, keyof typeof itemSelect>): ContextPlanItem {
+function toContextItem(item: Pick<PlanItem, keyof typeof itemColumns>): ContextPlanItem {
   return {
     chapterId: item.chapterId,
     completedAt: item.completedAt,
@@ -91,15 +91,17 @@ export function getStateTargetDate(state: PlanState): Date | null {
   return state.goal.targetDate ? fromIsoDate(state.goal.targetDate) : null;
 }
 
-function loadPlan(goalId: string, db: TransactionClient) {
-  return db.plan.findUnique({
-    include: { items: { orderBy: { position: "asc" }, select: itemSelect } },
-    where: { goalId },
-  });
+function loadPlan(goalId: string, client: TransactionClient) {
+  return client.query.plans
+    .findFirst({
+      where: { goalId },
+      with: { items: { columns: itemColumns, orderBy: { position: "asc" } } },
+    })
+    .then((row) => row ?? null);
 }
 
 export async function loadPlanContext({
-  db = prisma,
+  db: client = db,
   goal,
   now = new Date(),
   saved,
@@ -112,7 +114,7 @@ export async function loadPlanContext({
   saved?: SavedPlan | null;
   timeZone?: string | null;
 }): Promise<PlanContext | null> {
-  const plan = saved === undefined ? await loadPlan(goal.id, db) : saved;
+  const plan = saved === undefined ? await loadPlan(goal.id, client) : saved;
 
   if (!plan) {
     return null;

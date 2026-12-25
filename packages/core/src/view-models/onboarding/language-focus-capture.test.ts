@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, eq, foundRow, tables } from "@zoonk/db";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
@@ -51,13 +51,17 @@ async function confirmCard(cardId: string, details: GoalDraft["details"] = {}): 
   });
 
   const id = created.status === "created" ? created.goals[0]?.id : undefined;
-  return prisma.goal.findUniqueOrThrow({ where: { id } });
+  return db.query.goals.findFirst({ where: { id: foundRow(id) } }).then(foundRow);
 }
 
 async function answerReason(goalId: string, reason: "talk" | "travel" | "certificate") {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
   await saveAnswerInputs({ goal, input: { question: "reason", reason } });
-  return prisma.goal.findUniqueOrThrow({ where: { id: goalId } }).then((saved) => saved.details);
+
+  return db.query.goals
+    .findFirst({ where: { id: goalId } })
+    .then(foundRow)
+    .then((saved) => saved.details);
 }
 
 async function startUser() {
@@ -90,8 +94,8 @@ describe("a language goal's focus from onboarding", () => {
     });
 
     const [kept, still] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: fromCard.id } }),
-      prisma.goal.findUniqueOrThrow({ where: { id: forged.id } }),
+      db.query.goals.findFirst({ where: { id: fromCard.id } }).then(foundRow),
+      db.query.goals.findFirst({ where: { id: forged.id } }).then(foundRow),
     ]);
 
     expect(kept.details).toMatchObject({ languageFocus: "conversation" });
@@ -174,7 +178,10 @@ describe("a language goal's focus from onboarding", () => {
     const card = await cardFixture({ userId: user.id });
     const goal = await confirmCard(card.id);
 
-    await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ planRevealedAt: new Date() })
+      .where(eq(tables.goals.id, goal.id));
 
     await expect(answerReason(goal.id, "talk")).resolves.not.toHaveProperty("languageFocus");
   });

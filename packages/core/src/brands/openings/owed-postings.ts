@@ -1,6 +1,15 @@
 import "server-only";
 import { type ReadJobPosting, readJobPosting } from "@zoonk/ai/tasks/brands/read-job-posting";
-import { type Source, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Source,
+  type TransactionClient,
+  db,
+  eq,
+  foundRow,
+  matching,
+  sameAs,
+  tables,
+} from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { lockBrandProducts } from "../../library/products/brand-lock";
@@ -16,10 +25,13 @@ const READING_MICROS = 10_000;
 type OwedPosting = { organizationId: string; sourceId: string };
 
 function findSite(organizationId: string) {
-  return prisma.brandSite.findFirst({
-    select: { languages: true, organization: { select: { domain: true } } },
-    where: { claimedAt: { not: null }, organizationId, removedAt: null },
-  });
+  return db.query.brandSites
+    .findFirst({
+      columns: { languages: true },
+      where: { claimedAt: { isNotNull: true }, organizationId, removedAt: { isNull: true } },
+      with: { organization: { columns: { domain: true } } },
+    })
+    .then((row) => row ?? null);
 }
 
 /**
@@ -36,13 +48,18 @@ export async function listOwedPostings(organizationId: string): Promise<string[]
   }
 
   const [pages, openings] = await Promise.all([
-    prisma.source.findMany({
-      select: { id: true, url: true },
-      where: { identityKey: { startsWith: getPostingKeys(organizationId) }, readState: "owed" },
+    db.query.sources.findMany({
+      columns: { id: true, url: true },
+      where: { identityKey: { like: `${getPostingKeys(organizationId)}%` }, readState: "owed" },
     }),
-    prisma.brandOpening.findMany({
-      select: { asks: true, postingUrl: true, sourceId: true },
-      where: { organizationId, postingUrl: { not: null }, sourceId: { not: null }, status: "open" },
+    db.query.brandOpenings.findMany({
+      columns: { asks: true, postingUrl: true, sourceId: true },
+      where: {
+        organizationId,
+        postingUrl: { isNotNull: true },
+        sourceId: { isNotNull: true },
+        status: "open",
+      },
     }),
   ]);
 
@@ -78,7 +95,7 @@ export function holdPostingReading({
 }
 
 type Read = {
-  opening: { id: string } | null;
+  opening: { id: string } | undefined;
   organizationId: string;
   provenance: Awaited<ReturnType<typeof readJobPosting>>["provenance"];
   reading: ReadJobPosting;
@@ -93,10 +110,10 @@ async function savePageReading(
   const { isOpen, place, title } = reading;
 
   if (!isOpen || !title || !source.url) {
-    await tx.brandOpening.updateMany({
-      data: { status: "closed" },
-      where: { editedAt: null, sourceId: source.id },
-    });
+    await tx
+      .update(tables.brandOpenings)
+      .set({ status: "closed" })
+      .where(matching.brandOpenings({ editedAt: { isNull: true }, sourceId: source.id }));
 
     return null;
   }
@@ -107,10 +124,13 @@ async function savePageReading(
     return created.id;
   }
 
-  await tx.brandOpening.update({
-    data: { sourceHash: source.contentHash },
-    where: { id: opening.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.brandOpenings)
+      .set({ sourceHash: source.contentHash })
+      .where(eq(tables.brandOpenings.id, opening.id))
+      .returning({ id: tables.brandOpenings.id }),
+  );
 
   await writeUneditedOpening(tx, { data: { place, status: "open", title }, id: opening.id });
   return opening.id;
@@ -119,13 +139,22 @@ async function savePageReading(
 async function saveReading({ provenance, reading, ...read }: Read) {
   const { organizationId, source } = read;
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
 
-    const { count } = await tx.source.updateMany({
-      data: { readState: "read" },
-      where: { contentHash: source.contentHash, id: source.id, readState: source.readState },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.sources)
+          .set({ readState: "read" })
+          .where(
+            matching.sources({
+              contentHash: source.contentHash,
+              id: source.id,
+              readState: sameAs(source.readState),
+            }),
+          )
+      ).rowCount ?? 0;
 
     if (count === 0) {
       // The words changed, or the company took them down, while they were read.
@@ -141,10 +170,13 @@ async function saveReading({ provenance, reading, ...read }: Read) {
       return "notAJob" as const;
     }
 
-    await tx.brandOpening.update({
-      data: { asks: reading.asks, ...toProvenanceData(provenance) },
-      where: { id },
-    });
+    foundRow(
+      await tx
+        .update(tables.brandOpenings)
+        .set({ asks: reading.asks, ...toProvenanceData(provenance) })
+        .where(eq(tables.brandOpenings.id, id))
+        .returning({ id: tables.brandOpenings.id }),
+    );
 
     await writeUneditedOpening(tx, { data: { applicantsKnow: reading.applicantsKnow }, id });
 
@@ -162,14 +194,14 @@ export async function readOwedPosting({
 }: OwedPosting): Promise<{ status: "changed" | "gone" | "notAJob" | "read" }> {
   const [site, source, opening] = await Promise.all([
     findSite(organizationId),
-    prisma.source.findFirst({
+    db.query.sources.findFirst({
       where: {
         id: sourceId,
-        identityKey: { startsWith: getPostingKeys(organizationId) },
-        readState: { not: null },
+        identityKey: { like: `${getPostingKeys(organizationId)}%` },
+        readState: { isNotNull: true },
       },
     }),
-    prisma.brandOpening.findFirst({ where: { organizationId, sourceId } }),
+    db.query.brandOpenings.findFirst({ where: { organizationId, sourceId } }),
   ]);
 
   if (!site || !source?.extractedText) {

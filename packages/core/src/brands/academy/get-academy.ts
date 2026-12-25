@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, asc, db } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { academyPlanSchema } from "./academy-plan";
@@ -11,21 +11,22 @@ import { LISTED_COURSE } from "./listed-course";
 export const OWN_LIST_COURSES = 3;
 
 const PLACE = {
-  askedId: true,
-  course: { select: { imageUrl: true } },
-  kind: true,
-  position: true,
-  product: {
-    select: { id: true, name: true, slug: true, websiteDocument: { select: { title: true } } },
+  columns: { askedId: true, kind: true, position: true, shelfId: true },
+  with: {
+    course: { columns: { imageUrl: true } },
+    product: {
+      columns: { id: true, name: true, slug: true },
+      with: { websiteDocument: { columns: { title: true } } },
+    },
   },
-  shelfId: true,
 } as const;
 
 /** One language's courses, while the page is in it: they stay when the company turns it off, for when it's back. */
-const inLanguage = (language: string) => ({
-  course: { organization: { brandSite: { languages: { has: language } } } },
-  language,
-});
+const inLanguage = (language: string) =>
+  ({
+    course: { organization: { brandSite: { languages: { arrayContains: [language] } } } },
+    language,
+  }) satisfies Filter<"academyCourses">;
 
 /** What a visitor can open: not hidden or archived, and about a product the company still has. */
 async function readCourses({
@@ -33,22 +34,25 @@ async function readCourses({
   which,
 }: {
   organizationId: string;
-  which:
-    | ReturnType<typeof inLanguage>
-    | { OR: ({ courseId: string } | { originalId: string })[]; language: { in: string[] } };
+  which: Filter<"academyCourses">;
 }) {
-  const rows = await prisma.academyCourse.findMany({
-    select: {
-      ...PLACE,
-      course: {
-        select: { ...COURSE_LESSONS_SELECT, id: true, imageUrl: true, slug: true, title: true },
-      },
-      language: true,
-      line: true,
-      original: { select: PLACE },
-      plan: true,
-    },
+  const rows = await db.query.academyCourses.findMany({
+    columns: { ...PLACE.columns, language: true, line: true, plan: true },
     where: { AND: [LISTED_COURSE, which, { course: { organizationId } }] },
+    with: {
+      ...PLACE.with,
+      course: {
+        columns: {
+          ...COURSE_LESSONS_SELECT.columns,
+          id: true,
+          imageUrl: true,
+          slug: true,
+          title: true,
+        },
+        with: { ...COURSE_LESSONS_SELECT.with },
+      },
+      original: { ...PLACE },
+    },
   });
 
   const placed = rows.flatMap(({ course, language, line, original, plan: stored, ...own }) => {
@@ -110,9 +114,9 @@ async function readWriting({
   language: string;
   organizationId: string;
 }) {
-  const writes = await prisma.academyWrite.findMany({
-    select: { status: true, updatedAt: true },
-    where: { language, product: { archivedAt: null, organizationId } },
+  const writes = await db.query.academyWrites.findMany({
+    columns: { status: true, updatedAt: true },
+    where: { language, product: { archivedAt: { isNull: true }, organizationId } },
   });
 
   // A lost start is taken up again hours later, and its courses arrive from then on.
@@ -143,10 +147,11 @@ export async function getAcademy({
   const [courses, writing, rows] = await Promise.all([
     readCourses({ organizationId, which: inLanguage(language) }),
     readWriting({ language, organizationId }),
-    prisma.academyShelf.findMany({
-      orderBy: [{ position: "asc" }, { id: "asc" }],
-      select: { id: true, titles: { select: { title: true }, where: { language } } },
+    db.query.academyShelves.findMany({
+      columns: { id: true },
+      orderBy: (row) => [asc(row.position), asc(row.id)],
       where: { organizationId },
+      with: { titles: { columns: { title: true }, where: { language } } },
     }),
   ]);
 
@@ -202,16 +207,17 @@ export async function getAcademyCourse({
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  const named = await prisma.academyCourse.findFirst({
-    select: {
-      course: {
-        select: { organization: { select: { brandSite: { select: { languages: true } } } } },
-      },
-      courseId: true,
-      language: true,
-      originalId: true,
-    },
+  const named = await db.query.academyCourses.findFirst({
+    columns: { courseId: true, language: true, originalId: true },
     where: { course: { organizationId, slug } },
+    with: {
+      course: {
+        columns: {},
+        with: {
+          organization: { columns: {}, with: { brandSite: { columns: { languages: true } } } },
+        },
+      },
+    },
   });
 
   if (!named) {

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import { findWritingPrompts } from "../../essays/writing-supply";
 import { type MockShape } from "../mock-contract";
@@ -10,7 +10,7 @@ export async function findMockWriting({
   goalId,
   shape,
   structure,
-  tx = prisma,
+  tx = db,
   userId,
 }: {
   goal?: Goal;

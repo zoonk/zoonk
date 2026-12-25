@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -42,16 +42,23 @@ async function savedGoal() {
 describe("a goal rebuild's owed work", () => {
   it("pays for a revision once and checks the budget again for the next revision", async () => {
     const { goal, user } = await savedGoal();
-    await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
 
-    const row = await prisma.followUp.create({
-      data: {
-        input: { goalId: goal.id },
-        key: goal.id,
-        kind: "rebuildGoalCurriculum",
-        userId: user.id,
-      },
-    });
+    await db
+      .update(tables.goals)
+      .set({ planRevealedAt: new Date() })
+      .where(eq(tables.goals.id, goal.id));
+
+    const row = foundRow(
+      await db
+        .insert(tables.followUps)
+        .values({
+          input: { goalId: goal.id },
+          key: goal.id,
+          kind: "rebuildGoalCurriculum",
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     const request = { followUp: row, goalId: goal.id };
 
@@ -64,7 +71,7 @@ describe("a goal rebuild's owed work", () => {
     expect(retry).toStrictEqual(first);
 
     await expect(
-      prisma.usageRecord.findMany({ where: { userId: user.id } }),
+      db.query.usageRecords.findMany({ where: { userId: user.id } }),
     ).resolves.toMatchObject([
       { costMicros: getEstimatedCostMicros({ generated: true, kind: "goal" }), kind: "assist" },
     ]);
@@ -78,15 +85,18 @@ describe("a goal rebuild's owed work", () => {
 
     await expect(admitGoalRebuild(request)).resolves.toStrictEqual(first);
 
-    const next = await prisma.followUp.update({
-      data: { input: { goalId: goal.id }, revision: { increment: 1 } },
-      where: { id: row.id },
-    });
+    const next = foundRow(
+      await db
+        .update(tables.followUps)
+        .set({ input: { goalId: goal.id }, revision: sql`${tables.followUps.revision} + 1` })
+        .where(eq(tables.followUps.id, row.id))
+        .returning(),
+    );
 
     await expect(admitGoalRebuild(request)).resolves.toBeNull();
     await expect(admitGoalRebuild({ ...request, followUp: next })).resolves.toBeNull();
 
-    await expect(prisma.followUp.findUnique({ where: { id: row.id } })).resolves.toMatchObject({
+    await expect(db.query.followUps.findFirst({ where: { id: row.id } })).resolves.toMatchObject({
       failedAt: expect.any(Date),
     });
 
@@ -98,10 +108,10 @@ describe("a goal rebuild's owed work", () => {
     async (revealed) => {
       const { goal, user } = await savedGoal();
 
-      await prisma.goal.update({
-        data: { planRevealedAt: revealed ? new Date() : null },
-        where: { id: goal.id },
-      });
+      await db
+        .update(tables.goals)
+        .set({ planRevealedAt: revealed ? new Date() : null })
+        .where(eq(tables.goals.id, goal.id));
 
       await getGoalGenerationAccess({ goalId: goal.id });
 
@@ -111,17 +121,21 @@ describe("a goal rebuild's owed work", () => {
 
   it("coalesces simultaneous retry taps into the same row and revision", async () => {
     const { goal, user } = await savedGoal();
-    await prisma.plan.update({ data: { buildFailedAt: new Date() }, where: { goalId: goal.id } });
 
-    await prisma.followUp.create({
-      data: {
+    await db
+      .update(tables.plans)
+      .set({ buildFailedAt: new Date() })
+      .where(eq(tables.plans.goalId, goal.id));
+
+    await db
+      .insert(tables.followUps)
+      .values({
         failedAt: new Date(),
         input: { goalId: goal.id },
         key: goal.id,
         kind: "rebuildGoalCurriculum",
         userId: user.id,
-      },
-    });
+      });
 
     const held = holdLearnerLock({ userId: user.id });
     const pid = await held.pid;
@@ -147,7 +161,7 @@ describe("a goal rebuild's owed work", () => {
     ]);
 
     await expect(
-      prisma.followUp.findFirstOrThrow({ where: { userId: user.id } }),
+      db.query.followUps.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ failedAt: null, revision: 1 });
   });
 
@@ -157,7 +171,10 @@ describe("a goal rebuild's owed work", () => {
       const { goal, user } = await savedGoal();
 
       if (state === "revealed") {
-        await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
+        await db
+          .update(tables.goals)
+          .set({ planRevealedAt: new Date() })
+          .where(eq(tables.goals.id, goal.id));
       }
 
       await oweFollowUps({
@@ -165,7 +182,7 @@ describe("a goal rebuild's owed work", () => {
         userId: user.id,
       });
 
-      const owed = await prisma.followUp.findFirstOrThrow({ where: { userId: user.id } });
+      const owed = foundRow(await db.query.followUps.findFirst({ where: { userId: user.id } }));
 
       if (state === "saved") {
         await recordGoalRebuildSaved({ followUp: owed, goalId: goal.id });
@@ -178,23 +195,23 @@ describe("a goal rebuild's owed work", () => {
         goalId: goal.id,
       });
 
-      const row = await prisma.followUp.findUnique({ where: { id: owed.id } });
+      const row = await db.query.followUps.findFirst({ where: { id: owed.id } });
       const failedRow = expect.objectContaining({ failedAt: expect.any(Date) });
 
-      expect(row).toStrictEqual(state === "saved" ? null : failedRow);
+      expect(row).toStrictEqual(state === "saved" ? undefined : failedRow);
     },
   );
 
   it("keeps an existing rebuild ask even before its first graph is saved", async () => {
     const { goal, user } = await savedGoal();
-    await prisma.plan.update({ data: { graph: {} }, where: { goalId: goal.id } });
+    await db.update(tables.plans).set({ graph: {} }).where(eq(tables.plans.goalId, goal.id));
 
     await oweFollowUps({
       followUps: [{ input: { goalId: goal.id }, kind: "rebuildGoalCurriculum" }],
       userId: user.id,
     });
 
-    const owed = await prisma.followUp.findFirstOrThrow({ where: { userId: user.id } });
+    const owed = foundRow(await db.query.followUps.findFirst({ where: { userId: user.id } }));
 
     await expect(getGoalGenerationAccess({ goalId: goal.id })).resolves.toMatchObject({
       goal: { followUp: { id: owed.id, revision: owed.revision } },
@@ -209,7 +226,7 @@ describe("a goal rebuild's owed work", () => {
       userId: user.id,
     });
 
-    const old = await prisma.followUp.findFirstOrThrow({ where: { userId: user.id } });
+    const old = foundRow(await db.query.followUps.findFirst({ where: { userId: user.id } }));
     await recordGoalRebuildSaved({ followUp: old, goalId: goal.id });
 
     await oweFollowUps({
@@ -225,13 +242,13 @@ describe("a goal rebuild's owed work", () => {
 
     await finishGoalRebuild({ ...input, failed: true, generationId: "current-run" });
 
-    const newer = await prisma.followUp.findUniqueOrThrow({ where: { id: old.id } });
+    const newer = foundRow(await db.query.followUps.findFirst({ where: { id: old.id } }));
 
     expect(newer.revision).toBe(1);
     expect(newer.input).toStrictEqual({ goalId: goal.id });
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
     ).resolves.toMatchObject({ buildFailedAt: null });
   });
 
@@ -243,7 +260,7 @@ describe("a goal rebuild's owed work", () => {
       userId: user.id,
     });
 
-    const owed = await prisma.followUp.findFirstOrThrow({ where: { userId: user.id } });
+    const owed = foundRow(await db.query.followUps.findFirst({ where: { userId: user.id } }));
 
     await finishGoalRebuild({
       failed: true,
@@ -252,10 +269,12 @@ describe("a goal rebuild's owed work", () => {
       goalId: goal.id,
     });
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      0,
+    );
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
     ).resolves.toMatchObject({ buildFailedAt: null });
   });
 });
@@ -266,7 +285,7 @@ async function guestGoal() {
   await useIsolatedBudgetDay();
 
   const { goal, user } = await savedGoal();
-  await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+  await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id));
 
   // The first build's own claim, as creating the goal makes it.
   await usageRecordsFixture({
@@ -286,9 +305,9 @@ async function oweRebuildFor(goal: { id: string; userId: string }) {
     userId: goal.userId,
   });
 
-  const row = await prisma.followUp.findFirstOrThrow({
-    where: { key: goal.id, kind: "rebuildGoalCurriculum" },
-  });
+  const row = foundRow(
+    await db.query.followUps.findFirst({ where: { key: goal.id, kind: "rebuildGoalCurriculum" } }),
+  );
 
   return { followUp: { id: row.id, revision: row.revision }, goalId: goal.id };
 }
@@ -307,7 +326,9 @@ describe("a guest's rebuild before and after the plan is revealed", () => {
     });
 
     await expect(
-      prisma.usageRecord.findFirstOrThrow({ where: { kind: "assist", userId: user.id } }),
+      db.query.usageRecords
+        .findFirst({ where: { kind: "assist", userId: user.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({
       costMicros: 0,
       guestSpendMicros: costMicros,
@@ -316,12 +337,19 @@ describe("a guest's rebuild before and after the plan is revealed", () => {
 
     await expect(admitGoalRebuild(await oweRebuildFor(goal))).resolves.toBeNull();
     await expect(loadGoalRebuild(goal)).resolves.toBe("signUpRequired");
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(2);
+
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(2);
   });
 
   it("asks for an account for a rebuild asked after the plan was revealed", async () => {
     const { goal } = await guestGoal();
-    await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
+
+    await db
+      .update(tables.goals)
+      .set({ planRevealedAt: new Date() })
+      .where(eq(tables.goals.id, goal.id));
 
     await expect(admitGoalRebuild(await oweRebuildFor(goal))).resolves.toBeNull();
     await expect(loadGoalRebuild(goal)).resolves.toBe("signUpRequired");

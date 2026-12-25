@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import { readingSelect, wordReading } from "../../library/language/_utils/word-reading";
 
@@ -6,7 +6,7 @@ export type VocabularyModel = "Sentence" | "Word";
 
 export const TEXT_FIELD = { Sentence: "sentence", Word: "word" } as const;
 export const UNIT_KIND = { Sentence: "sentence", Word: "word" } as const;
-export const TABLE = { Sentence: sql`sentences`, Word: sql`words` } as const;
+export const TABLE = { Sentence: "sentences", Word: "words" } as const;
 
 export type VocabularyRow = {
   reading?: ReturnType<typeof wordReading>;
@@ -21,26 +21,26 @@ export type VocabularyRow = {
 export async function loadRow(
   db: TransactionClient,
   { id, model }: { id: string; model: VocabularyModel },
-): Promise<VocabularyRow | null> {
+): Promise<VocabularyRow | undefined> {
   const select = {
-    organization: { select: { slug: true } },
-    organizationId: true,
-    romanization: true,
-    targetLanguage: true,
+    columns: { organizationId: true, romanization: true, targetLanguage: true },
+    with: { organization: { columns: { slug: true } } },
   } as const;
 
   if (model === "Word") {
-    const word = await db.word.findUnique({
-      select: { ...select, ...readingSelect, word: true },
+    const word = await db.query.words.findFirst({
+      columns: { ...select.columns, ...readingSelect.columns, word: true },
       where: { id },
+      with: { ...select.with, ...readingSelect.with },
     });
 
     return word && { ...word, reading: wordReading(word), text: word.word };
   }
 
-  const sentence = await db.sentence.findUnique({
-    select: { ...select, sentence: true },
+  const sentence = await db.query.sentences.findFirst({
+    columns: { ...select.columns, sentence: true },
     where: { id },
+    with: { ...select.with },
   });
 
   return sentence && { ...sentence, text: sentence.sentence };
@@ -59,21 +59,23 @@ export const clipSchema = z.object({
 export type Clip = z.infer<typeof clipSchema>;
 
 const CLIP_COLUMNS = {
-  audioGeneratedAt: true,
-  audioModel: true,
-  audioPromptVersion: true,
-  audioRunId: true,
-  audioUrl: true,
+  columns: {
+    audioGeneratedAt: true,
+    audioModel: true,
+    audioPromptVersion: true,
+    audioRunId: true,
+    audioUrl: true,
+  },
 } as const;
 
 export async function loadClip(
   db: TransactionClient,
   { id, model }: { id: string; model: VocabularyModel },
-): Promise<Clip | null> {
+): Promise<Clip | undefined> {
   const row =
     model === "Word"
-      ? await db.word.findUnique({ select: CLIP_COLUMNS, where: { id } })
-      : await db.sentence.findUnique({ select: CLIP_COLUMNS, where: { id } });
+      ? await db.query.words.findFirst({ ...CLIP_COLUMNS, where: { id } })
+      : await db.query.sentences.findFirst({ ...CLIP_COLUMNS, where: { id } });
 
   return row && { ...row, audioGeneratedAt: row.audioGeneratedAt?.toISOString() ?? null };
 }
@@ -107,7 +109,7 @@ export async function resolveClip(
   const before = await loadClip(db, { id, model });
 
   if (!keepClip) {
-    return { after: restoredClip, before };
+    return { after: restoredClip, before: before ?? null };
   }
 
   return before?.audioUrl

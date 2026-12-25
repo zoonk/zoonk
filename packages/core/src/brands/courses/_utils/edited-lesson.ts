@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, jsonAt } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { toOriginId } from "../../../content-fixes/_utils/origin-id";
 import { type StoredChange, contentFixChangesSchema } from "../../../content-fixes/contract";
@@ -23,12 +23,15 @@ export async function readAddedScreens(
 ): Promise<Map<string, AddedScreen>> {
   const fixes =
     keys.length > 0
-      ? await prisma.contentFix.findMany({
+      ? await db.query.contentFixes.findMany({
+          columns: { changes: true },
           orderBy: { id: "asc" },
-          select: { changes: true },
           where: {
             OR: keys.map((key) => ({
-              changes: { array_contains: [{ op: "setScreens", proposal: { screens: [{ key }] } }] },
+              RAW: (row) =>
+                jsonAt(row.changes).contains([
+                  { op: "setScreens", proposal: { screens: [{ key }] } },
+                ]),
             })),
             status: "applied",
             unit: "lesson",
@@ -53,16 +56,16 @@ export async function readEditedLesson({
   lessonId: string;
   organizationId: string;
 }) {
-  const lesson = await prisma.lesson.findFirst({
-    include: {
-      skills: { select: { skillId: true } },
+  const lesson = await db.query.lessons.findFirst({
+    where: { id: lessonId, organizationId, ownerId: { isNull: true } },
+    with: {
+      skills: { columns: { skillId: true } },
       steps: {
-        include: { item: { select: { format: true } } },
         orderBy: { position: "asc" },
         where: CURRENT_STEPS,
+        with: { item: { columns: { format: true } } },
       },
     },
-    where: { id: lessonId, organizationId, ownerId: null },
   });
 
   if (!lesson) {
@@ -71,7 +74,7 @@ export async function readEditedLesson({
 
   const ids = lesson.steps.map((step) => step.id);
 
-  const answers = await readAnswerRows(prisma, ids);
+  const answers = await readAnswerRows(db, ids);
   const names = new Map(lesson.steps.map((step) => [toOriginId(step), step.id]));
 
   return {

@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type DatabaseMode, isLinkedWorktree } from "../../packages/db/src/local-database-names.ts";
+import { getPnpmCommand } from "../dev/process.mts";
 import { localSource, ownDevelopmentDatabaseUrl } from "./environment.mts";
 import { readLibrarySource } from "./library-source.mts";
 import {
@@ -22,20 +23,6 @@ export type CheckoutDatabase = {
   seed: boolean;
   url: URL;
 };
-
-function prisma({
-  args,
-  env = process.env,
-  worktree,
-}: {
-  args: string[];
-  env?: NodeJS.ProcessEnv;
-  worktree: string;
-}): Promise<string> {
-  const directory = join(worktree, "packages/db");
-  const cli = createRequire(join(directory, "package.json")).resolve("prisma/build/index.js");
-  return run({ args: [cli, ...args], command: process.execPath, cwd: directory, env });
-}
 
 function runDatabaseScript({
   env,
@@ -108,7 +95,7 @@ async function updateLibrary({ url, worktree }: { url: URL; worktree: string }):
 
   await runDatabaseScript({
     env: urlEnvironment({ url }),
-    script: "src/prisma/seed-library.ts",
+    script: "src/seed-library.ts",
     worktree,
   });
 
@@ -130,7 +117,7 @@ export async function updateDevelopmentDatabase(worktree: string): Promise<void>
 
   await withDatabaseLock({
     action: async () => {
-      await prisma({ args: ["migrate", "deploy"], env: urlEnvironment({ url }), worktree });
+      await migrateDatabase({ database: { url }, worktree });
       await updateLibrary({ url, worktree });
     },
     source: url,
@@ -180,7 +167,7 @@ export function markDatabase({
 /**
  * The primary checkout keeps a database its setup didn't create, unmarked. A worktree's copy is
  * named after the worktree's own path, so a worktree adopts one its setup didn't create, such as one
- * a Prisma command made before setup ran, keeping its rows; the regular seed only fills in what's
+ * a command made before setup ran, keeping its rows; the regular seed only fills in what's
  * missing, so test copies get it again. Only a copy this checkout's setup left unfinished is rebuilt.
  */
 async function prepareDatabase({
@@ -317,10 +304,25 @@ export function migrateDatabase({
   database,
   worktree,
 }: {
-  database: CheckoutDatabase;
+  database: { url: URL };
   worktree: string;
 }): Promise<string> {
-  return prisma({ args: ["migrate", "deploy"], env: urlEnvironment(database), worktree });
+  return runDatabaseScript({ env: urlEnvironment(database), script: "src/migrate.ts", worktree });
+}
+
+/** The regular seed, then core's seed of Library courses and personas, whose plans need core's planner. */
+async function seedDevelopmentDatabase({
+  env,
+  worktree,
+}: {
+  env: NodeJS.ProcessEnv;
+  worktree: string;
+}): Promise<void> {
+  await runDatabaseScript({ env, script: "src/seed-database.ts", worktree });
+
+  const core = join(worktree, "packages/core");
+  const pnpm = getPnpmCommand(env);
+  await run({ args: [...pnpm.args, "run", "seed"], command: pnpm.command, cwd: core, env });
 }
 
 /** Tests need only the regular seed; a new development database also gets core's Library courses and personas. */
@@ -334,9 +336,9 @@ export async function seedDatabase({
   const env = urlEnvironment(database);
 
   if (database.mode !== "dev") {
-    await runDatabaseScript({ env, script: "src/prisma/seed.ts", worktree });
+    await runDatabaseScript({ env, script: "src/seed-database.ts", worktree });
   } else if (database.seed) {
-    await prisma({ args: ["db", "seed"], env, worktree });
+    await seedDevelopmentDatabase({ env, worktree });
   } else {
     // A copy starts without the Library hash, so this rewrites and analyzes it.
     await updateLibrary({ url: database.url, worktree });

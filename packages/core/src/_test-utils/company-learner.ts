@@ -1,4 +1,4 @@
-import { type Organization, type User, prisma } from "@zoonk/db";
+import { type Organization, type User, db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -35,17 +35,20 @@ export async function payingCompany({ limit }: { limit?: number } = {}) {
   const organizationId = site.organization.id;
   const now = Date.now();
 
-  const subscription = await prisma.subscription.create({
-    data: {
-      periodEnd: new Date(now + DAYS_LEFT * MS_PER_DAY),
-      periodStart: new Date(now - 10 * MS_PER_DAY),
-      plan: "company",
-      provider: "stripe",
-      referenceId: organizationId,
-      status: "active",
-      stripeSubscriptionId: `sub_${organizationId}`,
-    },
-  });
+  const subscription = foundRow(
+    await db
+      .insert(tables.subscriptions)
+      .values({
+        periodEnd: new Date(now + DAYS_LEFT * MS_PER_DAY),
+        periodStart: new Date(now - 10 * MS_PER_DAY),
+        plan: "company",
+        provider: "stripe",
+        referenceId: organizationId,
+        status: "active",
+        stripeSubscriptionId: `sub_${organizationId}`,
+      })
+      .returning(),
+  );
 
   return { ...site, organizationId, subscription };
 }
@@ -64,7 +67,12 @@ export async function companyLesson({
 
   return written
     ? lesson
-    : prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: lesson.id } });
+    : db
+        .update(tables.lessons)
+        .set({ contentStatus: "pending" })
+        .where(eq(tables.lessons.id, lesson.id))
+        .returning()
+        .then(foundRow);
 }
 
 /** An account that accepted the company's notice and started a plan there that holds the lessons. */
@@ -86,26 +94,28 @@ export async function companyLearner({
       items: lessonIds.map((lessonId, position) => ({ kind: "lesson", lessonId, position })),
     }),
     studySessionFixture({ goalId: goal.id, userId: user.id }),
-    prisma.brandPerson.create({
-      data: {
+    db
+      .insert(tables.brandPeople)
+      .values({
         consentedAt: consented ? new Date() : null,
         currentGoalId: goal.id,
         organizationId,
         userId: user.id,
-      },
-    }),
+      }),
   ]);
 
   return { goal, user };
 }
 
 export function listCharges(organizationId: string) {
-  return prisma.brandCharge.findMany({ orderBy: { createdAt: "asc" }, where: { organizationId } });
+  return db.query.brandCharges.findMany({
+    orderBy: { createdAt: "asc" },
+    where: { organizationId },
+  });
 }
 
 export function getBillPeriod(organizationId: string) {
-  return prisma.brandPeriod.findFirstOrThrow({
-    orderBy: { startsAt: "desc" },
-    where: { organizationId },
-  });
+  return db.query.brandPeriods
+    .findFirst({ orderBy: { startsAt: "desc" }, where: { organizationId } })
+    .then(foundRow);
 }

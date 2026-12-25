@@ -1,16 +1,19 @@
 import "server-only";
-import { type CourseGetPayload, type Organization, getListedCourseWhere, prisma } from "@zoonk/db";
+import {
+  type Course,
+  type Filter,
+  type Organization,
+  db,
+  desc,
+  getListedCourseWhere,
+} from "@zoonk/db";
 import { clampQueryItems, escapeLike } from "@zoonk/db/utils";
 import { DEFAULT_SEARCH_LIMIT } from "@zoonk/utils/search";
 import { normalizeString } from "@zoonk/utils/string";
 
-type CourseSearchRow = CourseGetPayload<{ include: { organization: true } }>;
+type CourseSearchRow = Course & { organization: Organization | null };
 
-type CourseWithOrganization = Omit<CourseSearchRow, "organization"> & {
-  organization: Organization;
-};
-
-type CourseSearchWhere = ReturnType<typeof getListedCourseWhere>;
+type CourseWithOrganization = Course & { organization: Organization };
 
 function hasCourseSearchOrganization(course: CourseSearchRow): course is CourseWithOrganization {
   return course.organization !== null;
@@ -18,26 +21,25 @@ function hasCourseSearchOrganization(course: CourseSearchRow): course is CourseW
 
 /** A course is also found by the titles the catalog lists under it: "Língua Inglesa" finds "Inglês". */
 function matchesTitle(
-  title: CourseSearchWhere,
-  listedTitle: CourseSearchWhere = title,
-): CourseSearchWhere {
-  return { OR: [title, { listsCourses: { some: listedTitle } }] };
+  title: Filter<"courses">,
+  listedTitle: Filter<"courses"> = title,
+): Filter<"courses"> {
+  return { OR: [title, { listsCourses: listedTitle }] };
 }
 
 /**
  * A listed title isn't on the card, so it matches only where a word starts: "ing" finds "Inglês" by
  * "Língua Inglesa", never "Francês" by the "ing" in "Língua Francesa".
  */
-function containsTitle(normalizedSearch: string): CourseSearchWhere {
+function containsTitle(normalizedSearch: string): Filter<"courses"> {
   const words = escapeLike(normalizedSearch);
-  const mode = "insensitive" as const;
 
   return matchesTitle(
-    { normalizedTitle: { contains: words, mode } },
+    { normalizedTitle: { ilike: `%${words}%` } },
     {
       OR: [
-        { normalizedTitle: { mode, startsWith: words } },
-        { normalizedTitle: { contains: ` ${words}`, mode } },
+        { normalizedTitle: { ilike: `${words}%` } },
+        { normalizedTitle: { ilike: `% ${words}%` } },
       ],
     },
   );
@@ -69,11 +71,11 @@ export async function searchCourses({
 
   const pages = await Promise.all(
     exactThenContains.map((where) =>
-      prisma.course.findMany({
-        include: { organization: true },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        take,
+      db.query.courses.findMany({
+        limit: take,
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where,
+        with: { organization: true },
       }),
     ),
   );

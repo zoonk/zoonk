@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it } from "vitest";
 import { getAcademy, getAcademyCourse } from "./get-academy";
@@ -39,7 +39,7 @@ type HowTo = ClaimedAcademy["howTo"];
 async function academyFixture() {
   const { organization, product } = await brandSiteFixture();
   const organizationId = organization.id;
-  const place = { language: "en", organizationId };
+  const place = { language: "en", organizationId } satisfies Filter<"brandPages">;
 
   /** Saves the last group first, since groups finish their checks in any order. */
   const add = async ({
@@ -53,11 +53,11 @@ async function academyFixture() {
   }) => {
     const provenance = { ...PROVENANCE, runId: randomUUID() };
     const academy = { example: "", howTo, promise, shelves };
-    const groups = await prisma.$transaction((tx) => openAcademy(tx, { ...place, academy }));
+    const groups = await db.transaction((tx) => openAcademy(tx, { ...place, academy }));
     const products = new Map([[product.name, product.id]]);
 
     const save = async (group: (typeof groups)[number]) =>
-      prisma.$transaction((tx) => saveAcademyGroup(tx, { ...place, group, products, provenance }));
+      db.transaction((tx) => saveAcademyGroup(tx, { ...place, group, products, provenance }));
 
     const pictures: string[][] = [];
 
@@ -174,16 +174,26 @@ describe("a company's academy", () => {
       ],
     });
 
-    await prisma.academyCourse.updateMany({
-      data: { hiddenAt: new Date() },
-      where: { course: { organizationId: place.organizationId, title: "Climb the hill" } },
-    });
+    await db
+      .update(tables.academyCourses)
+      .set({ hiddenAt: new Date() })
+      .where(
+        matching.academyCourses({
+          course: { organizationId: place.organizationId, title: "Climb the hill" },
+        }),
+      );
 
-    await prisma.product.update({ data: { archivedAt: new Date() }, where: { id: product.id } });
+    await db
+      .update(tables.products)
+      .set({ archivedAt: new Date() })
+      .where(eq(tables.products.id, product.id));
 
     await expect(show()).resolves.toStrictEqual({ firstCourses: [], shelves: [] });
 
-    await prisma.product.update({ data: { archivedAt: null }, where: { id: product.id } });
+    await db
+      .update(tables.products)
+      .set({ archivedAt: null })
+      .where(eq(tables.products.id, product.id));
 
     await expect(show()).resolves.toMatchObject({
       shelves: [{ courses: ["Arrive dry"], title: "Riders" }],
@@ -193,10 +203,10 @@ describe("a company's academy", () => {
   it("follows the main language's order and pictures in every other language", async () => {
     const { add, name, place, show } = await academyFixture();
 
-    await prisma.brandSite.update({
-      data: { languages: ["en", "pt"] },
-      where: { organizationId: place.organizationId },
-    });
+    await db
+      .update(tables.brandSites)
+      .set({ languages: ["en", "pt"] })
+      .where(eq(tables.brandSites.organizationId, place.organizationId));
 
     await add({
       shelves: [
@@ -204,39 +214,43 @@ describe("a company's academy", () => {
       ],
     });
 
-    const originals = await prisma.academyCourse.findMany({
-      include: { course: true },
+    const originals = await db.query.academyCourses.findMany({
       orderBy: { position: "asc" },
       where: { course: { organizationId: place.organizationId } },
+      with: { course: true },
     });
 
-    await prisma.course.updateMany({
-      data: { imageUrl: "https://example.com/chain.webp" },
-      where: { id: originals[1]?.courseId },
-    });
+    await db
+      .update(tables.courses)
+      .set({ imageUrl: "https://example.com/chain.webp" })
+      .where(eq(tables.courses.id, originals[1]?.courseId ?? ""));
 
     await Promise.all(
-      originals.map(({ course, courseId, line, plan, position }) =>
-        prisma.course.create({
-          data: {
-            academyCourse: {
-              create: { language: "pt", line, originalId: courseId, plan: plan ?? [] },
-            },
-            description: line,
-            language: "pt",
-            normalizedTitle: `pt ${position}`,
-            organizationId: place.organizationId,
-            slug: `${course.slug}-pt`,
-            title: `PT ${course.title}`,
-          },
-        }),
-      ),
+      originals.map(async ({ course, courseId, line, plan, position }) => {
+        const translated = foundRow(
+          await db
+            .insert(tables.courses)
+            .values({
+              description: line,
+              language: "pt",
+              normalizedTitle: `pt ${position}`,
+              organizationId: place.organizationId,
+              slug: `${course.slug}-pt`,
+              title: `PT ${course.title}`,
+            })
+            .returning(),
+        );
+
+        await db
+          .insert(tables.academyCourses)
+          .values({ courseId: translated.id, language: "pt", line, originalId: courseId, plan });
+      }),
     );
 
-    await prisma.academyCourse.update({
-      data: { position: 9 },
-      where: { courseId: originals[0]?.courseId ?? "" },
-    });
+    await db
+      .update(tables.academyCourses)
+      .set({ position: 9 })
+      .where(eq(tables.academyCourses.courseId, originals[0]?.courseId ?? ""));
 
     await expect(show()).resolves.toMatchObject({
       shelves: [{ courses: ["Climb the hill", "Arrive dry"] }],
@@ -269,7 +283,10 @@ describe("a company's academy", () => {
 
   it("changes the line for new customers only, and never one the company wrote", async () => {
     const { add, name, place } = await academyFixture();
-    const readLine = () => prisma.brandPage.findFirst({ where: place }).then((page) => page?.line);
+
+    const readLine = () =>
+      db.query.brandPages.findFirst({ where: place }).then((page) => page?.line);
+
     const shelf = (title: string) => [{ courses: [draft(`For ${title}`, name)], for: title }];
 
     await add({ promise: "Bikes for town.", shelves: shelf("Riders") });
@@ -281,10 +298,10 @@ describe("a company's academy", () => {
 
     await expect(readLine()).resolves.toBe("Bikes for town and for shops.");
 
-    await prisma.brandPage.updateMany({
-      data: { editedAt: new Date(), line: "Ours." },
-      where: place,
-    });
+    await db
+      .update(tables.brandPages)
+      .set({ editedAt: new Date(), line: "Ours." })
+      .where(matching.brandPages(place));
 
     await add({ promise: "Bikes for schools.", shelves: shelf("Schools") });
 
@@ -295,27 +312,43 @@ describe("a company's academy", () => {
     const { add, name, place, product } = await academyFixture();
     await add({ shelves: [{ courses: [draft("Arrive dry", name)], for: "Riders" }] });
 
-    const { course } = await prisma.academyCourse.findFirstOrThrow({
-      include: { course: true },
-      where: { course: { organizationId: place.organizationId } },
-    });
+    const { course } = foundRow(
+      await db.query.academyCourses.findFirst({
+        where: { course: { organizationId: place.organizationId } },
+        with: { course: true },
+      }),
+    );
 
-    const translated = await prisma.course.create({
-      data: {
-        academyCourse: { create: { language: "pt", line: "", originalId: course.id, plan: [] } },
+    const translated = foundRow(
+      await db
+        .insert(tables.courses)
+        .values({
+          language: "pt",
+          normalizedTitle: "chegue seco",
+          organizationId: place.organizationId,
+          slug: "chegue-seco",
+          title: "Chegue seco",
+        })
+        .returning(),
+    );
+
+    await db
+      .insert(tables.academyCourses)
+      .values({
+        courseId: translated.id,
         language: "pt",
-        normalizedTitle: "chegue seco",
-        organizationId: place.organizationId,
-        slug: "chegue-seco",
-        title: "Chegue seco",
-      },
-    });
+        line: "",
+        originalId: course.id,
+        plan: [],
+      });
 
     const offer = (languages: string[]) =>
-      prisma.brandSite.update({
-        data: { languages },
-        where: { organizationId: place.organizationId },
-      });
+      db
+        .update(tables.brandSites)
+        .set({ languages })
+        .where(eq(tables.brandSites.organizationId, place.organizationId))
+        .returning()
+        .then(foundRow);
 
     const open = (language: string, slug = course.slug) =>
       getAcademyCourse({ ...place, language, slug });
@@ -345,20 +378,31 @@ describe("a company's academy", () => {
     await offer(["en", "pt"]);
 
     const both = () => Promise.all([open("en"), open("pt")]);
-    const hide = { data: { hiddenAt: new Date() }, where: { courseId: course.id } };
-    const drop = { data: { archivedAt: new Date() }, where: { id: product.id } };
 
-    await prisma.academyCourse.update(hide);
+    const setHidden = (hiddenAt: Date | null) =>
+      db
+        .update(tables.academyCourses)
+        .set({ hiddenAt })
+        .where(eq(tables.academyCourses.courseId, course.id));
+
+    const setArchived = (archivedAt: Date | null) =>
+      db.update(tables.products).set({ archivedAt }).where(eq(tables.products.id, product.id));
+
+    await setHidden(new Date());
 
     await expect(both()).resolves.toStrictEqual([null, null]);
 
-    await prisma.academyCourse.update({ ...hide, data: { hiddenAt: null } });
-    await prisma.product.update(drop);
+    await setHidden(null);
+    await setArchived(new Date());
 
     await expect(both()).resolves.toStrictEqual([null, null]);
 
-    await prisma.product.update({ ...drop, data: { archivedAt: null } });
-    await prisma.course.update({ data: { archivedAt: new Date() }, where: { id: course.id } });
+    await setArchived(null);
+
+    await db
+      .update(tables.courses)
+      .set({ archivedAt: new Date() })
+      .where(eq(tables.courses.id, course.id));
 
     await expect(open("en")).resolves.toBeNull();
   });

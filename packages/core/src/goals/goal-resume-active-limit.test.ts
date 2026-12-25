@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -48,17 +48,19 @@ async function pausedGoals({ count, ready }: { count: number; ready: boolean }) 
 }
 
 function countActive(userId: string) {
-  return prisma.goal.count({ where: { kind: { not: "explain" }, status: "active", userId } });
+  return db.$count(
+    tables.goals,
+    matching.goals({ kind: { ne: "explain" }, status: "active", userId }),
+  );
 }
 
 /** What a refused update must leave as it was; marks from other writes may move `inputVersion`. */
 async function readGoalAndPlan(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
 
-  const { inputVersion: _, ...plan } = await prisma.plan.findUniqueOrThrow({
-    include: { changes: true, items: true },
-    where: { goalId },
-  });
+  const { inputVersion: _, ...plan } = foundRow(
+    await db.query.plans.findFirst({ where: { goalId }, with: { changes: true, items: true } }),
+  );
 
   return { goal, plan };
 }
@@ -117,9 +119,9 @@ describe("resuming a goal claims the active slot under the learner lock", () => 
     const { goals, user } = await pausedGoals({ count: 1, ready: true });
     const pausedId = goals[0]?.id ?? "";
 
-    const other = await prisma.goal.findFirstOrThrow({
-      where: { status: "active", userId: user.id },
-    });
+    const other = foundRow(
+      await db.query.goals.findFirst({ where: { status: "active", userId: user.id } }),
+    );
 
     await updatePathGoal({ goalId: other.id, input: { status: "archived" } });
 

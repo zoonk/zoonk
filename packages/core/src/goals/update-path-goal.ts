@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, foundRow } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import {
@@ -36,7 +36,9 @@ async function savePathGoalMetadata({
   planInputs: boolean;
 }) {
   return writeLearnerChange({ planInputs, userId: goal.userId }, async (tx) => {
-    const current = await tx.goal.findFirstOrThrow({ where: { id: goal.id, userId: goal.userId } });
+    const current = foundRow(
+      await tx.query.goals.findFirst({ where: { id: goal.id, userId: goal.userId } }),
+    );
 
     const today = getDateInTimeZone({
       date: new Date(),
@@ -123,7 +125,7 @@ export async function updatePathGoal({
   ]);
 
   const [view] = await loadGoalViews({
-    activeGoalId: await findActiveGoalId(userId, undefined, prisma, goal.organizationId),
+    activeGoalId: await findActiveGoalId(userId, undefined, db, goal.organizationId),
     goals: [saved.goal],
   });
 

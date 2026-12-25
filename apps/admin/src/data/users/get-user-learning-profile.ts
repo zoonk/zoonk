@@ -1,13 +1,12 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 
 export async function getUserLearningProfile(userId: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  return prisma.userLearningProfile.findUnique({
-    include: { activeGoal: { select: { id: true, title: true } } },
-    where: { userId },
-  });
+  return db.query.userLearningProfiles
+    .findFirst({ where: { userId }, with: { activeGoal: { columns: { id: true, title: true } } } })
+    .then((row) => row ?? null);
 }

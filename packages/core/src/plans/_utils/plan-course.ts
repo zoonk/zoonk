@@ -1,5 +1,5 @@
 import "server-only";
-import { CourseLevel, type Goal, type PlanItem, prisma } from "@zoonk/db";
+import { CourseLevel, type Goal, type PlanItem, db } from "@zoonk/db";
 import { endsInCourse } from "../../goals/course-start-details";
 import { isWiderField } from "../../goals/goal-breadth";
 import { isWholeCourse } from "../../library/courses/whole-course";
@@ -23,9 +23,9 @@ async function loadPlanChapterIds(
 
   const lessons =
     lessonIds.length > 0
-      ? await prisma.lesson.findMany({
-          select: { homeChapterId: true },
-          where: { id: { in: lessonIds } },
+      ? await db.query.lessons.findMany({
+          columns: { homeChapterId: true },
+          where: { id: { in: [...lessonIds] } },
         })
       : [];
 
@@ -47,15 +47,13 @@ export async function loadPlanCourse({
   }
 
   const [course, chapterIds] = await Promise.all([
-    prisma.course.findFirst({
-      select: {
-        courseChapters: { select: { chapterId: true, level: true } },
+    db.query.courses.findFirst({
+      columns: {
         format: true,
         id: true,
         instrument: true,
         isPublished: true,
         model: true,
-        organization: { select: { slug: true } },
         productId: true,
         slug: true,
         targetLanguage: true,
@@ -64,6 +62,10 @@ export async function loadPlanCourse({
         visibility: true,
       },
       where: { OR: [{ visibility: "public" }, { userId: goal.userId }], id: goal.primaryCourseId },
+      with: {
+        courseChapters: { columns: { chapterId: true, level: true } },
+        organization: { columns: { slug: true } },
+      },
     }),
     loadPlanChapterIds(items),
   ]);

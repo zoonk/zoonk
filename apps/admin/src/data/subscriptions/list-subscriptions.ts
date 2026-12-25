@@ -2,7 +2,7 @@ import "server-only";
 import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type SubscriptionFilter } from "@/lib/subscription";
-import { type Subscription, prisma, sql } from "@zoonk/db";
+import { type Subscription, db, foundRow, sql } from "@zoonk/db";
 
 type SubscriptionUser = Awaited<ReturnType<typeof findSubscriptionUsers>>[number];
 type SubscriptionWithUser = Subscription & { user: SubscriptionUser };
@@ -22,7 +22,7 @@ async function cachedListSubscriptions(filter: SubscriptionFilter, limit: number
   }
 
   const [subscriptionRows, users] = await Promise.all([
-    prisma.subscription.findMany({ where: { id: { in: getSubscriptionIds(pageReferences) } } }),
+    db.query.subscriptions.findMany({ where: { id: { in: getSubscriptionIds(pageReferences) } } }),
     findSubscriptionUsers({ subscriptions: pageReferences }),
   ]);
 
@@ -56,7 +56,7 @@ export async function listSubscriptions({
   return cachedListSubscriptions(filter, limit, offset);
 }
 
-/** The subscriptions table has no Prisma user relation, so users are joined in SQL for the page only. */
+/** The subscriptions table has no user relation, so users are joined in SQL for the page only. */
 async function findSubscriptionPageReferences({
   filter,
   limit,
@@ -68,7 +68,8 @@ async function findSubscriptionPageReferences({
 }) {
   const whereCondition = getSubscriptionWhereCondition(filter);
 
-  return prisma.$queryRaw<SubscriptionPageReference[]>`
+  return db
+    .execute<SubscriptionPageReference>(sql`
     SELECT subscriptions.id, subscriptions.reference_id AS "referenceId"
     FROM subscriptions
     INNER JOIN users ON users.id = subscriptions.reference_id
@@ -79,20 +80,21 @@ async function findSubscriptionPageReferences({
       subscriptions.id DESC
     LIMIT ${limit}
     OFFSET ${offset}
-  `;
+  `)
+    .then(({ rows }) => rows);
 }
 
 async function countUserSubscriptions(filter: SubscriptionFilter) {
   const whereCondition = getSubscriptionWhereCondition(filter);
 
-  const result = await prisma.$queryRaw<[{ count: bigint }]>`
+  const { rows } = await db.execute<{ count: bigint }>(sql`
     SELECT COUNT(*) AS count
     FROM subscriptions
     INNER JOIN users ON users.id = subscriptions.reference_id
     WHERE ${whereCondition}
-  `;
+  `);
 
-  return Number(result[0].count);
+  return Number(foundRow(rows).count);
 }
 
 function getSubscriptionWhereCondition(filter: SubscriptionFilter) {
@@ -138,7 +140,7 @@ async function findSubscriptionUsers<T extends { referenceId: string }>({
     return [];
   }
 
-  return prisma.user.findMany({ where: { id: { in: userIds } } });
+  return db.query.users.findMany({ where: { id: { in: [...userIds] } } });
 }
 
 function addUserToSubscription({

@@ -3,7 +3,7 @@ import { getZonedTimestampSql } from "@/data/stats/_utils/stats-date-bucket";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
 import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 
@@ -18,7 +18,7 @@ export async function listDailyAiSpendBetween(start: Date, end: Date, timeZone: 
   const range = getZonedRange({ end, start, timeZone });
   const createdAtSql = getZonedTimestampSql({ column: sql`created_at`, timeZone });
 
-  const rows = await prisma.$queryRaw<{ cost_usd: number | null; day: Date }[]>`
+  const { rows } = await db.execute<{ cost_usd: number | null; day: Date }>(sql`
       SELECT days.day, spend.cost_usd
       FROM generate_series(
         ${start}::date::timestamp,
@@ -32,7 +32,7 @@ export async function listDailyAiSpendBetween(start: Date, end: Date, timeZone: 
         GROUP BY 1
       ) spend ON spend.day = days.day::date
       ORDER BY days.day
-    `;
+    `);
 
   return rows.map((row) => ({ costUsd: row.cost_usd ?? 0, day: row.day }));
 }

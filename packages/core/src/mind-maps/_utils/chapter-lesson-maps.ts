@@ -1,5 +1,5 @@
 import "server-only";
-import { type LessonGetPayload, type LibraryVisibility, prisma } from "@zoonk/db";
+import { type Lesson, type LibraryVisibility, db } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { getLibraryChapterCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { loadLessonIcons } from "../../lesson-player/_utils/lesson-marks";
@@ -24,17 +24,19 @@ export type ChapterLessonMap = {
 type ChapterVersion = { chapterId: string; version: number };
 
 const LESSON_MAP_SELECT = {
-  contentStatus: true,
-  id: true,
-  organizationId: true,
-  ownerId: true,
-  summary: true,
-  title: true,
-  visibility: true,
+  columns: {
+    contentStatus: true,
+    id: true,
+    organizationId: true,
+    ownerId: true,
+    summary: true,
+    title: true,
+    visibility: true,
+  },
 } as const;
 
 type PlacedLesson = {
-  lesson: LessonGetPayload<{ select: typeof LESSON_MAP_SELECT }>;
+  lesson: Pick<Lesson, keyof typeof LESSON_MAP_SELECT.columns>;
   position: number;
 };
 
@@ -84,10 +86,11 @@ async function readChapterLessonMaps({
 
   const chapterIds = chapters.map((chapter) => chapter.chapterId);
 
-  const placements = await prisma.chapterLesson.findMany({
+  const placements = await db.query.chapterLessons.findMany({
+    columns: { chapterId: true },
     orderBy: { position: "asc" },
-    select: { chapterId: true, lesson: { select: LESSON_MAP_SELECT } },
-    where: { chapterId: { in: chapterIds } },
+    where: { chapterId: { in: [...chapterIds] } },
+    with: { lesson: LESSON_MAP_SELECT },
   });
 
   const grouped = Map.groupBy(placements, (placement) => placement.chapterId);
@@ -120,9 +123,10 @@ async function readChapterLessonMaps({
 
 /** Each app has its own cache and the API writes lessons, so a fresh key sees its writes. */
 async function findChapterVersions(chapterIds: readonly string[]): Promise<ChapterVersion[]> {
-  const placements = await prisma.chapterLesson.findMany({
-    select: { chapterId: true, lesson: { select: { updatedAt: true } } },
+  const placements = await db.query.chapterLessons.findMany({
+    columns: { chapterId: true },
     where: { chapterId: { in: [...chapterIds] } },
+    with: { lesson: { columns: { updatedAt: true } } },
   });
 
   const versions = placements.reduce(

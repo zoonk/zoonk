@@ -1,8 +1,10 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, eq, matching, sql, tables } from "@zoonk/db";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 
 /** Its words are someone's at the company: written there whole, or changed since we wrote them. */
-const TEAM_WORDS = { OR: [{ model: null }, { model: COMPANY_WRITER }] };
+const TEAM_WORDS = {
+  OR: [{ model: { isNull: true } }, { model: COMPANY_WRITER }],
+} satisfies Filter<"courses">;
 
 /**
  * Everything the team published a change to: what each change is filed under, and what it names
@@ -12,14 +14,16 @@ export async function listChanged(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<string[]> {
-  const changed = await tx.$queryRaw<{ id: string }[]>`
+  const changed = (
+    await tx.execute<{ id: string }>(sql`
     SELECT unit_id::text AS id FROM content_fixes
     WHERE organization_id = ${organizationId}::uuid AND status = 'applied'
     UNION
     SELECT change->>'id' FROM content_fixes, jsonb_array_elements(changes) change
     WHERE organization_id = ${organizationId}::uuid AND status = 'applied'
       AND change->>'id' IS NOT NULL
-  `;
+  `)
+  ).rows;
 
   return changed.map(({ id }) => id);
 }
@@ -39,53 +43,62 @@ export async function takeTeamWordsOff(
   const lesson = {
     OR: [
       { id: changed },
-      {
-        steps: { some: { OR: [{ id: changed }, { itemId: changed }, { mediaAssetId: changed }] } },
-      },
-      { skills: { some: { skill: { items: { some: { id: changed } } } } } },
+      { steps: { OR: [{ id: changed }, { itemId: changed }, { mediaAssetId: changed }] } },
+      { skills: { skill: { items: { id: changed } } } },
     ],
-  };
+  } satisfies Filter<"lessons">;
 
   const theirs = {
     OR: [
       ...TEAM_WORDS.OR,
       { id: changed },
-      { courseChapters: { some: { chapterId: changed } } },
-      { courseChapters: { some: { chapter: { lessons: { some: { lesson } } } } } },
+      { courseChapters: { chapterId: changed } },
+      { courseChapters: { chapter: { lessons: { lesson } } } },
     ],
-  };
+  } satisfies Filter<"courses">;
 
-  await tx.academyCourse.updateMany({
-    data: { hiddenAt: new Date() },
-    where: {
-      OR: [{ course: theirs }, { translations: { some: { course: theirs } } }],
-      course: { organizationId },
-      hiddenAt: null,
-      originalId: null,
-    },
-  });
+  await tx
+    .update(tables.academyCourses)
+    .set({ hiddenAt: new Date() })
+    .where(
+      matching.academyCourses({
+        OR: [{ course: theirs }, { translations: { course: theirs } }],
+        course: { organizationId },
+        hiddenAt: { isNull: true },
+        originalId: { isNull: true },
+      }),
+    );
 
-  await tx.brandProblem.updateMany({
-    data: { courseId: null },
-    where: { course: { model: COMPANY_WRITER }, organizationId },
-  });
+  await tx
+    .update(tables.brandProblems)
+    .set({ courseId: null })
+    .where(matching.brandProblems({ course: { model: COMPANY_WRITER }, organizationId }));
 
-  await tx.academyShelfTitle.deleteMany({ where: { shelf: { id: changed, organizationId } } });
+  await tx
+    .delete(tables.academyShelfTitles)
+    .where(matching.academyShelfTitles({ shelf: { id: changed, organizationId } }));
 
   // The other languages were translated from the words they changed.
-  const edited = await tx.brandPage.count({ where: { editedAt: { not: null }, organizationId } });
+  const edited = await tx.$count(
+    tables.brandPages,
+    matching.brandPages({ editedAt: { isNotNull: true }, organizationId }),
+  );
 
   if (edited > 0) {
-    await tx.brandPage.updateMany({
-      data: { editedAt: null, example: "", line: null },
-      where: { organizationId },
-    });
+    await tx
+      .update(tables.brandPages)
+      .set({ editedAt: null, example: "", line: null })
+      .where(eq(tables.brandPages.organizationId, organizationId));
   }
 }
 
-const UNSTARTED = { goals: { none: {} }, outlineStatus: "pending", starts: { none: {} } } as const;
+const UNSTARTED = {
+  goals: false,
+  outlineStatus: "pending",
+  starts: false,
+} satisfies Filter<"courses">;
 
-const TOUCHED = { OR: [TEAM_WORDS, { NOT: UNSTARTED }] };
+const TOUCHED = { OR: [TEAM_WORDS, { NOT: UNSTARTED }] } satisfies Filter<"courses">;
 
 /**
  * Makes room for a company's courses to be written again. One that someone started, the company
@@ -98,16 +111,17 @@ export async function clearUntouchedCourses(
 ): Promise<void> {
   const changed = await listChanged(tx, organizationId);
 
-  const untouched = await tx.academyCourse.findMany({
-    select: { courseId: true, translations: { select: { courseId: true } } },
+  const untouched = await tx.query.academyCourses.findMany({
+    columns: { courseId: true },
     where: {
-      NOT: { OR: [{ course: TOUCHED }, { translations: { some: { course: TOUCHED } } }] },
+      NOT: { OR: [{ course: TOUCHED }, { translations: { course: TOUCHED } }] },
       course: { organizationId },
-      courseId: { notIn: changed },
-      hiddenAt: null,
-      originalId: null,
-      shelfId: { notIn: changed },
+      courseId: { notIn: [...changed] },
+      hiddenAt: { isNull: true },
+      originalId: { isNull: true },
+      shelfId: { notIn: [...changed] },
     },
+    with: { translations: { columns: { courseId: true } } },
   });
 
   const ids = untouched.flatMap(({ courseId, translations }) => [
@@ -115,9 +129,11 @@ export async function clearUntouchedCourses(
     ...translations.map((translation) => translation.courseId),
   ]);
 
-  await tx.course.deleteMany({ where: { id: { in: ids } } });
+  await tx.delete(tables.courses).where(matching.courses({ id: { in: [...ids] } }));
 
-  await tx.academyShelf.deleteMany({
-    where: { courses: { none: {} }, id: { notIn: changed }, organizationId },
-  });
+  await tx
+    .delete(tables.academyShelves)
+    .where(
+      matching.academyShelves({ courses: false, id: { notIn: [...changed] }, organizationId }),
+    );
 }

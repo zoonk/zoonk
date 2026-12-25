@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { POST as countRecords } from "./records/count/route";
@@ -76,9 +76,12 @@ describe("staff request validation", () => {
   it("coerces CLI string values and string membership arrays before querying", async () => {
     await signInStaff();
 
-    const row = await prisma.rateLimit.create({
-      data: { count: 7, key: randomUUID(), lastRequest: 99n },
-    });
+    const row = foundRow(
+      await db
+        .insert(tables.rateLimits)
+        .values({ count: 7, key: randomUUID(), lastRequest: 99n })
+        .returning(),
+    );
 
     const response = await countRecords(
       staffRequest({

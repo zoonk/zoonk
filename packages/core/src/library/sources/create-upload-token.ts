@@ -1,6 +1,6 @@
 import "server-only";
 import { type IssuedSignedToken, issueSignedToken } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
@@ -110,9 +110,9 @@ export async function createSourceUploadToken({
 
   if (error) {
     if (sketch) {
-      await prisma.workClaim.deleteMany({
-        where: { key: reservation.recordId, userId: session.user.id },
-      });
+      await db
+        .delete(tables.workClaims)
+        .where(matching.workClaims({ key: reservation.recordId, userId: session.user.id }));
     } else {
       await releaseUpload(reservation.recordId, { signing: true });
     }

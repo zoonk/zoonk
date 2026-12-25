@@ -1,15 +1,19 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { type OnboardingDraft, db, jsonAt, matching, tables } from "@zoonk/db";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { type UsageDecision } from "../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { assertTargetDates } from "../../plans/target-date-range";
 import { getLearnerSession } from "../../users/get-session";
-import { findDraftGoalId, findOwnedDraft, toDraftView } from "./_utils/onboarding-draft";
+import {
+  findDraftGoalId,
+  findOwnedDraft,
+  parseStoredUnderstanding,
+  toDraftView,
+} from "./_utils/onboarding-draft";
 import { invalidateReleasedSetup, releaseInWrite } from "./_utils/release-setup";
 import { reviseUnderstanding } from "./_utils/revise-understanding";
-import { parseStoredUnderstanding } from "./_utils/stored-understanding";
 import { getLearnerToday } from "./_utils/understanding-view";
 import { type OnboardingDraftView } from "./onboarding-contract";
 import { type OnboardingDraftEdit } from "./onboarding-draft-edit-contract";
@@ -59,7 +63,7 @@ async function applyEdit({
 
   // Save against the version read so concurrent fixes cannot undo each other.
   const saved = await writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.onboardingDraft.findFirst({ where: { id: draft.id, userId } });
+    const current = await tx.query.onboardingDrafts.findFirst({ where: { id: draft.id, userId } });
 
     if (
       !current ||
@@ -73,21 +77,26 @@ async function applyEdit({
       return unchanged(false);
     }
 
-    const { count } = await tx.onboardingDraft.updateMany({
-      data: { understanding: revised },
-      where: {
-        NOT: { understanding: { equals: revised } },
-        id: draft.id,
-        status: "understood",
-        updatedAt: draft.updatedAt,
-        userId,
-      },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.onboardingDrafts)
+          .set({ understanding: revised })
+          .where(
+            matching.onboardingDrafts({
+              NOT: { RAW: (row) => jsonAt(row.understanding).eq(revised) },
+              id: draft.id,
+              status: "understood",
+              updatedAt: { eq: draft.updatedAt },
+              userId,
+            }),
+          )
+      ).rowCount ?? 0;
 
     return count > 0 || unchanged(true);
   });
 
-  const current = await prisma.onboardingDraft.findFirst({ where: { id: draft.id, userId } });
+  const current = await db.query.onboardingDrafts.findFirst({ where: { id: draft.id, userId } });
 
   if (!current) {
     return { status: "notFound" };

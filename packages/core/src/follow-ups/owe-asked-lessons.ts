@@ -30,9 +30,10 @@ export async function oweAskedLessons({
   db: TransactionClient;
   goalId: string;
 }): Promise<void> {
-  const plan = await db.plan.findFirst({
-    select: { goal: { select: { userId: true } }, lessonsAskedAt: true },
+  const plan = await db.query.plans.findFirst({
+    columns: { lessonsAskedAt: true },
     where: { goalId, lessonsAskedAt: { gt: getOutlineStaleBefore(new Date()) } },
+    with: { goal: { columns: { userId: true } } },
   });
 
   if (!plan?.lessonsAskedAt) {

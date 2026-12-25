@@ -1,7 +1,7 @@
 import "server-only";
 import { checkScreenFigure } from "@zoonk/ai/tasks/tutor/check-screen-figure";
 import { drawFigure } from "@zoonk/ai/tasks/tutor/draw-figure";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ActivityIssue } from "../../library/activities/define-activity-template";
 import { withoutDrawingRequests } from "../_utils/drawing-requests";
@@ -38,15 +38,15 @@ function readScreen(content: unknown): { text: string; title: string | null } | 
 }
 
 const stepSelect = {
-  content: true,
-  id: true,
-  lesson: { select: { language: true, title: true, visibility: true } },
+  columns: { content: true, id: true },
+  with: { lesson: { columns: { language: true, title: true, visibility: true } } },
 } as const;
 
 async function readFigure(figureId: string, userId: string) {
-  const figure = await prisma.tutorFigure.findUnique({
-    select: { form: true, status: true, step: { select: stepSelect } },
+  const figure = await db.query.tutorFigures.findFirst({
+    columns: { form: true, status: true },
     where: { id: figureId },
+    with: { step: { ...stepSelect } },
   });
 
   if (!figure?.step || figure.status !== "drawing" || !isDrawnForm(figure.form)) {
@@ -134,24 +134,23 @@ export async function finishTutorFigure({
   figureId: string;
   result: FigureTry | { status: "failed" };
 }): Promise<void> {
-  const where = { id: figureId, status: "drawing" as const };
+  const where = { id: figureId, status: "drawing" } satisfies Filter<"tutorFigures">;
 
   if (result.status !== "valid") {
-    await prisma.tutorFigure.updateMany({ data: { status: "failed" }, where });
+    await db
+      .update(tables.tutorFigures)
+      .set({ status: "failed" })
+      .where(matching.tutorFigures(where));
+
     return;
   }
 
   const { content, provenance } = result;
 
-  await prisma.tutorFigure.updateMany({
-    data: {
-      ...provenance,
-      content,
-      generatedAt: new Date(provenance.generatedAt),
-      status: "ready",
-    },
-    where,
-  });
+  await db
+    .update(tables.tutorFigures)
+    .set({ ...provenance, content, generatedAt: new Date(provenance.generatedAt), status: "ready" })
+    .where(matching.tutorFigures(where));
 }
 
 export async function checkTutorFigure({

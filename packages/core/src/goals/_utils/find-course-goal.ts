@@ -1,22 +1,43 @@
-import { type CourseGetPayload, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, asc, sameAs } from "@zoonk/db";
 import { isWiderField } from "../goal-breadth";
 
-const edition = { id: true, listsCourses: { select: { id: true } } } as const;
-const family = { select: { courses: { select: edition } } } as const;
+const edition = {
+  columns: { id: true },
+  with: { listsCourses: { columns: { id: true } } },
+} as const;
+
+const family = { columns: {}, with: { courses: edition } } as const;
 
 const membership = {
-  select: {
-    ...edition,
+  columns: { format: true, id: true, productId: true, targetLanguage: true, visibility: true },
+  with: {
+    ...edition.with,
     family,
-    format: true,
-    listedAs: { select: { ...edition, family, format: true, targetLanguage: true } },
-    productId: true,
-    targetLanguage: true,
-    visibility: true,
+    listedAs: {
+      columns: { format: true, id: true, targetLanguage: true },
+      with: { ...edition.with, family },
+    },
   },
 } as const;
 
-type Membership = CourseGetPayload<typeof membership>;
+type Learner = { organizationId: string | null; userId: string };
+
+function findActiveGoals(db: TransactionClient, { organizationId, userId }: Learner) {
+  return db.query.goals.findMany({
+    columns: { details: true, id: true, kind: true, productId: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: {
+      OR: [{ primaryCourseId: { isNotNull: true } }, { sourceCourseId: { isNotNull: true } }],
+      kind: { ne: "explain" },
+      organizationId: sameAs(organizationId),
+      status: "active",
+      userId,
+    },
+    with: { primaryCourse: membership, sourceCourse: membership },
+  });
+}
+
+type Membership = NonNullable<Awaited<ReturnType<typeof findActiveGoals>>[number]["primaryCourse"]>;
 
 function listEditions(course: Pick<Membership, "family" | "id" | "listsCourses">) {
   return course.family?.courses ?? [course];
@@ -35,28 +56,8 @@ function listListedEditions({ format, listedAs, targetLanguage }: Membership) {
  * follow its subject courses, nor a bounded question its wider public field. A goal started with a
  * company is apart from the learner's own, whatever course both follow.
  */
-export async function getCourseGoalIds(
-  db: TransactionClient,
-  { organizationId, userId }: { organizationId: string | null; userId: string },
-) {
-  const goals = await db.goal.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: {
-      details: true,
-      id: true,
-      kind: true,
-      primaryCourse: membership,
-      productId: true,
-      sourceCourse: membership,
-    },
-    where: {
-      OR: [{ primaryCourseId: { not: null } }, { sourceCourseId: { not: null } }],
-      kind: { not: "explain" },
-      organizationId,
-      status: "active",
-      userId,
-    },
-  });
+export async function getCourseGoalIds(db: TransactionClient, learner: Learner) {
+  const goals = await findActiveGoals(db, learner);
 
   const followed = goals.flatMap((goal) =>
     [goal.primaryCourse, goal.sourceCourse].flatMap((course) =>

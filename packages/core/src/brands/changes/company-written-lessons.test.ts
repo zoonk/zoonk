@@ -1,4 +1,4 @@
-import { type Lesson, prisma } from "@zoonk/db";
+import { type Lesson, db, foundRow, sameAs, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signBrandChanges, signInAs, signInWithPasskey } from "../../_test-utils/brand-member";
@@ -88,7 +88,7 @@ async function approve({ organizationId, owner }: Company, batchId: string) {
 }
 
 async function findLessons({ organizationId }: Company): Promise<Lesson[]> {
-  return prisma.lesson.findMany({
+  return db.query.lessons.findMany({
     orderBy: { title: "asc" },
     where: { homeChapter: { homeCourse: { title: "Your first ride" } }, organizationId },
   });
@@ -114,7 +114,10 @@ async function unwrittenLesson(company: Company) {
 async function addLesson(company: Company, { homeChapterId }: Lesson) {
   const create = { ...OUTLINE, chapterId: homeChapterId, title: "Check the brakes" };
   await approve(company, await suggest(company, { create, model: "Lesson" }));
-  return prisma.lesson.findFirstOrThrow({ where: { homeChapterId, title: create.title } });
+
+  return db.query.lessons
+    .findFirst({ where: { homeChapterId: sameAs(homeChapterId), title: create.title } })
+    .then(foundRow);
 }
 
 function write(lessonId: string, version = 0) {
@@ -127,10 +130,10 @@ function claim(lessonId: string) {
 }
 
 function readScreens(lessonId: string) {
-  return prisma.step.findMany({
-    include: { item: true },
+  return db.query.steps.findMany({
     orderBy: { position: "asc" },
     where: { lessonId, ...CURRENT_STEPS },
+    with: { item: true },
   });
 }
 
@@ -138,9 +141,11 @@ function readScreens(lessonId: string) {
 async function customerOf({ organization, organizationId }: Company, words: string) {
   const [user, problem] = await Promise.all([
     userFixture(),
-    prisma.brandProblem.findFirstOrThrow({
-      where: { course: { academyCourse: LISTED_COURSE }, organizationId, title: words },
-    }),
+    db.query.brandProblems
+      .findFirst({
+        where: { course: { academyCourse: LISTED_COURSE }, organizationId, title: words },
+      })
+      .then(foundRow),
   ]);
 
   // Its notice comes before anything else there.
@@ -192,9 +197,9 @@ async function payingBrand(): Promise<Company> {
   const site = await payingCompany();
   const owner = await userFixture();
 
-  await prisma.member.create({
-    data: { organizationId: site.organizationId, role: "owner", userId: owner.id },
-  });
+  await db
+    .insert(tables.members)
+    .values({ organizationId: site.organizationId, role: "owner", userId: owner.id });
 
   return { ...site, owner };
 }
@@ -255,9 +260,9 @@ describe("lessons a company's own AI writes", () => {
     });
 
     const [holds, charges, owed] = await Promise.all([
-      prisma.brandHold.findMany({ where: { organizationId: theirs.organizationId } }),
+      db.query.brandHolds.findMany({ where: { organizationId: theirs.organizationId } }),
       listCharges(theirs.organizationId),
-      prisma.followUp.findMany({
+      db.query.followUps.findMany({
         where: {
           kind: { in: ["makeChapterMindMap", "writeLesson", "writeSecondTake"] },
           userId: { in: [theirs.owner.id, user.id] },
@@ -365,8 +370,8 @@ describe("lessons a company's own AI writes", () => {
     await approve(theirs, await suggest(theirs, { id: lesson.id, model: "Lesson", setScreens }));
 
     await expect(
-      prisma.tutorSharedAnswer.findMany({
-        select: { answer: true },
+      db.query.tutorSharedAnswers.findMany({
+        columns: { answer: true },
         where: { step: { ...CURRENT_STEPS, lessonId: lesson.id } },
       }),
     ).resolves.toStrictEqual([{ answer }]);

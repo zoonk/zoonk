@@ -1,20 +1,22 @@
 import { randomUUID } from "node:crypto";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { type Page, expect, test } from "./fixtures";
 import { goOnTo, openAs, playStudyLesson } from "./study-flow";
 import { createStudySet, findTodayStart } from "./study-set";
 
 /** `startedLessonId` is a lesson the learner started elsewhere, such as the Library, with one of them. */
 async function useUpFreeLessons(userId: string, startedLessonId?: string) {
-  await prisma.usageRecord.createMany({
-    data: Array.from({ length: getFreePlanLimits().lessonsPer30Days ?? 0 }, (_, index) => ({
-      countedAt: new Date(),
-      kind: "lessonStart" as const,
-      targetId: (index === 0 && startedLessonId) || randomUUID(),
-      userId,
-    })),
-  });
+  await db
+    .insert(tables.usageRecords)
+    .values(
+      Array.from({ length: getFreePlanLimits().lessonsPer30Days ?? 0 }, (_, index) => ({
+        countedAt: new Date(),
+        kind: "lessonStart" as const,
+        targetId: (index === 0 && startedLessonId) || randomUUID(),
+        userId,
+      })),
+    );
 }
 
 async function expectUsedUp(page: Page) {
@@ -54,9 +56,13 @@ test.describe("A free learner out of lessons", () => {
     await expectUsedUp(page);
 
     await expect(
-      prisma.studySessionBlock.count({
-        where: { session: { goalId: goal.id }, startedAt: { not: null } },
-      }),
+      db.$count(
+        tables.studySessionBlocks,
+        matching.studySessionBlocks({
+          session: { goalId: goal.id },
+          startedAt: { isNotNull: true },
+        }),
+      ),
     ).resolves.toBe(0);
 
     await page.context().close();

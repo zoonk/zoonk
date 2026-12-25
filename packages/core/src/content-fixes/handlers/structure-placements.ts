@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, matching, sql, tables } from "@zoonk/db";
 import { CourseLevel } from "@zoonk/db/enums";
 import { z } from "zod";
 import {
@@ -13,8 +13,6 @@ import { idSchema } from "./fix-handler";
 
 const rules =
   "Every child exists, is public with no owner, belongs to the same company or to the library as its container, and shares the language and target language; positions come from the order. No identity, address or learner history changes. Plans refresh at the next planning write.";
-
-const COURSE_OWNER = { organization: COURSE_ORGANIZATION_SELECT.organization } as const;
 
 function organizationProblem(
   organizationId: string | null,
@@ -40,11 +38,11 @@ async function listTaughtSkillIds(
   tx: TransactionClient,
   lessonIds: readonly string[],
 ): Promise<string[]> {
-  const skills = await tx.lessonSkill.findMany({
-    distinct: ["skillId"],
-    orderBy: { skillId: "asc" },
-    where: { lessonId: { in: [...lessonIds] } },
-  });
+  const skills = await tx
+    .selectDistinct({ skillId: tables.lessonSkills.skillId })
+    .from(tables.lessonSkills)
+    .where(matching.lessonSkills({ lessonId: { in: [...lessonIds] } }))
+    .orderBy(tables.lessonSkills.skillId);
 
   return skills.map((row) => row.skillId);
 }
@@ -54,15 +52,18 @@ export async function writeCourseChapters(
   tx: TransactionClient,
   { chapters, courseId }: { chapters: readonly CourseChapterPlace[]; courseId: string },
 ): Promise<void> {
-  const removed = { chapterId: { notIn: chapters.map((chapter) => chapter.chapterId) }, courseId };
+  const removed = {
+    chapterId: { notIn: chapters.map((chapter) => chapter.chapterId) },
+    courseId,
+  } satisfies Filter<"courseChapters">;
 
-  const lessons = await tx.chapterLesson.findMany({
-    where: { chapter: { courses: { some: removed } } },
+  const lessons = await tx.query.chapterLessons.findMany({
+    where: { chapter: { courses: removed } },
   });
 
-  await tx.courseChapter.deleteMany({ where: removed });
+  await tx.delete(tables.courseChapters).where(matching.courseChapters(removed));
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
       WITH temporary AS (
         SELECT chapter_id,
           (LEAST(MIN(position) OVER (), 0) - ROW_NUMBER() OVER (ORDER BY chapter_id))::int AS position
@@ -70,7 +71,7 @@ export async function writeCourseChapters(
       )
       UPDATE course_chapters AS placement SET position = temporary.position
       FROM temporary WHERE placement.course_id = ${courseId}::uuid AND placement.chapter_id = temporary.chapter_id
-    `;
+    `);
 
   const positions = new Map<string, number>();
 
@@ -96,8 +97,10 @@ export async function writeChapterLessons(
   { chapterId, lessonIds }: { chapterId: string; lessonIds: readonly string[] },
 ): Promise<void> {
   const [removed, courses] = [
-    await tx.chapterLesson.findMany({ where: { chapterId, lessonId: { notIn: [...lessonIds] } } }),
-    await tx.courseChapter.findMany({ where: { chapterId } }),
+    await tx.query.chapterLessons.findMany({
+      where: { chapterId, lessonId: { notIn: [...lessonIds] } },
+    }),
+    await tx.query.courseChapters.findMany({ where: { chapterId } }),
   ];
 
   await placeChapterLessonsInTransaction(tx, { chapterId, lessonIds });
@@ -117,18 +120,20 @@ export const courseChapters = collectionHandler({
     const after = chaptersSchema.parse(value);
 
     const [row, chapters] = await Promise.all([
-      db.course.findUnique({
-        include: {
-          ...COURSE_OWNER,
-          courseChapters: { orderBy: [{ level: "asc" }, { position: "asc" }] },
-        },
+      db.query.courses.findFirst({
         where: { id },
+        with: {
+          ...COURSE_ORGANIZATION_SELECT.with,
+          courseChapters: { orderBy: (place) => [asc(place.level), asc(place.position)] },
+        },
       }),
-      db.chapter.findMany({ where: { id: { in: after.map((chapter) => chapter.chapterId) } } }),
+      db.query.chapters.findMany({
+        where: { id: { in: after.map((chapter) => chapter.chapterId) } },
+      }),
     ]);
 
     if (!row) {
-      return null;
+      return;
     }
 
     return {
@@ -156,7 +161,7 @@ export const courseChapters = collectionHandler({
   op: "setChapters",
   rules: `setChapters: [{ chapterId, level, area }], the course's final chapters in order. ${rules}`,
   schema: chaptersSchema,
-  table: sql`courses`,
+  table: "courses",
   write: (tx, id, value) =>
     writeCourseChapters(tx, { chapters: chaptersSchema.parse(value), courseId: id }),
 });
@@ -167,20 +172,20 @@ export const chapterLessons = collectionHandler({
     const after = collectionIds.parse(value);
 
     const [row, lessons] = await Promise.all([
-      db.chapter.findUnique({
-        include: { lessons: { orderBy: { position: "asc" } } },
+      db.query.chapters.findFirst({
         where: { id },
+        with: { lessons: { orderBy: { position: "asc" } } },
       }),
-      db.lesson.findMany({ where: { id: { in: after } } }),
+      db.query.lessons.findMany({ where: { id: { in: [...after] } } }),
     ]);
 
     const orphan =
       row &&
-      (await db.lesson.findFirst({
+      (await db.query.lessons.findFirst({
         where: {
-          chapters: { none: { chapterId: { not: id } } },
-          id: { in: row.lessons.map((lesson) => lesson.lessonId), notIn: after },
-          skills: { some: {} },
+          NOT: { chapters: { chapterId: { ne: id } } },
+          id: { in: row.lessons.map((lesson) => lesson.lessonId), notIn: [...after] },
+          skills: true,
         },
       }));
 
@@ -206,7 +211,7 @@ export const chapterLessons = collectionHandler({
   op: "setLessons",
   rules: `setLessons: [lessonId, …], the chapter's final lessons in order. ${rules} A chapter keeps at least one lesson. A move adds the lesson to its new chapter before proposing its removal. A lesson leaving its home chapter keeps its address.`,
   schema: collectionIds.min(1),
-  table: sql`library_chapters`,
+  table: "library_chapters",
   write: (tx, id, value) =>
     writeChapterLessons(tx, { chapterId: id, lessonIds: collectionIds.parse(value) }),
 });

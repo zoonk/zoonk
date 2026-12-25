@@ -1,9 +1,16 @@
 import "server-only";
 import {
+  type Filter,
   type MemoryCategory,
   type MemoryFact,
   type MemoryOrigin,
   type TransactionClient,
+  eq,
+  foundRow,
+  jsonAt,
+  matching,
+  sameAs,
+  tables,
 } from "@zoonk/db";
 import { hasNonSensitiveBackground } from "../../goals/_utils/goal-audience-evidence";
 import { oweAudienceBackgroundReview } from "../../goals/_utils/owe-audience-judgments";
@@ -78,7 +85,9 @@ export async function addMemoryFact({
       return unchanged(null);
     }
 
-    const created = await transaction.memoryFact.create({ data: toFactData({ fact, userId }) });
+    const created = foundRow(
+      await transaction.insert(tables.memoryFacts).values(toFactData({ fact, userId })).returning(),
+    );
 
     if (hasNonSensitiveBackground([created])) {
       await oweAudienceBackgroundReview({ tx: transaction, userId });
@@ -93,9 +102,14 @@ export async function addMemoryFact({
  * replaces or removes only what another call said and they haven't corrected.
  */
 function changeableBy(source: MemorySource | null | undefined) {
-  return source?.kind === "call"
-    ? { confidence: { not: LEARNER_CONFIDENCE }, sourceRef: { equals: "call", path: ["kind"] } }
-    : {};
+  return (
+    source?.kind === "call"
+      ? {
+          RAW: (row) => jsonAt(row.sourceRef, ["kind"]).eq("call"),
+          confidence: { ne: LEARNER_CONFIDENCE },
+        }
+      : {}
+  ) satisfies Filter<"memoryFacts">;
 }
 
 /**
@@ -121,23 +135,26 @@ export async function replaceMemoryFact({
     const where = {
       ...changeableBy(fact.source),
       id: previousId,
-      statement: expectedStatement,
-      status: "active" as const,
+      ...(expectedStatement !== undefined && { statement: expectedStatement }),
+      status: "active",
       userId,
-    };
+    } satisfies Filter<"memoryFacts">;
 
-    const existing = await transaction.memoryFact.findFirst({ where });
+    const existing = await transaction.query.memoryFacts.findFirst({ where });
 
     if (!existing) {
       return unchanged(null);
     }
 
-    const created = await transaction.memoryFact.create({ data: toFactData({ fact, userId }) });
+    const created = foundRow(
+      await transaction.insert(tables.memoryFacts).values(toFactData({ fact, userId })).returning(),
+    );
 
-    const [previous] = await transaction.memoryFact.updateManyAndReturn({
-      data: { status: "superseded", supersededById: created.id },
-      where,
-    });
+    const [previous] = await transaction
+      .update(tables.memoryFacts)
+      .set({ status: "superseded", supersededById: created.id })
+      .where(matching.memoryFacts(where))
+      .returning();
 
     if (!previous) {
       return unchanged(null);
@@ -167,9 +184,9 @@ export async function findHistoryIds({
       return [];
     }
 
-    const rows = await transaction.memoryFact.findMany({
-      select: { id: true },
-      where: { status, supersededById: { in: frontier } },
+    const rows = await transaction.query.memoryFacts.findMany({
+      columns: { id: true },
+      where: { status, supersededById: { in: [...frontier] } },
     });
 
     const ids = rows.map((row) => row.id);
@@ -197,16 +214,19 @@ export async function removeMemoryFact({
 
     const deletedAt = new Date();
 
-    const [removed] = await transaction.memoryFact.updateManyAndReturn({
-      data: { deletedAt, status: "deleted" },
-      where: {
-        ...changeableBy(by),
-        id: factId,
-        statement: expectedStatement,
-        status: "active",
-        userId,
-      },
-    });
+    const [removed] = await transaction
+      .update(tables.memoryFacts)
+      .set({ deletedAt, status: "deleted" })
+      .where(
+        matching.memoryFacts({
+          ...changeableBy(by),
+          id: factId,
+          ...(expectedStatement !== undefined && { statement: expectedStatement }),
+          status: "active",
+          userId,
+        }),
+      )
+      .returning();
 
     if (!removed) {
       return unchanged(null);
@@ -215,10 +235,10 @@ export async function removeMemoryFact({
     const historyIds = await findHistoryIds({ factId, status: "superseded", transaction });
 
     await Promise.all([
-      transaction.memoryFact.updateMany({
-        data: { deletedAt, status: "deleted" },
-        where: { id: { in: historyIds }, userId },
-      }),
+      transaction
+        .update(tables.memoryFacts)
+        .set({ deletedAt, status: "deleted" })
+        .where(matching.memoryFacts({ id: { in: [...historyIds] }, userId })),
       forgetExampleLines({ client: transaction, userId }),
     ]);
 
@@ -239,8 +259,8 @@ export async function restoreRemovedMemoryFact({
   transaction: TransactionClient;
   userId: string;
 }): Promise<MemoryFact | null> {
-  const fact = await transaction.memoryFact.findFirst({
-    where: { id: factId, status: "deleted", supersededById: null, userId },
+  const fact = await transaction.query.memoryFacts.findFirst({
+    where: { id: factId, status: "deleted", supersededById: { isNull: true }, userId },
   });
 
   if (!fact) {
@@ -250,14 +270,22 @@ export async function restoreRemovedMemoryFact({
   const historyIds = await findHistoryIds({ factId, status: "deleted", transaction });
 
   const [restored] = await Promise.all([
-    transaction.memoryFact.update({
-      data: { deletedAt: null, status: "active" },
-      where: { id: factId },
-    }),
-    transaction.memoryFact.updateMany({
-      data: { deletedAt: null, status: "superseded" },
-      where: { deletedAt: fact.deletedAt, id: { in: historyIds }, userId },
-    }),
+    transaction
+      .update(tables.memoryFacts)
+      .set({ deletedAt: null, status: "active" })
+      .where(eq(tables.memoryFacts.id, factId))
+      .returning()
+      .then(foundRow),
+    transaction
+      .update(tables.memoryFacts)
+      .set({ deletedAt: null, status: "superseded" })
+      .where(
+        matching.memoryFacts({
+          deletedAt: sameAs(fact.deletedAt),
+          id: { in: [...historyIds] },
+          userId,
+        }),
+      ),
   ]);
 
   if (hasNonSensitiveBackground([restored])) {

@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -47,10 +47,10 @@ async function subscribedCompany(days = LIVE_DAYS) {
   const customer = `cus_${organization.id}`;
   const organizationId = organization.id;
 
-  await prisma.organization.update({
-    data: { stripeCustomerId: customer },
-    where: { id: organizationId },
-  });
+  await db
+    .update(tables.organizations)
+    .set({ stripeCustomerId: customer })
+    .where(eq(tables.organizations.id, organizationId));
 
   const subscription = fake.addSubscription({
     customer,
@@ -75,13 +75,16 @@ async function signInOnSite({
   role: string;
   user: { email: string; id: string; name: string };
 }) {
-  const session = await prisma.session.create({
-    data: {
-      expiresAt: new Date(Date.now() + MS_PER_DAY),
-      token: crypto.randomUUID(),
-      userId: user.id,
-    },
-  });
+  const session = foundRow(
+    await db
+      .insert(tables.sessions)
+      .values({
+        expiresAt: new Date(Date.now() + MS_PER_DAY),
+        token: crypto.randomUUID(),
+        userId: user.id,
+      })
+      .returning(),
+  );
 
   vi.mocked(getMemberSession).mockResolvedValue({
     role,
@@ -100,7 +103,7 @@ async function use({
   micros: number;
   organizationId: string;
 }) {
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     const held = await placeHolds(tx, {
       asks: [
         { id: `${organizationId}:${key}`, micros: 500_000, work: "lesson" },
@@ -143,7 +146,7 @@ const BOTH_LINES = [
 ];
 
 function findPlan(stripeSubscriptionId: string) {
-  return prisma.subscription.findFirstOrThrow({ where: { stripeSubscriptionId } });
+  return db.query.subscriptions.findFirst({ where: { stripeSubscriptionId } }).then(foundRow);
 }
 
 describe("a company's invoices", () => {
@@ -181,11 +184,13 @@ describe("a company's invoices", () => {
     fake.renew(subscriptionId);
     await handleCompanyEvent(companyEvent("invoice", subscriptionId));
 
-    const hold = await prisma.brandHold.findFirstOrThrow({
-      where: { organizationId, settledAt: null },
-    });
+    const hold = foundRow(
+      await db.query.brandHolds.findFirst({
+        where: { organizationId, settledAt: { isNull: true } },
+      }),
+    );
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       chargeHold(tx, {
         holdId: hold.id,
         kind: "ai",
@@ -239,9 +244,11 @@ describe("a company's invoices", () => {
     const { customer, organizationId, subscriptionId } = await subscribedCompany();
     await use({ key: "first", micros: 389_999, organizationId });
 
-    const late = await prisma.brandHold.findFirstOrThrow({
-      where: { organizationId, settledAt: null },
-    });
+    const late = foundRow(
+      await db.query.brandHolds.findFirst({
+        where: { organizationId, settledAt: { isNull: true } },
+      }),
+    );
 
     await fake.client.subscriptions.cancel(subscriptionId);
     await reconcileCompanyBill(organizationId);
@@ -250,7 +257,7 @@ describe("a company's invoices", () => {
     const next = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
     await handleCompanyEvent(companyEvent("checkout.session", next.id));
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       chargeHold(tx, {
         holdId: late.id,
         kind: "ai",
@@ -267,7 +274,10 @@ describe("a company's invoices", () => {
     });
 
     await expect(
-      prisma.brandHold.count({ where: { organizationId, settledAt: null } }),
+      db.$count(
+        tables.brandHolds,
+        matching.brandHolds({ organizationId, settledAt: { isNull: true } }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -339,7 +349,11 @@ describe("a company's invoices", () => {
     expect(fake.rows.refunds).toHaveLength(0);
 
     // Someone puts the page back, and Stripe repeats itself.
-    await prisma.brandSite.update({ data: { removedAt: null }, where: { organizationId } });
+    await db
+      .update(tables.brandSites)
+      .set({ removedAt: null })
+      .where(eq(tables.brandSites.organizationId, organizationId));
+
     await handleCompanyEvent(companyEvent("subscription", subscriptionId));
     fake.forgetKeys();
     await reconcileCompanyBill(organizationId);
@@ -379,10 +393,10 @@ describe("a company's invoices", () => {
     await fake.client.subscriptions.cancel(subscriptionId);
     await handleCompanyEvent(companyEvent("subscription", subscriptionId));
 
-    await prisma.brandSite.update({
-      data: { removedAt: new Date(Date.now() - MS_PER_MINUTE) },
-      where: { organizationId },
-    });
+    await db
+      .update(tables.brandSites)
+      .set({ removedAt: new Date(Date.now() - MS_PER_MINUTE) })
+      .where(eq(tables.brandSites.organizationId, organizationId));
 
     const late = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
     const completed = companyEvent("checkout.session", late.id);
@@ -462,10 +476,10 @@ describe("a company's invoices", () => {
 
     expect(notices.flat()).toMatchObject([{ kind: "paymentFailed" }]);
 
-    await prisma.subscription.updateMany({
-      data: { periodStart: new Date(Date.now() - 8 * MS_PER_DAY) },
-      where: { referenceId: organizationId },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ periodStart: new Date(Date.now() - 8 * MS_PER_DAY) })
+      .where(eq(tables.subscriptions.referenceId, organizationId));
 
     await expect(holdCompanyWork({ ...work, id: `${organizationId}:2` })).resolves.toStrictEqual({
       status: "unpaid",
@@ -477,10 +491,10 @@ describe("a company's invoices", () => {
     const organizationId = organization.id;
     const customer = `cus_${organizationId}`;
 
-    await prisma.organization.update({
-      data: { stripeCustomerId: customer },
-      where: { id: organizationId },
-    });
+    await db
+      .update(tables.organizations)
+      .set({ stripeCustomerId: customer })
+      .where(eq(tables.organizations.id, organizationId));
 
     fake.addSubscription({ customer, organizationId, startsAt: new Date() });
 
@@ -489,7 +503,7 @@ describe("a company's invoices", () => {
     await reconcileCompanyBill(organizationId);
 
     await expect(
-      prisma.subscription.findFirst({ where: { referenceId: organizationId } }),
+      db.query.subscriptions.findFirst({ where: { referenceId: organizationId } }),
     ).resolves.toMatchObject({ plan: "company", status: "active" });
   });
 
@@ -509,7 +523,10 @@ describe("a company's invoices", () => {
     }
 
     await expect(
-      prisma.subscription.count({ where: { referenceId: { in: [target.id, organizationId] } } }),
+      db.$count(
+        tables.subscriptions,
+        matching.subscriptions({ referenceId: { in: [target.id, organizationId] } }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -518,8 +535,8 @@ describe("a company's invoices", () => {
     const organizationId = organization.id;
 
     const plans = () =>
-      prisma.subscription.findMany({
-        select: { id: true, status: true, stripeSubscriptionId: true },
+      db.query.subscriptions.findMany({
+        columns: { id: true, status: true, stripeSubscriptionId: true },
         where: { referenceId: organizationId },
       });
 
@@ -563,7 +580,10 @@ describe("a company's invoices", () => {
     await handleCompanyEvent(completed);
 
     await expect(plans()).resolves.toStrictEqual(saved);
-    await expect(prisma.brandPeriod.count({ where: { organizationId } })).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.brandPeriods, eq(tables.brandPeriods.organizationId, organizationId)),
+    ).resolves.toBe(1);
   });
 
   it("never opens a second page to pay when a teammate pays as this owner subscribes", async () => {
@@ -656,9 +676,9 @@ describe("a company's invoices", () => {
     expect(fake.rows.refunds).toHaveLength(1);
 
     await expect(
-      prisma.subscription.findMany({
-        select: { stripeSubscriptionId: true },
-        where: { endedAt: null, referenceId: organizationId },
+      db.query.subscriptions.findMany({
+        columns: { stripeSubscriptionId: true },
+        where: { endedAt: { isNull: true }, referenceId: organizationId },
       }),
     ).resolves.toStrictEqual([{ stripeSubscriptionId: kept.id }]);
 

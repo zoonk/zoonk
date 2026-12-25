@@ -1,5 +1,14 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type TransactionClient,
+  asc,
+  db,
+  eq,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -15,26 +24,31 @@ import { type BrandRole, holdsRole, readBrandRole } from "./roles";
 
 /** An invitation still open to `email`, on a page still up. */
 async function findOpenInvitation(
-  db: TransactionClient,
+  client: TransactionClient,
   { email, id }: { email: string; id: string },
 ) {
   await io();
 
-  return db.invitation.findFirst({
-    include: {
-      organization: {
-        select: { brandSite: { select: { color: true } }, logo: true, name: true, slug: true },
+  return client.query.invitations
+    .findFirst({
+      where: {
+        email: email.toLowerCase(),
+        expiresAt: { gt: new Date() },
+        id,
+        organization: {
+          brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true } },
+        },
+        status: "pending",
       },
-      user: { select: { email: true, name: true } },
-    },
-    where: {
-      email: email.toLowerCase(),
-      expiresAt: { gt: new Date() },
-      id,
-      organization: { brandSite: { claimedAt: { not: null }, removedAt: null } },
-      status: "pending",
-    },
-  });
+      with: {
+        organization: {
+          columns: { logo: true, name: true, slug: true },
+          with: { brandSite: { columns: { color: true } } },
+        },
+        user: { columns: { email: true, name: true } },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 /** Only an address its owner proved can take an invitation sent to it. */
@@ -45,7 +59,7 @@ async function getInvited() {
     return { status: "unauthorized" } as const;
   }
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  const user = await db.query.users.findFirst({ where: { id: session.user.id } });
 
   return user?.emailVerified && !user.banned && !session.session.impersonatedBy
     ? ({ status: "ready", user } as const)
@@ -75,7 +89,7 @@ export async function getTeamInvitation(
   }
 
   const { email } = invited.user;
-  const invitation = isUuid(id) ? await findOpenInvitation(prisma, { email, id }) : null;
+  const invitation = isUuid(id) ? await findOpenInvitation(db, { email, id }) : null;
   const role = readBrandRole(invitation?.role ?? "");
 
   if (!invitation || !role) {
@@ -104,7 +118,7 @@ export async function joinTeam(
   }
 
   const { email, id: userId } = invited.user;
-  const open = isUuid(id) ? await findOpenInvitation(prisma, { email, id }) : null;
+  const open = isUuid(id) ? await findOpenInvitation(db, { email, id }) : null;
 
   if (!open) {
     return { status: "notFound" };
@@ -121,16 +135,24 @@ export async function joinTeam(
     }
 
     const organizationUser = { organizationId, userId };
-    const member = await tx.member.findUnique({ where: { organizationUser } });
+    const member = await tx.query.members.findFirst({ where: organizationUser });
     const held = member && readBrandRole(member.role);
 
-    await tx.member.upsert({
-      create: { ...organizationUser, role },
-      update: { role: held && holdsRole(held, role) ? held : role },
-      where: { organizationUser },
-    });
+    await tx
+      .insert(tables.members)
+      .values({ ...organizationUser, role })
+      .onConflictDoUpdate({
+        set: { role: held && holdsRole(held, role) ? held : role },
+        target: [tables.members.organizationId, tables.members.userId],
+      });
 
-    await tx.invitation.update({ data: { status: "accepted" }, where: { id } });
+    foundRow(
+      await tx
+        .update(tables.invitations)
+        .set({ status: "accepted" })
+        .where(eq(tables.invitations.id, id))
+        .returning({ id: tables.invitations.id }),
+    );
 
     return {
       returnTo: siteUrl({ path: DASHBOARD_PATHS.home, slug: invitation.organization.slug }),
@@ -152,17 +174,17 @@ export async function getTeam(organizationId?: string) {
     return actor;
   }
 
-  const where = { organizationId: actor.organizationId };
+  const where = { organizationId: actor.organizationId } satisfies Filter<"members">;
 
   const [members, invitations] = await Promise.all([
-    prisma.member.findMany({
-      include: { user: { select: { email: true, image: true, name: true } } },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    db.query.members.findMany({
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where,
+      with: { user: { columns: { email: true, image: true, name: true } } },
     }),
-    prisma.invitation.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { email: true, expiresAt: true, id: true, role: true },
+    db.query.invitations.findMany({
+      columns: { email: true, expiresAt: true, id: true, role: true },
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: { ...where, expiresAt: { gt: new Date() }, status: "pending" },
     }),
   ]);
@@ -202,13 +224,19 @@ export async function cancelInvitation({
     return actor;
   }
 
-  const { count } = isUuid(invitationId)
-    ? await prisma.invitation.deleteMany({
-        where: { id: invitationId, organizationId: actor.organizationId, status: "pending" },
-      })
-    : { count: 0 };
+  const canceled = isUuid(invitationId)
+    ? await db
+        .delete(tables.invitations)
+        .where(
+          matching.invitations({
+            id: invitationId,
+            organizationId: actor.organizationId,
+            status: "pending",
+          }),
+        )
+    : null;
 
-  if (count === 0) {
+  if (!canceled?.rowCount) {
     return { status: "notFound" as const };
   }
 

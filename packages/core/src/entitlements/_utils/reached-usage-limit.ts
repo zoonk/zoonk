@@ -1,5 +1,5 @@
 import "server-only";
-import { type UsageKind, prisma } from "@zoonk/db";
+import { type UsageKind, db } from "@zoonk/db";
 import { io } from "next/cache";
 import { type AllowanceLimit, type EntitlementTier } from "../contract";
 import { evaluateUsage } from "./evaluate-usage";
@@ -19,7 +19,7 @@ export async function findReachedUsageLimit({
 }): Promise<AllowanceLimit | null> {
   await io();
   const now = new Date();
-  const counts = await countUsage({ client: prisma, kind, now, sponsorId, userId });
+  const counts = await countUsage({ client: db, kind, now, sponsorId, userId });
   const decision = evaluateUsage({ costMicros: 0, counts, generated: false, kind, now, tier });
 
   return decision.status === "limitReached" ? decision.limit : null;

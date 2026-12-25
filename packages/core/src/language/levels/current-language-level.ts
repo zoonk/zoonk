@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { formatCefrScore } from "@zoonk/utils/cefr";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getStatedLanguageScore, languagePlanningBand } from "../aims/language-aims";
@@ -42,14 +42,14 @@ function getPlanningScore({
 
 export async function loadCurrentLanguageLevel(
   goal: Pick<Goal, "details" | "kind" | "targetLanguage" | "userId">,
-  { db = prisma, forPlanning = false }: { db?: TransactionClient; forPlanning?: boolean } = {},
+  { db: client = db, forPlanning = false }: { db?: TransactionClient; forPlanning?: boolean } = {},
 ): Promise<string | null> {
   if (goal.kind !== "language" || !goal.targetLanguage) {
     return null;
   }
 
-  const rows = await db.languageSkillLevel.findMany({
-    select: { raisedAt: true, score: true, skill: true, startScore: true },
+  const rows = await client.query.languageSkillLevels.findMany({
+    columns: { raisedAt: true, score: true, skill: true, startScore: true },
     where: {
       language: goal.targetLanguage,
       skill: { in: [...TAP_ASSESSED_SKILLS] },

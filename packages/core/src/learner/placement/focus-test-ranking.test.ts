@@ -1,6 +1,6 @@
-import { prisma } from "@zoonk/db";
-import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
+import { db, eq, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
+import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import { describe, expect, it } from "vitest";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
@@ -76,10 +76,10 @@ describe("the Focus test ranking acceptance examples", () => {
 
     const areas = ["Target"];
 
-    await prisma.plan.update({
-      data: { settings: { ...parsePlanSettings(plan.settings), focusAreas: areas } },
-      where: { id: plan.id },
-    });
+    await db
+      .update(tables.plans)
+      .set({ settings: { ...parsePlanSettings(plan.settings), focusAreas: areas } })
+      .where(eq(tables.plans.id, plan.id));
 
     await planChangeFixture({
       payload: { operations: [{ areas, kind: "focusAreas" }], source },
@@ -122,8 +122,9 @@ describe("the Focus test ranking acceptance examples", () => {
     if (sample.target === "Essay") {
       const { structure } = readBlueprintContent(blueprint);
 
-      await prisma.examBlueprint.update({
-        data: {
+      await db
+        .update(tables.examBlueprints)
+        .set({
           structure: {
             ...structure,
             subjects: (structure?.subjects ?? []).map((subject, index) => ({
@@ -131,9 +132,8 @@ describe("the Focus test ranking acceptance examples", () => {
               weight: [0.6, 0.35, 0.05][index],
             })),
           },
-        },
-        where: { id: blueprint.id },
-      });
+        })
+        .where(eq(tables.examBlueprints.id, blueprint.id));
     }
 
     const item = items.find((entry) => subjectOf(entry.skillId) === sample.asked)!;

@@ -1,5 +1,5 @@
-import { localizeObject } from "@zoonk/db/prisma/seed/_utils/localize";
-import { buildEnemGrading } from "../../../../../../db/src/prisma/seed/library/enem/enem-grading";
+import { localizeObject } from "@zoonk/db/seed/_utils/localize";
+import { buildEnemGrading } from "../../../../../../db/src/seed/library/enem/enem-grading";
 import { writtenGradingSchema } from "../../../../library/exams/written-grading";
 
 export const ENEM_GRADING = writtenGradingSchema.parse(

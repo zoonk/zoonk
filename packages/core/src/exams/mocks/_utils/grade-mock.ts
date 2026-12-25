@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { z } from "zod";
 import { type LearnerAnswer } from "../../../learner/record-learner-answer";
@@ -52,9 +52,9 @@ export async function loadMockGrading(mock: Pick<MockSitting, "conditions">) {
 
   const [items, skills] = await Promise.all([
     loadMockItems(itemIds, { reveal: true }),
-    prisma.skill.findMany({
-      select: { id: true, name: true },
-      where: { items: { some: { id: { in: itemIds } } } },
+    db.query.skills.findMany({
+      columns: { id: true, name: true },
+      where: { items: { id: { in: [...itemIds] } } },
     }),
   ]);
 

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { session as sessionBoundary } from "../../_test-utils/test-boundaries";
@@ -20,7 +20,7 @@ describe("ordered goal views", () => {
     });
 
     sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const saved = foundRow(await db.query.plans.findFirst({ where: { goalId } }));
 
     const reads = await countDatabaseStatements(() =>
       Promise.all([
@@ -42,7 +42,7 @@ describe("ordered goal views", () => {
       "ready",
     ]);
 
-    await expect(prisma.plan.findUnique({ where: { goalId } })).resolves.toMatchObject({
+    await expect(db.query.plans.findFirst({ where: { goalId } })).resolves.toMatchObject({
       inputsKey: saved.inputsKey,
       version: saved.version,
     });
@@ -68,10 +68,10 @@ describe("ordered goal views", () => {
     const first = pick(chapters, 0).chapter;
     const next = pick(chapters, 1).chapter;
 
-    await prisma.planItem.update({
-      data: { status: "testedOut" },
-      where: { id: pick(items, 0).id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ status: "testedOut" })
+      .where(eq(tables.planItems.id, pick(items, 0).id));
 
     const { result, writes } = await countDatabaseStatements(() =>
       getPathChapterView({ chapterId: first.id, goalId: goal.id }),
@@ -96,10 +96,12 @@ describe("ordered goal views", () => {
       pathChapterViewSchema.safeParse(result.status === "ready" && result.chapter).success,
     ).toBe(true);
 
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { chapterId: first.id, kind: "lesson", plan: { goalId: goal.id } },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(
+        matching.planItems({ chapterId: first.id, kind: "lesson", plan: { goalId: goal.id } }),
+      );
 
     await expect(
       getPathChapterView({ chapterId: next.id, goalId: goal.id }),

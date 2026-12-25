@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
@@ -100,12 +100,15 @@ describe(addLessonPicture, () => {
     const world = await companyWorld();
     await signInAs(world.owner);
 
-    await prisma.lesson.update({ data: { visibility: "private" }, where: { id: world.lessonId } });
+    await db
+      .update(tables.lessons)
+      .set({ visibility: "private" })
+      .where(eq(tables.lessons.id, world.lessonId));
 
     const added = await send(world, await photo(900));
 
     await expect(
-      prisma.mediaAsset.findFirst({ where: { organizationId: world.organizationId } }),
+      db.query.mediaAssets.findFirst({ where: { organizationId: world.organizationId } }),
     ).resolves.toMatchObject({
       url: expect.stringContaining(`images/${world.organizationId}/`),
       visibility: "private",
@@ -130,9 +133,9 @@ describe(addLessonPicture, () => {
     const bytes = await photo(900);
     store({ [own]: bytes, [pathname]: bytes });
 
-    await prisma.brandDocument.create({
-      data: { organizationId, origin: "upload", state: "ready", title: "Plan", url: own },
-    });
+    await db
+      .insert(tables.brandDocuments)
+      .values({ organizationId, origin: "upload", state: "ready", title: "Plan", url: own });
 
     const { lessonId } = world;
 
@@ -150,6 +153,8 @@ describe(addLessonPicture, () => {
       "notFound",
     ]);
 
-    await expect(prisma.mediaAsset.count({ where: { organizationId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.mediaAssets, eq(tables.mediaAssets.organizationId, organizationId)),
+    ).resolves.toBe(0);
   });
 });

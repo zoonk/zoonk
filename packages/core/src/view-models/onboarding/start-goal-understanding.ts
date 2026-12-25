@@ -1,5 +1,5 @@
 import "server-only";
-import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { type OnboardingDraft, db, foundRow, matching, sameAs, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getOnboardingDraftsCacheTag } from "../../cache/tags";
 import {
@@ -16,6 +16,7 @@ import {
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findOwnSources } from "../../library/sources/own-sources";
 import { getLearnerSession } from "../../users/get-session";
+import { completeDraft } from "./_utils/complete-draft";
 import {
   type ReadingInput,
   type SentMaterial,
@@ -23,13 +24,12 @@ import {
   toDraftData,
 } from "./_utils/draft-input";
 import {
-  completeDraft,
   findOwnedDraft,
   loadDraftView,
+  parseStoredUnderstanding,
   toDraftView,
 } from "./_utils/onboarding-draft";
 import { invalidateReleasedSetup, releaseInWrite } from "./_utils/release-setup";
-import { parseStoredUnderstanding } from "./_utils/stored-understanding";
 import { findCompletableUnderstanding, readingKey } from "./_utils/understanding-cache";
 import { type GoalUnderstandingInput, type OnboardingDraftView } from "./onboarding-contract";
 
@@ -120,11 +120,11 @@ async function findAnsweredDraft({
     return null;
   }
 
-  const drafts = await prisma.onboardingDraft.findMany({
+  const drafts = await db.query.onboardingDrafts.findMany({
     orderBy: { createdAt: "desc" },
     where: {
       language: input.language,
-      organizationId: organizationId ?? null,
+      organizationId: sameAs(organizationId ?? null),
       prompt: input.goal,
       userId,
     },
@@ -169,17 +169,19 @@ async function startReading({
     { planInputs: Boolean(input.replacing), userId },
     async (tx) => {
       if (input.answering && input.answeredAt) {
-        const released = await tx.onboardingDraft.deleteMany({
-          where: {
-            goals: { none: { status: { not: "archived" } } },
-            id: input.answering.draftId,
-            status: "understood",
-            updatedAt: input.answeredAt,
-            userId,
-          },
-        });
+        const released = await tx
+          .delete(tables.onboardingDrafts)
+          .where(
+            matching.onboardingDrafts({
+              NOT: { goals: { status: { ne: "archived" } } },
+              id: input.answering.draftId,
+              status: "understood",
+              updatedAt: { eq: input.answeredAt },
+              userId,
+            }),
+          );
 
-        if (!released.count) {
+        if (!(released.rowCount ?? 0)) {
           return unchanged({ status: "conflict" });
         }
       }
@@ -206,9 +208,12 @@ async function startReading({
         return unchanged(usage);
       }
 
-      const draft = await tx.onboardingDraft.create({
-        data: toDraftData({ input, material, organizationId, userId }),
-      });
+      const draft = foundRow(
+        await tx
+          .insert(tables.onboardingDrafts)
+          .values(toDraftData({ input, material, organizationId, userId }))
+          .returning(),
+      );
 
       return { draft, status: usage ? "claimed" : "cached" };
     },

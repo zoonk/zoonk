@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { judgeBrandSite } from "@zoonk/ai/tasks/brands/brand-site-kind";
 import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import { describe, expect, it, vi } from "vitest";
@@ -54,14 +54,17 @@ async function oldPage() {
   const { organization, owner, product } = await brandSiteFixture();
   const organizationId = organization.id;
 
-  const website = await prisma.brandDocument.create({
-    data: { isMain: true, organizationId, origin: "site", state: "ready", title: "Site" },
-  });
+  const website = foundRow(
+    await db
+      .insert(tables.brandDocuments)
+      .values({ isMain: true, organizationId, origin: "site", state: "ready", title: "Site" })
+      .returning(),
+  );
 
-  await prisma.product.update({
-    data: { websiteDocumentId: website.id },
-    where: { id: product.id },
-  });
+  await db
+    .update(tables.products)
+    .set({ websiteDocumentId: website.id })
+    .where(eq(tables.products.id, product.id));
 
   const [own, academy] = await Promise.all([
     productFixture({ name: "Papertrail Classes", organizationId }),
@@ -70,22 +73,23 @@ async function oldPage() {
 
   const { hidden, last, other } = academy.courses;
 
-  await prisma.course.updateMany({
-    data: { model: "test" },
-    where: { id: { in: [hidden.id, last.id, other.id] } },
-  });
+  await db
+    .update(tables.courses)
+    .set({ model: "test" })
+    .where(matching.courses({ id: { in: [hidden.id, last.id, other.id] } }));
 
   const run = { organizationId, runId: randomUUID() };
 
   const look = async () => {
     const [products, { courses }] = await Promise.all([
       listCompanyProducts({ language: "en", organizationId }),
-      prisma.organization.findUniqueOrThrow({
-        select: {
-          courses: { orderBy: { title: "asc" }, where: { academyCourse: { isNot: null } } },
-        },
-        where: { id: organizationId },
-      }),
+      db.query.organizations
+        .findFirst({
+          columns: {},
+          where: { id: organizationId },
+          with: { courses: { orderBy: { title: "asc" }, where: { academyCourse: true } } },
+        })
+        .then(foundRow),
     ]);
 
     return {
@@ -127,10 +131,10 @@ describe("making a page again", () => {
       products: ["Papertrail", own.name],
     });
 
-    const owed = await prisma.academyWrite.findMany({
-      include: { product: true },
+    const owed = await db.query.academyWrites.findMany({
       orderBy: { product: { name: "asc" } },
       where: { product: { organizationId } },
+      with: { product: true },
     });
 
     expect(owed.map(({ product, status }) => [product.name, status])).toStrictEqual([
@@ -139,7 +143,7 @@ describe("making a page again", () => {
     ]);
 
     await expect(
-      prisma.brandSite.findUniqueOrThrow({ where: { organizationId } }),
+      db.query.brandSites.findFirst({ where: { organizationId } }).then(foundRow),
     ).resolves.toMatchObject({ state: "ready" });
   });
 
@@ -160,9 +164,9 @@ describe("making a page again", () => {
 
     await expect(look()).resolves.toMatchObject({ products: ["Papertrail", own.name] });
 
-    const { id } = await prisma.product.findFirstOrThrow({
-      where: { name: "Papertrail", organizationId },
-    });
+    const { id } = foundRow(
+      await db.query.products.findFirst({ where: { name: "Papertrail", organizationId } }),
+    );
 
     await signInAs(owner);
 
@@ -229,7 +233,10 @@ describe("making a page again", () => {
     mockSite(domain);
     const found = await findAgain(run);
 
-    await prisma.brandSite.update({ data: { removedAt: new Date() }, where: { organizationId } });
+    await db
+      .update(tables.brandSites)
+      .set({ removedAt: new Date() })
+      .where(eq(tables.brandSites.organizationId, organizationId));
 
     await expect(swapProducts({ ...run, found, language: "en" })).resolves.toBe(false);
     await expect(look()).resolves.toStrictEqual(before);

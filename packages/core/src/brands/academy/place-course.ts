@@ -1,5 +1,14 @@
 import "server-only";
-import { type Course, type TransactionClient } from "@zoonk/db";
+import {
+  type Course,
+  type Filter,
+  type TransactionClient,
+  asc,
+  foundRow,
+  matching,
+  max,
+  tables,
+} from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { getProductLines } from "../directory/_utils/page-line";
 import { type AcademyPlan } from "./academy-plan";
@@ -15,18 +24,22 @@ async function findProductId(
   db: TransactionClient,
   { id, language, organizationId, productId }: Placed,
 ): Promise<string | null> {
-  const offered = { archivedAt: null, organizationId };
+  const offered = { archivedAt: { isNull: true }, organizationId } satisfies Filter<"products">;
 
   const [products, asked, page] = [
-    await db.product.findMany({ orderBy: { id: "asc" }, select: { id: true }, where: offered }),
-    await db.brandProblemProduct.findMany({
+    await db.query.products.findMany({
+      columns: { id: true },
+      orderBy: { id: "asc" },
+      where: offered,
+    }),
+    await db.query.brandProblemProducts.findMany({
+      columns: { productId: true },
       orderBy: { position: "asc" },
-      select: { productId: true },
       where: { problem: { courseId: id } },
     }),
-    await db.brandPage.findUnique({
-      select: { productLines: true },
-      where: { organizationLanguage: { language, organizationId } },
+    await db.query.brandPages.findFirst({
+      columns: { productLines: true },
+      where: { language, organizationId },
     }),
   ];
 
@@ -41,9 +54,10 @@ async function findProductId(
 export async function placeProblem(db: TransactionClient, course: Placed): Promise<string | null> {
   const [productId, lessons] = [
     await findProductId(db, course),
-    await db.chapterLesson.count({
-      where: { chapter: { courses: { some: { courseId: course.id } } } },
-    }),
+    await db.$count(
+      tables.chapterLessons,
+      matching.chapterLessons({ chapter: { courses: { courseId: course.id } } }),
+    ),
   ];
 
   if (lessons === 0) {
@@ -55,10 +69,13 @@ export async function placeProblem(db: TransactionClient, course: Placed): Promi
 
 async function findFirstShelf(tx: TransactionClient, organizationId: string): Promise<string> {
   const shelf =
-    (await tx.academyShelf.findFirst({
-      orderBy: [{ position: "asc" }, { id: "asc" }],
+    (await tx.query.academyShelves.findFirst({
+      orderBy: (row) => [asc(row.position), asc(row.id)],
       where: { organizationId },
-    })) ?? (await tx.academyShelf.create({ data: { organizationId, position: 0 } }));
+    })) ??
+    foundRow(
+      await tx.insert(tables.academyShelves).values({ organizationId, position: 0 }).returning(),
+    );
 
   return shelf.id;
 }
@@ -79,9 +96,12 @@ export async function placeCourse(tx: TransactionClient, course: Placed): Promis
   const shelfId = await findFirstShelf(tx, organizationId);
   const kind = "idea" as const;
 
-  const [last, outline] = [
-    await tx.academyCourse.aggregate({ _max: { position: true }, where: { kind, shelfId } }),
-    await tx.course.findUniqueOrThrow({ select: COURSE_LESSONS_SELECT, where: { id } }),
+  const [[last], outline] = [
+    await tx
+      .select({ position: max(tables.academyCourses.position) })
+      .from(tables.academyCourses)
+      .where(matching.academyCourses({ kind, shelfId })),
+    await tx.query.courses.findFirst({ ...COURSE_LESSONS_SELECT, where: { id } }).then(foundRow),
   ];
 
   const plan = listLessonTitles(outline, []).map((lesson) => ({
@@ -89,18 +109,18 @@ export async function placeCourse(tx: TransactionClient, course: Placed): Promis
     title: lesson,
   })) satisfies AcademyPlan;
 
-  await tx.academyCourse.create({
-    data: {
+  await tx
+    .insert(tables.academyCourses)
+    .values({
       courseId: id,
       kind,
       language,
       line: description ?? title,
       plan,
-      position: (last._max.position ?? -1) + 1,
+      position: (last?.position ?? -1) + 1,
       productId,
       shelfId,
-    },
-  });
+    });
 
   return true;
 }

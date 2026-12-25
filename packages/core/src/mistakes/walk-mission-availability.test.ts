@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { listeningGoalFixture, listeningSetFixture } from "@zoonk/testing/fixtures/listening";
@@ -104,7 +104,12 @@ describe("mistake notebook and practice availability", () => {
     vi.setSystemTime(new Date("2026-10-13T02:30:00Z"));
     const [user, other] = await Promise.all([userFixture(), userFixture()]);
     const { goal, skills, items } = await learnerGoalFixture({ rounds: [1], userId: user.id });
-    await prisma.goal.update({ data: { timezone: "America/Sao_Paulo" }, where: { id: goal.id } });
+
+    await db
+      .update(tables.goals)
+      .set({ timezone: "America/Sao_Paulo" })
+      .where(eq(tables.goals.id, goal.id));
+
     mockSession(user.id);
 
     const [earlier, today] = await Promise.all([

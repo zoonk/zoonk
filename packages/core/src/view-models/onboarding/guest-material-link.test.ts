@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -12,7 +12,7 @@ import { getOnboardingDraft } from "./get-onboarding-draft";
 describe("a guest's material when they sign up", () => {
   it("keeps the card's material: an upload the account found through research, and one merged into a shared copy", async () => {
     const [account, guest] = await Promise.all([userFixture(), userFixture()]);
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
 
     const [researched, accountGoal, { shared, upload }] = await Promise.all([
       sourceFixture({ extractedText: "Cell biology syllabus", title: "Syllabus" }),

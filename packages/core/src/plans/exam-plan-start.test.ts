@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonsFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -63,16 +63,18 @@ async function outlineSkills(skillIds: readonly string[]) {
       ]);
 
       await Promise.all([
-        prisma.chapterLesson.createMany({
-          data: lessons.map((lesson, position) => ({
-            chapterId: chapter.id,
-            lessonId: lesson.id,
-            position,
-          })),
-        }),
-        prisma.lessonSkill.createMany({
-          data: lessons.map((lesson) => ({ lessonId: lesson.id, skillId })),
-        }),
+        db
+          .insert(tables.chapterLessons)
+          .values(
+            lessons.map((lesson, position) => ({
+              chapterId: chapter.id,
+              lessonId: lesson.id,
+              position,
+            })),
+          ),
+        db
+          .insert(tables.lessonSkills)
+          .values(lessons.map((lesson) => ({ lessonId: lesson.id, skillId }))),
       ]);
     }),
   );
@@ -115,10 +117,10 @@ describe("an exam plan after placement", () => {
     await outlineSkills(library.skills.map((skill) => skill.id));
     await createGoalPath({ goalId: goal.id, graph: library.graph });
 
-    const planned = await prisma.planItem.findMany({
-      include: { lesson: { select: { skills: { select: { skillId: true } } } } },
+    const planned = await db.query.planItems.findMany({
       orderBy: { position: "asc" },
       where: { kind: "lesson", planId: plan.id, status: "todo" },
+      with: { lesson: { columns: {}, with: { skills: { columns: { skillId: true } } } } },
     });
 
     const skillOf = (item: (typeof planned)[number]) =>

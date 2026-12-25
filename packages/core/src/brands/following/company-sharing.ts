@@ -1,6 +1,6 @@
 import "server-only";
 import { endSiteLogins } from "@zoonk/auth/site-login";
-import { prisma } from "@zoonk/db";
+import { type Filter, asc, db, matching, tables } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getFollowedBrandsCacheTag } from "../../cache/tags";
@@ -8,7 +8,9 @@ import { getSession } from "../../users/get-session";
 import { type SharedCompany } from "../directory/contract";
 import { lockTeam } from "../team/lock-team";
 
-const AGREED = { OR: [{ consentedAt: { not: null } }, { followAgreedAt: { not: null } }] };
+const AGREED = {
+  OR: [{ consentedAt: { isNotNull: true } }, { followAgreedAt: { isNotNull: true } }],
+} satisfies Filter<"brandPeople">;
 
 export type SharedCompanies =
   | { companies: SharedCompany[]; status: "ready" }
@@ -30,12 +32,13 @@ export async function listSharedCompanies(): Promise<SharedCompanies> {
 
   cacheTag(getFollowedBrandsCacheTag(session.user.id));
 
-  const agreed = { some: { ...AGREED, userId: session.user.id } };
+  const agreed = { ...AGREED, userId: session.user.id };
 
-  const companies = await prisma.organization.findMany({
-    orderBy: [{ name: "asc" }, { id: "asc" }],
-    select: { brandSite: { select: { color: true } }, id: true, logo: true, name: true },
-    where: { OR: [{ brandPeople: agreed }, { brandHandovers: { some: { agreements: agreed } } }] },
+  const companies = await db.query.organizations.findMany({
+    columns: { id: true, logo: true, name: true },
+    orderBy: (row) => [asc(row.name), asc(row.id)],
+    where: { OR: [{ brandPeople: agreed }, { brandHandovers: { agreements: agreed } }] },
+    with: { brandSite: { columns: { color: true } } },
   });
 
   return {
@@ -66,21 +69,21 @@ export async function stopSharingWithCompany({
 
   const userId = session.user.id;
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     // A page changing hands, or going back, takes the same lock, so it never undoes this.
     await lockTeam(tx, brandId);
 
-    await tx.brandHandoverAgreement.deleteMany({
-      where: { handover: { organizationId: brandId }, userId },
-    });
+    await tx
+      .delete(tables.brandHandoverAgreements)
+      .where(matching.brandHandoverAgreements({ handover: { organizationId: brandId }, userId }));
 
-    await tx.brandPerson.updateMany({
-      data: { consentedAt: null, followAgreedAt: null, followedAt: null, newsSeenAt: null },
-      where: { organizationId: brandId, userId },
-    });
+    await tx
+      .update(tables.brandPeople)
+      .set({ consentedAt: null, followAgreedAt: null, followedAt: null, newsSeenAt: null })
+      .where(matching.brandPeople({ organizationId: brandId, userId }));
 
-    const domain = await tx.brandDomain.findUnique({
-      select: { hostname: true, verifiedAt: true },
+    const domain = await tx.query.brandDomains.findFirst({
+      columns: { hostname: true, verifiedAt: true },
       where: { organizationId: brandId },
     });
 

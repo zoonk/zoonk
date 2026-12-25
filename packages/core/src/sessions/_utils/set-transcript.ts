@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { type ItemSetView } from "../../library/items/item-set-view";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../../library/items/item-sets";
 import { type ListeningSetView } from "../../library/listening/listening-set-view";
@@ -23,12 +23,16 @@ export async function loadAnsweredTranscript({
   }
 
   const [row, remaining] = await Promise.all([
-    prisma.item.findUnique({ include: ITEM_SET_INCLUDE, where: { id: itemId } }),
+    db.query.items.findFirst({ ...ITEM_SET_INCLUDE, where: { id: itemId } }),
     duelOver
       ? 0
-      : prisma.item.count({
-          where: { id: { in: [...blockItemIds], notIn: answeredItemIds }, setId: set.id },
-        }),
+      : db.$count(
+          tables.items,
+          matching.items({
+            id: { in: [...blockItemIds], notIn: [...answeredItemIds] },
+            setId: set.id,
+          }),
+        ),
   ]);
 
   if (row?.set?.kind !== "audio" || remaining > 0) {

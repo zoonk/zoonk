@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import {
   type ChoiceItem,
   parseChoiceItem,
@@ -72,9 +72,9 @@ export async function loadMockItems(
   itemIds: readonly string[],
   { reveal = false }: { reveal?: boolean } = {},
 ): Promise<Map<string, MockItem>> {
-  const rows = await prisma.item.findMany({
-    include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE, source: { select: citedSourceSelect } },
+  const rows = await db.query.items.findMany({
     where: { id: { in: [...itemIds] } },
+    with: { ...ITEM_IMAGE_INCLUDE.with, ...ITEM_SET_INCLUDE.with, source: citedSourceSelect },
   });
 
   return new Map(

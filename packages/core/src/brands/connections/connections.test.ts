@@ -1,5 +1,5 @@
 import { BRANDS_CLI_CLIENT_ID } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it, vi } from "vitest";
 import { TOOL_CLIENT_ID, refreshTool } from "../../../../auth/src/_test-utils/brand-tools";
@@ -40,9 +40,9 @@ describe("a company's connected tools", () => {
   it("shows the team which tools reach it, and lets only their people and admins end them", async () => {
     const [{ organizationId, owner, teammate }, other] = await Promise.all([team(), team()]);
 
-    await prisma.member.create({
-      data: { organizationId: other.organizationId, role: "member", userId: owner.id },
-    });
+    await db
+      .insert(tables.members)
+      .values({ organizationId: other.organizationId, role: "member", userId: owner.id });
 
     const tool = await connectTool({ organizationId, user: owner });
     await connectTool({ organizationId: other.organizationId, user: owner });

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getActiveGoalsLeft } from "../../../entitlements/_utils/active-goals-left";
 import { type EntitlementTier } from "../../../entitlements/contract";
@@ -8,8 +8,8 @@ import { getGoalLanguageFlag } from "../../../goals/_utils/goal-language-flag";
 import { type GoalCreateInput } from "../../../goals/goal-contract";
 import { withPlannableDate } from "../../../plans/target-date-range";
 import { type UnderstoodGoalView } from "../onboarding-contract";
+import { parseStoredUnderstanding } from "./onboarding-draft";
 import { readDetail } from "./onboarding-goals";
-import { parseStoredUnderstanding } from "./stored-understanding";
 
 export type WaitingGoal = {
   displayName: string;
@@ -84,10 +84,10 @@ export async function findWaitingGoals({
     return [];
   }
 
-  const drafts = await prisma.onboardingDraft.findMany({
+  const drafts = await db.query.onboardingDrafts.findMany({
+    columns: { id: true, understanding: true },
     orderBy: { createdAt: "asc" },
-    select: { id: true, understanding: true },
-    where: { id: { in: liveIds }, status: "understood", userId },
+    where: { id: { in: [...liveIds] }, status: "understood", userId },
   });
 
   const active = goals.filter((goal) => goal.status === "active" && goal.kind !== "explain");

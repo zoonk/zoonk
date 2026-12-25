@@ -1,5 +1,13 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Goal,
+  type TransactionClient,
+  db,
+  foundRow,
+  matching,
+  sameAs,
+  tables,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readExamPicks } from "../exams/choices/exam-choices";
 import { listPracticeWritingTasks } from "../exams/essays/_utils/practice-writing-tasks";
@@ -31,24 +39,23 @@ export async function writeOwnQuestions({
   perArea: number;
   tx: TransactionClient;
 }): Promise<string[]> {
-  const plan = await tx.plan.findUniqueOrThrow({
-    select: { graph: true },
-    where: { goalId: goal.id },
-  });
+  const plan = foundRow(
+    await tx.query.plans.findFirst({ columns: { graph: true }, where: { goalId: goal.id } }),
+  );
 
   const areaOf = new Map(
     parsePlanGraph(plan.graph).skills.map(({ area, skillId }) => [skillId, area]),
   );
 
-  const templates = await tx.item.findMany({
+  const templates = await tx.query.items.findMany({
     orderBy: { id: "asc" },
     where: {
-      examBlueprintId: goal.examBlueprintId,
+      examBlueprintId: sameAs(goal.examBlueprintId),
       format: "multipleChoice",
       language: goal.language,
       mockOnly: false,
-      retiredAt: null,
-      setId: null,
+      retiredAt: { isNull: true },
+      setId: { isNull: true },
       skillId: { in: [...areaOf.keys()] },
     },
   });
@@ -77,7 +84,10 @@ export async function writeOwnQuestions({
     ),
   );
 
-  await tx.item.createMany({ data: questions });
+  if (questions.length > 0) {
+    await tx.insert(tables.items).values(questions);
+  }
+
   return questions.map((question) => question.id);
 }
 
@@ -102,18 +112,17 @@ export async function draftOwnPrompts({
   const { structure } = readLearnerExamContent(blueprint);
 
   const [plan, template] = await Promise.all([
-    prisma.plan.findUniqueOrThrow({
-      select: { graph: true, settings: true },
-      where: { goalId: goal.id },
-    }),
-    prisma.item.findFirst({
+    db.query.plans
+      .findFirst({ columns: { graph: true, settings: true }, where: { goalId: goal.id } })
+      .then(foundRow),
+    db.query.items.findFirst({
       orderBy: { id: "asc" },
       where: {
-        examBlueprintId: goal.examBlueprintId,
+        examBlueprintId: sameAs(goal.examBlueprintId),
         format: "essay",
         language: goal.language,
-        retiredAt: null,
-        setId: null,
+        retiredAt: { isNull: true },
+        setId: { isNull: true },
       },
     }),
   ]);
@@ -212,15 +221,21 @@ export async function sitOwnQuestions<Started>({
   tx: TransactionClient;
 }): Promise<Started> {
   const questions = await writeOwnQuestions({ goal, perArea, tx });
-  await tx.item.createMany({ data: prompts });
+
+  if (prompts.length > 0) {
+    await tx.insert(tables.items).values(prompts);
+  }
+
   const started = await start();
 
-  await tx.item.deleteMany({ where: { id: { in: questions }, mockUses: { none: {} } } });
+  await tx
+    .delete(tables.items)
+    .where(matching.items({ id: { in: [...questions] }, mockUses: false }));
 
-  await tx.item.updateMany({
-    data: { retiredAt: new Date() },
-    where: { id: { in: [...questions, ...prompts.map((prompt) => prompt.id)] } },
-  });
+  await tx
+    .update(tables.items)
+    .set({ retiredAt: new Date() })
+    .where(matching.items({ id: { in: [...questions, ...prompts.map((prompt) => prompt.id)] } }));
 
   return started;
 }
@@ -245,30 +260,32 @@ export async function answerSeededMock({
   }
 
   const asked = getAskedItemIds(mock.conditions).map((entry) => entry.itemId);
-  const items = await prisma.item.findMany({ where: { id: { in: asked } } });
+  const items = await db.query.items.findMany({ where: { id: { in: [...asked] } } });
 
-  await prisma.mockExamAnswer.createMany({
-    data: items.flatMap((row) => {
-      const item = parseChoiceItem(row);
+  const answers = items.flatMap((row) => {
+    const item = parseChoiceItem(row);
 
-      if (item?.format !== "multipleChoice") {
-        return [];
-      }
+    if (item?.format !== "multipleChoice") {
+      return [];
+    }
 
-      const shown = showMockChoice({ item, mock });
-      const options = shown.format === "multipleChoice" ? shown.content.options : [];
+    const shown = showMockChoice({ item, mock });
+    const options = shown.format === "multipleChoice" ? shown.content.options : [];
 
-      return [
-        {
-          answer: { selectedIndex: options.findIndex((option) => option.isCorrect) },
-          changes: 1,
-          durationMs: 30_000,
-          flagged: false,
-          itemId: row.id,
-          mockExamId: mock.id,
-          revision: crypto.randomUUID(),
-        },
-      ];
-    }),
+    return [
+      {
+        answer: { selectedIndex: options.findIndex((option) => option.isCorrect) },
+        changes: 1,
+        durationMs: 30_000,
+        flagged: false,
+        itemId: row.id,
+        mockExamId: mock.id,
+        revision: crypto.randomUUID(),
+      },
+    ];
   });
+
+  if (answers.length > 0) {
+    await db.insert(tables.mockExamAnswers).values(answers);
+  }
 }

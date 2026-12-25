@@ -1,6 +1,6 @@
 import "server-only";
 import { drawBrandCoursePicture } from "@zoonk/ai/tasks/brands/brand-course-picture";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { uploadOptimizedImage } from "../../images/upload-optimized-image";
 import { sitePageTags } from "../sites/get-site";
@@ -33,9 +33,9 @@ export async function drawCoursePicture({
   course: SavedCourse;
   runId: string;
 }): Promise<void> {
-  const course = await prisma.course.findUnique({
-    include: { organization: { select: { brandSite: { select: { color: true } } } } },
+  const course = await db.query.courses.findFirst({
     where: { id: courseId },
+    with: { organization: { columns: {}, with: { brandSite: { columns: { color: true } } } } },
   });
 
   if (!course?.organizationId || course.imageUrl) {
@@ -53,10 +53,10 @@ export async function drawCoursePicture({
     image: data.image.uint8Array,
   });
 
-  await prisma.course.updateMany({
-    data: { imageUrl: url },
-    where: { id: courseId, imageUrl: null },
-  });
+  await db
+    .update(tables.courses)
+    .set({ imageUrl: url })
+    .where(matching.courses({ id: courseId, imageUrl: { isNull: true } }));
 
   revalidateCourseContent(sitePageTags(course.organizationId));
 }

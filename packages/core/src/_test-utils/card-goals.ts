@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { createPathGoals } from "../goals/create-goals";
 import { type GoalCreateInput } from "../goals/goal-contract";
 import { getSession } from "../users/get-session";
@@ -17,10 +17,14 @@ export async function confirmCardGoals(input: GoalCreateInput) {
     ),
   );
 
-  await prisma.onboardingDraft.createMany({
-    data: [...draftIds].map((id) => ({ id, language: "en", prompt: "", timeZone: "UTC", userId })),
-    skipDuplicates: true,
-  });
+  if (draftIds.size > 0) {
+    await db
+      .insert(tables.onboardingDrafts)
+      .values(
+        [...draftIds].map((id) => ({ id, language: "en", prompt: "", timeZone: "UTC", userId })),
+      )
+      .onConflictDoNothing();
+  }
 
   return createPathGoals(input);
 }

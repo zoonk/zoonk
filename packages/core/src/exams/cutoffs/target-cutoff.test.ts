@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -49,7 +49,7 @@ async function examGoal({
     userId: user.id,
   });
 
-  await prisma.goal.update({ data: { details }, where: { id: goal.id } });
+  await db.update(tables.goals).set({ details }).where(eq(tables.goals.id, goal.id));
   return { goal, user };
 }
 

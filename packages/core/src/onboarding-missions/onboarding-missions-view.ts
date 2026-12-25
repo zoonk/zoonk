@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db, desc } from "@zoonk/db";
 import { openVisibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
 import {
   getNextProfileQuestion,
@@ -19,10 +19,8 @@ import {
 import { type OnboardingMissionKey } from "./catalog";
 import { type OnboardingMissionsView } from "./onboarding-missions-contract";
 
-type Client = TransactionClient | typeof prisma;
-
 type ViewInput = {
-  client?: Client;
+  client?: TransactionClient;
   /** The goal the learner is on, whose stops lead the path steps. */
   goalId?: string | null;
   /** Missions the request's write finished. */
@@ -55,24 +53,30 @@ async function loadTargetFacts({
   userId,
 }: Omit<ViewInput, "finished"> & {
   asksSetup: boolean;
-  client: Client;
+  client: TransactionClient;
   current: Goal | null;
 }): Promise<TargetFacts> {
   const [user, goals, mistake, profileState] = await Promise.all([
-    client.user.findUnique({ select: { isAnonymous: true }, where: { id: userId } }),
-    client.goal.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: {
-        id: true,
-        kind: true,
-        plan: { select: { _count: { select: { items: true } } } },
-        planRevealedAt: true,
-        primaryCourse: { select: { instrument: true } },
+    client.query.users.findFirst({ columns: { isAnonymous: true }, where: { id: userId } }),
+    client.query.goals.findMany({
+      columns: { id: true, kind: true, planRevealedAt: true },
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+      where: {
+        kind: { ne: "explain" },
+        organizationId: { isNull: true },
+        status: "active",
+        userId,
       },
-      where: { kind: { not: "explain" }, organizationId: null, status: "active", userId },
+      with: {
+        plan: {
+          columns: {},
+          with: { items: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } } },
+        },
+        primaryCourse: { columns: { instrument: true } },
+      },
     }),
-    client.mistake.findFirst({
-      select: { id: true },
+    client.query.mistakes.findFirst({
+      columns: { id: true },
       where: { ...openVisibleMistakeWhere, userId },
     }),
     goalId ? loadProfileQuestionState({ client, userId }) : null,
@@ -88,7 +92,7 @@ async function loadTargetFacts({
   const targets: TargetGoal[] = goals.map((goal) => ({
     id: goal.id,
     kind: goal.kind,
-    planReady: (goal.plan?._count.items ?? 0) > 0,
+    planReady: (goal.plan?.items.length ?? 0) > 0,
     planRevealed: goal.planRevealedAt !== null,
     playsInstrument: Boolean(goal.primaryCourse?.instrument),
   }));
@@ -96,7 +100,7 @@ async function loadTargetFacts({
   return {
     current: targets.find((goal) => goal.id === current?.id) ?? null,
     goals: targets,
-    hasMistakes: mistake !== null,
+    hasMistakes: Boolean(mistake),
     isGuest: user?.isAnonymous ?? false,
     profileQuestionsLeft: Boolean(
       current && profileState && getNextProfileQuestion({ goal: current, state: profileState }),
@@ -122,16 +126,18 @@ function orderMissions(
  * a company's plan has none. Makes no write.
  */
 export async function loadOnboardingMissionsView({
-  client = prisma,
+  client = db,
   finished = [],
   ...input
 }: ViewInput): Promise<OnboardingMissionsView | null> {
   const { goalId, userId } = input;
 
-  const [record, current] = await Promise.all([
-    client.onboardingMissions.findUnique({ where: { userId } }),
-    goalId ? client.goal.findFirst({ where: { id: goalId, userId } }) : null,
+  const [record, found] = await Promise.all([
+    client.query.onboardingMissions.findFirst({ where: { userId } }),
+    goalId ? client.query.goals.findFirst({ where: { id: goalId, userId } }) : null,
   ]);
+
+  const current = found ?? null;
 
   if (!record || current?.organizationId || (record.resolvedAt && finished.length === 0)) {
     return null;
