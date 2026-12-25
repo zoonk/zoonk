@@ -1,3 +1,4 @@
+import { type Filter, jsonAt } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 
 const KEY = "isForWholeClass";
@@ -7,8 +8,8 @@ export const WHOLE_CLASS_RULES = { [KEY]: true };
 
 /** The same, for a query. */
 export const givenToWholeClass = {
-  OR: [{ enrollmentIds: { isEmpty: true } }, { rules: { equals: true, path: [KEY] } }],
-};
+  OR: [{ enrollmentIds: { eq: [] } }, { RAW: (row) => jsonAt(row.rules, [KEY]).eq(true) }],
+} satisfies Filter<"assignments">;
 
 /** Where the class is follows from this, never from what a few got. */
 export function isForWholeClass({

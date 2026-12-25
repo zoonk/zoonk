@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -123,9 +124,7 @@ export const changeClosedMark = defineSchoolChange({
     }
 
     const before = toTypedMark(
-      await db.mark.findUnique({
-        where: { columnEnrollment: { columnId: column.id, enrollmentId: placeId } },
-      }),
+      await db.query.marks.findFirst({ where: { columnId: column.id, enrollmentId: placeId } }),
     );
 
     if (!isSameMark(before, was)) {
@@ -250,13 +249,20 @@ export const saveBroughtResult = defineSchoolChange({
     }
 
     const typed = fitTyped(student.scale, sent);
-    const { brought } = await db.enrollment.findUniqueOrThrow({ where: { id: enrollmentId } });
+
+    const { brought } = foundRow(
+      await db.query.enrollments.findFirst({ where: { id: enrollmentId } }),
+    );
+
     const value = typed.is === "mark" ? typed.value : null;
 
-    await db.enrollment.update({
-      data: { brought: toJson(writeBroughtMark(brought, { ...place, value })) },
-      where: { id: enrollmentId },
-    });
+    foundRow(
+      await db
+        .update(tables.enrollments)
+        .set({ brought: toJson(writeBroughtMark(brought, { ...place, value })) })
+        .where(eq(tables.enrollments.id, enrollmentId))
+        .returning({ id: tables.enrollments.id }),
+    );
 
     const after =
       value !== null && isMarked(student.scale) ? toNumber({ scale: student.scale, value }) : null;

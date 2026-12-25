@@ -46,10 +46,10 @@ export const seeStudentTest = defineSchoolRead({
   run: async ({ db, school, target }, { assignmentId, enrollmentId }) => {
     const test = await readTest(db, assignmentId);
 
-    const work = await db.work.findFirst({
-      include: { answers: { where: { round: 1 } } },
+    const work = await db.query.works.findFirst({
       orderBy: { try: "desc" },
       where: { assignmentId, enrollmentId },
+      with: { answers: { where: { round: 1 } } },
     });
 
     const [student] = await listClassmates({

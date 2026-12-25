@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { type Filter, tables } from "@zoonk/db";
 import { addIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -22,8 +23,14 @@ async function findBoardKey({
   endsAt: Date;
   now: Date;
 }): Promise<string> {
-  const live = { classId, endsAt: { gt: now }, kind: "board" as const, stoppedAt: null };
-  const there = await db.schoolKey.findFirst({ orderBy: { createdAt: "asc" }, where: live });
+  const live = {
+    classId,
+    endsAt: { gt: now },
+    kind: "board",
+    stoppedAt: { isNull: true },
+  } satisfies Filter<"schoolKeys">;
+
+  const there = await db.query.schoolKeys.findFirst({ orderBy: { createdAt: "asc" }, where: live });
 
   if (there) {
     return deriveCode(there);
@@ -32,13 +39,13 @@ async function findBoardKey({
   const id = randomUUID();
   const code = deriveCode({ id, kind: "board" });
 
-  await db.schoolKey.createMany({
-    data: { classId, digest: digestBoardCode(code), endsAt, id, kind: "board" },
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.schoolKeys)
+    .values({ classId, digest: digestBoardCode(code), endsAt, id, kind: "board" })
+    .onConflictDoNothing();
 
   // Two codes can come out the same, so this asks for whichever is there now.
-  const made = await db.schoolKey.findFirst({ orderBy: { createdAt: "asc" }, where: live });
+  const made = await db.query.schoolKeys.findFirst({ orderBy: { createdAt: "asc" }, where: live });
   return made ? deriveCode(made) : refuse("tryAgain");
 }
 

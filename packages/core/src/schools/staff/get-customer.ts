@@ -1,5 +1,5 @@
 import "server-only";
-import { type OrganizationContract, prisma } from "@zoonk/db";
+import { type OrganizationContract, asc, db, desc, sql } from "@zoonk/db";
 import { getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
@@ -12,16 +12,15 @@ import { readLeaders } from "./leaders";
 import { readMonthlyUse } from "./monthly-use";
 
 function findRequest(id: string) {
-  return prisma.organizationContract.findFirst({
-    include: SHOWN_CONTRACT_FIELDS,
-    where: { id, product: "schools" },
-  });
+  return db.query.organizationContracts
+    .findFirst({ ...SHOWN_CONTRACT_FIELDS, where: { id, product: "schools" } })
+    .then((row) => row ?? null);
 }
 
 /** The names of our team in a customer's history. */
 async function readStaffNames(ids: readonly (string | null)[]): Promise<Record<string, string>> {
-  const users = await prisma.user.findMany({
-    select: { id: true, name: true },
+  const users = await db.query.users.findMany({
+    columns: { id: true, name: true },
     where: { id: { in: ids.filter((id) => id !== null) } },
   });
 
@@ -34,23 +33,23 @@ function listStaffIds(contracts: readonly OrganizationContract[]): (string | nul
 
 async function readSchool(id: string) {
   const [school, contracts] = await Promise.all([
-    prisma.school.findUnique({
-      include: {
+    db.query.schools.findFirst({
+      columns: { settings: false },
+      where: { id },
+      with: {
         agreements: { orderBy: { createdAt: "desc" } },
         officialSchool: true,
-        parent: { select: { confirmedAt: true, id: true, name: true } },
+        parent: { columns: { confirmedAt: true, id: true, name: true } },
         schools: {
-          include: { agreements: { orderBy: { createdAt: "desc" } }, officialSchool: true },
-          omit: { settings: true },
-          orderBy: [{ name: "asc" }, { id: "asc" }],
+          columns: { settings: false },
+          orderBy: (row) => [asc(row.name), asc(row.id)],
+          with: { agreements: { orderBy: { createdAt: "desc" } }, officialSchool: true },
         },
       },
-      omit: { settings: true },
-      where: { id },
     }),
-    prisma.organizationContract.findMany({
-      include: SHOWN_CONTRACT_FIELDS,
-      orderBy: [{ startsOn: "desc" }, { createdAt: "desc" }],
+    db.query.organizationContracts.findMany({
+      ...SHOWN_CONTRACT_FIELDS,
+      orderBy: (row) => [desc(row.startsOn), desc(row.createdAt)],
       where: { organizationId: id, product: "schools" },
     }),
   ]);
@@ -84,8 +83,8 @@ async function readJoins(schools: readonly StoredSchool["schools"][number][]) {
       : [],
   );
 
-  const users = await prisma.user.findMany({
-    select: { email: true, id: true, name: true },
+  const users = await db.query.users.findMany({
+    columns: { email: true, id: true, name: true },
     where: { id: { in: asked.map(({ userId }) => userId) } },
   });
 
@@ -240,23 +239,25 @@ export async function getCustomerUse({ id, months }: { id: string; months: numbe
     return { status: "notFound" as const };
   }
 
-  const schools = await prisma.school.findMany({
-    orderBy: [{ name: "asc" }, { id: "asc" }],
-    select: { id: true, monthlyUse: true, name: true },
-    where: { OR: [{ id, kind: { not: "network" } }, { parentId: id }] },
+  const schools = await db.query.schools.findMany({
+    columns: { id: true, monthlyUse: true, name: true },
+    orderBy: (row) => [asc(row.name), asc(row.id)],
+    where: { OR: [{ id, kind: { ne: "network" } }, { parentId: id }] },
   });
 
   await io();
   const now = new Date();
   const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months + 1, 1));
 
-  const costs = await prisma.$queryRaw<{ cost: number; month: string; schoolId: string }[]>`
+  const costs = (
+    await db.execute<{ cost: number; month: string; schoolId: string }>(sql`
     SELECT payer_organization_id AS "schoolId", to_char(created_at, 'YYYY-MM') AS month,
       coalesce(sum(cost_usd), 0)::float AS cost
     FROM ai_calls
-    WHERE payer_organization_id = ANY (${schools.map((school) => school.id)}::uuid[])
+    WHERE payer_organization_id = ANY (${sql.param(schools.map((school) => school.id))}::uuid[])
       AND created_at >= ${since}
-    GROUP BY 1, 2`;
+    GROUP BY 1, 2`)
+  ).rows;
 
   return {
     costs,

@@ -1,5 +1,5 @@
 import "server-only";
-import { type ClassSession } from "@zoonk/db";
+import { type ClassSession, foundRow, sameAs, sql, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -28,10 +28,12 @@ export async function readPlannedClass({
   classSubjectId: string;
   db: SchoolsDb;
 }) {
-  const subject = await db.classSubject.findUniqueOrThrow({
-    include: { schoolClass: { select: { gradeKeys: true } } },
-    where: { id: classSubjectId },
-  });
+  const subject = foundRow(
+    await db.query.classSubjects.findFirst({
+      where: { id: classSubjectId },
+      with: { schoolClass: { columns: { gradeKeys: true } } },
+    }),
+  );
 
   const { schoolClass, ...own } = subject;
 
@@ -67,16 +69,27 @@ export async function holdSession({
   gradeKey: string | null;
   place: PlanPlace;
 }): Promise<ClassSession> {
-  const where = { classSubjectId, day: parseIsoDay(day), gradeKey, slot };
-  await db.classSession.createMany({ data: where, skipDuplicates: true });
-  const { id } = await db.classSession.findFirstOrThrow({ select: { id: true }, where });
+  const on = parseIsoDay(day);
+
+  await db
+    .insert(tables.classSessions)
+    .values({ classSubjectId, day: on, gradeKey, slot })
+    .onConflictDoNothing();
+
+  const { id } = foundRow(
+    await db.query.classSessions.findFirst({
+      columns: { id: true },
+      where: { classSubjectId, day: { eq: on }, gradeKey: sameAs(gradeKey), slot },
+    }),
+  );
+
   return lockSession(db, id);
 }
 
 /** Two people, or two tabs, changing one plan take turns. */
 export async function lockSession(db: SchoolsDb, id: string): Promise<ClassSession> {
-  await db.$queryRaw`SELECT id FROM class_sessions WHERE id = ${id}::uuid FOR UPDATE`;
-  return db.classSession.findUniqueOrThrow({ where: { id } });
+  await db.execute(sql`SELECT id FROM class_sessions WHERE id = ${id}::uuid FOR UPDATE`);
+  return db.query.classSessions.findFirst({ where: { id } }).then(foundRow);
 }
 
 /** A plan that can still change: something is planned, and nobody said the class is over. */

@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import { planAlarmToTell, planWordsToTell } from "../../absences/raise-alarm";
 import { ALARM_WORK, TELL_WORK, WORDS_WORK } from "../../absences/settle-absence";
 import { tellAbsence } from "../../absences/tell-absence";
@@ -21,14 +22,14 @@ async function takeDue(schoolId: string, kind: string): Promise<Row[]> {
   const now = new Date();
 
   const rows = await workInSchool(schoolId, async ({ db }) => {
-    const due = await db.schoolDue.findMany({ where: { dueAt: { lte: now }, kind } });
+    const due = await db.query.schoolDues.findMany({ where: { dueAt: { lte: now }, kind } });
 
     for (const { id, tries } of due) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await db.schoolDue.update({
-        data: { dueAt: new Date(now.getTime() + (tries + 1) * AGAIN_MS), tries: tries + 1 },
-        where: { id },
-      });
+      await db
+        .update(tables.schoolDues)
+        .set({ dueAt: new Date(now.getTime() + (tries + 1) * AGAIN_MS), tries: tries + 1 })
+        .where(eq(tables.schoolDues.id, id));
     }
 
     return due.map(({ rowId, tries }) => ({ rowId, schoolId, tries: tries + 1 }));

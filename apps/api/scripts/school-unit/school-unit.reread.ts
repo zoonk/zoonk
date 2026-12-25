@@ -8,7 +8,7 @@ import { type readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
 import { type reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
 import { type planUnit } from "@zoonk/core/library/official-units/plan-unit";
 import { type SchoolUnitInput } from "@zoonk/core/library/official-units/school-unit-contract";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { expect, test, vi } from "vitest";
 import { start } from "workflow/api";
 import { z } from "zod";
@@ -237,18 +237,19 @@ const CONTENT_TABLES = [
 ];
 
 async function readContentRows() {
-  const tables = await Promise.all(
+  const dataTables = await Promise.all(
     CONTENT_TABLES.map(async (table) => {
-      const rows = await prisma.$queryRawUnsafe<{ row: unknown }[]>(
-        // An alias named after a column, such as `content`, would read that column alone.
-        `SELECT to_jsonb(whole_row) AS row FROM ${table} AS whole_row`,
-      );
+      const rows = (
+        await db.execute<{ row: unknown }>(
+          sql.raw(`SELECT to_jsonb(whole_row) AS row FROM ${table} AS whole_row`),
+        )
+      ).rows;
 
       return { rows: rows.map(({ row }) => row), table };
     }),
   );
 
-  return tables;
+  return dataTables;
 }
 
 function save(name: string, value: unknown): Promise<void> {

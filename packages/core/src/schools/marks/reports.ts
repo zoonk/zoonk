@@ -56,8 +56,8 @@ const reportsSchema = z.object({
 
 /** Rows whose draft was asked for and isn't written yet. */
 async function readWriting(db: SchoolsDb, rowIds: readonly string[]): Promise<Set<string>> {
-  const dues = await db.schoolDue.findMany({
-    select: { rowId: true },
+  const dues = await db.query.schoolDues.findMany({
+    columns: { rowId: true },
     where: { kind: "draftComment", rowId: { in: [...rowIds] } },
   });
 

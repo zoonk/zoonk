@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { executeTestDdl } from "@zoonk/db/test-database";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -154,11 +154,15 @@ describe("a completed call's review", () => {
     ).resolves.toStrictEqual({ status: "conversationEnded" });
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: first.conversationId } }),
+      db.query.languageConversations
+        .findFirst({ where: { id: first.conversationId } })
+        .then(foundRow),
     ).resolves.toMatchObject({ reviewRunId: null, status: "ready" });
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: second.setup.connectionId } }),
+      db.query.liveCallConnections
+        .findFirst({ where: { id: second.setup.connectionId } })
+        .then(foundRow),
     ).resolves.toMatchObject({ state: "reserved" });
   });
 
@@ -200,7 +204,9 @@ describe("a completed call's review", () => {
     });
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: call.conversationId } }),
+      db.query.languageConversations
+        .findFirst({ where: { id: call.conversationId } })
+        .then(foundRow),
     ).resolves.toMatchObject({ feedback: null, spoke: true, unitEvidence: true });
   });
 
@@ -214,9 +220,9 @@ describe("a completed call's review", () => {
       complete({ connectionId: setup.connectionId, conversationId: conversation.id }),
     ).resolves.toMatchObject({ status: "completed" });
 
-    const saved = await prisma.languageConversation.findUniqueOrThrow({
-      where: { id: conversation.id },
-    });
+    const saved = foundRow(
+      await db.query.languageConversations.findFirst({ where: { id: conversation.id } }),
+    );
 
     expect(saved).toMatchObject({ feedback: null, status: "completed" });
 
@@ -233,7 +239,9 @@ describe("a completed call's review", () => {
     });
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: call.conversationId } }),
+      db.query.languageConversations
+        .findFirst({ where: { id: call.conversationId } })
+        .then(foundRow),
     ).resolves.toMatchObject({ feedback: FEEDBACK, status: "ready" });
 
     await expect(complete(call)).resolves.toMatchObject({

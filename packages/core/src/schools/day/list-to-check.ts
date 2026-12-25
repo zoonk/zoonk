@@ -1,4 +1,5 @@
 import "server-only";
+import { tables } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolReach } from "../access/reach";
 import { openOn } from "../access/school-day";
@@ -32,16 +33,19 @@ export async function listToCheck({
     return [];
   }
 
-  const works = await reach.work.findMany({
-    distinct: ["assignmentId", "enrollmentId"],
-    select: { assignmentId: true, classId: true },
-    where: {
-      OR: [{ state: "handedIn" }, { answers: { some: { verdict: "waiting" } } }],
-      assignment: { classSubjectId: { in: own.map(({ subject }) => subject.id) } },
-      // Nobody reads for a student who left.
-      enrollment: openOn({ now, schools }),
-    },
-  });
+  const { assignmentId: ofWork, classId: ofClass, enrollmentId } = tables.works;
+
+  const works = await reach.works
+    .select(
+      { assignmentId: ofWork, classId: ofClass },
+      {
+        OR: [{ state: "handedIn" }, { answers: { verdict: "waiting" } }],
+        assignment: { classSubjectId: { in: own.map(({ subject }) => subject.id) } },
+        // Nobody reads for a student who left.
+        enrollment: openOn({ now, schools }),
+      },
+    )
+    .groupBy(ofWork, ofClass, enrollmentId);
 
   return [...Map.groupBy(works, ({ classId }) => classId)].map(([classId, waiting]) => {
     const assignmentIds = [...new Set(waiting.map(({ assignmentId }) => assignmentId))];

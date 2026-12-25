@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { examSubjectRenames, translatedExamRenames } from "../../../exams/choices/exam-renames";
 import { toExamOutline } from "../../curriculum/exam-curriculum-outline";
@@ -25,8 +25,8 @@ export async function renamePublishedSubjects(
 
   const official = examSubjectRenames({ after: after.structure, before: before.structure });
 
-  const translations = await tx.examBlueprintWords.findMany({
-    select: { id: true, language: true, wordingDue: true, words: true },
+  const translations = await tx.query.examBlueprintWords.findMany({
+    columns: { id: true, language: true, wordingDue: true, words: true },
     where: { examBlueprintId },
   });
 
@@ -56,7 +56,14 @@ export async function renamePublishedSubjects(
           changedWordingProblems({ after: merged, before: previous, exam: after, language: locale })
             .length === 0
         ) {
-          await tx.examBlueprintWords.update({ data: { words: merged }, where: { id: row.id } });
+          foundRow(
+            await tx
+              .update(tables.examBlueprintWords)
+              .set({ words: merged })
+              .where(eq(tables.examBlueprintWords.id, row.id))
+              .returning({ id: tables.examBlueprintWords.id }),
+          );
+
           words = merged;
         }
       }

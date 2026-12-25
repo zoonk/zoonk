@@ -1,3 +1,4 @@
+import { type Filter, asc, eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
@@ -11,7 +12,7 @@ const PAGE = 60;
 const MAX_QUERY = 80;
 const MAX_SKIP = 20_000;
 
-const NAMES = { ...NAME_PARTS, id: true } as const;
+const NAMES = { columns: { ...NAME_PARTS.columns, id: true } } as const;
 
 type Named = { calledName: string | null; familyName: string | null; givenName: string };
 
@@ -30,15 +31,18 @@ const personSchema = z.object({
   number: z.number().nullable(),
 });
 
-function hasWords(query: string) {
-  return toSchoolSearch(query)
+/** Whose name has every word. No word is asked of anybody when nothing was typed. */
+function hasWords(query: string): Filter<"schoolPeople"> {
+  const words = toSchoolSearch(query)
     .split(" ")
     .filter(Boolean)
-    .map((word) => ({ searchName: { contains: word } }));
+    .map((word) => ({ searchName: { like: `%${word}%` } }));
+
+  return words.length > 0 ? { AND: words } : {};
 }
 
 /** Every person who may be found by a name, their family's name or an official number. */
-function matches(query: string) {
+function matches(query: string): Filter<"schoolPeople"> {
   if (!query) {
     return {};
   }
@@ -47,9 +51,7 @@ function matches(query: string) {
 
   return {
     OR: [
-      ...(words.length > 0
-        ? [{ AND: words }, { adults: { some: { adult: { AND: words } } } }]
-        : []),
+      ...(words.AND ? [words, { adults: { adult: words } }] : []),
       { officialNumberDigest: digestSecret(toNumberKey(query)) },
     ],
   };
@@ -75,48 +77,58 @@ export const listPeople = defineSchoolList({
 
     // From the day they're put in a class, which for next year is before its first day.
     const enrolled = {
-      OR: [{ endsOn: null }, { endsOn: { gte: getSchoolDay({ now, timeZone }) } }],
-    };
+      OR: [{ endsOn: { isNull: true } }, { endsOn: { gte: getSchoolDay({ now, timeZone }) } }],
+    } satisfies Filter<"enrollments">;
 
-    const found = { ...matches(query), mergedIntoId: null };
+    const isOne = { mergedIntoId: { isNull: true } } as const;
+    const found = { ...matches(query), ...isOne };
 
     // Who left is found by name, and isn't in the list.
-    const students = { ...found, enrollments: { some: query ? {} : enrolled } };
+    const students = { ...found, enrollments: query ? true : enrolled };
 
-    const staff = { ...found, roles: { some: { endsAt: null } } };
-    const words = hasWords(query);
+    const staff = { ...found, roles: { endsAt: { isNull: true } } as const };
+    const parents = { adult: { ...hasWords(query), ...isOne }, child: isOne };
+    const { guardians, schoolPeople } = tables;
 
-    const parents = { adult: { AND: words, mergedIntoId: null }, child: { mergedIntoId: null } };
-
-    const families = await reach.guardian.groupBy({ by: ["adultId"], where: parents });
+    const families = await reach.guardians
+      .select({ adultId: guardians.adultId }, parents)
+      .groupBy(guardians.adultId);
 
     const counts = {
       families: families.length,
-      staff: await reach.schoolPerson.count({ where: staff }),
-      students: await reach.schoolPerson.count({ where: students }),
+      staff: await reach.schoolPeople.count(staff),
+      students: await reach.schoolPeople.count(students),
     };
 
-    const page = { skip, take: PAGE } as const;
     const hasMore = counts[kind] > skip + PAGE;
 
     if (kind === "families") {
-      const adults = await reach.guardian.findMany({
-        distinct: ["adultId"],
-        orderBy: [{ adult: { searchName: "asc" } }, { adultId: "asc" }],
-        select: { adult: { select: NAMES } },
-        where: parents,
-        ...page,
-      });
+      const adults = await reach.guardians
+        .select(
+          {
+            calledName: schoolPeople.calledName,
+            familyName: schoolPeople.familyName,
+            givenName: schoolPeople.givenName,
+            id: schoolPeople.id,
+          },
+          parents,
+        )
+        .innerJoin(schoolPeople, eq(schoolPeople.id, guardians.adultId))
+        .groupBy(schoolPeople.id)
+        .orderBy(asc(schoolPeople.searchName), asc(schoolPeople.id))
+        .limit(PAGE)
+        .offset(skip);
 
-      const links = await reach.guardian.findMany({
-        select: { adultId: true, child: { select: NAMES } },
-        where: { adultId: { in: adults.map(({ adult }) => adult.id) } },
+      const links = await reach.guardians.findMany({
+        columns: { adultId: true },
+        where: { adultId: { in: adults.map(({ id }) => id) } },
+        with: { child: NAMES },
       });
 
       return {
         counts,
         hasMore,
-        people: adults.map(({ adult }) => ({
+        people: adults.map((adult) => ({
           about: links
             .filter(({ adultId }) => adultId === adult.id)
             .map(({ child }) => toShownName(child)),
@@ -128,20 +140,22 @@ export const listPeople = defineSchoolList({
       };
     }
 
-    const people = await reach.schoolPerson.findMany({
-      orderBy: [{ searchName: "asc" }, { id: "asc" }],
-      select: {
-        ...NAMES,
-        adults: { orderBy: { createdAt: "asc" }, select: { adult: { select: NAMES } }, take: 1 },
-        enrollments: {
-          orderBy: [{ kind: "asc" }, { startsOn: "asc" }],
-          select: { number: true, schoolClass: { select: { name: true } } },
-          where: enrolled,
-        },
-        roles: { select: { role: true }, where: { endsAt: null } },
-      },
+    const people = await reach.schoolPeople.findMany({
+      ...NAMES,
+      limit: PAGE,
+      offset: skip,
+      orderBy: (row) => [asc(row.searchName), asc(row.id)],
       where: kind === "staff" ? staff : students,
-      ...page,
+      with: {
+        adults: { columns: {}, limit: 1, orderBy: { createdAt: "asc" }, with: { adult: NAMES } },
+        enrollments: {
+          columns: { number: true },
+          orderBy: (row) => [asc(row.kind), asc(row.startsOn)],
+          where: enrolled,
+          with: { schoolClass: { columns: { name: true } } },
+        },
+        roles: { columns: { role: true }, where: { endsAt: { isNull: true } } },
+      },
     });
 
     return {

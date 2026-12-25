@@ -1,9 +1,9 @@
 import "server-only";
-import { BuddyGlasses, prisma } from "@zoonk/db";
+import { BuddyGlasses, db } from "@zoonk/db";
 
 export async function listAvailableGlasses(userId: string): Promise<BuddyGlasses[]> {
-  const milestones = await prisma.milestone.findMany({
-    select: { key: true },
+  const milestones = await db.query.milestones.findMany({
+    columns: { key: true },
     where: { kind: "glasses", userId },
   });
 

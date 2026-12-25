@@ -1,4 +1,5 @@
 import "server-only";
+import { tables } from "@zoonk/db";
 import { type SchoolAction, type SchoolArea } from "../access/areas";
 import { type SchoolFields } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
@@ -23,19 +24,19 @@ export async function writeSchoolHistory({
   db: SchoolsDb;
   entry: Entry;
 }): Promise<void> {
-  await db.schoolHistory.createMany({
-    data: {
+  await db
+    .insert(tables.schoolHistories)
+    .values({
       action,
       actorId: actor?.personId,
       actorName: actor?.name ?? "",
       actorRole: actor?.role ?? "",
-      after: after ?? undefined,
+      after,
       area,
-      before: before ?? undefined,
+      before,
       capability,
       classId: target.classId,
       personId: target.personId,
       targetId: target.id,
-    },
-  });
+    });
 }

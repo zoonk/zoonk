@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { closedSchoolModels } from "@zoonk/db/school-models";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -15,22 +15,31 @@ const DAY = new Date("2026-09-01");
 async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId }: WorldPlace) {
   const { id: userId } = await userFixture();
 
-  await workInSchool(schoolId, async ({ db }) => {
-    await db.schoolJoinAsk.create({ data: { userId } });
+  await workInSchool(schoolId, async ({ db: client }) => {
+    await client.insert(tables.schoolJoinAsks).values({ userId });
 
     const about = { personId };
     const place = { classId, classSubjectId };
     const enrollment = { classId, enrollmentId };
     const skillId = randomUUID();
 
-    const assignment = await db.assignment.create({ data: { ...place, kind: "practice" } });
+    const assignment = foundRow(
+      await client
+        .insert(tables.assignments)
+        .values({ ...place, kind: "practice" })
+        .returning(),
+    );
 
-    const work = await db.work.create({
-      data: { ...about, ...enrollment, assignmentId: assignment.id },
-    });
+    const work = foundRow(
+      await client
+        .insert(tables.works)
+        .values({ ...about, ...enrollment, assignmentId: assignment.id })
+        .returning(),
+    );
 
-    await db.workAnswer.create({
-      data: {
+    await client
+      .insert(tables.workAnswers)
+      .values({
         ...about,
         answeredAt: DAY,
         assignmentId: assignment.id,
@@ -40,131 +49,159 @@ async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId 
         verdict: "right",
         via: "card",
         workId: work.id,
-      },
-    });
+      });
 
-    await db.mastery.create({ data: { ...about, skillId } });
+    await client.insert(tables.masteries).values({ ...about, skillId });
 
-    const column = await db.markColumn.create({
-      data: {
-        ...place,
-        assignmentId: assignment.id,
-        key: assignment.id,
-        termKey: "1",
-        title: "Quiz",
-      },
-    });
+    const column = foundRow(
+      await client
+        .insert(tables.markColumns)
+        .values({
+          ...place,
+          assignmentId: assignment.id,
+          key: assignment.id,
+          termKey: "1",
+          title: "Quiz",
+        })
+        .returning(),
+    );
 
-    await db.mark.create({ data: { ...enrollment, columnId: column.id, number: 7 } });
-    await db.termResult.create({ data: { ...enrollment, termKey: "1" } });
+    await client.insert(tables.marks).values({ ...enrollment, columnId: column.id, number: 7 });
+    await client.insert(tables.termResults).values({ ...enrollment, termKey: "1" });
 
-    const roll = await db.attendanceRoll.create({
-      data: { classId: place.classId, day: DAY, takenAt: DAY },
-    });
+    const roll = foundRow(
+      await client
+        .insert(tables.attendanceRolls)
+        .values({ classId: place.classId, day: DAY, takenAt: DAY })
+        .returning(),
+    );
 
-    await db.attendanceMark.create({
-      data: { ...enrollment, code: "unexcused", meaning: "unexcused", rollId: roll.id },
-    });
+    await client
+      .insert(tables.attendanceMarks)
+      .values({ ...enrollment, code: "unexcused", meaning: "unexcused", rollId: roll.id });
 
-    await db.classSession.create({ data: { classSubjectId: place.classSubjectId, day: DAY } });
+    await client
+      .insert(tables.classSessions)
+      .values({ classSubjectId: place.classSubjectId, day: DAY });
 
-    const absence = await db.absence.create({ data: { ...about, day: DAY, state: "asked" } });
+    const absence = foundRow(
+      await client
+        .insert(tables.absences)
+        .values({ ...about, day: DAY, state: "asked" })
+        .returning(),
+    );
 
-    await db.schoolMessage.create({
-      data: {
-        absenceId: absence.id,
-        deliveries: { create: { personId: about.personId } },
-        language: "en",
-        words: "Is Ava coming?",
-      },
-    });
+    const message = await client
+      .insert(tables.schoolMessages)
+      .values({ absenceId: absence.id, language: "en", words: "Is Ava coming?" })
+      .returning()
+      .then(foundRow);
 
-    await db.concern.create({ data: { ...about, seen: {}, why: "asked" } });
+    await client
+      .insert(tables.messageDeliveries)
+      .values({ messageId: message.id, personId: about.personId });
 
-    await db.meetingSlot.create({
-      data: { endsAt: DAY, how: "in person", startsAt: DAY, teacherId: about.personId },
-    });
+    await client.insert(tables.concerns).values({ ...about, seen: {}, why: "asked" });
 
-    await db.personNote.create({
-      data: { ...about, area: "notes", happenedOn: DAY, kind: "good" },
-    });
+    await client
+      .insert(tables.meetingSlots)
+      .values({ endsAt: DAY, how: "in person", startsAt: DAY, teacherId: about.personId });
 
-    await db.schoolConsent.create({
-      data: {
+    await client
+      .insert(tables.personNotes)
+      .values({ ...about, area: "notes", happenedOn: DAY, kind: "good" });
+
+    await client
+      .insert(tables.schoolConsents)
+      .values({
         ...about,
         answer: true,
         answeredAt: DAY,
         answeredBy: "Maya",
         proof: {},
         purpose: "ai",
-      },
-    });
+      });
 
-    await db.contact.create({ data: { ...about, address: "a@example.test", channel: "email" } });
+    await client
+      .insert(tables.contacts)
+      .values({ ...about, address: "a@example.test", channel: "email" });
 
-    await db.schoolReceipt.create({
-      data: { ...about, capability: "x", digest: "x", key: randomUUID(), outcome: "done" },
-    });
+    await client
+      .insert(tables.schoolReceipts)
+      .values({ ...about, capability: "x", digest: "x", key: randomUUID(), outcome: "done" });
 
-    await db.recordHold.create({
-      data: { ...about, askedBy: "A court", until: DAY, why: "A case" },
-    });
+    await client
+      .insert(tables.recordHolds)
+      .values({ ...about, askedBy: "A court", until: DAY, why: "A case" });
 
-    await db.schoolImport.create({ data: { content: "", fileName: "list.csv" } });
+    await client.insert(tables.schoolImports).values({ content: "", fileName: "list.csv" });
 
-    await db.schoolHistory.createMany({
-      data: {
+    await client
+      .insert(tables.schoolHistories)
+      .values({
         action: "see",
         actorName: "Paula",
         actorRole: "principal",
         area: "people",
         capability: "x",
         targetId: about.personId,
-      },
-    });
+      });
 
-    await db.teachingPlan.create({
-      data: { checks: {}, content: {}, itemsKey: "own", language: "en", version: 1 },
-    });
+    await client
+      .insert(tables.teachingPlans)
+      .values({ checks: {}, content: {}, itemsKey: "own", language: "en", version: 1 });
 
-    await db.writingTask.create({
-      data: { checks: {}, content: {}, itemId: randomUUID(), language: "en", version: 1 },
-    });
+    await client
+      .insert(tables.writingTasks)
+      .values({ checks: {}, content: {}, itemId: randomUUID(), language: "en", version: 1 });
 
-    await db.ownLesson.create({
-      data: {
+    await client
+      .insert(tables.ownLessons)
+      .values({
         gradeKey: "6",
         id: randomUUID(),
         madeById: about.personId,
         subjectKey: "math",
         title: "Our river",
-      },
-    });
+      });
 
-    await db.curriculumFramework.create({
-      data: {
-        items: {
-          create: {
-            isTeachable: true,
-            kind: "standard",
-            lessons: { create: { lessonId: randomUUID() } },
-            position: 1,
-            publisherId: "1",
-            skills: { create: { linkedBy: "us", share: 1, skillId } },
-            text: "Our own",
-          },
-        },
+    const framework = await client
+      .insert(tables.curriculumFrameworks)
+      .values({
         language: "en",
         name: "Our own",
         publisher: "Us",
         publisherId: "own",
         textUse: "thisSchool",
         version: "1",
-      },
-    });
+      })
+      .returning()
+      .then(foundRow);
 
-    await db.readingText.create({
-      data: {
+    const item = await client
+      .insert(tables.curriculumItems)
+      .values({
+        frameworkId: framework.id,
+        isTeachable: true,
+        kind: "standard",
+        position: 1,
+        publisherId: "1",
+        text: "Our own",
+      })
+      .returning()
+      .then(foundRow);
+
+    await client
+      .insert(tables.curriculumItemLessons)
+      .values({ itemId: item.id, lessonId: randomUUID() });
+
+    await client
+      .insert(tables.curriculumItemSkills)
+      .values({ itemId: item.id, linkedBy: "us", share: 1, skillId });
+
+    await client
+      .insert(tables.readingTexts)
+      .values({
         key: "own",
         language: "en",
         level: 1,
@@ -172,16 +209,17 @@ async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId 
         text: "The cat sat.",
         title: "The cat",
         words: 3,
-      },
-    });
+      });
 
-    await db.schoolKey.create({ data: { digest: randomUUID(), enrollmentId, kind: "card" } });
+    await client
+      .insert(tables.schoolKeys)
+      .values({ digest: randomUUID(), enrollmentId, kind: "card" });
 
-    await db.trainingLesson.create({
-      data: { ...about, courseId: randomUUID(), lessonId: randomUUID(), version: 1 },
-    });
+    await client
+      .insert(tables.trainingLessons)
+      .values({ ...about, courseId: randomUUID(), lessonId: randomUUID(), version: 1 });
 
-    await oweSchoolWork(db, {
+    await oweSchoolWork(client, {
       dueAt: new Date("2099-01-01"),
       kind: "tellAbsence",
       rowId: absence.id,
@@ -190,18 +228,16 @@ async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId 
 }
 
 async function countRows(schoolId: string): Promise<Record<string, number>> {
-  const counted = await prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT set_config('role', 'zoonk_schools_owner', true)`;
+  const counted = await db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT set_config('role', 'zoonk_schools_owner', true)`);
 
     return DELETED_IN_ORDER.reduce<Promise<[string, number][]>>(async (earlier, table) => {
       const done = await earlier;
 
-      const [row] = await tx.$queryRawUnsafe<{ count: number }[]>(
-        `SELECT count(*)::int AS count FROM ${table} WHERE school_id = $1::uuid`,
-        schoolId,
-      );
+      const { rows } = await tx.execute<{ count: number }>(sql`
+        SELECT count(*)::int AS count FROM ${sql.identifier(table)} WHERE school_id = ${schoolId}::uuid`);
 
-      return [...done, [table, row?.count ?? 0]];
+      return [...done, [table, rows[0]?.count ?? 0]];
     }, Promise.resolve([]));
   });
 
@@ -228,8 +264,11 @@ describe(deleteSchool, () => {
     expect(Object.values(after).every((count) => count === 0)).toBe(true);
     await expect(countRows(sibling.schoolId)).resolves.toStrictEqual(kept);
 
-    await expect(prisma.school.count({ where: { id: home.schoolId } })).resolves.toBe(0);
-    await expect(prisma.organization.count({ where: { id: home.schoolId } })).resolves.toBe(0);
+    await expect(db.$count(tables.schools, eq(tables.schools.id, home.schoolId))).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.organizations, eq(tables.organizations.id, home.schoolId)),
+    ).resolves.toBe(0);
   });
 
   it("names every closed table, so a new one can't stay behind", () => {

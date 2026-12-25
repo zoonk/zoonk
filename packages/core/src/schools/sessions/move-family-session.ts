@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { digestToken } from "./school-session-token";
 
 /**
@@ -7,8 +7,14 @@ import { digestToken } from "./school-session-token";
  * working, so a token somebody else put on the device never learns what it proves next.
  */
 export async function moveFamilySession({ from, to }: { from: string; to: string }): Promise<void> {
-  await prisma.schoolSession.updateMany({
-    data: { tokenDigest: digestToken(to) },
-    where: { endsAt: { gt: new Date() }, kind: "family", tokenDigest: digestToken(from) },
-  });
+  await db
+    .update(tables.schoolSessions)
+    .set({ tokenDigest: digestToken(to) })
+    .where(
+      matching.schoolSessions({
+        endsAt: { gt: new Date() },
+        kind: "family",
+        tokenDigest: digestToken(from),
+      }),
+    );
 }

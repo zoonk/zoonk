@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull } from "@zoonk/db";
+import { type Filter, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -23,17 +23,20 @@ const target = ({ deliveryId }: { deliveryId: string }) => ({ delivery: delivery
 const timeSchema = z.object({ id: z.string(), startsAt: z.iso.datetime() });
 
 /** Every message in which this teacher asked to talk about this child. */
-const asksToMeet = ({ childId, teacherId }: { childId: string; teacherId: string }) => ({
-  aboutId: childId,
-  asks: { equals: teacherId, path: ["teacherId"] },
-});
+const asksToMeet = ({ childId, teacherId }: { childId: string; teacherId: string }) =>
+  ({
+    RAW: (row) => jsonAt(row.asks, ["teacherId"]).eq(teacherId),
+    aboutId: childId,
+  }) satisfies Filter<"schoolMessages">;
 
 /** The meeting a message asks for: with whom, about which child, and whose copy it is. */
 async function readAsked(db: SchoolsDb, deliveryId: string) {
-  const { childIds, message, personId } = await db.messageDelivery.findUniqueOrThrow({
-    include: { message: { include: { about: true } } },
-    where: { id: deliveryId },
-  });
+  const { childIds, message, personId } = foundRow(
+    await db.query.messageDeliveries.findFirst({
+      where: { id: deliveryId },
+      with: { message: { with: { about: true } } },
+    }),
+  );
 
   const asks = readAsks(message.asks);
 
@@ -65,14 +68,14 @@ export const seeMeetingTimes = defineSchoolRead({
     const asked = await readAsked(db, deliveryId);
 
     const slots = asked
-      ? await db.meetingSlot.findMany({
+      ? await db.query.meetingSlots.findMany({
           orderBy: { startsAt: "asc" },
           where: { endsAt: { gt: now }, teacherId: asked.teacherId },
         })
       : [];
 
     const teacher = asked
-      ? await db.schoolPerson.findUnique({ where: { id: asked.teacherId } })
+      ? await db.query.schoolPeople.findFirst({ where: { id: asked.teacherId } })
       : null;
 
     const taken = slots.find(
@@ -129,42 +132,60 @@ async function take({
     await mustBeTheirs({ adultId, childIds, db, now, school });
   }
 
-  const had = await db.meetingSlot.findFirst({
+  const had = await db.query.meetingSlots.findFirst({
     where: { childId: child.id, endsAt: { gt: now }, takenById: adultId, teacherId },
   });
 
   if (slotId && slotId !== had?.id) {
-    const { count } = await db.meetingSlot.updateMany({
-      data: { childId: child.id, takenById: adultId },
-      where: { id: slotId, startsAt: { gt: now }, takenById: null, teacherId },
-    });
+    const { rowCount } = await db
+      .update(tables.meetingSlots)
+      .set({ childId: child.id, takenById: adultId })
+      .where(
+        matching.meetingSlots({
+          id: slotId,
+          startsAt: { gt: now },
+          takenById: { isNull: true },
+          teacherId,
+        }),
+      );
 
-    if (count === 0) {
+    if (!rowCount) {
       return refuse("taken");
     }
   }
 
   if (had && had.id !== slotId) {
-    await db.meetingSlot.update({
-      data: { childId: null, takenById: null },
-      where: { id: had.id },
-    });
+    foundRow(
+      await db
+        .update(tables.meetingSlots)
+        .set({ childId: null, takenById: null })
+        .where(eq(tables.meetingSlots.id, had.id))
+        .returning({ id: tables.meetingSlots.id }),
+    );
   }
 
-  const booked = slotId ? await db.meetingSlot.findUnique({ where: { id: slotId } }) : null;
+  const booked = slotId ? await db.query.meetingSlots.findFirst({ where: { id: slotId } }) : null;
   const startsAt = booked?.startsAt.toISOString() ?? null;
 
-  await db.messageDelivery.update({
-    data: booked ? { openedAt: now } : { answer: DbNull, answeredAt: null },
-    where: { id: deliveryId },
-  });
+  foundRow(
+    await db
+      .update(tables.messageDeliveries)
+      .set(booked ? { openedAt: now } : { answer: null, answeredAt: null })
+      .where(eq(tables.messageDeliveries.id, deliveryId))
+      .returning({ id: tables.messageDeliveries.id }),
+  );
 
   if (booked) {
     // Asked more than once for the same meeting, they answered every time.
-    await db.messageDelivery.updateMany({
-      data: { answer: toJson({ choice: startsAt, words: null }), answeredAt: now },
-      where: { message: asksToMeet({ childId: child.id, teacherId }), personId: adultId },
-    });
+    await db
+      .update(tables.messageDeliveries)
+      .set({ answer: toJson({ choice: startsAt, words: null }), answeredAt: now })
+      .where(
+        matching.messageDeliveries({
+          message: asksToMeet({ childId: child.id, teacherId }),
+          personId: adultId,
+        }),
+      );
   }
 
   return { had: had?.startsAt.toISOString() ?? null, startsAt };
@@ -214,10 +235,14 @@ export const listMeetingsTogether = defineSchoolList({
   name: "listMeetingsTogether",
   output: z.array(suggestedSchema),
   run: async ({ now, personIds, reach, schools }) => {
-    const rows = await reach.messageDelivery.findMany({
-      include: { message: { include: { about: true, sender: true } } },
+    const rows = await reach.messageDeliveries.findMany({
       orderBy: { createdAt: "desc" },
-      where: { answeredAt: null, message: { fromFamily: false }, personId: { in: [...personIds] } },
+      where: {
+        answeredAt: { isNull: true },
+        message: { fromFamily: false },
+        personId: { in: [...personIds] },
+      },
+      with: { message: { with: { about: true, sender: true } } },
     });
 
     const asked = rows.flatMap(({ id, message, schoolId }) => {
@@ -240,11 +265,11 @@ export const listMeetingsTogether = defineSchoolList({
     // A teacher who asked twice about one child wants one meeting.
     const once = [...new Map(asked.map((one) => [one.key, one])).values()];
 
-    const slots = await reach.meetingSlot.findMany({
+    const slots = await reach.meetingSlots.findMany({
       orderBy: { startsAt: "asc" },
       where: {
         startsAt: { gt: now },
-        takenById: null,
+        takenById: { isNull: true },
         teacherId: { in: once.map(({ teacherId }) => teacherId) },
       },
     });
@@ -298,9 +323,13 @@ export const bookTogether = defineSchoolChange({
   name: "bookTogether",
   output: z.object({ booked: z.int() }),
   run: async ({ actor, db, now, school }, { deliveryId, others, slotId }) => {
-    const theirs = await db.messageDelivery.count({
-      where: { id: { in: others.map((one) => one.deliveryId) }, personId: actor.personId },
-    });
+    const theirs = await db.$count(
+      tables.messageDeliveries,
+      matching.messageDeliveries({
+        id: { in: others.map((one) => one.deliveryId) },
+        personId: actor.personId,
+      }),
+    );
 
     if (theirs !== others.length) {
       return refuse("notFound");

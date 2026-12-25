@@ -5,7 +5,7 @@ import {
   readStudentWriting,
 } from "@zoonk/ai/tasks/schools/read-student-writing";
 import { checkStudentDanger } from "@zoonk/ai/tasks/schools/student-danger";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
@@ -51,9 +51,13 @@ function inSchool<T>(run: Parameters<typeof workInSchool<T>>[1]) {
 }
 
 async function setTools(aiTools: object) {
-  const where = { id: world.home.schoolId };
-  const { settings } = await prisma.school.findUniqueOrThrow({ where });
-  await prisma.school.update({ data: { settings: { ...(settings as object), aiTools } }, where });
+  const where = { id: world.home.schoolId } satisfies Filter<"schools">;
+  const { settings } = foundRow(await db.query.schools.findFirst({ where }));
+
+  await db
+    .update(tables.schools)
+    .set({ settings: { ...(settings as object), aiTools } })
+    .where(matching.schools(where));
 }
 
 function ready<Data>(answer: { status: string }): Data {
@@ -65,8 +69,13 @@ function ready<Data>(answer: { status: string }): Data {
 }
 
 async function give({ grade = "6", rubric = RUBRIC }: { grade?: string; rubric?: object[] } = {}) {
-  await inSchool(({ db }) =>
-    db.enrollment.update({ data: { gradeKey: grade }, where: { id: world.home.enrollmentId } }),
+  await inSchool(({ db: client }) =>
+    client
+      .update(tables.enrollments)
+      .set({ gradeKey: grade })
+      .where(eq(tables.enrollments.id, world.home.enrollmentId))
+      .returning()
+      .then(foundRow),
   );
 
   const given = await world.as("mathTeacher", () =>
@@ -85,8 +94,8 @@ async function give({ grade = "6", rubric = RUBRIC }: { grade?: string; rubric?:
 
   const { assignmentId } = ready<{ assignmentId: string }>(given);
 
-  const { content } = (await inSchool(({ db }) =>
-    db.assignment.findUniqueOrThrow({ where: { id: assignmentId } }),
+  const { content } = (await inSchool(({ db: client }) =>
+    client.query.assignments.findFirst({ where: { id: assignmentId } }).then(foundRow),
   )) ?? { content: null };
 
   const ids = (content as { rubric: { id: string }[] }).rubric.map(({ id }) => id);
@@ -156,16 +165,16 @@ const sayAi = (mayUse: boolean) =>
   world.as("mother", () => changeSchool(sayAiChoice, { mayUse, personId: world.home.personId }));
 
 const countOwed = (rowId: string, kind = "readWriting") =>
-  prisma.schoolDue.count({ where: { kind, rowId } });
+  db.$count(tables.schoolDues, matching.schoolDues({ kind, rowId }));
 
 const watch = (rowId: string, tries = 1) =>
   watchWords({ rowId, schoolId: world.home.schoolId, tries });
 
 function endPlan(daysAgo: number) {
-  return prisma.subscription.updateMany({
-    data: { periodEnd: new Date(Date.now() - daysAgo * MS_PER_DAY) },
-    where: { referenceId: world.townId },
-  });
+  return db
+    .update(tables.subscriptions)
+    .set({ periodEnd: new Date(Date.now() - daysAgo * MS_PER_DAY) })
+    .where(eq(tables.subscriptions.referenceId, world.townId));
 }
 
 describe("a text a student hands in", () => {
@@ -235,7 +244,9 @@ describe("a text a student hands in", () => {
     );
 
     // What was suggested stays beside what the teacher decided.
-    const work = await inSchool(({ db }) => db.work.findUniqueOrThrow({ where: { id: workId } }));
+    const work = await inSchool(({ db: client }) =>
+      client.query.works.findFirst({ where: { id: workId } }).then(foundRow),
+    );
 
     expect(work?.decision).toMatchObject({ again: true, points });
     expect(work?.firstRead).toMatchObject({ points: [{ id: ids[0] }, { id: ids[1] }] });
@@ -518,16 +529,23 @@ describe("a text a student hands in", () => {
     );
 
     // Another child of the same mother, in another class.
-    await inSchool(async ({ db }) => {
-      const { adultId } = await db.guardian.findFirstOrThrow({
-        where: { childId: world.home.personId, relation: "mother" },
-      });
+    await inSchool(async ({ db: client }) => {
+      const { adultId } = foundRow(
+        await client.query.guardians.findFirst({
+          where: { childId: world.home.personId, relation: "mother" },
+        }),
+      );
 
-      const brother = await db.schoolPerson.create({
-        data: { familyName: "Reed", givenName: "Theo", searchName: "theo reed" },
-      });
+      const brother = foundRow(
+        await client
+          .insert(tables.schoolPeople)
+          .values({ familyName: "Reed", givenName: "Theo", searchName: "theo reed" })
+          .returning(),
+      );
 
-      await db.guardian.create({ data: { adultId, childId: brother.id, relation: "mother" } });
+      await client
+        .insert(tables.guardians)
+        .values({ adultId, childId: brother.id, relation: "mother" });
     });
 
     const again = await send(assignmentId, signed);

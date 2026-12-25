@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import {
   claimGuestSpend,
   findGuestHome,
@@ -11,8 +11,8 @@ import { type WritingSupplyInput, loadWritingSupply } from "../writing-prompt-po
 const PROMPT_COST_MICROS = 10_000;
 
 export async function canFundWritingPrompts(userId: string, count: number): Promise<boolean> {
-  const user = await prisma.user.findUnique({
-    select: { isAnonymous: true },
+  const user = await db.query.users.findFirst({
+    columns: { isAnonymous: true },
     where: { id: userId },
   });
 
@@ -21,7 +21,7 @@ export async function canFundWritingPrompts(userId: string, count: number): Prom
     (!user.isAnonymous ||
       fitsGuestSpend({
         costMicros: count * PROMPT_COST_MICROS,
-        spentMicros: await readGuestSpentMicros(new Date(), await findGuestHome(prisma, userId)),
+        spentMicros: await readGuestSpentMicros(new Date(), await findGuestHome(db, userId)),
       })),
   );
 }
@@ -35,9 +35,9 @@ function reserveWritingPromptSpend({
   runId: string;
   userId: string;
 }): Promise<number | null> {
-  return prisma.$transaction(async (transaction) => {
-    const user = await transaction.user.findUnique({
-      select: { isAnonymous: true },
+  return db.transaction(async (transaction) => {
+    const user = await transaction.query.users.findFirst({
+      columns: { isAnonymous: true },
       where: { id: userId },
     });
 
@@ -49,13 +49,16 @@ function reserveWritingPromptSpend({
       return count;
     }
 
-    const claimed = await transaction.writingPromptSpend.createMany({
-      data: { count, runId },
-      skipDuplicates: true,
-    });
+    const claimed = await transaction
+      .insert(tables.writingPromptSpends)
+      .values({ count, runId })
+      .onConflictDoNothing();
 
-    if (claimed.count === 0) {
-      const prior = await transaction.writingPromptSpend.findUniqueOrThrow({ where: { runId } });
+    if (!claimed.rowCount) {
+      const prior = foundRow(
+        await transaction.query.writingPromptSpends.findFirst({ where: { runId } }),
+      );
+
       return prior.count;
     }
 
@@ -67,7 +70,13 @@ function reserveWritingPromptSpend({
     });
 
     if (!allowed) {
-      await transaction.writingPromptSpend.delete({ where: { runId } });
+      foundRow(
+        await transaction
+          .delete(tables.writingPromptSpends)
+          .where(eq(tables.writingPromptSpends.runId, runId))
+          .returning({ runId: tables.writingPromptSpends.runId }),
+      );
+
       return null;
     }
 
@@ -107,8 +116,8 @@ export async function requireWritingPromptSpend({
   slot: number;
   userId: string;
 }): Promise<void> {
-  const user = await prisma.user.findUnique({
-    select: { isAnonymous: true },
+  const user = await db.query.users.findFirst({
+    columns: { isAnonymous: true },
     where: { id: userId },
   });
 
@@ -116,7 +125,7 @@ export async function requireWritingPromptSpend({
     return;
   }
 
-  const reservation = await prisma.writingPromptSpend.findUnique({ where: { runId } });
+  const reservation = await db.query.writingPromptSpends.findFirst({ where: { runId } });
 
   if (!user || !Number.isInteger(slot) || slot < 0 || slot >= (reservation?.count ?? 0)) {
     throw new Error("Writing prompt slot has no spend reservation.");

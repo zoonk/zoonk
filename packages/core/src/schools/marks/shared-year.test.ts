@@ -1,3 +1,4 @@
+import { type Filter, foundRow, matching, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInWithSchoolSession } from "../_test-utils/sign-in";
@@ -74,8 +75,8 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
     });
 
     await school.within(async (db) => {
-      await db.contact.updateMany({ data: { language: "en" } });
-      await db.guardian.updateMany({ data: { getsMessages: true } });
+      await db.update(tables.contacts).set({ language: "en" });
+      await db.update(tables.guardians).set({ getsMessages: true });
     });
 
     classId = school.classId("6A");
@@ -348,7 +349,7 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
     // Put right once more, and by its hour she may no longer see him.
     await school.signInAgain();
     await ready(decide("failed", { isShared: true }));
-    await school.within((db) => db.guardian.updateMany({ data: { maySee: false } }));
+    await school.within((db) => db.update(tables.guardians).set({ maySee: false }));
     passTime(A_DAY_MS);
 
     await expect(readTitles()).resolves.toStrictEqual(both);
@@ -356,10 +357,13 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
   });
 
   it("tells them once the page has it, when a term is shared after the year", async () => {
-    const last = { classSubjectId, termKey: termKeys.at(-1) ?? "" };
+    const last = { classSubjectId, termKey: termKeys.at(-1) ?? "" } satisfies Filter<"termResults">;
 
     await school.within((db) =>
-      db.termResult.updateMany({ data: { familySeesAt: null, studentSeesAt: null }, where: last }),
+      db
+        .update(tables.termResults)
+        .set({ familySeesAt: null, studentSeesAt: null })
+        .where(matching.termResults(last)),
     );
 
     await ready(takeSecondExam(8));
@@ -424,7 +428,7 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
     await ready(changeSchool(saveComment, withReason));
 
     const history = await school.within((db) =>
-      db.schoolHistory.findFirstOrThrow({ where: { capability: "saveComment" } }),
+      db.query.schoolHistories.findFirst({ where: { capability: "saveComment" } }).then(foundRow),
     );
 
     expect(history).toMatchObject({

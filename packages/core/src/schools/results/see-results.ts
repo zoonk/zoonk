@@ -78,7 +78,7 @@ export async function readResultsYear({
   school: Pick<SchoolFacts, "timeZone">;
 }): Promise<OpenYear | null> {
   const day = getSchoolDay({ now, timeZone: school.timeZone });
-  const years = await db.schoolYear.findMany({ where: { state: { not: "draft" } } });
+  const years = await db.query.schoolYears.findMany({ where: { state: { ne: "draft" } } });
   const year = pickCurrentYear({ day, years });
 
   if (!year) {
@@ -177,8 +177,8 @@ export async function readResults({
   const rows = counted.filter(({ isNow }) => isNow);
   const before = counted.filter(({ isNow }) => !isNow);
 
-  const classes = await db.schoolClass.findMany({
-    select: { id: true, name: true },
+  const classes = await db.query.schoolClasses.findMany({
+    columns: { id: true, name: true },
     where: { yearId },
   });
 

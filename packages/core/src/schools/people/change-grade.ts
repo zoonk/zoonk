@@ -1,3 +1,4 @@
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -29,7 +30,7 @@ async function refuseWhatWouldTurn({
   rules: YearRules;
   was: string;
 }): Promise<void> {
-  const results = await db.termResult.findMany({ where: { enrollmentId } });
+  const results = await db.query.termResults.findMany({ where: { enrollmentId } });
 
   if (results.some(({ calculated, termKey }) => termKey === null && calculated !== null)) {
     return refuse("yearDecided");
@@ -51,14 +52,15 @@ async function refuseWhatWouldTurn({
     closedAt && termKey ? closedTermSchema.parse(calculated).parts : [],
   );
 
-  const open = await db.mark.count({
-    where: {
+  const open = await db.$count(
+    tables.marks,
+    matching.marks({
       column: { OR: turned },
       columnId: { notIn: inClosed.map(({ columnId }) => columnId) },
       enrollmentId,
       isExcused: false,
-    },
-  });
+    }),
+  );
 
   if (open > 0) {
     refuse("otherScale");
@@ -80,14 +82,16 @@ async function moveDraftUp({
   const next = getNextGrade({ grade: gradeKey, stages });
 
   if (next) {
-    await db.enrollment.updateMany({
-      data: { gradeKey: next },
-      where: {
-        kind: "main",
-        personId,
-        schoolClass: { gradeKeys: { has: next }, year: { state: "draft" } },
-      },
-    });
+    await db
+      .update(tables.enrollments)
+      .set({ gradeKey: next })
+      .where(
+        matching.enrollments({
+          kind: "main",
+          personId,
+          schoolClass: { gradeKeys: { arrayContains: [next] }, year: { state: "draft" } },
+        }),
+      );
   }
 }
 
@@ -108,14 +112,17 @@ export const changeStudentGrade = defineSchoolChange({
   name: "changeStudentGrade",
   output: z.object({}),
   run: async ({ db, now, school }, { enrollmentId, gradeKey, was }) => {
-    const { personId, schoolClass } = await db.enrollment.findUniqueOrThrow({
-      select: { personId: true, schoolClass: { select: { gradeKeys: true, yearId: true } } },
-      where: { id: enrollmentId },
-    });
+    const { personId, schoolClass } = foundRow(
+      await db.query.enrollments.findFirst({
+        columns: { personId: true },
+        where: { id: enrollmentId },
+        with: { schoolClass: { columns: { gradeKeys: true, yearId: true } } },
+      }),
+    );
 
     await holdPerson(db, personId);
     const states = await holdYears(db, [schoolClass.yearId]);
-    const row = await db.enrollment.findUniqueOrThrow({ where: { id: enrollmentId } });
+    const row = foundRow(await db.query.enrollments.findFirst({ where: { id: enrollmentId } }));
     const today = getSchoolDay({ now, timeZone: school.timeZone });
 
     if (states.get(schoolClass.yearId) === "closed") {
@@ -136,7 +143,14 @@ export const changeStudentGrade = defineSchoolChange({
 
     const { rules, state } = await readYear(db, schoolClass.yearId);
     await refuseWhatWouldTurn({ db, enrollmentId, gradeKey, rules, was });
-    await db.enrollment.update({ data: { gradeKey }, where: { id: enrollmentId } });
+
+    foundRow(
+      await db
+        .update(tables.enrollments)
+        .set({ gradeKey })
+        .where(eq(tables.enrollments.id, enrollmentId))
+        .returning({ id: tables.enrollments.id }),
+    );
 
     if (state === "open" && row.kind === "main") {
       await moveDraftUp({ db, gradeKey, personId, rules });

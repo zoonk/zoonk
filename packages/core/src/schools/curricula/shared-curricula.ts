@@ -1,7 +1,8 @@
 import "server-only";
+import { sql } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { cacheTag } from "next/cache";
-import { type SchoolsDb } from "../access/in-schools";
+import { type ReadsOf } from "../access/in-schools";
 import { readSharedLibrary } from "../access/shared-library";
 import { type CurriculumCount } from "./curriculum-count";
 
@@ -17,23 +18,25 @@ export type ListedFramework = {
   publisherId: string;
 };
 
-type Db = Pick<SchoolsDb, "$queryRaw" | "curriculumFramework">;
+type Db = ReadsOf<"curriculumFrameworks">;
 
 /** The frameworks a filter finds with what each has by subject and grade, whoever's they are. */
 export async function listFrameworks(
   db: Db,
   where: { place?: { in: string[] }; publisherId?: { in: string[] }; schoolId: string },
 ): Promise<ListedFramework[]> {
-  const frameworks = await db.curriculumFramework.findMany({
-    select: { id: true, name: true, place: true, publisherId: true },
+  const frameworks = await db.query.curriculumFrameworks.findMany({
+    columns: { id: true, name: true, place: true, publisherId: true },
     where,
   });
 
-  const counts = await db.$queryRaw<(CurriculumCount & { frameworkId: string })[]>`
+  const counts = (
+    await db.execute<CurriculumCount & { frameworkId: string }>(sql`
     SELECT framework_id AS "frameworkId", grade, subject, count(*)::int AS items
     FROM curriculum_items, unnest(grade_keys) AS grade, unnest(subject_keys) AS subject
-    WHERE is_teachable AND framework_id = ANY(${frameworks.map(({ id }) => id)}::uuid[])
-    GROUP BY framework_id, grade, subject`;
+    WHERE is_teachable AND framework_id = ANY(${sql.param(frameworks.map(({ id }) => id))}::uuid[])
+    GROUP BY framework_id, grade, subject`)
+  ).rows;
 
   // The database would put a name in capitals first, such as "BNCC" before "Base".
   return frameworks

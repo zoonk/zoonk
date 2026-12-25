@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -72,10 +73,12 @@ async function sendTo({
 
   const [only, second] = students;
 
-  const sender = await db.schoolPerson.findUniqueOrThrow({
-    include: { contacts: { select: { language: true } } },
-    where: { id: senderId },
-  });
+  const sender = foundRow(
+    await db.query.schoolPeople.findFirst({
+      where: { id: senderId },
+      with: { contacts: { columns: { language: true } } },
+    }),
+  );
 
   const audience: MessageAudience = {
     childIds: isAll ? [] : students.map(({ personId }) => personId),
@@ -104,9 +107,9 @@ async function sendTo({
     school,
   });
 
-  const [first] = await db.messageDelivery.findMany({
+  const [first] = await db.query.messageDeliveries.findMany({
+    limit: 1,
     orderBy: { createdAt: "asc" },
-    take: 1,
     where: { messageId },
   });
 
@@ -144,8 +147,12 @@ export const sendMessage = defineSchoolChange({
   name: "sendMessage",
   output: sentSchema,
   run: async ({ actor, db, now, school }, { asks, classId, personIds, words }) => {
-    const { name: className } = await db.schoolClass.findUniqueOrThrow({ where: { id: classId } });
+    const { name: className } = foundRow(
+      await db.query.schoolClasses.findFirst({ where: { id: classId } }),
+    );
+
     const classmates = await readClassmates({ classId, db, now, school });
+
     const chosen = new Set(personIds ?? classmates.map(({ personId }) => personId));
     const students = classmates.filter(({ personId }) => chosen.has(personId));
 
@@ -172,15 +179,13 @@ export async function sendToEveryone({
   Parameters<typeof sendTo>[0],
   "asks" | "db" | "language" | "now" | "school" | "senderId" | "words"
 >) {
-  const enrollments = await db.enrollment.findMany({
-    distinct: ["personId"],
-    include: { person: true },
-    where: { AND: openOn({ now, schools: [school] }), kind: "main" },
+  const people = await db.query.schoolPeople.findMany({
+    where: { enrollments: { AND: [openOn({ now, schools: [school] })], kind: "main" } },
   });
 
-  const students = enrollments.map(({ person }) => ({
-    name: person.calledName ?? person.givenName,
-    personId: person.id,
+  const students = people.map(({ calledName, givenName, id }) => ({
+    name: calledName ?? givenName,
+    personId: id,
   }));
 
   return sendTo({ ...message, className: null, db, isAll: true, now, school, students });
@@ -207,15 +212,17 @@ export const takeBackMessage = defineSchoolChange({
   name: "takeBackMessage",
   output: z.object({}),
   run: async ({ actor, db }, { deliveryId }) => {
-    const { messageId } = await db.messageDelivery.findUniqueOrThrow({ where: { id: deliveryId } });
+    const { messageId } = foundRow(
+      await db.query.messageDeliveries.findFirst({ where: { id: deliveryId } }),
+    );
 
     // Held before they're read, so nobody opens or answers one in between.
-    await db.$queryRaw`
-      SELECT id FROM message_deliveries WHERE message_id = ${messageId}::uuid ORDER BY id FOR UPDATE`;
+    await db.execute(sql`
+      SELECT id FROM message_deliveries WHERE message_id = ${messageId}::uuid ORDER BY id FOR UPDATE`);
 
-    const copies = await db.messageDelivery.findMany({
-      include: { message: { select: { isUrgent: true, senderId: true } } },
+    const copies = await db.query.messageDeliveries.findMany({
       where: { messageId },
+      with: { message: { columns: { isUrgent: true, senderId: true } } },
     });
 
     const isGone = copies.some(
@@ -232,7 +239,13 @@ export const takeBackMessage = defineSchoolChange({
     }
 
     await finishSchoolWork(db, { kind: PREPARE_WORK, rowId: messageId });
-    await db.schoolMessage.delete({ where: { id: messageId } });
+
+    foundRow(
+      await db
+        .delete(tables.schoolMessages)
+        .where(eq(tables.schoolMessages.id, messageId))
+        .returning({ id: tables.schoolMessages.id }),
+    );
 
     return { after: { takenBack: true }, before: null, output: {} };
   },
@@ -248,10 +261,12 @@ export const writeInTalk = defineSchoolChange({
   name: "writeInTalk",
   output: z.object({}),
   run: async ({ actor, db, now, school }, { deliveryId, words }) => {
-    const delivery = await db.messageDelivery.findUniqueOrThrow({
-      include: { message: true },
-      where: { id: deliveryId },
-    });
+    const delivery = foundRow(
+      await db.query.messageDeliveries.findFirst({
+        where: { id: deliveryId },
+        with: { message: true },
+      }),
+    );
 
     const { childIds, message, personId, talkId } = delivery;
     const adultId = message.fromFamily ? message.senderId : personId;
@@ -273,10 +288,12 @@ export const writeInTalk = defineSchoolChange({
       return refuse("nobodyToTell");
     }
 
-    const me = await db.schoolPerson.findUniqueOrThrow({
-      include: { contacts: { select: { language: true } } },
-      where: { id: actor.personId },
-    });
+    const me = foundRow(
+      await db.query.schoolPeople.findFirst({
+        where: { id: actor.personId },
+        with: { contacts: { columns: { language: true } } },
+      }),
+    );
 
     await writeMessage({
       db,

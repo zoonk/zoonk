@@ -1,5 +1,5 @@
 import "server-only";
-import { type Course, prisma } from "@zoonk/db";
+import { type Course, type Filter, db, jsonAt, sameAs } from "@zoonk/db";
 import {
   type MaterialPage,
   type MaterialSource,
@@ -16,13 +16,13 @@ async function findMaterial(goalIds: readonly string[]): Promise<MaterialSource[
     return [];
   }
 
-  const sources = await prisma.source.findMany({
+  const sources = await db.query.sources.findMany({
+    ...materialSourceFields,
+    limit: MAX_MATERIAL_SOURCES,
     orderBy: { createdAt: "asc" },
-    select: materialSourceFields,
-    take: MAX_MATERIAL_SOURCES,
     where: {
-      OR: [{ readState: null }, { readState: { not: "owed" } }],
-      goalSources: { some: { goalId: { in: [...goalIds] }, origin: "upload" } },
+      OR: [{ readState: { isNull: true } }, { readState: { ne: "owed" } }],
+      goalSources: { goalId: { in: [...goalIds] }, origin: "upload" },
       hasReadableText: true,
     },
   });
@@ -45,8 +45,8 @@ export async function findCourseMaterialGoalIds(
     return [];
   }
 
-  const goals = await prisma.goal.findMany({
-    select: { id: true },
+  const goals = await db.query.goals.findMany({
+    columns: { id: true },
     where: { primaryCourseId: course.id, userId: course.userId },
   });
 
@@ -66,16 +66,10 @@ export async function loadCourseMaterial(
 function standInGoalsFilter({ courseId, lessonId }: { courseId: string; lessonId: string }) {
   return {
     plan: {
-      graph: { array_contains: [{ courseIds: [courseId] }], path: ["skills"] },
-      items: {
-        some: {
-          lessonId: null,
-          skill: { lessons: { some: { lessonId } } },
-          status: "todo" as const,
-        },
-      },
+      RAW: (row) => jsonAt(row.graph, ["skills"]).contains([{ courseIds: [courseId] }]),
+      items: { lessonId: { isNull: true }, skill: { lessons: { lessonId } }, status: "todo" },
     },
-  };
+  } satisfies Filter<"goals">;
 }
 
 export function lessonGoalsFilter({
@@ -89,28 +83,29 @@ export function lessonGoalsFilter({
 }) {
   return {
     OR: [
-      { plan: { items: { some: { lessonId } } } },
-      ...(chapterId ? [{ plan: { items: { some: { chapterId } } } }] : []),
+      { plan: { items: { lessonId } } },
+      ...(chapterId ? [{ plan: { items: { chapterId } } }] : []),
       ...(courseId
         ? [{ primaryCourseId: courseId }, standInGoalsFilter({ courseId, lessonId })]
         : []),
     ],
-  };
+  } satisfies Filter<"goals">;
 }
 
 /** Internal: the lesson must come from the workflow holding its claim. */
 export async function findLessonMaterialGoalIds(lessonId: string): Promise<string[]> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { homeChapter: { select: { homeCourseId: true } }, homeChapterId: true, ownerId: true },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { homeChapterId: true, ownerId: true },
     where: { id: lessonId },
+    with: { homeChapter: { columns: { homeCourseId: true } } },
   });
 
   if (!lesson?.ownerId) {
     return [];
   }
 
-  const goals = await prisma.goal.findMany({
-    select: { id: true },
+  const goals = await db.query.goals.findMany({
+    columns: { id: true },
     where: {
       ...lessonGoalsFilter({
         chapterId: lesson.homeChapterId,
@@ -126,19 +121,24 @@ export async function findLessonMaterialGoalIds(lessonId: string): Promise<strin
 
 /** The file a school's own lesson was asked from, which only that school's lessons read. */
 async function findOwnFile(lessonId: string): Promise<MaterialSource[]> {
-  const lesson = await prisma.lesson.findFirst({
-    select: { organizationId: true },
-    where: { id: lessonId, organizationId: { not: null }, ownerId: null, visibility: "private" },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { organizationId: true },
+    where: {
+      id: lessonId,
+      organizationId: { isNotNull: true },
+      ownerId: { isNull: true },
+      visibility: "private",
+    },
   });
 
   const sources = lesson
-    ? await prisma.source.findMany({
-        select: materialSourceFields,
+    ? await db.query.sources.findMany({
+        ...materialSourceFields,
         where: {
           kind: "upload",
-          lessons: { some: { lessonId } },
-          organizationId: lesson.organizationId,
-          ownerId: null,
+          lessons: { lessonId },
+          organizationId: sameAs(lesson.organizationId),
+          ownerId: { isNull: true },
           visibility: "private",
         },
       })

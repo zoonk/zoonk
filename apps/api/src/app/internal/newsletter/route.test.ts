@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { NEWSLETTER_SECRET_HEADER } from "@zoonk/utils/shared-secret";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -34,8 +34,8 @@ describe("/internal/newsletter", () => {
     expect([first.status, again.status]).toStrictEqual([204, 204]);
 
     await expect(
-      prisma.newsletterSubscriber.findMany({
-        select: { locale: true, source: true },
+      db.query.newsletterSubscribers.findMany({
+        columns: { locale: true, source: true },
         where: { email: email.toLowerCase() },
       }),
     ).resolves.toStrictEqual([{ locale: "pt", source: "blog" }]);
@@ -47,6 +47,9 @@ describe("/internal/newsletter", () => {
     const response = await signup({ email, secret: "guess" });
 
     expect(response.status).toBe(401);
-    await expect(prisma.newsletterSubscriber.count({ where: { email } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.newsletterSubscribers, eq(tables.newsletterSubscribers.email, email)),
+    ).resolves.toBe(0);
   });
 });

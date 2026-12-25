@@ -59,7 +59,7 @@ const listFiles = (assignmentId: string) =>
 /** Every file a row of this work names. */
 async function listNamed(assignmentId: string) {
   const works = await workInSchool(world.home.schoolId, ({ db }) =>
-    db.work.findMany({ where: { assignmentId } }),
+    db.query.works.findMany({ where: { assignmentId } }),
   );
 
   return new Set(works?.flatMap(({ fileUrls }) => fileUrls));

@@ -7,7 +7,7 @@ import {
   type PasskeyApprovalOptions,
   type PasskeyAssertion,
 } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getStaffSessionUser } from "../staff/_utils/staff-session";
 import { applyApprovedBatch } from "./_utils/apply-approved-batch";
@@ -34,7 +34,7 @@ export async function getStaffPasskeyStatus(): Promise<
     return decider;
   }
 
-  const passkeys = await prisma.passkey.count({ where: { userId: decider.userId } });
+  const passkeys = await db.$count(tables.passkeys, eq(tables.passkeys.userId, decider.userId));
   return { hasPasskey: passkeys > 0, status: "ready", userId: decider.userId };
 }
 
@@ -78,22 +78,36 @@ export async function getContentFixApprovalOptions({
     return { status: "needsPasskey" };
   }
 
-  const challenged = await prisma.$transaction(async (tx) => {
+  const challenged = await db.transaction(async (tx) => {
     const cleared = { approvalChallenge: null, approvalExpiresAt: null };
-    const proposed = { ...ofScope(STAFF_SCOPE), batchId, status: "proposed" as const };
 
-    await tx.contentFix.updateMany({ data: cleared, where: proposed });
+    const proposed = {
+      ...ofScope(STAFF_SCOPE),
+      batchId,
+      status: "proposed",
+    } satisfies Filter<"contentFixes">;
 
-    const { count } = await tx.contentFix.updateMany({
-      data: {
-        approvalChallenge: options.challenge,
-        approvalExpiresAt: new Date(Date.now() + options.timeout),
-      },
-      where: { ...proposed, id: { in: selected }, mediaOwedAt: null },
-    });
+    await tx.update(tables.contentFixes).set(cleared).where(matching.contentFixes(proposed));
+
+    const count =
+      (
+        await tx
+          .update(tables.contentFixes)
+          .set({
+            approvalChallenge: options.challenge,
+            approvalExpiresAt: new Date(Date.now() + options.timeout),
+          })
+          .where(
+            matching.contentFixes({
+              ...proposed,
+              id: { in: [...selected] },
+              mediaOwedAt: { isNull: true },
+            }),
+          )
+      ).rowCount ?? 0;
 
     if (count !== selected.length) {
-      await tx.contentFix.updateMany({ data: cleared, where: proposed });
+      await tx.update(tables.contentFixes).set(cleared).where(matching.contentFixes(proposed));
     }
 
     return count === selected.length;
@@ -111,12 +125,13 @@ async function approve({
   batchId: string;
   deciderId: string;
 }): Promise<ContentFixDecision> {
-  const [pending] = await prisma.contentFix.findMany({
-    select: { approvalChallenge: true, approvalExpiresAt: true },
-    take: 1,
+  const [pending] = await db.query.contentFixes.findMany({
+    columns: { approvalChallenge: true, approvalExpiresAt: true },
+    limit: 1,
+    orderBy: { id: "asc" },
     where: {
       ...ofScope(STAFF_SCOPE),
-      approvalChallenge: { not: null },
+      approvalChallenge: { isNotNull: true },
       batchId,
       status: "proposed",
     },
@@ -142,17 +157,19 @@ async function approve({
     return { status: "assertionInvalid" };
   }
 
-  await prisma.contentFix.updateMany({
-    data: { approvalChallenge: null, approvalExpiresAt: null, deciderId, status: "approved" },
-    where: {
-      ...ofScope(STAFF_SCOPE),
-      approvalChallenge: pending.approvalChallenge,
-      approvalExpiresAt: { gt: now },
-      batchId,
-      mediaOwedAt: null,
-      status: "proposed",
-    },
-  });
+  await db
+    .update(tables.contentFixes)
+    .set({ approvalChallenge: null, approvalExpiresAt: null, deciderId, status: "approved" })
+    .where(
+      matching.contentFixes({
+        ...ofScope(STAFF_SCOPE),
+        approvalChallenge: pending.approvalChallenge,
+        approvalExpiresAt: { gt: now },
+        batchId,
+        mediaOwedAt: { isNull: true },
+        status: "proposed",
+      }),
+    );
 
   return applyApprovedBatch({ batchId, deciderId, scope: STAFF_SCOPE });
 }

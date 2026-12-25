@@ -141,19 +141,18 @@ export const listChildren = defineSchoolList({
   name: "listChildren",
   output: z.array(childSchema),
   run: async ({ now, reach, schools }) => {
-    const places = await reach.enrollment.findMany({
-      include: { person: true, schoolClass: { include: { year: true } } },
-      orderBy: [{ person: { birthDate: "asc" } }, { person: { givenName: "asc" } }],
-      where: { AND: openOn({ now, schools }) },
+    const places = await reach.enrollments.findMany({
+      orderBy: { person: { birthDate: "asc", givenName: "asc" } },
+      where: openOn({ now, schools }),
+      with: { person: true, schoolClass: { with: { year: true } } },
     });
 
     const enrollments = places.filter(({ kind }) => kind === "main");
 
     const until = new Date(now.getTime() + AHEAD_DAYS * MS_PER_DAY);
 
-    const given = await reach.assignment.findMany({
-      orderBy: { dueAt: "asc" },
-      select: {
+    const given = await reach.assignments.findMany({
+      columns: {
         classId: true,
         dueAt: true,
         enrollmentIds: true,
@@ -161,7 +160,8 @@ export const listChildren = defineSchoolList({
         lessonId: true,
         title: true,
       },
-      where: { dueAt: { gte: now, lte: until }, givenById: { not: null } },
+      orderBy: { dueAt: "asc" },
+      where: { dueAt: { gte: now, lte: until }, givenById: { isNotNull: true } },
     });
 
     const children: FamilyChild[] = [];
@@ -186,23 +186,20 @@ export const listChildren = defineSchoolList({
 
         // The rolls themselves name a whole class, so a family's child is read by their own marks.
         // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-        const rolls = await reach.attendanceRoll.findMany({
-          select: {
-            marks: { select: { meaning: true }, where: { enrollmentId: { in: ids } } },
-            slot: true,
-            takenAt: true,
-          },
+        const rolls = await reach.attendanceRolls.findMany({
+          columns: { slot: true, takenAt: true },
           where: {
             classId: { in: own.map((place) => place.classId) },
-            day: date,
-            expected: { hasSome: ids },
+            day: { eq: date },
+            expected: { arrayOverlaps: ids },
           },
+          with: { marks: { columns: { meaning: true }, where: { enrollmentId: { in: ids } } } },
         });
 
         // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-        const saidAway = await reach.absence.findMany({
+        const saidAway = await reach.absences.findMany({
+          columns: { day: true, story: true },
           orderBy: { day: "asc" },
-          select: { day: true, story: true },
           where: {
             day: { gte: date },
             personId: person.mergedIntoId ?? person.id,
@@ -293,21 +290,21 @@ export const listQuestions = defineSchoolList({
   name: "listQuestions",
   output: z.array(questionSchema),
   run: async ({ now, personIds, reach, schools }) => {
-    const rows = await reach.messageDelivery.findMany({
-      include: {
-        message: { include: { absence: { include: WITH_MESSAGES }, sender: true } },
-        person: { include: { contacts: { select: { language: true } } } },
-      },
+    const rows = await reach.messageDeliveries.findMany({
       orderBy: { createdAt: "desc" },
       where: {
-        answeredAt: null,
+        answeredAt: { isNull: true },
         createdAt: { gte: new Date(now.getTime() - ASKED_DAYS * MS_PER_DAY) },
         message: { fromFamily: false },
         personId: { in: [...personIds] },
       },
+      with: {
+        message: { with: { absence: WITH_MESSAGES, sender: true } },
+        person: { with: { contacts: { columns: { language: true } } } },
+      },
     });
 
-    const children = await reach.schoolPerson.findMany({
+    const children = await reach.schoolPeople.findMany({
       where: { id: { in: rows.flatMap(({ childIds }) => childIds) } },
     });
 

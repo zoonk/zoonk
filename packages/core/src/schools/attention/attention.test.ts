@@ -1,3 +1,4 @@
+import { type Filter, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -29,25 +30,32 @@ describe("the students a team talks about in its weekly meeting", () => {
   function takeMondays({ away, from, weeks }: { away: number; from: string; weeks: number }) {
     return school.within(async (db) => {
       for (let week = 0; week < weeks; week += 1) {
+        const classId = school.classId("6A");
+
         // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-        await db.attendanceRoll.create({
-          data: {
-            classId: school.classId("6A"),
+        const { id: rollId } = await db
+          .insert(tables.attendanceRolls)
+          .values({
+            classId,
             day: parseIsoDay(addIsoDays({ day: from, days: week * WEEK })),
             expected: [school.enrollmentId(AVA), school.enrollmentId(BEN)],
-            marks:
-              week < away
-                ? {
-                    create: {
-                      code: "unexcused",
-                      enrollmentId: school.enrollmentId(AVA),
-                      meaning: "unexcused",
-                    },
-                  }
-                : undefined,
             takenAt: MEETING,
-          },
-        });
+          })
+          .returning()
+          .then(foundRow);
+
+        if (week < away) {
+          // oxlint-disable-next-line no-await-in-loop -- As above.
+          await db
+            .insert(tables.attendanceMarks)
+            .values({
+              classId,
+              code: "unexcused",
+              enrollmentId: school.enrollmentId(AVA),
+              meaning: "unexcused",
+              rollId,
+            });
+        }
       }
     });
   }
@@ -85,7 +93,7 @@ describe("the students a team talks about in its weekly meeting", () => {
     return found;
   }
 
-  const countRows = () => school.within((db) => db.concern.count());
+  const countRows = () => school.within((db) => db.$count(tables.concerns));
   const ofAva = () => ({ personId: school.personId(AVA) });
 
   beforeAll(async () => {
@@ -129,12 +137,15 @@ describe("the students a team talks about in its weekly meeting", () => {
   it("reconsiders the pattern when a past Monday changes between late and excused", async () => {
     const where = {
       enrollmentId: school.enrollmentId(AVA),
-      roll: { day: parseIsoDay(FIRST_MONDAY) },
-    };
+      roll: { day: { eq: parseIsoDay(FIRST_MONDAY) } },
+    } satisfies Filter<"attendanceMarks">;
 
     const correct = (meaning: "excused" | "late") =>
       school.within((db) =>
-        db.attendanceMark.updateMany({ data: { code: meaning, meaning }, where }),
+        db
+          .update(tables.attendanceMarks)
+          .set({ code: meaning, meaning })
+          .where(matching.attendanceMarks(where)),
       );
 
     await correct("late");
@@ -238,9 +249,11 @@ describe("the students a team talks about in its weekly meeting", () => {
 
     // Somebody just talked with Ben, who had asked for a person. That isn't this list's to open again.
     const asked = await school.within((db) =>
-      db.concern.create({
-        data: { ...ben, closedAt: new Date(), seen: [], why: "askedForPerson" },
-      }),
+      db
+        .insert(tables.concerns)
+        .values({ ...ben, closedAt: new Date(), seen: [], why: "askedForPerson" })
+        .returning()
+        .then(foundRow),
     );
 
     const ended = await changeSchool(endTalk, { ...ben, nextStep: null });
@@ -253,7 +266,7 @@ describe("the students a team talks about in its weekly meeting", () => {
     await expect(list()).resolves.toMatchObject(listed);
 
     const after = await school.within((db) =>
-      db.concern.findUniqueOrThrow({ where: { id: asked.id } }),
+      db.query.concerns.findFirst({ where: { id: asked.id } }).then(foundRow),
     );
 
     expect(after.closedAt).toStrictEqual(asked.closedAt);

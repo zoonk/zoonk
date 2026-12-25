@@ -1,5 +1,5 @@
 import "server-only";
-import { type Absence } from "@zoonk/db";
+import { type Absence, foundRow } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
@@ -82,7 +82,7 @@ export async function answerAbsence({
   voice,
   words,
 }: Answered): Promise<Absence["state"]> {
-  const found = await db.absence.findUniqueOrThrow({ where: { id: absenceId } });
+  const found = foundRow(await db.query.absences.findFirst({ where: { id: absenceId } }));
   await holdDayRolls(db, found);
   const absence = (await holdAbsence(db, absenceId)) ?? found;
   const before = readCase(absence);
@@ -135,16 +135,18 @@ type Looked = { childId: string; db: SchoolsDb; now: Date; school: Pick<SchoolFa
 export async function findOpenCase({ childId, db, now, school }: Looked): Promise<Absence | null> {
   const day = getSchoolDay({ now, timeZone: school.timeZone });
 
-  return db.absence.findFirst({
-    orderBy: { day: "desc" },
-    where: {
-      OR: [
-        { day, state: { in: OPEN } },
-        { day: { lt: day }, state: "alarm" },
-      ],
-      personId: { in: await listWholePerson(db, childId) },
-    },
-  });
+  return db.query.absences
+    .findFirst({
+      orderBy: { day: "desc" },
+      where: {
+        OR: [
+          { day: { eq: day }, state: { in: [...OPEN] } },
+          { day: { lt: day }, state: "alarm" },
+        ],
+        personId: { in: await listWholePerson(db, childId) },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 /**
@@ -212,7 +214,7 @@ export async function closeEarlierAlarms({
   now: Date;
   personId: string;
 }): Promise<void> {
-  const earlier = await db.absence.findMany({
+  const earlier = await db.query.absences.findMany({
     orderBy: { id: "asc" },
     where: { day: { lt: day }, personId, state: "alarm" },
   });

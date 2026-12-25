@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -126,10 +126,9 @@ describe("course placement contracts", () => {
       Array.from({ length: skipped }, () => "toConfirm"),
     );
 
-    const plan = await prisma.plan.findUniqueOrThrow({
-      select: UNIT_PLAN_SELECT,
-      where: { goalId },
-    });
+    const plan = foundRow(
+      await db.query.plans.findFirst({ ...UNIT_PLAN_SELECT, where: { goalId } }),
+    );
 
     const allElseFinished = {
       ...plan,
@@ -154,13 +153,15 @@ describe("course placement contracts", () => {
     expect(undo.status).toBe("updated");
 
     await expect(
-      prisma.planItem.count({ where: { plan: { goalId }, status: "testedOut" } }),
+      db.$count(tables.planItems, matching.planItems({ plan: { goalId }, status: "testedOut" })),
     ).resolves.toBe(0);
 
     await expect(getGoalPlacement({ goalId })).resolves.toMatchObject({
       placement: { result: { changeId: null, course: { skipped: 0 }, lessonsSkipped: 0 } },
     });
 
-    await expect(prisma.learnerSkill.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.learnerSkills, eq(tables.learnerSkills.userId, user.id)),
+    ).resolves.toBe(0);
   });
 });

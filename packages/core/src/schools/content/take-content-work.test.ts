@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -52,14 +52,17 @@ async function owe(
   { schoolId }: School,
   { kind, rowId }: Pick<TakenWork, "kind" | "rowId">,
 ): Promise<TakenWork> {
-  await workInSchool(schoolId, ({ db }) => oweSchoolWork(db, { dueAt: NOW, kind, rowId }));
+  await workInSchool(schoolId, ({ db: client }) =>
+    oweSchoolWork(client, { dueAt: NOW, kind, rowId }),
+  );
+
   return { kind, rowId, schoolId, tries: 1 };
 }
 
-const readDue = ({ schoolId }: School) => prisma.schoolDue.findMany({ where: { schoolId } });
+const readDue = ({ schoolId }: School) => db.query.schoolDues.findMany({ where: { schoolId } });
 
 const readRows = (itemIds: readonly string[]) =>
-  prisma.contentWriting.findMany({
+  db.query.contentWritings.findMany({
     orderBy: { createdAt: "asc" },
     where: { itemId: { in: [...itemIds] } },
   });
@@ -68,10 +71,12 @@ async function planOn(
   school: School,
   { classSubjectId, day, itemId }: { classSubjectId: string; day: string; itemId: string },
 ) {
-  await school.within((db) =>
-    db.classSession.create({
-      data: { classSubjectId, day: parseIsoDay(day), itemIds: [itemId], state: "planned" },
-    }),
+  await school.within((client) =>
+    client
+      .insert(tables.classSessions)
+      .values({ classSubjectId, day: parseIsoDay(day), itemIds: [itemId], state: "planned" })
+      .returning()
+      .then(foundRow),
   );
 }
 
@@ -80,10 +85,10 @@ const claimRuns = (input: Parameters<typeof claimOwedContent>[0]) =>
 
 /** Everything claimed is over, so the next test has every turn again. */
 async function finishAll(itemIds: readonly string[]) {
-  await prisma.contentWriting.updateMany({
-    data: { state: "written" },
-    where: { itemId: { in: [...itemIds] } },
-  });
+  await db
+    .update(tables.contentWritings)
+    .set({ state: "written" })
+    .where(matching.contentWritings({ itemId: { in: [...itemIds] } }));
 }
 
 describe("content schools need", () => {
@@ -138,7 +143,10 @@ describe("content schools need", () => {
       [{ kind: "writeCourse" }],
     ]);
 
-    const framework = await prisma.contentWriting.findFirstOrThrow({ where: { itemId: unit[0] } });
+    const framework = foundRow(
+      await db.query.contentWritings.findFirst({ where: { itemId: unit[0] ?? "" } }),
+    );
+
     const begun = await beginWriting(framework);
     const place = begun?.kind === "item" ? begun.place : null;
 
@@ -163,7 +171,10 @@ describe("content schools need", () => {
       [{ kind: "writeCourse" }],
     ]);
 
-    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(eq(tables.lessons.id, lesson.id));
 
     await Promise.all(owed.map((work) => claimRuns({ now: NOW, owed: [work] })));
 
@@ -173,7 +184,9 @@ describe("content schools need", () => {
 
       // oxlint-disable-next-line no-await-in-loop -- See above.
       await expect(
-        school.within((db) => db.classSubject.findFirstOrThrow({ select: { grades: true } })),
+        school.within((client) =>
+          client.query.classSubjects.findFirst({ columns: { grades: true } }).then(foundRow),
+        ),
       ).resolves.toStrictEqual({ grades: [{ course: course.id, curriculum, grade: "6" }] });
     }
   });
@@ -241,15 +254,17 @@ describe("content schools need", () => {
       owed.push(await owe(school, { kind: "writeCourse", rowId }));
     }
 
-    const contract = await prisma.organizationContract.findFirstOrThrow({
-      where: { organizationId: school.schoolId },
-    });
+    const contract = foundRow(
+      await db.query.organizationContracts.findFirst({
+        where: { organizationId: school.schoolId },
+      }),
+    );
 
     // Room for two units, forecast at $13.25 each.
-    await prisma.organizationContract.update({
-      data: { contentUsd: 30 },
-      where: { id: contract.id },
-    });
+    await db
+      .update(tables.organizationContracts)
+      .set({ contentUsd: 30 })
+      .where(eq(tables.organizationContracts.id, contract.id));
 
     const runs = await claimRuns({ now: NOW, owed });
 
@@ -260,10 +275,10 @@ describe("content schools need", () => {
     await expect(readRows(first?.itemIds ?? [])).resolves.toStrictEqual([]);
 
     // A bigger limit opens the rest at the next look.
-    await prisma.organizationContract.update({
-      data: { contentUsd: 40 },
-      where: { id: contract.id },
-    });
+    await db
+      .update(tables.organizationContracts)
+      .set({ contentUsd: 40 })
+      .where(eq(tables.organizationContracts.id, contract.id));
 
     await finishAll(made);
 
@@ -277,10 +292,10 @@ describe("content schools need", () => {
     const work = await owe(school, { kind: "writeCourse", rowId: classSubjectId });
     const [run] = await claimRuns({ now: NOW, owed: [work] });
 
-    await prisma.subscription.updateMany({
-      data: { periodEnd: new Date(Date.now() - 1000) },
-      where: { referenceId: school.schoolId },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ periodEnd: new Date(Date.now() - 1000) })
+      .where(eq(tables.subscriptions.referenceId, school.schoolId));
 
     await planOn(school, { classSubjectId, day: "2026-10-01", itemId: itemIds[0] ?? "" });
 
@@ -328,15 +343,17 @@ describe("content schools need", () => {
     await followCurriculum(school, { curriculum });
     const classSubjectId = school.subjectId("6A", "science");
 
-    await school.within((db) =>
-      db.classSubject.update({
+    await school.within((client) =>
+      client
+        .update(tables.classSubjects)
         // Five minutes is a mistake in somebody's timetable, and what's written is for everyone.
-        data: {
+        .set({
           grades: [{ curriculum, grade: "6" }],
           meets: [{ day: 1, ends: "09:05", starts: "09:00" }],
-        },
-        where: { id: classSubjectId },
-      }),
+        })
+        .where(eq(tables.classSubjects.id, classSubjectId))
+        .returning()
+        .then(foundRow),
     );
 
     const asked = itemIds.slice(0, 4);
@@ -391,10 +408,10 @@ describe("content schools need", () => {
 
     await expect(ask({ itemId })).resolves.toStrictEqual({ kind: "stopped" });
 
-    await prisma.organizationContract.updateMany({
-      data: { contentUsd: 0 },
-      where: { organizationId: school.schoolId },
-    });
+    await db
+      .update(tables.organizationContracts)
+      .set({ contentUsd: 0 })
+      .where(eq(tables.organizationContracts.organizationId, school.schoolId));
 
     await expect(ask({ isAsked: true })).resolves.toStrictEqual({ kind: "noneLeft" });
   });
@@ -415,10 +432,12 @@ describe("content schools need", () => {
 
     await libraryStepFixture({ lessonId: lesson.id });
 
-    await changeSharedLibrary((db) =>
-      db.curriculumItemLesson.create({
-        data: { checkedAt: NOW, itemId, lessonId: lesson.id, parts: ["one half"] },
-      }),
+    await changeSharedLibrary((client) =>
+      client
+        .insert(tables.curriculumItemLessons)
+        .values({ checkedAt: NOW, itemId, lessonId: lesson.id, parts: ["one half"] })
+        .returning()
+        .then(foundRow),
     );
 
     const read = async () => {

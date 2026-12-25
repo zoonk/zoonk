@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolMessageWhereInput } from "@zoonk/db";
+import { type Filter, jsonAt, matching, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -11,8 +11,8 @@ import { TAKE_BACK_MS } from "./write-message";
 
 /** The one message that told them. */
 export const ABOUT_READING = {
-  asks: { equals: "readingAloud", path: ["kind"] },
-} satisfies SchoolMessageWhereInput;
+  RAW: (row) => jsonAt(row.asks, ["kind"]).eq("readingAloud"),
+} satisfies Filter<"schoolMessages">;
 
 /**
  * Tells every family that a device may listen to their child read, before it does. The words are ours in each of
@@ -27,10 +27,10 @@ export const tellAboutReading = defineSchoolChange({
   output: z.object({ people: z.int() }),
   run: async ({ actor, db, now, school }) => {
     // Held until this is saved, so the second of two at once sees the first one's.
-    await db.$queryRaw`
-      SELECT pg_advisory_xact_lock(hashtextextended(${`tellAboutReading:${school.id}`}, 0))::text`;
+    await db.execute(sql`
+      SELECT pg_advisory_xact_lock(hashtextextended(${`tellAboutReading:${school.id}`}, 0))::text`);
 
-    if ((await db.schoolMessage.count({ where: ABOUT_READING })) > 0) {
+    if ((await db.$count(tables.schoolMessages, matching.schoolMessages(ABOUT_READING))) > 0) {
       return refuse("alreadyTold");
     }
 

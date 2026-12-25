@@ -149,14 +149,14 @@ export const listToday = defineSchoolList({
     const [rolls, sessions, fixedTests, newcomers, toCheck] = await Promise.all([
       meetings.length === 0
         ? []
-        : reach.attendanceRoll.findMany({
-            include: { marks: { select: { meaning: true } } },
+        : reach.attendanceRolls.findMany({
             where: { classId: { in: classIds }, day: onDays },
+            with: { marks: { columns: { meaning: true } } },
           }),
       taught.length === 0
         ? []
-        : reach.classSession.findMany({
-            omit: { board: true, ownPlan: true },
+        : reach.classSessions.findMany({
+            columns: { board: false, ownPlan: false },
             where: {
               classSubjectId: { in: taught.map(({ subject }) => subject.id) },
               day: { in: [...onDays.in, ...(next ? [parseIsoDay(next.day)] : [])] },

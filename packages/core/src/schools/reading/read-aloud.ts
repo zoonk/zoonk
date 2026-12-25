@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { DbNull, type Work } from "@zoonk/db";
+import { type Work, eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -78,10 +78,12 @@ function listMonths({ timeZone, works }: { timeZone: string; works: readonly Wor
 }
 
 async function readText(db: SchoolsDb, assignmentId: string) {
-  const { classSubject, content, kind } = await db.assignment.findUniqueOrThrow({
-    include: { classSubject: { select: { subjectKey: true } } },
-    where: { id: assignmentId },
-  });
+  const { classSubject, content, kind } = foundRow(
+    await db.query.assignments.findFirst({
+      where: { id: assignmentId },
+      with: { classSubject: { columns: { subjectKey: true } } },
+    }),
+  );
 
   return kind === "readAloud"
     ? { ...readAssignmentContent({ content, kind }), subjectKey: classSubject.subjectKey }
@@ -107,9 +109,9 @@ export const seeReadAloud = defineSchoolRead({
     const { rules, student } = found;
     const { subjectKey, ...text } = given;
 
-    const works = await db.work.findMany({
+    const works = await db.query.works.findMany({
       orderBy: { finishedAt: "asc" },
-      where: { assignment: { kind: "readAloud" }, finishedAt: { not: null }, personId },
+      where: { assignment: { kind: "readAloud" }, finishedAt: { isNotNull: true }, personId },
     });
 
     const tries = works.filter((work) => work.assignmentId === assignmentId);
@@ -164,8 +166,8 @@ export const startReading = defineSchoolChange({
     const held = await holdWork(db, id);
     const today = toSchoolDay(now, school.timeZone);
 
-    const readToday = await db.work.findMany({
-      select: { firstRead: true, place: true },
+    const readToday = await db.query.works.findMany({
+      columns: { firstRead: true, place: true },
       where: {
         assignment: { kind: "readAloud" },
         personId,
@@ -183,10 +185,13 @@ export const startReading = defineSchoolChange({
     const sentMs = held ? readSentMs(held.work) : 0;
     const attemptId = randomUUID();
 
-    await db.work.update({
-      data: { firstRead: DbNull, place: toJson(startPlace({ attemptId, sentMs })) },
-      where: { id },
-    });
+    foundRow(
+      await db
+        .update(tables.works)
+        .set({ firstRead: null, place: toJson(startPlace({ attemptId, sentMs })) })
+        .where(eq(tables.works.id, id))
+        .returning({ id: tables.works.id }),
+    );
 
     return { after: {}, before: null, output: { attemptId, workId: id } };
   },
@@ -201,7 +206,7 @@ export const seeReadingPlace = defineSchoolRead({
   name: "seeReadingPlace",
   output: z.object({ language: z.string(), schoolId: uuidSchema(), text: z.string() }).nullable(),
   run: async ({ db, school }, { workId }) => {
-    const work = await db.work.findUniqueOrThrow({ where: { id: workId } });
+    const work = foundRow(await db.query.works.findFirst({ where: { id: workId } }));
     const place = work.state === "started" ? readPlace(work) : null;
     const given = await readText(db, work.assignmentId);
 
@@ -239,10 +244,13 @@ export const finishReading = defineSchoolChange({
     }
 
     if (!saved) {
-      await db.work.update({
-        data: { finishedAt: now, firstRead: toJson(reading), place: DbNull, state: "finished" },
-        where: { id: workId },
-      });
+      foundRow(
+        await db
+          .update(tables.works)
+          .set({ finishedAt: now, firstRead: toJson(reading), place: null, state: "finished" })
+          .where(eq(tables.works.id, workId))
+          .returning({ id: tables.works.id }),
+      );
     }
 
     const { missed } = reading;

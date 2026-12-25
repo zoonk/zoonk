@@ -1,4 +1,5 @@
 import "server-only";
+import { tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { workInSchool } from "../access/work-in-school";
 import { SAEB } from "../curricula/sources/saeb";
@@ -85,8 +86,9 @@ export async function seedExam({
   const takenAt = new Date(Date.now() - DAYS_AGO * MS_PER_DAY);
 
   await workInSchool(seededId(key, "school"), async ({ db, school }) => {
-    await db.assignment.createMany({
-      data: {
+    await db
+      .insert(tables.assignments)
+      .values({
         classId,
         classSubjectId: seededSubjectId(key, { name: className, subject: "math" }),
         content: toJson({
@@ -102,9 +104,8 @@ export async function seedExam({
         kind: "test",
         rules: toJson(rules),
         title: "Saeb",
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
 
     await answerPractice({
       assignmentId,

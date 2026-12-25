@@ -5,7 +5,13 @@ import {
   type ContentStage,
   type ContentWriting,
   type TransactionClient,
-  prisma,
+  db,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  sum,
+  tables,
 } from "@zoonk/db";
 import { sumOf } from "@zoonk/utils/number";
 
@@ -84,21 +90,20 @@ type Claim =
   /** What's left doesn't cover it. Nothing was claimed. */
   | { full: ContentLimit[]; status: "full" };
 
-type WritingDb = Pick<TransactionClient, "aiCall" | "contentWriting">;
+type WritingDb = TransactionClient;
 
 /** What the model calls of each of these came to, whenever each call was saved. */
-async function readCalls(ids: readonly string[], db: WritingDb): Promise<Map<string, number>> {
-  const sums = await db.aiCall.groupBy({
-    _sum: { costUsd: true },
-    by: ["contentWritingId"],
-    where: { contentWritingId: { in: [...ids] } },
-  });
+async function readCalls(ids: readonly string[], client: WritingDb): Promise<Map<string, number>> {
+  const sums = await client
+    .select({
+      costUsd: sum(tables.aiCalls.costUsd).mapWith(Number),
+      id: tables.aiCalls.contentWritingId,
+    })
+    .from(tables.aiCalls)
+    .where(matching.aiCalls({ contentWritingId: { in: [...ids] } }))
+    .groupBy(tables.aiCalls.contentWritingId);
 
-  return new Map(
-    sums.flatMap(({ _sum, contentWritingId }) =>
-      contentWritingId ? [[contentWritingId, _sum.costUsd ?? 0] as const] : [],
-    ),
-  );
+  return new Map(sums.flatMap(({ costUsd, id }) => (id ? [[id, costUsd ?? 0] as const] : [])));
 }
 
 type CostedRow = Pick<ContentWriting, "forecastUsd" | "id" | "state">;
@@ -109,11 +114,11 @@ type CostedRow = Pick<ContentWriting, "forecastUsd" | "id" | "state">;
  */
 export async function readCosts(
   rows: readonly CostedRow[],
-  db: WritingDb = prisma,
+  client: WritingDb = db,
 ): Promise<Map<string, number>> {
   const calls = await readCalls(
     rows.map(({ id }) => id),
-    db,
+    client,
   );
 
   return new Map(
@@ -129,24 +134,24 @@ export async function readSpent(
     since,
     where: { organizationIds, payer, subscriptionId },
   }: Pick<ContentLimit, "since" | "where">,
-  db: WritingDb = prisma,
+  client: WritingDb = db,
 ): Promise<number> {
-  const rows = await db.contentWriting.findMany({
-    select: { forecastUsd: true, id: true, state: true },
+  const rows = await client.query.contentWritings.findMany({
+    columns: { forecastUsd: true, id: true, state: true },
     where: {
       ...(since && { createdAt: { gte: since } }),
       ...(organizationIds && { organizationId: { in: [...organizationIds] } }),
-      payer,
-      subscriptionId,
+      ...(payer && { payer }),
+      ...(subscriptionId && { subscriptionId }),
     },
   });
 
-  const costs = await readCosts(rows, db);
+  const costs = await readCosts(rows, client);
   return sumOf([...costs.values()]);
 }
 
 async function findFullLimits({
-  db,
+  db: client,
   forecast,
   limits,
 }: {
@@ -154,7 +159,7 @@ async function findFullLimits({
   forecast: number;
   limits: readonly ContentLimit[];
 }): Promise<ContentLimit[]> {
-  const spent = await Promise.all(limits.map((limit) => readSpent(limit, db)));
+  const spent = await Promise.all(limits.map((limit) => readSpent(limit, client)));
   return limits.filter(({ limitUsd }, index) => (spent[index] ?? 0) + forecast > limitUsd);
 }
 
@@ -171,7 +176,7 @@ export function listFullLimits({
   pieces: readonly ContentPiece[];
 }): Promise<ContentLimit[]> {
   return findFullLimits({
-    db: prisma,
+    db,
     forecast: sumOf(pieces.map((piece) => FORECAST_USD[piece])),
     limits,
   });
@@ -193,11 +198,13 @@ export async function claimWriting({
   // Everyone who spends from one pot takes its lock, so two never take the last of it.
   const lock = payer === "contract" ? subscriptionId : payer;
 
-  return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`content:${lock}`}, 0))::text`;
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtextextended(${`content:${lock}`}, 0))::text`,
+    );
 
-    const taken = await tx.contentWriting.findMany({
-      select: { id: true, itemId: true, language: true, piece: true, stage: true, state: true },
+    const taken = await tx.query.contentWritings.findMany({
+      columns: { id: true, itemId: true, language: true, piece: true, stage: true, state: true },
       where: { itemId: { in: items.map(({ itemId }) => itemId) } },
     });
 
@@ -234,18 +241,27 @@ export async function claimWriting({
     }
 
     // Another payer holds another lock, so two may still reach the same row. One of them gets it.
-    const claimed = await tx.contentWriting.createManyAndReturn({
-      data: free.map((row) => ({
-        ...row,
-        canWait,
-        forecastUsd: FORECAST_USD[row.piece],
-        organizationId,
-        payer,
-        subscriptionId,
-      })),
-      select: { itemId: true, language: true, stage: true },
-      skipDuplicates: true,
-    });
+    const claimed =
+      free.length > 0
+        ? await tx
+            .insert(tables.contentWritings)
+            .values(
+              free.map((row) => ({
+                ...row,
+                canWait,
+                forecastUsd: FORECAST_USD[row.piece],
+                organizationId,
+                payer,
+                subscriptionId,
+              })),
+            )
+            .onConflictDoNothing()
+            .returning({
+              itemId: tables.contentWritings.itemId,
+              language: tables.contentWritings.language,
+              stage: tables.contentWritings.stage,
+            })
+        : [];
 
     // What the tries before it cost still counts, beside what this one may.
     const paid = await readCalls(
@@ -255,15 +271,17 @@ export async function claimWriting({
 
     for (const { id, piece } of stopped) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await tx.contentWriting.update({
-        data: {
+      await tx
+        .update(tables.contentWritings)
+        .set({
           endedAt: null,
           forecastUsd: (paid.get(id) ?? 0) + FORECAST_USD[piece],
           state: "writing",
           tries: 0,
-        },
-        where: { id },
-      });
+        })
+        .where(eq(tables.contentWritings.id, id))
+        .returning({ id: tables.contentWritings.id })
+        .then(foundRow);
     }
 
     const reopened = stopped.map(({ itemId, language, stage }) => ({ itemId, language, stage }));

@@ -5,7 +5,7 @@ import { type RateTrendRow, toRateTrendPoints } from "@/data/stats/_utils/rate-t
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
 export async function getActivationRateTrend(
@@ -25,7 +25,7 @@ export async function getActivationRateTrend(
     timeZone,
   });
 
-  const results = await prisma.$queryRaw<RateTrendRow[]>`
+  const { rows: results } = await db.execute<RateTrendRow>(sql`
       SELECT
         ${dateBucketSql} AS date,
         COUNT(*) FILTER (
@@ -45,7 +45,7 @@ export async function getActivationRateTrend(
         AND users.created_at <= ${range.end}
       GROUP BY 1
       ORDER BY 1 ASC
-    `;
+    `);
 
   return toRateTrendPoints(results);
 }

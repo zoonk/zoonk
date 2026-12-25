@@ -1,5 +1,14 @@
 import "server-only";
-import { type Absence, type AbsenceWhereInput, type MessageDelivery } from "@zoonk/db";
+import {
+  type Absence,
+  type Filter,
+  type MessageDelivery,
+  asc,
+  desc,
+  jsonAt,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -162,13 +171,13 @@ function listCopies(
 function listWaiting(today: Date) {
   return {
     // One whose story was deleted is about a child nobody here looks for anymore.
-    NOT: { story: { equals: [] } },
+    NOT: { RAW: (row) => jsonAt(row.story).eq([]) },
     OR: [
       { state: { in: ["alarm", "toRead"] } },
-      { day: today, state: "asked" },
-      { day: { lt: today }, messages: { none: {} }, state: "asked" },
+      { day: { eq: today }, state: "asked" },
+      { day: { lt: today }, messages: false, state: "asked" },
     ],
-  } satisfies AbsenceWhereInput;
+  } satisfies Filter<"absences">;
 }
 
 function listHeard({ nameOf, story }: { nameOf: ReadonlyMap<string, string>; story: StoryStep[] }) {
@@ -209,31 +218,33 @@ export const seeAbsences = defineSchoolRead({
   run: async ({ db, may, now, school }) => {
     const today = getSchoolDay({ now, timeZone: school.timeZone });
 
-    const absences = await db.absence.findMany({
-      include: { ...WITH_MESSAGES, person: WITH_PLACES },
-      orderBy: [{ day: "desc" }, { createdAt: "asc" }],
-      where: { OR: [listWaiting(today), { day: today, reason: "later", state: "explained" }] },
+    const absences = await db.query.absences.findMany({
+      orderBy: (row) => [desc(row.day), asc(row.createdAt)],
+      where: {
+        OR: [listWaiting(today), { day: { eq: today }, reason: "later", state: "explained" }],
+      },
+      with: { ...WITH_MESSAGES.with, person: WITH_PLACES },
     });
 
     const personIds = absences.map(({ personId }) => personId);
 
     const guardians = may("see", "contacts")
-      ? await db.guardian.findMany({
-          include: {
-            adult: { include: { contacts: { orderBy: { createdAt: "asc" } } } },
-            child: { select: { id: true, mergedIntoId: true } },
-          },
+      ? await db.query.guardians.findMany({
           orderBy: { createdAt: "asc" },
           where: {
             child: { OR: [{ id: { in: personIds } }, { mergedIntoId: { in: personIds } }] },
             getsMessages: true,
+          },
+          with: {
+            adult: { with: { contacts: { orderBy: { createdAt: "asc" } } } },
+            child: { columns: { id: true, mergedIntoId: true } },
           },
         })
       : [];
 
     const stories = new Map(absences.map(({ id, story }) => [id, readStory(story)]));
 
-    const people = await db.schoolPerson.findMany({
+    const people = await db.query.schoolPeople.findMany({
       where: {
         id: {
           in: [...stories.values()].flatMap((story) =>
@@ -320,10 +331,10 @@ export const seeAlarms = defineSchoolRead({
   run: async ({ db, now, school }) => {
     const today = getSchoolDay({ now, timeZone: school.timeZone });
 
-    const alarms = await db.absence.findMany({
-      include: { person: WITH_PLACES },
+    const alarms = await db.query.absences.findMany({
       orderBy: { day: "desc" },
-      where: { AND: listWaiting(today), state: "alarm" },
+      where: { AND: [listWaiting(today)], state: "alarm" },
+      with: { person: WITH_PLACES },
     });
 
     // A child missing since yesterday is one child.
@@ -342,9 +353,10 @@ export const seeAlarms = defineSchoolRead({
           name: getFullName(person),
         };
       }),
-      waiting: await db.absence.count({
-        where: { AND: listWaiting(today), state: { not: "alarm" } },
-      }),
+      waiting: await db.$count(
+        tables.absences,
+        matching.absences({ AND: [listWaiting(today)], state: { ne: "alarm" } }),
+      ),
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),

@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -36,17 +37,17 @@ export const changeClass = defineSchoolChange({
   name: "changeClass",
   output: z.object({}),
   run: async ({ db, now, school }, { classId, gradeKeys, name, room, shift }) => {
-    const facts = { gradeKeys: true, name: true, room: true, shift: true } as const;
-
-    const before = await db.schoolClass.findUniqueOrThrow({
-      select: { ...facts, yearId: true },
-      where: { id: classId },
-    });
+    const before = foundRow(
+      await db.query.schoolClasses.findFirst({
+        columns: { gradeKeys: true, name: true, room: true, shift: true, yearId: true },
+        where: { id: classId },
+      }),
+    );
 
     if (name && name !== before.name) {
-      const taken = await db.schoolClass.findUnique({
-        select: { id: true },
-        where: { yearName: { name, yearId: before.yearId } },
+      const taken = await db.query.schoolClasses.findFirst({
+        columns: { id: true },
+        where: { name, yearId: before.yearId },
       });
 
       if (taken) {
@@ -61,10 +62,10 @@ export const changeClass = defineSchoolChange({
         return refuse("notFound");
       }
 
-      const left = await db.enrollment.findFirst({
-        select: { id: true },
+      const left = await db.query.enrollments.findFirst({
+        columns: { id: true },
         where: {
-          ...inClassFrom(db, getSchoolDay({ now, timeZone: school.timeZone })),
+          ...inClassFrom(getSchoolDay({ now, timeZone: school.timeZone })),
           classId,
           gradeKey: { notIn: gradeKeys },
         },
@@ -75,11 +76,17 @@ export const changeClass = defineSchoolChange({
       }
     }
 
-    const after = await db.schoolClass.update({
-      data: { gradeKeys, name, room, shift },
-      select: facts,
-      where: { id: classId },
-    });
+    const after = await db
+      .update(tables.schoolClasses)
+      .set({ gradeKeys, name, room, shift })
+      .where(eq(tables.schoolClasses.id, classId))
+      .returning({
+        gradeKeys: tables.schoolClasses.gradeKeys,
+        name: tables.schoolClasses.name,
+        room: tables.schoolClasses.room,
+        shift: tables.schoolClasses.shift,
+      })
+      .then(foundRow);
 
     return {
       after: { ...after, room: roomSchema.parse(after.room) },
@@ -111,16 +118,18 @@ export const addStudentsToClass = defineSchoolChange({
       return refuse("bringPeople");
     }
 
-    const { gradeKeys, yearId } = await db.schoolClass.findUniqueOrThrow({
-      select: { gradeKeys: true, yearId: true },
-      where: { id: classId },
-    });
+    const { gradeKeys, yearId } = foundRow(
+      await db.query.schoolClasses.findFirst({
+        columns: { gradeKeys: true, yearId: true },
+        where: { id: classId },
+      }),
+    );
 
     // Two boxes sent at once would give the same numbers.
     await holdUnclosedYear(db, yearId);
 
-    const enrollments = await db.enrollment.findMany({
-      select: { number: true },
+    const enrollments = await db.query.enrollments.findMany({
+      columns: { number: true },
       where: { classId },
     });
 
@@ -147,19 +156,20 @@ export const removeClass = defineSchoolChange({
   name: "removeClass",
   output: z.object({}),
   run: async ({ db }, { classId }) => {
-    const wasThere = goingPast(db, new Date(0));
-
-    const { _count, name, subjects } = await db.schoolClass.findUniqueOrThrow({
-      select: {
-        _count: { select: { enrollments: { where: wasThere }, rolls: true } },
-        name: true,
-        subjects: { select: { id: true } },
-      },
-      where: { id: classId },
-    });
+    const { enrollments, name, rolls, subjects } = foundRow(
+      await db.query.schoolClasses.findFirst({
+        columns: { name: true },
+        where: { id: classId },
+        with: {
+          enrollments: { columns: { id: true }, limit: 1, where: goingPast(new Date(0)) },
+          rolls: { columns: { id: true }, limit: 1 },
+          subjects: { columns: { id: true } },
+        },
+      }),
+    );
 
     const isUsed =
-      _count.enrollments + _count.rolls > 0 ||
+      enrollments.length + rolls.length > 0 ||
       (await areUsed(
         db,
         subjects.map(({ id }) => id),
@@ -170,8 +180,15 @@ export const removeClass = defineSchoolChange({
     }
 
     // Only somebody put in by mistake, who never had a day here.
-    await db.enrollment.deleteMany({ where: { classId } });
-    await db.schoolClass.delete({ where: { id: classId } });
+    await db.delete(tables.enrollments).where(eq(tables.enrollments.classId, classId));
+
+    foundRow(
+      await db
+        .delete(tables.schoolClasses)
+        .where(eq(tables.schoolClasses.id, classId))
+        .returning({ id: tables.schoolClasses.id }),
+    );
+
     return { after: { name: null }, before: { name }, output: {} };
   },
   target: classOf,
@@ -190,10 +207,12 @@ export const addClassSubject = defineSchoolChange({
   name: "addClassSubject",
   output: z.object({}),
   run: async ({ db }, { classId, subjectKey }) => {
-    const { gradeKeys, yearId } = await db.schoolClass.findUniqueOrThrow({
-      select: { gradeKeys: true, yearId: true },
-      where: { id: classId },
-    });
+    const { gradeKeys, yearId } = foundRow(
+      await db.query.schoolClasses.findFirst({
+        columns: { gradeKeys: true, yearId: true },
+        where: { id: classId },
+      }),
+    );
 
     const { rules } = await readYear(db, yearId);
 
@@ -201,7 +220,7 @@ export const addClassSubject = defineSchoolChange({
       return refuse("notFound");
     }
 
-    await db.classSubject.createMany({ data: { classId, subjectKey }, skipDuplicates: true });
+    await db.insert(tables.classSubjects).values({ classId, subjectKey }).onConflictDoNothing();
     return { after: { subjectKey }, before: null, output: {} };
   },
   target: classOf,
@@ -215,8 +234,8 @@ export const removeClassSubject = defineSchoolChange({
   name: "removeClassSubject",
   output: z.object({}),
   run: async ({ db, now }, { classSubjectId }) => {
-    const teacher = await db.schoolRole.findFirst({
-      select: { id: true },
+    const teacher = await db.query.schoolRoles.findFirst({
+      columns: { id: true },
       where: { ...openRole(now), classSubjectId },
     });
 
@@ -224,10 +243,12 @@ export const removeClassSubject = defineSchoolChange({
       return refuse(teacher ? "hasTeacher" : "inUse");
     }
 
-    const { subjectKey } = await db.classSubject.delete({
-      select: { subjectKey: true },
-      where: { id: classSubjectId },
-    });
+    const { subjectKey } = foundRow(
+      await db
+        .delete(tables.classSubjects)
+        .where(eq(tables.classSubjects.id, classSubjectId))
+        .returning({ subjectKey: tables.classSubjects.subjectKey }),
+    );
 
     return { after: { subjectKey: null }, before: { subjectKey }, output: {} };
   },
@@ -242,10 +263,13 @@ export const setSubjectHours = defineSchoolChange({
   name: "setSubjectHours",
   output: z.object({}),
   run: async ({ db }, { classSubjectId, meets }) => {
-    const { meets: before, schoolClass } = await db.classSubject.findUniqueOrThrow({
-      select: { meets: true, schoolClass: { select: { yearId: true } } },
-      where: { id: classSubjectId },
-    });
+    const { meets: before, schoolClass } = foundRow(
+      await db.query.classSubjects.findFirst({
+        columns: { meets: true },
+        where: { id: classSubjectId },
+        with: { schoolClass: { columns: { yearId: true } } },
+      }),
+    );
 
     const {
       rules: { cycle },
@@ -257,7 +281,13 @@ export const setSubjectHours = defineSchoolChange({
       return refuse("notInCycle");
     }
 
-    await db.classSubject.update({ data: { meets }, where: { id: classSubjectId } });
+    foundRow(
+      await db
+        .update(tables.classSubjects)
+        .set({ meets })
+        .where(eq(tables.classSubjects.id, classSubjectId))
+        .returning({ id: tables.classSubjects.id }),
+    );
 
     return { after: { meets }, before: { meets: classMeetsSchema.parse(before) }, output: {} };
   },
@@ -277,17 +307,20 @@ export const setClassCurriculum = defineSchoolChange({
   name: "setClassCurriculum",
   output: z.object({}),
   run: async ({ db }, { classSubjectId, curriculum, grade }) => {
-    const row = await db.classSubject.findUniqueOrThrow({
-      select: { grades: true, schoolClass: { select: { gradeKeys: true } } },
-      where: { id: classSubjectId },
-    });
+    const row = foundRow(
+      await db.query.classSubjects.findFirst({
+        columns: { grades: true },
+        where: { id: classSubjectId },
+        with: { schoolClass: { columns: { gradeKeys: true } } },
+      }),
+    );
 
     const isKnown =
       curriculum === null ||
-      (await db.curriculumFramework.findFirst({
-        select: { id: true },
+      (await db.query.curriculumFrameworks.findFirst({
+        columns: { id: true },
         where: { publisherId: curriculum },
-      })) !== null;
+      })) !== undefined;
 
     if (!isKnown || !row.schoolClass.gradeKeys.includes(grade)) {
       return refuse("notFound");
@@ -296,15 +329,18 @@ export const setClassCurriculum = defineSchoolChange({
     const grades = subjectGradesSchema.parse(row.grades);
     const { curriculum: before, ...rest } = grades.find((one) => one.grade === grade) ?? { grade };
 
-    await db.classSubject.update({
-      data: {
-        grades: [
-          ...grades.filter((one) => one.grade !== grade),
-          { ...rest, ...(curriculum && { curriculum }) },
-        ],
-      },
-      where: { id: classSubjectId },
-    });
+    foundRow(
+      await db
+        .update(tables.classSubjects)
+        .set({
+          grades: [
+            ...grades.filter((one) => one.grade !== grade),
+            { ...rest, ...(curriculum && { curriculum }) },
+          ],
+        })
+        .where(eq(tables.classSubjects.id, classSubjectId))
+        .returning({ id: tables.classSubjects.id }),
+    );
 
     return {
       after: { curriculum, grade },

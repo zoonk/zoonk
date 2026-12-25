@@ -1,6 +1,6 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
-import { writeSeedSchoolLibrary } from "@zoonk/db/prisma/seed";
+import { db, eq, foundRow, tables } from "@zoonk/db";
+import { writeSeedSchoolLibrary } from "@zoonk/db/seed";
 import { playableStepInclude } from "../../lesson-player/_utils/lesson-rows";
 import { loadPlayableSteps } from "../../lesson-player/_utils/load-playable-steps";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
@@ -21,30 +21,36 @@ export async function seedClassLesson({
   school: SeededSchool;
   teacher: SeededAdult["name"];
 }): Promise<{ courseId: string; itemIds: string[]; lessonId: string; skillName: string }> {
-  const { courseId, lessonId, ...practice } = await writeSeedSchoolLibrary(prisma);
+  const { courseId, lessonId, ...practice } = await writeSeedSchoolLibrary(db);
 
   // The app's own reader is cached, which a script can't be.
-  const lesson = await prisma.lesson.findUniqueOrThrow({
-    include: {
-      steps: { include: playableStepInclude, orderBy: { position: "asc" }, where: CURRENT_STEPS },
-    },
-    where: { id: lessonId },
-  });
+  const lesson = foundRow(
+    await db.query.lessons.findFirst({
+      where: { id: lessonId },
+      with: {
+        steps: { ...playableStepInclude, orderBy: { position: "asc" }, where: CURRENT_STEPS },
+      },
+    }),
+  );
 
   const steps = await loadPlayableSteps({ lesson, rows: lesson.steps });
   const version = lesson.steps[0]?.version ?? 1;
   const classId = seededClassId(key, className);
   const classSubjectId = seededSubjectId(key, { name: className, subject: "math" });
 
-  await workInSchool(seededId(key, "school"), async ({ db }) => {
-    const { schoolClass } = await db.classSubject.update({
-      data: { grades: [{ course: courseId, grade: "6" }] },
-      include: { schoolClass: { include: { year: true } } },
-      where: { id: classSubjectId },
-    });
+  await workInSchool(seededId(key, "school"), async ({ db: client }) => {
+    await client
+      .update(tables.classSubjects)
+      .set({ grades: [{ course: courseId, grade: "6" }] })
+      .where(eq(tables.classSubjects.id, classSubjectId));
 
-    await db.assignment.createMany({
-      data: {
+    const { year } = await client.query.schoolClasses
+      .findFirst({ where: { id: classId }, with: { year: true } })
+      .then(foundRow);
+
+    await client
+      .insert(tables.assignments)
+      .values({
         classId,
         classSubjectId,
         content: toJson({ questions: steps.flatMap((step) => toAskedQuestion(step) ?? []) }),
@@ -53,11 +59,10 @@ export async function seedClassLesson({
         kind: "lesson",
         lessonId,
         lessonVersion: version,
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
 
-    await pinLesson({ db, lessonId, until: schoolClass.year.endsOn, version });
+    await pinLesson({ db: client, lessonId, until: year.endsOn, version });
   });
 
   return { ...practice, courseId, lessonId };

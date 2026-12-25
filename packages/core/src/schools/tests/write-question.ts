@@ -3,6 +3,7 @@ import {
   type WrittenTestQuestion,
   writeTestQuestion,
 } from "@zoonk/ai/tasks/schools/write-test-question";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { type ContentStage } from "@zoonk/db/enums";
 import { replaceEmDashes } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -66,10 +67,13 @@ export const askForQuestion = defineSchoolChange({
       return refuse("notWritten");
     }
 
-    await db.assignment.update({
-      data: { rules: toJson({ ...rules, written: rules.written + 1 } satisfies TestRules) },
-      where: { id: assignmentId },
-    });
+    foundRow(
+      await db
+        .update(tables.assignments)
+        .set({ rules: toJson({ ...rules, written: rules.written + 1 } satisfies TestRules) })
+        .where(eq(tables.assignments.id, assignmentId))
+        .returning({ id: tables.assignments.id }),
+    );
 
     const texts = listQuestionTexts(row);
     const { language } = skill;

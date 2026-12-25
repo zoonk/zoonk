@@ -1,7 +1,16 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { toDate } from "@zoonk/auth/stripe/stop-web-plus";
-import { type Subscription, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Subscription,
+  type TransactionClient,
+  db,
+  eq,
+  foundRow,
+  matching,
+  sameAs,
+  tables,
+} from "@zoonk/db";
 import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { reportFailure } from "@zoonk/utils/logger";
 import { lockPlan } from "../../brands/billing/_utils/lock-bill";
@@ -12,7 +21,7 @@ import { type CardPlan, readCardPlan } from "./card-plan";
 import type Stripe from "stripe";
 
 /** Stripe is read inside the write, so it gets longer than a query alone. */
-const READ_STRIPE = { timeout: 30_000 };
+const READ_STRIPE = { timeoutMs: 30_000 };
 
 export function getId(object: string | { id: string } | null | undefined): string | null {
   return typeof object === "string" ? object : (object?.id ?? null);
@@ -60,16 +69,20 @@ async function endTrials({
   tx: TransactionClient;
 }): Promise<void> {
   const ids = plans.map(({ id }) => id);
-  await tx.subscription.updateMany({ data: { periodEnd: now }, where: { id: { in: ids } } });
 
-  await tx.organizationContract.updateMany({
-    data: {
+  await tx
+    .update(tables.subscriptions)
+    .set({ periodEnd: now })
+    .where(matching.subscriptions({ id: { in: [...ids] } }));
+
+  await tx
+    .update(tables.organizationContracts)
+    .set({
       endedAt: now,
       endedWhy: "Pays by card",
       endsOn: parseIsoDay(getIsoDay({ now, timeZone })),
-    },
-    where: { subscriptionId: { in: ids } },
-  });
+    })
+    .where(matching.organizationContracts({ subscriptionId: { in: [...ids] } }));
 }
 
 /**
@@ -138,9 +151,10 @@ async function saveRead(
   const row = toRow(subscription, plan);
 
   // Metadata is only a claim. The customer is the one we made for this school.
-  const owner = await tx.organization.findFirst({
-    select: { id: true, school: { select: { id: true } } },
-    where: { stripeCustomerId: row.stripeCustomerId },
+  const owner = await tx.query.organizations.findFirst({
+    columns: { id: true },
+    where: { stripeCustomerId: sameAs(row.stripeCustomerId) },
+    with: { school: { columns: { id: true } } },
   });
 
   if (!owner?.school || owner.id !== plan.organizationId) {
@@ -154,7 +168,7 @@ async function saveRead(
   const schoolId = owner.id;
   const saved = { plan, schoolId, subscription };
 
-  const known = await tx.subscription.findFirst({
+  const known = await tx.query.subscriptions.findFirst({
     where: { provider: "stripe", stripeSubscriptionId: subscription.id },
   });
 
@@ -165,15 +179,22 @@ async function saveRead(
   }
 
   await (known
-    ? tx.subscription.update({ data: row, where: { id: known.id } })
-    : tx.subscription.create({
-        data: {
+    ? tx
+        .update(tables.subscriptions)
+        .set(row)
+        .where(eq(tables.subscriptions.id, known.id))
+        .returning()
+        .then(foundRow)
+    : tx
+        .insert(tables.subscriptions)
+        .values({
           ...row,
           provider: "stripe",
           referenceId: schoolId,
           stripeSubscriptionId: subscription.id,
-        },
-      }));
+        })
+        .returning()
+        .then(foundRow));
 
   return { ...saved, isExtra: false };
 }
@@ -189,7 +210,7 @@ function readSubscription(subscriptionId: string): Promise<Stripe.Subscription> 
  * one that isn't a school's.
  */
 export function saveCardPlan(subscriptionId: string): Promise<SavedCardPlan | null> {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockPlan(tx, subscriptionId);
     return saveRead(tx, await readSubscription(subscriptionId));
   }, READ_STRIPE);
@@ -203,12 +224,14 @@ export function keepCardPlan({
   schoolId: string;
   subscriptionId: string;
 }): Promise<"done" | "hasPlan"> {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockPlan(tx, subscriptionId);
 
-    const { id } = await tx.subscription.findFirstOrThrow({
-      where: { provider: "stripe", referenceId: schoolId, stripeSubscriptionId: subscriptionId },
-    });
+    const { id } = foundRow(
+      await tx.query.subscriptions.findFirst({
+        where: { provider: "stripe", referenceId: schoolId, stripeSubscriptionId: subscriptionId },
+      }),
+    );
 
     if ((await claimDays({ ownId: id, schoolId, startsAt: new Date(), tx })) === "taken") {
       return "hasPlan";

@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { advanceLessonPlace } from "../../lesson-player/_utils/advance-lesson-place";
 import { moveClock } from "../../lesson-player/_utils/move-clock";
 import { type LessonClockInput } from "../../lesson-player/lesson-clock-contract";
@@ -44,10 +45,13 @@ export async function saveLessonPlace({
     return { status: "ignored" };
   }
 
-  await db.work.update({
-    data: { place: toJson(toSavedPlace({ ...sitting, place: next })) },
-    where: { id: workId },
-  });
+  foundRow(
+    await db
+      .update(tables.works)
+      .set({ place: toJson(toSavedPlace({ ...sitting, place: next })) })
+      .where(eq(tables.works.id, workId))
+      .returning({ id: tables.works.id }),
+  );
 
   return { status: "updated" };
 }
@@ -75,10 +79,13 @@ export async function moveLessonClock({
     return { status: "ignored" };
   }
 
-  await db.work.update({
-    data: { place: toJson(toSavedPlace({ ...sitting, timing })) },
-    where: { id: held.work.id },
-  });
+  foundRow(
+    await db
+      .update(tables.works)
+      .set({ place: toJson(toSavedPlace({ ...sitting, timing })) })
+      .where(eq(tables.works.id, held.work.id))
+      .returning({ id: tables.works.id }),
+  );
 
   return { status: "updated" };
 }

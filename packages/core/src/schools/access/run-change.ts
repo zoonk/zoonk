@@ -187,7 +187,10 @@ function toRefusal(error: unknown): Outcome {
     return { reason: error.reason, status: "refused" };
   }
 
-  if (error instanceof Error && error.message.includes(PRACTICE_POLICY)) {
+  // Drizzle says which query failed, and keeps what PostgreSQL said of it as the cause.
+  const cause = error instanceof Error ? error.cause : null;
+
+  if (cause instanceof Error && cause.message.includes(PRACTICE_POLICY)) {
     return { reason: "practiceSpace", status: "refused" };
   }
 

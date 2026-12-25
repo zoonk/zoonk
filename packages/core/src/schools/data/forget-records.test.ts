@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
-import { type SchoolDue, prisma } from "@zoonk/db";
+import { type SchoolDue, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { closedSchoolModels } from "@zoonk/db/school-models";
 import { withTestDatabaseOwner } from "@zoonk/db/test-database";
 import { sendEmail } from "@zoonk/mailer";
@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { keepBlobStoreInMemory, storedAt } from "../../_test-utils/blob-uploads";
 import { type SchoolWorld, type WorldPlace, makeSchoolWorld } from "../_test-utils/school-world";
 import { startCase } from "../absences/hold-absence";
+import { type SchoolsDb } from "../access/in-schools";
 import { changeSchool } from "../access/run-school-capability";
 import { readSchoolFacts } from "../access/school-facts";
 import { seal, unseal } from "../access/seal";
@@ -34,60 +35,87 @@ const PDF = { bytes: new TextEncoder().encode("%PDF-1.7"), contentType: "applica
 /** What the student called it. */
 const BUDDY = "Pip of the moon";
 
+type NewMessage = typeof tables.schoolMessages.$inferInsert & {
+  copies: Omit<typeof tables.messageDeliveries.$inferInsert, "messageId">[];
+};
+
+/** A message and everyone's copy of it, by who got each. */
+async function send(database: SchoolsDb, { copies, ...message }: NewMessage) {
+  const { id } = await database
+    .insert(tables.schoolMessages)
+    .values(message)
+    .returning()
+    .then(foundRow);
+
+  const rows = await database
+    .insert(tables.messageDeliveries)
+    .values(copies.map((copy) => ({ ...copy, messageId: id })))
+    .returning();
+
+  return { deliveries: rows, id };
+}
+
 /** Everything somebody may write about a student, each with a word found nowhere else. */
 async function writeLife(
   { classId, classSubjectId, enrollmentId, personId, schoolId }: WorldPlace,
   word: string,
 ): Promise<string[]> {
-  return workInSchool(schoolId, async ({ db }) => {
+  return workInSchool(schoolId, async ({ db: database }) => {
     const ofClass = { classId, classSubjectId };
     const workFile = `schools/${schoolId}/work/${randomUUID()}.pdf`;
     const answerFile = `schools/${schoolId}/messages/${randomUUID()}/paper.pdf`;
 
-    await db.schoolPerson.update({
-      data: { buddyKind: "otto", buddyName: BUDDY, wantsSigning: true },
-      where: { id: personId },
+    await database
+      .update(tables.schoolPeople)
+      .set({ buddyKind: "otto", buddyName: BUDDY, wantsSigning: true })
+      .where(eq(tables.schoolPeople.id, personId));
+
+    await database
+      .insert(tables.personNotes)
+      .values({ area: "health", happenedOn: DAY, kind: "condition", personId, words: seal(word) });
+
+    await database
+      .insert(tables.concerns)
+      .values({ personId, seen: { said: word }, why: "askedForPerson" });
+
+    await send(database, {
+      aboutId: personId,
+      copies: [{ answer: { choice: "file", papers: [answerFile], words: seal(word) }, personId }],
+      createdAt: DAY,
+      language: "en",
+      words: word,
     });
 
-    await db.personNote.create({
-      data: { area: "health", happenedOn: DAY, kind: "condition", personId, words: seal(word) },
-    });
+    const assignment = foundRow(
+      await database
+        .insert(tables.assignments)
+        .values({ ...ofClass, kind: "test" })
+        .returning(),
+    );
 
-    await db.concern.create({ data: { personId, seen: { said: word }, why: "askedForPerson" } });
+    const work = foundRow(
+      await database
+        .insert(tables.works)
+        .values({
+          assignmentId: assignment.id,
+          classId,
+          decision: {
+            again: false,
+            byId: personId,
+            points: [{ id: assignment.id, level: 3, reason: word, span: null }],
+          },
+          enrollmentId,
+          fileUrls: [workFile],
+          personId,
+          reply: word,
+          words: sealWords([word]),
+        })
+        .returning(),
+    );
 
-    await db.schoolMessage.create({
-      data: {
-        aboutId: personId,
-        createdAt: DAY,
-        deliveries: {
-          create: { answer: { choice: "file", papers: [answerFile], words: seal(word) }, personId },
-        },
-        language: "en",
-        words: word,
-      },
-    });
-
-    const assignment = await db.assignment.create({ data: { ...ofClass, kind: "test" } });
-
-    const work = await db.work.create({
-      data: {
-        assignmentId: assignment.id,
-        classId,
-        decision: {
-          again: false,
-          byId: personId,
-          points: [{ id: assignment.id, level: 3, reason: word, span: null }],
-        },
-        enrollmentId,
-        fileUrls: [workFile],
-        personId,
-        reply: word,
-        words: sealWords([word]),
-      },
-    });
-
-    await db.workAnswer.create({
-      data: {
+    await database
+      .insert(tables.workAnswers)
+      .values({
         answer: { text: word },
         answeredAt: DAY,
         assignmentId: assignment.id,
@@ -99,28 +127,34 @@ async function writeLife(
         via: "screen",
         words: seal(word),
         workId: work.id,
-      },
-    });
+      });
 
-    const column = await db.markColumn.create({
-      data: { ...ofClass, key: assignment.id, termKey: "1", title: "Quiz" },
-    });
+    const column = foundRow(
+      await database
+        .insert(tables.markColumns)
+        .values({ ...ofClass, key: assignment.id, termKey: "1", title: "Quiz" })
+        .returning(),
+    );
 
-    await db.mark.create({ data: { classId, columnId: column.id, enrollmentId, number: 88 } });
+    await database
+      .insert(tables.marks)
+      .values({ classId, columnId: column.id, enrollmentId, number: 88 });
 
-    await db.schoolHistory.createMany({
-      data: ["health", "messages", "work"].map((area) => ({
-        action: "change" as const,
-        actorName: "Paula",
-        actorRole: "principal",
-        after: { words: seal(word) },
-        area,
-        capability: "x",
-        createdAt: DAY,
-        personId,
-        targetId: personId,
-      })),
-    });
+    await database
+      .insert(tables.schoolHistories)
+      .values(
+        ["health", "messages", "work"].map((area) => ({
+          action: "change" as const,
+          actorName: "Paula",
+          actorRole: "principal",
+          after: { words: seal(word) },
+          area,
+          capability: "x",
+          createdAt: DAY,
+          personId,
+          targetId: personId,
+        })),
+      );
 
     return [workFile, answerFile];
   }).then((files) => files ?? []);
@@ -133,55 +167,90 @@ async function writeFamily(world: SchoolWorld, word: string) {
   const about = { childIds: [personId] };
   const file = `schools/${schoolId}/messages/${randomUUID()}/signed.pdf`;
 
-  const replaced = await workInSchool(schoolId, async ({ db }) => {
-    const { adultId } = await db.guardian.findFirstOrThrow({
-      where: { childId: personId, maySee: true },
-    });
+  const replaced = await workInSchool(schoolId, async ({ db: database }) => {
+    const { adultId } = foundRow(
+      await database.query.guardians.findFirst({ where: { childId: personId, maySee: true } }),
+    );
 
     const [benId = ""] = world.others.classmate.ids;
     const teacherId = world.staffId("homeroom");
 
-    const ofBen = await db.schoolPerson.create({ data: { givenName: "Pat", searchName: "pat" } });
-    await db.guardian.create({ data: { adultId: ofBen.id, childId: benId, relation: "mother" } });
+    const ofBen = foundRow(
+      await database
+        .insert(tables.schoolPeople)
+        .values({ givenName: "Pat", searchName: "pat" })
+        .returning(),
+    );
 
-    await db.schoolPerson.update({ data: { familyName: word }, where: { id: adultId } });
-    await db.guardian.updateMany({ data: { relation: word }, where: { childId: personId } });
+    await database
+      .insert(tables.guardians)
+      .values({ adultId: ofBen.id, childId: benId, relation: "mother" });
 
-    await db.contact.createMany({
-      data: [adultId, personId].map((id) => ({ address: word, channel: "call", personId: id })),
-    });
+    await database
+      .update(tables.schoolPeople)
+      .set({ familyName: word })
+      .where(eq(tables.schoolPeople.id, adultId));
 
-    await db.absence.create({
-      data: {
+    await database
+      .update(tables.guardians)
+      .set({ relation: word })
+      .where(eq(tables.guardians.childId, personId));
+
+    await database
+      .insert(tables.contacts)
+      .values(
+        [adultId, personId].map((id) => ({
+          address: word,
+          channel: "call" as const,
+          personId: id,
+        })),
+      );
+
+    await database
+      .insert(tables.absences)
+      .values({
         day: DAY,
         personId,
         ...startCase([
           { at: DAY, choice: "sick", personId: adultId, step: "answered", words: seal(word) },
         ]),
-      },
-    });
+      });
 
-    await db.mastery.create({ data: { personId, skillId } });
+    await database.insert(tables.masteries).values({ personId, skillId });
 
-    await db.meetingSlot.create({
-      data: { childId: personId, endsAt: DAY, how: "video", place: word, startsAt: DAY, teacherId },
-    });
+    await database
+      .insert(tables.meetingSlots)
+      .values({
+        childId: personId,
+        endsAt: DAY,
+        how: "video",
+        place: word,
+        startsAt: DAY,
+        teacherId,
+      });
 
-    await db.recordHold.create({
-      data: { askedBy: "A court", endedAt: DAY, personId, until: DAY, why: word },
-    });
+    await database
+      .insert(tables.recordHolds)
+      .values({ askedBy: "A court", endedAt: DAY, personId, until: DAY, why: word });
 
-    await db.schoolConsent.create({
-      data: { answer: true, answeredAt: DAY, answeredBy: word, personId, proof: {}, purpose: "x" },
-    });
+    await database
+      .insert(tables.schoolConsents)
+      .values({
+        answer: true,
+        answeredAt: DAY,
+        answeredBy: word,
+        personId,
+        proof: {},
+        purpose: "x",
+      });
 
-    await db.schoolRole.create({
-      data: { personId: teacherId, reach: "student", role: word, studentId: personId },
-    });
+    await database
+      .insert(tables.schoolRoles)
+      .values({ personId: teacherId, reach: "student", role: word, studentId: personId });
 
-    await db.termResult.create({
-      data: { classId, classSubjectId, commentDraft: word, enrollmentId, termKey: "1" },
-    });
+    await database
+      .insert(tables.termResults)
+      .values({ classId, classSubjectId, commentDraft: word, enrollmentId, termKey: "1" });
 
     const answer = { at: DAY.toISOString(), choice: 0, enrollmentId, id: skillId, via: "tap" };
 
@@ -205,19 +274,22 @@ async function writeFamily(world: SchoolWorld, word: string) {
       },
     };
 
-    await db.schoolReceipt.createMany({
-      data: Object.entries(late).map(([capability, sent]) => ({
-        asked: seal(JSON.stringify({ sent })),
-        capability,
-        digest: "x",
-        key: randomUUID(),
-        outcome: "held" as const,
-        personId: teacherId,
-      })),
-    });
+    await database
+      .insert(tables.schoolReceipts)
+      .values(
+        Object.entries(late).map(([capability, sent]) => ({
+          asked: seal(JSON.stringify({ sent })),
+          capability,
+          digest: "x",
+          key: randomUUID(),
+          outcome: "held" as const,
+          personId: teacherId,
+        })),
+      );
 
-    await db.schoolImport.create({
-      data: {
+    await database
+      .insert(tables.schoolImports)
+      .values({
         content: sealContent({
           answers: { classes: {}, rows: {}, samePerson: {} },
           chosen: {},
@@ -226,53 +298,44 @@ async function writeFamily(world: SchoolWorld, word: string) {
           sheets: [{ name: null, rows: [["Moss, Ava", word]] }],
         }),
         fileName: "6A.csv",
-      },
-    });
+      });
 
     // To the whole class: each family answers its own copy, and Ben's writes back.
-    const { deliveries, id: threadId } = await db.schoolMessage.create({
-      data: {
-        deliveries: {
-          create: [
-            {
-              ...about,
-              answer: { choice: "file", papers: [file], words: seal(word) },
-              personId: adultId,
-            },
-            { answer: { choice: "BENTAP", words: null }, childIds: [benId], personId: ofBen.id },
-          ],
+    const { deliveries, id: threadId } = await send(database, {
+      copies: [
+        {
+          ...about,
+          answer: { choice: "file", papers: [file], words: seal(word) },
+          personId: adultId,
         },
-        language: "en",
-        senderId: teacherId,
-        words: "CLASSWORD",
-      },
-      include: { deliveries: true },
+        { answer: { choice: "BENTAP", words: null }, childIds: [benId], personId: ofBen.id },
+      ],
+      language: "en",
+      senderId: teacherId,
+      words: "CLASSWORD",
     });
 
     const copyId = deliveries.find((copy) => copy.personId === adultId)?.id ?? "";
 
     const reply = { fromFamily: true, language: "en", threadId };
 
-    await db.schoolMessage.createMany({
-      data: [
-        { ...reply, aboutId: personId, senderId: adultId, words: word },
-        { ...reply, aboutId: benId, senderId: ofBen.id, words: "BENWORD" },
-      ],
-    });
+    await database.insert(tables.schoolMessages).values([
+      { ...reply, aboutId: personId, senderId: adultId, words: word },
+      { ...reply, aboutId: benId, senderId: ofBen.id, words: "BENWORD" },
+    ]);
 
     // A talk about both of somebody's children, found by whichever came first.
-    await db.schoolMessage.create({
-      data: {
-        aboutId: personId,
-        deliveries: { create: { childIds: [personId, benId], personId: ofBen.id } },
-        language: "en",
-        senderId: teacherId,
-        words: "BOTHWORD",
-      },
+    await send(database, {
+      aboutId: personId,
+      copies: [{ childIds: [personId, benId], personId: ofBen.id }],
+      language: "en",
+      senderId: teacherId,
+      words: "BOTHWORD",
     });
 
-    await db.schoolHistory.create({
-      data: {
+    await database
+      .insert(tables.schoolHistories)
+      .values({
         action: "change",
         actorName: "Maya",
         actorRole: "family",
@@ -280,8 +343,7 @@ async function writeFamily(world: SchoolWorld, word: string) {
         area: "messages",
         capability: "answerMessage",
         targetId: copyId,
-      },
-    });
+      });
 
     return `schools/${schoolId}/messages/${copyId}/replaced.pdf`;
   });
@@ -291,15 +353,14 @@ async function writeFamily(world: SchoolWorld, word: string) {
 
 /** Every table that says any of these, with what's sealed opened. */
 async function listTablesSaying(schoolId: string, words: readonly string[]): Promise<string[]> {
-  return deleteAsOwner(async (db) => {
+  return deleteAsOwner(async (database) => {
     const found: string[] = [];
 
     for (const { table } of closedSchoolModels) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      const rows = await db.$queryRawUnsafe<{ row: unknown }[]>(
-        `SELECT to_jsonb(one) AS row FROM ${table} AS one WHERE school_id = $1::uuid`,
-        schoolId,
-      );
+      const { rows } = await database.execute<{ row: unknown }>(sql`
+        SELECT to_jsonb(one) AS row FROM ${sql.identifier(table)} AS one
+        WHERE school_id = ${schoolId}::uuid`);
 
       const text = JSON.stringify(rows, (_key, value: unknown) =>
         typeof value === "string" && isSealed(value) ? unseal(value) : value,
@@ -388,16 +449,16 @@ describe("records whose time is over", () => {
     expect(blobs.size).toBe(0);
 
     // How the test went and the mark are the grade.
-    await workInSchool(schoolId, async ({ db }) => {
-      await expect(db.mark.count({ where: { number: 88 } })).resolves.toBe(1);
+    await workInSchool(schoolId, async ({ db: database }) => {
+      await expect(database.$count(tables.marks, eq(tables.marks.number, 88))).resolves.toBe(1);
 
-      await expect(db.workAnswer.findMany()).resolves.toMatchObject([
+      await expect(database.query.workAnswers.findMany()).resolves.toMatchObject([
         { points: 2, verdict: "right" },
       ]);
 
       // A US school's law keeps who opened what, without what it said.
       await expect(
-        db.schoolHistory.findMany({ where: { capability: "x" } }),
+        database.query.schoolHistories.findMany({ where: { capability: "x" } }),
       ).resolves.toMatchObject([{ after: null }, { after: null }, { after: null }]);
     });
   });
@@ -435,8 +496,13 @@ describe("records whose time is over", () => {
     const ask = () => world.as("office", () => changeSchool(forgetChildRecords, { personId }));
 
     const leave = (endsOn: Date) =>
-      workInSchool(schoolId, ({ db }) =>
-        db.enrollment.update({ data: { endsOn, whyEnded: "left" }, where: { id: enrollmentId } }),
+      workInSchool(schoolId, ({ db: database }) =>
+        database
+          .update(tables.enrollments)
+          .set({ endsOn, whyEnded: "left" })
+          .where(eq(tables.enrollments.id, enrollmentId))
+          .returning()
+          .then(foundRow),
       );
 
     await expect(ask()).resolves.toMatchObject({ reason: "stillHere", status: "refused" });
@@ -462,7 +528,9 @@ describe("records whose time is over", () => {
     const due: SchoolDue[] = [];
 
     vi.mocked(put).mockImplementationOnce(async (pathname, ...file) => {
-      due.push(...(await prisma.schoolDue.findMany({ where: { kind: "forgetChild", schoolId } })));
+      due.push(
+        ...(await db.query.schoolDues.findMany({ where: { kind: "forgetChild", schoolId } })),
+      );
 
       await expect(
         world.as("principal", () => changeSchool(holdRecords, hold(world.homeElsewhere.personId))),
@@ -480,8 +548,11 @@ describe("records whose time is over", () => {
     await expect(listTablesSaying(schoolId, theirs)).resolves.toStrictEqual([]);
 
     await expect(
-      workInSchool(schoolId, ({ db }) =>
-        db.schoolPerson.count({ where: { OR: [{ buddyName: BUDDY }, { wantsSigning: true }] } }),
+      workInSchool(schoolId, ({ db: database }) =>
+        database.$count(
+          tables.schoolPeople,
+          matching.schoolPeople({ OR: [{ buddyName: BUDDY }, { wantsSigning: true }] }),
+        ),
       ),
     ).resolves.toBe(0);
 
@@ -495,7 +566,7 @@ describe("records whose time is over", () => {
 
     // A copy of the database from the middle of it ends what had begun.
     await writeLife(world.home, "CHILDWORD");
-    await prisma.schoolDue.createMany({ data: due });
+    await db.insert(tables.schoolDues).values(due);
     await repeatDeletions({ madeAt });
 
     await expect(readEverything(schoolId)).resolves.not.toContain("CHILDWORD");
@@ -520,21 +591,23 @@ describe("records whose time is over", () => {
     const surname = `Quill${randomUUID().slice(0, 8)}`;
     keepFiles(await writeLife(world.home, surname));
 
-    await workInSchool(schoolId, ({ db }) =>
-      db.schoolPerson.update({
-        data: { familyName: surname, searchName: surname },
-        where: { id: world.home.personId },
-      }),
+    await workInSchool(schoolId, ({ db: database }) =>
+      database
+        .update(tables.schoolPeople)
+        .set({ familyName: surname, searchName: surname })
+        .where(eq(tables.schoolPeople.id, world.home.personId))
+        .returning()
+        .then(foundRow),
     );
 
-    const tables = await findInDatabase(surname);
+    const dataTables = await findInDatabase(surname);
 
-    expect(tables).toStrictEqual(expect.arrayContaining(["school_people", "school_messages"]));
+    expect(dataTables).toStrictEqual(expect.arrayContaining(["school_people", "school_messages"]));
 
-    await prisma.subscription.updateMany({
-      data: { periodEnd: new Date(Date.now() - 121 * MS_PER_DAY) },
-      where: { referenceId: { in: [schoolId, world.townId] } },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ periodEnd: new Date(Date.now() - 121 * MS_PER_DAY) })
+      .where(matching.subscriptions({ referenceId: { in: [schoolId, world.townId] } }));
 
     await expect(tendClosedSchool({ schoolId })).resolves.toStrictEqual({ is: "told" });
     await expect(tendClosedSchool({ schoolId })).resolves.toStrictEqual({ is: "waiting" });
@@ -556,7 +629,9 @@ describe("records whose time is over", () => {
       0,
     );
 
-    await expect(prisma.school.count({ where: { id: world.sibling.schoolId } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.schools, eq(tables.schools.id, world.sibling.schoolId)),
+    ).resolves.toBe(1);
   });
 
   it("of a held student stay whole when the rest of a closed school goes, with who wrote to them", async () => {
@@ -565,35 +640,31 @@ describe("records whose time is over", () => {
     await writeLife(world.homeElsewhere, "FREEWORD");
     const teacherId = world.staffId("homeroom");
 
-    await workInSchool(schoolId, async ({ db }) => {
-      await db.schoolMessage.create({
-        data: { aboutId: personId, language: "en", senderId: teacherId, words: "TEACHERWORD" },
-      });
+    await workInSchool(schoolId, async ({ db: database }) => {
+      await database
+        .insert(tables.schoolMessages)
+        .values({ aboutId: personId, language: "en", senderId: teacherId, words: "TEACHERWORD" });
 
       // To the whole class: the held child's family and another's.
-      await db.schoolMessage.create({
-        data: {
-          deliveries: {
-            create: [
-              { childIds: [personId], personId },
-              { answer: { choice: "OTHERFAMILY" }, personId: world.homeElsewhere.personId },
-            ],
-          },
-          language: "en",
-          senderId: teacherId,
-          words: "CLASSWORD",
-        },
+      await send(database, {
+        copies: [
+          { childIds: [personId], personId },
+          { answer: { choice: "OTHERFAMILY" }, personId: world.homeElsewhere.personId },
+        ],
+        language: "en",
+        senderId: teacherId,
+        words: "CLASSWORD",
       });
 
-      await db.recordHold.create({
-        data: { askedBy: "A court", personId, until: new Date("2099-01-01"), why: "A case" },
-      });
+      await database
+        .insert(tables.recordHolds)
+        .values({ askedBy: "A court", personId, until: new Date("2099-01-01"), why: "A case" });
     });
 
-    await prisma.subscription.updateMany({
-      data: { periodEnd: new Date(Date.now() - 121 * MS_PER_DAY) },
-      where: { referenceId: { in: [schoolId, world.townId] } },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ periodEnd: new Date(Date.now() - 121 * MS_PER_DAY) })
+      .where(matching.subscriptions({ referenceId: { in: [schoolId, world.townId] } }));
 
     await tendClosedSchool({ schoolId });
     const later = new Date(Date.now() + 15 * MS_PER_DAY);
@@ -613,57 +684,56 @@ describe("records whose time is over", () => {
   it("aren't deleted from a school whose next plan is agreed, and can be read until it starts", async () => {
     const { schoolId } = world.home;
 
-    await prisma.subscription.updateMany({
-      data: { periodEnd: new Date(Date.now() - 121 * MS_PER_DAY) },
-      where: { referenceId: { in: [schoolId, world.townId] } },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ periodEnd: new Date(Date.now() - 121 * MS_PER_DAY) })
+      .where(matching.subscriptions({ referenceId: { in: [schoolId, world.townId] } }));
 
     await expect(tendClosedSchool({ schoolId })).resolves.toStrictEqual({ is: "told" });
 
     const later = new Date(Date.now() + 15 * MS_PER_DAY);
 
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         periodEnd: new Date(Date.now() + 400 * MS_PER_DAY),
         periodStart: new Date(Date.now() + 40 * MS_PER_DAY),
         plan: "school",
         provider: "zoonk",
         referenceId: world.townId,
         status: "active",
-      },
-    });
+      });
 
     await expect(deleteClosedSchool(schoolId, { now: later })).resolves.toBe("stays");
 
     await expect(readSchoolFacts(schoolId)).resolves.toMatchObject({ plan: { state: "readOnly" } });
 
     await expect(
-      prisma.schoolDue.count({ where: { kind: "deleteSchool", schoolId } }),
+      db.$count(tables.schoolDues, matching.schoolDues({ kind: "deleteSchool", schoolId })),
     ).resolves.toBe(0);
   });
 
   it("aren't deleted from a school that came back in its last days", async () => {
     const { schoolId } = world.home;
-    const mine = { where: { referenceId: { in: [schoolId, world.townId] } } };
 
-    await prisma.subscription.updateMany({
-      ...mine,
-      data: { periodEnd: new Date(Date.now() - 121 * MS_PER_DAY) },
-    });
+    const setEnd = (periodEnd: Date) =>
+      db
+        .update(tables.subscriptions)
+        .set({ periodEnd })
+        .where(matching.subscriptions({ referenceId: { in: [schoolId, world.townId] } }));
+
+    await setEnd(new Date(Date.now() - 121 * MS_PER_DAY));
 
     await tendClosedSchool({ schoolId });
 
-    await prisma.subscription.updateMany({
-      ...mine,
-      data: { periodEnd: new Date(Date.now() + 300 * MS_PER_DAY) },
-    });
+    await setEnd(new Date(Date.now() + 300 * MS_PER_DAY));
 
     const later = new Date(Date.now() + 15 * MS_PER_DAY);
 
     await expect(tendClosedSchool({ now: later, schoolId })).resolves.toStrictEqual({ is: "open" });
 
     await expect(
-      prisma.schoolDue.count({ where: { kind: "deleteSchool", schoolId } }),
+      db.$count(tables.schoolDues, matching.schoolDues({ kind: "deleteSchool", schoolId })),
     ).resolves.toBe(0);
   });
 });

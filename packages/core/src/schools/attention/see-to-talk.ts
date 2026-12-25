@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, tables } from "@zoonk/db";
 import { addIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -143,10 +144,10 @@ async function readOwners({ db, now, school }: { db: SchoolsDb; now: Date; schoo
     Object.entries(school.settings.roles).map(([role, { access }]) => [role, access]),
   );
 
-  const roles = await db.schoolRole.findMany({
-    include: { classSubject: { select: { classId: true } }, person: true },
+  const roles = await db.query.schoolRoles.findMany({
     orderBy: { person: { searchName: "asc" } },
     where: heldOn(now),
+    with: { classSubject: { columns: { classId: true } }, person: true },
   });
 
   return roles
@@ -174,13 +175,13 @@ export const seeToTalk = defineSchoolRead({
     const talks = await readTalks({ db, now, school });
     const place = findPlace({ changes: school.settings.place, code: school.place });
 
-    const enrollments = await db.enrollment.findMany({
-      include: { person: true, schoolClass: { include: { year: true } } },
+    const enrollments = await db.query.enrollments.findMany({
       where: {
-        AND: openOn({ now, schools: [school] }),
+        AND: [openOn({ now, schools: [school] })],
         kind: "main",
         personId: { in: talks.map(({ personId }) => personId) },
       },
+      with: { person: true, schoolClass: { with: { year: true } } },
     });
 
     const placeOf = new Map(enrollments.map((enrollment) => [enrollment.personId, enrollment]));
@@ -189,7 +190,7 @@ export const seeToTalk = defineSchoolRead({
 
     const said = talks.flatMap(({ open }) => open.flatMap((one) => readSaid(one)));
 
-    const speakers = await db.schoolPerson.findMany({
+    const speakers = await db.query.schoolPeople.findMany({
       where: {
         id: {
           in: [
@@ -299,17 +300,18 @@ export const countToTalk = defineSchoolRead({
   run: async ({ db, now, school }) => {
     const talks = await readTalks({ db, now, school });
 
-    const here = await db.enrollment.count({
-      where: {
-        AND: openOn({ now, schools: [school] }),
+    const here = await db.$count(
+      tables.enrollments,
+      matching.enrollments({
+        AND: [openOn({ now, schools: [school] })],
         kind: "main",
         personId: {
           in: talks.flatMap(({ personId, state }) =>
             state === "new" || state === "back" ? [personId] : [],
           ),
         },
-      },
-    });
+      }),
+    );
 
     return { waiting: here };
   },

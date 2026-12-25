@@ -1,6 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { findContentFeedbackHrefs, toContentKey } from "./_utils/content-feedback-hrefs";
 import { parseFeedbackMessageContext } from "./_utils/feedback-message-context";
 
@@ -8,11 +8,11 @@ export async function getFeedbackMessage(id: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const feedback = await prisma.feedback.findUnique({
-    include: {
-      user: { select: { email: true, id: true, isAnonymous: true, name: true, username: true } },
-    },
+  const feedback = await db.query.feedback.findFirst({
     where: { id },
+    with: {
+      user: { columns: { email: true, id: true, isAnonymous: true, name: true, username: true } },
+    },
   });
 
   if (!feedback) {

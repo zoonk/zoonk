@@ -1,3 +1,4 @@
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { liveRole } from "../roles/role-rules";
 
@@ -18,12 +19,12 @@ export async function joinRecords({
   to: string;
 }) {
   const [roles, ownRoles, children, ownChildren, contacts, ownContacts] = [
-    await db.schoolRole.findMany({ where: { ...liveRole(now), personId: from } }),
-    await db.schoolRole.findMany({ where: { endsAt: null, personId: to } }),
-    await db.guardian.findMany({ where: { adultId: from } }),
-    await db.guardian.findMany({ where: { adultId: to } }),
-    await db.contact.findMany({ where: { personId: from } }),
-    await db.contact.findMany({ where: { personId: to } }),
+    await db.query.schoolRoles.findMany({ where: { ...liveRole(now), personId: from } }),
+    await db.query.schoolRoles.findMany({ where: { endsAt: { isNull: true }, personId: to } }),
+    await db.query.guardians.findMany({ where: { adultId: from } }),
+    await db.query.guardians.findMany({ where: { adultId: to } }),
+    await db.query.contacts.findMany({ where: { personId: from } }),
+    await db.query.contacts.findMany({ where: { personId: to } }),
   ];
 
   const newRoles = roles.filter(
@@ -47,28 +48,44 @@ export async function joinRecords({
       !ownContacts.some((own) => own.address === address && own.channel === channel),
   );
 
-  await db.schoolRole.updateMany({
-    data: { personId: to },
-    where: { id: { in: newRoles.map(({ id }) => id) } },
-  });
+  await db
+    .update(tables.schoolRoles)
+    .set({ personId: to })
+    .where(matching.schoolRoles({ id: { in: newRoles.map(({ id }) => id) } }));
 
-  await db.guardian.updateMany({
-    data: { adultId: to },
-    where: { id: { in: newChildren.map(({ id }) => id) } },
-  });
+  await db
+    .update(tables.guardians)
+    .set({ adultId: to })
+    .where(matching.guardians({ id: { in: newChildren.map(({ id }) => id) } }));
 
-  await db.contact.updateMany({
-    data: { personId: to },
-    where: { id: { in: newContacts.map(({ id }) => id) } },
-  });
+  await db
+    .update(tables.contacts)
+    .set({ personId: to })
+    .where(matching.contacts({ id: { in: newContacts.map(({ id }) => id) } }));
 
   // The messages they already got open for who they are now.
-  await db.messageDelivery.updateMany({
-    data: { personId: to },
-    where: { message: { deliveries: { none: { personId: to } } }, personId: from },
-  });
+  await db
+    .update(tables.messageDeliveries)
+    .set({ personId: to })
+    .where(
+      matching.messageDeliveries({
+        message: { NOT: { deliveries: { personId: to } } },
+        personId: from,
+      }),
+    );
 
-  await db.schoolMessage.updateMany({ data: { senderId: to }, where: { senderId: from } });
-  await db.schoolPerson.update({ data: { mergedIntoId: to }, where: { id: from } });
+  await db
+    .update(tables.schoolMessages)
+    .set({ senderId: to })
+    .where(eq(tables.schoolMessages.senderId, from));
+
+  foundRow(
+    await db
+      .update(tables.schoolPeople)
+      .set({ mergedIntoId: to })
+      .where(eq(tables.schoolPeople.id, from))
+      .returning({ id: tables.schoolPeople.id }),
+  );
+
   return newChildren;
 }

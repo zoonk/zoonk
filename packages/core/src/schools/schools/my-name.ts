@@ -23,16 +23,18 @@ export async function getMyName(): Promise<{
   }
 
   const person = await openSchools({ read: [place.schoolId], writes: false }, ({ db }) =>
-    db.schoolPerson.findUnique({
-      select: {
-        buddyKind: true,
-        buddyName: true,
-        calledName: true,
-        familyName: true,
-        givenName: true,
-      },
-      where: { id: place.personId },
-    }),
+    db.query.schoolPeople
+      .findFirst({
+        columns: {
+          buddyKind: true,
+          buddyName: true,
+          calledName: true,
+          familyName: true,
+          givenName: true,
+        },
+        where: { id: place.personId },
+      })
+      .then((row) => row ?? null),
   );
 
   return (

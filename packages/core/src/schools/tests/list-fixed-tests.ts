@@ -23,20 +23,16 @@ export async function listFixedTests({
 
   const daysAgo = (days: number) => new Date(now.getTime() - days * MS_PER_DAY);
 
-  const tests = await reach.assignment.findMany({
+  const tests = await reach.assignments.findMany({
+    columns: { id: true, rules: true, title: true },
     orderBy: { updatedAt: "desc" },
-    select: {
-      classSubject: { select: { schoolClass: { select: { name: true } } } },
-      id: true,
-      rules: true,
-      title: true,
-    },
     where: {
       classSubjectId: { in: [...classSubjectIds] },
-      givenById: { not: null },
+      givenById: { isNotNull: true },
       kind: "test",
       updatedAt: { gte: daysAgo(WAITING_DAYS) },
     },
+    with: { classSubject: { columns: {}, with: { schoolClass: { columns: { name: true } } } } },
   });
 
   return tests.flatMap(({ classSubject, id, rules, title }) => {

@@ -1,4 +1,5 @@
 import { type LessonQuestionAnswerCompletion } from "@zoonk/ai/tasks/lessons/lesson-question";
+import { matching, tables } from "@zoonk/db";
 import "server-only";
 import { replaceEmDashes } from "@zoonk/utils/string";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
@@ -31,30 +32,29 @@ export function saveCompletedAnswer({
     runId: completion.runId,
   };
 
-  return writeLearnerChange({ userId: learner.userId }, async (transaction) => {
-    const updated = await transaction.lessonQuestion.updateMany({
-      data: {
+  return writeLearnerChange<boolean>({ userId: learner.userId }, async (transaction) => {
+    const [question] = await transaction
+      .update(tables.lessonQuestions)
+      .set({
         ...provenance,
         answer: completion.answer,
         finishReason: completion.finishReason,
         provider: completion.provider,
         status: "completed",
-      },
-      where: {
-        generationRevision: revision,
-        id: questionId,
-        status: "running",
-        ...questionsOf(learner),
-      },
-    });
+      })
+      .where(
+        matching.lessonQuestions({
+          generationRevision: revision,
+          id: questionId,
+          status: "running",
+          ...questionsOf(learner),
+        }),
+      )
+      .returning();
 
-    if (updated.count === 0) {
-      return unchanged({ count: 0 });
+    if (!question) {
+      return unchanged(false);
     }
-
-    const question = await transaction.lessonQuestion.findUniqueOrThrow({
-      where: { id: questionId },
-    });
 
     const key = shareAnswer && getSharedAnswerKey({ hasPriorTurns: false, question });
 
@@ -69,6 +69,6 @@ export function saveCompletedAnswer({
       });
     }
 
-    return { count: updated.count };
+    return true;
   });
 }

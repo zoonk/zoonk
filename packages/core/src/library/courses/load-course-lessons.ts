@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type ContentStage } from "@zoonk/db/enums";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 
@@ -14,31 +14,32 @@ export type CourseUnit = { id: string; lessons: CourseLesson[]; title: string };
 export async function loadCourseUnits(
   courseId: string,
 ): Promise<{ stage: ContentStage | null; units: CourseUnit[] } | null> {
-  const course = await prisma.course.findUnique({
-    select: {
+  const course = await db.query.courses.findFirst({
+    columns: { stage: true },
+    where: { id: courseId },
+    with: {
       courseChapters: {
+        columns: {},
         orderBy: { position: "asc" },
-        select: {
+        with: {
           chapter: {
-            select: {
-              id: true,
+            columns: { id: true, title: true },
+            with: {
               lessons: {
+                columns: {},
                 orderBy: { position: "asc" },
-                select: {
+                where: { lesson: { contentStatus: "completed", steps: CURRENT_STEPS } },
+                with: {
                   lesson: {
-                    select: { estimatedMinutes: true, id: true, stage: true, title: true },
+                    columns: { estimatedMinutes: true, id: true, stage: true, title: true },
                   },
                 },
-                where: { lesson: { contentStatus: "completed", steps: { some: CURRENT_STEPS } } },
               },
-              title: true,
             },
           },
         },
       },
-      stage: true,
     },
-    where: { id: courseId },
   });
 
   if (!course) {

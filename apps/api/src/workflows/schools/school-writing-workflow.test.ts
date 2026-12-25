@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { schoolWritingWorkflow } from "./school-writing-workflow";
@@ -14,15 +14,19 @@ vi.mock("@zoonk/core/schools/writing/read-writing", async (importOriginal) => ({
 async function oweThree() {
   const { id: schoolId } = await organizationFixture({ kind: "school" });
 
-  await prisma.school.create({
-    data: { id: schoolId, name: "Riverbend School", place: "US", timeZone: "America/Chicago" },
-  });
+  await db
+    .insert(tables.schools)
+    .values({ id: schoolId, name: "Riverbend School", place: "US", timeZone: "America/Chicago" });
 
   const rowIds: string[] = [randomUUID(), randomUUID(), randomUUID()];
 
-  await prisma.schoolDue.createMany({
-    data: rowIds.map((rowId) => ({ dueAt: new Date(0), kind: "readWriting", rowId, schoolId })),
-  });
+  if (rowIds.length > 0) {
+    await db
+      .insert(tables.schoolDues)
+      .values(
+        rowIds.map((rowId) => ({ dueAt: new Date(0), kind: "readWriting", rowId, schoolId })),
+      );
+  }
 
   return rowIds;
 }
@@ -51,7 +55,7 @@ describe(schoolWritingWorkflow, () => {
     // The other two were asked for once. What failed is still owed, for a later run.
     expect(asked.filter((id) => id !== rowIds[0])).toHaveLength(2);
 
-    const [owed] = await prisma.schoolDue.findMany({ where: { rowId: rowIds[0] } });
+    const [owed] = await db.query.schoolDues.findMany({ where: { rowId: rowIds[0] } });
 
     expect(owed?.dueAt.getTime()).toBeGreaterThan(Date.now());
   });

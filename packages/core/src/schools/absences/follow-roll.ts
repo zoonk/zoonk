@@ -1,5 +1,5 @@
 import "server-only";
-import { type Absence } from "@zoonk/db";
+import { type Absence, eq, foundRow, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
@@ -45,7 +45,13 @@ function isUntold({ absence, before }: OpenCase["found"]): boolean {
 
 async function forgetCase(db: SchoolsDb, id: string): Promise<void> {
   await finishSchoolWork(db, { kind: TELL_WORK, rowId: id });
-  await db.absence.delete({ where: { id } });
+
+  foundRow(
+    await db
+      .delete(tables.absences)
+      .where(eq(tables.absences.id, id))
+      .returning({ id: tables.absences.id }),
+  );
 }
 
 function oweTelling(db: SchoolsDb, { now, rowId }: { now: Date; rowId: string }): Promise<void> {
@@ -146,7 +152,7 @@ async function followAway(following: Following): Promise<boolean> {
 }
 
 const readTold = (db: SchoolsDb, id: string) =>
-  db.absence.findUniqueOrThrow({ include: WITH_MESSAGES, where: { id } });
+  db.query.absences.findFirst({ ...WITH_MESSAGES, where: { id } }).then(foundRow);
 
 /** Null when somebody else began the case meanwhile. */
 async function saveSteps({
@@ -163,11 +169,11 @@ async function saveSteps({
     return found.absence.id;
   }
 
-  const [made] = await db.absence.createManyAndReturn({
-    data: { day, personId, ...startCase(steps) },
-    select: { id: true },
-    skipDuplicates: true,
-  });
+  const [made] = await db
+    .insert(tables.absences)
+    .values({ day, personId, ...startCase(steps) })
+    .onConflictDoNothing()
+    .returning({ id: tables.absences.id });
 
   return made?.id ?? null;
 }
@@ -224,12 +230,14 @@ async function followChild(following: Following): Promise<boolean> {
 
 /** The one record each child is kept under now, held in one order so two classes never decide about one at once. */
 async function holdChildren(db: SchoolsDb, enrollmentIds: readonly string[]): Promise<string[]> {
-  const rows = await db.$queryRaw<{ id: string }[]>`
+  const rows = (
+    await db.execute<{ id: string }>(sql`
     SELECT child.id FROM school_people child WHERE child.id IN (
       SELECT COALESCE(person.merged_into_id, person.id) FROM school_people person
         JOIN enrollments enrollment ON enrollment.person_id = person.id
-      WHERE enrollment.id = ANY(${[...enrollmentIds]}::uuid[])
-    ) ORDER BY child.id FOR NO KEY UPDATE`;
+      WHERE enrollment.id = ANY(${sql.param([...enrollmentIds])}::uuid[])
+    ) ORDER BY child.id FOR NO KEY UPDATE`)
+  ).rows;
 
   return rows.map(({ id }) => id);
 }
@@ -251,13 +259,13 @@ export async function followRoll({
 }): Promise<{ isRinging: boolean }> {
   const personIds = await holdChildren(db, enrollmentIds);
 
-  await db.$queryRaw`
-    SELECT id FROM absences WHERE person_id = ANY(${personIds}::uuid[]) AND day = ${day}::date
-    ORDER BY id FOR UPDATE`;
+  await db.execute(sql`
+    SELECT id FROM absences WHERE person_id = ANY(${sql.param(personIds)}::uuid[]) AND day = ${day}::date
+    ORDER BY id FOR UPDATE`);
 
-  const absences = await db.absence.findMany({
-    include: WITH_MESSAGES,
-    where: { day, personId: { in: personIds } },
+  const absences = await db.query.absences.findMany({
+    ...WITH_MESSAGES,
+    where: { day: { eq: day }, personId: { in: [...personIds] } },
   });
 
   const caseOf = new Map(absences.map((one) => [one.personId, one]));

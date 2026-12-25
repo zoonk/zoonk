@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, jsonAt, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { checkOpen } from "../access/check-open";
@@ -31,18 +32,18 @@ export async function oweReportWords(
   db: SchoolsDb,
   { classSubjectId, dueAt, termKey }: { classSubjectId: string; dueAt: Date; termKey: string },
 ): Promise<void> {
-  const rows = await db.termResult.findMany({
-    select: { enrollmentId: true, id: true },
-    where: { classSubjectId, closedAt: { not: null }, termKey },
+  const rows = await db.query.termResults.findMany({
+    columns: { enrollmentId: true, id: true },
+    where: { classSubjectId, closedAt: { isNotNull: true }, termKey },
   });
 
-  const same = await db.termResult.findMany({
-    select: { enrollmentId: true, id: true },
+  const same = await db.query.termResults.findMany({
+    columns: { enrollmentId: true, id: true },
     where: { enrollmentId: { in: rows.map(({ enrollmentId }) => enrollmentId) }, termKey },
   });
 
-  const owed = await db.schoolDue.findMany({
-    select: { rowId: true },
+  const owed = await db.query.schoolDues.findMany({
+    columns: { rowId: true },
     where: { kind: REPORT_WORK, rowId: { in: same.map(({ id }) => id) } },
   });
 
@@ -64,8 +65,12 @@ async function findReportMessage(
   db: SchoolsDb,
   { aboutId, enrollmentId, termKey }: { aboutId: string; enrollmentId: string; termKey: string },
 ) {
-  const messages = await db.schoolMessage.findMany({
-    where: { aboutId, asks: { equals: "report", path: ["kind"] }, senderId: null },
+  const messages = await db.query.schoolMessages.findMany({
+    where: {
+      RAW: (row) => jsonAt(row.asks, ["kind"]).eq("report"),
+      aboutId,
+      senderId: { isNull: true },
+    },
   });
 
   return messages.find(({ asks: stored }) => {
@@ -79,9 +84,9 @@ async function findReportMessage(
 
 /** What a family may read of this term now. Null when nothing is shared, such as after it was taken back. */
 async function readReport({ db, now, rowId }: { db: SchoolsDb; now: Date; rowId: string }) {
-  const row = await db.termResult.findUnique({
-    include: { enrollment: true },
+  const row = await db.query.termResults.findFirst({
     where: { id: rowId },
+    with: { enrollment: true },
   });
 
   if (!row?.termKey) {
@@ -90,10 +95,15 @@ async function readReport({ db, now, rowId }: { db: SchoolsDb; now: Date; rowId:
 
   const { classId, enrollment, enrollmentId, termKey } = row;
 
-  const shown = await db.termResult.findMany({
-    include: { classSubject: { select: { subjectKey: true } } },
+  const shown = await db.query.termResults.findMany({
     orderBy: { familySeesAt: "asc" },
-    where: { classSubjectId: { not: null }, enrollmentId, familySeesAt: { lte: now }, termKey },
+    where: {
+      classSubjectId: { isNotNull: true },
+      enrollmentId,
+      familySeesAt: { lte: now },
+      termKey,
+    },
+    with: { classSubject: { columns: { subjectKey: true } } },
   });
 
   const [first] = shown;
@@ -102,8 +112,8 @@ async function readReport({ db, now, rowId }: { db: SchoolsDb; now: Date; rowId:
     return null;
   }
 
-  const subjects = await db.classSubject.count({ where: { classId } });
-  const { yearId } = await db.schoolClass.findUniqueOrThrow({ where: { id: classId } });
+  const subjects = await db.$count(tables.classSubjects, eq(tables.classSubjects.classId, classId));
+  const { yearId } = foundRow(await db.query.schoolClasses.findFirst({ where: { id: classId } }));
   const { rules } = await readYear(db, yearId);
   const names = new Map(rules.subjects.map(({ key, name }) => [key, name]));
 
@@ -152,10 +162,13 @@ async function addToReport(
   db: SchoolsDb,
   { messageId, now, report }: { messageId: string; now: Date; report: Report },
 ): Promise<void> {
-  await db.schoolMessage.update({
-    data: { asks: toJson(toAsks(report)), translations: {} },
-    where: { id: messageId },
-  });
+  foundRow(
+    await db
+      .update(tables.schoolMessages)
+      .set({ asks: toJson(toAsks(report)), translations: {} })
+      .where(eq(tables.schoolMessages.id, messageId))
+      .returning({ id: tables.schoolMessages.id }),
+  );
 
   // Every copy went, so what this sends is nothing: it only translates.
   await oweSchoolWork(db, { dueAt: now, kind: "prepareMessage", rowId: messageId });
@@ -189,7 +202,7 @@ export async function tellReport({ rowId, schoolId }: ReportWork): Promise<void>
     }
 
     const lock = `${REPORT_WORK}:${report.enrollmentId}:${report.termKey}`;
-    await db.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lock}, 0))::text`;
+    await db.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${lock}, 0))::text`);
 
     const told = await findReportMessage(db, report);
     const nextLook = told ? null : getNextLook(report, now);

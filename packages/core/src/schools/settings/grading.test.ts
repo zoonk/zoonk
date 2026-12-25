@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { foundRow, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type SchoolsDb } from "../access/in-schools";
@@ -27,7 +28,10 @@ function readScale(school: School, grade: string) {
 
 function readSettings(school: School) {
   return school.within(async (db) => {
-    const { settings } = await db.school.findUniqueOrThrow({ where: { id: school.schoolId } });
+    const { settings } = foundRow(
+      await db.query.schools.findFirst({ where: { id: school.schoolId } }),
+    );
+
     return readSchoolSettings(settings);
   });
 }
@@ -41,17 +45,20 @@ async function addMark(
     subjectId,
   }: Record<"classId" | "enrollmentId" | "subjectId", string> & { number: number },
 ) {
-  const column = await db.markColumn.create({
-    data: {
-      classId,
-      classSubjectId: subjectId,
-      key: enrollmentId,
-      termKey: "1",
-      title: "Fractions",
-    },
-  });
+  const column = foundRow(
+    await db
+      .insert(tables.markColumns)
+      .values({
+        classId,
+        classSubjectId: subjectId,
+        key: enrollmentId,
+        termKey: "1",
+        title: "Fractions",
+      })
+      .returning(),
+  );
 
-  await db.mark.create({ data: { classId, columnId: column.id, enrollmentId, number } });
+  await db.insert(tables.marks).values({ classId, columnId: column.id, enrollmentId, number });
 }
 
 const toScale = (max: number) => ({
@@ -96,24 +103,27 @@ describe("a rule changed in week ten", () => {
         });
       }
 
-      const roll = await db.attendanceRoll.create({
-        data: {
-          classId: school.classId("6A"),
-          day: new Date("2026-09-01"),
-          expected: [school.enrollmentId(AVA), school.enrollmentId(BEN)],
-          takenAt: new Date("2026-09-01T14:00:00Z"),
-        },
-      });
+      const roll = foundRow(
+        await db
+          .insert(tables.attendanceRolls)
+          .values({
+            classId: school.classId("6A"),
+            day: new Date("2026-09-01"),
+            expected: [school.enrollmentId(AVA), school.enrollmentId(BEN)],
+            takenAt: new Date("2026-09-01T14:00:00Z"),
+          })
+          .returning(),
+      );
 
-      await db.attendanceMark.create({
-        data: {
+      await db
+        .insert(tables.attendanceMarks)
+        .values({
           classId: school.classId("6A"),
           code: "unexcused",
           enrollmentId: school.enrollmentId(AVA),
           meaning: "unexcused",
           rollId: roll.id,
-        },
-      });
+        });
     });
   });
 
@@ -157,11 +167,14 @@ describe("a rule changed in week ten", () => {
     await expect(readScale(school, "9")).resolves.toMatchObject({ pass: 60 });
 
     const { history, marks } = await school.within(async (db) => ({
-      history: await db.schoolHistory.findMany({
-        select: { actorName: true, after: true, capability: true },
+      history: await db.query.schoolHistories.findMany({
+        columns: { actorName: true, after: true, capability: true },
         where: { capability: "changeGrading" },
       }),
-      marks: await db.mark.findMany({ orderBy: { number: "asc" }, select: { number: true } }),
+      marks: await db.query.marks.findMany({
+        columns: { number: true },
+        orderBy: { number: "asc" },
+      }),
     }));
 
     expect(marks).toStrictEqual([{ number: 62 }, { number: 62 }, { number: 91 }]);
@@ -209,8 +222,9 @@ describe("a rule changed in week ten", () => {
     const enrollmentId = school.enrollmentId(NOAH);
 
     await school.within((db) =>
-      db.termResult.create({
-        data: {
+      db
+        .insert(tables.termResults)
+        .values({
           calculated: {
             gradeKey: "8",
             parts: [
@@ -232,8 +246,9 @@ describe("a rule changed in week ten", () => {
           closedAt: new Date(),
           enrollmentId,
           termKey: "1",
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     await expect(
@@ -288,13 +303,22 @@ describe("a rule changed in week ten", () => {
       const classId = school.classId("6A");
       const classSubjectId = school.subjectId("6A", "math");
 
-      const { id } = await db.markColumn.create({
-        data: { classId, classSubjectId, key: "habit:1:listens", termKey: "1", title: "Listens" },
-      });
+      const { id } = foundRow(
+        await db
+          .insert(tables.markColumns)
+          .values({
+            classId,
+            classSubjectId,
+            key: "habit:1:listens",
+            termKey: "1",
+            title: "Listens",
+          })
+          .returning(),
+      );
 
-      await db.mark.create({
-        data: { classId, columnId: id, enrollmentId: school.enrollmentId(AVA), level: "high" },
-      });
+      await db
+        .insert(tables.marks)
+        .values({ classId, columnId: id, enrollmentId: school.enrollmentId(AVA), level: "high" });
     });
 
     const renamed = levels.map((level) =>

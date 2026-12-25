@@ -1,6 +1,7 @@
 import "server-only";
 import { STUDENT_TRANSCRIBER } from "@zoonk/ai/_utils/ai-exit";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -29,14 +30,20 @@ function changePlace(
   change: (place: ReadingPlace) => ReadingPlace | null,
 ) {
   return workInSchool(schoolId, async ({ db }) => {
-    await db.$queryRaw`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`;
-    const work = await db.work.findUnique({ where: { id: workId } });
+    await db.execute(sql`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`);
+    const work = await db.query.works.findFirst({ where: { id: workId } });
     const read = work?.state === "started" ? readPlace(work) : null;
     const place = read?.attemptId === attemptId ? read : null;
     const next = place && change(place);
 
     if (next) {
-      await db.work.update({ data: { place: toJson(next) }, where: { id: workId } });
+      foundRow(
+        await db
+          .update(tables.works)
+          .set({ place: toJson(next) })
+          .where(eq(tables.works.id, workId))
+          .returning({ id: tables.works.id }),
+      );
     }
 
     return place && { next, place };

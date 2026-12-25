@@ -1,3 +1,4 @@
+import { foundRow, tables } from "@zoonk/db";
 import { closedSchoolModels } from "@zoonk/db/school-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -43,37 +44,49 @@ describe("taking a school's records out", () => {
     const { classId, classSubjectId, enrollmentId, personId, schoolId } = world.home;
 
     await workInSchool(schoolId, async ({ db }) => {
-      await db.personNote.createMany({
-        data: [
+      await db.insert(tables.personNotes).values(
+        [
           { familySees: true, words: seal("Helped a friend read") },
           { familySees: false, words: seal("Cried after lunch") },
-        ].map((note) => ({ ...note, area: "notes", happenedOn: DAY, kind: "helped", personId })),
-      });
+        ].map((note) => ({
+          ...note,
+          area: "notes" as const,
+          happenedOn: DAY,
+          kind: "helped",
+          personId,
+        })),
+      );
 
-      await db.concern.create({ data: { personId, seen: {}, why: "askedForPerson" } });
+      await db.insert(tables.concerns).values({ personId, seen: {}, why: "askedForPerson" });
 
-      await db.schoolMessage.create({
-        data: { aboutId: personId, language: "en", senderId: personId, words: "Only for you" },
-      });
+      await db
+        .insert(tables.schoolMessages)
+        .values({ aboutId: personId, language: "en", senderId: personId, words: "Only for you" });
 
       const ofClass = { classId, classSubjectId };
 
-      const columns = await db.markColumn.createManyAndReturn({
-        data: ["1", "2", "3"].map((termKey) => ({
-          ...ofClass,
-          key: `quiz-${termKey}`,
-          termKey,
-          title: `Quiz ${termKey}`,
-        })),
-      });
+      const columns = await db
+        .insert(tables.markColumns)
+        .values(
+          ["1", "2", "3"].map((termKey) => ({
+            ...ofClass,
+            key: `quiz-${termKey}`,
+            termKey,
+            title: `Quiz ${termKey}`,
+          })),
+        )
+        .returning();
 
-      await db.mark.createMany({
-        data: columns.map(({ id }) => ({ classId, columnId: id, enrollmentId, number: 88 })),
-      });
+      await db
+        .insert(tables.marks)
+        .values(columns.map(({ id }) => ({ classId, columnId: id, enrollmentId, number: 88 })));
 
-      const homework = await db.markColumn.create({
-        data: { ...ofClass, key: "homework:1", termKey: "1", title: "Homework" },
-      });
+      const homework = foundRow(
+        await db
+          .insert(tables.markColumns)
+          .values({ ...ofClass, key: "homework:1", termKey: "1", title: "Homework" })
+          .returning(),
+      );
 
       // Closed with a homework mark nobody typed, which has no row of its own.
       const calculated = {
@@ -85,12 +98,12 @@ describe("taking a school's records out", () => {
       };
 
       // The first is out, the second comes out tomorrow, and nobody shared the third.
-      await db.termResult.createMany({
-        data: [
+      await db.insert(tables.termResults).values(
+        [
           { calculated, familySeesAt: new Date(Date.now() - MS_PER_DAY), termKey: "1" },
           { calculated, familySeesAt: new Date(Date.now() + MS_PER_DAY), termKey: "2" },
         ].map((result) => ({ ...result, ...ofClass, closedAt: DAY, enrollmentId })),
-      });
+      );
     });
   });
 
@@ -108,7 +121,7 @@ describe("taking a school's records out", () => {
       world.as("office", () => takeRecords({ language: "en", whose: { schoolId } })),
     );
 
-    const [students, tables] = [await readAll(records.students), await readAll(records.tables)];
+    const [students, dataTables] = [await readAll(records.students), await readAll(records.tables)];
 
     expect(students.map(({ name }) => name).toSorted()).toStrictEqual([
       "Ava Moss",
@@ -116,7 +129,7 @@ describe("taking a school's records out", () => {
       "Noah Reyes",
     ]);
 
-    const written = JSON.stringify(tables);
+    const written = JSON.stringify(dataTables);
 
     for (const words of ["Cried after lunch", "Only for you", "askedForPerson", "Ava Moss"]) {
       expect(written).toContain(words);
@@ -126,7 +139,7 @@ describe("taking a school's records out", () => {
     expect(written).not.toContain(world.stranger.schoolId);
 
     const row = await workInSchool(schoolId, ({ db }) =>
-      db.schoolHistory.findFirst({ where: { capability: "takeSchoolRecords" } }),
+      db.query.schoolHistories.findFirst({ where: { capability: "takeSchoolRecords" } }),
     );
 
     expect(row).toMatchObject({ actorRole: "office" });

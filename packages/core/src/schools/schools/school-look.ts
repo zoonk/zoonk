@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -14,14 +15,21 @@ const lookSchema = z.object({
   name: z.string().trim().min(1).max(MAX_NAME),
 });
 
-const LOOK = { color: true, crestUrl: true, name: true } as const;
+const LOOK = { columns: { color: true, crestUrl: true, name: true } } as const;
+
+const LOOK_COLUMNS = {
+  color: tables.schools.color,
+  crestUrl: tables.schools.crestUrl,
+  name: tables.schools.name,
+};
 
 export const seeSchoolLook = defineSchoolRead({
   area: "settings",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeSchoolLook",
   output: lookSchema,
-  run: ({ db, school }) => db.school.findUniqueOrThrow({ select: LOOK, where: { id: school.id } }),
+  run: ({ db, school }) =>
+    db.query.schools.findFirst({ ...LOOK, where: { id: school.id } }).then(foundRow),
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
@@ -35,13 +43,16 @@ export const changeSchoolLook = defineSchoolChange({
   name: "changeSchoolLook",
   output: lookSchema,
   run: async ({ db, school }, { color, name }) => {
-    const before = await db.school.findUniqueOrThrow({ select: LOOK, where: { id: school.id } });
+    const before = foundRow(
+      await db.query.schools.findFirst({ ...LOOK, where: { id: school.id } }),
+    );
 
-    const after = await db.school.update({
-      data: { color, name },
-      select: LOOK,
-      where: { id: school.id },
-    });
+    const after = await db
+      .update(tables.schools)
+      .set({ color, name })
+      .where(eq(tables.schools.id, school.id))
+      .returning(LOOK_COLUMNS)
+      .then(foundRow);
 
     return { after, before, output: after };
   },
@@ -69,13 +80,16 @@ export const changeSchoolCrest = defineSchoolChange({
       return refuse("notOurs");
     }
 
-    const before = await db.school.findUniqueOrThrow({ select: LOOK, where: { id: school.id } });
+    const before = foundRow(
+      await db.query.schools.findFirst({ ...LOOK, where: { id: school.id } }),
+    );
 
-    const after = await db.school.update({
-      data: { crestUrl },
-      select: LOOK,
-      where: { id: school.id },
-    });
+    const after = await db
+      .update(tables.schools)
+      .set({ crestUrl })
+      .where(eq(tables.schools.id, school.id))
+      .returning(LOOK_COLUMNS)
+      .then(foundRow);
 
     return { after, before, output: after };
   },

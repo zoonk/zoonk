@@ -1,5 +1,5 @@
 import { courseOutlineWorkflow } from "@/workflows/courses/course-outline-workflow";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -64,7 +64,10 @@ describe("POST /v1/goals/{goalId}/skills/{skillId}/outline/generations", () => {
     const failed = await ask();
 
     expect(failed.status).toBe(500);
-    await expect(prisma.skillOutlineAsk.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.skillOutlineAsks, eq(tables.skillOutlineAsks.goalId, goal.id)),
+    ).resolves.toBe(0);
 
     vi.mocked(start).mockResolvedValueOnce({ runId: "wrun_outline" } as Awaited<
       ReturnType<typeof start>

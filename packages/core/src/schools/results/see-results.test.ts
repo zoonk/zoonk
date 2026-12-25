@@ -1,3 +1,4 @@
+import { tables } from "@zoonk/db";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type OneSchool } from "../_test-utils/term-marks";
@@ -55,17 +56,19 @@ describe("a school's results in one picture", () => {
     value: number;
   }) {
     return school.within((db) =>
-      db.termResult.createMany({
-        data: students.map((name) => ({
-          calculated: { gradeKey: className.slice(0, 1), parts: [], value },
-          classId: school.classId(className),
-          classSubjectId: school.subjectId(className, "math"),
-          closedAt: isClosed ? NOW : null,
-          enrollmentId: school.enrollmentId(name),
-          present: [],
-          termKey,
-        })),
-      }),
+      db
+        .insert(tables.termResults)
+        .values(
+          students.map((name) => ({
+            calculated: { gradeKey: className.slice(0, 1), parts: [], value },
+            classId: school.classId(className),
+            classSubjectId: school.subjectId(className, "math"),
+            closedAt: isClosed ? NOW : null,
+            enrollmentId: school.enrollmentId(name),
+            present: [],
+            termKey,
+          })),
+        ),
     );
   }
 

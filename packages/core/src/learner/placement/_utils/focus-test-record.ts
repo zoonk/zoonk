@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, desc, eq, foundRow, jsonAt, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
@@ -27,9 +27,9 @@ export async function findOldTestFocus({
   goalId: string;
   tx: TransactionClient;
 }): Promise<string[] | null> {
-  const event = await tx.learningEvent.findFirst({
+  const event = await tx.query.learningEvents.findFirst({
+    columns: { contentIds: true },
     orderBy: { id: "desc" },
-    select: { contentIds: true },
     where: { goalId, lessonKind: "focusTest" },
   });
 
@@ -45,12 +45,12 @@ export async function findOldTestFocus({
     return null;
   }
 
-  const plan = await tx.plan.findUnique({ select: { settings: true }, where: { goalId } });
+  const plan = await tx.query.plans.findFirst({ columns: { settings: true }, where: { goalId } });
 
-  const latest = await tx.planChange.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  const latest = await tx.query.planChanges.findFirst({
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: {
-      payload: { array_contains: [{ kind: "focusAreas" }], path: ["operations"] },
+      RAW: (row) => jsonAt(row.payload, ["operations"]).contains([{ kind: "focusAreas" }]),
       plan: { goalId },
       status: "applied",
     },
@@ -114,10 +114,12 @@ async function writeTestRecord({
 }) {
   const details = isJsonObject(goal.details) ? goal.details : {};
 
-  return tx.goal.update({
-    data: { details: { ...details, [FOCUS_TEST_DETAIL]: record } },
-    where: { id: goal.id },
-  });
+  return tx
+    .update(tables.goals)
+    .set({ details: { ...details, [FOCUS_TEST_DETAIL]: record } })
+    .where(eq(tables.goals.id, goal.id))
+    .returning()
+    .then(foundRow);
 }
 
 export async function clearChangedTestFocus({
@@ -133,7 +135,7 @@ export async function clearChangedTestFocus({
     return null;
   }
 
-  const current = await tx.goal.findUniqueOrThrow({ where: { id: goal.id } });
+  const current = foundRow(await tx.query.goals.findFirst({ where: { id: goal.id } }));
   const record = readFocusTestRecord(current);
 
   if (record?.focus && !isSameFocus(areas, record.focus)) {
@@ -156,10 +158,12 @@ export async function changeFocusTestRecord({
   goalId: string;
   tx: TransactionClient;
 }): Promise<{ after: FocusTestRecord; before: FocusTestRecord }> {
-  const goal = await tx.goal.findUniqueOrThrow({
-    select: { createdAt: true, details: true, id: true },
-    where: { id: goalId },
-  });
+  const goal = foundRow(
+    await tx.query.goals.findFirst({
+      columns: { createdAt: true, details: true, id: true },
+      where: { id: goalId },
+    }),
+  );
 
   const stored = readFocusTestRecord(goal);
   const before = stored ?? (await startRecord({ goal, tx }));

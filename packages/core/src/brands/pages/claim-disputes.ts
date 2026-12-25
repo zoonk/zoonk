@@ -1,6 +1,20 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type BrandClaimProof, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type BrandClaimProof,
+  type Filter,
+  type TransactionClient,
+  and,
+  asc,
+  count,
+  db,
+  eq,
+  foundRow,
+  isNotNull,
+  matching,
+  min,
+  tables,
+} from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
@@ -22,23 +36,37 @@ export async function openClaimDispute({
   tx: TransactionClient;
   userId: string;
 }): Promise<void> {
-  const open = { organizationId, settledAt: null, userId };
-  const { count } = await tx.brandClaimDispute.updateMany({ data: { proof }, where: open });
+  const open = {
+    organizationId,
+    settledAt: { isNull: true },
+    userId,
+  } satisfies Filter<"brandClaimDisputes">;
 
-  if (count === 0) {
-    await tx.brandClaimDispute.create({ data: { organizationId, proof, userId } });
+  const updated =
+    (
+      await tx
+        .update(tables.brandClaimDisputes)
+        .set({ proof })
+        .where(matching.brandClaimDisputes(open))
+    ).rowCount ?? 0;
+
+  if (updated === 0) {
+    await tx.insert(tables.brandClaimDisputes).values({ organizationId, proof, userId });
   }
 }
 
-const waiting = { organization: { brandSite: { removedAt: null } }, settledAt: null } as const;
+const waiting = {
+  organization: { brandSite: { removedAt: { isNull: true } } },
+  settledAt: { isNull: true },
+} satisfies Filter<"brandClaimDisputes">;
 
 /** Internal bridge for Admin's inbox, which checks staff itself. */
 export function countClaimDisputes() {
-  return prisma.brandClaimDispute.aggregate({
-    _count: { id: true },
-    _min: { createdAt: true },
-    where: waiting,
-  });
+  return db
+    .select({ count: count(), oldest: min(tables.brandClaimDisputes.createdAt) })
+    .from(tables.brandClaimDisputes)
+    .where(matching.brandClaimDisputes(waiting))
+    .then(foundRow);
 }
 
 /** Oldest first: who asks, who runs the page now, and what would change hands with it. */
@@ -49,35 +77,42 @@ export async function listClaimDisputes() {
     return staff;
   }
 
-  const person = { select: { email: true, id: true, name: true } };
+  const person = { columns: { email: true, id: true, name: true } } as const;
 
-  const rows = await prisma.brandClaimDispute.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: {
-      createdAt: true,
-      id: true,
+  const rows = await db.query.brandClaimDisputes.findMany({
+    columns: { createdAt: true, id: true, proof: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: waiting,
+    with: {
       organization: {
-        select: {
-          _count: { select: { brandPeople: { where: { consentedAt: { not: null } } } } },
-          brandSite: { select: { claimProof: true, claimedAt: true } },
-          domain: true,
-          id: true,
-          logo: true,
-          members: { orderBy: { createdAt: "asc" }, select: { role: true, user: person } },
-          name: true,
-          slug: true,
+        columns: { domain: true, id: true, logo: true, name: true, slug: true },
+        extras: {
+          namedLearners: (row) =>
+            db.$count(
+              tables.brandPeople,
+              and(
+                eq(tables.brandPeople.organizationId, row.id),
+                isNotNull(tables.brandPeople.consentedAt),
+              ),
+            ),
+        },
+        with: {
+          brandSite: { columns: { claimProof: true, claimedAt: true } },
+          members: {
+            columns: { role: true },
+            orderBy: { createdAt: "asc" },
+            with: { user: person },
+          },
         },
       },
-      proof: true,
       user: person,
     },
-    where: waiting,
   });
 
   const subscribed = await findSubscribedBrands(rows.map((row) => row.organization.id));
 
   const disputes = rows.map(({ organization, ...dispute }) => {
-    const { _count, brandSite, ...company } = organization;
+    const { brandSite, ...company } = organization;
 
     return {
       ...dispute,
@@ -85,7 +120,6 @@ export async function listClaimDisputes() {
         ...company,
         claimProof: brandSite?.claimProof ?? null,
         claimedAt: brandSite?.claimedAt ?? null,
-        namedLearners: _count.brandPeople,
         subscribed: subscribed.has(company.id),
         url: siteUrl({ path: "/", slug: company.slug }),
       },
@@ -122,13 +156,13 @@ export async function settleClaimDispute({
     return gate;
   }
 
-  const settled = await prisma.$transaction(async (tx) => {
-    const dispute = await tx.brandClaimDispute.findUnique({
-      include: {
-        organization: { include: { brandSite: { select: { languages: true } } } },
-        user: { select: { email: true } },
-      },
+  const settled = await db.transaction(async (tx) => {
+    const dispute = await tx.query.brandClaimDisputes.findFirst({
       where: { ...waiting, id: disputeId },
+      with: {
+        organization: { with: { brandSite: { columns: { languages: true } } } },
+        user: { columns: { email: true } },
+      },
     });
 
     if (!dispute) {
@@ -138,12 +172,15 @@ export async function settleClaimDispute({
     const { organizationId, proof, userId } = dispute;
     await lockBrandProducts(tx, organizationId);
 
-    const { count } = await tx.brandClaimDispute.updateMany({
-      data: { outcome, settledAt: new Date(), settledById: gate.userId },
-      where: { id: disputeId, settledAt: null },
-    });
+    const updated =
+      (
+        await tx
+          .update(tables.brandClaimDisputes)
+          .set({ outcome, settledAt: new Date(), settledById: gate.userId })
+          .where(matching.brandClaimDisputes({ id: disputeId, settledAt: { isNull: true } }))
+      ).rowCount ?? 0;
 
-    if (count === 0) {
+    if (updated === 0) {
       return null;
     }
 

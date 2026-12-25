@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { findGoalFor } from "../learner/_utils/owned-goal";
 import { loadExampleLineContext } from "../library/example-lines/_utils/example-line-context";
 import {
@@ -38,8 +38,8 @@ export const NOTHING_TO_PREPARE: SessionPreparation = {
 };
 
 async function isGuest(userId: string): Promise<boolean> {
-  const user = await prisma.user.findUnique({
-    select: { isAnonymous: true },
+  const user = await db.query.users.findFirst({
+    columns: { isAnonymous: true },
     where: { id: userId },
   });
 
@@ -53,8 +53,8 @@ async function decideGoalAccess({
   goal: Goal;
   userId: string;
 }): Promise<GoalPreparationAccess> {
-  const plan = await prisma.plan.findUnique({
-    select: { graph: true },
+  const plan = await db.query.plans.findFirst({
+    columns: { graph: true },
     where: { goalId: goal.id },
   });
 

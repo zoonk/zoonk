@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, sameAs, tables } from "@zoonk/db";
 import { getRequestPlatform } from "../../analytics/request-platform";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import { trackTestEvents } from "../../analytics/test-events";
@@ -33,7 +33,7 @@ type OpenedSitting =
   | (Exclude<TestOutStart, { status: "write" }> & { questions?: number })
   | (Omit<Extract<TestOutStart, { status: "write" }>, "analytics"> & { recorded: boolean });
 
-function scopeWhere(scope: TestOutScope) {
+function toScopeColumns(scope: TestOutScope) {
   return "chapterId" in scope
     ? { chapterId: scope.chapterId, level: null }
     : { chapterId: null, level: scope.level };
@@ -58,23 +58,31 @@ export async function startTestOut({
   }
 
   const { goal, userId } = owned;
-  const where = { ...scopeWhere(scope), finishedAt: null, goalId, userId };
+  const scoped = toScopeColumns(scope);
 
-  const open = await prisma.testOut.findFirst({ orderBy: { createdAt: "desc" }, where });
+  const where = {
+    chapterId: sameAs(scoped.chapterId),
+    finishedAt: { isNull: true },
+    goalId,
+    level: sameAs(scoped.level),
+    userId,
+  } satisfies Filter<"testOuts">;
+
+  const open = await db.query.testOuts.findFirst({ orderBy: { createdAt: "desc" }, where });
 
   if (open && readQuestionRefs(open).length > 0) {
     return { status: "ready", testOutId: open.id };
   }
 
   const opened = await writeLearnerChange<OpenedSitting>({ userId }, async (tx) => {
-    const current = await tx.testOut.findFirst({ orderBy: { createdAt: "desc" }, where });
+    const current = await tx.query.testOuts.findFirst({ orderBy: { createdAt: "desc" }, where });
 
     if (current && readQuestionRefs(current).length > 0) {
       return unchanged({ status: "ready" as const, testOutId: current.id });
     }
 
     if (!current && "level" in scope) {
-      const latest = await tx.goal.findUnique({ where: { id: goalId, userId } });
+      const latest = await tx.query.goals.findFirst({ where: { id: goalId, userId } });
 
       if (latest?.kind !== "language" || !latest.targetLanguage) {
         return unchanged({ status: "notFound" as const });
@@ -104,7 +112,12 @@ export async function startTestOut({
 
     const sitting =
       current ??
-      (await tx.testOut.create({ data: { ...data, ...scopeWhere(scope), goalId, userId } }));
+      foundRow(
+        await tx
+          .insert(tables.testOuts)
+          .values({ ...data, ...scoped, goalId, userId })
+          .returning(),
+      );
 
     if (picked.write) {
       const viewer = await getEntitlementViewerFor(userId, tx);
@@ -142,7 +155,13 @@ export async function startTestOut({
     }
 
     if (current) {
-      await tx.testOut.update({ data, where: { id: current.id } });
+      foundRow(
+        await tx
+          .update(tables.testOuts)
+          .set(data)
+          .where(eq(tables.testOuts.id, current.id))
+          .returning({ id: tables.testOuts.id }),
+      );
     }
 
     return { questions: picked.questions.length, status: "ready" as const, testOutId: sitting.id };
@@ -163,7 +182,7 @@ export async function startTestOut({
 
   if (opened.status === "ready" && opened.questions) {
     trackTestEvents(goal, [
-      testOutStartedEvent(goal, { ...scopeWhere(scope), id: opened.testOutId }, opened.questions),
+      testOutStartedEvent(goal, { ...scoped, id: opened.testOutId }, opened.questions),
     ]);
   }
 

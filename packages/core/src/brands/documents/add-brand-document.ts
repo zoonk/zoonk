@@ -1,6 +1,6 @@
 import "server-only";
 import { issueSignedToken, presignUrl } from "@vercel/blob";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, matching, sql, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
@@ -61,9 +61,7 @@ export async function createDocumentUpload({
   const isFull =
     inSetup &&
     (!(await hasSetupRoom(organizationId)) ||
-      !(await prisma.$transaction((tx) =>
-        claimSetupUse(tx, { limit: "uploadsADay", organizationId }),
-      )));
+      !(await db.transaction((tx) => claimSetupUse(tx, { limit: "uploadsADay", organizationId }))));
 
   if (isFull) {
     return { status: "setupFull" };
@@ -111,15 +109,15 @@ async function lockWaitingFile(
   tx: TransactionClient,
   { documentId, organizationId }: { documentId: string; organizationId: string },
 ): Promise<string | null> {
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT id FROM brand_documents
     WHERE id = ${documentId}::uuid AND organization_id = ${organizationId}::uuid
     FOR UPDATE
-  `;
+  `);
 
-  const document = await tx.brandDocument.findFirst({
-    select: { replacementUrl: true },
-    where: { id: documentId, organizationId, runId: null },
+  const document = await tx.query.brandDocuments.findFirst({
+    columns: { replacementUrl: true },
+    where: { id: documentId, organizationId, runId: { isNull: true } },
   });
 
   return document?.replacementUrl ?? null;
@@ -133,9 +131,13 @@ async function dropRefusedFile({
   organizationId: string;
   pathname: string;
 }): Promise<void> {
-  const used = await prisma.brandDocument.count({
-    where: { OR: [{ replacementUrl: pathname }, { url: pathname }], organizationId },
-  });
+  const used = await db.$count(
+    tables.brandDocuments,
+    matching.brandDocuments({
+      OR: [{ replacementUrl: pathname }, { url: pathname }],
+      organizationId,
+    }),
+  );
 
   const { error } = used > 0 ? {} : await safeAsync(() => deleteUploadedBlob(pathname));
 
@@ -197,18 +199,28 @@ export async function addDocumentFile({
       : null;
 
     if (replaced) {
-      const { count } = await tx.brandDocument.updateMany({
-        // A reading still going on is of an older file, so it no longer holds the document.
-        data: {
-          ...NOTHING_UNREAD,
-          problem: null,
-          replacementTitle: fileName,
-          replacementUrl: pathname,
-          runId: null,
-          state: "owed",
-        },
-        where: { archivedAt: null, id: replaced, organizationId, origin: "upload" },
-      });
+      const count =
+        (
+          await tx
+            .update(tables.brandDocuments)
+            // A reading still going on is of an older file, so it no longer holds the document.
+            .set({
+              ...NOTHING_UNREAD,
+              problem: null,
+              replacementTitle: fileName,
+              replacementUrl: pathname,
+              runId: null,
+              state: "owed",
+            })
+            .where(
+              matching.brandDocuments({
+                archivedAt: { isNull: true },
+                id: replaced,
+                organizationId,
+                origin: "upload",
+              }),
+            )
+        ).rowCount ?? 0;
 
       if (count === 0) {
         return { documentId: null, passedOver: null };
@@ -217,15 +229,18 @@ export async function addDocumentFile({
 
     const created = replaced
       ? { id: replaced }
-      : await tx.brandDocument.create({
-          data: {
-            ...DOCUMENT_USES[use],
-            organizationId,
-            origin: "upload",
-            title: fileName,
-            url: pathname,
-          },
-        });
+      : foundRow(
+          await tx
+            .insert(tables.brandDocuments)
+            .values({
+              ...DOCUMENT_USES[use],
+              organizationId,
+              origin: "upload",
+              title: fileName,
+              url: pathname,
+            })
+            .returning(),
+        );
 
     await oweFollowUps({
       db: tx,
@@ -339,8 +354,8 @@ export async function addDocumentAddress({
     return { status: "invalid" };
   }
 
-  const fix = await prisma.contentFix.findFirst({
-    select: { unitId: true },
+  const fix = await db.query.contentFixes.findFirst({
+    columns: { unitId: true },
     where: { batchId: published.batchId, status: "applied" },
   });
 

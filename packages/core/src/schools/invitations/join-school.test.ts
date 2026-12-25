@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { addPerson } from "../_test-utils/add-person";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { type Account, signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -83,7 +84,9 @@ describe("an invitation", () => {
 
     const iris = await signInNew();
 
-    await expect(prisma.schoolLogin.count({ where: { userId: iris.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.schoolLogins, eq(tables.schoolLogins.userId, iris.id)),
+    ).resolves.toBe(0);
 
     await expect(joinSchool({ code: invited.code.toLowerCase() })).resolves.toStrictEqual({
       schoolId,
@@ -91,7 +94,7 @@ describe("an invitation", () => {
     });
 
     await expect(
-      prisma.schoolLogin.findMany({ where: { userId: iris.id } }),
+      db.query.schoolLogins.findMany({ where: { userId: iris.id } }),
     ).resolves.toMatchObject([{ personId: invited.personId, schoolId }]);
   });
 
@@ -130,10 +133,10 @@ describe("an invitation", () => {
 
     await expect(seeInvitation({ link: invited.link })).resolves.toStrictEqual({ status: "ended" });
 
-    await prisma.schoolKey.updateMany({
-      data: { endsAt: new Date("2026-01-01") },
-      where: { personId: invited.personId, stoppedAt: null },
-    });
+    await db
+      .update(tables.schoolKeys)
+      .set({ endsAt: new Date("2026-01-01") })
+      .where(matching.schoolKeys({ personId: invited.personId, stoppedAt: { isNull: true } }));
 
     await expect(joinSchool({ link: next?.link ?? "" })).resolves.toStrictEqual({
       status: "ended",
@@ -152,15 +155,13 @@ describe("an invitation", () => {
     const account = world.accounts.mathTeacher;
     const teacherId = world.staffId("mathTeacher");
 
-    const parent = await workInSchool(schoolId, ({ db }) =>
-      db.schoolPerson.create({
-        data: {
-          children: { create: { childId: personId, maySee: true, relation: "mother" } },
-          contacts: { create: { address: account.email.toLowerCase(), channel: "email" } },
-          familyName: "Duarte",
-          givenName: "Marina",
-          searchName: "marina duarte",
-        },
+    const parent = await workInSchool(schoolId, ({ db: client }) =>
+      addPerson(client, {
+        children: [{ childId: personId, maySee: true, relation: "mother" }],
+        contacts: [{ address: account.email.toLowerCase(), channel: "email" }],
+        familyName: "Duarte",
+        givenName: "Marina",
+        searchName: "marina duarte",
       }),
     );
 
@@ -185,17 +186,23 @@ describe("an invitation", () => {
 
     await expect(joinSchool({ code })).resolves.toStrictEqual({ schoolId, status: "ready" });
 
-    const rows = await workInSchool(schoolId, async ({ db }) => ({
-      children: await db.guardian.count({ where: { adultId: teacherId, childId: personId } }),
-      merged: await db.schoolPerson.findUnique({ where: { id: parentId } }),
-      roles: await db.schoolRole.count({ where: { endsAt: null, personId: teacherId } }),
+    const rows = await workInSchool(schoolId, async ({ db: client }) => ({
+      children: await client.$count(
+        tables.guardians,
+        matching.guardians({ adultId: teacherId, childId: personId }),
+      ),
+      merged: await client.query.schoolPeople.findFirst({ where: { id: parentId } }),
+      roles: await client.$count(
+        tables.schoolRoles,
+        matching.schoolRoles({ endsAt: { isNull: true }, personId: teacherId }),
+      ),
     }));
 
     expect(rows).toMatchObject({ children: 1, merged: { mergedIntoId: teacherId }, roles: 1 });
 
     // The child's own history says who became their adult, where custody is read.
-    const moved = await workInSchool(schoolId, ({ db }) =>
-      db.schoolHistory.findFirst({
+    const moved = await workInSchool(schoolId, ({ db: client }) =>
+      client.query.schoolHistories.findFirst({
         where: { area: "custody", capability: "joinSchool", personId },
       }),
     );
@@ -203,20 +210,18 @@ describe("an invitation", () => {
     expect(moved).toMatchObject({ actorId: teacherId });
 
     await expect(
-      prisma.schoolLogin.count({ where: { schoolId, userId: account.id } }),
+      db.$count(tables.schoolLogins, matching.schoolLogins({ schoolId, userId: account.id })),
     ).resolves.toBe(1);
   });
 
   it("gives nobody already there somebody else's children, and stays open for whom it's for", async () => {
     const { classId, personId, schoolId } = world.home;
 
-    const mother = await workInSchool(schoolId, ({ db }) =>
-      db.schoolPerson.create({
-        data: {
-          children: { create: { childId: personId, maySee: true, relation: "mother" } },
-          givenName: "Hana",
-          searchName: "hana",
-        },
+    const mother = await workInSchool(schoolId, ({ db: client }) =>
+      addPerson(client, {
+        children: [{ childId: personId, maySee: true, relation: "mother" }],
+        givenName: "Hana",
+        searchName: "hana",
       }),
     );
 
@@ -239,9 +244,12 @@ describe("an invitation", () => {
     await expect(seeInvitation({ link })).resolves.toStrictEqual({ status: "otherPerson" });
     await expect(joinSchool({ link })).resolves.toStrictEqual({ status: "otherPerson" });
 
-    const rows = await workInSchool(schoolId, async ({ db }) => ({
-      adults: await db.guardian.count({ where: { adultId: motherId, childId: personId } }),
-      person: await db.schoolPerson.findUnique({ where: { id: motherId } }),
+    const rows = await workInSchool(schoolId, async ({ db: client }) => ({
+      adults: await client.$count(
+        tables.guardians,
+        matching.guardians({ adultId: motherId, childId: personId }),
+      ),
+      person: await client.query.schoolPeople.findFirst({ where: { id: motherId } }),
     }));
 
     expect(rows).toMatchObject({ adults: 1, person: { mergedIntoId: null } });
@@ -251,7 +259,7 @@ describe("an invitation", () => {
     await expect(joinSchool({ link })).resolves.toStrictEqual({ schoolId, status: "ready" });
 
     await expect(
-      prisma.schoolLogin.findMany({ where: { userId: hana.id } }),
+      db.query.schoolLogins.findMany({ where: { userId: hana.id } }),
     ).resolves.toMatchObject([{ personId: motherId }]);
   });
 
@@ -259,20 +267,21 @@ describe("an invitation", () => {
     const { classId, personId, schoolId } = world.home;
     const address = `home-${randomUUID()}@example.com`;
 
-    const father = await prisma.user.update({
-      data: { email: address },
-      where: { id: world.accounts.father.id },
-    });
+    const father = foundRow(
+      await db
+        .update(tables.users)
+        .set({ email: address })
+        .where(eq(tables.users.id, world.accounts.father.id))
+        .returning(),
+    );
 
-    const mother = await workInSchool(schoolId, ({ db }) =>
-      db.schoolPerson.create({
-        data: {
-          children: { create: { childId: personId, maySee: true, relation: "mother" } },
-          contacts: { create: { address, channel: "email" } },
-          familyName: "Moss",
-          givenName: "Nora",
-          searchName: "nora moss",
-        },
+    const mother = await workInSchool(schoolId, ({ db: client }) =>
+      addPerson(client, {
+        children: [{ childId: personId, maySee: true, relation: "mother" }],
+        contacts: [{ address, channel: "email" }],
+        familyName: "Moss",
+        givenName: "Nora",
+        searchName: "nora moss",
       }),
     );
 
@@ -289,23 +298,33 @@ describe("an invitation", () => {
     await expect(joinSchool({ link })).resolves.toStrictEqual({ status: "otherPerson" });
 
     await expect(
-      workInSchool(schoolId, ({ db }) =>
-        db.schoolPerson.findUnique({
-          select: { _count: { select: { children: true, contacts: true } }, mergedIntoId: true },
+      workInSchool(schoolId, ({ db: client }) =>
+        client.query.schoolPeople.findFirst({
+          columns: { mergedIntoId: true },
           where: { id: motherId },
+          with: {
+            children: { columns: { childId: true } },
+            contacts: { columns: { address: true } },
+          },
         }),
       ),
-    ).resolves.toStrictEqual({ _count: { children: 1, contacts: 1 }, mergedIntoId: null });
+    ).resolves.toStrictEqual({
+      children: [{ childId: personId }],
+      contacts: [{ address }],
+      mergedIntoId: null,
+    });
   });
 
   it("for a parent who works there is made only by someone who may change families", async () => {
     const { personId, schoolId } = world.home;
     const invited = await inviteNewPerson({ givenName: "Pat", role: "finance" });
 
-    await workInSchool(schoolId, ({ db }) =>
-      db.guardian.create({
-        data: { adultId: invited.personId, childId: personId, maySee: true, relation: "father" },
-      }),
+    await workInSchool(schoolId, ({ db: client }) =>
+      client
+        .insert(tables.guardians)
+        .values({ adultId: invited.personId, childId: personId, maySee: true, relation: "father" })
+        .returning()
+        .then(foundRow),
     );
 
     const access = {

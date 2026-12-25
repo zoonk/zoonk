@@ -1,4 +1,5 @@
 import "server-only";
+import { asc, eq, foundRow, jsonAt, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -30,7 +31,13 @@ async function saveReview({
   review: PlanReview;
   sessionId: string;
 }): Promise<void> {
-  await db.classSession.update({ data: { review: toJson(review) }, where: { id: sessionId } });
+  foundRow(
+    await db
+      .update(tables.classSessions)
+      .set({ review: toJson(review) })
+      .where(eq(tables.classSessions.id, sessionId))
+      .returning({ id: tables.classSessions.id }),
+  );
 }
 
 /** A teacher's plans go to whoever reads them before class. One sent again keeps what was said about it. */
@@ -47,15 +54,10 @@ export const sendPlans = defineSchoolChange({
       return refuse("notThere");
     }
 
-    const mine = await db.classSession.findMany({
+    const mine = await db.query.classSessions.findMany({
+      columns: { id: true },
       orderBy: { id: "asc" },
-      select: { id: true },
-      where: {
-        classSubjectId,
-        id: { in: sessionIds },
-        itemIds: { isEmpty: false },
-        state: "planned",
-      },
+      where: { classSubjectId, id: { in: sessionIds }, itemIds: { ne: [] }, state: "planned" },
     });
 
     for (const { id } of mine) {
@@ -172,20 +174,20 @@ export const listPlansToRead = defineSchoolList({
       return { plans: [] };
     }
 
-    const rows = await reach.classSession.findMany({
-      include: { classSubject: { include: { schoolClass: { include: { year: true } } } } },
-      omit: { board: true, ownPlan: true },
-      orderBy: [{ day: "asc" }, { slot: "asc" }],
-      take: MOST_TO_READ,
+    const rows = await reach.classSessions.findMany({
+      columns: { board: false, ownPlan: false },
+      limit: MOST_TO_READ,
+      orderBy: (row) => [asc(row.day), asc(row.slot)],
       where: {
+        RAW: (row) => jsonAt(row.review, ["state"]).eq("sent"),
         day: { gte: getSchoolDay({ now, timeZone: school.timeZone }) },
-        itemIds: { isEmpty: false },
+        itemIds: { ne: [] },
         plannedById: { notIn: [...personIds] },
-        review: { equals: "sent", path: ["state"] },
       },
+      with: { classSubject: { with: { schoolClass: { with: { year: true } } } } },
     });
 
-    const teachers = await reach.schoolPerson.findMany({
+    const teachers = await reach.schoolPeople.findMany({
       where: { id: { in: rows.flatMap(({ plannedById }) => plannedById ?? []) } },
     });
 

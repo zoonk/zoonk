@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -37,9 +38,13 @@ const HELD = z.object({ outcome: z.literal("failed") });
 
 /** Students whose year was decided, and who stay in their grade. */
 async function listHeld(db: SchoolsDb, yearId: string): Promise<Set<string>> {
-  const results = await db.termResult.findMany({
-    select: { calculated: true, decided: true, enrollmentId: true },
-    where: { classSubjectId: null, enrollment: { schoolClass: { yearId } }, termKey: null },
+  const results = await db.query.termResults.findMany({
+    columns: { calculated: true, decided: true, enrollmentId: true },
+    where: {
+      classSubjectId: { isNull: true },
+      enrollment: { schoolClass: { yearId } },
+      termKey: { isNull: true },
+    },
   });
 
   return new Set(
@@ -54,7 +59,9 @@ async function listHeld(db: SchoolsDb, yearId: string): Promise<Set<string>> {
 }
 
 async function isThere(db: SchoolsDb, name: string): Promise<boolean> {
-  return (await db.schoolYear.findFirst({ select: { id: true }, where: { name } })) !== null;
+  return (
+    (await db.query.schoolYears.findFirst({ columns: { id: true }, where: { name } })) !== undefined
+  );
 }
 
 const studentSchema = z.object({
@@ -99,23 +106,18 @@ export const seeNextYear = defineSchoolRead({
     const rules = planNextYear({ from: year.rules, school });
     const held = await listHeld(db, year.id);
 
-    const classes = await db.schoolClass.findMany({
+    const classes = await db.query.schoolClasses.findMany({
+      columns: { gradeKeys: true, id: true, name: true },
       orderBy: { name: "asc" },
-      select: {
-        enrollments: {
-          orderBy: { number: "asc" },
-          select: {
-            gradeKey: true,
-            id: true,
-            person: { select: { familyName: true, givenName: true } },
-          },
-          where: inAtTheEnd(year),
-        },
-        gradeKeys: true,
-        id: true,
-        name: true,
-      },
       where: { yearId: year.id },
+      with: {
+        enrollments: {
+          columns: { gradeKey: true, id: true },
+          orderBy: { number: "asc" },
+          where: inAtTheEnd(year),
+          with: { person: { columns: { familyName: true, givenName: true } } },
+        },
+      },
     });
 
     const taken = new Set(classes.map(({ name }) => name));
@@ -197,22 +199,27 @@ export const makeNextYear = defineSchoolChange({
     const rules = await followPlaceCurricula(db, planned);
     const name = nameYear(rules);
 
-    const { count } = await db.schoolYear.createMany({
-      data: {
-        endsOn: new Date(rules.ends),
-        name,
-        rules,
-        startsOn: new Date(rules.starts),
-        state: "draft",
-      },
-      skipDuplicates: true,
-    });
+    const count =
+      (
+        await db
+          .insert(tables.schoolYears)
+          .values({
+            endsOn: new Date(rules.ends),
+            name,
+            rules,
+            startsOn: new Date(rules.starts),
+            state: "draft",
+          })
+          .onConflictDoNothing()
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return refuse("alreadyThere");
     }
 
-    const year = await db.schoolYear.findFirstOrThrow({ select: { id: true }, where: { name } });
+    const year = foundRow(
+      await db.query.schoolYears.findFirst({ columns: { id: true }, where: { name } }),
+    );
 
     const students = await copyClasses({
       db,

@@ -58,8 +58,8 @@ export async function listOpenTests({
   });
 
   const ids = columns.flatMap(({ assignmentId }) => assignmentId ?? []);
-  const tests = await db.assignment.findMany({ where: { id: { in: ids } } });
-  const works = await db.work.findMany({ where: { assignmentId: { in: ids } } });
+  const tests = await db.query.assignments.findMany({ where: { id: { in: [...ids] } } });
+  const works = await db.query.works.findMany({ where: { assignmentId: { in: [...ids] } } });
 
   return columns.flatMap(({ assignmentId, id, title }): OpenTest[] => {
     const test = tests.find((one) => one.id === assignmentId);

@@ -1,5 +1,4 @@
 import "server-only";
-import { type MessageDeliveryGetPayload, type MessageDeliveryInclude } from "@zoonk/db";
 import { isValidLocale } from "@zoonk/utils/locale";
 import { API_URL, SCHOOLS_URL } from "@zoonk/utils/url";
 import { WITH_MESSAGES } from "../absences/who-heard";
@@ -13,12 +12,17 @@ import { getFamilyWords, joinNames } from "./family-words/family-words";
 import { getPastDay, pickLanguage, readChildNames, readMessageFor } from "./read-message";
 
 /** What it takes to send one person's copy. */
-export const DELIVERY_PARTS = {
-  message: { include: { absence: { include: WITH_MESSAGES } } },
-  person: { include: { contacts: { orderBy: { createdAt: "asc" } } } },
-} satisfies MessageDeliveryInclude;
+export function findDelivery(db: SchoolsDb, id: string) {
+  return db.query.messageDeliveries.findFirst({
+    where: { id },
+    with: {
+      message: { with: { absence: WITH_MESSAGES } },
+      person: { with: { contacts: { orderBy: { createdAt: "asc" } } } },
+    },
+  });
+}
 
-export type DeliveryRow = MessageDeliveryGetPayload<{ include: typeof DELIVERY_PARTS }>;
+export type DeliveryRow = NonNullable<Awaited<ReturnType<typeof findDelivery>>>;
 
 /** Where a message opens, in its reader's language. */
 export function getPageUrl({ language, link }: { language: string; link: string }): string {

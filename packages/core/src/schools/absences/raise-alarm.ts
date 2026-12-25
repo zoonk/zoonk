@@ -40,10 +40,12 @@ export async function listAlarmTeam({
     Object.entries(school.settings.roles).map(([role, { access }]) => [role, access]),
   );
 
-  const roles = await db.schoolRole.findMany({
-    include: { person: { include: { logins: { select: { id: true }, take: 1 } } } },
+  const roles = await db.query.schoolRoles.findMany({
     orderBy: { startsAt: "asc" },
     where: { ...heldOn(now), reach: "school" },
+    with: {
+      person: { with: { logins: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } } } },
+    },
   });
 
   const team = roles

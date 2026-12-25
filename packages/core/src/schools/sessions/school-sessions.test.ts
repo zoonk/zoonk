@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { headers } from "next/headers";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -26,7 +26,7 @@ const listChildren = defineSchoolList({
   input: z.strictObject({}),
   name: "listChildren",
   output: z.array(z.object({ id: z.string() })),
-  run: ({ reach }) => reach.schoolPerson.findMany({ select: { id: true } }),
+  run: ({ reach }) => reach.schoolPeople.findMany({ columns: { id: true } }),
 });
 
 /** Sends the session back the way a browser does. */
@@ -43,16 +43,24 @@ function carry(started: StartedSchoolSession): string {
 }
 
 async function addCard({ enrollmentId, schoolId }: { enrollmentId: string; schoolId: string }) {
-  const key = await workInSchool(schoolId, ({ db }) =>
-    db.schoolKey.create({ data: { digest: randomUUID(), enrollmentId, kind: "card" } }),
+  const key = await workInSchool(schoolId, ({ db: client }) =>
+    client
+      .insert(tables.schoolKeys)
+      .values({ digest: randomUUID(), enrollmentId, kind: "card" })
+      .returning()
+      .then(foundRow),
   );
 
   return key?.id ?? "";
 }
 
 async function addContact(personId: string, schoolId: string) {
-  const contact = await workInSchool(schoolId, ({ db }) =>
-    db.contact.create({ data: { address: `+1555${Date.now()}`, channel: "text", personId } }),
+  const contact = await workInSchool(schoolId, ({ db: client }) =>
+    client
+      .insert(tables.contacts)
+      .values({ address: `+1555${Date.now()}`, channel: "text", personId })
+      .returning()
+      .then(foundRow),
   );
 
   return contact?.id ?? "";
@@ -112,10 +120,12 @@ describe("a student's and a family's session", () => {
       status: "ready",
     });
 
-    await expect(prisma.schoolSession.count({ where: { tokenDigest: token } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.schoolSessions, eq(tables.schoolSessions.tokenDigest, token)),
+    ).resolves.toBe(0);
 
-    await workInSchool(world.home.schoolId, ({ db }) =>
-      db.schoolSession.deleteMany({ where: { keyId } }),
+    await workInSchool(world.home.schoolId, ({ db: client }) =>
+      client.delete(tables.schoolSessions).where(eq(tables.schoolSessions.keyId, keyId)),
     );
 
     await expect(askSchool(listChildren, {})).resolves.toStrictEqual({ status: "signedOut" });
@@ -129,7 +139,7 @@ describe("a student's and a family's session", () => {
     await expect(askSchool(listChildren, {})).resolves.toStrictEqual({ status: "signedOut" });
 
     await expect(
-      prisma.schoolSession.count({ where: { tokenDigest: digestToken(token) } }),
+      db.$count(tables.schoolSessions, eq(tables.schoolSessions.tokenDigest, digestToken(token))),
     ).resolves.toBe(0);
   });
 
@@ -152,7 +162,7 @@ describe("a student's and a family's session", () => {
     await expect(endEverySession()).resolves.toBe(false);
 
     await expect(
-      prisma.schoolSession.count({ where: { tokenDigest: digestToken(other) } }),
+      db.$count(tables.schoolSessions, eq(tables.schoolSessions.tokenDigest, digestToken(other))),
     ).resolves.toBe(1);
   });
 
@@ -168,11 +178,11 @@ describe("a student's and a family's session", () => {
     signOutOfSchool();
     const keyId = await addCard(homeElsewhere);
 
-    await workInSchool(home.schoolId, ({ db }) =>
-      db.enrollment.updateMany({
-        data: { endsOn: new Date("2026-01-01") },
-        where: { id: homeElsewhere.enrollmentId },
-      }),
+    await workInSchool(home.schoolId, ({ db: client }) =>
+      client
+        .update(tables.enrollments)
+        .set({ endsOn: new Date("2026-01-01") })
+        .where(eq(tables.enrollments.id, homeElsewhere.enrollmentId)),
     );
 
     await expect(
@@ -190,8 +200,10 @@ describe("a student's and a family's session", () => {
 
     const [mother, father] = await Promise.all(
       [home, stranger].map(({ personId, schoolId }) =>
-        workInSchool(schoolId, ({ db }) =>
-          db.guardian.findFirstOrThrow({ where: { childId: personId, maySee: true } }),
+        workInSchool(schoolId, ({ db: client }) =>
+          client.query.guardians
+            .findFirst({ where: { childId: personId, maySee: true } })
+            .then(foundRow),
         ),
       ),
     );
@@ -225,8 +237,12 @@ describe("a student's and a family's session", () => {
     );
 
     // The office takes the number out, and that school is gone from the device at once.
-    await workInSchool(stranger.schoolId, ({ db }) =>
-      db.contact.delete({ where: { id: contactId } }),
+    await workInSchool(stranger.schoolId, ({ db: client }) =>
+      client
+        .delete(tables.contacts)
+        .where(eq(tables.contacts.id, contactId))
+        .returning()
+        .then(foundRow),
     );
 
     await expect(askSchool(listChildren, {})).resolves.toStrictEqual({
@@ -240,8 +256,10 @@ describe("a student's and a family's session", () => {
     const { started } = await startStudent();
     const child = carry(started);
 
-    const mother = await workInSchool(home.schoolId, ({ db }) =>
-      db.guardian.findFirstOrThrow({ where: { childId: home.personId, maySee: true } }),
+    const mother = await workInSchool(home.schoolId, ({ db: client }) =>
+      client.query.guardians
+        .findFirst({ where: { childId: home.personId, maySee: true } })
+        .then(foundRow),
     );
 
     const family = await startFamilySession([
@@ -254,8 +272,8 @@ describe("a student's and a family's session", () => {
     expect(family).toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.schoolSession.findMany({
-        select: { kind: true },
+      db.query.schoolSessions.findMany({
+        columns: { kind: true },
         where: { tokenDigest: digestToken(child) },
       }),
     ).resolves.toStrictEqual([{ kind: "student" }]);
@@ -266,12 +284,18 @@ describe("a student's and a family's session", () => {
     const token = carry(started);
     const tokenDigest = digestToken(token);
     const endsAt = new Date("2001-01-01");
-    await prisma.schoolSession.updateMany({ data: { endsAt }, where: { tokenDigest } });
+
+    await db
+      .update(tables.schoolSessions)
+      .set({ endsAt })
+      .where(eq(tables.schoolSessions.tokenDigest, tokenDigest));
 
     await expect(askSchool(listChildren, {})).resolves.toStrictEqual({ status: "signedOut" });
 
     await purgeEndedSchoolSessions(new Date("2001-01-02"));
 
-    await expect(prisma.schoolSession.count({ where: { tokenDigest } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.schoolSessions, eq(tables.schoolSessions.tokenDigest, tokenDigest)),
+    ).resolves.toBe(0);
   });
 });

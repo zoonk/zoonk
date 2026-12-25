@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { get, head, put } from "@vercel/blob";
 import { planClipVoicing } from "@zoonk/ai/tasks/audio/plan-clip-voicing";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
+import { foundRow } from "@zoonk/db";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
@@ -88,10 +89,12 @@ export async function voiceMessage(
   const { id: deliveryId, language, schoolId } = message;
 
   const known = await workInSchool(schoolId, async ({ db, school }) => {
-    const row = await db.messageDelivery.findUniqueOrThrow({
-      include: { message: { select: { aboutId: true, audience: true } } },
-      where: { id: deliveryId },
-    });
+    const row = foundRow(
+      await db.query.messageDeliveries.findFirst({
+        where: { id: deliveryId },
+        with: { message: { columns: { aboutId: true, audience: true } } },
+      }),
+    );
 
     const { aboutId, audience } = row.message;
     const childIds = listAboutIds({ audience, childIds: row.childIds });
@@ -100,9 +103,9 @@ export async function voiceMessage(
       return null;
     }
 
-    const children = await db.schoolPerson.findMany({
-      select: NAME_PARTS,
-      where: { id: { in: row.childIds } },
+    const children = await db.query.schoolPeople.findMany({
+      ...NAME_PARTS,
+      where: { id: { in: [...row.childIds] } },
     });
 
     return { children, names: await listNameWords(db) };

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { applyApprovedBatch } from "../../content-fixes/_utils/apply-approved-batch";
 import { type ContentFixOutcome } from "../../content-fixes/_utils/decision";
@@ -71,11 +71,11 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
     batchId,
     proposerClientId: DASHBOARD_CLIENT,
     proposerId: actor.userId,
-  };
+  } satisfies Filter<"contentFixes">;
 
-  const fixes = await prisma.contentFix.findMany({
-    include: { reverts: { select: { proposerClientId: true } } },
+  const fixes = await db.query.contentFixes.findMany({
     where: own,
+    with: { reverts: { columns: { proposerClientId: true } } },
   });
 
   if (fixes.length === 0) {
@@ -97,10 +97,10 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
     return { batchId, status: isFull ? "limitReached" : "preparing" };
   }
 
-  await prisma.contentFix.updateMany({
-    data: { deciderId: actor.userId, status: "approved" },
-    where: { ...own, mediaOwedAt: null, status: "proposed" },
-  });
+  await db
+    .update(tables.contentFixes)
+    .set({ deciderId: actor.userId, status: "approved" })
+    .where(matching.contentFixes({ ...own, mediaOwedAt: { isNull: true }, status: "proposed" }));
 
   // One press goes live whole, and so does its undo. What a tool proposed were separate changes.
   const isWhole = fixes.every(

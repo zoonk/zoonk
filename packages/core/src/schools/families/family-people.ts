@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { DbNull, type Guardian } from "@zoonk/db";
+import { type Filter, type Guardian, asc, eq, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -84,18 +84,20 @@ export const seeFamily = defineSchoolRead({
   run: async ({ actor, db, school }, { personId }) => {
     const childIds = await listPersonIds(db, personId);
 
-    const guardians = await db.guardian.findMany({
-      include: { adult: true },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    const guardians = await db.query.guardians.findMany({
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: { childId: { in: childIds } },
+      with: { adult: true },
     });
 
     const alerts = await readAlerts({ db, personIds: [personId] });
 
-    const me = await db.schoolPerson.findUniqueOrThrow({
-      include: { contacts: { orderBy: { createdAt: "asc" } } },
-      where: { id: actor.personId },
-    });
+    const me = foundRow(
+      await db.query.schoolPeople.findFirst({
+        where: { id: actor.personId },
+        with: { contacts: { orderBy: { createdAt: "asc" } } },
+      }),
+    );
 
     const own = guardians.find(({ adultId }) => adultId === actor.personId);
     const askedAlert = own && readAskedAlert(own);
@@ -157,12 +159,20 @@ export const askForAdult = defineSchoolChange({
   run: async ({ actor, db }, { ask, personId }) => {
     const childIds = await listPersonIds(db, personId);
     await holdGuardians(db, childIds);
-    const where = { adultId: actor.personId, childId: { in: childIds } };
-    const own = await db.guardian.findFirstOrThrow({ where });
+
+    const where = {
+      adultId: actor.personId,
+      childId: { in: childIds },
+    } satisfies Filter<"guardians">;
+
+    const own = foundRow(await db.query.guardians.findFirst({ where }));
     const asked = readAsked(own);
 
     const save = (people: typeof asked.people) =>
-      db.guardian.update({ data: { asked: toJson({ ...asked, people }) }, where: { id: own.id } });
+      db
+        .update(tables.guardians)
+        .set({ asked: toJson({ ...asked, people }) })
+        .where(eq(tables.guardians.id, own.id));
 
     if ("forget" in ask) {
       await save(asked.people.filter(({ id }) => id !== ask.forget));
@@ -175,9 +185,9 @@ export const askForAdult = defineSchoolChange({
 
     const known =
       "adultId" in ask
-        ? await db.guardian.findFirst({
-            include: { adult: true },
+        ? await db.query.guardians.findFirst({
             where: { adultId: ask.adultId, childId: where.childId },
+            with: { adult: true },
           })
         : null;
 
@@ -233,10 +243,10 @@ export const seeFamilyRequests = defineSchoolRead({
   run: async ({ db, may }) => {
     const keepsHealth = may("change", "health");
 
-    const rows = await db.guardian.findMany({
-      include: { adult: true, child: true },
+    const rows = await db.query.guardians.findMany({
       orderBy: { updatedAt: "asc" },
-      where: { NOT: { asked: { equals: DbNull } } },
+      where: { NOT: { asked: { isNull: true } } },
+      with: { adult: true, child: true },
     });
 
     return rows.flatMap((row) => {
@@ -264,7 +274,7 @@ export const seeFamilyRequests = defineSchoolRead({
 });
 
 async function findRequest(db: SchoolsDb, { childIds, id }: { childIds: string[]; id: string }) {
-  const rows = await db.guardian.findMany({ where: { childId: { in: childIds } } });
+  const rows = await db.query.guardians.findMany({ where: { childId: { in: childIds } } });
 
   return (
     rows.flatMap((row) => {
@@ -300,24 +310,29 @@ export const answerFamilyRequest = defineSchoolChange({
     const { asked, found, row } = request;
     const rest = { ...asked, people: asked.people.filter(({ id }) => id !== requestId) };
 
-    await db.guardian.update({ data: { asked: toJson(rest) }, where: { id: row.id } });
+    await db
+      .update(tables.guardians)
+      .set({ asked: toJson(rest) })
+      .where(eq(tables.guardians.id, row.id));
 
     if (isYes && found.what === "add") {
-      const { familyName, givenName } = found;
+      const { familyName, givenName, relation } = found;
 
-      const adult = await db.schoolPerson.create({
-        data: toNameFields({ calledName: null, familyName, givenName }),
-      });
+      const adult = await db
+        .insert(tables.schoolPeople)
+        .values(toNameFields({ calledName: null, familyName, givenName }))
+        .returning()
+        .then(foundRow);
 
-      await db.guardian.create({
-        data: { adultId: adult.id, childId: personId, mayPickUp: true, relation: found.relation },
-      });
+      await db
+        .insert(tables.guardians)
+        .values({ adultId: adult.id, childId: personId, mayPickUp: true, relation });
     }
 
     if (isYes && found.what === "remove" && found.adultId) {
-      await db.guardian.deleteMany({
-        where: { adultId: found.adultId, childId: { in: childIds } },
-      });
+      await db
+        .delete(tables.guardians)
+        .where(matching.guardians({ adultId: found.adultId, childId: { in: childIds } }));
     }
 
     return {
@@ -339,14 +354,14 @@ export const chooseLanguage = defineSchoolChange({
   name: "chooseLanguage",
   output: z.object({}),
   run: async ({ actor, db }, { language }) => {
-    const me = await db.schoolPerson.findUniqueOrThrow({ where: { id: actor.personId } });
+    const me = foundRow(await db.query.schoolPeople.findFirst({ where: { id: actor.personId } }));
 
-    await db.schoolPerson.update({
-      data: { languages: [language, ...me.languages.filter((one) => one !== language)] },
-      where: { id: actor.personId },
-    });
+    await db
+      .update(tables.schoolPeople)
+      .set({ languages: [language, ...me.languages.filter((one) => one !== language)] })
+      .where(eq(tables.schoolPeople.id, me.id));
 
-    await db.contact.updateMany({ data: { language }, where: { personId: actor.personId } });
+    await db.update(tables.contacts).set({ language }).where(eq(tables.contacts.personId, me.id));
 
     return { after: { language }, before: { language: me.languages[0] ?? null }, output: {} };
   },

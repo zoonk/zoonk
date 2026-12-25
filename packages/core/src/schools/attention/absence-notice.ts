@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -57,9 +58,9 @@ export const seeAbsenceNotice = defineSchoolRead({
     const place = findPlace({ changes: school.settings.place, code: school.place });
     const { absenceNotice } = place;
 
-    const enrollment = await db.enrollment.findFirst({
-      include: { person: true, schoolClass: { include: { year: true } } },
-      where: { AND: openOn({ now, schools: [school] }), kind: "main", personId },
+    const enrollment = await db.query.enrollments.findFirst({
+      where: { AND: [openOn({ now, schools: [school] })], kind: "main", personId },
+      with: { person: true, schoolClass: { with: { year: true } } },
     });
 
     if (!absenceNotice || !enrollment) {
@@ -71,8 +72,8 @@ export const seeAbsenceNotice = defineSchoolRead({
     const [language = "en"] = place.languages;
     const words = getWords({ language, place: findSchoolPlace(school) });
 
-    const places = await db.enrollment.findMany({
-      select: { classId: true, id: true },
+    const places = await db.query.enrollments.findMany({
+      columns: { classId: true, id: true },
       where: { personId, schoolClass: { yearId: schoolClass.year.id } },
     });
 
@@ -82,12 +83,13 @@ export const seeAbsenceNotice = defineSchoolRead({
       rules,
     });
 
-    const rolls = await db.attendanceRoll.findMany({
-      distinct: ["day"],
-      orderBy: { day: "asc" },
-      select: { day: true },
-      where: { expected: { hasSome: places.map(({ id }) => id) } },
-    });
+    const { day } = tables.attendanceRolls;
+
+    const rolls = await db
+      .selectDistinctOn([day], { day })
+      .from(tables.attendanceRolls)
+      .where(matching.attendanceRolls({ expected: { arrayOverlaps: places.map(({ id }) => id) } }))
+      .orderBy(day);
 
     const [first] = rolls;
     const last = rolls.at(-1);
@@ -98,20 +100,20 @@ export const seeAbsenceNotice = defineSchoolRead({
       own.reduce((total, count) => total + count[key], 0);
 
     const adults = may("see", "contacts")
-      ? await db.guardian.findMany({
-          include: { adult: true },
+      ? await db.query.guardians.findMany({
           orderBy: { createdAt: "asc" },
           where: { childId: { in: await listPersonIds(db, personId) } },
+          with: { adult: true },
         })
       : [];
 
-    const talks = await db.concern.findMany({
+    const talks = await db.query.concerns.findMany({
       orderBy: { createdAt: "asc" },
       // Only this year's absences: what the team said of a student's marks or anything else stays here.
       where: {
         createdAt: { gte: schoolClass.year.startsOn },
         personId,
-        why: { in: ABSENCE_RULES },
+        why: { in: [...ABSENCE_RULES] },
       },
     });
 

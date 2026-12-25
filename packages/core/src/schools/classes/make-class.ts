@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -54,28 +55,34 @@ export async function addTypedStudents({
     return picked && gradeKeys.includes(picked) ? picked : refuse("whichGrade");
   };
 
-  const people = await db.schoolPerson.createManyAndReturn({
-    data: students.map(({ name }) => ({ givenName: name, searchName: toSchoolSearch(name) })),
-    select: { id: true },
+  if (students.length === 0) {
+    return 0;
+  }
+
+  const people = await db
+    .insert(tables.schoolPeople)
+    .values(students.map(({ name }) => ({ givenName: name, searchName: toSchoolSearch(name) })))
+    .returning({ id: tables.schoolPeople.id });
+
+  const rows = students.flatMap(({ number }, index) => {
+    const person = people[index];
+
+    return person
+      ? [
+          {
+            classId,
+            gradeKey: gradeOf(number),
+            number: taken.length > 0 ? last + index + 1 : number,
+            personId: person.id,
+            startsOn,
+          },
+        ]
+      : [];
   });
 
-  await db.enrollment.createMany({
-    data: students.flatMap(({ number }, index) => {
-      const person = people[index];
-
-      return person
-        ? [
-            {
-              classId,
-              gradeKey: gradeOf(number),
-              number: taken.length > 0 ? last + index + 1 : number,
-              personId: person.id,
-              startsOn,
-            },
-          ]
-        : [];
-    }),
-  });
+  if (rows.length > 0) {
+    await db.insert(tables.enrollments).values(rows);
+  }
 
   return people.length;
 }
@@ -111,27 +118,34 @@ export const makeClass = defineSchoolChange({
       return refuse("bringPeople");
     }
 
-    const { count } = await db.schoolClass.createMany({
-      data: { gradeKeys, name, yearId: id },
-      skipDuplicates: true,
-    });
+    const count =
+      (
+        await db
+          .insert(tables.schoolClasses)
+          .values({ gradeKeys, name, yearId: id })
+          .onConflictDoNothing()
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return refuse("nameTaken");
     }
 
-    const { id: classId } = await db.schoolClass.findUniqueOrThrow({
-      select: { id: true },
-      where: { yearName: { name, yearId: id } },
-    });
+    const { id: classId } = foundRow(
+      await db.query.schoolClasses.findFirst({
+        columns: { id: true },
+        where: { name, yearId: id },
+      }),
+    );
 
     const every = listSubjectKeys({ gradeKeys, rules });
 
-    await db.classSubject.createMany({
-      data: every
-        .filter((subjectKey) => subjectKeys?.includes(subjectKey) ?? true)
-        .map((subjectKey) => ({ classId, subjectKey })),
-    });
+    const rows = every
+      .filter((subjectKey) => subjectKeys?.includes(subjectKey) ?? true)
+      .map((subjectKey) => ({ classId, subjectKey }));
+
+    if (rows.length > 0) {
+      await db.insert(tables.classSubjects).values(rows);
+    }
 
     const added = await addTypedStudents({
       classId,

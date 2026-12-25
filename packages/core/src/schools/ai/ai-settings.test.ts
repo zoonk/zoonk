@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -34,18 +34,23 @@ const gradeOf = (settings: AiSettings | null, key: string) =>
   settings?.stages.flatMap(({ grades }) => grades).find((grade) => grade.key === key);
 
 const mayRead = (tool: TeacherTool) =>
-  workInSchool(world.home.schoolId, ({ db, school }) =>
-    mayTeacherUseAi({ db, enrollmentId: world.home.enrollmentId, school, tool }),
+  workInSchool(world.home.schoolId, ({ db: client, school }) =>
+    mayTeacherUseAi({ db: client, enrollmentId: world.home.enrollmentId, school, tool }),
   );
 
 const mayStudentUse = (tool: StudentTool) =>
-  workInSchool(world.home.schoolId, ({ db, school }) =>
-    mayUseAi({ db, enrollmentId: world.home.enrollmentId, now: new Date(), school, tool }),
+  workInSchool(world.home.schoolId, ({ db: client, school }) =>
+    mayUseAi({ db: client, enrollmentId: world.home.enrollmentId, now: new Date(), school, tool }),
   );
 
 const setGrade = (gradeKey: string) =>
-  workInSchool(world.home.schoolId, ({ db }) =>
-    db.enrollment.update({ data: { gradeKey }, where: { id: world.home.enrollmentId } }),
+  workInSchool(world.home.schoolId, ({ db: client }) =>
+    client
+      .update(tables.enrollments)
+      .set({ gradeKey })
+      .where(eq(tables.enrollments.id, world.home.enrollmentId))
+      .returning()
+      .then(foundRow),
   );
 
 /** A photo of their page and reading aloud, which are the child's, and a first read, which is the teacher's. */
@@ -95,23 +100,25 @@ describe("a school's own say on AI", () => {
 
     const { personId } = world.home;
 
-    await workInSchool(world.home.schoolId, ({ db }) =>
-      db.schoolConsent.create({
-        data: {
+    await workInSchool(world.home.schoolId, ({ db: client }) =>
+      client
+        .insert(tables.schoolConsents)
+        .values({
           answer: false,
           answeredAt: new Date(),
           answeredBy: "Maya Moss",
           personId,
           proof: {},
           purpose: AI_CONSENT,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     await expect(mayRead("writing")).resolves.toBe(false);
 
-    await workInSchool(world.home.schoolId, ({ db }) =>
-      db.schoolConsent.deleteMany({ where: { personId } }),
+    await workInSchool(world.home.schoolId, ({ db: client }) =>
+      client.delete(tables.schoolConsents).where(eq(tables.schoolConsents.personId, personId)),
     );
   });
 
@@ -134,8 +141,12 @@ describe("a school's own say on AI", () => {
     const { classSubjectId, schoolId } = world.home;
     const openUntil = new Date(Date.now() + MS_PER_HOUR);
 
-    await workInSchool(schoolId, ({ db }) =>
-      db.classSession.create({ data: { classSubjectId, day: new Date(), openUntil } }),
+    await workInSchool(schoolId, ({ db: client }) =>
+      client
+        .insert(tables.classSessions)
+        .values({ classSubjectId, day: new Date(), openUntil })
+        .returning()
+        .then(foundRow),
     );
 
     await expect(listOpen()).resolves.toStrictEqual([true, true, true]);
@@ -150,12 +161,12 @@ describe("a school's own say on AI", () => {
 
     await expect(listOpen()).resolves.toStrictEqual([true, true, true]);
 
-    const where = { id: world.home.schoolId };
-    await prisma.school.update({ data: { place: "BR" }, where });
+    const where = { id: world.home.schoolId } satisfies Filter<"schools">;
+    await db.update(tables.schools).set({ place: "BR" }).where(matching.schools(where));
 
     await expect(listOpen()).resolves.toStrictEqual([false, false, true]);
 
-    await prisma.school.update({ data: { place: "US-TX" }, where });
+    await db.update(tables.schools).set({ place: "US-TX" }).where(matching.schools(where));
     await change({ isOn: false, tool: "readAloud" });
 
     await expect(listOpen()).resolves.toStrictEqual([true, false, true]);
@@ -164,7 +175,10 @@ describe("a school's own say on AI", () => {
   });
 
   it("goes no further than the country, whoever asks", async () => {
-    await prisma.school.update({ data: { place: "BR" }, where: { id: world.home.schoolId } });
+    await db
+      .update(tables.schools)
+      .set({ place: "BR" })
+      .where(eq(tables.schools.id, world.home.schoolId));
 
     expect(gradeOf(await read(), "5")).toMatchObject({ help: "off", most: "off" });
     expect(gradeOf(await read(), "6")).toMatchObject({ most: "with-teacher" });

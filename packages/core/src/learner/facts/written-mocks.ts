@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag } from "../../cache/tags";
 import { handedInSql } from "../../exams/mocks/_utils/handed-in-mock";
@@ -16,7 +16,7 @@ export async function readLatestWrittenMocks({
 
   cacheTag(getLearnerModelCacheTag(userId));
 
-  const rows = await prisma.$queryRaw<{ id: string; part: unknown }[]>`
+  const { rows } = await db.execute<{ id: string; part: unknown }>(sql`
     SELECT latest.id, latest.part
     FROM (
       SELECT DISTINCT ON (part->>'name') mock.id, part, mock.finished_at
@@ -28,7 +28,7 @@ export async function readLatestWrittenMocks({
       ORDER BY part->>'name', mock.finished_at DESC, mock.id DESC
     ) latest
     ORDER BY latest.finished_at DESC, latest.id DESC
-  `;
+  `);
 
   return rows.flatMap(({ id, part }) => {
     const parsed = mockWrittenPartsSchema.element.safeParse(part).data;

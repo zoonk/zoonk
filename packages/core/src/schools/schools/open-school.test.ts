@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
@@ -19,8 +19,9 @@ async function listSchool({
   place = "US-OR",
   stages = ["K", "1", "2", "3"],
 } = {}) {
-  return prisma.officialSchool.create({
-    data: {
+  return db
+    .insert(tables.officialSchools)
+    .values({
       authority: "Test",
       isPublic: true,
       name,
@@ -29,8 +30,9 @@ async function listSchool({
       searchName: toSchoolSearch(name, "Alder, OR"),
       stages,
       town: "Alder, OR",
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 const time = { timeZone: "America/Los_Angeles" };
@@ -98,18 +100,15 @@ describe("opening a school", () => {
     expect(first).toStrictEqual(second);
 
     const schoolId = first.status === "opened" ? first.schoolId : "";
-    const school = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
+    const school = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
 
     expect(school).toMatchObject({ confirmedAt: null, officialSchoolId: listed.id });
 
     await expect(
-      inSchools({ read: [schoolId] }, (db) =>
-        db.schoolPerson.findMany({
-          select: {
-            familyName: true,
-            givenName: true,
-            roles: { select: { reach: true, role: true } },
-          },
+      inSchools({ read: [schoolId] }, (client) =>
+        client.query.schoolPeople.findMany({
+          columns: { familyName: true, givenName: true },
+          with: { roles: { columns: { reach: true, role: true } } },
         }),
       ),
     ).resolves.toStrictEqual([
@@ -136,7 +135,10 @@ describe("opening a school", () => {
       status: "notFound",
     });
 
-    await prisma.school.update({ data: { confirmedAt: new Date() }, where: { id: schoolId } });
+    await db
+      .update(tables.schools)
+      .set({ confirmedAt: new Date() })
+      .where(eq(tables.schools.id, schoolId));
 
     await expect(pick(listed.id, { apart: true })).resolves.toMatchObject({
       canOpenApart: false,
@@ -267,7 +269,7 @@ describe("how a school works, before its first day", () => {
       status: "ready",
     });
 
-    const school = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
+    const school = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
 
     expect(school.confirmedAt).toBeNull();
   });

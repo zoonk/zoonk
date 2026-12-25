@@ -1,11 +1,16 @@
 import "server-only";
-import { type CourseWhereInput, getListedCourseWhere, prisma } from "@zoonk/db";
+import { type Filter, asc, db, getListedCourseWhere, matching, tables } from "@zoonk/db";
 import { type CourseCategory, isValidCategory } from "@zoonk/utils/categories";
 import { cacheLife, cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
+import { MAIN_SUBJECT } from "./_utils/saved-subjects";
 
-const OFFERED = { curriculumId: null, format: "core", isTraining: true } as const;
+const OFFERED = {
+  curriculumId: { isNull: true },
+  format: "core",
+  isTraining: true,
+} satisfies Filter<"courses">;
 
 type TrainingLesson = { id: string; minutes: number; title: string };
 
@@ -20,43 +25,49 @@ export type TrainingCourse = {
   topics: string[];
 };
 
-async function readCourses(where: CourseWhereInput): Promise<TrainingCourse[]> {
-  const courses = await prisma.course.findMany({
-    orderBy: { title: "asc" },
-    select: {
-      categories: { orderBy: { createdAt: "asc" }, select: { category: true }, take: 1 },
+async function readCourses(where: Filter<"courses">): Promise<TrainingCourse[]> {
+  const courses = await db.query.courses.findMany({
+    columns: { id: true, language: true, stage: true, title: true },
+    orderBy: (row) => [asc(row.title), asc(row.id)],
+    where,
+    with: {
+      categories: MAIN_SUBJECT,
       courseChapters: {
+        columns: {},
         orderBy: { position: "asc" },
-        select: {
+        with: {
           chapter: {
-            select: {
+            columns: { title: true },
+            with: {
               lessons: {
+                columns: {},
                 orderBy: { position: "asc" },
-                select: {
+                where: { lesson: { setAsideAt: { isNull: true } } },
+                with: {
                   lesson: {
-                    select: {
-                      _count: { select: { steps: { where: CURRENT_STEPS } } },
+                    columns: {
                       contentStatus: true,
                       estimatedMinutes: true,
                       id: true,
                       stage: true,
                       title: true,
                     },
+                    with: {
+                      steps: {
+                        columns: { id: true },
+                        limit: 1,
+                        orderBy: { id: "asc" },
+                        where: CURRENT_STEPS,
+                      },
+                    },
                   },
                 },
-                where: { lesson: { setAsideAt: null } },
               },
-              title: true,
             },
           },
         },
       },
-      id: true,
-      language: true,
-      stage: true,
-      title: true,
     },
-    where,
   });
 
   return courses.map(({ categories, courseChapters, stage, ...course }) => {
@@ -69,7 +80,7 @@ async function readCourses(where: CourseWhereInput): Promise<TrainingCourse[]> {
     const all = chapters.flatMap(({ lessons }) => lessons);
 
     const written = all.filter(
-      ({ _count, contentStatus }) => contentStatus === "completed" && _count.steps > 0,
+      ({ contentStatus, steps }) => contentStatus === "completed" && steps.length > 0,
     );
 
     const category = categories[0]?.category;
@@ -111,7 +122,9 @@ export async function listTrainingCoursesById(ids: string[]): Promise<TrainingCo
   cacheLife("catalog");
   cacheTag(COURSE_LIST_CACHE_TAG);
 
-  return ids.length > 0 ? readCourses({ curriculumId: null, id: { in: ids } }) : [];
+  return ids.length > 0
+    ? readCourses({ curriculumId: { isNull: true }, id: { in: [...ids] } })
+    : [];
 }
 
 /** One as it is now, read before a change to what somebody did of it. */
@@ -119,8 +132,8 @@ export async function loadCatalogCourse(
   id: string,
 ): Promise<(TrainingCourse & { isOffered: boolean }) | null> {
   const [[course], offered] = await Promise.all([
-    readCourses({ curriculumId: null, id }),
-    prisma.course.count({ where: getListedCourseWhere({ ...OFFERED, id }) }),
+    readCourses({ curriculumId: { isNull: true }, id }),
+    db.$count(tables.courses, matching.courses(getListedCourseWhere({ ...OFFERED, id }))),
   ]);
 
   return course ? { ...course, isOffered: offered > 0 && course.isWhole } : null;

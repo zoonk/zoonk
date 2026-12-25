@@ -1,6 +1,8 @@
 import "server-only";
-import { type SchoolDue, prisma } from "@zoonk/db";
+import { type SchoolDue, db, matching, sql, tables } from "@zoonk/db";
+import { chunk } from "@zoonk/utils/chunk";
 import { type SchoolsDb } from "../access/in-schools";
+import { ROWS_A_WRITE } from "./rows-a-write";
 
 /** What a change can owe. `rowId` names the row the work is about, which it reads again when it runs. */
 type SchoolDueKind =
@@ -52,64 +54,78 @@ export type TakenWork = Work & { schoolId: string; tries: number };
 
 /** Written in the transaction of the change that owes it, so neither is ever there without the other. */
 export async function oweSchoolWork(
-  db: SchoolsDb,
+  client: SchoolsDb,
   { dueAt, ...work }: Work & { dueAt: Date },
 ): Promise<void> {
-  await db.schoolDue.createMany({ data: { ...work, dueAt }, skipDuplicates: true });
+  await client
+    .insert(tables.schoolDues)
+    .values({ ...work, dueAt })
+    .onConflictDoNothing();
 }
 
 /** The same for many rows at once, such as a message's copies. */
 export async function oweSchoolWorks(
-  db: SchoolsDb,
+  client: SchoolsDb,
   { dueAt, kind, rowIds }: { dueAt: Date; kind: SchoolDueKind; rowIds: readonly string[] },
 ): Promise<void> {
-  await db.schoolDue.createMany({
-    data: rowIds.map((rowId) => ({ dueAt, kind, rowId })),
-    skipDuplicates: true,
-  });
+  for (const some of chunk(rowIds, ROWS_A_WRITE)) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await client
+      .insert(tables.schoolDues)
+      .values(some.map((rowId) => ({ dueAt, kind, rowId })))
+      .onConflictDoNothing();
+  }
 }
 
 /** The same for what can't wait anymore: one that was to be looked at later is taken now. */
 export async function hurrySchoolWorks(
-  db: SchoolsDb,
+  client: SchoolsDb,
   { dueAt, kind, rowIds }: { dueAt: Date; kind: SchoolDueKind; rowIds: readonly string[] },
 ): Promise<void> {
-  await oweSchoolWorks(db, { dueAt, kind, rowIds });
+  await oweSchoolWorks(client, { dueAt, kind, rowIds });
 
-  await db.schoolDue.updateMany({
-    data: { dueAt, tries: 0 },
-    where: { dueAt: { gt: dueAt }, kind, rowId: { in: [...rowIds] } },
-  });
+  await client
+    .update(tables.schoolDues)
+    .set({ dueAt, tries: 0 })
+    .where(matching.schoolDues({ dueAt: { gt: dueAt }, kind, rowId: { in: [...rowIds] } }));
 }
 
 /** In the transaction that did the work, or that found there was nothing left to do. False when nobody owed it anymore. */
-export async function finishSchoolWork(db: SchoolsDb, work: Work): Promise<boolean> {
-  const { count } = await db.schoolDue.deleteMany({ where: work });
+export async function finishSchoolWork(client: SchoolsDb, work: Work): Promise<boolean> {
+  const count =
+    (await client.delete(tables.schoolDues).where(matching.schoolDues(work))).rowCount ?? 0;
+
   return count > 0;
 }
 
 /** Past its last check: only a deletion says so, and a hold for what it deletes is refused from here on. */
 export async function beginSchoolWork(
-  db: SchoolsDb,
+  client: SchoolsDb,
   { now, ...work }: Work & { now: Date },
 ): Promise<void> {
-  await db.schoolDue.updateMany({ data: { begunAt: now }, where: { ...work, begunAt: null } });
+  await client
+    .update(tables.schoolDues)
+    .set({ begunAt: now })
+    .where(matching.schoolDues({ ...work, begunAt: { isNull: true } }));
 }
 
 /** What had begun when a backup was made, in every school. */
 export function listBegunSchoolWork(): Promise<Pick<SchoolDue, "kind" | "rowId" | "schoolId">[]> {
-  return prisma.schoolDue.findMany({
+  return db.query.schoolDues.findMany({
     orderBy: { begunAt: "asc" },
-    where: { begunAt: { not: null } },
+    where: { begunAt: { isNotNull: true } },
   });
 }
 
 /** Looks again at that time, when the work isn't over yet. */
 export async function delaySchoolWork(
-  db: SchoolsDb,
+  client: SchoolsDb,
   { dueAt, ...work }: Work & { dueAt: Date },
 ): Promise<void> {
-  await db.schoolDue.updateMany({ data: { begunAt: null, dueAt, tries: 0 }, where: work });
+  await client
+    .update(tables.schoolDues)
+    .set({ begunAt: null, dueAt, tries: 0 })
+    .where(matching.schoolDues(work));
 }
 
 /** Whether a sweep has anything to take, so nothing starts for nothing. */
@@ -120,7 +136,12 @@ export async function hasDueSchoolWork({
   kind: SchoolDueKind;
   now: Date;
 }): Promise<boolean> {
-  return (await prisma.schoolDue.count({ take: 1, where: { dueAt: { lte: now }, kind } })) > 0;
+  const due = await db.query.schoolDues.findFirst({
+    columns: { id: true },
+    where: { dueAt: { lte: now }, kind },
+  });
+
+  return due !== undefined;
 }
 
 /**
@@ -137,7 +158,8 @@ export function takeDueSchoolWork({
   limit: number;
   now: Date;
 }): Promise<TakenWork[]> {
-  return prisma.$queryRaw<TakenWork[]>`
+  return db
+    .execute<TakenWork>(sql`
     UPDATE school_dues SET tries = tries + 1, updated_at = ${now}::timestamp,
       due_at = ${now}::timestamp + CASE WHEN ${URGENT.has(kind)} THEN INTERVAL '1 minute'
         ELSE (tries + 1) * INTERVAL '10 minutes' END
@@ -145,5 +167,6 @@ export function takeDueSchoolWork({
       SELECT id FROM school_dues WHERE kind = ${kind} AND due_at <= ${now}::timestamp ORDER BY due_at LIMIT ${limit}
       FOR UPDATE SKIP LOCKED
     )
-    RETURNING school_id AS "schoolId", kind, row_id AS "rowId", tries`;
+    RETURNING school_id AS "schoolId", kind, row_id AS "rowId", tries`)
+    .then(({ rows }) => rows);
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { openContent } from "../imports/import-content";
 import { forgetHeldStudents } from "../late/held-changes";
@@ -16,7 +17,7 @@ export type Forgotten = {
   tiedIds: string[];
 };
 
-type Forget = (db: SchoolsDb, who: Forgotten) => Promise<{ count: number }>;
+type Forget = (db: SchoolsDb, who: Forgotten) => Promise<{ rowCount: number | null }>;
 
 type Place =
   /** Deleted in batches with its files, by the name that starts with `forget`. */
@@ -34,14 +35,17 @@ type Place =
     };
 
 /** A list still here names whoever it brought, and what the school already knew too. */
-async function forgetLists(db: SchoolsDb, { ids }: Forgotten): Promise<{ count: number }> {
-  const people = await db.schoolPerson.findMany({ where: { id: { in: ids } } });
+async function forgetLists(
+  db: SchoolsDb,
+  { ids }: Forgotten,
+): Promise<{ rowCount: number | null }> {
+  const people = await db.query.schoolPeople.findMany({ where: { id: { in: ids } } });
 
   const names = people.map((one) =>
     [one.givenName, one.familyName].map((name) => toSchoolSearch(name)),
   );
 
-  const lists = await db.schoolImport.findMany({ select: { content: true, id: true } });
+  const lists = await db.query.schoolImports.findMany({ columns: { content: true, id: true } });
 
   const theirs = lists.filter(({ content }) => {
     const rows = openContent(content).sheets.flatMap((sheet) => sheet.rows);
@@ -49,26 +53,28 @@ async function forgetLists(db: SchoolsDb, { ids }: Forgotten): Promise<{ count: 
     return searched.some((row) => names.some((name) => name.every((part) => row.includes(part))));
   });
 
-  return db.schoolImport.deleteMany({ where: { id: { in: theirs.map(({ id }) => id) } } });
+  return db
+    .delete(tables.schoolImports)
+    .where(matching.schoolImports({ id: { in: theirs.map(({ id }) => id) } }));
 }
 
 /** What they sent themselves, and what of theirs came late and waits for the office. */
 async function forgetReceipts(
   db: SchoolsDb,
   { adultIds, ids }: Forgotten,
-): Promise<{ count: number }> {
-  const places = await db.enrollment.findMany({ where: { personId: { in: ids } } });
+): Promise<{ rowCount: number }> {
+  const places = await db.query.enrollments.findMany({ where: { personId: { in: ids } } });
 
   const waiting = await forgetHeldStudents(
     db,
     places.map(({ id }) => id),
   );
 
-  const own = await db.schoolReceipt.deleteMany({
-    where: { personId: { in: [...ids, ...adultIds] } },
-  });
+  const own = await db
+    .delete(tables.schoolReceipts)
+    .where(matching.schoolReceipts({ personId: { in: [...ids, ...adultIds] } }));
 
-  return { count: waiting.count + own.count };
+  return { rowCount: waiting.count + (own.rowCount ?? 0) };
 }
 
 /**
@@ -79,7 +85,10 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
   // Whether they came is attendance, which stays: a case with no story is read from its columns and never changes.
   absences: {
     forget: (db, { ids }) =>
-      db.absence.updateMany({ data: { story: [] }, where: { personId: { in: ids } } }),
+      db
+        .update(tables.absences)
+        .set({ story: [] })
+        .where(matching.absences({ personId: { in: ids } })),
   },
   assignments: "nobodys",
   attendance_marks: "stays",
@@ -87,12 +96,15 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
   class_sessions: "nobodys",
   class_subjects: "nobodys",
   concerns: {
-    forget: (db, { ids }) => db.concern.deleteMany({ where: { personId: { in: ids } } }),
+    forget: (db, { ids }) =>
+      db.delete(tables.concerns).where(matching.concerns({ personId: { in: ids } })),
     whenOld: true,
   },
   contacts: {
     forget: (db, { adultIds, ids }) =>
-      db.contact.deleteMany({ where: { personId: { in: [...ids, ...adultIds] } } }),
+      db
+        .delete(tables.contacts)
+        .where(matching.contacts({ personId: { in: [...ids, ...adultIds] } })),
     whenOld: true,
   },
   curriculum_frameworks: "nobodys",
@@ -102,33 +114,41 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
   enrollments: "stays",
   guardians: {
     forget: (db, { ids, tiedIds }) =>
-      db.guardian.deleteMany({ where: { adultId: { notIn: tiedIds }, childId: { in: ids } } }),
+      db
+        .delete(tables.guardians)
+        .where(matching.guardians({ adultId: { notIn: tiedIds }, childId: { in: ids } })),
     whenOld: true,
   },
   mark_columns: "nobodys",
   marks: "stays",
   masteries: {
-    forget: (db, { ids }) => db.mastery.deleteMany({ where: { personId: { in: ids } } }),
+    forget: (db, { ids }) =>
+      db.delete(tables.masteries).where(matching.masteries({ personId: { in: ids } })),
     whenOld: true,
   },
   meeting_slots: {
-    forget: (db, { ids }) => db.meetingSlot.deleteMany({ where: { childId: { in: ids } } }),
+    forget: (db, { ids }) =>
+      db.delete(tables.meetingSlots).where(matching.meetingSlots({ childId: { in: ids } })),
   },
   message_deliveries: "messages",
   own_lessons: "nobodys",
   person_notes: {
-    forget: (db, { ids }) => db.personNote.deleteMany({ where: { personId: { in: ids } } }),
+    forget: (db, { ids }) =>
+      db.delete(tables.personNotes).where(matching.personNotes({ personId: { in: ids } })),
     whenOld: true,
   },
   reading_texts: "nobodys",
   record_holds: {
     forget: (db, { goneIds, ids }) =>
-      db.recordHold.deleteMany({ where: { personId: { in: [...ids, ...goneIds] } } }),
+      db
+        .delete(tables.recordHolds)
+        .where(matching.recordHolds({ personId: { in: [...ids, ...goneIds] } })),
     whenOld: true,
   },
   school_classes: "nobodys",
   school_consents: {
-    forget: (db, { ids }) => db.schoolConsent.deleteMany({ where: { personId: { in: ids } } }),
+    forget: (db, { ids }) =>
+      db.delete(tables.schoolConsents).where(matching.schoolConsents({ personId: { in: ids } })),
   },
   school_history: "history",
   school_imports: { forget: forgetLists },
@@ -136,28 +156,29 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
   school_messages: "messages",
   school_people: {
     forget: async (db, { goneIds, ids }) => {
-      await db.schoolPerson.updateMany({
-        data: { buddyKind: null, buddyName: null, photoUrl: null, wantsSigning: false },
-        where: { id: { in: ids } },
-      });
+      await db
+        .update(tables.schoolPeople)
+        .set({ buddyKind: null, buddyName: null, photoUrl: null, wantsSigning: false })
+        .where(matching.schoolPeople({ id: { in: ids } }));
 
-      return db.schoolPerson.deleteMany({ where: { id: { in: goneIds } } });
+      return db.delete(tables.schoolPeople).where(matching.schoolPeople({ id: { in: goneIds } }));
     },
     whenOld: true,
   },
   school_receipts: { forget: forgetReceipts },
   school_roles: {
-    forget: (db, { ids }) => db.schoolRole.deleteMany({ where: { studentId: { in: ids } } }),
+    forget: (db, { ids }) =>
+      db.delete(tables.schoolRoles).where(matching.schoolRoles({ studentId: { in: ids } })),
   },
   school_years: "nobodys",
   teaching_plans: "nobodys",
   term_results: {
     // What was never sent isn't their report.
     forget: (db, { ids }) =>
-      db.termResult.updateMany({
-        data: { commentDraft: null },
-        where: { enrollment: { personId: { in: ids } } },
-      }),
+      db
+        .update(tables.termResults)
+        .set({ commentDraft: null })
+        .where(matching.termResults({ enrollment: { personId: { in: ids } } })),
   },
   training_lessons: "nobodys",
   work_answers: "work",

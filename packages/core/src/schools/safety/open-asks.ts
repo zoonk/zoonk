@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
-import { type Concern } from "@zoonk/db";
+import { type Concern, eq, foundRow, sql, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -15,9 +15,9 @@ import { type ToldStep, listWhoKnows, readTold } from "./plan-telling";
 export const seenNotesSchema = z.array(z.object({ noteId: z.string() }));
 
 export function openAsks(db: SchoolsDb, personId?: string) {
-  return db.concern.findMany({
+  return db.query.concerns.findMany({
     orderBy: { createdAt: "asc" },
-    where: { closedAt: null, personId, why: { in: [...WHY] } },
+    where: { closedAt: { isNull: true }, why: { in: [...WHY] }, ...(personId && { personId }) },
   });
 }
 
@@ -50,8 +50,8 @@ export function findGoing(told: readonly ToldStep[]): string | null {
 }
 
 export async function holdAsks(db: SchoolsDb, personId: string) {
-  await db.$queryRaw`
-    SELECT id FROM concerns WHERE person_id = ${personId}::uuid AND closed_at IS NULL FOR UPDATE`;
+  await db.execute(sql`
+    SELECT id FROM concerns WHERE person_id = ${personId}::uuid AND closed_at IS NULL FOR UPDATE`);
 
   return openAsks(db, personId);
 }
@@ -73,15 +73,18 @@ export async function openAsk({
 }): Promise<string | null> {
   const id = randomUUIDv7();
 
-  const { count } = await db.concern.createMany({
-    data: { createdAt: now, id, personId, seen: toJson(seen), told: [], why },
-    skipDuplicates: true,
-  });
+  const count =
+    (
+      await db
+        .insert(tables.concerns)
+        .values({ createdAt: now, id, personId, seen: toJson(seen), told: [], why })
+        .onConflictDoNothing()
+    ).rowCount ?? 0;
 
   if (count === 0) {
-    await db.$executeRaw`
+    await db.execute(sql`
       UPDATE concerns SET seen = seen || ${JSON.stringify(seen)}::jsonb, updated_at = now()
-      WHERE person_id = ${personId}::uuid AND why = ${why} AND closed_at IS NULL`;
+      WHERE person_id = ${personId}::uuid AND why = ${why} AND closed_at IS NULL`);
 
     return null;
   }
@@ -143,10 +146,23 @@ export async function unreportNote({
   const seen = seenNotesSchema.parse(concern.seen).filter((one) => one.noteId !== noteId);
 
   if (seen.length > 0) {
-    await db.concern.update({ data: { seen }, where: { id: concern.id } });
+    foundRow(
+      await db
+        .update(tables.concerns)
+        .set({ seen })
+        .where(eq(tables.concerns.id, concern.id))
+        .returning({ id: tables.concerns.id }),
+    );
+
     return;
   }
 
-  await db.concern.delete({ where: { id: concern.id } });
+  foundRow(
+    await db
+      .delete(tables.concerns)
+      .where(eq(tables.concerns.id, concern.id))
+      .returning({ id: tables.concerns.id }),
+  );
+
   await finishSchoolWork(db, { kind: "tellHelpers", rowId: concern.id });
 }

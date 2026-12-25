@@ -1,3 +1,4 @@
+import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -49,14 +50,14 @@ export const seeClassReading = defineSchoolRead({
   name: "seeClassReading",
   output: classReadingSchema.nullable(),
   run: async ({ db, school }, { assignmentId }) => {
-    const { classSubject, content, createdAt, kind, works } = await db.assignment.findUniqueOrThrow(
-      {
-        include: {
-          classSubject: { include: { schoolClass: { include: { year: true } } } },
-          works: { orderBy: { id: "asc" }, where: { state: { not: "started" } } },
-        },
+    const { classSubject, content, createdAt, kind, works } = foundRow(
+      await db.query.assignments.findFirst({
         where: { id: assignmentId },
-      },
+        with: {
+          classSubject: { with: { schoolClass: { with: { year: true } } } },
+          works: { orderBy: { id: "asc" }, where: { state: { ne: "started" } } },
+        },
+      }),
     );
 
     if (kind !== "readAloud") {

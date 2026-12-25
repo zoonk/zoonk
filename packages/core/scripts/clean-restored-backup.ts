@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { closeDatabase } from "@zoonk/db";
 import { cleanRestoredBackup } from "../src/schools/data/clean-restored-backup";
 
 /**
@@ -15,4 +15,4 @@ if (Number.isNaN(madeAt.getTime())) {
 const { deletions, schools } = await cleanRestoredBackup({ madeAt });
 
 process.stdout.write(`Deleted again: ${deletions}. Schools looked through: ${schools}.\n`);
-await prisma.$disconnect();
+await closeDatabase();

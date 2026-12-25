@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { loadCurriculum } from "../curricula/load-curriculum";
 import { listGradeItems } from "../library/shared-items";
 import { classAt } from "./math-teacher";
@@ -76,10 +77,12 @@ export async function followCurriculum(
   const classSubjectId = school.subjectId(className, "math");
 
   await school.within((db) =>
-    db.classSubject.update({
-      data: { grades: [{ curriculum, grade: "6", ...(wantsCourse && { wantsCourse }) }], meets },
-      where: { id: classSubjectId },
-    }),
+    db
+      .update(tables.classSubjects)
+      .set({ grades: [{ curriculum, grade: "6", ...(wantsCourse && { wantsCourse }) }], meets })
+      .where(eq(tables.classSubjects.id, classSubjectId))
+      .returning()
+      .then(foundRow),
   );
 
   return classSubjectId;

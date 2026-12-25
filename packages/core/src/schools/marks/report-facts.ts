@@ -1,4 +1,5 @@
 import "server-only";
+import { sql } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { type YearRules } from "../places/year-schema";
@@ -92,15 +93,17 @@ async function readSkillFacts({
   const ids = [...personIds];
   const { after, from } = getTermSpan({ term, timeZone });
 
-  const answers = await db.$queryRaw<Answer[]>`
+  const answers = (
+    await db.execute<Answer>(sql`
     SELECT answer.person_id AS "personId", answer.skill_id AS "skillId",
       answer.answered_at AS "answeredAt", answer.verdict = 'right' AS "isRight"
     FROM work_answers answer JOIN assignments given ON given.id = answer.assignment_id
-    WHERE given.class_subject_id = ${classSubjectId}::uuid AND answer.person_id = ANY(${ids}::uuid[])
+    WHERE given.class_subject_id = ${classSubjectId}::uuid AND answer.person_id = ANY(${sql.param(ids)}::uuid[])
       AND answer.skill_id IS NOT NULL AND answer.verdict IN ('right', 'wrong')
       AND answer.answered_at >= ${from}::timestamp
       AND answer.answered_at < ${after}::timestamp
-    ORDER BY answer.answered_at, answer.id`;
+    ORDER BY answer.answered_at, answer.id`)
+  ).rows;
 
   const bySkill = Map.groupBy(answers, ({ personId, skillId }) => `${personId}:${skillId}`);
 

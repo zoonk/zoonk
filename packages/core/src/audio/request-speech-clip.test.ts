@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { format } from "node:util";
 import { put } from "@vercel/blob";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -43,7 +43,7 @@ async function signIn() {
 }
 
 function assistClaims(userId: string) {
-  return prisma.usageRecord.count({ where: { kind: "assist", userId } });
+  return db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId }));
 }
 
 describe(requestSpeechClip, () => {
@@ -142,9 +142,9 @@ describe(requestSpeechClip, () => {
     });
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({
-        where: { reuseKey: getSpeechClipKey({ language: "it", text }) },
-      }),
+      db.query.mediaAssets
+        .findFirst({ where: { reuseKey: getSpeechClipKey({ language: "it", text }) } })
+        .then(foundRow),
     ).resolves.toMatchObject({
       durationMs: 2400,
       kind: "audio",
@@ -173,15 +173,17 @@ describe(requestSpeechClip, () => {
       expect.objectContaining({ checkEnding: false, text }),
     );
 
-    const clip = await prisma.mediaAsset.findUniqueOrThrow({
-      where: { reuseKey: getSpeechClipKey({ language: "it", text }) },
-    });
+    const clip = foundRow(
+      await db.query.mediaAssets.findFirst({
+        where: { reuseKey: getSpeechClipKey({ language: "it", text }) },
+      }),
+    );
 
     expect(clip.checkOwedAt).toBeInstanceOf(Date);
 
     await expect(
-      prisma.followUp.findMany({
-        select: { input: true, key: true },
+      db.query.followUps.findMany({
+        columns: { input: true, key: true },
         where: { userId: learner.id },
       }),
     ).resolves.toStrictEqual([{ input: { assetId: clip.id }, key: clip.id }]);
@@ -190,8 +192,13 @@ describe(requestSpeechClip, () => {
     const other = await signIn();
     await requestSpeechClip({ language: "it", text });
 
-    await expect(prisma.followUp.count({ where: { userId: other.id } })).resolves.toBe(0);
-    await expect(prisma.followUp.count({ where: { userId: learner.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, other.id))).resolves.toBe(
+      0,
+    );
+
+    await expect(
+      db.$count(tables.followUps, eq(tables.followUps.userId, learner.id)),
+    ).resolves.toBe(1);
   });
 
   it("owes no check for a sentence, which ends where its text does", async () => {
@@ -202,7 +209,9 @@ describe(requestSpeechClip, () => {
       requestSpeechClip({ language: "it", text: uniqueSentence() }),
     ).resolves.toMatchObject({ clip: { checking: false } });
 
-    await expect(prisma.followUp.count({ where: { userId: learner.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.followUps, eq(tables.followUps.userId, learner.id)),
+    ).resolves.toBe(0);
   });
 
   it("stops saying a clip is being checked once its checks keep failing", async () => {
@@ -241,9 +250,11 @@ describe(requestSpeechClip, () => {
     });
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({
-        where: { reuseKey: getSpeechClipKey({ language: "it", ownerId: learner.id, text }) },
-      }),
+      db.query.mediaAssets
+        .findFirst({
+          where: { reuseKey: getSpeechClipKey({ language: "it", ownerId: learner.id, text }) },
+        })
+        .then(foundRow),
     ).resolves.toMatchObject({ ownerId: learner.id, prompt: text, visibility: "private" });
 
     expect(generateLanguageAudio).toHaveBeenCalledWith(
@@ -285,9 +296,13 @@ describe(requestSpeechClip, () => {
     expect(put).not.toHaveBeenCalled();
 
     await expect(
-      prisma.mediaAsset.count({
-        where: { reuseKey: getSpeechClipKey({ language: "it", ownerId: learner.id, text }) },
-      }),
+      db.$count(
+        tables.mediaAssets,
+        eq(
+          tables.mediaAssets.reuseKey,
+          getSpeechClipKey({ language: "it", ownerId: learner.id, text }),
+        ),
+      ),
     ).resolves.toBe(0);
 
     vi.unstubAllEnvs();
@@ -307,11 +322,17 @@ describe(requestSpeechClip, () => {
     expect(generateLanguageAudio).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId: learner.id } }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "assist", releasedAt: { isNull: true }, userId: learner.id }),
+      ),
     ).resolves.toBe(1);
 
     await expect(
-      prisma.mediaAsset.count({ where: { reuseKey: getSpeechClipKey({ language: "it", text }) } }),
+      db.$count(
+        tables.mediaAssets,
+        eq(tables.mediaAssets.reuseKey, getSpeechClipKey({ language: "it", text })),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -336,7 +357,9 @@ describe(requestSpeechClip, () => {
       status: "ready",
     });
 
-    await expect(prisma.mediaAsset.count({ where: { reuseKey } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.mediaAssets, eq(tables.mediaAssets.reuseKey, reuseKey)),
+    ).resolves.toBe(1);
   });
 
   it("asks a guest who used today's help to sign up before voicing a new clip", async () => {
@@ -364,7 +387,10 @@ describe(requestSpeechClip, () => {
     });
 
     await expect(
-      prisma.mediaAsset.count({ where: { reuseKey: getSpeechClipKey({ language: "it", text }) } }),
+      db.$count(
+        tables.mediaAssets,
+        eq(tables.mediaAssets.reuseKey, getSpeechClipKey({ language: "it", text })),
+      ),
     ).resolves.toBe(0);
 
     voiceSucceeds();
@@ -374,7 +400,10 @@ describe(requestSpeechClip, () => {
     });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId: learner.id } }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "assist", releasedAt: { isNull: true }, userId: learner.id }),
+      ),
     ).resolves.toBe(1);
   });
 

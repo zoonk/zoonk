@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -37,9 +38,10 @@ async function mustBeStudent({
   personId: string;
   school: SchoolFacts;
 }): Promise<void> {
-  const here = await db.enrollment.count({
-    where: { AND: openOn({ now, schools: [school] }), kind: "main", personId },
-  });
+  const here = await db.$count(
+    tables.enrollments,
+    matching.enrollments({ AND: [openOn({ now, schools: [school] })], kind: "main", personId }),
+  );
 
   if (here === 0) {
     refuse("notHere");
@@ -86,9 +88,9 @@ async function hasStudent({
     Object.entries(school.settings.roles).map(([role, { access }]) => [role, access]),
   );
 
-  const enrollments = { some: { AND: openOn({ now, schools: [school] }), personId } };
+  const enrollments = { AND: [openOn({ now, schools: [school] })], personId };
 
-  const roles = await db.schoolRole.findMany({
+  const roles = await db.query.schoolRoles.findMany({
     where: {
       AND: [
         heldOn(now),
@@ -134,10 +136,10 @@ export const planTalk = defineSchoolChange({
       return refuse("stepChanged");
     }
 
-    await db.concern.updateMany({
-      data: { lookAgainOn: null, nextStep, ownerId },
-      where: { id: { in: open.map(({ id }) => id) } },
-    });
+    await db
+      .update(tables.concerns)
+      .set({ lookAgainOn: null, nextStep, ownerId })
+      .where(matching.concerns({ id: { in: open.map(({ id }) => id) } }));
 
     return {
       after: { nextStep: seal(nextStep), ownerId },
@@ -179,12 +181,12 @@ export const tickTalk = defineSchoolChange({
 
     const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
 
-    await db.concern.updateMany({
-      data: {
+    await db
+      .update(tables.concerns)
+      .set({
         lookAgainOn: isDone ? parseIsoDay(addIsoDays({ day: today, days: DAYS_TO_HELP })) : null,
-      },
-      where: { id: { in: pressed.map(({ id }) => id) } },
-    });
+      })
+      .where(matching.concerns({ id: { in: pressed.map(({ id }) => id) } }));
 
     return { after: { isDone }, before: { isDone: !isDone }, output: saved };
   },
@@ -218,7 +220,12 @@ export const sayItHelped = defineSchoolChange({
     for (const talk of asked) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
       await (helped
-        ? db.concern.update({ data: { closedAt: now, helped }, where: { id: talk.id } })
+        ? db
+            .update(tables.concerns)
+            .set({ closedAt: now, helped })
+            .where(eq(tables.concerns.id, talk.id))
+            .returning()
+            .then(foundRow)
         : putBack(db, talk));
     }
 
@@ -245,7 +252,11 @@ export const endTalk = defineSchoolChange({
       return refuse("stepChanged");
     }
 
-    await db.concern.updateMany({ data: { closedAt: now }, where: { id: { in: endedIds } } });
+    await db
+      .update(tables.concerns)
+      .set({ closedAt: now })
+      .where(matching.concerns({ id: { in: [...endedIds] } }));
+
     return { after: { isOver: true }, before: { isOver: false }, output: { endedIds } };
   },
   target,
@@ -261,15 +272,15 @@ export const bringTalkBack = defineSchoolChange({
   run: async ({ db, now }, { endedIds, personId }) => {
     await holdTalks(db, personId);
 
-    const ended = await db.concern.findMany({
+    const ended = await db.query.concerns.findMany({
       where: {
         // What helped was ended by its answer, and has nothing to undo.
-        OR: [{ helped: null }, { helped: false }],
+        OR: [{ helped: { isNull: true } }, { helped: false }],
         closedAt: { gte: new Date(now.getTime() - MINUTES_TO_UNDO * MS_PER_MINUTE) },
-        id: { in: endedIds },
+        id: { in: [...endedIds] },
         personId,
         // Who asked for somebody was closed by whoever talked with them, and this never opens it again.
-        why: { in: TALKS },
+        why: { in: [...TALKS] },
       },
     });
 
@@ -280,7 +291,12 @@ export const bringTalkBack = defineSchoolChange({
     for (const talk of ended) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
       await (talk.nextStep
-        ? db.concern.update({ data: { closedAt: null }, where: { id: talk.id } })
+        ? db
+            .update(tables.concerns)
+            .set({ closedAt: null })
+            .where(eq(tables.concerns.id, talk.id))
+            .returning()
+            .then(foundRow)
         : putBack(db, talk));
     }
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { headers } from "next/headers";
 import { getSession } from "../../users/get-session";
 import { MESSAGE_LINK_HEADER } from "../sessions/message-link-header";
@@ -40,18 +40,18 @@ async function getAdult(): Promise<SchoolCaller | null> {
 
   // The cookie can outlive a session by an hour, so the row decides.
   const [live, places] = await Promise.all([
-    prisma.session.findFirst({
-      select: { id: true },
+    db.query.sessions.findFirst({
+      columns: { id: true },
       where: {
         expiresAt: { gt: new Date() },
         id: account.session.id,
-        impersonatedBy: null,
-        user: { OR: [{ banned: null }, { banned: false }] },
+        impersonatedBy: { isNull: true },
+        user: { OR: [{ banned: { isNull: true } }, { banned: false }] },
         userId: account.user.id,
       },
     }),
-    prisma.schoolLogin.findMany({
-      select: { personId: true, schoolId: true },
+    db.query.schoolLogins.findMany({
+      columns: { personId: true, schoolId: true },
       where: { userId: account.user.id },
     }),
   ]);

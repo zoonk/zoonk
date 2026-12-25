@@ -1,12 +1,17 @@
+import { type Filter } from "@zoonk/db";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, openOn } from "../access/school-day";
 import { MOST_WRONG_TRIES, NAME_PARTS, toFullName } from "./key-students";
 
 /** A key of either kind that wrong tries stopped, with no other made since. */
-const LOCKED_OUT = (["card", "pictures"] as const).map((kind) => ({
-  keys: { none: { kind, stoppedAt: null }, some: { kind, wrongTries: { gte: MOST_WRONG_TRIES } } },
-}));
+const LOCKED_OUT = (["card", "pictures"] as const).map(
+  (kind) =>
+    ({
+      NOT: { keys: { kind, stoppedAt: { isNull: true } } },
+      keys: { kind, wrongTries: { gte: MOST_WRONG_TRIES } },
+    }) satisfies Filter<"enrollments">,
+);
 
 /** More wrong tries than a class makes by itself in a day, so somebody may be guessing. */
 const MANY_TRIES = 20;
@@ -18,11 +23,15 @@ function guessedAt({
 }: {
   now: Date;
   schools: readonly { id: string; timeZone: string }[];
-}) {
+}): Filter<"schoolClasses"> {
+  if (schools.length === 0) {
+    return { id: { in: [] } };
+  }
+
   const tried = {
     OR: schools.map(({ id, timeZone }) => ({
       schoolId: id,
-      triedOn: getSchoolDay({ now, timeZone }),
+      triedOn: { eq: getSchoolDay({ now, timeZone }) },
     })),
     kind: "classCode" as const,
     wrongTries: { gte: MANY_TRIES },
@@ -30,8 +39,8 @@ function guessedAt({
 
   return {
     OR: [
-      { keys: { some: { ...tried, stoppedAt: null } } },
-      { keys: { none: { kind: "classCode" as const, stoppedAt: null }, some: tried } },
+      { keys: { ...tried, stoppedAt: { isNull: true } } },
+      { NOT: { keys: { kind: "classCode", stoppedAt: { isNull: true } } }, keys: tried },
     ],
   };
 }
@@ -57,16 +66,16 @@ export const listLockedOut = defineSchoolList({
     ),
   }),
   run: async ({ now, reach, schools }) => {
-    const classes = await reach.schoolClass.findMany({
+    const classes = await reach.schoolClasses.findMany({
+      columns: { id: true, name: true, schoolId: true },
       orderBy: { name: "asc" },
-      select: { id: true, name: true, schoolId: true },
       where: guessedAt({ now, schools }),
     });
 
-    const enrollments = await reach.enrollment.findMany({
-      include: { person: { select: NAME_PARTS }, schoolClass: { select: { name: true } } },
+    const enrollments = await reach.enrollments.findMany({
       orderBy: { person: { searchName: "asc" } },
       where: { AND: [openOn({ now, schools }), { OR: LOCKED_OUT }] },
+      with: { person: NAME_PARTS, schoolClass: { columns: { name: true } } },
     });
 
     return {

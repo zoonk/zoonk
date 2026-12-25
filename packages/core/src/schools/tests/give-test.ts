@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -129,16 +130,19 @@ export const giveTest = defineSchoolChange({
     const sheets = dealSheets({ enrollmentIds, fit, versions: Object.keys(versions) });
     const { timeZone } = school;
 
-    await db.assignment.update({
-      data: {
-        content: toJson(assignmentContentSchemas.test.parse({ questions, versions })),
-        dueAt: when && toInstant({ day: when.day, time: when.ends ?? DAY_ENDS, timeZone }),
-        givenById: actor.personId,
-        opensAt: when && toInstant({ day: when.day, time: when.starts ?? DAY_STARTS, timeZone }),
-        rules: toJson({ ...rules, fit, sheets } satisfies TestRules),
-      },
-      where: { id: assignmentId },
-    });
+    foundRow(
+      await db
+        .update(tables.assignments)
+        .set({
+          content: toJson(assignmentContentSchemas.test.parse({ questions, versions })),
+          dueAt: when && toInstant({ day: when.day, time: when.ends ?? DAY_ENDS, timeZone }),
+          givenById: actor.personId,
+          opensAt: when && toInstant({ day: when.day, time: when.starts ?? DAY_STARTS, timeZone }),
+          rules: toJson({ ...rules, fit, sheets } satisfies TestRules),
+        })
+        .where(eq(tables.assignments.id, assignmentId))
+        .returning({ id: tables.assignments.id }),
+    );
 
     return {
       after: { day: when?.day ?? null, questions: questions.length, title: row.title },
@@ -162,12 +166,13 @@ export const giveMoreTime = defineSchoolChange({
   name: "giveMoreTime",
   output: z.object({ works: z.int() }),
   run: async ({ db, now }, { assignmentId, enrollmentId, minutes }) => {
-    await db.$queryRaw`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`;
+    await db.execute(sql`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`);
 
     // Only their latest try, and from now for someone whose time already ran out. Whoever handed it in is done,
     // unless the teacher names them. Their page is as good as seen now, or the time since would be given back
     // on top.
-    const works = await db.$queryRaw<{ id: string }[]>`
+    const works = (
+      await db.execute<{ id: string }>(sql`
       UPDATE works SET state = 'started', finished_at = NULL,
         ends_at = GREATEST(ends_at, ${now}::timestamp) + make_interval(mins => ${minutes}::int),
         place = CASE WHEN ends_at < ${now}::timestamp
@@ -178,15 +183,16 @@ export const giveMoreTime = defineSchoolChange({
           AND (state = 'started' OR finished_at >= ends_at)))
         AND NOT EXISTS (SELECT 1 FROM works later WHERE later.assignment_id = works.assignment_id
           AND later.enrollment_id = works.enrollment_id AND later.try > works.try)
-      RETURNING id`;
+      RETURNING id`)
+    ).rows;
 
     // One student's time is theirs alone. Everyone's moves when it closes, as far as they all got.
     if (enrollmentId === null) {
-      await db.$executeRaw`
+      await db.execute(sql`
         UPDATE assignments SET due_at = GREATEST(due_at, LEAST(
           (SELECT max(ends_at) FROM works WHERE assignment_id = ${assignmentId}::uuid),
           GREATEST(due_at, ${now}::timestamp) + make_interval(mins => ${minutes}::int)))
-        WHERE id = ${assignmentId}::uuid AND due_at IS NOT NULL`;
+        WHERE id = ${assignmentId}::uuid AND due_at IS NOT NULL`);
     }
 
     return { after: { enrollmentId, minutes }, before: null, output: { works: works.length } };

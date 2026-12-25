@@ -1,4 +1,5 @@
 import "server-only";
+import { tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -61,14 +62,14 @@ export const seeTraining = defineSchoolRead({
   run: async ({ actor, db }) => {
     const ids = await listPersonIds(db, actor.personId);
 
-    const lessons = await db.trainingLesson.findMany({
+    const lessons = await db.query.trainingLessons.findMany({
       orderBy: { updatedAt: "desc" },
-      where: { personId: { in: ids } },
+      where: { personId: { in: [...ids] } },
     });
 
-    const certificates = await db.certificate.findMany({
+    const certificates = await db.query.certificates.findMany({
       orderBy: { completedOn: "desc" },
-      where: { holderId: { in: ids } },
+      where: { holderId: { in: [...ids] } },
     });
 
     return {
@@ -111,9 +112,7 @@ export const seeTrainingLesson = defineSchoolRead({
       return { learnerId: personId, played: null };
     }
 
-    const row = await db.trainingLesson.findUnique({
-      where: { personLesson: { lessonId, personId } },
-    });
+    const row = await db.query.trainingLessons.findFirst({ where: { lessonId, personId } });
 
     const { lesson, rows } = played;
     const open = row?.version === version && row.place !== null ? row : null;
@@ -164,18 +163,19 @@ export const listTrainingHours = defineSchoolList({
     const isFromTown = isTown || schools.some(({ id }) => id === asked?.parentId);
 
     // Only the schools whose results are this person's to see have anybody here.
-    const reached = await reach.schoolPerson.findMany({
-      distinct: ["schoolId"],
-      select: { schoolId: true },
-      where: { OR: [{ school: { id: schoolId } }, { school: { parentId: schoolId } }] },
-    });
+    const reached = await reach.schoolPeople
+      .select(
+        { schoolId: tables.schoolPeople.schoolId },
+        { OR: [{ schoolId }, { school: { parentId: schoolId } }] },
+      )
+      .groupBy(tables.schoolPeople.schoolId);
 
     const ids = reached.map((person) => person.schoolId);
     const own = schools.filter(({ id }) => ids.includes(id));
     const since = new Date(now.getTime() - DAYS_COUNTED * MS_PER_DAY);
 
-    const lessons = await reach.trainingLesson.findMany({
-      select: { schoolId: true, seconds: true },
+    const lessons = await reach.trainingLessons.findMany({
+      columns: { schoolId: true, seconds: true },
       where: { finishedAt: { gte: since }, schoolId: { in: ids } },
     });
 
@@ -183,16 +183,13 @@ export const listTrainingHours = defineSchoolList({
 
     const given = isFromTown
       ? []
-      : await reach.certificate.findMany({
+      : await reach.certificates.findMany({
           orderBy: { completedOn: "desc" },
           where: { completedOn: { gte: since }, issuerId: schoolId },
         });
 
-    const people = await reach.schoolPerson.findMany({
-      where: {
-        id: { in: given.flatMap(({ holderId }) => holderId ?? []) },
-        trainingLessons: { some: {} },
-      },
+    const people = await reach.schoolPeople.findMany({
+      where: { id: { in: given.flatMap(({ holderId }) => holderId ?? []) }, trainingLessons: true },
     });
 
     return {
@@ -225,8 +222,8 @@ export const seeTrainingStart = defineSchoolRead({
   name: "seeTrainingStart",
   output: z.date().nullable(),
   run: async ({ actor, db }, { runId }) => {
-    const row = await db.trainingLesson.findUnique({
-      select: { startedAt: true },
+    const row = await db.query.trainingLessons.findFirst({
+      columns: { startedAt: true },
       where: { id: runId, personId: actor.personId },
     });
 

@@ -1,4 +1,4 @@
-import { type Assignment } from "@zoonk/db";
+import { type Assignment, type Filter } from "@zoonk/db";
 import { type ColumnKind } from "./cell";
 import { toColumnKind } from "./read-work-says";
 
@@ -43,7 +43,7 @@ export function toLineColumnKey({
 }
 
 /** The same for a query. */
-export const HABIT_COLUMN = { key: { startsWith: "habit:" } } as const;
+export const HABIT_COLUMN = { key: { like: "habit:%" } } satisfies Filter<"markColumns">;
 
 export function isHabit({ key }: Pick<KeyedColumn, "key">): boolean {
   return LINE.exec(key)?.groups?.kind === "habit";

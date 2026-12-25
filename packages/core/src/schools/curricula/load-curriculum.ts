@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { chunk } from "@zoonk/utils/chunk";
 import { normalizeString } from "@zoonk/utils/string";
@@ -28,14 +29,25 @@ async function saveFramework({ framework }: Curriculum): Promise<string> {
   const row = toFrameworkRow(framework);
 
   return changeSharedLibrary(async (db) => {
-    const saved = await db.curriculumFramework.findFirst({
-      select: { id: true },
+    const saved = await db.query.curriculumFrameworks.findFirst({
+      columns: { id: true },
       where: { publisherId: framework.id, schoolId: SHARED_LIBRARY },
     });
 
     const { id } = saved
-      ? await db.curriculumFramework.update({ data: row, select: { id: true }, where: saved })
-      : await db.curriculumFramework.create({ data: row, select: { id: true } });
+      ? foundRow(
+          await db
+            .update(tables.curriculumFrameworks)
+            .set(row)
+            .where(eq(tables.curriculumFrameworks.id, saved.id))
+            .returning({ id: tables.curriculumFrameworks.id }),
+        )
+      : foundRow(
+          await db
+            .insert(tables.curriculumFrameworks)
+            .values(row)
+            .returning({ id: tables.curriculumFrameworks.id }),
+        );
 
     return id;
   });
@@ -43,8 +55,8 @@ async function saveFramework({ framework }: Curriculum): Promise<string> {
 
 function listSaved(frameworkId: string): Promise<SavedItem[]> {
   return readSharedLibrary((db) =>
-    db.curriculumItem.findMany({
-      omit: { createdAt: true, schoolId: true, updatedAt: true },
+    db.query.curriculumItems.findMany({
+      columns: { createdAt: false, schoolId: false, updatedAt: false },
       where: { frameworkId },
     }),
   );
@@ -81,7 +93,7 @@ function findReplacement({
 }
 
 function updateItems(db: LibraryDb, rows: readonly SavedItem[]) {
-  return db.$queryRaw`
+  return db.execute(sql`
     UPDATE curriculum_items AS item SET
       publisher_id = next."publisherId", code = next.code, other_codes = next."otherCodes",
       covers = next.covers, text = next.text,
@@ -94,7 +106,7 @@ function updateItems(db: LibraryDb, rows: readonly SavedItem[]) {
       "parentId" uuid, position int, "gradeKeys" text[], "subjectKeys" text[],
       "isTeachable" boolean, "isWriting" boolean, "replacedBy" text)
     WHERE item.id = next.id
-    RETURNING item.id`;
+    RETURNING item.id`);
 }
 
 /** Each batch is its own transaction, so a run that dies is picked up by running it again. */
@@ -168,7 +180,7 @@ export async function loadCurriculum(curriculum: Curriculum): Promise<LoadedCurr
 
   // Items name their parents, which come before them in a curriculum's own order.
   await inBatches(added, (db, batch) =>
-    db.curriculumItem.createMany({ data: batch, skipDuplicates: true }),
+    db.insert(tables.curriculumItems).values(batch).onConflictDoNothing(),
   );
 
   await inBatches([...changed, ...replaced], updateItems);

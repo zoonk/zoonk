@@ -37,10 +37,10 @@ export const seeSchoolData = defineSchoolRead({
   }),
   run: async ({ db, may, now, school }) => {
     const holds = may("change", "exports")
-      ? await db.recordHold.findMany({
-          include: { person: true },
+      ? await db.query.recordHolds.findMany({
           orderBy: { until: "asc" },
           where: heldNow(now),
+          with: { person: true },
         })
       : null;
 

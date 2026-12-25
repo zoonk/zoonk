@@ -179,9 +179,9 @@ export async function writeItems({ isWriting = false }: { isWriting?: boolean } 
   });
 
   const rows = await changeSharedLibrary((db) =>
-    db.curriculumItem.findMany({
+    db.query.curriculumItems.findMany({
+      columns: { id: true },
       orderBy: { position: "asc" },
-      select: { id: true },
       where: { framework: { publisherId: curriculum } },
     }),
   );

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { expect, test } from "./fixtures";
 
@@ -90,5 +90,5 @@ test("a held form press is cleared when leaving and doesn't send on going back",
 
   expect(outcome.pagehide).toBe(JSON.stringify({ held: false, queued: 0 }));
   expect(sends).toHaveLength(0);
-  await expect(prisma.feedback.count({ where: { email } })).resolves.toBe(0);
+  await expect(db.$count(tables.feedback, eq(tables.feedback.email, email))).resolves.toBe(0);
 });

@@ -27,7 +27,7 @@ export async function readBoardStep({
   plan: SharedPlan;
   sessionId: string;
 }): Promise<{ length: number; step: z.output<typeof boardStepSchema> } | null> {
-  const session = await db.classSession.findUnique({ where: { id: sessionId } });
+  const session = await db.query.classSessions.findFirst({ where: { id: sessionId } });
 
   if (
     session?.classSubjectId !== classSubjectId ||

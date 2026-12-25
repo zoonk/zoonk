@@ -1,5 +1,5 @@
 import "server-only";
-import { type ContractProduct, type TransactionClient } from "@zoonk/db";
+import { type ContractProduct, type TransactionClient, sql } from "@zoonk/db";
 import { readHeldPlans } from "./find-plans";
 import { type HeldPlan } from "./plan-days";
 
@@ -53,10 +53,12 @@ export function findPlansOnDays({
 
 /** Held until the transaction ends, so nobody makes a plan for this family meanwhile. */
 export async function lockPlanDays(
-  tx: Pick<TransactionClient, "$queryRaw">,
+  tx: TransactionClient,
   { headId, product }: { headId: string; product: ContractProduct },
 ): Promise<void> {
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE}::int, hashtext(${`${product}:${headId}`}))::text`;
+  await tx.execute(
+    sql`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE}::int, hashtext(${`${product}:${headId}`}))::text`,
+  );
 }
 
 /**

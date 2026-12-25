@@ -1,5 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { oweYearWords } from "../families/tell-year";
@@ -20,12 +21,12 @@ export async function shareYearAgain({
   now: Date;
   school: Pick<SchoolFacts, "settings" | "timeZone">;
 }): Promise<void> {
-  const shared = await db.termResult.findMany({
+  const shared = await db.query.termResults.findMany({
     where: {
-      classSubjectId: null,
+      classSubjectId: { isNull: true },
       enrollmentId: { in: [...enrollmentIds] },
-      studentSeesAt: { not: null },
-      termKey: null,
+      studentSeesAt: { isNotNull: true },
+      termKey: { isNull: true },
     },
   });
 
@@ -35,14 +36,16 @@ export async function shareYearAgain({
     const wasSeen = studentSeesAt && studentSeesAt <= now;
 
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    await db.termResult.update({
-      data: {
+    await db
+      .update(tables.termResults)
+      .set({
         ...sharing,
         // What somebody read once can't be taken back while it waits for its new hour.
         firstSeenAt: firstSeenAt ?? (wasSeen ? studentSeesAt : null),
-      },
-      where: { id },
-    });
+      })
+      .where(eq(tables.termResults.id, id))
+      .returning({ id: tables.termResults.id })
+      .then(foundRow);
   }
 
   await oweYearWords(db, {
@@ -80,7 +83,12 @@ async function settleClass({
 
   for (const { calculated, id } of changed) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    await db.termResult.update({ data: { calculated }, where: { id } });
+    await db
+      .update(tables.termResults)
+      .set({ calculated })
+      .where(eq(tables.termResults.id, id))
+      .returning({ id: tables.termResults.id })
+      .then(foundRow);
   }
 
   return changed.map(({ enrollmentId }) => enrollmentId);
@@ -104,10 +112,10 @@ export async function settleYear({
   const { db, now, school } = asked;
   const ids = [...personIds];
 
-  await db.$queryRaw`
+  await db.execute(sql`
     SELECT id FROM school_classes WHERE year_id = ${yearId}::uuid AND id IN (
-      SELECT class_id FROM enrollments WHERE person_id = ANY (${ids}::uuid[])
-    ) ORDER BY id FOR UPDATE`;
+      SELECT class_id FROM enrollments WHERE person_id = ANY (${sql.param(ids)}::uuid[])
+    ) ORDER BY id FOR UPDATE`);
 
   const closed = await readClosedYears(db, { personIds, yearId });
   const enrollmentIds: string[] = [];

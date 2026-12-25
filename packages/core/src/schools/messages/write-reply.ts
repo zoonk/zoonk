@@ -1,5 +1,5 @@
 import "server-only";
-import { type MessageDelivery, type SchoolMessage } from "@zoonk/db";
+import { type MessageDelivery, type SchoolMessage, foundRow } from "@zoonk/db";
 import { listAlarmTeam } from "../absences/raise-alarm";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -15,7 +15,7 @@ function toVoice(language: string, pathname: string | null) {
 /** The record a child's staff find them by, when this copy went out with an older one that was joined to it. */
 async function findChild(db: SchoolsDb, childIds: readonly string[]): Promise<string | null> {
   const [id] = childIds;
-  const child = id ? await db.schoolPerson.findUnique({ where: { id } }) : null;
+  const child = id ? await db.query.schoolPeople.findFirst({ where: { id } }) : null;
   return child?.mergedIntoId ?? child?.id ?? null;
 }
 
@@ -32,7 +32,7 @@ async function listOtherSide({
   school: SchoolFacts;
 }): Promise<string[]> {
   if (message.fromFamily) {
-    const copies = await db.messageDelivery.findMany({ where: { messageId: message.id } });
+    const copies = await db.query.messageDeliveries.findMany({ where: { messageId: message.id } });
     return copies.map(({ personId }) => personId);
   }
 
@@ -65,10 +65,9 @@ export async function writeReply({
   voice: string | null;
   words: string;
 }): Promise<void> {
-  const person = await db.schoolPerson.findUniqueOrThrow({
-    include: { contacts: true },
-    where: { id: adultId },
-  });
+  const person = foundRow(
+    await db.query.schoolPeople.findFirst({ where: { id: adultId }, with: { contacts: true } }),
+  );
 
   const to = await listOtherSide({ db, message, now, school });
   const language = pickLanguage({ contacts: person.contacts, person, school });

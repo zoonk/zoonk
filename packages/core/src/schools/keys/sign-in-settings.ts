@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -43,10 +44,12 @@ export const changeSignInSettings = defineSchoolChange({
       return refuse("notFound");
     }
 
-    await db.school.update({
-      data: { settings: { ...settings, picturesUpTo } },
-      where: { id: school.id },
-    });
+    await db
+      .update(tables.schools)
+      .set({ settings: { ...settings, picturesUpTo } })
+      .where(eq(tables.schools.id, school.id))
+      .returning({ id: tables.schools.id })
+      .then(foundRow);
 
     return {
       after: { picturesUpTo },

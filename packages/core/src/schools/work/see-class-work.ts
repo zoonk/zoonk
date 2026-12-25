@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -88,10 +89,12 @@ export const seeClassWork = defineSchoolRead({
   name: "seeClassWork",
   output: classWorkSchema,
   run: async ({ actor, db, may, now, school }, { classId }) => {
-    const { name, subjects, year } = await db.schoolClass.findUniqueOrThrow({
-      include: { subjects: { orderBy: { id: "asc" } }, year: true },
-      where: { id: classId },
-    });
+    const { name, subjects, year } = await db.query.schoolClasses
+      .findFirst({
+        where: { id: classId },
+        with: { subjects: { orderBy: { id: "asc" } }, year: true },
+      })
+      .then(foundRow);
 
     const rules = yearRulesSchema.parse(year.rules);
 
@@ -114,19 +117,16 @@ export const seeClassWork = defineSchoolRead({
 
     const inClass = new Set(students.map(({ enrollmentId }) => enrollmentId));
 
-    const rows = await db.assignment.findMany({
-      include: { works: { select: { ...WORK_STATE_FIELDS, enrollmentId: true } } },
-      omit: { content: true },
+    const rows = await db.query.assignments.findMany({
+      columns: { content: false },
+      limit: MOST_WORK,
       orderBy: { createdAt: "desc" },
-      take: MOST_WORK,
       where: {
         // The class's next lesson was given by nobody, and shows once a student wrote something in it.
-        OR: [
-          { givenById: { not: null } },
-          { works: { some: { answers: { some: { verdict: "waiting" } } } } },
-        ],
+        OR: [{ givenById: { isNotNull: true } }, { works: { answers: { verdict: "waiting" } } }],
         classSubjectId: { in: own.map(({ id }) => id) },
       },
+      with: { works: WORK_STATE_FIELDS },
     });
 
     return {
@@ -221,21 +221,21 @@ export const seeAssignment = defineSchoolRead({
   name: "seeAssignment",
   output: oneSchema,
   run: async ({ db, may, now, school }, { assignmentId }) => {
-    const { classSubject, works, ...row } = await db.assignment.findUniqueOrThrow({
-      include: {
-        classSubject: { include: { schoolClass: { include: { year: true } } } },
-        works: {
-          select: {
+    const { classSubject, works, ...row } = await db.query.assignments
+      .findFirst({
+        where: { id: assignmentId },
+        with: {
+          classSubject: { with: { schoolClass: { with: { year: true } } } },
+          works: {
             ...WORK_STATE_FIELDS,
-            answers: { select: { questionKey: true, verdict: true }, where: { round: 1 } },
-            enrollmentId: true,
-            id: true,
-            personId: true,
+            columns: { ...WORK_STATE_FIELDS.columns, id: true, personId: true },
+            with: {
+              answers: { columns: { questionKey: true, verdict: true }, where: { round: 1 } },
+            },
           },
         },
-      },
-      where: { id: assignmentId },
-    });
+      })
+      .then(foundRow);
 
     const { schoolClass, subjectKey } = classSubject;
     const { year } = schoolClass;
@@ -250,9 +250,11 @@ export const seeAssignment = defineSchoolRead({
 
     const receivers = new Set(row.enrollmentIds);
 
-    const away = await db.attendanceMark.findMany({
-      select: { enrollmentId: true },
-      where: { classId: row.classId, meaning: { in: [...AWAY_MEANINGS] }, roll: { day: givenDay } },
+    const roll = { day: { eq: givenDay } };
+
+    const away = await db.query.attendanceMarks.findMany({
+      columns: { enrollmentId: true },
+      where: { classId: row.classId, meaning: { in: [...AWAY_MEANINGS] }, roll },
     });
 
     const task = await readHandInTask(db, assignmentId);

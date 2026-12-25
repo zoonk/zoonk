@@ -1,4 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { type SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { type Pool, type QueryConfig } from "pg";
 
 type Opening = {
@@ -9,6 +11,9 @@ type Opening = {
   settings: QueryConfig;
 };
 
+/** Writes a statement as Drizzle itself sends it. */
+const dialect = new PgDialect();
+
 const openings = new AsyncLocalStorage<Opening>();
 
 /**
@@ -16,17 +21,25 @@ const openings = new AsyncLocalStorage<Opening>();
  * that only read. A page opens a dozen of these, and most of their time was those trips.
  */
 export function openTogether<T>(
-  { isReadOnly, settings }: Pick<Opening, "isReadOnly" | "settings">,
-  run: (opening: Readonly<Opening>) => Promise<T>,
+  { isReadOnly, settings }: { isReadOnly: boolean; settings: SQL },
+  run: (opening: Readonly<Pick<Opening, "isSent">>) => Promise<T>,
 ): Promise<T> {
-  const opening = { isReadOnly, isSent: false, settings };
+  const { params, sql: text } = dialect.sqlToQuery(settings);
+  const opening = { isReadOnly, isSent: false, settings: { text, values: params } };
   return openings.run(opening, () => run(opening));
 }
 
 type Run = (...args: unknown[]) => Promise<unknown>;
 
-function isText(query: unknown, text: string): boolean {
-  return Boolean(query && typeof query === "object" && "text" in query && query.text === text);
+/** Drizzle sends its options and our time limit with a `begin`, and a `commit` alone. */
+function says(query: unknown, word: "begin" | "commit"): boolean {
+  return Boolean(
+    query &&
+    typeof query === "object" &&
+    "text" in query &&
+    typeof query.text === "string" &&
+    query.text.startsWith(word),
+  );
 }
 
 /** The pool must pipeline its queries, so what's sent first runs first and nobody waits in between. */
@@ -38,7 +51,7 @@ export function addOpenTogether(pool: Pool): void {
     const query: Run = async (...args) => {
       const [asked] = args;
 
-      if (isText(asked, "BEGIN")) {
+      if (says(asked, "begin")) {
         const opening = openings.getStore();
         const isNamed = opening !== undefined && !opening.isSent;
         isReading = isNamed && opening.isReadOnly;
@@ -50,7 +63,7 @@ export function addOpenTogether(pool: Pool): void {
         }
       }
 
-      if (isReading && isText(asked, "COMMIT")) {
+      if (isReading && says(asked, "commit")) {
         // Its rows are here already, and the connection's next query waits its turn behind this one.
         // oxlint-disable-next-line zoonk/no-silent-catch -- Nothing was written, and a lost connection fails its next query.
         send(...args).catch(() => null);

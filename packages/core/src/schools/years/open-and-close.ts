@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter, eq, foundRow, lt, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -20,40 +21,55 @@ const EVERY_AREA = [
 ] as const;
 
 async function setState(db: SchoolsDb, { id, state }: Pick<SavedYear, "id" | "state">) {
-  await db.schoolYear.update({ data: { state }, where: { id } });
+  foundRow(
+    await db
+      .update(tables.schoolYears)
+      .set({ state })
+      .where(eq(tables.schoolYears.id, id))
+      .returning({ id: tables.schoolYears.id }),
+  );
 }
 
 /** Ends everyone's place in the year before, and opens the one they were given in this. */
 async function moveIn(db: SchoolsDb, { id, rules }: Pick<SavedYear, "id" | "rules">) {
-  const planned = { endsOn: { not: null }, schoolClass: { yearId: id }, whyEnded: null };
+  const planned = {
+    endsOn: { isNotNull: true },
+    schoolClass: { yearId: id },
+    whyEnded: { isNull: true },
+  } satisfies Filter<"enrollments">;
 
-  const last = await db.schoolYear.findFirst({
+  const last = await db.query.schoolYears.findFirst({
+    columns: { endsOn: true, id: true },
     orderBy: { startsOn: "desc" },
-    select: { endsOn: true, id: true },
     where: { startsOn: { lt: new Date(rules.starts) } },
   });
 
   if (last) {
-    const inLast = { schoolClass: { yearId: last.id } };
+    const inLast = { schoolClass: { yearId: last.id } } satisfies Filter<"enrollments">;
 
-    await db.enrollment.updateMany({
-      data: { endsOn: last.endsOn, whyEnded: YEAR_ENDED },
-      where: { ...inLast, endsOn: null },
-    });
+    await db
+      .update(tables.enrollments)
+      .set({ endsOn: last.endsOn, whyEnded: YEAR_ENDED })
+      .where(matching.enrollments({ ...inLast, endsOn: { isNull: true } }));
 
     // Someone who leaves in the middle of the new one is only in that one from here on, and still leaving.
-    await db.enrollment.updateMany({
-      data: { endsOn: last.endsOn },
-      where: { ...inLast, endsOn: { gte: new Date(rules.starts) } },
-    });
+    await db
+      .update(tables.enrollments)
+      .set({ endsOn: last.endsOn })
+      .where(matching.enrollments({ ...inLast, endsOn: { gte: new Date(rules.starts) } }));
   }
 
   // Planned for someone who left, or for another class, before the year began.
-  await db.enrollment.deleteMany({
-    where: { endsOn: { lt: db.enrollment.fields.startsOn }, schoolClass: { yearId: id } },
-  });
+  await db
+    .delete(tables.enrollments)
+    .where(
+      matching.enrollments({
+        RAW: (row) => lt(row.endsOn, row.startsOn),
+        schoolClass: { yearId: id },
+      }),
+    );
 
-  await db.enrollment.updateMany({ data: { endsOn: null }, where: planned });
+  await db.update(tables.enrollments).set({ endsOn: null }).where(matching.enrollments(planned));
 }
 
 /** Turns the draft into the year everyone works in. */
@@ -95,10 +111,10 @@ export const closeSchoolYear = defineSchoolChange({
       return refuse("notOver");
     }
 
-    await db.enrollment.updateMany({
-      data: { endsOn: new Date(rules.ends), whyEnded: YEAR_ENDED },
-      where: { endsOn: null, schoolClass: { yearId: id } },
-    });
+    await db
+      .update(tables.enrollments)
+      .set({ endsOn: new Date(rules.ends), whyEnded: YEAR_ENDED })
+      .where(matching.enrollments({ endsOn: { isNull: true }, schoolClass: { yearId: id } }));
 
     await setState(db, { id, state: "closed" });
     return { after: { name, state: "closed" }, before: { name, state }, output: {} };
@@ -107,14 +123,14 @@ export const closeSchoolYear = defineSchoolChange({
 });
 
 async function isUsed(db: SchoolsDb, yearId: string): Promise<boolean> {
-  const inYear = { classSubject: { schoolClass: { yearId } } };
+  const inYear = { classSubject: { schoolClass: { yearId } } } satisfies Filter<"classSessions">;
 
   // One transaction has one connection, so these take turns.
-  const session = await db.classSession.findFirst({ select: { id: true }, where: inYear });
+  const session = await db.query.classSessions.findFirst({ columns: { id: true }, where: inYear });
 
   return (
-    session !== null ||
-    (await db.assignment.findFirst({ select: { id: true }, where: inYear })) !== null
+    session !== undefined ||
+    (await db.query.assignments.findFirst({ columns: { id: true }, where: inYear })) !== undefined
   );
 }
 
@@ -136,9 +152,18 @@ export const dropDraftYear = defineSchoolChange({
       return refuse("inUse");
     }
 
-    await db.enrollment.deleteMany({ where: { schoolClass: { yearId: id } } });
-    await db.schoolClass.deleteMany({ where: { yearId: id } });
-    await db.schoolYear.delete({ where: { id } });
+    await db
+      .delete(tables.enrollments)
+      .where(matching.enrollments({ schoolClass: { yearId: id } }));
+
+    await db.delete(tables.schoolClasses).where(eq(tables.schoolClasses.yearId, id));
+
+    foundRow(
+      await db
+        .delete(tables.schoolYears)
+        .where(eq(tables.schoolYears.id, id))
+        .returning({ id: tables.schoolYears.id }),
+    );
 
     return { after: { name: null }, before: { name }, output: {} };
   },

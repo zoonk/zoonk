@@ -1,4 +1,5 @@
 import "server-only";
+import { sql } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { type AttendanceCount, countAttendance } from "../places/attendance";
@@ -27,19 +28,22 @@ export async function readAttendanceCounts({
   /** Its last day, included. */
   until?: string | null;
 }): Promise<Map<string, CountedAttendance>> {
-  const taken = await db.$queryRaw<Taken[]>`
+  const taken = (
+    await db.execute<Taken>(sql`
     SELECT due.id AS "enrollmentId", rolls.class_subject_id AS "classSubjectId", count(*)::int AS taken,
       min(rolls.day) AS since
     FROM attendance_rolls rolls CROSS JOIN LATERAL unnest(rolls.expected) AS due(id)
-    WHERE rolls.class_id = ANY(${[...classIds]}::uuid[]) AND (${until}::date IS NULL OR rolls.day <= ${until}::date)
-    GROUP BY due.id, rolls.class_subject_id`;
+    WHERE rolls.class_id = ANY(${sql.param([...classIds])}::uuid[]) AND (${until}::date IS NULL OR rolls.day <= ${until}::date)
+    GROUP BY due.id, rolls.class_subject_id`)
+  ).rows;
 
-  const marks = await db.attendanceMark.findMany({
-    select: { code: true, enrollmentId: true, roll: { select: { classSubjectId: true } } },
+  const marks = await db.query.attendanceMarks.findMany({
+    columns: { code: true, enrollmentId: true },
     where: {
       classId: { in: [...classIds] },
       ...(until && { roll: { day: { lte: new Date(until) } } }),
     },
+    with: { roll: { columns: { classSubjectId: true } } },
   });
 
   const marksOf = Map.groupBy(marks, ({ enrollmentId }) => enrollmentId);

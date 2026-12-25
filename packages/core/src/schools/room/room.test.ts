@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
@@ -87,10 +87,10 @@ const ask = (answers: Asked[number]["answers"], place = 0): Asked[number] => ({
 });
 
 function listAnswers(roomId: string) {
-  return school.within((db) =>
-    db.workAnswer.findMany({
+  return school.within((client) =>
+    client.query.workAnswers.findMany({
+      columns: { markedById: true, personId: true, questionKey: true, verdict: true, via: true },
       orderBy: { answeredAt: "asc" },
-      select: { markedById: true, personId: true, questionKey: true, verdict: true, via: true },
       where: { assignmentId: roomId },
     }),
   );
@@ -155,8 +155,11 @@ describe("a room that answers together", () => {
       { markedById: school.personId(["Paula", "Nadar"]), verdict: "right", via: "tap" },
     ]);
 
-    const known = await school.within((db) =>
-      db.mastery.count({ where: { personId: school.personId(ANA), skillId } }),
+    const known = await school.within((client) =>
+      client.$count(
+        tables.masteries,
+        matching.masteries({ personId: school.personId(ANA), skillId }),
+      ),
     );
 
     expect(known).toBe(1);
@@ -165,26 +168,31 @@ describe("a room that answers together", () => {
   it("says nothing for a card of another class, or of someone who's away, unless the teacher taps them", async () => {
     const day = "2026-09-16";
 
-    await school.within(async (db) => {
-      const roll = await db.attendanceRoll.create({
-        data: {
-          classId: school.classId("6A"),
-          day: parseIsoDay(day),
-          expected: [ANA, BO, CY].map((name) => school.enrollmentId(name)),
-          slot: 1,
-          takenAt: new Date(AT),
-        },
-      });
+    await school.within(async (client) => {
+      const roll = foundRow(
+        await client
+          .insert(tables.attendanceRolls)
+          .values({
+            classId: school.classId("6A"),
+            day: parseIsoDay(day),
+            expected: [ANA, BO, CY].map((name) => school.enrollmentId(name)),
+            slot: 1,
+            takenAt: new Date(AT),
+          })
+          .returning(),
+      );
 
-      await db.attendanceMark.createMany({
-        data: [ANA, BO].map((name) => ({
-          classId: school.classId("6A"),
-          code: "unexcused",
-          enrollmentId: school.enrollmentId(name),
-          meaning: "unexcused" as const,
-          rollId: roll.id,
-        })),
-      });
+      await client
+        .insert(tables.attendanceMarks)
+        .values(
+          [ANA, BO].map((name) => ({
+            classId: school.classId("6A"),
+            code: "unexcused",
+            enrollmentId: school.enrollmentId(name),
+            meaning: "unexcused" as const,
+            rollId: roll.id,
+          })),
+        );
     });
 
     const room = toRoom([ask([card(ANA, 1), card(BO, 0, "tap"), card(CY, 0), card(DEE, 0)])], {
@@ -206,8 +214,10 @@ describe("a room that answers together", () => {
 
     await expect(changeSchool(saveRoom, room)).resolves.toMatchObject({ status: "ready" });
 
-    const saved = await school.within((db) =>
-      db.assignment.findUniqueOrThrow({ include: { works: true }, where: { id: room.roomId } }),
+    const saved = await school.within((client) =>
+      client.query.assignments
+        .findFirst({ where: { id: room.roomId }, with: { works: true } })
+        .then(foundRow),
     );
 
     await expect(askSchool(seeAssignment, { assignmentId: room.roomId })).resolves.toMatchObject({
@@ -239,7 +249,10 @@ describe("a room that answers together", () => {
 
     await expect(see()).resolves.toMatchObject({ data: { offersCards: false } });
 
-    await prisma.school.update({ data: { place: "BR-SP" }, where: { id: school.schoolId } });
+    await db
+      .update(tables.schools)
+      .set({ place: "BR-SP" })
+      .where(eq(tables.schools.id, school.schoolId));
 
     await expect(see()).resolves.toMatchObject({ data: { offersCards: true } });
   });
@@ -347,8 +360,11 @@ describe("a class's board", () => {
 
     const code = await openCode();
 
-    await school.within((db) =>
-      db.schoolKey.updateMany({ data: { endsAt: new Date(AT) }, where: { kind: "board" } }),
+    await school.within((client) =>
+      client
+        .update(tables.schoolKeys)
+        .set({ endsAt: new Date(AT) })
+        .where(eq(tables.schoolKeys.kind, "board")),
     );
 
     await expect(followBoard(code)).resolves.toBeNull();

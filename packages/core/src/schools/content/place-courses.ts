@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { findPlacedCourse } from "../../library/official-units/place-course";
 import { type SchoolsDb } from "../access/in-schools";
 import { readSharedLibrary } from "../access/shared-library";
@@ -16,8 +17,8 @@ export async function findPlacedCourses(tracks: readonly AskedTrack[]): Promise<
   }
 
   const frameworks = await readSharedLibrary((db) =>
-    db.curriculumFramework.findMany({
-      select: { id: true, publisherId: true },
+    db.query.curriculumFrameworks.findMany({
+      columns: { id: true, publisherId: true },
       where: { publisherId: { in: asked.map(({ curriculum }) => curriculum) } },
     }),
   );
@@ -53,8 +54,11 @@ export async function placeCourses({
   );
 
   if (ready.size > 0) {
-    await db.$queryRaw`SELECT id FROM class_subjects WHERE id = ${classSubjectId}::uuid FOR UPDATE`;
-    const subject = await db.classSubject.findUnique({ where: { id: classSubjectId } });
+    await db.execute(
+      sql`SELECT id FROM class_subjects WHERE id = ${classSubjectId}::uuid FOR UPDATE`,
+    );
+
+    const subject = await db.query.classSubjects.findFirst({ where: { id: classSubjectId } });
 
     if (subject) {
       const grades: SubjectGrades = subjectGradesSchema
@@ -69,7 +73,13 @@ export async function placeCourses({
           return wantsCourse ? { ...grade, wantsCourse } : grade;
         });
 
-      await db.classSubject.update({ data: { grades }, where: { id: classSubjectId } });
+      foundRow(
+        await db
+          .update(tables.classSubjects)
+          .set({ grades })
+          .where(eq(tables.classSubjects.id, classSubjectId))
+          .returning({ id: tables.classSubjects.id }),
+      );
     }
   }
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { type SchoolsDb } from "../access/in-schools";
@@ -42,27 +43,33 @@ export type Given = { classId: string; db: SchoolsDb; key: string; teacherId: st
 
 /** The student who missed the last days, so there's something to catch up on. */
 async function beAway({ classId, db, key, name }: Given & { name: SeededName }): Promise<Date[]> {
-  const rolls = await db.attendanceRoll.findMany({
+  const rolls = await db.query.attendanceRolls.findMany({
+    limit: DAYS_AWAY,
+    offset: 1,
     orderBy: { day: "desc" },
-    skip: 1,
-    take: DAYS_AWAY,
     where: { classId },
   });
 
   const enrollmentId = seededEnrollmentId(key, name);
 
-  const known = await db.attendanceMark.findFirst({ where: { classId, meaning: "unexcused" } });
-
-  await db.attendanceMark.createMany({
-    data: rolls.map(({ id }) => ({
-      classId,
-      code: known?.code ?? "",
-      enrollmentId,
-      meaning: "unexcused" as const,
-      rollId: id,
-    })),
-    skipDuplicates: true,
+  const known = await db.query.attendanceMarks.findFirst({
+    where: { classId, meaning: "unexcused" },
   });
+
+  if (rolls.length > 0) {
+    await db
+      .insert(tables.attendanceMarks)
+      .values(
+        rolls.map(({ id }) => ({
+          classId,
+          code: known?.code ?? "",
+          enrollmentId,
+          meaning: "unexcused" as const,
+          rollId: id,
+        })),
+      )
+      .onConflictDoNothing();
+  }
 
   return rolls.map(({ day }) => new Date(day.getTime() + NOON_MS)).toReversed();
 }
@@ -95,7 +102,9 @@ export async function answerPractice({
   students: readonly SeededName[];
   timeZone: string;
 }) {
-  const { content } = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
+  const { content } = foundRow(
+    await db.query.assignments.findFirst({ where: { id: assignmentId } }),
+  );
   // A test's questions have the same shape.
   const { questions, versions } = readAssignmentContent({ content, kind: "practice" });
   const workId = (name: SeededName) => seededId(key, "work", assignmentId, ...name);
@@ -106,19 +115,23 @@ export async function answerPractice({
     variant: FIRST_VERSION,
   }));
 
-  await db.work.createMany({
-    data: students.map((name) => ({
-      assignmentId,
-      classId,
-      enrollmentId: seededEnrollmentId(key, name),
-      finishedAt: new Date(),
-      id: workId(name),
-      personId: seededPersonId(key, name),
-      state: "finished" as const,
-      variant: FIRST_VERSION,
-    })),
-    skipDuplicates: true,
-  });
+  if (students.length > 0) {
+    await db
+      .insert(tables.works)
+      .values(
+        students.map((name) => ({
+          assignmentId,
+          classId,
+          enrollmentId: seededEnrollmentId(key, name),
+          finishedAt: new Date(),
+          id: workId(name),
+          personId: seededPersonId(key, name),
+          state: "finished" as const,
+          variant: FIRST_VERSION,
+        })),
+      )
+      .onConflictDoNothing();
+  }
 
   await answerQuestions({
     answers: works.flatMap((work, student) =>
@@ -185,10 +198,9 @@ export async function seedClassWork({
     const [first = new Date(), second = first] = await beAway({ ...given, name: away });
     const today = getSchoolDay({ now: new Date(), timeZone: school.timeZone });
 
-    const { year } = await db.schoolClass.findUniqueOrThrow({
-      include: { year: true },
-      where: { id: classId },
-    });
+    const { year } = foundRow(
+      await db.query.schoolClasses.findFirst({ where: { id: classId }, with: { year: true } }),
+    );
 
     const [soon, later = soon] = listDueDays({
       calendar: buildCalendar({ grade, rules: yearRulesSchema.parse(year.rules) }),
@@ -197,8 +209,9 @@ export async function seedClassWork({
 
     const shared = { classId, givenById: given.teacherId };
 
-    await db.assignment.createMany({
-      data: [
+    await db
+      .insert(tables.assignments)
+      .values([
         {
           ...shared,
           classSubjectId: subject("science"),
@@ -210,7 +223,7 @@ export async function seedClassWork({
           createdAt: first,
           dueAt: later,
           id: id("plants"),
-          kind: "file" as const,
+          kind: "file",
           title: "A plant in the dark",
         },
         {
@@ -229,7 +242,7 @@ export async function seedClassWork({
           createdAt: second,
           dueAt: soon,
           id: id("practice"),
-          kind: "practice" as const,
+          kind: "practice",
           title: skillName,
         },
         {
@@ -241,34 +254,35 @@ export async function seedClassWork({
             rubric: [],
           }),
           id: id("street"),
-          kind: "writing" as const,
+          kind: "writing",
           title: "Your street",
         },
-      ],
-      skipDuplicates: true,
-    });
+      ])
+      .onConflictDoNothing();
 
-    await db.work.createMany({
-      data: PLANTS.flatMap((text, index) => {
-        const name = here[index + 1];
+    await db
+      .insert(tables.works)
+      .values(
+        PLANTS.flatMap((text, index) => {
+          const name = here[index + 1];
 
-        return name
-          ? [
-              {
-                assignmentId: id("plants"),
-                classId,
-                enrollmentId: seededEnrollmentId(key, name),
-                finishedAt: new Date(),
-                id: seededId(key, "work", "plants", ...name),
-                personId: seededPersonId(key, name),
-                state: "handedIn" as const,
-                words: sealWords([text]),
-              },
-            ]
-          : [];
-      }),
-      skipDuplicates: true,
-    });
+          return name
+            ? [
+                {
+                  assignmentId: id("plants"),
+                  classId,
+                  enrollmentId: seededEnrollmentId(key, name),
+                  finishedAt: new Date(),
+                  id: seededId(key, "work", "plants", ...name),
+                  personId: seededPersonId(key, name),
+                  state: "handedIn" as const,
+                  words: sealWords([text]),
+                },
+              ]
+            : [];
+        }),
+      )
+      .onConflictDoNothing();
 
     // The first of the class still has it to do, so her page has something on it.
     await answerPractice({

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { workInSchool } from "../access/work-in-school";
 import { ensureKeys } from "../keys/live-keys";
 import { digestToken } from "../sessions/school-session-token";
@@ -17,16 +17,16 @@ async function openCard({
   personId,
   schoolId,
 }: Pick<SchoolSessionInput, "personId" | "schoolId">): Promise<string | null> {
-  const id = await workInSchool(schoolId, async ({ db, school }) => {
+  const id = await workInSchool(schoolId, async ({ db: client, school }) => {
     const enrollment = school.keepsRecords
-      ? await db.enrollment.findFirst({
+      ? await client.query.enrollments.findFirst({
           orderBy: { startsOn: "desc" },
           where: { kind: "main", personId },
         })
       : null;
 
     const owners = enrollment ? [{ enrollmentId: enrollment.id }] : [];
-    const [key] = await ensureKeys({ db, kind: "card", now: new Date(), owners });
+    const [key] = await ensureKeys({ db: client, kind: "card", now: new Date(), owners });
     return key?.id ?? null;
   });
 
@@ -40,9 +40,9 @@ export async function addSchoolSession({
   const token = randomUUID();
   const keyId = kind === "student" ? await openCard(who) : null;
 
-  await prisma.schoolSession.create({
-    data: { ...who, endsAt: FAR, keyId, kind, tokenDigest: digestToken(token) },
-  });
+  await db
+    .insert(tables.schoolSessions)
+    .values({ ...who, endsAt: FAR, keyId, kind, tokenDigest: digestToken(token) });
 
   return token;
 }

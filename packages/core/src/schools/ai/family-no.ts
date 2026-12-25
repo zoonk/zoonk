@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow, matching, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -28,13 +29,13 @@ const target = ({ personId }: { personId: string }) => ({ person: personId });
 
 /** The noes that stand for this child, the ones on a record since joined to theirs too, as the gate counts them. */
 async function readRecords(db: SchoolsDb, personId: string) {
-  const consents = await db.schoolConsent.findMany({
+  const consents = await db.query.schoolConsents.findMany({
     orderBy: { answeredAt: "asc" },
     where: {
       answer: false,
       personId: { in: await listWholePerson(db, personId) },
       purpose: AI_CONSENT,
-      withdrawnAt: null,
+      withdrawnAt: { isNull: true },
     },
   });
 
@@ -44,11 +45,11 @@ async function readRecords(db: SchoolsDb, personId: string) {
   }));
 
   // An adult's own two records may have been joined since as well.
-  const joined = await db.schoolPerson.findMany({
-    select: { id: true, mergedIntoId: true },
+  const joined = await db.query.schoolPeople.findMany({
+    columns: { id: true, mergedIntoId: true },
     where: {
       id: { in: records.flatMap(({ noes }) => noes.map(({ adultId }) => adultId)) },
-      mergedIntoId: { not: null },
+      mergedIntoId: { isNotNull: true },
     },
   });
 
@@ -71,10 +72,16 @@ async function saveNoes(
   { noes, now, personId }: { noes: No[]; now: Date; personId: string },
 ): Promise<void> {
   const [first] = noes;
-  const where = { personPurpose: { personId, purpose: AI_CONSENT } };
 
   if (!first) {
-    await db.schoolConsent.update({ data: { withdrawnAt: now }, where });
+    foundRow(
+      await db
+        .update(tables.schoolConsents)
+        .set({ withdrawnAt: now })
+        .where(matching.schoolConsents({ personId, purpose: AI_CONSENT }))
+        .returning({ id: tables.schoolConsents.id }),
+    );
+
     return;
   }
 
@@ -87,11 +94,13 @@ async function saveNoes(
     withdrawnAt: null,
   };
 
-  await db.schoolConsent.upsert({
-    create: { ...said, personId, purpose: AI_CONSENT },
-    update: said,
-    where,
-  });
+  await db
+    .insert(tables.schoolConsents)
+    .values({ ...said, personId, purpose: AI_CONSENT })
+    .onConflictDoUpdate({
+      set: said,
+      target: [tables.schoolConsents.personId, tables.schoolConsents.purpose],
+    });
 }
 
 type Word = { answer: "no" | "yes"; name: string };
@@ -109,7 +118,10 @@ async function changeNo(
   }: { mayUse: boolean; now: Date; personId: string } & Omit<No, "at">,
 ): Promise<{ after: Word; before: Word }> {
   const ids = await listWholePerson(db, personId);
-  await db.$queryRaw`SELECT id FROM school_people WHERE id = ANY (${ids}::uuid[]) ORDER BY id FOR UPDATE`;
+
+  await db.execute(
+    sql`SELECT id FROM school_people WHERE id = ANY (${sql.param(ids)}::uuid[]) ORDER BY id FOR UPDATE`,
+  );
 
   const records = await readRecords(db, personId);
   const theirs = records.filter(({ noes }) => noes.some((no) => no.adultId === adultId));
@@ -148,10 +160,12 @@ export const seeAiChoice = defineSchoolRead({
   run: async ({ actor, db, school }, { personId }) => {
     const noes = await readNoes(db, personId);
 
-    const me = await db.schoolPerson.findUniqueOrThrow({
-      include: { contacts: { select: { language: true } } },
-      where: { id: actor.personId },
-    });
+    const me = foundRow(
+      await db.query.schoolPeople.findFirst({
+        where: { id: actor.personId },
+        with: { contacts: { columns: { language: true } } },
+      }),
+    );
 
     const reads = pickLanguage({ contacts: me.contacts, person: me, school });
 
@@ -175,7 +189,7 @@ export const sayAiChoice = defineSchoolChange({
   output: z.object({}),
   run: async ({ actor, db, now }, { mayUse, personId }) => {
     const adultId = actor.personId;
-    const me = await db.schoolPerson.findUniqueOrThrow({ where: { id: adultId } });
+    const me = foundRow(await db.query.schoolPeople.findFirst({ where: { id: adultId } }));
     const name = getFullName(me);
 
     const said = { adultId, mayUse, name, now, personId, via: "family" as const };
@@ -198,10 +212,10 @@ export const seeAiNoes = defineSchoolRead({
   run: async ({ db }, { personId }) => {
     const noes = await readNoes(db, personId);
 
-    const guardians = await db.guardian.findMany({
-      include: { adult: true },
+    const guardians = await db.query.guardians.findMany({
       orderBy: { createdAt: "asc" },
       where: { childId: { in: await listWholePerson(db, personId) }, maySee: true },
+      with: { adult: true },
     });
 
     return {
@@ -222,9 +236,9 @@ export const recordAiChoice = defineSchoolChange({
   name: "recordAiChoice",
   output: z.object({}),
   run: async ({ db, now }, { adultId, mayUse, personId }) => {
-    const guardian = await db.guardian.findFirst({
-      include: { adult: true },
+    const guardian = await db.query.guardians.findFirst({
       where: { adultId, childId: { in: await listWholePerson(db, personId) }, maySee: true },
+      with: { adult: true },
     });
 
     const noes = await readNoes(db, personId);

@@ -24,12 +24,8 @@ export function openNumbers(sealed: string | null): OfficialNumber[] {
 }
 
 const PERSON = {
-  birthDate: true,
-  contacts: { select: { address: true } },
-  familyName: true,
-  givenName: true,
-  id: true,
-  officialNumbers: true,
+  columns: { birthDate: true, familyName: true, givenName: true, id: true, officialNumbers: true },
+  with: { contacts: { columns: { address: true } } },
 } as const;
 
 function toComparable({
@@ -61,29 +57,32 @@ export async function readExistingPeople({
   grades: GradeName[];
   today: Date;
 }) {
-  const students = await db.schoolPerson.findMany({
+  const students = await db.query.schoolPeople.findMany({
+    columns: PERSON.columns,
     orderBy: { createdAt: "asc" },
-    select: {
-      ...PERSON,
-      _count: { select: { adults: true } },
+    where: { enrollments: true, mergedIntoId: { isNull: true } },
+    with: {
+      ...PERSON.with,
+      adults: { columns: { id: true }, limit: 1 },
       enrollments: {
-        select: { gradeKey: true, schoolClass: { select: { gradeKeys: true, name: true } } },
+        columns: { gradeKey: true },
         // A list made before a move says one class, and one made after it the other.
-        where: { ...inClassFrom(db, today), schoolClass: { year: { state: "open" } } },
+        where: { ...inClassFrom(today), schoolClass: { year: { state: "open" } } },
+        with: { schoolClass: { columns: { gradeKeys: true, name: true } } },
       },
     },
-    where: { enrollments: { some: {} }, mergedIntoId: null },
   });
 
-  const staff = await db.schoolPerson.findMany({
+  const staff = await db.query.schoolPeople.findMany({
+    ...PERSON,
     orderBy: { createdAt: "asc" },
-    select: PERSON,
-    where: { mergedIntoId: null, roles: { some: { endsAt: null } } },
+    where: { mergedIntoId: { isNull: true }, roles: { endsAt: { isNull: true } } },
   });
 
-  const years = await db.schoolYear.findMany({
-    select: { classes: { select: { gradeKeys: true, name: true } }, state: true },
-    where: { state: { not: "closed" } },
+  const years = await db.query.schoolYears.findMany({
+    columns: { state: true },
+    where: { state: { ne: "closed" } },
+    with: { classes: { columns: { gradeKeys: true, name: true } } },
   });
 
   // A list goes into the year that's open, so its classes are read last and win over a draft's.
@@ -94,13 +93,13 @@ export async function readExistingPeople({
       .flatMap(({ classes }) => classes)
       .map((one) => ({ gradeKeys: one.gradeKeys, key: toClassKey(grades, one) })),
     staff: staff.map((person) => ({ ...toComparable(person), classKeys: [] })),
-    students: students.map(({ _count: { adults }, enrollments, ...person }) => ({
+    students: students.map(({ adults, enrollments, ...person }) => ({
       ...toComparable(person),
       classKeys: enrollments.map(({ schoolClass }) => toClassKey(grades, schoolClass)),
       grades: Object.fromEntries(
         enrollments.map(({ gradeKey, schoolClass }) => [toClassKey(grades, schoolClass), gradeKey]),
       ),
-      hasFamily: adults > 0,
+      hasFamily: adults.length > 0,
     })),
   };
 }

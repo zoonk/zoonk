@@ -14,7 +14,7 @@ import { claimWriting } from "@zoonk/core/library/official-units/claim-writing";
 import { type TeachingPlan } from "@zoonk/core/library/official-units/school-unit-contract";
 import { getSharedItem, listItemPlans } from "@zoonk/core/schools/library/shared-items";
 import { listItemTasks } from "@zoonk/core/schools/library/shared-tasks";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -64,8 +64,9 @@ type Analytics = { analytics?: { schoolId?: string; writingId?: string } };
 
 /** An answer that was paid for, saved the way every call is. */
 async function paid<T>({ analytics }: Analytics, data: T) {
-  await prisma.aiCall.create({
-    data: {
+  await db
+    .insert(tables.aiCalls)
+    .values({
       contentScope: "shared",
       contentWritingId: analytics?.writingId,
       costUsd: COST,
@@ -77,8 +78,7 @@ async function paid<T>({ analytics }: Analytics, data: T) {
       requestedModel: "test",
       runId: randomUUID(),
       task: "test",
-    },
-  });
+    });
 
   return { ...taskResult(data), userPrompt: "" };
 }
@@ -118,7 +118,7 @@ async function claimItem(
   }
 
   const readRows = () =>
-    prisma.contentWriting.findMany({ orderBy: { piece: "asc" }, where: { itemId } });
+    db.query.contentWritings.findMany({ orderBy: { piece: "asc" }, where: { itemId } });
 
   return { itemId, key, organizationId, readRows };
 }
@@ -244,7 +244,7 @@ describe("writing what a school asked for", () => {
     expect(Object.keys(row?.saved ?? {}).toSorted()).toStrictEqual(["skills", "unit"]);
 
     await expect(
-      prisma.aiCall.count({ where: { payerOrganizationId: organizationId } }),
+      db.$count(tables.aiCalls, eq(tables.aiCalls.payerOrganizationId, organizationId)),
     ).resolves.toBe(6);
 
     // Nothing is left for a third.
@@ -417,19 +417,19 @@ describe("writing what a school asked for", () => {
 
     const course = await courseFixture({ language: "pt", stage: "youngTeens" });
 
-    await prisma.contentWriting.updateMany({
-      data: { saved: { placed: { courseId: course.id, lessons } } },
-      where: { itemId, piece: "lessons" },
-    });
+    await db
+      .update(tables.contentWritings)
+      .set({ saved: { placed: { courseId: course.id, lessons } } })
+      .where(matching.contentWritings({ itemId, piece: "lessons" }));
 
     vi.mocked(writeClassQuestions).mockRejectedValue(new Error("No answer"));
 
     await expect(run(key)).rejects.toThrow("No answer");
 
-    const links = await readSharedLibrary((db) =>
-      db.curriculumItemLesson.findMany({
+    const links = await readSharedLibrary((client) =>
+      client.query.curriculumItemLessons.findMany({
+        columns: { lessonId: true, parts: true },
         orderBy: { lessonId: "asc" },
-        select: { lessonId: true, parts: true },
         where: { itemId, schoolId: SHARED_LIBRARY },
       }),
     );

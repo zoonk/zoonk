@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
-import { DbNull, type TrainingLesson } from "@zoonk/db";
+import { type TrainingLesson, eq, foundRow, sql, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { seal, unseal } from "../access/seal";
@@ -61,8 +61,8 @@ export async function holdTraining({
   id: string;
   personId: string;
 }): Promise<HeldTraining | null> {
-  await db.$queryRaw`SELECT id FROM training_lessons WHERE id = ${id}::uuid FOR UPDATE`;
-  const row = await db.trainingLesson.findUnique({ where: { id, personId } });
+  await db.execute(sql`SELECT id FROM training_lessons WHERE id = ${id}::uuid FOR UPDATE`);
+  const row = await db.query.trainingLessons.findFirst({ where: { id, personId } });
 
   if (!row) {
     return null;
@@ -73,16 +73,26 @@ export async function holdTraining({
 
   const save = async (next: OpenTraining) => {
     open = next;
-    await db.trainingLesson.update({ data: { place: toOpenPlace(next) }, where: { id } });
+
+    foundRow(
+      await db
+        .update(tables.trainingLessons)
+        .set({ place: toOpenPlace(next) })
+        .where(eq(tables.trainingLessons.id, id))
+        .returning({ id: tables.trainingLessons.id }),
+    );
   };
 
   return {
     ...open,
     close: async ({ now, seconds }) => {
-      await db.trainingLesson.update({
-        data: { place: DbNull, ...(!row.finishedAt && { finishedAt: now, seconds }) },
-        where: { id },
-      });
+      foundRow(
+        await db
+          .update(tables.trainingLessons)
+          .set({ place: null, ...(!row.finishedAt && { finishedAt: now, seconds }) })
+          .where(eq(tables.trainingLessons.id, id))
+          .returning({ id: tables.trainingLessons.id }),
+      );
     },
     isOpen: row.place !== null,
     keepAnswer: async ({ answer, question, words, ...kept }) => {

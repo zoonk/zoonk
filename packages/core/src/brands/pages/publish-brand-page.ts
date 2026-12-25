@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getBrandActor } from "../_utils/brand-actor";
@@ -52,10 +52,12 @@ export async function publishBrandPage({
   const id = actor.organizationId;
 
   const [site, page] = await Promise.all([
-    prisma.brandSite.findUniqueOrThrow({ select: { id: true }, where: { organizationId: id } }),
-    prisma.brandPage.findUnique({
-      select: { id: true },
-      where: { organizationLanguage: { language, organizationId: id } },
+    db.query.brandSites
+      .findFirst({ columns: { id: true }, where: { organizationId: id } })
+      .then(foundRow),
+    db.query.brandPages.findFirst({
+      columns: { id: true },
+      where: { language, organizationId: id },
     }),
   ]);
 

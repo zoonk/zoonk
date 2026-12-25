@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudyReminder, prisma } from "@zoonk/db";
+import { type StudyReminder, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { type PushPlatform } from "@zoonk/db/enums";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
@@ -24,20 +24,22 @@ export type ReminderClaim = { endsAt: Date; localDate: Date };
 
 /** What the claim decided from: a change to any of them while it decided leaves the day for the next sweep. */
 const DECIDED_FROM = {
-  emailOn: true,
-  enabledAt: true,
-  processedOn: true,
-  pushOn: true,
-  pushSessionId: true,
-  pushToken: true,
-  time: true,
+  columns: {
+    emailOn: true,
+    enabledAt: true,
+    processedOn: true,
+    pushOn: true,
+    pushSessionId: true,
+    pushToken: true,
+    time: true,
+  },
 } as const;
 
-type DecidedFrom = Pick<StudyReminder, keyof typeof DECIDED_FROM>;
+type DecidedFrom = Pick<StudyReminder, keyof typeof DECIDED_FROM.columns>;
 
-function isSameDecision(read: DecidedFrom, locked: DecidedFrom | null): boolean {
+function isSameDecision(read: DecidedFrom, locked: DecidedFrom | undefined): boolean {
   return (
-    locked !== null &&
+    locked !== undefined &&
     read.emailOn === locked.emailOn &&
     read.pushOn === locked.pushOn &&
     read.pushSessionId === locked.pushSessionId &&
@@ -71,16 +73,16 @@ function getLocalClock({ now, zone }: { now: Date; zone: string | null }): strin
  * scan accepts every zone the claim does; a zone that appears mid-sweep reads as UTC until the next.
  */
 export async function listDueStudyReminders(now: Date): Promise<string[]> {
-  const goals = await prisma.goal.findMany({
-    distinct: ["timezone"],
-    select: { timezone: true },
-    where: { user: { studyReminder: { isNot: null } } },
-  });
+  const goals = await db
+    .selectDistinct({ timezone: tables.goals.timezone })
+    .from(tables.goals)
+    .where(matching.goals({ user: { studyReminder: true } }));
 
   const zones = goals.map((goal) => goal.timezone);
   const clocks = zones.map((zone) => getLocalClock({ now, zone }));
 
-  const rows = await prisma.$queryRaw<{ userId: string }[]>`
+  const rows = (
+    await db.execute<{ userId: string }>(sql`
     SELECT reminder.user_id AS "userId"
     FROM study_reminders AS reminder
     LEFT JOIN user_learning_profiles AS profile ON profile.user_id = reminder.user_id
@@ -92,7 +94,7 @@ export async function listDueStudyReminders(now: Date): Promise<string[]> {
       ORDER BY goal.created_at
       LIMIT 1
     ) AS active_goal ON TRUE
-    LEFT JOIN unnest(${zones}::text[], ${clocks}::timestamp[]) AS zone_clock (zone, local_now)
+    LEFT JOIN unnest(${sql.param(zones)}::text[], ${sql.param(clocks)}::timestamp[]) AS zone_clock (zone, local_now)
       ON zone_clock.zone = active_goal.timezone
     CROSS JOIN LATERAL (
       SELECT COALESCE(zone_clock.local_now, ${getLocalClock({ now, zone: null })}::timestamp)
@@ -108,7 +110,8 @@ export async function listDueStudyReminders(now: Date): Promise<string[]> {
       AND (reminder.processed_on IS NULL OR reminder.processed_on < clock.local_now::date)
       AND clock.local_now >= clock.local_now::date + reminder.time::time
       AND clock.local_now < clock.local_now::date + reminder.time::time + interval '60 minutes'
-  `;
+  `)
+  ).rows;
 
   return rows.map((row) => row.userId);
 }
@@ -155,9 +158,9 @@ export async function claimStudyReminder({
   now: Date;
   userId: string;
 }): Promise<ClaimOutcome> {
-  const reminder = await prisma.studyReminder.findUnique({
-    include: { pushSession: { select: { expiresAt: true } } },
+  const reminder = await db.query.studyReminders.findFirst({
     where: { userId },
+    with: { pushSession: { columns: { expiresAt: true } } },
   });
 
   if (
@@ -187,13 +190,19 @@ export async function claimStudyReminder({
   }
 
   return writeLearnerChange<ClaimOutcome>({ userId }, async (tx) => {
-    const locked = await tx.studyReminder.findUnique({ select: DECIDED_FROM, where: { userId } });
+    const locked = await tx.query.studyReminders.findFirst({ ...DECIDED_FROM, where: { userId } });
 
     if (!isSameDecision(reminder, locked)) {
       return unchanged({ status: "notDue" as const });
     }
 
-    await tx.studyReminder.update({ data: { processedOn: window.localDate }, where: { userId } });
+    foundRow(
+      await tx
+        .update(tables.studyReminders)
+        .set({ processedOn: window.localDate })
+        .where(eq(tables.studyReminders.userId, userId))
+        .returning({ id: tables.studyReminders.id }),
+    );
 
     return outcome === "claimed"
       ? { endsAt: window.endsAt, localDate: window.localDate, status: outcome }
@@ -210,12 +219,12 @@ async function findDestination({
   now: Date;
   userId: string;
 }): Promise<{ destination: Destination; locale: string } | null> {
-  const reminder = await prisma.studyReminder.findUnique({
-    include: {
-      pushSession: { select: { expiresAt: true } },
-      user: { select: { email: true, isAnonymous: true } },
-    },
+  const reminder = await db.query.studyReminders.findFirst({
     where: { userId },
+    with: {
+      pushSession: { columns: { expiresAt: true } },
+      user: { columns: { email: true, isAnonymous: true } },
+    },
   });
 
   if (!reminder) {

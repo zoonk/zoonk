@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID, randomUUIDv7 } from "node:crypto";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readPracticeSkill } from "../../library/items/practice-bank";
@@ -247,20 +248,22 @@ export const giveWork = defineSchoolChange({
     const [language = "en"] = given.rules.languages;
     const { content, ...saved } = toSaved({ id, language, loaded });
 
-    await db.assignment.create({
-      data: {
+    await db
+      .insert(tables.assignments)
+      .values({
         ...saved,
         classId,
         classSubjectId,
         content: toJson(assignmentContentSchemas[loaded.kind].parse(toJson(content))),
-        dueAt: dueOn && toInstant({ day: dueOn, time: LAST_MINUTE, timeZone: school.timeZone }),
+        dueAt: dueOn
+          ? toInstant({ day: dueOn, time: LAST_MINUTE, timeZone: school.timeZone })
+          : null,
         enrollmentIds: ids,
         givenById: actor.personId,
         id,
         kind: loaded.kind,
         ...(isForClass && !isForAll && { rules: WHOLE_CLASS_RULES }),
-      },
-    });
+      });
 
     if (loaded.kind === "lesson") {
       const { lesson, version } = loaded;
@@ -286,24 +289,31 @@ export const takeBackWork = defineSchoolChange({
   output: z.object({ takenBack: z.boolean() }),
   run: async ({ db, may }, { assignmentId }) => {
     // Held, so a student who opens it at this moment waits to find it gone.
-    await db.$queryRaw`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`;
+    await db.execute(sql`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`);
 
-    const { classSubject, classSubjectId, givenById, kind, title } =
-      await db.assignment.findUniqueOrThrow({
-        include: { classSubject: { include: { schoolClass: { include: { year: true } } } } },
+    const { classSubject, classSubjectId, givenById, kind, title } = foundRow(
+      await db.query.assignments.findFirst({
         where: { id: assignmentId },
-      });
+        with: { classSubject: { with: { schoolClass: { with: { year: true } } } } },
+      }),
+    );
 
     if (classSubject.schoolClass.year.state !== "open") {
       return refuse("yearClosed");
     }
 
     // The class's next lesson is nobody's to take back.
-    if (!givenById || (await db.work.count({ where: { assignmentId } })) > 0) {
+    if (
+      !givenById ||
+      (await db.$count(tables.works, eq(tables.works.assignmentId, assignmentId))) > 0
+    ) {
       return refuse("started");
     }
 
-    await db.$queryRaw`SELECT id FROM class_subjects WHERE id = ${classSubjectId}::uuid FOR UPDATE`;
+    await db.execute(
+      sql`SELECT id FROM class_subjects WHERE id = ${classSubjectId}::uuid FOR UPDATE`,
+    );
+
     const columns = await readWorkColumns(db, assignmentId);
 
     if (columns.isGraded) {
@@ -316,7 +326,13 @@ export const takeBackWork = defineSchoolChange({
     }
 
     await dropWorkColumns(db, columns);
-    await db.assignment.delete({ where: { id: assignmentId } });
+
+    foundRow(
+      await db
+        .delete(tables.assignments)
+        .where(eq(tables.assignments.id, assignmentId))
+        .returning({ id: tables.assignments.id }),
+    );
 
     return {
       after: { takenBack: true },

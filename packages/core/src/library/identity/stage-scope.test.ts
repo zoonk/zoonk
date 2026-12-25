@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -82,9 +82,9 @@ describe("content written for an age", () => {
     expect(listed.map(({ id }) => id)).not.toContain(course.id);
 
     const pick = (bank: Parameters<typeof getBankFilter>[0]) =>
-      prisma.item.findMany({
-        select: { id: true },
-        where: { AND: getBankFilter(bank), skillId: skill.id },
+      db.query.items.findMany({
+        columns: { id: true },
+        where: { AND: [getBankFilter(bank)], skillId: skill.id },
       });
 
     await expect(pick(LIBRARY_BANK)).resolves.toStrictEqual([{ id: everyonesQuestion.id }]);

@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { loadCourseLessons } from "../../library/courses/load-course-lessons";
@@ -30,8 +31,9 @@ export const seeGivenWork = defineSchoolRead({
     lesson: z.object(lessonAtVersion).nullable(),
   }),
   run: async ({ actor, db, now, school, target }, { assignmentId }) => {
-    const { classId, classSubjectId, lessonId, lessonVersion } =
-      await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
+    const { classId, classSubjectId, lessonId, lessonVersion } = foundRow(
+      await db.query.assignments.findFirst({ where: { id: assignmentId } }),
+    );
 
     const { personId } = actor;
 
@@ -77,7 +79,11 @@ export const seeGivenLesson = defineSchoolRead({
   }),
   run: async ({ actor, db, loaded, now, school, target }, { assignmentId, lessonId, version }) => {
     const { personId } = actor;
-    const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
+
+    const assignment = foundRow(
+      await db.query.assignments.findFirst({ where: { id: assignmentId } }),
+    );
+
     const found = await findStudentInClass({ classId: target.classId, db, now, personId, school });
 
     if (
@@ -101,7 +107,7 @@ export const seeGivenLesson = defineSchoolRead({
         lesson: showGivenLesson({ enrollmentId, lesson, round }),
         run: work && (await toGivenRun({ answers, lesson, rows, work })),
         signing:
-          (await db.ownLesson.count({ where: { id: lessonId } })) === 0
+          (await db.$count(tables.ownLessons, eq(tables.ownLessons.id, lessonId))) === 0
             ? await readSigning({
                 classSubjectId: assignment.classSubjectId,
                 db,
@@ -148,10 +154,9 @@ export const seeLessonStart = defineSchoolRead({
   name: "seeLessonStart",
   output: z.date(),
   run: async ({ db }, { workId }) => {
-    const work = await db.work.findUniqueOrThrow({
-      select: { startedAt: true },
-      where: { id: workId },
-    });
+    const work = foundRow(
+      await db.query.works.findFirst({ columns: { startedAt: true }, where: { id: workId } }),
+    );
 
     return work.startedAt;
   },

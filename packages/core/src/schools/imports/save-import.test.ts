@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type User, prisma } from "@zoonk/db";
+import { type User, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -50,10 +50,10 @@ async function open(place: string, { confirmed = true } = {}) {
   if (confirmed) {
     await recordSecondStep({ sessionId, userId: principal.id });
 
-    await prisma.school.update({
-      data: { confirmedAt: new Date() },
-      where: { id: opened.schoolId },
-    });
+    await db
+      .update(tables.schools)
+      .set({ confirmedAt: new Date() })
+      .where(eq(tables.schools.id, opened.schoolId));
   }
 
   return { principal, schoolId: opened.schoolId, sessionId };
@@ -91,29 +91,36 @@ async function look(schoolId: string, importId: string) {
 }
 
 async function readSchool(schoolId: string) {
-  return inSchools({ read: [schoolId] }, async (db) => ({
-    classes: await db.schoolClass.findMany({
+  return inSchools({ read: [schoolId] }, async (client) => ({
+    classes: await client.query.schoolClasses.findMany({
+      columns: { gradeKeys: true, name: true, shift: true },
       orderBy: { name: "asc" },
-      select: { gradeKeys: true, name: true, shift: true },
     }),
-    contacts: await db.contact.count(),
-    guardians: await db.guardian.findMany({
-      select: { getsMessages: true, mayPickUp: true, maySee: true, relation: true },
+    contacts: await client.$count(tables.contacts),
+    guardians: await client.query.guardians.findMany({
+      columns: { getsMessages: true, mayPickUp: true, maySee: true, relation: true },
     }),
-    people: await db.schoolPerson.findMany({
-      orderBy: { searchName: "asc" },
-      select: {
+    people: await client.query.schoolPeople.findMany({
+      columns: {
         birthDate: true,
-        enrollments: { select: { number: true, schoolClass: { select: { name: true } } } },
         familyName: true,
         givenName: true,
         id: true,
         officialNumbers: true,
+      },
+      orderBy: { searchName: "asc" },
+      with: {
+        enrollments: {
+          columns: { number: true },
+          with: { schoolClass: { columns: { name: true } } },
+        },
         roles: {
-          select: {
-            classSubject: { select: { schoolClass: { select: { name: true } }, subjectKey: true } },
-            reach: true,
-            role: true,
+          columns: { reach: true, role: true },
+          with: {
+            classSubject: {
+              columns: { subjectKey: true },
+              with: { schoolClass: { columns: { name: true } } },
+            },
           },
         },
       },
@@ -270,19 +277,19 @@ describe("bringing a school's people", () => {
     await changeSchool(answerImport, { answers: FIXED, importId, schoolId });
     await changeSchool(saveImport, { importId, schoolId });
 
-    await workInSchool(schoolId, async ({ db }) => {
-      const maria = await db.schoolPerson.findFirstOrThrow({
-        where: { givenName: "Maria Eduarda" },
-      });
+    await workInSchool(schoolId, async ({ db: client }) => {
+      const maria = foundRow(
+        await client.query.schoolPeople.findFirst({ where: { givenName: "Maria Eduarda" } }),
+      );
 
-      await db.personNote.create({
-        data: {
+      await client
+        .insert(tables.personNotes)
+        .values({
           area: "notes",
           happenedOn: new Date("2026-12-20"),
           kind: "good",
           personId: maria.id,
-        },
-      });
+        });
     });
 
     await changeSchool(undoImport, { importId, schoolId });
@@ -298,21 +305,24 @@ describe("bringing a school's people", () => {
     const importId = await bring(schoolId, "Nome,Turma\nAna Lima,6A");
     const teacher = await userFixture({ name: "Marina Alves" });
 
-    const personId = await workInSchool(schoolId, async ({ db }) => {
-      const person = await db.schoolPerson.create({
-        data: { givenName: "Marina", searchName: "marina" },
-      });
+    const personId = await workInSchool(schoolId, async ({ db: client }) => {
+      const person = foundRow(
+        await client
+          .insert(tables.schoolPeople)
+          .values({ givenName: "Marina", searchName: "marina" })
+          .returning(),
+      );
 
-      await db.schoolRole.create({
-        data: { personId: person.id, reach: "school", role: "coordinator" },
-      });
+      await client
+        .insert(tables.schoolRoles)
+        .values({ personId: person.id, reach: "school", role: "coordinator" });
 
       return person.id;
     });
 
-    await prisma.schoolLogin.create({
-      data: { personId: personId ?? "", schoolId, userId: teacher.id },
-    });
+    await db
+      .insert(tables.schoolLogins)
+      .values({ personId: personId ?? "", schoolId, userId: teacher.id });
 
     await signInToSchool(teacher);
 
@@ -358,23 +368,29 @@ describe("who may bring what", () => {
     const { schoolId } = await open("BR");
     const clerk = await userFixture({ name: "Rita Nunes" });
 
-    await prisma.school.update({
-      data: { settings: { roles: { clerk: { access: { people: "change" } } } } },
-      where: { id: schoolId },
-    });
+    await db
+      .update(tables.schools)
+      .set({ settings: { roles: { clerk: { access: { people: "change" } } } } })
+      .where(eq(tables.schools.id, schoolId));
 
-    const personId = await workInSchool(schoolId, async ({ db }) => {
-      const person = await db.schoolPerson.create({
-        data: { givenName: "Rita", searchName: "rita" },
-      });
+    const personId = await workInSchool(schoolId, async ({ db: client }) => {
+      const person = foundRow(
+        await client
+          .insert(tables.schoolPeople)
+          .values({ givenName: "Rita", searchName: "rita" })
+          .returning(),
+      );
 
-      await db.schoolRole.create({ data: { personId: person.id, reach: "school", role: "clerk" } });
+      await client
+        .insert(tables.schoolRoles)
+        .values({ personId: person.id, reach: "school", role: "clerk" });
+
       return person.id;
     });
 
-    await prisma.schoolLogin.create({
-      data: { personId: personId ?? "", schoolId, userId: clerk.id },
-    });
+    await db
+      .insert(tables.schoolLogins)
+      .values({ personId: personId ?? "", schoolId, userId: clerk.id });
 
     const sessionId = await signInToSchool(clerk);
     await recordSecondStep({ sessionId, userId: clerk.id });
@@ -427,8 +443,8 @@ describe("a school nobody confirmed", () => {
       schoolId,
     });
 
-    const content = await inSchools({ read: [schoolId] }, (db) =>
-      db.schoolImport.findUniqueOrThrow({ where: { id: importId } }),
+    const content = await inSchools({ read: [schoolId] }, (client) =>
+      client.query.schoolImports.findFirst({ where: { id: importId } }).then(foundRow),
     );
 
     expect(unseal(content.content)).not.toMatch(/Lima|Ito|2015|555|Rosa/u);
@@ -460,7 +476,10 @@ describe("a school nobody confirmed", () => {
       practice.people.every(({ birthDate, officialNumbers }) => !birthDate && !officialNumbers),
     ).toBe(true);
 
-    await prisma.school.update({ data: { confirmedAt: new Date() }, where: { id: schoolId } });
+    await db
+      .update(tables.schools)
+      .set({ confirmedAt: new Date() })
+      .where(eq(tables.schools.id, schoolId));
 
     // What's in the list is no longer harmless, so saving it asks for the second step first.
     await recordSecondStep({ sessionId, userId: principal.id });
@@ -526,12 +545,16 @@ describe("a year that closed", () => {
   it("gets nobody from a list, and loses nobody one had brought", async () => {
     const schoolId = await openWith("Name,Class\nAva Lind,3A\nBen Ito,3A");
 
-    const [saved] = await inSchools({ read: [schoolId] }, (db) => db.schoolImport.findMany());
+    const [saved] = await inSchools({ read: [schoolId] }, (client) =>
+      client.query.schoolImports.findMany(),
+    );
+
     const before = await readSchool(schoolId);
+
     const importId = await bring(schoolId, "Name,Class\nClara Costa,7A\nMaria Cruz,7A");
 
-    await workInSchool(schoolId, ({ db }) =>
-      db.schoolYear.updateMany({ data: { state: "closed" } }),
+    await workInSchool(schoolId, ({ db: client }) =>
+      client.update(tables.schoolYears).set({ state: "closed" }),
     );
 
     const refused = { reason: "yearClosed", status: "refused" };
@@ -559,14 +582,12 @@ describe("a child another list names", () => {
 
     await changeSchool(saveImport, { importId, schoolId });
 
-    const children = await inSchools({ read: [schoolId] }, (db) =>
-      db.schoolPerson.findMany({
+    const children = await inSchools({ read: [schoolId] }, (client) =>
+      client.query.schoolPeople.findMany({
+        columns: { familyName: true },
         orderBy: { searchName: "asc" },
-        select: {
-          adults: { select: { adult: { select: { givenName: true } } } },
-          familyName: true,
-        },
         where: { givenName: "Ana" },
+        with: { adults: { columns: {}, with: { adult: { columns: { givenName: true } } } } },
       }),
     );
 
@@ -639,11 +660,11 @@ describe("a class of several grades", () => {
     const more = await bring(schoolId, "Name,Class,Grade\nCal Reid,5/6 Oak,7");
     await changeSchool(saveImport, { importId: more, schoolId });
 
-    const [classes, places] = await inSchools({ read: [schoolId] }, async (db) => [
-      await db.schoolClass.findMany({ select: { gradeKeys: true, name: true } }),
-      await db.enrollment.findMany({
+    const [classes, places] = await inSchools({ read: [schoolId] }, async (client) => [
+      await client.query.schoolClasses.findMany({ columns: { gradeKeys: true, name: true } }),
+      await client.query.enrollments.findMany({
+        columns: { gradeKey: true },
         orderBy: { person: { givenName: "asc" } },
-        select: { gradeKey: true },
       }),
     ]);
 
@@ -731,17 +752,26 @@ describe("a list, later", () => {
     const saved = new Date("2001-03-01T12:00:00Z");
     const after = (days: number) => new Date(saved.getTime() + days * MS_PER_DAY);
 
-    await workInSchool(schoolId, async ({ db }) => {
-      await db.schoolImport.update({ data: { savedAt: saved }, where: { id: importId } });
+    await workInSchool(schoolId, async ({ db: client }) => {
+      await client
+        .update(tables.schoolImports)
+        .set({ savedAt: saved })
+        .where(eq(tables.schoolImports.id, importId));
       // It was started two days before somebody saved it.
-      await db.schoolDue.updateMany({ data: { dueAt: after(28) }, where: { rowId: importId } });
+      await client
+        .update(tables.schoolDues)
+        .set({ dueAt: after(28) })
+        .where(eq(tables.schoolDues.rowId, importId));
     });
 
     const count = () =>
-      workInSchool(schoolId, async ({ db }) => ({
-        due: await db.schoolDue.count({ where: { kind: "forgetList", rowId: importId } }),
-        lists: await db.schoolImport.count(),
-        students: await db.enrollment.count(),
+      workInSchool(schoolId, async ({ db: client }) => ({
+        due: await client.$count(
+          tables.schoolDues,
+          matching.schoolDues({ kind: "forgetList", rowId: importId }),
+        ),
+        lists: await client.$count(tables.schoolImports),
+        students: await client.$count(tables.enrollments),
       }));
 
     await forgetDueLists({ now: after(29) });

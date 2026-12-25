@@ -1,11 +1,6 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
-import {
-  type SeededPast,
-  type SeededToday,
-  writeSeed,
-  writeSeedPersonaCopy,
-} from "@zoonk/db/prisma/seed";
+import { db, matching, tables } from "@zoonk/db";
+import { type SeededPast, type SeededToday, writeSeed, writeSeedPersonaCopy } from "@zoonk/db/seed";
 import { seedSchools } from "../schools/seed/seed-schools";
 import { buildSeededPast } from "./build-seeded-past";
 import { buildSeededToday } from "./build-seeded-today";
@@ -106,12 +101,12 @@ async function pathSeededLearner({
 
 /** Seed tooling only; safe to run on an existing database. @internal */
 export async function seedPath() {
-  const { learners, now } = await writeSeed(prisma);
+  const { learners, now } = await writeSeed(db);
 
   // The last seed's mocks are gone, so their questions go too. Ones not retired by then are a copy's.
-  await prisma.item.deleteMany({
-    where: { ...(await findUnheldMockItems()), retiredAt: { lt: now } },
-  });
+  await db
+    .delete(tables.items)
+    .where(matching.items({ ...(await findUnheldMockItems()), retiredAt: { lt: now } }));
 
   await Object.values(learners).reduce<Promise<void>>(
     (previous, { goalId, past, today, userId }) =>
@@ -152,7 +147,7 @@ export async function seedPathPersonaCopy({
   state?: ScenarioState;
 }): Promise<SeededCopy> {
   const { now, past, today, ...copy } = await writeSeedPersonaCopy(
-    prisma,
+    db,
     onFirstDayFor(state, options),
   );
 

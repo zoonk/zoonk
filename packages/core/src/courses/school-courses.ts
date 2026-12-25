@@ -1,5 +1,5 @@
 import "server-only";
-import { getListedCourseWhere, prisma } from "@zoonk/db";
+import { db, getListedCourseWhere } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
 import { WITH_READY_LESSON } from "../library/official-units/place-course";
@@ -20,14 +20,17 @@ export type OfficialCourse = {
   subjectKey: string;
 };
 
-const withLessons = {
-  courseChapters: { select: { chapter: { select: { _count: { select: { lessons: true } } } } } },
+const WITH_LESSONS = {
+  courseChapters: {
+    columns: {},
+    with: { chapter: { columns: {}, with: { lessons: { columns: { lessonId: true } } } } },
+  },
 } as const;
 
 function countLessons(course: {
-  courseChapters: { chapter: { _count: { lessons: number } } }[];
+  courseChapters: { chapter: { lessons: readonly unknown[] } }[];
 }): number {
-  return course.courseChapters.reduce((sum, { chapter }) => sum + chapter._count.lessons, 0);
+  return course.courseChapters.reduce((sum, { chapter }) => sum + chapter.lessons.length, 0);
 }
 
 /** The courses written for one grade by its official curricula, by their rows in the shared library. */
@@ -44,16 +47,17 @@ export async function listOfficialCourses({
   cacheLife("catalog");
   cacheTag(COURSE_LIST_CACHE_TAG);
 
-  const courses = await prisma.course.findMany({
-    select: { curriculumId: true, gradeKey: true, id: true, subjectKey: true, ...withLessons },
+  const courses = await db.query.courses.findMany({
+    columns: { curriculumId: true, gradeKey: true, id: true, subjectKey: true },
     where: {
       ...WITH_READY_LESSON,
       curriculumId: { in: curriculumIds },
       gradeKey,
       language,
-      userId: null,
+      userId: { isNull: true },
       visibility: "public",
     },
+    with: WITH_LESSONS,
   });
 
   return courses.flatMap((course) =>
@@ -79,15 +83,16 @@ export async function listOtherCourses(language: string): Promise<OtherCourse[]>
   cacheLife("catalog");
   cacheTag(COURSE_LIST_CACHE_TAG);
 
-  const courses = await prisma.course.findMany({
-    select: { id: true, imageUrl: true, title: true, ...withLessons },
+  const courses = await db.query.courses.findMany({
+    columns: { id: true, imageUrl: true, title: true },
     where: getListedCourseWhere({
-      curriculumId: null,
+      curriculumId: { isNull: true },
       format: "core",
       language,
-      stage: null,
-      targetLanguage: null,
+      stage: { isNull: true },
+      targetLanguage: { isNull: true },
     }),
+    with: WITH_LESSONS,
   });
 
   return courses
@@ -104,16 +109,23 @@ export async function listOtherCourses(language: string): Promise<OtherCourse[]>
 
 /** A course a school may give, read before the change that gives it. */
 export async function readSchoolCourse(id: string) {
-  return prisma.course.findFirst({
-    select: {
-      curriculumId: true,
-      gradeKey: true,
-      isPublished: true,
-      subjectKey: true,
-      title: true,
-    },
-    where: { id, organization: { kind: "brand" }, userId: null, visibility: "public" },
-  });
+  return db.query.courses
+    .findFirst({
+      columns: {
+        curriculumId: true,
+        gradeKey: true,
+        isPublished: true,
+        subjectKey: true,
+        title: true,
+      },
+      where: {
+        id,
+        organization: { kind: "brand" },
+        userId: { isNull: true },
+        visibility: "public",
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 /** Names of the courses a class has beside its place's subjects. */
@@ -122,9 +134,9 @@ export async function getCourseTitles(ids: string[]): Promise<Record<string, str
   cacheLife("catalog");
   cacheTag(COURSE_LIST_CACHE_TAG);
 
-  const courses = await prisma.course.findMany({
-    select: { id: true, title: true },
-    where: { id: { in: ids } },
+  const courses = await db.query.courses.findMany({
+    columns: { id: true, title: true },
+    where: { id: { in: [...ids] } },
   });
 
   return Object.fromEntries(courses.map(({ id, title }) => [id, title]));

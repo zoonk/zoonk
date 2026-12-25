@@ -1,5 +1,5 @@
 import { type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { signInStudent } from "./student";
@@ -73,10 +73,11 @@ test("a set printed for the class is read back from a scanner's file, every shee
   await expect(page.getByRole("link", { name: "See how it went" })).toBeVisible();
 
   const listWorks = () =>
-    asSchool(schoolId, (db) =>
-      db.work.findMany({
-        select: { _count: { select: { answers: true } }, enrollmentId: true },
+    asSchool(schoolId, (client) =>
+      client.query.works.findMany({
+        columns: { enrollmentId: true },
         where: { assignmentId },
+        with: { answers: { columns: { id: true } } },
       }),
     );
 
@@ -88,7 +89,7 @@ test("a set printed for the class is read back from a scanner's file, every shee
     new Set(enrollments.map(({ id }) => id)),
   );
 
-  expect(works.map(({ _count }) => _count.answers)).toStrictEqual(
+  expect(works.map(({ answers }) => answers.length)).toStrictEqual(
     enrollments.map(() => QUESTIONS.length),
   );
 });
@@ -112,7 +113,10 @@ test("a student's answers outlive a lost connection, a closed page and a session
   await signInStudent({ baseURL, context: tablet, personId, schoolId });
 
   const moveSessionEnd = (day: string) =>
-    prisma.schoolSession.updateMany({ data: { endsAt: new Date(day) }, where: { personId } });
+    db
+      .update(tables.schoolSessions)
+      .set({ endsAt: new Date(day) })
+      .where(eq(tables.schoolSessions.personId, personId));
 
   const student = await tablet.newPage();
   await student.goto(`/test/${assignmentId}`);

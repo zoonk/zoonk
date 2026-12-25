@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type AiExit, watchAiExits } from "@zoonk/ai/ai-lock";
 import { writeReportComment } from "@zoonk/ai/tasks/schools/write-report-comment";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -21,39 +21,46 @@ const CHLOE = ["Chloe", "Adeyemi"] as const;
 /** Two right answers each to a skill, so there's something of their own to say. */
 async function answerTwice(school: OneSchool) {
   const skill = await skillFixture();
-  const { rules } = await school.within((db) => readYear(db, school.yearId));
+  const { rules } = await school.within((client) => readYear(client, school.yearId));
   const answeredAt = new Date(`${rules.terms[0]?.starts}T18:00:00Z`);
 
-  await school.within(async (db) => {
+  await school.within(async (client) => {
     const classId = school.classId("6A");
 
-    const { id: assignmentId } = await db.assignment.create({
-      data: { classId, classSubjectId: school.subjectId("6A", "math"), kind: "practice" },
-    });
+    const { id: assignmentId } = foundRow(
+      await client
+        .insert(tables.assignments)
+        .values({ classId, classSubjectId: school.subjectId("6A", "math"), kind: "practice" })
+        .returning(),
+    );
 
     for (const name of [AVA, BEN, CHLOE]) {
       const personId = school.personId(name);
       const enrollmentId = school.enrollmentId(name);
 
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      const { id: workId } = await db.work.create({
-        data: { assignmentId, classId, enrollmentId, personId, state: "finished" },
-      });
+      const { id: workId } = await client
+        .insert(tables.works)
+        .values({ assignmentId, classId, enrollmentId, personId, state: "finished" })
+        .returning()
+        .then(foundRow);
 
       // oxlint-disable-next-line no-await-in-loop -- See above.
-      await db.workAnswer.createMany({
-        data: ["first", "second"].map((questionKey) => ({
-          answeredAt,
-          assignmentId,
-          personId,
-          questionKey,
-          skillId: skill.id,
-          submissionId: randomUUID(),
-          verdict: "right" as const,
-          via: "screen" as const,
-          workId,
-        })),
-      });
+      await client
+        .insert(tables.workAnswers)
+        .values(
+          ["first", "second"].map((questionKey) => ({
+            answeredAt,
+            assignmentId,
+            personId,
+            questionKey,
+            skillId: skill.id,
+            submissionId: randomUUID(),
+            verdict: "right" as const,
+            via: "screen" as const,
+            workId,
+          })),
+        );
     }
   });
 }
@@ -104,10 +111,10 @@ describe("a teacher asks for drafts of a class's comments", { timeout: 60_000 },
   });
 
   async function turnOn() {
-    await prisma.school.update({
-      data: { settings: { aiTools: { comments: true } } },
-      where: { id: school.schoolId },
-    });
+    await db
+      .update(tables.schools)
+      .set({ settings: { aiTools: { comments: true } } })
+      .where(eq(tables.schools.id, school.schoolId));
   }
 
   const askForAll = () => changeSchool(draftComments, { ...ofTerm, enrollmentId: null });
@@ -148,17 +155,19 @@ describe("a teacher asks for drafts of a class's comments", { timeout: 60_000 },
   it("sends no name, keeps only what a fact backs, and leaves out whose family said no", async () => {
     await turnOn();
 
-    await school.within((db) =>
-      db.schoolConsent.create({
-        data: {
+    await school.within((client) =>
+      client
+        .insert(tables.schoolConsents)
+        .values({
           answer: false,
           answeredAt: new Date(),
           answeredBy: "Mina Ito",
           personId: school.personId(BEN),
           proof: {},
           purpose: AI_CONSENT,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     await expect(askForAll()).resolves.toMatchObject({ data: { asked: 2 }, status: "ready" });
@@ -197,8 +206,10 @@ describe("a teacher asks for drafts of a class's comments", { timeout: 60_000 },
     await changeSchool(draftComments, { ...ofTerm, enrollmentId: own.enrollmentId });
     await writeDrafts();
 
-    const { comment, commentDraft } = await school.within((db) =>
-      db.termResult.findFirstOrThrow({ where: { enrollmentId: own.enrollmentId } }),
+    const { comment, commentDraft } = await school.within((client) =>
+      client.query.termResults
+        .findFirst({ where: { enrollmentId: own.enrollmentId } })
+        .then(foundRow),
     );
 
     expect([comment, commentDraft]).toStrictEqual([

@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange } from "../access/define-school-capability";
@@ -19,7 +20,14 @@ export const switchSigning = defineSchoolChange({
   name: "switchSigning",
   output: z.object({ isMath: z.boolean(), isOn: z.boolean() }),
   run: async ({ db }, { classSubjectId, isOn, personId }) => {
-    await db.schoolPerson.update({ data: { wantsSigning: isOn }, where: { id: personId } });
+    foundRow(
+      await db
+        .update(tables.schoolPeople)
+        .set({ wantsSigning: isOn })
+        .where(eq(tables.schoolPeople.id, personId))
+        .returning({ id: tables.schoolPeople.id }),
+    );
+
     const isMath = isOn && (await isInMath({ classSubjectId, db }));
     return { after: {}, before: null, output: { isMath, isOn } };
   },

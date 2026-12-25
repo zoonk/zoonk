@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -28,7 +28,7 @@ describe("language-only reason answers", () => {
         input: { question: "reason", reason: "travel" },
       });
 
-      const result = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+      const result = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
       expect(result.details).toStrictEqual(goal.details);
       expect(saved.status).toBe("invalid");

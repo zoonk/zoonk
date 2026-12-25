@@ -71,7 +71,7 @@ export async function wishForOwnLesson({
   work: TakenWork;
 }): Promise<{ waitsFor: "money" | "nothing" | "turn"; wishes: Wish[] }> {
   const found = await workInSchool(schoolId, async ({ db, school }) => ({
-    own: await db.ownLesson.findUnique({ where: { id: rowId } }),
+    own: await db.query.ownLessons.findFirst({ where: { id: rowId } }),
     school,
   }));
 

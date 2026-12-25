@@ -121,9 +121,9 @@ export const seeRoll = defineSchoolRead({
       ({ classSubjectId }) => classSubjectId === null || isTheirs(classSubjectId),
     );
 
-    const taken = await db.attendanceRoll.findMany({
-      select: { slot: true },
-      where: { classId, day: date },
+    const taken = await db.query.attendanceRolls.findMany({
+      columns: { slot: true },
+      where: { classId, day: { eq: date } },
     });
 
     const takenSlots = new Set(taken.map(({ slot }) => slot));
@@ -131,9 +131,9 @@ export const seeRoll = defineSchoolRead({
 
     const roll =
       slot &&
-      (await db.attendanceRoll.findUnique({
-        include: { marks: true },
-        where: { classDaySlot: { classId, day: date, slot: slot.slot } },
+      (await db.query.attendanceRolls.findFirst({
+        where: { classId, day: { eq: date }, slot: slot.slot },
+        with: { marks: true },
       }));
 
     const inClass = inClassOn({ classId, day: date });
@@ -141,7 +141,7 @@ export const seeRoll = defineSchoolRead({
     // Whoever joined today after it was taken is shown too, since only who was shown is counted.
     const joined =
       roll && day === today
-        ? await db.enrollment.findMany({ select: { id: true }, where: inClass })
+        ? await db.query.enrollments.findMany({ columns: { id: true }, where: inClass })
         : [];
 
     const students = await listClassmates({
@@ -167,7 +167,7 @@ export const seeRoll = defineSchoolRead({
     });
 
     const takenBy =
-      roll?.takenById && (await db.schoolPerson.findUnique({ where: { id: roll.takenById } }));
+      roll?.takenById && (await db.query.schoolPeople.findFirst({ where: { id: roll.takenById } }));
 
     const marks = new Map(roll?.marks.map(({ code, enrollmentId }) => [enrollmentId, code]));
     const counted = new Set(roll?.expected);

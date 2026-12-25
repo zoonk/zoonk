@@ -19,12 +19,12 @@ export async function copyKeptAnswers(tx: TransactionClient, change: StoredScree
     return;
   }
 
-  await tx.$executeRaw(sql`
+  await tx.execute(sql`
     WITH screen_copies AS (
       SELECT * FROM unnest(
-        ${copies.map(({ from }) => from)}::uuid[],
-        ${copies.map(({ to }) => to)}::uuid[],
-        ${copies.map(({ isSame }) => isSame)}::boolean[]
+        ${sql.param(copies.map(({ from }) => from))}::uuid[],
+        ${sql.param(copies.map(({ to }) => to))}::uuid[],
+        ${sql.param(copies.map(({ isSame }) => isSame))}::boolean[]
       ) AS copies(source_id, target_id, is_same)
     ),
     copied_explanations AS (
@@ -42,7 +42,7 @@ export async function copyKeptAnswers(tx: TransactionClient, change: StoredScree
       FROM tutor_figures
       JOIN screen_copies ON step_id = source_id
       WHERE is_same AND status = 'ready'
-        AND NOT (tutor_figures.id = ANY(${change.droppedDrawings ?? []}::uuid[]))
+        AND NOT (tutor_figures.id = ANY(${sql.param(change.droppedDrawings ?? [])}::uuid[]))
     )
     INSERT INTO tutor_shared_answers
       (step_id, suggestion, question, answer, model, prompt_version, run_id, generated_at)

@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
@@ -37,8 +37,8 @@ export async function endContract({
   }
 
   const contract = isUuid(contractId)
-    ? await prisma.organizationContract.findUnique({
-        select: { subscriptionId: true },
+    ? await db.query.organizationContracts.findFirst({
+        columns: { subscriptionId: true },
         where: { id: contractId, state: "agreed" },
       })
     : null;
@@ -57,7 +57,7 @@ export async function endContract({
     return { status: "invalid" };
   }
 
-  const isShorter = await prisma.$transaction((tx) =>
+  const isShorter = await db.transaction((tx) =>
     shortenContract({
       lastDay,
       staffId: gate.userId,
@@ -95,10 +95,13 @@ export async function changeContractFacts({
     await keepUploadedBlob(parsed.data.fileUrl);
   }
 
-  const { count } = await prisma.organizationContract.updateMany({
-    data: parsed.data,
-    where: { id: contractId },
-  });
+  const count =
+    (
+      await db
+        .update(tables.organizationContracts)
+        .set(parsed.data)
+        .where(eq(tables.organizationContracts.id, contractId))
+    ).rowCount ?? 0;
 
   return { status: count === 1 ? "done" : "notFound" };
 }
@@ -122,12 +125,21 @@ export async function recordContractPayment({
   }
 
   // Only from the other state, so a second tap keeps the first day and name.
-  await prisma.contractPayment.updateMany({
-    data: { paidOn: paidOn && parseIsoDay(paidOn), saidById: paidOn && staff.userId },
-    where: { id: paymentId, paidOn: paidOn ? null : { not: null } },
-  });
+  await db
+    .update(tables.contractPayments)
+    .set({ paidOn: paidOn ? parseIsoDay(paidOn) : null, saidById: paidOn ? staff.userId : null })
+    .where(
+      matching.contractPayments({
+        id: paymentId,
+        paidOn: paidOn ? { isNull: true } : { isNotNull: true },
+      }),
+    );
 
-  const exists = await prisma.contractPayment.count({ where: { id: paymentId } });
+  const exists = await db.$count(
+    tables.contractPayments,
+    eq(tables.contractPayments.id, paymentId),
+  );
+
   return { status: exists === 1 ? "done" : "notFound" };
 }
 
@@ -153,10 +165,13 @@ export async function attachContractInvoice({
 
   await keepUploadedBlob(parsed.data.fileUrl);
 
-  const { count } = await prisma.contractPayment.updateMany({
-    data: parsed.data,
-    where: { id: paymentId },
-  });
+  const count =
+    (
+      await db
+        .update(tables.contractPayments)
+        .set(parsed.data)
+        .where(eq(tables.contractPayments.id, paymentId))
+    ).rowCount ?? 0;
 
   return { status: count === 1 ? "done" : "notFound" };
 }
@@ -175,12 +190,14 @@ export async function declineContract({
     return staff;
   }
 
-  const { count } = isUuid(contractId)
-    ? await prisma.organizationContract.updateMany({
-        data: { endedAt: new Date(), endedById: staff.userId, endedWhy: why, state: "declined" },
-        where: { id: contractId, state: "asked" },
-      })
-    : { count: 0 };
+  if (!isUuid(contractId)) {
+    return { status: "notFound" };
+  }
 
-  return { status: count === 1 ? "done" : "notFound" };
+  const { rowCount } = await db
+    .update(tables.organizationContracts)
+    .set({ endedAt: new Date(), endedById: staff.userId, endedWhy: why, state: "declined" })
+    .where(matching.organizationContracts({ id: contractId, state: "asked" }));
+
+  return { status: rowCount === 1 ? "done" : "notFound" };
 }

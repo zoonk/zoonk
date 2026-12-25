@@ -1,5 +1,13 @@
 import { isDeepStrictEqual } from "node:util";
-import { type MemoryFact, type MemoryOrigin, type TransactionClient } from "@zoonk/db";
+import {
+  type Filter,
+  type MemoryFact,
+  type MemoryOrigin,
+  type TransactionClient,
+  jsonAt,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type EntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
 import { claimAssistInWrite } from "../../../entitlements/claim-usage";
@@ -39,36 +47,44 @@ export async function replaceProfileFacts({
 
   const questionFacts = {
     AND: [
-      { sourceRef: { equals: "profile", path: ["kind"] } },
-      { sourceRef: { equals: input.question, path: ["id"] } },
+      { RAW: (row) => jsonAt(row.sourceRef, ["kind"]).eq("profile") },
+      { RAW: (row) => jsonAt(row.sourceRef, ["id"]).eq(input.question) },
     ],
     userId,
-  };
+  } satisfies Filter<"memoryFacts">;
 
-  await tx.memoryFact.updateMany({
-    data: { deletedAt: new Date(), status: "superseded" },
-    where: {
-      ...questionFacts,
-      OR: [{ status: "active" }, { deletedAt: null, status: "superseded" }],
-      id: { notIn: kept },
-    },
-  });
+  await tx
+    .update(tables.memoryFacts)
+    .set({ deletedAt: new Date(), status: "superseded" })
+    .where(
+      matching.memoryFacts({
+        ...questionFacts,
+        OR: [{ status: "active" }, { deletedAt: { isNull: true }, status: "superseded" }],
+        id: { notIn: [...kept] },
+      }),
+    );
 
   // A newer profile answer closes earlier Memory undos without moving existing purge dates.
-  await tx.memoryFact.updateMany({
-    data: { status: "superseded", supersededById: null },
-    where: { ...questionFacts, status: { in: ["deleted", "superseded"] } },
-  });
+  await tx
+    .update(tables.memoryFacts)
+    .set({ status: "superseded", supersededById: null })
+    .where(matching.memoryFacts({ ...questionFacts, status: { in: ["deleted", "superseded"] } }));
 
-  const created = await tx.memoryFact.createManyAndReturn({
-    data: added.map((fact) => ({
-      ...fact,
-      confidence: LEARNER_CONFIDENCE,
-      origin,
-      sourceRef: { id: input.question, kind: "profile" },
-      userId,
-    })),
-  });
+  const created =
+    added.length > 0
+      ? await tx
+          .insert(tables.memoryFacts)
+          .values(
+            added.map((fact) => ({
+              ...fact,
+              confidence: LEARNER_CONFIDENCE,
+              origin,
+              sourceRef: { id: input.question, kind: "profile" },
+              userId,
+            })),
+          )
+          .returning()
+      : [];
 
   const checked: typeof created = [];
 

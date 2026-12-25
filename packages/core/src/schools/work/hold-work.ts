@@ -1,8 +1,9 @@
 import "server-only";
-import { type TransactionClient, type Work, type WorkAnswer } from "@zoonk/db";
+import { type Work, type WorkAnswer, asc, foundRow, sql } from "@zoonk/db";
 import { refuse } from "../access/define-school-capability";
+import { type ReadsOf } from "../access/in-schools";
 
-type WorkDb = Pick<TransactionClient, "$queryRaw" | "assignment" | "work" | "workAnswer">;
+type WorkDb = ReadsOf<"assignments" | "workAnswers" | "works">;
 
 export type HeldWork = {
   /** Oldest first. */
@@ -15,18 +16,20 @@ export type HeldWork = {
  * One student's work, held until the transaction ends: two tabs, a double tap and an answer that arrives
  * with Finish take turns. Refused once the year is closed: what it holds is the year's record.
  */
-export async function holdWork(db: Omit<WorkDb, "workAnswer">, workId: string) {
-  await db.$queryRaw`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`;
-  const work = await db.work.findUnique({ where: { id: workId } });
+export async function holdWork(db: ReadsOf<"assignments" | "works">, workId: string) {
+  await db.execute(sql`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`);
+  const work = await db.query.works.findFirst({ where: { id: workId } });
 
   if (!work) {
     return null;
   }
 
-  const assignment = await db.assignment.findUniqueOrThrow({
-    include: { classSubject: { include: { schoolClass: { include: { year: true } } } } },
-    where: { id: work.assignmentId },
-  });
+  const assignment = foundRow(
+    await db.query.assignments.findFirst({
+      where: { id: work.assignmentId },
+      with: { classSubject: { with: { schoolClass: { with: { year: true } } } } },
+    }),
+  );
 
   if (assignment.classSubject.schoolClass.year.state !== "open") {
     return refuse("yearClosed");
@@ -50,8 +53,8 @@ export async function holdLessonWork(db: WorkDb, workId: string): Promise<HeldWo
     return null;
   }
 
-  const answers = await db.workAnswer.findMany({
-    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
+  const answers = await db.query.workAnswers.findMany({
+    orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
     where: { workId },
   });
 

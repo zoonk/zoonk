@@ -4,7 +4,7 @@ import { type ContentStage } from "@zoonk/db/enums";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { cacheLife, cacheTag } from "next/cache";
 import { SCHOOL_LIBRARY_CACHE_TAG } from "../../cache/tags";
-import { type SchoolsDb } from "../access/in-schools";
+import { type ReadsOf } from "../access/in-schools";
 import { readSharedLibrary } from "../access/shared-library";
 import { showCurriculumItem } from "../curricula/curriculum";
 import { STAGES, isOldEnough } from "../work/old-enough";
@@ -19,31 +19,37 @@ import { IS_READY, planChecksSchema, planContentSchema } from "./plan-content";
 
 const TEXT_USE = { ownWords: "own-words", show: "show", thisSchool: "this-school" } as const;
 
-export const NAMED_BY = { credit: true, license: true, source: true, textUse: true } as const;
+export const NAMED_BY = {
+  columns: { credit: true, license: true, source: true, textUse: true },
+} as const;
 
 const ITEM_SELECT = {
-  code: true,
-  framework: {
-    select: {
-      credit: true,
-      isExam: true,
-      language: true,
-      license: true,
-      name: true,
-      publisherId: true,
-      schoolId: true,
-      source: true,
-      textUse: true,
-    },
+  columns: {
+    code: true,
+    gradeKeys: true,
+    id: true,
+    isTeachable: true,
+    isWriting: true,
+    shortTitle: true,
+    subjectKeys: true,
+    text: true,
   },
-  gradeKeys: true,
-  id: true,
-  isTeachable: true,
-  isWriting: true,
-  parent: { select: { shortTitle: true, text: true } },
-  shortTitle: true,
-  subjectKeys: true,
-  text: true,
+  with: {
+    framework: {
+      columns: {
+        credit: true,
+        isExam: true,
+        language: true,
+        license: true,
+        name: true,
+        publisherId: true,
+        schoolId: true,
+        source: true,
+        textUse: true,
+      },
+    },
+    parent: { columns: { shortTitle: true, text: true } },
+  },
 } as const;
 
 type ItemRow = {
@@ -110,18 +116,23 @@ export function toLibraryItem(row: ItemRow): LibraryItem {
   };
 }
 
+type ItemsDb = ReadsOf<"curriculumItems">;
+type PlansDb = ReadsOf<"teachingPlans">;
+
 export function findLibraryItem(
-  db: { curriculumItem: Pick<SchoolsDb["curriculumItem"], "findFirst"> },
+  tables: { curriculumItems: Pick<ItemsDb["query"]["curriculumItems"], "findFirst"> },
   itemId: string,
 ) {
   // One that's not asked anymore too: a class planned on it still reads what it was.
-  return db.curriculumItem.findFirst({ select: ITEM_SELECT, where: { id: itemId } });
+  return tables.curriculumItems
+    .findFirst({ ...ITEM_SELECT, where: { id: itemId } })
+    .then((row) => row ?? null);
 }
 
 /** The credit a line that names an item owes: only when it's the publisher's words, and not our title or a code. */
 export function getTitleCredit(
   row: Pick<ItemRow, "code" | "shortTitle" | "text"> & {
-    framework: Pick<ItemRow["framework"], keyof typeof NAMED_BY>;
+    framework: Pick<ItemRow["framework"], keyof (typeof NAMED_BY)["columns"]>;
   },
 ): Credit | null {
   const { text, title } = toShown(row);
@@ -142,35 +153,31 @@ export async function getSharedItem(itemId: string): Promise<LibraryItem | null>
   cacheLife("catalog");
   cacheTag(SCHOOL_LIBRARY_CACHE_TAG);
 
-  const row = await readSharedLibrary((db) => findLibraryItem(db, itemId));
+  const row = await readSharedLibrary((db) => findLibraryItem(db.query, itemId));
   return row && toLibraryItem(row);
 }
 
 export type GradeItems = { curriculum: string; gradeKey: string; subjectKey: string };
 
 /** What one subject asks of a grade, in the curriculum's own order. */
-function findGradeItems(
-  db: Pick<SchoolsDb, "curriculumItem">,
-  { curriculum, gradeKey, subjectKey }: GradeItems,
-) {
-  return db.curriculumItem.findMany({
-    orderBy: { position: "asc" },
-    select: {
+function findGradeItems(db: ItemsDb, { curriculum, gradeKey, subjectKey }: GradeItems) {
+  return db.query.curriculumItems.findMany({
+    columns: {
       code: true,
-      framework: { select: NAMED_BY },
       id: true,
       isWriting: true,
       parentId: true,
       shortTitle: true,
-      skills: { select: { skillId: true } },
       text: true,
     },
+    orderBy: { position: "asc" },
     where: {
       framework: { publisherId: curriculum },
-      gradeKeys: { has: gradeKey },
+      gradeKeys: { arrayContains: [gradeKey] },
       isTeachable: true,
-      subjectKeys: { has: subjectKey },
+      subjectKeys: { arrayContains: [subjectKey] },
     },
+    with: { framework: NAMED_BY, skills: { columns: { skillId: true } } },
   });
 }
 
@@ -197,13 +204,14 @@ function toListedItems({
     }));
 }
 
-async function listWritten(
-  db: Pick<SchoolsDb, "teachingPlan">,
-  itemIds: string[],
-): Promise<Set<string>> {
-  const plans = await db.teachingPlan.findMany({
-    select: { itemIds: true },
-    where: { ...IS_READY, itemIds: { hasSome: itemIds }, schoolId: SHARED_LIBRARY },
+async function listWritten(db: PlansDb, itemIds: string[]): Promise<Set<string>> {
+  if (itemIds.length === 0) {
+    return new Set();
+  }
+
+  const plans = await db.query.teachingPlans.findMany({
+    columns: { itemIds: true },
+    where: { ...IS_READY, itemIds: { arrayOverlaps: itemIds }, schoolId: SHARED_LIBRARY },
   });
 
   return new Set(plans.flatMap((plan) => plan.itemIds));
@@ -254,15 +262,10 @@ export async function listItemNames(itemIds: string[]): Promise<NamedItem[]> {
   }
 
   const rows = await readSharedLibrary((db) =>
-    db.curriculumItem.findMany({
-      select: {
-        code: true,
-        framework: { select: { source: true, textUse: true } },
-        id: true,
-        shortTitle: true,
-        text: true,
-      },
+    db.query.curriculumItems.findMany({
+      columns: { code: true, id: true, shortTitle: true, text: true },
       where: { id: { in: itemIds } },
+      with: { framework: { columns: { source: true, textUse: true } } },
     }),
   );
 
@@ -280,13 +283,15 @@ type PlanRow = {
 };
 
 const PLAN_SELECT = {
-  checks: true,
-  content: true,
-  id: true,
-  itemIds: true,
-  language: true,
-  stage: true,
-  version: true,
+  columns: {
+    checks: true,
+    content: true,
+    id: true,
+    itemIds: true,
+    language: true,
+    stage: true,
+    version: true,
+  },
 } as const;
 
 function toSharedPlan({ checks, content, ...plan }: PlanRow): SharedPlan {
@@ -303,24 +308,20 @@ export async function getSharedPlan(planId: string): Promise<SharedPlan | null> 
   cacheLife("catalog");
 
   const row = await readSharedLibrary((db) =>
-    db.teachingPlan.findFirst({
-      select: PLAN_SELECT,
-      where: { ...IS_READY, id: planId, schoolId: SHARED_LIBRARY },
-    }),
+    db.query.teachingPlans
+      .findFirst({ ...PLAN_SELECT, where: { ...IS_READY, id: planId, schoolId: SHARED_LIBRARY } })
+      .then((plan) => plan ?? null),
   );
 
   return row && toSharedPlan(row);
 }
 
 /** The same inside a school's own transaction, which sees everyone's plans too. */
-export async function findItemPlans(
-  db: Pick<SchoolsDb, "teachingPlan">,
-  itemId: string,
-): Promise<SharedPlan[]> {
-  const rows = await db.teachingPlan.findMany({
+export async function findItemPlans(db: PlansDb, itemId: string): Promise<SharedPlan[]> {
+  const rows = await db.query.teachingPlans.findMany({
+    ...PLAN_SELECT,
     orderBy: { version: "desc" },
-    select: PLAN_SELECT,
-    where: { ...IS_READY, itemIds: { has: itemId }, schoolId: SHARED_LIBRARY },
+    where: { ...IS_READY, itemIds: { arrayContains: [itemId] }, schoolId: SHARED_LIBRARY },
   });
 
   return rows.map((row) => toSharedPlan(row));

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -49,11 +49,11 @@ async function setup(details: Record<string, unknown>) {
 
 async function readPlan(planId: string) {
   const [items, saved] = await Promise.all([
-    prisma.planItem.findMany({
+    db.query.planItems.findMany({
       orderBy: { position: "asc" },
       where: { kind: "lesson", planId, status: "todo" },
     }),
-    prisma.plan.findUniqueOrThrow({ where: { id: planId } }),
+    db.query.plans.findFirst({ where: { id: planId } }).then(foundRow),
   ]);
 
   const lessons = Map.groupBy(items, (item) => item.skillId);
@@ -85,7 +85,7 @@ async function answerWell({
 }) {
   for (let window = 0; window < windows; window += 1) {
     // oxlint-disable-next-line no-await-in-loop -- Each window works from the previous live score.
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       addSkillEvidence(tx, {
         evidence: {
           ceiling: BEGINNER_CEILING,
@@ -130,17 +130,17 @@ describe("a language plan while lessons raise the learner's level", () => {
     const { goal, pair, plan, user } = await setup({ level: "none" });
     const before = await readPlan(plan.id);
 
-    await prisma.languageSkillLevel.create({
-      data: {
+    await db
+      .insert(tables.languageSkillLevels)
+      .values({
         language: pair.targetLanguage,
         score: 3,
         skill: "reading",
         startScore: 3,
         userId: user.id,
-      },
-    });
+      });
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       addSkillEvidence(tx, {
         evidence: { ceiling: BEGINNER_CEILING, correct: 0, total: LEVEL_WINDOW_ANSWERS },
         language: pair.targetLanguage,
@@ -162,24 +162,24 @@ describe("a language plan while lessons raise the learner's level", () => {
     const { goal, library, plan } = await setup({ level: "none" });
     const before = await readPlan(plan.id);
 
-    await prisma.goal.update({
-      data: {
+    await db
+      .update(tables.goals)
+      .set({
         details: {
           level: "none",
           skillLevels: { listening: "B1", reading: "B1" },
           targetScore: "C1",
         },
-      },
-      where: { id: goal.id },
-    });
+      })
+      .where(eq(tables.goals.id, goal.id));
 
     await refreshGoalPath({ goalId: goal.id });
     const cut = await readPlan(plan.id);
 
-    await prisma.goal.update({
-      data: { details: { level: "none", targetScore: "C1" } },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ details: { level: "none", targetScore: "C1" } })
+      .where(eq(tables.goals.id, goal.id));
 
     await refreshGoalPath({ goalId: goal.id });
     const after = await readPlan(plan.id);

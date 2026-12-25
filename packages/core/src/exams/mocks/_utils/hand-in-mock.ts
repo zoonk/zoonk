@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { after } from "next/server";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
@@ -52,7 +52,7 @@ async function closeSitting({
   const spendsUses = Boolean(mock.goalId);
   const verdicts = getMockVerdicts(graded);
 
-  const closed = await tx.$queryRaw<{ id: string }[]>`
+  const { rows: closed } = await tx.execute<{ id: string }>(sql`
     WITH closed AS (
       UPDATE mock_exams
       SET status = 'handedIn',
@@ -82,7 +82,7 @@ async function closeSitting({
         AND (spent_at IS NULL OR spent_at > ${now.toISOString()}::timestamp)
     )
     SELECT id FROM closed
-  `;
+  `);
 
   if (closed.length === 0) {
     return null;

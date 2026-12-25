@@ -1,8 +1,9 @@
 import "server-only";
-import { type SchoolMessageCreateManyInput } from "@zoonk/db";
+import { eq, matching, tables } from "@zoonk/db";
 import { addIsoDays, getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { startCase } from "../absences/hold-absence";
+import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import { cutIntoTimes } from "../meetings/meeting-times";
 import { toJson } from "../work/to-json";
@@ -34,6 +35,62 @@ const TRIP = {
 const SIGNED = { answer: { choice: "signed", file: null, voice: null, words: null } };
 const MEETING = { ends: "19:00", minutes: 10, starts: "18:00" };
 
+/** The class said who's away, which is why anybody asks. */
+async function callRoll({
+  away,
+  classId,
+  day,
+  db,
+  key,
+  takenAt,
+  teacher,
+}: Pick<Place, "away" | "teacher"> & {
+  classId: string;
+  day: Date;
+  db: SchoolsDb;
+  key: string;
+  takenAt: Date;
+}): Promise<void> {
+  const taken = await db.$count(
+    tables.attendanceRolls,
+    matching.attendanceRolls({ classId, day: { eq: day } }),
+  );
+
+  if (taken > 0) {
+    return;
+  }
+
+  const enrolled = await db.query.enrollments.findMany({
+    columns: { id: true },
+    where: { classId },
+  });
+
+  const rollId = seededId(key, "roll", "absence");
+
+  await db
+    .insert(tables.attendanceRolls)
+    .values({
+      classId,
+      day,
+      expected: enrolled.map(({ id }) => id),
+      id: rollId,
+      takenAt,
+      takenById: seededPersonId(key, teacher),
+    })
+    .onConflictDoNothing();
+
+  await db
+    .insert(tables.attendanceMarks)
+    .values({
+      classId,
+      code: "unexcused",
+      enrollmentId: seededEnrollmentId(key, away),
+      meaning: "unexcused",
+      rollId,
+    })
+    .onConflictDoNothing();
+}
+
 /**
  * A week of a class's talk with its families: a trip one signed and another hasn't opened, a question waiting on a
  * mother's page, a talk with her, times to meet, and a child nobody explained today. Written as sent, so nothing
@@ -56,28 +113,28 @@ export async function seedFamilies({
   await workInSchool(seededId(key, "school"), async ({ db, school }) => {
     for (const { reads, who } of adults) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await db.contact.updateMany({
-        data: { language: reads },
-        where: { personId: personId(who) },
-      });
+      await db
+        .update(tables.contacts)
+        .set({ language: reads })
+        .where(eq(tables.contacts.personId, personId(who)));
     }
 
     const today = getIsoDay({ now, timeZone: school.timeZone });
     const absenceId = seededId(key, "absence", ...away);
 
-    await db.absence.createMany({
-      data: {
+    await db
+      .insert(tables.absences)
+      .values({
         day: parseIsoDay(today),
         id: absenceId,
         personId: personId(away),
         ...startCase([{ at: ago(1), personId: personId(teacher), step: "away" }]),
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
 
     const byTeacher = { language: "en", senderId: personId(teacher) };
 
-    const messages: SchoolMessageCreateManyInput[] = [
+    const messages: (typeof tables.schoolMessages.$inferInsert)[] = [
       {
         ...byTeacher,
         asks: toJson({ kind: "signature" }),
@@ -132,7 +189,7 @@ export async function seedFamilies({
       },
     ];
 
-    await db.schoolMessage.createMany({ data: messages, skipDuplicates: true });
+    await db.insert(tables.schoolMessages).values(messages).onConflictDoNothing();
 
     const grandparent = adults.find(({ who }) => who !== mother)?.who ?? mother;
 
@@ -146,63 +203,44 @@ export async function seedFamilies({
       { child: away, message: "absence", person: grandparent },
     ];
 
-    await db.messageDelivery.createMany({
-      data: copies.map(({ child: about, message, person, ...copy }) => ({
-        ...copy,
-        childIds: [personId(about)],
-        id: seededId(key, "delivery", message, ...person),
-        messageId: messageId(message),
-        personId: personId(person),
-        state: "sent" as const,
-        talkId: seededId(key, "talk", message === "reply" ? "question" : message, ...about),
-      })),
-      skipDuplicates: true,
-    });
+    await db
+      .insert(tables.messageDeliveries)
+      .values(
+        copies.map(({ child: about, message, person, ...copy }) => ({
+          ...copy,
+          childIds: [personId(about)],
+          id: seededId(key, "delivery", message, ...person),
+          messageId: messageId(message),
+          personId: personId(person),
+          state: "sent" as const,
+          talkId: seededId(key, "talk", message === "reply" ? "question" : message, ...about),
+        })),
+      )
+      .onConflictDoNothing();
 
     const day = addIsoDays({ day: today, days: 3 });
 
-    await db.meetingSlot.createMany({
-      data: cutIntoTimes({ ...MEETING, day, timeZone: school.timeZone }).map((slot, index) => ({
-        ...slot,
-        how: "inPerson",
-        id: seededId(key, "slot", String(index)),
-        place: "Room 4",
-        teacherId: personId(teacher),
-      })),
-      skipDuplicates: true,
+    await db
+      .insert(tables.meetingSlots)
+      .values(
+        cutIntoTimes({ ...MEETING, day, timeZone: school.timeZone }).map((slot, index) => ({
+          ...slot,
+          how: "inPerson",
+          id: seededId(key, "slot", String(index)),
+          place: "Room 4",
+          teacherId: personId(teacher),
+        })),
+      )
+      .onConflictDoNothing();
+
+    await callRoll({
+      away,
+      classId: seededClassId(key, className),
+      day: parseIsoDay(today),
+      db,
+      key,
+      takenAt: ago(1),
+      teacher,
     });
-
-    // The class said who's away, which is why anybody asks.
-    const classId = seededClassId(key, className);
-    const rollId = seededId(key, "roll", "absence");
-
-    const taken = await db.attendanceRoll.count({ where: { classId, day: parseIsoDay(today) } });
-
-    if (taken === 0) {
-      const enrolled = await db.enrollment.findMany({ select: { id: true }, where: { classId } });
-
-      await db.attendanceRoll.createMany({
-        data: {
-          classId,
-          day: parseIsoDay(today),
-          expected: enrolled.map(({ id }) => id),
-          id: rollId,
-          takenAt: ago(1),
-          takenById: personId(teacher),
-        },
-        skipDuplicates: true,
-      });
-
-      await db.attendanceMark.createMany({
-        data: {
-          classId,
-          code: "unexcused",
-          enrollmentId: seededEnrollmentId(key, away),
-          meaning: "unexcused",
-          rollId,
-        },
-        skipDuplicates: true,
-      });
-    }
   });
 }

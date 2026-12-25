@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -22,7 +22,7 @@ const seeRolls = defineSchoolRead({
   input: ofClass,
   name: "seeRolls",
   output: z.object({ count: z.number() }),
-  run: async ({ db }) => ({ count: await db.attendanceRoll.count() }),
+  run: async ({ db: client }) => ({ count: await client.$count(tables.attendanceRolls) }),
   target,
 });
 
@@ -51,7 +51,7 @@ const listResults = defineSchoolList({
   input: z.strictObject({}),
   name: "listResults",
   output: z.array(z.object({ schoolId: z.string() })),
-  run: ({ reach }) => reach.schoolPerson.findMany({ select: { schoolId: true } }),
+  run: ({ reach }) => reach.schoolPeople.findMany({ columns: { schoolId: true } }),
 });
 
 describe("a school's plan", () => {
@@ -63,10 +63,10 @@ describe("a school's plan", () => {
 
   /** The town's contract, on which both its schools stand, ends this many days ago. */
   function endPlan(daysAgo: number) {
-    return prisma.subscription.updateMany({
-      data: { periodEnd: new Date(Date.now() - daysAgo * MS_PER_DAY) },
-      where: { referenceId: world.townId },
-    });
+    return db
+      .update(tables.subscriptions)
+      .set({ periodEnd: new Date(Date.now() - daysAgo * MS_PER_DAY) })
+      .where(eq(tables.subscriptions.referenceId, world.townId));
   }
 
   async function walk(persona: Persona) {
@@ -88,17 +88,17 @@ describe("a school's plan", () => {
   it("goes on 60 days after a payment was due, for a teacher, a student and a principal", async () => {
     await endPlan(-200);
 
-    const contract = await prisma.organizationContract.findFirstOrThrow({
-      where: { organizationId: world.townId },
-    });
+    const contract = foundRow(
+      await db.query.organizationContracts.findFirst({ where: { organizationId: world.townId } }),
+    );
 
-    await prisma.contractPayment.create({
-      data: {
+    await db
+      .insert(tables.contractPayments)
+      .values({
         amount: 100n,
         contractId: contract.id,
         dueOn: new Date(Date.now() - 60 * MS_PER_DAY),
-      },
-    });
+      });
 
     const teacher = { changed: "ready", played: "notFound", seen: "ready" };
 
@@ -153,10 +153,10 @@ describe("a school's plan", () => {
   it("shows a town only the schools its contract covers", async () => {
     await endPlan(-200);
 
-    await prisma.organizationContract.updateMany({
-      data: { coveredIds: [world.home.schoolId] },
-      where: { organizationId: world.townId },
-    });
+    await db
+      .update(tables.organizationContracts)
+      .set({ coveredIds: [world.home.schoolId] })
+      .where(eq(tables.organizationContracts.organizationId, world.townId));
 
     const results = await world.as("townOffice", () => askSchool(listResults, {}));
     const seen = results.status === "ready" ? results.data.map(({ schoolId }) => schoolId) : [];

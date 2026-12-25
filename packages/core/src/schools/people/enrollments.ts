@@ -1,4 +1,5 @@
 import { randomUUIDv7 } from "node:crypto";
+import { eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -28,13 +29,13 @@ async function planAgain(
   db: SchoolsDb,
   { personId, yearId }: { personId: string; yearId: string },
 ): Promise<Place[]> {
-  const planned = await db.enrollment.findMany({
-    include: { schoolClass: { select: { year: true } } },
+  const planned = await db.query.enrollments.findMany({
     where: {
       personId,
-      schoolClass: { year: { state: "draft" }, yearId: { not: yearId } },
+      schoolClass: { year: { state: "draft" }, yearId: { ne: yearId } },
       whyEnded: "left",
     },
+    with: { schoolClass: { columns: {}, with: { year: true } } },
   });
 
   for (const { id, schoolClass } of planned) {
@@ -62,9 +63,9 @@ export const moveStudent = defineSchoolChange({
   name: "moveStudent",
   output: changed.extend({ enrollmentId: z.string() }),
   run: async ({ db, now, reach }, { classId, from, gradeKey, personId }) => {
-    const into = await reach.schoolClass.findFirst({
-      include: { year: { select: { state: true } } },
+    const into = await reach.schoolClasses.findFirst({
       where: { id: classId },
+      with: { year: { columns: { state: true } } },
     });
 
     if (!into) {
@@ -80,10 +81,10 @@ export const moveStudent = defineSchoolChange({
         year.id === into.yearId || (endsOn === null && into.year.state !== "draft"),
     );
 
-    const was = await db.enrollment.findFirst({
+    const was = await db.query.enrollments.findFirst({
       orderBy: { startsOn: "desc" },
       where: {
-        ...goingPast(db, new Date(0)),
+        ...goingPast(new Date(0)),
         kind: "main",
         personId,
         schoolClass: { yearId: into.yearId },
@@ -164,9 +165,9 @@ async function readChange(
   db: SchoolsDb,
   { changeId, personId }: { changeId: string; personId: string },
 ) {
-  const row = await db.schoolHistory.findFirst({
+  const row = await db.query.schoolHistories.findFirst({
     where: {
-      after: { equals: changeId, path: ["changeId"] },
+      RAW: ({ after }) => jsonAt(after, ["changeId"]).eq(changeId),
       capability: { in: [moveStudent.name, leaveSchool.name] },
       personId,
     },
@@ -189,9 +190,9 @@ export const undoEnrollmentChange = defineSchoolChange({
     const { after, before } = await readChange(db, { changeId, personId });
     const ids = [...after.places.map(({ id }) => id), ...(after.madeId ? [after.madeId] : [])];
 
-    const rows = await db.enrollment.findMany({
-      include: { schoolClass: { select: { yearId: true } } },
+    const rows = await db.query.enrollments.findMany({
       where: { id: { in: ids }, personId },
+      with: { schoolClass: { columns: { yearId: true } } },
     });
 
     const yearIds = [...new Set(rows.map(({ schoolClass }) => schoolClass.yearId))];
@@ -219,15 +220,16 @@ export const undoEnrollmentChange = defineSchoolChange({
 
     const isElsewhere =
       ended !== undefined &&
-      (await db.enrollment.count({
-        where: {
-          ...goingPast(db, parseIsoDay(ended)),
+      (await db.$count(
+        tables.enrollments,
+        matching.enrollments({
+          ...goingPast(parseIsoDay(ended)),
           id: { notIn: ids },
           kind: "main",
           personId,
           schoolClass: { yearId: { in: yearIds } },
-        },
-      })) > 0;
+        }),
+      )) > 0;
 
     if (!isAsLeft || isElsewhere) {
       return refuse("changedSince");
@@ -238,7 +240,12 @@ export const undoEnrollmentChange = defineSchoolChange({
     }
 
     if (made) {
-      await db.enrollment.delete({ where: { id: made.id } });
+      foundRow(
+        await db
+          .delete(tables.enrollments)
+          .where(eq(tables.enrollments.id, made.id))
+          .returning({ id: tables.enrollments.id }),
+      );
     }
 
     for (const { endsOn, id, whyEnded } of before.places) {

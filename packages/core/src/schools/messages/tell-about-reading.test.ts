@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
@@ -35,11 +36,14 @@ describe("telling families that a device may listen", { timeout: 60_000 }, () =>
     const { personId, schoolId } = world.home;
 
     await workInSchool(schoolId, async ({ db }) => {
-      const { adultId } = await db.guardian.findFirstOrThrow({
-        where: { childId: personId, relation: "mother" },
-      });
+      const { adultId } = foundRow(
+        await db.query.guardians.findFirst({ where: { childId: personId, relation: "mother" } }),
+      );
 
-      await db.contact.updateMany({ data: { language: "pt" }, where: { personId: adultId } });
+      await db
+        .update(tables.contacts)
+        .set({ language: "pt" })
+        .where(eq(tables.contacts.personId, adultId));
     });
 
     await expect(seeSettings()).resolves.toMatchObject({

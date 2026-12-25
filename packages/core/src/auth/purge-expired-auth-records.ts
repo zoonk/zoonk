@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, sql, tables } from "@zoonk/db";
 import { forgetSent } from "../schools/messages/reply-keys";
 import { purgeEndedSchoolSessions } from "../schools/sessions/end-school-session";
 
@@ -9,15 +9,15 @@ import { purgeEndedSchoolSessions } from "../schools/sessions/end-school-session
  * also deletes the access tokens issued with it.
  */
 async function purgeExpiredOauthTokens(now: Date): Promise<number> {
-  const accessTokens = await prisma.oauthAccessToken.deleteMany({
-    where: { expiresAt: { lt: now } },
-  });
+  const accessTokens = await db
+    .delete(tables.oauthAccessTokens)
+    .where(matching.oauthAccessTokens({ expiresAt: { lt: now } }));
 
-  const refreshTokens = await prisma.oauthRefreshToken.deleteMany({
-    where: { expiresAt: { lt: now } },
-  });
+  const refreshTokens = await db
+    .delete(tables.oauthRefreshTokens)
+    .where(matching.oauthRefreshTokens({ expiresAt: { lt: now } }));
 
-  return accessTokens.count + refreshTokens.count;
+  return (accessTokens.rowCount ?? 0) + (refreshTokens.rowCount ?? 0);
 }
 
 export async function purgeExpiredAuthRecords(): Promise<{
@@ -29,20 +29,22 @@ export async function purgeExpiredAuthRecords(): Promise<{
 
   const [sessions, recordsPurged, deviceCodes, oauthTokensPurged, schoolSessions] =
     await Promise.all([
-      prisma.session.deleteMany({ where: { expiresAt: { lt: now } } }),
-      prisma.$executeRaw`
+      db.delete(tables.sessions).where(matching.sessions({ expiresAt: { lt: now } })),
+      db
+        .execute<never>(sql`
       DELETE FROM access_records
       WHERE created_at < ${now}::timestamp - INTERVAL '6 months'
-    `,
-      prisma.deviceCode.deleteMany({ where: { expiresAt: { lt: now } } }),
+    `)
+        .then(({ rowCount }) => rowCount ?? 0),
+      db.delete(tables.deviceCodes).where(matching.deviceCodes({ expiresAt: { lt: now } })),
       purgeExpiredOauthTokens(now),
       purgeEndedSchoolSessions(now),
       forgetSent(now),
     ]);
 
   return {
-    oauthRecordsPurged: deviceCodes.count + oauthTokensPurged,
+    oauthRecordsPurged: (deviceCodes.rowCount ?? 0) + oauthTokensPurged,
     recordsPurged,
-    sessionsPurged: sessions.count + schoolSessions,
+    sessionsPurged: (sessions.rowCount ?? 0) + schoolSessions,
   };
 }

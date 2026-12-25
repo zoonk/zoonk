@@ -1,5 +1,5 @@
 import "server-only";
-import { getAddressWhere, prisma } from "@zoonk/db";
+import { db, getAddressWhere } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { BRAND_LIST_CACHE_TAG, brandTeamTag, siteHostTag, siteTag } from "../../cache/tags";
@@ -21,24 +21,20 @@ async function lookup(hostname: string) {
     return null;
   }
 
-  const row = await prisma.organization.findFirst({
-    select: {
-      brandDomain: { select: { hostname: true, id: true, verifiedAt: true } },
-      brandSite: {
-        select: { claimedAt: true, color: true, languages: true, removedAt: true, state: true },
-      },
-      domain: true,
-      id: true,
-      logo: true,
-      name: true,
-      slug: true,
-    },
+  const row = await db.query.organizations.findFirst({
+    columns: { domain: true, id: true, logo: true, name: true, slug: true },
     where: address.slug
       ? getAddressWhere(address.slug)
-      : { brandDomain: { hostname, verifiedAt: { not: null } } },
+      : { brandDomain: { hostname, verifiedAt: { isNotNull: true } } },
+    with: {
+      brandDomain: { columns: { hostname: true, id: true, verifiedAt: true } },
+      brandSite: {
+        columns: { claimedAt: true, color: true, languages: true, removedAt: true, state: true },
+      },
+    },
   });
 
-  return row;
+  return row ?? null;
 }
 
 type SiteRow = NonNullable<Awaited<ReturnType<typeof lookup>>>;
@@ -182,17 +178,18 @@ export async function getSitePage({
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  const page = await prisma.brandPage.findUnique({
-    select: { createdAt: true, example: true, line: true, productLines: true },
+  const page = await db.query.brandPages.findFirst({
+    columns: { createdAt: true, example: true, line: true, productLines: true },
     where: {
+      language,
       organization: {
         brandSite: {
-          languages: { has: language },
-          removedAt: null,
+          languages: { arrayContains: [language] },
+          removedAt: { isNull: true },
           state: { in: ["draft", "ready"] },
         },
       },
-      organizationLanguage: { language, organizationId },
+      organizationId,
     },
   });
 

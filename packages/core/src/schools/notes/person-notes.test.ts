@@ -30,7 +30,8 @@ describe("a note about a student", () => {
       return answer.status === "ready" ? answer.data.notes.map(({ words }) => words) : [];
     });
 
-  const listConcerns = () => workInSchool(world.home.schoolId, ({ db }) => db.concern.findMany());
+  const listConcerns = () =>
+    workInSchool(world.home.schoolId, ({ db }) => db.query.concerns.findMany());
 
   it("shows a family only what was written for it", async () => {
     await write({ familySees: true, kind: "helped", words: "Explained ratios to Omar" });

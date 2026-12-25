@@ -1,3 +1,4 @@
+import { tables } from "@zoonk/db";
 import { workInSchool } from "../access/work-in-school";
 import { seededId } from "../seed/seeded-ids";
 
@@ -20,8 +21,9 @@ export async function planClass({
   const frameworkId = seededId(schoolId, "own curriculum");
 
   await workInSchool(schoolId, async ({ db }) => {
-    await db.curriculumFramework.createMany({
-      data: {
+    await db
+      .insert(tables.curriculumFrameworks)
+      .values({
         id: frameworkId,
         language: "en",
         name: "Our own",
@@ -29,12 +31,12 @@ export async function planClass({
         publisherId: frameworkId,
         textUse: "thisSchool",
         version: "1",
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
 
-    await db.curriculumItem.createMany({
-      data: {
+    await db
+      .insert(tables.curriculumItems)
+      .values({
         frameworkId,
         id: ownItemId,
         isTeachable: true,
@@ -42,29 +44,28 @@ export async function planClass({
         position: 0,
         publisherId: ownItemId,
         text: "Our river",
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
 
-    await db.ownLesson.createMany({
-      data: {
+    await db
+      .insert(tables.ownLessons)
+      .values({
         gradeKey: "6",
         id: ownLessonId,
         madeById: personId,
         subjectKey: "math",
         title: "Our river",
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
 
-    await db.classSession.create({
-      data: {
+    await db
+      .insert(tables.classSessions)
+      .values({
         classSubjectId,
         day: new Date("2026-09-14"),
         id: sessionId,
         itemIds: [ownItemId],
         review: { read: null, sentAt: "2026-09-10T12:00:00Z", state: "sent", words: [] },
-      },
-    });
+      });
   });
 }

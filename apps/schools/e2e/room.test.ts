@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { courseFixture } from "../../../packages/testing/src/fixtures/courses";
@@ -24,9 +24,9 @@ async function signInWithQuestions(input: Parameters<typeof signInTeacher>[0]) {
     skillFixture(),
   ]);
 
-  await prisma.courseChapter.create({
-    data: { chapterId: chapter.id, courseId: course.id, level: "beginner", position: 0 },
-  });
+  await db
+    .insert(tables.courseChapters)
+    .values({ chapterId: chapter.id, courseId: course.id, level: "beginner", position: 0 });
 
   await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 });
   await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
@@ -52,13 +52,15 @@ async function signInWithQuestions(input: Parameters<typeof signInTeacher>[0]) {
     stage: "youngTeens",
   });
 
-  await prisma.school.update({ data: { place: "GB" }, where: { id: schoolId } });
+  await db.update(tables.schools).set({ place: "GB" }).where(eq(tables.schools.id, schoolId));
 
-  await asSchool(schoolId, (db) =>
-    db.classSubject.update({
-      data: { grades: [{ course: course.id, grade: "6" }] },
-      where: { id: classSubjectId },
-    }),
+  await asSchool(schoolId, (client) =>
+    client
+      .update(tables.classSubjects)
+      .set({ grades: [{ course: course.id, grade: "6" }] })
+      .where(eq(tables.classSubjects.id, classSubjectId))
+      .returning()
+      .then(foundRow),
   );
 
   return schoolClass;
@@ -72,8 +74,8 @@ test("cards read with no signal reach each student's own record by themselves", 
   const { classId, enrollments, schoolId } = await signInWithQuestions({ baseURL, context });
 
   const listAnswers = () =>
-    asSchool(schoolId, (db) =>
-      db.workAnswer.findMany({ select: { personId: true, verdict: true, via: true } }),
+    asSchool(schoolId, (client) =>
+      client.query.workAnswers.findMany({ columns: { personId: true, verdict: true, via: true } }),
     );
 
   await holdUpCards(page, ["B", "A"]);

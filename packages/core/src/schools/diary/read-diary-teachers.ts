@@ -1,4 +1,5 @@
 import "server-only";
+import { asc } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
@@ -17,13 +18,13 @@ export async function readDiaryRoles({
   db: SchoolsDb;
   timeZone: string;
 }) {
-  const roles = await db.schoolRole.findMany({
-    include: { person: true },
-    orderBy: [{ startsAt: "asc" }, { id: "asc" }],
+  const roles = await db.query.schoolRoles.findMany({
+    orderBy: (row) => [asc(row.startsAt), asc(row.id)],
     where: {
       OR: [{ classId }, { classSubject: { classId } }, { reach: "school", role: "teacherAlone" }],
-      role: { in: TEACHES },
+      role: { in: [...TEACHES] },
     },
+    with: { person: true },
   });
 
   const toSchoolDay = (moment: Date) => toIsoDay(getSchoolDay({ now: moment, timeZone }));

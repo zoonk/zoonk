@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -20,9 +20,12 @@ describe("a contract's signed file", () => {
     await signedInStaff();
     const { id: organizationId } = await organizationFixture({ kind: "school" });
 
-    const { id: contractId } = await prisma.organizationContract.create({
-      data: { organizationId, product: "schools" },
-    });
+    const { id: contractId } = foundRow(
+      await db
+        .insert(tables.organizationContracts)
+        .values({ organizationId, product: "schools" })
+        .returning(),
+    );
 
     const stored = await storeContractFile(PDF);
     const file = "fileUrl" in stored ? stored : { fileName: null, fileUrl: null };

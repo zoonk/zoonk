@@ -1,6 +1,6 @@
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sameAs } from "@zoonk/db";
 import { loadCourseReadersKnow } from "../../brands/problems/readers-know";
 import { loadLessonLens } from "../../profile/sayings/_utils/lesson-lens";
 import { getContentOwner } from "../_utils/content-organization";
@@ -94,32 +94,28 @@ async function loadSecondTakeSpecInputs({
 }
 
 function readLessonForSpec(lessonId: string) {
-  return prisma.lesson.findUnique({
-    include: {
-      homeChapter: {
-        include: {
-          homeCourse: {
-            select: {
-              ...COURSE_PRODUCT_SELECT,
-              audience: true,
-              country: true,
-              id: true,
-              organization: { select: { name: true } },
-              title: true,
+  return db.query.lessons
+    .findFirst({
+      columns: { spec: false, summary: false },
+      where: { id: lessonId },
+      with: {
+        homeChapter: {
+          with: {
+            homeCourse: {
+              columns: { audience: true, country: true, id: true, title: true },
+              with: { ...COURSE_PRODUCT_SELECT.with, organization: { columns: { name: true } } },
             },
           },
         },
-      },
-      skills: {
-        include: {
-          skill: { select: { audience: true, country: true, identityKey: true, name: true } },
+        skills: {
+          orderBy: { createdAt: "asc" },
+          with: {
+            skill: { columns: { audience: true, country: true, identityKey: true, name: true } },
+          },
         },
-        orderBy: { createdAt: "asc" },
       },
-    },
-    omit: { spec: true, summary: true },
-    where: { id: lessonId },
-  });
+    })
+    .then((row) => row ?? null);
 }
 
 type LessonForSpec = NonNullable<Awaited<ReturnType<typeof readLessonForSpec>>>;
@@ -139,20 +135,20 @@ async function loadDeepeningSpecInputs({
   const { language, targetLanguage } = lesson;
   const readers = toPrivateTo(lesson);
 
-  const anchor = await prisma.lesson.findFirst({
-    select: {
-      canDo: true,
-      description: true,
-      homeChapter: {
-        select: {
-          homeCourse: { select: { audience: true, country: true, title: true } },
-          title: true,
-        },
-      },
-      summary: true,
-      title: true,
+  const anchor = await db.query.lessons.findFirst({
+    columns: { canDo: true, description: true, summary: true, title: true },
+    where: {
+      ...libraryRowsFor(readers),
+      id: anchorId,
+      language,
+      targetLanguage: sameAs(targetLanguage),
     },
-    where: { ...libraryRowsFor(readers), id: anchorId, language, targetLanguage },
+    with: {
+      homeChapter: {
+        columns: { title: true },
+        with: { homeCourse: { columns: { audience: true, country: true, title: true } } },
+      },
+    },
   });
 
   if (!anchor) {

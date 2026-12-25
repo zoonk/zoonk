@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient, type Work, type WorkAnswer } from "@zoonk/db";
+import { type Work, type WorkAnswer, eq, foundRow, tables } from "@zoonk/db";
 import { getLatePictureStepIds } from "../../lesson-player/_utils/screen-pictures";
 import { showLessonSteps } from "../../lesson-player/_utils/shown-step-options";
 import { type LibraryLessonRun } from "../../lesson-player/contract";
@@ -8,6 +8,7 @@ import { mergeLessonPlaces } from "../../lesson-player/lesson-place";
 import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
 import { pauseTiming } from "../../player/contracts/completion-duration";
+import { type ReadsOf } from "../access/in-schools";
 import { signLessonPictures } from "../library/lesson-pictures";
 import { type GivenScreens } from "./given-lesson";
 import { getWorkSeed, holdLessonWork } from "./hold-work";
@@ -67,10 +68,13 @@ export async function startGivenLesson({
 
   const { clockId, sitting } = openSitting({ now, runId: id, sitting: readWorkPlace(held.work) });
 
-  const work = await db.work.update({
-    data: { place: toJson(toSavedPlace(sitting)) },
-    where: { id },
-  });
+  const work = foundRow(
+    await db
+      .update(tables.works)
+      .set({ place: toJson(toSavedPlace(sitting)) })
+      .where(eq(tables.works.id, id))
+      .returning(),
+  );
 
   return { answers: held.answers, clockId, work };
 }
@@ -82,14 +86,17 @@ export async function readGivenLesson({
   enrollmentId,
 }: {
   assignmentId: string;
-  db: Pick<TransactionClient, "work" | "workAnswer">;
+  db: ReadsOf<"workAnswers" | "works">;
   enrollmentId: string;
 }): Promise<{ answers: WorkAnswer[]; round: number; work: Work | null }> {
-  const works = await db.work.findMany({ where: { assignmentId, enrollmentId } });
+  const works = await db.query.works.findMany({ where: { assignmentId, enrollmentId } });
   const { latest, next } = findOpenTry(works);
 
   const answers = latest
-    ? await db.workAnswer.findMany({ orderBy: { answeredAt: "asc" }, where: { workId: latest.id } })
+    ? await db.query.workAnswers.findMany({
+        orderBy: { answeredAt: "asc" },
+        where: { workId: latest.id },
+      })
     : [];
 
   return { answers, round: next, work: latest };

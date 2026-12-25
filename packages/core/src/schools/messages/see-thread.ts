@@ -1,5 +1,5 @@
 import "server-only";
-import { type MessageDeliveryInclude } from "@zoonk/db";
+import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -63,17 +63,23 @@ const said = z.object({
 export type SaidMessage = z.output<typeof said>;
 
 const include = {
-  message: { include: { absence: { select: { day: true } }, sender: true } },
-  person: { include: { contacts: { select: { language: true } } } },
-} satisfies MessageDeliveryInclude;
+  with: {
+    message: { with: { absence: { columns: { day: true } }, sender: true } },
+    person: { with: { contacts: { columns: { language: true } } } },
+  },
+} as const;
 
 async function readTalk(db: SchoolsDb, deliveryId: string) {
-  const first = await db.messageDelivery.findUniqueOrThrow({ include, where: { id: deliveryId } });
+  const first = foundRow(
+    await db.query.messageDeliveries.findFirst({ ...include, where: { id: deliveryId } }),
+  );
+
   const { message, personId, talkId } = first;
+
   const adultId = message.fromFamily ? (message.senderId ?? "") : personId;
 
-  const rows = await db.messageDelivery.findMany({
-    include,
+  const rows = await db.query.messageDeliveries.findMany({
+    ...include,
     orderBy: { message: { createdAt: "asc" } },
     where: { talkId },
   });
@@ -125,21 +131,23 @@ export const seeThread = defineSchoolRead({
     const rows = theirs?.rows ?? all;
     const childIds = first.childIds.filter((id) => !theirs || theirs.heard.has(id));
 
-    const me = await db.schoolPerson.findUniqueOrThrow({
-      include: { contacts: { select: { language: true } } },
-      where: { id: actor.personId },
-    });
+    const me = foundRow(
+      await db.query.schoolPeople.findFirst({
+        where: { id: actor.personId },
+        with: { contacts: { columns: { language: true } } },
+      }),
+    );
 
     const reader = pickLanguage({ contacts: me.contacts, person: me, school });
 
-    const children = await db.schoolPerson.findMany({
-      include: {
+    const children = await db.query.schoolPeople.findMany({
+      where: { id: { in: [...childIds] } },
+      with: {
         enrollments: {
-          include: { schoolClass: { select: { name: true } } },
-          where: { AND: openOn({ now, schools: [school] }), kind: "main" },
+          where: { AND: [openOn({ now, schools: [school] })], kind: "main" },
+          with: { schoolClass: { columns: { name: true } } },
         },
       },
-      where: { id: { in: childIds } },
     });
 
     const names = children.map(({ calledName, givenName }) => calledName ?? givenName);
@@ -248,21 +256,23 @@ export const seeSentMessage = defineSchoolRead({
     words: z.string(),
   }),
   run: async ({ db, school }, { deliveryId }) => {
-    const { message } = await db.messageDelivery.findUniqueOrThrow({
-      include: {
-        message: {
-          include: {
-            deliveries: {
-              include: { person: { include: { contacts: { select: { language: true } } } } },
+    const { message } = foundRow(
+      await db.query.messageDeliveries.findFirst({
+        where: { id: deliveryId },
+        with: {
+          message: {
+            with: {
+              deliveries: {
+                with: { person: { with: { contacts: { columns: { language: true } } } } },
+              },
+              replies: { columns: { senderId: true } },
             },
-            replies: { select: { senderId: true } },
           },
         },
-      },
-      where: { id: deliveryId },
-    });
+      }),
+    );
 
-    const children = await db.schoolPerson.findMany({
+    const children = await db.query.schoolPeople.findMany({
       where: { id: { in: message.deliveries.flatMap(({ childIds }) => childIds) } },
     });
 

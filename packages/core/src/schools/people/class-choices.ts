@@ -23,9 +23,10 @@ export const seeClassChoices = defineSchoolRead({
   name: "seeClassChoices",
   output: z.array(choiceSchema),
   run: async ({ db }) => {
-    const years = await db.schoolYear.findMany({
-      select: { classes: { select: { gradeKeys: true, id: true, name: true } }, id: true },
+    const years = await db.query.schoolYears.findMany({
+      columns: { id: true },
       where: { state: "open" },
+      with: { classes: { columns: { gradeKeys: true, id: true, name: true } } },
     });
 
     const choices = [];

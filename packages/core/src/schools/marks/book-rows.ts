@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter, asc, foundRow, sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
@@ -20,21 +21,27 @@ export type BookAsked = {
 };
 
 /** Every place someone has had in a class, unless they left before day one. */
-function readPlaces(db: SchoolsDb, where: object) {
-  return db.enrollment.findMany({
-    include: { person: true, schoolClass: { select: { subjects: true } } },
+function readPlaces(db: SchoolsDb, where: Filter<"enrollments">) {
+  return db.query.enrollments.findMany({
     orderBy: { startsOn: "asc" },
-    where: { ...where, OR: [{ endsOn: null }, { endsOn: { gte: db.enrollment.fields.startsOn } }] },
+    where: {
+      ...where,
+      OR: [
+        { endsOn: { isNull: true } },
+        { RAW: ({ endsOn, startsOn }) => sql`${endsOn} >= ${startsOn}` },
+      ],
+    },
+    with: { person: true, schoolClass: { columns: {}, with: { subjects: true } } },
   });
 }
 
 export type Place = Awaited<ReturnType<typeof readPlaces>>[number];
 
 function readColumns(db: SchoolsDb, classSubjectIds: string[]) {
-  return db.markColumn.findMany({
-    include: { assignment: true, marks: true },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { classSubjectId: { in: classSubjectIds } },
+  return db.query.markColumns.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { classSubjectId: { in: [...classSubjectIds] } },
+    with: { assignment: true, marks: true },
   });
 }
 
@@ -68,8 +75,8 @@ async function readSkillGrades(db: SchoolsDb, columns: readonly SavedColumn[]) {
 
   const items =
     ids.size > 0
-      ? await db.curriculumItem.findMany({
-          select: { gradeKeys: true, id: true },
+      ? await db.query.curriculumItems.findMany({
+          columns: { gradeKeys: true, id: true },
           where: { id: { in: [...ids] } },
         })
       : [];
@@ -78,13 +85,13 @@ async function readSkillGrades(db: SchoolsDb, columns: readonly SavedColumn[]) {
 }
 
 function readHomework(db: SchoolsDb, classSubjectIds: string[]): Promise<AskedWork[]> {
-  return db.assignment.findMany({
-    omit: { content: true },
+  return db.query.assignments.findMany({
+    columns: { content: false },
     orderBy: { createdAt: "asc" },
     where: {
-      classSubjectId: { in: classSubjectIds },
-      columns: { none: {} },
-      givenById: { not: null },
+      classSubjectId: { in: [...classSubjectIds] },
+      columns: false,
+      givenById: { isNotNull: true },
       kind: { in: [...HOMEWORK_KINDS] },
     },
   });
@@ -99,7 +106,7 @@ async function readYearPlaces({
   const places = await readPlaces(db, { classId });
 
   const elsewhere = await readPlaces(db, {
-    classId: { not: classId },
+    classId: { ne: classId },
     kind: "main",
     personId: { in: places.map(({ personId }) => personId) },
     schoolClass: { yearId },
@@ -147,10 +154,12 @@ export async function readBookRows({ classId, classSubjectIds, db, now, school }
     subjects: every,
     year,
     ...row
-  } = await db.schoolClass.findUniqueOrThrow({
-    include: { subjects: { orderBy: { id: "asc" } }, year: true },
-    where: { id: classId },
-  });
+  } = foundRow(
+    await db.query.schoolClasses.findFirst({
+      where: { id: classId },
+      with: { subjects: { orderBy: { id: "asc" } }, year: true },
+    }),
+  );
 
   const rules = yearRulesSchema.parse(year.rules);
   const names = new Map(rules.subjects.map(({ key, name }) => [key, name]));
@@ -177,7 +186,7 @@ export async function readBookRows({ classId, classSubjectIds, db, now, school }
   // What was closed waits for nothing the columns say, so both go together.
   const [{ columns, homework, work }, results] = await Promise.all([
     readColumnsAndWork({ db, now, subjectIds }),
-    db.termResult.findMany({
+    db.query.termResults.findMany({
       where: {
         enrollment: { personId: { in: [...placesOf.keys()] }, schoolClass: { yearId: year.id } },
       },

@@ -1,5 +1,6 @@
 import "server-only";
 import { randomBytes, randomUUID } from "node:crypto";
+import { type Filter, matching, tables } from "@zoonk/db";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { headers } from "next/headers";
@@ -66,9 +67,9 @@ export async function startStudentSession({
 
     const token = makeToken();
 
-    await db.schoolSession.createMany({
-      data: { endsAt, id, keyId, kind: "student", personId, tokenDigest: digestToken(token) },
-    });
+    await db
+      .insert(tables.schoolSessions)
+      .values({ endsAt, id, keyId, kind: "student", personId, tokenDigest: digestToken(token) });
 
     return { endsAt, status: "ready" as const, token };
   });
@@ -107,24 +108,30 @@ export async function startFamilySession(
   const started = await Promise.all(
     contacts.map(({ contactId, schoolId }) =>
       workInSchool(schoolId, async ({ db }) => {
-        const contact = await db.contact.findUnique({ where: { id: contactId, stoppedAt: null } });
+        const contact = await db.query.contacts.findFirst({
+          where: { id: contactId, stoppedAt: { isNull: true } },
+        });
 
         if (!contact) {
           return null;
         }
 
         const id = randomUUID();
-        const own = { kind: "family" as const, personId: contact.personId };
+
+        const own = {
+          kind: "family",
+          personId: contact.personId,
+        } satisfies Filter<"schoolSessions">;
 
         if (earlier) {
-          await db.schoolSession.deleteMany({
-            where: { ...own, tokenDigest: digestToken(earlier) },
-          });
+          await db
+            .delete(tables.schoolSessions)
+            .where(matching.schoolSessions({ ...own, tokenDigest: digestToken(earlier) }));
         }
 
-        await db.schoolSession.createMany({
-          data: { ...own, contactId, endsAt, id, tokenDigest: digestToken(token) },
-        });
+        await db
+          .insert(tables.schoolSessions)
+          .values({ ...own, contactId, endsAt, id, tokenDigest: digestToken(token) });
 
         return { id, personId: contact.personId };
       }),

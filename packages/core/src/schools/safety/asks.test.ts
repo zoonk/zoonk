@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -50,10 +50,15 @@ const waitingFor = (persona: "counselor" | "principal") =>
 
 /** Moves the ask back, as if it had been waiting that long. */
 const letPass = (minutes: number) =>
-  inSchool(async ({ db }) => {
+  inSchool(async ({ db: client }) => {
     const past = new Date(Date.now() - minutes * MS_PER_MINUTE);
-    await db.concern.updateMany({ data: { createdAt: past }, where: { closedAt: null } });
-    await db.schoolDue.updateMany({ data: { dueAt: past } });
+
+    await client
+      .update(tables.concerns)
+      .set({ createdAt: past })
+      .where(matching.concerns({ closedAt: { isNull: true } }));
+
+    await client.update(tables.schoolDues).set({ dueAt: past });
   });
 
 /** What our API does each minute. */
@@ -88,9 +93,9 @@ describe("a student who asks for a person", () => {
   });
 
   beforeEach(async () => {
-    await inSchool(async ({ db }) => {
-      await db.concern.deleteMany();
-      await db.schoolDue.deleteMany();
+    await inSchool(async ({ db: client }) => {
+      await client.delete(tables.concerns);
+      await client.delete(tables.schoolDues);
     });
 
     return forbidAi();
@@ -151,7 +156,7 @@ describe("a student who asks for a person", () => {
     );
 
     await expect(talk()).resolves.toMatchObject({ asked: null });
-    await expect(inSchool(({ db }) => db.schoolDue.count())).resolves.toBe(0);
+    await expect(inSchool(({ db: client }) => client.$count(tables.schoolDues))).resolves.toBe(0);
 
     await world.as("principal", () =>
       changeSchool(sayWeTalked, { askIds, personId, talked: false }),
@@ -163,7 +168,7 @@ describe("a student who asks for a person", () => {
   it("is never ended by an id sent for another student", async () => {
     await ask();
 
-    const [concern] = (await inSchool(({ db }) => db.concern.findMany())) ?? [];
+    const [concern] = (await inSchool(({ db: client }) => client.query.concerns.findMany())) ?? [];
 
     await world.as("principal", () =>
       changeSchool(sayWeTalked, {
@@ -174,15 +179,15 @@ describe("a student who asks for a person", () => {
     );
 
     await expect(talk()).resolves.toMatchObject({ asked: { coming: null } });
-    await expect(inSchool(({ db }) => db.schoolDue.count())).resolves.toBe(1);
+    await expect(inSchool(({ db: client }) => client.$count(tables.schoolDues))).resolves.toBe(1);
   });
 
   it("is seen by nobody else, in no list and no history, whatever their role", async () => {
     await ask();
     await world.as("counselor", () => openSchoolRecord(seeAsks, { schoolId: world.home.schoolId }));
 
-    const rows = await inSchool(({ db }) =>
-      db.schoolHistory.findMany({
+    const rows = await inSchool(({ db: client }) =>
+      client.query.schoolHistories.findMany({
         where: { OR: [{ area: "asks" }, { personId: world.home.personId }] },
       }),
     );
@@ -218,7 +223,9 @@ describe("a student who asks for a person", () => {
     // Flagged twice, as when the same text is handed in again, it's read once.
     for (const said of [words, words, "I can't go home."]) {
       // oxlint-disable-next-line no-await-in-loop -- One after the other, on the same concern.
-      await inSchool(({ db }) => reportWords({ db, now: new Date(), personId, words: said }));
+      await inSchool(({ db: client }) =>
+        reportWords({ db: client, now: new Date(), personId, words: said }),
+      );
     }
 
     await expect(tell()).resolves.toStrictEqual([counselor]);
@@ -231,7 +238,7 @@ describe("a student who asks for a person", () => {
       data: { asks: [{ why: WROTE, words: [words, "I can't go home."] }] },
     });
 
-    const rows = await inSchool(({ db }) => db.concern.findMany());
+    const rows = await inSchool(({ db: client }) => client.query.concerns.findMany());
 
     // Whoever has the database alone reads nothing.
     expect(JSON.stringify(rows)).not.toMatch(/notice|home/u);
@@ -281,10 +288,13 @@ describe("who answers", () => {
 
     await expect(readGone()).resolves.toBeNull();
 
-    const roles = { personId: world.staffId("counselor") };
+    const roles = { personId: world.staffId("counselor") } satisfies Filter<"schoolRoles">;
 
-    await inSchool(({ db }) =>
-      db.schoolRole.updateMany({ data: { endsAt: new Date() }, where: roles }),
+    await inSchool(({ db: client }) =>
+      client
+        .update(tables.schoolRoles)
+        .set({ endsAt: new Date() })
+        .where(matching.schoolRoles(roles)),
     );
 
     await expect(readGone()).resolves.toBeTruthy();
@@ -294,7 +304,9 @@ describe("who answers", () => {
     await expect(talk()).resolves.toMatchObject({ asked: { known: [expect.any(String)] } });
     await expect(waitingFor("principal")).resolves.toBe(1);
 
-    await inSchool(({ db }) => db.schoolRole.updateMany({ data: { endsAt: null }, where: roles }));
+    await inSchool(({ db: client }) =>
+      client.update(tables.schoolRoles).set({ endsAt: null }).where(matching.schoolRoles(roles)),
+    );
   });
 
   it("is always two people who work there, or no student gets in", async () => {
@@ -311,12 +323,12 @@ describe("who answers", () => {
       change([one, { personId: world.home.personId, place: "" }]),
     ).resolves.toStrictEqual({ reason: "notHere", status: "refused" });
 
-    const { settings } = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
+    const { settings } = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
 
-    await prisma.school.update({
-      data: { settings: { ...(settings as object), helpers: [one.personId] } },
-      where: { id: schoolId },
-    });
+    await db
+      .update(tables.schools)
+      .set({ settings: { ...(settings as object), helpers: [one.personId] } })
+      .where(eq(tables.schools.id, schoolId));
 
     await expect(ask()).resolves.toStrictEqual({ status: "notFound" });
   });

@@ -1,4 +1,5 @@
 import "server-only";
+import { count, eq, tables } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { readSharedLibrary } from "../schools/access/shared-library";
 import { CURRICULUM_SOURCES, loadOfficialCurricula } from "../schools/curricula/official-curricula";
@@ -18,12 +19,19 @@ type CurriculaLoad =
 
 function listLoaded(): Promise<LoadedFramework[]> {
   return readSharedLibrary(async (db) => {
-    const frameworks = await db.curriculumFramework.findMany({
-      orderBy: [{ place: "asc" }, { name: "asc" }],
-      select: { _count: { select: { items: true } }, name: true, place: true, version: true },
-    });
+    const { curriculumFrameworks: framework, curriculumItems: item } = tables;
 
-    return frameworks.map(({ _count, ...framework }) => ({ ...framework, items: _count.items }));
+    return db
+      .select({
+        items: count(item.id),
+        name: framework.name,
+        place: framework.place,
+        version: framework.version,
+      })
+      .from(framework)
+      .leftJoin(item, eq(item.frameworkId, framework.id))
+      .groupBy(framework.id)
+      .orderBy(framework.place, framework.name);
   });
 }
 

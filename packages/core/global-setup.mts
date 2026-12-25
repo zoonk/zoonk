@@ -9,15 +9,15 @@ function seedTestLibrary(url: string): void {
   const expected = decodeURIComponent(new URL(url).pathname.slice(1));
 
   const script = `
-    import { prisma } from "@zoonk/db";
-    import { writeSeedLibrary } from "@zoonk/db/prisma/seed";
+    import { closeDatabase, db, sql } from "@zoonk/db";
+    import { writeSeedLibrary } from "@zoonk/db/seed";
     async function seed() {
-      const [database] = await prisma.$queryRaw\`SELECT current_database() AS name\`;
+      const [database] = (await db.execute(sql\`SELECT current_database() AS name\`)).rows;
       if (database?.name !== process.env.CORE_TEST_DATABASE_NAME) {
         throw new Error("Core library setup must use the disposable Library template.");
       }
-      await writeSeedLibrary(prisma);
-      await prisma.$disconnect();
+      await writeSeedLibrary(db);
+      await closeDatabase();
     }
     seed().then(() => process.exit(0), (error) => { console.error(error); process.exit(1); });`;
 

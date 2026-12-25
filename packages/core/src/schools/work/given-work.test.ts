@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import {
   itemFixture,
   skillFixture,
@@ -118,7 +119,9 @@ describe("work a teacher gives", () => {
     await expect(takeBack(empty.assignmentId)).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      inOwnSchool(({ db }) => db.markColumn.count({ where: { id: empty.columnId } })),
+      inOwnSchool(({ db }) =>
+        db.$count(tables.markColumns, eq(tables.markColumns.id, empty.columnId)),
+      ),
     ).resolves.toBe(0);
 
     const { assignmentId, columnId } = await giveInGrades();
@@ -167,10 +170,10 @@ describe("work a teacher gives", () => {
 
     const setOthers = (gradeKey: string) =>
       inOwnSchool(({ db }) =>
-        db.enrollment.updateMany({
-          data: { gradeKey },
-          where: { classId, id: { not: enrollmentId } },
-        }),
+        db
+          .update(tables.enrollments)
+          .set({ gradeKey })
+          .where(matching.enrollments({ classId, id: { ne: enrollmentId } })),
       );
 
     await setOthers("1");
@@ -184,7 +187,7 @@ describe("work a teacher gives", () => {
 
     const [saved, after] = [
       await inOwnSchool(({ db }) =>
-        db.assignment.findUniqueOrThrow({ where: { id: assignmentId } }),
+        db.query.assignments.findFirst({ where: { id: assignmentId } }).then(foundRow),
       ),
       await nextFor(),
     ];
@@ -334,7 +337,7 @@ describe("work a teacher gives", () => {
     const { workId } = await ready(asAva(() => changeSchool(startPractice, { assignmentId })));
 
     const assignment = await workInSchool(world.home.schoolId, ({ db }) =>
-      db.assignment.findUniqueOrThrow({ where: { id: assignmentId } }),
+      db.query.assignments.findFirst({ where: { id: assignmentId } }).then(foundRow),
     );
 
     const { questions, versions } = readAssignmentContent({

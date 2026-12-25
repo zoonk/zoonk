@@ -1,6 +1,6 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { z } from "zod";
 import { countOnceToday } from "../../brands/_utils/daily-count";
 import { digestSecret } from "./seal";
@@ -56,8 +56,11 @@ function inTurn<T>(
   { owner, what }: CodeFor,
   run: (tx: TransactionClient) => Promise<T>,
 ): Promise<T> {
-  return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`${what}:${owner}`}, 0))::text`;
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${what}:${owner}`}, 0))::text`,
+    );
+
     return run(tx);
   });
 }
@@ -72,7 +75,7 @@ export async function sendCode(
   const now = Date.now();
 
   const sending = await inTurn(asked, async (tx) => {
-    const sent = await tx.verification.findFirst({
+    const sent = await tx.query.verifications.findFirst({
       where: { createdAt: { gt: new Date(now - RESEND_MS) }, identifier },
     });
 
@@ -84,15 +87,15 @@ export async function sendCode(
       return "tooMany";
     }
 
-    await tx.verification.deleteMany({ where: { identifier } });
+    await tx.delete(tables.verifications).where(eq(tables.verifications.identifier, identifier));
 
-    await tx.verification.create({
-      data: {
+    await tx
+      .insert(tables.verifications)
+      .values({
         expiresAt: new Date(now + CODE_MS),
         identifier,
         value: toValue({ digest: digestCode(asked, code), wrong: 0 }),
-      },
-    });
+      });
 
     return "new";
   });
@@ -109,14 +112,16 @@ export async function returnCode(asked: CodeFor, code: string): Promise<void> {
   const identifier = codeOf(asked);
 
   await inTurn(asked, async (tx) => {
-    if ((await tx.verification.count({ where: { identifier } })) === 0) {
-      await tx.verification.create({
-        data: {
+    if (
+      (await tx.$count(tables.verifications, eq(tables.verifications.identifier, identifier))) === 0
+    ) {
+      await tx
+        .insert(tables.verifications)
+        .values({
           expiresAt: new Date(Date.now() + CODE_MS),
           identifier,
           value: toValue({ digest: digestCode(asked, code), wrong: 0 }),
-        },
-      });
+        });
     }
   });
 }
@@ -131,7 +136,7 @@ export function tryCode(asked: CodeFor, code: string): Promise<TriedCode> {
   const identifier = codeOf(asked);
 
   return inTurn(asked, async (tx) => {
-    const sent = await tx.verification.findFirst({
+    const sent = await tx.query.verifications.findFirst({
       where: { expiresAt: { gt: new Date() }, identifier },
     });
 
@@ -142,14 +147,17 @@ export function tryCode(asked: CodeFor, code: string): Promise<TriedCode> {
     }
 
     if (digest === digestCode(asked, code)) {
-      await tx.verification.deleteMany({ where: { identifier } });
+      await tx.delete(tables.verifications).where(eq(tables.verifications.identifier, identifier));
       return "right";
     }
 
-    await tx.verification.update({
-      data: { value: toValue({ digest, wrong: wrong + 1 }) },
-      where: { id: sent.id },
-    });
+    foundRow(
+      await tx
+        .update(tables.verifications)
+        .set({ value: toValue({ digest, wrong: wrong + 1 }) })
+        .where(eq(tables.verifications.id, sent.id))
+        .returning({ id: tables.verifications.id }),
+    );
 
     return wrong + 1 >= MOST_WRONG ? "gone" : "wrong";
   });

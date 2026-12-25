@@ -1,3 +1,4 @@
+import { foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { userFixture } from "../../../packages/testing/src/fixtures/users";
@@ -11,8 +12,12 @@ test("somebody who asks to join is one press from their invitation on Today", as
   const { schoolId } = await signInTeacher({ baseURL, context, isPrincipal: true });
   const asked = await userFixture({ name: "Max Stray" });
 
-  await asSchool(schoolId, (db) => db.schoolJoinAsk.create({ data: { userId: asked.id } }));
+  await asSchool(schoolId, (db) =>
+    db.insert(tables.schoolJoinAsks).values({ userId: asked.id }).returning().then(foundRow),
+  );
+
   await page.goto("/today");
+
   await page.getByRole("link", { name: /Max Stray says they work here/u }).click();
 
   const sheet = page.getByRole("dialog", { name: "Max Stray" });

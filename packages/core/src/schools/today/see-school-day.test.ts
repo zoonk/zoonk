@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -36,24 +37,33 @@ describe("a school's day", () => {
   }) {
     const classId = school.classId(className);
 
-    return school.within((db) =>
-      db.attendanceRoll.create({
-        data: {
+    return school.within(async (db) => {
+      const roll = await db
+        .insert(tables.attendanceRolls)
+        .values({
           classId,
           day: parseIsoDay(day),
           expected: students.map((name) => school.enrollmentId(name)),
-          marks: {
-            create: marks.map(([name, meaning]) => ({
+          slot,
+          takenAt: MORNING,
+        })
+        .returning()
+        .then(foundRow);
+
+      if (marks.length > 0) {
+        await db
+          .insert(tables.attendanceMarks)
+          .values(
+            marks.map(([name, meaning]) => ({
+              classId,
               code: meaning,
               enrollmentId: school.enrollmentId(name),
               meaning,
+              rollId: roll.id,
             })),
-          },
-          slot,
-          takenAt: MORNING,
-        },
-      }),
-    );
+          );
+      }
+    });
   }
 
   async function see(): Promise<SchoolDay> {
@@ -127,10 +137,12 @@ describe("a school's day", () => {
 
   it("asks a class with a timetable ten minutes after its first lesson begins", async () => {
     await school.within((db) =>
-      db.classSubject.update({
-        data: { meets: [1, 2, 3, 4, 5].map((day) => ({ day, ends: "08:50", starts: "08:00" })) },
-        where: { id: school.subjectId("7B", "math") },
-      }),
+      db
+        .update(tables.classSubjects)
+        .set({ meets: [1, 2, 3, 4, 5].map((day) => ({ day, ends: "08:50", starts: "08:00" })) })
+        .where(eq(tables.classSubjects.id, school.subjectId("7B", "math")))
+        .returning()
+        .then(foundRow),
     );
 
     const { untaken } = await see();

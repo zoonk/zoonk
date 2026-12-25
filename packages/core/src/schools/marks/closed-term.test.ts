@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -319,9 +320,14 @@ describe("a closed term", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     // Whatever else could change under it, past every door.
     await school.within(async (db) => {
-      await db.markColumn.update({ data: { isRecovery: true }, where: { id: quiz } });
-      await db.mark.deleteMany({ where: { columnId: project } });
-      await db.markColumn.delete({ where: { id: project } });
+      await db
+        .update(tables.markColumns)
+        .set({ isRecovery: true })
+        .where(eq(tables.markColumns.id, quiz));
+
+      await db.delete(tables.marks).where(eq(tables.marks.columnId, project));
+
+      await db.delete(tables.markColumns).where(eq(tables.markColumns.id, project));
     });
 
     await expect(readOwn()).resolves.toStrictEqual(shared);
@@ -424,10 +430,12 @@ describe("a closed term", { timeout: A_WHOLE_YEAR_MS }, () => {
     ];
 
     await school.within((db) =>
-      db.schoolYear.update({
-        data: { rules: toJson({ ...rules, scales }) },
-        where: { id: school.yearId },
-      }),
+      db
+        .update(tables.schoolYears)
+        .set({ rules: toJson({ ...rules, scales }) })
+        .where(eq(tables.schoolYears.id, school.yearId))
+        .returning()
+        .then(foundRow),
     );
 
     const [quiz = ""] = await writeColumns(school, [

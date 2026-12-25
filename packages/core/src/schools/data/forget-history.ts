@@ -1,4 +1,5 @@
 import "server-only";
+import { sql } from "@zoonk/db";
 import { type SchoolArea } from "../access/areas";
 import { type OwnerDb, deleteAsOwner } from "./as-owner";
 import { type Deleting, findHeldIds } from "./delete-batch";
@@ -30,15 +31,16 @@ export async function forgetWhatHistorySays({
   /** Whose, or nobody's in particular for everything of those areas. */
   personIds?: readonly string[];
 }): Promise<number> {
-  return changeHistory(
-    deleting,
-    ({ db, heldIds }) => db.$executeRaw`
+  return changeHistory(deleting, ({ db, heldIds }) =>
+    db
+      .execute<object>(sql`
       UPDATE school_history SET before = NULL, after = NULL
-      WHERE school_id = ${deleting.schoolId}::uuid AND area = ANY(${[...areas]}::text[])
+      WHERE school_id = ${deleting.schoolId}::uuid AND area = ANY(${sql.param([...areas])}::text[])
         AND (before IS NOT NULL OR after IS NOT NULL)
         AND (${before ?? null}::timestamp IS NULL OR created_at < ${before ?? null}::timestamp)
-        AND (${personIds === undefined} OR person_id = ANY(${[...(personIds ?? [])]}::uuid[]))
-        AND NOT (COALESCE(person_id = ANY(${heldIds}::uuid[]), false))`,
+        AND (${personIds === undefined} OR person_id = ANY(${sql.param([...(personIds ?? [])])}::uuid[]))
+        AND NOT (COALESCE(person_id = ANY(${sql.param(heldIds)}::uuid[]), false))`)
+      .then(({ rowCount }) => rowCount ?? 0),
   );
 }
 
@@ -56,14 +58,14 @@ export async function forgetChildHistory({
   schoolId: string;
 }): Promise<void> {
   await deleteAsOwner(async (db) => {
-    await db.$executeRaw`
+    await db.execute(sql`
       UPDATE school_history SET before = NULL, after = NULL
-      WHERE school_id = ${schoolId}::uuid AND (person_id = ANY(${[...adultIds]}::uuid[])
-        OR (person_id = ANY(${[...ids]}::uuid[]) AND area <> ALL(${[...PROOF]}::text[])))`;
+      WHERE school_id = ${schoolId}::uuid AND (person_id = ANY(${sql.param([...adultIds])}::uuid[])
+        OR (person_id = ANY(${sql.param([...ids])}::uuid[]) AND area <> ALL(${sql.param([...PROOF])}::text[])))`);
 
-    await db.$executeRaw`
+    await db.execute(sql`
       UPDATE school_history SET before = before - 'words', after = after - 'words'
-      WHERE school_id = ${schoolId}::uuid AND person_id = ANY(${[...ids]}::uuid[])`;
+      WHERE school_id = ${schoolId}::uuid AND person_id = ANY(${sql.param([...ids])}::uuid[])`);
   });
 }
 
@@ -75,10 +77,10 @@ export async function forgetDeliveryHistory({
   deliveryIds: readonly string[];
   schoolId: string;
 }): Promise<void> {
-  await deleteAsOwner(
-    (db) => db.$executeRaw`
+  await deleteAsOwner((db) =>
+    db.execute<object>(sql`
       UPDATE school_history SET before = NULL, after = NULL
-      WHERE school_id = ${schoolId}::uuid AND target_id = ANY(${[...deliveryIds]}::uuid[])`,
+      WHERE school_id = ${schoolId}::uuid AND target_id = ANY(${sql.param([...deliveryIds])}::uuid[])`),
   );
 }
 
@@ -87,12 +89,13 @@ export async function forgetOldHistory({
   before,
   ...deleting
 }: Deleting & { before: Date }): Promise<number> {
-  return changeHistory(
-    deleting,
-    ({ db, heldIds }) => db.$executeRaw`
+  return changeHistory(deleting, ({ db, heldIds }) =>
+    db
+      .execute<object>(sql`
       DELETE FROM school_history
       WHERE school_id = ${deleting.schoolId}::uuid AND created_at < ${before}::timestamp
-        AND NOT COALESCE(person_id = ANY(${heldIds}::uuid[]), false)
-        AND NOT COALESCE(actor_id = ANY(${heldIds}::uuid[]), false)`,
+        AND NOT COALESCE(person_id = ANY(${sql.param(heldIds)}::uuid[]), false)
+        AND NOT COALESCE(actor_id = ANY(${sql.param(heldIds)}::uuid[]), false)`)
+      .then(({ rowCount }) => rowCount ?? 0),
   );
 }

@@ -18,11 +18,11 @@ export async function listHandedOver(
     ({ contacts }) => listWaysToReach({ channels, contacts }).length === 0,
   );
 
-  const risky = await db.guardian.findMany({
-    select: { adultId: true },
+  const risky = await db.query.guardians.findMany({
+    columns: { adultId: true },
     where: {
       adultId: { in: unreached.map(({ id }) => id) },
-      child: { adults: { some: { maySee: false } } },
+      child: { adults: { maySee: false } },
       maySee: true,
     },
   });

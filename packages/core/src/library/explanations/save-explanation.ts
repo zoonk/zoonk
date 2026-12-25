@@ -1,7 +1,7 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type QuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { buildLessonIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -32,15 +32,15 @@ export async function findExplanationLesson({
   ownerId: string | null;
   skillId: string;
 }): Promise<string | null> {
-  const lesson = await prisma.lesson.findFirst({
+  const lesson = await db.query.lessons.findFirst({
+    columns: { id: true },
     orderBy: { createdAt: "asc" },
-    select: { id: true },
     where: {
       ...libraryRowsVisibleTo(ownerId),
       contentStatus: "completed",
       level: "overview",
-      skills: { some: { skillId } },
-      stage: null,
+      skills: { skillId },
+      stage: { isNull: true },
     },
   });
 
@@ -62,34 +62,40 @@ async function publishSteps({
   steps: readonly ExplanationStep[];
   workflowRunId: string;
 }): Promise<boolean> {
-  const saved = await prisma.$transaction(async (tx) => {
-    const claimed = await tx.lesson.updateMany({
-      data: {
+  const saved = await db.transaction(async (tx) => {
+    const claimed = await tx
+      .update(tables.lessons)
+      .set({
         contentStatus: "completed",
         relatedQuestions: explanation.goFurther.relatedQuestions,
         summary: { ideas: explanation.recap.map((text) => ({ text })) },
-      },
-      where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
-    });
+      })
+      .where(
+        matching.lessons({ contentRunId: workflowRunId, contentStatus: "running", id: lessonId }),
+      );
 
-    if (claimed.count === 0) {
+    if (!claimed.rowCount) {
       return false;
     }
 
     const version = await startLessonVersion(tx, lessonId);
 
-    await tx.step.createMany({
-      data: steps.map((step, position) => ({
-        content: step.content,
-        contractVersion: STEP_CONTRACT_VERSION,
-        kind: step.kind,
-        lessonId,
-        position,
-        skillId,
-        version,
-        ...toProvenanceData(provenance),
-      })),
-    });
+    if (steps.length > 0) {
+      await tx
+        .insert(tables.steps)
+        .values(
+          steps.map((step, position) => ({
+            content: step.content,
+            contractVersion: STEP_CONTRACT_VERSION,
+            kind: step.kind,
+            lessonId,
+            position,
+            skillId,
+            version,
+            ...toProvenanceData(provenance),
+          })),
+        );
+    }
 
     return true;
   });
@@ -200,7 +206,7 @@ async function saveExplanationLink({
   goalId: string;
   relatedQuestions: string[];
 }): Promise<void> {
-  const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+  const goal = await db.query.goals.findFirst({ where: { id: goalId } });
 
   if (!goal) {
     return;
@@ -211,7 +217,7 @@ async function saveExplanationLink({
   const marker = { planInputs, userId: goal.userId };
 
   const retry = await writeLearnerChange(marker, async (tx) => {
-    const current = await tx.goal.findUnique({ where: { id: goalId } });
+    const current = await tx.query.goals.findFirst({ where: { id: goalId } });
 
     if (!current) {
       return unchanged(false);
@@ -231,10 +237,13 @@ async function saveExplanationLink({
       return unchanged(false);
     }
 
-    await tx.goal.update({
-      data: { details: { ...details, relatedQuestions }, primaryCourseId },
-      where: { id: goalId },
-    });
+    foundRow(
+      await tx
+        .update(tables.goals)
+        .set({ details: { ...details, relatedQuestions }, primaryCourseId })
+        .where(eq(tables.goals.id, goalId))
+        .returning({ id: tables.goals.id }),
+    );
 
     return false;
   });
@@ -256,14 +265,14 @@ export async function linkGoFurtherCourse({
   lessonId: string;
 }): Promise<void> {
   const [goal] = await Promise.all([
-    prisma.goal.findUnique({
-      select: { primaryCourseId: true, userId: true },
+    db.query.goals.findFirst({
+      columns: { primaryCourseId: true, userId: true },
       where: { id: goalId },
     }),
-    prisma.lesson.updateMany({
-      data: { goFurtherCourseId: courseId },
-      where: { goFurtherCourseId: null, id: lessonId },
-    }),
+    db
+      .update(tables.lessons)
+      .set({ goFurtherCourseId: courseId })
+      .where(matching.lessons({ goFurtherCourseId: { isNull: true }, id: lessonId })),
   ]);
 
   if (!goal || goal.primaryCourseId) {
@@ -273,12 +282,12 @@ export async function linkGoFurtherCourse({
   const marker = { planInputs: true, userId: goal.userId };
 
   await writeLearnerChange(marker, async (tx) => {
-    const updated = await tx.goal.updateMany({
-      data: { primaryCourseId: courseId },
-      where: { id: goalId, primaryCourseId: null },
-    });
+    const updated = await tx
+      .update(tables.goals)
+      .set({ primaryCourseId: courseId })
+      .where(matching.goals({ id: goalId, primaryCourseId: { isNull: true } }));
 
-    if (updated.count === 0) {
+    if (!updated.rowCount) {
       return unchanged(null);
     }
   });
@@ -297,9 +306,10 @@ export function readRelatedQuestions(details: Record<string, unknown>): string[]
 export async function findExplanationGoFurther(
   lessonId: string,
 ): Promise<{ courseId: string | null; relatedQuestions: string[] }> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { goFurtherCourse: { select: { id: true, visibility: true } }, relatedQuestions: true },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { relatedQuestions: true },
     where: { id: lessonId },
+    with: { goFurtherCourse: { columns: { id: true, visibility: true } } },
   });
 
   const course = lesson?.goFurtherCourse;

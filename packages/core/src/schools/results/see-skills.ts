@@ -1,3 +1,4 @@
+import { sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
@@ -106,7 +107,8 @@ export const seeStuckStudents = defineSchoolRead({
 
     const { after, from } = getTermSpan({ term, timeZone: school.timeZone });
 
-    const rows = await db.$queryRaw<StuckRow[]>`
+    const rows = (
+      await db.execute<StuckRow>(sql`
       SELECT answer.person_id AS "personId", asked.class_id AS "classId", count(*)::int AS count,
         (count(*) FILTER (WHERE answer.verdict = 'right'))::int AS "right"
       FROM school_classes class
@@ -120,17 +122,18 @@ export const seeStuckStudents = defineSchoolRead({
         AND answer.verdict IN ('right', 'wrong')
         AND answer.answered_at >= ${from}::timestamp
         AND answer.answered_at < ${after}::timestamp
-      GROUP BY 1, 2`;
+      GROUP BY 1, 2`)
+    ).rows;
 
     const stuck = rows.filter(({ count, right }) => count >= FEWEST_ANSWERS && right * 2 <= count);
 
-    const enrollments = await db.enrollment.findMany({
-      include: { person: true, schoolClass: { select: { name: true } } },
+    const enrollments = await db.query.enrollments.findMany({
       where: {
-        AND: openOn({ now, schools: [school] }),
+        AND: [openOn({ now, schools: [school] })],
         kind: "main",
         personId: { in: stuck.map(({ personId }) => personId) },
       },
+      with: { person: true, schoolClass: { columns: { name: true } } },
     });
 
     return {

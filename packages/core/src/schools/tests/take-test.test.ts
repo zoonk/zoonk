@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -278,8 +278,10 @@ describe("a test on a screen", () => {
     await expect(readList()).resolves.toMatchObject({ done: 0, toCheck: 0, way: "screens" });
     await expect(readQueue()).resolves.toMatchObject({ items: [] });
 
-    const { id: answerId } = await school.within((db) =>
-      db.workAnswer.findFirstOrThrow({ where: { questionKey: questionId, workId } }),
+    const { id: answerId } = await school.within((client) =>
+      client.query.workAnswers
+        .findFirst({ where: { questionKey: questionId, workId } })
+        .then(foundRow),
     );
 
     const check = () =>
@@ -325,8 +327,11 @@ describe("a test on a screen", () => {
       });
     });
 
-    const answers = await school.within((db) =>
-      db.workAnswer.count({ where: { assignmentId, personId: school.personId(ANA) } }),
+    const answers = await school.within((client) =>
+      client.$count(
+        tables.workAnswers,
+        matching.workAnswers({ assignmentId, personId: school.personId(ANA) }),
+      ),
     );
 
     expect(answers).toBe(1);
@@ -342,8 +347,8 @@ describe("the year's first test", () => {
 
   /** The bank's question behind each of the test's, which only the server knows. */
   const readItems = async (assignmentId: string) => {
-    const { content } = await school.within((db) =>
-      db.assignment.findUniqueOrThrow({ where: { id: assignmentId } }),
+    const { content } = await school.within((client) =>
+      client.query.assignments.findFirst({ where: { id: assignmentId } }).then(foundRow),
     );
 
     const { questions } = readAssignmentContent({ content, kind: "test" });
@@ -361,7 +366,12 @@ describe("the year's first test", () => {
 
     await Promise.all(
       school.itemIds.map((id, index) =>
-        prisma.item.update({ data: { difficulty: levels[index] }, where: { id } }),
+        db
+          .update(tables.items)
+          .set({ difficulty: levels[index] })
+          .where(eq(tables.items.id, id))
+          .returning()
+          .then(foundRow),
       ),
     );
 

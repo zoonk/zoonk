@@ -1,4 +1,5 @@
 import "server-only";
+import { sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -84,8 +85,7 @@ function hasCouncil({ rules, students }: MarkBook): boolean {
 
 /** Who teaches in the class, by subject, and everyone who has the whole of it. */
 async function readTeachers({ classId, db, now }: { classId: string; db: SchoolsDb; now: Date }) {
-  const roles = await db.schoolRole.findMany({
-    include: { person: true },
+  const roles = await db.query.schoolRoles.findMany({
     orderBy: { id: "asc" },
     where: {
       AND: [
@@ -99,6 +99,7 @@ async function readTeachers({ classId, db, now }: { classId: string; db: Schools
         },
       ],
     },
+    with: { person: true },
   });
 
   const nameOf = (role: (typeof roles)[number]) => getFullName(role.person);
@@ -169,8 +170,8 @@ export const seeCouncil = defineSchoolRead({
       ({ result, saved }) => result.councilMayDecide || (saved?.decided ?? null) !== null,
     );
 
-    const rows = await db.termResult.findMany({
-      select: { id: true, updatedAt: true },
+    const rows = await db.query.termResults.findMany({
+      columns: { id: true, updatedAt: true },
       where: { id: { in: open.flatMap(({ saved }) => saved?.id ?? []) } },
     });
 
@@ -256,7 +257,7 @@ export const decideYear = defineSchoolChange({
       return refuse("someoneAbove");
     }
 
-    await db.$queryRaw`SELECT id FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`;
+    await db.execute(sql`SELECT id FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`);
     const book = await readMarkBook({ classId, db, now, school });
     const ends = await readYearEnds({ book, db });
     const end = ends.find(({ student }) => student.enrollmentId === enrollmentId);

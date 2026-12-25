@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type LessonQuestion, type TransactionClient } from "@zoonk/db";
+import { type Goal, type LessonQuestion, type TransactionClient, asc } from "@zoonk/db";
 import { getLessonAudience } from "../../library/content-country";
 
 type AudienceQuestion = Pick<LessonQuestion, "goalId" | "threadId">;
@@ -17,7 +17,7 @@ export type TutorAudience = {
   private: boolean;
 };
 
-const audienceCourseSelect = { audience: true, id: true } as const;
+const audienceCourseSelect = { columns: { audience: true, id: true } } as const;
 
 async function findScreen({
   threadId,
@@ -26,18 +26,25 @@ async function findScreen({
   threadId: string;
   transaction: TransactionClient;
 }): Promise<Screen | null> {
-  const thread = await transaction.lessonQuestionThread.findUnique({
-    select: {
-      chapter: { select: { homeCourse: { select: audienceCourseSelect } } },
-      item: { select: { skill: { select: { audience: true } }, skillId: true } },
+  const thread = await transaction.query.lessonQuestionThreads.findFirst({
+    columns: {},
+    where: { id: threadId },
+    with: {
+      chapter: { columns: {}, with: { homeCourse: { ...audienceCourseSelect } } },
+      item: { columns: { skillId: true }, with: { skill: { columns: { audience: true } } } },
       libraryLesson: {
-        select: {
-          homeChapter: { select: { homeCourse: { select: audienceCourseSelect } } },
-          skills: { select: { skill: { select: { audience: true } } }, take: 1 },
+        columns: {},
+        with: {
+          homeChapter: { columns: {}, with: { homeCourse: { ...audienceCourseSelect } } },
+          skills: {
+            columns: {},
+            limit: 1,
+            orderBy: (row) => [asc(row.lessonId), asc(row.skillId)],
+            with: { skill: { columns: { audience: true } } },
+          },
         },
       },
     },
-    where: { id: threadId },
   });
 
   if (thread?.libraryLesson) {
@@ -79,15 +86,15 @@ async function isInField({
     return screen.courseId === courseId;
   }
 
-  const membership = await transaction.chapterSkill.findFirst({
-    select: { skillId: true },
+  const membership = await transaction.query.chapterSkills.findFirst({
+    columns: { skillId: true },
     where: {
-      chapter: { OR: [{ homeCourseId: courseId }, { courses: { some: { courseId } } }] },
+      chapter: { OR: [{ homeCourseId: courseId }, { courses: { courseId } }] },
       skillId: screen.skillId,
     },
   });
 
-  return membership !== null;
+  return Boolean(membership);
 }
 
 async function decide({
@@ -135,8 +142,8 @@ export async function decideTutorAudience({
   const [screen, goal] = await Promise.all([
     findScreen({ threadId: question.threadId, transaction }),
     goalId
-      ? transaction.goal.findUnique({
-          select: {
+      ? transaction.query.goals.findFirst({
+          columns: {
             audience: true,
             audienceChoice: true,
             audienceJudgedPractitioner: true,
@@ -147,5 +154,5 @@ export async function decideTutorAudience({
       : null,
   ]);
 
-  return decide({ goal, screen, transaction });
+  return decide({ goal: goal ?? null, screen, transaction });
 }

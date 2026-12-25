@@ -2,7 +2,7 @@ import "server-only";
 import { sendSchoolPaymentFailed, sendSchoolRenewal } from "@zoonk/auth/school-emails";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { isUnpaid, stopSubscription, toDate } from "@zoonk/auth/stripe/stop-web-plus";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -91,10 +91,9 @@ async function sendNotice({
   }
 
   // Paying puts the name on the card there, so the school's own is ours to say.
-  const { name: school } = await prisma.organization.findUniqueOrThrow({
-    select: { name: true },
-    where: { id: schoolId },
-  });
+  const { name: school } = foundRow(
+    await db.query.organizations.findFirst({ columns: { name: true }, where: { id: schoolId } }),
+  );
 
   const [language = "en"] = customer.preferred_locales ?? [];
 

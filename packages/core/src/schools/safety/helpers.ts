@@ -29,8 +29,8 @@ export async function listHelpers({
 }): Promise<Helper[]> {
   const { helperPlaces, helpers } = settings;
 
-  const named = await db.schoolPerson.findMany({
-    where: { id: { in: helpers }, roles: { some: heldOn(now) } },
+  const named = await db.query.schoolPeople.findMany({
+    where: { id: { in: [...helpers] }, roles: heldOn(now) },
   });
 
   const inOrder = helpers.flatMap((id) => named.find((person) => person.id === id) ?? []);

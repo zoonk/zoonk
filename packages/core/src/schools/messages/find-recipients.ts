@@ -1,4 +1,5 @@
 import "server-only";
+import { asc, foundRow } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -31,10 +32,10 @@ export async function readClassmates({
   now: Date;
   school: SchoolFacts;
 }) {
-  const enrollments = await db.enrollment.findMany({
-    include: { person: true },
-    orderBy: [{ number: "asc" }, { createdAt: "asc" }],
+  const enrollments = await db.query.enrollments.findMany({
+    orderBy: (row) => [asc(row.number), asc(row.createdAt)],
     where: await readInClassNow({ classId, db, now, school }),
+    with: { person: true },
   });
 
   const nameOf = nameClassmates(enrollments.map(({ number, person }) => ({ ...person, number })));
@@ -68,11 +69,11 @@ async function listSilent({
   since: Date;
   senderId: string;
 }): Promise<z.output<typeof groupSchema>[]> {
-  const messages = await db.schoolMessage.findMany({
-    include: { deliveries: true },
+  const messages = await db.query.schoolMessages.findMany({
+    limit: MOST_GROUPS,
     orderBy: { createdAt: "desc" },
-    take: MOST_GROUPS,
-    where: { createdAt: { gte: since }, senderId, threadId: null },
+    where: { createdAt: { gte: since }, senderId, threadId: { isNull: true } },
+    with: { deliveries: true },
   });
 
   return messages.flatMap((message) => {
@@ -117,11 +118,16 @@ async function listNotHandedIn({
   now: Date;
   since: Date;
 }): Promise<z.output<typeof groupSchema>[]> {
-  const given = await db.assignment.findMany({
-    include: { works: { select: { ...WORK_STATE_FIELDS, enrollmentId: true, sheet: true } } },
+  const given = await db.query.assignments.findMany({
+    limit: MOST_GROUPS,
     orderBy: { dueAt: "desc" },
-    take: MOST_GROUPS,
-    where: { classId, dueAt: { gte: since, lte: now }, givenById: { not: null } },
+    where: { classId, dueAt: { gte: since, lte: now }, givenById: { isNotNull: true } },
+    with: {
+      works: {
+        ...WORK_STATE_FIELDS,
+        columns: { ...WORK_STATE_FIELDS.columns, enrollmentId: true, sheet: true },
+      },
+    },
   });
 
   return given.map(({ enrollmentIds, id, title, works, ...asked }) => {
@@ -174,14 +180,14 @@ export const seeRecipients = defineSchoolRead({
     students: z.array(studentSchema),
   }),
   run: async ({ actor, db, now, school }, { classId }) => {
-    const { name } = await db.schoolClass.findUniqueOrThrow({ where: { id: classId } });
+    const { name } = foundRow(await db.query.schoolClasses.findFirst({ where: { id: classId } }));
     const classmates = await readClassmates({ classId, db, now, school });
     const day = getSchoolDay({ now, timeZone: school.timeZone });
     const since = new Date(day.getTime() - RECENT_DAYS * MS_PER_DAY);
 
-    const away = await db.attendanceMark.findMany({
-      select: { enrollmentId: true },
-      where: { meaning: { in: [...AWAY_MEANINGS] }, roll: { classId, day } },
+    const away = await db.query.attendanceMarks.findMany({
+      columns: { enrollmentId: true },
+      where: { meaning: { in: [...AWAY_MEANINGS] }, roll: { classId, day: { eq: day } } },
     });
 
     const isAway = new Set(away.map(({ enrollmentId }) => enrollmentId));
@@ -204,9 +210,9 @@ export const seeRecipients = defineSchoolRead({
       classmates.map(({ personId }) => personId),
     );
 
-    const adults = await db.schoolPerson.findMany({
-      include: { contacts: { select: { language: true } } },
+    const adults = await db.query.schoolPeople.findMany({
       where: { id: { in: families.map(({ personId }) => personId) } },
+      with: { contacts: { columns: { language: true } } },
     });
 
     const languageOf = new Map(

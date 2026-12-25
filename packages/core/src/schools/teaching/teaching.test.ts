@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WEDNESDAY, classAt, makeMathTeacher } from "../_test-utils/math-teacher";
 import { writeItems, writePlan } from "../_test-utils/written-item";
@@ -110,9 +111,11 @@ describe("a teacher's plans", () => {
     const skillId = randomUUID();
 
     await changeSharedLibrary((db) =>
-      db.curriculumItemSkill.create({
-        data: { itemId: items.first, linkedBy: "test", share: 1, skillId },
-      }),
+      db
+        .insert(tables.curriculumItemSkills)
+        .values({ itemId: items.first, linkedBy: "test", share: 1, skillId })
+        .returning()
+        .then(foundRow),
     );
 
     const find = (id: string) => getPlanForSkill({ classSubjectId, skillId: id });
@@ -139,10 +142,12 @@ describe("a teacher's plans", () => {
     const { classSubjectId, plan, school } = await makeMathTeacher();
 
     await school.within((db) =>
-      db.classSubject.update({
-        data: { meets: [classAt(3), classAt(4)] },
-        where: { id: classSubjectId },
-      }),
+      db
+        .update(tables.classSubjects)
+        .set({ meets: [classAt(3), classAt(4)] })
+        .where(eq(tables.classSubjects.id, classSubjectId))
+        .returning()
+        .then(foundRow),
     );
 
     const week = await readWeek(THANKSGIVING_WEEK);
@@ -180,8 +185,16 @@ describe("a teacher's plans", () => {
 
     await school.within(async (db) => {
       const id = school.classId("6A");
-      await db.schoolClass.update({ data: { gradeKeys: ["5", "6"] }, where: { id } });
-      await db.enrollment.updateMany({ data: { gradeKey: "5" }, where: { classId: id } });
+
+      await db
+        .update(tables.schoolClasses)
+        .set({ gradeKeys: ["5", "6"] })
+        .where(eq(tables.schoolClasses.id, id));
+
+      await db
+        .update(tables.enrollments)
+        .set({ gradeKey: "5" })
+        .where(eq(tables.enrollments.classId, id));
     });
 
     const countFor = async (gradeKey: string | null) => {
@@ -311,7 +324,7 @@ describe("a teacher's plans", () => {
     const saved = await plan(WEDNESDAY, items.second, null);
 
     const owed = () =>
-      school.within((db) => db.schoolDue.findMany({ where: { kind: "writeItem" } }));
+      school.within((db) => db.query.schoolDues.findMany({ where: { kind: "writeItem" } }));
 
     await expect(owed()).resolves.toMatchObject([{ rowId: items.second }]);
 
@@ -359,7 +372,12 @@ describe("a teacher's plans", () => {
     const sessionId = await planOne();
 
     await changeSharedLibrary((db) =>
-      db.curriculumItem.update({ data: { isTeachable: false }, where: { id: items.first } }),
+      db
+        .update(tables.curriculumItems)
+        .set({ isTeachable: false })
+        .where(eq(tables.curriculumItems.id, items.first))
+        .returning()
+        .then(foundRow),
     );
 
     await expect(readPlan(sessionId)).resolves.toMatchObject({
@@ -496,10 +514,12 @@ describe("a teacher's plans", () => {
     const { classSubjectId, items, plan, school, signInTeacher } = await makeMathTeacher();
 
     await school.within((db) =>
-      db.school.update({
-        data: { settings: { readsPlans: true } },
-        where: { id: school.schoolId },
-      }),
+      db
+        .update(tables.schools)
+        .set({ settings: { readsPlans: true } })
+        .where(eq(tables.schools.id, school.schoolId))
+        .returning()
+        .then(foundRow),
     );
 
     const saved = await plan(WEDNESDAY, items.second, null);
@@ -537,10 +557,12 @@ describe("a teacher's plans", () => {
     await expect(send()).resolves.toMatchObject({ reason: "notThere" });
 
     await school.within((db) =>
-      db.school.update({
-        data: { settings: { readsPlans: true } },
-        where: { id: school.schoolId },
-      }),
+      db
+        .update(tables.schools)
+        .set({ settings: { readsPlans: true } })
+        .where(eq(tables.schools.id, school.schoolId))
+        .returning()
+        .then(foundRow),
     );
 
     await send();

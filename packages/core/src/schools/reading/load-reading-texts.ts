@@ -1,5 +1,5 @@
 import "server-only";
-import { SHARED_LIBRARY } from "@zoonk/db/school-models";
+import { tables } from "@zoonk/db";
 import { changeSharedLibrary } from "../access/shared-library";
 import { measureText } from "./measure-text";
 import { ENGLISH_TEXTS } from "./texts/en";
@@ -34,11 +34,13 @@ export async function loadReadingTexts(): Promise<{ loaded: number }> {
   await changeSharedLibrary(async (db) => {
     for (const row of rows) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await db.readingText.upsert({
-        create: row,
-        update: row,
-        where: { schoolKey: { key: row.key, schoolId: SHARED_LIBRARY } },
-      });
+      await db
+        .insert(tables.readingTexts)
+        .values(row)
+        .onConflictDoUpdate({
+          set: row,
+          target: [tables.readingTexts.schoolId, tables.readingTexts.key],
+        });
     }
   });
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -37,7 +38,7 @@ export const takeChildRecords = defineSchoolChange({
   name: "takeChildRecords",
   output: z.object({ name: z.string(), schoolId: uuidSchema() }),
   run: async ({ db, school }, { personId }) => {
-    const person = await db.schoolPerson.findUniqueOrThrow({ where: { id: personId } });
+    const person = foundRow(await db.query.schoolPeople.findFirst({ where: { id: personId } }));
 
     return {
       after: { for: "family" },

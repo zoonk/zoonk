@@ -1,4 +1,5 @@
 import "server-only";
+import { asc } from "@zoonk/db";
 import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { listMeetings } from "../day/class-meets";
@@ -22,9 +23,8 @@ export async function readTaught({
   db: SchoolsDb;
   range: DiaryRange;
 }): Promise<{ credits: string[]; taught: Taught[] }> {
-  const sessions = await db.classSession.findMany({
-    orderBy: [{ day: "asc" }, { slot: "asc" }],
-    select: {
+  const sessions = await db.query.classSessions.findMany({
+    columns: {
       classSubjectId: true,
       day: true,
       itemIds: true,
@@ -32,21 +32,16 @@ export async function readTaught({
       state: true,
       taughtItemIds: true,
     },
+    orderBy: (row) => [asc(row.day), asc(row.slot)],
     where: {
       classSubjectId: { in: [...classSubjectIds] },
       day: { gte: parseIsoDay(from), lte: parseIsoDay(until) },
-      state: { not: "planned" },
+      state: { ne: "planned" },
     },
   });
 
-  const items = await db.curriculumItem.findMany({
-    select: {
-      code: true,
-      framework: { select: { credit: true, source: true, textUse: true } },
-      id: true,
-      shortTitle: true,
-      text: true,
-    },
+  const items = await db.query.curriculumItems.findMany({
+    columns: { code: true, id: true, shortTitle: true, text: true },
     where: {
       id: {
         in: [
@@ -56,6 +51,7 @@ export async function readTaught({
         ],
       },
     },
+    with: { framework: { columns: { credit: true, source: true, textUse: true } } },
   });
 
   const named = new Map(items.map((item) => [item.id, toItemName(item)]));

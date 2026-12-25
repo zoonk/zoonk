@@ -1,4 +1,5 @@
 import "server-only";
+import { sql } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { readAttendanceCounts } from "../attendance/count-attendance";
@@ -26,17 +27,13 @@ export async function readMarks(
   db: SchoolsDb,
   { grades, yearId }: { grades: readonly string[]; yearId: string },
 ): Promise<SavedMark[]> {
-  const marks = await db.mark.findMany({
-    select: {
-      column: { select: { key: true } },
-      enrollment: { select: { gradeKey: true } },
-      level: true,
-      number: true,
-    },
+  const marks = await db.query.marks.findMany({
+    columns: { level: true, number: true },
     where: {
-      OR: [{ number: { not: null } }, { level: { not: null } }],
+      OR: [{ number: { isNotNull: true } }, { level: { isNotNull: true } }],
       enrollment: { gradeKey: { in: [...grades] }, schoolClass: { yearId } },
     },
+    with: { column: { columns: { key: true } }, enrollment: { columns: { gradeKey: true } } },
   });
 
   return marks.flatMap(({ column, enrollment, level, number }) => {
@@ -65,16 +62,18 @@ export async function countClosedMarks(
 ): Promise<number> {
   const keys = [...grades];
 
-  const [row] = await db.$queryRaw<{ count: number }[]>`
+  const [row] = (
+    await db.execute<{ count: number }>(sql`
     SELECT count(*)::int AS count
     FROM term_results result
       JOIN school_classes class ON class.id = result.class_id
       CROSS JOIN LATERAL jsonb_array_elements(result.calculated->'parts') part
       JOIN enrollments place ON place.id = (part->>'enrollmentId')::uuid
     WHERE class.year_id = ${yearId}::uuid AND result.term_key IS NOT NULL
-      AND result.closed_at IS NOT NULL AND result.calculated->>'gradeKey' = ANY (${keys}::text[])
+      AND result.closed_at IS NOT NULL AND result.calculated->>'gradeKey' = ANY (${sql.param(keys)}::text[])
       AND part->'cell'->>'value' IS NOT NULL AND (part->>'kind' = 'habit') = ${ofHabits}
-      AND NOT (part->'cell'->>'isTyped' = 'true' AND place.grade_key = ANY (${keys}::text[]))`;
+      AND NOT (part->'cell'->>'isTyped' = 'true' AND place.grade_key = ANY (${sql.param(keys)}::text[]))`)
+  ).rows;
 
   return row?.count ?? 0;
 }
@@ -119,8 +118,8 @@ async function readShares(
   db: SchoolsDb,
   { grades, rules, yearId }: { grades: readonly string[]; rules: YearRules; yearId: string },
 ) {
-  const enrollments = await db.enrollment.findMany({
-    select: { classId: true, gradeKey: true, id: true },
+  const enrollments = await db.query.enrollments.findMany({
+    columns: { classId: true, gradeKey: true, id: true },
     where: { gradeKey: { in: [...grades] }, schoolClass: { yearId } },
   });
 

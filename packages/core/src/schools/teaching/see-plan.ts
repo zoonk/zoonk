@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow, matching, sameAs, tables } from "@zoonk/db";
 import { addIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -83,25 +84,27 @@ async function readPlanClass({
     subject,
   } = await readPlannedClass({ classSubjectId, db });
 
-  const { room } = await db.schoolClass.findUniqueOrThrow({
-    select: { room: true },
-    where: { id: subject.classId },
-  });
+  const { room } = foundRow(
+    await db.query.schoolClasses.findFirst({
+      columns: { room: true },
+      where: { id: subject.classId },
+    }),
+  );
 
   const day = getSchoolDay({ now, timeZone: school.timeZone });
   const today = toIsoDay(day);
   const until = addIsoDays({ day: today, days: DAYS_AHEAD });
 
-  const planned = await db.classSession.findMany({
-    omit: { board: true, ownPlan: true },
-    where: { classSubjectId, day: { gte: day }, gradeKey, itemIds: { isEmpty: false } },
+  const planned = await db.query.classSessions.findMany({
+    columns: { board: false, ownPlan: false },
+    where: { classSubjectId, day: { gte: day }, gradeKey: sameAs(gradeKey), itemIds: { ne: [] } },
   });
 
-  const taught = await db.classSession.findMany({
+  const taught = await db.query.classSessions.findMany({
+    columns: { taughtItemIds: true },
+    limit: LATEST,
     orderBy: { day: "desc" },
-    select: { taughtItemIds: true },
-    take: LATEST,
-    where: { classSubjectId, taughtItemIds: { isEmpty: false } },
+    where: { classSubjectId, taughtItemIds: { ne: [] } },
   });
 
   const key = gradeKey ?? gradeKeys[0] ?? "";
@@ -121,14 +124,15 @@ async function readPlanClass({
     readsPlans: school.settings.readsPlans,
     room: roomSchema.parse(room).has ?? [],
     school: { crestUrl: school.crestUrl, id: school.id, name: school.name },
-    students: await db.enrollment.count({
-      where: {
+    students: await db.$count(
+      tables.enrollments,
+      matching.enrollments({
         ...(on
           ? inClassOn({ classId: subject.classId, day: on })
           : await readInClassNow({ classId: subject.classId, db, now, school })),
         ...(gradeKey !== null && { gradeKey }),
-      },
-    }),
+      }),
+    ),
     subjectKey: subject.subjectKey,
     subjectName: rules.subjects.find((one) => one.key === subject.subjectKey)?.name ?? {
       en: subject.subjectKey,
@@ -247,10 +251,12 @@ export const seePlan = defineSchoolRead({
   name: "seePlan",
   output: planSchema.nullable(),
   run: async ({ actor, db, may, now, school }, { sessionId }) => {
-    const row = await db.classSession.findUniqueOrThrow({
-      omit: { board: true },
-      where: { id: sessionId },
-    });
+    const row = foundRow(
+      await db.query.classSessions.findFirst({
+        columns: { board: false },
+        where: { id: sessionId },
+      }),
+    );
 
     if (row.itemIds.length === 0) {
       return null;
@@ -269,7 +275,7 @@ export const seePlan = defineSchoolRead({
     const before = own.was.at(-1);
     const review = readReview(row.review);
 
-    const people = await db.schoolPerson.findMany({
+    const people = await db.query.schoolPeople.findMany({
       where: {
         id: {
           in: [...(review?.words.map(({ byId }) => byId) ?? []), plannedById ?? actor.personId],

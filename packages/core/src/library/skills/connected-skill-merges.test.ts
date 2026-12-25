@@ -1,4 +1,4 @@
-import { prisma, sql } from "@zoonk/db";
+import { db, foundRow, matching, sql, tables } from "@zoonk/db";
 import { executeTestDdl } from "@zoonk/db/test-database";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
@@ -48,12 +48,15 @@ describe("concurrent merges joined by a prerequisite", () => {
       const held = Promise.withResolvers<number>();
       const resume = Promise.withResolvers<null>();
 
-      const gate = prisma.$transaction(async (tx) => {
-        await tx.$queryRaw(
+      const gate = db.transaction(async (tx) => {
+        await tx.execute(
           sql`SELECT pg_advisory_xact_lock(${GATE_NAMESPACE}::int, hashtext(${key}))::text`,
         );
 
-        const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+        const {
+          rows: [backend],
+        } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
+
         held.resolve(backend!.pid);
         await resume.promise;
       });
@@ -92,15 +95,15 @@ describe("concurrent merges joined by a prerequisite", () => {
       }
 
       await expect(
-        prisma.skillPrerequisite.findMany({ where: { skillId: firstSurvivor.id } }),
+        db.query.skillPrerequisites.findMany({ where: { skillId: firstSurvivor.id } }),
       ).resolves.toMatchObject([{ prerequisiteId: secondSurvivor.id }]);
 
       await expect(
-        prisma.skill.findUniqueOrThrow({ where: { id: first.id } }),
+        db.query.skills.findFirst({ where: { id: first.id } }).then(foundRow),
       ).resolves.toMatchObject({ mergedIntoId: firstSurvivor.id });
 
       await expect(
-        prisma.skill.findUniqueOrThrow({ where: { id: second.id } }),
+        db.query.skills.findFirst({ where: { id: second.id } }).then(foundRow),
       ).resolves.toMatchObject({ mergedIntoId: secondSurvivor.id });
     },
   );
@@ -112,12 +115,10 @@ describe("concurrent prerequisite writes with new endpoints", () => {
     async () => {
       const [a, b, x, y] = await Promise.all(Array.from({ length: 4 }, () => skillFixture()));
 
-      await prisma.skillPrerequisite.createMany({
-        data: [
-          { prerequisiteId: x!.id, skillId: a!.id },
-          { prerequisiteId: y!.id, skillId: b!.id },
-        ],
-      });
+      await db.insert(tables.skillPrerequisites).values([
+        { prerequisiteId: x!.id, skillId: a!.id },
+        { prerequisiteId: y!.id, skillId: b!.id },
+      ]);
 
       const key = crypto.randomUUID();
       const trigger = `prerequisite_gate_${key.replaceAll("-", "")}`;
@@ -133,12 +134,15 @@ describe("concurrent prerequisite writes with new endpoints", () => {
       const held = Promise.withResolvers<number>();
       const resume = Promise.withResolvers<null>();
 
-      const gate = prisma.$transaction(async (tx) => {
-        await tx.$queryRaw(
+      const gate = db.transaction(async (tx) => {
+        await tx.execute(
           sql`SELECT pg_advisory_xact_lock(${GATE_NAMESPACE}::int, hashtext(${key}))::text`,
         );
 
-        const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+        const {
+          rows: [backend],
+        } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
+
         held.resolve(backend!.pid);
         await resume.promise;
       });
@@ -168,7 +172,7 @@ describe("concurrent prerequisite writes with new endpoints", () => {
         throw failure.reason;
       }
 
-      const edges = await prisma.skillPrerequisite.findMany({
+      const edges = await db.query.skillPrerequisites.findMany({
         where: { skillId: { in: [a!.id, b!.id] } },
       });
 
@@ -198,7 +202,10 @@ describe("parallel curriculum prerequisites", () => {
     );
 
     await expect(
-      prisma.skillPrerequisite.count({ where: { skillId: { in: [...among] } } }),
+      db.$count(
+        tables.skillPrerequisites,
+        matching.skillPrerequisites({ skillId: { in: [...among] } }),
+      ),
     ).resolves.toBe(3);
   });
 });

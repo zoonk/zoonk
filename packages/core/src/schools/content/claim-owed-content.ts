@@ -96,10 +96,12 @@ async function wishForItem({
   work: TakenWork;
 }): Promise<{ asked: Awaited<ReturnType<typeof readAskedItem>> } & Payer> {
   const item = await readSharedLibrary((db) =>
-    db.curriculumItem.findFirst({
-      select: { gradeKeys: true, isWriting: true, subjectKeys: true },
-      where: { id: work.rowId, schoolId: SHARED_LIBRARY },
-    }),
+    db.query.curriculumItems
+      .findFirst({
+        columns: { gradeKeys: true, isWriting: true, subjectKeys: true },
+        where: { id: work.rowId, schoolId: SHARED_LIBRARY },
+      })
+      .then((row) => row ?? null),
   );
 
   // A school's own curriculum is its own: nothing written from it would be everyone's.

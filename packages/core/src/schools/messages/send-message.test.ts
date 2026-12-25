@@ -1,4 +1,5 @@
 import { type translateSchoolMessage } from "@zoonk/ai/tasks/schools/translate-school-message";
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { type SchoolsDb } from "../access/in-schools";
@@ -103,9 +104,9 @@ describe("a message to families", { timeout: 60_000 }, () => {
       }));
 
     await atHome(async (db) => {
-      await db.schoolMessage.deleteMany();
-      await db.schoolDue.deleteMany();
-      await db.contact.updateMany({ data: { language: null, returnedAt: null, stoppedAt: null } });
+      await db.delete(tables.schoolMessages);
+      await db.delete(tables.schoolDues);
+      await db.update(tables.contacts).set({ language: null, returnedAt: null, stoppedAt: null });
     });
   });
 
@@ -114,7 +115,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
   });
 
   it("reaches them in their own language with nobody's name in a model, and their words come back in the teacher's", async () => {
-    await atHome((db) => db.contact.updateMany({ data: { language: "ar" } }));
+    await atHome((db) => db.update(tables.contacts).set({ language: "ar" }));
 
     await write("Ava needs a jacket on Friday. Write to hana@example.com, says Hana.", {
       kind: "yesNo",
@@ -173,7 +174,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
   });
 
   it("goes in the teacher's words when no translation comes, rather than not at all", async () => {
-    await atHome((db) => db.contact.updateMany({ data: { language: "tr" } }));
+    await atHome((db) => db.update(tables.contacts).set({ language: "tr" }));
     translate.mockRejectedValue(new Error("No model"));
     await write("Bring a hat.");
 
@@ -214,11 +215,17 @@ describe("a message to families", { timeout: 60_000 }, () => {
     const phone = "+15125550188";
 
     const contact = await atHome(async (db) => {
-      const { adultId } = await db.guardian.findFirstOrThrow({
-        where: { childId: world.home.personId, maySee: true },
-      });
+      const { adultId } = foundRow(
+        await db.query.guardians.findFirst({
+          where: { childId: world.home.personId, maySee: true },
+        }),
+      );
 
-      return db.contact.create({ data: { address: phone, channel: "text", personId: adultId } });
+      return db
+        .insert(tables.contacts)
+        .values({ address: phone, channel: "text", personId: adultId })
+        .returning()
+        .then(foundRow);
     });
 
     const { send } = texts.channel;
@@ -238,7 +245,13 @@ describe("a message to families", { timeout: 60_000 }, () => {
     expect(texts.to(phone)).toHaveLength(1);
     expect(mail.sent).toMatchObject([{ words: "The bus leaves at eight." }]);
 
-    await atHome((db) => db.contact.delete({ where: { id: contact.id } }));
+    await atHome((db) =>
+      db
+        .delete(tables.contacts)
+        .where(eq(tables.contacts.id, contact.id))
+        .returning()
+        .then(foundRow),
+    );
   });
 
   it("can be taken back until it leaves, and not a moment after", async () => {
@@ -268,13 +281,18 @@ describe("a message to families", { timeout: 60_000 }, () => {
     const phone = "+15125550177";
 
     const contactId = await atHome(async (db) => {
-      const guardian = await db.guardian.findFirstOrThrow({
-        where: { childId: world.home.personId, maySee: true },
-      });
+      const guardian = foundRow(
+        await db.query.guardians.findFirst({
+          where: { childId: world.home.personId, maySee: true },
+        }),
+      );
 
-      const contact = await db.contact.create({
-        data: { address: phone, channel: "text", personId: guardian.adultId },
-      });
+      const contact = foundRow(
+        await db
+          .insert(tables.contacts)
+          .values({ address: phone, channel: "text", personId: guardian.adultId })
+          .returning(),
+      );
 
       return contact.id;
     });
@@ -290,7 +308,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
     await receiveEvents([{ ...reply, channel: "text", id: "SM1", stops: false, words: "STOP." }]);
 
     await expect(
-      atHome((db) => db.contact.findUnique({ where: { id: contactId } })),
+      atHome((db) => db.query.contacts.findFirst({ where: { id: contactId } })),
     ).resolves.toMatchObject({ stoppedAt: expect.any(Date) });
 
     await write("Another one.");
@@ -300,7 +318,13 @@ describe("a message to families", { timeout: 60_000 }, () => {
     expect(texts.to(phone)).toHaveLength(1);
     expect(mail.sent).toHaveLength(1);
 
-    await atHome((db) => db.contact.delete({ where: { id: contactId } }));
+    await atHome((db) =>
+      db
+        .delete(tables.contacts)
+        .where(eq(tables.contacts.id, contactId))
+        .returning()
+        .then(foundRow),
+    );
   });
 
   it("tells a school of 400 families what became of each: 60 with nowhere to write, 12 that bounced, 5 languages", async () => {
@@ -308,7 +332,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
     const { classId, enrollmentId } = world.home;
 
     const { gradeKey, startsOn } = await atHome((db) =>
-      db.enrollment.findUniqueOrThrow({ where: { id: enrollmentId } }),
+      db.query.enrollments.findFirst({ where: { id: enrollmentId } }).then(foundRow),
     );
 
     const families = Array.from({ length: 400 }, (_, index) => ({
@@ -320,41 +344,49 @@ describe("a message to families", { timeout: 60_000 }, () => {
     }));
 
     await atHome(async (db) => {
-      await db.schoolPerson.createMany({
-        data: families.flatMap(({ adultId, childId, index }) => [
-          toPerson(childId, `Child${index}`),
-          toPerson(adultId, `Adult${index}`),
-        ]),
-      });
+      await db
+        .insert(tables.schoolPeople)
+        .values(
+          families.flatMap(({ adultId, childId, index }) => [
+            toPerson(childId, `Child${index}`),
+            toPerson(adultId, `Adult${index}`),
+          ]),
+        );
 
-      await db.enrollment.createMany({
-        data: families.map(({ childId }) => ({ classId, gradeKey, personId: childId, startsOn })),
-      });
+      await db
+        .insert(tables.enrollments)
+        .values(
+          families.map(({ childId }) => ({ classId, gradeKey, personId: childId, startsOn })),
+        );
 
-      await db.guardian.createMany({
-        data: families.map(({ adultId, childId }) => ({
-          adultId,
-          childId,
-          getsMessages: true,
-          maySee: true,
-          relation: "mother",
-        })),
-      });
+      await db
+        .insert(tables.guardians)
+        .values(
+          families.map(({ adultId, childId }) => ({
+            adultId,
+            childId,
+            getsMessages: true,
+            maySee: true,
+            relation: "mother",
+          })),
+        );
 
-      await db.contact.createMany({
-        data: families.flatMap(({ address, adultId, hasContact, index }) =>
-          hasContact
-            ? [
-                {
-                  address,
-                  channel: "email" as const,
-                  language: LANGUAGES[index % LANGUAGES.length],
-                  personId: adultId,
-                },
-              ]
-            : [],
-        ),
-      });
+      await db
+        .insert(tables.contacts)
+        .values(
+          families.flatMap(({ address, adultId, hasContact, index }) =>
+            hasContact
+              ? [
+                  {
+                    address,
+                    channel: "email" as const,
+                    language: LANGUAGES[index % LANGUAGES.length],
+                    personId: adultId,
+                  },
+                ]
+              : [],
+          ),
+        );
     });
 
     await world.as("mother", () =>
@@ -410,9 +442,13 @@ describe("a message to families", { timeout: 60_000 }, () => {
     expect(seen.data.languages.toSorted()).toStrictEqual(LANGUAGES.toSorted());
 
     await atHome((db) =>
-      db.schoolPerson.deleteMany({
-        where: { id: { in: families.flatMap(({ adultId, childId }) => [adultId, childId]) } },
-      }),
+      db
+        .delete(tables.schoolPeople)
+        .where(
+          matching.schoolPeople({
+            id: { in: families.flatMap(({ adultId, childId }) => [adultId, childId]) },
+          }),
+        ),
     );
   });
 });

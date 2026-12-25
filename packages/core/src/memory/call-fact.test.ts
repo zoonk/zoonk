@@ -1,4 +1,4 @@
-import { type LanguageConversation, prisma } from "@zoonk/db";
+import { type LanguageConversation, db, eq, foundRow, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -46,14 +46,14 @@ async function pastCall({
 }) {
   const call = await anotherLiveConversation({ kind, userId });
 
-  await prisma.languageConversation.update({
-    data: { createdAt: daysFromNow(-days), memoryFactId },
-    where: { id: call.id },
-  });
+  await db
+    .update(tables.languageConversations)
+    .set({ createdAt: daysFromNow(-days), memoryFactId })
+    .where(eq(tables.languageConversations.id, call.id));
 }
 
 function findFact(userId: string, now = new Date()) {
-  return findFactForCall({ now, transaction: prisma, userId });
+  return findFactForCall({ now, transaction: db, userId });
 }
 
 function lastInstructions() {
@@ -156,7 +156,7 @@ describe("a call's memory note", () => {
     const conversationId = started.status === "ready" ? started.conversationId : "";
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: conversationId } }),
+      db.query.languageConversations.findFirst({ where: { id: conversationId } }).then(foundRow),
     ).resolves.toMatchObject({ memoryFactId: move.id });
 
     const view = await getLanguageConversation(conversationId);
@@ -203,9 +203,9 @@ describe("a call's memory note", () => {
     await writer.done;
     await Promise.all(starts);
 
-    const calls = await prisma.languageConversation.findMany({
-      orderBy: { memoryFactId: { nulls: "last", sort: "asc" } },
-      select: { memoryFactId: true },
+    const calls = await db.query.languageConversations.findMany({
+      columns: { memoryFactId: true },
+      orderBy: { memoryFactId: "asc" },
       where: { kind: "practice", userId: user.id },
     });
 
@@ -221,20 +221,22 @@ describe("a call's memory note", () => {
       userId: user.id,
     });
 
-    await prisma.languageConversation.update({
-      data: { memoryFactId: move.id },
-      where: { id: conversation.id },
-    });
+    await db
+      .update(tables.languageConversations)
+      .set({ memoryFactId: move.id })
+      .where(eq(tables.languageConversations.id, conversation.id));
 
     const reserved = await reserveTestCall(conversation.id);
     const connectionId = reserved.status === "ready" ? reserved.setup.connectionId : "";
 
     const writer = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.memoryFact.update({
-          data: { deletedAt: new Date(), status: "deleted" },
-          where: { id: move.id },
-        }),
+        tx
+          .update(tables.memoryFacts)
+          .set({ deletedAt: new Date(), status: "deleted" })
+          .where(eq(tables.memoryFacts.id, move.id))
+          .returning()
+          .then(foundRow),
       userId: user.id,
     });
 
@@ -287,10 +289,10 @@ describe("a call's memory note", () => {
       userId: user.id,
     });
 
-    await prisma.languageConversation.update({
-      data: { memoryFactId: trip.id },
-      where: { id: conversation.id },
-    });
+    await db
+      .update(tables.languageConversations)
+      .set({ memoryFactId: trip.id })
+      .where(eq(tables.languageConversations.id, conversation.id));
 
     await change(trip.id);
     await connectTestCall(conversation.id);

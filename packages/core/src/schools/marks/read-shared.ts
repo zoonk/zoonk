@@ -23,14 +23,14 @@ type Asked = {
 async function readTests({ audience, book, db, now, place }: Asked & { book: MarkBook }) {
   const places = book.placesOf(place.personId);
 
-  const asked = await db.assignment.findMany({
-    include: { classSubject: { select: { subjectKey: true } } },
+  const asked = await db.query.assignments.findMany({
     orderBy: { resultsAt: "desc" },
     where: {
       classId: { in: places.map(({ classId }) => classId) },
       kind: "test",
       resultsAt: { lte: now },
     },
+    with: { classSubject: { columns: { subjectKey: true } } },
   });
 
   const work = await readWorkSays({ asked, db, now });

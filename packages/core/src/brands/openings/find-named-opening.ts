@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { parse } from "tldts";
 import { type NamedOpening } from "./contract";
@@ -34,18 +34,13 @@ function isNameOfDomain({ domain, name }: { domain: string | null; name: string 
 
 /** A name isn't unique either, so one two companies share points to neither. */
 async function findCompany(name: string) {
-  const companies = await prisma.organization.findMany({
-    select: {
-      brandSite: { select: { color: true } },
-      domain: true,
-      logo: true,
-      name: true,
-      slug: true,
-    },
+  const companies = await db.query.organizations.findMany({
+    columns: { domain: true, logo: true, name: true, slug: true },
     where: {
-      brandSite: { claimedAt: { not: null }, removedAt: null, state: "ready" },
-      name: { equals: name.trim(), mode: "insensitive" },
+      brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true }, state: "ready" },
+      name: { ilike: name.trim() },
     },
+    with: { brandSite: { columns: { color: true } } },
   });
 
   const theirs = companies.filter((company) => isNameOfDomain(company));

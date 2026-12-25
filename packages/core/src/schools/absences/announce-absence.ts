@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, tables } from "@zoonk/db";
 import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -33,13 +34,13 @@ async function listSchoolDays({
   personId: string;
   school: SchoolFacts;
 }): Promise<string[]> {
-  const enrollment = await db.enrollment.findFirst({
-    include: { schoolClass: { include: { year: true } } },
+  const enrollment = await db.query.enrollments.findFirst({
     where: {
-      AND: openOn({ now, schools: [school] }),
+      AND: [openOn({ now, schools: [school] })],
       kind: "main",
       personId: { in: await listPersonIds(db, personId) },
     },
+    with: { schoolClass: { with: { year: true } } },
   });
 
   return enrollment
@@ -89,7 +90,7 @@ export const announceAbsence = defineSchoolChange({
 
     await holdPerson(db, personId);
 
-    const known = await db.absence.findMany({
+    const known = await db.query.absences.findMany({
       orderBy: { day: "asc" },
       where: { day: { gte: from }, personId },
     });
@@ -107,9 +108,14 @@ export const announceAbsence = defineSchoolChange({
     const kept = next.findIndex((day) => !announced.has(day));
     const takenBack = next.slice(0, kept === -1 ? undefined : kept);
 
-    await db.absence.deleteMany({
-      where: { day: { in: [...away, ...takenBack].map((day) => parseIsoDay(day)) }, personId },
-    });
+    await db
+      .delete(tables.absences)
+      .where(
+        matching.absences({
+          day: { in: [...away, ...takenBack].map((day) => parseIsoDay(day)) },
+          personId,
+        }),
+      );
 
     const step: StoryStep = {
       at: now,
@@ -121,9 +127,11 @@ export const announceAbsence = defineSchoolChange({
 
     const data = startCase([step]);
 
-    await db.absence.createMany({
-      data: away.map((day) => ({ ...data, day: parseIsoDay(day), personId })),
-    });
+    if (away.length > 0) {
+      await db
+        .insert(tables.absences)
+        .values(away.map((day) => ({ ...data, day: parseIsoDay(day), personId })));
+    }
 
     const [first] = known;
     const lastKnown = known.findLast(({ day }) => day <= to);
@@ -164,14 +172,16 @@ export const takeBackAbsence = defineSchoolChange({
     const seen = await readSeenDays({ day: today, db, personIds: [personId], timeZone });
     const isCounted = Boolean(seen.get(personId)?.isAway);
 
-    await db.absence.deleteMany({
-      where: {
-        AND: [{ day: isCounted ? { gt: today } : { gte: today } }],
-        day: { gte: parseIsoDay(startsOn), lte: parseIsoDay(endsOn) },
-        personId,
-        state: "announced",
-      },
-    });
+    await db
+      .delete(tables.absences)
+      .where(
+        matching.absences({
+          AND: [{ day: isCounted ? { gt: today } : { gte: today } }],
+          day: { gte: parseIsoDay(startsOn), lte: parseIsoDay(endsOn) },
+          personId,
+          state: "announced",
+        }),
+      );
 
     return { after: { takenBack: true }, before: { endsOn, startsOn }, output: {} };
   },

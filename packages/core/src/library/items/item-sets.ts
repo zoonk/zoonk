@@ -1,10 +1,15 @@
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import {
+  type Filter,
   type ItemSet,
   type ItemSetKind,
   type MediaAsset,
   type TransactionClient,
-  prisma,
+  db,
+  eq,
+  matching,
+  max,
+  tables,
 } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { toListeningSetView } from "../listening/listening-set-view";
@@ -18,6 +23,14 @@ import {
 import { parseItemSetContent } from "./item-set-content";
 import { type ItemSetView } from "./item-set-view";
 import { type QuestionBank } from "./question-bank";
+
+/** Every question the set holds, also the ones a read leaves out. */
+const ITEM_COUNT = {
+  extras: {
+    itemCount: (set: typeof tables.itemSets) =>
+      db.$count(tables.items, eq(tables.items.setId, set.id)),
+  },
+} as const;
 
 export type ItemSetPick = {
   examBlueprintId: string | null;
@@ -38,7 +51,7 @@ function getPracticeScope(
   target: { skillId: { in: string[] } },
   review: PracticeSelection["recordingReview"],
   userId: string | null,
-) {
+): Filter<"items"> {
   if (!review || !userId) {
     return target;
   }
@@ -49,11 +62,12 @@ function getPracticeScope(
       {
         skill: {
           learnerSkills: {
-            some: {
-              OR: [{ lastReviewedAt: null }, { lastReviewedAt: { lt: review.todayStart } }],
-              reps: { gt: 0 },
-              userId,
-            },
+            OR: [
+              { lastReviewedAt: { isNull: true } },
+              { lastReviewedAt: { lt: review.todayStart } },
+            ],
+            reps: { gt: 0 },
+            userId,
           },
         },
         skillId: { in: [...review.skillIds] },
@@ -67,7 +81,7 @@ export async function listItemSetsForSkills({
   examBlueprintId,
   practice,
   skillIds,
-  tx = prisma,
+  tx = db,
   userId,
 }: {
   bank: QuestionBank;
@@ -86,12 +100,26 @@ export async function listItemSetsForSkills({
 
   const scope = getPracticeScope(onSkill, practice?.recordingReview, userId);
 
-  const sets = await tx.itemSet.findMany({
-    include: {
-      _count: { select: { items: true } },
+  const sets = await tx.query.itemSets.findMany({
+    ...ITEM_COUNT,
+    orderBy: { id: "asc" },
+    where: {
+      AND: [
+        { items: onSkill },
+        ...(practice ? [{ NOT: { items: { ...scope, NOT: getPickFilter(practice.picks) } } }] : []),
+        ...(userId ? [] : getPublicMaterialFilters()),
+      ],
+      NOT: { kind: "audio", mediaAssetId: { isNull: true } },
+      OR: [
+        { examBlueprintId: { isNull: true } },
+        ...(examBlueprintId ? [{ examBlueprintId }] : []),
+      ],
+      ...(practice?.recordingReview && { kind: "audio" as const }),
+    },
+    with: {
       items: {
+        columns: { id: true, skillId: true },
         orderBy: { setPosition: "asc" },
-        select: { id: true, skillId: true },
         where: {
           AND: [
             ...(practice ? [scope] : []),
@@ -101,39 +129,26 @@ export async function listItemSetsForSkills({
         },
       },
     },
-    orderBy: { id: "asc" },
-    where: {
-      AND: [
-        { items: { some: onSkill } },
-        ...(practice
-          ? [{ items: { none: { ...scope, NOT: getPickFilter(practice.picks) } } }]
-          : []),
-        ...(userId ? [] : getPublicMaterialFilters()),
-      ],
-      NOT: { kind: "audio", mediaAssetId: null },
-      OR: [{ examBlueprintId: null }, ...(examBlueprintId ? [{ examBlueprintId }] : [])],
-      kind: practice?.recordingReview ? "audio" : undefined,
-    },
   });
 
   const eligible = sets.filter(
     (set) =>
       set.items.length > 0 &&
-      (!practice || set.kind !== "audio" || set.items.length === set._count.items),
+      (!practice || set.kind !== "audio" || set.items.length === set.itemCount),
   );
 
   const itemIds = eligible.flatMap((set) => set.items.map((item) => item.id));
 
   const answers =
     userId && itemIds.length > 0
-      ? await tx.attempt.groupBy({
-          _max: { answeredAt: true },
-          by: ["itemId"],
-          where: { itemId: { in: itemIds }, userId },
-        })
+      ? await tx
+          .select({ answeredAt: max(tables.attempts.answeredAt), itemId: tables.attempts.itemId })
+          .from(tables.attempts)
+          .where(matching.attempts({ itemId: { in: itemIds }, userId }))
+          .groupBy(tables.attempts.itemId)
       : [];
 
-  const lastAnswers = new Map(answers.map((answer) => [answer.itemId, answer._max.answeredAt]));
+  const lastAnswers = new Map(answers.map((answer) => [answer.itemId, answer.answeredAt]));
 
   return eligible
     .map((set) => {
@@ -153,16 +168,13 @@ export async function listItemSetsForSkills({
 }
 
 export const ITEM_SET_INCLUDE = {
-  set: {
-    include: {
-      _count: { select: { items: true } },
-      mediaAsset: { select: { durationMs: true, url: true } },
-    },
+  with: {
+    set: { ...ITEM_COUNT, with: { mediaAsset: { columns: { durationMs: true, url: true } } } },
   },
 } as const;
 
 type SetRow = ItemSet & {
-  _count: { items: number };
+  itemCount: number;
   mediaAsset: Pick<MediaAsset, "durationMs" | "url"> | null;
 };
 
@@ -208,7 +220,7 @@ export function toItemSetView({
   try {
     return {
       ...toStimulus({ reveal, set }),
-      count: set._count.items,
+      count: set.itemCount,
       id: set.id,
       kind: set.kind,
       position: item.setPosition ?? 0,

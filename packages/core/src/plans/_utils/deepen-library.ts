@@ -1,5 +1,5 @@
 import "server-only";
-import { type LessonGetPayload, prisma, sql } from "@zoonk/db";
+import { type Filter, db, sameAs, sql } from "@zoonk/db";
 import { listFinishedLessonIds } from "../../catalog/_utils/finished-lessons";
 import { LESSON_IN_USE_SQL } from "../../library/_utils/content-organization";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
@@ -14,53 +14,58 @@ import { SECOND_TAKE_KEY_WHERE } from "../../library/second-takes/second-take-id
 import { matchesObjective } from "./deepen-objective";
 
 const lessonSelect = {
-  canDo: true,
-  description: true,
-  estimatedMinutes: true,
-  homeChapter: {
-    select: {
-      homeCourse: {
-        select: { audience: true, country: true, id: true, isPinned: true, productId: true },
+  columns: {
+    canDo: true,
+    description: true,
+    estimatedMinutes: true,
+    homeChapterId: true,
+    id: true,
+    language: true,
+    level: true,
+    organizationId: true,
+    targetLanguage: true,
+    title: true,
+  },
+  with: {
+    homeChapter: {
+      columns: {},
+      with: {
+        homeCourse: {
+          columns: { audience: true, country: true, id: true, isPinned: true, productId: true },
+        },
       },
     },
+    skills: {
+      columns: {},
+      with: { skill: { columns: { audience: true, country: true, id: true, name: true } } },
+    },
   },
-  homeChapterId: true,
-  id: true,
-  language: true,
-  level: true,
-  organizationId: true,
-  skills: {
-    select: { skill: { select: { audience: true, country: true, id: true, name: true } } },
-  },
-  targetLanguage: true,
-  title: true,
 } as const;
 
-export type DeepenLesson = LessonGetPayload<{ select: typeof lessonSelect }>;
+export type DeepenLesson = NonNullable<Awaited<ReturnType<typeof loadDeepenAnchor>>>;
 
 function readyLessonWhere(userId: string) {
   return {
     ...libraryRowsVisibleTo(userId),
-    NOT: [QUICK_LESSON_KEY_WHERE, SECOND_TAKE_KEY_WHERE],
-    contentStatus: "completed" as const,
-    setAsideAt: null,
-    steps: { some: { retiredAt: null, staged: false } },
-  };
+    NOT: { OR: [QUICK_LESSON_KEY_WHERE, SECOND_TAKE_KEY_WHERE] },
+    contentStatus: "completed",
+    setAsideAt: { isNull: true },
+    steps: { retiredAt: { isNull: true }, staged: false },
+  } satisfies Filter<"lessons">;
 }
 
 export function loadDeepenAnchor({ lessonId, userId }: { lessonId: string; userId: string }) {
-  return prisma.lesson.findFirst({
-    select: lessonSelect,
-    where: { ...readyLessonWhere(userId), id: lessonId },
-  });
+  return db.query.lessons
+    .findFirst({ ...lessonSelect, where: { ...readyLessonWhere(userId), id: lessonId } })
+    .then((row) => row ?? null);
 }
 
 export function loadDeepenAnchors({ lessonIds, userId }: { lessonIds: string[]; userId: string }) {
   return lessonIds.length > 0
-    ? prisma.lesson.findMany({
+    ? db.query.lessons.findMany({
+        ...lessonSelect,
         orderBy: { id: "asc" },
-        select: lessonSelect,
-        where: { ...readyLessonWhere(userId), id: { in: lessonIds } },
+        where: { ...readyLessonWhere(userId), id: { in: [...lessonIds] } },
       })
     : Promise.resolve([]);
 }
@@ -143,14 +148,14 @@ export async function findDeepenLessons({
   const eligible = {
     ...readyLessonWhere(userId),
     language: anchor.language,
-    stage: null,
-    targetLanguage: anchor.targetLanguage,
-  };
+    stage: { isNull: true },
+    targetLanguage: sameAs(anchor.targetLanguage),
+  } satisfies Filter<"lessons">;
 
-  const sameSkill = await prisma.lesson.findMany({
+  const sameSkill = await db.query.lessons.findMany({
+    ...lessonSelect,
     orderBy: { id: "asc" },
-    select: lessonSelect,
-    where: { ...eligible, id: { notIn: excludedIds }, skills: { some: { skillId } } },
+    where: { ...eligible, id: { notIn: [...excludedIds] }, skills: { skillId } },
   });
 
   const matches = (row: DeepenLesson) =>
@@ -178,15 +183,15 @@ export async function findDeepenLessons({
       AND l.organization_id IS NOT DISTINCT FROM ${anchor.organizationId}::uuid
       AND ${LESSON_IN_USE_SQL}
       AND (l.visibility = 'public' OR l.owner_id = ${userId}::uuid)
-      AND NOT (l.id = ANY(${skip}::uuid[]))`,
+      AND NOT (l.id = ANY(${sql.param(skip)}::uuid[]))`,
     search,
   });
 
   const near =
     ids.length > 0
-      ? await prisma.lesson.findMany({
-          select: lessonSelect,
-          where: { ...eligible, id: { in: ids } },
+      ? await db.query.lessons.findMany({
+          ...lessonSelect,
+          where: { ...eligible, id: { in: [...ids] } },
         })
       : [];
 

@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type ContentWriting, prisma } from "@zoonk/db";
+import { type ContentWriting, db, matching, tables } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { sumOf } from "@zoonk/utils/number";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -19,17 +19,19 @@ import { isSchoolPlanName } from "../plans/school-plan";
 
 /** What the table shows of one. What a run saved for itself can be a whole class. */
 const ROW_FIELDS = {
-  forecastUsd: true,
-  gradeKey: true,
-  id: true,
-  itemId: true,
-  language: true,
-  piece: true,
-  state: true,
-  subjectKey: true,
+  columns: {
+    forecastUsd: true,
+    gradeKey: true,
+    id: true,
+    itemId: true,
+    language: true,
+    piece: true,
+    state: true,
+    subjectKey: true,
+  },
 } as const;
 
-type Row = Pick<ContentWriting, keyof typeof ROW_FIELDS>;
+type Row = Pick<ContentWriting, keyof typeof ROW_FIELDS.columns>;
 
 /** What one grade of one subject had written on a plan, in dollars. */
 export type ContentCourse = {
@@ -43,10 +45,11 @@ export type ContentCourse = {
 };
 
 async function readPlaces(itemIds: readonly string[]): Promise<Map<string, string | null>> {
-  const items = await readSharedLibrary((db) =>
-    db.curriculumItem.findMany({
-      select: { framework: { select: { place: true } }, id: true },
+  const items = await readSharedLibrary((client) =>
+    client.query.curriculumItems.findMany({
+      columns: { id: true },
       where: { id: { in: [...itemIds] } },
+      with: { framework: { columns: { place: true } } },
     }),
   );
 
@@ -54,11 +57,15 @@ async function readPlaces(itemIds: readonly string[]): Promise<Map<string, strin
 }
 
 async function listBatched(rows: readonly Row[]): Promise<Set<string>> {
-  const calls = await prisma.aiCall.findMany({
-    distinct: ["contentWritingId"],
-    select: { contentWritingId: true },
-    where: { contentWritingId: { in: rows.map(({ id }) => id) }, serviceTier: "batch" },
-  });
+  const calls = await db
+    .selectDistinct({ contentWritingId: tables.aiCalls.contentWritingId })
+    .from(tables.aiCalls)
+    .where(
+      matching.aiCalls({
+        contentWritingId: { in: rows.map(({ id }) => id) },
+        serviceTier: "batch",
+      }),
+    );
 
   return new Set(calls.flatMap(({ contentWritingId }) => contentWritingId ?? []));
 }
@@ -122,9 +129,9 @@ export async function getContentUse(id: string) {
   }
 
   const [school, contracts] = await Promise.all([
-    prisma.school.findUnique({ select: { parentId: true }, where: { id } }),
-    prisma.organizationContract.findMany({
-      include: SHOWN_CONTRACT_FIELDS,
+    db.query.schools.findFirst({ columns: { parentId: true }, where: { id } }),
+    db.query.organizationContracts.findMany({
+      ...SHOWN_CONTRACT_FIELDS,
       where: { organizationId: id, product: "schools" },
     }),
   ]);
@@ -150,9 +157,9 @@ export async function getContentUse(id: string) {
   });
 
   const [rows, spentUsd] = await Promise.all([
-    prisma.contentWriting.findMany({
+    db.query.contentWritings.findMany({
+      ...ROW_FIELDS,
       orderBy: { createdAt: "asc" },
-      select: ROW_FIELDS,
       where: { subscriptionId },
     }),
     readSpent(limit),
@@ -201,10 +208,13 @@ export async function changeContentLimit({
     return gate;
   }
 
-  const { count } = await prisma.organizationContract.updateMany({
-    data: { contentUsd: usd },
-    where: { id: contractId, product: "schools" },
-  });
+  const count =
+    (
+      await db
+        .update(tables.organizationContracts)
+        .set({ contentUsd: usd })
+        .where(matching.organizationContracts({ id: contractId, product: "schools" }))
+    ).rowCount ?? 0;
 
   logInfo(
     JSON.stringify({ contractId, event: "staff.content-limit-changed", staffId: gate.userId, usd }),

@@ -38,20 +38,20 @@ async function isTakenByDay(
   db: SchoolsDb,
   { classIds, from, gradeKeys, subjectKeys, to }: Asked,
 ): Promise<boolean> {
-  const taken = await db.attendanceRoll.findFirst({
-    select: { id: true },
+  const taken = await db.query.attendanceRolls.findFirst({
+    columns: { id: true },
     where: {
-      classSubjectId: null,
+      classSubjectId: { isNull: true },
       day: { gte: parseIsoDay(from), lte: parseIsoDay(to) },
       schoolClass: {
-        subjects: { some: { subjectKey: { in: subjectKeys } } },
-        ...(classIds.length > 0 && { id: { in: classIds } }),
-        ...(gradeKeys.length > 0 && { gradeKeys: { hasSome: gradeKeys } }),
+        subjects: { subjectKey: { in: [...subjectKeys] } },
+        ...(classIds.length > 0 && { id: { in: [...classIds] } }),
+        ...(gradeKeys.length > 0 && { gradeKeys: { arrayOverlaps: [...gradeKeys] } }),
       },
     },
   });
 
-  return taken !== null;
+  return taken !== undefined;
 }
 
 /**
@@ -83,7 +83,8 @@ export const countAttendanceBy = defineSchoolRead({
   run: async ({ db }, { by, classId, classIds, from, gradeKeys, subjectKeys, to }) => {
     const inClasses = classId ? [classId] : classIds;
 
-    const parts = await db.$queryRaw<AttendancePart[]>`
+    const parts = (
+      await db.execute<AttendancePart>(sql`
       WITH came AS (
         SELECT roll.day, roll.class_id, enrollment.grade_key, enrollment.person_id,
           bool_and(mark.meaning IS NOT NULL AND mark.meaning IN ('excused', 'unexcused')) AS is_away
@@ -93,15 +94,16 @@ export const countAttendanceBy = defineSchoolRead({
           LEFT JOIN class_subjects subject ON subject.id = roll.class_subject_id
           LEFT JOIN attendance_marks mark ON mark.roll_id = roll.id AND mark.enrollment_id = due.id
         WHERE roll.day BETWEEN ${parseIsoDay(from)}::date AND ${parseIsoDay(to)}::date
-          AND (${inClasses.length === 0} OR roll.class_id = ANY (${inClasses}::uuid[]))
-          AND (${gradeKeys.length === 0} OR enrollment.grade_key = ANY (${gradeKeys}::text[]))
-          AND (${subjectKeys.length === 0} OR subject.subject_key = ANY (${subjectKeys}::text[]))
+          AND (${inClasses.length === 0} OR roll.class_id = ANY (${sql.param(inClasses)}::uuid[]))
+          AND (${gradeKeys.length === 0} OR enrollment.grade_key = ANY (${sql.param(gradeKeys)}::text[]))
+          AND (${subjectKeys.length === 0} OR subject.subject_key = ANY (${sql.param(subjectKeys)}::text[]))
           AND mark.meaning IS DISTINCT FROM 'notExpected'
         GROUP BY 1, 2, 3, 4
       )
       SELECT ${KEYS[by]} AS key, count(*)::int AS "of", (count(*) FILTER (WHERE is_away))::int AS away,
         count(DISTINCT person_id)::int AS students
-      FROM came GROUP BY 1 ORDER BY 1`;
+      FROM came GROUP BY 1 ORDER BY 1`)
+    ).rows;
 
     const asked = { classIds: inClasses, from, gradeKeys, subjectKeys, to };
 

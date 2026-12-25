@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type Goal, type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { loadCourseOutline } from "../../goals/_utils/course-outline";
 import { type CourseOutlineChapter } from "../../goals/_utils/course-plan-graph";
@@ -27,7 +27,7 @@ import { type SkillCourses, getSkillCourses, pickSkillPlaces } from "./skill-cou
 
 async function loadLessons({
   bank,
-  db,
+  db: client,
   skillCourses,
   skillIds,
   userId,
@@ -40,47 +40,50 @@ async function loadLessons({
   userId: string | null;
   withToolChapters: boolean;
 }): Promise<CourseOrderedLesson[]> {
-  const rows = await db.lessonSkill.findMany({
-    select: {
+  const rows = await client.query.lessonSkills.findMany({
+    columns: { skillId: true },
+    where: {
+      AND: [getBankLessonFilter(bank)],
       lesson: {
-        select: {
-          chapters: {
-            select: {
-              chapter: {
-                select: {
-                  courses: {
-                    orderBy: { createdAt: "asc" },
-                    select: { courseId: true, level: true, position: true },
-                  },
-                  tools: true,
-                },
-              },
-              chapterId: true,
-              position: true,
-            },
-            where: { chapter: libraryRowsVisibleTo(userId) },
-          },
+        ...libraryRowsVisibleTo(userId),
+        NOT: {
+          OR: [
+            QUICK_LESSON_KEY_WHERE,
+            SECOND_TAKE_KEY_WHERE,
+            { identityKey: { like: "%plan-deepening:%" } },
+          ],
+        },
+        setAsideAt: { isNull: true },
+      },
+      skillId: { in: [...skillIds] },
+    },
+    with: {
+      lesson: {
+        columns: {
           createdAt: true,
           estimatedMinutes: true,
           homeChapterId: true,
           id: true,
           title: true,
         },
+        with: {
+          chapters: {
+            columns: { chapterId: true, position: true },
+            where: { chapter: libraryRowsVisibleTo(userId) },
+            with: {
+              chapter: {
+                columns: { tools: true },
+                with: {
+                  courses: {
+                    columns: { courseId: true, level: true, position: true },
+                    orderBy: { createdAt: "asc" },
+                  },
+                },
+              },
+            },
+          },
+        },
       },
-      skillId: true,
-    },
-    where: {
-      AND: getBankLessonFilter(bank),
-      lesson: {
-        ...libraryRowsVisibleTo(userId),
-        NOT: [
-          QUICK_LESSON_KEY_WHERE,
-          SECOND_TAKE_KEY_WHERE,
-          { identityKey: { contains: "plan-deepening:" } },
-        ],
-        setAsideAt: null,
-      },
-      skillId: { in: skillIds },
     },
   });
 
@@ -140,7 +143,7 @@ async function loadLessons({
 export async function loadSkillLessons({
   bank,
   blueprint,
-  db = prisma,
+  db: client = db,
   goal,
   skillCourses = new Map(),
   skillIds,
@@ -154,18 +157,25 @@ export async function loadSkillLessons({
   skillIds: string[];
   userId: string | null;
 }): Promise<PlannerLesson[]> {
-  const withToolChapters = await goalUsesTools(goal, blueprint, db);
+  const withToolChapters = await goalUsesTools(goal, blueprint, client);
 
   const [taught, chapterTaught] = await Promise.all([
-    loadLessons({ bank, db, skillCourses, skillIds, userId, withToolChapters }),
-    loadChapterTaughtLessons({ bank, db, skillCourses, skillIds, userId, withToolChapters }),
+    loadLessons({ bank, db: client, skillCourses, skillIds, userId, withToolChapters }),
+    loadChapterTaughtLessons({
+      bank,
+      db: client,
+      skillCourses,
+      skillIds,
+      userId,
+      withToolChapters,
+    }),
   ]);
 
   return mergePlannerLessons({ chapterTaught, taught });
 }
 
 async function withGoalCourse({
-  db,
+  db: client,
   primaryCourseId,
   skillCourses,
   skillIds,
@@ -184,22 +194,26 @@ async function withGoalCourse({
   }
 
   const visible = libraryRowsVisibleTo(userId);
-  const inCourse = { ...visible, courses: { some: { courseId: primaryCourseId } } };
+
+  const inCourse = {
+    ...visible,
+    courses: { courseId: primaryCourseId },
+  } satisfies Filter<"chapters">;
 
   const [byLesson, byChapter] = await Promise.all([
-    db.lessonSkill.findMany({
-      distinct: ["skillId"],
-      select: { skillId: true },
-      where: {
-        lesson: { ...visible, chapters: { some: { chapter: inCourse } }, setAsideAt: null },
-        skillId: { in: unlisted },
-      },
-    }),
-    db.chapterSkill.findMany({
-      distinct: ["skillId"],
-      select: { skillId: true },
-      where: { chapter: inCourse, skillId: { in: unlisted } },
-    }),
+    client
+      .selectDistinct({ skillId: tables.lessonSkills.skillId })
+      .from(tables.lessonSkills)
+      .where(
+        matching.lessonSkills({
+          lesson: { ...visible, chapters: { chapter: inCourse }, setAsideAt: { isNull: true } },
+          skillId: { in: [...unlisted] },
+        }),
+      ),
+    client
+      .selectDistinct({ skillId: tables.chapterSkills.skillId })
+      .from(tables.chapterSkills)
+      .where(matching.chapterSkills({ chapter: inCourse, skillId: { in: [...unlisted] } })),
   ]);
 
   const taught = [...new Set([...byLesson, ...byChapter].map((row) => row.skillId))];
@@ -213,7 +227,7 @@ async function withGoalCourse({
 export async function loadGoalPlannerLessons({
   blueprint,
   courseChapters,
-  db = prisma,
+  db: client = db,
   goal,
   graph,
   userId,
@@ -229,7 +243,7 @@ export async function loadGoalPlannerLessons({
   const skillIds = graph.skills.map((skill) => skill.skillId);
 
   const skillCourses = await withGoalCourse({
-    db,
+    db: client,
     primaryCourseId: goal.primaryCourseId,
     skillCourses: getSkillCourses(graph),
     skillIds,
@@ -239,14 +253,14 @@ export async function loadGoalPlannerLessons({
   const bank = await readQuestionBank({
     graph,
     primaryCourseId: goal.primaryCourseId,
-    tx: db,
+    tx: client,
     viewerId: userId,
   });
 
   const linked = await loadSkillLessons({
     bank,
     blueprint,
-    db,
+    db: client,
     goal,
     skillCourses,
     skillIds,
@@ -255,7 +269,7 @@ export async function loadGoalPlannerLessons({
 
   const lessons =
     goal.kind === "exam"
-      ? await resolveMixedLessons({ db, graph, lessons: linked, skillCourses, userId })
+      ? await resolveMixedLessons({ db: client, graph, lessons: linked, skillCourses, userId })
       : linked;
 
   const start = readCourseStart(isJsonObject(goal.details) ? goal.details : {});
@@ -277,7 +291,7 @@ export async function loadGoalPlannerLessons({
 
   const chapters =
     courseChapters ??
-    (sourceCourseId ? await loadCourseOutline({ courseId: sourceCourseId, userId }, db) : []);
+    (sourceCourseId ? await loadCourseOutline({ courseId: sourceCourseId, userId }, client) : []);
 
   return withCourseLessonOrder({
     chapters,

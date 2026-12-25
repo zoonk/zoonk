@@ -1,5 +1,5 @@
 import "server-only";
-import { type Assignment, type Work } from "@zoonk/db";
+import { type Assignment, type Work, and, eq, sql, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getSchoolDay } from "../access/school-day";
@@ -13,22 +13,29 @@ export function toSchoolDay(date: Date, timeZone: string): string {
 
 /** How many answers of a try wait for a teacher. */
 export const WAITING_ANSWERS = {
-  _count: { select: { answers: { where: { verdict: "waiting" as const } } } },
+  waiting: ({ id, schoolId }: Pick<typeof tables.works, "id" | "schoolId">) => {
+    const { schoolId: ofSchool, verdict, workId } = tables.workAnswers;
+    const isWaiting = and(eq(ofSchool, schoolId), eq(workId, id), eq(verdict, "waiting"));
+    return sql<number>`(SELECT count(*)::int FROM ${tables.workAnswers} WHERE ${isWaiting})`;
+  },
 } as const;
 
-/** What says where a student is with their work. */
+/** What says where a student is with their work, and whose it is. */
 export const WORK_STATE_FIELDS = {
-  ...WAITING_ANSWERS,
-  decision: true,
-  endsAt: true,
-  place: true,
-  startedAt: true,
-  state: true,
-  try: true,
+  columns: {
+    decision: true,
+    endsAt: true,
+    enrollmentId: true,
+    place: true,
+    startedAt: true,
+    state: true,
+    try: true,
+  },
+  extras: WAITING_ANSWERS,
 } as const;
 
 type Tried = Pick<Work, "decision" | "endsAt" | "place" | "startedAt" | "state" | "try"> & {
-  _count: { answers: number };
+  waiting: number;
 };
 
 export const WORK_STATES = ["again", "done", "notYet", "started", "toCheck"] as const;
@@ -57,11 +64,11 @@ export function findWorkState({
   const isOver = isTryOver({ closesAt: dueAt, now, work: latest });
 
   if (kind === "test") {
-    const checked = latest._count.answers > 0 ? "toCheck" : "done";
+    const checked = latest.waiting > 0 ? "toCheck" : "done";
     return isOver ? checked : "started";
   }
 
-  if (latest.state === "handedIn" || tries.some(({ _count }) => _count.answers > 0)) {
+  if (latest.state === "handedIn" || tries.some(({ waiting }) => waiting > 0)) {
     return "toCheck";
   }
 

@@ -1,9 +1,10 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
+import { MAIN_SUBJECT } from "../../courses/_utils/saved-subjects";
 import { parseStoredLessonSpec } from "../lessons/_utils/stored-lesson-spec";
 import { toPreparedSteps } from "../lessons/lesson-versions";
 import { toPrivateTo } from "../private-to";
@@ -18,23 +19,12 @@ type PictureOutcome = { status: "generated" | "reused"; mediaAssetId: string };
 
 export type StepImageOutcome = PictureOutcome | { status: "failed" | "none" };
 
-const categorySelect = {
-  orderBy: { createdAt: "asc" },
-  select: { category: true },
-  take: 1,
-} as const;
-
 function findStepForImage(stepId: string) {
-  return prisma.step.findUnique({
-    include: {
+  return db.query.steps.findFirst({
+    where: { id: stepId },
+    with: {
       lesson: {
-        select: {
-          homeChapter: {
-            select: {
-              homeCourse: { select: { categories: categorySelect, title: true } },
-              title: true,
-            },
-          },
+        columns: {
           id: true,
           language: true,
           organizationId: true,
@@ -45,9 +35,14 @@ function findStepForImage(stepId: string) {
           title: true,
           visibility: true,
         },
+        with: {
+          homeChapter: {
+            columns: { title: true },
+            with: { homeCourse: { columns: { title: true }, with: { categories: MAIN_SUBJECT } } },
+          },
+        },
       },
     },
-    where: { id: stepId },
   });
 }
 
@@ -71,9 +66,8 @@ function toOutcome(picture: LibraryPicture): PictureOutcome {
 }
 
 export async function listLessonImageSteps({ lessonId }: { lessonId: string }): Promise<string[]> {
-  const steps = await prisma.step.findMany({
-    orderBy: { position: "asc" },
-    select: {
+  const steps = await db.query.steps.findMany({
+    columns: {
       content: true,
       id: true,
       kind: true,
@@ -81,7 +75,8 @@ export async function listLessonImageSteps({ lessonId }: { lessonId: string }): 
       pictureRemovedAt: true,
       staged: true,
     },
-    where: { lessonId, retiredAt: null },
+    orderBy: { position: "asc" },
+    where: { lessonId, retiredAt: { isNull: true } },
   });
 
   const pending = toPreparedSteps(steps).filter(
@@ -95,9 +90,9 @@ export async function listLessonImageSteps({ lessonId }: { lessonId: string }): 
 
 /** The look of each thing the lesson's pictures share: none on a lesson that isn't a school's. */
 export async function listLessonLooks(lessonId: string): Promise<string[]> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { spec: true },
-    where: { id: lessonId, stage: { not: null } },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { spec: true },
+    where: { id: lessonId, stage: { isNotNull: true } },
   });
 
   const things = parseStoredLessonSpec(lesson?.spec)?.curriculum?.things ?? [];
@@ -116,24 +111,26 @@ async function updatePictureScreens({
   data: { mediaAssetId: string; pictureAvailableAt: Date } | { pictureRemovedAt: Date };
   step: StepForImage;
 }): Promise<void> {
-  const peers = await prisma.step.findMany({
-    select: { content: true, id: true, kind: true },
+  const peers = await db.query.steps.findMany({
+    columns: { content: true, id: true, kind: true },
     where: {
       lessonId: step.lessonId,
-      mediaAssetId: null,
-      pictureRemovedAt: null,
+      mediaAssetId: { isNull: true },
+      pictureRemovedAt: { isNull: true },
       version: step.version,
     },
   });
 
-  await prisma.step.updateMany({
-    data,
-    where: {
-      id: { in: findStepsSharingPicture({ step, steps: peers }).map((peer) => peer.id) },
-      mediaAssetId: null,
-      pictureRemovedAt: null,
-    },
-  });
+  await db
+    .update(tables.steps)
+    .set(data)
+    .where(
+      matching.steps({
+        id: { in: findStepsSharingPicture({ step, steps: peers }).map((peer) => peer.id) },
+        mediaAssetId: { isNull: true },
+        pictureRemovedAt: { isNull: true },
+      }),
+    );
 
   revalidateCourseContent([getLibraryLessonCacheTag(step.lessonId)]);
 }
@@ -179,8 +176,8 @@ type PictureState = "checked" | "removed" | "unchecked";
 
 /** A check ends by clearing what the picture owes; one that rejects it for good deletes it. */
 async function getPictureState(picture: LibraryPicture): Promise<PictureState> {
-  const asset = await prisma.mediaAsset.findUnique({
-    select: { checkOwedAt: true },
+  const asset = await db.query.mediaAssets.findFirst({
+    columns: { checkOwedAt: true },
     where: { id: picture.assetId },
   });
 
@@ -236,17 +233,11 @@ export async function listLessonOptionPictures({
 }: {
   lessonId: string;
 }): Promise<OptionPictureTarget[]> {
-  const steps = await prisma.step.findMany({
+  const steps = await db.query.steps.findMany({
+    columns: { content: true, id: true, kind: true, pictureRemovedAt: true, staged: true },
     orderBy: { position: "asc" },
-    select: {
-      content: true,
-      id: true,
-      kind: true,
-      optionPictures: { select: { optionId: true } },
-      pictureRemovedAt: true,
-      staged: true,
-    },
-    where: { lessonId, retiredAt: null },
+    where: { lessonId, retiredAt: { isNull: true } },
+    with: { optionPictures: { columns: { optionId: true } } },
   });
 
   return toPreparedSteps(steps).flatMap((step) => {
@@ -274,9 +265,9 @@ export async function planStepOptionPicture({
 }: OptionPictureTarget & { analytics?: ImageAnalytics }) {
   const [step, existing] = await Promise.all([
     findStepForImage(stepId),
-    prisma.stepOptionPicture.findUnique({
-      select: { mediaAssetId: true },
-      where: { stepId_optionId: { optionId, stepId } },
+    db.query.stepOptionPictures.findFirst({
+      columns: { mediaAssetId: true },
+      where: { optionId, stepId },
     }),
   ]);
 
@@ -321,7 +312,14 @@ export async function finishStepOptionPicture({
   }
 
   if (!picture) {
-    await prisma.step.update({ data: { pictureRemovedAt: new Date() }, where: { id: stepId } });
+    foundRow(
+      await db
+        .update(tables.steps)
+        .set({ pictureRemovedAt: new Date() })
+        .where(eq(tables.steps.id, stepId))
+        .returning({ id: tables.steps.id }),
+    );
+
     return { status: "failed" };
   }
 
@@ -329,14 +327,20 @@ export async function finishStepOptionPicture({
     const found = await getPictureState(picture);
 
     if (found === "checked") {
-      await prisma.stepOptionPicture.createMany({
-        data: { mediaAssetId: picture.assetId, optionId, stepId },
-        skipDuplicates: true,
-      });
+      await db
+        .insert(tables.stepOptionPictures)
+        .values({ mediaAssetId: picture.assetId, optionId, stepId })
+        .onConflictDoNothing();
     }
 
     if (found === "removed") {
-      await prisma.step.update({ data: { pictureRemovedAt: new Date() }, where: { id: stepId } });
+      foundRow(
+        await db
+          .update(tables.steps)
+          .set({ pictureRemovedAt: new Date() })
+          .where(eq(tables.steps.id, stepId))
+          .returning({ id: tables.steps.id }),
+      );
     }
 
     return found;

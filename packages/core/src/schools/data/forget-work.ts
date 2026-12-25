@@ -1,4 +1,5 @@
 import "server-only";
+import { sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { type Deleting, deleteBatch } from "./delete-batch";
 import { forgetWhatHistorySays } from "./forget-history";
@@ -20,14 +21,15 @@ function findWork(
   db: SchoolsDb,
   { endedBefore, heldIds, personIds, schoolId }: WhoseWork & { heldIds: readonly string[] },
 ) {
-  return db.$queryRaw<Found[]>`
+  return db
+    .execute<Found>(sql`
     SELECT works.id, works.file_urls AS files FROM works
     JOIN school_classes ON school_classes.id = works.class_id
     JOIN school_years ON school_years.id = school_classes.year_id
     WHERE works.school_id = ${schoolId}::uuid
       AND (${endedBefore}::date IS NULL OR school_years.ends_on < ${endedBefore}::date)
-      AND (${personIds === null} OR works.person_id = ANY(${[...(personIds ?? [])]}::uuid[]))
-      AND NOT (works.person_id = ANY(${[...heldIds]}::uuid[]))
+      AND (${personIds === null} OR works.person_id = ANY(${sql.param([...(personIds ?? [])])}::uuid[]))
+      AND NOT (works.person_id = ANY(${sql.param([...heldIds])}::uuid[]))
       AND (
         COALESCE(works.words, works.conversation, works.reply) IS NOT NULL
         OR COALESCE(works.first_read, works.place) IS NOT NULL OR cardinality(works.file_urls) > 0
@@ -37,23 +39,24 @@ function findWork(
             AND (work_answers.words IS NOT NULL OR COALESCE(work_answers.answer, work_answers.question) IS NOT NULL)
         )
       )
-    ORDER BY works.id LIMIT ${BATCH}`;
+    ORDER BY works.id LIMIT ${BATCH}`)
+    .then(({ rows }) => rows);
 }
 
 /** Whether each answer was right and what level each point got stay, since they're how it went. */
 async function emptyWork(db: SchoolsDb, ids: readonly string[]): Promise<void> {
-  await db.$executeRaw`
+  await db.execute(sql`
     UPDATE work_answers SET words = NULL, answer = NULL, question = NULL
-    WHERE work_id = ANY(${[...ids]}::uuid[])`;
+    WHERE work_id = ANY(${sql.param([...ids])}::uuid[])`);
 
-  await db.$executeRaw`
+  await db.execute(sql`
     UPDATE works SET words = NULL, conversation = NULL, reply = NULL, first_read = NULL, place = NULL,
       file_urls = '{}',
       decision = CASE WHEN decision -> 'points' IS NULL THEN decision ELSE jsonb_set(decision, '{points}', (
         SELECT COALESCE(jsonb_agg(point || '{"reason": "", "span": null}'), '[]')
         FROM jsonb_array_elements(decision -> 'points') AS point
       )) END
-    WHERE id = ANY(${[...ids]}::uuid[])`;
+    WHERE id = ANY(${sql.param([...ids])}::uuid[])`);
 }
 
 async function forgetBatch({

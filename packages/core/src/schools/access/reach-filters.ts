@@ -1,0 +1,290 @@
+import "server-only";
+import { type Filter, jsonAt } from "@zoonk/db";
+import { MARKS_KINDS } from "../messages/message-asks";
+import { ASKED, WROTE } from "../safety/ask-reasons";
+import { type SchoolArea } from "./areas";
+import { type Grant } from "./grants";
+import { openOn } from "./school-day";
+import { type SchoolFacts } from "./school-facts";
+
+/** Everything one person's grants add up to, for one area. */
+type Scope = {
+  area: SchoolArea;
+  classIds: string[];
+  /** Students a member of the staff helps one by one. */
+  helpedIds: string[];
+  now: Date;
+  /** The students they may see one by one: their own children, themselves, or one they help. */
+  personIds: string[];
+  recipients: Extract<Grant, { audience: "recipient" }>[];
+  schoolIds: string[];
+  schools: readonly SchoolFacts[];
+  /** Who they are on the staff. */
+  staffIds: string[];
+  subjects: { classId: string; classSubjectId: string }[];
+  /** A student's own enrollments, or a child's: they see what's the whole class's, never another student's. */
+  own: { classId: string; id: string }[];
+};
+
+export function toScope({
+  area,
+  grants,
+  now,
+  schools,
+}: {
+  area: SchoolArea;
+  grants: readonly Grant[];
+  now: Date;
+  schools: readonly SchoolFacts[];
+}): Scope {
+  const staff = grants.flatMap((grant) => (grant.audience === "staff" ? [grant.reach] : []));
+
+  const helpedIds = staff.flatMap((reach) => (reach.kind === "student" ? [reach.studentId] : []));
+
+  return {
+    area,
+    classIds: staff.flatMap((reach) => (reach.kind === "class" ? [reach.classId] : [])),
+    helpedIds,
+    now,
+    own: grants.flatMap((grant) => ("enrollments" in grant ? grant.enrollments : [])),
+    personIds: [
+      ...helpedIds,
+      ...grants.flatMap((grant) => {
+        if (grant.audience === "family") {
+          return [grant.childId];
+        }
+
+        return grant.audience === "student" ? [grant.personId] : [];
+      }),
+    ],
+    recipients: grants.filter((grant) => grant.audience === "recipient"),
+    schoolIds: staff.flatMap((reach) => (reach.kind === "school" ? reach.schoolIds : [])),
+    schools,
+    staffIds: grants.flatMap((grant) => (grant.audience === "staff" ? [grant.personId] : [])),
+    subjects: staff.flatMap((reach) =>
+      reach.kind === "classSubject"
+        ? [{ classId: reach.classId, classSubjectId: reach.classSubjectId }]
+        : [],
+    ),
+  };
+}
+
+/** The tables a list may read. */
+export type Listed =
+  | "absences"
+  | "assignments"
+  | "attendanceMarks"
+  | "attendanceRolls"
+  | "certificates"
+  | "classSessions"
+  | "classSubjects"
+  | "concerns"
+  | "contacts"
+  | "curriculumFrameworks"
+  | "curriculumItems"
+  | "enrollments"
+  | "guardians"
+  | "markColumns"
+  | "marks"
+  | "masteries"
+  | "meetingSlots"
+  | "messageDeliveries"
+  | "ownLessons"
+  | "schoolClasses"
+  | "schoolMessages"
+  | "schoolPeople"
+  | "termResults"
+  | "trainingLessons"
+  | "workAnswers"
+  | "works";
+
+type OneOf = { in: string[] };
+
+/** Rows that hold any of these ids in a list of theirs. None do when there are no ids. */
+function holdsAny(ids: string[]): { arrayOverlaps: string[] } | { in: never[] } {
+  return ids.length > 0 ? { arrayOverlaps: ids } : { in: [] };
+}
+
+function taughtClassIds({ classIds, subjects }: Scope): string[] {
+  return [...classIds, ...subjects.map(({ classId }) => classId)];
+}
+
+/** What a whole class shows anyone who teaches in it, by its id. */
+function byClass(scope: Scope): ({ classId: OneOf } | { schoolId: OneOf })[] {
+  return [{ schoolId: { in: scope.schoolIds } }, { classId: { in: taughtClassIds(scope) } }];
+}
+
+/** What belongs to one subject, which a teacher of another in the same class doesn't see. */
+function bySubject<Where>(
+  { classIds, schoolIds, subjects }: Scope,
+  path: (where: { classId: OneOf } | { classSubjectId: OneOf }) => Where,
+): (Where | { schoolId: OneOf })[] {
+  return [
+    { schoolId: { in: schoolIds } },
+    path({ classId: { in: classIds } }),
+    path({ classSubjectId: { in: subjects.map(({ classSubjectId }) => classSubjectId) } }),
+  ];
+}
+
+type People = [{ schoolId: OneOf }, Filter<"schoolPeople">, Filter<"schoolPeople">];
+
+/** Students of a class today, and the ones named one by one. */
+function people(scope: Scope): People {
+  return [
+    { schoolId: { in: scope.schoolIds } },
+    { id: { in: scope.personIds } },
+    { enrollments: { AND: [openOn(scope)], classId: { in: taughtClassIds(scope) } } },
+  ];
+}
+
+function byPerson(scope: Scope): ({ person: Filter<"schoolPeople"> } | { schoolId: OneOf })[] {
+  const [bySchool, ...rest] = people(scope);
+  return [bySchool, ...rest.map((where) => ({ person: where }))];
+}
+
+function ownClassIds({ own }: Scope): string[] {
+  return own.map(({ classId }) => classId);
+}
+
+/** Everything but how a child is doing. Most messages ask nothing, and a missing kind isn't unequal to one in SQL. */
+const WITHOUT_MARKS = {
+  OR: [
+    { asks: { isNull: true } },
+    {
+      NOT: {
+        OR: MARKS_KINDS.map((kind) => ({ RAW: (row) => jsonAt(row.asks, ["kind"]).eq(kind) })),
+      },
+    },
+  ],
+} satisfies Filter<"schoolMessages">;
+
+/**
+ * What a person got or wrote about a child they may hear about. For the staff, what the school itself said
+ * about their students, and what they and a family wrote each other. Never another adult's or a colleague's.
+ */
+function byMessage(scope: Scope): Filter<"messageDeliveries">[] {
+  const [bySchool, ...rest] = people({ ...scope, personIds: scope.helpedIds });
+
+  const own = { in: scope.staffIds };
+
+  // While its sender may still take it back, it's nobody else's.
+  const isOut = {
+    OR: [{ undoUntil: { isNull: true } }, { undoUntil: { lte: scope.now } }, { senderId: own }],
+  } satisfies Filter<"schoolMessages">;
+
+  const isOwn = {
+    OR: [
+      { message: { OR: [{ senderId: { isNull: true } }, { senderId: own }] } },
+      { personId: own },
+    ],
+  } satisfies Filter<"messageDeliveries">;
+
+  const isAboutTheirs = {
+    OR: [bySchool, { about: { OR: rest } }, { aboutId: { isNull: true }, senderId: own }],
+  } satisfies Filter<"schoolMessages">;
+
+  return [
+    { ...isOwn, message: { AND: [isOut, isAboutTheirs] } },
+    ...scope.recipients
+      .filter(({ childIds }) => childIds.length > 0)
+      .map(({ childIds, onlyDeliveryId, personId, seenIds }) => ({
+        AND: [
+          { OR: [{ personId }, { message: { senderId: personId } }] },
+          {
+            OR: [
+              { childIds: holdsAny(seenIds) },
+              { childIds: holdsAny(childIds), message: WITHOUT_MARKS },
+            ],
+          },
+        ],
+        message: isOut,
+        ...(onlyDeliveryId && { id: onlyDeliveryId }),
+      })),
+  ];
+}
+
+/** What each area lets a person see of each table: any of these. */
+export const REACH_FILTERS: { [Name in Listed]: (scope: Scope) => Filter<Name>[] } = {
+  absences: byPerson,
+  assignments: (scope) => [
+    ...bySubject(scope, (where) => where),
+    {
+      OR: [
+        { enrollmentIds: { eq: [] } },
+        { enrollmentIds: holdsAny(scope.own.map(({ id }) => id)) },
+      ],
+      classId: { in: ownClassIds(scope) },
+    },
+  ],
+  attendanceMarks: (scope) => [
+    ...byClass(scope),
+    { enrollment: { personId: { in: scope.personIds } } },
+  ],
+  // Holds the ids of everyone who was expected, so a family's list selects its own child's marks.
+  attendanceRolls: (scope) => [...byClass(scope), { classId: { in: ownClassIds(scope) } }],
+  certificates: ({ schoolIds }) => [{ issuerId: { in: schoolIds } }],
+  classSessions: (scope) => [
+    ...bySubject(scope, (where) => ("classId" in where ? { classSubject: where } : where)),
+    { classSubject: { classId: { in: ownClassIds(scope) } } },
+  ],
+  classSubjects: (scope) => [...byClass(scope), { classId: { in: ownClassIds(scope) } }],
+  // Who asked for someone is read by the people the school named, in a query of their own.
+  // In a teacher's own list, only what the team left with them, about a student they still have.
+  concerns: (scope) => {
+    if (scope.area !== "care" && scope.area !== "notes") {
+      return [{ id: { in: [] } }];
+    }
+
+    const own = scope.area === "notes" ? { ownerId: { in: scope.staffIds } } : {};
+
+    return byPerson(scope).map((where) => ({
+      AND: [where, { ...own, why: { notIn: [ASKED, WROTE] } }],
+    }));
+  },
+  contacts: byPerson,
+  // A school's own curriculum. What's official is everyone's, and read from the shared library.
+  curriculumFrameworks: ({ schools }) => [{ schoolId: { in: schools.map(({ id }) => id) } }],
+  curriculumItems: ({ schools }) => [{ schoolId: { in: schools.map(({ id }) => id) } }],
+  enrollments: (scope) => [...byClass(scope), { personId: { in: scope.personIds } }],
+  guardians: (scope) => {
+    const [bySchool, ...rest] = people(scope);
+    return [bySchool, ...rest.map((where) => ({ child: where }))];
+  },
+  markColumns: (scope) => bySubject(scope, (where) => where),
+  marks: (scope) => [
+    ...bySubject(scope, (where) => ({ column: where })),
+    { enrollment: { personId: { in: scope.personIds } } },
+  ],
+  masteries: byPerson,
+  // Free for anyone at the school to take, or their own. Who took another one is its teacher's.
+  meetingSlots: ({ recipients, staffIds }) => [
+    { teacherId: { in: staffIds } },
+    { schoolId: { in: recipients.map(({ schoolId }) => schoolId) }, takenById: { isNull: true } },
+    { takenById: { in: recipients.map(({ personId }) => personId) } },
+  ],
+  messageDeliveries: byMessage,
+  // Everyone who teaches there may use it, whichever class it was made for.
+  ownLessons: ({ schools }) => [{ schoolId: { in: schools.map(({ id }) => id) } }],
+  schoolClasses: (scope) => [
+    { schoolId: { in: scope.schoolIds } },
+    { id: { in: taughtClassIds(scope) } },
+    { id: { in: ownClassIds(scope) } },
+  ],
+  // What they wrote themselves. Whom it reached is each copy's to say.
+  schoolMessages: ({ staffIds }) => [{ senderId: { in: staffIds } }],
+  schoolPeople: people,
+  termResults: (scope) => [
+    ...bySubject(scope, (where) => where),
+    { enrollment: { personId: { in: scope.personIds } } },
+  ],
+  // What someone answered is in `place`, sealed: a list never selects it.
+  trainingLessons: ({ schoolIds }) => [{ schoolId: { in: schoolIds } }],
+  workAnswers: (scope) => [
+    ...bySubject(scope, (where) => ({ work: { assignment: where } })),
+    { personId: { in: scope.personIds } },
+  ],
+  works: (scope) => [
+    ...bySubject(scope, (where) => ({ assignment: where })),
+    { personId: { in: scope.personIds } },
+  ],
+};

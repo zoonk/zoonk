@@ -1,3 +1,4 @@
+import { type Filter, asc, eq, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -11,7 +12,7 @@ import { listPersonIds } from "./person-ids";
 
 const MAX_NAME = 120;
 const MAX_RELATION = 40;
-const NAMES = { ...NAME_PARTS, id: true } as const;
+const NAMES = { columns: { ...NAME_PARTS.columns, id: true } } as const;
 const name = z.string().trim().min(1).max(MAX_NAME);
 const relation = z.string().trim().min(1).max(MAX_RELATION);
 const onChild = z.strictObject({ personId: uuidSchema() });
@@ -28,8 +29,8 @@ const contactSchema = z.object({
 });
 
 const CONTACTS = {
+  columns: { address: true, channel: true, id: true, language: true, stoppedAt: true },
   orderBy: { createdAt: "asc" },
-  select: { address: true, channel: true, id: true, language: true, stoppedAt: true },
 } as const;
 
 type ContactRow = Omit<z.output<typeof contactSchema>, "isStopped" | "language" | "shown"> & {
@@ -76,21 +77,23 @@ export const seeContacts = defineSchoolRead({
   run: async ({ db, school }, { personId }) => {
     const ids = await listPersonIds(db, personId);
 
-    const guardians = await db.guardian.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: {
-        adult: { select: { ...NAMES, contacts: CONTACTS, languages: true } },
-        relation: true,
-      },
+    const guardians = await db.query.guardians.findMany({
+      columns: { relation: true },
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: { childId: { in: ids } },
+      with: {
+        adult: { columns: { ...NAMES.columns, languages: true }, with: { contacts: CONTACTS } },
+      },
     });
 
-    const own = await db.contact.findMany({ ...CONTACTS, where: { personId: { in: ids } } });
+    const own = await db.query.contacts.findMany({ ...CONTACTS, where: { personId: { in: ids } } });
 
-    const person = await db.schoolPerson.findUniqueOrThrow({
-      select: { languages: true },
-      where: { id: personId },
-    });
+    const person = foundRow(
+      await db.query.schoolPeople.findFirst({
+        columns: { languages: true },
+        where: { id: personId },
+      }),
+    );
 
     const adults = [...new Map(guardians.map((one) => [one.adult.id, one])).values()];
 
@@ -121,10 +124,10 @@ export const seeCustody = defineSchoolRead({
   name: "seeCustody",
   output: z.array(custodySchema.extend({ id: z.string(), name: z.string() })),
   run: async ({ db }, { personId }) => {
-    const guardians = await db.guardian.findMany({
-      include: { adult: { select: NAMES } },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    const guardians = await db.query.guardians.findMany({
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: { childId: { in: await listPersonIds(db, personId) } },
+      with: { adult: NAMES },
     });
 
     return guardians.map(({ adult, getsMessages, mayPickUp, maySee, relation: said }) => ({
@@ -151,17 +154,17 @@ export const changeCustody = defineSchoolChange({
   output: z.object({}),
   run: async ({ db }, { adultId, personId, ...custody }) => {
     const ids = await listPersonIds(db, personId);
-    const links = await db.guardian.findMany({ where: { adultId, childId: { in: ids } } });
+    const links = await db.query.guardians.findMany({ where: { adultId, childId: { in: ids } } });
     const [before] = links;
 
     if (!before) {
       return refuse("notFound");
     }
 
-    await db.guardian.updateMany({
-      data: custody,
-      where: { id: { in: links.map(({ id }) => id) } },
-    });
+    await db
+      .update(tables.guardians)
+      .set(custody)
+      .where(matching.guardians({ id: { in: links.map(({ id }) => id) } }));
 
     const { getsMessages, mayPickUp, maySee, relation: said } = before;
 
@@ -191,17 +194,25 @@ export const addGuardian = defineSchoolChange({
   run: async ({ db, reach }, { adult, personId, ...custody }) => {
     const known =
       "id" in adult
-        ? await reach.schoolPerson.findFirst({ where: { id: adult.id } })
-        : await db.schoolPerson.create({ data: toNameFields({ ...adult, calledName: null }) });
+        ? await reach.schoolPeople.findFirst({ where: { id: adult.id } })
+        : foundRow(
+            await db
+              .insert(tables.schoolPeople)
+              .values(toNameFields({ ...adult, calledName: null }))
+              .returning(),
+          );
 
     if (!known || known.id === personId) {
       return refuse("notFound");
     }
 
-    const { count } = await db.guardian.createMany({
-      data: { ...custody, adultId: known.id, childId: personId },
-      skipDuplicates: true,
-    });
+    const count =
+      (
+        await db
+          .insert(tables.guardians)
+          .values({ ...custody, adultId: known.id, childId: personId })
+          .onConflictDoNothing()
+      ).rowCount ?? 0;
 
     return count === 1
       ? { after: { ...custody, adultId: known.id }, before: null, output: { adultId: known.id } }
@@ -218,14 +229,18 @@ export const removeGuardian = defineSchoolChange({
   name: "removeGuardian",
   output: z.object({}),
   run: async ({ db }, { adultId, personId }) => {
-    const where = { adultId, childId: { in: await listPersonIds(db, personId) } };
-    const before = await db.guardian.findFirst({ where });
+    const where = {
+      adultId,
+      childId: { in: await listPersonIds(db, personId) },
+    } satisfies Filter<"guardians">;
+
+    const before = await db.query.guardians.findFirst({ where });
 
     if (!before) {
       return refuse("notFound");
     }
 
-    await db.guardian.deleteMany({ where });
+    await db.delete(tables.guardians).where(matching.guardians(where));
     const { getsMessages, mayPickUp, maySee, relation: said } = before;
 
     return {
@@ -250,7 +265,10 @@ export const addContact = defineSchoolChange({
   name: "addContact",
   output: z.object({ contactId: z.string() }),
   run: async ({ db, school }, { address, language, personId }) => {
-    const isStaff = await db.schoolRole.count({ where: { endsAt: null, personId } });
+    const isStaff = await db.$count(
+      tables.schoolRoles,
+      matching.schoolRoles({ endsAt: { isNull: true }, personId }),
+    );
 
     if (!school.keepsRecords && isStaff === 0) {
       return refuse("practiceSpace");
@@ -267,12 +285,18 @@ export const addContact = defineSchoolChange({
 
     const key = { ...found, personId };
 
-    await db.contact.createMany({ data: { ...key, language }, skipDuplicates: true });
+    await db
+      .insert(tables.contacts)
+      .values({ ...key, language })
+      .onConflictDoNothing();
 
-    const contact = await db.contact.update({
-      data: { returnedAt: null, stoppedAt: null, ...(language && { language }) },
-      where: { personChannelAddress: key },
-    });
+    const contact = foundRow(
+      await db
+        .update(tables.contacts)
+        .set({ returnedAt: null, stoppedAt: null, ...(language && { language }) })
+        .where(matching.contacts(key))
+        .returning(),
+    );
 
     return {
       after: { address: found.address, channel: found.channel, language },
@@ -294,19 +318,22 @@ export const stopContact = defineSchoolChange({
   name: "stopContact",
   output: z.object({}),
   run: async ({ db, now }, { contactId, isStopped, personId }) => {
-    const contact = await db.contact.findFirst({ where: { id: contactId, personId } });
+    const contact = await db.query.contacts.findFirst({ where: { id: contactId, personId } });
 
     if (!contact) {
       return refuse("notFound");
     }
 
-    await db.contact.update({
-      data: { stoppedAt: isStopped ? now : null },
-      where: { id: contactId },
-    });
+    foundRow(
+      await db
+        .update(tables.contacts)
+        .set({ stoppedAt: isStopped ? now : null })
+        .where(eq(tables.contacts.id, contactId))
+        .returning({ id: tables.contacts.id }),
+    );
 
     if (isStopped) {
-      await db.schoolSession.deleteMany({ where: { contactId } });
+      await db.delete(tables.schoolSessions).where(eq(tables.schoolSessions.contactId, contactId));
     }
 
     return {

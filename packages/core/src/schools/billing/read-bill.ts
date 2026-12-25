@@ -1,7 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { isUnpaid, toDate } from "@zoonk/auth/stripe/stop-web-plus";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { listStripeInvoices } from "../../brands/billing/list-invoices";
 import { type SchoolBill } from "./bill-ask";
@@ -18,10 +18,9 @@ async function readRunning(running: SavedCardPlan): Promise<SchoolBill["running"
   const quantity = item.quantity ?? 1;
   const isPerStudent = quantity === plan.students;
 
-  const { timeZone } = await prisma.school.findUniqueOrThrow({
-    select: { timeZone: true },
-    where: { id: schoolId },
-  });
+  const { timeZone } = foundRow(
+    await db.query.schools.findFirst({ columns: { timeZone: true }, where: { id: schoolId } }),
+  );
 
   const endsAt = toDate(item.current_period_end);
   const toDay = (moment: Date) => getIsoDay({ now: moment, timeZone });

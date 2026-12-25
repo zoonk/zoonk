@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -52,10 +52,10 @@ describe("a test on paper", () => {
     ).resolves.toMatchObject({ reason: "given", status: "refused" });
 
     // What's printed reads the same after the bank's own question was rewritten.
-    await prisma.item.update({
-      data: { content: { options: toOptions(0), question: "Which one flies?" } },
-      where: { id: school.itemIds[0] },
-    });
+    await db
+      .update(tables.items)
+      .set({ content: { options: toOptions(0), question: "Which one flies?" } })
+      .where(eq(tables.items.id, school.itemIds[0] ?? ""));
 
     await expect(school.paperOf(assignmentId)).resolves.toStrictEqual(before);
   });
@@ -147,8 +147,8 @@ describe("a test on paper", () => {
     await ready(changeSchool(saveSheet, sheet));
 
     const knows = () =>
-      school.within((db) =>
-        db.mastery.findFirst({
+      school.within((client) =>
+        client.query.masteries.findFirst({
           where: { personId: school.personId(ANA), skillId: school.skillId },
         }),
       );
@@ -209,8 +209,8 @@ describe("a test on paper", () => {
     const again = await school.fill(assignmentId, ANA);
     await ready(storeSheet({ pictures, sheet: again }));
 
-    const work = await school.within((db) =>
-      db.work.findFirstOrThrow({ where: { assignmentId, state: "handedIn" } }),
+    const work = await school.within((client) =>
+      client.query.works.findFirst({ where: { assignmentId, state: "handedIn" } }).then(foundRow),
     );
 
     expect([...blobs.keys()]).toStrictEqual(work.fileUrls);
@@ -281,8 +281,8 @@ describe("a test answered with cards", () => {
     await expect(school.scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 1, of: 3 });
     await expect(school.scoreOf(assignmentId, BO)).resolves.toMatchObject({ got: 0, of: 3 });
 
-    const checks = await school.within((db) =>
-      db.assignment.count({ where: { kind: "quickCheck" } }),
+    const checks = await school.within((client) =>
+      client.$count(tables.assignments, eq(tables.assignments.kind, "quickCheck")),
     );
 
     expect(checks).toBe(0);

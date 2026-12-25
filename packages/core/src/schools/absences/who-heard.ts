@@ -1,12 +1,12 @@
-import { type Absence, type AbsenceInclude, type MessageDelivery } from "@zoonk/db";
+import { type Absence, type MessageDelivery } from "@zoonk/db";
 import { readTries } from "../messages/delivery-tries";
 import { type MessageAsks, readAsks } from "../messages/message-asks";
 import { readCase, readStory } from "./absence-story";
 
 /** What a case takes to say who heard what. */
 export const WITH_MESSAGES = {
-  messages: { include: { deliveries: true }, orderBy: { createdAt: "asc" } },
-} satisfies AbsenceInclude;
+  with: { messages: { orderBy: { createdAt: "asc" }, with: { deliveries: true } } },
+} as const;
 
 export type ToldCase = Pick<Absence, "reason" | "state" | "story"> & {
   messages: readonly {

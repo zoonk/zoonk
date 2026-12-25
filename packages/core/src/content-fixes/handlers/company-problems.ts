@@ -1,4 +1,4 @@
-import { sql } from "@zoonk/db";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { z } from "zod";
 import { listMergeSteps } from "../../brands/problems/_utils/merged-problems";
 import { idSchema } from "./fix-handler";
@@ -10,7 +10,7 @@ export const problemSet = sharedRowHandler({
   audience: "company",
   fields: problemFields,
   load: async (db, id) => {
-    const row = await db.brandProblem.findUnique({ where: { id } });
+    const row = await db.query.brandProblems.findFirst({ where: { id } });
 
     return row && { row: { mergedIntoId: row.mergedIntoId }, unit: { id, kind: "brandProblem" } };
   },
@@ -18,7 +18,7 @@ export const problemSet = sharedRowHandler({
   named: (values) => values.mergedIntoId,
   rules:
     "mergedIntoId merges a problem into another that says the same in other words: both then count as one, and nobody's plan or course changes. null takes it out again. Both must be in the same language. What answers a problem goes on the company's page with AcademyCourse.show, by its course.",
-  table: sql`brand_problems`,
+  table: "brand_problems",
   validate: async (_row, next, { db, id }) => {
     const into = problemFields.mergedIntoId.parse(next.mergedIntoId);
 
@@ -26,14 +26,16 @@ export const problemSet = sharedRowHandler({
       return null;
     }
 
-    const { language, organizationId } = await db.brandProblem.findUniqueOrThrow({ where: { id } });
+    const { language, organizationId } = foundRow(
+      await db.query.brandProblems.findFirst({ where: { id } }),
+    );
 
     // Two merges at once can each look fine and together make a circle, so a company's go one by one.
-    await db.$queryRaw`
+    await db.execute(sql`
       SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE
-    `;
+    `);
 
-    const target = await db.brandProblem.findFirst({
+    const target = await db.query.brandProblems.findFirst({
       where: { id: into, language, organizationId },
     });
 
@@ -45,8 +47,10 @@ export const problemSet = sharedRowHandler({
     return steps.includes(id) ? "That problem is already part of this one." : null;
   },
   write: (tx, id, values) =>
-    tx.brandProblem.update({
-      data: z.object(problemFields).partial().parse(values),
-      where: { id },
-    }),
+    tx
+      .update(tables.brandProblems)
+      .set(z.object(problemFields).partial().parse(values))
+      .where(eq(tables.brandProblems.id, id))
+      .returning()
+      .then(foundRow),
 });

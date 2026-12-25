@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma, sql } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { waitForBlocked } from "./_test-utils/blocked-sessions";
 import {
@@ -37,8 +37,9 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
 
       return Promise.all(
         userIds.map((userId) =>
-          prisma.learnerSkill.create({
-            data: {
+          db
+            .insert(tables.learnerSkills)
+            .values({
               createdAt: OLDER,
               difficulty: 4,
               due: OLDER,
@@ -51,24 +52,28 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
               state: "solid",
               updatedAt: OLDER,
               userId,
-            },
-          }),
+            })
+            .returning()
+            .then(foundRow),
         ),
       );
     }
     case "milestones":
       return Promise.all(
         userIds.map((userId) =>
-          prisma.milestone.create({
-            data: { earnedAt: OLDER, key, kind: "glasses", shownAt: OLDER, userId },
-          }),
+          db
+            .insert(tables.milestones)
+            .values({ earnedAt: OLDER, key, kind: "glasses", shownAt: OLDER, userId })
+            .returning()
+            .then(foundRow),
         ),
       );
     case "usage_records":
       return Promise.all(
         userIds.map((userId) =>
-          prisma.usageRecord.create({
-            data: {
+          db
+            .insert(tables.usageRecords)
+            .values({
               costMicros: 123,
               createdAt: OLDER,
               generated: true,
@@ -76,35 +81,42 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
               seconds: 17,
               targetId: key,
               userId,
-            },
-          }),
+            })
+            .returning()
+            .then(foundRow),
         ),
       );
     case "learner_sources": {
-      const source = await prisma.source.create({
-        data: {
-          contentHash: key,
-          fetchedAt: OLDER,
-          identityKey: key,
-          kind: "official",
-          language: "en",
-          title: "Shared source",
-        },
-      });
+      const source = foundRow(
+        await db
+          .insert(tables.sources)
+          .values({
+            contentHash: key,
+            fetchedAt: OLDER,
+            identityKey: key,
+            kind: "official",
+            language: "en",
+            title: "Shared source",
+          })
+          .returning(),
+      );
 
       return Promise.all(
         userIds.map((userId) =>
-          prisma.learnerSource.create({
-            data: { createdAt: OLDER, origin: "research", sourceId: source.id, userId },
-          }),
+          db
+            .insert(tables.learnerSources)
+            .values({ createdAt: OLDER, origin: "research", sourceId: source.id, userId })
+            .returning()
+            .then(foundRow),
         ),
       );
     }
     case "goal_understandings":
       return Promise.all(
         userIds.map((userId) =>
-          prisma.goalUnderstanding.create({
-            data: {
+          db
+            .insert(tables.goalUnderstandings)
+            .values({
               createdAt: OLDER,
               generatedAt: OLDER,
               language: "en",
@@ -112,23 +124,31 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
               result: { kind: "learn" },
               updatedAt: OLDER,
               userId,
-            },
-          }),
+            })
+            .returning()
+            .then(foundRow),
         ),
       );
     case "pronunciation_reviews": {
-      const organization = await prisma.organization.create({
-        data: { name: "Words", slug: `guest-link-words-${key}` },
-      });
+      const organization = foundRow(
+        await db
+          .insert(tables.organizations)
+          .values({ name: "Words", slug: `guest-link-words-${key}` })
+          .returning(),
+      );
 
-      const word = await prisma.word.create({
-        data: { organizationId: organization.id, targetLanguage: "es", word: `hola-${key}` },
-      });
+      const word = foundRow(
+        await db
+          .insert(tables.words)
+          .values({ organizationId: organization.id, targetLanguage: "es", word: `hola-${key}` })
+          .returning(),
+      );
 
       return Promise.all(
         userIds.map((userId) =>
-          prisma.pronunciationReview.create({
-            data: {
+          db
+            .insert(tables.pronunciationReviews)
+            .values({
               createdAt: OLDER,
               dueAt: OLDER,
               language: "es",
@@ -137,30 +157,35 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
               userId,
               userLanguage: "en",
               wordId: word.id,
-            },
-          }),
+            })
+            .returning()
+            .then(foundRow),
         ),
       );
     }
     case "step_example_lines": {
       const lesson = await createLesson();
 
-      const step = await prisma.step.create({
-        data: {
-          content: {},
-          kind: "explanation",
-          lessonId: lesson.id,
-          model: "test-model",
-          position: 0,
-          promptVersion: "test",
-          runId: key,
-        },
-      });
+      const step = foundRow(
+        await db
+          .insert(tables.steps)
+          .values({
+            content: {},
+            kind: "explanation",
+            lessonId: lesson.id,
+            model: "test-model",
+            position: 0,
+            promptVersion: "test",
+            runId: key,
+          })
+          .returning(),
+      );
 
       return Promise.all(
         userIds.map((userId) =>
-          prisma.stepExampleLine.create({
-            data: {
+          db
+            .insert(tables.stepExampleLines)
+            .values({
               contextKey: key,
               createdAt: OLDER,
               generatedAt: OLDER,
@@ -171,52 +196,59 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
               text: "An example about the learner",
               updatedAt: OLDER,
               userId,
-            },
-          }),
+            })
+            .returning()
+            .then(foundRow),
         ),
       );
     }
     case "saved_mind_maps":
       return Promise.all(
         userIds.map((userId) =>
-          prisma.savedMindMap.create({
-            data: {
+          db
+            .insert(tables.savedMindMaps)
+            .values({
               createdAt: OLDER,
               goalId: randomUUID(),
               kind: "chapter",
               targetId: key,
               title: "Saved chapter",
               userId,
-            },
-          }),
+            })
+            .returning()
+            .then(foundRow),
         ),
       );
     case "saved_lessons":
       return Promise.all(
         userIds.map((userId) =>
-          prisma.savedLesson.create({
-            data: {
+          db
+            .insert(tables.savedLessons)
+            .values({
               createdAt: OLDER,
               goalId: randomUUID(),
               lessonId: key,
               title: "Saved lesson",
               userId,
-            },
-          }),
+            })
+            .returning()
+            .then(foundRow),
         ),
       );
     case "learner_languages":
       return Promise.all(
         userIds.map((userId, index) =>
-          prisma.learnerLanguage.create({
-            data: {
+          db
+            .insert(tables.learnerLanguages)
+            .values({
               createdAt: OLDER,
               language: key,
               readingScript: index === 0 ? "Cyrl" : "Latn",
               updatedAt: OLDER,
               userId,
-            },
-          }),
+            })
+            .returning()
+            .then(foundRow),
         ),
       );
     default:
@@ -225,29 +257,29 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
 }
 
 function readRows({ table, userId }: { table: KeyedTable; userId: string }) {
-  const where = { userId };
+  const where = { userId } satisfies Filter<"learnerSkills">;
 
   switch (table) {
     case "learner_skills":
-      return prisma.learnerSkill.findMany({ where });
+      return db.query.learnerSkills.findMany({ where });
     case "milestones":
-      return prisma.milestone.findMany({ where });
+      return db.query.milestones.findMany({ where });
     case "usage_records":
-      return prisma.usageRecord.findMany({ where });
+      return db.query.usageRecords.findMany({ where });
     case "learner_sources":
-      return prisma.learnerSource.findMany({ where });
+      return db.query.learnerSources.findMany({ where });
     case "goal_understandings":
-      return prisma.goalUnderstanding.findMany({ where });
+      return db.query.goalUnderstandings.findMany({ where });
     case "pronunciation_reviews":
-      return prisma.pronunciationReview.findMany({ where });
+      return db.query.pronunciationReviews.findMany({ where });
     case "step_example_lines":
-      return prisma.stepExampleLine.findMany({ where });
+      return db.query.stepExampleLines.findMany({ where });
     case "saved_mind_maps":
-      return prisma.savedMindMap.findMany({ where });
+      return db.query.savedMindMaps.findMany({ where });
     case "saved_lessons":
-      return prisma.savedLesson.findMany({ where });
+      return db.query.savedLessons.findMany({ where });
     case "learner_languages":
-      return prisma.learnerLanguage.findMany({ where });
+      return db.query.learnerLanguages.findMany({ where });
     default:
       throw new Error("Unknown keyed table");
   }
@@ -265,27 +297,27 @@ describe("guest keyed-row linking", () => {
     const release = Promise.withResolvers<null>();
     const ready = Promise.withResolvers<number>();
 
-    const held = prisma.$transaction(
+    const held = db.transaction(
       async (transaction) => {
-        await transaction.$queryRaw(sql`
-          SELECT id FROM ${sql([table])} WHERE user_id = ANY(${userIds}::uuid[]) FOR UPDATE
+        await transaction.execute(sql`
+          SELECT id FROM ${sql.identifier(table)} WHERE user_id = ANY(${sql.param(userIds)}::uuid[]) FOR UPDATE
         `);
 
-        const [backend] = await transaction.$queryRaw<
-          { pid: number }[]
-        >`SELECT pg_backend_pid() AS pid`;
+        const [backend] = (
+          await transaction.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)
+        ).rows;
 
         ready.resolve(backend!.pid);
         await release.promise;
       },
-      { timeout: 12_000 },
+      { timeoutMs: 12_000 },
     );
 
     const blocker = await ready.promise;
 
     const linking = Promise.allSettled(
       userIds.map((guestUserId) =>
-        prisma.$transaction((transaction) =>
+        db.transaction((transaction) =>
           moveKeyedRows({ guestUserId, transaction, userId: accountId }),
         ),
       ),
@@ -324,7 +356,7 @@ describe("guest keyed-row linking", () => {
       const [accountRow] = await seedSharedRows({ table, userIds: [accountId, guestId] });
       const [uniqueRow] = await seedSharedRows({ table, userIds: [guestId] });
 
-      await prisma.$transaction((transaction) =>
+      await db.transaction((transaction) =>
         moveKeyedRows({ guestUserId: guestId, transaction, userId: accountId }),
       );
 
@@ -353,7 +385,7 @@ describe("guest certificate linking", () => {
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
     await expect(
-      prisma.certificate.findMany({ orderBy: { key: "asc" }, where: { userId: accountId } }),
+      db.query.certificates.findMany({ orderBy: { key: "asc" }, where: { userId: accountId } }),
     ).resolves.toStrictEqual([accountRow, { ...uniqueRow, userId: accountId }]);
   });
 
@@ -365,15 +397,15 @@ describe("guest certificate linking", () => {
 
     await Promise.all([
       createCertificate({ key: "es:A1", userId: guestId }),
-      prisma.subscription.create({
-        data: { plan: "plus", referenceId: accountId, status: "active", userId: accountId },
-      }),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", referenceId: accountId, status: "active", userId: accountId }),
     ]);
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
     await expect(
-      prisma.certificate.findMany({ select: { issuedAt: true }, where: { userId: accountId } }),
+      db.query.certificates.findMany({ columns: { issuedAt: true }, where: { userId: accountId } }),
     ).resolves.toStrictEqual([{ issuedAt: expect.any(Date) }]);
   });
 });
@@ -388,36 +420,41 @@ describe("guest lesson start accounting", () => {
     const shared = randomUUID();
     const unique = randomUUID();
 
-    await prisma.usageRecord.create({
-      data: {
+    await db
+      .insert(tables.usageRecords)
+      .values({
         countedAt: null,
         generated: true,
         kind: "lessonStart",
         targetId: shared,
         userId: accountId,
-      },
-    });
+      });
 
-    await prisma.usageRecord.createMany({
-      data: [shared, unique].map((targetId) => ({
-        countedAt: OLDER,
-        kind: "lessonStart",
-        targetId,
-        userId: guestId,
-      })),
-    });
+    await db
+      .insert(tables.usageRecords)
+      .values(
+        [shared, unique].map((targetId) => ({
+          countedAt: OLDER,
+          kind: "lessonStart" as const,
+          targetId,
+          userId: guestId,
+        })),
+      );
 
-    await prisma.$transaction((transaction) =>
+    await db.transaction((transaction) =>
       moveKeyedRows({ guestUserId: guestId, transaction, userId: accountId }),
     );
 
-    const rows = await prisma.usageRecord.findMany({
+    const rows = await db.query.usageRecords.findMany({
       where: { kind: "lessonStart", userId: accountId },
     });
 
     expect(rows).toHaveLength(2);
     expect(rows.map((row) => row.countedAt)).toStrictEqual([OLDER, OLDER]);
-    await expect(prisma.usageRecord.count({ where: { userId: guestId } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, guestId)),
+    ).resolves.toBe(0);
   });
 });
 
@@ -426,35 +463,44 @@ describe("guest company linking", () => {
     const [accountId, guestId, shared, onlyGuest] = await Promise.all([
       createLearner({ isAnonymous: false }),
       createLearner({ isAnonymous: true }),
-      prisma.organization.create({ data: { name: "Papertrail", slug: `test-${randomUUID()}` } }),
-      prisma.organization.create({ data: { name: "Harbor", slug: `test-${randomUUID()}` } }),
+      db
+        .insert(tables.organizations)
+        .values({ name: "Papertrail", slug: `test-${randomUUID()}` })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.organizations)
+        .values({ name: "Harbor", slug: `test-${randomUUID()}` })
+        .returning()
+        .then(foundRow),
     ]);
 
-    const goal = await prisma.goal.create({
-      data: {
-        displayName: "Late invoices",
-        kind: "learn",
-        language: "en",
-        organizationId: shared.id,
-        prompt: "My customers pay late",
-        subjectIsDiscipline: false,
-        title: "Late invoices",
-        userId: guestId,
-      },
-    });
+    const goal = foundRow(
+      await db
+        .insert(tables.goals)
+        .values({
+          displayName: "Late invoices",
+          kind: "learn",
+          language: "en",
+          organizationId: shared.id,
+          prompt: "My customers pay late",
+          subjectIsDiscipline: false,
+          title: "Late invoices",
+          userId: guestId,
+        })
+        .returning(),
+    );
 
-    await prisma.brandPerson.createMany({
-      data: [
-        { consentedAt: OLDER, organizationId: shared.id, userId: accountId },
-        { currentGoalId: goal.id, organizationId: shared.id, userId: guestId },
-        { followedAt: OLDER, newsSeenAt: OLDER, organizationId: onlyGuest.id, userId: guestId },
-      ],
-    });
+    await db.insert(tables.brandPeople).values([
+      { consentedAt: OLDER, organizationId: shared.id, userId: accountId },
+      { currentGoalId: goal.id, organizationId: shared.id, userId: guestId },
+      { followedAt: OLDER, newsSeenAt: OLDER, organizationId: onlyGuest.id, userId: guestId },
+    ]);
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    const people = await prisma.brandPerson.findMany({
-      select: {
+    const people = await db.query.brandPeople.findMany({
+      columns: {
         consentedAt: true,
         currentGoalId: true,
         followedAt: true,

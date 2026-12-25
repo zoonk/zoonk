@@ -1,4 +1,5 @@
 import { type translateSchoolMessage } from "@zoonk/ai/tasks/schools/translate-school-message";
+import { eq, tables } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
@@ -41,7 +42,7 @@ async function makeFamily() {
   ]);
 
   await changeSharedLibrary((db) =>
-    db.curriculumItemSkill.create({ data: { itemId, linkedBy: "test", share: 1, skillId } }),
+    db.insert(tables.curriculumItemSkills).values({ itemId, linkedBy: "test", share: 1, skillId }),
   );
 
   const toChildren = (maySee: boolean) => [AVA, BEN].map((name) => ({ maySee, name }));
@@ -67,24 +68,27 @@ async function makeFamily() {
   const classSubjectId = await followCurriculum(school, { curriculum });
 
   await school.within(async (db) => {
-    await db.schoolPerson.update({
-      data: { languages: ["es"] },
-      where: { id: school.personId(["Maya", "Moss"]) },
-    });
+    await db
+      .update(tables.schoolPeople)
+      .set({ languages: ["es"] })
+      .where(eq(tables.schoolPeople.id, school.personId(["Maya", "Moss"])));
 
-    await db.contact.updateMany({ data: { language: "es" } });
+    await db.update(tables.contacts).set({ language: "es" });
 
     // Ava tried it and doesn't hold it yet. Ben does.
-    await db.mastery.createMany({
-      data: [
-        { personId: school.personId(AVA), reps: 2, skillId, state: "learning" },
-        { personId: school.personId(BEN), reps: 9, skillId, state: "mastered" },
-      ],
-    });
+    await db.insert(tables.masteries).values([
+      { personId: school.personId(AVA), reps: 2, skillId, state: "learning" },
+      { personId: school.personId(BEN), reps: 9, skillId, state: "mastered" },
+    ]);
 
-    await db.classSession.create({
-      data: { classSubjectId, day: parseIsoDay("2026-09-14"), itemIds: [itemId], state: "taught" },
-    });
+    await db
+      .insert(tables.classSessions)
+      .values({
+        classSubjectId,
+        day: parseIsoDay("2026-09-14"),
+        itemIds: [itemId],
+        state: "taught",
+      });
   });
 
   const readIdea = async (child: typeof AVA | typeof BEN) => {
@@ -127,7 +131,10 @@ describe("something to do at home", () => {
     await expect(look()).resolves.toMatchObject({ home: [] });
 
     await changeSharedLibrary((db) =>
-      db.teachingPlan.update({ data: { atHomeIn: {} }, where: { id: planId } }),
+      db
+        .update(tables.teachingPlans)
+        .set({ atHomeIn: {} })
+        .where(eq(tables.teachingPlans.id, planId)),
     );
 
     ai.translate.mockImplementation(

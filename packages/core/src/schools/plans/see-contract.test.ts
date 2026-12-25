@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
@@ -15,42 +15,48 @@ function dayFromNow(days: number): Date {
 
 /** Gives the first school a contract of its own, beside its town's. */
 async function signOwnContract(schoolId: string) {
-  const { id: subscriptionId } = await prisma.subscription.create({
-    data: {
-      periodEnd: dayFromNow(200),
-      periodStart: dayFromNow(-165),
-      plan: "school",
-      provider: "zoonk",
-      referenceId: schoolId,
-      status: "active",
-    },
-  });
+  const { id: subscriptionId } = foundRow(
+    await db
+      .insert(tables.subscriptions)
+      .values({
+        periodEnd: dayFromNow(200),
+        periodStart: dayFromNow(-165),
+        plan: "school",
+        provider: "zoonk",
+        referenceId: schoolId,
+        status: "active",
+      })
+      .returning(),
+  );
 
-  return prisma.organizationContract.create({
-    data: {
-      currency: "USD",
-      endsOn: dayFromNow(199),
-      fileName: "signed.pdf",
-      fileUrl: "contracts/signed.pdf",
-      notes: "They haggle",
-      organizationId: schoolId,
-      payments: {
-        create: [
-          { amount: 120_000n, dueOn: dayFromNow(-100), paidOn: dayFromNow(-90) },
-          { amount: 120_000n, dueOn: dayFromNow(-21) },
-          { amount: 120_000n, dueOn: dayFromNow(70) },
-          { amount: 120_000n, dueOn: dayFromNow(160) },
-        ],
-      },
-      people: 400,
-      price: 480_000n,
-      product: "schools",
-      startsOn: dayFromNow(-165),
-      state: "agreed",
-      subscriptionId,
-    },
-    include: { payments: true },
-  });
+  const { id: contractId } = foundRow(
+    await db
+      .insert(tables.organizationContracts)
+      .values({
+        currency: "USD",
+        endsOn: dayFromNow(199),
+        fileName: "signed.pdf",
+        fileUrl: "contracts/signed.pdf",
+        notes: "They haggle",
+        organizationId: schoolId,
+        people: 400,
+        price: 480_000n,
+        product: "schools",
+        startsOn: dayFromNow(-165),
+        state: "agreed",
+        subscriptionId,
+      })
+      .returning(),
+  );
+
+  await db.insert(tables.contractPayments).values([
+    { amount: 120_000n, contractId, dueOn: dayFromNow(-100), paidOn: dayFromNow(-90) },
+    { amount: 120_000n, contractId, dueOn: dayFromNow(-21) },
+    { amount: 120_000n, contractId, dueOn: dayFromNow(70) },
+    { amount: 120_000n, contractId, dueOn: dayFromNow(160) },
+  ]);
+
+  return { id: contractId };
 }
 
 function see(schoolId: string) {
@@ -111,10 +117,10 @@ describe("a school's contract, as the school sees it", () => {
   });
 
   it("says the last day it works and the last day to take the records, once it's over", async () => {
-    await prisma.subscription.updateMany({
-      data: { periodEnd: new Date("2026-01-01T06:00:00Z") },
-      where: { referenceId: { in: [world.home.schoolId, world.townId] } },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ periodEnd: new Date("2026-01-01T06:00:00Z") })
+      .where(matching.subscriptions({ referenceId: { in: [world.home.schoolId, world.townId] } }));
 
     const answer = await world.as("principal", () => see(world.home.schoolId));
 

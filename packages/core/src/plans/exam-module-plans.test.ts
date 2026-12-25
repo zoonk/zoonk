@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, foundRow } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -46,7 +46,7 @@ async function setup() {
 }
 
 async function loadStudiedAreas(planId: string): Promise<string[]> {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { id: planId } }));
   const studied = new Set(parsePlanGraph(plan.graph).skills.map((skill) => skill.area));
   return AREAS.filter((area) => studied.has(area));
 }

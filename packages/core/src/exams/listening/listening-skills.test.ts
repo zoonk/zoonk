@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { listeningGoalFixture } from "@zoonk/testing/fixtures/listening";
 import { describe, expect, it } from "vitest";
 import { loadListeningSkillIds, loadListeningSkills } from "./listening-skills";
@@ -23,10 +23,10 @@ describe(loadListeningSkillIds, () => {
   it("returns none for a learner's own notice, which never gets recordings", async () => {
     const { blueprint, goal } = await listeningGoalFixture();
 
-    await prisma.examBlueprint.update({
-      data: { visibility: "private" },
-      where: { id: blueprint.id },
-    });
+    await db
+      .update(tables.examBlueprints)
+      .set({ visibility: "private" })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
 
     await expect(loadListeningSkillIds(goal.id)).resolves.toStrictEqual(new Set());
   });
@@ -34,7 +34,7 @@ describe(loadListeningSkillIds, () => {
   it("returns none for an exam goal that isn't for a language", async () => {
     const { goal } = await listeningGoalFixture();
 
-    await prisma.goal.update({ data: { targetLanguage: null }, where: { id: goal.id } });
+    await db.update(tables.goals).set({ targetLanguage: null }).where(eq(tables.goals.id, goal.id));
 
     await expect(loadListeningSkillIds(goal.id)).resolves.toStrictEqual(new Set());
   });
@@ -42,8 +42,9 @@ describe(loadListeningSkillIds, () => {
   it("returns none for an exam without a listening section", async () => {
     const { blueprint, goal } = await listeningGoalFixture();
 
-    await prisma.examBlueprint.update({
-      data: {
+    await db
+      .update(tables.examBlueprints)
+      .set({
         structure: {
           formats: [],
           mock: {
@@ -67,9 +68,8 @@ describe(loadListeningSkillIds, () => {
           rules: [],
           subjects: [],
         },
-      },
-      where: { id: blueprint.id },
-    });
+      })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
 
     await expect(loadListeningSkillIds(goal.id)).resolves.toStrictEqual(new Set());
   });

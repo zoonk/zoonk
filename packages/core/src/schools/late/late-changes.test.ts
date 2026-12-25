@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
@@ -45,24 +46,24 @@ describe("attendance a phone sends after its person left", () => {
 
   const listMarks = () =>
     workInSchool(world.home.schoolId, ({ db }) =>
-      db.attendanceMark.findMany({ include: { roll: true } }),
+      db.query.attendanceMarks.findMany({ with: { roll: true } }),
     );
 
   const answerAs = (change: typeof dropLateChange, id: string) =>
     world.as("office", () => changeSchool(change, { id, schoolId: world.home.schoolId }));
 
   const setYear = (state: "closed" | "open") =>
-    workInSchool(world.home.schoolId, ({ db }) => db.schoolYear.updateMany({ data: { state } }));
+    workInSchool(world.home.schoolId, ({ db }) => db.update(tables.schoolYears).set({ state }));
 
   beforeAll(async () => {
     vi.useFakeTimers({ now: NEXT_MORNING, toFake: ["Date"] });
     world = await makeSchoolWorld();
 
     await workInSchool(world.home.schoolId, ({ db }) =>
-      db.schoolRole.updateMany({
-        data: { endsAt: new Date("2026-09-08T23:00:00Z") },
-        where: { personId: world.staffId("substitute") },
-      }),
+      db
+        .update(tables.schoolRoles)
+        .set({ endsAt: new Date("2026-09-08T23:00:00Z") })
+        .where(eq(tables.schoolRoles.personId, world.staffId("substitute"))),
     );
   });
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter, eq, matching, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -23,7 +24,7 @@ import { type HeldChange } from "./held-changes";
  * runner keeps it as they sent it (`holdIfLate`), and whoever looks after the school's people says what becomes
  * of it.
  */
-const HELD = { outcome: "held" } as const;
+const HELD = { outcome: "held" } satisfies Filter<"schoolReceipts">;
 
 const everyLate = {
   /** Whose phone sent it. */
@@ -55,15 +56,18 @@ export type LateChange = z.output<typeof lateSchema>;
 
 /** A class goes only when nobody was ever in it, and then there's nothing of it to keep. */
 async function readRoster(db: SchoolsDb, classId: string | undefined) {
-  if (!classId || (await db.schoolClass.count({ where: { id: classId } })) === 0) {
+  if (
+    !classId ||
+    (await db.$count(tables.schoolClasses, eq(tables.schoolClasses.id, classId))) === 0
+  ) {
     return null;
   }
 
   const { name: className, rules } = await readClassDays({ classId, db });
 
-  const enrollments = await db.enrollment.findMany({
-    include: { person: true },
+  const enrollments = await db.query.enrollments.findMany({
     where: { classId },
+    with: { person: true },
   });
 
   const nameOf = nameClassmates(enrollments.map(({ person }) => person));
@@ -113,7 +117,7 @@ async function describeHeld({
 
   if (held.kind === "room") {
     const { asked, classSubjectId, day } = held.sent;
-    const subject = await db.classSubject.findUnique({ where: { id: classSubjectId } });
+    const subject = await db.query.classSubjects.findFirst({ where: { id: classSubjectId } });
     const roster = await readRoster(db, subject?.classId);
     const answered = asked.flatMap(({ answers }) => answers.map((answer) => answer.enrollmentId));
 
@@ -128,7 +132,7 @@ async function describeHeld({
   }
 
   const { assignmentId, at, enrollmentId } = held.sent;
-  const test = await db.assignment.findUnique({ where: { id: assignmentId } });
+  const test = await db.query.assignments.findFirst({ where: { id: assignmentId } });
   const roster = await readRoster(db, test?.classId);
   const [student] = roster?.nameAll([enrollmentId]) ?? [];
 
@@ -157,9 +161,9 @@ export const seeLateChanges = defineSchoolRead({
       .filter(({ area }) => may("change", area))
       .map(({ name }) => name);
 
-    const receipts = await db.schoolReceipt.findMany({
-      include: { person: true },
-      where: { ...HELD, capability: { in: theirs } },
+    const receipts = await db.query.schoolReceipts.findMany({
+      where: { ...HELD, capability: { in: [...theirs] } },
+      with: { person: true },
     });
 
     const found: LateChange[] = [];
@@ -192,9 +196,9 @@ async function takeHeld({
   id: string;
   may: (action: "change", area: ChangeCapability["area"]) => boolean;
 }) {
-  const receipt = await db.schoolReceipt.findFirst({
-    include: { person: true },
+  const receipt = await db.query.schoolReceipts.findFirst({
     where: { ...HELD, id },
+    with: { person: true },
   });
 
   const { LATE_CHANGES, readHeldChange } = await import("./held-changes");
@@ -204,7 +208,9 @@ async function takeHeld({
     return refuse("notFound");
   }
 
-  const { count } = await db.schoolReceipt.deleteMany({ where: { ...HELD, id } });
+  const count =
+    (await db.delete(tables.schoolReceipts).where(matching.schoolReceipts({ ...HELD, id })))
+      .rowCount ?? 0;
 
   return held && count === 1
     ? { by: getFullName(receipt.person), held, receipt }

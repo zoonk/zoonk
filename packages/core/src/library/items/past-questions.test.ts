@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type PastQuestion } from "@zoonk/ai/tasks/items/past-questions";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -211,7 +211,7 @@ describe(savePastQuestions, () => {
       rejected: [{ number: "92", problems: ["The command isn't in the paper as printed."] }],
     });
 
-    const [item] = await prisma.item.findMany({ where: { sourceId: paper.paper.id } });
+    const [item] = await db.query.items.findMany({ where: { sourceId: paper.paper.id } });
 
     expect(item).toMatchObject({
       examBlueprintId: paper.examBlueprintId,

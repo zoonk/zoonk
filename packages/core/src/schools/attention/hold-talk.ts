@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
-import { type Concern } from "@zoonk/db";
+import { type Concern, desc, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -63,11 +63,19 @@ export function listStepsTaken(
 
 /** The last talk about each thing, with whoever's. */
 export async function readTalked(db: SchoolsDb, personId?: string): Promise<TalkedAbout> {
-  const closed = await db.concern.findMany({
-    distinct: ["personId", "why"],
-    orderBy: { closedAt: "desc" },
-    where: { closedAt: { not: null }, personId, why: { in: [...RULES] } },
-  });
+  const { closedAt, personId: ofPerson, why } = tables.concerns;
+
+  const closed = await db
+    .selectDistinctOn([ofPerson, why])
+    .from(tables.concerns)
+    .where(
+      matching.concerns({
+        closedAt: { isNotNull: true },
+        ...(personId !== undefined && { personId }),
+        why: { in: [...RULES] },
+      }),
+    )
+    .orderBy(ofPerson, why, desc(closedAt));
 
   return new Map(
     [...Map.groupBy(closed, (concern) => concern.personId)].map(([id, own]) => [
@@ -86,15 +94,22 @@ export async function readTalked(db: SchoolsDb, personId?: string): Promise<Talk
 }
 
 export function listOpenTalks(db: SchoolsDb, personId?: string) {
-  return db.concern.findMany({
+  return db.query.concerns.findMany({
     orderBy: { createdAt: "asc" },
-    where: { closedAt: null, personId, why: { in: TALKS } },
+    where: {
+      closedAt: { isNull: true },
+      ...(personId !== undefined && { personId }),
+      why: { in: [...TALKS] },
+    },
   });
 }
 
 /** Two people of the meeting may press at once, and what they press is one student's. */
 export async function holdTalks(db: SchoolsDb, personId: string) {
-  await db.$queryRaw`SELECT id FROM school_people WHERE id = ${personId}::uuid FOR NO KEY UPDATE`;
+  await db.execute(
+    sql`SELECT id FROM school_people WHERE id = ${personId}::uuid FOR NO KEY UPDATE`,
+  );
+
   return listOpenTalks(db, personId);
 }
 
@@ -123,16 +138,20 @@ export async function openTalks({
     return open;
   }
 
-  await db.concern.createMany({
-    data: news.map((seen) => ({
-      createdAt: now,
-      id: randomUUIDv7(),
-      personId,
-      seen: toJson([seen]),
-      why: seen.is,
-    })),
-    skipDuplicates: true,
-  });
+  if (news.length > 0) {
+    await db
+      .insert(tables.concerns)
+      .values(
+        news.map((seen) => ({
+          createdAt: now,
+          id: randomUUIDv7(),
+          personId,
+          seen: toJson([seen]),
+          why: seen.is,
+        })),
+      )
+      .onConflictDoNothing();
+  }
 
   return listOpenTalks(db, personId);
 }
@@ -156,13 +175,20 @@ export async function addSaid({
   const seen = toJson([...(talk ? readAll(talk) : []), ...(said ? [said] : [])]);
 
   if (talk) {
-    await db.concern.update({ data: { seen }, where: { id: talk.id } });
+    foundRow(
+      await db
+        .update(tables.concerns)
+        .set({ seen })
+        .where(eq(tables.concerns.id, talk.id))
+        .returning({ id: tables.concerns.id }),
+    );
+
     return;
   }
 
-  await db.concern.create({
-    data: { createdAt: now, id: randomUUIDv7(), personId, seen, why: TALK },
-  });
+  await db
+    .insert(tables.concerns)
+    .values({ createdAt: now, id: randomUUIDv7(), personId, seen, why: TALK });
 }
 
 /**
@@ -172,27 +198,41 @@ export async function addSaid({
 export async function putBack(db: SchoolsDb, concern: Concern): Promise<void> {
   const { helped, id, nextStep, personId, why } = concern;
 
-  const added = await db.concern.findFirst({
-    where: { closedAt: null, id: { not: id }, nextStep: null, personId, why },
+  const added = await db.query.concerns.findFirst({
+    where: {
+      closedAt: { isNull: true },
+      id: { ne: id },
+      nextStep: { isNull: true },
+      personId,
+      why,
+    },
   });
 
   if (added) {
-    await db.concern.delete({ where: { id: added.id } });
+    foundRow(
+      await db
+        .delete(tables.concerns)
+        .where(eq(tables.concerns.id, added.id))
+        .returning({ id: tables.concerns.id }),
+    );
   }
 
-  await db.concern.update({
-    data: {
-      closedAt: null,
-      helped: nextStep ? false : helped,
-      lookAgainOn: null,
-      nextStep: null,
-      ownerId: null,
-      seen: toJson([
-        ...readAll(concern),
-        ...(nextStep ? [{ is: "tried", step: nextStep }] : []),
-        ...(added ? readAll(added) : []),
-      ]),
-    },
-    where: { id },
-  });
+  foundRow(
+    await db
+      .update(tables.concerns)
+      .set({
+        closedAt: null,
+        helped: nextStep ? false : helped,
+        lookAgainOn: null,
+        nextStep: null,
+        ownerId: null,
+        seen: toJson([
+          ...readAll(concern),
+          ...(nextStep ? [{ is: "tried", step: nextStep }] : []),
+          ...(added ? readAll(added) : []),
+        ]),
+      })
+      .where(eq(tables.concerns.id, id))
+      .returning({ id: tables.concerns.id }),
+  );
 }

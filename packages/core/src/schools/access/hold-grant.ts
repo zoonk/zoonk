@@ -1,4 +1,5 @@
 import "server-only";
+import { sql } from "@zoonk/db";
 import { type Grant } from "./grants";
 import { type SchoolsDb } from "./in-schools";
 import { YEAR_ENDED } from "./school-day";
@@ -23,34 +24,42 @@ export async function holdGrant({
   target: FoundTarget;
 }): Promise<boolean> {
   if (grant.audience === "staff") {
-    const roles = await db.$queryRaw<unknown[]>`
+    const roles = (
+      await db.execute<{ id: string }>(sql`
       SELECT id FROM school_roles WHERE id = ${grant.from.roleId}::uuid
-        AND (ends_at IS NULL OR ends_at > (clock_timestamp() AT TIME ZONE 'UTC')) FOR NO KEY UPDATE`;
+        AND (ends_at IS NULL OR ends_at > (clock_timestamp() AT TIME ZONE 'UTC')) FOR NO KEY UPDATE`)
+    ).rows;
 
     return roles.length > 0;
   }
 
   if (grant.audience === "recipient") {
-    const guardians = await db.$queryRaw<unknown[]>`
+    const guardians = (
+      await db.execute<{ id: string }>(sql`
       SELECT id FROM guardians WHERE adult_id = ${grant.personId}::uuid
-        AND child_id = ANY (${target.message?.childIds ?? []}::uuid[]) 
+        AND child_id = ANY (${sql.param(target.message?.childIds ?? [])}::uuid[]) 
         AND (may_see OR (gets_messages AND NOT ${target.message?.showsMarks ?? true}::boolean))
-      ORDER BY id FOR NO KEY UPDATE`;
+      ORDER BY id FOR NO KEY UPDATE`)
+    ).rows;
 
     return guardians.length > 0;
   }
 
   if (grant.audience === "family") {
-    const guardians = await db.$queryRaw<unknown[]>`
-      SELECT id FROM guardians WHERE id = ${grant.from.guardianId}::uuid AND may_see FOR NO KEY UPDATE`;
+    const guardians = (
+      await db.execute<{ id: string }>(sql`
+      SELECT id FROM guardians WHERE id = ${grant.from.guardianId}::uuid AND may_see FOR NO KEY UPDATE`)
+    ).rows;
 
     return guardians.length > 0;
   }
 
-  const enrollments = await db.$queryRaw<unknown[]>`
-    SELECT id FROM enrollments WHERE id = ANY (${grant.from.enrollmentIds}::uuid[])
+  const enrollments = (
+    await db.execute<{ id: string }>(sql`
+    SELECT id FROM enrollments WHERE id = ANY (${sql.param(grant.from.enrollmentIds)}::uuid[])
       AND (ends_on IS NULL OR ends_on >= ${day}::date OR why_ended = ${YEAR_ENDED})
-    FOR NO KEY UPDATE`;
+    FOR NO KEY UPDATE`)
+  ).rows;
 
   return enrollments.length > 0;
 }

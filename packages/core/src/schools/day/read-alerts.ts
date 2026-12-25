@@ -13,13 +13,16 @@ export async function readAlerts({
   db: SchoolsDb;
   personIds: string[];
 }): Promise<Map<string, string[]>> {
-  const notes = await db.personNote.findMany({
-    include: { person: { select: { mergedIntoId: true } } },
+  const notes = await db.query.personNotes.findMany({
     orderBy: { createdAt: "asc" },
     where: {
-      OR: [{ personId: { in: personIds } }, { person: { mergedIntoId: { in: personIds } } }],
+      OR: [
+        { personId: { in: [...personIds] } },
+        { person: { mergedIntoId: { in: [...personIds] } } },
+      ],
       isAlert: true,
     },
+    with: { person: { columns: { mergedIntoId: true } } },
   });
 
   return new Map(

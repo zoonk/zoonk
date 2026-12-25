@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, matching, sql, tables } from "@zoonk/db";
 import { addIsoDays, getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { claimPlanDays } from "../../contracts/claim-plan-days";
 import { readHeldPlans } from "../../contracts/find-plans";
@@ -26,22 +26,28 @@ async function hasUnconfirmedTrial({
   schoolId: string;
   tx: TransactionClient;
 }): Promise<boolean> {
-  await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${person.id}::uuid FOR UPDATE`;
+  await tx.execute(sql`SELECT 1 FROM users WHERE id = ${person.id}::uuid FOR UPDATE`);
 
-  const started = await tx.organizationContract.findMany({
-    select: { organizationId: true },
+  const started = await tx.query.organizationContracts.findMany({
+    columns: { organizationId: true },
     where: {
       contactEmail: person.email,
-      givenById: null,
-      organizationId: { not: schoolId },
-      price: null,
+      givenById: { isNull: true },
+      organizationId: { ne: schoolId },
+      price: { isNull: true },
       product: "schools",
-      subscriptionId: { not: null },
+      subscriptionId: { isNotNull: true },
     },
   });
 
   const ids = started.flatMap(({ organizationId }) => organizationId ?? []);
-  return (await tx.school.count({ where: { confirmedAt: null, id: { in: ids } } })) > 0;
+
+  return (
+    (await tx.$count(
+      tables.schools,
+      matching.schools({ confirmedAt: { isNull: true }, id: { in: [...ids] } }),
+    )) > 0
+  );
 }
 
 /**
@@ -49,20 +55,24 @@ async function hasUnconfirmedTrial({
  * trial. One nobody confirmed may be someone else using the school's name, and takes nothing from it.
  */
 async function listSame(tx: TransactionClient, schoolId: string): Promise<string[]> {
-  const { officialSchoolId } = await tx.school.findUniqueOrThrow({
-    select: { officialSchoolId: true },
-    where: { id: schoolId },
-  });
+  const { officialSchoolId } = foundRow(
+    await tx.query.schools.findFirst({
+      columns: { officialSchoolId: true },
+      where: { id: schoolId },
+    }),
+  );
 
   if (!officialSchoolId) {
     return [schoolId];
   }
 
-  await tx.$queryRaw`SELECT 1 FROM official_schools WHERE id = ${officialSchoolId}::uuid FOR UPDATE`;
+  await tx.execute(
+    sql`SELECT 1 FROM official_schools WHERE id = ${officialSchoolId}::uuid FOR UPDATE`,
+  );
 
-  const same = await tx.school.findMany({
-    select: { id: true },
-    where: { OR: [{ id: schoolId }, { confirmedAt: { not: null }, officialSchoolId }] },
+  const same = await tx.query.schools.findMany({
+    columns: { id: true },
+    where: { OR: [{ id: schoolId }, { confirmedAt: { isNotNull: true }, officialSchoolId }] },
   });
 
   return same.map(({ id }) => id);
@@ -86,7 +96,7 @@ export async function startTrial({
     return { problem: "hasPlan" };
   }
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const { timeZone } = family;
     const startsOn = getIsoDay({ now: new Date(), timeZone });
     const endsOn = addIsoDays({ day: startsOn, days: TRIAL_DAYS - 1 });
@@ -110,20 +120,23 @@ export async function startTrial({
       return { problem: "otherWaits" };
     }
 
-    const { id: subscriptionId } = await tx.subscription.create({
-      data: {
-        periodEnd: endsAt,
-        periodStart: startsAt,
-        plan: "schoolAndLessons",
-        provider: "zoonk",
-        referenceId: schoolId,
-        status: "trialing",
-      },
-      select: { id: true },
-    });
+    const { id: subscriptionId } = foundRow(
+      await tx
+        .insert(tables.subscriptions)
+        .values({
+          periodEnd: endsAt,
+          periodStart: startsAt,
+          plan: "schoolAndLessons",
+          provider: "zoonk",
+          referenceId: schoolId,
+          status: "trialing",
+        })
+        .returning({ id: tables.subscriptions.id }),
+    );
 
-    await tx.organizationContract.create({
-      data: {
+    await tx
+      .insert(tables.organizationContracts)
+      .values({
         contactEmail: person.email,
         contactName: person.name || person.email,
         endsOn: parseIsoDay(endsOn),
@@ -134,8 +147,7 @@ export async function startTrial({
         startsOn: parseIsoDay(startsOn),
         state: "agreed",
         subscriptionId,
-      },
-    });
+      });
 
     return {};
   });

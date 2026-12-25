@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter, foundRow, matching, sql, tables } from "@zoonk/db";
 import { AREA_NAMES, type SchoolAction, type SchoolArea } from "../access/areas";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
@@ -55,18 +56,20 @@ export async function holdRoles({
   db: SchoolsDb;
   school: SchoolFacts;
 }): Promise<RoleSchool> {
-  await db.$queryRaw`SELECT 1 FROM schools WHERE id = ${school.id}::uuid FOR NO KEY UPDATE`;
+  await db.execute(sql`SELECT 1 FROM schools WHERE id = ${school.id}::uuid FOR NO KEY UPDATE`);
 
-  const { settings } = await db.school.findUniqueOrThrow({
-    select: { settings: true },
-    where: { id: school.id },
-  });
+  const { settings } = foundRow(
+    await db.query.schools.findFirst({ columns: { settings: true }, where: { id: school.id } }),
+  );
 
   return { kind: school.kind, settings: readSchoolSettings(settings) };
 }
 
 export function liveRole(now: Date) {
-  return { OR: [{ endsAt: null }, { endsAt: { gt: now } }], startsAt: { lte: now } };
+  return {
+    OR: [{ endsAt: { isNull: true } }, { endsAt: { gt: now } }],
+    startsAt: { lte: now },
+  } satisfies Filter<"schoolRoles">;
 }
 
 /** Whether somebody who signs in can change roles here. */
@@ -79,11 +82,10 @@ export async function canSomeoneGiveRoles({
   now: Date;
   school: RoleSchool;
 }): Promise<boolean> {
-  const held = await db.schoolRole.findMany({
-    distinct: ["role"],
-    select: { role: true },
-    where: { ...liveRole(now), person: { logins: { some: {} } }, reach: "school" },
-  });
+  const held = await db
+    .selectDistinctOn([tables.schoolRoles.role], { role: tables.schoolRoles.role })
+    .from(tables.schoolRoles)
+    .where(matching.schoolRoles({ ...liveRole(now), person: { logins: true }, reach: "school" }));
 
   return held.some(({ role }) => getSchoolRole({ role, school }).access.roles === "change");
 }

@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -32,14 +33,28 @@ export const sayHowItWent = defineSchoolChange({
       return refuse("notYet");
     }
 
-    const place = { classSubjectId, day: date, gradeKey: null, slot };
-    const { count } = await db.classSession.createMany({ data: place, skipDuplicates: true });
-    const { id, ...session } = await db.classSession.findFirstOrThrow({ where: place });
-    await db.classSession.update({ data: { note: note || null, state }, where: { id } });
+    const { rowCount } = await db
+      .insert(tables.classSessions)
+      .values({ classSubjectId, day: date, gradeKey: null, slot })
+      .onConflictDoNothing();
+
+    const { id, ...session } = foundRow(
+      await db.query.classSessions.findFirst({
+        where: { classSubjectId, day: { eq: date }, gradeKey: { isNull: true }, slot },
+      }),
+    );
+
+    foundRow(
+      await db
+        .update(tables.classSessions)
+        .set({ note: note || null, state })
+        .where(eq(tables.classSessions.id, id))
+        .returning({ id: tables.classSessions.id }),
+    );
 
     // What was planned becomes what the diary says was taught, for each grade of the class.
-    const planned = await db.classSession.findMany({
-      where: { classSubjectId, day: date, itemIds: { isEmpty: false }, slot },
+    const planned = await db.query.classSessions.findMany({
+      where: { classSubjectId, day: { eq: date }, itemIds: { ne: [] }, slot },
     });
 
     for (const one of planned) {
@@ -50,17 +65,19 @@ export const sayHowItWent = defineSchoolChange({
       const seenPlanId = one.seenPlanId ?? planId;
 
       // oxlint-disable-next-line no-await-in-loop -- See above.
-      await db.classSession.update({
-        data: { planId, seenPlanId, state, taughtItemIds },
-        where: { id: one.id },
-      });
+      await db
+        .update(tables.classSessions)
+        .set({ planId, seenPlanId, state, taughtItemIds })
+        .where(eq(tables.classSessions.id, one.id))
+        .returning({ id: tables.classSessions.id })
+        .then(foundRow);
     }
 
     await oweNextUnit(db, { classSubjectId, now });
 
     return {
       after: { note, state },
-      before: count === 1 ? null : { note: session.note, state: session.state },
+      before: rowCount === 1 ? null : { note: session.note, state: session.state },
       output: { id },
     };
   },

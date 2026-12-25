@@ -60,18 +60,18 @@ function readBatch(
 ) {
   const { personId, schoolId } = asked;
 
-  return db.schoolPerson.findMany({
-    include: {
-      adults: { include: { adult: { include: { contacts: true } } } },
-      merged: { select: { id: true } },
-      notes: { orderBy: { happenedOn: "desc" } },
-    },
+  return db.query.schoolPeople.findMany({
+    limit: BATCH,
     orderBy: { id: "asc" },
-    take: BATCH,
     where: {
-      id: personId ? { equals: personId } : { gt: after ?? undefined },
-      mergedIntoId: null,
+      mergedIntoId: { isNull: true },
       schoolId,
+      ...(personId ? { id: personId } : after && { id: { gt: after } }),
+    },
+    with: {
+      adults: { with: { adult: { with: { contacts: true } } } },
+      merged: { columns: { id: true } },
+      notes: { orderBy: { happenedOn: "desc" } },
     },
   });
 }
@@ -79,34 +79,35 @@ function readBatch(
 type Person = Awaited<ReturnType<typeof readBatch>>[number];
 
 function readEnrollments(db: SchoolsDb, ids: readonly string[]) {
-  return db.enrollment.findMany({
-    include: {
-      absentMarks: { include: { roll: { select: { day: true } } } },
-      marks: {
-        include: {
-          column: {
-            select: {
-              classSubject: { select: { subjectKey: true } },
-              classSubjectId: true,
-              key: true,
-              termKey: true,
-              title: true,
-            },
-          },
-        },
-        orderBy: { createdAt: "asc" },
-      },
-      results: { include: { classSubject: { select: { subjectKey: true } } } },
-      schoolClass: { select: { name: true, rolls: { select: { expected: true } }, year: true } },
-      works: {
-        include: {
-          assignment: { select: { classSubject: { select: { subjectKey: true } }, title: true } },
-        },
-        orderBy: { startedAt: "asc" },
-      },
-    },
+  return db.query.enrollments.findMany({
     orderBy: { startsOn: "desc" },
     where: { personId: { in: [...ids] } },
+    with: {
+      absentMarks: { with: { roll: { columns: { day: true } } } },
+      marks: {
+        orderBy: { createdAt: "asc" },
+        with: {
+          column: {
+            columns: { classSubjectId: true, key: true, termKey: true, title: true },
+            with: { classSubject: { columns: { subjectKey: true } } },
+          },
+        },
+      },
+      results: { with: { classSubject: { columns: { subjectKey: true } } } },
+      schoolClass: {
+        columns: { name: true },
+        with: { rolls: { columns: { expected: true } }, year: true },
+      },
+      works: {
+        orderBy: { startedAt: "asc" },
+        with: {
+          assignment: {
+            columns: { title: true },
+            with: { classSubject: { columns: { subjectKey: true } } },
+          },
+        },
+      },
+    },
   });
 }
 

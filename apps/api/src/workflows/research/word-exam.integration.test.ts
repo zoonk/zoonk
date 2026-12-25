@@ -1,5 +1,5 @@
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -36,8 +36,8 @@ describe(wordExamWorkflow, () => {
     await Promise.all([first.returnValue, second.returnValue]);
 
     await expect(
-      prisma.examBlueprintWords.findUnique({
-        where: { blueprintLanguage: { examBlueprintId: exam.id, language: "en" } },
+      db.query.examBlueprintWords.findFirst({
+        where: { examBlueprintId: exam.id, language: "en" },
       }),
     ).resolves.toMatchObject({ words: EGE_WORDS });
 

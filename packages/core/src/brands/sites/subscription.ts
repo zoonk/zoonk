@@ -1,16 +1,16 @@
 import "server-only";
-import { type SubscriptionWhereInput, type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, db } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { io } from "next/cache";
 
 /** A failed renewal keeps its access for a week from the start of the unpaid period. */
-function liveSubscriptionWhere(now: Date): SubscriptionWhereInput {
+function liveSubscriptionWhere(now: Date): Filter<"subscriptions"> {
   return {
     OR: [
       { status: { in: ["active", "trialing"] } },
       { periodStart: { gt: new Date(now.getTime() - MS_PER_WEEK), lte: now }, status: "past_due" },
     ],
-    endedAt: null,
+    endedAt: { isNull: true },
     provider: "stripe",
   };
 }
@@ -23,8 +23,8 @@ export async function findSubscribedBrands(organizationIds: readonly string[]) {
 
   await io();
 
-  const subscriptions = await prisma.subscription.findMany({
-    select: { referenceId: true },
+  const subscriptions = await db.query.subscriptions.findMany({
+    columns: { referenceId: true },
     where: { ...liveSubscriptionWhere(new Date()), referenceId: { in: [...organizationIds] } },
   });
 
@@ -35,7 +35,7 @@ export async function findSubscribedBrands(organizationIds: readonly string[]) {
 export async function findBrandSubscription({
   organizationId,
   now,
-  db = prisma,
+  db: client = db,
 }: {
   organizationId: string;
   now?: Date;
@@ -45,16 +45,18 @@ export async function findBrandSubscription({
     await io();
   }
 
-  return db.subscription.findFirst({
-    orderBy: { id: "asc" },
-    select: {
-      cancelAt: true,
-      cancelAtPeriodEnd: true,
-      id: true,
-      periodEnd: true,
-      periodStart: true,
-      status: true,
-    },
-    where: { ...liveSubscriptionWhere(now ?? new Date()), referenceId: organizationId },
-  });
+  return client.query.subscriptions
+    .findFirst({
+      columns: {
+        cancelAt: true,
+        cancelAtPeriodEnd: true,
+        id: true,
+        periodEnd: true,
+        periodStart: true,
+        status: true,
+      },
+      orderBy: { id: "asc" },
+      where: { ...liveSubscriptionWhere(now ?? new Date()), referenceId: organizationId },
+    })
+    .then((row) => row ?? null);
 }

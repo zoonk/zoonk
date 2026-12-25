@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type OneSchool, closeTerms, writeColumns, writeDays } from "../_test-utils/term-marks";
@@ -73,10 +74,12 @@ async function finishYear({
   const firstTerm = marks[subjects[0] ?? ""]?.[3]?.findIndex((mark) => mark !== null) ?? 0;
 
   await school.within((db) =>
-    db.enrollment.update({
-      data: { startsOn: new Date(opened.terms[firstTerm]?.starts ?? opened.starts) },
-      where: { id: school.enrollmentId(MOVED) },
-    }),
+    db
+      .update(tables.enrollments)
+      .set({ startsOn: new Date(opened.terms[firstTerm]?.starts ?? opened.starts) })
+      .where(eq(tables.enrollments.id, school.enrollmentId(MOVED)))
+      .returning()
+      .then(foundRow),
   );
 
   await writeDays({
@@ -293,7 +296,7 @@ describe("a year's report card", { timeout: A_WHOLE_YEAR_MS }, () => {
     );
 
     const next = await school.within((db) =>
-      db.schoolYear.findFirst({ where: { state: "draft" } }),
+      db.query.schoolYears.findFirst({ where: { state: "draft" } }),
     );
 
     await ready(

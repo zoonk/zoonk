@@ -1,6 +1,6 @@
 import "server-only";
 import { type ServedSpeed } from "@zoonk/ai/provider-options";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 
 export async function getLessonWriterSpeed({
   goalId,
@@ -13,21 +13,22 @@ export async function getLessonWriterSpeed({
     return undefined;
   }
 
-  const goal = await prisma.goal.findFirst({
-    select: {
-      openingLessonId: true,
+  const goal = await db.query.goals.findFirst({
+    columns: { openingLessonId: true },
+    where: { id: goalId, plan: { NOT: { items: { kind: "lesson", status: "done" } } } },
+    with: {
       plan: {
-        select: {
+        columns: {},
+        with: {
           items: {
+            columns: { lessonId: true },
+            limit: 1,
             orderBy: { position: "asc" },
-            select: { lessonId: true },
-            take: 1,
             where: { kind: "lesson", status: "todo" },
           },
         },
       },
     },
-    where: { id: goalId, plan: { items: { none: { kind: "lesson", status: "done" } } } },
   });
 
   const firstLessonId = goal?.plan?.items[0]?.lessonId ?? goal?.openingLessonId;

@@ -55,9 +55,10 @@ export const seePile = defineSchoolRead({
       where: await readInClassNow({ classId: target.classId, db, now, school }),
     });
 
-    const works = await db.work.findMany({
-      select: { answers: { select: { questionKey: true } }, enrollmentId: true, sheet: true },
+    const works = await db.query.works.findMany({
+      columns: { enrollmentId: true, sheet: true },
       where: { assignmentId },
+      with: { answers: { columns: { questionKey: true } } },
     });
 
     const workOf = new Map(works.map((work) => [work.sheet, work]));
@@ -105,13 +106,10 @@ export const listTestsByNumber = defineSchoolList({
       .nullable(),
   }),
   run: async ({ reach }, { number }) => {
-    const tests = await reach.assignment.findMany({
-      select: {
-        classSubject: { select: { schoolClass: { select: { name: true } } } },
-        id: true,
-        title: true,
-      },
-      where: { givenById: { not: null }, kind: "test" },
+    const tests = await reach.assignments.findMany({
+      columns: { id: true, title: true },
+      where: { givenById: { isNotNull: true }, kind: "test" },
+      with: { classSubject: { columns: {}, with: { schoolClass: { columns: { name: true } } } } },
     });
 
     const found = tests.find(({ id }) => getTestNumber(id) === number);

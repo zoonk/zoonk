@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -150,7 +150,7 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
       );
     }
 
-    const { rules } = await school.within((db) => readYear(db, school.yearId));
+    const { rules } = await school.within((client) => readYear(client, school.yearId));
     vi.setSystemTime(new Date(`${rules.ends}T12:00:00Z`));
 
     await writeDays({
@@ -217,8 +217,8 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
   };
 
   const readContent = async (assignmentId: string) => {
-    const { content } = await school.within((db) =>
-      db.assignment.findUniqueOrThrow({ where: { id: assignmentId } }),
+    const { content } = await school.within((client) =>
+      client.query.assignments.findFirst({ where: { id: assignmentId } }).then(foundRow),
     );
 
     return readAssignmentContent({ content, kind: "test" });
@@ -285,10 +285,16 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
     });
 
     // Bo's year came out as it was, so his never went away.
-    const kept = await school.within((db) =>
-      db.termResult.findFirstOrThrow({
-        where: { classSubjectId: null, enrollmentId: school.enrollmentId(BO), termKey: null },
-      }),
+    const kept = await school.within((client) =>
+      client.query.termResults
+        .findFirst({
+          where: {
+            classSubjectId: { isNull: true },
+            enrollmentId: school.enrollmentId(BO),
+            termKey: { isNull: true },
+          },
+        })
+        .then(foundRow),
     );
 
     expect(kept.familySeesAt?.toISOString()).toBe(familySeesAt);
@@ -341,13 +347,13 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     const { questions: saved } = await readContent(assignmentId);
     const itemId = saved.find(({ id }) => id === questionId)?.itemId ?? "";
-    const item = await prisma.item.findUniqueOrThrow({ where: { id: itemId } });
+    const item = foundRow(await db.query.items.findFirst({ where: { id: itemId } }));
     const was = school.itemIds.indexOf(itemId);
 
-    await prisma.item.update({
-      data: { content: { ...(item.content as object), options: toOptions(was + 1) } },
-      where: { id: itemId },
-    });
+    await db
+      .update(tables.items)
+      .set({ content: { ...(item.content as object), options: toOptions(was + 1) } })
+      .where(eq(tables.items.id, itemId));
 
     await correctGivenQuestions(itemId);
     await signInToSchool(teacher);
@@ -474,7 +480,7 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
       }),
     );
 
-    const { rules } = await school.within((db) => readYear(db, school.yearId));
+    const { rules } = await school.within((client) => readYear(client, school.yearId));
     vi.setSystemTime(new Date(`${rules.terms[0]?.ends}T18:00:00Z`));
     await school.signIn();
     const inB = { classSubjectId: school.subjectId("6B", "math"), termKey: TERM };
@@ -519,13 +525,15 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
     await addColumn(onScreens);
     await addColumn(onPaper);
 
-    const { rules } = await school.within((db) => readYear(db, school.yearId));
+    const { rules } = await school.within((client) => readYear(client, school.yearId));
 
-    await school.within((db) =>
-      db.assignment.update({
-        data: { dueAt: new Date(`${rules.ends}T00:00:00Z`) },
-        where: { id: onScreens },
-      }),
+    await school.within((client) =>
+      client
+        .update(tables.assignments)
+        .set({ dueAt: new Date(`${rules.ends}T00:00:00Z`) })
+        .where(eq(tables.assignments.id, onScreens))
+        .returning()
+        .then(foundRow),
     );
 
     const start = (name: Name) =>
@@ -598,8 +606,8 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
       return started.workId;
     });
 
-    const { id: answerId } = await school.within((db) =>
-      db.workAnswer.findFirstOrThrow({ where: { workId } }),
+    const { id: answerId } = await school.within((client) =>
+      client.query.workAnswers.findFirst({ where: { workId } }).then(foundRow),
     );
 
     const check = (verdict: "right" | "waiting" | "wrong") =>

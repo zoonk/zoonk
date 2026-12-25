@@ -1,5 +1,5 @@
 import "server-only";
-import { ContentStage, type Item, prisma } from "@zoonk/db";
+import { ContentStage, type Filter, type Item, db, matching, sql, tables } from "@zoonk/db";
 import { z } from "zod";
 import { LIBRARY_OWNER } from "../_utils/content-organization";
 import { type ParsedItemContent, parseItemContent } from "./item-content";
@@ -15,7 +15,11 @@ const MOST_CANDIDATES = 80;
 const EVERY_STAGE = [null, ...Object.values(ContentStage)];
 
 /** A question that's gone isn't copied, and one of a set would lose the text it shares. */
-const COPIED = { field: null, retiredAt: null, setId: null };
+const COPIED = {
+  field: { isNull: true },
+  retiredAt: { isNull: true },
+  setId: { isNull: true },
+} satisfies Filter<"items">;
 
 /** Checked questions of Zoonk's own library, written for these ages, open to anyone and in use. */
 function askableWhere(
@@ -31,7 +35,10 @@ function askableWhere(
     }),
   );
 
-  return { AND: [{ OR: byStage }, getPublicItemFilter()], format: { in: [...FORMATS] } };
+  return {
+    AND: [{ OR: byStage }, getPublicItemFilter()],
+    format: { in: [...FORMATS] },
+  } satisfies Filter<"items">;
 }
 
 export type PracticeCandidate = Pick<Item, "difficulty" | "format" | "id" | "skillId" | "stage">;
@@ -40,9 +47,10 @@ export type PracticeCandidate = Pick<Item, "difficulty" | "format" | "id" | "ski
 export async function readPracticeSkill(
   skillId: string,
 ): Promise<{ candidates: PracticeCandidate[]; name: string } | null> {
-  const skill = await prisma.skill.findUnique({
-    select: { language: true, name: true, prerequisites: { select: { prerequisiteId: true } } },
+  const skill = await db.query.skills.findFirst({
+    columns: { language: true, name: true },
     where: { id: skillId, visibility: "public" },
+    with: { prerequisites: { columns: { prerequisiteId: true } } },
   });
 
   if (!skill) {
@@ -51,10 +59,10 @@ export async function readPracticeSkill(
 
   const before = skill.prerequisites.map(({ prerequisiteId }) => prerequisiteId);
 
-  const candidates = await prisma.item.findMany({
+  const candidates = await db.query.items.findMany({
+    columns: { difficulty: true, format: true, id: true, skillId: true, stage: true },
+    limit: MOST_CANDIDATES,
     orderBy: { id: "asc" },
-    select: { difficulty: true, format: true, id: true, skillId: true, stage: true },
-    take: MOST_CANDIDATES,
     where: { ...askableWhere(), language: skill.language, skillId: { in: [skillId, ...before] } },
   });
 
@@ -63,16 +71,18 @@ export async function readPracticeSkill(
 
 /** A skill open to anyone, as its test questions are written from. */
 export function readTestSkill(skillId: string) {
-  return prisma.skill.findUnique({
-    select: { description: true, id: true, language: true, name: true },
-    where: { id: skillId, visibility: "public" },
-  });
+  return db.query.skills
+    .findFirst({
+      columns: { description: true, id: true, language: true, name: true },
+      where: { id: skillId, visibility: "public" },
+    })
+    .then((row) => row ?? null);
 }
 
 /** A question as the bank has it now, whatever happened to the copies of it. Null for one that's gone. */
 export async function readBankQuestion(itemId: string): Promise<ParsedItemContent | null> {
-  const row = await prisma.item.findUnique({ where: { id: itemId } });
-  return row && parseItemContent(row);
+  const row = await db.query.items.findFirst({ where: { id: itemId } });
+  return row ? parseItemContent(row) : null;
 }
 
 /** What a test can ask on paper, on a screen and with cards alike: one right choice, or a number to write. */
@@ -116,19 +126,20 @@ export async function readTestCandidates({
   skillIds,
   stages,
 }: TestBank): Promise<BankCandidate[]> {
-  const found = await prisma.item.findMany({
-    select: { id: true },
+  const found = await db.query.items.findMany({
+    columns: { id: true },
     where: {
       ...askableWhere(stages, examBlueprintId),
       format: { in: [...TEST_FORMATS] },
-      setId: null,
+      setId: { isNull: true },
       skillId: { in: [...skillIds] },
     },
   });
 
   // A question's words are nearly all of its row, and picking reads none of them. One with two right answers
   // stays out: two marks on one row of a sheet would be a doubt.
-  const rows = await prisma.$queryRaw<unknown[]>`
+  const rows = (
+    await db.execute<{ id: string }>(sql`
     SELECT id, skill_id AS "skillId", difficulty, format::text, stage::text, options, entry
     FROM (
       SELECT *, row_number() OVER (
@@ -138,11 +149,12 @@ export async function readTestCandidates({
           CASE WHEN jsonb_typeof(content->'options') = 'array'
             THEN jsonb_array_length(content->'options') END AS options
         FROM items
-        WHERE id = ANY(${found.map(({ id }) => id)}::uuid[])
+        WHERE id = ANY(${sql.param(found.map(({ id }) => id))}::uuid[])
           AND COALESCE(content->'select', '1'::jsonb) = '1'::jsonb
       ) AS kinds
     ) AS ranked
-    WHERE nth <= ${MOST_OF_A_KIND} ORDER BY id`;
+    WHERE nth <= ${MOST_OF_A_KIND} ORDER BY id`)
+  ).rows;
 
   return z.array(candidateSchema).parse(rows);
 }
@@ -153,8 +165,8 @@ export function readBankQuestions(itemIds: readonly string[]) {
     getBankFilter(lessonBank({ owner: LIBRARY_OWNER, stage })),
   );
 
-  return prisma.item.findMany({
-    include: ITEM_IMAGE_INCLUDE,
+  return db.query.items.findMany({
+    ...ITEM_IMAGE_INCLUDE,
     where: {
       ...COPIED,
       AND: [{ OR: banks }, getPublicItemFilter()],
@@ -175,15 +187,16 @@ export async function listSkillsToPractice({
   skillIds: readonly string[];
   stages: readonly (ContentStage | null)[];
 }): Promise<Set<string>> {
-  const rows = await prisma.item.findMany({
-    distinct: ["skillId"],
-    select: { skillId: true },
-    where: {
-      ...askableWhere(stages),
-      format: { in: [...formats] },
-      skillId: { in: [...skillIds] },
-    },
-  });
+  const rows = await db
+    .selectDistinct({ skillId: tables.items.skillId })
+    .from(tables.items)
+    .where(
+      matching.items({
+        ...askableWhere(stages),
+        format: { in: [...formats] },
+        skillId: { in: [...skillIds] },
+      }),
+    );
 
   return new Set(rows.map(({ skillId }) => skillId));
 }

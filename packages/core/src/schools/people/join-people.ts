@@ -1,3 +1,4 @@
+import { eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -21,15 +22,15 @@ export const joinPeople = defineSchoolChange({
   output: z.object({}),
   run: async ({ db, now, reach, school }, { otherId, personId }) => {
     // The other record is asked for the same way as this one: by what this person may reach.
-    if (!(await reach.schoolPerson.findFirst({ where: { id: otherId } }))) {
+    if (!(await reach.schoolPeople.findFirst({ where: { id: otherId } }))) {
       return refuse("notFound");
     }
 
     const [person, other] = [
-      await db.schoolPerson.findUnique({ where: { id: personId } }),
-      await db.schoolPerson.findUnique({
-        include: { logins: true, merged: true },
+      await db.query.schoolPeople.findFirst({ where: { id: personId } }),
+      await db.query.schoolPeople.findFirst({
         where: { id: otherId },
+        with: { logins: true, merged: true },
       }),
     ];
 
@@ -50,22 +51,30 @@ export const joinPeople = defineSchoolChange({
     await endPlaces({ day: today, db, now, places: theirs, why: "joined" });
 
     // In a year where only the other record had a class, that class is theirs now.
-    await db.enrollment.createMany({
-      data: theirs
-        .filter(({ kind, schoolClass }) => kind === "main" && !has.has(schoolClass.year.id))
-        .map(({ classId, endsOn, gradeKey, number, startsOn, whyEnded }) => ({
-          classId,
-          createdAt: now,
-          endsOn,
-          gradeKey,
-          number,
-          personId,
-          startsOn: today > startsOn ? today : startsOn,
-          whyEnded,
-        })),
-    });
+    const rows = theirs
+      .filter(({ kind, schoolClass }) => kind === "main" && !has.has(schoolClass.year.id))
+      .map(({ classId, endsOn, gradeKey, number, startsOn, whyEnded }) => ({
+        classId,
+        createdAt: now,
+        endsOn,
+        gradeKey,
+        number,
+        personId,
+        startsOn: today > startsOn ? today : startsOn,
+        whyEnded,
+      }));
 
-    await db.schoolPerson.update({ data: { mergedIntoId: personId }, where: { id: otherId } });
+    if (rows.length > 0) {
+      await db.insert(tables.enrollments).values(rows);
+    }
+
+    foundRow(
+      await db
+        .update(tables.schoolPeople)
+        .set({ mergedIntoId: personId })
+        .where(eq(tables.schoolPeople.id, otherId))
+        .returning({ id: tables.schoolPeople.id }),
+    );
 
     return {
       after: { mergedIntoId: personId, otherId },
@@ -81,10 +90,17 @@ async function takeBackLent(
   db: SchoolsDb,
   lent: { classId: string; createdAt: Date; personId: string },
 ): Promise<void> {
-  const row = await db.enrollment.findFirst({ where: lent });
+  const row = await db.query.enrollments.findFirst({
+    where: { ...lent, createdAt: { eq: lent.createdAt } },
+  });
 
   if (row && !(await isEnrollmentUsed(db, row.id))) {
-    await db.enrollment.delete({ where: { id: row.id } });
+    foundRow(
+      await db
+        .delete(tables.enrollments)
+        .where(eq(tables.enrollments.id, row.id))
+        .returning({ id: tables.enrollments.id }),
+    );
   }
 }
 
@@ -95,9 +111,13 @@ async function readJoin(
   db: SchoolsDb,
   { otherId, personId }: { otherId: string; personId: string },
 ) {
-  const row = await db.schoolHistory.findFirst({
+  const row = await db.query.schoolHistories.findFirst({
     orderBy: { createdAt: "desc" },
-    where: { after: { equals: otherId, path: ["otherId"] }, capability: joinPeople.name, personId },
+    where: {
+      RAW: ({ after }) => jsonAt(after, ["otherId"]).eq(otherId),
+      capability: joinPeople.name,
+      personId,
+    },
   });
 
   return joinSchema.safeParse(row?.before).data ?? { places: [] };
@@ -111,14 +131,17 @@ export const splitPeople = defineSchoolChange({
   name: "splitPeople",
   output: z.object({}),
   run: async ({ db, reach }, { otherId, personId }) => {
-    if (!(await reach.schoolPerson.findFirst({ where: { id: otherId } }))) {
+    if (!(await reach.schoolPeople.findFirst({ where: { id: otherId } }))) {
       return refuse("notFound");
     }
 
-    const { count } = await db.schoolPerson.updateMany({
-      data: { mergedIntoId: null },
-      where: { id: otherId, mergedIntoId: personId },
-    });
+    const count =
+      (
+        await db
+          .update(tables.schoolPeople)
+          .set({ mergedIntoId: null })
+          .where(matching.schoolPeople({ id: otherId, mergedIntoId: personId }))
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return refuse("notFound");
@@ -128,9 +151,9 @@ export const splitPeople = defineSchoolChange({
 
     const { places } = await readJoin(db, { otherId, personId });
 
-    const ended = await db.enrollment.findMany({
-      include: { schoolClass: { select: { year: true } } },
+    const ended = await db.query.enrollments.findMany({
       where: { personId: otherId, whyEnded: "joined" },
+      with: { schoolClass: { columns: {}, with: { year: true } } },
     });
 
     const states = await holdYears(db, [...new Set(ended.map((row) => row.schoolClass.year.id))]);

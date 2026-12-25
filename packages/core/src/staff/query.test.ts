@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -70,7 +70,7 @@ describe("staff scalar queries", () => {
     { field: "kind", model: "FollowUp", value: "not-a-kind" },
     { field: "costUsd", model: "AiCall", value: "not-a-number" },
     { field: "input", model: "FollowUp", value: "not-json" },
-  ])("rejects a bad $model.$field value before Prisma", async ({ field, model, value }) => {
+  ])("rejects a bad $model.$field value before the query", async ({ field, model, value }) => {
     await expect(
       countStaffRecords({ model, where: [{ field, op: "eq", value }] }),
     ).resolves.toMatchObject({
@@ -80,9 +80,12 @@ describe("staff scalar queries", () => {
   });
 
   it("coerces CLI string values and membership arrays to their scalar types", async () => {
-    const rate = await prisma.rateLimit.create({
-      data: { count: 7, key: randomUUID(), lastRequest: 99n },
-    });
+    const rate = foundRow(
+      await db
+        .insert(tables.rateLimits)
+        .values({ count: 7, key: randomUUID(), lastRequest: 99n })
+        .returning(),
+    );
 
     await expect(
       countStaffRecords({
@@ -109,13 +112,16 @@ describe("staff scalar queries", () => {
     ).resolves.toMatchObject({ count: 1, status: "ready" });
   });
 
-  it("supports JSON equality and enum values without interpreting nested Prisma input", async () => {
+  it("supports JSON equality and enum values without interpreting nested filters", async () => {
     const user = await userFixture();
     const input = { nested: { contains: "just data" }, values: [true, 3, null] };
 
-    const row = await prisma.followUp.create({
-      data: { input, key: randomUUID(), kind: "refreshPath", userId: user.id },
-    });
+    const row = foundRow(
+      await db
+        .insert(tables.followUps)
+        .values({ input, key: randomUUID(), kind: "refreshPath", userId: user.id })
+        .returning(),
+    );
 
     const where = [
       { field: "userId", op: "eq", value: user.id },

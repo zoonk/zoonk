@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -49,7 +49,10 @@ describe("swipe capsules", () => {
     const skillId = skills[0]?.id ?? "";
 
     await Promise.all([
-      prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]?.id } }),
+      db
+        .update(tables.planItems)
+        .set({ status: "done" })
+        .where(eq(tables.planItems.id, foundRow(planItems[0]).id)),
       dueSkillFixture({ skillId, userId: user.id }),
       ...[true, true, false].map((isTrue) =>
         itemFixture({ content: statementContent(isTrue), format: "trueFalse", skillId }),

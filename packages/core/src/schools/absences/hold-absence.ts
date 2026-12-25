@@ -1,12 +1,12 @@
 import "server-only";
-import { type Absence } from "@zoonk/db";
+import { type Absence, eq, foundRow, sql, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { toJson } from "../work/to-json";
 import { type AbsenceCase, type StoryStep, readCase } from "./absence-story";
 
 export async function holdAbsence(db: SchoolsDb, id: string): Promise<Absence | null> {
-  await db.$queryRaw`SELECT id FROM absences WHERE id = ${id}::uuid FOR UPDATE`;
-  return db.absence.findUnique({ where: { id } });
+  await db.execute(sql`SELECT id FROM absences WHERE id = ${id}::uuid FOR UPDATE`);
+  return db.query.absences.findFirst({ where: { id } }).then((row) => row ?? null);
 }
 
 /** The case with these steps, and what's saved of it. Every change of a case is one or more steps. */
@@ -35,10 +35,13 @@ export async function addToCase(
     return before;
   }
 
-  const saved = await db.absence.update({
-    data: withSteps(absence, steps),
-    where: { id: absence.id },
-  });
+  const saved = foundRow(
+    await db
+      .update(tables.absences)
+      .set(withSteps(absence, steps))
+      .where(eq(tables.absences.id, absence.id))
+      .returning(),
+  );
 
   return readCase(saved);
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TermResult } from "@zoonk/db";
+import { type Filter, type TermResult, foundRow, matching, sameAs, sql, tables } from "@zoonk/db";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -28,7 +28,7 @@ export async function holdSubject({
   now: Date;
   school: SchoolFacts;
 }): Promise<{ book: MarkBook; read: () => Promise<MarkBook>; subjectKey: string }> {
-  await given.db.$queryRaw`
+  await given.db.execute(sql`
     SELECT id FROM class_subjects WHERE id = ${classSubjectId}::uuid OR id IN (
       SELECT other.id
       FROM class_subjects own
@@ -39,7 +39,7 @@ export async function holdSubject({
         JOIN class_subjects other ON other.class_id = class.id AND other.subject_key = own.subject_key
       WHERE own.id = ${classSubjectId}::uuid
     )
-    ORDER BY id FOR UPDATE`;
+    ORDER BY id FOR UPDATE`);
 
   const read = () =>
     readMarkBook({ ...given, classId: classId ?? "", classSubjectIds: [classSubjectId] });
@@ -105,19 +105,32 @@ export async function saveResult(
     place: Place;
   },
 ): Promise<string> {
-  await db.termResult.createMany({ data: { ...place, classId }, skipDuplicates: true });
+  await db
+    .insert(tables.termResults)
+    .values({ ...place, classId })
+    .onConflictDoNothing();
+
+  const { classSubjectId, enrollmentId, termKey } = place;
+
+  const where = {
+    classSubjectId: sameAs(classSubjectId),
+    enrollmentId,
+    termKey: sameAs(termKey),
+  } satisfies Filter<"termResults">;
 
   const { calculated, decided, ...rest } = data;
 
-  await db.termResult.updateMany({
-    data: {
+  await db
+    .update(tables.termResults)
+    .set({
       ...rest,
       ...(calculated && { calculated: toJson(calculated) }),
       ...(decided && { decided: toJson(decided) }),
-    },
-    where: place,
-  });
+      // A row that's only made has nothing else to change, which `set` refuses.
+      updatedAt: new Date(),
+    })
+    .where(matching.termResults(where));
 
-  const { id } = await db.termResult.findFirstOrThrow({ select: { id: true }, where: place });
+  const { id } = foundRow(await db.query.termResults.findFirst({ columns: { id: true }, where }));
   return id;
 }

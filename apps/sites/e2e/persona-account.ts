@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { authorizeSite, redeemSiteCode, siteLoginState } from "@zoonk/auth/site-login";
-import { prisma } from "@zoonk/db";
-import { type SeedPersonaName } from "@zoonk/db/prisma/seed/learners/seed-personas";
+import { db, eq, foundRow, tables } from "@zoonk/db";
+import { type SeedPersonaName } from "@zoonk/db/seed/learners/seed-personas";
 import { seedPersonaCopy } from "@zoonk/e2e/fixtures/seed";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
@@ -33,17 +33,21 @@ export async function openCompany() {
   const verifiedAt = new Date();
 
   const [domain, subscription] = await Promise.all([
-    prisma.brandDomain.create({
-      data: { challenge: randomUUID(), hostname, organizationId, verifiedAt },
-    }),
-    prisma.subscription.create({
-      data: {
+    db
+      .insert(tables.brandDomains)
+      .values({ challenge: randomUUID(), hostname, organizationId, verifiedAt })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.subscriptions)
+      .values({
         periodStart: new Date(),
         plan: "brand",
         referenceId: organizationId,
         status: "active",
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
   ]);
 
   return {
@@ -82,50 +86,57 @@ function toIds(rows: { id: string }[]) {
 
 /** What a goal's plan teaches: the catalog's, which anyone may open. */
 export async function listTaughtIds(goalId: string): Promise<Record<string, string[]>> {
-  const item = await prisma.planItem.findFirstOrThrow({
-    select: { chapterId: true, lessonId: true, skillId: true },
-    where: {
-      chapterId: { not: null },
-      lessonId: { not: null },
-      plan: { goalId },
-      skillId: { not: null },
-    },
-  });
+  const item = foundRow(
+    await db.query.planItems.findFirst({
+      columns: { chapterId: true, lessonId: true, skillId: true },
+      where: {
+        chapterId: { isNotNull: true },
+        lessonId: { isNotNull: true },
+        plan: { goalId },
+        skillId: { isNotNull: true },
+      },
+    }),
+  );
 
   return Object.fromEntries(Object.entries(item).map(([name, id]) => [name, id ? [id] : []]));
 }
 
 /** What a goal made, by the name each operation's address gives it. */
 export async function listGoalIds(goalId: string): Promise<Record<string, string[]>> {
-  const { userId, ...goal } = await prisma.goal.findUniqueOrThrow({
-    select: {
-      languageConversations: { select: { id: true } },
-      mockExams: { select: { id: true } },
-      plan: {
-        select: {
-          id: true,
-          items: { select: { id: true }, where: { kind: { in: ["boss", "checkpoint"] } } },
+  const { userId, ...goal } = foundRow(
+    await db.query.goals.findFirst({
+      columns: { userId: true },
+      where: { id: goalId },
+      with: {
+        languageConversations: { columns: { id: true } },
+        mockExams: { columns: { id: true } },
+        plan: {
+          columns: { id: true },
+          with: {
+            items: { columns: { id: true }, where: { kind: { in: ["boss", "checkpoint"] } } },
+          },
         },
+        studySessions: {
+          columns: { id: true },
+          with: { blocks: { columns: { id: true, kind: true } } },
+        },
+        testOuts: { columns: { id: true } },
+        tutorQuestions: { columns: { id: true } },
       },
-      studySessions: { select: { blocks: { select: { id: true, kind: true } }, id: true } },
-      testOuts: { select: { id: true } },
-      tutorQuestions: { select: { id: true } },
-      userId: true,
-    },
-    where: { id: goalId },
-  });
+    }),
+  );
 
   const [attempts, mistakes, reviews, takes, drafts, sources, sayings] = await Promise.all([
-    prisma.attempt.findMany({
-      select: { id: true },
+    db.query.attempts.findMany({
+      columns: { id: true },
       where: { item: { format: "essay" }, studySession: { goalId } },
     }),
-    prisma.mistake.findMany({ select: { id: true }, where: { userId } }),
-    prisma.pronunciationReview.findMany({ select: { id: true }, where: { userId } }),
-    prisma.spokenTake.findMany({ select: { id: true }, where: { userId } }),
-    prisma.onboardingDraft.findMany({ select: { id: true }, where: { userId } }),
-    prisma.source.findMany({ select: { id: true }, where: { ownerId: userId } }),
-    prisma.learnerSaying.findMany({ select: { id: true }, where: { userId } }),
+    db.query.mistakes.findMany({ columns: { id: true }, where: { userId } }),
+    db.query.pronunciationReviews.findMany({ columns: { id: true }, where: { userId } }),
+    db.query.spokenTakes.findMany({ columns: { id: true }, where: { userId } }),
+    db.query.onboardingDrafts.findMany({ columns: { id: true }, where: { userId } }),
+    db.query.sources.findMany({ columns: { id: true }, where: { ownerId: userId } }),
+    db.query.learnerSayings.findMany({ columns: { id: true }, where: { userId } }),
   ]);
 
   // One block of each kind, since each operation opens one kind, with the sessions that hold them.
@@ -179,7 +190,7 @@ export async function addStudyElsewhere({
   const answeredAt = new Date();
 
   const [step, letter] = await Promise.all([
-    prisma.step.findFirstOrThrow({ where: { lessonId } }),
+    db.query.steps.findFirst({ where: { lessonId } }).then(foundRow),
     sourceFixture({
       extractedText: "A letter about a leaking roof",
       kind: "upload",
@@ -190,26 +201,28 @@ export async function addStudyElsewhere({
   ]);
 
   await Promise.all([
-    prisma.profileAnswer.createMany({
-      data: (["conditions", "learningSupport", "work"] as const).map((question) => ({
-        answeredAt,
-        outcome: "answered" as const,
-        question,
-        userId,
-        version: 1,
-      })),
-    }),
-    prisma.learnerCondition.create({
-      data: { condition: "other", note: "Migraines on bright screens", userId },
-    }),
-    prisma.learnerSaying.create({
-      data: {
+    db
+      .insert(tables.profileAnswers)
+      .values(
+        (["conditions", "learningSupport", "work"] as const).map((question) => ({
+          answeredAt,
+          outcome: "answered" as const,
+          question,
+          userId,
+          version: 1,
+        })),
+      ),
+    db
+      .insert(tables.learnerConditions)
+      .values({ condition: "other", note: "Migraines on bright screens", userId }),
+    db
+      .insert(tables.learnerSayings)
+      .values({
         source: "onboarding",
         sourceRef: "learningSupport",
         text: "Explain it with cooking",
         userId,
-      },
-    }),
+      }),
     memoryFactFixture({
       category: "background",
       profileAnswer: { job: "Night nurse", status: "work" },
@@ -218,48 +231,13 @@ export async function addStudyElsewhere({
       userId,
     }),
     learnerSourceFixture({ sourceId: letter.id, userId }),
-    prisma.userLearningProfile.update({
-      data: { homeCountry: "PT", startSourceIds: [letter.id] },
-      where: { userId },
-    }),
+    db
+      .update(tables.userLearningProfiles)
+      .set({ homeCountry: "PT", startSourceIds: [letter.id] })
+      .where(eq(tables.userLearningProfiles.userId, userId)),
     learningEventFixture({ brainPower: 40, contentIds: { lessonId }, goalId, userId }),
     attemptFixture({ stepId: step.id, userId }),
-    prisma.savedLesson.create({ data: { goalId, lessonId, title: "Saved for later", userId } }),
-  ]);
-}
-
-/**
- * Removes everything someone did outside one goal, as if they had only ever studied there. Answers
- * are cached by person, so it runs before the first read.
- */
-export async function forgetElsewhere({ goalId, userId }: { goalId: string; userId: string }) {
-  const mine = { where: { userId } };
-  const elsewhere = { OR: [{ goalId: { not: goalId } }, { goalId: null }], userId };
-
-  await prisma.$transaction([
-    prisma.goal.deleteMany({ where: { id: { not: goalId }, userId } }),
-    prisma.attempt.deleteMany(mine),
-    prisma.certificate.deleteMany(mine),
-    prisma.dailyProgress.deleteMany(mine),
-    prisma.languageSkillLevel.deleteMany(mine),
-    prisma.learnerSaying.deleteMany(mine),
-    prisma.learnerSkill.deleteMany(mine),
-    prisma.learnerSource.deleteMany(mine),
-    prisma.learnerWord.deleteMany(mine),
-    prisma.learningEvent.deleteMany({ where: elsewhere }),
-    prisma.memoryFact.deleteMany(mine),
-    prisma.milestone.deleteMany(mine),
-    prisma.mistake.deleteMany(mine),
-    prisma.onboardingDraft.deleteMany({ where: { organizationId: null, userId } }),
-    prisma.onboardingMissions.deleteMany(mine),
-    prisma.pronunciationReview.deleteMany(mine),
-    prisma.savedLesson.deleteMany({ where: { goalId: { not: goalId }, userId } }),
-    prisma.source.deleteMany({ where: { ownerId: userId } }),
-    prisma.spokenTake.deleteMany(mine),
-    prisma.subscription.deleteMany({ where: { referenceId: userId } }),
-    prisma.usageRecord.deleteMany(mine),
-    prisma.userLearningProfile.updateMany({ ...mine, data: { homeCountry: null } }),
-    prisma.userProgress.deleteMany(mine),
+    db.insert(tables.savedLessons).values({ goalId, lessonId, title: "Saved for later", userId }),
   ]);
 }
 
@@ -289,7 +267,13 @@ export async function personaAccount({
   const organizationId = company.organization.id;
 
   const own = onSite
-    ? await prisma.goal.update({ data: { organizationId }, where: { id: goalId } })
+    ? foundRow(
+        await db
+          .update(tables.goals)
+          .set({ organizationId })
+          .where(eq(tables.goals.id, goalId))
+          .returning(),
+      )
     : await goalFixture({
         organizationId,
         primaryCourseId: course.id,
@@ -298,9 +282,9 @@ export async function personaAccount({
       });
 
   await Promise.all([
-    prisma.brandPerson.create({
-      data: { consentedAt: new Date(), currentGoalId: own.id, organizationId, userId },
-    }),
+    db
+      .insert(tables.brandPeople)
+      .values({ consentedAt: new Date(), currentGoalId: own.id, organizationId, userId }),
     ...(onSite
       ? []
       : [

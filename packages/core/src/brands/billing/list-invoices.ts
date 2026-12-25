@@ -1,6 +1,6 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { type CompanyInvoice } from "./bill-contract";
 import type Stripe from "stripe";
 
@@ -15,10 +15,12 @@ const INVOICE_STATUS: Partial<Record<Stripe.Invoice.Status, CompanyInvoice["stat
 
 /** Newest first, each with Stripe's own page for it. */
 export async function listStripeInvoices(organizationId: string): Promise<CompanyInvoice[]> {
-  const { stripeCustomerId: customer } = await prisma.organization.findUniqueOrThrow({
-    select: { stripeCustomerId: true },
-    where: { id: organizationId },
-  });
+  const { stripeCustomerId: customer } = foundRow(
+    await db.query.organizations.findFirst({
+      columns: { stripeCustomerId: true },
+      where: { id: organizationId },
+    }),
+  );
 
   if (!customer) {
     return [];

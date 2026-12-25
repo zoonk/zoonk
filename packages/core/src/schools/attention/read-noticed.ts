@@ -1,4 +1,5 @@
 import "server-only";
+import { sql } from "@zoonk/db";
 import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, openOn } from "../access/school-day";
@@ -45,13 +46,14 @@ type Enrolled = {
 async function readDays(db: SchoolsDb, { ids, today }: { ids: string[]; today: string }) {
   const from = parseIsoDay(addIsoDays({ day: today, days: -DAYS_BACK }));
 
-  const rows = await db.$queryRaw<{ away: boolean[]; days: string[]; personId: string }[]>`
+  const rows = (
+    await db.execute<{ away: boolean[]; days: string[]; personId: string }>(sql`
     WITH candidates AS (
       SELECT enrollment.person_id
       FROM attendance_marks mark
         JOIN attendance_rolls roll ON roll.id = mark.roll_id
         JOIN enrollments enrollment ON enrollment.id = mark.enrollment_id
-      WHERE roll.day >= ${from}::date AND enrollment.person_id = ANY(${ids}::uuid[])
+      WHERE roll.day >= ${from}::date AND enrollment.person_id = ANY(${sql.param(ids)}::uuid[])
         AND mark.meaning IN ('excused', 'unexcused')
       GROUP BY enrollment.person_id
       HAVING count(DISTINCT roll.day) >= ${FEWEST_DAYS_AWAY}
@@ -68,7 +70,8 @@ async function readDays(db: SchoolsDb, { ids, today }: { ids: string[]; today: s
     )
     SELECT person_id AS "personId", array_agg(is_away ORDER BY day) AS away,
       array_agg(day::text ORDER BY day) AS days
-    FROM days GROUP BY person_id`;
+    FROM days GROUP BY person_id`)
+  ).rows;
 
   return new Map(
     rows.map(({ away, days, personId }): [string, SeenDay[]] => [
@@ -85,8 +88,10 @@ async function readLateWork(
 ) {
   const from = parseIsoDay(addIsoDays({ day: today, days: -WORK_DAYS_BACK }));
 
-  const rows = await db.$queryRaw<{ due: Date[]; personId: string }[]>`
-    SELECT enrollment.person_id AS "personId", array_agg(asked.due_at) AS due
+  const rows = (
+    await db.execute<{ due: number[]; personId: string }>(sql`
+    SELECT enrollment.person_id AS "personId",
+      array_agg((EXTRACT(EPOCH FROM asked.due_at) * 1000)::float8) AS due
     FROM enrollments enrollment
       JOIN assignments asked ON asked.class_id = enrollment.class_id
         AND asked.due_at >= ${from}::timestamp AND asked.due_at < ${now}::timestamp
@@ -99,30 +104,29 @@ async function readLateWork(
           AND work.state <> 'started'
         ORDER BY work.try DESC LIMIT 1
       ) latest ON true
-    WHERE enrollment.id = ANY(${ids}::uuid[])
+    WHERE enrollment.id = ANY(${sql.param(ids)}::uuid[])
       AND (latest.state IS NULL OR latest.decision->>'again' = 'true')
-    GROUP BY enrollment.person_id`;
+    GROUP BY enrollment.person_id`)
+  ).rows;
 
-  return new Map(rows.map(({ due, personId }) => [personId, due]));
+  return new Map(rows.map(({ due, personId }) => [personId, due.map((time) => new Date(time))]));
 }
 
 async function readClosedMarks(
   db: SchoolsDb,
   { ids, yearIds }: { ids: string[]; yearIds: string[] },
 ) {
-  const rows = await db.termResult.findMany({
-    select: {
-      calculated: true,
-      classSubject: { select: { subjectKey: true } },
-      closedAt: true,
-      enrollment: { select: { personId: true } },
-      termKey: true,
-    },
+  const rows = await db.query.termResults.findMany({
+    columns: { calculated: true, closedAt: true, termKey: true },
     where: {
-      classSubjectId: { not: null },
-      closedAt: { not: null },
-      enrollment: { personId: { in: ids }, schoolClass: { yearId: { in: yearIds } } },
-      termKey: { not: null },
+      classSubjectId: { isNotNull: true },
+      closedAt: { isNotNull: true },
+      enrollment: { personId: { in: [...ids] }, schoolClass: { yearId: { in: [...yearIds] } } },
+      termKey: { isNotNull: true },
+    },
+    with: {
+      classSubject: { columns: { subjectKey: true } },
+      enrollment: { columns: { personId: true } },
     },
   });
 
@@ -181,8 +185,8 @@ async function readYearStandings(
   }
 
   // Whoever changed class brings the days of the one before.
-  const every = await db.enrollment.findMany({
-    select: { classId: true, id: true, personId: true },
+  const every = await db.query.enrollments.findMany({
+    columns: { classId: true, id: true, personId: true },
     where: { personId: { in: lined.map(({ personId }) => personId) }, schoolClass: { yearId } },
   });
 
@@ -278,24 +282,21 @@ export async function readNoticed({
 }): Promise<Map<string, Seen[]>> {
   const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
 
-  const students = await db.enrollment.findMany({
-    select: {
-      classId: true,
-      gradeKey: true,
-      id: true,
-      personId: true,
-      schoolClass: { select: { gradeKeys: true, year: { select: { id: true } } } },
-    },
+  const students = await db.query.enrollments.findMany({
+    columns: { classId: true, gradeKey: true, id: true, personId: true },
     where: {
-      AND: openOn({ now, schools: [school] }),
+      AND: [openOn({ now, schools: [school] })],
       kind: "main",
-      personId,
+      ...(personId !== undefined && { personId }),
       schoolClass: { year: { state: "open" } },
+    },
+    with: {
+      schoolClass: { columns: { gradeKeys: true }, with: { year: { columns: { id: true } } } },
     },
   });
 
   const yearIds = [...new Set(students.map(({ schoolClass }) => schoolClass.year.id))];
-  const rows = await db.schoolYear.findMany({ where: { id: { in: yearIds } } });
+  const rows = await db.query.schoolYears.findMany({ where: { id: { in: [...yearIds] } } });
   const years = new Map(rows.map(({ id, rules }) => [id, yearRulesSchema.parse(rules)]));
   const ids = students.map((student) => student.personId);
 

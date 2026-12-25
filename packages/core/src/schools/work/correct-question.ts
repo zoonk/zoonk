@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type WorkAnswer } from "@zoonk/db";
+import { type Filter, type WorkAnswer, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { askingKindSchema } from "./answer-questions";
 import { type GivenQuestion, readAssignmentContent } from "./assignment-content";
 import { getQuestionPoints, gradeQuestion } from "./grade-question";
@@ -38,8 +38,12 @@ export async function correctQuestion({
   assignmentId: string;
   question: GivenQuestion;
 }): Promise<{ after: GivenQuestion; before: GivenQuestion }> {
-  await db.$queryRaw`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`;
-  const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
+  await db.execute(sql`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`);
+
+  const assignment = foundRow(
+    await db.query.assignments.findFirst({ where: { id: assignmentId } }),
+  );
+
   const kind = askingKindSchema.parse(assignment.kind);
   const content = readAssignmentContent({ content: assignment.content, kind });
   const before = content.questions.find((question) => question.id === corrected.id);
@@ -58,16 +62,22 @@ export async function correctQuestion({
     kind,
   });
 
-  const answered = { assignmentId, questionKey: corrected.id };
+  const answered = { assignmentId, questionKey: corrected.id } satisfies Filter<"workAnswers">;
 
-  await db.workAnswer.updateMany({
-    data: { question: toJson(before) },
-    where: { ...answered, question: { equals: DbNull } },
-  });
+  await db
+    .update(tables.workAnswers)
+    .set({ question: toJson(before) })
+    .where(matching.workAnswers({ ...answered, question: { isNull: true } }));
 
-  await db.assignment.update({ data: { content: toJson(next) }, where: { id: assignmentId } });
+  foundRow(
+    await db
+      .update(tables.assignments)
+      .set({ content: toJson(next) })
+      .where(eq(tables.assignments.id, assignmentId))
+      .returning({ id: tables.assignments.id }),
+  );
 
-  const answers = await db.workAnswer.findMany({ where: answered });
+  const answers = await db.query.workAnswers.findMany({ where: answered });
   const graded = answers.map((answer) => regrade(answer, corrected));
   const groups = Map.groupBy(graded, ({ points, verdict }) => `${verdict}:${points}`);
 
@@ -75,10 +85,10 @@ export async function correctQuestion({
     const [{ points, verdict } = {}] = group;
 
     // oxlint-disable-next-line no-await-in-loop -- The transaction has one connection, and there are only a few outcomes.
-    await db.workAnswer.updateMany({
-      data: { points, verdict },
-      where: { id: { in: group.map(({ id }) => id) } },
-    });
+    await db
+      .update(tables.workAnswers)
+      .set({ points, verdict })
+      .where(matching.workAnswers({ id: { in: group.map(({ id }) => id) } }));
   }
 
   await rebuildMastery({

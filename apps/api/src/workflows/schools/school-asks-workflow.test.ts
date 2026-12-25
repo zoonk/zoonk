@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { workInSchool } from "@zoonk/core/schools/access/work-in-school";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -26,48 +26,48 @@ async function schoolWithAsk() {
 
   const ids = { ask: randomUUID(), dana: randomUUID(), ines: randomUUID(), student: randomUUID() };
 
-  await prisma.school.create({
-    data: {
+  await db
+    .insert(tables.schools)
+    .values({
       confirmedAt: new Date(),
       id,
       name: "Riverbend School",
       place: "US",
       settings: { helperMinutes: 10, helpers: [ids.ines, ids.dana] },
       timeZone: "America/Los_Angeles",
-    },
-  });
-
-  await workInSchool(id, async ({ db }) => {
-    await db.schoolPerson.createMany({
-      data: [
-        { givenName: "Ava", id: ids.student, searchName: "ava" },
-        { givenName: "Ines", id: ids.ines, searchName: "ines" },
-        { givenName: "Dana", id: ids.dana, searchName: "dana" },
-      ],
     });
 
-    await db.schoolRole.createMany({
-      data: [ids.ines, ids.dana].map((personId) => ({
-        personId,
-        reach: "school" as const,
-        role: "counselor",
-        startsAt: new Date("2026-01-01"),
-      })),
-    });
+  await workInSchool(id, async ({ db: client }) => {
+    await client.insert(tables.schoolPeople).values([
+      { givenName: "Ava", id: ids.student, searchName: "ava" },
+      { givenName: "Ines", id: ids.ines, searchName: "ines" },
+      { givenName: "Dana", id: ids.dana, searchName: "dana" },
+    ]);
 
-    await db.concern.create({
-      data: { id: ids.ask, personId: ids.student, seen: [], why: "askedForPerson" },
-    });
+    await client
+      .insert(tables.schoolRoles)
+      .values(
+        [ids.ines, ids.dana].map((personId) => ({
+          personId,
+          reach: "school" as const,
+          role: "counselor",
+          startsAt: new Date("2026-01-01"),
+        })),
+      );
 
-    await db.schoolDue.create({ data: { dueAt: new Date(), kind: "tellHelpers", rowId: ids.ask } });
+    await client
+      .insert(tables.concerns)
+      .values({ id: ids.ask, personId: ids.student, seen: [], why: "askedForPerson" });
+
+    await client
+      .insert(tables.schoolDues)
+      .values({ dueAt: new Date(), kind: "tellHelpers", rowId: ids.ask });
   });
 
-  await prisma.schoolLogin.createMany({
-    data: [
-      { personId: ids.ines, schoolId: id, userId: ines.id },
-      { personId: ids.dana, schoolId: id, userId: dana.id },
-    ],
-  });
+  await db.insert(tables.schoolLogins).values([
+    { personId: ids.ines, schoolId: id, userId: ines.id },
+    { personId: ids.dana, schoolId: id, userId: dana.id },
+  ]);
 
   const addresses = () =>
     sent.mock.calls.map(([{ to }]) => to).filter((to) => to === ines.email || to === dana.email);
@@ -92,9 +92,9 @@ describe(schoolAsksWorkflow, () => {
 
     const past = new Date(Date.now() - 11 * 60_000);
 
-    await workInSchool(schoolId, async ({ db }) => {
-      await db.concern.updateMany({ data: { createdAt: past } });
-      await db.schoolDue.updateMany({ data: { dueAt: past } });
+    await workInSchool(schoolId, async ({ db: client }) => {
+      await client.update(tables.concerns).set({ createdAt: past });
+      await client.update(tables.schoolDues).set({ dueAt: past });
     });
 
     await schoolAsksWorkflow();

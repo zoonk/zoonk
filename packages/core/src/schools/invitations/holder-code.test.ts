@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { addPerson } from "../_test-utils/add-person";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import { type SchoolsDb } from "../access/in-schools";
@@ -15,15 +16,16 @@ const channels = vi.hoisted(() => ({ open: new Map() }));
 
 vi.mock("../messages/channels/open-channels", () => ({ openChannels: () => channels.open }));
 
-const countLogins = (personId: string) => prisma.schoolLogin.count({ where: { personId } });
+const countLogins = (personId: string) =>
+  db.$count(tables.schoolLogins, eq(tables.schoolLogins.personId, personId));
 
 describe("a letter that goes home in a child's bag", () => {
   let world: SchoolWorld;
   let texts: FakeChannel;
 
-  const atHome = async <T>(run: (db: SchoolsDb) => Promise<T>) => {
-    const done = await workInSchool(world.home.schoolId, async ({ db }) => ({
-      row: await run(db),
+  const atHome = async <T>(run: (client: SchoolsDb) => Promise<T>) => {
+    const done = await workInSchool(world.home.schoolId, async ({ db: client }) => ({
+      row: await run(client),
     }));
 
     if (!done) {
@@ -37,14 +39,12 @@ describe("a letter that goes home in a child's bag", () => {
   async function addAdult(phone: string | null, childId = world.home.personId): Promise<string> {
     const name = `Nia${randomUUID()}`;
 
-    const { id } = await atHome((db) =>
-      db.schoolPerson.create({
-        data: {
-          children: { create: { childId, maySee: true, relation: "grandmother" } },
-          ...(phone && { contacts: { create: { address: phone, channel: "text" } } }),
-          givenName: name,
-          searchName: name.toLowerCase(),
-        },
+    const { id } = await atHome((client) =>
+      addPerson(client, {
+        children: [{ childId, maySee: true, relation: "grandmother" }],
+        contacts: phone ? [{ address: phone, channel: "text" }] : [],
+        givenName: name,
+        searchName: name.toLowerCase(),
       }),
     );
 
@@ -106,8 +106,11 @@ describe("a letter that goes home in a child's bag", () => {
     const [letter] = await print(personId);
     const link = letter?.link ?? "";
 
-    await atHome((db) =>
-      db.contact.updateMany({ data: { stoppedAt: new Date() }, where: { address: phone } }),
+    await atHome((client) =>
+      client
+        .update(tables.contacts)
+        .set({ stoppedAt: new Date() })
+        .where(eq(tables.contacts.address, phone)),
     );
 
     await signInToSchool(await userFixture({ name: "Whoever opened the bag" }));
@@ -118,8 +121,12 @@ describe("a letter that goes home in a child's bag", () => {
     // Nor does another phone of hers bring the old one back.
     const other = "+15125550165";
 
-    await atHome((db) =>
-      db.contact.create({ data: { address: other, channel: "text", personId } }),
+    await atHome((client) =>
+      client
+        .insert(tables.contacts)
+        .values({ address: other, channel: "text", personId })
+        .returning()
+        .then(foundRow),
     );
 
     await expect(joinSchool({ link })).resolves.toStrictEqual({ status: "ended" });
@@ -152,11 +159,13 @@ describe("a letter that goes home in a child's bag", () => {
     });
 
     // The school has the same name on both.
-    await atHome((db) =>
-      db.schoolPerson.update({
-        data: { familyName: "Duarte", givenName: "Marina" },
-        where: { id: personId },
-      }),
+    await atHome((client) =>
+      client
+        .update(tables.schoolPeople)
+        .set({ familyName: "Duarte", givenName: "Marina" })
+        .where(eq(tables.schoolPeople.id, personId))
+        .returning()
+        .then(foundRow),
     );
 
     await expect(seeInvitation({ link })).resolves.toMatchObject({ status: "ready" });
@@ -164,7 +173,7 @@ describe("a letter that goes home in a child's bag", () => {
     await expect(joinSchool({ link }, codeIn(phone))).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      atHome((db) => db.schoolPerson.findUnique({ where: { id: personId } })),
+      atHome((client) => client.query.schoolPeople.findFirst({ where: { id: personId } })),
     ).resolves.toMatchObject({ mergedIntoId: world.staffId("mathTeacher") });
   });
 
@@ -205,15 +214,17 @@ describe("a letter that goes home in a child's bag", () => {
     await expect(print(personId, { classId })).resolves.toHaveLength(1);
 
     // Her other grandchild is Ava, whose father may not see her.
-    await atHome((db) =>
-      db.guardian.create({
-        data: {
+    await atHome((client) =>
+      client
+        .insert(tables.guardians)
+        .values({
           adultId: personId,
           childId: world.home.personId,
           maySee: true,
           relation: "grandmother",
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     await expect(print(personId, { classId })).resolves.toStrictEqual([]);

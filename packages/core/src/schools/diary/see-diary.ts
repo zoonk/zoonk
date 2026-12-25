@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -68,10 +69,13 @@ export const seeDiary = defineSchoolRead({
   run: async ({ actor, db, may, now, school }, { classId, classSubjectId, term: asked }) => {
     const isTheirs = await readDiarySubjects({ actor, classId, db, may, now, school });
 
-    const { subjects, year } = await db.schoolClass.findUniqueOrThrow({
-      select: { subjects: { select: { id: true } }, year: { select: { rules: true } } },
-      where: { id: classId },
-    });
+    const { subjects, year } = foundRow(
+      await db.query.schoolClasses.findFirst({
+        columns: {},
+        where: { id: classId },
+        with: { subjects: { columns: { id: true } }, year: { columns: { rules: true } } },
+      }),
+    );
 
     const theirs = subjects.flatMap(({ id }) => (isTheirs(id) ? [id] : []));
 

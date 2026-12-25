@@ -1,7 +1,7 @@
 import "server-only";
 import { toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
-import { prisma, sql } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { type ClipCandidate, type ClipDestination } from "../audio/voice-clip";
 import { deleteStoredFile } from "../files/delete-stored-file";
@@ -27,9 +27,9 @@ export {
 } from "./_utils/prepare-fix-picture";
 
 export async function listPendingFixMedia(fixId: string): Promise<ContentFixMediaNeed[]> {
-  const fix = await prisma.contentFix.findFirst({
-    select: { media: true },
-    where: { id: fixId, mediaOwedAt: { not: null }, status: "proposed" },
+  const fix = await db.query.contentFixes.findFirst({
+    columns: { media: true },
+    where: { id: fixId, mediaOwedAt: { isNotNull: true }, status: "proposed" },
   });
 
   if (!fix) {
@@ -52,10 +52,12 @@ export async function recordFixMedia({
   problems?: string[];
   result: ProducedContentFixMedia | "failed";
 }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const [fix] = await tx.$queryRaw<{ media: unknown }[]>(sql`
+  await db.transaction(async (tx) => {
+    const [fix] = (
+      await tx.execute<{ media: unknown }>(sql`
       SELECT media FROM content_fixes WHERE id = ${fixId}::uuid
-        AND status = 'proposed' AND voice_owed_at IS NOT NULL FOR UPDATE`);
+        AND status = 'proposed' AND voice_owed_at IS NOT NULL FOR UPDATE`)
+    ).rows;
 
     if (!fix) {
       return;
@@ -76,15 +78,18 @@ export async function recordFixMedia({
       entry === item ? { ...entry, result, ...(problems && { problems }) } : entry,
     );
 
-    await tx.contentFix.update({
-      data: {
-        media: updated,
-        ...(updated.every((entry) => entry.result && entry.result !== "failed")
-          ? { mediaOwedAt: null }
-          : {}),
-      },
-      where: { id: fixId },
-    });
+    foundRow(
+      await tx
+        .update(tables.contentFixes)
+        .set({
+          media: updated,
+          ...(updated.every((entry) => entry.result && entry.result !== "failed")
+            ? { mediaOwedAt: null }
+            : {}),
+        })
+        .where(eq(tables.contentFixes.id, fixId))
+        .returning({ id: tables.contentFixes.id }),
+    );
   });
 }
 
@@ -128,7 +133,11 @@ export async function prepareFixClip({
 }
 
 async function findSavedFixClipUrl({ fixId, key }: { fixId: string; key: string }) {
-  const fix = await prisma.contentFix.findUnique({ select: { media: true }, where: { id: fixId } });
+  const fix = await db.query.contentFixes.findFirst({
+    columns: { media: true },
+    where: { id: fixId },
+  });
+
   const item = fix ? readContentFixMedia(fix.media).find(({ need }) => need.key === key) : null;
 
   return item?.result && item.result !== "failed" && item.result.kind === "clip"
@@ -197,17 +206,17 @@ export async function produceFixIdeaIcon({
   }
 
   // Lessons skip a name that failed to draw, but a fix asks for it on purpose, so it draws it again.
-  const reclaimed = await prisma.lessonIcon.updateMany({
-    data: { runId, status: "running" },
-    where: { id: claim.iconId, status: "failed" },
-  });
+  const reclaimed = await db
+    .update(tables.lessonIcons)
+    .set({ runId, status: "running" })
+    .where(matching.lessonIcons({ id: claim.iconId, status: "failed" }));
 
-  if (claim.claimed || reclaimed.count > 0) {
+  if (claim.claimed || (reclaimed.rowCount ?? 0) > 0) {
     await drawLessonIcon({ iconId: claim.iconId, need });
   }
 
-  const icon = await prisma.lessonIcon.findUnique({
-    select: { status: true, url: true },
+  const icon = await db.query.lessonIcons.findFirst({
+    columns: { status: true, url: true },
     where: { id: claim.iconId },
   });
 
@@ -251,8 +260,8 @@ export async function failFixMedia({
   const icon = need.kind === "ideaIcon" ? toIconNeed(need.need) : null;
 
   if (icon) {
-    const row = await prisma.lessonIcon.findUnique({
-      select: { id: true },
+    const row = await db.query.lessonIcons.findFirst({
+      columns: { id: true },
       where: { name: icon.name, runId: iconRunId({ fixId, key: need.key }) },
     });
 

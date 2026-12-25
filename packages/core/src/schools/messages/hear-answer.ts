@@ -1,6 +1,7 @@
 import "server-only";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { matchSpokenAnswer } from "@zoonk/ai/tasks/schools/match-spoken-answer";
+import { foundRow } from "@zoonk/db";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { takeTry } from "../access/daily-tries";
@@ -34,10 +35,12 @@ export async function hearAnswer({
   message: SeenMessage;
 }): Promise<HeardAnswer> {
   const known = await workInSchool(schoolId, async ({ db, school }) => {
-    const { childIds, message } = await db.messageDelivery.findUniqueOrThrow({
-      include: { message: { select: { aboutId: true } } },
-      where: { id: deliveryId },
-    });
+    const { childIds, message } = foundRow(
+      await db.query.messageDeliveries.findFirst({
+        where: { id: deliveryId },
+        with: { message: { columns: { aboutId: true } } },
+      }),
+    );
 
     const { aboutId } = message;
     const isAllowed = await mayAiReadMessage({ aboutId, childIds, db, school });

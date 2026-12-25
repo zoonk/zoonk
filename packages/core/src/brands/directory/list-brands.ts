@@ -1,5 +1,5 @@
 import "server-only";
-import { type OrganizationWhereInput, getListedCourseWhere, prisma } from "@zoonk/db";
+import { type Filter, asc, db, getListedCourseWhere } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeForSearch } from "@zoonk/utils/string";
 import { cacheTag } from "next/cache";
@@ -16,9 +16,9 @@ export type PublicBrand = BrandSummary & { isListed: boolean; productNames: stri
 /** A course written as one problem's or one opening's answer isn't a course about the product. */
 export function getProductCourseWhere(language?: string) {
   return getListedCourseWhere({
-    brandOpenings: { none: {} },
-    brandProblems: { none: {} },
-    language,
+    brandOpenings: false,
+    brandProblems: false,
+    ...(language && { language }),
   });
 }
 
@@ -31,15 +31,17 @@ const byName = { name: "asc" } as const;
 export function getPublicBrandWhere(language?: string) {
   return {
     OR: [
-      { brandSite: { claimedAt: { not: null }, removedAt: null, state: "ready" } },
       {
-        OR: [{ brandSite: null }, { brandSite: { ...NOT_PRIVATE, removedAt: null } }],
-        courses: { some: getProductCourseWhere(language) },
+        brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true }, state: "ready" },
+      },
+      {
+        OR: [{ brandSite: false }, { brandSite: { ...NOT_PRIVATE, removedAt: { isNull: true } } }],
+        courses: getProductCourseWhere(language),
       },
     ],
     kind: "brand",
-    slug: { not: AI_ORG_SLUG },
-  } satisfies OrganizationWhereInput;
+    slug: { ne: AI_ORG_SLUG },
+  } satisfies Filter<"organizations">;
 }
 
 /** Every brand with a page: companies first, then brands Zoonk wrote about, each group by name. */
@@ -47,14 +49,18 @@ export async function listPublicBrands({ language }: { language: string }): Prom
   "use cache";
   cacheTag(COURSE_LIST_CACHE_TAG, BRAND_LIST_CACHE_TAG);
 
-  const brands = await prisma.organization.findMany({
-    include: {
+  const brands = await db.query.organizations.findMany({
+    orderBy: (row) => [asc(row.name), asc(row.id)],
+    where: getPublicBrandWhere(language),
+    with: {
       brandPages: { where: { language } },
       brandSite: true,
-      products: { orderBy: byName, select: { id: true, name: true }, where: { archivedAt: null } },
+      products: {
+        columns: { id: true, name: true },
+        orderBy: byName,
+        where: { archivedAt: { isNull: true } },
+      },
     },
-    orderBy: [byName, { id: "asc" }],
-    where: getPublicBrandWhere(language),
   });
 
   const companies = brands.filter(

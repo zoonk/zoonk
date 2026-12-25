@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, tables } from "@zoonk/db";
 import { type TrainingCourse, loadCatalogCourse } from "../../courses/training-courses";
 import { type SchoolsDb } from "../access/in-schools";
 import { loadToPlay } from "../work/load-to-play";
@@ -34,6 +35,6 @@ export async function mayTakeLesson({
     return false;
   }
 
-  const where = { courseId: course.id, personId };
-  return course.isOffered || (await db.trainingLesson.count({ where })) > 0;
+  const begun = matching.trainingLessons({ courseId: course.id, personId });
+  return course.isOffered || (await db.$count(tables.trainingLessons, begun)) > 0;
 }

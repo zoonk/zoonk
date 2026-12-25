@@ -1,3 +1,4 @@
+import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -46,9 +47,12 @@ export const startImport = defineSchoolChange({
     settings: z.custom<SchoolFacts["settings"]["place"]>((value) => typeof value === "object"),
   }),
   run: async ({ actor, db, now, school }, { fileName }) => {
-    const row = await db.schoolImport.create({
-      data: { content: "", fileName, startedById: actor.personId },
-    });
+    const row = foundRow(
+      await db
+        .insert(tables.schoolImports)
+        .values({ content: "", fileName, startedById: actor.personId })
+        .returning(),
+    );
 
     await oweForgetting(db, { importId: row.id, now });
 
@@ -96,10 +100,13 @@ export const fillImport = defineSchoolChange({
       sheets: kept.sheets,
     };
 
-    const { count } = await db.schoolImport.updateMany({
-      data: { content: sealContent(content), state: "asking" },
-      where: { id, state: "reading" },
-    });
+    const count =
+      (
+        await db
+          .update(tables.schoolImports)
+          .set({ content: sealContent(content), state: "asking" })
+          .where(matching.schoolImports({ id, state: "reading" }))
+      ).rowCount ?? 0;
 
     return count === 1 ? { after: { importId: id }, before: null, output: {} } : refuse("notFound");
   },
@@ -132,8 +139,10 @@ export const answerImport = defineSchoolChange({
   name: "answerImport",
   output: z.object({}),
   run: async ({ db, school }, { answers: given, importId: id }) => {
-    const [row] = await db.$queryRaw<{ content: string }[]>`
-      SELECT content FROM school_imports WHERE id = ${id}::uuid AND state = 'asking' FOR UPDATE`;
+    const [row] = (
+      await db.execute<{ content: string }>(sql`
+      SELECT content FROM school_imports WHERE id = ${id}::uuid AND state = 'asking' FOR UPDATE`)
+    ).rows;
 
     if (!row) {
       return refuse("notFound");
@@ -142,10 +151,15 @@ export const answerImport = defineSchoolChange({
     const content = openContent(row.content);
     const answers = school.keepsRecords ? given : keepAnswers(given, findSchoolPlace(school));
 
-    await db.schoolImport.update({
-      data: { content: sealContent({ ...content, answers: addAnswers(content.answers, answers) }) },
-      where: { id },
-    });
+    foundRow(
+      await db
+        .update(tables.schoolImports)
+        .set({
+          content: sealContent({ ...content, answers: addAnswers(content.answers, answers) }),
+        })
+        .where(eq(tables.schoolImports.id, id))
+        .returning({ id: tables.schoolImports.id }),
+    );
 
     return { after: { importId: id }, before: null, output: {} };
   },
@@ -161,8 +175,10 @@ export const saveImport = defineSchoolChange({
   output: z.object({ classes: count, people: count }),
   run: async ({ db, may, now, school }, { importId: id }) => {
     // Two taps wait here for each other, and the second finds it saved.
-    const [row] = await db.$queryRaw<{ content: string }[]>`
-      SELECT content FROM school_imports WHERE id = ${id}::uuid AND state = 'asking' FOR UPDATE`;
+    const [row] = (
+      await db.execute<{ content: string }>(sql`
+      SELECT content FROM school_imports WHERE id = ${id}::uuid AND state = 'asking' FOR UPDATE`)
+    ).rows;
 
     if (!row) {
       return refuse("notFound");
@@ -196,15 +212,18 @@ export const saveImport = defineSchoolChange({
       year,
     });
 
-    await db.schoolImport.update({
-      data: {
-        content: sealContent({ ...content, filled }),
-        made,
-        savedAt: new Date(),
-        state: "saved",
-      },
-      where: { id },
-    });
+    foundRow(
+      await db
+        .update(tables.schoolImports)
+        .set({
+          content: sealContent({ ...content, filled }),
+          made,
+          savedAt: new Date(),
+          state: "saved",
+        })
+        .where(eq(tables.schoolImports.id, id))
+        .returning({ id: tables.schoolImports.id }),
+    );
 
     const output = { classes: made.classes.length, people: made.people.length };
     return { after: { importId: id, ...output }, before: null, output };
@@ -221,9 +240,11 @@ export const undoImport = defineSchoolChange({
   needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
   output: z.object({ kept: count, removed: count }),
   run: async ({ db, may, now }, { importId: id }) => {
-    const [row] = await db.$queryRaw<{ content: string; made: unknown; savedAt: Date }[]>`
+    const [row] = (
+      await db.execute<{ content: string; made: unknown; savedAt: Date }>(sql`
       SELECT content, made, saved_at AS "savedAt" FROM school_imports
-      WHERE id = ${id}::uuid AND state = 'saved' FOR UPDATE`;
+      WHERE id = ${id}::uuid AND state = 'saved' FOR UPDATE`)
+    ).rows;
 
     if (!row || now.getTime() > row.savedAt.getTime() + UNDO_DAYS * MS_PER_DAY) {
       return refuse("tooLate");
@@ -242,16 +263,14 @@ export const undoImport = defineSchoolChange({
       return refuse("notYours");
     }
 
-    const years = await db.schoolYear.findMany({
-      select: { id: true },
+    const years = await db.query.schoolYears.findMany({
+      columns: { id: true },
       where: {
         classes: {
-          some: {
-            OR: [
-              { id: { in: made.classes } },
-              { enrollments: { some: { id: { in: made.enrollments } } } },
-            ],
-          },
+          OR: [
+            { id: { in: [...made.classes] } },
+            { enrollments: { id: { in: [...made.enrollments] } } },
+          ],
         },
       },
     });
@@ -267,7 +286,14 @@ export const undoImport = defineSchoolChange({
 
     const output = await undoList({ db, filled, made, savedAt: row.savedAt });
 
-    await db.schoolImport.update({ data: { content: "", state: "undone" }, where: { id } });
+    foundRow(
+      await db
+        .update(tables.schoolImports)
+        .set({ content: "", state: "undone" })
+        .where(eq(tables.schoolImports.id, id))
+        .returning({ id: tables.schoolImports.id }),
+    );
+
     return { after: { importId: id, ...output }, before: null, output };
   },
   target,

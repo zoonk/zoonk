@@ -1,6 +1,6 @@
 import "server-only";
 import { type IconNeed, toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
-import { type GenerationStatus, prisma } from "@zoonk/db";
+import { type GenerationStatus, db } from "@zoonk/db";
 import sharp from "sharp";
 import { readStoredFile } from "../../files/read-stored-file";
 
@@ -12,8 +12,8 @@ export function toLookNeeds(looks: readonly string[]): IconNeed[] {
 }
 
 export async function readIconStatuses(names: readonly string[]): Promise<GenerationStatus[]> {
-  const icons = await prisma.lessonIcon.findMany({
-    select: { status: true },
+  const icons = await db.query.lessonIcons.findMany({
+    columns: { status: true },
     where: { name: { in: [...names] } },
   });
 
@@ -21,8 +21,8 @@ export async function readIconStatuses(names: readonly string[]): Promise<Genera
 }
 
 export async function readIconUrls(looks: readonly string[]): Promise<Map<string, string>> {
-  const icons = await prisma.lessonIcon.findMany({
-    select: { name: true, url: true },
+  const icons = await db.query.lessonIcons.findMany({
+    columns: { name: true, url: true },
     where: { name: { in: [...looks] }, status: "completed" },
   });
 

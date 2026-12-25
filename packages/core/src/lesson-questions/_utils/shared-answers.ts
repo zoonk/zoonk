@@ -1,4 +1,4 @@
-import { type LessonQuestion, type TransactionClient } from "@zoonk/db";
+import { type LessonQuestion, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import "server-only";
 import { type LessonScreenSuggestion } from "../contract";
 import { getQuestionMistakeId } from "./mistake-scope";
@@ -46,17 +46,20 @@ export async function saveSharedAnswer({
   questionId: string;
   transaction: TransactionClient;
 }) {
-  await transaction.tutorSharedAnswer.createMany({
-    data: [{ ...key, ...provenance, answer, question }],
-    skipDuplicates: true,
-  });
+  await transaction
+    .insert(tables.tutorSharedAnswers)
+    .values([{ ...key, ...provenance, answer, question }])
+    .onConflictDoNothing();
 
-  const shared = await transaction.tutorSharedAnswer.findUniqueOrThrow({
-    where: { stepSuggestion: key },
-  });
+  const shared = foundRow(
+    await transaction.query.tutorSharedAnswers.findFirst({ where: { ...key } }),
+  );
 
-  await transaction.lessonQuestion.update({
-    data: { sharedAnswerId: shared.id },
-    where: { id: questionId },
-  });
+  foundRow(
+    await transaction
+      .update(tables.lessonQuestions)
+      .set({ sharedAnswerId: shared.id })
+      .where(eq(tables.lessonQuestions.id, questionId))
+      .returning({ id: tables.lessonQuestions.id }),
+  );
 }

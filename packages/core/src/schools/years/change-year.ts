@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -31,18 +32,24 @@ async function movePlaces(
   db: SchoolsDb,
   { from, id, to }: { from: YearRules; id: string; to: YearRules },
 ): Promise<void> {
-  const schoolClass = { yearId: id };
+  const schoolClass = { yearId: id } satisfies Filter<"schoolClasses">;
 
-  await db.enrollment.updateMany({
-    data: { startsOn: new Date(to.starts) },
-    where: { schoolClass, startsOn: new Date(from.starts) },
-  });
+  await db
+    .update(tables.enrollments)
+    .set({ startsOn: new Date(to.starts) })
+    .where(matching.enrollments({ schoolClass, startsOn: { eq: new Date(from.starts) } }));
 
   // Only a draft's places have a last day and no reason for it.
-  await db.enrollment.updateMany({
-    data: { endsOn: new Date(to.ends) },
-    where: { endsOn: new Date(from.ends), schoolClass, whyEnded: null },
-  });
+  await db
+    .update(tables.enrollments)
+    .set({ endsOn: new Date(to.ends) })
+    .where(
+      matching.enrollments({
+        endsOn: { eq: new Date(from.ends) },
+        schoolClass,
+        whyEnded: { isNull: true },
+      }),
+    );
 }
 
 /** The first and last day of the year and of each of its terms. */
@@ -73,18 +80,20 @@ export const setYearDates = defineSchoolChange({
 
 /** Whether anyone was marked in this year, after which its terms stay the ones it has. */
 async function hasMarks(db: SchoolsDb, yearId: string): Promise<boolean> {
-  const inYear = { schoolClass: { yearId } };
+  const inYear = { schoolClass: { yearId } } satisfies Filter<"classSubjects">;
 
   // One transaction has one connection, so these take turns.
-  const column = await db.markColumn.findFirst({
-    select: { id: true },
+  const column = await db.query.markColumns.findFirst({
+    columns: { id: true },
     where: { classSubject: inYear },
   });
 
   return (
-    column !== null ||
-    (await db.termResult.findFirst({ select: { id: true }, where: { enrollment: inYear } })) !==
-      null
+    column !== undefined ||
+    (await db.query.termResults.findFirst({
+      columns: { id: true },
+      where: { enrollment: inYear },
+    })) !== undefined
   );
 }
 
@@ -230,18 +239,21 @@ export const setSchoolCycle = defineSchoolChange({
   run: async ({ db, school }, { cycle, yearId }) => {
     const { id, rules } = await holdUnclosedYear(db, yearId);
 
-    const subjects = await db.classSubject.findMany({
-      select: { id: true, meets: true },
-      where: { NOT: { meets: { equals: [] } }, schoolClass: { yearId } },
+    const subjects = await db.query.classSubjects.findMany({
+      columns: { id: true, meets: true },
+      where: { RAW: (row) => jsonAt(row.meets).ne([]), schoolClass: { yearId } },
     });
 
     await subjects.reduce(async (earlier, subject) => {
       await earlier;
 
-      await db.classSubject.update({
-        data: { meets: moveMeets({ from: rules.cycle, meets: subject.meets, to: cycle }) },
-        where: { id: subject.id },
-      });
+      foundRow(
+        await db
+          .update(tables.classSubjects)
+          .set({ meets: moveMeets({ from: rules.cycle, meets: subject.meets, to: cycle }) })
+          .where(eq(tables.classSubjects.id, subject.id))
+          .returning({ id: tables.classSubjects.id }),
+      );
     }, Promise.resolve());
 
     await changeSettings(db, {

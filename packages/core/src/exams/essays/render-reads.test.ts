@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
@@ -74,15 +74,15 @@ describe("essay render reads", () => {
 
     const admissionId = randomUUID();
 
-    await prisma.writingAdmission.create({
-      data: {
+    await db
+      .insert(tables.writingAdmissions)
+      .values({
         extra: false,
         id: admissionId,
         itemIds: [item.id],
         localDate: session.localDate,
         userId: user.id,
-      },
-    });
+      });
 
     const block = await studySessionBlockFixture({
       kind: "produce",

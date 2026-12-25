@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { isUuid } from "@zoonk/utils/uuid";
 import { deleteAsOwner } from "../data/as-owner";
@@ -7,13 +7,14 @@ import { DELETED_IN_ORDER } from "./deleted-in-order";
 
 /** What was paid stays for our own books, without a name, a phone or a file of anyone's. */
 async function settleContracts(tx: TransactionClient, organizationId: string): Promise<void> {
-  await tx.contractPayment.updateMany({
-    data: { fileName: null, fileUrl: null },
-    where: { contract: { organizationId } },
-  });
+  await tx
+    .update(tables.contractPayments)
+    .set({ fileName: null, fileUrl: null })
+    .where(matching.contractPayments({ contract: { organizationId } }));
 
-  await tx.organizationContract.updateMany({
-    data: {
+  await tx
+    .update(tables.organizationContracts)
+    .set({
       askedFor: null,
       contactEmail: null,
       contactName: null,
@@ -22,17 +23,21 @@ async function settleContracts(tx: TransactionClient, organizationId: string): P
       fileName: null,
       fileUrl: null,
       notes: null,
-    },
-    where: { organizationId },
-  });
+    })
+    .where(eq(tables.organizationContracts.organizationId, organizationId));
 }
 
 /** The name that signed or paid stays with what it paid. One that never did leaves nothing. */
 async function deleteOrganization(tx: TransactionClient, id: string): Promise<void> {
-  const contracts = await tx.organizationContract.count({ where: { organizationId: id } });
+  const contracts = await tx.$count(
+    tables.organizationContracts,
+    eq(tables.organizationContracts.organizationId, id),
+  );
 
   if (contracts === 0) {
-    await tx.organization.deleteMany({ where: { id, stripeCustomerId: null } });
+    await tx
+      .delete(tables.organizations)
+      .where(matching.organizations({ id, stripeCustomerId: { isNull: true } }));
   }
 }
 
@@ -52,24 +57,34 @@ export async function deleteSchool(schoolId: string): Promise<void> {
     async (db) => {
       for (const table of DELETED_IN_ORDER) {
         // oxlint-disable-next-line no-await-in-loop -- Each before what it points at.
-        await db.$executeRawUnsafe(`DELETE FROM ${table} WHERE school_id = $1::uuid`, schoolId);
+        await db.execute(
+          sql`DELETE FROM ${sql.identifier(table)} WHERE school_id = ${schoolId}::uuid`,
+        );
       }
     },
     {
       after: async (tx) => {
-        await tx.school.delete({ where: { id: schoolId } });
+        foundRow(
+          await tx
+            .delete(tables.schools)
+            .where(eq(tables.schools.id, schoolId))
+            .returning({ id: tables.schools.id }),
+        );
+
         await settleContracts(tx, schoolId);
+
         await deleteOrganization(tx, schoolId);
       },
       before: async (tx) => {
-        const mine = { where: { schoolId } };
-
         // Sessions and keys first, so nobody is still inside while their records go.
-        await tx.schoolSession.deleteMany(mine);
-        await tx.schoolKey.deleteMany(mine);
-        await tx.schoolLogin.deleteMany(mine);
-        await tx.schoolDue.deleteMany(mine);
-        await tx.schoolAgreement.deleteMany(mine);
+        await tx.delete(tables.schoolSessions).where(eq(tables.schoolSessions.schoolId, schoolId));
+        await tx.delete(tables.schoolKeys).where(eq(tables.schoolKeys.schoolId, schoolId));
+        await tx.delete(tables.schoolLogins).where(eq(tables.schoolLogins.schoolId, schoolId));
+        await tx.delete(tables.schoolDues).where(eq(tables.schoolDues.schoolId, schoolId));
+
+        await tx
+          .delete(tables.schoolAgreements)
+          .where(eq(tables.schoolAgreements.schoolId, schoolId));
       },
     },
   );

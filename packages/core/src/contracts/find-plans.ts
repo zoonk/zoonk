@@ -1,5 +1,5 @@
 import "server-only";
-import { type ContractProduct, type TransactionClient, prisma } from "@zoonk/db";
+import { type ContractProduct, type Filter, type TransactionClient, db, foundRow } from "@zoonk/db";
 import { CONTRACT_PLANS } from "./contract-terms";
 import { HELD_PLAN_FIELDS, type HeldPlan, isHeldAt, toHeldPlan } from "./plan-days";
 
@@ -18,24 +18,28 @@ export type PlanNow = {
 export const NO_PLANS: PlanNow = { current: null, last: null, next: null };
 
 export async function readHeldPlans({
-  db = prisma,
+  db: client = db,
   organizationIds,
   product,
 }: {
-  db?: Pick<TransactionClient, "organizationContract" | "subscription">;
+  db?: TransactionClient;
   organizationIds: readonly string[];
   product: ContractProduct;
 }): Promise<HeldPlan[]> {
   const where = {
     plan: { in: [...CONTRACT_PLANS[product]] },
     referenceId: { in: [...organizationIds] },
-  };
+  } satisfies Filter<"subscriptions">;
 
   // Every page of a school waits for this, and a contract read with its plan is a trip after it.
   const [rows, contracts] = await Promise.all([
-    db.subscription.findMany({ orderBy: { periodStart: "desc" }, select: HELD_PLAN_FIELDS, where }),
-    db.organizationContract.findMany({
-      select: { coveredIds: true, subscriptionId: true },
+    client.query.subscriptions.findMany({
+      ...HELD_PLAN_FIELDS,
+      orderBy: { periodStart: "desc" },
+      where,
+    }),
+    client.query.organizationContracts.findMany({
+      columns: { coveredIds: true, subscriptionId: true },
       where: { subscription: where },
     }),
   ]);
@@ -77,12 +81,12 @@ function pickNow(plans: readonly HeldPlan[], now: Date): PlanNow {
  * by our team or paid by card? How it's paid, or whether it was, is never asked.
  */
 export async function findPlans<Id extends string>({
-  db,
+  db: client,
   holders,
   now,
   product,
 }: {
-  db?: Pick<TransactionClient, "organizationContract" | "subscription">;
+  db?: TransactionClient;
   holders: readonly (Holder & { id: Id })[];
   now: Date;
   product: ContractProduct;
@@ -90,7 +94,7 @@ export async function findPlans<Id extends string>({
   const organizationIds = holders.flatMap(({ id, lenderId }) => (lenderId ? [id, lenderId] : [id]));
 
   const plans = await readHeldPlans({
-    db,
+    db: client,
     organizationIds: [...new Set(organizationIds)],
     product,
   });
@@ -125,10 +129,15 @@ export async function findOwnTrial(
   organizationId: string,
   product: ContractProduct,
 ): Promise<string | null> {
-  const trial = await prisma.organizationContract.findFirst({
+  const trial = await db.query.organizationContracts.findFirst({
+    columns: { subscriptionId: true },
     orderBy: { startsOn: "desc" },
-    select: { subscriptionId: true },
-    where: { organizationId, price: null, product, subscriptionId: { not: null } },
+    where: {
+      organizationId,
+      price: { isNull: true },
+      product,
+      subscriptionId: { isNotNull: true },
+    },
   });
 
   return trial?.subscriptionId ?? null;
@@ -138,10 +147,13 @@ export async function findOwnTrial(
 export async function findPlanSize(
   subscriptionId: string,
 ): Promise<{ contentUsd: number | null; contractId: string | null; students: number }> {
-  const { contract, seats } = await prisma.subscription.findUniqueOrThrow({
-    select: { contract: { select: { contentUsd: true, id: true, people: true } }, seats: true },
-    where: { id: subscriptionId },
-  });
+  const { contract, seats } = foundRow(
+    await db.query.subscriptions.findFirst({
+      columns: { seats: true },
+      where: { id: subscriptionId },
+      with: { contract: { columns: { contentUsd: true, id: true, people: true } } },
+    }),
+  );
 
   return {
     contentUsd: contract?.contentUsd ?? null,

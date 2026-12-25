@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { type AiExit, watchAiExits } from "@zoonk/ai/ai-lock";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -38,13 +38,13 @@ function inSchool<T>(run: Parameters<typeof workInSchool<T>>[1]) {
 
 /** The tool's switch, and what the class's grade may do with AI. */
 async function setTools(aiTools: object, help = "on") {
-  const where = { id: world.home.schoolId };
-  const { settings } = await prisma.school.findUniqueOrThrow({ where });
+  const where = { id: world.home.schoolId } satisfies Filter<"schools">;
+  const { settings } = foundRow(await db.query.schools.findFirst({ where }));
 
-  await prisma.school.update({
-    data: { settings: { ...(settings as object), ai: { "6": help }, aiTools } },
-    where,
-  });
+  await db
+    .update(tables.schools)
+    .set({ settings: { ...(settings as object), ai: { "6": help }, aiTools } })
+    .where(matching.schools(where));
 }
 
 function ready<Data>(answer: { status: string }): Data {
@@ -101,12 +101,14 @@ const finish = async (attempt: Attempt) =>
 
 /** Every column of a school's own tables that could hold one, read from inside the school. */
 async function findKeptSound(): Promise<string[]> {
-  const found = await inSchool(async ({ db }) => {
-    const columns = await db.$queryRaw<{ name: string; table: string }[]>`
+  const found = await inSchool(async ({ db: client }) => {
+    const columns = (
+      await client.execute<{ name: string; table: string }>(sql`
       SELECT table_name AS "table", column_name AS name FROM information_schema.columns
       WHERE table_schema = 'public'
         AND data_type IN ('ARRAY', 'bytea', 'character varying', 'jsonb', 'text')
-        AND table_name IN ('assignments', 'concerns', 'school_history', 'school_receipts', 'works', 'work_answers')`;
+        AND table_name IN ('assignments', 'concerns', 'school_history', 'school_receipts', 'works', 'work_answers')`)
+    ).rows;
 
     expect(columns.length).toBeGreaterThan(20);
 
@@ -114,13 +116,13 @@ async function findKeptSound(): Promise<string[]> {
 
     for (const { name, table } of columns) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      const [row] = await db.$queryRaw<{ count: number }[]>`
+      const { rows } = await client.execute<{ count: number }>(sql`
         SELECT (xpath('/table/row/count/text()', query_to_xml(format(
           'SELECT count(*) AS count FROM %I WHERE %I::text LIKE ANY (%L::text[])',
-          ${table}::text, ${name}::text, ${KEPT_AS.map((part) => `%${part}%`)}::text[]
-        ), false, false, '')))[1]::text::int AS count`;
+          ${table}::text, ${name}::text, ${sql.param(KEPT_AS.map((part) => `%${part}%`))}::text[]
+        ), false, false, '')))[1]::text::int AS count`);
 
-      if (row?.count !== 0) {
+      if (rows[0]?.count !== 0) {
         kept.push(`${table}.${name}`);
       }
     }
@@ -174,7 +176,9 @@ describe("reading aloud", () => {
     expect(hardWords).toStrictEqual(["pitcher"]);
     expect(pace).toBe(Math.round(((words.length - 1) * 60) / 11));
 
-    const work = await inSchool(({ db }) => db.work.findUniqueOrThrow({ where: { id: workId } }));
+    const work = await inSchool(({ db: client }) =>
+      client.query.works.findFirst({ where: { id: workId } }).then(foundRow),
+    );
 
     expect(work).toMatchObject({ fileUrls: [], place: null, state: "finished", words: null });
 
@@ -190,12 +194,16 @@ describe("reading aloud", () => {
     await expect(findKeptSound()).resolves.toStrictEqual([]);
 
     // The search does find one that was kept.
-    const kept = { data: { words: Buffer.from(PIECE).toString("base64") }, where: { id: workId } };
-    await inSchool(({ db }) => db.work.update(kept));
+    const keep = (sound: string | null) =>
+      inSchool(({ db: client }) =>
+        client.update(tables.works).set({ words: sound }).where(eq(tables.works.id, workId)),
+      );
+
+    await keep(Buffer.from(PIECE).toString("base64"));
 
     await expect(findKeptSound()).resolves.toStrictEqual(["works.words"]);
 
-    await inSchool(({ db }) => db.work.update({ ...kept, data: { words: null } }));
+    await keep(null);
 
     const seen = ready<object>(await asStudent(() => askSchool(seeReadAloud, { assignmentId })));
 
@@ -266,9 +274,10 @@ describe("reading aloud", () => {
     const { assignmentId, attempt, workId } = await begin();
     await finish(attempt);
 
-    await inSchool(({ db }) =>
-      db.work.update({
-        data: {
+    await inSchool(({ db: client }) =>
+      client
+        .update(tables.works)
+        .set({
           firstRead: {
             isSure: false,
             kind: "reading",
@@ -277,16 +286,19 @@ describe("reading aloud", () => {
             read: 0,
             sentMs: 21 * 60_000,
           },
-        },
-        where: { id: workId },
-      }),
+        })
+        .where(eq(tables.works.id, workId))
+        .returning()
+        .then(foundRow),
     );
 
     await expect(
       asStudent(() => changeSchool(startReading, { assignmentId })),
     ).resolves.toMatchObject({ reason: "enoughForToday", status: "refused" });
 
-    await inSchool(({ db }) => db.work.delete({ where: { id: workId } }));
+    await inSchool(({ db: client }) =>
+      client.delete(tables.works).where(eq(tables.works.id, workId)).returning().then(foundRow),
+    );
   });
 
   it("leaves nothing when a server stops in the middle, and the child begins again", async () => {
@@ -342,17 +354,19 @@ describe("reading aloud", () => {
     const heard = say(attempt, 0);
     await vi.waitFor(() => expect(transcribeSpeech).toHaveBeenCalledOnce(), { timeout: 10_000 });
 
-    await inSchool(({ db }) =>
-      db.schoolConsent.create({
-        data: {
+    await inSchool(({ db: client }) =>
+      client
+        .insert(tables.schoolConsents)
+        .values({
           answer: false,
           answeredAt: new Date(),
           answeredBy: "Her mother",
           personId,
           proof: "At the office",
           purpose: AI_CONSENT,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     answer(text);
@@ -360,7 +374,9 @@ describe("reading aloud", () => {
     await expect(heard).resolves.toStrictEqual({ at: 0, status: "heard" });
     await expect(finish(attempt)).resolves.toStrictEqual({ hardWords: [], pace: null });
 
-    await inSchool(({ db }) => db.schoolConsent.deleteMany({ where: { personId } }));
+    await inSchool(({ db: client }) =>
+      client.delete(tables.schoolConsents).where(eq(tables.schoolConsents.personId, personId)),
+    );
   });
 
   it("can't be given with the tool off, and isn't heard for a family that said no", async () => {
@@ -372,17 +388,19 @@ describe("reading aloud", () => {
     const { assignmentId, attempt } = await begin();
     const { enrollmentId, personId } = world.home;
 
-    await inSchool(({ db }) =>
-      db.schoolConsent.create({
-        data: {
+    await inSchool(({ db: client }) =>
+      client
+        .insert(tables.schoolConsents)
+        .values({
           answer: false,
           answeredAt: new Date(),
           answeredBy: "Her mother",
           personId,
           proof: "At the office",
           purpose: AI_CONSENT,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     const seen = ready<object>(await asStudent(() => askSchool(seeReadAloud, { assignmentId })));
@@ -404,7 +422,9 @@ describe("reading aloud", () => {
 
     expect(done).toMatchObject({ isDone: true, result: { pace: null } });
 
-    await inSchool(({ db }) => db.schoolConsent.deleteMany({ where: { personId } }));
+    await inSchool(({ db: client }) =>
+      client.delete(tables.schoolConsents).where(eq(tables.schoolConsents.personId, personId)),
+    );
   });
 
   it("is neither given nor heard in a grade the school left off", async () => {

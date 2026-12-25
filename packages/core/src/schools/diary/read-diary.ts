@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -89,10 +90,12 @@ export async function readDiary({
   const place = findSchoolPlace(school);
   const [language = "en"] = rules.languages;
 
-  const { createdAt, gradeKeys } = await db.schoolClass.findUniqueOrThrow({
-    select: { createdAt: true, gradeKeys: true },
-    where: { id: classId },
-  });
+  const { createdAt, gradeKeys } = foundRow(
+    await db.query.schoolClasses.findFirst({
+      columns: { createdAt: true, gradeKeys: true },
+      where: { id: classId },
+    }),
+  );
 
   const begun = rules.terms.filter(({ starts }) => starts <= today);
   const terms = begun.filter(({ key }) => termKey === null || key === termKey);
@@ -109,9 +112,9 @@ export async function readDiary({
   const { credits, taught } = await readTaught({ classSubjectIds: subjectIds, db, range });
   const roles = await readDiaryRoles({ classId, db, timeZone: school.timeZone });
 
-  const stays = await db.enrollment.findMany({
+  const stays = await db.query.enrollments.findMany({
+    columns: { endsOn: true, id: true, personId: true, startsOn: true },
     orderBy: { startsOn: "asc" },
-    select: { endsOn: true, id: true, personId: true, startsOn: true },
     where: { classId },
   });
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, tables } from "@zoonk/db";
 import { workInSchool } from "../access/work-in-school";
 import { type JoinedFamily, joinProvenPerson } from "../invitations/join-person";
 import {
@@ -41,7 +42,10 @@ export async function openFamilyPage({
   await Promise.all(
     proven.map(({ contactId, schoolId }) =>
       workInSchool(schoolId, ({ db }) =>
-        db.contact.updateMany({ data: { verifiedAt: new Date() }, where: { id: contactId } }),
+        db
+          .update(tables.contacts)
+          .set({ verifiedAt: new Date() })
+          .where(eq(tables.contacts.id, contactId)),
       ),
     ),
   );

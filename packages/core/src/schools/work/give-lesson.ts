@@ -1,10 +1,11 @@
 import "server-only";
-import { type Assignment, type TransactionClient } from "@zoonk/db";
+import { type Assignment, foundRow, sql, tables } from "@zoonk/db";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
+import { type ReadsOf, type SchoolsDb } from "../access/in-schools";
 import { toLessonContent } from "./given-lesson";
 import { toJson } from "./to-json";
 
-type GiveDb = Pick<TransactionClient, "$executeRaw" | "assignment">;
+type GiveDb = ReadsOf<"assignments">;
 
 /** Keeps a version's screens from the nightly sweep. It says which lesson and until when, never for whom. */
 export async function pinLesson({
@@ -13,16 +14,16 @@ export async function pinLesson({
   until,
   version,
 }: {
-  db: Pick<TransactionClient, "$executeRaw">;
+  db: Pick<SchoolsDb, "execute">;
   lessonId: string;
   until: Date;
   version: number;
 }): Promise<void> {
-  await db.$executeRaw`
+  await db.execute(sql`
     INSERT INTO lesson_pins (lesson_id, version, until)
     VALUES (${lessonId}::uuid, ${version}, ${until})
     ON CONFLICT (lesson_id, version) DO UPDATE
-    SET until = GREATEST(lesson_pins.until, EXCLUDED.until), updated_at = now()`;
+    SET until = GREATEST(lesson_pins.until, EXCLUDED.until), updated_at = now()`);
 }
 
 /**
@@ -45,8 +46,9 @@ export async function openClassLesson({
   until: Date;
   version: number;
 }): Promise<Assignment> {
-  await db.assignment.createMany({
-    data: [
+  await db
+    .insert(tables.assignments)
+    .values([
       {
         classId,
         classSubjectId,
@@ -55,13 +57,14 @@ export async function openClassLesson({
         lessonId: lesson.id,
         lessonVersion: version,
       },
-    ],
-    skipDuplicates: true,
-  });
+    ])
+    .onConflictDoNothing();
 
-  const assignment = await db.assignment.findFirstOrThrow({
-    where: { classSubjectId, givenById: null, lessonId: lesson.id },
-  });
+  const assignment = foundRow(
+    await db.query.assignments.findFirst({
+      where: { classSubjectId, givenById: { isNull: true }, lessonId: lesson.id },
+    }),
+  );
 
   await pinLesson({ db, lessonId: lesson.id, until, version: assignment.lessonVersion ?? version });
   return assignment;

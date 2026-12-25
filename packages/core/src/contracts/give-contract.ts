@@ -1,6 +1,14 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type ContractProduct, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type ContractProduct,
+  type Filter,
+  type TransactionClient,
+  db,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { keepUploadedBlob } from "../library/sources/upload-blob";
@@ -84,11 +92,11 @@ function findableRequest({
   requestId: string;
 }) {
   return {
-    OR: [{ organizationId: null }, { organizationId }],
+    OR: [{ organizationId: { isNull: true } }, { organizationId }],
     id: requestId,
     product,
-    state: "asked" as const,
-  };
+    state: "asked",
+  } satisfies Filter<"organizationContracts">;
 }
 
 async function saveContract({
@@ -108,17 +116,19 @@ async function saveContract({
 }): Promise<string> {
   const { endsAt, startsAt } = toMoments({ ...terms, timeZone: signer.timeZone });
 
-  const { id: subscriptionId } = await tx.subscription.create({
-    data: {
-      periodEnd: endsAt,
-      periodStart: startsAt,
-      plan: terms.plan,
-      provider: "zoonk",
-      referenceId: organizationId,
-      status: terms.price ? "active" : "trialing",
-    },
-    select: { id: true },
-  });
+  const { id: subscriptionId } = foundRow(
+    await tx
+      .insert(tables.subscriptions)
+      .values({
+        periodEnd: endsAt,
+        periodStart: startsAt,
+        plan: terms.plan,
+        provider: "zoonk",
+        referenceId: organizationId,
+        status: terms.price ? "active" : "trialing",
+      })
+      .returning({ id: tables.subscriptions.id }),
+  );
 
   const data = {
     ...facts,
@@ -136,20 +146,29 @@ async function saveContract({
   };
 
   const { id } = await (requestId
-    ? tx.organizationContract.update({
-        data,
-        select: { id: true },
-        where: findableRequest({ organizationId, product, requestId }),
-      })
-    : tx.organizationContract.create({ data, select: { id: true } }));
+    ? tx
+        .update(tables.organizationContracts)
+        .set(data)
+        .where(
+          matching.organizationContracts(findableRequest({ organizationId, product, requestId })),
+        )
+        .returning({ id: tables.organizationContracts.id })
+        .then(foundRow)
+    : tx
+        .insert(tables.organizationContracts)
+        .values(data)
+        .returning({ id: tables.organizationContracts.id })
+        .then(foundRow));
 
-  await tx.contractPayment.createMany({
-    data: listPayments(terms).map(({ amount, dueOn }) => ({
-      amount,
-      contractId: id,
-      dueOn: parseIsoDay(dueOn),
-    })),
-  });
+  const rows = listPayments(terms).map(({ amount, dueOn }) => ({
+    amount: amount === null ? null : BigInt(amount),
+    contractId: id,
+    dueOn: parseIsoDay(dueOn),
+  }));
+
+  if (rows.length > 0) {
+    await tx.insert(tables.contractPayments).values(rows);
+  }
 
   return id;
 }
@@ -169,7 +188,7 @@ export async function giveContract({
   sent,
 }: {
   approval?: PasskeyAssertion;
-  findSigner: (organizationId: string, db?: TransactionClient) => Promise<Signer | null>;
+  findSigner: (organizationId: string, client?: TransactionClient) => Promise<Signer | null>;
   organizationId: string;
   product: ContractProduct;
   sent: unknown;
@@ -204,9 +223,10 @@ export async function giveContract({
 
   if (
     requestId &&
-    (await prisma.organizationContract.count({
-      where: findableRequest({ organizationId, product, requestId }),
-    })) === 0
+    (await db.$count(
+      tables.organizationContracts,
+      matching.organizationContracts(findableRequest({ organizationId, product, requestId })),
+    )) === 0
   ) {
     return { status: "notFound" };
   }
@@ -244,7 +264,7 @@ export async function giveContract({
     await keepUploadedBlob(input.facts.fileUrl);
   }
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const onDays = await claimPlanDays({ asked, family: signer, product, tx });
 
     if (!(await findSigner(organizationId, tx))) {

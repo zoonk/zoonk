@@ -39,13 +39,7 @@ export const seeFamiliesWaiting = defineSchoolRead({
   run: async ({ actor, db, now, school: { timeZone } }) => {
     const today = toIsoDay(getSchoolDay({ now, timeZone }));
 
-    const copies = await db.messageDelivery.findMany({
-      include: {
-        message: {
-          select: { createdAt: true, sender: { select: { mergedIntoId: true } }, senderId: true },
-        },
-        person: true,
-      },
+    const copies = await db.query.messageDeliveries.findMany({
       orderBy: { message: { createdAt: "asc" } },
       where: {
         message: {
@@ -55,8 +49,15 @@ export const seeFamiliesWaiting = defineSchoolRead({
           },
           fromFamily: true,
         },
-        openedAt: null,
-        state: { not: "stopped" },
+        openedAt: { isNull: true },
+        state: { ne: "stopped" },
+      },
+      with: {
+        message: {
+          columns: { createdAt: true, senderId: true },
+          with: { sender: { columns: { mergedIntoId: true } } },
+        },
+        person: true,
       },
     });
 
@@ -66,7 +67,7 @@ export const seeFamiliesWaiting = defineSchoolRead({
       ({ message: { senderId }, personId }) => `${senderId}:${personId}`,
     );
 
-    const children = await db.schoolPerson.findMany({
+    const children = await db.query.schoolPeople.findMany({
       where: { id: { in: [...new Set(copies.flatMap(({ childIds }) => childIds))] } },
     });
 

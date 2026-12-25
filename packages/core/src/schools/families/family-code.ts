@@ -1,5 +1,5 @@
 import "server-only";
-import { type Contact } from "@zoonk/db";
+import { type Contact, matching, tables } from "@zoonk/db";
 import { SCHOOLS_URL } from "@zoonk/utils/url";
 import { getMyAccount } from "../access/my-account";
 import { type CodeFor, returnCode, sendCode, tryCode } from "../access/sent-code";
@@ -44,13 +44,16 @@ async function findLinkContact(link: string): Promise<Known | null> {
   const { deliveryId, schoolId, way } = opened;
 
   return workInSchool(schoolId, async ({ db, school }) => {
-    const delivery = await db.messageDelivery.findUnique({
-      include: { person: { include: { contacts: { orderBy: { createdAt: "asc" } } } } },
+    const delivery = await db.query.messageDeliveries.findFirst({
       where: { id: deliveryId },
+      with: { person: { with: { contacts: { orderBy: { createdAt: "asc" } } } } },
     });
 
     const adultId = delivery?.person.mergedIntoId ?? delivery?.personId;
-    const children = adultId ? await db.guardian.count({ where: { adultId, maySee: true } }) : 0;
+
+    const children = adultId
+      ? await db.$count(tables.guardians, matching.guardians({ adultId, maySee: true }))
+      : 0;
 
     if (!delivery || !adultId || children === 0) {
       return null;

@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { inSchools } from "../access/in-schools";
 import { readTypedCode } from "../keys/key-code";
 import { type RoomBoard, readBoardJson } from "./board";
@@ -16,8 +16,8 @@ export type FollowedBoard = {
  * the teacher hasn't shown. Null for a code that opens nothing, or not anymore.
  */
 export async function followBoard(typed: string): Promise<FollowedBoard | null> {
-  const key = await prisma.schoolKey.findUnique({
-    select: { classId: true, endsAt: true, kind: true, schoolId: true, stoppedAt: true },
+  const key = await db.query.schoolKeys.findFirst({
+    columns: { classId: true, endsAt: true, kind: true, schoolId: true, stoppedAt: true },
     where: { digest: digestBoardCode(readTypedCode(typed)) },
   });
 
@@ -35,17 +35,19 @@ export async function followBoard(typed: string): Promise<FollowedBoard | null> 
     return null;
   }
 
-  return inSchools({ read: [key.schoolId] }, async (db) => {
-    const { name } = await db.schoolClass.findUniqueOrThrow({
-      select: { name: true },
-      where: { id: classId },
-    });
+  return inSchools({ read: [key.schoolId] }, async (client) => {
+    const { name } = foundRow(
+      await client.query.schoolClasses.findFirst({
+        columns: { name: true },
+        where: { id: classId },
+      }),
+    );
 
-    const sessions = await db.classSession.findMany({
+    const sessions = await client.query.classSessions.findMany({
+      columns: { board: true },
+      limit: 1,
       orderBy: { updatedAt: "desc" },
-      select: { board: true },
-      take: 1,
-      where: { board: { not: DbNull }, classSubject: { classId } },
+      where: { board: { isNotNull: true }, classSubject: { classId } },
     });
 
     const board = readBoardJson(sessions[0]?.board);

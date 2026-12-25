@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type SchoolQuestionSchema } from "@zoonk/ai/tasks/schools/read-school-question";
+import { type AttendanceRoll, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -104,18 +105,51 @@ describe("a question about the school in somebody's own words", () => {
     value: number;
   }) {
     return school.within((db) =>
-      db.termResult.createMany({
-        data: students.map((name) => ({
-          calculated: { gradeKey: className.slice(0, 1), parts: [], value },
-          classId: school.classId(className),
-          classSubjectId: school.subjectId(className, "math"),
-          closedAt: NOW,
-          enrollmentId: school.enrollmentId(name),
-          present: [],
-          termKey,
-        })),
-      }),
+      db
+        .insert(tables.termResults)
+        .values(
+          students.map((name) => ({
+            calculated: { gradeKey: className.slice(0, 1), parts: [], value },
+            classId: school.classId(className),
+            classSubjectId: school.subjectId(className, "math"),
+            closedAt: NOW,
+            enrollmentId: school.enrollmentId(name),
+            present: [],
+            termKey,
+          })),
+        ),
     );
+  }
+
+  function saveRolls(
+    taken: (Pick<AttendanceRoll, "classId" | "day" | "expected"> &
+      Partial<Pick<AttendanceRoll, "classSubjectId" | "slot">> & { away: readonly string[] })[],
+  ) {
+    const saved = taken.map(({ away, ...roll }) => {
+      const { classId } = roll;
+      const rollId = randomUUID();
+
+      return {
+        marks: away.map((enrollmentId) => ({
+          classId,
+          code: "falta",
+          enrollmentId,
+          meaning: "unexcused" as const,
+          rollId,
+        })),
+        roll: { ...roll, id: rollId, takenAt: NOW },
+      };
+    });
+
+    const marks = saved.flatMap((one) => one.marks);
+
+    return school.within(async (db) => {
+      await db.insert(tables.attendanceRolls).values(saved.map(({ roll }) => roll));
+
+      if (marks.length > 0) {
+        await db.insert(tables.attendanceMarks).values(marks);
+      }
+    });
   }
 
   function takeRoll({
@@ -132,25 +166,16 @@ describe("a question about the school in somebody's own words", () => {
     /** Whose lesson it was, where attendance is taken in each. */
     subject?: string;
   }) {
-    return school.within((db) =>
-      db.attendanceRoll.create({
-        data: {
-          classId: school.classId(className),
-          classSubjectId: subject ? school.subjectId(className, subject) : null,
-          day: parseIsoDay(YESTERDAY),
-          expected: students.map((name) => school.enrollmentId(name)),
-          marks: {
-            create: away.map((name) => ({
-              code: "falta",
-              enrollmentId: school.enrollmentId(name),
-              meaning: "unexcused" as const,
-            })),
-          },
-          slot,
-          takenAt: NOW,
-        },
-      }),
-    );
+    return saveRolls([
+      {
+        away: away.map((name) => school.enrollmentId(name)),
+        classId: school.classId(className),
+        classSubjectId: subject ? school.subjectId(className, subject) : null,
+        day: parseIsoDay(YESTERDAY),
+        expected: students.map((name) => school.enrollmentId(name)),
+        slot,
+      },
+    ]);
   }
 
   beforeAll(async () => {
@@ -347,29 +372,14 @@ describe("a question about the school in somebody's own words", () => {
       { away: 5, days: ["2026-12-01", "2026-12-02"] },
     ];
 
-    await school.within((db) =>
-      Promise.all(
-        months.flatMap(({ away, days }) =>
-          days.map((day) =>
-            db.attendanceRoll.create({
-              data: {
-                classId,
-                day: parseIsoDay(day),
-                expected: enrollments,
-                marks: {
-                  create: enrollments
-                    .slice(0, away)
-                    .map((enrollmentId) => ({
-                      code: "falta",
-                      enrollmentId,
-                      meaning: "unexcused" as const,
-                    })),
-                },
-                takenAt: NOW,
-              },
-            }),
-          ),
-        ),
+    await saveRolls(
+      months.flatMap(({ away, days }) =>
+        days.map((day) => ({
+          away: enrollments.slice(0, away),
+          classId,
+          day: parseIsoDay(day),
+          expected: enrollments,
+        })),
       ),
     );
 
@@ -438,15 +448,15 @@ describe("a question about the school in somebody's own words", () => {
     const [classId, assignmentId] = [school.classId("7B"), randomUUID()];
 
     await school.within(async (db) => {
-      await db.assignment.create({
-        data: {
+      await db
+        .insert(tables.assignments)
+        .values({
           classId,
           classSubjectId: school.subjectId("7B", "math"),
           givenById: school.personId(["Theo", "Park"]),
           id: assignmentId,
           kind: "practice",
-        },
-      });
+        });
 
       const works = SEVEN_B.map((name) => ({
         assignmentId,
@@ -457,25 +467,27 @@ describe("a question about the school in somebody's own words", () => {
         state: "finished" as const,
       }));
 
-      await db.work.createMany({ data: works });
+      await db.insert(tables.works).values(works);
 
       // Each answers three questions and gets one right. Asked again, they all know, which isn't counted.
-      await db.workAnswer.createMany({
-        data: works.flatMap(({ id: workId, personId }) =>
-          [1, 2, 3, 4].map((question) => ({
-            answer: {},
-            answeredAt: NOW,
-            assignmentId,
-            personId,
-            questionKey: question === 4 ? "1" : String(question),
-            round: question === 4 ? 2 : 1,
-            submissionId: randomUUID(),
-            verdict: question === 1 || question === 4 ? ("right" as const) : ("wrong" as const),
-            via: "screen" as const,
-            workId,
-          })),
-        ),
-      });
+      await db
+        .insert(tables.workAnswers)
+        .values(
+          works.flatMap(({ id: workId, personId }) =>
+            [1, 2, 3, 4].map((question) => ({
+              answer: {},
+              answeredAt: NOW,
+              assignmentId,
+              personId,
+              questionKey: question === 4 ? "1" : String(question),
+              round: question === 4 ? 2 : 1,
+              submissionId: randomUUID(),
+              verdict: question === 1 || question === 4 ? ("right" as const) : ("wrong" as const),
+              via: "screen" as const,
+              workId,
+            })),
+          ),
+        );
     });
 
     const asked: Partial<SchoolQuery> = {
@@ -549,7 +561,11 @@ describe("a question about the school in somebody's own words", () => {
     const away = startCase([{ at: NOW, personId: null, step: "away" }]);
 
     await school.within((db) =>
-      db.absence.create({ data: { day: parseIsoDay(TODAY), personId, ...away } }),
+      db
+        .insert(tables.absences)
+        .values({ day: parseIsoDay(TODAY), personId, ...away })
+        .returning()
+        .then(foundRow),
     );
 
     await expect(
@@ -580,15 +596,17 @@ describe("a question about the school in somebody's own words", () => {
 
   it("tells a teacher's two classes of one grade apart", async () => {
     await school.within((db) =>
-      db.schoolRole.create({
-        data: {
+      db
+        .insert(tables.schoolRoles)
+        .values({
           classSubjectId: school.subjectId("7A", "math"),
           personId: school.personId(["Theo", "Park"]),
           reach: "classSubject",
           role: "teacher",
           startsAt: parseIsoDay("2026-03-01"),
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     await signInToSchool(teacher);

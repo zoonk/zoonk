@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { inSchools } from "../access/in-schools";
@@ -80,8 +81,8 @@ describe("a child's health", () => {
 
   it("is sealed where it's kept and in the history", async () => {
     const [notes, history] = await inSchools({ read: [world.home.schoolId] }, async (db) => [
-      await db.personNote.findMany({ where: { area: "health" } }),
-      await db.schoolHistory.findMany({ where: { capability: "saveHealthNote" } }),
+      await db.query.personNotes.findMany({ where: { area: "health" } }),
+      await db.query.schoolHistories.findMany({ where: { capability: "saveHealthNote" } }),
     ]);
 
     expect(history).toHaveLength(2);
@@ -92,7 +93,12 @@ describe("a child's health", () => {
     const { schoolId } = world.home;
 
     const [kept, second] = await workInSchool(schoolId, async ({ db }) => {
-      const make = () => db.schoolPerson.create({ data: { givenName: "Ode", searchName: "ode" } });
+      const make = () =>
+        db
+          .insert(tables.schoolPeople)
+          .values({ givenName: "Ode", searchName: "ode" })
+          .returning()
+          .then(foundRow);
 
       return [await make(), await make()];
     }).then((made) => made ?? []);
@@ -107,7 +113,12 @@ describe("a child's health", () => {
     });
 
     await workInSchool(schoolId, ({ db }) =>
-      db.schoolPerson.update({ data: { mergedIntoId: kept?.id }, where: { id: second?.id ?? "" } }),
+      db
+        .update(tables.schoolPeople)
+        .set({ mergedIntoId: kept?.id })
+        .where(eq(tables.schoolPeople.id, second?.id ?? ""))
+        .returning()
+        .then(foundRow),
     );
 
     await expect(askSchool(seePerson, { personId: kept?.id ?? "" })).resolves.toMatchObject({

@@ -7,7 +7,15 @@ import {
   type MarksScreen,
   type ScreenMarks,
 } from "@zoonk/ai/tasks/lesson-marks/lesson-marks-schema";
-import { DbNull, type Lesson, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type Lesson,
+  type TransactionClient,
+  db,
+  jsonAt,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { PICTURE_WAIT_MS } from "../../lesson-player/picture-wait";
@@ -39,25 +47,27 @@ export type TaggedLesson = {
 type TaggedStep = { id: string; marks: SavedStepMarks | null; screen: MarksScreen };
 
 async function findLessonToTag(lessonId: string) {
-  const lesson = await prisma.lesson.findUnique({
-    select: {
+  const lesson = await db.query.lessons.findFirst({
+    columns: {
       id: true,
       language: true,
       organizationId: true,
       ownerId: true,
       stage: true,
       stagedSummary: true,
-      steps: {
-        orderBy: { position: "asc" },
-        select: { content: true, id: true, kind: true, marks: true, staged: true },
-        where: { retiredAt: null },
-      },
       summary: true,
       targetLanguage: true,
       title: true,
       visibility: true,
     },
     where: { id: lessonId },
+    with: {
+      steps: {
+        columns: { content: true, id: true, kind: true, marks: true, staged: true },
+        orderBy: { position: "asc" },
+        where: { retiredAt: { isNull: true } },
+      },
+    },
   });
 
   return lesson && { ...lesson, ...toPreparedVersion(lesson) };
@@ -136,31 +146,34 @@ function toSavedMarks(marks: ScreenMarks): SavedStepMarks {
  * Saves the map of the version `toPreparedVersion` read, unless something rewrote it since `read`.
  * A staged map published meanwhile is saved where publishing moved it.
  */
-export function savePreparedMap({
-  lessonId,
-  map,
-  read,
-  staged,
-}: {
-  lessonId: string;
-  map: SavedLessonMap;
-  read: NonNullable<Lesson["summary"]>;
-  staged: boolean;
-}) {
-  const current = { id: lessonId, summary: { equals: read } };
+export async function savePreparedMap(
+  tx: TransactionClient,
+  {
+    lessonId,
+    map,
+    read,
+    staged,
+  }: { lessonId: string; map: SavedLessonMap; read: Lesson["summary"]; staged: boolean },
+): Promise<void> {
+  const current = {
+    RAW: (row) => jsonAt(row.summary).eq(read),
+    id: lessonId,
+  } satisfies Filter<"lessons">;
 
-  return staged
-    ? [
-        prisma.lesson.updateMany({
-          data: { stagedSummary: map },
-          where: { id: lessonId, stagedSummary: { equals: read } },
-        }),
-        prisma.lesson.updateMany({
-          data: { summary: map },
-          where: { ...current, stagedSummary: { equals: DbNull } },
-        }),
-      ]
-    : [prisma.lesson.updateMany({ data: { summary: map }, where: current })];
+  if (!staged) {
+    await tx.update(tables.lessons).set({ summary: map }).where(matching.lessons(current));
+    return;
+  }
+
+  await tx
+    .update(tables.lessons)
+    .set({ stagedSummary: map })
+    .where(matching.lessons({ RAW: (row) => jsonAt(row.stagedSummary).eq(read), id: lessonId }));
+
+  await tx
+    .update(tables.lessons)
+    .set({ summary: map })
+    .where(matching.lessons({ ...current, stagedSummary: { isNull: true } }));
 }
 
 /** Writes only over untagged screens and the same map, so a lesson rewritten meanwhile keeps its own. */
@@ -173,20 +186,24 @@ async function saveMarks({
   map: SavedLessonMap | null;
   steps: readonly TaggedStep[];
 }) {
-  const mapUpdate =
-    map && lesson.summary !== null
-      ? savePreparedMap({ lessonId: lesson.id, map, read: lesson.summary, staged: lesson.staged })
-      : [];
+  await db.transaction(async (tx) => {
+    for (const step of steps) {
+      // oxlint-disable-next-line no-await-in-loop -- A transaction has one connection.
+      await tx
+        .update(tables.steps)
+        .set({ marks: step.marks ?? null })
+        .where(matching.steps({ id: step.id, marks: { isNull: true } }));
+    }
 
-  await prisma.$transaction([
-    ...steps.map((step) =>
-      prisma.step.updateMany({
-        data: { marks: step.marks ?? DbNull },
-        where: { id: step.id, marks: { equals: DbNull } },
-      }),
-    ),
-    ...mapUpdate,
-  ]);
+    if (map && lesson.summary !== null) {
+      await savePreparedMap(tx, {
+        lessonId: lesson.id,
+        map,
+        read: lesson.summary,
+        staged: lesson.staged,
+      });
+    }
+  });
 
   revalidateCourseContent([getLibraryLessonCacheTag(lesson.id)]);
 }
@@ -320,13 +337,14 @@ export async function readLessonMarking(
   const drawing =
     iconIds.length === 0
       ? 0
-      : await prisma.lessonIcon.count({
-          where: {
+      : await db.$count(
+          tables.lessonIcons,
+          matching.lessonIcons({
             createdAt: { gt: new Date(Date.now() - PICTURE_WAIT_MS) },
-            id: { in: iconIds },
+            id: { in: [...iconIds] },
             status: "running",
-          },
-        });
+          }),
+        );
 
   return { drawingIcons: drawing > 0, tagged: steps.every((step) => step.marks) };
 }

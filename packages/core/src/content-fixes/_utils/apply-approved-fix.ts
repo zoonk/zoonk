@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { type StoredChange, contentFixChangesSchema } from "../contract";
 import { findStoredHandler } from "../handlers/registry";
@@ -116,12 +116,17 @@ async function claimFixes(
   tx: TransactionClient,
   { deciderId, fixIds, scope }: { deciderId: string; fixIds: readonly string[]; scope: FixScope },
 ): Promise<Approved[] | null> {
-  const where = { id: { in: [...fixIds] } };
+  const where = { id: { in: [...fixIds] } } satisfies Filter<"contentFixes">;
 
-  const { count } = await tx.contentFix.updateMany({
-    data: { decidedAt: new Date(), status: "applied" },
-    where: { ...where, ...ofScope(scope), deciderId, status: "approved" },
-  });
+  const count =
+    (
+      await tx
+        .update(tables.contentFixes)
+        .set({ decidedAt: new Date(), status: "applied" })
+        .where(
+          matching.contentFixes({ ...where, ...ofScope(scope), deciderId, status: "approved" }),
+        )
+    ).rowCount ?? 0;
 
   if (count === 0) {
     return null;
@@ -131,18 +136,11 @@ async function claimFixes(
     throw new Error("Another request holds a part of these fixes.");
   }
 
-  const rows = await tx.contentFix.findMany({
+  const rows = await tx.query.contentFixes.findMany({
+    columns: { changes: true, createdAt: true, id: true, media: true, unit: true, unitId: true },
     orderBy: { id: "asc" },
-    select: {
-      changes: true,
-      createdAt: true,
-      id: true,
-      media: true,
-      reverts: { select: { decidedAt: true } },
-      unit: true,
-      unitId: true,
-    },
     where,
+    with: { reverts: { columns: { decidedAt: true } } },
   });
 
   const fixes = rows.map(({ changes, createdAt, id, media, reverts, unit, unitId }) => ({
@@ -175,7 +173,13 @@ async function writeFix(
   const now = new Date();
 
   // Fixes that waited on these locks are ordered by when they applied, not when they were claimed.
-  await tx.contentFix.update({ data: { decidedAt: now }, where: { id: fixId } });
+  foundRow(
+    await tx
+      .update(tables.contentFixes)
+      .set({ decidedAt: now })
+      .where(eq(tables.contentFixes.id, fixId))
+      .returning({ id: tables.contentFixes.id }),
+  );
 
   const prepared = await prepareAgain(tx, {
     askedAt,
@@ -192,10 +196,13 @@ async function writeFix(
   }
 
   if (prepared.media.length !== media.length) {
-    await tx.contentFix.update({
-      data: { changes: prepared.changes, media: prepared.media },
-      where: { id: fixId },
-    });
+    foundRow(
+      await tx
+        .update(tables.contentFixes)
+        .set({ changes: prepared.changes, media: prepared.media })
+        .where(eq(tables.contentFixes.id, fixId))
+        .returning({ id: tables.contentFixes.id }),
+    );
   }
 
   const fixedQuestions = await readFixedQuestions(tx, prepared.changes);
@@ -228,7 +235,7 @@ export function applyApprovedFix({
   fixId,
   ...decision
 }: Decision & { fixId: string }): Promise<Applied | { status: "stale" } | null> {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const [fix] = (await claimFixes(tx, { ...decision, fixIds: [fixId] })) ?? [];
 
     if (!fix) {
@@ -238,10 +245,13 @@ export function applyApprovedFix({
     const written = await writeFix(tx, { ...decision, fix });
 
     if ("staleReason" in written) {
-      await tx.contentFix.update({
-        data: { staleReason: written.staleReason, status: "stale" },
-        where: { id: fixId },
-      });
+      foundRow(
+        await tx
+          .update(tables.contentFixes)
+          .set({ staleReason: written.staleReason, status: "stale" })
+          .where(eq(tables.contentFixes.id, fixId))
+          .returning({ id: tables.contentFixes.id }),
+      );
 
       return { status: "stale" };
     }
@@ -267,7 +277,7 @@ export async function applyFixesTogether({
   ...decision
 }: Decision & { fixIds: readonly string[] }): Promise<Applied[] | { status: "stale" } | null> {
   try {
-    return await prisma.$transaction(
+    return await db.transaction(
       async (tx) => {
         const fixes = await claimFixes(tx, { ...decision, fixIds });
         const applied: Applied[] = [];
@@ -285,17 +295,17 @@ export async function applyFixesTogether({
 
         return fixes && applied;
       },
-      { timeout: TOGETHER_TIMEOUT_MS },
+      { timeoutMs: TOGETHER_TIMEOUT_MS },
     );
   } catch (error) {
     if (!(error instanceof StaleTogetherError)) {
       throw error;
     }
 
-    await prisma.contentFix.updateMany({
-      data: { decidedAt: new Date(), staleReason: error.message, status: "stale" },
-      where: { id: { in: [...fixIds] }, status: "approved" },
-    });
+    await db
+      .update(tables.contentFixes)
+      .set({ decidedAt: new Date(), staleReason: error.message, status: "stale" })
+      .where(matching.contentFixes({ id: { in: [...fixIds] }, status: "approved" }));
 
     return { status: "stale" };
   }

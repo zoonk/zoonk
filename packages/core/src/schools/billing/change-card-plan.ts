@@ -1,7 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getPortalConfigurationId } from "../../brands/billing/open-portal";
 import { findPlan } from "../../contracts/find-plans";
 import { type SchoolPlanName } from "../plans/school-plan";
@@ -18,7 +18,7 @@ export async function findRunning(schoolId: string): Promise<SavedCardPlan | nul
   const holder = { id: schoolId, lenderId: null };
   const { current } = await findPlan({ holder, now: new Date(), product: "schools" });
 
-  const row = current && (await prisma.subscription.findUnique({ where: { id: current.id } }));
+  const row = current && (await db.query.subscriptions.findFirst({ where: { id: current.id } }));
   const saved = row?.stripeSubscriptionId ? await saveCardPlan(row.stripeSubscriptionId) : null;
   return saved && !saved.isExtra && !saved.subscription.ended_at ? saved : null;
 }

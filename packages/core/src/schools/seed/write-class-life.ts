@@ -1,4 +1,5 @@
 import "server-only";
+import { tables } from "@zoonk/db";
 import { addIsoDays, getWeekday } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { seal } from "../access/seal";
@@ -55,32 +56,37 @@ async function writeAttendance({
   const codeFor = (meaning: string) =>
     rules.attendance.codes.find((code) => code.meaning === meaning)?.key;
 
-  await db.attendanceRoll.createMany({
-    data: days.map((day) => ({
-      classId,
-      day: new Date(day),
-      expected,
-      id: rollId(day),
-      takenAt: new Date(`${day}T14:10:00Z`),
-    })),
-    skipDuplicates: true,
-  });
+  if (days.length > 0) {
+    await db
+      .insert(tables.attendanceRolls)
+      .values(
+        days.map((day) => ({
+          classId,
+          day: new Date(day),
+          expected,
+          id: rollId(day),
+          takenAt: new Date(`${day}T14:10:00Z`),
+        })),
+      )
+      .onConflictDoNothing();
+  }
 
-  await db.attendanceMark.createMany({
-    data: days.flatMap((day, dayIndex) =>
-      expected.flatMap((enrollmentId, index) => {
-        const turn = dayIndex * expected.length + index + 1;
-        const isAway = turn % AWAY_EVERY === 0;
-        const meaning = isAway ? ("unexcused" as const) : ("late" as const);
-        const code = codeFor(meaning);
+  const marks = days.flatMap((day, dayIndex) =>
+    expected.flatMap((enrollmentId, index) => {
+      const turn = dayIndex * expected.length + index + 1;
+      const isAway = turn % AWAY_EVERY === 0;
+      const meaning = isAway ? ("unexcused" as const) : ("late" as const);
+      const code = codeFor(meaning);
 
-        return code && (isAway || turn % LATE_EVERY === 0)
-          ? [{ classId, code, enrollmentId, meaning, rollId: rollId(day) }]
-          : [];
-      }),
-    ),
-    skipDuplicates: true,
-  });
+      return code && (isAway || turn % LATE_EVERY === 0)
+        ? [{ classId, code, enrollmentId, meaning, rollId: rollId(day) }]
+        : [];
+    }),
+  );
+
+  if (marks.length > 0) {
+    await db.insert(tables.attendanceMarks).values(marks).onConflictDoNothing();
+  }
 }
 
 async function writeMarks({
@@ -113,39 +119,44 @@ async function writeMarks({
     title,
   }));
 
-  await db.markColumn.createMany({
-    data: columns.map((column) => ({
-      ...column,
-      classId,
-      classSubjectId,
-      createdAt: new Date(`${term.starts}T18:00:00Z`),
-      termKey: term.key,
-    })),
-    skipDuplicates: true,
-  });
+  if (columns.length > 0) {
+    await db
+      .insert(tables.markColumns)
+      .values(
+        columns.map((column) => ({
+          ...column,
+          classId,
+          classSubjectId,
+          createdAt: new Date(`${term.starts}T18:00:00Z`),
+          termKey: term.key,
+        })),
+      )
+      .onConflictDoNothing();
+  }
 
-  await db.mark.createMany({
-    data: columns.flatMap((column, columnIndex) =>
-      students.flatMap((student, index) => {
-        const turn = columnIndex * students.length + index + 1;
-        const share = LOWEST_SHARE + ((turn * SPREAD) % SHARES) / (SHARES * 2);
-        const steps = Math.round((scale.min + share * (scale.max - scale.min)) / scale.step);
+  const given = columns.flatMap((column, columnIndex) =>
+    students.flatMap((student, index) => {
+      const turn = columnIndex * students.length + index + 1;
+      const share = LOWEST_SHARE + ((turn * SPREAD) % SHARES) / (SHARES * 2);
+      const steps = Math.round((scale.min + share * (scale.max - scale.min)) / scale.step);
 
-        // Everyone took the quiz, and two of a class still owe the project.
-        return columnIndex > 0 && turn % OWES_EVERY === 0
-          ? []
-          : [
-              {
-                classId,
-                columnId: column.id,
-                enrollmentId: seededEnrollmentId(key, student),
-                number: steps * scale.step,
-              },
-            ];
-      }),
-    ),
-    skipDuplicates: true,
-  });
+      // Everyone took the quiz, and two of a class still owe the project.
+      return columnIndex > 0 && turn % OWES_EVERY === 0
+        ? []
+        : [
+            {
+              classId,
+              columnId: column.id,
+              enrollmentId: seededEnrollmentId(key, student),
+              number: steps * scale.step,
+            },
+          ];
+    }),
+  );
+
+  if (given.length > 0) {
+    await db.insert(tables.marks).values(given).onConflictDoNothing();
+  }
 }
 
 export type ClassLife = {
@@ -187,8 +198,9 @@ export async function writeClassLife({
   }
 
   if (alert) {
-    await db.personNote.createMany({
-      data: {
+    await db
+      .insert(tables.personNotes)
+      .values({
         area: "health",
         happenedOn: new Date(rules.starts),
         id: seededId(key, "alert", ...alert.name),
@@ -196,8 +208,7 @@ export async function writeClassLife({
         kind: alert.kind,
         personId: seededPersonId(key, alert.name),
         words: seal(alert.words),
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
   }
 }

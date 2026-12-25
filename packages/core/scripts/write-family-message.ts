@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { text } from "node:stream/consumers";
-import { prisma } from "@zoonk/db";
+import { closeDatabase, eq, foundRow, tables } from "@zoonk/db";
 import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { startCase } from "../src/schools/absences/hold-absence";
 import { workInSchool } from "../src/schools/access/work-in-school";
@@ -36,24 +36,27 @@ async function write({
 }: FamilyMessage) {
   const now = new Date();
 
-  return workInSchool(schoolId, async ({ db, school }) => {
+  return workInSchool(schoolId, async ({ db: client, school }) => {
     const today = parseIsoDay(getIsoDay({ now, timeZone: school.timeZone }));
 
     const absence =
       asks?.kind === "absence"
-        ? await db.absence.create({
-            data: {
-              day: today,
-              personId: childId,
-              ...startCase([{ at: now, personId: null, step: "away" }]),
-            },
-          })
+        ? foundRow(
+            await client
+              .insert(tables.absences)
+              .values({
+                day: today,
+                personId: childId,
+                ...startCase([{ at: now, personId: null, step: "away" }]),
+              })
+              .returning(),
+          )
         : null;
 
-    const { recipients } = await listFamilies(db, [childId]);
+    const { recipients } = await listFamilies(client, [childId]);
 
     const messageId = await writeMessage({
-      db,
+      db: client,
       dueAt: now,
       message: {
         aboutId: childId,
@@ -68,14 +71,14 @@ async function write({
       school,
     });
 
-    await db.schoolMessage.update({
-      data: { translations: toJson(translations) },
-      where: { id: messageId },
-    });
+    await client
+      .update(tables.schoolMessages)
+      .set({ translations: toJson(translations) })
+      .where(eq(tables.schoolMessages.id, messageId));
 
-    const deliveries = await db.messageDelivery.findMany({
-      include: { person: { include: { contacts: { orderBy: { createdAt: "asc" }, take: 1 } } } },
+    const deliveries = await client.query.messageDeliveries.findMany({
       where: { messageId: messageId ?? "" },
+      with: { person: { with: { contacts: { limit: 1, orderBy: { createdAt: "asc" } } } } },
     });
 
     for (const { id, person } of deliveries) {
@@ -89,10 +92,10 @@ async function write({
       }));
 
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await db.messageDelivery.update({
-        data: { state: "sent", tries: toJson(tries) },
-        where: { id },
-      });
+      await client
+        .update(tables.messageDeliveries)
+        .set({ state: "sent", tries: toJson(tries) })
+        .where(eq(tables.messageDeliveries.id, id));
     }
 
     return deliveries.map(({ id, personId }) => ({
@@ -106,4 +109,4 @@ async function write({
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The suite's own helper wrote it.
 const written = await write(JSON.parse(await text(process.stdin)) as FamilyMessage);
 process.stdout.write(JSON.stringify(written));
-await prisma.$disconnect();
+await closeDatabase();

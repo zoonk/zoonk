@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -37,16 +38,20 @@ export const seeOwnReply = defineSchoolRead({
   run: async ({ actor, db, now, school, target }, { assignmentId }) => {
     const { classId } = target;
     const found = await findStudentInClass({ classId, db, now, personId: actor.personId, school });
-    const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
+
+    const assignment = foundRow(
+      await db.query.assignments.findFirst({ where: { id: assignmentId } }),
+    );
+
     const { kind, lessonId, title } = assignment;
 
     if (!found || (kind !== "lesson" && kind !== "practice")) {
       return null;
     }
 
-    const tries = await db.work.findMany({
-      include: { answers: { orderBy: { answeredAt: "asc" }, where: { words: { not: null } } } },
+    const tries = await db.query.works.findMany({
       where: { assignmentId, enrollmentId: found.student.id },
+      with: { answers: { orderBy: { answeredAt: "asc" }, where: { words: { isNotNull: true } } } },
     });
 
     const replied = findLatestTry(tries.filter(({ reply, sentAt }) => reply && sentAt));

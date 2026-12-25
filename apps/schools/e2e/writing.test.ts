@@ -1,5 +1,5 @@
 import { chromium } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { signInStudent } from "./student";
@@ -12,14 +12,12 @@ const TO_READ =
   "The river was low that summer. Nina walked across on the stones and counted them as she went.";
 
 async function allowListening(schoolId: string) {
-  const { settings } = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
+  const { settings } = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
 
-  await prisma.school.update({
-    data: {
-      settings: { ...(settings as object), ai: { "6": "on" }, aiTools: { readAloud: true } },
-    },
-    where: { id: schoolId },
-  });
+  await db
+    .update(tables.schools)
+    .set({ settings: { ...(settings as object), ai: { "6": "on" }, aiTools: { readAloud: true } } })
+    .where(eq(tables.schools.id, schoolId));
 }
 
 test("a text is read point by point, and the student sees what their teacher sent", async ({
@@ -145,20 +143,28 @@ test("a child reads aloud, and hears nothing bad when the device can't hear them
   const { classId, enrollments, schoolId } = await signInTeacher({ baseURL, context, students: 1 });
   const { personId = "" } = enrollments[0] ?? {};
 
-  const assignmentId = await asSchool(schoolId, async (db) => {
-    const { id: classSubjectId } = await db.classSubject.findFirstOrThrow({ where: { classId } });
-    const teacher = await db.schoolPerson.findFirstOrThrow({ where: { givenName: "Grace" } });
+  const assignmentId = await asSchool(schoolId, async (client) => {
+    const { id: classSubjectId } = foundRow(
+      await client.query.classSubjects.findFirst({ where: { classId } }),
+    );
 
-    const { id } = await db.assignment.create({
-      data: {
-        classId,
-        classSubjectId,
-        content: { author: null, language: "en", text: TO_READ, title: "Stones" },
-        givenById: teacher.id,
-        kind: "readAloud",
-        title: "Stones",
-      },
-    });
+    const teacher = foundRow(
+      await client.query.schoolPeople.findFirst({ where: { givenName: "Grace" } }),
+    );
+
+    const { id } = foundRow(
+      await client
+        .insert(tables.assignments)
+        .values({
+          classId,
+          classSubjectId,
+          content: { author: null, language: "en", text: TO_READ, title: "Stones" },
+          givenById: teacher.id,
+          kind: "readAloud",
+          title: "Stones",
+        })
+        .returning(),
+    );
 
     return id;
   });

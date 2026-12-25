@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type OwnFile } from "../../files/read-own-file";
@@ -26,10 +27,12 @@ export const seeAnswerFile = defineSchoolRead({
   name: "seeAnswerFile",
   output: z.object({ pathname: z.string().nullable() }),
   run: async ({ db, may }, { deliveryId, place, which }) => {
-    const { answer, message } = await db.messageDelivery.findUniqueOrThrow({
-      include: { message: { include: { absence: true } } },
-      where: { id: deliveryId },
-    });
+    const { answer, message } = foundRow(
+      await db.query.messageDeliveries.findFirst({
+        where: { id: deliveryId },
+        with: { message: { with: { absence: true } } },
+      }),
+    );
 
     if (which === "said") {
       const [said] = Object.values(voicesSchema.parse(message.voice));

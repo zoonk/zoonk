@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolSession, prisma } from "@zoonk/db";
+import { type SchoolSession, db } from "@zoonk/db";
 import { digestToken, readSchoolSessionToken } from "./school-session-token";
 
 export type SchoolSessionRow = Pick<
@@ -15,8 +15,8 @@ export async function readSchoolSession(request: Headers): Promise<SchoolSession
   const token = readSchoolSessionToken(request);
 
   return token
-    ? prisma.schoolSession.findMany({
-        select: { id: true, keyId: true, kind: true, personId: true, schoolId: true },
+    ? db.query.schoolSessions.findMany({
+        columns: { id: true, keyId: true, kind: true, personId: true, schoolId: true },
         where: { endsAt: { gt: new Date() }, tokenDigest: digestToken(token) },
       })
     : [];

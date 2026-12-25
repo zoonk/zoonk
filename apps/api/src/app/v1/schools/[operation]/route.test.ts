@@ -16,7 +16,7 @@ import {
 import { signInToSchool, signOutOfSchool } from "@zoonk/core/schools/_test-utils/sign-in";
 import { SCHOOL_CAPABILITIES } from "@zoonk/core/schools/capabilities";
 import { PHONE_OPERATIONS } from "@zoonk/core/schools/phone/run-phone-operation";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -238,10 +238,10 @@ describe("the door the phone apps use", () => {
       classes: [{ grade: "6", name: "6A", students: [["Ana", "Sol"]], subjects: ["math"] }],
     });
 
-    await prisma.subscription.updateMany({
-      data: { periodEnd: new Date(Date.now() - 40 * MS_PER_DAY) },
-      where: { referenceId: school.schoolId },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ periodEnd: new Date(Date.now() - 40 * MS_PER_DAY) })
+      .where(eq(tables.subscriptions.referenceId, school.schoolId));
 
     const classId = school.classId("6A");
 
@@ -324,10 +324,13 @@ describe("a class of 30 with no signal", () => {
   }
 
   const countRows = () =>
-    school.within(async (db) => ({
-      marks: await db.attendanceMark.count(),
-      rolls: await db.attendanceRoll.count(),
-      said: await db.schoolHistory.count({ where: { capability: "takeAttendance" } }),
+    school.within(async (client) => ({
+      marks: await client.$count(tables.attendanceMarks),
+      rolls: await client.$count(tables.attendanceRolls),
+      said: await client.$count(
+        tables.schoolHistories,
+        eq(tables.schoolHistories.capability, "takeAttendance"),
+      ),
     }));
 
   it("is saved once, however often and at once it's sent", async () => {
@@ -383,11 +386,11 @@ describe("a class of 30 with no signal", () => {
     const input = await fillRoll("unexcused");
     const key = randomUUID();
 
-    await school.within((db) =>
-      db.schoolRole.updateMany({
-        data: { endsAt: new Date(Date.now() - 1000) },
-        where: { personId: input.by },
-      }),
+    await school.within((client) =>
+      client
+        .update(tables.schoolRoles)
+        .set({ endsAt: new Date(Date.now() - 1000) })
+        .where(eq(tables.schoolRoles.personId, input.by)),
     );
 
     const answers = await Promise.all([1, 2].map(() => send("takeAttendance", input, key)));
@@ -400,7 +403,9 @@ describe("a class of 30 with no signal", () => {
     await expect(countRows()).resolves.toStrictEqual({ marks: 0, rolls: 0, said: 0 });
 
     await expect(
-      school.within((db) => db.schoolReceipt.count({ where: { key, outcome: "held" } })),
+      school.within((client) =>
+        client.$count(tables.schoolReceipts, matching.schoolReceipts({ key, outcome: "held" })),
+      ),
     ).resolves.toBe(1);
   });
 });

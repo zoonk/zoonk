@@ -51,13 +51,14 @@ export const listCourseGrades = defineSchoolList({
 
     const day = getSchoolDay({ now, timeZone: school.timeZone });
 
-    const reachable = await reach.schoolClass.findMany({
-      distinct: ["yearId"],
-      select: { year: true },
-      where: { year: { state: { not: "closed" } } },
+    const reachable = await reach.schoolClasses.findMany({
+      columns: { yearId: true },
+      where: { year: { state: { ne: "closed" } } },
+      with: { year: true },
     });
 
-    const year = pickCurrentYear({ day, years: reachable.map(({ year: one }) => one) });
+    const years = [...new Map(reachable.map((one) => [one.yearId, one.year])).values()];
+    const year = pickCurrentYear({ day, years });
 
     if (!year) {
       return nothing;
@@ -65,15 +66,11 @@ export const listCourseGrades = defineSchoolList({
 
     const rules = yearRulesSchema.parse(year.rules);
 
-    const classes = await reach.schoolClass.findMany({
+    const classes = await reach.schoolClasses.findMany({
+      columns: { gradeKeys: true, id: true, name: true },
       orderBy: { name: "asc" },
-      select: {
-        gradeKeys: true,
-        id: true,
-        name: true,
-        subjects: { select: { grades: true, id: true, subjectKey: true } },
-      },
       where: { yearId: year.id },
+      with: { subjects: { columns: { grades: true, id: true, subjectKey: true } } },
     });
 
     const taken = new Set(classes.flatMap(({ gradeKeys }) => gradeKeys));

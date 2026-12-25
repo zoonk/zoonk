@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type z } from "zod";
+import { addPerson } from "../_test-utils/add-person";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signOutOfSchool } from "../_test-utils/sign-in";
 import { type SchoolsDb } from "../access/in-schools";
@@ -28,8 +29,10 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
   let motherId: string;
   let old: string;
 
-  const atHome = async <T>(run: (db: SchoolsDb) => Promise<T>) => {
-    const done = await workInSchool(schoolId, async ({ db }) => ({ row: await run(db) }));
+  const atHome = async <T>(run: (client: SchoolsDb) => Promise<T>) => {
+    const done = await workInSchool(schoolId, async ({ db: client }) => ({
+      row: await run(client),
+    }));
 
     if (!done) {
       throw new Error("No school");
@@ -44,8 +47,11 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
     /\d{6}/u.exec(mail.to(address).at(-1)?.title ?? "")?.[0] ?? "";
 
   const listContacts = () =>
-    atHome((db) =>
-      db.contact.findMany({ orderBy: { createdAt: "asc" }, where: { personId: motherId } }),
+    atHome((client) =>
+      client.query.contacts.findMany({
+        orderBy: { createdAt: "asc" },
+        where: { personId: motherId },
+      }),
     );
 
   const asMother = <T>(act: () => Promise<T>) => world.as("mother", act);
@@ -62,11 +68,11 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
     world.as(who, () => changeSchool(answerFamilyRequest, { isYes, personId: childId, requestId }));
 
   const listAdults = () =>
-    atHome((db) =>
-      db.guardian.findMany({
-        include: { adult: { include: { logins: true } } },
+    atHome((client) =>
+      client.query.guardians.findMany({
         orderBy: { createdAt: "asc" },
         where: { childId },
+        with: { adult: { with: { logins: true } } },
       }),
     );
 
@@ -77,8 +83,8 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
     channels.open = new Map([["email", mail.channel]]);
     old = world.accounts.mother.email.toLowerCase();
 
-    const guardian = await atHome((db) =>
-      db.guardian.findFirstOrThrow({ where: { childId, maySee: true } }),
+    const guardian = await atHome((client) =>
+      client.query.guardians.findFirst({ where: { childId, maySee: true } }).then(foundRow),
     );
 
     motherId = guardian.adultId;
@@ -158,7 +164,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
       expect(died).toHaveLength(1);
       await expect(removeOld()).resolves.toMatchObject({ reason: "tellingThem" });
 
-      await atHome((db) => db.schoolDue.updateMany({ data: { dueAt: new Date() } }));
+      await atHome((client) => client.update(tables.schoolDues).set({ dueAt: new Date() }));
       await work();
 
       const heard = mail.to(old);
@@ -182,15 +188,21 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
       await expect(seeWithIt()).resolves.toBe(1);
       await expect(removeOld()).resolves.toMatchObject({ status: "ready" });
       await expect(seeWithIt()).resolves.not.toBe(1);
-      await expect(prisma.schoolSession.count({ where: { schoolId } })).resolves.toBe(0);
+
+      await expect(
+        db.$count(tables.schoolSessions, eq(tables.schoolSessions.schoolId, schoolId)),
+      ).resolves.toBe(0);
     });
 
     it("reaches the one they had though its messages were turned off right after", async () => {
       await asMother(() => askNewContact(to()));
       await asMother(() => passNewContact({ ...to(), code: codeAt(NEW) }));
 
-      await atHome((db) =>
-        db.contact.updateMany({ data: { stoppedAt: new Date() }, where: { address: old } }),
+      await atHome((client) =>
+        client
+          .update(tables.contacts)
+          .set({ stoppedAt: new Date() })
+          .where(eq(tables.contacts.address, old)),
       );
 
       // Nor can another one be added over it.
@@ -212,8 +224,11 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
     });
 
     it("reaches the one they had though its messages were turned off before", async () => {
-      await atHome((db) =>
-        db.contact.updateMany({ data: { stoppedAt: new Date() }, where: { address: old } }),
+      await atHome((client) =>
+        client
+          .update(tables.contacts)
+          .set({ stoppedAt: new Date() })
+          .where(eq(tables.contacts.address, old)),
       );
 
       await asMother(() => askNewContact(to()));
@@ -221,11 +236,13 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
       const [first, second] = await listContacts();
 
       // Somebody signs in with the old one meanwhile, and the words still name the new one.
-      await atHome((db) =>
-        db.contact.update({
-          data: { verifiedAt: new Date("2099-01-01") },
-          where: { id: first?.id ?? "" },
-        }),
+      await atHome((client) =>
+        client
+          .update(tables.contacts)
+          .set({ verifiedAt: new Date("2099-01-01") })
+          .where(eq(tables.contacts.id, first?.id ?? ""))
+          .returning()
+          .then(foundRow),
       );
 
       await work();
@@ -256,10 +273,12 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
       const [only] = await listContacts();
 
       // Nothing sends a text here, so this one can't stand in for the email.
-      await atHome((db) =>
-        db.contact.create({
-          data: { address: "+15125550190", channel: "text", personId: motherId },
-        }),
+      await atHome((client) =>
+        client
+          .insert(tables.contacts)
+          .values({ address: "+15125550190", channel: "text", personId: motherId })
+          .returning()
+          .then(foundRow),
       );
 
       await expect(
@@ -325,31 +344,22 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
     });
 
     it("takes nobody off until the office says yes, and then they see nothing", async () => {
-      const [grandmother] = await atHome(async (db) => [
-        await db.schoolPerson.create({
-          data: {
-            children: {
-              create: {
-                childId,
-                getsMessages: true,
-                mayPickUp: true,
-                maySee: true,
-                relation: "grandmother",
-              },
-            },
-            contacts: { create: { address: "nora@example.com", channel: "email" } },
-            givenName: "Nora",
-            searchName: "nora",
-          },
-          include: { contacts: true },
+      const contactId = randomUUID();
+
+      const grandmother = await atHome((client) =>
+        addPerson(client, {
+          children: [
+            { childId, getsMessages: true, mayPickUp: true, maySee: true, relation: "grandmother" },
+          ],
+          contacts: [{ address: "nora@example.com", channel: "email", id: contactId }],
+          givenName: "Nora",
+          searchName: "nora",
         }),
-      ]);
+      );
 
       signOutOfSchool();
 
-      const started = await startFamilySession([
-        { contactId: grandmother?.contacts[0]?.id ?? "", schoolId },
-      ]);
+      const started = await startFamilySession([{ contactId, schoolId }]);
 
       const token = started.status === "ready" ? started.token : "";
 
@@ -361,7 +371,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
 
       await expect(seeAsHer()).resolves.toStrictEqual([childId]);
 
-      await ask({ adultId: grandmother?.id ?? "" });
+      await ask({ adultId: grandmother.id });
 
       await expect(seeAsHer()).resolves.toStrictEqual([childId]);
 
@@ -370,7 +380,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
 
       await expect(seeAsHer()).resolves.toStrictEqual([childId]);
 
-      await ask({ adultId: grandmother?.id ?? "" });
+      await ask({ adultId: grandmother.id });
       await answer("office", await readRequest(), true);
 
       await expect(seeAsHer()).resolves.not.toContain(childId);

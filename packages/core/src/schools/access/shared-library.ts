@@ -1,36 +1,34 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, sql } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
-import { type SchoolsDb } from "./in-schools";
+import { type ReadsOf } from "./in-schools";
 
-type LibraryDb = Pick<
-  SchoolsDb,
-  | "$queryRaw"
-  | "curriculumFramework"
-  | "curriculumItem"
-  | "curriculumItemLesson"
-  | "curriculumItemSkill"
-  | "readingText"
-  | "teachingPlan"
-  | "writingTask"
+type LibraryDb = ReadsOf<
+  | "curriculumFrameworks"
+  | "curriculumItemLessons"
+  | "curriculumItemSkills"
+  | "curriculumItems"
+  | "readingTexts"
+  | "teachingPlans"
+  | "writingTasks"
 >;
 
 /** What's everyone's: official curricula, their links and Zoonk's plans, and no school's own. */
-export function readSharedLibrary<T>(run: (db: LibraryDb) => Promise<T>): Promise<T> {
-  return prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SET TRANSACTION READ ONLY`;
+export function readSharedLibrary<T>(run: (client: LibraryDb) => Promise<T>): Promise<T> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`SET TRANSACTION READ ONLY`);
 
-    await tx.$executeRaw`
+    await tx.execute(sql`
       SELECT set_config('app.school_ids', '{}', true), set_config('app.school_id', '', true),
-        set_config('role', 'zoonk_schools', true)`;
+        set_config('role', 'zoonk_schools', true)`);
 
     return run(tx);
   });
 }
 
 /** For our loaders and writers only: what a school makes is its own, and goes through a capability. */
-export function changeSharedLibrary<T>(run: (db: LibraryDb) => Promise<T>): Promise<T> {
-  return prisma.$transaction((tx) => inSharedLibrary(tx, run));
+export function changeSharedLibrary<T>(run: (client: LibraryDb) => Promise<T>): Promise<T> {
+  return db.transaction((tx) => inSharedLibrary(tx, run));
 }
 
 /**
@@ -39,13 +37,17 @@ export function changeSharedLibrary<T>(run: (db: LibraryDb) => Promise<T>): Prom
  */
 export async function inSharedLibrary<T>(
   tx: TransactionClient,
-  run: (db: LibraryDb) => Promise<T>,
+  run: (client: LibraryDb) => Promise<T>,
 ): Promise<T> {
-  await tx.$executeRaw`
+  await tx.execute(sql`
     SELECT set_config('app.school_ids', '{}', true), set_config('app.school_id', ${SHARED_LIBRARY}, true),
-      set_config('app.keeps_records', 'off', true), set_config('role', 'zoonk_schools', true)`;
+      set_config('app.keeps_records', 'off', true), set_config('role', 'zoonk_schools', true)`);
 
   const result = await run(tx);
-  await tx.$executeRaw`SELECT set_config('role', 'none', true), set_config('app.school_id', '', true)`;
+
+  await tx.execute(
+    sql`SELECT set_config('role', 'none', true), set_config('app.school_id', '', true)`,
+  );
+
   return result;
 }

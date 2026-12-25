@@ -1,56 +1,55 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type SQL, type TransactionClient, db, sql, type tables } from "@zoonk/db";
 import { openTogether } from "@zoonk/db/open-together";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { type OpenSchool } from "./school-facts";
 
-type SchoolModel = {
-  [Model in keyof TransactionClient]: TransactionClient[Model] extends {
-    fields: { schoolId: unknown };
-  }
-    ? Model
-    : never;
-}[keyof TransactionClient];
+type Tables = TransactionClient["query"];
 
-/** Only a school's tables: lessons, skills and accounts are read before or after, never inside. */
-export type SchoolsDb = Pick<
+type SchoolTable = {
+  [Name in keyof Tables]: (typeof tables)[Name] extends { schoolId: unknown } ? Name : never;
+}[keyof Tables];
+
+/** Reads through `query` see only tables this names. */
+export type ReadsOf<Name extends keyof Tables> = Pick<
   TransactionClient,
-  | "$executeRaw"
-  | "$queryRaw"
-  | "certificate"
-  | "lessonPin"
-  | "officialSchool"
-  | "school"
-  | "organizationContract"
-  | SchoolModel
+  "$count" | "delete" | "execute" | "insert" | "select" | "selectDistinctOn" | "update"
+> & { query: Pick<Tables, Name> };
+
+/**
+ * Only a school's tables: lessons, skills and accounts are read before or after, never inside. The type holds
+ * back reads through `query`, and the role the transaction runs as holds back everything else.
+ */
+export type SchoolsDb = ReadsOf<
+  | "certificates"
+  | "lessonPins"
+  | "officialSchools"
+  | "organizationContracts"
+  | "schools"
+  | SchoolTable
 >;
 
 type Reach = { change?: OpenSchool; read: readonly string[] };
 
 type Named = Reach & { isReadOnly?: boolean };
 
-const NAME_SCHOOLS = `
-  SELECT set_config('app.school_ids', $1::uuid[]::text, true),
-    set_config('app.school_id', $2, true),
-    set_config('app.keeps_records', $3, true),
-    set_config('role', 'zoonk_schools', true),
-    CASE WHEN $4 THEN set_config('transaction_read_only', 'on', true) END`;
-
 /**
  * Names the schools a transaction reads, and the one it may change. The settings and the role end with the
  * transaction, so the pooled connection goes back as it was.
  */
-function toNames({
-  change,
-  isReadOnly = false,
-  read,
-}: Named): [ids: string[], change: string, keepsRecords: string, isReadOnly: boolean] {
+function nameSchools({ change, isReadOnly = false, read }: Named): SQL {
   if (change?.id === SHARED_LIBRARY) {
     throw new Error("The shared library isn't a school: use changeSharedLibrary.");
   }
 
   const ids = [...new Set(change ? [...read, change.id] : read)];
-  return [ids, change?.id ?? "", change?.keepsRecords ? "on" : "off", isReadOnly];
+
+  return sql`
+    SELECT set_config('app.school_ids', ${sql.param(ids)}::uuid[]::text, true),
+      set_config('app.school_id', ${change?.id ?? ""}, true),
+      set_config('app.keeps_records', ${change?.keepsRecords ? "on" : "off"}, true),
+      set_config('role', 'zoonk_schools', true),
+      CASE WHEN ${isReadOnly} THEN set_config('transaction_read_only', 'on', true) END`;
 }
 
 type Opening = { read: readonly string[]; timeout?: number; writes: boolean };
@@ -65,30 +64,28 @@ function openTransaction<T>(
   { reach, timeout, writes }: { reach: Reach; timeout?: number; writes: boolean },
   run: (tx: TransactionClient) => Promise<T>,
 ): Promise<T> {
-  const names = toNames({ ...reach, isReadOnly: !writes });
+  const settings = nameSchools({ ...reach, isReadOnly: !writes });
 
-  return openTogether(
-    { isReadOnly: !writes, settings: { text: NAME_SCHOOLS, values: names } },
-    (opening) =>
-      prisma.$transaction(
-        async (tx) => {
-          // Nothing runs before its schools are named, even if they didn't go with the BEGIN.
-          if (!opening.isSent) {
-            await tx.$executeRawUnsafe(NAME_SCHOOLS, ...names);
-          }
+  return openTogether({ isReadOnly: !writes, settings }, (opening) =>
+    db.transaction(
+      async (tx) => {
+        // Nothing runs before its schools are named, even if they didn't go with the BEGIN.
+        if (!opening.isSent) {
+          await tx.execute(settings);
+        }
 
-          const result = await run(tx);
+        const result = await run(tx);
 
-          // Postgres turns the commit of a failed transaction into a rollback and says nothing, so code that
-          // caught a query's error would answer "saved". This asks once more, and a failed one throws.
-          if (writes) {
-            await tx.$executeRaw`SELECT 1`;
-          }
+        // Postgres turns the commit of a failed transaction into a rollback and says nothing, so code that
+        // caught a query's error would answer "saved". This asks once more, and a failed one throws.
+        if (writes) {
+          await tx.execute(sql`SELECT 1`);
+        }
 
-          return result;
-        },
-        { timeout },
-      ),
+        return result;
+      },
+      { timeoutMs: timeout },
+    ),
   );
 }
 
@@ -104,8 +101,7 @@ export function openSchools<T>(
     run({
       db: tx,
       narrow: async (school) => {
-        const names = toNames({ read: [school.id], ...(writes && { change: school }) });
-        await tx.$executeRawUnsafe(NAME_SCHOOLS, ...names);
+        await tx.execute(nameSchools({ read: [school.id], ...(writes && { change: school }) }));
       },
     }),
   );
@@ -119,7 +115,7 @@ export function openSchools<T>(
  */
 export function inSchools<T>(
   { timeout, ...reach }: Reach & { timeout?: number },
-  run: (db: SchoolsDb) => Promise<T>,
+  run: (client: SchoolsDb) => Promise<T>,
 ): Promise<T> {
   return openTransaction({ reach, timeout, writes: Boolean(reach.change) }, run);
 }
@@ -130,16 +126,16 @@ export function inSchools<T>(
  */
 export async function setUpNewSchool(
   { id, tx }: { id: string; tx: TransactionClient },
-  run: (db: SchoolsDb) => Promise<void>,
+  run: (client: SchoolsDb) => Promise<void>,
 ): Promise<void> {
-  await tx.$executeRaw`
-    SELECT set_config('app.school_ids', ${[id]}::uuid[]::text, true),
+  await tx.execute(sql`
+    SELECT set_config('app.school_ids', ${sql.param([id])}::uuid[]::text, true),
       set_config('app.school_id', ${id}, true), set_config('app.keeps_records', 'off', true),
-      set_config('role', 'zoonk_schools', true)`;
+      set_config('role', 'zoonk_schools', true)`);
 
   await run(tx);
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
     SELECT set_config('role', 'none', true), set_config('app.school_id', '', true),
-      set_config('app.school_ids', '{}', true)`;
+      set_config('app.school_ids', '{}', true)`);
 }

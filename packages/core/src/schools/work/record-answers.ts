@@ -1,8 +1,9 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { DbNull, type TransactionClient, type WorkAnswer } from "@zoonk/db";
+import { type WorkAnswer, eq, foundRow, matching, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type ReadsOf } from "../access/in-schools";
 import { type AskedQuestion } from "./asked-question";
 import { type GivenQuestion } from "./assignment-content";
 import { findCurrentSkills } from "./current-skills";
@@ -11,8 +12,7 @@ import { type PersonSkill, rebuildMastery } from "./rebuild-mastery";
 import { type SavedAnswer, readSavedAnswer } from "./saved-answer";
 import { toJson } from "./to-json";
 
-type RecorderDb = Parameters<typeof rebuildMastery>[0]["db"] &
-  Pick<TransactionClient, "assignment" | "work">;
+type RecorderDb = Parameters<typeof rebuildMastery>[0]["db"] & ReadsOf<"assignments" | "works">;
 
 export type AnswerToRecord = Pick<WorkAnswer, "answeredAt" | "points" | "verdict" | "via"> & {
   answer: SavedAnswer;
@@ -38,8 +38,8 @@ export type RecordedAnswer =
   | { status: "refused" };
 
 async function loadGivenQuestions(db: RecorderDb, answers: readonly AnswerToRecord[]) {
-  const assignments = await db.assignment.findMany({
-    select: { content: true, id: true },
+  const assignments = await db.query.assignments.findMany({
+    columns: { content: true, id: true },
     where: { id: { in: [...new Set(answers.map(({ work }) => work.assignmentId))] } },
   });
 
@@ -112,7 +112,7 @@ export async function recordAnswers({
         id: randomUUIDv7(),
         markedById,
         personId: work.personId,
-        question: isAsGiven ? DbNull : asked,
+        question: isAsGiven ? null : asked,
         questionKey: question.id,
         round,
         skillId: skillId && toCurrentSkill(skillId),
@@ -122,9 +122,9 @@ export async function recordAnswers({
     },
   );
 
-  await db.workAnswer.createMany({ data: rows, skipDuplicates: true });
+  await db.insert(tables.workAnswers).values(rows).onConflictDoNothing();
 
-  const saved = await db.workAnswer.findMany({
+  const saved = await db.query.workAnswers.findMany({
     where: {
       OR: [
         { submissionId: { in: rows.map((row) => row.submissionId) } },
@@ -172,27 +172,33 @@ export async function decideAnswer({
     /** The teacher's. Null when the gate let a model read it. */
     markedById: string | null;
   }): Promise<WorkAnswer> {
-  const answer = await db.workAnswer.update({
-    data: { markedById, points, verdict },
-    where: { id: answerId },
-  });
+  const answer = foundRow(
+    await db
+      .update(tables.workAnswers)
+      .set({ markedById, points, verdict })
+      .where(eq(tables.workAnswers.id, answerId))
+      .returning(),
+  );
 
   await rebuildMastery({ db, pairs: getChangedSkills([answer]), timeZone });
 
-  const waiting = await db.workAnswer.count({
-    where: { verdict: "waiting", workId: answer.workId },
-  });
+  const waiting = await db.$count(
+    tables.workAnswers,
+    matching.workAnswers({ verdict: "waiting", workId: answer.workId }),
+  );
 
   // Nothing is left for the teacher in work they don't read whole.
   if (waiting === 0) {
-    await db.work.updateMany({
-      data: { state: "finished" },
-      where: {
-        assignment: { kind: { in: ["lesson", "practice", "quickCheck", "test"] } },
-        id: answer.workId,
-        state: "handedIn",
-      },
-    });
+    await db
+      .update(tables.works)
+      .set({ state: "finished" })
+      .where(
+        matching.works({
+          assignment: { kind: { in: ["lesson", "practice", "quickCheck", "test"] } },
+          id: answer.workId,
+          state: "handedIn",
+        }),
+      );
   }
 
   return answer;
@@ -218,13 +224,16 @@ export async function rereadAnswer({
     /** Whoever looked. */
     markedById: string;
   }): Promise<void> {
-  const before = await db.workAnswer.findUniqueOrThrow({ where: { id: answerId } });
+  const before = foundRow(await db.query.workAnswers.findFirst({ where: { id: answerId } }));
   const saved = readSavedAnswer(before.answer);
 
-  await db.workAnswer.update({
-    data: { answer: toJson({ ...saved, given, picked }), markedById, points, verdict },
-    where: { id: answerId },
-  });
+  foundRow(
+    await db
+      .update(tables.workAnswers)
+      .set({ answer: toJson({ ...saved, given, picked }), markedById, points, verdict })
+      .where(eq(tables.workAnswers.id, answerId))
+      .returning({ id: tables.workAnswers.id }),
+  );
 
   await rebuildMastery({ db, pairs: getChangedSkills([before]), timeZone });
 }

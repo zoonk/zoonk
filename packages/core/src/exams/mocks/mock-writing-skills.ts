@@ -1,7 +1,7 @@
 import "server-only";
 import { GENERATED_ITEM_SCHEMAS } from "@zoonk/ai/tasks/items/item-schemas";
 import { type RecallQuestion, toRecallQuestion } from "@zoonk/ai/tasks/items/recall-question";
-import { prisma } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readLearnerExamContent, toLearnerExamGoal } from "../../library/exams/words/learner-exam";
 import { toItemSetStimulus } from "../../library/items/check-item-set-keys";
@@ -29,14 +29,9 @@ async function loadSkillHistory(
   privateBlueprintId: string | null,
 ) {
   const [items, steps] = await Promise.all([
-    prisma.item.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: {
-        content: true,
-        format: true,
-        mockOnly: true,
-        set: { select: { content: true, kind: true } },
-      },
+    db.query.items.findMany({
+      columns: { content: true, format: true, mockOnly: true },
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: {
         ...(ownerId
           ? {}
@@ -48,29 +43,32 @@ async function loadSkillHistory(
             }),
         skillId,
       },
+      with: { set: { columns: { content: true, kind: true } } },
     }),
-    prisma.step.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: {
-        content: true,
-        kind: true,
-        lesson: {
-          select: {
-            sentences: {
-              select: { sentence: { select: { id: true, sentence: true } }, translation: true },
-            },
-            words: { select: { translation: true, word: { select: { id: true, word: true } } } },
-          },
-        },
-        sentenceId: true,
-        wordId: true,
-      },
+    db.query.steps.findMany({
+      columns: { content: true, kind: true, sentenceId: true, wordId: true },
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: {
         ...CURRENT_STEPS,
-        OR: [{ skillId }, { lesson: { skills: { some: { skillId } } }, skillId: null }],
+        OR: [{ skillId }, { lesson: { skills: { skillId } }, skillId: { isNull: true } }],
         lesson: ownerId
           ? { OR: [{ visibility: "public" }, { ownerId }] }
           : { visibility: "public" },
+      },
+      with: {
+        lesson: {
+          columns: {},
+          with: {
+            sentences: {
+              columns: { translation: true },
+              with: { sentence: { columns: { id: true, sentence: true } } },
+            },
+            words: {
+              columns: { translation: true },
+              with: { word: { columns: { id: true, word: true } } },
+            },
+          },
+        },
       },
     }),
   ]);
@@ -130,12 +128,13 @@ export async function loadMockWritingSkills({
   skillIds: readonly string[];
 }): Promise<MockWritingSkill[]> {
   const [goal, rows] = await Promise.all([
-    prisma.goal.findUnique({
-      select: { details: true, examBlueprint: true, kind: true, language: true, userId: true },
+    db.query.goals.findFirst({
+      columns: { details: true, kind: true, language: true, userId: true },
       where: { id: goalId },
+      with: { examBlueprint: true },
     }),
-    prisma.skill.findMany({
-      select: ITEM_WRITING_SKILL_SELECT,
+    db.query.skills.findMany({
+      ...ITEM_WRITING_SKILL_SELECT,
       where: { id: { in: [...skillIds] } },
     }),
   ]);
@@ -144,7 +143,7 @@ export async function loadMockWritingSkills({
     return [];
   }
 
-  const localized = await toLearnerExamGoal(goal, prisma, "store");
+  const localized = await toLearnerExamGoal(goal, db, "store");
   const { examBlueprint: blueprint } = localized;
   const exam = getGoalItemExam(localized).exam;
 

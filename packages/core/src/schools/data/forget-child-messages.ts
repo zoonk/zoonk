@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import { forgetDeliveryHistory } from "./forget-history";
@@ -12,18 +13,15 @@ type Whose = {
   ids: readonly string[];
 };
 
-const COPY = { answer: true, childIds: true, id: true, messageId: true, personId: true } as const;
+const COPY = {
+  columns: { answer: true, childIds: true, id: true, messageId: true, personId: true },
+} as const;
 
 function findAbout(db: SchoolsDb, { ids }: Whose) {
-  return db.schoolMessage.findMany({
-    select: {
-      deliveries: { select: COPY },
-      id: true,
-      replies: { select: { id: true } },
-      senderId: true,
-      voice: true,
-    },
+  return db.query.schoolMessages.findMany({
+    columns: { id: true, senderId: true, voice: true },
     where: { aboutId: { in: [...ids] } },
+    with: { deliveries: COPY, replies: { columns: { id: true } } },
   });
 }
 
@@ -62,11 +60,11 @@ async function findTheirs(db: SchoolsDb, whose: Whose) {
 
   const notHeld = { notIn: [...heldIds] };
 
-  const copies = await db.messageDelivery.findMany({
-    select: COPY,
+  const copies = await db.query.messageDeliveries.findMany({
+    ...COPY,
     where: {
-      AND: { OR: [{ childIds: { hasSome: [...ids] } }, { personId: { in: [...ids] } }] },
-      message: { OR: [{ senderId: null }, { senderId: notHeld }] },
+      AND: [{ OR: [{ childIds: { arrayOverlaps: [...ids] } }, { personId: { in: [...ids] } }] }],
+      message: { OR: [{ senderId: { isNull: true } }, { senderId: notHeld }] },
       personId: notHeld,
     },
   });
@@ -88,21 +86,27 @@ async function leaveToOthers(db: SchoolsDb, whose: Whose): Promise<void> {
     const [aboutId] = deliveries.flatMap((copy) => listOthers(copy, whose));
 
     if (aboutId) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await db.schoolMessage.update({ data: { aboutId }, where: { id } });
+      foundRow(
+        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+        await db
+          .update(tables.schoolMessages)
+          .set({ aboutId })
+          .where(eq(tables.schoolMessages.id, id))
+          .returning({ id: tables.schoolMessages.id }),
+      );
     }
   }
 
-  await db.$executeRaw`
+  await db.execute(sql`
     UPDATE message_deliveries AS copy SET child_ids = ARRAY(
       SELECT child FROM unnest(copy.child_ids) WITH ORDINALITY AS had(child, place)
-      WHERE child <> ALL(${ids}::uuid[]) ORDER BY place
+      WHERE child <> ALL(${sql.param(ids)}::uuid[]) ORDER BY place
     )
     FROM school_messages AS message
-    WHERE message.id = copy.message_id AND copy.child_ids && ${ids}::uuid[]
-      AND NOT copy.child_ids <@ ${ids}::uuid[] AND NOT copy.child_ids && ${heldIds}::uuid[]
-      AND copy.person_id <> ALL(${heldIds}::uuid[])
-      AND NOT COALESCE(message.sender_id = ANY(${heldIds}::uuid[]), false)`;
+    WHERE message.id = copy.message_id AND copy.child_ids && ${sql.param(ids)}::uuid[]
+      AND NOT copy.child_ids <@ ${sql.param(ids)}::uuid[] AND NOT copy.child_ids && ${sql.param(heldIds)}::uuid[]
+      AND copy.person_id <> ALL(${sql.param(heldIds)}::uuid[])
+      AND NOT COALESCE(message.sender_id = ANY(${sql.param(heldIds)}::uuid[]), false)`);
 }
 
 /**
@@ -131,8 +135,14 @@ export async function forgetChildMessages({
   await forgetDeliveryHistory({ deliveryIds, schoolId });
 
   await workInSchool(schoolId, async ({ db }) => {
-    await db.schoolMessage.deleteMany({ where: { id: { in: messages.map(({ id }) => id) } } });
-    await db.messageDelivery.deleteMany({ where: { id: { in: deliveryIds } } });
+    await db
+      .delete(tables.schoolMessages)
+      .where(matching.schoolMessages({ id: { in: messages.map(({ id }) => id) } }));
+
+    await db
+      .delete(tables.messageDeliveries)
+      .where(matching.messageDeliveries({ id: { in: deliveryIds } }));
+
     await leaveToOthers(db, whose);
   });
 }

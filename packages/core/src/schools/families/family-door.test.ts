@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
+import { addPerson } from "../_test-utils/add-person";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import { type SchoolsDb } from "../access/in-schools";
@@ -29,13 +30,13 @@ const seeChildren = async () => {
   return seen.status === "ready" ? seen.data.map(({ id }) => id).toSorted() : seen.status;
 };
 
-const inside = <T>(schoolId: string, run: (db: SchoolsDb) => Promise<T>) =>
-  workInSchool(schoolId, ({ db }) => run(db));
+const inside = <T>(schoolId: string, run: (client: SchoolsDb) => Promise<T>) =>
+  workInSchool(schoolId, ({ db: client }) => run(client));
 
 /** The adult who may see a child, at whichever school. */
 async function findAdult({ personId, schoolId }: { personId: string; schoolId: string }) {
-  const row = await inside(schoolId, (db) =>
-    db.guardian.findFirstOrThrow({ where: { childId: personId, maySee: true } }),
+  const row = await inside(schoolId, (client) =>
+    client.query.guardians.findFirst({ where: { childId: personId, maySee: true } }).then(foundRow),
   );
 
   return row?.adultId ?? "";
@@ -47,7 +48,14 @@ async function addAddress(
   channel: "call" | "email" | "text" = "email",
 ) {
   const personId = await findAdult(child);
-  await inside(child.schoolId, (db) => db.contact.create({ data: { address, channel, personId } }));
+
+  await inside(child.schoolId, (client) =>
+    client
+      .insert(tables.contacts)
+      .values({ address, channel, personId })
+      .returning()
+      .then(foundRow),
+  );
 }
 
 /** Tries a code, and keeps what it opens as this device would. */
@@ -70,10 +78,12 @@ async function pass(sent: {
 const readRows = ({ address, attemptId }: { address: string; attemptId: string }) => {
   const owner = digestSecret(`family-door:${address}`);
 
-  return prisma.verification
+  return db.query.verifications
     .findMany({
       orderBy: { identifier: "asc" },
-      where: { OR: [{ identifier: { contains: owner } }, { identifier: { contains: attemptId } }] },
+      where: {
+        OR: [{ identifier: { like: `%${owner}%` } }, { identifier: { like: `%${attemptId}%` } }],
+      },
     })
     .then((rows) =>
       rows
@@ -192,9 +202,12 @@ describe("a family that types the phone or email their school has", { timeout: 6
 
     // No address, a family's or a made-up one, is kept where codes are.
     await expect(
-      prisma.verification.count({
-        where: { OR: [mother, nobody].map((address) => ({ identifier: { contains: address } })) },
-      }),
+      db.$count(
+        tables.verifications,
+        matching.verifications({
+          OR: [mother, nobody].map((address) => ({ identifier: { like: `%${address}%` } })),
+        }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -253,8 +266,11 @@ describe("a family that types the phone or email their school has", { timeout: 6
     await ask(mother, attemptId);
     const code = codeAt(mother);
 
-    await inside(world.home.schoolId, (db) =>
-      db.contact.updateMany({ data: { stoppedAt: new Date() }, where: { address: mother } }),
+    await inside(world.home.schoolId, (client) =>
+      client
+        .update(tables.contacts)
+        .set({ stoppedAt: new Date() })
+        .where(eq(tables.contacts.address, mother)),
     );
 
     // Stopped between the code and typing it, it opens nothing either.
@@ -269,14 +285,23 @@ describe("a family that types the phone or email their school has", { timeout: 6
     const ended = { endsOn: new Date("2026-01-01") };
 
     const changes = [
-      (db: SchoolsDb) => db.enrollment.update({ data: ended, where: { id: enrollmentId } }),
+      (client: SchoolsDb) =>
+        client
+          .update(tables.enrollments)
+          .set(ended)
+          .where(eq(tables.enrollments.id, enrollmentId))
+          .returning()
+          .then(foundRow),
       // The year ended long ago, and they never came back for the next.
-      (db: SchoolsDb) =>
-        db.enrollment.update({
-          data: { ...ended, whyEnded: YEAR_ENDED },
-          where: { id: enrollmentId },
-        }),
-      (db: SchoolsDb) => db.guardian.deleteMany({ where: { childId } }),
+      (client: SchoolsDb) =>
+        client
+          .update(tables.enrollments)
+          .set({ ...ended, whyEnded: YEAR_ENDED })
+          .where(eq(tables.enrollments.id, enrollmentId))
+          .returning()
+          .then(foundRow),
+      (client: SchoolsDb) =>
+        client.delete(tables.guardians).where(eq(tables.guardians.childId, childId)),
     ];
 
     for (const change of changes) {
@@ -286,7 +311,7 @@ describe("a family that types the phone or email their school has", { timeout: 6
       const sent = { address: mother, attemptId, code: codeAt(mother) };
       mail.sent.length = 0;
       // oxlint-disable-next-line no-await-in-loop -- It changes between the code and typing it.
-      await inside(schoolId, async (db) => change(db));
+      await inside(schoolId, async (client) => change(client));
 
       // oxlint-disable-next-line no-await-in-loop -- The same one after another.
       await expect(pass(sent)).resolves.toBe("gone");
@@ -296,16 +321,20 @@ describe("a family that types the phone or email their school has", { timeout: 6
       expect(mail.sent).toStrictEqual([]);
 
       // oxlint-disable-next-line no-await-in-loop -- Back at school for the next one.
-      await inside(schoolId, (db) =>
-        db.enrollment.update({
-          data: { endsOn: null, whyEnded: null },
-          where: { id: enrollmentId },
-        }),
+      await inside(schoolId, (client) =>
+        client
+          .update(tables.enrollments)
+          .set({ endsOn: null, whyEnded: null })
+          .where(eq(tables.enrollments.id, enrollmentId))
+          .returning()
+          .then(foundRow),
       );
     }
 
     await expect(
-      inside(schoolId, (db) => db.contact.count({ where: { address: mother } })),
+      inside(schoolId, (client) =>
+        client.$count(tables.contacts, eq(tables.contacts.address, mother)),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -336,12 +365,12 @@ describe("a family that types the phone or email their school has", { timeout: 6
     await addAddress(world.home, shared);
 
     const readRecords = () =>
-      inside(schoolId, async (db) => ({
-        contacts: await db.contact.findMany({ orderBy: { id: "asc" } }),
-        guardians: await db.guardian.findMany({ orderBy: { id: "asc" } }),
-        people: await db.schoolPerson.findMany({
+      inside(schoolId, async (client) => ({
+        contacts: await client.query.contacts.findMany({ orderBy: { id: "asc" } }),
+        guardians: await client.query.guardians.findMany({ orderBy: { id: "asc" } }),
+        people: await client.query.schoolPeople.findMany({
+          columns: { id: true, mergedIntoId: true },
           orderBy: { id: "asc" },
-          select: { id: true, mergedIntoId: true },
         }),
       }));
 
@@ -354,10 +383,13 @@ describe("a family that types the phone or email their school has", { timeout: 6
     await ask(shared, attemptId);
 
     // It may even be the address of the father's own account.
-    const father = await prisma.user.update({
-      data: { email: shared },
-      where: { id: world.accounts.father.id },
-    });
+    const father = foundRow(
+      await db
+        .update(tables.users)
+        .set({ email: shared })
+        .where(eq(tables.users.id, world.accounts.father.id))
+        .returning(),
+    );
 
     await signInToSchool(father);
     const sent = { address: shared, attemptId, code: codeAt(shared) };
@@ -398,21 +430,26 @@ describe("a family that types the phone or email their school has", { timeout: 6
   it("makes a new account the parent it's named after, not the first one at that address", async () => {
     const { schoolId, shared } = await shareAddress();
 
-    const fatherId = await inside(schoolId, async (db) => {
-      const row = await db.guardian.findFirstOrThrow({
-        where: { childId: world.home.personId, maySee: false },
-      });
+    const fatherId = await inside(schoolId, async (client) => {
+      const row = foundRow(
+        await client.query.guardians.findFirst({
+          where: { childId: world.home.personId, maySee: false },
+        }),
+      );
 
-      await db.guardian.update({ data: { maySee: true }, where: { id: row.id } });
+      await client
+        .update(tables.guardians)
+        .set({ maySee: true })
+        .where(eq(tables.guardians.id, row.id));
 
-      await db.contact.create({
-        data: { address: shared, channel: "email", personId: row.adultId },
-      });
+      await client
+        .insert(tables.contacts)
+        .values({ address: shared, channel: "email", personId: row.adultId });
 
       return row.adultId;
     });
 
-    await prisma.schoolLogin.deleteMany({ where: { personId: fatherId ?? "" } });
+    await db.delete(tables.schoolLogins).where(eq(tables.schoolLogins.personId, fatherId ?? ""));
 
     const attemptId = randomUUID();
     await ask(shared, attemptId);
@@ -423,22 +460,23 @@ describe("a family that types the phone or email their school has", { timeout: 6
     await expect(pass(sent)).resolves.toBe("joined");
 
     await expect(
-      prisma.schoolLogin.findMany({ select: { personId: true }, where: { userId: account.id } }),
+      db.query.schoolLogins.findMany({
+        columns: { personId: true },
+        where: { userId: account.id },
+      }),
     ).resolves.toStrictEqual([{ personId: fatherId }]);
   });
 
   it("joins a teacher's account to their own record as a parent, whoever else is at that address", async () => {
     const { childId, readRecords, schoolId, shared } = await shareAddress();
 
-    const parentId = await inside(schoolId, async (db) => {
-      const row = await db.schoolPerson.create({
-        data: {
-          children: { create: { childId, maySee: true, relation: "father" } },
-          contacts: { create: { address: shared, channel: "email" } },
-          familyName: "DUARTE",
-          givenName: "Marina",
-          searchName: "marina duarte",
-        },
+    const parentId = await inside(schoolId, async (client) => {
+      const row = await addPerson(client, {
+        children: [{ childId, maySee: true, relation: "father" }],
+        contacts: [{ address: shared, channel: "email" }],
+        familyName: "DUARTE",
+        givenName: "Marina",
+        searchName: "marina duarte",
       });
 
       return row.id;

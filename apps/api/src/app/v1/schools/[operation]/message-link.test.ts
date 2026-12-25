@@ -11,6 +11,7 @@ import {
 } from "@zoonk/core/schools/phone/run-phone-operation";
 import { makeDeliveryLink } from "@zoonk/core/schools/sessions/delivery-link";
 import { MESSAGE_LINK_HEADER } from "@zoonk/core/schools/sessions/message-link-header";
+import { tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { NextRequest } from "next/server";
@@ -181,7 +182,7 @@ describe("a message's link at the phones' door", { timeout: 60_000 }, () => {
     await expect(send("seeMessage", { deliveryId })).resolves.toMatchObject({ status: 200 });
 
     // The school took the address out: it may never have been theirs.
-    await workInSchool(home.schoolId, ({ db }) => db.contact.deleteMany());
+    await workInSchool(home.schoolId, ({ db }) => db.delete(tables.contacts));
 
     await expect(send("seeMessage", { deliveryId })).resolves.toMatchObject({ status: 404 });
   });

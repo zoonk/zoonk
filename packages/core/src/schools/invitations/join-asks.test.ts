@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -30,20 +30,23 @@ describe("asking to join a school", () => {
       staff: [{ name: ["Omar", "Haddad"], role: "coordinator" }],
     });
 
-    const official = await prisma.officialSchool.create({
-      data: {
-        authority: "test",
-        name: "Riverside School",
-        number: school.schoolId,
-        place: "US-TX",
-        searchName: "riverside school",
-      },
-    });
+    const official = foundRow(
+      await db
+        .insert(tables.officialSchools)
+        .values({
+          authority: "test",
+          name: "Riverside School",
+          number: school.schoolId,
+          place: "US-TX",
+          searchName: "riverside school",
+        })
+        .returning(),
+    );
 
-    await prisma.school.update({
-      data: { officialSchoolId: official.id },
-      where: { id: school.schoolId },
-    });
+    await db
+      .update(tables.schools)
+      .set({ officialSchoolId: official.id })
+      .where(eq(tables.schools.id, school.schoolId));
   });
 
   beforeEach(() => sendEmail.mockClear());
@@ -98,14 +101,16 @@ describe("asking to join a school", () => {
     const { email } = await ask("Somebody Else");
 
     // Beside another address of theirs that was there before.
-    await school.within((db) =>
-      db.contact.createMany({
-        data: ["omar@school.example", email].map((address) => ({
-          address,
-          channel: "email" as const,
-          personId: omarId,
-        })),
-      }),
+    await school.within((client) =>
+      client
+        .insert(tables.contacts)
+        .values(
+          ["omar@school.example", email].map((address) => ({
+            address,
+            channel: "email" as const,
+            personId: omarId,
+          })),
+        ),
     );
 
     const byAddress = await see();
@@ -130,14 +135,17 @@ describe("asking to join a school", () => {
       inviteWhoAsked({ ...asked, as: { email: account.email, personId: omarId } }),
     ).resolves.toStrictEqual({ reason: "changed", status: "refused" });
 
-    await prisma.user.update({ data: { name: "Paula Nadar" }, where: { id: account.id } });
+    await db
+      .update(tables.users)
+      .set({ name: "Paula Nadar" })
+      .where(eq(tables.users.id, account.id));
 
     await expect(inviteWhoAsked({ ...asked, as: job })).resolves.toStrictEqual({
       reason: "changed",
       status: "refused",
     });
 
-    await prisma.user.update({ data: { name: seen.name }, where: { id: account.id } });
+    await db.update(tables.users).set({ name: seen.name }).where(eq(tables.users.id, account.id));
 
     await expect(inviteWhoAsked({ ...asked, as: job })).resolves.toStrictEqual({
       data: { sent: true },
@@ -199,8 +207,8 @@ describe("asking to join a school", () => {
 
     expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
 
-    const people = await school.within((db) =>
-      db.schoolPerson.count({ where: { givenName: "Lena" } }),
+    const people = await school.within((client) =>
+      client.$count(tables.schoolPeople, eq(tables.schoolPeople.givenName, "Lena")),
     );
 
     expect(people).toBe(1);

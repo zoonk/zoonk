@@ -20,10 +20,12 @@ const kept = new Map<string, Kept>();
 
 async function readIndex(frameworkId: string): Promise<Index> {
   const rows = await readSharedLibrary((db) =>
-    db.curriculumItem.findMany({
-      include: {
+    db.query.curriculumItems.findMany({
+      orderBy: { position: "asc" },
+      where: { frameworkId, schoolId: SHARED_LIBRARY },
+      with: {
         framework: {
-          select: {
+          columns: {
             credit: true,
             isExam: true,
             license: true,
@@ -33,8 +35,6 @@ async function readIndex(frameworkId: string): Promise<Index> {
           },
         },
       },
-      orderBy: { position: "asc" },
-      where: { frameworkId, schoolId: SHARED_LIBRARY },
     }),
   );
 
@@ -61,8 +61,8 @@ async function readIndex(frameworkId: string): Promise<Index> {
 /** What a search of these official curricula needs, in the order they were named. */
 export async function getSharedIndexes(publisherIds: readonly string[]): Promise<Index[]> {
   const frameworks = await readSharedLibrary((db) =>
-    db.curriculumFramework.findMany({
-      select: { id: true, publisherId: true, updatedAt: true },
+    db.query.curriculumFrameworks.findMany({
+      columns: { id: true, publisherId: true, updatedAt: true },
       where: { publisherId: { in: [...publisherIds] }, schoolId: SHARED_LIBRARY },
     }),
   );

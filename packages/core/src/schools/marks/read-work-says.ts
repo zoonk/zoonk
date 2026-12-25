@@ -1,5 +1,5 @@
 import "server-only";
-import { type Assignment, type Work } from "@zoonk/db";
+import { type Assignment, type Work, sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
@@ -49,11 +49,13 @@ export function canBeColumn({ kind, rules }: Pick<Assignment, "kind" | "rules">)
 }
 
 async function readScores(db: SchoolsDb, workIds: readonly string[]): Promise<Map<string, Score>> {
-  const rows = await db.$queryRaw<Score[]>`
+  const rows = (
+    await db.execute<Score>(sql`
     SELECT work_id AS "workId", COALESCE(sum(points), 0)::float AS points,
       count(*) FILTER (WHERE verdict = 'waiting')::int AS waiting, array_agg(question_key) AS answered
-    FROM work_answers WHERE work_id = ANY(${[...workIds]}::uuid[]) AND round = 1
-    GROUP BY work_id`;
+    FROM work_answers WHERE work_id = ANY(${sql.param([...workIds])}::uuid[]) AND round = 1
+    GROUP BY work_id`)
+  ).rows;
 
   return new Map(rows.map((row) => [row.workId, row]));
 }
@@ -98,8 +100,8 @@ export async function readWorkSays({
   db: SchoolsDb;
   now: Date;
 }): Promise<WorkReader> {
-  const works: Try[] = await db.work.findMany({
-    select: {
+  const works: Try[] = await db.query.works.findMany({
+    columns: {
       assignmentId: true,
       decision: true,
       endsAt: true,

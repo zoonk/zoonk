@@ -2,19 +2,29 @@ import { defineRule } from "@oxlint/plugins";
 
 const SCHOOLS_CORE = /packages\/core\/src\/schools\//u;
 
-/** The tables of `SCHOOL_LOOKUP_MODELS`, which the ordinary connection may open. The others refuse it. */
+/** The tables of `LOOKUP_MODELS`, which the ordinary connection may open. The others refuse it. */
 const LOOKUP_TABLES = new Set([
-  "lessonPin",
-  "officialSchool",
-  "school",
-  "schoolAgreement",
-  "schoolDue",
-  "schoolKey",
-  "schoolLogin",
-  "schoolSession",
+  "lessonPins",
+  "officialSchools",
+  "schoolAgreements",
+  "schoolDues",
+  "schoolKeys",
+  "schoolLogins",
+  "schoolSessions",
+  "schools",
 ]);
 
-const PLAIN_CLIENTS = new Set(["prisma", "tx"]);
+const PLAIN_CLIENTS = new Set(["db", "tx"]);
+
+/** `tables` in `tables.schools`, and `db` in `db.query.schools`. */
+function opensWithPlainClient({ object }) {
+  return object.type === "Identifier"
+    ? object.name === "tables"
+    : object.type === "MemberExpression" &&
+        object.property.name === "query" &&
+        object.object.type === "Identifier" &&
+        PLAIN_CLIENTS.has(object.object.name);
+}
 
 export default defineRule({
   createOnce(context) {
@@ -29,7 +39,7 @@ export default defineRule({
         }
 
         for (const specifier of node.specifiers) {
-          if (specifier.type !== "ImportSpecifier" || specifier.imported.name === "prisma") {
+          if (specifier.type !== "ImportSpecifier" || specifier.imported.name === "db") {
             context.report({ messageId: "client", node: specifier });
           }
         }
@@ -38,10 +48,9 @@ export default defineRule({
       MemberExpression(node) {
         if (
           !SCHOOLS_CORE.test(context.filename) &&
-          node.object.type === "Identifier" &&
-          PLAIN_CLIENTS.has(node.object.name) &&
           node.property.type === "Identifier" &&
-          LOOKUP_TABLES.has(node.property.name)
+          LOOKUP_TABLES.has(node.property.name) &&
+          opensWithPlainClient(node)
         ) {
           context.report({ messageId: "lookup", node });
         }

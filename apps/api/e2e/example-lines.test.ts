@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -17,10 +17,6 @@ const content = {
 
 test.describe("Personal example lines", () => {
   const baseURL = process.env.E2E_BASE_URL ?? "";
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
-  });
 
   test("requires authentication for reads and requests", async () => {
     const api = await request.newContext({ baseURL });
@@ -51,8 +47,9 @@ test.describe("Personal example lines", () => {
       .update(JSON.stringify({ goal: null, plainWords: false, statements: [fact.statement] }))
       .digest("hex");
 
-    await prisma.stepExampleLine.create({
-      data: {
+    await db
+      .insert(tables.stepExampleLines)
+      .values({
         contextKey,
         model: "test",
         promptVersion: "test",
@@ -60,14 +57,17 @@ test.describe("Personal example lines", () => {
         stepId: step.id,
         text: "Another learner's private example.",
         userId: other.id,
-      },
-    });
+      });
 
     expect(await read()).toStrictEqual({ canRequest: true, line: null, stepId: step.id });
-    await expect(prisma.stepExampleLine.count({ where: { userId } })).resolves.toBe(0);
 
-    await prisma.stepExampleLine.create({
-      data: {
+    await expect(
+      db.$count(tables.stepExampleLines, eq(tables.stepExampleLines.userId, userId)),
+    ).resolves.toBe(0);
+
+    await db
+      .insert(tables.stepExampleLines)
+      .values({
         contextKey,
         model: "test",
         promptVersion: "test",
@@ -75,8 +75,7 @@ test.describe("Personal example lines", () => {
         stepId: step.id,
         text: "Your R$ 40 kit costs R$ 30 after a 25% discount.",
         userId,
-      },
-    });
+      });
 
     expect(await read()).toStrictEqual({
       canRequest: false,
@@ -85,13 +84,13 @@ test.describe("Personal example lines", () => {
     });
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+      db.query.memoryFacts.findFirst({ where: { id: fact.id } }).then(foundRow),
     ).resolves.toMatchObject({ lastUsedAt: null });
 
-    await prisma.memoryFact.update({
-      data: { statement: "Works at a bakery" },
-      where: { id: fact.id },
-    });
+    await db
+      .update(tables.memoryFacts)
+      .set({ statement: "Works at a bakery" })
+      .where(eq(tables.memoryFacts.id, fact.id));
 
     expect(await read()).toStrictEqual({ canRequest: true, line: null, stepId: step.id });
 

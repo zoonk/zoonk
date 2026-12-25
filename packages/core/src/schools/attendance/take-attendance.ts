@@ -1,4 +1,4 @@
-import { type AttendanceRoll } from "@zoonk/db";
+import { type AttendanceRoll, eq, foundRow, matching, tables } from "@zoonk/db";
 import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { MINUTES_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -90,19 +90,21 @@ async function saveMarks({
   );
 
   if (removed.length > 0) {
-    await db.attendanceMark.deleteMany({ where: { enrollmentId: { in: removed }, rollId } });
+    await db
+      .delete(tables.attendanceMarks)
+      .where(matching.attendanceMarks({ enrollmentId: { in: [...removed] }, rollId }));
   }
 
   if (changed.length > 0) {
-    await db.attendanceMark.createMany({
-      data: changed.map(({ code: key, enrollmentId }) => {
+    await db.insert(tables.attendanceMarks).values(
+      changed.map(({ code: key, enrollmentId }) => {
         const code = rules.attendance.codes.find((one) => one.key === key);
 
         return code
           ? { classId, code: key, enrollmentId, meaning: toMeaning(code), rollId }
           : refuse("unknownCode");
       }),
-    });
+    );
   }
 }
 
@@ -200,8 +202,8 @@ export const takeAttendance = defineSchoolChange({
 
     const current = isNew
       ? []
-      : await db.attendanceMark.findMany({
-          select: { code: true, enrollmentId: true },
+      : await db.query.attendanceMarks.findMany({
+          columns: { code: true, enrollmentId: true },
           where: { rollId: roll.id },
         });
 
@@ -230,10 +232,13 @@ export const takeAttendance = defineSchoolChange({
     if (!isSame) {
       await saveMarks({ current, db, marks, roll, rules });
       // Whoever disagrees next is told who said this, not who took it first.
-      await db.attendanceRoll.update({
-        data: { expected, revision, takenById: actor.personId },
-        where: { id: roll.id },
-      });
+      foundRow(
+        await db
+          .update(tables.attendanceRolls)
+          .set({ expected, revision, takenById: actor.personId })
+          .where(eq(tables.attendanceRolls.id, roll.id))
+          .returning({ id: tables.attendanceRolls.id }),
+      );
     }
 
     const { isRinging } =

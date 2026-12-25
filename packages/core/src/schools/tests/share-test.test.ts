@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ANA, BO, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
@@ -141,10 +142,12 @@ describe("sharing what a test gave", () => {
 
     // The hour comes while the test is still open for another try.
     await school.within((db) =>
-      db.assignment.update({
-        data: { dueAt: new Date(new Date(studentSeesAt).getTime() + 3_600_000) },
-        where: { id: assignmentId },
-      }),
+      db
+        .update(tables.assignments)
+        .set({ dueAt: new Date(new Date(studentSeesAt).getTime() + 3_600_000) })
+        .where(eq(tables.assignments.id, assignmentId))
+        .returning()
+        .then(foundRow),
     );
 
     vi.setSystemTime(new Date(studentSeesAt));

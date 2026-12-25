@@ -1,5 +1,6 @@
 import "server-only";
-import { type SchoolsDb } from "../access/in-schools";
+import { foundRow } from "@zoonk/db";
+import { type ReadsOf } from "../access/in-schools";
 import { type SignedQuestions, type Signing } from "../places/signing-schema";
 import { findSignedQuestions, findSigning } from "./find-signing";
 
@@ -7,7 +8,7 @@ const MATH = "math";
 
 type Whose = {
   classSubjectId: string;
-  db: Pick<SchoolsDb, "classSubject" | "schoolPerson">;
+  db: ReadsOf<"classSubjects" | "schoolPeople">;
   personId: string;
 };
 
@@ -15,9 +16,9 @@ type Whose = {
 export async function isInMath({
   classSubjectId,
   db,
-}: Pick<Whose, "classSubjectId"> & { db: Pick<SchoolsDb, "classSubject"> }): Promise<boolean> {
-  const subject = await db.classSubject.findUnique({
-    select: { subjectKey: true },
+}: Pick<Whose, "classSubjectId"> & { db: ReadsOf<"classSubjects"> }): Promise<boolean> {
+  const subject = await db.query.classSubjects.findFirst({
+    columns: { subjectKey: true },
     where: { id: classSubjectId },
   });
 
@@ -29,10 +30,12 @@ async function readChoice({
   db,
   personId,
 }: Whose): Promise<Omit<Signing, "name" | "translator">> {
-  const { wantsSigning: isOn } = await db.schoolPerson.findUniqueOrThrow({
-    select: { wantsSigning: true },
-    where: { id: personId },
-  });
+  const { wantsSigning: isOn } = foundRow(
+    await db.query.schoolPeople.findFirst({
+      columns: { wantsSigning: true },
+      where: { id: personId },
+    }),
+  );
 
   const isMath = isOn && (await isInMath({ classSubjectId, db }));
   return { classSubjectId, isMath, isOn, personId };

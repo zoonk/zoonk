@@ -1,5 +1,6 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { foundRow, tables } from "@zoonk/db";
+import { type ReadsOf } from "../schools/access/in-schools";
 import { createCertificateCode } from "./_utils/certificate-code";
 import { type CourseCertificateDetails } from "./certificate-contract";
 
@@ -25,7 +26,7 @@ export type GivenCertificate = { code: string; completedOn: Date; publicName: st
  * person and course: a second time finds the first one, with its code and its day.
  */
 export async function giveSchoolCertificate(
-  db: Pick<TransactionClient, "certificate">,
+  db: ReadsOf<"certificates">,
   { completedOn, course, details, holder, issuer, now }: SchoolCertificate,
 ): Promise<GivenCertificate> {
   const row = {
@@ -44,10 +45,12 @@ export async function giveSchoolCertificate(
     title: course.title,
   };
 
-  await db.certificate.createMany({ data: row, skipDuplicates: true });
+  await db.insert(tables.certificates).values(row).onConflictDoNothing();
 
-  return db.certificate.findUniqueOrThrow({
-    select: { code: true, completedOn: true, publicName: true },
-    where: { holderCertificate: { holderId: holder.id, key: course.id, kind: "course" } },
-  });
+  return db.query.certificates
+    .findFirst({
+      columns: { code: true, completedOn: true, publicName: true },
+      where: { holderId: holder.id, key: course.id, kind: "course" },
+    })
+    .then(foundRow);
 }

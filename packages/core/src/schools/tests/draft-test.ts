@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readTestSkill } from "../../library/items/practice-bank";
@@ -87,8 +88,9 @@ export const draftTest = defineSchoolChange({
       return askId ? { ...question, askId } : question;
     });
 
-    await db.assignment.create({
-      data: {
+    await db
+      .insert(tables.assignments)
+      .values({
         classId,
         classSubjectId,
         content: toDraftContent(questions),
@@ -101,8 +103,7 @@ export const draftTest = defineSchoolChange({
           levels: toLevels(copied),
         } satisfies Partial<TestRules>),
         title,
-      },
-    });
+      });
 
     return {
       after: { questions: questions.length, title },
@@ -261,17 +262,20 @@ export const changeTest = defineSchoolChange({
 
     const { kind, ...what } = change;
 
-    await db.assignment.update({
-      data: {
-        ...(next && { content: toDraftContent(next) }),
-        rules: toJson({
-          ...changeRules(rules, change),
-          levels: { ...rules.levels, ...toLevels(copied) },
-        } satisfies TestRules),
-        ...(change.kind === "title" && { title: change.title }),
-      },
-      where: { id: assignmentId },
-    });
+    foundRow(
+      await db
+        .update(tables.assignments)
+        .set({
+          ...(next && { content: toDraftContent(next) }),
+          rules: toJson({
+            ...changeRules(rules, change),
+            levels: { ...rules.levels, ...toLevels(copied) },
+          } satisfies TestRules),
+          ...(change.kind === "title" && { title: change.title }),
+        })
+        .where(eq(tables.assignments.id, assignmentId))
+        .returning({ id: tables.assignments.id }),
+    );
 
     return {
       after: { change: kind, title: row.title, ...("question" in what ? {} : toFields(what)) },
@@ -297,7 +301,13 @@ export const dropTest = defineSchoolChange({
   output: z.object({ classId: uuidSchema() }),
   run: async ({ db }, { assignmentId }) => {
     const { row } = await holdDraftTest(db, assignmentId);
-    await db.assignment.delete({ where: { id: assignmentId } });
+
+    foundRow(
+      await db
+        .delete(tables.assignments)
+        .where(eq(tables.assignments.id, assignmentId))
+        .returning({ id: tables.assignments.id }),
+    );
 
     return {
       after: { dropped: true },

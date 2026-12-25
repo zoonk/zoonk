@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolKind } from "@zoonk/db";
+import { type SchoolKind, asc } from "@zoonk/db";
 import { type SchoolsDb, inSchools } from "../access/in-schools";
 import { type ReadyRole } from "../access/roles";
 import { toFullName } from "../keys/key-students";
@@ -15,18 +15,21 @@ export const LEADER_ROLES = { network: TOWN_ROLE, school: "principal" } as const
 export function listLeaders(db: SchoolsDb, schoolIds: readonly string[]) {
   const now = new Date();
 
-  return db.schoolPerson.findMany({
-    include: {
-      contacts: { select: { address: true }, where: { channel: "email", stoppedAt: null } },
-      logins: { select: { id: true } },
-      // All they have, since an invitation opens every role it names or none.
-      roles: { select: { id: true, role: true }, where: liveRole(now) },
-    },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  return db.query.schoolPeople.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: {
-      mergedIntoId: null,
-      roles: { some: { ...liveRole(now), role: { in: Object.values(LEADER_ROLES) } } },
+      mergedIntoId: { isNull: true },
+      roles: { ...liveRole(now), role: { in: Object.values(LEADER_ROLES) } },
       schoolId: { in: [...schoolIds] },
+    },
+    with: {
+      contacts: {
+        columns: { address: true },
+        where: { channel: "email", stoppedAt: { isNull: true } },
+      },
+      logins: { columns: { id: true } },
+      // All they have, since an invitation opens every role it names or none.
+      roles: { columns: { id: true, role: true }, where: liveRole(now) },
     },
   });
 }
@@ -50,14 +53,14 @@ export async function readLeaders(schoolIds: readonly string[]): Promise<SchoolL
   return inSchools({ read: schoolIds }, async (db) => {
     const people = await listLeaders(db, schoolIds);
 
-    const keys = await db.schoolKey.findMany({
-      select: { endsAt: true, personId: true },
+    const keys = await db.query.schoolKeys.findMany({
+      columns: { endsAt: true, personId: true },
       where: {
         endsAt: { gt: new Date() },
         kind: "invitation",
         personId: { in: people.map(({ id }) => id) },
-        stoppedAt: null,
-        usedAt: null,
+        stoppedAt: { isNull: true },
+        usedAt: { isNull: true },
       },
     });
 

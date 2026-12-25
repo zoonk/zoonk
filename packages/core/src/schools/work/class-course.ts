@@ -1,6 +1,7 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { type CourseLesson } from "../../library/courses/load-course-lessons";
-import { type SchoolsDb } from "../access/in-schools";
+import { type ReadsOf, type SchoolsDb } from "../access/in-schools";
 import { subjectGradesSchema } from "../classes/class-shape";
 import { listClassLessons } from "./class-place";
 import { findOpenLessons } from "./open-lessons";
@@ -19,13 +20,15 @@ export async function findClassCourse({
   gradeKey,
 }: {
   classSubjectId: string;
-  db: Pick<SchoolsDb, "classSubject">;
+  db: ReadsOf<"classSubjects">;
   gradeKey: string;
 }): Promise<string | null> {
-  const { grades } = await db.classSubject.findUniqueOrThrow({
-    select: { grades: true },
-    where: { id: classSubjectId },
-  });
+  const { grades } = foundRow(
+    await db.query.classSubjects.findFirst({
+      columns: { grades: true },
+      where: { id: classSubjectId },
+    }),
+  );
 
   return readSubjectGrades(grades).get(gradeKey) ?? null;
 }
@@ -42,19 +45,22 @@ export async function readOpenLessons({
   enrollmentId: string;
   lessons: readonly CourseLesson[];
 }): Promise<{ next: CourseLesson | null; open: CourseLesson[] }> {
-  const works = await db.work.findMany({
-    select: { assignment: { select: { lessonId: true } } },
+  const works = await db.query.works.findMany({
+    columns: {},
     where: {
       assignment: { classSubjectId, kind: "lesson" },
       enrollmentId,
-      state: { not: "started" },
+      state: { ne: "started" },
     },
+    with: { assignment: { columns: { lessonId: true } } },
   });
 
-  const { mayGoAhead } = await db.classSubject.findUniqueOrThrow({
-    select: { mayGoAhead: true },
-    where: { id: classSubjectId },
-  });
+  const { mayGoAhead } = foundRow(
+    await db.query.classSubjects.findFirst({
+      columns: { mayGoAhead: true },
+      where: { id: classSubjectId },
+    }),
+  );
 
   return findOpenLessons({
     classLessonIds: await listClassLessons({ classSubjectId, db }),

@@ -1,4 +1,5 @@
 import "server-only";
+import { asc, matching, tables } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { type SupportedLocale, getContentLocale } from "@zoonk/utils/locale";
 import { toSlug } from "@zoonk/utils/string";
@@ -38,25 +39,23 @@ export async function listPublicCodes(): Promise<PublicCode[]> {
   cacheTag(SCHOOL_LIBRARY_CACHE_TAG);
 
   const rows = await readSharedLibrary(async (db) => {
-    const plans = await db.teachingPlan.findMany({
-      distinct: ["itemsKey", "language"],
-      select: { itemIds: true, language: true },
-      where: { ...IS_READY, schoolId: SHARED_LIBRARY },
-    });
+    const { itemIds: ids, itemsKey, language: writtenIn } = tables.teachingPlans;
 
-    const items = await db.curriculumItem.findMany({
-      orderBy: [{ frameworkId: "asc" }, { position: "asc" }],
-      select: {
-        code: true,
-        framework: { select: { language: true, place: true } },
-        id: true,
-        shortTitle: true,
-      },
+    const plans = await db
+      .selectDistinctOn([itemsKey, writtenIn], { itemIds: ids, language: writtenIn })
+      .from(tables.teachingPlans)
+      .where(matching.teachingPlans({ ...IS_READY, schoolId: SHARED_LIBRARY }))
+      .orderBy(itemsKey, writtenIn);
+
+    const items = await db.query.curriculumItems.findMany({
+      columns: { code: true, id: true, shortTitle: true },
+      orderBy: (row) => [asc(row.frameworkId), asc(row.position)],
       where: {
         id: { in: plans.flatMap(({ itemIds }) => itemIds) },
         isTeachable: true,
         schoolId: SHARED_LIBRARY,
       },
+      with: { framework: { columns: { language: true, place: true } } },
     });
 
     const written = new Set(

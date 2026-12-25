@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { changeSharedLibrary } from "../access/shared-library";
@@ -31,60 +31,68 @@ export async function writeExamQuestions(): Promise<string[]> {
 
   const provenance = { ...HAND_WRITTEN, generatedAt: new Date() };
 
-  await prisma.skill.createMany({
-    data: rows.map(({ code, skill }) => ({
-      ...provenance,
-      description: skill,
-      id: toId("skill", code),
-      identityKey: toId("skill", code),
-      language: "pt",
-      level: "beginner" as const,
-      name: skill,
-      normalizedName: normalizeString(skill),
-    })),
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.skills)
+    .values(
+      rows.map(({ code, skill }) => ({
+        ...provenance,
+        description: skill,
+        id: toId("skill", code),
+        identityKey: toId("skill", code),
+        language: "pt",
+        level: "beginner" as const,
+        name: skill,
+        normalizedName: normalizeString(skill),
+      })),
+    )
+    .onConflictDoNothing();
 
-  await prisma.item.createMany({
-    data: rows.map(({ code, question, reason, right, wrong }, index) => ({
-      ...provenance,
-      content: {
-        context: null,
-        fixedOrder: false,
-        image: null,
-        // The right one isn't always the first.
-        options: wrong
-          .toSpliced(index % (wrong.length + 1), 0, right)
-          .map((text) => ({ isCorrect: text === right, misconception: null, reason, text })),
-        question,
-        select: 1,
-        visual: null,
-      },
-      difficulty: (index % 3) - 1,
-      format: "multipleChoice" as const,
-      id: toId("item", code),
-      language: "pt",
-      skillId: toId("skill", code),
-      stage: "youngTeens" as const,
-    })),
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.items)
+    .values(
+      rows.map(({ code, question, reason, right, wrong }, index) => ({
+        ...provenance,
+        content: {
+          context: null,
+          fixedOrder: false,
+          image: null,
+          // The right one isn't always the first.
+          options: wrong
+            .toSpliced(index % (wrong.length + 1), 0, right)
+            .map((text) => ({ isCorrect: text === right, misconception: null, reason, text })),
+          question,
+          select: 1,
+          visual: null,
+        },
+        difficulty: (index % 3) - 1,
+        format: "multipleChoice" as const,
+        id: toId("item", code),
+        language: "pt",
+        skillId: toId("skill", code),
+        stage: "youngTeens" as const,
+      })),
+    )
+    .onConflictDoNothing();
 
-  await changeSharedLibrary(async (db) => {
-    const items = await db.curriculumItem.findMany({
-      select: { code: true, id: true },
+  await changeSharedLibrary(async (client) => {
+    const items = await client.query.curriculumItems.findMany({
+      columns: { code: true, id: true },
       where: { code: { in: rows.map(({ code }) => code) }, framework: { publisherId: CURRICULUM } },
     });
 
-    await db.curriculumItemSkill.createMany({
-      data: items.map(({ code, id }) => ({
-        itemId: id,
-        linkedBy: "seed",
-        share: 1,
-        skillId: toId("skill", code ?? ""),
-      })),
-      skipDuplicates: true,
-    });
+    if (items.length > 0) {
+      await client
+        .insert(tables.curriculumItemSkills)
+        .values(
+          items.map(({ code, id }) => ({
+            itemId: id,
+            linkedBy: "seed",
+            share: 1,
+            skillId: toId("skill", code ?? ""),
+          })),
+        )
+        .onConflictDoNothing();
+    }
   });
 
   return rows.map(({ code }) => toId("item", code));

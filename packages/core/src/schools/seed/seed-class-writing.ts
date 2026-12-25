@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
@@ -122,10 +123,9 @@ function readAt({ pace, text, missed }: { missed: readonly string[]; pace: numbe
 }
 
 async function seedReports({ classId, db, key, teacherId }: Given) {
-  const { gradeKeys, year } = await db.schoolClass.findUniqueOrThrow({
-    include: { year: true },
-    where: { id: classId },
-  });
+  const { gradeKeys, year } = foundRow(
+    await db.query.schoolClasses.findFirst({ where: { id: classId }, with: { year: true } }),
+  );
 
   const age = yearRulesSchema
     .parse(year.rules)
@@ -148,8 +148,9 @@ async function seedReports({ classId, db, key, teacherId }: Given) {
     }),
   );
 
-  await db.assignment.createMany({
-    data: {
+  await db
+    .insert(tables.assignments)
+    .values({
       classId,
       classSubjectId: seededSubjectId(key, { name: "6A", subject: "science" }),
       content: toJson({
@@ -161,42 +162,43 @@ async function seedReports({ classId, db, key, teacherId }: Given) {
       id,
       kind: "writing",
       title: "Two plants",
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing();
 
-  await db.work.createMany({
-    data: REPORTS.map(({ name, pastedAt, read, text }) => ({
-      assignmentId: id,
-      classId,
-      enrollmentId: seededEnrollmentId(key, name),
-      finishedAt: NOW,
-      firstRead: toJson(
-        read
-          ? toStoredRead({
-              model: null,
-              read: {
-                canRead: true,
-                note: read.note,
-                points: read.points.map(([quote, reason], index) => ({
-                  id: rubric[index]?.id ?? "",
-                  quote,
-                  reason,
-                })),
-              },
-              rubric,
-              text,
-            })
-          : toUnsureRead(null),
-      ),
-      id: seededId(key, "work", "report", ...name),
-      personId: seededPersonId(key, name),
-      ...(pastedAt && { place: toJson({ pastedAt: [pastedAt] }) }),
-      state: "handedIn" as const,
-      words: sealWords([text]),
-    })),
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.works)
+    .values(
+      REPORTS.map(({ name, pastedAt, read, text }) => ({
+        assignmentId: id,
+        classId,
+        enrollmentId: seededEnrollmentId(key, name),
+        finishedAt: NOW,
+        firstRead: toJson(
+          read
+            ? toStoredRead({
+                model: null,
+                read: {
+                  canRead: true,
+                  note: read.note,
+                  points: read.points.map(([quote, reason], index) => ({
+                    id: rubric[index]?.id ?? "",
+                    quote,
+                    reason,
+                  })),
+                },
+                rubric,
+                text,
+              })
+            : toUnsureRead(null),
+        ),
+        id: seededId(key, "work", "report", ...name),
+        personId: seededPersonId(key, name),
+        ...(pastedAt && { place: toJson({ pastedAt: [pastedAt] }) }),
+        state: "handedIn" as const,
+        words: sealWords([text]),
+      })),
+    )
+    .onConflictDoNothing();
 }
 
 function findText(key: string) {
@@ -229,8 +231,9 @@ async function seedReadings({
   const give = async ({ at, text }: { at: Date; text: typeof bridge }) => {
     const id = seededId(key, "assignment", text.key);
 
-    await db.assignment.createMany({
-      data: {
+    await db
+      .insert(tables.assignments)
+      .values({
         classId,
         classSubjectId,
         content: toJson({
@@ -244,9 +247,8 @@ async function seedReadings({
         id,
         kind: "readAloud",
         title: text.title,
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
 
     return id;
   };
@@ -262,8 +264,9 @@ async function seedReadings({
     name: SeededName;
     reading: Reading;
   }) => {
-    await db.work.createMany({
-      data: {
+    await db
+      .insert(tables.works)
+      .values({
         assignmentId,
         classId,
         enrollmentId: seededEnrollmentId(key, name),
@@ -272,9 +275,8 @@ async function seedReadings({
         id: seededId(key, "work", assignmentId, ...name),
         personId: seededPersonId(key, name),
         state: "finished",
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
   };
 
   for (const [index, textKey] of earlier.entries()) {

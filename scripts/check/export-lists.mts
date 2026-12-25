@@ -6,7 +6,6 @@ const PACKAGES = resolve(import.meta.dirname, "../../packages");
 
 const KEPT_KEYS: Record<string, Record<string, string>> = {
   "@zoonk/auth": { ".": "the package's main entry, src/auth.ts" },
-  "@zoonk/db": { "./enums": "Prisma's generated output, which git ignores" },
   "@zoonk/mailer": { ".": "the package's main entry, src/client.ts" },
 };
 

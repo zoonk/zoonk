@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type BrowserContext } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { type StudentPlace } from "../../../packages/core/scripts/write-student-keys";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import {
@@ -24,21 +24,28 @@ export async function openStudentKeys(
 
 /** Two people answer when a student asks for someone, the teacher first, or no student gets in. */
 async function nameHelpers(schoolId: string): Promise<void> {
-  const helpers = await asSchool(schoolId, async (db) => {
-    const teacher = await db.schoolPerson.findFirstOrThrow({ where: { givenName: "Grace" } });
+  const helpers = await asSchool(schoolId, async (client) => {
+    const teacher = foundRow(
+      await client.query.schoolPeople.findFirst({ where: { givenName: "Grace" } }),
+    );
 
-    const counselor = await db.schoolPerson.create({
-      data: {
-        givenName: "Nadia",
-        roles: { create: { reach: "school", role: "counselor" } },
-        searchName: "nadia",
-      },
-    });
+    const counselor = await client
+      .insert(tables.schoolPeople)
+      .values({ givenName: "Nadia", searchName: "nadia" })
+      .returning({ id: tables.schoolPeople.id })
+      .then(foundRow);
+
+    await client
+      .insert(tables.schoolRoles)
+      .values({ personId: counselor.id, reach: "school", role: "counselor" });
 
     return [teacher.id, counselor.id];
   });
 
-  await prisma.school.update({ data: { settings: { helpers } }, where: { id: schoolId } });
+  await db
+    .update(tables.schools)
+    .set({ settings: { helpers } })
+    .where(eq(tables.schools.id, schoolId));
 }
 
 /** Signs a student in on this device, as their class's code, card or picture would. */
@@ -56,25 +63,28 @@ export async function signInStudent({
   await nameHelpers(schoolId);
   const token = randomUUID();
 
-  const card = await asSchool(schoolId, async (db) => {
-    const { id } = await db.enrollment.findFirstOrThrow({ where: { endsOn: null, personId } });
+  const card = await asSchool(schoolId, async (client) => {
+    const { id } = foundRow(
+      await client.query.enrollments.findFirst({ where: { endsOn: { isNull: true }, personId } }),
+    );
 
-    return db.schoolKey.create({
-      data: { digest: randomUUID(), enrollmentId: id, kind: "card" },
-      select: { id: true },
-    });
+    return client
+      .insert(tables.schoolKeys)
+      .values({ digest: randomUUID(), enrollmentId: id, kind: "card" })
+      .returning({ id: tables.schoolKeys.id })
+      .then(foundRow);
   });
 
-  await prisma.schoolSession.create({
-    data: {
+  await db
+    .insert(tables.schoolSessions)
+    .values({
       endsAt: FAR,
       keyId: card.id,
       kind: "student",
       personId,
       schoolId,
       tokenDigest: digestToken(token),
-    },
-  });
+    });
 
   await context.addCookies([
     {

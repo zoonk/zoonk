@@ -1,7 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { SCHOOL_KIND } from "@zoonk/auth/stripe/company-events";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, sql } from "@zoonk/db";
 import { ensureCompanyCustomer } from "../../brands/billing/_utils/company-customer";
 import { findPlan } from "../../contracts/find-plans";
 import { type HeldPlan } from "../../contracts/plan-days";
@@ -60,7 +60,7 @@ export async function openCheckout({
   plan: SchoolPlanName;
   schoolId: string;
 }): Promise<{ problem: "hasPlan" | "notYours" } | { url: string }> {
-  const school = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
+  const school = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
 
   if (school.kind !== "school") {
     return { problem: "notYours" };
@@ -83,8 +83,8 @@ export async function openCheckout({
   }
 
   const [customer, quote] = await Promise.all([
-    prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT 1 FROM organizations WHERE id = ${schoolId}::uuid FOR UPDATE`;
+    db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT 1 FROM organizations WHERE id = ${schoolId}::uuid FOR UPDATE`);
       return ensureCompanyCustomer(tx, { email, kind: SCHOOL_KIND, organizationId: schoolId });
     }),
     quoteSchool({ plan, schoolId }),

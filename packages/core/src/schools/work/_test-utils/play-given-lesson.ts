@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { foundRow, tables } from "@zoonk/db";
 import { asSchool, type schoolClassFixture } from "../../../_test-utils/school-class";
 import { type LessonStepAnswer } from "../../../lesson-player/contract";
 import { answerLesson } from "../answer-given-lesson";
@@ -34,8 +35,9 @@ export async function giveLesson(
   const { lesson } = await loadGiven({ lessonId, version });
 
   const assignment = await asSchool(schoolId, (db) =>
-    db.assignment.create({
-      data: {
+    db
+      .insert(tables.assignments)
+      .values({
         classId,
         classSubjectId,
         content: toJson(toLessonContent(lesson)),
@@ -43,8 +45,9 @@ export async function giveLesson(
         kind: "lesson",
         lessonId,
         lessonVersion: version,
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
   );
 
   return { assignmentId: assignment.id, lessonId, version };
@@ -133,7 +136,7 @@ export async function finishAs(
   }: { now?: Date; unplayableStepIds?: string[]; workId: string },
 ) {
   const work = await asSchool(schoolId, (db) =>
-    db.work.findUniqueOrThrow({ where: { id: workId } }),
+    db.query.works.findFirst({ where: { id: workId } }).then(foundRow),
   );
 
   const screens = await loadGivenScreens({ ...given, since: work.startedAt });

@@ -3,7 +3,7 @@ import {
   type PlanChangeReason,
   type PlanChangeRequest,
 } from "@zoonk/ai/tasks/tutor/plan-change-requests";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { checkMockTurns } from "../../stops/_utils/dated-mocks";
@@ -115,7 +115,7 @@ async function resolveMockCadence(
   const subscription =
     request.mockCadence === "weekly"
       ? await findActiveSubscriptionForUser({
-          client: prisma,
+          client: db,
           now: new Date(),
           userId: context.goal.userId,
         })

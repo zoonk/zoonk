@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { splitEvenly } from "@zoonk/utils/split-evenly";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
@@ -14,28 +14,29 @@ const COUNTED_AFTER_END_DAYS = 31;
 
 /** Every school with a plan of its own or its network's. A teacher alone isn't counted. */
 export async function listSchoolsToCount(now: Date): Promise<string[]> {
-  const plans = await prisma.subscription.findMany({
-    distinct: ["referenceId"],
-    select: { referenceId: true },
-    where: {
-      OR: [
-        { periodEnd: null },
-        { periodEnd: { gt: new Date(now.getTime() - COUNTED_AFTER_END_DAYS * MS_PER_DAY) } },
-        { endedAt: null, provider: "stripe" },
-      ],
-      periodStart: { lte: now },
-      plan: { in: [...CONTRACT_PLANS.schools] },
-    },
-  });
+  const plans = await db
+    .selectDistinct({ referenceId: tables.subscriptions.referenceId })
+    .from(tables.subscriptions)
+    .where(
+      matching.subscriptions({
+        OR: [
+          { periodEnd: { isNull: true } },
+          { periodEnd: { gt: new Date(now.getTime() - COUNTED_AFTER_END_DAYS * MS_PER_DAY) } },
+          { endedAt: { isNull: true }, provider: "stripe" },
+        ],
+        periodStart: { lte: now },
+        plan: { in: [...CONTRACT_PLANS.schools] },
+      }),
+    );
 
   const signers = plans.map(({ referenceId }) => referenceId);
 
-  const schools = await prisma.school.findMany({
+  const schools = await db.query.schools.findMany({
+    columns: { id: true },
     orderBy: { id: "asc" },
-    select: { id: true },
     where: {
-      OR: [{ id: { in: signers } }, { parentId: { in: signers } }],
-      kind: { not: "network" },
+      OR: [{ id: { in: [...signers] } }, { parentId: { in: [...signers] } }],
+      kind: { ne: "network" },
     },
   });
 
@@ -50,49 +51,59 @@ async function countSchoolUse({ now, schoolId }: { now: Date; schoolId: string }
   // Run just after midnight, so on the 1st this closes the month that ended.
   const yesterday = new Date(now.getTime() - MS_PER_DAY);
 
-  const counted = await workInSchool(schoolId, async ({ db, school }): Promise<MonthlyUse> => {
-    const { timeZone } = school;
-    const day = getSchoolDay({ now: yesterday, timeZone });
-    const firstDay = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), 1));
-    const nextDay = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 1));
-    const from = getStartOfLocalDay({ localDate: firstDay, timeZone });
-    const to = getStartOfLocalDay({ localDate: nextDay, timeZone });
+  const counted = await workInSchool(
+    schoolId,
+    async ({ db: client, school }): Promise<MonthlyUse> => {
+      const { timeZone } = school;
+      const day = getSchoolDay({ now: yesterday, timeZone });
+      const firstDay = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), 1));
+      const nextDay = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 1));
+      const from = getStartOfLocalDay({ localDate: firstDay, timeZone });
+      const to = getStartOfLocalDay({ localDate: nextDay, timeZone });
 
-    // One transaction has one connection, so these take turns.
-    const students = await countStudents(db, { now: yesterday, school });
+      // One transaction has one connection, so these take turns.
+      const students = await countStudents(client, { now: yesterday, school });
 
-    const attendance = await db.attendanceRoll.count({
-      where: { day: { gte: firstDay, lt: nextDay } },
-    });
+      const attendance = await client.$count(
+        tables.attendanceRolls,
+        matching.attendanceRolls({ day: { gte: firstDay, lt: nextDay } }),
+      );
 
-    const work = await db.work.count({ where: { finishedAt: { gte: from, lt: to } } });
+      const work = await client.$count(
+        tables.works,
+        matching.works({ finishedAt: { gte: from, lt: to } }),
+      );
 
-    const messages = await db.messageDelivery.count({
-      where: { createdAt: { gte: from, lt: to } },
-    });
+      const messages = await client.$count(
+        tables.messageDeliveries,
+        matching.messageDeliveries({ createdAt: { gte: from, lt: to } }),
+      );
 
-    return {
-      attendance,
-      messages,
-      month: firstDay.toISOString().slice(0, "YYYY-MM".length),
-      students,
-      work,
-    };
-  });
+      return {
+        attendance,
+        messages,
+        month: firstDay.toISOString().slice(0, "YYYY-MM".length),
+        students,
+        work,
+      };
+    },
+  );
 
   if (!counted) {
     return;
   }
 
-  const { monthlyUse } = await prisma.school.findUniqueOrThrow({
-    select: { monthlyUse: true },
-    where: { id: schoolId },
-  });
+  const { monthlyUse } = foundRow(
+    await db.query.schools.findFirst({ columns: { monthlyUse: true }, where: { id: schoolId } }),
+  );
 
-  await prisma.school.update({
-    data: { monthlyUse: addMonth(readMonthlyUse(monthlyUse), counted) },
-    where: { id: schoolId },
-  });
+  foundRow(
+    await db
+      .update(tables.schools)
+      .set({ monthlyUse: addMonth(readMonthlyUse(monthlyUse), counted) })
+      .where(eq(tables.schools.id, schoolId))
+      .returning({ id: tables.schools.id }),
+  );
 }
 
 const AT_ONCE = 5;

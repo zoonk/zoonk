@@ -23,8 +23,8 @@ const ENTRY_POINT =
   /(?:\/route\.ts$|(?:^|\/)actions?\.ts$|^packages\/(?:editor|learner-web)\/src\/(?:api\/|.*-actions?\.ts$)|^packages\/auth\/src\/)/u;
 
 const ROUTE_SHAPE = /(?:^|\/)(?:layout|loading|page|template)\.tsx$/u;
-const SCHEMA = /^packages\/db\/src\/prisma\/.*\.prisma$/u;
-const MIGRATION = /^packages\/db\/src\/prisma\/migrations\/.*\.sql$/u;
+const SCHEMA = /^packages\/db\/src\/tables\/.*\.ts$/u;
+const MIGRATION = /^packages\/db\/src\/migrations\/.*\.sql$/u;
 const PAGES_PER_LAYOUT = 3;
 
 /** The public site's words, type and layout: where a line breaks there differs by language and by width. */

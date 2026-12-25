@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -36,12 +37,11 @@ function signProven({ address, personId }: { address: string; personId: string }
 
 /** Held until the change is saved, so two at once can't each count on the other's phone. */
 async function holdContacts(db: SchoolsDb, personId: string) {
-  await db.$queryRaw`SELECT id FROM school_people WHERE id = ${personId}::uuid FOR UPDATE`;
+  await db.execute(sql`SELECT id FROM school_people WHERE id = ${personId}::uuid FOR UPDATE`);
 
-  const { contacts, ...person } = await db.schoolPerson.findUniqueOrThrow({
-    include: { contacts: true },
-    where: { id: personId },
-  });
+  const { contacts, ...person } = foundRow(
+    await db.query.schoolPeople.findFirst({ where: { id: personId }, with: { contacts: true } }),
+  );
 
   return { contacts, person };
 }
@@ -74,7 +74,10 @@ async function isSomeoneUnheard(
   contacts: readonly { id: string }[],
 ): Promise<boolean> {
   const rowId = { in: contacts.map(({ id }) => id) };
-  return (await db.schoolDue.count({ where: { kind: CONTACT_WORK, rowId } })) > 0;
+
+  return (
+    (await db.$count(tables.schoolDues, matching.schoolDues({ kind: CONTACT_WORK, rowId }))) > 0
+  );
 }
 
 /**
@@ -109,12 +112,18 @@ export const addOwnContact = defineSchoolChange({
     const key = { ...found, personId: actor.personId };
     const language = pickLanguage({ contacts, person: me, school });
 
-    await db.contact.createMany({ data: { ...key, language }, skipDuplicates: true });
+    await db
+      .insert(tables.contacts)
+      .values({ ...key, language })
+      .onConflictDoNothing();
 
-    const { id } = await db.contact.update({
-      data: { returnedAt: null, stoppedAt: null, verifiedAt: now },
-      where: { personChannelAddress: key },
-    });
+    const { id } = foundRow(
+      await db
+        .update(tables.contacts)
+        .set({ returnedAt: null, stoppedAt: null, verifiedAt: now })
+        .where(matching.contacts(key))
+        .returning(),
+    );
 
     // Owed with the change, so a phone is never added without the earlier ones hearing.
     if (listEarlier({ addedId: id, contacts }).length > 0) {
@@ -166,7 +175,12 @@ export const removeOwnContact = defineSchoolChange({
       return refuse("tellingThem");
     }
 
-    await db.contact.delete({ where: { id: contactId } });
+    foundRow(
+      await db
+        .delete(tables.contacts)
+        .where(eq(tables.contacts.id, contactId))
+        .returning({ id: tables.contacts.id }),
+    );
 
     return {
       after: { address: null },
@@ -276,9 +290,9 @@ export async function tellNewContact({
   tries,
 }: Pick<TakenWork, "rowId" | "schoolId" | "tries">): Promise<void> {
   const known = await workInSchool(schoolId, async ({ db, school }) => {
-    const added = await db.contact.findUnique({
-      include: { person: { include: { contacts: true } } },
+    const added = await db.query.contacts.findFirst({
       where: { id: rowId },
+      with: { person: { with: { contacts: true } } },
     });
 
     return (

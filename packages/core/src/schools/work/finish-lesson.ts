@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { findScreensToFinish, tallyCompletion } from "../../lesson-player/_utils/completion-steps";
 import { type LessonRunTally } from "../../lesson-player/lesson-run";
 import {
@@ -160,15 +161,18 @@ export async function finishGivenLesson({
 
   const stopped = stopSitting({ answers, now, sitting });
 
-  await db.work.update({
-    data: {
-      finishedAt: now,
-      place: toJson(toSavedPlace(stopped.sitting)),
-      seconds: stopped.seconds,
-      state: finished.waiting > 0 ? "handedIn" : "finished",
-    },
-    where: { id: workId },
-  });
+  foundRow(
+    await db
+      .update(tables.works)
+      .set({
+        finishedAt: now,
+        place: toJson(toSavedPlace(stopped.sitting)),
+        seconds: stopped.seconds,
+        state: finished.waiting > 0 ? "handedIn" : "finished",
+      })
+      .where(eq(tables.works.id, workId))
+      .returning({ id: tables.works.id }),
+  );
 
   return { finished, status: "finished" };
 }

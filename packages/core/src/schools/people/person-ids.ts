@@ -6,8 +6,8 @@ import { type SchoolsDb } from "../access/in-schools";
  * history asks for all of them, and taking the join back is only emptying the link.
  */
 export async function listPersonIds(db: SchoolsDb, personId: string): Promise<string[]> {
-  const joined = await db.schoolPerson.findMany({
-    select: { id: true },
+  const joined = await db.query.schoolPeople.findMany({
+    columns: { id: true },
     where: { mergedIntoId: personId },
   });
 
@@ -16,8 +16,8 @@ export async function listPersonIds(db: SchoolsDb, personId: string): Promise<st
 
 /** The same from any of their records: one that was joined to another finds that one, and all of its own. */
 export async function listWholePerson(db: SchoolsDb, personId: string): Promise<string[]> {
-  const person = await db.schoolPerson.findUnique({
-    select: { mergedIntoId: true },
+  const person = await db.query.schoolPeople.findFirst({
+    columns: { mergedIntoId: true },
     where: { id: personId },
   });
 

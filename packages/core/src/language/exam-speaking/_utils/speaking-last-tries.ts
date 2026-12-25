@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { outsideRunningMock } from "../../../exams/mocks/_utils/running-mock";
 import {
@@ -44,9 +44,9 @@ export async function loadLastTries({
   format: SpeakingFormat;
   goal: Pick<Goal, "id" | "userId">;
 }): Promise<Map<string, LastTry>> {
-  const rows = await prisma.languageConversation.findMany({
+  const rows = await db.query.languageConversations.findMany({
+    columns: { feedback: true, id: true, scenario: true },
     orderBy: { endedAt: "desc" },
-    select: { feedback: true, id: true, scenario: true },
     where: {
       ...(await outsideRunningMock(goal.userId)),
       goalId: goal.id,

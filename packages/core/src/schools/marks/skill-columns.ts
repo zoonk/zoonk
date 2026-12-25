@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -14,11 +15,8 @@ import { toLineColumnKey } from "./mark-columns";
 import { type MarkBook } from "./read-mark-book";
 
 const ITEM = {
-  code: true,
-  framework: { select: { source: true, textUse: true } },
-  id: true,
-  shortTitle: true,
-  text: true,
+  columns: { code: true, id: true, shortTitle: true, text: true },
+  with: { framework: { columns: { source: true, textUse: true } } },
 } as const;
 
 const MOST_SKILLS = 60;
@@ -72,16 +70,19 @@ export const addSkillColumns = defineSchoolChange({
       return refuse("noHabits");
     }
 
-    const items = await db.curriculumItem.findMany({
-      orderBy: { position: "asc" },
-      select: ITEM,
-      where: {
-        gradeKeys: { hasSome: grades },
-        id: { in: itemIds },
-        isTeachable: true,
-        subjectKeys: { has: subjectKey },
-      },
-    });
+    const items =
+      itemIds.length > 0
+        ? await db.query.curriculumItems.findMany({
+            ...ITEM,
+            orderBy: { position: "asc" },
+            where: {
+              gradeKeys: { arrayOverlaps: grades },
+              id: { in: itemIds },
+              isTeachable: true,
+              subjectKeys: { arrayContains: [subjectKey] },
+            },
+          })
+        : [];
 
     if (items.length !== new Set(itemIds).size) {
       return refuse("notThere");
@@ -97,16 +98,17 @@ export const addSkillColumns = defineSchoolChange({
       title,
     }));
 
-    await db.markColumn.createMany({
-      data: [...skills, ...ways].map((column) => ({
-        ...column,
-        classId: book.classId,
-        classSubjectId,
-        termKey: term.key,
-        weight: COUNTS_FOR_NOTHING,
-      })),
-      skipDuplicates: true,
-    });
+    const rows = [...skills, ...ways].map((column) => ({
+      ...column,
+      classId: book.classId,
+      classSubjectId,
+      termKey: term.key,
+      weight: COUNTS_FOR_NOTHING,
+    }));
+
+    if (rows.length > 0) {
+      await db.insert(tables.markColumns).values(rows).onConflictDoNothing();
+    }
 
     return {
       after: { titles: [...skills, ...ways].map(({ title }) => title) },
@@ -127,14 +129,18 @@ export const seeSkillsToGrade = defineSchoolRead({
     skills: z.array(z.object({ code: z.string().nullable(), id: z.string(), title: z.string() })),
   }),
   run: async ({ db }, { classSubjectId }) => {
-    const { grades, schoolClass, subjectKey } = await db.classSubject.findUniqueOrThrow({
-      select: {
-        grades: true,
-        schoolClass: { select: { gradeKeys: true, year: { select: { rules: true } } } },
-        subjectKey: true,
-      },
-      where: { id: classSubjectId },
-    });
+    const { grades, schoolClass, subjectKey } = foundRow(
+      await db.query.classSubjects.findFirst({
+        columns: { grades: true, subjectKey: true },
+        where: { id: classSubjectId },
+        with: {
+          schoolClass: {
+            columns: { gradeKeys: true },
+            with: { year: { columns: { rules: true } } },
+          },
+        },
+      }),
+    );
 
     const rules = yearRulesSchema.parse(schoolClass.year.rules);
     const own = subjectGradesSchema.parse(grades);
@@ -149,14 +155,18 @@ export const seeSkillsToGrade = defineSchoolRead({
         findCurriculum({ day: rules.starts, grade: gradeKey, place: rules, subject: subjectKey });
 
       return curriculum
-        ? [{ framework: { publisherId: curriculum }, gradeKeys: { has: gradeKey } }]
+        ? [{ framework: { publisherId: curriculum }, gradeKeys: { arrayContains: [gradeKey] } }]
         : [];
     });
 
-    const items = await db.curriculumItem.findMany({
+    if (followed.length === 0) {
+      return { skills: [] };
+    }
+
+    const items = await db.query.curriculumItems.findMany({
+      ...ITEM,
       orderBy: { position: "asc" },
-      select: ITEM,
-      where: { OR: followed, isTeachable: true, subjectKeys: { has: subjectKey } },
+      where: { OR: followed, isTeachable: true, subjectKeys: { arrayContains: [subjectKey] } },
     });
 
     return { skills: items.map((item) => toItemName(item)) };

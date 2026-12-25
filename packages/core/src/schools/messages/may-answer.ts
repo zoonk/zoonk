@@ -19,8 +19,8 @@ export async function listHeard(
     hasMarks?: boolean;
   },
 ): Promise<string[]> {
-  const guardians = await db.guardian.findMany({
-    select: { childId: true },
+  const guardians = await db.query.guardians.findMany({
+    columns: { childId: true },
     where: {
       OR: [{ maySee: true }, ...(hasMarks ? [] : [{ getsMessages: true }])],
       adultId,
@@ -47,12 +47,10 @@ export async function isStillHere({ childIds, db, now, school }: AtSchool): Prom
   const today = getSchoolDay({ now, timeZone: school.timeZone });
   const oldest = getOldestToFinish(toIsoDay(today));
 
-  const enrollments = await db.enrollment.findMany({
-    include: { person: { select: { id: true, mergedIntoId: true } } },
+  const enrollments = await db.query.enrollments.findMany({
     orderBy: { startsOn: "desc" },
-    where: {
-      person: { OR: [{ id: ids }, { mergedIntoId: ids }, { merged: { some: { id: ids } } }] },
-    },
+    where: { person: { OR: [{ id: ids }, { mergedIntoId: ids }, { merged: { id: ids } }] } },
+    with: { person: { columns: { id: true, mergedIntoId: true } } },
   });
 
   // The last one of each, whichever of their records it's on.

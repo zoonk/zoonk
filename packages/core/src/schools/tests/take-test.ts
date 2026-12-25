@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull } from "@zoonk/db";
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -62,7 +62,10 @@ export const startTest = defineSchoolChange({
       return refuse("yearClosed");
     }
 
-    const works = await db.work.findMany({ where: { assignmentId, enrollmentId: student.id } });
+    const works = await db.query.works.findMany({
+      where: { assignmentId, enrollmentId: student.id },
+    });
+
     const { row, rules } = test;
     const state = findOwnTestState({ now, rules, test: row, works });
 
@@ -82,10 +85,10 @@ export const startTest = defineSchoolChange({
     const clock = startClock({ closesAt: row.dueAt, minutes: rules.minutes, now });
 
     // Only the one that starts it sets the clock.
-    await db.work.updateMany({
-      data: toSaved(clock),
-      where: { endsAt: null, id: workId, place: { equals: DbNull } },
-    });
+    await db
+      .update(tables.works)
+      .set(toSaved(clock))
+      .where(matching.works({ endsAt: { isNull: true }, id: workId, place: { isNull: true } }));
 
     return { after: {}, before: null, output: { workId } };
   },
@@ -117,9 +120,10 @@ async function hasSaidSince(
   db: SchoolsDb,
   { questionId, saidAt, workId }: { questionId: string; saidAt: Date; workId: string },
 ): Promise<boolean> {
-  const later = await db.workAnswer.count({
-    where: { answeredAt: { gte: saidAt }, questionKey: questionId, workId },
-  });
+  const later = await db.$count(
+    tables.workAnswers,
+    matching.workAnswers({ answeredAt: { gte: saidAt }, questionKey: questionId, workId }),
+  );
 
   return later > 0;
 }
@@ -162,7 +166,14 @@ export const beatTest = defineSchoolChange({
       return { after: {}, before: null, output: toOver(now) };
     }
 
-    await db.work.update({ data: toSaved(clock), where: { id: workId } });
+    foundRow(
+      await db
+        .update(tables.works)
+        .set(toSaved(clock))
+        .where(eq(tables.works.id, workId))
+        .returning({ id: tables.works.id }),
+    );
+
     return { after: {}, before: null, output: toBeat(clock, now) };
   },
   target: ({ workId }) => ({ work: workId }),
@@ -210,7 +221,7 @@ export const answerTest = defineSchoolChange({
     const saidAt = isFirst ? now : toMoment({ at, now, startedAt: work.startedAt });
 
     if (isFirst) {
-      const said = await db.workAnswer.findMany({ where: { workId } });
+      const said = await db.query.workAnswers.findMany({ where: { workId } });
       const isAgain = said.some((one) => one.submissionId === submissionId);
 
       if (!isAgain && findNextFirst(said, test) !== questionId) {
@@ -219,7 +230,9 @@ export const answerTest = defineSchoolChange({
     } else if (await hasSaidSince(db, { questionId, saidAt, workId })) {
       return { after: {}, before: null, output: toBeat(clock, now) };
     } else {
-      await db.workAnswer.deleteMany({ where: { questionKey: questionId, workId } });
+      await db
+        .delete(tables.workAnswers)
+        .where(matching.workAnswers({ questionKey: questionId, workId }));
     }
 
     const [recorded] = await answerQuestions({
@@ -243,14 +256,21 @@ export const answerTest = defineSchoolChange({
       return refuse("otherQuestion");
     }
 
-    await db.work.update({ data: toSaved(clock), where: { id: workId } });
+    foundRow(
+      await db
+        .update(tables.works)
+        .set(toSaved(clock))
+        .where(eq(tables.works.id, workId))
+        .returning({ id: tables.works.id }),
+    );
+
     const beat = toBeat(clock, now);
 
     if (!isFirst) {
       return { after: {}, before: null, output: beat };
     }
 
-    const answers = await db.workAnswer.findMany({ where: { workId } });
+    const answers = await db.query.workAnswers.findMany({ where: { workId } });
     const [next = null] = showOpen({ answers, test, variant: work.variant ?? "A" });
     return { after: {}, before: null, output: { ...beat, next } };
   },

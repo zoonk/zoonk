@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, notLeftOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
@@ -6,7 +7,9 @@ import { type SchoolFacts } from "../access/school-facts";
 export const MOST_WRONG_TRIES = 5;
 
 /** What saying somebody's name takes. */
-export const NAME_PARTS = { calledName: true, familyName: true, givenName: true } as const;
+export const NAME_PARTS = {
+  columns: { calledName: true, familyName: true, givenName: true },
+} as const;
 
 type Name = { calledName: string | null; familyName: string | null; givenName: string };
 
@@ -33,25 +36,34 @@ export function listKeyStudents({
 }) {
   const day = getSchoolDay({ now, timeZone: school.timeZone });
 
-  return db.enrollment.findMany({
-    orderBy: [{ number: { nulls: "last", sort: "asc" } }, { person: { searchName: "asc" } }],
-    select: { gradeKey: true, id: true, number: true, person: { select: NAME_PARTS } },
+  return db.query.enrollments.findMany({
+    columns: { gradeKey: true, id: true, number: true },
+    // Whoever has no number comes last.
+    // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
+    orderBy: { number: "asc", person: { searchName: "asc" } },
     where: { ...notLeftOn(day), classId },
+    with: { person: NAME_PARTS },
   });
 }
 
 /** A child finds themselves by number, so whoever has none gets the next. */
 export async function numberStudents(input: Parameters<typeof listKeyStudents>[0]) {
   const { classId, db } = input;
-  await db.$queryRaw`SELECT 1 FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`;
+  await db.execute(sql`SELECT 1 FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`);
 
   const students = await listKeyStudents(input);
   const last = Math.max(0, ...students.map(({ number }) => number ?? 0));
   const without = students.filter(({ number }) => number === null);
 
   for (const [index, { id }] of without.entries()) {
-    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    await db.enrollment.update({ data: { number: last + index + 1 }, where: { id } });
+    foundRow(
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await db
+        .update(tables.enrollments)
+        .set({ number: last + index + 1 })
+        .where(eq(tables.enrollments.id, id))
+        .returning({ id: tables.enrollments.id }),
+    );
   }
 
   return without.length > 0 ? listKeyStudents(input) : students;

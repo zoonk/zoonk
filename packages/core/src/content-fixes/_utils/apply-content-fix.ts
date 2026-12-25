@@ -1,5 +1,5 @@
 import "server-only";
-import { type Sql, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type Filter, type TransactionClient, db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { sitePageTags } from "../../brands/sites/get-site";
 import {
   COURSE_LIST_CACHE_TAG,
@@ -33,29 +33,29 @@ import {
 } from "./vocabulary-unit";
 
 const UNIT_TABLES = {
-  brandDocument: sql`brand_documents`,
-  brandOpening: sql`brand_openings`,
-  brandPage: sql`brand_pages`,
-  brandProblem: sql`brand_problems`,
-  chapter: sql`library_chapters`,
-  course: sql`courses`,
-  examBlueprint: sql`exam_blueprints`,
-  examSkillGraph: sql`localized_exam_skill_graphs`,
-  item: sql`items`,
-  itemSet: sql`item_sets`,
-  languageSkillGraph: sql`language_skill_graphs`,
-  lesson: sql`library_lessons`,
-  levelTest: sql`language_level_tests`,
-  mediaAsset: sql`media_assets`,
-  mindMap: sql`mind_maps`,
+  brandDocument: "brand_documents",
+  brandOpening: "brand_openings",
+  brandPage: "brand_pages",
+  brandProblem: "brand_problems",
+  chapter: "library_chapters",
+  course: "courses",
+  examBlueprint: "exam_blueprints",
+  examSkillGraph: "localized_exam_skill_graphs",
+  item: "items",
+  itemSet: "item_sets",
+  languageSkillGraph: "language_skill_graphs",
+  lesson: "library_lessons",
+  levelTest: "language_level_tests",
+  mediaAsset: "media_assets",
+  mindMap: "mind_maps",
   // Its own table is closed to this connection, and its handlers take their locks.
-  officialItem: sql`content_writings`,
-  organization: sql`organizations`,
-  product: sql`products`,
-  sentence: sql`sentences`,
-  skill: sql`skills`,
-  source: sql`sources`,
-  word: sql`words`,
+  officialItem: "content_writings",
+  organization: "organizations",
+  product: "products",
+  sentence: "sentences",
+  skill: "skills",
+  source: "sources",
+  word: "words",
 } as const;
 
 type LockedFix = { changes: readonly StoredChange[]; unit: FixUnit };
@@ -93,14 +93,16 @@ export async function lockFixRows(
   tx: TransactionClient,
   fixes: readonly LockedFix[],
 ): Promise<void> {
-  const rows: { ids: string[]; table: Sql }[] = [];
+  const rows: { ids: string[]; table: string }[] = [];
 
   for (const fix of fixes.toSorted(byLockOrder)) {
     const { kind, id } = fix.unit;
 
     if (kind !== "course" && !isVocabularyUnit(fix.unit)) {
       // oxlint-disable-next-line no-await-in-loop -- Units lock in a fixed order so concurrent fixes can't deadlock.
-      await tx.$queryRaw`SELECT id FROM ${UNIT_TABLES[kind]} WHERE id = ${id}::uuid FOR NO KEY UPDATE`;
+      await tx.execute(
+        sql`SELECT id FROM ${sql.identifier(UNIT_TABLES[kind])} WHERE id = ${id}::uuid FOR NO KEY UPDATE`,
+      );
     }
   }
 
@@ -110,22 +112,22 @@ export async function lockFixRows(
   }
 
   const changes = fixes.flatMap((fix) => fix.changes);
-  const tables = [...new Map(rows.map((row) => [row.table.sql, row.table])).entries()];
+  const names = [...new Set(rows.map((row) => row.table))];
 
-  for (const [name, table] of tables.toSorted(([left], [right]) => left.localeCompare(right))) {
-    const ids = [
-      ...new Set(rows.filter((row) => row.table.sql === name).flatMap((row) => row.ids)),
-    ];
+  for (const name of names.toSorted((left, right) => left.localeCompare(right))) {
+    const ids = [...new Set(rows.filter((row) => row.table === name).flatMap((row) => row.ids))];
 
     const merge = changes.some(
       (change) =>
-        change.op === "mergeInto" && findStoredHandler(change).lockRows(change).table.sql === name,
+        change.op === "mergeInto" && findStoredHandler(change).lockRows(change).table === name,
     );
 
     const lock = merge ? sql`FOR UPDATE` : sql`FOR NO KEY UPDATE`;
 
     // oxlint-disable-next-line no-await-in-loop -- Tables lock in a fixed order so concurrent fixes can't deadlock.
-    await tx.$queryRaw`SELECT id FROM ${table} WHERE id = ANY(${ids}::uuid[]) ORDER BY id ${lock}`;
+    await tx.execute(
+      sql`SELECT id FROM ${sql.identifier(name)} WHERE id = ANY(${sql.param(ids)}::uuid[]) ORDER BY id ${lock}`,
+    );
   }
 }
 
@@ -155,11 +157,11 @@ export async function lockFixPlans(
     });
   }
 
-  const setAside = await tx.lesson.findMany({
-    select: { id: true },
+  const setAside = await tx.query.lessons.findMany({
+    columns: { id: true },
     where: {
       id: { in: changes.flatMap((change) => (change.op === "setScreens" ? [change.id] : [])) },
-      setAsideAt: { not: null },
+      setAsideAt: { isNotNull: true },
     },
   });
 
@@ -193,7 +195,13 @@ export async function applyFixChanges(
   }
 
   if (unit.kind === "lesson" && changes.some((change) => changesLearnerLesson(change))) {
-    await tx.lesson.update({ data: { updatedAt: context.now }, where: { id: unit.id } });
+    foundRow(
+      await tx
+        .update(tables.lessons)
+        .set({ updatedAt: context.now })
+        .where(eq(tables.lessons.id, unit.id))
+        .returning({ id: tables.lessons.id }),
+    );
   }
 
   if (isVocabularyUnit(unit)) {
@@ -206,9 +214,10 @@ export async function applyFixChanges(
 }
 
 async function lessonCacheTags(lessonId: string): Promise<string[]> {
-  const chapters = await prisma.chapterLesson.findMany({
-    select: { chapter: { select: { courses: { select: { courseId: true } } } }, chapterId: true },
+  const chapters = await db.query.chapterLessons.findMany({
+    columns: { chapterId: true },
     where: { lessonId },
+    with: { chapter: { columns: {}, with: { courses: { columns: { courseId: true } } } } },
   });
 
   return [
@@ -221,9 +230,10 @@ async function lessonCacheTags(lessonId: string): Promise<string[]> {
 }
 
 async function courseCacheTags(courseId: string): Promise<string[]> {
-  const course = await prisma.course.findUnique({
-    select: { organization: { select: { slug: true } }, organizationId: true, slug: true },
+  const course = await db.query.courses.findFirst({
+    columns: { organizationId: true, slug: true },
     where: { id: courseId },
+    with: { organization: { columns: { slug: true } } },
   });
 
   const brandSlug = course?.organization?.slug;
@@ -248,15 +258,15 @@ const COMPANY_UNITS = [
 ] as const;
 
 async function companyOf(kind: (typeof COMPANY_UNITS)[number], id: string): Promise<string[]> {
-  const select = { organizationId: true } as const;
-  const where = { id };
+  const select = { columns: { organizationId: true } } as const;
+  const where = { id } satisfies Filter<"brandDocuments">;
 
   const row = await {
-    brandDocument: () => prisma.brandDocument.findUnique({ select, where }),
-    brandOpening: () => prisma.brandOpening.findUnique({ select, where }),
-    brandPage: () => prisma.brandPage.findUnique({ select, where }),
-    brandProblem: () => prisma.brandProblem.findUnique({ select, where }),
-    product: () => prisma.product.findUnique({ select, where }),
+    brandDocument: () => db.query.brandDocuments.findFirst({ ...select, where }),
+    brandOpening: () => db.query.brandOpenings.findFirst({ ...select, where }),
+    brandPage: () => db.query.brandPages.findFirst({ ...select, where }),
+    brandProblem: () => db.query.brandProblems.findFirst({ ...select, where }),
+    product: () => db.query.products.findFirst({ ...select, where }),
   }[kind]();
 
   return row ? sitePageTags(row.organizationId) : [];
@@ -284,12 +294,15 @@ export async function getFixCacheTags(unit: FixUnit): Promise<string[]> {
 
   if (unit.kind === "source") {
     const [steps, lessons, blueprints] = await Promise.all([
-      prisma.step.findMany({
-        select: { lessonId: true },
-        where: { OR: [{ sourceId: unit.id }, { sources: { some: { sourceId: unit.id } } }] },
+      db.query.steps.findMany({
+        columns: { lessonId: true },
+        where: { OR: [{ sourceId: unit.id }, { sources: { sourceId: unit.id } }] },
       }),
-      prisma.lessonSource.findMany({ select: { lessonId: true }, where: { sourceId: unit.id } }),
-      prisma.examBlueprint.findMany({ select: { id: true }, where: { sourceId: unit.id } }),
+      db.query.lessonSources.findMany({
+        columns: { lessonId: true },
+        where: { sourceId: unit.id },
+      }),
+      db.query.examBlueprints.findMany({ columns: { id: true }, where: { sourceId: unit.id } }),
     ]);
 
     const tags = await Promise.all(
@@ -324,7 +337,7 @@ export async function getFixCacheTags(unit: FixUnit): Promise<string[]> {
   }
 
   if (isVocabularyUnit(unit)) {
-    const lessonIds = await findLessonsShowing(prisma, unit);
+    const lessonIds = await findLessonsShowing(db, unit);
     const tags = await Promise.all(lessonIds.map((id) => lessonCacheTags(id)));
     return [...new Set(tags.flat())];
   }
@@ -334,8 +347,8 @@ export async function getFixCacheTags(unit: FixUnit): Promise<string[]> {
   }
 
   if (unit.kind === "organization") {
-    const courses = await prisma.course.findMany({
-      select: { id: true },
+    const courses = await db.query.courses.findMany({
+      columns: { id: true },
       where: { organizationId: unit.id },
     });
 

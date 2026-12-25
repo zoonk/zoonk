@@ -19,23 +19,23 @@ export const listMySteps = defineSchoolList({
     ),
   }),
   run: async ({ now, personIds, reach, schools }) => {
-    const mine = await reach.concern.findMany({
+    const mine = await reach.concerns.findMany({
       orderBy: { updatedAt: "asc" },
       where: {
-        closedAt: null,
-        lookAgainOn: null,
-        nextStep: { not: null },
+        closedAt: { isNull: true },
+        lookAgainOn: { isNull: true },
+        nextStep: { isNotNull: true },
         ownerId: { in: [...personIds] },
       },
     });
 
-    const enrollments = await reach.enrollment.findMany({
-      include: { person: true, schoolClass: { select: { name: true } } },
+    const enrollments = await reach.enrollments.findMany({
       where: {
-        AND: openOn({ now, schools }),
+        AND: [openOn({ now, schools })],
         kind: "main",
         personId: { in: mine.map(({ personId }) => personId) },
       },
+      with: { person: true, schoolClass: { columns: { name: true } } },
     });
 
     return {

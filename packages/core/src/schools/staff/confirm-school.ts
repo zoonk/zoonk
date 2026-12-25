@@ -1,7 +1,7 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { sendSchoolConfirmed } from "@zoonk/auth/school-emails";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -19,9 +19,9 @@ export type SettleAgreementResult =
 /** Whoever accepted has waited for us since. The school is confirmed whether or not the email goes. */
 async function tellConfirmed(agreementId: string): Promise<void> {
   const { error } = await safeAsync(async () => {
-    const { acceptedById, schoolId } = await prisma.schoolAgreement.findUniqueOrThrow({
-      where: { id: agreementId },
-    });
+    const { acceptedById, schoolId } = foundRow(
+      await db.query.schoolAgreements.findFirst({ where: { id: agreementId } }),
+    );
 
     const address = await readHelperAddress({ personId: acceptedById, schoolId });
 
@@ -64,17 +64,26 @@ export async function settleSchoolAgreement({
     return { status: "notFound" };
   }
 
-  const settled = await prisma.$transaction(async (tx) => {
+  const settled = await db.transaction(async (tx) => {
     const now = new Date();
 
-    const { count } = await tx.schoolAgreement.updateMany({
-      data: {
-        checkNote: note,
-        checkedById: gate.userId,
-        ...(isTheirs ? { checkedAt: now } : { refusedAt: now }),
-      },
-      where: { checkedAt: null, id: agreementId, refusedAt: null },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.schoolAgreements)
+          .set({
+            checkNote: note,
+            checkedById: gate.userId,
+            ...(isTheirs ? { checkedAt: now } : { refusedAt: now }),
+          })
+          .where(
+            matching.schoolAgreements({
+              checkedAt: { isNull: true },
+              id: agreementId,
+              refusedAt: { isNull: true },
+            }),
+          )
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return { status: "notFound" as const };
@@ -84,38 +93,46 @@ export async function settleSchoolAgreement({
       return { status: "refused" as const };
     }
 
-    const { school } = await tx.schoolAgreement.findUniqueOrThrow({
-      select: { school: { select: { id: true, officialSchoolId: true } } },
-      where: { id: agreementId },
-    });
+    const { school } = foundRow(
+      await tx.query.schoolAgreements.findFirst({
+        columns: {},
+        where: { id: agreementId },
+        with: { school: { columns: { id: true, officialSchoolId: true } } },
+      }),
+    );
 
     // Two confirmed at once, or a second one opened from the same official school, take turns here.
     if (school.officialSchoolId) {
-      await tx.$queryRaw`SELECT 1 FROM official_schools WHERE id = ${school.officialSchoolId}::uuid FOR UPDATE`;
+      await tx.execute(
+        sql`SELECT 1 FROM official_schools WHERE id = ${school.officialSchoolId}::uuid FOR UPDATE`,
+      );
 
-      const other = await tx.school.findFirst({
-        select: { id: true },
+      const other = await tx.query.schools.findFirst({
+        columns: { id: true },
         where: {
-          confirmedAt: { not: null },
-          id: { not: school.id },
+          confirmedAt: { isNotNull: true },
+          id: { ne: school.id },
           officialSchoolId: school.officialSchoolId,
         },
       });
 
       if (other) {
-        await tx.schoolAgreement.update({
-          data: { checkNote: null, checkedAt: null, checkedById: null },
-          where: { id: agreementId },
-        });
+        foundRow(
+          await tx
+            .update(tables.schoolAgreements)
+            .set({ checkNote: null, checkedAt: null, checkedById: null })
+            .where(eq(tables.schoolAgreements.id, agreementId))
+            .returning({ id: tables.schoolAgreements.id }),
+        );
 
         return { status: "alreadyConfirmed" as const };
       }
     }
 
-    await tx.school.updateMany({
-      data: { confirmedAt: now },
-      where: { confirmedAt: null, id: school.id },
-    });
+    await tx
+      .update(tables.schools)
+      .set({ confirmedAt: now })
+      .where(matching.schools({ confirmedAt: { isNull: true }, id: school.id }));
 
     return { status: "confirmed" as const };
   });

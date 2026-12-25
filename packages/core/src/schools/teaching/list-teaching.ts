@@ -1,4 +1,5 @@
 import "server-only";
+import { asc } from "@zoonk/db";
 import { addIsoDays, getWeekday, toIsoDay } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -172,11 +173,11 @@ async function readSessions({
   const rows =
     taught.length === 0
       ? []
-      : await reach.classSession.findMany({
-          omit: { board: true, ownPlan: true },
-          orderBy: [{ day: "asc" }, { slot: "asc" }],
+      : await reach.classSessions.findMany({
+          columns: { board: false, ownPlan: false },
+          orderBy: (row) => [asc(row.day), asc(row.slot)],
           where: {
-            OR: [{ itemIds: { isEmpty: false } }, { state: { not: "planned" } }],
+            OR: [{ itemIds: { ne: [] } }, { state: { ne: "planned" } }],
             classSubjectId: { in: taught.map(({ subject }) => subject.id) },
           },
         });

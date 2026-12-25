@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { noteFamilyWords } from "../absences/settle-absence";
@@ -26,9 +27,9 @@ export const bringWords = defineSchoolChange({
   name: "bringWords",
   output: z.object({}),
   run: async ({ actor, db, now, school }, { childId, deliveryId, voice: sent, words: said }) => {
-    const { childIds, personId } = await db.messageDelivery.findUniqueOrThrow({
-      where: { id: deliveryId },
-    });
+    const { childIds, personId } = foundRow(
+      await db.query.messageDeliveries.findFirst({ where: { id: deliveryId } }),
+    );
 
     const pathname = readStoredFile({ deliveryId, file: sent });
     const words = said ? seal(said) : null;

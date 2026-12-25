@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter, foundRow, jsonAt } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -12,7 +13,9 @@ import { findClassCourse } from "../work/class-course";
 import { findStudentInClass } from "../work/student-in-class";
 
 /** Every certificate of a course a student finished. A teacher's own training is another kind of row. */
-const STUDENTS = { equals: true, path: ["isStudents"] } as const;
+const STUDENTS = {
+  RAW: (row) => jsonAt(row.details, ["isStudents"]).eq(true),
+} satisfies Filter<"certificates">;
 
 /** "A. M.": all that whoever checks a child's certificate reads of them. */
 export function toPublicInitials(person: Parameters<typeof getInitials>[0]): string {
@@ -54,13 +57,14 @@ export const takeCertificate = defineSchoolChange({
 
     const lessonIds = course.lessons.map(({ id }) => id);
 
-    const works = await db.work.findMany({
-      select: { assignment: { select: { lessonId: true } }, finishedAt: true },
+    const works = await db.query.works.findMany({
+      columns: { finishedAt: true },
       where: {
         assignment: { classSubjectId, lessonId: { in: lessonIds } },
         personId: { in: await listPersonIds(db, personId) },
-        state: { not: "started" },
+        state: { ne: "started" },
       },
+      with: { assignment: { columns: { lessonId: true } } },
     });
 
     const done = Map.groupBy(works, ({ assignment }) => assignment.lessonId);
@@ -69,7 +73,7 @@ export const takeCertificate = defineSchoolChange({
       return refuse("notFinished");
     }
 
-    const person = await db.schoolPerson.findUniqueOrThrow({ where: { id: personId } });
+    const person = foundRow(await db.query.schoolPeople.findFirst({ where: { id: personId } }));
 
     // The day the last lesson was first finished. Doing one again later moves nothing.
     const ends = [...done.values()].flatMap((tries) => {
@@ -133,11 +137,11 @@ export const seeCertificates = defineSchoolRead({
     school: z.object({ crestUrl: z.string().nullable(), name: z.string(), place: z.string() }),
   }),
   run: async ({ db, school: { crestUrl, name, place } }, { personId }) => {
-    const person = await db.schoolPerson.findUniqueOrThrow({ where: { id: personId } });
+    const person = foundRow(await db.query.schoolPeople.findFirst({ where: { id: personId } }));
 
-    const rows = await db.certificate.findMany({
+    const rows = await db.query.certificates.findMany({
       orderBy: { completedOn: "desc" },
-      where: { details: STUDENTS, holderId: { in: await listPersonIds(db, personId) } },
+      where: { ...STUDENTS, holderId: { in: await listPersonIds(db, personId) } },
     });
 
     return {

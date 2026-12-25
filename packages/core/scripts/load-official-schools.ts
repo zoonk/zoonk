@@ -1,5 +1,5 @@
 import { createReadStream } from "node:fs";
-import { prisma } from "@zoonk/db";
+import { closeDatabase } from "@zoonk/db";
 import { loadOfficialSchools } from "../src/schools/official-schools/load-official-schools";
 import { OFFICIAL_LISTS, type OfficialListName } from "../src/schools/official-schools/sources";
 
@@ -24,4 +24,4 @@ const result = await loadOfficialSchools({
 });
 
 process.stdout.write(`${JSON.stringify(result)}\n`);
-await prisma.$disconnect();
+await closeDatabase();

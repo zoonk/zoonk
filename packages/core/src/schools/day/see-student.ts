@@ -1,3 +1,4 @@
+import { sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -24,9 +25,9 @@ export const seeStudentLearning = defineSchoolRead({
     ),
   }),
   run: async ({ db, now, school }, { personId }) => {
-    const enrollment = await db.enrollment.findFirst({
-      include: { schoolClass: { include: { year: true } } },
-      where: { AND: openOn({ now, schools: [school] }), kind: "main", personId },
+    const enrollment = await db.query.enrollments.findFirst({
+      where: { AND: [openOn({ now, schools: [school] })], kind: "main", personId },
+      with: { schoolClass: { with: { year: true } } },
     });
 
     if (!enrollment) {
@@ -35,7 +36,8 @@ export const seeStudentLearning = defineSchoolRead({
 
     const { languages, subjects } = yearRulesSchema.parse(enrollment.schoolClass.year.rules);
 
-    const rows = await db.$queryRaw<{ key: string; known: number; met: number }[]>`
+    const rows = (
+      await db.execute<{ key: string; known: number; met: number }>(sql`
       SELECT subject.subject_key AS key, count(*)::int AS met,
         count(*) FILTER (WHERE known.state IN ('solid', 'mastered'))::int AS known
       FROM (
@@ -47,7 +49,8 @@ export const seeStudentLearning = defineSchoolRead({
       ) met
       JOIN class_subjects subject ON subject.id = met.class_subject_id
       JOIN masteries known ON known.person_id = ${personId}::uuid AND known.skill_id = met.skill_id
-      GROUP BY subject.subject_key`;
+      GROUP BY subject.subject_key`)
+    ).rows;
 
     const order = new Map(subjects.map(({ key }, index) => [key, index]));
     const names = new Map(subjects.map(({ key, name }) => [key, name]));
@@ -77,10 +80,10 @@ export const seeStudentFamily = defineSchoolRead({
     }),
   ),
   run: async ({ db }, { personId }) => {
-    const guardians = await db.guardian.findMany({
-      include: { adult: true },
+    const guardians = await db.query.guardians.findMany({
       orderBy: { createdAt: "asc" },
       where: { childId: personId },
+      with: { adult: true },
     });
 
     return guardians.map(({ adult, id, mayPickUp, relation }) => ({

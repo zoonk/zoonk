@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -51,7 +52,11 @@ async function toKey({
   }
 
   const { assignmentId } = source;
-  const given = await db.assignment.findFirst({ where: { classSubjectId, id: assignmentId } });
+
+  const given = await db.query.assignments.findFirst({
+    where: { classSubjectId, id: assignmentId },
+  });
+
   return given && canBeColumn(given) ? { assignmentId, key: assignmentId } : refuse("notFound");
 }
 
@@ -79,8 +84,9 @@ export const addMarkColumn = defineSchoolChange({
 
     const { assignmentId, key } = await toKey({ classSubjectId, db, source, termKey });
 
-    await db.markColumn.createMany({
-      data: {
+    await db
+      .insert(tables.markColumns)
+      .values({
         ...named,
         assignmentId,
         classId: book.classId,
@@ -88,14 +94,15 @@ export const addMarkColumn = defineSchoolChange({
         isRecovery,
         key,
         termKey: term.key,
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
 
-    const { id } = await db.markColumn.findUniqueOrThrow({
-      select: { id: true },
-      where: { classSubjectKey: { classSubjectId, key } },
-    });
+    const { id } = foundRow(
+      await db.query.markColumns.findFirst({
+        columns: { id: true },
+        where: { classSubjectId, key },
+      }),
+    );
 
     return {
       after: { source: source.is, title: named.title, weight: named.weight },
@@ -145,7 +152,14 @@ export const changeMarkColumn = defineSchoolChange({
     const { column } = held;
     const isLine = column.kind === "habit" || column.kind === "skill";
     const kept = isLine ? { ...next, weight: COUNTS_FOR_NOTHING } : next;
-    await db.markColumn.update({ data: kept, where: { id: columnId } });
+
+    foundRow(
+      await db
+        .update(tables.markColumns)
+        .set(kept)
+        .where(eq(tables.markColumns.id, columnId))
+        .returning({ id: tables.markColumns.id }),
+    );
 
     return { after: kept, before: { title: column.title, weight: column.weight }, output: {} };
   },
@@ -171,13 +185,19 @@ export const removeMarkColumn = defineSchoolChange({
 
     const { column } = held;
 
-    const marks = await db.mark.findMany({
-      select: { enrollmentId: true, isExcused: true, level: true, number: true },
+    const marks = await db.query.marks.findMany({
+      columns: { enrollmentId: true, isExcused: true, level: true, number: true },
       where: { columnId },
     });
 
-    await db.mark.deleteMany({ where: { columnId } });
-    await db.markColumn.delete({ where: { id: columnId } });
+    await db.delete(tables.marks).where(eq(tables.marks.columnId, columnId));
+
+    foundRow(
+      await db
+        .delete(tables.markColumns)
+        .where(eq(tables.markColumns.id, columnId))
+        .returning({ id: tables.markColumns.id }),
+    );
 
     return {
       after: { marks: [], title: null },
@@ -228,26 +248,40 @@ export const askForMissing = defineSchoolChange({
     }
 
     if (column.assignmentId) {
-      await db.assignment.update({
-        data: { enrollmentIds: { push: ids } },
-        where: { id: column.assignmentId },
-      });
+      foundRow(
+        await db
+          .update(tables.assignments)
+          .set({
+            enrollmentIds: sql`${tables.assignments.enrollmentIds} || ${sql.param(ids)}::uuid[]`,
+          })
+          .where(eq(tables.assignments.id, column.assignmentId))
+          .returning({ id: tables.assignments.id }),
+      );
     } else {
       const content = assignmentContentSchemas.file.parse({ accepts: FILE_ANSWERS, prompt: "" });
 
-      const { id } = await db.assignment.create({
-        data: {
-          classId: book.classId,
-          classSubjectId,
-          content: toJson(content),
-          enrollmentIds: ids,
-          givenById: actor.personId,
-          kind: "file",
-          title: column.title,
-        },
-      });
+      const { id } = foundRow(
+        await db
+          .insert(tables.assignments)
+          .values({
+            classId: book.classId,
+            classSubjectId,
+            content: toJson(content),
+            enrollmentIds: ids,
+            givenById: actor.personId,
+            kind: "file",
+            title: column.title,
+          })
+          .returning(),
+      );
 
-      await db.markColumn.update({ data: { assignmentId: id }, where: { id: columnId } });
+      foundRow(
+        await db
+          .update(tables.markColumns)
+          .set({ assignmentId: id })
+          .where(eq(tables.markColumns.id, columnId))
+          .returning({ id: tables.markColumns.id }),
+      );
     }
 
     return {

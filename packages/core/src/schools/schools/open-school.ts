@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, asc, db, sql, tables } from "@zoonk/db";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -103,16 +103,20 @@ async function findListed({
   userId: string;
 }): Promise<Found> {
   // Two people opening the same school at once take turns here.
-  await tx.$queryRaw`SELECT 1 FROM official_schools WHERE id = ${officialSchoolId}::uuid FOR UPDATE`;
+  await tx.execute(
+    sql`SELECT 1 FROM official_schools WHERE id = ${officialSchoolId}::uuid FOR UPDATE`,
+  );
 
-  const listed = await tx.officialSchool.findUnique({
-    include: {
+  const listed = await tx.query.officialSchools.findFirst({
+    where: { id: officialSchoolId },
+    with: {
       schools: {
-        orderBy: [{ confirmedAt: { nulls: "last", sort: "asc" } }, { createdAt: "asc" }],
-        select: { confirmedAt: true, id: true, logins: { select: { userId: true } }, name: true },
+        columns: { confirmedAt: true, id: true, name: true },
+        // PostgreSQL puts the ones nobody confirmed last.
+        orderBy: (row) => [asc(row.confirmedAt), asc(row.createdAt)],
+        with: { logins: { columns: { userId: true } } },
       },
     },
-    where: { id: officialSchoolId },
   });
 
   if (!listed) {
@@ -190,17 +194,21 @@ async function writeFirstPerson({
 
   const personId = getHashedUuid(`${id} first person`);
 
-  await setUpNewSchool({ id, tx }, async (db) => {
-    await db.schoolPerson.createMany({
-      data: { ...name, id: personId, searchName: toSchoolSearch(name.givenName, name.familyName) },
-    });
+  await setUpNewSchool({ id, tx }, async (client) => {
+    await client
+      .insert(tables.schoolPeople)
+      .values({
+        ...name,
+        id: personId,
+        searchName: toSchoolSearch(name.givenName, name.familyName),
+      });
 
-    await db.schoolRole.createMany({
-      data: { personId, reach: "school", role: kind === "solo" ? "teacherAlone" : "principal" },
-    });
+    await client
+      .insert(tables.schoolRoles)
+      .values({ personId, reach: "school", role: kind === "solo" ? "teacherAlone" : "principal" });
   });
 
-  await tx.schoolLogin.createMany({ data: { personId, schoolId: id, userId: account.id } });
+  await tx.insert(tables.schoolLogins).values({ personId, schoolId: id, userId: account.id });
 }
 
 /**
@@ -224,10 +232,10 @@ export async function openSchool(sent: OpenSchoolInput): Promise<OpenSchoolAnswe
   const { userId } = caller;
   const id = getHashedUuid(`school ${userId} ${input.key}`);
 
-  const answer = await prisma.$transaction(async (tx): Promise<OpenSchoolAnswer> => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id}, 0))::text`;
+  const answer = await db.transaction(async (tx): Promise<OpenSchoolAnswer> => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${id}, 0))::text`);
 
-    if (await tx.school.findUnique({ select: { id: true }, where: { id } })) {
+    if (await tx.query.schools.findFirst({ columns: { id: true }, where: { id } })) {
       return { schoolId: id, status: "opened" };
     }
 
@@ -237,11 +245,11 @@ export async function openSchool(sent: OpenSchoolInput): Promise<OpenSchoolAnswe
       return found;
     }
 
-    await tx.organization.create({
-      data: { id, kind: "school", name: found.name, slug: `school-${id}` },
-    });
+    await tx
+      .insert(tables.organizations)
+      .values({ id, kind: "school", name: found.name, slug: `school-${id}` });
 
-    await tx.school.create({ data: { ...found, id, timeZone: input.timeZone } });
+    await tx.insert(tables.schools).values({ ...found, id, timeZone: input.timeZone });
     await writeFirstPerson({ account: session.user, id, kind: found.kind, tx });
 
     return { schoolId: id, status: "opened" };

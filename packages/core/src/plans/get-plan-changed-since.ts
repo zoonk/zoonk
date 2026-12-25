@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Filter, type Goal, db, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { followedCourseIds } from "../library/products/learner-releases";
@@ -27,31 +27,33 @@ async function hasOutlineChanged({
   goal: Pick<Goal, "id" | "primaryCourseId" | "userId">;
   watch: PlanWatch;
 }): Promise<boolean> {
-  const plan = await prisma.plan.findUnique({
-    select: {
-      graph: true,
-      items: watch === "today" && {
+  const plan = await db.query.plans.findFirst({
+    columns: { graph: true, lessonsAskedAt: true },
+    where: { goalId: goal.id },
+    with: {
+      items: {
+        columns: { lessonId: true, skillId: true },
+        limit: watch === "today" ? 1 : 0,
         orderBy: { position: "asc" },
-        select: { lessonId: true, skillId: true },
-        take: 1,
         where: { kind: { in: [...LEARN_KINDS] }, status: "todo" },
       },
-      lessonsAskedAt: true,
     },
-    where: { goalId: goal.id },
   });
 
   const courseIds = followedCourseIds({ goal, graph: parsePlanGraph(plan?.graph ?? null) });
 
   if (
     courseIds.length > 0 &&
-    (await prisma.course.count({ where: { id: { in: courseIds }, updatedAt: after } }))
+    (await db.$count(
+      tables.courses,
+      matching.courses({ id: { in: [...courseIds] }, updatedAt: after }),
+    ))
   ) {
     return true;
   }
 
   // Today polls while the next topic is being outlined. A cancelled run may leave every row untouched.
-  const next = plan?.items?.[0];
+  const next = plan?.items[0];
 
   if (!plan || next?.lessonId !== null) {
     return false;
@@ -86,31 +88,27 @@ export async function getPlanChangedSince({
     return { changed: true, status: "ready" };
   }
 
-  const changedLesson = { lesson: { updatedAt: after } };
+  const changedLesson = { lesson: { updatedAt: after } } satisfies Filter<"planItems">;
 
   const [plans, outlineChanged, sessions] = await Promise.all([
-    prisma.plan.count({
-      where: {
-        OR: [
-          { updatedAt: after },
-          { items: { some: { OR: [{ updatedAt: after }, changedLesson] } } },
-        ],
+    db.$count(
+      tables.plans,
+      matching.plans({
+        OR: [{ updatedAt: after }, { items: { OR: [{ updatedAt: after }, changedLesson] } }],
         goalId,
-      },
-    }),
+      }),
+    ),
     hasOutlineChanged({ after, goal: owned.goal, watch }),
     watch === "today"
-      ? prisma.studySession.count({
-          where: {
-            OR: [
-              { updatedAt: after },
-              { blocks: { some: { OR: [{ updatedAt: after }, changedLesson] } } },
-            ],
+      ? db.$count(
+          tables.studySessions,
+          matching.studySessions({
+            OR: [{ updatedAt: after }, { blocks: { OR: [{ updatedAt: after }, changedLesson] } }],
             goalId,
             localDate: { gte: new Date(since - SESSION_DAYS * MS_PER_DAY) },
             userId: owned.userId,
-          },
-        })
+          }),
+        )
       : 0,
   ]);
 

@@ -40,9 +40,9 @@ export const listOwnItems = defineSchoolList({
   name: "listOwnItems",
   output: z.object({ items: z.array(searchedSchema) }),
   run: async ({ reach }) => {
-    const rows = await reach.curriculumItem.findMany({
-      include: { framework: { select: { publisherId: true } } },
+    const rows = await reach.curriculumItems.findMany({
       orderBy: { position: "asc" },
+      with: { framework: { columns: { publisherId: true } } },
     });
 
     return {

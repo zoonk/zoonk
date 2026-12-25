@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter, eq, foundRow, matching, tables } from "@zoonk/db";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -13,25 +14,33 @@ type Shared =
   | { yearOfClassId: string };
 
 function toRows(shared: Exclude<Shared, { assignmentId: string }>) {
-  return "yearOfClassId" in shared
-    ? { classId: shared.yearOfClassId, classSubjectId: null, termKey: null }
-    : shared;
+  return (
+    "yearOfClassId" in shared
+      ? {
+          classId: shared.yearOfClassId,
+          classSubjectId: { isNull: true },
+          termKey: { isNull: true },
+        }
+      : shared
+  ) satisfies Filter<"termResults">;
 }
 
 async function readShownAt(db: SchoolsDb, shared: Shared): Promise<Date | null> {
   if ("assignmentId" in shared) {
-    const { resultsAt } = await db.assignment.findUniqueOrThrow({
-      select: { resultsAt: true },
-      where: { id: shared.assignmentId },
-    });
+    const { resultsAt } = foundRow(
+      await db.query.assignments.findFirst({
+        columns: { resultsAt: true },
+        where: { id: shared.assignmentId },
+      }),
+    );
 
     return resultsAt;
   }
 
-  const first = await db.termResult.findFirst({
+  const first = await db.query.termResults.findFirst({
+    columns: { studentSeesAt: true },
     orderBy: { studentSeesAt: "asc" },
-    select: { studentSeesAt: true },
-    where: { ...toRows(shared), studentSeesAt: { not: null } },
+    where: { ...toRows(shared), studentSeesAt: { isNotNull: true } },
   });
 
   return first?.studentSeesAt ?? null;
@@ -42,26 +51,31 @@ async function writeShownAt(
   { shared, sharing }: { shared: Shared; sharing: Sharing | null },
 ): Promise<void> {
   if ("assignmentId" in shared) {
-    await db.assignment.update({
-      data: { resultsAt: sharing?.studentSeesAt ?? null },
-      where: { id: shared.assignmentId },
-    });
+    foundRow(
+      await db
+        .update(tables.assignments)
+        .set({ resultsAt: sharing?.studentSeesAt ?? null })
+        .where(eq(tables.assignments.id, shared.assignmentId))
+        .returning({ id: tables.assignments.id }),
+    );
 
     return;
   }
 
-  await db.termResult.updateMany({
-    data: {
+  await db
+    .update(tables.termResults)
+    .set({
       familySeesAt: sharing?.familySeesAt ?? null,
       studentSeesAt: sharing?.studentSeesAt ?? null,
-    },
-    where: {
-      ...toRows(shared),
-      closedAt: { not: null },
-      // Whoever's year was put right and shared again keeps the hour that gave them.
-      ...("yearOfClassId" in shared && sharing && { studentSeesAt: null }),
-    },
-  });
+    })
+    .where(
+      matching.termResults({
+        ...toRows(shared),
+        closedAt: { isNotNull: true },
+        // Whoever's year was put right and shared again keeps the hour that gave them.
+        ...("yearOfClassId" in shared && sharing && { studentSeesAt: { isNull: true } }),
+      }),
+    );
 }
 
 /**
@@ -94,9 +108,9 @@ export async function shareResults({
   }
 
   if (!("assignmentId" in shared)) {
-    const rows = await db.termResult.findMany({
-      select: { enrollmentId: true },
-      where: { ...toRows(shared), familySeesAt: sharing.familySeesAt },
+    const rows = await db.query.termResults.findMany({
+      columns: { enrollmentId: true },
+      where: { ...toRows(shared), familySeesAt: { eq: sharing.familySeesAt } },
     });
 
     await oweYearWords(db, {

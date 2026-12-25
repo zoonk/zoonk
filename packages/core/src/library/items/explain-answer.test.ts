@@ -1,5 +1,5 @@
 import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -67,7 +67,10 @@ describe(explainAnswer, () => {
     await expect(explain()).resolves.toMatchObject({ status: "explained" });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId: learner.id } }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "assist", releasedAt: { isNull: true }, userId: learner.id }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -104,7 +107,9 @@ describe(explainAnswer, () => {
 
     const first = await explainAnswer({ answer: "Chloroplast", target });
 
-    const stored = await prisma.answerExplanation.findFirstOrThrow({ where: { itemId: item.id } });
+    const stored = foundRow(
+      await db.query.answerExplanations.findFirst({ where: { itemId: item.id } }),
+    );
 
     expect(first).toStrictEqual({
       explanation: "Chloroplasts make sugar; mitochondria release its energy.",
@@ -130,7 +135,9 @@ describe(explainAnswer, () => {
     expect(second).toStrictEqual({ ...first, reused: true });
     expect(explainWrongAnswer).toHaveBeenCalledOnce();
 
-    await expect(prisma.answerExplanation.count({ where: { itemId: item.id } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.answerExplanations, eq(tables.answerExplanations.itemId, item.id)),
+    ).resolves.toBe(1);
   });
 
   it("keeps private lessons' steps to their owner", async () => {

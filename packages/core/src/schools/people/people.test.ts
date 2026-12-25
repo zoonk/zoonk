@@ -1,3 +1,4 @@
+import { eq, foundRow, matching, sameAs, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
@@ -21,17 +22,11 @@ const READY = expect.objectContaining({ status: "ready" });
 
 function readEnrollments(world: SchoolWorld, personId: string) {
   return inSchools({ read: [world.home.schoolId] }, (db) =>
-    db.enrollment.findMany({
+    db.query.enrollments.findMany({
+      columns: { endsOn: true, id: true, number: true, startsOn: true, whyEnded: true },
       orderBy: { startsOn: "asc" },
-      select: {
-        endsOn: true,
-        id: true,
-        number: true,
-        schoolClass: { select: { name: true } },
-        startsOn: true,
-        whyEnded: true,
-      },
       where: { personId },
+      with: { schoolClass: { columns: { name: true } } },
     }),
   );
 }
@@ -116,24 +111,27 @@ describe("the people of a school", () => {
     const [first] = await readEnrollments(world, personId);
 
     await workInSchool(schoolId, async ({ db }) => {
-      const roll = await db.attendanceRoll.create({
-        data: {
-          classId,
-          day: new Date("2026-09-15"),
-          expected: [first?.id ?? ""],
-          takenAt: new Date("2026-09-15T13:00:00Z"),
-        },
-      });
+      const roll = foundRow(
+        await db
+          .insert(tables.attendanceRolls)
+          .values({
+            classId,
+            day: new Date("2026-09-15"),
+            expected: [first?.id ?? ""],
+            takenAt: new Date("2026-09-15T13:00:00Z"),
+          })
+          .returning(),
+      );
 
-      await db.attendanceMark.create({
-        data: {
+      await db
+        .insert(tables.attendanceMarks)
+        .values({
           classId,
           code: "absent",
           enrollmentId: first?.id ?? "",
           meaning: "unexcused",
           rollId: roll.id,
-        },
-      });
+        });
     });
 
     const left = await world.as("office", () =>
@@ -160,13 +158,18 @@ describe("the people of a school", () => {
     await expect(showEnrollments(world, jun)).resolves.toStrictEqual(["6A 2026-09-16 now"]);
 
     await expect(
-      inSchools({ read: [schoolId] }, (db) => db.attendanceMark.count({ where: { classId } })),
+      inSchools({ read: [schoolId] }, (db) =>
+        db.$count(tables.attendanceMarks, eq(tables.attendanceMarks.classId, classId)),
+      ),
     ).resolves.toBe(1);
 
     // Both were there that Wednesday, so Ava's number is still hers.
     await expect(
       inSchools({ read: [schoolId] }, (db) =>
-        db.enrollment.count({ where: { classId, number: first?.number } }),
+        db.$count(
+          tables.enrollments,
+          matching.enrollments({ classId, number: sameAs(first?.number ?? null) }),
+        ),
       ),
     ).resolves.toBe(1);
 
@@ -243,21 +246,23 @@ describe("the people of a school", () => {
     const { personId, schoolId } = world.home;
 
     await workInSchool(schoolId, ({ db }) =>
-      db.personNote.create({
-        data: {
+      db
+        .insert(tables.personNotes)
+        .values({
           area: "health",
           happenedOn: new Date("2026-09-01"),
           isAlert: true,
           kind: "allergy",
           personId,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     const adultId = await inSchools({ read: [world.home.schoolId] }, async (db) => {
-      const mother = await db.guardian.findFirstOrThrow({
-        where: { childId: personId, maySee: true },
-      });
+      const mother = foundRow(
+        await db.query.guardians.findFirst({ where: { childId: personId, maySee: true } }),
+      );
 
       return mother.adultId;
     });
@@ -288,8 +293,12 @@ describe("the people of a school", () => {
     await expect(openAs("motherByPhone")).resolves.toStrictEqual({ status: "notFound" });
 
     const [custody, history] = await inSchools({ read: [world.home.schoolId] }, async (db) => [
-      await db.guardian.findFirstOrThrow({ where: { adultId, childId: personId } }),
-      await db.schoolHistory.findFirstOrThrow({ where: { capability: "changeCustody", personId } }),
+      foundRow(await db.query.guardians.findFirst({ where: { adultId, childId: personId } })),
+      foundRow(
+        await db.query.schoolHistories.findFirst({
+          where: { capability: "changeCustody", personId },
+        }),
+      ),
     ]);
 
     expect(custody).toMatchObject({ getsMessages: false, mayPickUp: false, maySee: false });
@@ -388,8 +397,8 @@ describe("the people of a school", () => {
 
     const readNumbers = () =>
       inSchools({ read: [schoolId] }, async (db) => {
-        const rows = await db.enrollment.findMany({
-          where: { endsOn: null, personId: { in: [personId, otherId] } },
+        const rows = await db.query.enrollments.findMany({
+          where: { endsOn: { isNull: true }, personId: { in: [personId, otherId] } },
         });
 
         return rows.map((row) => [row.personId, row.number]);
@@ -410,11 +419,13 @@ describe("the people of a school", () => {
 
     await expect(
       workInSchool(schoolId, ({ db }) =>
-        db.contact.create({
-          data: { address: "a@example.com", channel: "email", personId: world.practice.personId },
-        }),
+        db
+          .insert(tables.contacts)
+          .values({ address: "a@example.com", channel: "email", personId: world.practice.personId })
+          .returning()
+          .then(foundRow),
       ),
-    ).rejects.toThrow("row-level security");
+    ).rejects.toMatchObject({ cause: { message: expect.stringContaining("row-level security") } });
 
     const refused = { reason: "practiceSpace", status: "refused" };
 
@@ -449,7 +460,7 @@ describe("the people of a school", () => {
 
       // Who works there isn't a child, and signs with their whole name.
       const principal = await inSchools({ read: [schoolId] }, (db) =>
-        db.schoolPerson.findFirstOrThrow({ where: { roles: { some: {} } } }),
+        db.query.schoolPeople.findFirst({ where: { roles: true } }).then(foundRow),
       );
 
       await expect(
@@ -476,10 +487,10 @@ async function openSchoolWithAna() {
   /** Who a teacher would call on a day, by name and number. */
   const callRoll = (name: string, on: string) =>
     school.within(async (db) => {
-      const rows = await db.enrollment.findMany({
-        include: { person: true },
+      const rows = await db.query.enrollments.findMany({
         orderBy: { number: "asc" },
         where: inClassOn({ classId: school.classId(name), day: new Date(on) }),
+        with: { person: true },
       });
 
       return rows.map(({ number, person }) => `${number} ${person.givenName}`);
@@ -547,7 +558,7 @@ describe("a child's place in a class", () => {
 
     const readGrade = async () => {
       const row = await within((db) =>
-        db.enrollment.findFirstOrThrow({ where: { classId: classId("6B") } }),
+        db.query.enrollments.findFirst({ where: { classId: classId("6B") } }).then(foundRow),
       );
 
       return row.gradeKey;
@@ -606,7 +617,9 @@ describe("a child's place in a class", () => {
     await changeSchool(joinPeople, { otherId, personId: personId(ANA) });
     await changeSchool(splitPeople, { otherId, personId: personId(ANA) });
 
-    const [place] = await within((db) => db.enrollment.findMany({ where: { personId: otherId } }));
+    const [place] = await within((db) =>
+      db.query.enrollments.findMany({ where: { personId: otherId } }),
+    );
 
     expect([day(place?.endsOn ?? null), place?.whyEnded]).toStrictEqual(["2026-10-30", "left"]);
   });
@@ -623,7 +636,7 @@ describe("a child's place in a class", () => {
     const { leave, signInAgain, undo: takeBack, within, yearId } = await openSchoolWithAna();
 
     const { endsOn } = await within((db) =>
-      db.schoolYear.findUniqueOrThrow({ where: { id: yearId } }),
+      db.query.schoolYears.findFirst({ where: { id: yearId } }).then(foundRow),
     );
 
     vi.setSystemTime(new Date(endsOn.getTime() + 15 * 60 * 60 * 1000));
@@ -652,20 +665,22 @@ async function openMixed(gradeKeys: string[]) {
       changeSchool(changeStudentGrade, { enrollmentId, gradeKey, was }),
     closeTerm: (value: number) =>
       school.within((db) =>
-        db.termResult.create({
-          data: {
+        db
+          .insert(tables.termResults)
+          .values({
             calculated: { gradeKey: "6", parts: [], value },
             classId,
             classSubjectId: school.subjectId("6A", "math"),
             closedAt: new Date(),
             enrollmentId,
             termKey: "1",
-          },
-        }),
+          })
+          .returning()
+          .then(foundRow),
       ),
     readGrades: () =>
       school.within(async (db) => {
-        const rows = await db.enrollment.findMany({ orderBy: { startsOn: "asc" } });
+        const rows = await db.query.enrollments.findMany({ orderBy: { startsOn: "asc" } });
         return rows.map(({ gradeKey, id }) => [gradeKey, id === enrollmentId]);
       }),
   };
@@ -692,9 +707,9 @@ describe("a child's grade in a class of several", () => {
 
     await expect(change("9", "5")).resolves.not.toMatchObject({ status: "ready" });
 
-    await expect(within((db) => db.termResult.findFirstOrThrow())).resolves.toMatchObject({
-      calculated: { value: 8 },
-    });
+    await expect(
+      within((db) => db.query.termResults.findFirst().then(foundRow)),
+    ).resolves.toMatchObject({ calculated: { value: 8 } });
   });
 
   it("goes on to the grade after it in next year's draft", async () => {

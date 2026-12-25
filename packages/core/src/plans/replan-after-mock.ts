@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { findMockToFollow } from "./_utils/mock-misses";
 import { parsePlanSettings } from "./path/plan-state";
 import { replanPathAfterMock } from "./path/replan-path-after-mock";
@@ -9,7 +9,7 @@ import { replanPathAfterMock } from "./path/replan-path-after-mock";
  * whose move was refused when it finished.
  */
 async function findMockToCatchUp({
-  db = prisma,
+  db: client = db,
   goal,
   now,
 }: {
@@ -22,8 +22,8 @@ async function findMockToCatchUp({
   }
 
   const [plan, latest] = await Promise.all([
-    db.plan.findUnique({ select: { settings: true }, where: { goalId: goal.id } }),
-    findMockToFollow({ db, goalId: goal.id, now }),
+    client.query.plans.findFirst({ columns: { settings: true }, where: { goalId: goal.id } }),
+    findMockToFollow({ db: client, goalId: goal.id, now }),
   ]);
 
   return plan && latest && parsePlanSettings(plan.settings).mockReplan?.mockId !== latest.id
@@ -41,8 +41,8 @@ export async function catchUpMockReplan({
   timeZone: string;
   userId: string;
 }): Promise<void> {
-  const goal = await prisma.goal.findFirst({
-    select: { id: true, kind: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { id: true, kind: true },
     where: { id: goalId, userId },
   });
 

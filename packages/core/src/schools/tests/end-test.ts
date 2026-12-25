@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -27,7 +28,7 @@ export const endTest = defineSchoolChange({
       return refuse("notGiven");
     }
 
-    const works = await db.work.findMany({ where: { assignmentId, state: "started" } });
+    const works = await db.query.works.findMany({ where: { assignmentId, state: "started" } });
     const going = works.filter((work) => !isTryOver({ closesAt: dueAt, now, work }));
 
     for (const { endsAt, id } of works) {
@@ -38,10 +39,13 @@ export const endTest = defineSchoolChange({
 
     // Paper and cards are the teacher's to hand out, so only a screen has a door to close.
     if (way === "screens" && !(dueAt && dueAt < now)) {
-      await db.assignment.update({
-        data: { dueAt: now, ...(opensAt && opensAt > now && { opensAt: now }) },
-        where: { id: assignmentId },
-      });
+      foundRow(
+        await db
+          .update(tables.assignments)
+          .set({ dueAt: now, ...(opensAt && opensAt > now && { opensAt: now }) })
+          .where(eq(tables.assignments.id, assignmentId))
+          .returning({ id: tables.assignments.id }),
+      );
     }
 
     return { after: { ended: going.length, title }, before: null, output: { ended: going.length } };

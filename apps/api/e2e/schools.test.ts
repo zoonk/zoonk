@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type APIRequestContext, request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { z } from "zod";
 import { makeSchool } from "../../schools/e2e/school";
@@ -36,7 +36,7 @@ async function ask<Body>(
 test("a teacher's phone opens the day, and a student's gets in with the class's code and their pictures", async () => {
   const baseURL = process.env.E2E_BASE_URL ?? "";
   const { api: teacher, userId } = await createBearerLearner({ baseURL, prefix: "school" });
-  const { email } = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  const { email } = foundRow(await db.query.users.findFirst({ where: { id: userId } }));
 
   const schoolId = await makeSchool({
     classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],

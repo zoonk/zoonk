@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { beforeAll, describe, expect, it } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
@@ -39,7 +39,10 @@ describe("having lessons signed", () => {
   beforeAll(async () => {
     world = await makeSchoolWorld();
 
-    await prisma.school.update({ data: { place: "BR-SP" }, where: { id: world.home.schoolId } });
+    await db
+      .update(tables.schools)
+      .set({ place: "BR-SP" })
+      .where(eq(tables.schools.id, world.home.schoolId));
   });
 
   it("is asked for once, and then stays on for everything they're given", async () => {

@@ -1,3 +1,4 @@
+import { desc, eq, foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -43,13 +44,13 @@ export const seeNotes = defineSchoolRead({
   run: async ({ actor, db, may, now, school }, { personId }) => {
     const isStaff = actor.audience === "staff";
 
-    const notes = await db.personNote.findMany({
-      orderBy: [{ happenedOn: "desc" }, { createdAt: "desc" }],
-      take: MOST_NOTES,
+    const notes = await db.query.personNotes.findMany({
+      limit: MOST_NOTES,
+      orderBy: (row) => [desc(row.happenedOn), desc(row.createdAt)],
       where: { area: "notes", personId, ...(!isStaff && { familySees: true }) },
     });
 
-    const writers = await db.schoolPerson.findMany({
+    const writers = await db.query.schoolPeople.findMany({
       where: { id: { in: notes.flatMap(({ writtenById }) => writtenById ?? []) } },
     });
 
@@ -97,17 +98,20 @@ export const saveNote = defineSchoolChange({
 
     const sealed = words ? seal(words) : null;
 
-    const { id } = await db.personNote.create({
-      data: {
-        area: "notes",
-        familySees,
-        happenedOn: getSchoolDay({ now, timeZone: school.timeZone }),
-        kind: key,
-        personId,
-        words: sealed,
-        writtenById: actor.personId,
-      },
-    });
+    const { id } = foundRow(
+      await db
+        .insert(tables.personNotes)
+        .values({
+          area: "notes",
+          familySees,
+          happenedOn: getSchoolDay({ now, timeZone: school.timeZone }),
+          kind: key,
+          personId,
+          words: sealed,
+          writtenById: actor.personId,
+        })
+        .returning(),
+    );
 
     if (kind.isSerious) {
       await reportNote({ db, noteId: id, now, personId });
@@ -137,7 +141,7 @@ export const removeNote = defineSchoolChange({
   /** False when it was already gone, or isn't theirs. */
   output: z.object({ removed: z.boolean() }),
   run: async ({ actor, db }, { noteId, personId }) => {
-    const note = await db.personNote.findFirst({
+    const note = await db.query.personNotes.findFirst({
       where: { area: "notes", id: noteId, personId, writtenById: actor.personId },
     });
 
@@ -146,7 +150,7 @@ export const removeNote = defineSchoolChange({
     }
 
     const { familySees, kind, words } = note;
-    await db.personNote.deleteMany({ where: { id: noteId } });
+    await db.delete(tables.personNotes).where(eq(tables.personNotes.id, noteId));
 
     await unreportNote({ db, noteId, personId });
 

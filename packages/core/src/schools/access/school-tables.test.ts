@@ -1,13 +1,12 @@
 import { globSync, readFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
-import { prisma } from "@zoonk/db";
-import { databaseSchema } from "@zoonk/db/schema";
+import { db, sql } from "@zoonk/db";
+import { databaseSchema } from "@zoonk/db/database-schema";
 import { closedSchoolModels, schoolModels } from "@zoonk/db/school-models";
 import { describe, expect, it } from "vitest";
 import { describeModels } from "../../staff/describe-models";
 
-const PRISMA = resolve(import.meta.dirname, "../../../../db/src/prisma");
-const FIRST_MIGRATION = "20261223213247_zoonk_for_schools";
+const DATABASE = resolve(import.meta.dirname, "../../../../db/src");
 
 type Table = {
   can: string[];
@@ -41,7 +40,8 @@ const LIBRARY = new Set([
 const RIGHTS: Record<string, string[]> = { school_history: ["INSERT", "SELECT"] };
 
 function readTables(role: string): Promise<Table[]> {
-  return prisma.$queryRaw<Table[]>`
+  return db
+    .execute<Table>(sql`
     SELECT c.relname AS name, pg_get_userbyid(c.relowner) AS owner, c.relrowsecurity AS secured,
       (SELECT pg_get_expr(d.adbin, d.adrelid) FROM pg_attrdef d JOIN pg_attribute a
         ON a.attrelid = d.adrelid AND a.attnum = d.adnum
@@ -50,23 +50,28 @@ function readTables(role: string): Promise<Table[]> {
         WHERE acl.grantee = (SELECT oid FROM pg_roles WHERE rolname = ${role}) ORDER BY 1) AS can
     FROM pg_class c
     WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p')
-    ORDER BY c.relname`;
+    ORDER BY c.relname`)
+    .then(({ rows }) => rows);
 }
 
 function readPolicies(table: string): Promise<Policy[]> {
-  return prisma.$queryRaw<Policy[]>`
+  return db
+    .execute<Policy>(sql`
     SELECT policyname AS name, cmd AS command, qual AS using, with_check AS check
-    FROM pg_policies WHERE tablename = ${table} AND permissive = 'PERMISSIVE' ORDER BY policyname`;
+    FROM pg_policies WHERE tablename = ${table} AND permissive = 'PERMISSIVE' ORDER BY policyname`)
+    .then(({ rows }) => rows);
 }
 
 const closedTables = closedSchoolModels.map((model) => model.table).toSorted();
 
 describe("a school's tables", () => {
   it("are tested as a role like production's, since a superuser sees everything", async () => {
-    const roles = await prisma.$queryRaw`
+    const roles = (
+      await db.execute<object>(sql`
       SELECT rolsuper AS super, rolbypassrls AS bypass, pg_has_role(current_user, 'zoonk_schools', 'USAGE') AS inherits,
         pg_has_role(current_user, 'zoonk_schools_owner', 'USAGE') AS "inheritsOwner"
-      FROM pg_roles WHERE rolname = current_user`;
+      FROM pg_roles WHERE rolname = current_user`)
+    ).rows;
 
     expect(roles).toStrictEqual([
       { bypass: false, inherits: false, inheritsOwner: false, super: false },
@@ -74,7 +79,8 @@ describe("a school's tables", () => {
   });
 
   it("leaves ordinary records usable by the apps without making them owners", async () => {
-    const missing = await prisma.$queryRaw`
+    const missing = (
+      await db.execute<object>(sql`
       SELECT c.relname, privilege
       FROM pg_class c CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE']) privilege
       WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r','p')
@@ -84,23 +90,24 @@ describe("a school's tables", () => {
           OR (c.relrowsecurity AND NOT EXISTS (
             SELECT FROM pg_policy WHERE polrelid = c.oid AND current_user::regrole = ANY(polroles)
               AND polcmd = '*' AND polpermissive
-          )))`;
+          )))`)
+    ).rows;
 
     expect(missing).toStrictEqual([]);
   });
 
   it("are every table with a school, and those that aren't closed are named", () => {
-    const written = readFileSync(resolve(PRISMA, "models/schools.prisma"), "utf8")
-      .matchAll(/^model (?<name>\w+)/gmu)
+    const written = readFileSync(resolve(DATABASE, "tables/schools.ts"), "utf8")
+      .matchAll(/pgTable(?:\.withRLS)?\(\s*"(?<name>\w+)"/gu)
       .map((match) => match.groups?.name)
       .toArray();
 
-    expect(new Set(schoolModels.map(({ name }) => name))).toStrictEqual(new Set(written));
+    expect(new Set(schoolModels.map(({ table }) => table))).toStrictEqual(new Set(written));
   });
 
   it("have their owner, default, row security and rights, and the ordinary connection has none", async () => {
-    const tables = await readTables("zoonk_schools");
-    const owned = tables.filter(({ owner }) => owner === "zoonk_schools_owner");
+    const dataTables = await readTables("zoonk_schools");
+    const owned = dataTables.filter(({ owner }) => owner === "zoonk_schools_owner");
 
     expect(owned.map(({ name }) => name)).toStrictEqual(closedTables);
 
@@ -114,10 +121,12 @@ describe("a school's tables", () => {
       })),
     );
 
-    const ordinary = await prisma.$queryRaw`
+    const ordinary = (
+      await db.execute<object>(sql`
       SELECT c.relname FROM pg_class c
       WHERE pg_get_userbyid(c.relowner) = 'zoonk_schools_owner' AND c.relkind = 'r'
-        AND has_table_privilege(current_user, c.oid, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE')`;
+        AND has_table_privilege(current_user, c.oid, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE')`)
+    ).rows;
 
     expect(ordinary).toStrictEqual([]);
   });
@@ -139,9 +148,11 @@ describe("a school's tables", () => {
   });
 
   it("refuse a practice space more than first names, whoever writes it", async () => {
-    const guarded = await prisma.$queryRaw`
+    const guarded = (
+      await db.execute<object>(sql`
       SELECT tablename AS table, array_agg(cmd ORDER BY cmd) AS commands FROM pg_policies
-      WHERE permissive = 'RESTRICTIVE' AND with_check LIKE '%app.keeps_records%' GROUP BY 1 ORDER BY 1`;
+      WHERE permissive = 'RESTRICTIVE' AND with_check LIKE '%app.keeps_records%' GROUP BY 1 ORDER BY 1`)
+    ).rows;
 
     expect(guarded).toStrictEqual([
       { commands: ["INSERT", "UPDATE"], table: "contacts" },
@@ -155,7 +166,8 @@ describe("a school's tables", () => {
   });
 
   it("gives a school's change no way to confirm it, move it or read our notes on its contract", async () => {
-    const [rights] = await prisma.$queryRaw<object[]>`
+    const [rights] = (
+      await db.execute<object>(sql`
       SELECT has_column_privilege('zoonk_schools', 'schools', 'settings', 'UPDATE') AS settings,
         has_column_privilege('zoonk_schools', 'schools', 'confirmed_at', 'UPDATE') AS confirmed,
         has_column_privilege('zoonk_schools', 'schools', 'parent_id', 'UPDATE') AS parent,
@@ -164,7 +176,8 @@ describe("a school's tables", () => {
         has_column_privilege('zoonk_schools', 'school_agreements', 'check_note', 'SELECT') AS "checkNote",
         has_column_privilege('zoonk_schools', 'organization_contracts', 'notes', 'SELECT') AS notes,
         has_table_privilege('zoonk_schools', 'organization_contracts', 'INSERT, UPDATE, DELETE') AS contract,
-        has_table_privilege('zoonk_schools', 'users', 'SELECT, INSERT, UPDATE, DELETE') AS users`;
+        has_table_privilege('zoonk_schools', 'users', 'SELECT, INSERT, UPDATE, DELETE') AS users`)
+    ).rows;
 
     expect(rights).toStrictEqual({
       agreement: false,
@@ -180,10 +193,12 @@ describe("a school's tables", () => {
   });
 
   it("start every list empty, since a null one is found by no filter", async () => {
-    const lists = await prisma.$queryRaw`
+    const lists = (
+      await db.execute<object>(sql`
       SELECT c.relname || '.' || a.attname AS column FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
       WHERE pg_get_userbyid(c.relowner) = 'zoonk_schools_owner' AND c.relkind = 'r' AND a.attndims > 0
-        AND a.attnum > 0 AND NOT a.attisdropped AND NOT a.atthasdef`;
+        AND a.attnum > 0 AND NOT a.attisdropped AND NOT a.atthasdef`)
+    ).rows;
 
     expect(lists).toStrictEqual([]);
   });
@@ -207,10 +222,12 @@ describe("a school's tables", () => {
   });
 
   it("carry the school in every key between them", async () => {
-    const keys = await prisma.$queryRaw`
+    const keys = (
+      await db.execute<object>(sql`
       SELECT conrelid::regclass::text AS table, conname AS key FROM pg_constraint
       WHERE contype = 'f' AND pg_get_userbyid((SELECT relowner FROM pg_class WHERE oid = confrelid)) = 'zoonk_schools_owner'
-        AND NOT (SELECT attnum FROM pg_attribute WHERE attrelid = conrelid AND attname = 'school_id') = ANY (conkey)`;
+        AND NOT (SELECT attnum FROM pg_attribute WHERE attrelid = conrelid AND attname = 'school_id') = ANY (conkey)`)
+    ).rows;
 
     expect(keys).toStrictEqual([]);
   });
@@ -244,16 +261,19 @@ describe("a school's tables", () => {
   });
 
   it("are changed by a later migration only as their owner, which it gives back", () => {
-    const later = globSync(resolve(PRISMA, "migrations/*/migration.sql")).filter(
-      (file) => basename(dirname(file)) > FIRST_MIGRATION,
-    );
+    const migrations = globSync(resolve(DATABASE, "migrations/*/migration.sql")).toSorted();
+    const first = migrations.findIndex((file) => dirname(file).endsWith("_zoonk_for_schools"));
+
+    expect(first).not.toBe(-1);
+
+    const later = migrations.slice(first + 1);
 
     const names = closedTables.join("|");
     const touches = new RegExp(`(?:TABLE|INTO|UPDATE|FROM|ON|INDEX)\\s+"?(?:${names})"?\\b`, "iu");
 
     const wrong = later.filter((file) => {
-      const sql = readFileSync(file, "utf8");
-      const outside = sql.replaceAll(/SET ROLE zoonk_schools_owner;.*?RESET ROLE;/gsu, "");
+      const written = readFileSync(file, "utf8");
+      const outside = written.replaceAll(/SET ROLE zoonk_schools_owner;.*?RESET ROLE;/gsu, "");
       return touches.test(outside) || outside.includes("SET ROLE");
     });
 

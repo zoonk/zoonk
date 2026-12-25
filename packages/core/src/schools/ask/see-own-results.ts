@@ -1,3 +1,4 @@
+import { foundRow, sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -12,14 +13,16 @@ type Row = Pick<ResultRow, "count" | "gradeKey" | "people" | "sum">;
 
 /** Grades once they're closed, as Results counts them: in the grade each was earned in. */
 function countGrades(db: SchoolsDb, { subjectId, term }: { subjectId: string; term: Term }) {
-  return db.$queryRaw<Row[]>`
+  return db
+    .execute<Row>(sql`
     SELECT result.calculated->>'gradeKey' AS "gradeKey", count(*)::int AS count,
       array_agg(DISTINCT enrollment.person_id::text) AS people,
       sum((result.calculated->>'value')::float) AS sum
     FROM term_results result JOIN enrollments enrollment ON enrollment.id = result.enrollment_id
     WHERE result.class_subject_id = ${subjectId}::uuid AND result.term_key = ${term.key}
       AND result.closed_at IS NOT NULL AND result.calculated->>'value' IS NOT NULL
-    GROUP BY 1`;
+    GROUP BY 1`)
+    .then(({ rows }) => rows);
 }
 
 /** The first time each question was asked, as Results counts them. */
@@ -29,7 +32,8 @@ function countQuestions(
 ) {
   const { after, from } = getTermSpan({ term, timeZone });
 
-  return db.$queryRaw<Row[]>`
+  return db
+    .execute<Row>(sql`
     SELECT enrollment.grade_key AS "gradeKey", count(*)::int AS count,
       array_agg(DISTINCT work.person_id::text) AS people,
       (count(*) FILTER (WHERE answer.verdict = 'right'))::int AS sum
@@ -41,7 +45,8 @@ function countQuestions(
       AND answer.verdict IN ('right', 'wrong')
       AND answer.answered_at >= ${from}::timestamp
       AND answer.answered_at < ${after}::timestamp
-    GROUP BY 1`;
+    GROUP BY 1`)
+    .then(({ rows }) => rows);
 }
 
 const partSchema = z.object({
@@ -69,9 +74,9 @@ export const seeOwnResults = defineSchoolRead({
       return { parts: [], termKey: null };
     }
 
-    const { classId, subjectKey } = await db.classSubject.findUniqueOrThrow({
-      where: { id: classSubjectId },
-    });
+    const { classId, subjectKey } = foundRow(
+      await db.query.classSubjects.findFirst({ where: { id: classSubjectId } }),
+    );
 
     const count = measure === "marks" ? countGrades : countQuestions;
     const last = year.terms[year.terms.indexOf(term) - 1];

@@ -3,7 +3,7 @@ import {
   type MindMapChapter,
   type MindMapLesson,
 } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
-import { type Step, prisma } from "@zoonk/db";
+import { type Step, db } from "@zoonk/db";
 import { readLessonMapSentences } from "../../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../../library/steps/contract/step-contract";
@@ -30,32 +30,28 @@ function toScreen(step: TeachingStep): MindMapLesson["screens"] {
 
 /** Excludes questions; null without written lessons. */
 export async function loadMindMapSource(chapterId: string): Promise<MindMapChapter | null> {
-  const chapter = await prisma.chapter.findUnique({
-    select: {
-      description: true,
-      language: true,
+  const chapter = await db.query.chapters.findFirst({
+    columns: { description: true, language: true, objectives: true, title: true },
+    where: { id: chapterId },
+    with: {
       lessons: {
+        columns: {},
         orderBy: { position: "asc" },
-        select: {
+        where: { lesson: { contentStatus: "completed" } },
+        with: {
           lesson: {
-            select: {
-              canDo: true,
+            columns: { canDo: true, summary: true, title: true },
+            with: {
               steps: {
+                columns: { content: true, kind: true },
                 orderBy: { position: "asc" },
-                select: { content: true, kind: true },
                 where: { kind: { in: ["explanation", "workedExample"] }, ...CURRENT_STEPS },
               },
-              summary: true,
-              title: true,
             },
           },
         },
-        where: { lesson: { contentStatus: "completed" } },
       },
-      objectives: true,
-      title: true,
     },
-    where: { id: chapterId },
   });
 
   if (!chapter || chapter.lessons.length === 0) {

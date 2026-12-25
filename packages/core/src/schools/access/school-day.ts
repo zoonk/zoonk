@@ -1,4 +1,4 @@
-import { type Enrollment } from "@zoonk/db";
+import { type Enrollment, type Filter } from "@zoonk/db";
 import { addIsoDays, getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 
 /** How long a year that's over and not closed keeps its students: its last marks, and the holidays. */
@@ -17,7 +17,10 @@ export const YEAR_ENDED = "yearEnded";
  * be, and not where they are, from the moment a move is planned.
  */
 export function openOnDay(day: Date) {
-  return { OR: [{ endsOn: null }, { endsOn: { gte: day } }], startsOn: { lte: day } };
+  return {
+    OR: [{ endsOn: { isNull: true } }, { endsOn: { gte: day } }],
+    startsOn: { lte: day },
+  } satisfies Filter<"enrollments">;
 }
 
 /** The same, of a place already read. */
@@ -30,7 +33,9 @@ export function isOpenOnDay(
 
 /** Whoever hasn't left by a day: who's there, who is still to come, and who was there when the year ended. */
 export function notLeftOn(day: Date) {
-  return { OR: [{ endsOn: null }, { endsOn: { gte: day } }, { whyEnded: YEAR_ENDED }] };
+  return {
+    OR: [{ endsOn: { isNull: true } }, { endsOn: { gte: day } }, { whyEnded: YEAR_ENDED }],
+  } satisfies Filter<"enrollments">;
 }
 
 /** The last day of the oldest year there's still time to finish. */
@@ -49,7 +54,12 @@ export function openOn({
 }: {
   now: Date;
   schools: readonly { id: string; timeZone: string }[];
-}) {
+}): Filter<"enrollments"> {
+  // Nobody is in none of them.
+  if (schools.length === 0) {
+    return { id: { in: [] } };
+  }
+
   return {
     OR: schools.map(({ id, timeZone }) => {
       const today = getIsoDay({ now, timeZone });
@@ -62,8 +72,8 @@ export function openOn({
           {
             // Whoever left the year after it is out of this one too, though its marks aren't finished.
             person: {
-              enrollments: {
-                none: {
+              NOT: {
+                enrollments: {
                   endsOn: { lt: day },
                   schoolClass: { year: { startsOn: { gte: lastToFinish } } },
                   whyEnded: "left",
@@ -74,7 +84,7 @@ export function openOn({
             whyEnded: YEAR_ENDED,
           },
           {
-            endsOn: null,
+            endsOn: { isNull: true },
             schoolClass: { year: { startsOn: { gt: day }, state: "open" as const } },
           },
         ],
@@ -89,5 +99,8 @@ export function openOn({
  * students are still in it, and what let them in isn't any use.
  */
 export function letsInOn(given: Parameters<typeof openOn>[0]) {
-  return { AND: openOn(given), schoolClass: { year: { state: { not: "closed" as const } } } };
+  return {
+    AND: [openOn(given)],
+    schoolClass: { year: { state: { ne: "closed" as const } } },
+  } satisfies Filter<"enrollments">;
 }

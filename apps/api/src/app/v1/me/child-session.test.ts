@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { auth } from "@zoonk/auth";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { getLearnerSession, getMemberSession, getSession } from "@zoonk/core/users/get-session";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { headers } from "next/headers";
 import { NextRequest } from "next/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -76,15 +76,15 @@ describe("a child's school session", () => {
       year: 2026,
     });
 
-    await prisma.schoolSession.create({
-      data: {
+    await db
+      .insert(tables.schoolSessions)
+      .values({
         endsAt: new Date("2099-01-01"),
         kind: "student",
         personId: seededPersonId(key, CHILD),
         schoolId: seededId(key, "school"),
         tokenDigest: digestToken(token),
-      },
-    });
+      });
   });
 
   it("is one the school knows, or nothing below would prove a thing", async () => {

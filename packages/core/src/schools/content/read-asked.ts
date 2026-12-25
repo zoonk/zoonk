@@ -1,5 +1,5 @@
 import "server-only";
-import { type ContentStage } from "@zoonk/db";
+import { type ContentStage, eq, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
@@ -65,8 +65,8 @@ function listNextDays({
 /** A lesson given from an item starts it as much as a class planned on it. */
 async function listGivenItems(lessonIds: readonly string[]): Promise<string[]> {
   const links = await readSharedLibrary((db) =>
-    db.curriculumItemLesson.findMany({
-      select: { itemId: true },
+    db.query.curriculumItemLessons.findMany({
+      columns: { itemId: true },
       where: { lessonId: { in: [...lessonIds] } },
     }),
   );
@@ -86,7 +86,7 @@ async function readTracks({
   now: Date;
   school: SchoolFacts;
 }) {
-  const exists = await db.classSubject.count({ where: { id: classSubjectId } });
+  const exists = await db.$count(tables.classSubjects, eq(tables.classSubjects.id, classSubjectId));
 
   if (exists === 0) {
     return { givenLessonIds: [], tracks: [] };
@@ -99,14 +99,14 @@ async function readTracks({
     return { givenLessonIds: [], tracks: [] };
   }
 
-  const sessions = await db.classSession.findMany({
-    select: { gradeKey: true, itemIds: true, state: true, taughtItemIds: true },
+  const sessions = await db.query.classSessions.findMany({
+    columns: { gradeKey: true, itemIds: true, state: true, taughtItemIds: true },
     where: { classSubjectId },
   });
 
-  const given = await db.assignment.findMany({
-    select: { lessonId: true },
-    where: { classSubjectId, lessonId: { not: null } },
+  const given = await db.query.assignments.findMany({
+    columns: { lessonId: true },
+    where: { classSubjectId, lessonId: { isNotNull: true } },
   });
 
   const own = subjectGradesSchema.parse(subject.grades);
@@ -171,10 +171,10 @@ export async function readAskedItem({
 }: InSchool & { itemId: string }): Promise<{ neededOn: string; track: AskedTrack }[]> {
   const { db } = inside;
 
-  const planned = await db.classSession.findMany({
+  const planned = await db.query.classSessions.findMany({
+    columns: { classSubjectId: true, day: true, gradeKey: true },
     orderBy: { day: "asc" },
-    select: { classSubjectId: true, day: true, gradeKey: true },
-    where: { itemIds: { has: itemId }, planId: null, state: "planned" },
+    where: { itemIds: { arrayContains: [itemId] }, planId: { isNull: true }, state: "planned" },
   });
 
   const asked: { neededOn: string; track: AskedTrack }[] = [];

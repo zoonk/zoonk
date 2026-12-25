@@ -1,6 +1,6 @@
 import "server-only";
 import { sendSchoolJoinRequest } from "@zoonk/auth/school-emails";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { logWarning } from "@zoonk/utils/logger";
 import { getBaseUrl } from "@zoonk/utils/origin";
@@ -28,10 +28,13 @@ async function askOurTeam({
   school: { id: string; name: string };
   userId: string;
 }): Promise<void> {
-  await prisma.school.update({
-    data: { joinAskedAt: new Date(), joinAskedById: userId },
-    where: { id: school.id },
-  });
+  foundRow(
+    await db
+      .update(tables.schools)
+      .set({ joinAskedAt: new Date(), joinAskedById: userId })
+      .where(eq(tables.schools.id, school.id))
+      .returning({ id: tables.schools.id }),
+  );
 
   const { error } = await sendEmail({
     replyTo: email,
@@ -64,14 +67,10 @@ export async function askToJoin({ schoolId }: { schoolId: string }): Promise<Ans
     return { status: "signedOut" };
   }
 
-  const school = await prisma.school.findUnique({
-    select: {
-      id: true,
-      logins: { select: { id: true }, take: 1 },
-      name: true,
-      officialSchoolId: true,
-    },
+  const school = await db.query.schools.findFirst({
+    columns: { id: true, name: true, officialSchoolId: true },
     where: { id: schoolId },
+    with: { logins: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } } },
   });
 
   // Only a school anyone can find in an official list is ever shown to someone outside it.
@@ -81,16 +80,16 @@ export async function askToJoin({ schoolId }: { schoolId: string }): Promise<Ans
 
   const nobodysIn = school.logins.length === 0;
 
-  const kept = await workInSchool(schoolId, async ({ db }) => ({
-    askId: await keepJoinAsk(db, {
+  const kept = await workInSchool(schoolId, async ({ db: client }) => ({
+    askId: await keepJoinAsk(client, {
       // Our team answers where nobody can, so it isn't left waiting for whoever comes in first.
       isAnswered: nobodysIn,
       now: new Date(),
       userId: caller.userId,
     }),
-    deciders: await db.schoolRole.findMany({
-      select: { personId: true },
-      where: { endsAt: null, reach: "school", role: { in: DECIDERS } },
+    deciders: await client.query.schoolRoles.findMany({
+      columns: { personId: true },
+      where: { endsAt: { isNull: true }, reach: "school", role: { in: [...DECIDERS] } },
     }),
   }));
 
@@ -98,11 +97,12 @@ export async function askToJoin({ schoolId }: { schoolId: string }): Promise<Ans
     return { status: "asked" };
   }
 
-  const logins = await prisma.schoolLogin.findMany({
+  const logins = await db.query.schoolLogins.findMany({
+    columns: {},
+    limit: MOST_EMAILS,
     orderBy: { createdAt: "asc" },
-    select: { user: { select: { email: true } } },
-    take: MOST_EMAILS,
     where: { personId: { in: kept.deciders.map(({ personId }) => personId) }, schoolId },
+    with: { user: { columns: { email: true } } },
   });
 
   const { email, name } = session.user;
