@@ -97,14 +97,14 @@ type Begun = Given & {
   parts: readonly TeamsOwnPart[];
 };
 
-/** A lesson that left the course since is still theirs to finish. */
+/** A lesson that left the course since is still theirs to finish, unless it was set aside before they began it. */
 async function findLeftLessons(
   client: TransactionClient,
   begun: readonly Begun[],
 ): Promise<Map<string, KnownLesson>> {
   const gone = begun.flatMap(({ edition, parts }) => {
     const inCourse = new Set(edition?.lessons.map(({ id }) => id));
-    return parts.map(({ lessonId }) => lessonId).filter((id) => !inCourse.has(id));
+    return parts.filter(({ lessonId }) => !inCourse.has(lessonId));
   });
 
   const left =
@@ -112,7 +112,13 @@ async function findLeftLessons(
       ? []
       : await client.query.lessons.findMany({
           columns: { contentStatus: true, estimatedMinutes: true, id: true, title: true },
-          where: { id: { in: [...new Set(gone)] } },
+          where: {
+            OR: [
+              { id: { in: gone.flatMap((part) => (part.lessonVersion ? part.lessonId : [])) } },
+              { setAsideAt: { isNull: true } },
+            ],
+            id: { in: gone.map(({ lessonId }) => lessonId) },
+          },
         });
 
   return new Map(

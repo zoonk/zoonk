@@ -7,7 +7,9 @@ import { startPaying } from "../_test-utils/paying-team";
 import { readHolds } from "../_test-utils/teams-courses";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { give } from "../giving/give";
+import { seeLibraryCourse } from "../library/see-library-course";
 import { seeMyCourses } from "../today/see-my-courses";
+import { measureLibraryCourses } from "../trainings/find-library-chapters";
 import { takeLibraryCourse } from "../trainings/take-library-course";
 import { settleLibraryEditions } from "../writing/settle-editions";
 import { seeCourse } from "./see-course";
@@ -227,5 +229,50 @@ describe("a whole course of Zoonk's, given at once", () => {
 
     expect(asked.filter((id) => id === lessonId)).toHaveLength(1);
     expect(given.find((course) => course.givenId === givenId)).toMatchObject({ lessons: EVERY });
+  });
+
+  it("leaves out a lesson our checks set aside, and ends for whoever waited only for that one", async () => {
+    const { chapterIds, courseId, finishWriting, giveTo, lessonIds, workOf, world } =
+      await wholeCourse();
+
+    const last = lessonIds.at(-1) ?? "";
+    const others = lessonIds.slice(0, -1);
+    await finishWriting(others);
+    await giveTo("nina");
+    const [givenId = ""] = await workOf("nina");
+
+    for (const lessonId of others) {
+      // oxlint-disable-next-line no-await-in-loop -- One lesson after the other, as somebody takes them.
+      await takeLesson(world, { givenId, lessonId, persona: "nina" });
+    }
+
+    const readWork = () =>
+      world.db.query.teamsWorks.findFirst({ where: { id: givenId } }).then(foundRow);
+
+    await expect(readWork()).resolves.toMatchObject({ doneOn: null });
+
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "failed", setAsideAt: new Date() })
+      .where(eq(tables.lessons.id, last));
+
+    const { lessons } = await get(world, { as: "nina", capability: seeCourse, sent: { givenId } });
+
+    expect(lessons.map(({ id }) => id)).toStrictEqual(others);
+
+    await settleLibraryEditions([last]);
+    const { doneOn } = await readWork();
+
+    expect(doneOn).not.toBeNull();
+
+    await expect(
+      get(world, { capability: seeLibraryCourse, sent: { chapterId: chapterIds[0] } }),
+    ).resolves.toMatchObject({
+      chapters: [{}, {}, { lessons: [{ title: "Charts" }, { title: "Tables" }] }],
+    });
+
+    const sizes = await measureLibraryCourses([courseId]);
+
+    expect(sizes.get(courseId)).toStrictEqual({ chapters: 3, lessons: EVERY - 1 });
   });
 });

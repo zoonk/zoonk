@@ -66,6 +66,7 @@ function findCourses(
                       id: true,
                       identityKey: true,
                       promptVersion: true,
+                      setAsideAt: true,
                       title: true,
                     },
                   },
@@ -96,11 +97,14 @@ function toTeachable(
   }
 
   const chapters = picked.flatMap((placed) => placed?.chapter ?? []);
+  const isCatalog = course.organization?.slug === AI_ORG_SLUG;
 
   const lessons = chapters
     .flatMap(({ id: chapterId, lessons: placed }) =>
       placed.map(({ lesson }) => ({ chapterId, lesson })),
     )
+    // Nobody can have one of Zoonk's written once it was set aside. A company sees that its own failed.
+    .filter(({ lesson }) => !isCatalog || lesson.setAsideAt === null)
     // Two chapters may share a lesson, which people take once.
     .filter(
       ({ lesson }, index, all) => all.findIndex((one) => one.lesson.id === lesson.id) === index,
@@ -111,7 +115,7 @@ function toTeachable(
       .filter(({ id }) => lessons.some(({ chapterId }) => chapterId === id))
       .map(({ id, title }) => ({ id, title })),
     id: course.id,
-    isCatalog: course.organization?.slug === AI_ORG_SLUG,
+    isCatalog,
     isOwn: course.organizationId === organizationId,
     language: course.language,
     lessons: lessons.map(
