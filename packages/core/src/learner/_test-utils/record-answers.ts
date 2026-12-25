@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { markLearnerChanged } from "../_utils/mark-learner-changed";
 import {
   type LearnerAnswer,
@@ -21,7 +21,7 @@ export async function recordLearnerAnswers(
     return [];
   }
 
-  const persisted = await prisma.$transaction(async (transaction) => {
+  const persisted = await db.transaction(async (transaction) => {
     await markLearnerChanged(transaction, { planInputs: true, userId });
     return persistLearnerAnswers({ inputs, transaction });
   });

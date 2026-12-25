@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, eq, matching, sql, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import {
@@ -11,18 +11,21 @@ import {
 import { deleteUploadedBlob } from "../../library/sources/upload-blob";
 import { TEAM_COURSE, endTeamStudy, ownedByTeam } from "./_utils/end-team-study";
 
-const onlyId = { select: { id: true } } as const;
+const onlyId = { columns: { id: true } } as const;
 
 function questionsOf(organizationId: string) {
-  return { OR: [{ teamOnly: true }, { skill: ownedByTeam(organizationId) }], organizationId };
+  return {
+    OR: [{ teamOnly: true }, { skill: ownedByTeam(organizationId) }],
+    organizationId,
+  } satisfies Filter<"items">;
 }
 
 /** Cached lessons name the company they're for, and whoever reads one is checked against that. */
 async function listCacheTags(tx: TransactionClient, organizationId: string): Promise<string[]> {
   const [courses, chapters, lessons] = await Promise.all([
-    tx.course.findMany({ ...onlyId, where: { ...TEAM_COURSE, organizationId } }),
-    tx.chapter.findMany({ ...onlyId, where: ownedByTeam(organizationId) }),
-    tx.lesson.findMany({ ...onlyId, where: ownedByTeam(organizationId) }),
+    tx.query.courses.findMany({ ...onlyId, where: { ...TEAM_COURSE, organizationId } }),
+    tx.query.chapters.findMany({ ...onlyId, where: ownedByTeam(organizationId) }),
+    tx.query.lessons.findMany({ ...onlyId, where: ownedByTeam(organizationId) }),
   ]);
 
   return [
@@ -39,30 +42,30 @@ type Move = { from: string; to: string };
  * Two companies' rows never share a key, so moving them can't collide.
  */
 async function moveKeyedRows(tx: TransactionClient, { from, to }: Move): Promise<void> {
-  await tx.$executeRaw`
+  await tx.execute(sql`
     UPDATE library_chapters SET organization_id = ${to}::uuid, identity_key = replace(identity_key, ${from}, ${to})
     WHERE organization_id = ${from}::uuid AND owner_id IS NULL AND visibility = 'private'
-  `;
+  `);
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
     UPDATE library_lessons SET organization_id = ${to}::uuid, identity_key = replace(identity_key, ${from}, ${to})
     WHERE organization_id = ${from}::uuid AND owner_id IS NULL AND visibility = 'private'
-  `;
+  `);
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
     UPDATE skills SET organization_id = ${to}::uuid, identity_key = replace(identity_key, ${from}, ${to})
     WHERE organization_id = ${from}::uuid AND owner_id IS NULL AND visibility = 'private'
-  `;
+  `);
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
     UPDATE sources SET organization_id = ${to}::uuid, identity_key = replace(identity_key, ${from}, ${to})
     WHERE organization_id = ${from}::uuid AND owner_id IS NULL AND visibility = 'private'
-  `;
+  `);
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
     UPDATE media_assets SET organization_id = ${to}::uuid, reuse_key = replace(reuse_key, ${from}, ${to})
     WHERE organization_id = ${from}::uuid AND owner_id IS NULL AND visibility = 'private'
-  `;
+  `);
 }
 
 /**
@@ -73,27 +76,27 @@ async function movePlans(
   tx: TransactionClient,
   { from, hides, to }: Move & { hides: boolean },
 ): Promise<string[]> {
-  const goals = await tx.goal.findMany({
-    select: { id: true, userId: true },
+  const goals = await tx.query.goals.findMany({
+    columns: { id: true, userId: true },
     where: { organizationId: from, primaryCourse: TEAM_COURSE },
   });
 
   const goalIds = { in: goals.map((goal) => goal.id) };
 
-  await tx.brandPerson.updateMany({
-    data: { currentGoalId: null },
-    where: { currentGoalId: goalIds },
-  });
+  await tx
+    .update(tables.brandPeople)
+    .set({ currentGoalId: null })
+    .where(matching.brandPeople({ currentGoalId: goalIds }));
 
-  await tx.userLearningProfile.updateMany({
-    data: { activeGoalId: null },
-    where: { activeGoalId: goalIds },
-  });
+  await tx
+    .update(tables.userLearningProfiles)
+    .set({ activeGoalId: null })
+    .where(matching.userLearningProfiles({ activeGoalId: goalIds }));
 
-  await tx.goal.updateMany({
-    data: { organizationId: to, status: hides ? "archived" : "paused" },
-    where: { id: goalIds },
-  });
+  await tx
+    .update(tables.goals)
+    .set({ organizationId: to, status: hides ? "archived" : "paused" })
+    .where(matching.goals({ id: goalIds }));
 
   return [...new Set(goals.map((goal) => goal.userId))];
 }
@@ -106,7 +109,7 @@ async function endForAbsent(
   tx: TransactionClient,
   { organizationId, userIds }: { organizationId: string; userIds: readonly string[] },
 ): Promise<void> {
-  const members = await tx.member.findMany({
+  const members = await tx.query.members.findMany({
     where: { organizationId, userId: { in: [...userIds] } },
   });
 
@@ -136,19 +139,30 @@ export async function moveTeamContent(
 
   const userIds = await movePlans(tx, { from, hides, to });
 
-  await tx.item.updateMany({ data, where: questionsOf(from) });
+  await tx
+    .update(tables.items)
+    .set(data)
+    .where(matching.items(questionsOf(from)));
+
   await moveKeyedRows(tx, { from, to });
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
     UPDATE courses course SET organization_id = ${to}::uuid, slug = CASE
       WHEN EXISTS (
         SELECT 1 FROM courses other WHERE other.organization_id = ${to}::uuid AND other.slug = course.slug
       ) THEN course.slug || '-' || course.id ELSE course.slug END
     WHERE organization_id = ${from}::uuid AND user_id IS NULL AND visibility = 'private'
-  `;
+  `);
 
-  await tx.brandDocument.updateMany({ data, where: { audience: "team", organizationId: from } });
-  await tx.contentFix.updateMany({ data, where: { organizationId: from } });
+  await tx
+    .update(tables.brandDocuments)
+    .set(data)
+    .where(matching.brandDocuments({ audience: "team", organizationId: from }));
+
+  await tx
+    .update(tables.contentFixes)
+    .set(data)
+    .where(eq(tables.contentFixes.organizationId, from));
 
   if (!hides) {
     await endForAbsent(tx, { organizationId: to, userIds });
@@ -167,34 +181,43 @@ export async function deleteTeamContent(
   organizationId: string,
 ): Promise<{ files: string[]; tags: string[] }> {
   const own = ownedByTeam(organizationId);
-  const ofTeam = { ...TEAM_COURSE, organizationId };
+  const ofTeam = { ...TEAM_COURSE, organizationId } satisfies Filter<"courses">;
   const tags = await listCacheTags(tx, organizationId);
 
   const [documents, goals, people] = await Promise.all([
-    tx.brandDocument.findMany({ where: { audience: "team", organizationId, origin: "upload" } }),
-    tx.goal.findMany({
-      distinct: ["userId"],
-      select: { userId: true },
-      where: { organizationId, primaryCourse: TEAM_COURSE },
+    tx.query.brandDocuments.findMany({
+      where: { audience: "team", organizationId, origin: "upload" },
     }),
+    tx
+      .selectDistinct({ userId: tables.goals.userId })
+      .from(tables.goals)
+      .where(matching.goals({ organizationId, primaryCourse: TEAM_COURSE })),
     // Someone on the team can have saved a lesson without starting its course.
-    tx.brandHandoverPerson.findMany({
-      select: { userId: true },
+    tx.query.brandHandoverPeople.findMany({
+      columns: { userId: true },
       where: { handover: { hiddenId: organizationId } },
     }),
   ]);
 
   const userIds = [...new Set([...goals, ...people].map(({ userId }) => userId))];
   await endTeamStudy(tx, { organizationId, userIds });
-  await tx.contentFix.deleteMany({ where: { organizationId } });
-  await tx.item.deleteMany({ where: questionsOf(organizationId) });
-  await tx.lesson.deleteMany({ where: own });
-  await tx.chapter.deleteMany({ where: own });
-  await tx.course.deleteMany({ where: ofTeam });
-  await tx.skill.deleteMany({ where: own });
-  await tx.mediaAsset.deleteMany({ where: own });
-  await tx.brandDocument.deleteMany({ where: { audience: "team", organizationId } });
-  await tx.source.deleteMany({ where: own });
+
+  await tx
+    .delete(tables.contentFixes)
+    .where(eq(tables.contentFixes.organizationId, organizationId));
+
+  await tx.delete(tables.items).where(matching.items(questionsOf(organizationId)));
+  await tx.delete(tables.lessons).where(matching.lessons(own));
+  await tx.delete(tables.chapters).where(matching.chapters(own));
+  await tx.delete(tables.courses).where(matching.courses(ofTeam));
+  await tx.delete(tables.skills).where(matching.skills(own));
+  await tx.delete(tables.mediaAssets).where(matching.mediaAssets(own));
+
+  await tx
+    .delete(tables.brandDocuments)
+    .where(matching.brandDocuments({ audience: "team", organizationId }));
+
+  await tx.delete(tables.sources).where(matching.sources(own));
 
   return {
     files: documents.flatMap(({ replacementUrl, url }) => [url ?? [], replacementUrl ?? []].flat()),

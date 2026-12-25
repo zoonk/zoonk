@@ -1,0 +1,7 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript"],
+  "categories": { "correctness": "off" },
+  "options": { "typeAware": true },
+  "rules": { "typescript/no-unnecessary-condition": "error" }
+}

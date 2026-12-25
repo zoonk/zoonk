@@ -5,7 +5,12 @@ import {
   type Lesson,
   type Skill,
   type TransactionClient,
-  prisma,
+  db,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  tables,
 } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -45,9 +50,9 @@ function keepsDuplicateRow({
 }
 
 async function moveLearnerSkills(tx: TransactionClient, { duplicate, survivor }: SkillPair) {
-  const rows = await tx.learnerSkill.findMany({ where: { skillId: duplicate.id } });
+  const rows = await tx.query.learnerSkills.findMany({ where: { skillId: duplicate.id } });
 
-  const survivorRows = await tx.learnerSkill.findMany({
+  const survivorRows = await tx.query.learnerSkills.findMany({
     where: { skillId: survivor.id, userId: { in: rows.map((row) => row.userId) } },
   });
 
@@ -66,35 +71,37 @@ async function moveLearnerSkills(tx: TransactionClient, { duplicate, survivor }:
   const removedIds = [...replaced, ...dropped].map((row) => row.id);
 
   if (removedIds.length > 0) {
-    await tx.$executeRaw`
+    await tx.execute(sql`
       UPDATE learner_skills kept SET helped_at = removed.helped_at
       FROM learner_skills removed
-      WHERE removed.id = ANY(${removedIds}::uuid[])
+      WHERE removed.id = ANY(${sql.param(removedIds)}::uuid[])
         AND kept.user_id = removed.user_id
         AND kept.skill_id IN (${duplicate.id}::uuid, ${survivor.id}::uuid)
         AND kept.id <> removed.id
         AND removed.helped_at IS NOT NULL
         AND (kept.helped_at IS NULL OR kept.helped_at < removed.helped_at)
-    `;
+    `);
   }
 
-  await tx.learnerSkill.deleteMany({ where: { id: { in: removedIds } } });
+  await tx
+    .delete(tables.learnerSkills)
+    .where(matching.learnerSkills({ id: { in: [...removedIds] } }));
 
-  await tx.learnerSkill.updateMany({
-    data: { skillId: survivor.id },
-    where: { skillId: duplicate.id },
-  });
+  await tx
+    .update(tables.learnerSkills)
+    .set({ skillId: survivor.id })
+    .where(eq(tables.learnerSkills.skillId, duplicate.id));
 
   return rows.map((row) => row.userId);
 }
 
 async function movePointers(tx: TransactionClient, { duplicate, survivor }: SkillPair) {
-  const move = { data: { skillId: survivor.id }, where: { skillId: duplicate.id } };
+  const move = { skillId: survivor.id };
 
   await Promise.all([
-    tx.attempt.updateMany(move),
-    tx.mistake.updateMany(move),
-    tx.$executeRaw`
+    tx.update(tables.attempts).set(move).where(eq(tables.attempts.skillId, duplicate.id)),
+    tx.update(tables.mistakes).set(move).where(eq(tables.mistakes.skillId, duplicate.id)),
+    tx.execute(sql`
       UPDATE plan_items AS item
       SET skill_id = ${survivor.id}::uuid, updated_at = now(),
         facts = CASE WHEN item.kind IN ('lesson', 'chapter') AND item.facts->'subject' IS NULL
@@ -110,18 +117,18 @@ async function movePointers(tx: TransactionClient, { duplicate, survivor }: Skil
         LIMIT 1
       ) origin ON true
       WHERE item.plan_id = p.id AND item.skill_id = ${duplicate.id}::uuid
-    `,
-    tx.item.updateMany(move),
-    tx.step.updateMany(move),
+    `),
+    tx.update(tables.items).set(move).where(eq(tables.items.skillId, duplicate.id)),
+    tx.update(tables.steps).set(move).where(eq(tables.steps.skillId, duplicate.id)),
   ]);
 }
 
 async function moveLinks(tx: TransactionClient, { duplicate, survivor }: SkillPair) {
   const [lessonLinks, chapterLinks, prerequisites, dependents] = await Promise.all([
-    tx.lessonSkill.findMany({ where: { skillId: duplicate.id } }),
-    tx.chapterSkill.findMany({ where: { skillId: duplicate.id } }),
-    tx.skillPrerequisite.findMany({ where: { skillId: duplicate.id } }),
-    tx.skillPrerequisite.findMany({ where: { prerequisiteId: duplicate.id } }),
+    tx.query.lessonSkills.findMany({ where: { skillId: duplicate.id } }),
+    tx.query.chapterSkills.findMany({ where: { skillId: duplicate.id } }),
+    tx.query.skillPrerequisites.findMany({ where: { skillId: duplicate.id } }),
+    tx.query.skillPrerequisites.findMany({ where: { prerequisiteId: duplicate.id } }),
   ]);
 
   const edges = [
@@ -129,24 +136,34 @@ async function moveLinks(tx: TransactionClient, { duplicate, survivor }: SkillPa
     ...dependents.map((edge) => ({ prerequisiteId: survivor.id, skillId: edge.skillId })),
   ].filter((edge) => edge.prerequisiteId !== edge.skillId);
 
-  await Promise.all([
-    tx.lessonSkill.createMany({
-      data: lessonLinks.map((link) => ({ lessonId: link.lessonId, skillId: survivor.id })),
-      skipDuplicates: true,
-    }),
-    tx.chapterSkill.createMany({
-      data: chapterLinks.map((link) => ({ chapterId: link.chapterId, skillId: survivor.id })),
-      skipDuplicates: true,
-    }),
-    tx.skillPrerequisite.createMany({ data: edges, skipDuplicates: true }),
-  ]);
+  if (lessonLinks.length > 0) {
+    await tx
+      .insert(tables.lessonSkills)
+      .values(lessonLinks.map((link) => ({ lessonId: link.lessonId, skillId: survivor.id })))
+      .onConflictDoNothing();
+  }
+
+  if (chapterLinks.length > 0) {
+    await tx
+      .insert(tables.chapterSkills)
+      .values(chapterLinks.map((link) => ({ chapterId: link.chapterId, skillId: survivor.id })))
+      .onConflictDoNothing();
+  }
+
+  if (edges.length > 0) {
+    await tx.insert(tables.skillPrerequisites).values(edges).onConflictDoNothing();
+  }
 
   await Promise.all([
-    tx.lessonSkill.deleteMany({ where: { skillId: duplicate.id } }),
-    tx.chapterSkill.deleteMany({ where: { skillId: duplicate.id } }),
-    tx.skillPrerequisite.deleteMany({
-      where: { OR: [{ skillId: duplicate.id }, { prerequisiteId: duplicate.id }] },
-    }),
+    tx.delete(tables.lessonSkills).where(eq(tables.lessonSkills.skillId, duplicate.id)),
+    tx.delete(tables.chapterSkills).where(eq(tables.chapterSkills.skillId, duplicate.id)),
+    tx
+      .delete(tables.skillPrerequisites)
+      .where(
+        matching.skillPrerequisites({
+          OR: [{ skillId: duplicate.id }, { prerequisiteId: duplicate.id }],
+        }),
+      ),
   ]);
 
   return lessonLinks.map((link) => link.lessonId);
@@ -155,19 +172,16 @@ async function moveLinks(tx: TransactionClient, { duplicate, survivor }: SkillPa
 type SecondTake = Pick<Lesson, "contentStatus" | "id" | "identityKey" | "setAsideAt">;
 
 const SECOND_TAKE_SELECT = {
-  contentStatus: true,
-  id: true,
-  identityKey: true,
-  setAsideAt: true,
+  columns: { contentStatus: true, id: true, identityKey: true, setAsideAt: true },
 } as const;
 
 /** Each company has a second take of its own for a skill, so each pair moves apart. */
 async function moveSecondTakes(tx: TransactionClient, { duplicate, survivor }: SkillPair) {
   const { language } = survivor;
 
-  const linked = await tx.lesson.findMany({
-    select: SECOND_TAKE_SELECT,
-    where: { AND: SECOND_TAKE_KEY_WHERE, language, skills: { some: { skillId: duplicate.id } } },
+  const linked = await tx.query.lessons.findMany({
+    ...SECOND_TAKE_SELECT,
+    where: { AND: [SECOND_TAKE_KEY_WHERE], language, skills: { skillId: duplicate.id } },
   });
 
   const takes = linked
@@ -178,8 +192,8 @@ async function moveSecondTakes(tx: TransactionClient, { duplicate, survivor }: S
     return;
   }
 
-  const kept = await tx.lesson.findMany({
-    select: SECOND_TAKE_SELECT,
+  const kept = await tx.query.lessons.findMany({
+    ...SECOND_TAKE_SELECT,
     where: { identityKey: { in: takes.map(({ to }) => to) }, language },
   });
 
@@ -197,28 +211,53 @@ async function moveSecondTake(
   const from = take.identityKey;
 
   if (!kept) {
-    await tx.lesson.update({ data: { identityKey: to }, where: { id: take.id } });
+    foundRow(
+      await tx
+        .update(tables.lessons)
+        .set({ identityKey: to })
+        .where(eq(tables.lessons.id, take.id))
+        .returning({ id: tables.lessons.id }),
+    );
+
     return;
   }
 
   if (!isUsable(take) || isUsable(kept)) {
-    await tx.lesson.update({
-      data: { setAsideAt: take.setAsideAt ?? new Date() },
-      where: { id: take.id },
-    });
+    foundRow(
+      await tx
+        .update(tables.lessons)
+        .set({ setAsideAt: take.setAsideAt ?? new Date() })
+        .where(eq(tables.lessons.id, take.id))
+        .returning({ id: tables.lessons.id }),
+    );
 
     return;
   }
 
   // Keys are unique per language, so the two lessons trade keys through a third.
-  await tx.lesson.update({ data: { identityKey: `${from}:swap` }, where: { id: take.id } });
+  foundRow(
+    await tx
+      .update(tables.lessons)
+      .set({ identityKey: `${from}:swap` })
+      .where(eq(tables.lessons.id, take.id))
+      .returning({ id: tables.lessons.id }),
+  );
 
-  await tx.lesson.update({
-    data: { identityKey: from, setAsideAt: kept.setAsideAt ?? new Date() },
-    where: { id: kept.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.lessons)
+      .set({ identityKey: from, setAsideAt: kept.setAsideAt ?? new Date() })
+      .where(eq(tables.lessons.id, kept.id))
+      .returning({ id: tables.lessons.id }),
+  );
 
-  await tx.lesson.update({ data: { identityKey: to }, where: { id: take.id } });
+  foundRow(
+    await tx
+      .update(tables.lessons)
+      .set({ identityKey: to })
+      .where(eq(tables.lessons.id, take.id))
+      .returning({ id: tables.lessons.id }),
+  );
 }
 
 function isUsable(lesson: Pick<Lesson, "contentStatus" | "setAsideAt">): boolean {
@@ -226,12 +265,12 @@ function isUsable(lesson: Pick<Lesson, "contentStatus" | "setAsideAt">): boolean
 }
 
 async function mergeInto(pair: SkillPair) {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockSkillMerge(tx, { duplicateId: pair.duplicate.id, survivorId: pair.survivor.id });
 
     const [duplicate, survivor] = await Promise.all([
-      tx.skill.findUniqueOrThrow({ where: { id: pair.duplicate.id } }),
-      tx.skill.findUniqueOrThrow({ where: { id: pair.survivor.id } }),
+      tx.query.skills.findFirst({ where: { id: pair.duplicate.id } }).then(foundRow),
+      tx.query.skills.findFirst({ where: { id: pair.survivor.id } }).then(foundRow),
     ]);
 
     if (!canMerge({ duplicate, survivor }) || survivor.mergedIntoId !== null) {
@@ -244,10 +283,12 @@ async function mergeInto(pair: SkillPair) {
     await movePointers(tx, pair);
     const lessonIds = await moveLinks(tx, pair);
 
-    await tx.skill.updateMany({
-      data: { mergedIntoId: pair.survivor.id },
-      where: { OR: [{ id: pair.duplicate.id }, { mergedIntoId: pair.duplicate.id }] },
-    });
+    await tx
+      .update(tables.skills)
+      .set({ mergedIntoId: pair.survivor.id })
+      .where(
+        matching.skills({ OR: [{ id: pair.duplicate.id }, { mergedIntoId: pair.duplicate.id }] }),
+      );
 
     return { lessonIds, userIds };
   });
@@ -276,7 +317,7 @@ export async function mergeSkillForAdmin({
   }
 
   const [duplicate, found] = await Promise.all([
-    prisma.skill.findUnique({ where: { id: duplicateId } }),
+    db.query.skills.findFirst({ where: { id: duplicateId } }),
     findSurvivingSkill(survivorId),
   ]);
 

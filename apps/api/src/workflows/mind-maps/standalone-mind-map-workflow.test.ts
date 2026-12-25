@@ -5,7 +5,7 @@ import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
 import { readMindMapRequest } from "@zoonk/ai/tasks/mind-maps/mind-map-request";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
 import { uploadImage } from "@zoonk/core/images/upload-image";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getStartMock } from "../_test-utils/start-mock";
@@ -50,15 +50,17 @@ async function topicRequest(title: string) {
     userPrompt: "",
   });
 
-  return prisma.learnerMindMap.create({
-    data: {
+  return db
+    .insert(tables.learnerMindMaps)
+    .values({
       clientKey: randomUUID(),
       inputHash: randomUUID(),
       language: "en",
       userId: user.id,
       words: title.toLowerCase(),
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 const drawnPicture = {
@@ -74,7 +76,7 @@ async function drawnTopicMap(title: string) {
   const request = await topicRequest(title);
 
   await mindMapRequestWorkflow({ learnerMapId: request.id });
-  return prisma.mindMap.findFirstOrThrow({ where: { title } });
+  return db.query.mindMaps.findFirst({ where: { title } }).then(foundRow);
 }
 
 /** Answers each check in turn and records the picture the map held while it ran. */
@@ -85,7 +87,7 @@ function answerChecks(
   const shown: (string | null)[] = [];
 
   vi.mocked(checkMindMapImage).mockImplementation(async () => {
-    const row = await prisma.mindMap.findUniqueOrThrow({ where: { id: mindMapId } });
+    const row = foundRow(await db.query.mindMaps.findFirst({ where: { id: mindMapId } }));
     const answer = answers[shown.length];
 
     shown.push(row.imageUrl);
@@ -143,7 +145,7 @@ describe(mindMapRequestWorkflow, () => {
       mindMapRequestWorkflow({ learnerMapId: second.id }),
     ]);
 
-    const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+    const map = foundRow(await db.query.mindMaps.findFirst({ where: { title } }));
 
     expect(drawingStarts().map(([, args, options]) => ({ args, options }))).toStrictEqual([
       {
@@ -155,7 +157,7 @@ describe(mindMapRequestWorkflow, () => {
     await standaloneMindMapWorkflow({ mindMapId: map.id });
 
     await expect(
-      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+      db.query.mindMaps.findFirst({ where: { id: map.id } }).then(foundRow),
     ).resolves.toMatchObject({
       imageCheckedAt: expect.any(Date),
       imageUrl: expect.any(String),
@@ -163,9 +165,9 @@ describe(mindMapRequestWorkflow, () => {
     });
 
     await expect(
-      prisma.learnerMindMap.findMany({
+      db.query.learnerMindMaps.findMany({
+        columns: { mindMapId: true, origin: true, status: true },
         orderBy: { origin: "asc" },
-        select: { mindMapId: true, origin: true, status: true },
         where: { id: { in: [first.id, second.id] } },
       }),
     ).resolves.toStrictEqual([
@@ -184,7 +186,7 @@ describe(mindMapRequestWorkflow, () => {
       corrections: slip.data.problems,
     });
 
-    const drawn = await prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } });
+    const drawn = foundRow(await db.query.mindMaps.findFirst({ where: { id: map.id } }));
 
     expect(shown[1]).toBe(shown[0]);
     expect(drawn.imageUrl).not.toBe(shown[0]);
@@ -204,7 +206,7 @@ describe(mindMapRequestWorkflow, () => {
     expect(generateMindMapImage).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+      db.query.mindMaps.findFirst({ where: { id: map.id } }).then(foundRow),
     ).resolves.toMatchObject({
       imageCheckedAt: expect.any(Date),
       imageUrl: shown[0],
@@ -223,7 +225,7 @@ describe(mindMapRequestWorkflow, () => {
     await standaloneMindMapWorkflow({ mindMapId: map.id });
 
     await expect(
-      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+      db.query.mindMaps.findFirst({ where: { id: map.id } }).then(foundRow),
     ).resolves.toMatchObject({
       imageCheckedAt: expect.any(Date),
       imageUrl: shown[0],
@@ -236,7 +238,7 @@ describe(mindMapRequestWorkflow, () => {
     const request = await topicRequest(title);
 
     await mindMapRequestWorkflow({ learnerMapId: request.id });
-    const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+    const map = foundRow(await db.query.mindMaps.findFirst({ where: { title } }));
 
     vi.mocked(checkMindMapImage).mockResolvedValue(check(false));
     await standaloneMindMapWorkflow({ mindMapId: map.id });
@@ -244,7 +246,7 @@ describe(mindMapRequestWorkflow, () => {
     expect(generateMindMapImage).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+      db.query.mindMaps.findFirst({ where: { id: map.id } }).then(foundRow),
     ).resolves.toMatchObject({
       imageCheckedAt: null,
       imageUrl: null,
@@ -258,14 +260,14 @@ describe(mindMapRequestWorkflow, () => {
     const request = await topicRequest(title);
 
     await mindMapRequestWorkflow({ learnerMapId: request.id });
-    const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+    const map = foundRow(await db.query.mindMaps.findFirst({ where: { title } }));
 
     vi.mocked(generateMindMapImage).mockRejectedValueOnce(new Error("draw failed"));
 
     await expect(standaloneMindMapWorkflow({ mindMapId: map.id })).rejects.toThrow("draw failed");
 
     await expect(
-      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+      db.query.mindMaps.findFirst({ where: { id: map.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "failed" });
   });
 
@@ -273,12 +275,12 @@ describe(mindMapRequestWorkflow, () => {
     const title = `Rivers ${randomUUID().slice(0, 8)}`;
     const request = await topicRequest(title);
     await mindMapRequestWorkflow({ learnerMapId: request.id });
-    const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+    const map = foundRow(await db.query.mindMaps.findFirst({ where: { title } }));
 
-    await prisma.mindMap.update({
-      data: { redrawOwedAt: new Date(), status: "completed", structure },
-      where: { id: map.id },
-    });
+    await db
+      .update(tables.mindMaps)
+      .set({ redrawOwedAt: new Date(), status: "completed", structure })
+      .where(eq(tables.mindMaps.id, map.id));
 
     await startOwedMindMapRedraws();
 
@@ -298,12 +300,12 @@ describe(mindMapRequestWorkflow, () => {
       const title = `Oceans ${randomUUID().slice(0, 8)}`;
       const request = await topicRequest(title);
       await mindMapRequestWorkflow({ learnerMapId: request.id });
-      const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+      const map = foundRow(await db.query.mindMaps.findFirst({ where: { title } }));
 
-      await prisma.mindMap.update({
-        data: { redrawOwedAt: new Date(), runId: null, status: "completed", structure },
-        where: { id: map.id },
-      });
+      await db
+        .update(tables.mindMaps)
+        .set({ redrawOwedAt: new Date(), runId: null, status: "completed", structure })
+        .where(eq(tables.mindMaps.id, map.id));
 
       if (fails) {
         vi.mocked(generateMindMapImage).mockRejectedValueOnce(new Error("draw failed"));
@@ -318,7 +320,7 @@ describe(mindMapRequestWorkflow, () => {
       expect(generateMindMapStructure).not.toHaveBeenCalled();
 
       await expect(
-        prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+        db.query.mindMaps.findFirst({ where: { id: map.id } }).then(foundRow),
       ).resolves.toMatchObject({
         imageCheckedAt: checkedAt,
         redrawAttempts: 1,

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { resolveTxt } from "node:dns/promises";
-import { type BrandSite, prisma } from "@zoonk/db";
+import { type BrandSite, db, eq, tables } from "@zoonk/db";
 import { expect, vi } from "vitest";
 import { signInAs } from "../../../_test-utils/brand-member";
 import { beginBrandClaim, finishBrandClaim } from "../claim";
@@ -28,7 +28,12 @@ export async function typedPage({
   }
 
   const { organizationId } = one.job;
-  await prisma.brandSite.update({ data: { state }, where: { organizationId } });
+
+  await db
+    .update(tables.brandSites)
+    .set({ state })
+    .where(eq(tables.brandSites.organizationId, organizationId));
+
   return { address: one.slug, domain, organizationId, previewKey: one.previewKey, slug };
 }
 

@@ -10,8 +10,10 @@ import {
 const LOGICAL_DATE_LENGTH = 10;
 
 export const CERTIFICATE_FACTS_INCLUDE = {
-  course: { select: { isPublished: true, visibility: true } },
-  user: { select: { isAnonymous: true, name: true } },
+  with: {
+    course: { columns: { isPublished: true, visibility: true } },
+    user: { columns: { isAnonymous: true, name: true } },
+  },
 } as const;
 
 export type CertificateRow = Certificate & {

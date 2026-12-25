@@ -1,5 +1,5 @@
 import "server-only";
-import { type OnboardingDraft } from "@zoonk/db";
+import { type OnboardingDraft, eq, foundRow, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getOnboardingDraftsCacheTag } from "../../cache/tags";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
@@ -7,7 +7,8 @@ import { claimAssistInWrite } from "../../entitlements/claim-usage";
 import { type RefusedUsage, type UsageDecision } from "../../entitlements/contract";
 import { findGuestGoalLimit } from "../../entitlements/find-guest-goal-limit";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { completeDraft, findOwnedDraft, loadDraftView } from "./_utils/onboarding-draft";
+import { completeDraft } from "./_utils/complete-draft";
+import { findOwnedDraft, loadDraftView } from "./_utils/onboarding-draft";
 import { findCompletableUnderstanding, readingKey } from "./_utils/understanding-cache";
 import { type OnboardingDraftView } from "./onboarding-contract";
 
@@ -69,7 +70,9 @@ export async function prepareGoalUnderstandingRun({
   }
 
   const admitted = await writeLearnerChange<Admission>({ userId: viewer.userId }, async (tx) => {
-    const current = await tx.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+    const current = foundRow(
+      await tx.query.onboardingDrafts.findFirst({ where: { id: draft.id } }),
+    );
 
     // A draft whose run never started was paid for by its start; a run that already ran is paid again.
     const needsRun =
@@ -87,10 +90,13 @@ export async function prepareGoalUnderstandingRun({
     }
 
     // Clearing the run means a second retry of the same run, at once, finds nothing left to pay for.
-    const ready = await tx.onboardingDraft.update({
-      data: { runId: null, status: "understanding" },
-      where: { id: draft.id },
-    });
+    const ready = foundRow(
+      await tx
+        .update(tables.onboardingDrafts)
+        .set({ runId: null, status: "understanding" })
+        .where(eq(tables.onboardingDrafts.id, draft.id))
+        .returning(),
+    );
 
     return { claimed: usage !== null, draft: ready, written: true };
   });

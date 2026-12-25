@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { gradeReply } from "@zoonk/ai/tasks/grading/grade-reply";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -28,19 +28,19 @@ async function setupReplyRun() {
   const [user, { lesson, steps }] = await Promise.all([userFixture(), languageLessonFixture()]);
   const stepId = stepOfKind(steps, "reading").id;
 
-  await prisma.step.deleteMany({ where: { id: { not: stepId }, lessonId: lesson.id } });
+  await db.delete(tables.steps).where(matching.steps({ id: { ne: stepId }, lessonId: lesson.id }));
 
-  await prisma.step.update({
-    data: {
+  await db
+    .update(tables.steps)
+    .set({
       content: {
         cue: "Pergunte quanto é o aluguel.",
         partner: "Landlord",
         thread: [{ speaker: "them", text: "What would you like to know?" }],
       },
       kind: "reply",
-    },
-    where: { id: stepId },
-  });
+    })
+    .where(eq(tables.steps.id, stepId));
 
   const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
   mockSession(user.id);
@@ -96,7 +96,7 @@ describe("checking a conversation reply no listed answer matches", () => {
     );
 
     await expect(
-      prisma.attempt.findFirstOrThrow({ where: { stepId, userId: user.id } }),
+      db.query.attempts.findFirst({ where: { stepId, userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ isCorrect: true });
 
     await expect(
@@ -134,8 +134,8 @@ describe("checking a conversation reply no listed answer matches", () => {
     await expect(send()).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
 
     const [grades, attempts] = await Promise.all([
-      prisma.modelGrade.count({ where: { questionId: stepId, userId: user.id } }),
-      prisma.attempt.count({ where: { stepId, userId: user.id } }),
+      db.$count(tables.modelGrades, matching.modelGrades({ questionId: stepId, userId: user.id })),
+      db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
     ]);
 
     expect([grades, attempts]).toStrictEqual([1, 1]);
@@ -157,7 +157,7 @@ describe("checking a conversation reply no listed answer matches", () => {
     ).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
 
     await expect(
-      prisma.attempt.findFirstOrThrow({ where: { stepId, userId: user.id } }),
+      db.query.attempts.findFirst({ where: { stepId, userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ answer: { arrangedWords: UNLISTED }, isCorrect: true });
 
     expect(gradeReply).toHaveBeenCalledOnce();
@@ -184,9 +184,9 @@ describe("checking a conversation reply no listed answer matches", () => {
     expect(gradeReply).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.attempt.findMany({
+      db.query.attempts.findMany({
+        columns: { isCorrect: true },
         orderBy: { answeredAt: "asc" },
-        select: { isCorrect: true },
         where: { stepId, userId: user.id },
       }),
     ).resolves.toStrictEqual([{ isCorrect: false }, { isCorrect: true }]);
@@ -226,8 +226,8 @@ describe("checking a conversation reply no listed answer matches", () => {
     });
 
     const [attempts, mistakes] = await Promise.all([
-      prisma.attempt.count({ where: { stepId, userId: user.id } }),
-      prisma.mistake.count({ where: { stepId, userId: user.id } }),
+      db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
+      db.$count(tables.mistakes, matching.mistakes({ stepId, userId: user.id })),
     ]);
 
     expect([attempts, mistakes]).toStrictEqual([0, 0]);
@@ -274,7 +274,10 @@ describe("checking a conversation reply no listed answer matches", () => {
     ).resolves.toMatchObject({ run: { optionalStepIds: [stepId] }, status: "started" });
 
     await expect(
-      prisma.attempt.findMany({ select: { isCorrect: true }, where: { stepId, userId: user.id } }),
+      db.query.attempts.findMany({
+        columns: { isCorrect: true },
+        where: { stepId, userId: user.id },
+      }),
     ).resolves.toStrictEqual([{ isCorrect: false }]);
   });
 
@@ -284,7 +287,10 @@ describe("checking a conversation reply no listed answer matches", () => {
 
     await sendReply({ arrangedWords: ["many", "much", "is", "rent?"], runId: run.id, stepId });
 
-    const mistake = await prisma.mistake.findFirstOrThrow({ where: { stepId, userId: user.id } });
+    const mistake = foundRow(
+      await db.query.mistakes.findFirst({ where: { stepId, userId: user.id } }),
+    );
+
     vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(true));
     vi.mocked(recordPracticeAnswerFeedback).mockRejectedValueOnce(new Error("The save failed"));
     const attemptId = randomUUID();
@@ -315,7 +321,7 @@ describe("checking a conversation reply no listed answer matches", () => {
     await expect(practice(OTHER_TILES)).resolves.toMatchObject(accepted);
 
     await expect(
-      prisma.attempt.findFirstOrThrow({ where: { isCorrect: true, userId: user.id } }),
+      db.query.attempts.findFirst({ where: { isCorrect: true, userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ answer: expect.objectContaining({ arrangedWords: UNLISTED }) });
 
     expect(gradeReply).toHaveBeenCalledTimes(2);

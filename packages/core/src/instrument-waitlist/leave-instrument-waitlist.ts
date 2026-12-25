@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getInstrumentWaitlistCacheTag } from "../cache/tags";
@@ -25,9 +25,12 @@ export async function leaveInstrumentWaitlist(
 
   const userId = session.user.id;
 
-  const { count } = await prisma.instrumentWaitlistEntry.deleteMany({
-    where: { id: entryId, userId },
-  });
+  const count =
+    (
+      await db
+        .delete(tables.instrumentWaitlistEntries)
+        .where(matching.instrumentWaitlistEntries({ id: entryId, userId }))
+    ).rowCount ?? 0;
 
   if (count === 0) {
     return { status: "notFound" };

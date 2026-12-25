@@ -10,8 +10,8 @@ export const nextPageSchema = z
   .nullable()
   .meta({ description: "The next `page` to ask for; null when this is all" });
 
-export function readPage(page: number): { skip: number; take: number } {
-  return { skip: getPageOffset(page), take: LIST_PAGE_SIZE + 1 };
+export function readPage(page: number): { limit: number; offset: number } {
+  return { limit: LIST_PAGE_SIZE + 1, offset: getPageOffset(page) };
 }
 
 /** One row past the page says there's more. */

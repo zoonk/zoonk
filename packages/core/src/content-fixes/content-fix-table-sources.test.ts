@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -31,10 +31,10 @@ async function chartLesson() {
     lessonDataTableFixture({ dataTableId: tableB.id, lessonId: lesson.id }),
   ]);
 
-  const tables = await loadLessonDataTables(lesson.id);
+  const dataTables = await loadLessonDataTables(lesson.id);
 
   const draw = (table: string) =>
-    drawWrittenVisual({ tables, visual: regionLiteracyChart({ table }) }).visual;
+    drawWrittenVisual({ tables: dataTables, visual: regionLiteracyChart({ table }) }).visual;
 
   const chart = await libraryStepFixture({
     content: { text, visual: draw(tableA.id) },
@@ -42,12 +42,10 @@ async function chartLesson() {
     position: 2,
   });
 
-  await prisma.stepSource.createMany({
-    data: [
-      { contentHash: tableA.sourceHash, sourceId: tableA.sourceId ?? "", stepId: chart.id },
-      { contentHash: page.contentHash, sourceId: page.id, stepId: chart.id },
-    ],
-  });
+  await db.insert(tables.stepSources).values([
+    { contentHash: tableA.sourceHash, sourceId: tableA.sourceId ?? "", stepId: chart.id },
+    { contentHash: page.contentHash, sourceId: page.id, stepId: chart.id },
+  ]);
 
   return { chart, check, draw, lesson, page, reading, tableA, tableB };
 }
@@ -65,16 +63,19 @@ async function publish(changes: object[]) {
 }
 
 async function chartReads(lessonId: string) {
-  const chart = await prisma.step.findFirstOrThrow({
-    select: { sources: { select: { contentHash: true, sourceId: true } } },
-    where: { ...CURRENT_STEPS, kind: "explanation", lessonId, position: 2 },
-  });
+  const chart = foundRow(
+    await db.query.steps.findFirst({
+      columns: {},
+      where: { ...CURRENT_STEPS, kind: "explanation", lessonId, position: 2 },
+      with: { sources: { columns: { contentHash: true, sourceId: true } } },
+    }),
+  );
 
   return chart.sources.toSorted((a, b) => a.sourceId.localeCompare(b.sourceId));
 }
 
 function noticeFor(sourceId: string) {
-  return prisma.$transaction((tx) =>
+  return db.transaction((tx) =>
     createSourceChangeNotice({
       data: {
         contentHash: "after-the-update",
@@ -128,13 +129,19 @@ describe("a staff fix that draws a kept chart from another table", () => {
     await noticeFor(tableA.sourceId ?? "");
 
     await expect(
-      prisma.contentReviewFlag.count({ where: { lessonId: lesson.lesson.id } }),
+      db.$count(
+        tables.contentReviewFlags,
+        eq(tables.contentReviewFlags.lessonId, lesson.lesson.id),
+      ),
     ).resolves.toBe(0);
 
     await noticeFor(tableB.sourceId ?? "");
 
     await expect(
-      prisma.contentReviewFlag.count({ where: { lessonId: lesson.lesson.id } }),
+      db.$count(
+        tables.contentReviewFlags,
+        eq(tables.contentReviewFlags.lessonId, lesson.lesson.id),
+      ),
     ).resolves.toBe(1);
   });
 });

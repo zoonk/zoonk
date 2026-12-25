@@ -1,5 +1,5 @@
 import "server-only";
-import { getAddressWhere, prisma } from "@zoonk/db";
+import { asc, db, getAddressWhere } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { companyNameTag, siteTag } from "../../cache/tags";
 import { findBrandSubscription } from "../sites/subscription";
@@ -16,13 +16,16 @@ function toSummary({ id, place, slug, team, title }: BrandOpeningSummary): Brand
 
 /** A company whose page anyone can open. A page nobody claimed is private, its jobs included. */
 function findPublicCompany(brandSlug: string) {
-  return prisma.organization.findFirst({
-    select: { brandSite: { select: { paysJobPrep: true } }, id: true },
-    where: {
-      ...getAddressWhere(brandSlug),
-      brandSite: { claimedAt: { not: null }, removedAt: null, state: "ready" },
-    },
-  });
+  return db.query.organizations
+    .findFirst({
+      columns: { id: true },
+      where: {
+        ...getAddressWhere(brandSlug),
+        brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true }, state: "ready" },
+      },
+      with: { brandSite: { columns: { paysJobPrep: true } } },
+    })
+    .then((row) => row ?? null);
 }
 
 /** The jobs a company takes applications for now, by title. Null when it has no public page. */
@@ -38,8 +41,8 @@ export async function listBrandOpenings(brandSlug: string): Promise<BrandOpening
 
   cacheTag(siteTag(company.id));
 
-  const openings = await prisma.brandOpening.findMany({
-    orderBy: [{ title: "asc" }, { id: "asc" }],
+  const openings = await db.query.brandOpenings.findMany({
+    orderBy: (row) => [asc(row.title), asc(row.id)],
     where: { organizationId: company.id, status: "open" },
   });
 
@@ -68,19 +71,17 @@ export async function getBrandOpening({
   cacheTag(siteTag(company.id));
 
   const [opening, subscription] = await Promise.all([
-    prisma.brandOpening.findUnique({
-      where: { organizationSlug: { organizationId: company.id, slug: openingSlug } },
-    }),
+    db.query.brandOpenings.findFirst({ where: { organizationId: company.id, slug: openingSlug } }),
     findBrandSubscription({ organizationId: company.id }),
   ]);
 
-  return (
-    opening && {
-      ...toSummary(opening),
-      applyUrl: opening.applyUrl,
-      asks: readAsks({ asks: opening.asks, language }),
-      isOpen: opening.status === "open",
-      isPaidByCompany: Boolean(company.brandSite?.paysJobPrep && subscription),
-    }
-  );
+  return opening
+    ? {
+        ...toSummary(opening),
+        applyUrl: opening.applyUrl,
+        asks: readAsks({ asks: opening.asks, language }),
+        isOpen: opening.status === "open",
+        isPaidByCompany: Boolean(company.brandSite?.paysJobPrep && subscription),
+      }
+    : null;
 }

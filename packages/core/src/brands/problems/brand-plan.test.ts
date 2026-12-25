@@ -4,7 +4,7 @@ import { writeFirstStopPractice } from "@zoonk/ai/tasks/brands/write-first-stop-
 import { generateQuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import {
   courseChapterFixture,
@@ -65,7 +65,11 @@ const PRIVATE = ["Quillfeather", "48213", "48,213", "zebra-invoices", "my sister
 async function company() {
   const brand = await brandSiteFixture();
   const slug = brand.organization.slug;
-  await prisma.brandProblem.deleteMany({ where: { organizationId: brand.organization.id } });
+
+  await db
+    .delete(tables.brandProblems)
+    .where(eq(tables.brandProblems.organizationId, brand.organization.id));
+
   return { ...brand, organizationId: brand.organization.id, slug };
 }
 
@@ -137,10 +141,10 @@ async function planned({ lessons = 4 }: { lessons?: number } = {}) {
 }
 
 function listPlanLessons(goalId: string) {
-  return prisma.planItem
+  return db.query.planItems
     .findMany({
+      columns: { lessonId: true, status: true },
       orderBy: { position: "asc" },
-      select: { lessonId: true, status: true },
       where: { kind: "lesson", plan: { goalId } },
     })
     .then((items) => items.map((item) => item.lessonId));
@@ -210,20 +214,20 @@ async function readFirstScreen(lessonId: string) {
 
 /** What the lesson's own run would write. */
 async function writeLesson(lessonId: string) {
-  await prisma.step.create({
-    data: {
+  await db
+    .insert(tables.steps)
+    .values({
       ...PROVENANCE,
       content: playableStepContent.check,
       kind: "check",
       lessonId,
       position: 0,
-    },
-  });
+    });
 
-  await prisma.lesson.update({
-    data: { contentStatus: "completed", specStatus: "completed" },
-    where: { id: lessonId },
-  });
+  await db
+    .update(tables.lessons)
+    .set({ contentStatus: "completed", specStatus: "completed" })
+    .where(eq(tables.lessons.id, lessonId));
 }
 
 async function study({ goalId, lessonId }: { goalId: string; lessonId: string }) {
@@ -235,7 +239,7 @@ async function study({ goalId, lessonId }: { goalId: string; lessonId: string })
   }
 
   const { runId } = started.run;
-  const steps = await prisma.step.findMany({ where: { kind: "check", lessonId } });
+  const steps = await db.query.steps.findMany({ where: { kind: "check", lessonId } });
 
   await Promise.all(
     steps.map((step) => {
@@ -303,7 +307,9 @@ describe("a problem brought to a company", () => {
     expect(problems).toStrictEqual([{ key: "N1", title: "Get paid on time" }]);
 
     // The same words can't lend their private line to a problem nobody has read yet.
-    await prisma.brandProblemProduct.deleteMany({ where: { problemId: problemId ?? "" } });
+    await db
+      .delete(tables.brandProblemProducts)
+      .where(eq(tables.brandProblemProducts.problemId, problemId ?? ""));
 
     await expect(
       readRequestInSteps(
@@ -312,7 +318,7 @@ describe("a problem brought to a company", () => {
     ).resolves.toBeNull();
 
     await expect(
-      prisma.brandProblem.findMany({ include: { products: true }, where: { organizationId } }),
+      db.query.brandProblems.findMany({ where: { organizationId }, with: { products: true } }),
     ).resolves.toMatchObject([{ id: problemId, products: [] }]);
 
     mockNeed({ outcome: "unsafe", sameAs: "N1" });
@@ -329,20 +335,23 @@ describe("a problem brought to a company", () => {
     const [brand, user] = await Promise.all([company(), userFixture()]);
     const { organizationId } = brand;
 
-    const added = await prisma.product.createManyAndReturn({
-      data: Array.from({ length: 200 }, (_, index) => ({
-        createdAt: new Date(Date.now() + index),
-        description: index === 199 ? "Turns receipts into a tax report." : "Prints a label.",
-        model: "test",
-        name: `Item ${index}`,
-        normalizedName: `item ${index}`,
-        organizationId,
-        promptVersion: "test",
-        runId: "test",
-        slug: `item-${index}`,
-        website: "https://example.com",
-      })),
-    });
+    const added = await db
+      .insert(tables.products)
+      .values(
+        Array.from({ length: 200 }, (_, index) => ({
+          createdAt: new Date(Date.now() + index),
+          description: index === 199 ? "Turns receipts into a tax report." : "Prints a label.",
+          model: "test",
+          name: `Item ${index}`,
+          normalizedName: `item ${index}`,
+          organizationId,
+          promptVersion: "test",
+          runId: "test",
+          slug: `item-${index}`,
+          website: "https://example.com",
+        })),
+      )
+      .returning();
 
     const read = vi.mocked(understandBrandNeed);
     mockNeed({ products: [{ key: "P40", line: "Makes the report for you" }] });
@@ -392,9 +401,9 @@ describe("a problem brought to a company", () => {
       vi.mocked(answerBrandProblem).mock.calls,
       vi.mocked(decideLibraryIdentity).mock.calls,
       vi.mocked(generateSearchTerms).mock.calls,
-      await prisma.course.findUnique({ where: { id: answer.courseId } }),
-      await prisma.chapter.findUnique({ where: { id: answer.chapterId } }),
-      await prisma.brandProblem.findMany({ where: { organizationId: brand.organizationId } }),
+      await db.query.courses.findFirst({ where: { id: answer.courseId } }),
+      await db.query.chapters.findFirst({ where: { id: answer.chapterId } }),
+      await db.query.brandProblems.findMany({ where: { organizationId: brand.organizationId } }),
     ];
 
     const text = JSON.stringify(shared).toLowerCase();
@@ -415,12 +424,12 @@ describe("a problem brought to a company", () => {
     await expect(startBrandPlan({ requestId })).resolves.toStrictEqual({ status: "notFound" });
 
     // Starting at a company never moves the person's own goal.
-    const profile = await prisma.userLearningProfile.findUnique({ where: { userId: user.id } });
+    const profile = await db.query.userLearningProfiles.findFirst({ where: { userId: user.id } });
 
     expect(profile?.activeGoalId ?? null).toBeNull();
 
     await expect(
-      prisma.brandPerson.findFirst({ where: { userId: user.id } }),
+      db.query.brandPeople.findFirst({ where: { userId: user.id } }),
     ).resolves.toMatchObject({ consentedAt: null, currentGoalId: goalId });
   });
 
@@ -428,9 +437,9 @@ describe("a problem brought to a company", () => {
     const [brand, user] = await Promise.all([company(), userFixture()]);
     const { organizationId } = brand;
 
-    await prisma.subscription.create({
-      data: { plan: "brand", provider: "stripe", referenceId: organizationId, status: "active" },
-    });
+    await db
+      .insert(tables.subscriptions)
+      .values({ plan: "brand", provider: "stripe", referenceId: organizationId, status: "active" });
 
     mockNeed();
     const requestId = await ask({ ...brand, user });
@@ -442,14 +451,14 @@ describe("a problem brought to a company", () => {
       status: "consentNeeded",
     });
 
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.goals, eq(tables.goals.userId, user.id))).resolves.toBe(0);
 
-    await prisma.brandPerson.create({
-      data: { consentedAt: new Date(), organizationId, userId: user.id },
-    });
+    await db
+      .insert(tables.brandPeople)
+      .values({ consentedAt: new Date(), organizationId, userId: user.id });
 
     const plan = await startBrandPlan({ requestId });
-    const profile = await prisma.userLearningProfile.findUnique({ where: { userId: user.id } });
+    const profile = await db.query.userLearningProfiles.findFirst({ where: { userId: user.id } });
 
     expect(plan).toMatchObject({ goal: { id: profile?.activeGoalId }, status: "created" });
   });
@@ -458,14 +467,14 @@ describe("a problem brought to a company", () => {
     const [brand, user] = await Promise.all([company(), userFixture()]);
     const guest = { id: user.id, isAnonymous: true };
 
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         plan: "brand",
         provider: "stripe",
         referenceId: brand.organizationId,
         status: "active",
-      },
-    });
+      });
 
     mockNeed();
     const requestId = await ask({ ...brand, user: guest });
@@ -491,8 +500,11 @@ describe("a problem brought to a company", () => {
     const answer = await answerInSteps({ id: requestId, kind: "request" });
 
     const [problems, course] = await Promise.all([
-      prisma.brandProblem.count({ where: { organizationId: brand.organizationId } }),
-      prisma.course.findUnique({ where: { id: answer.courseId } }),
+      db.$count(
+        tables.brandProblems,
+        eq(tables.brandProblems.organizationId, brand.organizationId),
+      ),
+      db.query.courses.findFirst({ where: { id: answer.courseId } }),
     ]);
 
     expect(problems).toBe(0);
@@ -507,7 +519,7 @@ describe("a problem brought to a company", () => {
     const problemId = await readRequestInSteps(requestId);
 
     await expect(
-      prisma.brandProblem.findUnique({ where: { id: problemId ?? "" } }),
+      db.query.brandProblems.findFirst({ where: { id: problemId ?? "" } }),
     ).resolves.toMatchObject({ answerable: false, courseId: null });
 
     await expect(startBrandPlan({ requestId })).resolves.toStrictEqual({ status: "nothingToPlan" });
@@ -518,9 +530,18 @@ describe("a problem brought to a company", () => {
     const key = { language: "en", organizationId: brand.organizationId };
     const title = "Get paid on time";
 
-    const suggested = await prisma.brandProblem.create({
-      data: { ...key, answerable: true, identityKey: title.toLowerCase(), summary: title, title },
-    });
+    const suggested = foundRow(
+      await db
+        .insert(tables.brandProblems)
+        .values({
+          ...key,
+          answerable: true,
+          identityKey: title.toLowerCase(),
+          summary: title,
+          title,
+        })
+        .returning(),
+    );
 
     const pick = (user: { id: string }) => {
       mockVisitor({ organizationId: brand.organizationId, user });
@@ -562,10 +583,10 @@ describe("a problem brought to a company", () => {
       request: { files: [{ id: sourceId, kind: "table" }] },
     });
 
-    await prisma.brandSite.update({
-      data: { removedAt: new Date() },
-      where: { organizationId: brand.organizationId },
-    });
+    await db
+      .update(tables.brandSites)
+      .set({ removedAt: new Date() })
+      .where(eq(tables.brandSites.organizationId, brand.organizationId));
 
     await expect(startBrandPlan({ requestId })).resolves.toStrictEqual({ status: "notFound" });
     await expect(readRequest(requestId)).resolves.toBeNull();
@@ -611,13 +632,13 @@ describe("the plan it leads to", () => {
 
     await expect(listPlanLessons(goalId)).resolves.toStrictEqual(answer.lessonIds);
 
-    const skill = await prisma.lessonSkill.findFirstOrThrow({
-      where: { lessonId: answer.lessonIds[0] },
-    });
+    const skill = foundRow(
+      await db.query.lessonSkills.findFirst({ where: { lessonId: answer.lessonIds[0] ?? "" } }),
+    );
 
-    const { organizationId } = await prisma.course.findUniqueOrThrow({
-      where: { id: answer.courseId },
-    });
+    const { organizationId } = foundRow(
+      await db.query.courses.findFirst({ where: { id: answer.courseId } }),
+    );
 
     const [later, extra] = await Promise.all([
       libraryChapterFixture({ homeCourseId: answer.courseId, organizationId }),
@@ -630,7 +651,11 @@ describe("the plan it leads to", () => {
       lessonSkillFixture({ lessonId: extra.id, skillId: skill.skillId }),
     ]);
 
-    await prisma.plan.update({ data: { inputsKey: "stale" }, where: { goalId } });
+    await db
+      .update(tables.plans)
+      .set({ inputsKey: "stale" })
+      .where(eq(tables.plans.goalId, goalId));
+
     await refreshGoalPath({ goalId });
 
     await expect(listPlanLessons(goalId)).resolves.toStrictEqual(answer.lessonIds);
@@ -677,7 +702,7 @@ describe("the plan it leads to", () => {
 
     await expect(listPlanLessons(goalId)).resolves.toStrictEqual(lessonIds);
 
-    const [, second] = await prisma.planItem.findMany({
+    const [, second] = await db.query.planItems.findMany({
       orderBy: { position: "asc" },
       where: { plan: { goalId } },
     });
@@ -685,17 +710,21 @@ describe("the plan it leads to", () => {
     expect(second?.kind).toBe("lesson");
     await expect(findFirstStop({ goalId })).resolves.toBeNull();
 
-    await prisma.plan.update({ data: { inputsKey: "stale" }, where: { goalId } });
+    await db
+      .update(tables.plans)
+      .set({ inputsKey: "stale" })
+      .where(eq(tables.plans.goalId, goalId));
+
     await refreshGoalPath({ goalId });
 
     await expect(listPlanLessons(goalId)).resolves.toStrictEqual(lessonIds);
 
-    await expect(prisma.lesson.findUnique({ where: { id: lessonId } })).resolves.toMatchObject({
+    await expect(db.query.lessons.findFirst({ where: { id: lessonId } })).resolves.toMatchObject({
       ownerId: user.id,
       visibility: "private",
     });
 
-    await expect(prisma.goal.findUnique({ where: { id: goalId } })).resolves.toMatchObject({
+    await expect(db.query.goals.findFirst({ where: { id: goalId } })).resolves.toMatchObject({
       openingLessonId: lessonId,
     });
   });
@@ -718,7 +747,7 @@ describe("the plan it leads to", () => {
     const lesson = await loadQuestionLessonContext(access.lesson);
 
     const [saved, asked, seen] = await Promise.all([
-      prisma.lesson.findUnique({ include: { steps: true }, where: { id: lessonId } }),
+      db.query.lessons.findFirst({ where: { id: lessonId }, with: { steps: true } }),
       buildLibraryQuestionContextSnapshot({
         context: { kind: "lesson" },
         learner: { organizationId: brand.organizationId, userId: user.id },
@@ -731,7 +760,7 @@ describe("the plan it leads to", () => {
     expect(JSON.stringify([saved, asked, seen])).not.toContain("zebra-invoices");
 
     // Without the file, the numbers are still theirs, never an example.
-    await prisma.source.update({ data: { ownerId: null }, where: { id: sourceId } });
+    await db.update(tables.sources).set({ ownerId: null }).where(eq(tables.sources.id, sourceId));
     const unnamed = await readFirstScreen(lessonId);
 
     expect(unnamed).toMatchObject({ content: { visual: { fileId: sourceId } } });
@@ -751,15 +780,18 @@ describe("the plan it leads to", () => {
 
       if (index === 1) {
         // oxlint-disable-next-line no-await-in-loop -- The replan lands between two lessons.
-        await prisma.plan.update({ data: { inputsKey: "stale" }, where: { goalId } });
+        await db
+          .update(tables.plans)
+          .set({ inputsKey: "stale" })
+          .where(eq(tables.plans.goalId, goalId));
         // oxlint-disable-next-line no-await-in-loop -- The replan lands between two lessons.
         await refreshGoalPath({ goalId });
       }
     }
 
-    const items = await prisma.planItem.findMany({
+    const items = await db.query.planItems.findMany({
+      columns: { kind: true, lessonId: true, stage: true, status: true },
       orderBy: { position: "asc" },
-      select: { kind: true, lessonId: true, stage: true, status: true },
       where: { plan: { goalId } },
     });
 
@@ -778,14 +810,17 @@ describe("the plan it leads to", () => {
     const { answer, brand, problemId, user } = await planned();
     const place = { language: "en", organizationId: brand.organizationId };
 
-    const lesson = await prisma.lesson.update({
-      data: { contentStatus: "completed" },
-      where: { id: answer.lessonIds[0] },
-    });
+    const lesson = foundRow(
+      await db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(eq(tables.lessons.id, answer.lessonIds[0] ?? ""))
+        .returning(),
+    );
 
     const { lessons } = await searchSite({ ...place, query: lesson.title });
 
-    expect(problemId).not.toBeNull();
+    expect(problemId).toBeDefined();
     expect(lessons).toStrictEqual([]);
 
     mockNeed({ sameAs: "N1" });
@@ -796,7 +831,12 @@ describe("the plan it leads to", () => {
   it("starts from what the product's customers already know, shared or one person's alone", async () => {
     const customersKnow = "They send invoices every week.";
     const [brand, user] = await Promise.all([company(), userFixture()]);
-    await prisma.product.update({ data: { customersKnow }, where: { id: brand.product.id } });
+
+    await db
+      .update(tables.products)
+      .set({ customersKnow })
+      .where(eq(tables.products.id, brand.product.id));
+
     mockAnswer(4);
 
     for (const isPersonal of [false, true]) {
@@ -833,9 +873,9 @@ describe("the plan it leads to", () => {
     await study({ goalId, lessonId: first });
     await writeFirstStopInSteps(goalId);
 
-    const items = await prisma.planItem.findMany({
+    const items = await db.query.planItems.findMany({
+      columns: { kind: true, stage: true },
       orderBy: { position: "asc" },
-      select: { kind: true, stage: true },
       where: { plan: { goalId } },
     });
 
@@ -859,12 +899,20 @@ describe("the plan it leads to", () => {
 
     await expect(prepare()).resolves.toStrictEqual([first]);
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: new Date(), status: "done" },
-      where: { facts: { equals: true, path: ["firstStop"] }, plan: { goalId } },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: new Date(), status: "done" })
+      .where(
+        matching.planItems({
+          RAW: (row) => jsonAt(row.facts, ["firstStop"]).eq(true),
+          plan: { goalId },
+        }),
+      );
 
-    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: first } });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(eq(tables.lessons.id, first));
 
     await expect(prepare()).resolves.toStrictEqual([second]);
   });
@@ -888,7 +936,7 @@ describe("the plan it leads to", () => {
 
   it("gives a guest who makes an account meanwhile the opening made from their words", async () => {
     const { answer, goalId, user } = await planned();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id));
     const account = await userFixture();
     const target = await findFirstStop({ goalId });
 
@@ -908,11 +956,13 @@ describe("the plan it leads to", () => {
     expect(isGuest).toBe(false);
 
     await expect(
-      prisma.planItem.findFirstOrThrow({
-        include: { lesson: true },
-        orderBy: { position: "asc" },
-        where: { plan: { goal: { userId: account.id } } },
-      }),
+      db.query.planItems
+        .findFirst({
+          orderBy: { position: "asc" },
+          where: { plan: { goal: { userId: account.id } } },
+          with: { lesson: true },
+        })
+        .then(foundRow),
     ).resolves.toMatchObject({ lesson: { id: lessonId, ownerId: account.id } });
 
     await expect(

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -9,10 +9,9 @@ import { PICTURE_REDRAWS, listRemovedPictures, reopenRemovedPictures } from "./r
 const DAYS_AGO = new Date(Date.now() - 3 * MS_PER_DAY);
 
 async function readScreen(id: string) {
-  return prisma.step.findUniqueOrThrow({
-    select: { pictureRedraws: true, pictureRemovedAt: true },
-    where: { id },
-  });
+  return db.query.steps
+    .findFirst({ columns: { pictureRedraws: true, pictureRemovedAt: true }, where: { id } })
+    .then(foundRow);
 }
 
 async function listedSteps(lessonId: string): Promise<string[]> {
@@ -60,7 +59,7 @@ describe(listRemovedPictures, () => {
 
   it("leaves lessons that get their pictures another way: a guest's, a set-aside one, one with a fix waiting", async () => {
     const guest = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
 
     const [guestLesson, setAside, staged] = await Promise.all([
       libraryLessonFixture({ ownerId: guest.id, visibility: "private" }),

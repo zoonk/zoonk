@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { cacheTag } from "next/cache";
@@ -20,7 +20,7 @@ const gone = { problem: "gone", status: "refused" } as const;
 const name = z.string().transform(customHostname).pipe(z.string());
 
 async function canConnect({
-  db,
+  db: client,
   organizationId,
   hostname,
 }: {
@@ -29,9 +29,9 @@ async function canConnect({
   hostname: string;
 }) {
   const [subscription, existing] = await Promise.all([
-    findBrandSubscription({ db, organizationId }),
-    db.brandDomain.findFirst({
-      where: { OR: [{ organizationId }, { hostname, provedAt: { not: null } }] },
+    findBrandSubscription({ db: client, organizationId }),
+    client.query.brandDomains.findFirst({
+      where: { OR: [{ organizationId }, { hostname, provedAt: { isNotNull: true } }] },
     }),
   ]);
 
@@ -47,13 +47,13 @@ export const connectDomain = defineBrandAction({
         return gone;
       }
 
-      await tx.brandDomain.create({
-        data: {
+      await tx
+        .insert(tables.brandDomains)
+        .values({
           challenge: randomBytes(TOKEN_BYTES).toString("base64url"),
           hostname,
           organizationId,
-        },
-      });
+        });
 
       return { status: "done" };
     }),
@@ -64,10 +64,11 @@ export const disconnectDomain = defineBrandAction({
   role: "owner",
   async run({ organizationId }, { id }) {
     const [row] = await withTeamLocked(organizationId, (tx) =>
-      tx.brandDomain.updateManyAndReturn({
-        data: { removeOwedAt: new Date(), verifiedAt: null },
-        where: { id, organizationId, removeOwedAt: null },
-      }),
+      tx
+        .update(tables.brandDomains)
+        .set({ removeOwedAt: new Date(), verifiedAt: null })
+        .where(matching.brandDomains({ id, organizationId, removeOwedAt: { isNull: true } }))
+        .returning(),
     );
 
     if (!row) {
@@ -92,7 +93,7 @@ export async function getBrandDomain(organizationId?: string) {
 
   cacheTag(brandTeamTag(actor.organizationId));
 
-  const row = await prisma.brandDomain.findUnique({
+  const row = await db.query.brandDomains.findFirst({
     where: { organizationId: actor.organizationId },
   });
 
@@ -132,7 +133,7 @@ export async function checkBrandDomain(organizationId?: string) {
     return actor;
   }
 
-  const domain = await prisma.brandDomain.findUnique({
+  const domain = await db.query.brandDomains.findFirst({
     where: { organizationId: actor.organizationId },
   });
 

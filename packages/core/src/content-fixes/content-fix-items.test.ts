@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
   answerExplanationFixture,
@@ -105,12 +105,13 @@ describe("fixing a practice question's words in place", () => {
 
     expect(decision).toMatchObject({ fix: { status: "applied" } });
 
-    await expect(prisma.item.findUniqueOrThrow({ where: { id: item.id } })).resolves.toMatchObject({
-      content: reworded,
-      retiredAt: null,
-    });
+    await expect(
+      db.query.items.findFirst({ where: { id: item.id } }).then(foundRow),
+    ).resolves.toMatchObject({ content: reworded, retiredAt: null });
 
-    await expect(prisma.answerExplanation.count({ where: { itemId: item.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.answerExplanations, eq(tables.answerExplanations.itemId, item.id)),
+    ).resolves.toBe(0);
 
     await signInProposer();
     const revert = await revertFix({ fixId: fix.id, reason: "The old words were clearer." });
@@ -120,9 +121,9 @@ describe("fixing a practice question's words in place", () => {
       approve({ fixId: revert.status === "proposed" ? revert.fix.id : "", key: approver.key }),
     ).resolves.toMatchObject({ fix: { status: "applied" } });
 
-    await expect(prisma.item.findUniqueOrThrow({ where: { id: item.id } })).resolves.toMatchObject({
-      content: choice,
-    });
+    await expect(
+      db.query.items.findFirst({ where: { id: item.id } }).then(foundRow),
+    ).resolves.toMatchObject({ content: choice });
   });
 
   it.each([
@@ -239,7 +240,7 @@ describe("replacing a practice question", () => {
     const replacementId = change?.op === "replace" ? change.replacementId : "";
 
     expect(fix.effects).toStrictEqual([{ itemId: item.id, kind: "itemReplaced", replacementId }]);
-    await expect(prisma.item.count({ where: { id: replacementId } })).resolves.toBe(0);
+    await expect(db.$count(tables.items, eq(tables.items.id, replacementId))).resolves.toBe(0);
 
     const approver = await signInStaffWithPasskey();
 
@@ -248,8 +249,8 @@ describe("replacing a practice question", () => {
     });
 
     const [original, replacement] = await Promise.all([
-      prisma.item.findUniqueOrThrow({ where: { id: item.id } }),
-      prisma.item.findUniqueOrThrow({ where: { id: replacementId } }),
+      db.query.items.findFirst({ where: { id: item.id } }).then(foundRow),
+      db.query.items.findFirst({ where: { id: replacementId } }).then(foundRow),
     ]);
 
     expect(original).toMatchObject({ content: typed, retiredAt: expect.any(Date) });
@@ -305,7 +306,9 @@ describe("replacing a practice question", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.attempt.findFirstOrThrow({ where: { itemId: item.id, userId: learner.id } }),
+      db.query.attempts
+        .findFirst({ where: { itemId: item.id, userId: learner.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({ isCorrect: true });
   });
 
@@ -341,7 +344,9 @@ describe("replacing a practice question", () => {
     ).resolves.toMatchObject({ fix: { status: "stale" } });
 
     await expect(
-      prisma.item.findUniqueOrThrow({ select: { retiredAt: true }, where: { id: item.id } }),
+      db.query.items
+        .findFirst({ columns: { retiredAt: true }, where: { id: item.id } })
+        .then(foundRow),
     ).resolves.toStrictEqual({ retiredAt: expect.any(Date) });
 
     await signInProposer();

@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { getString } from "@zoonk/utils/json";
@@ -77,9 +77,9 @@ export async function grantStoreReviewPlus({
     return;
   }
 
-  const granted = await prisma.$transaction(async (tx) => {
+  const granted = await db.transaction(async (tx) => {
     await lockLearner(tx, { userId });
-    const user = await tx.user.findUnique({ where: { id: userId } });
+    const user = await tx.query.users.findFirst({ where: { id: userId } });
 
     if (!user?.emailVerified || user.isAnonymous || user.email !== email) {
       return false;
@@ -87,7 +87,7 @@ export async function grantStoreReviewPlus({
 
     const now = new Date();
 
-    if (await tx.subscription.findFirst(getActiveSubscriptionQuery({ now, userId }))) {
+    if (await tx.query.subscriptions.findFirst(getActiveSubscriptionQuery({ now, userId }))) {
       return false;
     }
 
@@ -101,11 +101,13 @@ export async function grantStoreReviewPlus({
       userId,
     };
 
-    await tx.subscription.upsert({
-      create: { ...identity, ...plan },
-      update: { ...plan, canceledAt: null, endedAt: null, periodEnd: null },
-      where: { provider_providerSubscriptionId: identity },
-    });
+    await tx
+      .insert(tables.subscriptions)
+      .values({ ...identity, ...plan })
+      .onConflictDoUpdate({
+        set: { ...plan, canceledAt: null, endedAt: null, periodEnd: null },
+        target: [tables.subscriptions.provider, tables.subscriptions.providerSubscriptionId],
+      });
 
     await issueEarnedCertificates(tx, { now, plus: "check", userId });
     await handlePlusGrant(tx, userId);

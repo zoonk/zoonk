@@ -1,4 +1,4 @@
-import { type Lesson, prisma } from "@zoonk/db";
+import { type Lesson, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
@@ -27,10 +27,10 @@ vi.mock(import("../changes/publish-brand-changes"), async (load) => {
 });
 
 function currentSteps(lessonId: string) {
-  return prisma.step.findMany({
-    include: { item: true },
+  return db.query.steps.findMany({
     orderBy: { position: "asc" },
     where: { lessonId, ...CURRENT_STEPS },
+    with: { item: true },
   });
 }
 
@@ -79,9 +79,9 @@ async function unwrittenLesson(world: CompanyWorld): Promise<Lesson> {
 
   expect(added).toMatchObject({ status: "published" });
 
-  return prisma.lesson.findFirstOrThrow({
-    where: { homeChapterId: world.chapterId, title: "Pick a bag" },
-  });
+  return db.query.lessons
+    .findFirst({ where: { homeChapterId: world.chapterId, title: "Pick a bag" } })
+    .then(foundRow);
 }
 
 describe("a lesson's whole content, changed by hand", () => {
@@ -126,29 +126,32 @@ describe("a lesson's whole content, changed by hand", () => {
 
     // Someone in the middle of the lesson finishes the version they opened.
     await expect(
-      prisma.step.count({ where: { id: { in: world.stepIds }, retiredAt: { not: null } } }),
+      db.$count(
+        tables.steps,
+        matching.steps({ id: { in: [...world.stepIds] }, retiredAt: { isNotNull: true } }),
+      ),
     ).resolves.toBe(world.stepIds.length);
 
     await expect(undo(world, answer)).resolves.toMatchObject({ status: "published" });
     await expect(readWhole(world)).resolves.toStrictEqual(before);
 
     await expect(
-      prisma.item.findUniqueOrThrow({ where: { id: steps[1]?.itemId ?? "" } }),
+      db.query.items.findFirst({ where: { id: steps[1]?.itemId ?? "" } }).then(foundRow),
     ).resolves.toMatchObject({ retiredAt: expect.any(Date) });
   });
 
   it("keeps the practice question in step with another right answer and other answers", async () => {
     const world = await ownWorld();
     const { lessonId, organizationId } = world;
-    const { skillId } = await prisma.lessonSkill.findFirstOrThrow({ where: { lessonId } });
+    const { skillId } = foundRow(await db.query.lessonSkills.findFirst({ where: { lessonId } }));
 
     // As a lesson is written: its question is the one practice asks.
     const asked = await itemFixture({ organizationId, skillId });
 
-    await prisma.step.updateMany({
-      data: { itemId: asked.id, skillId },
-      where: { kind: "check", lessonId },
-    });
+    await db
+      .update(tables.steps)
+      .set({ itemId: asked.id, skillId })
+      .where(matching.steps({ kind: "check", lessonId }));
 
     const lesson = await readLesson(world);
     const at = lesson.screens.findIndex((screen) => screen.kind === "check");
@@ -183,15 +186,15 @@ describe("a lesson's whole content, changed by hand", () => {
     // What people answered stays with the question they were asked.
     expect(now?.itemId).not.toBe(asked.id);
 
-    await expect(prisma.item.findUniqueOrThrow({ where: { id: asked.id } })).resolves.toMatchObject(
-      { content: asked.content, retiredAt: expect.any(Date) },
-    );
+    await expect(
+      db.query.items.findFirst({ where: { id: asked.id } }).then(foundRow),
+    ).resolves.toMatchObject({ content: asked.content, retiredAt: expect.any(Date) });
 
     await undo(world, answer);
 
-    await expect(prisma.item.findUniqueOrThrow({ where: { id: asked.id } })).resolves.toMatchObject(
-      { retiredAt: null },
-    );
+    await expect(
+      db.query.items.findFirst({ where: { id: asked.id } }).then(foundRow),
+    ).resolves.toMatchObject({ retiredAt: null });
   });
 
   it("undoes one press after another, the newest first", async () => {
@@ -524,7 +527,9 @@ describe("a lesson's whole content, changed by hand", () => {
     });
 
     // Nothing was asked of a model, so nothing is owed or held.
-    await expect(prisma.brandHold.count({ where: { organizationId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, organizationId)),
+    ).resolves.toBe(0);
 
     await undo(world, answer);
 
@@ -535,8 +540,9 @@ describe("a lesson's whole content, changed by hand", () => {
     const world = await ownWorld();
     const { lessonId, organizationId } = world;
 
-    await prisma.lesson.update({
-      data: {
+    await db
+      .update(tables.lessons)
+      .set({
         summary: {
           ideas: [
             {
@@ -547,9 +553,8 @@ describe("a lesson's whole content, changed by hand", () => {
             },
           ],
         },
-      },
-      where: { id: lessonId },
-    });
+      })
+      .where(eq(tables.lessons.id, lessonId));
 
     const lesson = await readLesson(world);
 
@@ -567,7 +572,7 @@ describe("a lesson's whole content, changed by hand", () => {
 
     expect(answer).toMatchObject({ status: "published" });
 
-    const { summary } = await prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } });
+    const { summary } = foundRow(await db.query.lessons.findFirst({ where: { id: lessonId } }));
 
     // The line about the old words is gone with them.
     expect(summary).toMatchObject({
@@ -575,7 +580,10 @@ describe("a lesson's whole content, changed by hand", () => {
     });
 
     expect(JSON.stringify(summary)).not.toContain("What a jacket takes");
-    await expect(prisma.followUp.count({ where: { userId: world.owner.id } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.followUps, eq(tables.followUps.userId, world.owner.id)),
+    ).resolves.toBe(0);
   });
 
   it("lets go of a sentence a question brought back once no screen says it", async () => {
@@ -590,10 +598,10 @@ describe("a lesson's whole content, changed by hand", () => {
 
     const quote = "The electron doesn't circle the nucleus like a planet.";
 
-    await prisma.step.update({
-      data: { content: { ...check.content, basis: { position: 1, quote } } },
-      where: { id: check.id },
-    });
+    await db
+      .update(tables.steps)
+      .set({ content: { ...check.content, basis: { position: 1, quote } } })
+      .where(eq(tables.steps.id, check.id));
 
     const quoting = await readLesson(world);
 
@@ -655,7 +663,7 @@ describe("a lesson's whole content, changed by hand", () => {
     expect(screens).toHaveLength(lesson.screens.length + 1);
 
     await expect(
-      prisma.contentFix.count({ where: { organizationId, status: "applied" } }),
+      db.$count(tables.contentFixes, matching.contentFixes({ organizationId, status: "applied" })),
     ).resolves.toBe(1);
   });
 
@@ -676,17 +684,20 @@ describe("a lesson's whole content, changed by hand", () => {
       throw new Error("Expected screens and a question");
     }
 
-    const picture = await prisma.mediaAsset.create({
-      data: {
-        kind: "image",
-        model: "test",
-        organizationId: theirs.organizationId,
-        promptVersion: "test",
-        reuseKey: crypto.randomUUID(),
-        runId: "test",
-        url: "https://example.test/theirs.webp",
-      },
-    });
+    const picture = foundRow(
+      await db
+        .insert(tables.mediaAssets)
+        .values({
+          kind: "image",
+          model: "test",
+          organizationId: theirs.organizationId,
+          promptVersion: "test",
+          reuseKey: crypto.randomUUID(),
+          runId: "test",
+          url: "https://example.test/theirs.webp",
+        })
+        .returning(),
+    );
 
     const kept = rest.map((screen) => keep(screen));
     const image = { alt: "Theirs", prompt: "Theirs" };
@@ -738,13 +749,15 @@ describe("a lesson's whole content, changed by hand", () => {
       question(["Tote", "Pannier"], "Tote"),
     ];
 
-    await prisma.subscription.deleteMany({ where: { referenceId: organizationId } });
+    await db
+      .delete(tables.subscriptions)
+      .where(eq(tables.subscriptions.referenceId, organizationId));
 
     await expect(press({ lesson, list, organizationId })).resolves.toStrictEqual({
       status: "subscriptionNeeded",
     });
 
-    await prisma.member.deleteMany({ where: { organizationId } });
+    await db.delete(tables.members).where(eq(tables.members.organizationId, organizationId));
 
     await expect(press({ lesson, list, organizationId })).resolves.toStrictEqual({
       status: "notFound",

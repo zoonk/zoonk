@@ -1,5 +1,5 @@
 import "server-only";
-import { type Skill, prisma } from "@zoonk/db";
+import { type Skill, count, db, foundRow, matching, tables } from "@zoonk/db";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type ContentOwner } from "../_utils/content-organization";
 import { ITEM_WRITING_SKILL_SELECT, type ItemWritingSkill } from "./item-writing-skill";
@@ -32,18 +32,20 @@ async function findSkillsWithoutFieldItems({
   const uniqueSkillIds = [...new Set(skillIds)];
 
   const [skills, fieldItemCounts] = await Promise.all([
-    prisma.skill.findMany({
-      select: { ...ITEM_WRITING_SKILL_SELECT, example: true },
-      where: { id: { in: uniqueSkillIds }, mergedIntoId: null },
+    db.query.skills.findMany({
+      columns: { ...ITEM_WRITING_SKILL_SELECT.columns, example: true },
+      where: { id: { in: [...uniqueSkillIds] }, mergedIntoId: { isNull: true } },
     }),
-    prisma.item.groupBy({
-      _count: { id: true },
-      by: ["skillId"],
-      where: { ...getBankFilter(bank), field, skillId: { in: uniqueSkillIds } },
-    }),
+    db
+      .select({ skillId: tables.items.skillId, total: count() })
+      .from(tables.items)
+      .where(
+        matching.items({ ...getBankFilter(bank), field, skillId: { in: [...uniqueSkillIds] } }),
+      )
+      .groupBy(tables.items.skillId),
   ]);
 
-  const countBySkill = new Map(fieldItemCounts.map((row) => [row.skillId, row._count.id]));
+  const countBySkill = new Map(fieldItemCounts.map((row) => [row.skillId, row.total]));
 
   const targets = skillIds
     .flatMap((skillId) => skills.find((skill) => skill.id === skillId) ?? [])
@@ -75,10 +77,13 @@ export async function listGoalFieldItemTargets({
   field: string;
   goalId: string;
 }): Promise<FieldItemTarget[]> {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    select: { id: true, plan: { select: { graph: true } }, primaryCourseId: true, userId: true },
-    where: { id: goalId },
-  });
+  const goal = foundRow(
+    await db.query.goals.findFirst({
+      columns: { id: true, primaryCourseId: true, userId: true },
+      where: { id: goalId },
+      with: { plan: { columns: { graph: true } } },
+    }),
+  );
 
   const graph = parsePlanGraph(goal.plan?.graph);
   const { skills } = graph;
@@ -100,14 +105,16 @@ export async function listLessonFieldItemTargets({
   goalId: string;
   lessonIds: readonly string[];
 }): Promise<FieldItemTarget[]> {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    select: { id: true, primaryCourseId: true, userId: true },
-    where: { id: goalId },
-  });
+  const goal = foundRow(
+    await db.query.goals.findFirst({
+      columns: { id: true, primaryCourseId: true, userId: true },
+      where: { id: goalId },
+    }),
+  );
 
-  const lessonSkills = await prisma.lessonSkill.findMany({
+  const lessonSkills = await db.query.lessonSkills.findMany({
+    columns: { lessonId: true, skillId: true },
     orderBy: { createdAt: "asc" },
-    select: { lessonId: true, skillId: true },
     where: { lessonId: { in: [...lessonIds] } },
   });
 

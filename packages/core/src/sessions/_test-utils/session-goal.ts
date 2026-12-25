@@ -1,4 +1,4 @@
-import { type PlanItem, prisma } from "@zoonk/db";
+import { type PlanItem, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { studySessionPlanFixture } from "@zoonk/testing/fixtures/study-sessions";
@@ -88,11 +88,14 @@ export async function reachedFightFixture({ itemsPerSkill }: { itemsPerSkill?: n
   const [first, second, third] = fixture.planItems;
 
   await Promise.all([
-    prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } }),
-    prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { id: { in: [first?.id ?? "", second?.id ?? ""] } },
-    }),
+    db
+      .update(tables.planItems)
+      .set({ position: 5, stage: 2 })
+      .where(eq(tables.planItems.id, foundRow(third).id)),
+    db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(matching.planItems({ id: { in: [first?.id ?? "", second?.id ?? ""] } })),
   ]);
 
   const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });

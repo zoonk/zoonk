@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { afterAll, afterEach } from "vitest";
 
 type OpenTransaction = { open: boolean };
@@ -7,73 +7,80 @@ type OpenTransaction = { open: boolean };
 const transactions = new AsyncLocalStorage<OpenTransaction | null>();
 const secondConnections: Error[] = [];
 
-const RAW_QUERIES = ["$executeRaw", "$executeRawUnsafe", "$queryRaw", "$queryRawUnsafe"] as const;
+const QUERIES = [
+  "delete",
+  "execute",
+  "insert",
+  "query",
+  "select",
+  "selectDistinct",
+  "selectDistinctOn",
+  "update",
+  "with",
+] as const;
 
 /** Reported when the test ends, since the code under test may catch what its query throws. */
 function report(query: string) {
   if (transactions.getStore()?.open) {
     secondConnections.push(
       new Error(
-        `prisma.${query} ran inside an open transaction, so it waits for a second connection while holding one: under load that times the transaction out (P2028), and it can't see the transaction's own writes. Use the transaction's client, or read before the transaction opens. A test that races another request against the transaction wraps that request in asAnotherRequest.`,
+        `db.${query} ran inside an open transaction, so it waits for a second connection while holding one: under load that times the transaction out, and it can't see the transaction's own writes. Use the transaction's client, or read before the transaction opens. A test that races another request against the transaction wraps that request in asAnotherRequest.`,
       ),
     );
   }
 }
 
-function isModel(key: string): boolean {
-  const value: unknown = Reflect.get(prisma, key);
-  return !/^[$_]/u.test(key) && typeof value === "object" && value !== null && "findMany" in value;
-}
+/** A transaction hands out its own client, so only reads of `db`'s own members count. */
+function watchQueries() {
+  for (const key of QUERIES) {
+    const member: unknown = Reflect.get(db, key);
 
-function watchModels() {
-  const models = Object.getOwnPropertyNames(prisma).filter((key) => isModel(key));
+    if (member === undefined) {
+      throw new TypeError(`The database client has no ${key} to watch`);
+    }
 
-  if (models.length === 0) {
-    throw new TypeError("Prisma's client lists no models to watch");
-  }
-
-  for (const key of models) {
-    const model: unknown = Reflect.get(prisma, key);
-
-    Object.defineProperty(prisma, key, {
+    Object.defineProperty(db, key, {
       configurable: true,
       get() {
         report(key);
-        return model;
+        return member;
       },
     });
   }
 }
 
-/** A transaction's client inherits these from `prisma`, so only calls on `prisma` itself count. */
-function watchRawQueries() {
-  for (const key of RAW_QUERIES) {
-    const run: unknown = Reflect.get(prisma, key);
+/** A count inside another query is part of its SQL: only one that's awaited runs. */
+function watchCounts() {
+  const count: unknown = Reflect.get(db, "$count");
 
-    if (typeof run !== "function") {
-      throw new TypeError(`Prisma's client has no ${key} to watch`);
-    }
-
-    Reflect.set(prisma, key, function watched(this: unknown, ...args: unknown[]): unknown {
-      if (this === prisma) {
-        report(key);
-      }
-
-      const result: unknown = Reflect.apply(run, this, args);
-      return result;
-    });
+  if (typeof count !== "function") {
+    throw new TypeError("The database client has no $count to watch");
   }
+
+  Reflect.set(db, "$count", function watched(this: unknown, ...args: unknown[]): unknown {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Drizzle's count is a thenable piece of SQL.
+    const counting = Reflect.apply(count, this, args) as PromiseLike<number>;
+    const run = counting.then.bind(counting);
+
+    return Object.assign(counting, {
+      // oxlint-disable-next-line unicorn/no-thenable -- The count is one already; this reports when it runs.
+      then: (...handlers: Parameters<typeof run>) => {
+        report("$count");
+        return run(...handlers);
+      },
+    });
+  });
 }
 
 function watchTransactions() {
-  const transact: unknown = Reflect.get(prisma, "$transaction");
+  const transact: unknown = Reflect.get(db, "transaction");
 
   if (typeof transact !== "function") {
-    throw new TypeError("Prisma's client has no $transaction to watch");
+    throw new TypeError("The database client has no transaction to watch");
   }
 
-  Reflect.set(prisma, "$transaction", function watched(this: unknown, ...args: unknown[]): unknown {
-    report("$transaction");
+  Reflect.set(db, "transaction", function watched(this: unknown, ...args: unknown[]): unknown {
+    report("transaction");
     const [run, ...options] = args;
 
     const scoped =
@@ -97,8 +104,8 @@ function watchTransactions() {
   });
 }
 
-watchModels();
-watchRawQueries();
+watchQueries();
+watchCounts();
 watchTransactions();
 
 function throwFirst() {

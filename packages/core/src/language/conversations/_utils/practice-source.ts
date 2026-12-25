@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
 import { getLearnerScope } from "../../../learner/_utils/learner-scope";
 import { readAdmittedActiveGoal } from "../../../learner/facts/learning-profile";
@@ -20,7 +20,7 @@ type PracticeRequest = {
 };
 
 export async function personalGoal({ goalId, userId }: { goalId: string; userId: string }) {
-  const goal = await prisma.goal.findFirst({ where: { id: goalId, kind: "language", userId } });
+  const goal = await db.query.goals.findFirst({ where: { id: goalId, kind: "language", userId } });
   return goal?.targetLanguage ? { ...goal, targetLanguage: goal.targetLanguage } : null;
 }
 
@@ -33,9 +33,7 @@ async function personal({ source, userId }: { source: PracticeRequest; userId: s
 
   const [goal, draft] = await Promise.all([
     personalGoal({ goalId, userId }),
-    prisma.learnerCallScenario.findUnique({
-      where: { learnerGoalScenario: { goalId, scenarioId, userId } },
-    }),
+    db.query.learnerCallScenarios.findFirst({ where: { goalId, scenarioId, userId } }),
   ]);
 
   if (!draft || !goal || !isCefrLevel(draft.level)) {
@@ -78,7 +76,7 @@ export async function practiceSource({
     return null;
   }
 
-  const chapter = await prisma.chapter.findFirst({
+  const chapter = await db.query.chapters.findFirst({
     where: { ...libraryRowsVisibleTo(userId), id: chapterId },
   });
 

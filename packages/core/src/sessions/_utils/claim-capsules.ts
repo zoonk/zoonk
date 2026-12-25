@@ -1,6 +1,6 @@
 import "server-only";
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { loadLastAnswers } from "../../learner/_utils/answer-per-item";
 import { isLowGuessTap } from "../../learner/_utils/placement-guess-rate";
 import { getItemAudienceFilter } from "../../library/items/item-field";
@@ -59,9 +59,9 @@ export async function loadClaimCapsules({
 
   const [sources, items, sets] = await Promise.all([
     loadCapsuleSources({ bank, planLessons, skillIds: claimSkillIds }),
-    prisma.item.findMany({
+    db.query.items.findMany({
+      columns: { content: true, field: true, format: true, id: true, skillId: true },
       orderBy: { id: "asc" },
-      select: { content: true, field: true, format: true, id: true, skillId: true },
       where: {
         format: { in: [...CLAIM_ITEM_FORMATS] },
         id: { notIn: [...reserved] },

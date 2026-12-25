@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
@@ -44,10 +44,12 @@ describe("Ticket imports", () => {
     );
 
     await expect(
-      prisma.brandProblem.findUnique({ where: { id: problem.id } }),
+      db.query.brandProblems.findFirst({ where: { id: problem.id } }),
     ).resolves.toMatchObject({ courseId: problem.courseId, ticketCount: 2 });
 
-    await expect(prisma.brandProblem.count({ where: { organizationId } })).resolves.toBe(2);
+    await expect(
+      db.$count(tables.brandProblems, eq(tables.brandProblems.organizationId, organizationId)),
+    ).resolves.toBe(2);
   });
 
   it("takes the newest file's counts, never a customer's name, and a try that broke isn't the day's", async () => {
@@ -57,7 +59,11 @@ describe("Ticket imports", () => {
 
     const send = () => importBrandTickets({ csv, organizationId });
     const csv = "subject,requester\nInvoice for my shop is late,Maria Lopes\nExport,Ben";
-    await prisma.brandProblem.update({ data: { ticketCount: 40 }, where: { id: problem.id } });
+
+    await db
+      .update(tables.brandProblems)
+      .set({ ticketCount: 40 })
+      .where(eq(tables.brandProblems.id, problem.id));
 
     group.mockRejectedValueOnce(new Error("Model unavailable")).mockResolvedValue({
       data: {
@@ -72,13 +78,15 @@ describe("Ticket imports", () => {
     await expect(send()).rejects.toThrow("Model unavailable");
     await expect(send()).resolves.toStrictEqual({ status: "limited" });
 
-    await prisma.verification.updateMany({
-      data: { expiresAt: new Date(0) },
-      where: {
-        expiresAt: { lt: new Date(Date.now() + MS_PER_HOUR) },
-        identifier: `brand-tickets:${organizationId}`,
-      },
-    });
+    await db
+      .update(tables.verifications)
+      .set({ expiresAt: new Date(0) })
+      .where(
+        matching.verifications({
+          expiresAt: { lt: new Date(Date.now() + MS_PER_HOUR) },
+          identifier: `brand-tickets:${organizationId}`,
+        }),
+      );
 
     await expect(send()).resolves.toMatchObject({
       grouped: [{ count: 1, title: "Export my invoices" }],
@@ -88,7 +96,7 @@ describe("Ticket imports", () => {
     await expect(send()).resolves.toStrictEqual({ status: "limited" });
 
     await expect(
-      prisma.brandProblem.findUnique({ where: { id: problem.id } }),
+      db.query.brandProblems.findFirst({ where: { id: problem.id } }),
     ).resolves.toMatchObject({ ticketCount: 0 });
   });
 
@@ -96,7 +104,11 @@ describe("Ticket imports", () => {
     const { owner, organization, problem } = await brandSiteFixture({ site: { state: "found" } });
     await signInAs(owner);
     const organizationId = organization.id;
-    await prisma.brandProblem.update({ data: { ticketCount: 4 }, where: { id: problem.id } });
+
+    await db
+      .update(tables.brandProblems)
+      .set({ ticketCount: 4 })
+      .where(eq(tables.brandProblems.id, problem.id));
 
     group
       .mockReset()
@@ -120,7 +132,7 @@ describe("Ticket imports", () => {
     await expect(ask("Which one is gluten free?")).resolves.toMatchObject({ status: "imported" });
 
     await expect(
-      prisma.brandProblem.findUnique({ where: { id: problem.id } }),
+      db.query.brandProblems.findFirst({ where: { id: problem.id } }),
     ).resolves.toMatchObject({ ticketCount: 7 });
 
     const send = () => importBrandTickets({ csv: "subject\nWhere is my order", organizationId });
@@ -136,18 +148,18 @@ describe("Ticket imports", () => {
     await send();
 
     await expect(
-      prisma.brandProblem.findUnique({ where: { id: problem.id } }),
+      db.query.brandProblems.findFirst({ where: { id: problem.id } }),
     ).resolves.toMatchObject({ ticketCount: 7 });
 
-    await prisma.verification.updateMany({
-      data: { expiresAt: new Date(0) },
-      where: { identifier: { contains: organizationId } },
-    });
+    await db
+      .update(tables.verifications)
+      .set({ expiresAt: new Date(0) })
+      .where(matching.verifications({ identifier: { like: `%${organizationId}%` } }));
 
     await expect(send()).resolves.toMatchObject({ status: "imported" });
 
     await expect(
-      prisma.brandProblem.findUnique({ where: { id: problem.id } }),
+      db.query.brandProblems.findFirst({ where: { id: problem.id } }),
     ).resolves.toMatchObject({ ticketCount: 3 });
   });
 });

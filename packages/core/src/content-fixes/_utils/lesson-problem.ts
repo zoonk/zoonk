@@ -40,8 +40,8 @@ export async function lessonProblem(
     whole?: boolean;
   },
 ): Promise<string | null> {
-  const lesson = await db.lesson.findUnique({
-    select: {
+  const lesson = await db.query.lessons.findFirst({
+    columns: {
       contentStatus: true,
       identityKey: true,
       ownerId: true,

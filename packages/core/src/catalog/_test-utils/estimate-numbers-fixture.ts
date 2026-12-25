@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   chapterSkillFixture,
@@ -91,8 +91,9 @@ export async function estimateNumbersFixture() {
     })),
   };
 
-  await prisma.examSkillGraph.create({
-    data: {
+  await db
+    .insert(tables.examSkillGraphs)
+    .values({
       examBlueprintId: blueprint.id,
       generatedAt: NUMBERS_NOW,
       graph,
@@ -101,8 +102,7 @@ export async function estimateNumbersFixture() {
       primaryCourseId: course.id,
       promptVersion: "fixture",
       runId: "fixture",
-    },
-  });
+    });
 
   return { blueprint, chapters, course, graph, skills };
 }

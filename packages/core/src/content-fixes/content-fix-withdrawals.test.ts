@@ -1,5 +1,5 @@
 import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -60,14 +60,15 @@ describe("withdrawing a proposal", () => {
     });
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({
-        select: { decidedAt: true, deciderId: true },
-        where: { id: waiting },
-      }),
+      db.query.contentFixes
+        .findFirst({ columns: { decidedAt: true, deciderId: true }, where: { id: waiting } })
+        .then(foundRow),
     ).resolves.toStrictEqual({ decidedAt: expect.any(Date), deciderId: proposer.id });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ select: { title: true }, where: { id: lessons[2].id } }),
+      db.query.lessons
+        .findFirst({ columns: { title: true }, where: { id: lessons[2].id } })
+        .then(foundRow),
     ).resolves.toStrictEqual({ title: lessons[2].title });
   });
 
@@ -104,10 +105,9 @@ describe("withdrawing a proposal", () => {
     await withdrawContentFixes({ fixId: fixIds[0] });
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({
-        select: { approvalChallenge: true, status: true },
-        where: { id: fixIds[0] },
-      }),
+      db.query.contentFixes
+        .findFirst({ columns: { approvalChallenge: true, status: true }, where: { id: fixIds[0] } })
+        .then(foundRow),
     ).resolves.toStrictEqual({ approvalChallenge: null, status: "withdrawn" });
 
     await expect(
@@ -123,10 +123,10 @@ describe("withdrawing a proposal", () => {
 
     await approve({ fixId: applied, key });
 
-    await prisma.contentFix.update({
-      data: { deciderId: user.id, status: "approved" },
-      where: { id: approved },
-    });
+    await db
+      .update(tables.contentFixes)
+      .set({ deciderId: user.id, status: "approved" })
+      .where(eq(tables.contentFixes.id, approved));
 
     await expect(withdrawContentFixes({ fixId: applied })).resolves.toStrictEqual({
       message: `Nothing in fix ${applied} waits for review (1 applied), so nothing was withdrawn. To undo what's applied: pnpm zoonk staff fixes revert ${applied} --reason "…"`,
@@ -162,7 +162,10 @@ describe("withdrawing a proposal", () => {
     });
 
     await expect(
-      prisma.contentFix.count({ where: { id: { in: [...fixIds] }, status: "proposed" } }),
+      db.$count(
+        tables.contentFixes,
+        matching.contentFixes({ id: { in: [...fixIds] }, status: "proposed" }),
+      ),
     ).resolves.toBe(3);
   });
 });
@@ -190,8 +193,8 @@ describe("rejecting a batch", () => {
     await expect(rejectContentFixBatch(batchId)).resolves.toMatchObject({ rejected: 0 });
 
     await expect(
-      prisma.contentFix.findMany({
-        select: { deciderId: true },
+      db.query.contentFixes.findMany({
+        columns: { deciderId: true },
         where: { id: { in: [first, second] } },
       }),
     ).resolves.toStrictEqual([{ deciderId: user.id }, { deciderId: user.id }]);

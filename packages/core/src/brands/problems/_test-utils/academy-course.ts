@@ -1,4 +1,4 @@
-import { type AcademyCourseKind, prisma } from "@zoonk/db";
+import { type AcademyCourseKind, db, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { normalizeString } from "@zoonk/utils/string";
 import { type AcademyPlan } from "../../academy/academy-plan";
@@ -22,30 +22,39 @@ export async function academyCourseFixture({
   productId: string;
   title?: string;
 }) {
-  const shelf = await prisma.academyShelf.create({ data: { organizationId, position: 0 } });
+  const shelf = foundRow(
+    await db.insert(tables.academyShelves).values({ organizationId, position: 0 }).returning(),
+  );
 
   const place = originalId ? { originalId } : { kind, position: 0, productId, shelfId: shelf.id };
 
-  return prisma.course.create({
-    data: {
-      academyCourse: {
-        create: {
-          ...place,
-          language,
-          line: "A dirty chain wears out twice as fast.",
-          plan: PROMISED.map((lesson) => ({ does: null, title: lesson })) satisfies AcademyPlan,
-        },
-      },
-      isPublished: false,
+  const course = foundRow(
+    await db
+      .insert(tables.courses)
+      .values({
+        isPublished: false,
+        language,
+        normalizedTitle: normalizeString(title),
+        organizationId,
+        outlineStatus: "pending",
+        slug: `${normalizeString(title).replaceAll(" ", "-")}-${language}`,
+        title,
+        visibility: "public",
+      })
+      .returning(),
+  );
+
+  await db
+    .insert(tables.academyCourses)
+    .values({
+      ...place,
+      courseId: course.id,
       language,
-      normalizedTitle: normalizeString(title),
-      organizationId,
-      outlineStatus: "pending",
-      slug: `${normalizeString(title).replaceAll(" ", "-")}-${language}`,
-      title,
-      visibility: "public",
-    },
-  });
+      line: "A dirty chain wears out twice as fast.",
+      plan: PROMISED.map((lesson) => ({ does: null, title: lesson })) satisfies AcademyPlan,
+    });
+
+  return course;
 }
 
 /** A company whose page has a course nobody has started. */

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import {
   choiceItemContent,
   itemFixture,
@@ -59,10 +59,9 @@ describe("whole ItemSet fixes", () => {
       status: "decided",
     });
 
-    const original = await prisma.itemSet.findUniqueOrThrow({
-      include: { items: true },
-      where: { id: set.id },
-    });
+    const original = foundRow(
+      await db.query.itemSets.findFirst({ where: { id: set.id }, with: { items: true } }),
+    );
 
     expect(original.content).toStrictEqual(set.content);
 
@@ -78,10 +77,12 @@ describe("whole ItemSet fixes", () => {
       throw new Error("Expected whole-set replacement");
     }
 
-    const copy = await prisma.itemSet.findUniqueOrThrow({
-      include: { items: true },
-      where: { id: change.replacementId },
-    });
+    const copy = foundRow(
+      await db.query.itemSets.findFirst({
+        where: { id: change.replacementId },
+        with: { items: true },
+      }),
+    );
 
     expect(copy.content).toStrictEqual(input.changes[0]?.replace.content);
     expect(copy.items[0]).toMatchObject({ content: item.content, retiredAt: null });
@@ -97,12 +98,12 @@ describe("whole ItemSet fixes", () => {
       status: "decided",
     });
 
-    await expect(prisma.item.findUniqueOrThrow({ where: { id: item.id } })).resolves.toMatchObject({
-      retiredAt: null,
-    });
+    await expect(
+      db.query.items.findFirst({ where: { id: item.id } }).then(foundRow),
+    ).resolves.toMatchObject({ retiredAt: null });
 
     await expect(
-      prisma.item.findUniqueOrThrow({ where: { id: copy.items[0]?.id } }),
+      db.query.items.findFirst({ where: { id: foundRow(copy.items[0]).id } }).then(foundRow),
     ).resolves.toMatchObject({ retiredAt: expect.any(Date) });
   });
 

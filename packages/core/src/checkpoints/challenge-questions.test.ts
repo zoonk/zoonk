@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -84,7 +84,7 @@ describe(requestChallengeQuestions, () => {
     expect(new Set(keys).size).toBe(1);
 
     await expect(
-      prisma.usageRecord.findMany({ select: { targetId: true }, where: { userId: user.id } }),
+      db.query.usageRecords.findMany({ columns: { targetId: true }, where: { userId: user.id } }),
     ).resolves.toStrictEqual([{ targetId: boss.id }]);
   });
 });

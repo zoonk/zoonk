@@ -1,4 +1,4 @@
-import { type Attempt, prisma } from "@zoonk/db";
+import { type Attempt, db, jsonAt } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { restorePathLessons } from "../../learner/_utils/restore-path-lessons";
 import { type StudySessionRow } from "./study-session-access";
@@ -17,12 +17,12 @@ export async function settleSavedSessionRecheck({
     return;
   }
 
-  const recorded = await prisma.planChange.findFirst({
-    select: { id: true },
+  const recorded = await db.query.planChanges.findFirst({
+    columns: { id: true },
     where: {
+      RAW: (row) => jsonAt(row.payload, ["recheckedSkillIds"]).contains([skillId]),
       createdAt: { gte: answeredAt },
       kind: "relearn",
-      payload: { array_contains: [skillId], path: ["recheckedSkillIds"] },
       plan: { goalId },
     },
   });

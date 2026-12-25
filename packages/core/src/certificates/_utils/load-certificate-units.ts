@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type PlanGetPayload, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type Plan, type PlanItem, type TransactionClient, db } from "@zoonk/db";
 import { loadSkillConfirmations } from "../../learner/_utils/load-skill-claims";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
@@ -27,51 +27,53 @@ export type UnitGoal = Pick<
 >;
 
 export const UNIT_PLAN_SELECT = {
-  createdAt: true,
-  graph: true,
-  items: {
-    orderBy: { position: "asc" },
-    select: {
-      chapterId: true,
-      completedAt: true,
-      id: true,
-      kind: true,
-      lessonId: true,
-      lessons: true,
-      minutes: true,
-      skillId: true,
-      stage: true,
-      status: true,
+  columns: { createdAt: true, graph: true, settings: true },
+  with: {
+    items: {
+      columns: {
+        chapterId: true,
+        completedAt: true,
+        id: true,
+        kind: true,
+        lessonId: true,
+        lessons: true,
+        minutes: true,
+        skillId: true,
+        stage: true,
+        status: true,
+      },
+      orderBy: { position: "asc" },
     },
   },
-  settings: true,
 } as const;
 
-export type UnitPlan = PlanGetPayload<{ select: typeof UNIT_PLAN_SELECT }>;
+export type UnitPlan = Pick<Plan, keyof typeof UNIT_PLAN_SELECT.columns> & {
+  items: readonly Pick<PlanItem, keyof typeof UNIT_PLAN_SELECT.with.items.columns>[];
+};
 
 /** A level counts only the chapters this learner can see, so another learner's private chapter in a shared level never blocks it. */
-async function loadPrimaryCourse(db: TransactionClient, goal: UnitGoal) {
+async function loadPrimaryCourse(client: TransactionClient, goal: UnitGoal) {
   if (!goal.primaryCourseId) {
     return null;
   }
 
-  return db.course.findUnique({
-    select: {
+  const course = await client.query.courses.findFirst({
+    columns: { format: true, title: true, visibility: true },
+    where: { id: goal.primaryCourseId },
+    with: {
       courseChapters: {
-        select: { chapterId: true, createdAt: true, level: true },
+        columns: { chapterId: true, createdAt: true, level: true },
         where: { chapter: libraryRowsVisibleTo(goal.userId) },
       },
-      format: true,
-      title: true,
-      visibility: true,
     },
-    where: { id: goal.primaryCourseId },
   });
+
+  return course ?? null;
 }
 
 type UnitCourse = NonNullable<Awaited<ReturnType<typeof loadPrimaryCourse>>>;
 
-async function loadHomeChapters(db: TransactionClient, plan: UnitPlan) {
+async function loadHomeChapters(client: TransactionClient, plan: UnitPlan) {
   const lessonIds = plan.items.flatMap((item) =>
     LEARN_KINDS.has(item.kind) && !item.chapterId && item.lessonId ? item.lessonId : [],
   );
@@ -80,9 +82,9 @@ async function loadHomeChapters(db: TransactionClient, plan: UnitPlan) {
     return new Map<string, string | null>();
   }
 
-  const lessons = await db.lesson.findMany({
-    select: { homeChapterId: true, id: true },
-    where: { id: { in: lessonIds } },
+  const lessons = await client.query.lessons.findMany({
+    columns: { homeChapterId: true, id: true },
+    where: { id: { in: [...lessonIds] } },
   });
 
   return new Map(lessons.map((lesson) => [lesson.id, lesson.homeChapterId]));
@@ -95,7 +97,7 @@ async function loadHomeChapters(db: TransactionClient, plan: UnitPlan) {
  * plan could miss.
  */
 async function findChaptersTaughtInPlan(
-  db: TransactionClient,
+  client: TransactionClient,
   {
     course,
     goal,
@@ -118,28 +120,26 @@ async function findChaptersTaughtInPlan(
   }
 
   const visible = libraryRowsVisibleTo(goal.userId);
+  const skills = { columns: { skillId: true }, where: { skill: visible } } as const;
 
   const finished = items.filter(
     (item) => LEARN_KINDS.has(item.kind) && isWorkFinished(item.status),
   );
 
   const [chapters, finishedSkills] = await Promise.all([
-    db.chapter.findMany({
-      select: {
-        id: true,
+    client.query.chapters.findMany({
+      columns: { id: true },
+      where: { id: { in: [...missing] } },
+      with: {
         lessons: {
-          select: {
-            lesson: {
-              select: { skills: { select: { skillId: true }, where: { skill: visible } } },
-            },
-          },
-          where: { lesson: { ...visible, setAsideAt: null } },
+          columns: {},
+          where: { lesson: { ...visible, setAsideAt: { isNull: true } } },
+          with: { lesson: { columns: {}, with: { skills } } },
         },
       },
-      where: { id: { in: missing } },
     }),
-    db.lessonSkill.findMany({
-      select: { skillId: true },
+    client.query.lessonSkills.findMany({
+      columns: { skillId: true },
       where: { lessonId: { in: finished.flatMap((item) => item.lessonId ?? []) } },
     }),
   ]);
@@ -160,13 +160,13 @@ async function findChaptersTaughtInPlan(
   );
 }
 
-export function loadHeldCertificates(db: TransactionClient, goal: UnitGoal) {
-  return db.certificate.findMany({
-    select: { code: true, issuedAt: true, key: true },
+export function loadHeldCertificates(client: TransactionClient, goal: UnitGoal) {
+  return client.query.certificates.findMany({
+    columns: { code: true, issuedAt: true, key: true },
     where: {
       OR: [
         { key: goal.id },
-        ...(goal.primaryCourseId ? [{ key: { startsWith: `${goal.primaryCourseId}:` } }] : []),
+        ...(goal.primaryCourseId ? [{ key: { like: `${goal.primaryCourseId}:%` } }] : []),
       ],
       kind: "course",
       userId: goal.userId,
@@ -181,8 +181,8 @@ function isFinishedLesson({ kind, status }: UnitPlan["items"][number]): boolean 
 }
 
 /** A lesson finished with nothing played taught nothing, so an instrument's certificate leaves it out. */
-async function leaveOutUnplayed(db: TransactionClient, { goal, plan }: UnitInput) {
-  const played = await listPlayedLessons(db, {
+async function leaveOutUnplayed(client: TransactionClient, { goal, plan }: UnitInput) {
+  const played = await listPlayedLessons(client, {
     lessonIds: plan.items.flatMap((item) => (isFinishedLesson(item) && item.lessonId) || []),
     userId: goal.userId,
   });
@@ -196,7 +196,7 @@ async function leaveOutUnplayed(db: TransactionClient, { goal, plan }: UnitInput
  * earns no certificate.
  */
 async function nameUnits(
-  db: TransactionClient,
+  client: TransactionClient,
   { course, units }: { course: UnitCourse | null; units: readonly CertificateUnit[] },
 ) {
   if (course) {
@@ -207,9 +207,10 @@ async function nameUnits(
 
   const chapters =
     chapterIds.length > 0
-      ? await db.chapter.findMany({
-          select: { homeCourse: { select: { title: true } }, id: true },
-          where: { homeCourseId: { not: null }, id: { in: chapterIds } },
+      ? await client.query.chapters.findMany({
+          columns: { id: true },
+          where: { homeCourseId: { isNotNull: true }, id: { in: [...chapterIds] } },
+          with: { homeCourse: { columns: { title: true } } },
         })
       : [];
 
@@ -227,15 +228,15 @@ async function nameUnits(
  */
 export async function loadCertificateUnits(
   { goal, plan }: UnitInput,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ) {
   const [course, homeChapters, held, scope, startFacts] = await Promise.all([
-    loadPrimaryCourse(db, goal),
-    loadHomeChapters(db, plan),
-    loadHeldCertificates(db, goal),
-    loadPlanScope(db, { goal, plan }),
+    loadPrimaryCourse(client, goal),
+    loadHomeChapters(client, plan),
+    loadHeldCertificates(client, goal),
+    loadPlanScope(client, { goal, plan }),
     goal.kind === "learn" && plan.items.some((item) => item.status === "testedOut")
-      ? loadCourseStartFacts(goal.id, db)
+      ? loadCourseStartFacts(goal.id, client)
       : null,
   ]);
 
@@ -244,7 +245,7 @@ export async function loadCertificateUnits(
   const chapterOf = (item: UnitPlan["items"][number]) =>
     item.chapterId ?? (item.lessonId ? homeChapters.get(item.lessonId) : null) ?? null;
 
-  const skillLevels = await loadSkillCourseLevels(db, {
+  const skillLevels = await loadSkillCourseLevels(client, {
     chapterLevels: levels,
     goal,
     heldChapters: new Map(
@@ -265,7 +266,7 @@ export async function loadCertificateUnits(
       goalId: goal.id,
       skillIds: [...unproven],
       timeZone: goal.timezone ?? "UTC",
-      tx: db,
+      tx: client,
       userId: goal.userId,
     });
 
@@ -276,8 +277,8 @@ export async function loadCertificateUnits(
 
   const pendingLessons =
     unproven.size > 0
-      ? await db.lessonSkill.findMany({
-          select: { lessonId: true, skillId: true },
+      ? await client.query.lessonSkills.findMany({
+          columns: { lessonId: true, skillId: true },
           where: {
             lessonId: {
               in: plan.items.flatMap((item) =>
@@ -292,7 +293,7 @@ export async function loadCertificateUnits(
   const pendingByLesson = Map.groupBy(pendingLessons, (row) => row.lessonId);
 
   const isInstrument = course?.format === "instrument";
-  const counted = isInstrument ? await leaveOutUnplayed(db, { goal, plan }) : plan.items;
+  const counted = isInstrument ? await leaveOutUnplayed(client, { goal, plan }) : plan.items;
 
   const items = counted.map((item): CertifiableItem => {
     if (!LEARN_KINDS.has(item.kind)) {
@@ -315,7 +316,7 @@ export async function loadCertificateUnits(
     return { ...item, chapterId, level, status: pending ? "todo" : item.status };
   });
 
-  const taught = await findChaptersTaughtInPlan(db, { course, goal, items, plan });
+  const taught = await findChaptersTaughtInPlan(client, { course, goal, items, plan });
   const heldKeys = new Set(held.map((row) => row.key));
 
   const units = listCertificateUnits({
@@ -341,7 +342,7 @@ export async function loadCertificateUnits(
 
   const unitKeys = new Set(units.map((unit) => unit.key));
 
-  const due = await nameUnits(db, {
+  const due = await nameUnits(client, {
     course,
     units: units.filter((unit) => unit.finished && !heldKeys.has(unit.key)),
   });

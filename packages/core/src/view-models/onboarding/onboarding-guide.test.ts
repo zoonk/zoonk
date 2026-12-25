@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -99,7 +99,7 @@ describe("the onboarding guide", () => {
     });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: created.id } }),
+      db.query.goals.findFirst({ where: { id: created.id } }).then(foundRow),
     ).resolves.toMatchObject({ questionsLaterAt: null });
 
     const overview = await goalFixture({

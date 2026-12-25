@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -18,7 +18,9 @@ describe("checkpoint render reads", () => {
     expect(counts.writes).toBe(0);
     expect(counts.result.status).toBe("ready");
 
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.studySessions, eq(tables.studySessions.goalId, goal.id)),
+    ).resolves.toBe(0);
 
     const started = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
 

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
@@ -58,9 +58,9 @@ describe("what a lesson shows beside its words, changed by hand", () => {
     const { document, organizationId } = world;
     const source = await sourceFixture({ organizationId, title: "Bag guide" });
 
-    await prisma.brandDocumentSource.create({
-      data: { documentId: document.id, sourceId: source.id },
-    });
+    await db
+      .insert(tables.brandDocumentSources)
+      .values({ documentId: document.id, sourceId: source.id });
 
     const { lesson, screen, text } = await explanationOf(world);
     const before = await readSaid(world);
@@ -259,7 +259,7 @@ describe("what a lesson shows beside its words, changed by hand", () => {
     expect(now.questions.some(({ id }) => id === bankItem.id)).toBe(true);
     await expect(undo(world, answer)).resolves.toMatchObject({ status: "published" });
 
-    await prisma.item.delete({ where: { id: typed.id } });
+    await db.delete(tables.items).where(eq(tables.items.id, typed.id));
 
     await expect(readSaid(world)).resolves.toStrictEqual(before);
   });
@@ -273,9 +273,9 @@ describe("what a lesson shows beside its words, changed by hand", () => {
     const before = await readSaid(world);
     const source = await sourceFixture({ organizationId: theirs.organizationId });
 
-    await prisma.brandDocumentSource.create({
-      data: { documentId: theirs.document.id, sourceId: source.id },
-    });
+    await db
+      .insert(tables.brandDocumentSources)
+      .values({ documentId: theirs.document.id, sourceId: source.id });
 
     const answers = await Promise.all([
       press({

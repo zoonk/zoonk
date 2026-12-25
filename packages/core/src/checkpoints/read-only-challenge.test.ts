@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -61,15 +61,15 @@ describe("a challenge intro is a read", () => {
 
     await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
 
-    await prisma.planItem.update({
-      data: { completedAt: SESSION_NOW, status: "done" },
-      where: { id: planItems[0]!.id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: SESSION_NOW, status: "done" })
+      .where(eq(tables.planItems.id, planItems[0]!.id));
 
-    await prisma.planItem.updateMany({
-      data: { stage: 2 },
-      where: { id: { in: [planItems[1]!.id, planItems[2]!.id] } },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ stage: 2 })
+      .where(matching.planItems({ id: { in: [planItems[1]!.id, planItems[2]!.id] } }));
 
     const boss = await checkpointItemFixture({
       kind: "boss",
@@ -80,19 +80,19 @@ describe("a challenge intro is a read", () => {
 
     const { closers } = await layOutPlanFixture(plan.id);
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: SESSION_NOW, status: "done" },
-      where: { id: { in: closers.map((earlier) => earlier.id) } },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: SESSION_NOW, status: "done" })
+      .where(matching.planItems({ id: { in: closers.map((earlier) => earlier.id) } }));
 
     mockSession(user.id);
 
     const preview = await readIntro(boss.id);
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: SESSION_NOW, status: "done" },
-      where: { id: { in: [planItems[1]!.id, planItems[2]!.id] } },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: SESSION_NOW, status: "done" })
+      .where(matching.planItems({ id: { in: [planItems[1]!.id, planItems[2]!.id] } }));
 
     const started = await startChallenge({ input: { timeZone: "UTC" }, planItemId: boss.id });
 
@@ -100,9 +100,9 @@ describe("a challenge intro is a read", () => {
       throw new Error(`Expected Start to open the real checkpoint, got ${started.status}`);
     }
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: started.destination.blockId },
-    });
+    const block = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: started.destination.blockId } }),
+    );
 
     const names = new Map(skills.map((skill) => [skill.id, skill.name]));
     const asked = readBlockPayload(block).skillIds.map((id) => names.get(id));
@@ -116,7 +116,10 @@ describe("a challenge intro is a read", () => {
   it("leaves out the topic of a lesson the learner skipped", async () => {
     const { fight, planItems, skills } = await dueFightFixture();
 
-    await prisma.planItem.update({ data: { status: "skipped" }, where: { id: planItems[1]!.id } });
+    await db
+      .update(tables.planItems)
+      .set({ status: "skipped" })
+      .where(eq(tables.planItems.id, planItems[1]!.id));
 
     const challenge = await readIntro(fight.id);
 

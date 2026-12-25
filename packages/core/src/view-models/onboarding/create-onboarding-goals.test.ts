@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import {
   examBlueprintFixture,
@@ -71,11 +71,11 @@ async function uploadFixture(userId: string) {
 
 /** For each source, the goals that read it as the learner's material. */
 function findLinkedGoalIds(sourceIds: string[]) {
-  return prisma.goalSource
+  return db.query.goalSources
     .findMany({
+      columns: { goalId: true, sourceId: true },
       orderBy: { goalId: "asc" },
-      select: { goalId: true, sourceId: true },
-      where: { origin: "upload", sourceId: { in: sourceIds } },
+      where: { origin: "upload", sourceId: { in: [...sourceIds] } },
     })
     .then((links) =>
       sourceIds.map((id) =>
@@ -89,13 +89,14 @@ function readMaterialIds(goalId: string | undefined) {
 }
 
 function findDetails(goalId: string | undefined) {
-  return prisma.goal
-    .findUniqueOrThrow({ select: { details: true }, where: { id: goalId } })
+  return db.query.goals
+    .findFirst({ columns: { details: true }, where: { id: foundRow(goalId) } })
+    .then(foundRow)
     .then((goal) => goal.details);
 }
 
 function countClaims(userId: string) {
-  return prisma.usageRecord.count({ where: { kind: "goal", userId } });
+  return db.$count(tables.usageRecords, matching.usageRecords({ kind: "goal", userId }));
 }
 
 describe(createPathOnboardingGoals, () => {
@@ -189,13 +190,13 @@ describe(createPathOnboardingGoals, () => {
       throw new Error("The test requires both confirmed goals.");
     }
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: fromCard } })).resolves.toMatchObject(
-      { subjectIsDiscipline: false },
-    );
+    await expect(
+      db.query.goals.findFirst({ where: { id: fromCard } }).then(foundRow),
+    ).resolves.toMatchObject({ subjectIsDiscipline: false });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: unread } })).resolves.toMatchObject({
-      subjectIsDiscipline: false,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: unread } }).then(foundRow),
+    ).resolves.toMatchObject({ subjectIsDiscipline: false });
   });
 
   it("keeps the card's countries for a shared exam name through an edit, never ones a client sends", async () => {
@@ -260,7 +261,7 @@ describe(createPathOnboardingGoals, () => {
 
       expect(first).toHaveLength(1);
       expect(again).toStrictEqual(first);
-      await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(1);
+      await expect(db.$count(tables.goals, eq(tables.goals.userId, user.id))).resolves.toBe(1);
       await expect(countClaims(user.id)).resolves.toBe(1);
     });
 
@@ -279,7 +280,7 @@ describe(createPathOnboardingGoals, () => {
       await confirm([cardGoal(first.id)]);
 
       await expect(
-        prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
+        db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }).then(foundRow),
       ).resolves.toMatchObject({ activeGoalId: studied });
     });
 
@@ -289,10 +290,23 @@ describe(createPathOnboardingGoals, () => {
       mockSession(user.id);
 
       const [restored] = await confirm([cardGoal(card.id)]);
-      await prisma.goal.update({ data: { status: "archived" }, where: { id: restored } });
+
+      await db
+        .update(tables.goals)
+        .set({ status: "archived" })
+        .where(eq(tables.goals.id, foundRow(restored)));
+
       const [newest] = await confirm([cardGoal(card.id)]);
-      await prisma.goal.update({ data: { status: "paused" }, where: { id: restored } });
-      await prisma.goal.update({ data: { title: "Newest goal" }, where: { id: newest } });
+
+      await db
+        .update(tables.goals)
+        .set({ status: "paused" })
+        .where(eq(tables.goals.id, foundRow(restored)));
+
+      await db
+        .update(tables.goals)
+        .set({ title: "Newest goal" })
+        .where(eq(tables.goals.id, foundRow(newest)));
 
       await expect(confirm([cardGoal(card.id)])).resolves.toStrictEqual([newest]);
     });
@@ -309,7 +323,7 @@ describe(createPathOnboardingGoals, () => {
 
       expect(first).toHaveLength(1);
       expect(second).toStrictEqual(first);
-      await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(1);
+      await expect(db.$count(tables.goals, eq(tables.goals.userId, user.id))).resolves.toBe(1);
     });
 
     it("returns each of a card's goals in its place", async () => {
@@ -323,7 +337,7 @@ describe(createPathOnboardingGoals, () => {
 
       expect(first).toHaveLength(2);
       expect(again).toStrictEqual(first);
-      await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
+      await expect(db.$count(tables.goals, eq(tables.goals.userId, user.id))).resolves.toBe(2);
     });
 
     it("starts a goal waiting on the card as a new goal", async () => {
@@ -341,7 +355,7 @@ describe(createPathOnboardingGoals, () => {
       ]);
 
       expect(waiting).toStrictEqual([expect.not.stringMatching(first ?? "")]);
-      await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
+      await expect(db.$count(tables.goals, eq(tables.goals.userId, user.id))).resolves.toBe(2);
     });
 
     it("starts the card's goal again once the learner archived it", async () => {
@@ -350,7 +364,11 @@ describe(createPathOnboardingGoals, () => {
       mockSession(user.id);
 
       const [archived] = await confirm([cardGoal(card.id)]);
-      await prisma.goal.update({ data: { status: "archived" }, where: { id: archived } });
+
+      await db
+        .update(tables.goals)
+        .set({ status: "archived" })
+        .where(eq(tables.goals.id, foundRow(archived)));
 
       const again = await confirm([cardGoal(card.id)]);
 
@@ -388,7 +406,7 @@ describe(createPathOnboardingGoals, () => {
 
       mockSession(owner.id);
       await confirm([cardGoal(card.id)]);
-      await prisma.onboardingDraft.delete({ where: { id: replaced.id } });
+      await db.delete(tables.onboardingDrafts).where(eq(tables.onboardingDrafts.id, replaced.id));
 
       const send = (draftId: string) =>
         createPathOnboardingGoals({ goals: [cardGoal(draftId)], timeZone: "UTC" });
@@ -403,7 +421,11 @@ describe(createPathOnboardingGoals, () => {
       await expect(send(card.id)).resolves.toStrictEqual({ status: "invalidReference" });
 
       await expect(
-        Promise.all([owner.id, other.id].map((userId) => prisma.goal.count({ where: { userId } }))),
+        Promise.all(
+          [owner.id, other.id].map((userId) =>
+            db.$count(tables.goals, eq(tables.goals.userId, userId)),
+          ),
+        ),
       ).resolves.toStrictEqual([1, 0]);
 
       await expect(
@@ -610,9 +632,9 @@ describe(createPathOnboardingGoals, () => {
 
     const ids = await confirm([canadianExamGoal(american.id), canadianExamGoal(international.id)]);
 
-    const goals = await prisma.goal.findMany({
-      select: { contentCountry: true, examBlueprintId: true, id: true },
-      where: { id: { in: ids } },
+    const goals = await db.query.goals.findMany({
+      columns: { contentCountry: true, examBlueprintId: true, id: true },
+      where: { id: { in: [...ids] } },
     });
 
     expect(ids.map((id) => goals.find((goal) => goal.id === id))).toStrictEqual([
@@ -654,14 +676,17 @@ describe(createPathOnboardingGoals, () => {
 
     const answerLevel = async (level: "advanced" | "intermediate" | "none") => {
       await answerPathOnboardingQuestion({ goalId, input: { level, question: "level" } });
-      const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+      const saved = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
       return saved.openingLessonId;
     };
 
     await expect(answerLevel("intermediate")).resolves.toBeNull();
     await expect(answerLevel("advanced")).resolves.toBe(advanced);
 
-    await prisma.goal.update({ data: { openingStartedAt: new Date() }, where: { id: goalId } });
+    await db
+      .update(tables.goals)
+      .set({ openingStartedAt: new Date() })
+      .where(eq(tables.goals.id, goalId));
 
     await expect(answerLevel("none")).resolves.toBe(advanced);
     await expect(create()).resolves.toMatchObject({ firstLesson: { id: advanced } });

@@ -5,8 +5,11 @@ import {
   type CourseLevel,
   type Goal,
   type TransactionClient,
+  db,
   getPublishedCourseWhere,
-  prisma,
+  matching,
+  sameAs,
+  tables,
 } from "@zoonk/db";
 import { readGoalPurpose } from "@zoonk/utils/goal-purpose";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
@@ -70,11 +73,11 @@ async function findLanguageCourse(
     return null;
   }
 
-  const courses = await client.course.findMany({
-    select: OPENING_COURSE,
+  const courses = await client.query.courses.findMany({
+    columns: OPENING_COURSE,
     where: getPublishedCourseWhere({
-      audience: null,
-      country: null,
+      audience: { isNull: true },
+      country: { isNull: true },
       format: "language",
       language,
       organization: { slug: AI_ORG_SLUG },
@@ -102,19 +105,20 @@ async function findSubjectCourse(
   const country = details.countryDependent === true ? goal.contentCountry : null;
   const subject = typeof details.subject === "string" ? details.subject : goal.title;
 
-  const courses = await client.course.findMany({
-    select: OPENING_COURSE,
-    take: 2,
+  const courses = await client.query.courses.findMany({
+    columns: OPENING_COURSE,
+    limit: 2,
+    orderBy: { id: "asc" },
     where: getPublishedCourseWhere({
-      audience: goal.audience,
-      country: getContentCountryScope({ country, language: goal.language }),
+      audience: sameAs(goal.audience),
+      country: sameAs(getContentCountryScope({ country, language: goal.language })),
       format: { in: [...SUBJECT_FORMATS] },
-      instrument: null,
+      instrument: { isNull: true },
       language: goal.language,
       normalizedTitle: normalizeString(subject),
       organization: { slug: AI_ORG_SLUG },
-      productId: null,
-      targetLanguage: null,
+      productId: { isNull: true },
+      targetLanguage: { isNull: true },
       visibility: "public",
     }),
   });
@@ -128,9 +132,14 @@ async function findOpeningCourse(
   client: TransactionClient,
 ): Promise<OpeningCourse | null> {
   if (readCourseStart(details)) {
-    return goal.primaryCourseId
-      ? client.course.findUnique({ select: OPENING_COURSE, where: { id: goal.primaryCourseId } })
+    const course = goal.primaryCourseId
+      ? await client.query.courses.findFirst({
+          columns: OPENING_COURSE,
+          where: { id: goal.primaryCourseId },
+        })
       : null;
+
+    return course ?? null;
   }
 
   return goal.kind === "language"
@@ -140,7 +149,7 @@ async function findOpeningCourse(
 
 /** The band the learner starts in: a language's level, once placed, outranks the one they gave. */
 export async function readGoalStartBand({
-  client = prisma,
+  client = db,
   details,
   goal,
 }: {
@@ -206,7 +215,7 @@ async function findCourseStart({
  */
 export async function findOpening(
   goal: OpeningGoal,
-  client: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<GoalOpeningLesson | null> {
   if (goal.hasMaterial || (goal.kind !== "learn" && goal.kind !== "language")) {
     return null;
@@ -220,9 +229,15 @@ export async function findOpening(
     return null;
   }
 
-  const startable = await client.lesson.count({
-    where: { AND: [startableLessonWhere(goal.userId), { id: start.lesson.id, setAsideAt: null }] },
-  });
+  const startable = await client.$count(
+    tables.lessons,
+    matching.lessons({
+      AND: [
+        startableLessonWhere(goal.userId),
+        { id: start.lesson.id, setAsideAt: { isNull: true } },
+      ],
+    }),
+  );
 
   return {
     lesson: start.lesson,
@@ -247,7 +262,7 @@ export async function findOpening(
  */
 export async function hasLanguageBand(
   goal: OpeningGoal,
-  client: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<boolean> {
   if (goal.kind !== "language") {
     return false;

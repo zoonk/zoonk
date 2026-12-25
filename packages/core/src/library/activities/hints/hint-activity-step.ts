@@ -5,7 +5,7 @@ import {
   activityHint,
 } from "@zoonk/ai/tasks/hints/activity-hint";
 import { hintLeaksSolution, solutionLines } from "@zoonk/ai/tasks/hints/hint-leaks";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { type RefusedUsage } from "../../../entitlements/contract";
 import { runMetered } from "../../../entitlements/run-metered";
@@ -190,16 +190,10 @@ export async function hintActivityStep({
     return { status: "invalid" };
   }
 
-  const step = await prisma.step.findFirst({
-    select: {
-      content: true,
-      lesson: { select: { language: true } },
-      lessonId: true,
-      position: true,
-      skillId: true,
-      version: true,
-    },
+  const step = await db.query.steps.findFirst({
+    columns: { content: true, lessonId: true, position: true, skillId: true, version: true },
     where: { id: stepId, kind: "activity", ...stepsPlayableBy(userId) },
+    with: { lesson: { columns: { language: true } } },
   });
 
   if (!step || !(await opensHere(toLearnerScope(session), { id: step.lessonId, kind: "lesson" }))) {

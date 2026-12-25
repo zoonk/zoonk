@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,7 +11,11 @@ import { startChallenge } from "./start-challenge";
 async function bossSetup(options?: { itemsPerSkill: number }) {
   const fixture = await reachedFightFixture(options);
 
-  await prisma.plan.update({ data: { inputsKey: "stages:test" }, where: { id: fixture.plan.id } });
+  await db
+    .update(tables.plans)
+    .set({ inputsKey: "stages:test" })
+    .where(eq(tables.plans.id, fixture.plan.id));
+
   return fixture;
 }
 
@@ -64,9 +68,9 @@ describe("a stage's fight", () => {
       throw new Error(`Expected the challenge to start, got ${started.status}`);
     }
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: started.destination.blockId },
-    });
+    const block = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: started.destination.blockId } }),
+    );
 
     expect(block).toMatchObject({ estimatedMinutes: 9, status: "active" });
     expect(getBlockItemIds(readBlockPayload(block))).toHaveLength(6);

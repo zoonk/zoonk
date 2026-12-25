@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -113,9 +113,11 @@ export async function createFormatsExamGoal(userId: string) {
       },
     }),
     skillFixture({ name: `Paper 1 ${randomUUID()}` }),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
-    }),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
+      .returning()
+      .then(foundRow),
   ]);
 
   const goal = await goalFixture({

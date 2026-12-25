@@ -1,5 +1,5 @@
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { describe, expect, it, vi } from "vitest";
@@ -81,10 +81,12 @@ async function approveFix(fixId: string) {
 }
 
 function explanationMarks(lessonId: string) {
-  return prisma.step.findFirstOrThrow({
-    select: { marks: true },
-    where: { kind: "explanation", lessonId, ...CURRENT_STEPS },
-  });
+  return db.query.steps
+    .findFirst({
+      columns: { marks: true },
+      where: { kind: "explanation", lessonId, ...CURRENT_STEPS },
+    })
+    .then(foundRow);
 }
 
 describe("marks on screens a fix rewrites", () => {
@@ -109,10 +111,9 @@ describe("marks on screens a fix rewrites", () => {
       reason,
     });
 
-    const { changes } = await prisma.contentFix.findUniqueOrThrow({
-      select: { changes: true },
-      where: { id: fix.id },
-    });
+    const { changes } = foundRow(
+      await db.query.contentFixes.findFirst({ columns: { changes: true }, where: { id: fix.id } }),
+    );
 
     // A fix stored before `remarked` existed is rebuilt the same at approval, so it never goes stale.
     expect(JSON.stringify(changes)).not.toContain("remarked");
@@ -136,10 +137,10 @@ describe("marks on screens a fix rewrites", () => {
   it("marks a kept screen again when asked, and refuses the ask on a screen without marked text", async () => {
     const { check, lesson, reading } = await markedLesson();
 
-    await prisma.step.update({
-      data: { marks: { ...savedMarks, example: null } },
-      where: { id: reading.id },
-    });
+    await db
+      .update(tables.steps)
+      .set({ marks: { ...savedMarks, example: null } })
+      .where(eq(tables.steps.id, reading.id));
 
     await signInProposer();
 
@@ -221,7 +222,10 @@ describe("marks on screens a fix rewrites", () => {
 
     await expect(listPendingFixMedia(kept.id)).resolves.toStrictEqual([]);
 
-    await prisma.contentFix.update({ data: { status: "withdrawn" }, where: { id: kept.id } });
+    await db
+      .update(tables.contentFixes)
+      .set({ status: "withdrawn" })
+      .where(eq(tables.contentFixes.id, kept.id));
 
     const fix = await proposeFix({
       changes: [

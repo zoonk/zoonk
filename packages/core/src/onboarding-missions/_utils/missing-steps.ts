@@ -1,15 +1,17 @@
 import "server-only";
-import { type TransactionClient, type prisma } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { hasWritingTasks } from "../../stops/_utils/path-facts";
 import { type OnboardingStepKey } from "../catalog";
 import { type MissingSteps } from "./mission-states";
 
 /** An essay exists for a learner with no exam yet, and for one whose exams have writing. */
 export async function loadMissingSteps(
-  client: TransactionClient | typeof prisma,
+  client: TransactionClient,
   userId: string,
 ): Promise<MissingSteps> {
-  const exams = await client.goal.findMany({ where: { kind: "exam", status: "active", userId } });
+  const exams = await client.query.goals.findMany({
+    where: { kind: "exam", status: "active", userId },
+  });
 
   if (exams.length === 0) {
     return new Set();

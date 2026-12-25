@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type BlueprintContent, type Citation } from "./blueprint-contract";
 import { carryConfirmedGaps } from "./confirmed-gaps";
 import { isPassageExactlyInDocument } from "./passage-check";
@@ -20,8 +20,8 @@ async function loadCitedCheck({
     return () => true;
   }
 
-  const sources = await prisma.source.findMany({
-    select: { extractedText: true },
+  const sources = await db.query.sources.findMany({
+    columns: { extractedText: true },
     where: { id: { in: read.edition.sourceIds ?? [] } },
   });
 

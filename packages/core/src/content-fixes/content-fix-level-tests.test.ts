@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { levelTestBankFixture } from "@zoonk/testing/fixtures/level-tests";
 import { describe, expect, it } from "vitest";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
@@ -7,13 +7,13 @@ import { proposeContentFix } from "./propose-content-fix";
 
 async function bankFixture() {
   const { pair, questions } = await levelTestBankFixture({ levels: ["A1"] });
-  const row = await prisma.languageLevelTest.findUniqueOrThrow({ where: { languagePair: pair } });
+  const row = foundRow(await db.query.languageLevelTests.findFirst({ where: { ...pair } }));
   const speaking = [{ level: "A1", sentence: "Say hello", translation: "Diga olá" }];
 
-  await prisma.languageLevelTest.update({
-    data: { content: { questions, speaking } },
-    where: { id: row.id },
-  });
+  await db
+    .update(tables.languageLevelTests)
+    .set({ content: { questions, speaking } })
+    .where(eq(tables.languageLevelTests.id, row.id));
 
   return { id: row.id, questions, speaking };
 }
@@ -62,7 +62,7 @@ describe("level test bank fixes", () => {
     const { key } = await signInStaffWithPasskey();
     await approve({ fixId: reworded.id, key });
 
-    const row = await prisma.languageLevelTest.findUniqueOrThrow({ where: { id: bank.id } });
+    const row = foundRow(await db.query.languageLevelTests.findFirst({ where: { id: bank.id } }));
 
     expect(row.content).toMatchObject({
       questions: expect.arrayContaining([

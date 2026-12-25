@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, asc, eq, foundRow, matching, tables } from "@zoonk/db";
 import { CourseLevel } from "@zoonk/db/enums";
 import { z } from "zod";
 import { archiveHandlers } from "./company-archive";
@@ -11,7 +11,7 @@ import {
 
 export const courseArchive = archiveHandlers({
   load: async (db, id) => {
-    const course = await db.course.findUnique({ where: { id } });
+    const course = await db.query.courses.findFirst({ where: { id } });
 
     return (
       course && {
@@ -24,22 +24,24 @@ export const courseArchive = archiveHandlers({
   planRoots: (id) => ({ courseIds: [id] }),
   rules: "It leaves the company's page and every list. People who started it keep their plan.",
   state: z.object({ wasPublished: z.boolean() }),
-  table: sql`courses`,
+  table: "courses",
   unit: (id) => ({ id, kind: "course" }),
   write: (tx, { archived, id, state }, { now }) =>
-    tx.course.update({
-      data: { archivedAt: archived ? now : null, isPublished: !archived && state.wasPublished },
-      where: { id },
-    }),
+    tx
+      .update(tables.courses)
+      .set({ archivedAt: archived ? now : null, isPublished: !archived && state.wasPublished })
+      .where(eq(tables.courses.id, id))
+      .returning()
+      .then(foundRow),
 });
 
 const taughtSkills = z.array(z.object({ lessonId: idSchema, skillId: idSchema }));
 
 /** Plans and practice find a lesson by the skills it teaches, so an archived lesson keeps none. */
 function findTaughtSkills(db: TransactionClient, lessonIds: readonly string[]) {
-  return db.lessonSkill.findMany({
-    orderBy: [{ lessonId: "asc" }, { skillId: "asc" }],
-    select: { lessonId: true, skillId: true },
+  return db.query.lessonSkills.findMany({
+    columns: { lessonId: true, skillId: true },
+    orderBy: (row) => [asc(row.lessonId), asc(row.skillId)],
     where: { lessonId: { in: [...lessonIds] } },
   });
 }
@@ -48,12 +50,16 @@ async function setTaught(
   tx: TransactionClient,
   { archived, skills }: { archived: boolean; skills: z.infer<typeof taughtSkills> },
 ): Promise<void> {
-  if (archived) {
-    await tx.lessonSkill.deleteMany({ where: { OR: skills } });
+  if (skills.length === 0) {
     return;
   }
 
-  await tx.lessonSkill.createMany({ data: skills, skipDuplicates: true });
+  if (archived) {
+    await tx.delete(tables.lessonSkills).where(matching.lessonSkills({ OR: skills }));
+    return;
+  }
+
+  await tx.insert(tables.lessonSkills).values(skills).onConflictDoNothing();
 }
 
 /** Back at its place, or at the end of a list that got shorter since. */
@@ -69,10 +75,10 @@ const lessonState = z.object({
 export const lessonArchive = archiveHandlers({
   load: async (db, id) => {
     const [places, skills] = await Promise.all([
-      db.chapterLesson.findMany({
-        include: { chapter: { select: { _count: { select: { lessons: true } } } } },
+      db.query.chapterLessons.findMany({
         orderBy: { chapterId: "asc" },
         where: { lessonId: id },
+        with: { chapter: { columns: {}, with: { lessons: { columns: { lessonId: true } } } } },
       }),
       findTaughtSkills(db, [id]),
     ]);
@@ -80,7 +86,7 @@ export const lessonArchive = archiveHandlers({
     return {
       // One that teaches a skill another way has no chapter, only what it teaches.
       archived: places.length === 0 && skills.length === 0,
-      problem: places.some(({ chapter }) => chapter._count.lessons === 1)
+      problem: places.some(({ chapter }) => chapter.lessons.length === 1)
         ? "It's the only lesson in its chapter. Archive the chapter instead."
         : undefined,
       state: { places: places.map(({ chapterId, position }) => ({ chapterId, position })), skills },
@@ -95,14 +101,14 @@ export const lessonArchive = archiveHandlers({
   rules:
     "It leaves its chapter, and plans stop picking it. People who finished it keep their progress.",
   state: lessonState,
-  table: sql`library_lessons`,
+  table: "library_lessons",
   unit: (id) => ({ id, kind: "lesson" }),
   write: async (tx, { archived, id, state }) => {
     for (const { chapterId, position } of state.places) {
       // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
-      const rows = await tx.chapterLesson.findMany({
+      const rows = await tx.query.chapterLessons.findMany({
         orderBy: { position: "asc" },
-        where: { chapterId, lessonId: { not: id } },
+        where: { chapterId, lessonId: { ne: id } },
       });
 
       const others = rows.map((row) => row.lessonId);
@@ -135,8 +141,8 @@ async function listCourseChapters(
   db: TransactionClient,
   courseId: string,
 ): Promise<CourseChapterPlace[]> {
-  const rows = await db.courseChapter.findMany({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
+  const rows = await db.query.courseChapters.findMany({
+    orderBy: (row) => [asc(row.level), asc(row.position)],
     where: { courseId },
   });
 
@@ -146,22 +152,24 @@ async function listCourseChapters(
 export const chapterArchive = archiveHandlers({
   load: async (db, id) => {
     const [chapter, places] = await Promise.all([
-      db.chapter.findUnique({
-        include: { lessons: { orderBy: { position: "asc" } } },
+      db.query.chapters.findFirst({
         where: { id },
+        with: { lessons: { orderBy: { position: "asc" } } },
       }),
-      db.courseChapter.findMany({ orderBy: { courseId: "asc" }, where: { chapterId: id } }),
+      db.query.courseChapters.findMany({ orderBy: { courseId: "asc" }, where: { chapterId: id } }),
     ]);
 
     if (!chapter) {
-      return null;
+      return;
     }
 
     const lessonIds = chapter.lessons.map((lesson) => lesson.lessonId);
 
     const [courses, elsewhere] = await Promise.all([
       Promise.all(places.map((place) => listCourseChapters(db, place.courseId))),
-      db.chapterLesson.findMany({ where: { chapterId: { not: id }, lessonId: { in: lessonIds } } }),
+      db.query.chapterLessons.findMany({
+        where: { chapterId: { ne: id }, lessonId: { in: [...lessonIds] } },
+      }),
     ]);
 
     const shared = new Set(elsewhere.map((row) => row.lessonId));
@@ -196,7 +204,7 @@ export const chapterArchive = archiveHandlers({
   rules:
     "It and its lessons leave the course, and plans stop picking them. People keep their progress.",
   state: chapterState,
-  table: sql`library_chapters`,
+  table: "library_chapters",
   unit: (id) => ({ id, kind: "chapter" }),
   write: async (tx, { archived, id, state }) => {
     for (const { area, courseId, index, level } of state.places) {

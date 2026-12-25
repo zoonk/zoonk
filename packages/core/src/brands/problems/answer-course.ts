@@ -1,33 +1,28 @@
 import "server-only";
 import {
-  type CourseChapterWhereInput,
+  type Filter,
   type GenerationStatus,
   type LibraryVisibility,
   type TransactionClient,
-  prisma,
+  asc,
+  db,
+  eq,
+  foundRow,
+  tables,
 } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
-import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../../cache/tags";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { attachChapterToCourseInTransaction } from "../../library/chapters/attach-course-chapter";
-import { getChapterCacheTags } from "../../library/chapters/chapter-cache-tags";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
-import { planOutlineChapter } from "../../library/curriculum/save-outline-chapter";
-import {
-  type ContentAnalytics,
-  toContentAnalytics,
-} from "../../library/generation/content-analytics";
 import { getPrivateReaderId, isPrivateScope } from "../../library/private-to";
 import { LISTED_COURSE } from "../academy/listed-course";
 import { toWrittenTarget } from "./_utils/academy-target";
 import { type Asked, readAsked } from "./_utils/asked";
 import { ANSWER_LEVEL, getAnswerChapterKey } from "./answer-chapter";
 import { type AnswerTarget } from "./brand-request-contract";
-import { type WrittenAnswer } from "./write-answer";
 
 function getChapterKey({ asked, target }: { asked: Asked; target: AnswerTarget }): string {
   return scopeIdentityKey({ key: getAnswerChapterKey(target), ownerId: getPrivateReaderId(asked) });
@@ -42,27 +37,22 @@ export type AnswerCourse = {
 };
 
 async function findFirstChapter(
-  db: TransactionClient,
-  where: CourseChapterWhereInput,
+  client: TransactionClient,
+  where: Filter<"courseChapters">,
 ): Promise<AnswerCourse | null> {
-  const first = await db.courseChapter.findFirst({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
+  const first = await client.query.courseChapters.findFirst({
+    orderBy: (row) => [asc(row.level), asc(row.position)],
     where,
   });
 
-  return (
-    first && {
-      chapterId: first.chapterId,
-      courseId: first.courseId,
-      isWhole: true,
-      status: "completed",
-    }
-  );
+  return first
+    ? { chapterId: first.chapterId, courseId: first.courseId, isWhole: true, status: "completed" }
+    : null;
 }
 
 async function findAnswerCourse({
   asked,
-  db,
+  db: client,
   target,
 }: {
   asked: Asked;
@@ -71,11 +61,11 @@ async function findAnswerCourse({
 }): Promise<AnswerCourse | null> {
   const whole =
     target.kind === "problem" &&
-    (await findFirstChapter(db, {
+    (await findFirstChapter(client, {
       course: {
         // One the company took off its page starts nothing new, by whichever way in.
-        OR: [{ academyCourse: null }, { academyCourse: LISTED_COURSE }],
-        brandProblems: { some: { id: target.id } },
+        OR: [{ academyCourse: false }, { academyCourse: LISTED_COURSE }],
+        brandProblems: { id: target.id },
         model: COMPANY_WRITER,
       },
     }));
@@ -86,9 +76,9 @@ async function findAnswerCourse({
 
   const identityKey = getChapterKey({ asked, target });
 
-  const chapter = await db.chapter.findUnique({
-    select: { homeCourseId: true, id: true, outlineStatus: true },
-    where: { languageIdentity: { identityKey, language: asked.language } },
+  const chapter = await client.query.chapters.findFirst({
+    columns: { homeCourseId: true, id: true, outlineStatus: true },
+    where: { identityKey, language: asked.language },
   });
 
   if (chapter?.homeCourseId) {
@@ -97,7 +87,7 @@ async function findAnswerCourse({
 
   // One that was written before the company put it on its page already has every lesson.
   return target.kind === "academy"
-    ? findFirstChapter(db, { course: { id: target.id, outlineStatus: "completed" } })
+    ? findFirstChapter(client, { course: { id: target.id, outlineStatus: "completed" } })
     : null;
 }
 
@@ -105,7 +95,7 @@ async function findAnswerCourse({
 export async function readAnswerCourse(answers: AnswerTarget): Promise<AnswerCourse | null> {
   const target = await toWrittenTarget(answers);
   const asked = await readAsked(target);
-  return asked && findAnswerCourse({ asked, db: prisma, target });
+  return asked && findAnswerCourse({ asked, db, target });
 }
 
 /** What a company made by hand or a private answer names as its writer is the answer that fills it. */
@@ -131,23 +121,32 @@ async function createCourse({
   const { language, need, organizationId, ownerId } = asked;
   const home = ownerId ? { userId: ownerId } : { organizationId };
 
-  const course = await tx.course.create({
-    data: {
-      ...home,
-      ...toWriter(asked),
-      id: target.kind === "team" ? target.id : undefined,
-      isPublished: false,
-      language,
-      normalizedTitle: normalizeString(need.title),
-      outlineStatus: "pending",
-      slug: await getAvailableCourseSlug(tx, { home, language, title: need.title }),
-      title: need.title,
-      visibility: toVisibility(asked),
-    },
-  });
+  const course = foundRow(
+    await tx
+      .insert(tables.courses)
+      .values({
+        ...home,
+        ...toWriter(asked),
+        id: target.kind === "team" ? target.id : undefined,
+        isPublished: false,
+        language,
+        normalizedTitle: normalizeString(need.title),
+        outlineStatus: "pending",
+        slug: await getAvailableCourseSlug(tx, { home, language, title: need.title }),
+        title: need.title,
+        visibility: toVisibility(asked),
+      })
+      .returning(),
+  );
 
   if (target.kind === "problem") {
-    await tx.brandProblem.update({ data: { courseId: course.id }, where: { id: target.id } });
+    foundRow(
+      await tx
+        .update(tables.brandProblems)
+        .set({ courseId: course.id })
+        .where(eq(tables.brandProblems.id, target.id))
+        .returning({ id: tables.brandProblems.id }),
+    );
   }
 
   return course.id;
@@ -168,23 +167,26 @@ export async function createAnswerCourse({
   const courseId =
     target.kind === "academy" ? target.id : await createCourse({ asked, target, tx });
 
-  const chapter = await tx.chapter.create({
-    data: {
-      ...toWriter(asked),
-      description: need.summary,
-      homeCourseId: courseId,
-      identityKey: getChapterKey({ asked, target }),
-      language,
-      level: ANSWER_LEVEL,
-      normalizedTitle: normalizeString(need.title),
-      objectives: [],
-      organizationId: ownerId ? null : organizationId,
-      ownerId,
-      slug: toSlug(need.title) || "chapter",
-      title: need.title,
-      visibility: toVisibility(asked),
-    },
-  });
+  const chapter = foundRow(
+    await tx
+      .insert(tables.chapters)
+      .values({
+        ...toWriter(asked),
+        description: need.summary,
+        homeCourseId: courseId,
+        identityKey: getChapterKey({ asked, target }),
+        language,
+        level: ANSWER_LEVEL,
+        normalizedTitle: normalizeString(need.title),
+        objectives: [],
+        organizationId: ownerId ? null : organizationId,
+        ownerId,
+        slug: toSlug(need.title) || "chapter",
+        title: need.title,
+        visibility: toVisibility(asked),
+      })
+      .returning(),
+  );
 
   await attachChapterToCourseInTransaction(tx, {
     chapterId: chapter.id,
@@ -209,126 +211,16 @@ export async function ensureAnswerCourse(answers: AnswerTarget): Promise<AnswerC
   }
 
   // The lock is the whole company's, so only whoever comes first waits for it.
-  const made = await findAnswerCourse({ asked, db: prisma, target });
+  const made = await findAnswerCourse({ asked, db, target });
 
   if (made) {
     return made;
   }
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockCourseHome({ homeId: asked.ownerId ?? asked.organizationId, transaction: tx });
     const existing = await findAnswerCourse({ asked, db: tx, target });
 
     return existing ?? createAnswerCourse({ asked, target, tx });
   });
-}
-
-/**
- * The run holding the answer's token is the only one writing it, so what an earlier run left
- * unfinished is taken over. False when the answer is already whole.
- */
-export async function claimAnswer({
-  chapterId,
-  workflowRunId,
-}: {
-  chapterId: string;
-  workflowRunId: string;
-}): Promise<boolean> {
-  const { count } = await prisma.chapter.updateMany({
-    data: { outlineRunId: workflowRunId, outlineStatus: "running" },
-    where: { id: chapterId, outlineStatus: { not: "completed" } },
-  });
-
-  return count > 0;
-}
-
-/** The chapter's own words, before its lessons are placed: what its plan is titled by. */
-export async function planAnswerChapter({
-  analytics,
-  course: { chapterId, courseId },
-  target,
-  workflowRunId,
-  written: { answer, provenance },
-}: {
-  analytics?: ContentAnalytics;
-  course: AnswerCourse;
-  target: AnswerTarget;
-  workflowRunId: string;
-  written: WrittenAnswer;
-}) {
-  const asked = await readAsked(target);
-
-  if (!asked) {
-    throw new Error("The problem this answer is for is gone.");
-  }
-
-  const { description, objectives, title } = answer;
-
-  await prisma.$transaction(async (tx) => {
-    const { count } = await tx.chapter.updateMany({
-      data: {
-        ...toProvenanceData(provenance),
-        description,
-        normalizedTitle: normalizeString(title),
-        objectives,
-        title,
-      },
-      where: { id: chapterId, outlineRunId: workflowRunId },
-    });
-
-    if (count === 0) {
-      throw new Error("Another run is writing this answer.");
-    }
-
-    // A course on the company's page keeps the line it shows there.
-    if (target.kind !== "academy") {
-      await tx.course.update({ data: { description }, where: { id: courseId } });
-    }
-  });
-
-  const { language, need, ownerId, teamId } = asked;
-  const scope = { generalGoal: need.title, language, ownerId, targetLanguage: null, teamId };
-
-  return planOutlineChapter({
-    analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
-    chapter: answer,
-    courseId,
-    goalSkills: [],
-    level: ANSWER_LEVEL,
-    position: 0,
-    provenance,
-    scope,
-    workflowRunId,
-  });
-}
-
-/** A run another took over from settles nothing: the course is the other's to finish. */
-export async function finishAnswerCourse({
-  course: { chapterId, courseId },
-  status,
-  workflowRunId,
-}: {
-  course: AnswerCourse;
-  status: "completed" | "failed";
-  workflowRunId: string;
-}): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const held = { id: chapterId, outlineRunId: workflowRunId };
-
-    // The chapter's own save may have completed it already.
-    await tx.chapter.updateMany({
-      data: { outlineStatus: status },
-      where: { ...held, outlineStatus: "running" },
-    });
-
-    if ((await tx.chapter.count({ where: held })) > 0) {
-      await tx.course.update({ data: { outlineStatus: status }, where: { id: courseId } });
-    }
-  });
-
-  revalidateCourseContent([
-    getCourseCacheTag(courseId),
-    getCourseCurriculumCacheTag(courseId),
-    ...(await getChapterCacheTags(chapterId)),
-  ]);
 }

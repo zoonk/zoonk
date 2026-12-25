@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -85,7 +85,10 @@ describe("proposing a batch", () => {
     ]);
 
     await expect(
-      prisma.contentFix.count({ where: { batchId: batch.batchId, status: "proposed" } }),
+      db.$count(
+        tables.contentFixes,
+        matching.contentFixes({ batchId: batch.batchId, status: "proposed" }),
+      ),
     ).resolves.toBe(3);
   });
 
@@ -113,7 +116,9 @@ describe("proposing a batch", () => {
       /fixes\[2\]: A change carries one operation\. Lesson takes .*\bsetScreens\b/u,
     );
 
-    await expect(prisma.contentFix.count({ where: { proposerId: proposer.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.contentFixes, eq(tables.contentFixes.proposerId, proposer.id)),
+    ).resolves.toBe(0);
   });
 
   it("refuses two fixes of a batch that write the same thing", async () => {
@@ -152,10 +157,10 @@ describe("approving a batch", () => {
       fixes: [{ id: third.id, status: "rejected" }],
     });
 
-    await prisma.lesson.update({
-      data: { title: "Edited meanwhile" },
-      where: { id: second.unitId },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ title: "Edited meanwhile" })
+      .where(eq(tables.lessons.id, second.unitId));
 
     const result = await approveSelected({
       batchId: batch.batchId,
@@ -173,9 +178,9 @@ describe("approving a batch", () => {
       status: "decided",
     });
 
-    const titles = await prisma.lesson.findMany({
+    const titles = await db.query.lessons.findMany({
+      columns: { id: true, title: true },
       orderBy: { id: "asc" },
-      select: { id: true, title: true },
       where: { id: { in: lessons.map((lesson) => lesson.id) } },
     });
 
@@ -188,9 +193,9 @@ describe("approving a batch", () => {
     );
 
     await expect(
-      prisma.contentFix.findMany({
+      db.query.contentFixes.findMany({
+        columns: { decidedAt: true, deciderId: true },
         orderBy: { id: "asc" },
-        select: { decidedAt: true, deciderId: true },
         where: { id: { in: [first.id, second.id] } },
       }),
     ).resolves.toStrictEqual([
@@ -213,9 +218,10 @@ describe("approving a batch", () => {
     ).resolves.toStrictEqual({ status: "changed" });
 
     await expect(
-      prisma.contentFix.count({
-        where: { approvalChallenge: { not: null }, batchId: batch.batchId },
-      }),
+      db.$count(
+        tables.contentFixes,
+        matching.contentFixes({ approvalChallenge: { isNotNull: true }, batchId: batch.batchId }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -226,10 +232,10 @@ describe("approving a batch", () => {
     const [first, second, waiting] = batch.fixes.map((fix) => fix.id);
     const { user } = await signInStaffWithPasskey();
 
-    await prisma.contentFix.updateMany({
-      data: { deciderId: user.id, status: "approved" },
-      where: { id: { in: [first ?? "", second ?? ""] } },
-    });
+    await db
+      .update(tables.contentFixes)
+      .set({ deciderId: user.id, status: "approved" })
+      .where(matching.contentFixes({ id: { in: [first ?? "", second ?? ""] } }));
 
     const other = await userFixture({ role: "admin" });
     mockSession(other.id);
@@ -252,7 +258,9 @@ describe("approving a batch", () => {
     });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ select: { title: true }, where: { id: lessons[2].id } }),
+      db.query.lessons
+        .findFirst({ columns: { title: true }, where: { id: lessons[2].id } })
+        .then(foundRow),
     ).resolves.toStrictEqual({ title: lessons[2].title });
   });
 });
@@ -356,8 +364,8 @@ describe("reverting a batch", () => {
       fixes: [{ status: "applied" }, { status: "applied" }],
     });
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: check.id } })).resolves.toMatchObject(
-      { content: { ...question, question: "What is 2 plus 2?" } },
-    );
+    await expect(
+      db.query.steps.findFirst({ where: { id: check.id } }).then(foundRow),
+    ).resolves.toMatchObject({ content: { ...question, question: "What is 2 plus 2?" } });
   });
 });

@@ -1,7 +1,7 @@
 import "server-only";
 import { type GoalUnderstanding, type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { type ExamDescription } from "@zoonk/ai/tasks/research/exam-identity-decision";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { assignSittings, hasSeveralSittings } from "../../../exams/_utils/exam-sittings";
 import { getKeptMonthStart } from "../../../exams/kept-month";
 import { type OnboardingExamDate } from "../onboarding-contract";
@@ -198,8 +198,8 @@ export async function readMatchedExam({
 
   const blueprint =
     best &&
-    (await prisma.examBlueprint.findUnique({
-      select: { edition: true, id: true, language: true, structure: true },
+    (await db.query.examBlueprints.findFirst({
+      columns: { edition: true, id: true, language: true, structure: true },
       where: { id: best.id },
     }));
 

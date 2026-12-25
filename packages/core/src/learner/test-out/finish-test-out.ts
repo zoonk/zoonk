@@ -1,5 +1,13 @@
 import "server-only";
-import { type Goal, type LearningEvent, type TestOut, type TransactionClient } from "@zoonk/db";
+import {
+  type Goal,
+  type LearningEvent,
+  type TestOut,
+  type TransactionClient,
+  eq,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type AnalyticsEvent } from "../../analytics/events";
@@ -93,7 +101,13 @@ async function recordFinish({
   const answeredAt = lock.completedAt;
   const localDate = getDateInTimeZone({ date: answeredAt, timeZone });
 
-  await tx.testOut.update({ data: { finishedAt: answeredAt }, where: { id: sitting.id } });
+  foundRow(
+    await tx
+      .update(tables.testOuts)
+      .set({ finishedAt: answeredAt })
+      .where(eq(tables.testOuts.id, sitting.id))
+      .returning({ id: tables.testOuts.id }),
+  );
 
   if (answers.length === 0) {
     return {

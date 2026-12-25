@@ -2,8 +2,13 @@ import "server-only";
 import {
   type BrandDomain,
   type TransactionClient,
-  isPrismaUniqueConstraintError,
-  prisma,
+  db,
+  eq,
+  foundRow,
+  isUniqueConstraintError,
+  matching,
+  sql,
+  tables,
 } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE, MS_PER_WEEK } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
@@ -33,10 +38,11 @@ export async function oweDomain(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<BrandDomain | null> {
-  const [row] = await tx.brandDomain.updateManyAndReturn({
-    data: { removeOwedAt: new Date(), verifiedAt: null },
-    where: { organizationId },
-  });
+  const [row] = await tx
+    .update(tables.brandDomains)
+    .set({ removeOwedAt: new Date(), verifiedAt: null })
+    .where(eq(tables.brandDomains.organizationId, organizationId))
+    .returning();
 
   return row ?? null;
 }
@@ -51,12 +57,12 @@ function expireDomain(row: BrandDomain) {
 }
 
 async function removeDomain(row: BrandDomain) {
-  const removed = await prisma.brandDomain.updateMany({
-    data: { removeOwedAt: new Date(), verifiedAt: null },
-    where: { id: row.id, removeOwedAt: null },
-  });
+  const removed = await db
+    .update(tables.brandDomains)
+    .set({ removeOwedAt: new Date(), verifiedAt: null })
+    .where(matching.brandDomains({ id: row.id, removeOwedAt: { isNull: true } }));
 
-  if (removed.count) {
+  if (removed.rowCount ?? 0) {
     expireDomain(row);
   }
 
@@ -64,10 +70,13 @@ async function removeDomain(row: BrandDomain) {
 }
 
 async function finishRemoval(id: string) {
-  await prisma.$transaction(
+  await db.transaction(
     async (tx) => {
-      await tx.$queryRaw`SELECT id FROM brand_domains WHERE id=${id}::uuid FOR UPDATE`;
-      const row = await tx.brandDomain.findUnique({ where: { id, removeOwedAt: { not: null } } });
+      await tx.execute(sql`SELECT id FROM brand_domains WHERE id=${id}::uuid FOR UPDATE`);
+
+      const row = await tx.query.brandDomains.findFirst({
+        where: { id, removeOwedAt: { isNotNull: true } },
+      });
 
       if (!row) {
         return;
@@ -77,9 +86,14 @@ async function finishRemoval(id: string) {
         await detach(row.hostname);
       }
 
-      await tx.brandDomain.delete({ where: { id } });
+      foundRow(
+        await tx
+          .delete(tables.brandDomains)
+          .where(eq(tables.brandDomains.id, id))
+          .returning({ id: tables.brandDomains.id }),
+      );
     },
-    { timeout: PROVIDER_TIMEOUT },
+    { timeoutMs: PROVIDER_TIMEOUT },
   );
 }
 
@@ -105,29 +119,34 @@ async function checkAddress(row: BrandDomain, now: Date) {
 
   if (!row.provedAt) {
     const proved = await safeAsync(() =>
-      prisma.brandDomain.updateMany({
-        data: { provedAt: now },
-        where: { id, provedAt: null, removeOwedAt: null },
-      }),
+      db
+        .update(tables.brandDomains)
+        .set({ provedAt: now })
+        .where(
+          matching.brandDomains({ id, provedAt: { isNull: true }, removeOwedAt: { isNull: true } }),
+        ),
     );
 
     if (proved.error) {
-      if (isPrismaUniqueConstraintError(proved.error)) {
+      if (isUniqueConstraintError(proved.error)) {
         return "taken";
       }
 
       throw proved.error;
     }
 
-    if (!proved.data.count) {
+    if (!proved.data.rowCount) {
       return "pending";
     }
   }
 
-  const status = await prisma.$transaction(
+  const status = await db.transaction(
     async (tx) => {
-      await tx.$queryRaw`SELECT id FROM brand_domains WHERE id=${id}::uuid FOR UPDATE`;
-      const fresh = await tx.brandDomain.findUnique({ where: { id, removeOwedAt: null } });
+      await tx.execute(sql`SELECT id FROM brand_domains WHERE id=${id}::uuid FOR UPDATE`);
+
+      const fresh = await tx.query.brandDomains.findFirst({
+        where: { id, removeOwedAt: { isNull: true } },
+      });
 
       if (!fresh) {
         return "removed";
@@ -140,10 +159,13 @@ async function checkAddress(row: BrandDomain, now: Date) {
       const live = provider?.live;
 
       if (live) {
-        await tx.brandDomain.update({
-          data: { failingSince: null, verifiedAt: fresh.verifiedAt ?? now },
-          where: { id },
-        });
+        foundRow(
+          await tx
+            .update(tables.brandDomains)
+            .set({ failingSince: null, verifiedAt: fresh.verifiedAt ?? now })
+            .where(eq(tables.brandDomains.id, id))
+            .returning({ id: tables.brandDomains.id }),
+        );
 
         return "live";
       }
@@ -155,18 +177,21 @@ async function checkAddress(row: BrandDomain, now: Date) {
       const failingSince = fresh.failingSince ?? now;
       const suspend = now.getTime() - failingSince.getTime() >= GRACE;
 
-      await tx.brandDomain.update({
-        data: {
-          failingSince,
-          removeOwedAt: suspend ? now : null,
-          verifiedAt: suspend ? null : fresh.verifiedAt,
-        },
-        where: { id },
-      });
+      foundRow(
+        await tx
+          .update(tables.brandDomains)
+          .set({
+            failingSince,
+            removeOwedAt: suspend ? now : null,
+            verifiedAt: suspend ? null : fresh.verifiedAt,
+          })
+          .where(eq(tables.brandDomains.id, id))
+          .returning({ id: tables.brandDomains.id }),
+      );
 
       return suspend ? "removed" : "failing";
     },
-    { timeout: PROVIDER_TIMEOUT },
+    { timeoutMs: PROVIDER_TIMEOUT },
   );
 
   if (status === "removed" || (status === "live" && !row.verifiedAt)) {
@@ -181,9 +206,9 @@ async function checkAddress(row: BrandDomain, now: Date) {
 }
 
 export async function refreshDomain(id: string) {
-  const row = await prisma.brandDomain.findUnique({
-    include: { organization: { select: { brandSite: { select: { removedAt: true } } } } },
+  const row = await db.query.brandDomains.findFirst({
     where: { id },
+    with: { organization: { columns: {}, with: { brandSite: { columns: { removedAt: true } } } } },
   });
 
   if (!row) {
@@ -205,12 +230,18 @@ export async function refreshDomain(id: string) {
 
   const after = new Date(now.getTime() - (row.verifiedAt ? CHECK_WINDOW : POLL_INTERVAL));
 
-  const lease = await prisma.brandDomain.updateMany({
-    data: { checkedAt: now },
-    where: { OR: [{ checkedAt: null }, { checkedAt: { lte: after } }], id, removeOwedAt: null },
-  });
+  const lease = await db
+    .update(tables.brandDomains)
+    .set({ checkedAt: now })
+    .where(
+      matching.brandDomains({
+        OR: [{ checkedAt: { isNull: true } }, { checkedAt: { lte: after } }],
+        id,
+        removeOwedAt: { isNull: true },
+      }),
+    );
 
-  if (!lease.count) {
+  if (!(lease.rowCount ?? 0)) {
     return "waiting";
   }
 
@@ -220,10 +251,14 @@ export async function refreshDomain(id: string) {
 export async function dueDomains() {
   const due = new Date(Date.now() - CHECK_WINDOW);
 
-  return prisma.brandDomain.findMany({
-    select: { id: true },
+  return db.query.brandDomains.findMany({
+    columns: { id: true },
     where: {
-      OR: [{ checkedAt: null }, { checkedAt: { lt: due } }, { removeOwedAt: { not: null } }],
+      OR: [
+        { checkedAt: { isNull: true } },
+        { checkedAt: { lt: due } },
+        { removeOwedAt: { isNotNull: true } },
+      ],
     },
   });
 }

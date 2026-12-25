@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   learnerSkillFixture,
@@ -72,7 +72,10 @@ describe(getChapterView, () => {
 
     await Promise.all([
       studied({ skillId: skills[2]?.id ?? "", userId: user.id }),
-      prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessons[2]?.id } }),
+      db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(eq(tables.lessons.id, foundRow(lessons[2]).id)),
     ]);
 
     const result = await getChapterView({ chapterId: chapters[1]?.id ?? "" });
@@ -199,8 +202,15 @@ describe(getChapterView, () => {
       return view?.lessons.find((lesson) => lesson.state === "next")?.lessonId;
     };
 
-    await prisma.planItem.update({ data: { position: 10 }, where: { id: items[0]?.id } });
-    await prisma.planItem.update({ data: { position: 0 }, where: { id: items[1]?.id } });
+    await db
+      .update(tables.planItems)
+      .set({ position: 10 })
+      .where(eq(tables.planItems.id, foundRow(items[0]).id));
+
+    await db
+      .update(tables.planItems)
+      .set({ position: 0 })
+      .where(eq(tables.planItems.id, foundRow(items[1]).id));
 
     await expect(nextOf()).resolves.toBe(lessons[1]?.id);
 
@@ -268,7 +278,9 @@ describe(getChapterView, () => {
   it("counts a chapter item's lessons done once their skills are studied", async () => {
     const { chapters, items, lessons, plan, skills, user } = await signedInCourseGoal();
 
-    await prisma.planItem.deleteMany({ where: { id: { in: items.map((item) => item.id) } } });
+    await db
+      .delete(tables.planItems)
+      .where(matching.planItems({ id: { in: items.map((item) => item.id) } }));
 
     await planItemFixture({
       chapterId: chapters[0]?.id ?? null,
@@ -295,14 +307,14 @@ describe(getChapterView, () => {
     });
 
     await Promise.all([
-      prisma.lesson.update({
-        data: { summary: { ideas: [{ text: "Atoms are mostly empty." }] } },
-        where: { id: lessons[0]?.id },
-      }),
-      prisma.lesson.update({
-        data: { summary: { ideas: [{ text: "Not finished yet." }] } },
-        where: { id: lessons[1]?.id },
-      }),
+      db
+        .update(tables.lessons)
+        .set({ summary: { ideas: [{ text: "Atoms are mostly empty." }] } })
+        .where(eq(tables.lessons.id, foundRow(lessons[0]).id)),
+      db
+        .update(tables.lessons)
+        .set({ summary: { ideas: [{ text: "Not finished yet." }] } })
+        .where(eq(tables.lessons.id, foundRow(lessons[1]).id)),
       playableMistakeFixture({ skillId: skills[0]?.id, userId: user.id }),
       playableMistakeFixture({ skillId: skills[1]?.id, userId: user.id }),
       mistakeFixture({ skillId: skills[1]?.id, status: "fixed", userId: user.id }),
@@ -325,8 +337,9 @@ describe(getChapterView, () => {
     });
 
     await Promise.all([
-      prisma.plan.update({
-        data: {
+      db
+        .update(tables.plans)
+        .set({
           graph: {
             skills: skills.map((skill, index) => ({
               area: index < 2 ? "Removed" : "Kept",
@@ -337,9 +350,8 @@ describe(getChapterView, () => {
             })),
           },
           settings: { skippedAreas: ["Removed"] },
-        },
-        where: { id: plan.id },
-      }),
+        })
+        .where(eq(tables.plans.id, plan.id)),
       playableMistakeFixture({ skillId: skills[0]?.id, userId: user.id }),
       playableMistakeFixture({ skillId: skills[2]?.id, userId: user.id }),
     ]);

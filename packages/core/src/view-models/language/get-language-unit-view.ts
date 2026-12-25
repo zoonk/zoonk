@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, db } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
@@ -40,29 +40,31 @@ async function findVisibleUnit({ chapterId, userId }: { chapterId: string; userI
     return null;
   }
 
-  return prisma.chapter.findFirst({
-    include: {
-      lessons: {
-        include: {
-          lesson: {
-            select: {
-              contentStatus: true,
-              estimatedMinutes: true,
-              id: true,
-              identityKey: true,
-              setAsideAt: true,
-              summary: true,
-              targetLanguage: true,
-              title: true,
+  return db.query.chapters
+    .findFirst({
+      where: { ...libraryRowsVisibleTo(userId), id: chapterId },
+      with: {
+        lessons: {
+          orderBy: { position: "asc" },
+          where: { lesson: libraryRowsVisibleTo(userId) },
+          with: {
+            lesson: {
+              columns: {
+                contentStatus: true,
+                estimatedMinutes: true,
+                id: true,
+                identityKey: true,
+                setAsideAt: true,
+                summary: true,
+                targetLanguage: true,
+                title: true,
+              },
             },
           },
         },
-        orderBy: { position: "asc" },
-        where: { lesson: libraryRowsVisibleTo(userId) },
       },
-    },
-    where: { ...libraryRowsVisibleTo(userId), id: chapterId },
-  });
+    })
+    .then((row) => row ?? null);
 }
 
 /** What the learner's lessons in the unit teach: each lesson's plan skills, or its item's skill. */

@@ -4,7 +4,7 @@ import {
   STAFF_READ_SCOPE,
   STAFF_REPAIR_SCOPE,
 } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { toSlug } from "@zoonk/utils/string";
 import { headers } from "next/headers";
@@ -42,7 +42,10 @@ function exampleMap({
 }
 
 function countMaps(maps: ExampleMindMap[]) {
-  return prisma.mindMap.count({ where: { title: { in: maps.map((map) => map.structure.title) } } });
+  return db.$count(
+    tables.mindMaps,
+    matching.mindMaps({ title: { in: maps.map((map) => map.structure.title) } }),
+  );
 }
 
 describe(seedExampleMindMaps, () => {
@@ -122,7 +125,7 @@ describe(seedExampleMindMaps, () => {
     });
 
     await expect(
-      prisma.mindMap.findUniqueOrThrow({ where: { slug: atom?.slug ?? "" } }),
+      db.query.mindMaps.findFirst({ where: { slug: atom?.slug ?? "" } }).then(foundRow),
     ).resolves.toMatchObject({
       listable: true,
       ownerId: null,

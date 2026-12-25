@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, matching, tables } from "@zoonk/db";
 import { readBlockPayload } from "../block-payload";
 import { oweBlockCompletion } from "../settle-owed-session-day";
 import { type StoryFacts } from "../story-facts";
@@ -35,10 +35,13 @@ export async function completeDrillBlock(
     timing: pausedBlockTiming({ block, now }),
   };
 
-  const { count } = await tx.studySessionBlock.updateMany({
-    data: { brainPower, completedAt: now, payload, startedAt, status: "completed" },
-    where: { id: block.id, status: "active" },
-  });
+  const count =
+    (
+      await tx
+        .update(tables.studySessionBlocks)
+        .set({ brainPower, completedAt: now, payload, startedAt, status: "completed" })
+        .where(matching.studySessionBlocks({ id: block.id, status: "active" }))
+    ).rowCount ?? 0;
 
   if (count > 0) {
     await oweBlockCompletion(tx, { block, timeZone, userId });

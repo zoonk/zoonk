@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { CLI_CLIENT_ID, STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { purgeExpiredAuthRecords } from "./purge-expired-auth-records";
 
@@ -12,26 +12,31 @@ describe(purgeExpiredAuthRecords, () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(now);
 
-    const user = await prisma.user.create({
-      data: { email: `${randomUUID()}@example.test`, name: "Retention" },
-    });
+    const user = foundRow(
+      await db
+        .insert(tables.users)
+        .values({ email: `${randomUUID()}@example.test`, name: "Retention" })
+        .returning(),
+    );
 
     const sessions = await Promise.all(
       [-1, 0, 1].map((offset) =>
-        prisma.session.create({
-          data: {
+        db
+          .insert(tables.sessions)
+          .values({
             expiresAt: new Date(now.getTime() + offset),
             token: randomUUID(),
             userId: user.id,
-          },
-        }),
+          })
+          .returning()
+          .then(foundRow),
       ),
     );
 
     await purgeExpiredAuthRecords();
 
     await expect(
-      prisma.session.findMany({ orderBy: { expiresAt: "asc" }, where: { userId: user.id } }),
+      db.query.sessions.findMany({ orderBy: { expiresAt: "asc" }, where: { userId: user.id } }),
     ).resolves.toStrictEqual(sessions.slice(1));
   });
 
@@ -40,9 +45,12 @@ describe(purgeExpiredAuthRecords, () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(now);
 
-    const user = await prisma.user.create({
-      data: { email: `${randomUUID()}@example.test`, name: "Retention" },
-    });
+    const user = foundRow(
+      await db
+        .insert(tables.users)
+        .values({ email: `${randomUUID()}@example.test`, name: "Retention" })
+        .returning(),
+    );
 
     const tokenAt = (offset: number) => ({
       clientId: CLI_CLIENT_ID,
@@ -53,38 +61,52 @@ describe(purgeExpiredAuthRecords, () => {
     });
 
     const [, rotated, live] = await Promise.all([
-      prisma.oauthRefreshToken.create({ data: tokenAt(-1) }),
-      prisma.oauthRefreshToken.create({ data: { ...tokenAt(0), revoked: now, rotatedAt: now } }),
-      prisma.oauthRefreshToken.create({ data: tokenAt(1) }),
+      db.insert(tables.oauthRefreshTokens).values(tokenAt(-1)).returning().then(foundRow),
+      db
+        .insert(tables.oauthRefreshTokens)
+        .values({ ...tokenAt(0), revoked: now, rotatedAt: now })
+        .returning()
+        .then(foundRow),
+      db.insert(tables.oauthRefreshTokens).values(tokenAt(1)).returning().then(foundRow),
     ]);
 
     const [, liveAccess] = await Promise.all([
-      prisma.oauthAccessToken.create({ data: { ...tokenAt(-1), refreshId: live.id } }),
-      prisma.oauthAccessToken.create({ data: { ...tokenAt(0), refreshId: live.id } }),
+      db
+        .insert(tables.oauthAccessTokens)
+        .values({ ...tokenAt(-1), refreshId: live.id })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.oauthAccessTokens)
+        .values({ ...tokenAt(0), refreshId: live.id })
+        .returning()
+        .then(foundRow),
     ]);
 
     const deviceCodes = await Promise.all(
       [-1, 0].map((offset) =>
-        prisma.deviceCode.create({
-          data: {
+        db
+          .insert(tables.deviceCodes)
+          .values({
             deviceCode: randomUUID(),
             expiresAt: new Date(now.getTime() + offset),
             status: "pending",
             userCode: randomUUID(),
-          },
-        }),
+          })
+          .returning()
+          .then(foundRow),
       ),
     );
 
     await purgeExpiredAuthRecords();
 
     const [refreshTokens, accessTokens, remainingCodes] = await Promise.all([
-      prisma.oauthRefreshToken.findMany({
+      db.query.oauthRefreshTokens.findMany({
         orderBy: { expiresAt: "asc" },
         where: { userId: user.id },
       }),
-      prisma.oauthAccessToken.findMany({ where: { userId: user.id } }),
-      prisma.deviceCode.findMany({ where: { id: { in: deviceCodes.map((code) => code.id) } } }),
+      db.query.oauthAccessTokens.findMany({ where: { userId: user.id } }),
+      db.query.deviceCodes.findMany({ where: { id: { in: deviceCodes.map((code) => code.id) } } }),
     ]);
 
     expect(refreshTokens.map((token) => token.id)).toStrictEqual([rotated.id, live.id]);
@@ -100,21 +122,23 @@ describe(purgeExpiredAuthRecords, () => {
 
     const records = await Promise.all(
       [-1, 0, 1].map((offset) =>
-        prisma.accessRecord.create({
-          data: {
+        db
+          .insert(tables.accessRecords)
+          .values({
             createdAt: new Date(boundary.getTime() + offset),
             id: randomUUID(),
             ipAddress: "203.0.113.1",
             userId,
-          },
-        }),
+          })
+          .returning()
+          .then(foundRow),
       ),
     );
 
     await purgeExpiredAuthRecords();
 
     await expect(
-      prisma.accessRecord.findMany({ orderBy: { createdAt: "asc" }, where: { userId } }),
+      db.query.accessRecords.findMany({ orderBy: { createdAt: "asc" }, where: { userId } }),
     ).resolves.toStrictEqual(records.slice(1));
   });
 });

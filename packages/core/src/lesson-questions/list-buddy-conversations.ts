@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
@@ -31,8 +31,8 @@ async function findCursor({ cursor, goalId, userId }: ConversationScope & { curs
   const updatedAt = new Date(parsed.data.slice(0, separator));
   const id = parsed.data.slice(separator + 1);
 
-  const activity = await prisma.tutorQuestionActivity.findFirst({
-    select: { questionId: true },
+  const activity = await db.query.tutorQuestionActivities.findFirst({
+    columns: { questionId: true },
     where: { conversationId: id, goalId, userId },
   });
 
@@ -49,7 +49,8 @@ function readConversations({
     ? sql`AND (thread.updated_at, thread.id) < (${from.updatedAt}, ${from.id}::uuid)`
     : sql``;
 
-  return prisma.$queryRaw<ConversationRow[]>`
+  return db
+    .execute<ConversationRow>(sql`
     WITH page AS (
       SELECT thread.id, thread.updated_at
       FROM lesson_question_threads AS thread
@@ -73,7 +74,8 @@ function readConversations({
       ORDER BY created_at DESC LIMIT 1
     ) AS last_question
     ORDER BY page.updated_at DESC, page.id DESC
-  `;
+  `)
+    .then(({ rows }) => rows);
 }
 
 /** Returns the current conversation across all pages, including when reading an older page. */

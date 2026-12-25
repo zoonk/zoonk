@@ -99,8 +99,8 @@ async function quoteProblem(
     return null;
   }
 
-  const steps = await db.step.findMany({
-    select: { content: true, id: true, kind: true, position: true },
+  const steps = await db.query.steps.findMany({
+    columns: { content: true, id: true, kind: true, position: true },
     where: { lessonId, ...CURRENT_STEPS },
   });
 
@@ -168,12 +168,15 @@ async function deletedExplanationProblem(
     .filter((change) => change.op === "set" && change.model === "Item")
     .map((change) => change.id);
 
-  const deleted = await db.answerExplanation.findFirst({
-    select: { id: true },
+  const deleted = await db.query.answerExplanations.findFirst({
+    columns: { id: true },
     where: {
-      OR: [{ stepId: { in: [...screenContents(changes).keys()] } }, { itemId: { in: itemIds } }],
-      id: { in: explanationIds },
-      model: { not: COMPANY_WRITER },
+      OR: [
+        { stepId: { in: [...screenContents(changes).keys()] } },
+        { itemId: { in: [...itemIds] } },
+      ],
+      id: { in: [...explanationIds] },
+      model: { ne: COMPANY_WRITER },
     },
   });
 

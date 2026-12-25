@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, matching, sql, tables } from "@zoonk/db";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { type ProblemIdentityRequest } from "../../library/identity/_utils/identity-requests";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
@@ -13,11 +13,11 @@ export type ProblemScope = { language: string; organizationId: string };
 /** Read before searching, so the save knows whether a problem landed since. */
 export async function readLatestProblem(
   { language, organizationId }: ProblemScope,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<string | null> {
-  const latest = await db.brandProblem.findFirst({
+  const latest = await client.query.brandProblems.findFirst({
+    columns: { id: true },
     orderBy: { id: "desc" },
-    select: { id: true },
     where: { language, organizationId },
   });
 
@@ -45,10 +45,10 @@ export async function saveProblem({
 }): Promise<SavedProblem> {
   const { language, organizationId, summary, title } = request;
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const lockKey = `${organizationId}:${language}`;
 
-    await tx.$queryRaw(
+    await tx.execute(
       sql`SELECT pg_advisory_xact_lock(${PROBLEM_LOCK_NAMESPACE}::int, hashtext(${lockKey}))::text`,
     );
 
@@ -56,21 +56,29 @@ export async function saveProblem({
       return { status: "searchAgain" };
     }
 
-    const problem = await tx.brandProblem.create({
-      data: {
-        ...toProvenanceData(reading.provenance),
-        answerable: courseId !== null || reading.need.outcome === "helps",
-        courseId,
-        identityKey: getProblemIdentityKey(title),
-        language,
-        organizationId,
-        products: { create: toProblemProducts(reading) },
-        summary,
-        title,
-      },
-    });
+    const { id: problemId } = foundRow(
+      await tx
+        .insert(tables.brandProblems)
+        .values({
+          ...toProvenanceData(reading.provenance),
+          answerable: courseId !== null || reading.need.outcome === "helps",
+          courseId,
+          identityKey: getProblemIdentityKey(title),
+          language,
+          organizationId,
+          summary,
+          title,
+        })
+        .returning({ id: tables.brandProblems.id }),
+    );
 
-    return { problemId: problem.id, status: "saved" };
+    const products = toProblemProducts(reading).map((product) => ({ ...product, problemId }));
+
+    if (products.length > 0) {
+      await tx.insert(tables.brandProblemProducts).values(products);
+    }
+
+    return { problemId, status: "saved" };
   });
 }
 
@@ -86,7 +94,7 @@ export async function joinMatch({
   matchId,
   ...input
 }: { matchId: string } & Parameters<typeof saveProblem>[0]): Promise<SavedProblem> {
-  const course = await prisma.academyCourse.findUnique({ where: { courseId: matchId } });
+  const course = await db.query.academyCourses.findFirst({ where: { courseId: matchId } });
 
   if (course) {
     return saveProblem({ ...input, courseId: matchId });
@@ -113,17 +121,26 @@ export async function linkHelpingProducts({
 
   const problemId = await findAnsweringProblemId(matchedId);
 
-  await prisma.$transaction(async (tx) => {
-    const { count } = await tx.brandProblem.updateMany({
-      data: { answerable: true },
-      where: { OR: [{ answerable: false }, { products: { none: {} } }], id: problemId },
-    });
+  await db.transaction(async (tx) => {
+    const count =
+      (
+        await tx
+          .update(tables.brandProblems)
+          .set({ answerable: true })
+          .where(
+            matching.brandProblems({
+              OR: [{ answerable: false }, { products: false }],
+              id: problemId,
+            }),
+          )
+      ).rowCount ?? 0;
 
     if (count > 0) {
-      await tx.brandProblemProduct.createMany({
-        data: toProblemProducts(reading).map((product) => ({ ...product, problemId })),
-        skipDuplicates: true,
-      });
+      const rows = toProblemProducts(reading).map((product) => ({ ...product, problemId }));
+
+      if (rows.length > 0) {
+        await tx.insert(tables.brandProblemProducts).values(rows).onConflictDoNothing();
+      }
     }
   });
 }

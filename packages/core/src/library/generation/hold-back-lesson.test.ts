@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -22,7 +22,7 @@ describe(holdBackLessonDraft, () => {
     const input = { lessonId: lesson.id, model: "test/fixture", problems: [], workflowRunId };
     await holdBackLessonDraft(input);
     await holdBackLessonDraft(input);
-    const saved = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+    const saved = foundRow(await db.query.lessons.findFirst({ where: { id: lesson.id } }));
 
     expect(saved.contentStatus).toBe("pending");
     expect(saved.heldBackDrafts).toHaveLength(1);
@@ -98,7 +98,7 @@ describe(holdBackLessonDraft, () => {
     const goal = await goalFixture({ userId: user.id });
     const plan = await planFixture({ goalId: goal.id });
     await planItemFixture({ lessonId: lesson.id, planId: plan.id });
-    const readPlan = () => prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const readPlan = () => db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow);
 
     const draft = {
       lessonId: lesson.id,
@@ -148,7 +148,9 @@ describe(holdBackLessonDraft, () => {
     ).resolves.toStrictEqual({ setAside: true });
 
     await expect(
-      prisma.planChange.findFirstOrThrow({ where: { kind: "coverageChanged", planId: plan.id } }),
+      db.query.planChanges
+        .findFirst({ where: { kind: "coverageChanged", planId: plan.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({
       payload: { pathEffect: { lessonsAdded: 0, lessonsRemoved: 1, topics: ["Share dilution"] } },
     });

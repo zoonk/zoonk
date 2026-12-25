@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { goalsSeenBy } from "../../_utils/team-only";
 import { type PlanName, sharedGoals, toPlanName } from "./named-people";
 
@@ -14,19 +14,19 @@ export async function listLearning({
   seesTeam?: boolean;
   userId: string;
 }): Promise<PersonLearning[]> {
-  const goals = await prisma.goal.findMany({
-    include: {
+  const goals = await db.query.goals.findMany({
+    orderBy: { updatedAt: "desc" },
+    where: { ...sharedGoals(organizationId), userId, ...goalsSeenBy({ seesTeam }) },
+    with: {
       plan: {
-        include: {
+        with: {
           items: {
-            select: { status: true },
-            where: { kind: "lesson", status: { not: "skipped" } },
+            columns: { status: true },
+            where: { kind: "lesson", status: { ne: "skipped" } },
           },
         },
       },
     },
-    orderBy: { updatedAt: "desc" },
-    where: { ...sharedGoals(organizationId), userId, ...goalsSeenBy({ seesTeam }) },
   });
 
   return goals.map(({ id, plan, ...goal }) => {

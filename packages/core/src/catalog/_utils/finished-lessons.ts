@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
@@ -17,15 +17,16 @@ export async function listFinishedLessonIds({
     return new Set();
   }
 
-  const goalIds = await findCountedGoals(prisma, { organizationId, userId });
-  const counted = goalIds ? sql`AND goal_id = ANY(${goalIds}::uuid[])` : sql``;
+  const goalIds = await findCountedGoals(db, { organizationId, userId });
+  const counted = goalIds ? sql`AND goal_id = ANY(${sql.param(goalIds)}::uuid[])` : sql``;
 
   /** Containment uses the JSONB index while allowing other snapshot ids on the same event. */
   const requestedLessons = lessonIds
-    ? sql`AND content_ids @> ANY(${lessonIds.map((lessonId) => JSON.stringify({ lessonId }))}::jsonb[])`
+    ? sql`AND content_ids @> ANY(${sql.param(lessonIds.map((lessonId) => JSON.stringify({ lessonId })))}::jsonb[])`
     : sql``;
 
-  const rows = await prisma.$queryRaw<{ lessonId: string }[]>`
+  const rows = (
+    await db.execute<{ lessonId: string }>(sql`
     SELECT DISTINCT content_ids->>'lessonId' AS "lessonId"
     FROM learning_events
     WHERE user_id = ${userId}::uuid
@@ -33,7 +34,8 @@ export async function listFinishedLessonIds({
       AND ended_at IS NOT NULL
       AND content_ids->>'lessonId' IS NOT NULL
       ${counted}
-      ${requestedLessons}`;
+      ${requestedLessons}`)
+  ).rows;
 
   return new Set(rows.map((row) => row.lessonId));
 }

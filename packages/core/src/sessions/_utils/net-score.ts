@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, db } from "@zoonk/db";
 import { type BlockPayload, getBlockItemIds, readBlockPayload } from "../block-payload";
 import { readRecordedAnswer } from "./session-items";
 
@@ -48,12 +48,12 @@ function getNetScoredItemIds(block: StudySessionBlock): Set<string> {
 export async function getNetScore({
   answers,
   block,
-  db = prisma,
+  db: client = db,
   userId,
 }: {
   answers: readonly { id: string; itemId: string | null }[];
   block: StudySessionBlock;
-  db?: Pick<TransactionClient, "attempt">;
+  db?: TransactionClient;
   userId: string;
 }): Promise<number | null> {
   const netItemIds = getNetScoredItemIds(block);
@@ -64,9 +64,9 @@ export async function getNetScore({
 
   const attempts =
     attemptIds.length > 0
-      ? await db.attempt.findMany({
-          select: { answer: true, isCorrect: true },
-          where: { id: { in: attemptIds }, userId },
+      ? await client.query.attempts.findMany({
+          columns: { answer: true, isCorrect: true },
+          where: { id: { in: [...attemptIds] }, userId },
         })
       : [];
 

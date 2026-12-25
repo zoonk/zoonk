@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { languageLessonFixture, lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../_test-utils/blob-uploads";
@@ -35,10 +35,10 @@ async function fixWithFailedIcon(need: {
 
   const media = { key: `ideaIcon:${need.name}`, kind: "ideaIcon" as const, need };
 
-  await prisma.contentFix.update({
-    data: { media: [{ need: media, result: "failed" }] },
-    where: { id: fix.id },
-  });
+  await db
+    .update(tables.contentFixes)
+    .set({ media: [{ need: media, result: "failed" }] })
+    .where(eq(tables.contentFixes.id, fix.id));
 
   return { fix, media };
 }
@@ -67,7 +67,9 @@ describe("retrying a fix's failed media", () => {
     await rejectFix(rejected.fix.id);
 
     await expect(
-      prisma.lessonIcon.findUniqueOrThrow({ select: { status: true }, where: { id: icon.id } }),
+      db.query.lessonIcons
+        .findFirst({ columns: { status: true }, where: { id: icon.id } })
+        .then(foundRow),
     ).resolves.toStrictEqual({ status: "failed" });
 
     const { fix, media } = await fixWithFailedIcon(need);

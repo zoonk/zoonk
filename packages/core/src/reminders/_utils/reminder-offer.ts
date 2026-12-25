@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { getRequestPlatform } from "../../analytics/request-platform";
 import { getLocalDaysBetween } from "../../learner/_utils/local-time";
@@ -43,9 +43,9 @@ export async function findReminderAsk({
   userId: string;
 }): Promise<ReminderAsk> {
   const [reminder, platform] = await Promise.all([
-    prisma.studyReminder.findUnique({
-      include: { pushSession: { select: { expiresAt: true } } },
+    db.query.studyReminders.findFirst({
       where: { userId },
+      with: { pushSession: { columns: { expiresAt: true } } },
     }),
     getRequestPlatform(),
   ]);

@@ -24,8 +24,8 @@ export async function loadQuestion({
     return null;
   }
 
-  const item = await tx.item.findUnique({
-    include: ITEM_IMAGE_INCLUDE,
+  const item = await tx.query.items.findFirst({
+    ...ITEM_IMAGE_INCLUDE,
     where: { ...itemsReadableBy(viewerId), id: itemId },
   });
 

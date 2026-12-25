@@ -1,4 +1,4 @@
-import { type Item, type Skill, prisma } from "@zoonk/db";
+import { type Item, type Skill, db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -247,7 +247,12 @@ export async function shortPlanExamGoalFixture({
   await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   const [placed] = await Promise.all([
-    prisma.plan.update({ data: { placementPreparedAt: new Date() }, where: { goalId: goal.id } }),
+    db
+      .update(tables.plans)
+      .set({ placementPreparedAt: new Date() })
+      .where(eq(tables.plans.goalId, goal.id))
+      .returning()
+      .then(foundRow),
     ...library.skills.flatMap((skill) =>
       [0, 1].map(() =>
         itemFixture({

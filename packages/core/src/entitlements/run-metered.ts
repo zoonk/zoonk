@@ -1,6 +1,7 @@
-import "server-only";
 import { randomUUID } from "node:crypto";
+import "server-only";
 import { runUnderHold } from "@zoonk/ai/provenance/hold";
+import { matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
@@ -22,10 +23,13 @@ async function releaseAttempt({
   userId: string;
 }) {
   await writeLearnerChange({ userId }, async (tx) => {
-    const { count } = await tx.usageRecord.updateMany({
-      data: { releasedAt: new Date() },
-      where: { kind, releasedAt: null, targetId, userId },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.usageRecords)
+          .set({ releasedAt: new Date() })
+          .where(matching.usageRecords({ kind, releasedAt: { isNull: true }, targetId, userId }))
+      ).rowCount ?? 0;
 
     return count ? true : unchanged(false);
   });

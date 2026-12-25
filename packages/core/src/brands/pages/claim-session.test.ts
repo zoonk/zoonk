@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -16,14 +16,17 @@ vi.mock("@zoonk/auth", () => ({ auth: { api: { getSession: account } } }));
 type User = Awaited<ReturnType<typeof userFixture>>;
 
 async function signIn(user: User, impersonatedBy: string | null = null) {
-  const session = await prisma.session.create({
-    data: {
-      expiresAt: new Date(Date.now() + MS_PER_DAY),
-      impersonatedBy,
-      token: crypto.randomUUID(),
-      userId: user.id,
-    },
-  });
+  const session = foundRow(
+    await db
+      .insert(tables.sessions)
+      .values({
+        expiresAt: new Date(Date.now() + MS_PER_DAY),
+        impersonatedBy,
+        token: crypto.randomUUID(),
+        userId: user.id,
+      })
+      .returning(),
+  );
 
   account.mockResolvedValue({ session, user });
 }
@@ -90,8 +93,8 @@ describe("Who may claim a company's page", () => {
     ]);
 
     await Promise.all([
-      prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } }),
-      prisma.user.update({ data: { banned: true }, where: { id: banned.id } }),
+      db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id)),
+      db.update(tables.users).set({ banned: true }).where(eq(tables.users.id, banned.id)),
     ]);
 
     await signIn(guest);
@@ -107,7 +110,7 @@ describe("Who may claim a company's page", () => {
     await expect(claimFrom("www.zoonk.com", organization)).resolves.toBe("refused");
 
     await signIn(person);
-    await prisma.session.deleteMany({ where: { userId: person.id } });
+    await db.delete(tables.sessions).where(eq(tables.sessions.userId, person.id));
 
     await expect(claimFrom("www.zoonk.com", organization)).resolves.toBe("refused");
   });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   chapterSkillFixture,
@@ -45,7 +45,7 @@ describe(changeChapterLessons, () => {
     await changeChapterLessons({ ...target, quote: change?.quote ?? "" });
 
     const saved = () =>
-      prisma.planItem.findMany({
+      db.query.planItems.findMany({
         orderBy: { position: "asc" },
         where: { kind: "lesson", planId: plan.id },
       });
@@ -85,7 +85,7 @@ describe(changeChapterLessons, () => {
 
     expect(removed.map((item) => item.lessonId)).toStrictEqual(lessons.map((row) => row.id));
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
       settings: { practice: { amount: "more" } },
     });
   });
@@ -194,7 +194,7 @@ describe(changeChapterLessons, () => {
     await changeChapterLessons({ ...target, quote: change?.quote ?? "" });
 
     await expect(
-      prisma.planItem.findFirst({
+      db.query.planItems.findFirst({
         orderBy: { position: "desc" },
         where: { kind: "lesson", planId: plan.id },
       }),
@@ -208,7 +208,7 @@ describe(changeChapterLessons, () => {
     await changeChapterLessons({ ...target, quote: undo?.quote ?? "" });
 
     await expect(
-      prisma.planItem.count({ where: { lessonId: lesson.id, planId: plan.id } }),
+      db.$count(tables.planItems, matching.planItems({ lessonId: lesson.id, planId: plan.id })),
     ).resolves.toBe(0);
   });
 
@@ -247,7 +247,7 @@ describe(changeChapterLessons, () => {
     await refreshGoalPath({ goalId: goal.id });
 
     await expect(
-      prisma.planItem.count({ where: { lessonId: extra.id, planId: plan.id } }),
+      db.$count(tables.planItems, matching.planItems({ lessonId: extra.id, planId: plan.id })),
     ).resolves.toBe(0);
 
     await expect(change()).resolves.toMatchObject({ count: 1, kind: "add" });

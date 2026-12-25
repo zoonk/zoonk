@@ -3,7 +3,9 @@ import {
   type PlanItem,
   type StudySession,
   type StudySessionBlock,
-  prisma,
+  db,
+  desc,
+  jsonAt,
 } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import "server-only";
@@ -42,21 +44,22 @@ export async function findOwnedChallenge({
   }
 
   const userId = session.user.id;
+  const organizationId = session.site?.organizationId;
 
   const item = isUuid(planItemId)
-    ? await prisma.planItem.findFirst({
-        include: {
+    ? await db.query.planItems.findFirst({
+        where: {
+          id: planItemId,
+          kind: { in: [...CHALLENGE_KINDS] },
+          plan: { goal: { ...(organizationId && { organizationId }), userId } },
+        },
+        with: {
           plan: {
-            include: {
-              goal: { include: { examBlueprint: true } },
+            with: {
+              goal: { with: { examBlueprint: true } },
               items: { orderBy: { position: "asc" } },
             },
           },
-        },
-        where: {
-          id: planItemId,
-          kind: { in: CHALLENGE_KINDS },
-          plan: { goal: { organizationId: session.site?.organizationId, userId } },
         },
       })
     : null;
@@ -90,15 +93,17 @@ export function findChallengeBlock({
 }: {
   challenge: Pick<OwnedChallenge, "goal" | "item" | "userId">;
 }): Promise<ChallengeBlock | null> {
-  return prisma.studySessionBlock.findFirst({
-    include: { session: true },
-    // Two blocks made in the same instant are told apart by their ids, which follow time too.
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    where: {
-      kind: "checkpoint",
-      payload: { equals: challenge.item.id, path: ["planItemId"] },
-      session: { goalId: challenge.goal.id, userId: challenge.userId },
-      status: { in: ["active", "completed"] },
-    },
-  });
+  return db.query.studySessionBlocks
+    .findFirst({
+      // Two blocks made in the same instant are told apart by their ids, which follow time too.
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+      where: {
+        RAW: (row) => jsonAt(row.payload, ["planItemId"]).eq(challenge.item.id),
+        kind: "checkpoint",
+        session: { goalId: challenge.goal.id, userId: challenge.userId },
+        status: { in: ["active", "completed"] },
+      },
+      with: { session: true },
+    })
+    .then((row) => row ?? null);
 }

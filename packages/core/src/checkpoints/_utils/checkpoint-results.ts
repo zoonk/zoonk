@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearningEvent, prisma } from "@zoonk/db";
+import { type LearningEvent, db, jsonAt } from "@zoonk/db";
 import { z } from "zod";
 import { type CheckpointKind } from "../../sessions/brain-power";
 import { getPassMark, hasPassedCheckpoint } from "../checkpoint-rules";
@@ -49,11 +49,11 @@ export async function findLastCheckpointResult({
   planItemId: string;
   userId: string;
 }): Promise<CheckpointResult | null> {
-  const event = await prisma.learningEvent.findFirst({
+  const event = await db.query.learningEvents.findFirst({
     orderBy: { endedAt: "desc" },
     where: {
-      contentIds: { equals: planItemId, path: ["planItemId"] },
-      endedAt: { not: null },
+      RAW: (row) => jsonAt(row.contentIds, ["planItemId"]).eq(planItemId),
+      endedAt: { isNotNull: true },
       kind: { in: ["checkpoint", "mock"] },
       userId,
     },

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { FEW_LESSONS, type PrerequisiteEdge } from "./gap-size";
 
@@ -22,9 +22,9 @@ export async function loadKnownSkillIds({
     return new Set();
   }
 
-  const rows = await prisma.learnerSkill.findMany({
-    select: { skillId: true },
-    where: { skillId: { in: [...skillIds] }, state: { not: "new" }, userId },
+  const rows = await db.query.learnerSkills.findMany({
+    columns: { skillId: true },
+    where: { skillId: { in: [...skillIds] }, state: { ne: "new" }, userId },
   });
 
   return new Set(rows.map((row) => row.skillId));
@@ -47,14 +47,14 @@ async function walk({
     return graph;
   }
 
-  const rows = await prisma.skillPrerequisite.findMany({
-    include: { prerequisite: { select: { id: true, name: true } } },
+  const rows = await db.query.skillPrerequisites.findMany({
     orderBy: { createdAt: "asc" },
     where: {
-      prerequisite: { ...libraryRowsVisibleTo(userId), mergedIntoId: null },
+      prerequisite: { ...libraryRowsVisibleTo(userId), mergedIntoId: { isNull: true } },
       prerequisiteId: { notIn: [...excludedIds] },
       skillId: { in: [...frontier] },
     },
+    with: { prerequisite: { columns: { id: true, name: true } } },
   });
 
   const found = [...new Set(rows.map((row) => row.prerequisiteId))].filter(

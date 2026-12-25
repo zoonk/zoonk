@@ -1,7 +1,7 @@
 import "server-only";
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { type LearningEvent, prisma } from "@zoonk/db";
+import { type LearningEvent, db, foundRow, sql } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 
 type ActivityKindTotals = {
@@ -21,25 +21,27 @@ export async function getUserLearningTotals(userId: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const [totals] = await prisma.$queryRaw<
-    [{ completedLessons: number; learningDays: number; totalLearningSeconds: number }]
-  >`
+  const { rows } = await db.execute<{
+    completedLessons: number;
+    learningDays: number;
+    totalLearningSeconds: number;
+  }>(sql`
     SELECT COALESCE(SUM(lessons_completed), 0)::int AS "completedLessons",
       COUNT(*)::int AS "learningDays",
       COALESCE(SUM(time_spent_seconds), 0)::int AS "totalLearningSeconds"
     FROM (${getLearnerActivityDaysSql()}) days
     WHERE days.user_id = ${userId}::uuid
-  `;
+  `);
 
-  return totals;
+  return foundRow(rows);
 }
 
 export async function listUserActivityKinds(userId: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const completedActivities = await prisma.learningEvent.findMany({
-    where: { endedAt: { not: null }, kind: { not: "session" }, userId },
+  const completedActivities = await db.query.learningEvents.findMany({
+    where: { endedAt: { isNotNull: true }, kind: { ne: "session" }, userId },
   });
 
   return buildActivityKindStats(completedActivities);
