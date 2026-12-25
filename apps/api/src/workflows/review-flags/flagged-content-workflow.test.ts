@@ -14,7 +14,7 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { assert, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
 import { start } from "workflow/api";
 import {
   companyLesson,
@@ -89,10 +89,6 @@ function replaceGuideline({ next, old }: { next: { id: string }; old: { id: stri
 }
 
 describe(flaggedContentWorkflow, () => {
-  beforeEach(() => {
-    vi.mocked(start).mockClear();
-  });
-
   it("rewrites a flagged lesson and replaces its law’s fill-in-the-blank drill in place", async () => {
     const [law, skill, lesson] = await Promise.all([
       sourceFixture({

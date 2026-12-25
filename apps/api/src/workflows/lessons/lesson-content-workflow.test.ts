@@ -483,7 +483,6 @@ describe(lessonContentWorkflow, () => {
 
     const quickLessons = await ensureQuickLessons({ skillIds: [skill.id] });
     const lessonId = quickLessons.get(skill.id)?.lessonId ?? "";
-    vi.mocked(generateLessonSpec).mockClear();
 
     await expect(lessonContentWorkflow({ lessonId })).resolves.toStrictEqual({
       lessonId,
@@ -528,8 +527,6 @@ describe(lessonContentWorkflow, () => {
 
   it("plans and writes a lesson a learner reaches soon at the standard tier, and one for a later day at the flex tier", async () => {
     const [soon, later] = await Promise.all([outlinedLesson(), outlinedLesson()]);
-    vi.mocked(generateLessonSpec).mockClear();
-    vi.mocked(writeLessonDraft).mockClear();
 
     await lessonContentWorkflow({ lessonId: soon.id });
     await lessonContentWorkflow({ lessonId: later.id, wait: "later" });
@@ -545,8 +542,6 @@ describe(lessonContentWorkflow, () => {
 
   it("plans and writes every lesson a learner waits on at the priority tier", async () => {
     const [anyTopic, exam] = await Promise.all([outlinedLesson(), outlinedLesson()]);
-    vi.mocked(writeLessonDraft).mockClear();
-    vi.mocked(generateLessonSpec).mockClear();
 
     await lessonContentWorkflow({ lessonId: anyTopic.id, wait: "learner" });
     await lessonContentWorkflow({ forExam: true, lessonId: exam.id, wait: "learner" });

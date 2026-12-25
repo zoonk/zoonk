@@ -345,7 +345,6 @@ describe("session preparation records admission for its children", () => {
 
   it("publishes one parent manifest for the selected children without a planner entry", async () => {
     const { goal, item, lesson, plan, user } = await sessionWithLesson();
-    vi.mocked(buildPath).mockClear();
 
     const result = await sessionPreparationWorkflow({
       goalId: goal.id,

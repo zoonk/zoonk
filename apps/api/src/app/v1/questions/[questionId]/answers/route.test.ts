@@ -350,7 +350,6 @@ async function createAnswerResponse() {
 
 describe("lesson question answer route", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     afterTasks.length = 0;
 
     vi.mocked(after).mockImplementation((task) => {

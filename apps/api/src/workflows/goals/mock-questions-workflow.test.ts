@@ -109,12 +109,10 @@ describe(mockSupplyWorkflow, () => {
     const otherDay = paper("other day", { alternative: true });
     const written: string[] = [];
 
-    vi.mocked(writeMockQuestions)
-      .mockClear()
-      .mockImplementation(async ({ key }) => {
-        written.push(key);
-        return true;
-      });
+    vi.mocked(writeMockQuestions).mockImplementation(async ({ key }) => {
+      written.push(key);
+      return true;
+    });
 
     vi.mocked(listMockPrepWritesStep).mockImplementation(async ({ only }) => ({
       papers: only
