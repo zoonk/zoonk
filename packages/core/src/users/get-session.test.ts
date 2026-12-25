@@ -1,4 +1,4 @@
-import { auth } from "@zoonk/auth";
+import { sessionReader } from "@zoonk/auth/session-reader";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,7 +10,9 @@ vi.unmock("./get-session");
 
 const authMocks = vi.hoisted(() => ({ getSession: vi.fn<(input: unknown) => Promise<unknown>>() }));
 
-vi.mock("@zoonk/auth", () => ({ auth: { api: { getSession: authMocks.getSession } } }));
+vi.mock("@zoonk/auth/session-reader", () => ({
+  sessionReader: { api: { getSession: authMocks.getSession } },
+}));
 
 vi.mock("next/headers", () => ({ headers: vi.fn() }));
 
@@ -28,7 +30,10 @@ describe(getSession, () => {
 
     await expect(getSession()).resolves.toBe(session);
 
-    expect(auth.api.getSession).toHaveBeenCalledExactlyOnceWith({ headers: requestHeaders });
+    expect(sessionReader.api.getSession).toHaveBeenCalledExactlyOnceWith({
+      headers: requestHeaders,
+    });
+
     expect(cacheTag).toHaveBeenCalledExactlyOnceWith(getUserSessionCacheTag("user-id"));
   });
 

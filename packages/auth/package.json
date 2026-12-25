@@ -48,6 +48,7 @@
     "./proven-email-session": "./src/proven-email-session.ts",
     "./restore-keys/restore-key-contract": "./src/restore-keys/restore-key-contract.ts",
     "./session-hint": "./src/session-hint.ts",
+    "./session-reader": "./src/session-reader.ts",
     "./site-login": "./src/site-login.ts",
     "./stripe/client": "./src/stripe/client.ts",
     "./stripe/company-events": "./src/stripe/company-events.ts",
