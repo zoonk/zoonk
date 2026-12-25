@@ -96,6 +96,7 @@ object ActivityExpression {
             "log" to unary(::ln),
             "log10" to unary(::log10),
             "log2" to unary(::log2),
+            "log_base" to Function(1, 2) { args -> args.getOrElse(1) { 10.0 }.let { if (it == 10.0) log10(args[0]) else ln(args[0]) / ln(it) } },
             "max" to Function(1, Int.MAX_VALUE) { it.max() },
             "min" to Function(1, Int.MAX_VALUE) { it.min() },
             "rad" to unary { it * PI / HALF_TURN_DEGREES },
@@ -281,6 +282,7 @@ object ActivityExpression {
         names: Set<String>,
         writtenMath: Boolean,
     ): List<String> {
+        if (!writtenMath && name.lowercase() == "log") return listOf("log_base")
         if (name in names || name in constants || name.lowercase() in functions) return listOf(name)
         val sameLetters = names.filter { it.lowercase() == name.lowercase() }
         if (sameLetters.size == 1) return sameLetters

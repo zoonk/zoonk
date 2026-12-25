@@ -110,6 +110,22 @@ describe(formulaPassesExamples, () => {
     },
   );
 
+  it.each([
+    ["=LOG(A1)", true],
+    ["=log(a1, 10)", true],
+    ["=LN(A1)", false],
+  ])("reads %s as a spreadsheet does", (formula, passes) => {
+    const powersOfTen = {
+      examples: [
+        { inputs: { A1: 100 }, output: 2 },
+        { inputs: { A1: 1000 }, output: 3 },
+      ],
+      tolerance: { kind: "absolute", value: 0 },
+    } as const;
+
+    expect(formulaPassesExamples(formula, powersOfTen)).toBe(passes);
+  });
+
   it.each(["5(p+3)"])("fails %s", (formula) => {
     expect(formulaPassesExamples(formula, fiveKits)).toBe(false);
   });

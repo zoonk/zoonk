@@ -46,6 +46,11 @@ function roundTo(args: readonly number[]): number {
   return Math.round(value * factor) / factor;
 }
 
+/** Excel's and Google Sheets' `LOG`: base 10 unless a base is given. */
+function logInBase([value = Number.NaN, base = 10]: readonly number[]): number {
+  return base === 10 ? Math.log10(value) : Math.log(value) / Math.log(base);
+}
+
 export const expressionFunctions = {
   abs: unary(Math.abs),
   acos: unary(Math.acos),
@@ -61,6 +66,7 @@ export const expressionFunctions = {
   log: unary(Math.log),
   log10: unary(Math.log10),
   log2: unary(Math.log2),
+  log_base: { apply: logInBase, maxArgs: 2, minArgs: 1 },
   max: { apply: (args) => Math.max(...args), maxArgs: Number.POSITIVE_INFINITY, minArgs: 1 },
   min: { apply: (args) => Math.min(...args), maxArgs: Number.POSITIVE_INFINITY, minArgs: 1 },
   rad: unary((degrees) => (degrees * Math.PI) / HALF_TURN_DEGREES),
