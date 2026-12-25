@@ -4,7 +4,7 @@ import {
   CATALOG_ROWS,
   type ContentTable,
   NOT_SEEDED,
-  PUBLIC_ROWS,
+  getPublicItems,
 } from "./metadata";
 import { type TableRows, getColumnValues, getRowIds, readRows } from "./rows";
 
@@ -13,11 +13,6 @@ export type SourceCatalog = Record<ContentTable, TableRows>;
 type Reader = (query: string, ...params: unknown[]) => Promise<TableRows>;
 
 type ParentIds = readonly [string, string[]];
-
-const COPIED_EXAM_AND_MEDIA = `(exam_blueprint_id IS NULL
-             OR exam_blueprint_id IN (SELECT id FROM exam_blueprints WHERE ${PUBLIC_ROWS}))
-        AND (media_asset_id IS NULL
-             OR media_asset_id IN (SELECT id FROM media_assets WHERE ${CATALOG_ROWS}))`;
 
 function getReader(source: Client): Reader {
   return (query, ...params) => readRows({ client: source, params, query });
@@ -55,14 +50,10 @@ async function readSkills(read: Reader) {
     skillIds,
   );
 
-  // Items made from a learner's private upload, for a private exam or for a company's team stay
-  // private, and a question whose picture or recording isn't copied can't be answered without it.
+  // A question whose picture or recording isn't copied can't be answered without it.
   const items = await read(
     `SELECT * FROM items
-      WHERE skill_id = ANY($1::uuid[]) AND NOT team_only
-        AND (source_id IS NULL OR source_id IN (SELECT id FROM sources WHERE ${PUBLIC_ROWS}))
-        AND ${COPIED_EXAM_AND_MEDIA}
-        AND (set_id IS NULL OR set_id IN (SELECT id FROM item_sets WHERE ${COPIED_EXAM_AND_MEDIA}))
+      WHERE skill_id = ANY($1::uuid[]) AND ${getPublicItems({ media: CATALOG_ROWS })}
       ORDER BY id`,
     skillIds,
   );

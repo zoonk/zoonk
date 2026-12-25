@@ -1,6 +1,6 @@
 import { logInfo } from "@zoonk/utils/logger";
 import { type Client } from "pg";
-import { type ContentTable, SEEDED_ROWS } from "./metadata";
+import { type ContentTable } from "./metadata";
 import { type DatabaseRow, type TableRows, getRowKey, mapColumn, readRows } from "./rows";
 import { type SourceCatalog } from "./source";
 
@@ -11,18 +11,20 @@ const KEYED_TABLES = [
   "skills",
   "media_assets",
   "item_sets",
+  "items",
 ] as const;
 
 type KeyedTable = (typeof KEYED_TABLES)[number];
 
-/** A redrawn picture keeps its id and takes another reuse key, so either one finds it. */
+/** A row can keep its id and take another key, such as a redrawn picture, so either one finds it. */
 const KEYS: Record<KeyedTable, readonly (readonly string[])[]> = {
-  courses: [["organization_id", "slug"]],
+  courses: [["id"], ["organization_id", "slug"]],
   item_sets: [["id"]],
-  library_chapters: [["language", "identity_key"]],
-  library_lessons: [["language", "identity_key"]],
+  items: [["id"]],
+  library_chapters: [["id"], ["language", "identity_key"]],
+  library_lessons: [["id"], ["language", "identity_key"]],
   media_assets: [["id"], ["reuse_key"]],
-  skills: [["language", "identity_key"]],
+  skills: [["id"], ["language", "identity_key"]],
 };
 
 /** The local row's id by its key. */
@@ -53,20 +55,20 @@ const REQUIRED_PARENTS = [
 
 type LeftOut = Partial<Record<ContentTable, ReadonlySet<string>>>;
 
-async function readKeys({
+async function readTableKeys({
   destination,
-  query,
   table,
 }: {
   destination: Client;
-  query: string;
   table: KeyedTable;
 }): Promise<KeptKeys[KeyedTable]> {
   const keys = KEYS[table];
 
   const data = await readRows({
     client: destination,
-    query: `SELECT ${[...new Set(["id", ...keys.flat()])].join(", ")} FROM ${table} WHERE ${query}`,
+    params: [table],
+    query: `SELECT ${[...new Set(["id", ...keys.flat()])].join(", ")} FROM ${table}
+             WHERE id NOT IN (SELECT id FROM sync_owned WHERE table_name = $1)`,
   });
 
   return new Map(
@@ -79,32 +81,17 @@ function getKeptId({ keys, row, table }: { keys: KeptKeys; row: DatabaseRow; tab
   return kept.find((id) => id) ?? null;
 }
 
-function readStayingKeys({ destination, table }: { destination: Client; table: KeyedTable }) {
-  return readKeys({
-    destination,
-    query: `id NOT IN (SELECT id FROM sync_removed WHERE table_name = '${table}')`,
-    table,
-  });
-}
-
-/** Run it after `markRemovedContent`. */
-export async function readKeptKeys({ destination }: { destination: Client }): Promise<KeptKeys> {
+/** Run it after `claimOwnedRows`. */
+export async function readKeptKeys(destination: Client): Promise<KeptKeys> {
   // One connection runs one query at a time.
-  const courses = await readKeys({ destination, query: SEEDED_ROWS, table: "courses" });
-
-  const chapters = await readStayingKeys({ destination, table: "library_chapters" });
-  const lessons = await readStayingKeys({ destination, table: "library_lessons" });
-  const skills = await readStayingKeys({ destination, table: "skills" });
-  const media = await readStayingKeys({ destination, table: "media_assets" });
-  const itemSets = await readStayingKeys({ destination, table: "item_sets" });
-
   return {
-    courses,
-    item_sets: itemSets,
-    library_chapters: chapters,
-    library_lessons: lessons,
-    media_assets: media,
-    skills,
+    courses: await readTableKeys({ destination, table: "courses" }),
+    item_sets: await readTableKeys({ destination, table: "item_sets" }),
+    items: await readTableKeys({ destination, table: "items" }),
+    library_chapters: await readTableKeys({ destination, table: "library_chapters" }),
+    library_lessons: await readTableKeys({ destination, table: "library_lessons" }),
+    media_assets: await readTableKeys({ destination, table: "media_assets" }),
+    skills: await readTableKeys({ destination, table: "skills" }),
   };
 }
 
