@@ -5,7 +5,7 @@ import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fix
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
-import { getStreamedEvents } from "../_test-utils/parse-stream-events";
+import { streamedSteps } from "../_test-utils/parse-stream-events";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { challengeQuestionsWorkflow } from "./challenge-questions-workflow";
 
@@ -35,10 +35,6 @@ function writtenItem(sides: [number, number]) {
     question: `A rectangle is ${width} by ${height}. What is its area?`,
     visual: null,
   };
-}
-
-function streamedSteps() {
-  return getStreamedEvents().map((event) => `${String(event.step)}:${String(event.status)}`);
 }
 
 async function challengeSkills() {

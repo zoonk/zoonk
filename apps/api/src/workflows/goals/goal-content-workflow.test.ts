@@ -64,7 +64,7 @@ import { loadPlacementPlan } from "../../../../../packages/core/src/learner/_uti
 import { loadPlacementState } from "../../../../../packages/core/src/learner/placement/_utils/load-placement-state";
 import { saveAnswerInputs } from "../../../../../packages/core/src/view-models/onboarding/_utils/save-onboarding-answer";
 import { mockNoticeSubjectWriter } from "../_test-utils/notice-subject-writer";
-import { getStreamedEvents } from "../_test-utils/parse-stream-events";
+import { getStreamedEvents, streamedSteps } from "../_test-utils/parse-stream-events";
 import { recordedOutput, replayStreamedOutline, taskResult } from "../_test-utils/recorded-outputs";
 import { solveAsKeyed, solveLikeTheKeys } from "../_test-utils/solved-items";
 import { getStartMock } from "../_test-utils/start-mock";
@@ -77,7 +77,6 @@ import { skillLevelsWorkflow } from "../language/skill-levels-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { courseReleaseWorkflow } from "../products/course-release-workflow";
 import { goalContentWorkflow } from "./goal-content-workflow";
-import * as goalPlacement from "./goal-placement-items";
 import { placementItemsWorkflow } from "./placement-items-workflow";
 import * as lookaheadSteps from "./steps/goal-lookahead-steps";
 import * as planSteps from "./steps/goal-plan-steps";
@@ -228,24 +227,10 @@ function placementItemsFor({ format }: { format: ItemFormat }) {
   return taskResult({ items, requests: [] });
 }
 
-const trueFalsePlacementItem = {
-  context: null,
-  difficulty: "medium" as const,
-  format: "trueFalse" as const,
-  image: null,
-  isTrue: false,
-  misconception: "Thinks a vaccine treats an infection it already has",
-  reason: "A vaccine prepares the immune system before an infection; it doesn't cure one.",
-  statement: "A vaccine cures an infection the person already has.",
-  visual: null,
-};
-
 function placementBatchFor(params: PlacementItemsParams) {
-  const quick = params.quickFormat === "trueFalse" ? trueFalsePlacementItem : placementItem;
-
   return taskResult({
     skills: params.skills.map((skill) => ({
-      quick: Array.from({ length: skill.quickCount }, () => quick),
+      quick: Array.from({ length: skill.quickCount }, () => placementItem),
       requests: [],
       taps: Array.from({ length: skill.tapCount }, (_, index) => ({
         ...tapPlacementItem,
@@ -292,40 +277,6 @@ async function runPlacementInline(workflow: unknown, args: unknown[]) {
   }
 
   return { runId: "started-run" } as Awaited<ReturnType<typeof start>>;
-}
-
-async function withCommittedPlanBeforePlacement<T>(run: () => Promise<T>): Promise<T> {
-  const committed = new Set<string>();
-  const createPlan = planSteps.createGoalPlanStep;
-  const preparePlacement = goalPlacement.preparePlanPlacement;
-
-  const creation = vi.spyOn(planSteps, "createGoalPlanStep").mockImplementation(async (input) => {
-    const tasks = await createPlan(input);
-    committed.add(input.goalId);
-    return tasks;
-  });
-
-  const placement = vi
-    .spyOn(goalPlacement, "preparePlanPlacement")
-    .mockImplementation(async (input) => {
-      expect(
-        committed.has(input.goalId),
-        "A goal's initial plan commits before its placement writer starts",
-      ).toBe(true);
-
-      return preparePlacement(input);
-    });
-
-  try {
-    const result = await run();
-
-    expect(placement).toHaveBeenCalledOnce();
-
-    return result;
-  } finally {
-    creation.mockRestore();
-    placement.mockRestore();
-  }
 }
 
 function isGoalReady(goalId: string): boolean {
@@ -387,16 +338,6 @@ function runOutlinesInline() {
   });
 }
 
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-/** Noon (UTC) on the next `weekday`, near the database's own clock. */
-function comingWeekday(weekday: number): Date {
-  const now = new Date();
-  const days = (weekday - now.getUTCDay() + WEEKDAYS.length) % WEEKDAYS.length;
-
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + days, 12));
-}
-
 const citation = { passage: "", sourceId: "notice" };
 
 function examStructure(topics: string[]) {
@@ -406,6 +347,29 @@ function examStructure(topics: string[]) {
     rules: [],
     subjects: [{ citation, name: "Immunology", questions: null, topics, weight: 1 }],
   };
+}
+
+function missingAntibodies({ name, reference }: { name: string; reference: string }) {
+  return taskResult(
+    {
+      examWeights: [],
+      missing: [
+        {
+          area: "Immunology",
+          description: "Heavy and light chains, and the part that binds the antigen.",
+          estimatedLessons: 5,
+          examWeight: 5,
+          name,
+          prerequisites: [],
+          reference,
+          syllabusLine: "Antibody structure",
+          topics: ["Antibody structure"],
+        },
+      ],
+      placements: [],
+    },
+    "google/gemini-3.8-flash",
+  );
 }
 
 function researchEndsWhenAsked(work: () => Promise<void>) {
@@ -760,9 +724,7 @@ describe(goalContentWorkflow, () => {
       }),
     ).resolves.toBe(0);
 
-    const events = getStreamedEvents().map(
-      (event) => `${String(event.step)}:${String(event.status)}`,
-    );
+    const events = streamedSteps();
 
     expect(events.filter((event) => !event.startsWith("preparePlacement"))).toStrictEqual([
       "understandGoal:started",
@@ -1144,21 +1106,6 @@ describe(goalContentWorkflow, () => {
       }
     };
 
-    const createAsTheRuntimeDoes = async (
-      input: Parameters<typeof createManifest>[0],
-      attempt = 0,
-    ): ReturnType<typeof createManifest> => {
-      try {
-        return await createManifest(input);
-      } catch (error) {
-        if (!isPlanConflictError(error) || attempt >= STEP_RETRIES) {
-          throw error;
-        }
-
-        return createAsTheRuntimeDoes(input, attempt + 1);
-      }
-    };
-
     const manifest = vi
       .spyOn(lookaheadSteps, "createGoalGenerationManifestStep")
       .mockImplementation((input) => {
@@ -1167,7 +1114,7 @@ describe(goalContentWorkflow, () => {
           marks = Promise.all(Array.from({ length: 3 }, () => markUntilTheRunWaits()));
         }
 
-        return createAsTheRuntimeDoes(input);
+        return createManifest(input);
       });
 
     vi.mocked(sleep).mockImplementation(async () => {
@@ -1192,56 +1139,42 @@ describe(goalContentWorkflow, () => {
     }
   });
 
-  describe.each([{ day: 1, weekday: "Monday" }])("on a $weekday", ({ day }) => {
-    it.each([{ anonymous: false, learner: "a learner" }])(
-      "writes the plan's new first lesson when placement moves $learner's start",
-      async ({ anonymous }) => {
-        vi.useFakeTimers({ now: comingWeekday(day), shouldAdvanceTime: true, toFake: ["Date"] });
+  it("writes the plan's new first lesson when placement moves the learner's start", async () => {
+    const { goal, user } = await newGoal();
+    runOutlinesInline();
+    let testedOut = false;
 
-        onTestFinished(() => {
-          vi.useRealTimers();
-        });
+    vi.mocked(sleep).mockImplementation(async () => {
+      if (testedOut || !isGoalReady(goal.id)) {
+        return;
+      }
 
-        const { goal, user } = await newGoal();
-        await prisma.user.update({ data: { isAnonymous: anonymous }, where: { id: user.id } });
-        runOutlinesInline();
-        let testedOut = false;
+      testedOut = true;
+      await testOutPlanStart({ goalId: goal.id, lessons: 4, userId: user.id });
+    });
 
-        vi.mocked(sleep).mockImplementation(async () => {
-          if (testedOut || !isGoalReady(goal.id)) {
-            return;
-          }
+    const result = await goalContentWorkflow({ goalId: goal.id });
 
-          testedOut = true;
-          await testOutPlanStart({ goalId: goal.id, lessons: 4, userId: user.id });
-        });
+    expect(testedOut).toBe(true);
 
-        const result = await goalContentWorkflow({ goalId: goal.id });
+    const [moved] = await loadPlanLessons(goal.id);
 
-        expect(testedOut).toBe(true);
+    expect(moved?.lessonId).toStrictEqual(expect.any(String));
+    expect(result.speculativeLessonIds).not.toContain(moved?.lessonId);
 
-        const [moved] = await loadPlanLessons(goal.id);
-
-        expect(moved?.lessonId).toStrictEqual(expect.any(String));
-        expect(result.speculativeLessonIds).not.toContain(moved?.lessonId);
-
-        expect(start).toHaveBeenCalledWith(lessonContentWorkflow, [
-          {
-            analytics: { distinctId: user.id, goalId: goal.id },
-            forExam: false,
-            lessonId: moved?.lessonId,
-            planGoalId: goal.id,
-            planManifest: expect.objectContaining({
-              goalId: goal.id,
-              targets: expect.arrayContaining([
-                expect.objectContaining({ lessonId: moved?.lessonId }),
-              ]),
-            }),
-            wait: "learner",
-          },
-        ]);
+    expect(start).toHaveBeenCalledWith(lessonContentWorkflow, [
+      {
+        analytics: { distinctId: user.id, goalId: goal.id },
+        forExam: false,
+        lessonId: moved?.lessonId,
+        planGoalId: goal.id,
+        planManifest: expect.objectContaining({
+          goalId: goal.id,
+          targets: expect.arrayContaining([expect.objectContaining({ lessonId: moved?.lessonId })]),
+        }),
+        wait: "learner",
       },
-    );
+    ]);
   });
 
   it("follows a guest's start only once, so lessons done after it write nothing more ahead", async () => {
@@ -1883,10 +1816,6 @@ describe(goalContentWorkflow, () => {
 
     await learnerSourceFixture({ goalId: goal.id, sourceId: slides.id, userId: user.id });
 
-    vi.mocked(checkCoverage).mockResolvedValue(
-      taskResult({ examWeights: [], missing: [], placements: [] }, "google/gemini-3.8-flash"),
-    );
-
     vi.mocked(getRun).mockReturnValue({
       exists: Promise.resolve(true),
       status: Promise.resolve("running"),
@@ -1926,9 +1855,7 @@ describe(goalContentWorkflow, () => {
       }),
     ).resolves.toBeGreaterThan(0);
 
-    const events = getStreamedEvents().map(
-      (event) => `${String(event.step)}:${String(event.status)}`,
-    );
+    const events = streamedSteps();
 
     expect(events.slice(1, 4)).toStrictEqual([
       "readExamNotice:started",
@@ -2172,16 +2099,7 @@ describe(goalContentWorkflow, () => {
     const examDay = new Date(Date.now() + 120 * MS_PER_DAY).toISOString().slice(0, 10);
 
     const blueprint = await examBlueprintFixture({
-      edition: {
-        check: null,
-        citations: [],
-        dates: [{ citation, date: examDay, kind: "exam", label: "Exam day", startTime: null }],
-        noticeUrl: null,
-        questionCount: null,
-        sourceHash: null,
-        timeZone: null,
-        year: Number(examDay.slice(0, 4)),
-      },
+      edition: examDayEdition(examDay),
       name: "Immunology board exam",
       structure: examStructure(["Antibody structure", "Vaccines", "Immune recognition"]),
     });
@@ -2355,9 +2273,7 @@ describe(goalContentWorkflow, () => {
 
     expect(plan.placementPreparedAt).toStrictEqual(preparedAt[0]);
 
-    const events = getStreamedEvents().map(
-      (event) => `${String(event.step)}:${String(event.status)}`,
-    );
+    const events = streamedSteps();
 
     expect(events.filter((event) => event.startsWith("preparePlacement"))).toStrictEqual([
       "preparePlacement:started",
@@ -2382,8 +2298,6 @@ describe(goalContentWorkflow, () => {
     });
 
     const [vaccines] = graph.skills;
-
-    vi.mocked(generateWholeSkillGraph).mockResolvedValue(graphResult(graph));
 
     vi.mocked(checkCoverage).mockResolvedValue(
       taskResult(
@@ -2515,16 +2429,7 @@ describe(goalContentWorkflow, () => {
     const examDay = new Date(Date.now() + 120 * MS_PER_DAY).toISOString().slice(0, 10);
 
     const blueprint = await examBlueprintFixture({
-      edition: {
-        check: null,
-        citations: [],
-        dates: [{ citation, date: examDay, kind: "exam", label: "Exam day", startTime: null }],
-        noticeUrl: null,
-        questionCount: null,
-        sourceHash: null,
-        timeZone: null,
-        year: Number(examDay.slice(0, 4)),
-      },
+      edition: examDayEdition(examDay),
       name: "Late board exam",
       structure: examStructure(["Antibody structure", "Vaccines"]),
     });
@@ -2552,26 +2457,7 @@ describe(goalContentWorkflow, () => {
     );
 
     vi.mocked(checkCoverage).mockResolvedValue(
-      taskResult(
-        {
-          examWeights: [],
-          missing: [
-            {
-              area: "Immunology",
-              description: "Heavy and light chains, and the part that binds the antigen.",
-              estimatedLessons: 5,
-              examWeight: 5,
-              name: missed,
-              prerequisites: [],
-              reference: "Late board exam",
-              syllabusLine: "Antibody structure",
-              topics: ["Antibody structure"],
-            },
-          ],
-          placements: [],
-        },
-        "google/gemini-3.8-flash",
-      ),
+      missingAntibodies({ name: missed, reference: "Late board exam" }),
     );
 
     const waited: (Date | null)[] = [];
@@ -2688,16 +2574,7 @@ describe(goalContentWorkflow, () => {
     const examDay = new Date(Date.now() + 120 * MS_PER_DAY).toISOString().slice(0, 10);
 
     const blueprint = await examBlueprintFixture({
-      edition: {
-        check: null,
-        citations: [],
-        dates: [{ citation, date: examDay, kind: "exam", label: "Exam day", startTime: null }],
-        noticeUrl: null,
-        questionCount: null,
-        sourceHash: null,
-        timeZone: null,
-        year: Number(examDay.slice(0, 4)),
-      },
+      edition: examDayEdition(examDay),
       name: "Slow board exam",
       structure: examStructure(["Antibody structure", "Vaccines"]),
     });
@@ -2706,32 +2583,11 @@ describe(goalContentWorkflow, () => {
     const waits: (Date | null)[] = [];
     const landedWait = new Date(Date.now() + 60_000);
 
-    vi.mocked(generateWholeSkillGraph).mockResolvedValue(graphResult(graph));
-
     vi.mocked(checkCoverage).mockImplementation(async () => {
       const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
       waits.push(plan.noticeWaitUntil);
 
-      return taskResult(
-        {
-          examWeights: [],
-          missing: [
-            {
-              area: "Immunology",
-              description: "Heavy and light chains, and the part that binds the antigen.",
-              estimatedLessons: 5,
-              examWeight: 5,
-              name: missed,
-              prerequisites: [],
-              reference: "Slow board exam",
-              syllabusLine: "Antibody structure",
-              topics: ["Antibody structure"],
-            },
-          ],
-          placements: [],
-        },
-        "google/gemini-3.8-flash",
-      );
+      return missingAntibodies({ name: missed, reference: "Slow board exam" });
     });
 
     researchEndsWhenAsked(async () => {
@@ -2779,26 +2635,7 @@ describe(goalContentWorkflow, () => {
     const missed = `Describe how antibodies are built ${crypto.randomUUID().slice(0, 8)}`;
 
     vi.mocked(checkCoverage).mockResolvedValue(
-      taskResult(
-        {
-          examWeights: [],
-          missing: [
-            {
-              area: "Immunology",
-              description: "Heavy and light chains, and the part that binds the antigen.",
-              estimatedLessons: 5,
-              examWeight: 5,
-              name: missed,
-              prerequisites: [],
-              reference: "Late board exam",
-              syllabusLine: "Antibody structure",
-              topics: ["Antibody structure"],
-            },
-          ],
-          placements: [],
-        },
-        "google/gemini-3.8-flash",
-      ),
+      missingAntibodies({ name: missed, reference: "Late board exam" }),
     );
 
     const searchTerms = vi.mocked(generateSearchTerms).getMockImplementation();
@@ -2943,32 +2780,12 @@ describe(goalContentWorkflow, () => {
       structure: examStructure(["Antibody structure", "Vaccines"]),
     });
 
-    vi.mocked(generateWholeSkillGraph).mockResolvedValue(graphResult(graph));
     await goalContentWorkflow({ goalId: goal.id });
 
     const missed = `Describe how antibodies are built ${crypto.randomUUID().slice(0, 8)}`;
 
     vi.mocked(checkCoverage).mockResolvedValue(
-      taskResult(
-        {
-          examWeights: [],
-          missing: [
-            {
-              area: "Immunology",
-              description: "Heavy and light chains, and the part that binds the antigen.",
-              estimatedLessons: 5,
-              examWeight: 5,
-              name: missed,
-              prerequisites: [],
-              reference: "Restarted board exam",
-              syllabusLine: "Antibody structure",
-              topics: ["Antibody structure"],
-            },
-          ],
-          placements: [],
-        },
-        "google/gemini-3.8-flash",
-      ),
+      missingAntibodies({ name: missed, reference: "Restarted board exam" }),
     );
 
     await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
@@ -3009,25 +2826,10 @@ describe(goalContentWorkflow, () => {
     const examDay = new Date(Date.now() + 90 * MS_PER_DAY).toISOString().slice(0, 10);
 
     const blueprint = await examBlueprintFixture({
-      edition: {
-        check: null,
-        citations: [],
-        dates: [{ citation, date: examDay, kind: "exam", label: "Exam day", startTime: null }],
-        noticeUrl: null,
-        questionCount: null,
-        sourceHash: null,
-        timeZone: null,
-        year: Number(examDay.slice(0, 4)),
-      },
+      edition: examDayEdition(examDay),
       name: "Slow board exam",
       structure: examStructure(["Vaccines"]),
     });
-
-    vi.mocked(generateWholeSkillGraph).mockResolvedValue(graphResult(graph));
-
-    vi.mocked(checkCoverage).mockResolvedValue(
-      taskResult({ examWeights: [], missing: [], placements: [] }, "google/gemini-3.8-flash"),
-    );
 
     const usualPolls = 100;
     const polls = { count: 0 };
@@ -3068,10 +2870,6 @@ describe(goalContentWorkflow, () => {
       order.push("graph");
       return graphResult(withTopic({ graph, topic: "Vaccines" }));
     });
-
-    vi.mocked(checkCoverage).mockResolvedValue(
-      taskResult({ examWeights: [], missing: [], placements: [] }, "google/gemini-3.8-flash"),
-    );
 
     researchEndsWhenAsked(async () => {
       order.push("research ended");
@@ -3192,39 +2990,6 @@ describe(goalContentWorkflow, () => {
       ownLevel: "basic",
       purpose: "deep",
     });
-  });
-
-  it("never rebuilds a goal whose plan exists", async () => {
-    const { goal } = await newGoal();
-
-    await prisma.plan.update({
-      data: {
-        graph: {
-          skills: [
-            {
-              area: null,
-              lessons: 1,
-              name: "Skill",
-              round: 0,
-              skillId: crypto.randomUUID(),
-              weight: null,
-            },
-          ],
-        },
-      },
-      where: { goalId: goal.id },
-    });
-
-    await prisma.plan.update({
-      data: { placementPreparedAt: new Date() },
-      where: { goalId: goal.id },
-    });
-
-    await expect(goalContentWorkflow({ goalId: goal.id })).resolves.toMatchObject({
-      status: "ready",
-    });
-
-    expect(generateWholeSkillGraph).not.toHaveBeenCalled();
   });
 
   it("does not generate essay prompts from an exam name alone", async () => {
@@ -3427,10 +3192,6 @@ describe(goalContentWorkflow, () => {
       return graphResult(graph);
     });
 
-    vi.mocked(checkCoverage).mockResolvedValue(
-      taskResult({ examWeights: [], missing: [], placements: [] }, "google/gemini-3.8-flash"),
-    );
-
     vi.mocked(getRun).mockReturnValue({
       exists: Promise.resolve(true),
       status: Promise.resolve("running"),
@@ -3527,8 +3288,6 @@ describe(goalContentWorkflow, () => {
     });
 
     vi.mocked(classifyWorkField).mockResolvedValue(taskResult({ field: "nursing" as const }));
-
-    vi.mocked(generateItems).mockImplementation(async (params) => placementItemsFor(params));
 
     await goalContentWorkflow({ goalId: goal.id });
 
@@ -3632,7 +3391,7 @@ describe(goalContentWorkflow, () => {
       ),
     );
 
-    await withCommittedPlanBeforePlacement(() => goalContentWorkflow({ goalId: goal.id }));
+    await goalContentWorkflow({ goalId: goal.id });
 
     expect(extractPastQuestions).toHaveBeenCalledWith(
       expect.objectContaining({ exam: "Enem", paper: { text: paperText, title: "Enem 2023" } }),

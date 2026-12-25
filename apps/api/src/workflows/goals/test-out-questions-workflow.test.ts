@@ -9,7 +9,7 @@ import { learnerGoalFixture } from "../../../../../packages/core/src/learner/_te
 import { lowGuessTapItems } from "../../../../../packages/core/src/learner/_test-utils/placement-tap-items";
 import { takeTestOut } from "../../../../../packages/core/src/learner/_test-utils/test-out";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
-import { getStreamedEvents } from "../_test-utils/parse-stream-events";
+import { streamedSteps } from "../_test-utils/parse-stream-events";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { testOutQuestionsWorkflow } from "./test-out-questions-workflow";
 
@@ -39,10 +39,6 @@ const writtenItem = {
   question: "A rectangle is 3 by 4. What is its area?",
   visual: null,
 };
-
-function streamedSteps() {
-  return getStreamedEvents().map((event) => `${String(event.step)}:${String(event.status)}`);
-}
 
 /** A chapter of two skills: one with its quick question, one with none, neither with taps. */
 async function chapterNeedingQuestions() {

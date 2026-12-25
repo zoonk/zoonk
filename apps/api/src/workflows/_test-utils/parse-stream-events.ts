@@ -21,3 +21,7 @@ export function getStreamedEvents(
 ): Record<string, unknown>[] {
   return writeMock.mock.calls.map(([raw]) => withoutTime(parseEvent(raw)));
 }
+
+export function streamedSteps(): string[] {
+  return getStreamedEvents().map((event) => `${String(event.step)}:${String(event.status)}`);
+}
