@@ -26,6 +26,7 @@ internal class BoardPhoto(
 ) {
     val id: UUID = UUID.randomUUID()
     var isSent = false
+    var isTakenOut = false
 
     /** The school may have it, even with no answer to say so, and it's taken out where the class was taught. */
     var hasLeft by mutableStateOf(false)
@@ -76,7 +77,9 @@ internal class HowItWentViewModel(
     }
 
     fun remove(photo: BoardPhoto) {
-        if (!photo.hasLeft) photos -= photo
+        if (photo.hasLeft) return
+        photo.isTakenOut = true
+        photos -= photo
     }
 
     /** Said twice it's the same thing, so nothing is lost by sending it again. */
@@ -108,8 +111,8 @@ internal class HowItWentViewModel(
         started: Int,
     ): Boolean {
         photos.filterNot { it.isSent }.forEach { photo ->
-            // It may have been taken out while another was on its way. A closed sheet takes none out: its class is saved.
-            if (started == visit.number && photo !in photos) return@forEach
+            // While another was on its way.
+            if (photo.isTakenOut) return@forEach
             photo.hasLeft = true
             when (val sent = store.sendBoardPhoto(meeting, photo.id, photo.file)) {
                 is MutationResult.Done -> {

@@ -94,6 +94,16 @@ class HowItWentViewModelTest {
         }
 
     @Test
+    fun `a photo taken out never leaves, though the sheet closes right after`() =
+        sending { model ->
+            model.remove(model.photos.last())
+            model.visit.end()
+            school.answer.complete(Unit)
+
+            assertEquals(listOf("left"), school.arrived)
+        }
+
+    @Test
     fun `a photo whose answer was lost stays, since the school may have it`() =
         sending { model ->
             school.answer.completeExceptionally(ApiException(ApiError.Network))
