@@ -1,7 +1,7 @@
 import "server-only";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { type SupportedLocale } from "@zoonk/utils/locale";
-import { logWarning } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getPracticeHelp } from "../../practice/danger/get-practice-help";
@@ -13,7 +13,7 @@ import { pickScene } from "../../practice/scene";
 import { type SeenPractice, seePractice } from "../../practice/see-practice";
 import { openRun } from "../../practice/start-practice";
 import { defineOwnChange } from "../access/define-teams-capability";
-import { notThere } from "../access/teams-answer";
+import { type TeamsAnswer, notThere } from "../access/teams-answer";
 import { runVisitorCapability } from "./run-visitor";
 import { startVisitor } from "./visitor";
 
@@ -46,9 +46,19 @@ const startReadyPractice = defineOwnChange({
   },
 });
 
+type StartedVisit = { runId: string; status: "started" } | { status: "failed" | "usedUp" };
+
+function toStarted(opened: TeamsAnswer<{ runId: string }>): StartedVisit {
+  if (opened.status === "ready") {
+    return { runId: opened.data.runId, status: "started" };
+  }
+
+  return { status: opened.status === "refused" ? "usedUp" : "failed" };
+}
+
 /**
- * Null when nothing with AI may start, today or for this visitor: the page then offers the same conversation
- * with somebody beside them, which costs nothing.
+ * `usedUp`: nothing more with AI starts today, for anybody or for this visitor. The same conversation with
+ * somebody beside them still does, since it costs nothing.
  */
 export async function startVisitorPractice({
   locale,
@@ -56,8 +66,8 @@ export async function startVisitorPractice({
 }: {
   locale: SupportedLocale;
   readyId: string;
-}): Promise<{ runId: string } | null> {
-  const { data: started, error } = await safeAsync(async () => {
+}): Promise<StartedVisit> {
+  const { data: opened, error } = await safeAsync(async () => {
     const visitor = await startVisitor();
 
     return (
@@ -66,12 +76,12 @@ export async function startVisitorPractice({
     );
   });
 
-  // A minute with more visitors than our database opens at once is no reason to show anybody an error.
+  // A minute with more visitors than our database opens at once is no reason to show anybody an error page.
   if (error) {
-    logWarning("A visitor's practice couldn't start:", withoutPayload(error));
+    reportFailure("A visitor's practice couldn't start", { error: withoutPayload(error) });
   }
 
-  return started?.status === "ready" ? started.data : null;
+  return opened ? toStarted(opened) : { status: "failed" };
 }
 
 export async function seeVisitorPractice({
@@ -99,19 +109,8 @@ export async function endVisitorPractice(runId: string): Promise<boolean> {
 export async function goBackAsVisitor(sent: {
   position: number;
   runId: string;
-}): Promise<{ runId: string } | null> {
-  const opened = await runVisitorCapability({ capability: goBackInPractice, sent });
-  return opened.status === "ready" ? opened.data : null;
-}
-
-export function findReadyId(title: string): string | null {
-  return (
-    READY_SITUATIONS.find((ready) =>
-      (["en", "pt"] as const).some(
-        (language) => getReadyPage(ready, language).page.title === title,
-      ),
-    )?.id ?? null
-  );
+}): Promise<StartedVisit> {
+  return toStarted(await runVisitorCapability({ capability: goBackInPractice, sent }));
 }
 
 export function getReadyRoles({ locale, readyId }: { locale: SupportedLocale; readyId: string }) {

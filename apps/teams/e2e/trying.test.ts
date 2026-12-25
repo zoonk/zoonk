@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { db, eq, foundRow, tables } from "../../../packages/db/src/index";
 import { organizationFixture } from "../../../packages/testing/src/fixtures/orgs";
 import { signInNewPerson } from "./account";
@@ -168,6 +169,45 @@ test("an owner answers a customer first, then has it in their group chat and see
     "Beto Lima",
     "Lia Torres",
   ]);
+});
+
+test("a visitor past the day's chats is told so, and has the same one with a colleague's phone", async ({
+  page,
+}) => {
+  await typeInBox(page, "to calm angry customers");
+  await page.getByRole("button", { name: "Answer Diane" }).click();
+
+  await expect(page.getByRole("log")).toBeVisible();
+
+  const { id } = foundRow(
+    await db.query.users.findFirst({
+      orderBy: { createdAt: "desc" },
+      where: { isAnonymous: true },
+    }),
+  );
+
+  // One nobody answered is opened again and counts once, so it goes before the day's other four.
+  await db.delete(tables.practiceRuns).where(eq(tables.practiceRuns.userId, id));
+
+  await db
+    .insert(tables.verifications)
+    .values(
+      Array.from({ length: 4 }, () => ({
+        expiresAt: new Date(Date.now() + MS_PER_DAY),
+        identifier: `teams-visits:${id}`,
+        value: randomUUID(),
+      })),
+    );
+
+  await page.goto("/start?need=to%20calm%20angry%20customers");
+  await page.getByRole("button", { name: "Answer Diane" }).click();
+
+  await expect(page.getByText("No more chats today. More tomorrow.")).toBeVisible();
+
+  await page.getByRole("link", { name: "With a colleague" }).click();
+  await page.getByRole("button", { name: "Yourself" }).click();
+
+  await expect(page.getByRole("heading", { name: "Your colleague scans this" })).toBeVisible();
 });
 
 async function openTwoTeams(people: { email: string; name: string; role: "owns" | "writes" }[]) {

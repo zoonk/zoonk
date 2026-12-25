@@ -98,7 +98,20 @@ async function readSpent(): Promise<number> {
 }
 
 const ask = (need: string) => decideNeed({ locale: "en", need, place: NEW_YORK });
-const answerDiane = () => startVisitorPractice({ locale: "en", readyId: "sofa-arrived-torn" });
+
+async function start(readyId: string) {
+  const started = await startVisitorPractice({ locale: "en", readyId });
+  return started.status === "started" ? started.runId : null;
+}
+
+const answerDiane = () => start("sofa-arrived-torn");
+
+const talk = async () => {
+  const run = await answerDiane();
+  const said = { company: VISITOR_PLACE, requestId: randomUUID(), text: "When?" };
+  await hearLine({ ...said, runId: run ?? "" });
+  return run;
+};
 
 function mockSorted(sorted: Partial<SortedNeed>) {
   const data = {
@@ -191,27 +204,27 @@ describe("trying it before an account", () => {
   it("gives one visitor five chats a day, the ones back into a moment included", async () => {
     const visitor = await makeVisitor();
 
-    const talk = async () => {
-      const run = await answerDiane();
-      const said = { company: VISITOR_PLACE, requestId: randomUUID(), text: "When?" };
-      await hearLine({ ...said, runId: run?.runId ?? "" });
-      return run;
-    };
-
     const opened = await visitor.as(async () => {
       const first = await talk();
-      const back = await goBackAsVisitor({ position: 1, runId: first?.runId ?? "" });
-      return [first, back, await talk(), await talk(), await talk()];
+      const back = await goBackAsVisitor({ position: 1, runId: first ?? "" });
+      return [first, back.status, await talk(), await talk(), await talk()];
     });
 
-    expect(opened).not.toContain(null);
-    await expect(visitor.as(answerDiane)).resolves.toBeNull();
+    expect(opened).toStrictEqual([
+      expect.any(String),
+      "started",
+      ...Array.from({ length: 3 }, () => expect.any(String) as string),
+    ]);
+
+    await expect(
+      visitor.as(() => startVisitorPractice({ locale: "en", readyId: "sofa-arrived-torn" })),
+    ).resolves.toStrictEqual({ status: "usedUp" });
   });
 
   it("shows a visitor their own chat, never its secret, and nobody else's", async () => {
     const [visitor, other] = await Promise.all([makeVisitor(), makeVisitor()]);
     const run = await visitor.as(answerDiane);
-    const runId = run?.runId ?? "";
+    const runId = run ?? "";
     const see = () => seeVisitorPractice({ country: "US", runId });
     const seen = await visitor.as(see);
 
@@ -249,7 +262,7 @@ describe("trying it before an account", () => {
       eq(tables.teamsAssignments.kind, "situation"),
     );
 
-    const run = await visitor.as(() => startVisitorPractice({ locale: "en", readyId }));
+    const run = await visitor.as(() => start(readyId));
     const visit = { need: "give hard feedback", tried: { kind: "practice" as const, readyId } };
 
     const bring = () =>
@@ -261,7 +274,7 @@ describe("trying it before an account", () => {
 
     const lines = await client.$count(
       tables.practiceLines,
-      eq(tables.practiceLines.runId, run?.runId ?? ""),
+      eq(tables.practiceLines.runId, run ?? ""),
     );
 
     const mine = await signedInAs(userId, () =>
@@ -270,7 +283,7 @@ describe("trying it before an account", () => {
 
     expect(brought).toMatchObject({ kind: "practice" });
     expect(again).toStrictEqual(brought);
-    expect(moved.map(({ id }) => id)).toStrictEqual([run?.runId]);
+    expect(moved.map(({ id }) => id)).toStrictEqual([run]);
     expect(lines).toBe(1);
     expect(JSON.stringify(mine)).toContain("Hard feedback to someone you like");
 
