@@ -12,7 +12,10 @@ import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.PlanLinkStarted
+import com.zoonk.android.feature.onboarding.actTwice
 import com.zoonk.android.feature.onboarding.course.CourseStartFailure
+import com.zoonk.android.feature.onboarding.leaveWhile
+import com.zoonk.android.feature.onboarding.recreateWhile
 import com.zoonk.api.models.PlanLinkStartInput
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -68,20 +71,6 @@ class PlanLinkViewModelTest {
         }
     }
 
-    private fun TestScope.leaveWhileStarting(vm: PlanLinkViewModel) {
-        vm.start(PLAN_ID, "en")
-        runCurrent()
-        vm.visit.end()
-        gate.complete(Unit)
-        runCurrent()
-    }
-
-    private fun TestScope.recreateWhileStarting(vm: PlanLinkViewModel) {
-        vm.start(PLAN_ID, "en")
-        gate.complete(Unit)
-        runCurrent()
-    }
-
     @Test
     fun aPauseWaitsForTheNewAllowanceBeforeClosingTheSharedPlanSheet() =
         check { vm ->
@@ -106,7 +95,7 @@ class PlanLinkViewModelTest {
     @Test
     fun pausingAGoalGivesTheStartBackAfterARefusal() =
         check(fails = true) { vm ->
-            recreateWhileStarting(vm)
+            recreateWhile(gate) { vm.start(PLAN_ID, "en") }
             vm.makeRoom(UUID(0, 1)) { true }
             runCurrent()
 
@@ -116,7 +105,7 @@ class PlanLinkViewModelTest {
     @Test
     fun aPlanStartedAfterTheLinkWasLeftOpensNothingOnReturn() =
         check { vm ->
-            leaveWhileStarting(vm)
+            leaveWhile(vm.visit, gate) { vm.start(PLAN_ID, "en") }
 
             assertNull(vm.started.value)
         }
@@ -124,22 +113,15 @@ class PlanLinkViewModelTest {
     @Test
     fun aPlanStartedWhileTheLinkIsRecreatedOpensOnce() =
         check { vm ->
-            recreateWhileStarting(vm)
-            var opens = 0
-            repeat(2) {
-                vm.started.value?.let {
-                    opens++
-                    vm.started.acted(it)
-                }
-            }
+            recreateWhile(gate) { vm.start(PLAN_ID, "en") }
 
-            assertEquals(1, opens)
+            assertEquals(1, vm.started.actTwice().size)
         }
 
     @Test
     fun aStartThatFailsAfterTheLinkWasLeftSaysNothingOnReturn() =
         check(fails = true) { vm ->
-            leaveWhileStarting(vm)
+            leaveWhile(vm.visit, gate) { vm.start(PLAN_ID, "en") }
 
             assertNull(vm.failure)
         }
@@ -147,7 +129,7 @@ class PlanLinkViewModelTest {
     @Test
     fun aStartThatFailsWhileTheLinkIsRecreatedSaysSo() =
         check(fails = true) { vm ->
-            recreateWhileStarting(vm)
+            recreateWhile(gate) { vm.start(PLAN_ID, "en") }
 
             assertEquals(CourseStartFailure.Failed, vm.failure)
         }

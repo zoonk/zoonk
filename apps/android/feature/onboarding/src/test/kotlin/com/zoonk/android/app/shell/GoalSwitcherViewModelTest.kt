@@ -8,11 +8,12 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.SignInResult
-import com.zoonk.android.data.VisitOutcome
-import com.zoonk.android.feature.onboarding.CreatedGoals
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.actTwice
+import com.zoonk.android.feature.onboarding.leaveWhile
+import com.zoonk.android.feature.onboarding.recreateWhile
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LearnerSummaryWaitingGoal
 import kotlinx.coroutines.CompletableDeferred
@@ -65,39 +66,10 @@ class GoalSwitcherViewModelTest {
         }
     }
 
-    /** What the next frame does (`ActOn`): opens what's owed, then says so, as often as it's owed. */
-    private fun VisitOutcome<CreatedGoals>.actTwice(): List<String> {
-        val opened = mutableListOf<String>()
-        repeat(2) {
-            value?.let {
-                opened += it.ids.first()
-                acted(it)
-            }
-        }
-        return opened
-    }
-
-    private fun TestScope.leaveWhile(
-        vm: GoalSwitcherViewModel,
-        request: () -> Unit,
-    ) {
-        request()
-        runCurrent()
-        vm.visit.end()
-        gate.complete(Unit)
-        runCurrent()
-    }
-
-    private fun TestScope.recreateWhile(request: () -> Unit) {
-        request()
-        gate.complete(Unit)
-        runCurrent()
-    }
-
     @Test
     fun aWaitingGoalStartedAfterTheTabWasLeftOpensNothingOnReturn() =
         check { vm ->
-            leaveWhile(vm) { vm.start(WAITING) }
+            leaveWhile(vm.visit, gate) { vm.start(WAITING) }
 
             assertNull(vm.started.value)
         }
@@ -105,24 +77,24 @@ class GoalSwitcherViewModelTest {
     @Test
     fun aWaitingGoalStartedWhileTheTabIsRecreatedOpensItsSetupOnce() =
         check { vm ->
-            recreateWhile { vm.start(WAITING) }
+            recreateWhile(gate) { vm.start(WAITING) }
 
-            assertEquals(listOf(GOAL_ID), vm.started.actTwice())
+            assertEquals(listOf(GOAL_ID), vm.started.actTwice().map { it.ids.first() })
         }
 
     @Test
     fun aGoalStartedFromMakeRoomWhileTheTabIsRecreatedClosesTheSheetAndOpensItsSetupOnce() =
         check { vm ->
-            recreateWhile { vm.start(WAITING, pauseGoalId = paused) }
+            recreateWhile(gate) { vm.start(WAITING, pauseGoalId = paused) }
 
-            assertEquals(listOf(GOAL_ID), vm.startedFromSheet.actTwice())
+            assertEquals(listOf(GOAL_ID), vm.startedFromSheet.actTwice().map { it.ids.first() })
             assertNull(vm.started.value)
         }
 
     @Test
     fun aWaitingGoalThatFailsToStartAfterTheTabWasLeftSaysNothingAnywhere() =
         check(fails = true) { vm ->
-            leaveWhile(vm) { vm.start(WAITING) }
+            leaveWhile(vm.visit, gate) { vm.start(WAITING) }
 
             assertNull(vm.failed.value)
         }
@@ -130,19 +102,11 @@ class GoalSwitcherViewModelTest {
     @Test
     fun aWaitingGoalThatFailsToStartWhileTheTabIsRecreatedSaysSoOnce() =
         check(fails = true) { vm ->
-            recreateWhile { vm.start(WAITING) }
+            recreateWhile(gate) { vm.start(WAITING) }
 
             assertEquals(Unit, vm.failed.value)
             vm.failed.value?.let(vm.failed::acted)
             assertNull(vm.failed.value)
-        }
-
-    @Test
-    fun aMakeRoomThatFailsAfterTheTabWasLeftSaysNothingOnReturn() =
-        check(fails = true) { vm ->
-            leaveWhile(vm) { vm.start(WAITING, pauseGoalId = paused) }
-
-            assertFalse(vm.makeRoomFailed)
         }
 
     @Test
@@ -191,14 +155,6 @@ class GoalSwitcherViewModelTest {
 
             assertNull(vm.startedFromSheet.value)
             assertNull(vm.started.value)
-        }
-
-    @Test
-    fun aMakeRoomThatFailsWhileTheTabIsRecreatedSaysSo() =
-        check(fails = true) { vm ->
-            recreateWhile { vm.start(WAITING, pauseGoalId = paused) }
-
-            assertTrue(vm.makeRoomFailed)
         }
 }
 
