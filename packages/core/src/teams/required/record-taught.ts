@@ -66,14 +66,22 @@ async function sortWhoWasThere(
   return { later: once.filter((id) => tookSince.has(id)), once };
 }
 
+function findOpen(
+  db: PeopleDb,
+  { personIds, trainingId }: { personIds: readonly string[]; trainingId: string },
+): Promise<{ id: string; personId: string }[]> {
+  return db.teamsWork.findMany({
+    orderBy: { personId: "asc" },
+    select: { id: true, personId: true },
+    where: { doneOn: null, kind: "training", personId: { in: [...personIds] }, trainingId },
+  });
+}
+
 /** Whoever wasn't given it, or already had it, gets a round now. */
 async function openRound({ db, giverId, personIds, training }: Room): Promise<void> {
   const trainingId = training.id;
 
-  const have = await db.teamsWork.findMany({
-    select: { personId: true },
-    where: { doneOn: null, kind: "training", personId: { in: [...personIds] }, trainingId },
-  });
+  const have = await findOpen(db, { personIds, trainingId });
 
   const given = new Set(have.map(({ personId }) => personId));
   const without = personIds.filter((id) => !given.has(id));
@@ -145,6 +153,8 @@ export const recordTaught = defineTeamsChange({
   name: "recordTaught",
   needs: "leads",
   output: z.object({
+    /** Whoever took it since that day and began the next time: an older class can't be that one. */
+    began: z.array(uuidSchema()),
     done: z.int().nonnegative(),
     left: z.array(z.object({ personId: uuidSchema(), what: z.enum(WHATS_LEFT) })),
   }),
@@ -186,20 +196,11 @@ export const recordTaught = defineTeamsChange({
     await lockPeople(tx, { organizationId, personIds: ids });
     const { later, once } = await sortWhoWasThere(db, { personIds: ids, taughtOn, trainingId });
     await dropUnbegun(db, { personIds: later, trainingId });
-    await openRound({ db, giverId: actor.personId, personIds: once, training });
-
-    const works = await db.teamsWork.findMany({
-      orderBy: { personId: "asc" },
-      select: { id: true, personId: true },
-      where: {
-        // Lessons somebody began for next time never go to an older class.
-        NOT: { personId: { in: later }, startedOn: { not: null } },
-        doneOn: null,
-        kind: "training",
-        personId: { in: once },
-        trainingId,
-      },
-    });
+    const began = await findOpen(db, { personIds: later, trainingId });
+    const nextTime = new Set(began.map(({ personId }) => personId));
+    const there = once.filter((id) => !nextTime.has(id));
+    await openRound({ db, giverId: actor.personId, personIds: there, training });
+    const works = await findOpen(db, { personIds: there, trainingId });
 
     const signature = file && { sheet: { cameOn: toIsoDay(today), fileUrl: file } };
 
@@ -229,7 +230,7 @@ export const recordTaught = defineTeamsChange({
       after: { at, by, day, hasSheet: Boolean(file), people: works.length },
       before: null,
       isRepeat: works.length === 0,
-      output: { done: countDone(answers), left },
+      output: { began: [...nextTime], done: countDone(answers), left },
     };
   },
   tool: false,

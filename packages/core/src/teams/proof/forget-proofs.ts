@@ -1,8 +1,7 @@
 import "server-only";
-import { DbNull, type TeamsProof, type TransactionClient, prisma } from "@zoonk/db";
+import { DbNull, type TeamsProof, type TransactionClient } from "@zoonk/db";
 import { addDays, latest } from "@zoonk/utils/calendar-day";
 import { toUTCMidnight } from "@zoonk/utils/date";
-import { deleteStoredFiles } from "../../files/delete-stored-files";
 import { findLawCard } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { KEPT_DAYS, findWhoIsGone } from "../people/forget-who-left";
@@ -10,6 +9,7 @@ import { listPossibleFacts, readPlacedCompany } from "../required/law-facts";
 import { getKeepUntil } from "../work/_utils/write-proof";
 import { signatureSchema } from "../work/work-facts";
 import { getProofFile } from "./_utils/proof-file";
+import { forgetFiles } from "./forgotten-files";
 
 async function readChains(db: SystemDb, chains: readonly TeamsProof[][]): Promise<TeamsProof[][]> {
   const ids = chains.flatMap((chain) => chain.at(-1)?.correctsId ?? []);
@@ -152,9 +152,7 @@ export async function forgetProofs(
 
   const files = await findUnusedFiles(db, proofs);
 
-  if (files.length > 0) {
-    await db.teamsCompany.updateMany({ data: { filesToRemove: { push: files } }, where: {} });
-  }
+  await forgetFiles(db, files);
 
   const { count } = await db.teamsProof.deleteMany({
     where: { id: { in: proofs.map(({ id }) => id) } },
@@ -176,24 +174,4 @@ export async function forgetProofs(
   );
 
   return count;
-}
-
-/** After the write that forgot them. What couldn't go is there the next morning, and one that's gone goes again. */
-export async function removeForgottenFiles(organizationId: string): Promise<void> {
-  const db = systemDb(prisma, organizationId);
-
-  const { filesToRemove } = await db.teamsCompany.findFirstOrThrow({
-    select: { filesToRemove: true },
-  });
-
-  if (filesToRemove.length === 0) {
-    return;
-  }
-
-  await deleteStoredFiles(filesToRemove);
-
-  await db.teamsCompany.updateMany({
-    data: { filesToRemove: [] },
-    where: { filesToRemove: { equals: filesToRemove } },
-  });
 }
