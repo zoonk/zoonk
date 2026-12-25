@@ -558,11 +558,7 @@ fun LessonPlayer(
                     }.screenKeys { event ->
                         state != null && screen != null &&
                             handleKey(event.key, state, screen, viewModel, actions, stepKeys, barKeys, leave) {
-                                if (ownEnd == null) {
-                                    completionMainAction(state, viewModel)
-                                } else {
-                                    ownEnd.done.takeIf { state.completion?.status == CompletionStatus.Saved }
-                                }
+                                completionMainAction(state, viewModel)
                             }
                     },
             // A lesson that isn't there has no name or options to show, only the way out; a host's own end
@@ -596,7 +592,7 @@ fun LessonPlayer(
                     }
 
                     state.phase == LessonPhase.Completed && ownEnd != null -> {
-                        { TaskActionBar { DoneAction(ownEnd, saving = state.completion?.status == CompletionStatus.Saving) } }
+                        { TaskActionBar { SavingDone() } }
                     }
 
                     state.phase == LessonPhase.Completed -> {
@@ -679,10 +675,8 @@ fun LessonPlayer(
                         Content(
                             state,
                             screen,
-                            ending,
                             viewModel,
                             actions,
-                            exits,
                             navigator,
                             ownEnd,
                             language,
@@ -833,10 +827,8 @@ private val STEP_PADDING = 16.dp
 private fun Content(
     state: LessonPlayerState,
     screen: LessonScreen,
-    ending: LessonEnding,
     viewModel: LessonPlayerViewModel,
     actions: StepActions,
-    exits: LessonPlayerExits,
     navigator: AppNavigator,
     ownEnd: LessonEndSlot?,
     language: LessonLanguage,
@@ -1430,11 +1422,8 @@ class LessonEndSlot(
 )
 
 @Composable
-private fun DoneAction(
-    end: LessonEndSlot,
-    saving: Boolean,
-) {
+private fun SavingDone() {
     TaskActions { width ->
-        Button(onClick = end.done, enabled = !saving, modifier = width) { Text(stringResource(R.string.player_done)) }
+        Button(onClick = {}, enabled = false, modifier = width) { Text(stringResource(R.string.player_done)) }
     }
 }

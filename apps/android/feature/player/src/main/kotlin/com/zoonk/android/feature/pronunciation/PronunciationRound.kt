@@ -52,7 +52,6 @@ class PronunciationRound(
     val nextDay: PronunciationReviewsNextDay? = null,
     private val answer: suspend (reviewId: String, roundId: String, VoiceRecording) -> GradeOutcome<PronunciationAnswerGrade>,
     private val complete: suspend (roundId: String) -> MutationResult<PronunciationRoundResult>,
-    /** Where "I said it right" goes. */
     private val takes: SpokenTakes? = null,
 ) {
     val roundId = UUID.randomUUID().toString()
@@ -72,7 +71,6 @@ class PronunciationRound(
     /** Takes that count, a wrong one the learner didn't dispute included. */
     private var counted by mutableIntStateOf(0)
 
-    /** Nothing said so far counts, so the round's end has no result to show. */
     val countsNothing: Boolean get() = counted == 0
 
     /** The wrong take in view, while it can still be disputed, with its recording. */
@@ -99,7 +97,6 @@ class PronunciationRound(
     /** The round ended with nothing that counts: its screen closes, back where it was opened. */
     val ended = visit.outcome<Unit>()
 
-    /** Why the take in view couldn't be graded. */
     val issue: VoiceIssue? get() = takeIssue.value
 
     val index: Int get() = (step as? RoundStep.Sentence)?.index ?: sentences.size

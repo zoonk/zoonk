@@ -24,14 +24,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
-import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.awaited
 import com.zoonk.android.data.progress
-import com.zoonk.android.data.stepLabel
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.player.steps.count
@@ -91,8 +89,7 @@ fun LessonWaitingScreen(
     val alternative by viewModel.alternative.collectAsStateWithLifecycle()
     val current = writing
     val waits = current == LessonWriting.Writing || current == LessonWriting.Ready
-    val tries = lessons
-    val offersLessons = tries != null
+    val offersLessons = lessons != null
     // Lesson 1 beside lessons to try waits for Start, so nothing opens over the one the learner is about to pick.
     var started by rememberSaveable { mutableStateOf(false) }
     if (waits && current != LessonWriting.Ready) TrackVisibleWait("lessonWait", "lesson", goalId)
@@ -110,7 +107,6 @@ fun LessonWaitingScreen(
         // Written, but the lesson read hasn't shown it yet: Start asks once more.
         stuck = true
     }
-    val holding = stuck
     val firstLessonWait = offersLessons && (waits || current == LessonWriting.Failed)
     val readyGuard = rememberPressGuard(current == LessonWriting.Ready, arrives = true)
 
@@ -125,7 +121,7 @@ fun LessonWaitingScreen(
     val moment =
         when {
             showsStart -> WaitMoment.NotReady
-            holding -> WaitMoment.Ready
+            stuck -> WaitMoment.Ready
             current == LessonWriting.Failed -> WaitMoment.Stopped
             waits -> WaitMoment.GettingReady
             else -> null
@@ -143,7 +139,7 @@ fun LessonWaitingScreen(
         onClose = exits::close,
         bottomBar =
             when {
-                firstLessonWait && current == LessonWriting.Ready && !holding -> {
+                firstLessonWait && current == LessonWriting.Ready && !stuck -> {
                     {
                         Button(
                             onClick = readyGuard.guarded { started = true },
@@ -167,7 +163,7 @@ fun LessonWaitingScreen(
                     { Button(onClick = retry, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.player_try_again)) } }
                 }
 
-                holding -> {
+                stuck -> {
                     {
                         Button(
                             onClick = { openRound++ },
@@ -187,7 +183,7 @@ fun LessonWaitingScreen(
     ) {
         LessonColumnBeforeFold {
             if (firstLessonWait) {
-                FirstLessonWait(outline, shown, current == LessonWriting.Ready, retry, tries)
+                FirstLessonWait(outline, shown, current == LessonWriting.Ready, retry, lessons)
                 return@LessonColumnBeforeFold
             }
             if (moment != null) {
@@ -202,7 +198,7 @@ fun LessonWaitingScreen(
                 }
 
                 LessonWriting.Writing, LessonWriting.Ready -> {
-                    if (moment != WaitMoment.Stopped) LessonWritingProgress(shown, viewModel::retry, note = null)
+                    LessonWritingProgress(shown, viewModel::retry, note = null)
                 }
 
                 LessonWriting.SetAside, is LessonWriting.Refused -> {
@@ -216,7 +212,7 @@ fun LessonWaitingScreen(
                 else -> {}
             }
 
-            if (!holding) alternative?.let { ReadyNow(it, exits) }
+            if (!stuck) alternative?.let { ReadyNow(it, exits) }
         }
     }
 }
@@ -293,28 +289,25 @@ private fun ColumnScope.FirstLessonWait(
     val readyOnOpen = rememberSaveable { ready }
     val kind = GenerationKind.Lesson
     val share = rememberGenerationProgress(kind, run)
-    val strip: @Composable () -> Unit = {
-        LessonOneReadyStatus(ready) {
-            when {
-                ready -> {
-                    ReadyStrip(outline.title, arrives = !readyOnOpen)
-                }
+    LessonOneReadyStatus(ready) {
+        when {
+            ready -> {
+                ReadyStrip(outline.title, arrives = !readyOnOpen)
+            }
 
-                run.status == GenerationRun.Status.Failed -> {
-                    StoppedStrip(run.failure ?: GenerationFailure.Generation, onRetry)
-                }
+            run.status == GenerationRun.Status.Failed -> {
+                StoppedStrip(run.failure ?: GenerationFailure.Generation, onRetry)
+            }
 
-                else -> {
-                    WaitStrip(
-                        stringResource(R.string.wait_writing_lesson_one),
-                        rememberMinutesLeft(kind.progress(run).phases.sumOf { it.phase.seconds }, share, run.startedAt()),
-                        share,
-                        { GenerationWait(kind, run, onRetry = null, share = share) },
-                    )
-                }
+            else -> {
+                WaitStrip(
+                    stringResource(R.string.wait_writing_lesson_one),
+                    rememberMinutesLeft(kind.progress(run).phases.sumOf { it.phase.seconds }, share, run.startedAt()),
+                    share,
+                    { GenerationWait(kind, run, onRetry = null, share = share) },
+                )
             }
         }
     }
-    strip()
     if (!ready) PlayLessonNow(lessons, Modifier.fillMaxWidth())
 }

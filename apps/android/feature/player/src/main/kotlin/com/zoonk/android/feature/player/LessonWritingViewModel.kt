@@ -1,9 +1,7 @@
 package com.zoonk.android.feature.player
 
-import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -16,7 +14,6 @@ import com.zoonk.android.data.LessonReadinessFollower
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.ShownFailure
-import com.zoonk.android.data.perform
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.LessonGeneration
@@ -137,7 +134,7 @@ class LessonWritingViewModel(
 
         mutableWriting.value = LessonWriting.Starting
         asks++
-        launchWork {
+        work.launch {
             when (val outcome = write()) {
                 is WriteOutcome.Started -> writingStarted(outcome.generation)
                 is WriteOutcome.Refused -> mutableWriting.value = outcome.writing
@@ -207,8 +204,6 @@ class LessonWritingViewModel(
 
     /** The work for one session, cancelled when another opens the lesson. */
     private fun openScope() = CoroutineScope(viewModelScope.coroutineContext + SupervisorJob(viewModelScope.coroutineContext.job))
-
-    private fun launchWork(block: suspend () -> Unit) = work.launch { block() }
 
     private sealed interface WriteOutcome {
         data class Started(
