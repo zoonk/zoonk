@@ -32,7 +32,8 @@ function Badge({
   return (
     <a className={className} href={href}>
       {/* oxlint-disable-next-line next/no-img-element -- The stores' artwork, used as they give it. */}
-      <img alt={label} src={src} {...size} />
+      <img alt="" src={src} {...size} />
+      <span className="sr-only">{label}</span>
     </a>
   );
 }

@@ -14,7 +14,8 @@ export async function GetTheApp() {
         <PageSectionTitle id={GET_THE_APP_ID}>{t("Get the app")}</PageSectionTitle>
       </PageSectionHeader>
 
-      <AppQrCode className="size-28 rounded-lg border" />
+      {/* 33 squares of 4px, two of them the white around the code, which shows only on a dark page: there the tile sits on the title's edge, and on a white page the code itself does. */}
+      <AppQrCode className="-m-2 size-33 rounded-lg dark:m-0" />
     </PageSection>
   );
 }

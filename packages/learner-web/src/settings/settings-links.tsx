@@ -93,14 +93,23 @@ function useSettingsPages({
 export function SettingsNavLinks(shown: SettingsPagesShown) {
   const onProfile = usePathname() === getMenu("profile").url;
   const showProfile = shown.showProfile || onProfile;
-  const { label, plan, yours } = useSettingsPages({ ...shown, showProfile, withProfile: true });
+
+  const { app, label, plan, yours } = useSettingsPages({
+    ...shown,
+    showProfile,
+    withProfile: true,
+  });
+
+  // Beside an account, a wide screen has the app's code to scan instead.
+  const appTab = app && { ...app, className: shown.showLogout ? "xl:hidden" : undefined };
+
   const ownProfile = yours.some((item) => item.url === getMenu("profile").url);
   const first = getMenu(ownProfile ? "profile" : "appearance").url;
 
   return (
     <SectionNav
       hubCurrent={{ hub: getMenu("settings").url, url: first }}
-      items={[...yours, ...plan]}
+      items={[...yours, ...plan, ...(appTab ? [appTab] : [])]}
       label={label}
     />
   );

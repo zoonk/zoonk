@@ -3398,7 +3398,7 @@ msgstr "Lekcja gry na pianinie w aplikacji na Androida, z poprawną odpowiedzi
 #: src/lib/metadata/page-opengraph-image.tsx
 msgctxt "marketing.Cq9ijb"
 msgid "Zoonk on <em>your phone.</em>"
-msgstr "Zoonk <em>w twoim telefonie.</em>"
+msgstr "Zoonk <em>w telefonie.</em>"
 
 #. On the download page: the same study plan is on the phone, the tablet and the computer. <em> marks the part on its own line.
 #: src/components/marketing/app-download/download-page.tsx

@@ -55,7 +55,7 @@ async function DownloadHero() {
         <Scene height={820} phone={470}>
           <Piece
             alt={t("A lesson about the layers of Earth in the iPhone app.")}
-            at={[290, 130, 320, 7]}
+            at={[325, 130, 320, 7]}
             device="iphone"
             eager
             name="earth"
@@ -63,7 +63,7 @@ async function DownloadHero() {
           />
           <Piece
             alt={t("A piano lesson in the Android app, just answered right.")}
-            at={[10, 60, 330, -6]}
+            at={[45, 60, 330, -6]}
             device="android"
             eager
             layer={3}

@@ -73,6 +73,7 @@ export function PublicPage({
 export function PublicPageSkeleton() {
   return (
     <div aria-hidden="true" className="st flex min-h-dvh flex-col" data-slot="public-page-skeleton">
+      <AppBanner className={PUBLIC_CONTAINER_CLASS} />
       <UsageDataNotice className={PUBLIC_CONTAINER_CLASS} />
       <Field className="flex-1" tone="sky">
         <div className="st-wrap flex h-(--st-header) items-center justify-between">

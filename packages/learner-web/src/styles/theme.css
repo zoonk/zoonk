@@ -3,6 +3,7 @@
 /* Lets a static page show a learner their account's place, not a visitor's way in, before their summary arrives. */
 @custom-variant signed-in (&:where([data-signed-in] *));
 @custom-variant usage-notice (&:where([data-usage-notice] *));
-@custom-variant app-banner (&:where([data-app-banner] *));
+/* The usage question goes first, so two bars never stack. */
+@custom-variant app-banner (&:where([data-app-banner]:not([data-usage-notice]) *));
 @custom-variant on-android (&:where([data-device="android"] *));
 @custom-variant on-ios (&:where([data-device="ios"] *));
