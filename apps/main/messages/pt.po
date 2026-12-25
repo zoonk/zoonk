@@ -395,17 +395,11 @@ msgctxt "uK806n"
 msgid "Glasses for your buddy and a medal each time you beat the Trickster."
 msgstr "Óculos para seu colega e uma medalha cada vez que você vence o Pegadinha."
 
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.
+#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, quoted whole: “I want to learn about “How small is an atom?””.
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
 msgctxt "mindMapMaker.tWUh3C"
 msgid "learn about “{title}”"
 msgstr "aprender sobre “{title}”"
-
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.
-#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
-msgctxt "mindMapMaker.k6e1HA"
-msgid "understand {title}"
-msgstr "entender {title}"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
 msgctxt "RIuQL5"
@@ -668,6 +662,12 @@ msgstr "Para sua segurança, entre de novo e depois exclua sua conta."
 msgctxt "B62Z1j"
 msgid "Deleting your account ends Plus right away."
 msgstr "Excluir sua conta encerra o Plus na hora."
+
+#. In the box that deletes an account, when we couldn't check how the person pays, if they do.
+#: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
+msgctxt "1UbFqG"
+msgid "If you pay for Zoonk through the App Store or Google Play, cancel it there. Deleting your account doesn’t cancel it."
+msgstr "Se você paga pelo Zoonk pela App Store ou pelo Google Play, cancele por lá. Excluir sua conta não cancela a assinatura."
 
 #. Shown only to subscribers, in the box that deletes their account.
 #: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
@@ -4561,6 +4561,7 @@ msgstr "Qual ângulo faz a bola ir mais longe? Mova o controle deslizante e desc
 
 #: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.WNQ21J"
 msgid "A slider changes the discount and shows the bike’s new price."
 msgstr "Um controle deslizante muda o desconto e mostra o novo preço da bicicleta."
@@ -6282,11 +6283,6 @@ msgstr "Resolva um exemplo e depois tente uma questão parecida com as da sua pr
 msgctxt "marketing.L74rlu"
 msgid "A worked example that finds a percent change in three steps."
 msgstr "Um exemplo resolvido que calcula uma variação percentual em três passos."
-
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.MlLVai"
-msgid "A practice question on percent change, with three answers to choose from."
-msgstr "Uma pergunta de prática sobre variação percentual, com três alternativas para escolher."
 
 #. On the Exam prep page, over the notebook of mistakes the learner fixed. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx

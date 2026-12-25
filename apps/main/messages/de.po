@@ -395,17 +395,11 @@ msgctxt "uK806n"
 msgid "Glasses for your buddy and a medal each time you beat the Trickster."
 msgstr "Brillen für deinen Buddy und jedes Mal eine Medaille, wenn du den Trickser besiegst."
 
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.
+#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, quoted whole: “I want to learn about “How small is an atom?””.
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
 msgctxt "mindMapMaker.tWUh3C"
 msgid "learn about “{title}”"
 msgstr "etwas über „{title}“ lernen"
-
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.
-#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
-msgctxt "mindMapMaker.k6e1HA"
-msgid "understand {title}"
-msgstr "{title} verstehen"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
 msgctxt "RIuQL5"
@@ -668,6 +662,12 @@ msgstr "Melde dich zu deiner Sicherheit noch einmal an und lösch dann dein Kont
 msgctxt "B62Z1j"
 msgid "Deleting your account ends Plus right away."
 msgstr "Wenn du dein Konto löschst, endet Plus sofort."
+
+#. In the box that deletes an account, when we couldn't check how the person pays, if they do.
+#: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
+msgctxt "1UbFqG"
+msgid "If you pay for Zoonk through the App Store or Google Play, cancel it there. Deleting your account doesn’t cancel it."
+msgstr "Wenn du Zoonk über den App Store oder Google Play bezahlst, kündige dein Abo dort. Durch das Löschen deines Kontos wird dein Abo nicht gekündigt."
 
 #. Shown only to subscribers, in the box that deletes their account.
 #: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
@@ -4561,6 +4561,7 @@ msgstr "Bei welchem Winkel fliegt ein Ball am weitesten? Bewege den Regler und f
 
 #: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.WNQ21J"
 msgid "A slider changes the discount and shows the bike’s new price."
 msgstr "Mit einem Regler änderst du den Rabatt und siehst den neuen Preis des Fahrrads."
@@ -6282,11 +6283,6 @@ msgstr "Geh ein Beispiel durch und probier dann eine Frage wie in deiner Prüfun
 msgctxt "marketing.L74rlu"
 msgid "A worked example that finds a percent change in three steps."
 msgstr "Ein durchgerechnetes Beispiel, das eine prozentuale Veränderung in drei Schritten ermittelt."
-
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.MlLVai"
-msgid "A practice question on percent change, with three answers to choose from."
-msgstr "Eine Übungsfrage zur prozentualen Veränderung mit drei Antwortmöglichkeiten."
 
 #. On the Exam prep page, over the notebook of mistakes the learner fixed. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx
