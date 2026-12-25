@@ -5,18 +5,15 @@ import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.lang.reflect.Proxy
 import java.util.UUID
@@ -25,11 +22,8 @@ import java.util.UUID
 class FollowViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
-    @Before
-    fun useTestMain() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun resetMain() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     @Test
     fun anAgreementThisBuildCannotGiveSaysTheFollowDidNotSaveInsteadOfAskingAgain() =

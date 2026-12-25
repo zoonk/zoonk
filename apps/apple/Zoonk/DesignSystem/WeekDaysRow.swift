@@ -22,13 +22,6 @@ private struct WeekDaysLayout: Layout {
   /// neighbors.
   var target: CGFloat?
 
-  static func dayWidth(rowWidth: CGFloat, markWidth: CGFloat, days: Int, target: CGFloat?)
-    -> CGFloat
-  {
-    let step = days > 1 ? (rowWidth - markWidth) / CGFloat(days - 1) : rowWidth
-    return target.map { min($0, step) } ?? step
-  }
-
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let width = proposal.width ?? CGFloat(subviews.count) * (target ?? 44)
     let day = dayWidth(width, subviews)
@@ -58,8 +51,9 @@ private struct WeekDaysLayout: Layout {
   }
 
   private func dayWidth(_ rowWidth: CGFloat, _ subviews: Subviews) -> CGFloat {
-    Self.dayWidth(
-      rowWidth: rowWidth, markWidth: markWidth(subviews), days: subviews.count, target: target)
+    let gaps = CGFloat(subviews.count - 1)
+    let step = gaps > 0 ? (rowWidth - markWidth(subviews)) / gaps : rowWidth
+    return target.map { min($0, step) } ?? step
   }
 }
 

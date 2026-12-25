@@ -64,7 +64,6 @@ function getBlockBrainPower(prepared: PreparedBlock, checkpoint: CheckpointOutco
 type QuestionSettlementInput = SettleInput & {
   /** A mock settled after its hand-in credits the hand-in's instant. */
   finishedAt?: Date;
-  settledBySkip?: true;
   source?: MissionCompletionSource;
 };
 
@@ -143,7 +142,7 @@ async function settleLockedQuestionBlock(
   tx: TransactionClient,
   input: QuestionSettlementInput,
 ): Promise<SettleQuestionBlockResult> {
-  const { block, finishedAt, session, settledBySkip, source, timeZone, userId } = input;
+  const { block, finishedAt, session, source, timeZone, userId } = input;
 
   if (block.status !== "active") {
     return { status: "blockFinished" };
@@ -242,7 +241,6 @@ async function settleLockedQuestionBlock(
   const completedPayload = {
     ...payload,
     milestoneReward: { bossWon: won && !unrewardedWin, brainPower: progress.brainPower },
-    settledBySkip,
     storyFacts: {
       brainPower: progress.brainPower,
       certificateCodes: planItem?.certificateCodes ?? [],

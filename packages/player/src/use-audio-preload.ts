@@ -10,11 +10,7 @@ import {
 
 const AUDIO_PRELOAD_CONCURRENCY = 2;
 
-function getUniqueAudioUrls(urls?: (string | null)[]): string[] {
-  if (!urls) {
-    return [];
-  }
-
+function getUniqueAudioUrls(urls: (string | null)[]): string[] {
   return [...new Set(urls.filter((url): url is string => Boolean(url)))];
 }
 
@@ -53,31 +49,10 @@ async function preloadAudioBlob({
       return;
     }
 
-    storeAudioObjectUrl({
-      cache,
-      objectUrl: URL.createObjectURL(blob),
-      revokeObjectUrl: (objectUrl) => URL.revokeObjectURL(objectUrl),
-      sourceUrl,
-    });
+    storeAudioObjectUrl({ cache, objectUrl: URL.createObjectURL(blob), sourceUrl });
   } catch {
     // Cross-origin assets can reject preloading while their original URL still plays.
   }
-}
-
-async function preloadAudioBatch({
-  batch,
-  cache,
-  signal,
-}: {
-  batch: string[];
-  cache: AudioBlobCache;
-  signal: AbortSignal;
-}): Promise<void> {
-  if (signal.aborted) {
-    return;
-  }
-
-  await Promise.all(batch.map((sourceUrl) => preloadAudioBlob({ cache, signal, sourceUrl })));
 }
 
 async function preloadAudioBlobs({
@@ -89,14 +64,14 @@ async function preloadAudioBlobs({
   signal: AbortSignal;
   urls: string[];
 }): Promise<void> {
-  return getPreloadBatches(urls).reduce(
-    (pendingBatch, batch) => pendingBatch.then(() => preloadAudioBatch({ batch, cache, signal })),
-    Promise.resolve(),
-  );
+  return getPreloadBatches(urls).reduce(async (pendingBatch, batch) => {
+    await pendingBatch;
+    await Promise.all(batch.map((sourceUrl) => preloadAudioBlob({ cache, signal, sourceUrl })));
+  }, Promise.resolve());
 }
 
 /** Returns the source to play for a URL: its preloaded copy once it arrived, so it starts at once. */
-export function useAudioPreload(urls?: (string | null)[]): (url: string) => string {
+export function useAudioPreload(urls: (string | null)[]): (url: string) => string {
   const cacheRef = useRef<AudioBlobCache>(new Map());
   const preloadKey = getUniqueAudioUrls(urls).join("\n");
 
@@ -115,10 +90,7 @@ export function useAudioPreload(urls?: (string | null)[]): (url: string) => stri
 
   useEffect(
     () => () => {
-      clearAudioObjectUrlCache({
-        cache: cacheRef.current,
-        revokeObjectUrl: (objectUrl) => URL.revokeObjectURL(objectUrl),
-      });
+      clearAudioObjectUrlCache(cacheRef.current);
     },
     [],
   );

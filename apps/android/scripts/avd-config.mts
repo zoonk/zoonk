@@ -2,7 +2,7 @@ import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
 import { arch, homedir, platform } from "node:os";
 import path from "node:path";
 
-const DEFAULT_MAX_CORES = 2;
+const MAX_CORES = 2;
 const DEFAULT_GPU_MODE = "host";
 
 function getAvdHomeDirectory(environment: Record<string, string | undefined>): string {
@@ -25,12 +25,10 @@ function getNextValue({
   currentValue,
   gpuMode,
   key,
-  maxCores,
 }: {
   currentValue: string;
   gpuMode: string;
   key: string;
-  maxCores: number;
 }): string | undefined {
   if (key === "hw.gpu.enabled") {
     return "yes";
@@ -42,7 +40,7 @@ function getNextValue({
 
   if (key === "hw.cpu.ncore") {
     const parsed = Math.trunc(Number(currentValue));
-    return Number.isNaN(parsed) || parsed > maxCores ? String(maxCores) : currentValue;
+    return Number.isNaN(parsed) || parsed > MAX_CORES ? String(MAX_CORES) : currentValue;
   }
 
   return undefined;
@@ -51,11 +49,9 @@ function getNextValue({
 export function tuneAvdConfigContent({
   content,
   gpuMode = DEFAULT_GPU_MODE,
-  maxCores = DEFAULT_MAX_CORES,
 }: {
   content: string;
   gpuMode?: string;
-  maxCores?: number;
 }): { changed: boolean; content: string } {
   const lines = content.length > 0 ? content.replace(/\r?\n$/u, "").split(/\r?\n/u) : [];
   const seen = new Set<string>();
@@ -70,7 +66,7 @@ export function tuneAvdConfigContent({
 
     const key = line.slice(0, separator).trim();
     const currentValue = line.slice(separator + 1).trim();
-    const nextValue = getNextValue({ currentValue, gpuMode, key, maxCores });
+    const nextValue = getNextValue({ currentValue, gpuMode, key });
 
     if (nextValue === undefined) {
       return line;
@@ -89,7 +85,7 @@ export function tuneAvdConfigContent({
   const requiredDefaults: readonly [string, string][] = [
     ["hw.gpu.enabled", "yes"],
     ["hw.gpu.mode", gpuMode],
-    ["hw.cpu.ncore", String(maxCores)],
+    ["hw.cpu.ncore", String(MAX_CORES)],
   ];
 
   for (const [key, value] of requiredDefaults) {
@@ -151,7 +147,7 @@ export function tuneInstalledAvdConfigs({
       tuned.push(avdName);
 
       report(
-        `Tuned AVD ${avdName} config.ini (hw.gpu.mode=${gpuMode}, hw.cpu.ncore<=${DEFAULT_MAX_CORES}).`,
+        `Tuned AVD ${avdName} config.ini (hw.gpu.mode=${gpuMode}, hw.cpu.ncore<=${MAX_CORES}).`,
       );
     }
   }

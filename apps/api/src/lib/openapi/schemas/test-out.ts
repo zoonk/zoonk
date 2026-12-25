@@ -1,12 +1,12 @@
 import { levelTestOutLevelSchema } from "@zoonk/core/language/level-test/level-test-contract";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
+import { itemSetViewSchema } from "@zoonk/core/library/items/item-set-view";
 import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { activityWeekBeatSchema } from "@zoonk/core/progress/studied-day-contract";
 import { finishedChapterSchema } from "@zoonk/core/sessions/completion-contract";
 import { progressCelebrationShape } from "@zoonk/core/sessions/progress-celebration";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { itemSetSchema } from "./item-set";
 import { placementQuestionSchema } from "./learner";
 
 export const nothingToSkipSchema = z
@@ -20,7 +20,7 @@ const testOutQuestionSchema = z
   .intersection(
     placementQuestionSchema,
     z.object({
-      set: itemSetSchema
+      set: itemSetViewSchema
         .nullable()
         .meta({
           description: "The recording or passage the question asks about; null without one",

@@ -8,12 +8,8 @@ import { readRefusedLimit } from "../api/refused-limit";
 
 const FAILED: SpeechClipOutcome = { limit: null, status: "failed" };
 
-async function readBody(response: Response): Promise<unknown> {
-  return response.json().catch(() => null);
-}
-
 async function toSpeechClipOutcome(response: Response): Promise<SpeechClipOutcome> {
-  const body = await readBody(response);
+  const body: unknown = await response.json().catch(() => null);
 
   if (response.ok) {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The API validates successful responses with speechClipResponseSchema.

@@ -1,9 +1,5 @@
 import "server-only";
-import {
-  type CourseWithOrg,
-  LIST_COURSES_LIMIT,
-  listCoursesPage,
-} from "@zoonk/core/courses/list-courses";
+import { type CourseWithOrg, listCoursesPage } from "@zoonk/core/courses/list-courses";
 import { type Subject, getSubject } from "@zoonk/learn/_components/subject-label";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { normalizeString } from "@zoonk/utils/string";
@@ -44,12 +40,12 @@ async function listEveryCourse({
     const page = await listCoursesPage({
       category,
       language,
-      limit: Math.max(PAGE_SIZE, LIST_COURSES_LIMIT),
+      limit: PAGE_SIZE,
       offset: courses.length,
     });
 
     courses.push(...page.courses);
-    hasMore = page.hasMore && page.courses.length > 0;
+    hasMore = page.hasMore;
   }
 
   return courses;

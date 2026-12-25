@@ -1,6 +1,6 @@
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
-import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { languageConversationFixture, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 
 export async function createLanguageLearner({ withSubscription = false } = {}) {
@@ -10,4 +10,17 @@ export async function createLanguageLearner({ withSubscription = false } = {}) {
   await learningProfileFixture({ activeGoalId: fixture.goal.id, userId: user.id });
 
   return { ...fixture, user };
+}
+
+export function createPracticeCall(
+  { goal, renting, user }: Awaited<ReturnType<typeof createLanguageLearner>>,
+  { minutes = 1 } = {},
+) {
+  return languageConversationFixture({
+    chapterId: renting.id,
+    goalId: goal.id,
+    liveModel: "google/gemini-live-1",
+    minutes,
+    userId: user.id,
+  });
 }

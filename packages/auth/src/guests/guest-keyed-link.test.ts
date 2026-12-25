@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { type Filter, db, eq, foundRow, sql, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { waitForBlocked } from "./_test-utils/blocked-sessions";
 import {
+  createAccountWithGuests,
   createCertificate,
   createLearner,
   createLesson,
@@ -287,11 +289,8 @@ function readRows({ table, userId }: { table: KeyedTable; userId: string }) {
 
 describe("guest keyed-row linking", () => {
   it.each(TABLES)("links concurrent guests sharing %s", async (table) => {
-    const [accountId, ...userIds] = await Promise.all([
-      createLearner({ isAnonymous: false }),
-      createLearner({ isAnonymous: true }),
-      createLearner({ isAnonymous: true }),
-    ]);
+    const { accountId, firstGuestId, secondGuestId } = await createAccountWithGuests();
+    const userIds = [firstGuestId, secondGuestId];
 
     const sourceRows = await seedSharedRows({ table, userIds });
     const release = Promise.withResolvers<null>();
@@ -397,9 +396,7 @@ describe("guest certificate linking", () => {
 
     await Promise.all([
       createCertificate({ key: "es:A1", userId: guestId }),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", referenceId: accountId, status: "active", userId: accountId }),
+      subscriptionFixture({ provider: "stripe", referenceId: accountId, userId: accountId }),
     ]);
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });

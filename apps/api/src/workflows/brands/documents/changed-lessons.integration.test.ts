@@ -3,9 +3,9 @@ import { findChangedLessons } from "@zoonk/ai/tasks/brands/find-changed-lessons"
 import { asc, db, foundRow, inArray, tables } from "@zoonk/db";
 import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { taskResult } from "../../_test-utils/recorded-outputs";
 import { brandDocumentCheckWorkflow } from "./document-workflow";
 
 vi.mock("@zoonk/ai/tasks/brands/find-changed-lessons", async (importOriginal) => ({

@@ -392,7 +392,6 @@ private fun QueryFailure(failure: QueryRun) {
     }
 }
 
-/** Main's `SqlTableViewer`: a table to query, open at first when it's short. */
 @Composable
 private fun SqlTableViewer(table: SqlTable) {
     val colors = MaterialTheme.colorScheme
@@ -489,7 +488,6 @@ private fun SqlRowsTable(
     caption: String,
     columns: List<String>,
     rows: SqlRows,
-    modifier: Modifier = Modifier,
     rowStates: List<RowState>? = null,
     framed: Boolean = true,
 ) {
@@ -520,7 +518,7 @@ private fun SqlRowsTable(
     var focused by remember { mutableStateOf(false) }
 
     BoxWithConstraints(
-        modifier
+        Modifier
             .fillMaxWidth()
             .then(frame)
             .focusRing(focused, shape)
@@ -640,7 +638,6 @@ private fun SqlResult(
     }
 }
 
-/** Main's `SqlPlaygroundExplain`: the rows the query had to return, the mistakes that miss them and a query that works. */
 @Composable
 private fun SqlPlaygroundExplain(checked: ActivityChecked) {
     val expected = (checked.expected.interaction as? ActivityExpectedAnswer.ActivityExpectedRowsValue)?.value ?: return

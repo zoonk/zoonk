@@ -1,6 +1,7 @@
 import { findChangedLessons } from "@zoonk/ai/tasks/brands/find-changed-lessons";
 import { type BrandDocument, type Source, db, eq, foundRow, tables } from "@zoonk/db";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { taskResult } from "@zoonk/testing/task-result";
+import { describe, expect, it, vi } from "vitest";
 import { companyWorld } from "../../_test-utils/company-world";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { REWRITE_CLIENT } from "../changes/_utils/rewrite-client";
@@ -10,10 +11,7 @@ import { type CheckedPage, proposeDocumentRewrites } from "./propose-rewrites";
 import { saveDocumentPages } from "./save-document-pages";
 
 function answer(changed: { lesson: number; reason: string }[]) {
-  vi.mocked(findChangedLessons).mockResolvedValue({
-    data: { changed },
-    provenance: { generatedAt: new Date(), model: "test", promptVersion: "test", runId: "test" },
-  } as unknown as Awaited<ReturnType<typeof findChangedLessons>>);
+  vi.mocked(findChangedLessons).mockResolvedValue(taskResult({ changed }));
 }
 
 const RUN = "reading";
@@ -101,10 +99,6 @@ const change = (documentId: string, ...pages: ReturnType<typeof page>[]) =>
   saveDocumentPages({ documentId, pages, runId: RUN });
 
 describe("a page its lessons were written from changes", () => {
-  beforeEach(() => {
-    vi.mocked(findChangedLessons).mockReset();
-  });
-
   it("asks the company about the lesson it made wrong, and rewrites nothing by itself", async () => {
     const { documentId, lessonId, organizationId } = await taughtDocument();
     await change(documentId, page("refunds", "Refunds take 20 days."));

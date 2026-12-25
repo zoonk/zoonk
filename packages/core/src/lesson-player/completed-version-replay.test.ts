@@ -1,21 +1,11 @@
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { publishLessonVersion } from "../_test-utils/publish-lesson-version";
+import { republishLesson } from "../_test-utils/publish-lesson-version";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
+import { startRun } from "./_test-utils/start-run";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
-import { startLibraryLesson } from "./start-library-lesson";
-
-async function startRun(lessonId: string) {
-  const result = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId });
-
-  if (result.status !== "started") {
-    throw new Error(`Expected a started run, got ${result.status}`);
-  }
-
-  return result.run.runId;
-}
 
 describe("completed lesson version replay", () => {
   it.each([
@@ -33,7 +23,7 @@ describe("completed lesson version replay", () => {
       });
 
       const lessonId = setup.lesson.id;
-      const runId = await startRun(lessonId);
+      const { runId } = await startRun(lessonId);
 
       if (answerChoice) {
         const checked = await checkLessonStep({
@@ -80,27 +70,9 @@ describe("completed lesson version replay", () => {
 
       vi.setSystemTime(new Date(Date.now() + elapsedMs));
 
-      await publishLessonVersion({
-        language: setup.lesson.language,
-        lessonId,
-        replaces: 1,
-        screens: setup.steps.map((step) => ({
-          content: step.content as object,
-          kind: step.kind,
-          mathItem: null,
-          provenance: {
-            generatedAt: new Date(),
-            model: "fix",
-            promptVersion: "fix",
-            runId: "fix",
-            sources: [],
-          },
-          skillId: step.skillId,
-        })),
-        summary: { ideas: [{ text: "A fixed idea." }], shape: "hub" },
-      });
+      await republishLesson({ language: setup.lesson.language, lessonId, steps: setup.steps });
 
-      const laterRunId = await startRun(lessonId);
+      const { runId: laterRunId } = await startRun(lessonId);
 
       const laterStep = foundRow(
         await db.query.steps.findFirst({ where: { kind: "typedAnswer", lessonId, version: 2 } }),

@@ -17,6 +17,7 @@ import com.zoonk.android.data.settle
 import com.zoonk.android.data.waitFor
 import com.zoonk.android.feature.mock.LiveMockApi
 import com.zoonk.android.feature.mock.MockStore
+import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -99,34 +100,9 @@ class TodayMockReadsTest {
         val MOCKS = "/goals/$GOAL/mocks"
         const val MISTAKES = "/me/mistakes"
         val PAUSED_EXAM =
-            LearnerSummaryGoal(
-                audience = null,
-                company = null,
-                courseChapterId = null,
-                courseId = null,
-                courseLevel = null,
-                id = GOAL,
-                isActive = true,
-                isSettingUp = false,
-                kind = LearnerSummaryGoal.Kind.EXAM,
-                language = "en",
-                languageFlag = null,
-                regionChoices = emptyList(),
-                readingScript = null,
-                scriptChoices = emptyList(),
-                rebuild = LearnerSummaryGoal.Rebuild.NONE,
-                contentCountry = null,
-                countryDependent = false,
-                examCountry = null,
-                examplesCountry = null,
-                languageCountry = null,
-                suggested = emptyList(),
-                status = LearnerSummaryGoal.Status.PAUSED,
-                examDate = null,
-                targetLanguage = null,
-                targetRegion = null,
-                title = "ENEM 2026",
-                displayName = "ENEM",
-            )
+            learnerSummary(kind = "exam", title = "ENEM")
+                .goals
+                .single()
+                .copy(id = GOAL, status = LearnerSummaryGoal.Status.PAUSED)
     }
 }

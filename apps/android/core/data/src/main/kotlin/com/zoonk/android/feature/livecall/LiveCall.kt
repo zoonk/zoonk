@@ -85,7 +85,6 @@ data class LiveCallState(
     val transcript: List<LanguageConversationTurn> by lazy { turns.conversationTurns }
 }
 
-/** What a finished call saves. */
 data class LiveCallSummary(
     val connectionId: UUID,
     val spokenSeconds: Long,
@@ -462,7 +461,6 @@ class LiveCall(
         gaps.cueSent()
     }
 
-    /** Tells the ending what happened, while the call runs. */
     private fun dispatch(event: CallEndingEvent) {
         ending?.let { advance(it.step(event), event.at) }
     }

@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { MCP_URL } from "../brand-access-contract";
 import { acceptConnection } from "../connect-company";
 import { auth } from "../testing";
+import { toCookieHeaders } from "./cookie-headers";
 
 const VERIFIER_BYTES = 32;
 
@@ -32,12 +33,7 @@ export async function toolBrowser(user: { email: string; password: string }): Pr
     returnHeaders: true,
   });
 
-  const cookie = signedIn.headers
-    .getSetCookie()
-    .map((setCookie) => setCookie.split(";")[0])
-    .join("; ");
-
-  return new Headers({ cookie });
+  return toCookieHeaders(signedIn.headers);
 }
 
 /** What a tool opens in the browser, and the address it gets back. */

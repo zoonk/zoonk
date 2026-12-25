@@ -42,7 +42,7 @@ private const val READING_WORDS_PER_MINUTE = 150.0
 private const val PAUSE_READING_FACTOR = 3
 private const val MS_PER_MINUTE = 60_000
 
-private fun isSameSkill(
+internal fun isSameSkill(
     a: String?,
     b: String?,
 ): Boolean = a == null || b == null || a == b

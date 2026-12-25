@@ -1,4 +1,5 @@
 import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { taskResult } from "@zoonk/testing/task-result";
 
 /** Has shapes, so the blank-frame check runs for real. */
 export const TEST_IMAGE = new Uint8Array(
@@ -25,9 +26,22 @@ export const imageProvenance = {
   usage: {},
 };
 
-export const passedCheck = {
-  data: { matchesScene: true, onStyle: true, passed: true, problems: [], textCorrect: true },
-};
+/** A picture the image model drew, from the bytes it answered with. */
+export function drawnImage(uint8Array = TEST_IMAGE) {
+  return {
+    data: { image: { base64: "", mediaType: "image/webp", uint8Array } },
+    prompt: "test prompt",
+    provenance: imageProvenance,
+  };
+}
+
+export const passedCheck = taskResult({
+  matchesScene: true,
+  onStyle: true,
+  passed: true,
+  problems: [],
+  textCorrect: true,
+});
 
 export function sceneFor(request: string): ImageScene {
   return {

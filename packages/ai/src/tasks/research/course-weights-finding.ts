@@ -68,7 +68,7 @@ export function toCourseWeightsFinding({
   const weights = toWeights({ subjectCount, weights: raw.weights });
   const url = raw.sourceUrl?.trim();
 
-  if (!weights || !url || !URL.canParse(url) || !isSearched(url)) {
+  if (!weights || !url || !isSearched(url)) {
     return UNKNOWN;
   }
 

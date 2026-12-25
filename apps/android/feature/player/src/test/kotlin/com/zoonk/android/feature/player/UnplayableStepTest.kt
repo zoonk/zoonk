@@ -1,12 +1,9 @@
 package com.zoonk.android.feature.player
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
-import com.zoonk.android.data.DraftStore
-import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPhase
@@ -15,23 +12,16 @@ import com.zoonk.android.feature.player.engine.PrimaryLabel
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
-import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.toLessonStep
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PlayableLibraryStep
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -48,30 +38,7 @@ class UnplayableStepTest {
     private val dispatcher = StandardTestDispatcher()
     private val sessions = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
 
-    @Before fun main() = Dispatchers.setMain(dispatcher)
-
-    @After fun reset() = Dispatchers.resetMain()
-
-    private suspend fun TestScope.player(
-        api: FakeLessonPlayerApi,
-        lesson: PlayableLesson,
-    ): LessonPlayerViewModel {
-        val cache = AppCache(sessions, backgroundScope)
-        val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
-        drafts.follow { DraftsChange("ana") }
-        return LessonPlayerViewModel(
-            lessonId = LESSON_ID,
-            studySessionId = null,
-            firstAnswer = null,
-            tapped = true,
-            store = LessonPlayerStore(api, cache),
-            cache = cache,
-            sessions = sessions,
-            choices = TodayChoices(drafts),
-            drafts = drafts,
-            saved = SavedStateHandle(),
-        ).also { it.open(lesson) }
-    }
+    @get:Rule val mainDispatcher = MainDispatcherRule(dispatcher)
 
     @Test fun anActivityTheAppCantDrawAndAKindItDoesntKnowArePassedAndNamedAtCompletion() =
         runTest(dispatcher) {
@@ -84,7 +51,7 @@ class UnplayableStepTest {
                     ),
                 )
             val api = FakeLessonPlayerApi(LessonLoad.Ready(lesson))
-            val player = player(api, lesson)
+            val player = openPlayer(api, lesson, sessions, folder)
             advanceUntilIdle()
 
             for (id in listOf(FUTURE_CANVAS_ID, FUTURE_KIND_ID)) {
@@ -121,7 +88,7 @@ class UnplayableStepTest {
                     runAnswerJson(FUTURE_KIND_ID, true, answer = """{"kind":"futureQuestion","value":3}"""),
                     runAnswerJson(CHECK_ID, true, answer = """{"kind":"check","optionId":"right"}"""),
                 ).joinToString(",", "[", "]")
-            val player = player(api, lesson)
+            val player = openPlayer(api, lesson, sessions, folder)
             advanceUntilIdle()
 
             val resumed = requireNotNull(player.state.value)

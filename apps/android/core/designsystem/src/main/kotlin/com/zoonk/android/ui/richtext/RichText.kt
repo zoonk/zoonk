@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -163,10 +164,10 @@ fun MathText(
     DisplayMath(SpokenText(math.text, math.spoken), modifier, style)
 }
 
-private val BLOCK_GAP = 12.dp
-private val ITEM_GAP = 6.dp
+internal val BLOCK_GAP = 12.dp
+internal val ITEM_GAP = 6.dp
 private val MARKER_WIDTH = 20.dp
-private val MARKER_GAP = 4.dp
+internal val MARKER_GAP = 4.dp
 
 @Composable
 fun rememberMathWords(): MathWords {
@@ -367,7 +368,6 @@ internal fun splitAtDisplayMath(text: AnnotatedString): List<SpokenText> {
         val first = raw.indexOfFirst { !it.isWhitespace() }
         if (first < 0) return
         val line = raw.subSequence(first, raw.indexOfLast { !it.isWhitespace() } + 1)
-        if (line.isEmpty()) return
         val spoken = StringBuilder(line.text)
         line.getStringAnnotations(INLINE, 0, line.length).asReversed().forEach {
             spoken.replace(it.start, it.end, it.item)
@@ -486,21 +486,27 @@ private fun RichList(
                 },
                 horizontalArrangement = Arrangement.spacedBy(MARKER_GAP),
             ) {
-                val marker = block.start?.let { "${it + index}." } ?: "•"
-
-                Text(
-                    text = marker,
-                    modifier =
-                        Modifier
-                            .widthIn(min = MARKER_WIDTH)
-                            .alignByBaseline()
-                            .then(if (block.start != null) Modifier else Modifier.clearAndSetSemantics {}),
-                    style = style.withTabularFigures(),
-                    textAlign = layoutEnd(),
-                )
+                ListMarker(block.start?.let { it + index }, style)
 
                 RichTextLine(richText(item, marksTerms), Modifier.weight(1f).alignByBaseline(), style)
             }
         }
     }
+}
+
+@Composable
+internal fun RowScope.ListMarker(
+    number: Int?,
+    style: TextStyle,
+) {
+    Text(
+        text = if (number == null) "•" else "$number.",
+        modifier =
+            Modifier
+                .widthIn(min = MARKER_WIDTH)
+                .alignByBaseline()
+                .then(if (number == null) Modifier.clearAndSetSemantics {} else Modifier),
+        style = style.withTabularFigures(),
+        textAlign = layoutEnd(),
+    )
 }

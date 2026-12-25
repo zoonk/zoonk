@@ -1,9 +1,11 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
 import { type Criterion, type TaskCodeChecks } from "@/lib/types";
-import { type WritingPromptOutput } from "@zoonk/ai/tasks/items/write-writing-prompt";
+import {
+  type WritingPromptInput,
+  type WritingPromptOutput,
+} from "@zoonk/ai/tasks/items/write-writing-prompt";
 import { promptContent } from "@zoonk/core/library/items/write-writing-item";
 import { normalizeString } from "@zoonk/utils/string";
-import { type WriteWritingPromptInput } from "./test-cases";
 
 const POINTS_PRECISION = 1e-9;
 
@@ -32,7 +34,7 @@ function checkPoints({
   input,
   output,
 }: {
-  input: WriteWritingPromptInput;
+  input: WritingPromptInput;
   output: WritingPromptOutput;
 }) {
   return input.task.grading.criteria.flatMap(({ awards, id, points }) => {
@@ -49,13 +51,7 @@ function checkPoints({
   });
 }
 
-function checkTitle({
-  input,
-  output,
-}: {
-  input: WriteWritingPromptInput;
-  output: WritingPromptOutput;
-}) {
+function checkTitle({ input, output }: { input: WritingPromptInput; output: WritingPromptOutput }) {
   const title = normalizeString(output.title);
 
   return input.usedTitles.some((used) => {
@@ -70,7 +66,7 @@ function checkValidator({
   input,
   output,
 }: {
-  input: WriteWritingPromptInput;
+  input: WritingPromptInput;
   output: WritingPromptOutput;
 }) {
   try {
@@ -85,7 +81,7 @@ function checkValidator({
 const CHECKS = [checkPoints, checkTitle];
 
 export const checkWriteWritingPrompt: TaskCodeChecks = ({ output, testCase }) => {
-  const input = testCase.userInput as WriteWritingPromptInput;
+  const input = testCase.userInput as WritingPromptInput;
   const parsed = JSON.parse(output) as WritingPromptOutput;
   const blockingProblems = checkValidator({ input, output: parsed });
   const results = [blockingProblems, ...CHECKS.map((check) => check({ input, output: parsed }))];

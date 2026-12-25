@@ -1,5 +1,5 @@
 import path from "node:path";
-import { RUNS_PER_TEST_CASE, getTaskById } from "@/tasks";
+import { getTaskById } from "@/tasks";
 import { logInfo, reportFailure } from "@zoonk/utils/logger";
 import { hashJson } from "./comparisons/identity";
 import { readOptionalText, writeBytes } from "./comparisons/storage";
@@ -8,7 +8,6 @@ import { getModelById, onlyClassifies } from "./models";
 import { findTestCaseForOutput, loadModelOutputs } from "./output-loader";
 import { PaidScoringOffError } from "./paid-scoring";
 import { meterAttempt } from "./spend-meter";
-import { getTestCaseRunIds } from "./test-case-runs";
 import {
   type ModelCall,
   type ModelOutputs,
@@ -399,17 +398,13 @@ function combineOutputsAndResults(
 export async function getTaskResults(
   taskId: string,
   modelId: string,
-  runIds?: ReadonlySet<string>,
+  runIds: ReadonlySet<string>,
 ): Promise<TaskEvalResults | null> {
   const task = getTaskById(taskId);
 
   if (!task) {
     return null;
   }
-
-  const currentRunIds =
-    runIds ??
-    new Set(getTestCaseRunIds({ runsPerTestCase: RUNS_PER_TEST_CASE, testCases: task.testCases }));
 
   const modelOutputs = await loadModelOutputs(taskId, modelId);
 
@@ -421,8 +416,8 @@ export async function getTaskResults(
     task,
     modelId,
     {
-      failedRuns: modelOutputs.failedRuns?.filter((run) => currentRunIds.has(run.testCaseId)),
-      outputs: modelOutputs.outputs.filter((output) => currentRunIds.has(output.testCaseId)),
+      failedRuns: modelOutputs.failedRuns?.filter((run) => runIds.has(run.testCaseId)),
+      outputs: modelOutputs.outputs.filter((output) => runIds.has(output.testCaseId)),
     },
     await loadScores(taskId, modelId),
   );

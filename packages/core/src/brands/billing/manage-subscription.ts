@@ -125,7 +125,6 @@ export async function startSubscription(person: BillingPress): Promise<BillingPr
     : openCheckout(person, latest);
 }
 
-/** Turns the plan back on for a company that canceled and whose paid month still runs. */
 export async function resumeSubscription(organizationId: string): Promise<BillingPressAnswer> {
   const live = await findLiveSubscription(organizationId);
 
@@ -142,7 +141,6 @@ export async function resumeSubscription(organizationId: string): Promise<Billin
   return { status: "done" };
 }
 
-/** Keeps the month that's paid. */
 export async function endSubscription(organizationId: string): Promise<BillingPressAnswer> {
   const live = await findLiveSubscription(organizationId);
 

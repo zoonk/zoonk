@@ -17,8 +17,8 @@ import { loadGoalMap } from "../_utils/goal-map";
 import { listFadingSkills } from "../_utils/group-skills";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
 import { buildStudyNext, loadMapCourses } from "./_utils/map-courses";
-import { readPathMapProgress } from "./_utils/path-map-progress";
-import { type FieldMapView, type FieldPathMapView, fieldPathMapViewSchema } from "./map-contract";
+import { getPathMapAreas } from "./_utils/path-map-areas";
+import { type FieldMapView } from "./map-contract";
 
 export type FieldMapViewResult =
   | { map: FieldMapView; status: "ready" }
@@ -85,7 +85,11 @@ export async function getPlanCertificates(goalId: string): Promise<FieldMapView[
 }
 
 /** Requires an owned goal (active by default); completed plans may offer next study, refresh goals lead with fading skills. */
-async function readFieldMap(input: { goalId?: string }): Promise<FieldMapViewResult> {
+export async function getFieldPathMapView(
+  input: { goalId?: string } = {},
+): Promise<FieldMapViewResult> {
+  "use cache: private";
+
   const resolved = await resolveViewGoal(input.goalId);
 
   if (resolved.status !== "ready") {
@@ -95,7 +99,7 @@ async function readFieldMap(input: { goalId?: string }): Promise<FieldMapViewRes
   const { goal } = resolved;
   const loaded = await loadGoalMap({ goal });
 
-  const map = { ...loaded, ...(await readPathMapProgress({ goal, map: loaded })) };
+  const map = { ...loaded, areas: getPathMapAreas(loaded) };
 
   const [{ course }, courses, certificates] = await Promise.all([
     loadPlanCourse({ goal, items: map.items }),
@@ -122,18 +126,4 @@ async function readFieldMap(input: { goalId?: string }): Promise<FieldMapViewRes
     },
     status: "ready",
   };
-}
-
-export async function getFieldPathMapView(
-  input: { goalId?: string } = {},
-): Promise<
-  Exclude<FieldMapViewResult, { status: "ready" }> | { map: FieldPathMapView; status: "ready" }
-> {
-  "use cache: private";
-
-  const result = await readFieldMap(input);
-
-  return result.status === "ready"
-    ? { map: fieldPathMapViewSchema.parse(result.map), status: "ready" }
-    : result;
 }

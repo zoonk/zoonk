@@ -2,7 +2,6 @@ import SwiftUI
 
 struct StatusMark: View {
   enum Status {
-    /// Main's `CurrentPhaseMark`: where the learner is in the plan, an ink dot in a faint ring.
     case done
     case next
     case skipped

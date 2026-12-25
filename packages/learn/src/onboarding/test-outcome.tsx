@@ -27,16 +27,13 @@ export function TestOutcome({
   title,
 }: {
   busy?: boolean;
-  /** What the test found, under the heading. */
   children?: ReactNode;
   continueLabel?: string;
   disabled?: boolean;
   failed?: boolean;
-  /** Under the title, inside the heading. */
   lead?: ReactNode;
   note?: ReactNode;
   onContinue: () => void;
-  /** A second action, beside the main one. */
   other?: ReactNode;
   rail?: ReactNode;
   subject?: string;

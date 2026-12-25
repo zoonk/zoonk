@@ -5,7 +5,6 @@ import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useDashboard } from "./dashboard-context";
 
-/** Whose dashboard this is; it opens Home. */
 export function DashboardCompany() {
   const dashboard = useDashboard();
 

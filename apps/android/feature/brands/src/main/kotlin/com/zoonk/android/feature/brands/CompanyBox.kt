@@ -2,7 +2,6 @@ package com.zoonk.android.feature.brands
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -27,7 +26,6 @@ import com.zoonk.android.feature.onboarding.start.MaterialBox
 import com.zoonk.android.feature.onboarding.start.MaterialGoalBox
 import com.zoonk.android.feature.onboarding.startError
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.api.models.BrandRequest
@@ -109,7 +107,6 @@ internal fun CompanyBox(
     example: String,
     app: AppContainer,
     navigator: AppNavigator,
-    modifier: Modifier = Modifier,
     sent: BrandRequest? = null,
     onSent: (String) -> Unit,
 ) {
@@ -137,17 +134,11 @@ internal fun CompanyBox(
         app.onboarding.sources,
         navigator::open,
         placeholder = example,
-        modifier = modifier,
         note = if (guest && sent == null) stringResource(R.string.onboarding_start_free) else null,
         guest = guest,
         allowance = allowance.value,
     ) {
-        GoalErrorAlert(
-            model.error,
-            onCreateAccount = { navigator.open(AppRoute.Login) },
-            onOpenPlan = { navigator.open(AppRoute.Plan()) },
-            onSubscribe = { navigator.open(AppRoute.Subscription) },
-        )
+        GoalErrorAlert(model.error, navigator::open)
     }
 }
 

@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import { STAFF_PROPOSE_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { type TransactionClient, asc, count, db, eq, gte, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { logInfo } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -11,7 +10,7 @@ import { z } from "zod";
 import { type LessonActivitiesJob, TIP_JOB_PREFIX, readJob } from "./_utils/lesson-activity-job";
 import { admitStaffJob } from "./_utils/staff-job";
 import { getStaffActor } from "./get-staff-actor";
-import { StaffInputError, parseStaffInput } from "./input";
+import { readStaffInput } from "./input";
 import { staffRead } from "./read";
 
 /**
@@ -143,14 +142,10 @@ function logStart({
 async function readLessonIds(
   input: unknown,
 ): Promise<z.infer<typeof startSchema> | { message: string }> {
-  const { data, error } = await safeAsync(() => parseStaffInput(startSchema, input));
+  const data = await readStaffInput(startSchema, input);
 
-  if (error instanceof StaffInputError) {
-    return { message: error.message };
-  }
-
-  if (error || !data) {
-    throw error;
+  if ("message" in data) {
+    return data;
   }
 
   return { ...data, lessonIds: [...new Set(data.lessonIds)] };
@@ -216,14 +211,10 @@ export async function resumeLessonActivitiesJob(
     return { status: actor.status };
   }
 
-  const { data, error } = await safeAsync(() => parseStaffInput(jobSchema, input));
+  const data = await readStaffInput(jobSchema, input);
 
-  if (error instanceof StaffInputError) {
-    return { message: error.message, status: "invalid" };
-  }
-
-  if (error || !data) {
-    throw error;
+  if ("message" in data) {
+    return { message: data.message, status: "invalid" };
   }
 
   const job = await readJob(data.jobId);

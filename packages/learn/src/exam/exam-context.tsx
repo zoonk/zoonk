@@ -14,7 +14,6 @@ export type ExamHrefs = {
   back: string;
   callTask: (task: string) => string;
   speakingMock: string;
-  challenge: (planItemId: string) => string;
   examTask: (conversationId: string) => string;
   mock: (blockId: string) => string;
 };
@@ -26,17 +25,7 @@ type ExamScreenValue = {
   openSpeakingTask: string | null;
 };
 
-const ExamScreenContext = createContext<ExamScreenValue | null>(null);
-
-export function ExamScreenProvider({
-  children,
-  value,
-}: {
-  children: React.ReactNode;
-  value: ExamScreenValue;
-}) {
-  return <ExamScreenContext value={value}>{children}</ExamScreenContext>;
-}
+export const ExamScreenContext = createContext<ExamScreenValue | null>(null);
 
 export function useExamScreen(): ExamScreenValue {
   const value = use(ExamScreenContext);

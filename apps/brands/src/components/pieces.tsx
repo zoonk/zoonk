@@ -28,7 +28,6 @@ export function Cast({ name, ...placed }: Placed & { eager?: boolean; name: Cast
   return <Figure src={`/marketing/cast/${name}.svg`} {...placed} />;
 }
 
-/** A company's icon standing among the pieces. */
 export function Mark({ company, ...placed }: Placed & { company: StandIn }) {
   const { color, icon: Icon } = STAND_INS[company];
 

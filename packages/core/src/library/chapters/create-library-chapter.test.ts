@@ -7,6 +7,7 @@ import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
 import { revalidateTag } from "next/cache";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";
 import { attachChapterToCourse } from "./attach-course-chapter";
 import { type CreateLibraryChapterInput, createLibraryChapter } from "./create-library-chapter";
@@ -22,12 +23,10 @@ function chapterInput(
     level: "beginner",
     objectives: ["Resolver uma regra de três"],
     ownerId: null,
-    provenance: {
+    provenance: generatedProvenance({
       generatedAt: "2026-09-01T12:00:00.000Z",
       model: "test/outliner",
-      promptVersion: "test-v1",
-      runId: randomUUID(),
-    },
+    }),
     targetLanguage: null,
     title: "Regra de três",
     ...overrides,

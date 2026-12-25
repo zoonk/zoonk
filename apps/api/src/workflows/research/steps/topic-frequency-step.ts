@@ -4,7 +4,7 @@ import {
 } from "@zoonk/core/library/exams/record-topic-frequency";
 import { findSubjectFrequency } from "@zoonk/core/library/exams/research-topic-frequency";
 import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
-import { type ResearchAnalytics } from "../_utils/research-analytics";
+import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { publishWithExamWords } from "../publish-exam-words";
 
 async function readTopicLookupStep(examBlueprintId: string) {

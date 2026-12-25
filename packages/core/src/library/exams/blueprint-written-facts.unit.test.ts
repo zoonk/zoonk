@@ -181,20 +181,17 @@ describe("citing a written task's scoring sheet", () => {
     expect(kept?.totalSuppressed).toBeUndefined();
   });
 
-  it.each([["a criterion", "criteria.1"]])(
-    "works out no total when %s fails its check",
-    (_rule, key) => {
-      const grading = sheet({
-        combination: { ...rule(LINES.average), method: "mean", step: 0.5 },
-        conventions: [rule(LINES.convention)],
-        limits: [{ ...rule(LINES.cap), criteria: ["argument"], max: 1 }],
-        rounding: { ...rule(LINES.rounding), mode: "down", stage: "total", step: 0.5 },
-      });
+  it("works out no total when a criterion fails its check", () => {
+    const grading = sheet({
+      combination: { ...rule(LINES.average), method: "mean", step: 0.5 },
+      conventions: [rule(LINES.convention)],
+      limits: [{ ...rule(LINES.cap), criteria: ["argument"], max: 1 }],
+      rounding: { ...rule(LINES.rounding), mode: "down", stage: "total", step: 0.5 },
+    });
 
-      expect(keep({ grading })?.totalSuppressed).toBeUndefined();
-      expect(keep({ grading, unsupported: [key] })?.totalSuppressed).toBe(true);
-    },
-  );
+    expect(keep({ grading })?.totalSuppressed).toBeUndefined();
+    expect(keep({ grading, unsupported: ["criteria.1"] })?.totalSuppressed).toBe(true);
+  });
 
   it("drops a scale with an unconfirmed level and keeps the criterion's maximum", () => {
     const kept = keep({ grading: sheet(), unsupported: ["criteria.0.awards.0"] });

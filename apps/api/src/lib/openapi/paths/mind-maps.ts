@@ -7,10 +7,10 @@ import {
   saveMindMapSchema,
   savedMindMapStateSchema,
 } from "@zoonk/core/mind-maps/mind-map-contract";
-import { z } from "zod";
 import { mindMapGenerationSchema } from "../schemas/mind-maps";
 import { goalChapterPathParamsSchema, goalPathParamsSchema } from "../schemas/paths";
 import {
+  acceptedBeforeRunResponse,
   authenticatedResourceErrors,
   errorResponse,
   guestRefusalResponse,
@@ -54,19 +54,7 @@ export const mindMapPaths = {
       requestParams: { path: goalChapterPathParamsSchema },
       responses: {
         "200": jsonResponse(mindMapGenerationSchema, "The chapter has its map"),
-        "202": {
-          content: { "application/json": { schema: mindMapGenerationSchema } },
-          description: "A run is making the map",
-          headers: z.object({
-            Location: z
-              .string()
-              .optional()
-              .meta({
-                description:
-                  "The run's status URL, once it has one: GET /generations/{generationId}",
-              }),
-          }),
-        },
+        "202": acceptedBeforeRunResponse(mindMapGenerationSchema, "A run is making the map"),
         ...authenticatedResourceErrors,
         "402": errorResponse(
           "The free plan's mind maps or lessons are used up (`USAGE_LIMIT_REACHED`; Plus has more)",

@@ -9,12 +9,9 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
+import { sortIds } from "../../_test-utils/sort-ids";
 import { LIBRARY_BANK } from "../items/question-bank";
 import { loadChapterTaughtLessons } from "./chapter-taught-lessons";
-
-function sortIds(ids: readonly string[]): string[] {
-  return ids.toSorted((a, b) => a.localeCompare(b));
-}
 
 async function unplacedChapters(title: string) {
   const chapters = await Promise.all(

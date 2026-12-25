@@ -2,10 +2,10 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
-import { along, both, mix, out, page } from "../../../i-want-to/poster.mts";
+import { along, both, mix, out, page, words } from "../../../i-want-to/poster.mts";
 import { COLORS, fit } from "../../../i-want-to/type.mts";
 import { type Moment } from "../../../stage.mts";
-import { card, pointer, stack, tap } from "./piece.mts";
+import { card, pointer, tap } from "./piece.mts";
 import { say, shot } from "./shot.mts";
 
 const placed = z.object({
@@ -56,8 +56,8 @@ export const goal = shot("goal", 6, (now) => {
   };
 
   const lit = beat >= TYPED.from || beat % 1 < 0.5;
-  const ask = pick(say(now).ask, say(now).askTall);
-  const size = fit(ask.split("\n"), pick(1440, 900), pick(170, 170));
+  const rows = pick(say(now).ask, say(now).askTall).split("\n");
+  const size = fit(rows, pick(1440, 900), pick(170, 170));
   const rise = out(along(beat, 3.1, 3.8));
   const pressed = beat >= 5.75;
 
@@ -69,12 +69,11 @@ export const goal = shot("goal", 6, (now) => {
       page(
         now,
         "cream",
-        `<g opacity="${rise}" transform="translate(0 ${(1 - rise) * -120})">${stack(ask, {
-          by: 1.02,
-          size,
-          x: pick(240, 90),
-          y: pick(270, 400),
-        })}</g>`,
+        `<g opacity="${rise}" transform="translate(0 ${(1 - rise) * -120})">${rows
+          .map((row, index) =>
+            words(row, { size, x: pick(240, 90), y: pick(270, 400) + index * size * 1.02 }),
+          )
+          .join("")}</g>`,
       ),
       card("box", {
         image: now.asset("box"),

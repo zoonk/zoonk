@@ -145,12 +145,7 @@ export function buildSyllabus(
   const keys = toKeys(drafts.map((draft) => draft.name));
 
   const rows = listSubjectChapters({
-    chapters: {
-      chapterTitles: input.chapterTitles,
-      nextKey,
-      skillNames,
-      taughtSkillIds: input.taughtSkillIds ?? new Set(),
-    },
+    chapters: { chapterTitles: input.chapterTitles, nextKey, skillNames },
     subjects: drafts.map((draft, index) => {
       const extra = index >= subjectsInScope.length;
 

@@ -4,10 +4,6 @@ typealias LessonPlayerState = LessonPlayerEngine<LessonCompletionSummary>
 
 struct LessonCompletionSummary: Hashable, Sendable {
   let brainPower: Int
-  let totalBrainPower: Double
-  let correctCount: Int
-  let incorrectCount: Int
-  let energyDelta: Double
   let isFirstCompletion: Bool
   let day: DayResult?
   /// When the lesson was one of the session's blocks.

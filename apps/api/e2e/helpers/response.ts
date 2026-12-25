@@ -21,3 +21,16 @@ export async function readBody<Body>({
 
   return parsed;
 }
+
+export async function expectApiError({
+  code,
+  response,
+  status,
+}: {
+  code: string;
+  response: APIResponse;
+  status: number;
+}) {
+  expect(response.status()).toBe(status);
+  await expect(response.json()).resolves.toMatchObject({ error: { code } });
+}

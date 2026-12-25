@@ -19,7 +19,6 @@ import {
   saveStepSources,
 } from "../../sources/content-review-flags";
 import { toCheckQuestion } from "../../steps/_utils/check-question";
-import { STEP_CONTRACT_VERSION } from "../../steps/contract/step-contract";
 import { type ScreenMathItem } from "../../steps/written-screens";
 import {
   CURRENT_STEPS,
@@ -82,11 +81,9 @@ async function writeScreens(
   const rows = screens.map((screen, position) => ({
     ...toStepData({
       content: screen.content,
-      contractVersion: STEP_CONTRACT_VERSION,
       itemId: itemIds[position] ?? null,
       kind: screen.kind,
       mediaAssetId: screen.mediaAssetId ?? null,
-      position,
       provenance: screen.provenance,
       skillId: screen.skillId,
     }),

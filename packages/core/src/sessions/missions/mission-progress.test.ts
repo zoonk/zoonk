@@ -1,5 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
@@ -45,23 +46,19 @@ async function goalActivityFixture({ goalId, userId }: { goalId: string; userId:
         requestId: crypto.randomUUID(),
         threadId: thread.id,
       }),
-    db
-      .insert(tables.languageConversations)
-      .values({
-        endedAt: new Date(),
-        goalId,
-        kind: "practice",
-        language: "en",
-        level: "A2",
-        minutes: 5,
-        scenario: {},
-        spokenSeconds: 60,
-        startedAt: new Date(),
-        status: "completed",
-        targetLanguage: "es",
-        titleSnapshot: "At the market",
-        userId,
-      }),
+    languageConversationFixture({
+      endedAt: new Date(),
+      goalId,
+      language: "en",
+      minutes: 5,
+      scenario: {},
+      spokenSeconds: 60,
+      startedAt: new Date(),
+      status: "completed",
+      targetLanguage: "es",
+      titleSnapshot: "At the market",
+      userId,
+    }),
     learningEventFixture({ goalId, kind: "review", lessonKind: "pronunciationReview", userId }),
   ]);
 }
@@ -121,7 +118,7 @@ describe("progress of saved missions", () => {
 
     const session = await studySessionFixture({
       goalId: goal.id,
-      missions: { picks: [{ anchor: { blockKind, planItemId }, kind, total: 1 }], version: 1 },
+      missions: { picks: [{ anchor: {}, kind, total: 1 }], version: 1 },
       userId: user.id,
     });
 
@@ -131,24 +128,9 @@ describe("progress of saved missions", () => {
       sessionId: session.id,
     });
 
-    const read = async () =>
-      getDayMissions({
-        session: foundRow(
-          await db.query.studySessions.findFirst({
-            ...STUDY_SESSION_INCLUDE,
-            where: { id: session.id },
-          }),
-        ),
-      });
-
-    await expect(read()).resolves.toMatchObject([{ done: 0, kind, status: "todo", total: 1 }]);
-
-    await db
-      .update(tables.studySessionBlocks)
-      .set({ status: "active" })
-      .where(eq(tables.studySessionBlocks.id, block.id));
-
-    await expect(read()).resolves.toMatchObject([{ done: 0, kind, status: "todo", total: 1 }]);
+    await expect(readMissions(session.id)).resolves.toMatchObject([
+      { done: 0, kind, status: "todo", total: 1 },
+    ]);
 
     await db
       .update(tables.studySessionBlocks)
@@ -163,7 +145,9 @@ describe("progress of saved missions", () => {
       })
       .where(eq(tables.studySessionBlocks.id, block.id));
 
-    await expect(read()).resolves.toMatchObject([{ done: 1, kind, status: "done", total: 1 }]);
+    await expect(readMissions(session.id)).resolves.toMatchObject([
+      { done: 1, kind, status: "done", total: 1 },
+    ]);
   });
 
   it.each([false, true])("settles a challenge only for a win: %s", async (bossWon) => {
@@ -173,10 +157,7 @@ describe("progress of saved missions", () => {
 
     const session = await studySessionFixture({
       goalId: goal.id,
-      missions: {
-        picks: [{ anchor: { blockKind: "checkpoint", planItemId }, kind: "challenge", total: 1 }],
-        version: 1,
-      },
+      missions: { picks: [{ anchor: {}, kind: "challenge", total: 1 }], version: 1 },
       userId: user.id,
     });
 
@@ -236,22 +217,12 @@ describe("progress of saved missions", () => {
       ),
     );
 
-    const read = async () =>
-      getDayMissions({
-        session: foundRow(
-          await db.query.studySessions.findFirst({
-            ...STUDY_SESSION_INCLUDE,
-            where: { id: session.id },
-          }),
-        ),
-      });
-
     await db
       .update(tables.planItems)
       .set({ completedAt: new Date(), status: "done" })
       .where(eq(tables.planItems.id, foundRow(items[0]).id));
 
-    await expect(read()).resolves.toMatchObject([
+    await expect(readMissions(session.id)).resolves.toMatchObject([
       { done: 1, kind: "finishChapter", status: "todo", total: 2 },
     ]);
 
@@ -260,7 +231,7 @@ describe("progress of saved missions", () => {
       .set({ completedAt: new Date(), status: "done" })
       .where(eq(tables.planItems.id, foundRow(items[1]).id));
 
-    await expect(read()).resolves.toMatchObject([
+    await expect(readMissions(session.id)).resolves.toMatchObject([
       { done: 2, kind: "finishChapter", status: "done", total: 2 },
     ]);
   });

@@ -3,17 +3,13 @@ import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { cacheTag } from "next/cache";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getUserProgressCacheTag } from "../cache/tags";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import { getCatalogCourseProgress } from "./progress";
 
 describe(getCatalogCourseProgress, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("counts finished lessons per chapter from the learner's ledger", async () => {
     const [learner, other, { chapters, course, lessons }] = await Promise.all([
       userFixture(),

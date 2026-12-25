@@ -18,14 +18,11 @@ import {
 export function StepForm({
   canContinue = true,
   children,
-  continueLabel,
   description,
-  lead,
   notice,
   onContinue,
   onSkip,
   pending,
-  rail,
   reason,
   skipIcon,
   skipLabel,
@@ -33,16 +30,12 @@ export function StepForm({
 }: {
   canContinue?: boolean;
   children?: React.ReactNode;
-  continueLabel?: string;
   description?: React.ReactNode;
-  /** What comes before the question, such as the words it answers. */
-  lead?: React.ReactNode;
   /** A quiet line over the buttons, so it never moves the choices. */
   notice?: React.ReactNode;
   onContinue: () => void;
   onSkip?: () => void;
   pending: boolean;
-  rail?: React.ReactNode;
   /** The buddy's one sentence: why a required question can't wait, or what an optional answer changes. */
   reason?: React.ReactNode;
   /** The second action's glyph, for one that isn't a skip. */
@@ -80,11 +73,10 @@ export function StepForm({
             form={formId}
             type="submit"
           >
-            {continueLabel ?? t("Continue")}
+            {t("Continue")}
           </OnboardingPrimaryButton>
         </OnboardingActions>
       }
-      rail={rail}
     >
       <form
         className="flex flex-1 flex-col gap-6"
@@ -98,7 +90,6 @@ export function StepForm({
           }
         }}
       >
-        {lead}
         <OnboardingHeading>
           <OnboardingTitle>{title}</OnboardingTitle>
           {description && <OnboardingDescription>{description}</OnboardingDescription>}

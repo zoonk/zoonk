@@ -55,6 +55,9 @@ public enum AppStoreSubscriptionAlert: Equatable {
   }
 }
 
+public typealias AppStoreSubscriptionSynchronize =
+  @MainActor @Sendable (String, String?) async -> AccountSubscriptionSynchronizationResult
+
 @MainActor
 @Observable
 public final class AppStoreSubscriptionStore {
@@ -74,9 +77,7 @@ public final class AppStoreSubscriptionStore {
   public func purchase(
     _ buy: @MainActor () async -> AppStoreSubscriptionPurchaseOutcome,
     owner: @MainActor @Sendable () -> AppStoreSubscriptionOwner?,
-    synchronize:
-      @escaping @MainActor @Sendable (String, String?) async
-      -> AccountSubscriptionSynchronizationResult
+    synchronize: @escaping AppStoreSubscriptionSynchronize
   ) async -> Bool {
     guard !isPurchasing else {
       return false
@@ -91,9 +92,7 @@ public final class AppStoreSubscriptionStore {
   func handlePurchase(
     _ outcome: AppStoreSubscriptionPurchaseOutcome,
     owner: @MainActor @Sendable () -> AppStoreSubscriptionOwner?,
-    synchronize:
-      @escaping @MainActor @Sendable (String, String?) async
-      -> AccountSubscriptionSynchronizationResult
+    synchronize: @escaping AppStoreSubscriptionSynchronize
   ) async -> Bool {
     switch outcome {
     case .cancelled, .pending:
@@ -123,9 +122,7 @@ public final class AppStoreSubscriptionStore {
   public func observeTransactionUpdates(
     synchronizationScope:
       @escaping @MainActor @Sendable () -> String?,
-    synchronize:
-      @escaping @MainActor @Sendable (String, String?) async
-      -> AccountSubscriptionSynchronizationResult
+    synchronize: @escaping AppStoreSubscriptionSynchronize
   ) async {
     let synchronizationCoordinator = synchronizationCoordinator
 
@@ -140,9 +137,7 @@ public final class AppStoreSubscriptionStore {
 
   public func reconcileCurrentEntitlements(
     synchronizationScope: String?,
-    synchronize:
-      @escaping @MainActor @Sendable (String, String?) async
-      -> AccountSubscriptionSynchronizationResult
+    synchronize: @escaping AppStoreSubscriptionSynchronize
   ) async {
     _ = await synchronizeCurrentEntitlements(
       synchronizationScope: synchronizationScope,
@@ -155,9 +150,7 @@ public final class AppStoreSubscriptionStore {
   /// how it went to the account that is still signed in.
   public func reconcileUnfinishedTransactions(
     owner: @MainActor @Sendable () -> AppStoreSubscriptionOwner?,
-    synchronize:
-      @escaping @MainActor @Sendable (String, String?) async
-      -> AccountSubscriptionSynchronizationResult
+    synchronize: @escaping AppStoreSubscriptionSynchronize
   ) async {
     guard let confirmer = owner() else {
       return
@@ -174,7 +167,6 @@ public final class AppStoreSubscriptionStore {
 
     let results = await synchronizeTransactions(
       transactions,
-      with: synchronizationCoordinator,
       synchronizationScope: confirmer.accountID,
       using: synchronize)
 
@@ -191,9 +183,7 @@ public final class AppStoreSubscriptionStore {
 
   public func restorePurchases(
     owner: @MainActor @Sendable () -> AppStoreSubscriptionOwner?,
-    synchronize:
-      @escaping @MainActor @Sendable (String, String?) async
-      -> AccountSubscriptionSynchronizationResult
+    synchronize: @escaping AppStoreSubscriptionSynchronize
   ) async {
     guard !isRestoring else {
       return
@@ -227,18 +217,37 @@ public final class AppStoreSubscriptionStore {
 
   private func synchronizeCurrentEntitlements(
     synchronizationScope: String?,
-    using synchronize:
-      @escaping @MainActor @Sendable (String, String?) async
-      -> AccountSubscriptionSynchronizationResult
+    using synchronize: @escaping AppStoreSubscriptionSynchronize
   ) async -> [AccountSubscriptionSynchronizationResult] {
-    let transactions = await client.currentEntitlements()
-    let synchronizationCoordinator = synchronizationCoordinator
-
-    return await synchronizeTransactions(
-      transactions,
-      with: synchronizationCoordinator,
+    await synchronizeTransactions(
+      client.currentEntitlements(),
       synchronizationScope: synchronizationScope,
       using: synchronize)
+  }
+
+  private func synchronizeTransactions(
+    _ transactions: [AppStoreSubscriptionTransaction],
+    synchronizationScope: String?,
+    using synchronize: @escaping AppStoreSubscriptionSynchronize
+  ) async -> [AccountSubscriptionSynchronizationResult] {
+    var results = [AccountSubscriptionSynchronizationResult]()
+    var synchronizedVersions = Set<AppStoreSubscriptionTransactionVersion>()
+
+    for transaction in transactions {
+      // StoreKit can expose the same active transaction through both unfinished and current
+      // entitlements. Reconcile each signed version once so restore cannot submit it twice.
+      guard synchronizedVersions.insert(transaction.version).inserted else {
+        continue
+      }
+
+      results.append(
+        await synchronizationCoordinator.process(
+          transaction: transaction,
+          synchronizationScope: synchronizationScope,
+          synchronize: synchronize))
+    }
+
+    return results
   }
 
   private func getAlert(
@@ -291,34 +300,6 @@ public final class AppStoreSubscriptionStore {
   }
 }
 
-private func synchronizeTransactions(
-  _ transactions: [AppStoreSubscriptionTransaction],
-  with coordinator: AppStoreSubscriptionSynchronizationCoordinator,
-  synchronizationScope: String?,
-  using synchronize:
-    @escaping @MainActor @Sendable (String, String?) async
-    -> AccountSubscriptionSynchronizationResult
-) async -> [AccountSubscriptionSynchronizationResult] {
-  var results = [AccountSubscriptionSynchronizationResult]()
-  var synchronizedVersions = Set<AppStoreSubscriptionTransactionVersion>()
-
-  for transaction in transactions {
-    // StoreKit can expose the same active transaction through both unfinished and current
-    // entitlements. Reconcile each signed version once so restore cannot submit it twice.
-    guard synchronizedVersions.insert(transaction.version).inserted else {
-      continue
-    }
-
-    results.append(
-      await coordinator.process(
-        transaction: transaction,
-        synchronizationScope: synchronizationScope,
-        synchronize: synchronize))
-  }
-
-  return results
-}
-
 private struct AppStoreSubscriptionSynchronizationKey: Hashable, Sendable {
   /// Account scope prevents a synchronization for one Zoonk user from being reused after an
   /// account switch.
@@ -340,9 +321,7 @@ private final class AppStoreSubscriptionSynchronizationCoordinator {
   func process(
     transaction: AppStoreSubscriptionTransaction,
     synchronizationScope: String?,
-    synchronize:
-      @escaping @MainActor @Sendable (String, String?) async
-      -> AccountSubscriptionSynchronizationResult
+    synchronize: @escaping AppStoreSubscriptionSynchronize
   ) async -> AccountSubscriptionSynchronizationResult {
     let synchronizationKey = AppStoreSubscriptionSynchronizationKey(
       synchronizationScope: synchronizationScope,

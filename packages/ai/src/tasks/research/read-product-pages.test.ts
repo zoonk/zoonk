@@ -5,8 +5,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { readProductPages } from "./read-product-pages";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./read-product-pages.prompt.md", () => ({
   default:
     "Read.\n{{#new}}\nBrand and product.\n{{/new}}\n{{#known}}\nReleases only.\n{{/known}}\n{{#release}}\nThe learner's release.\n{{/release}}\n",

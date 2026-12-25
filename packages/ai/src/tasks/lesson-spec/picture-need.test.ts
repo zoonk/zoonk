@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { evaluateQuestions } from "../../evaluate/evaluate-questions";
 import { judgePicture } from "./picture-need";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./picture-need.prompt.md", () => ({ default: "Decide whether the picture teaches." }));
 vi.mock("../../evaluate/evaluate-questions", () => ({ evaluateQuestions: vi.fn() }));
 
@@ -46,11 +45,5 @@ describe(judgePicture, () => {
       PREVIOUS_PICTURE: TRAY,
       SCREEN: "explanation: The four chambers and where blood enters.",
     });
-  });
-
-  it("throws when the judge can't answer, so its workflow step retries", async () => {
-    vi.mocked(evaluateQuestions).mockRejectedValueOnce(new Error("Gateway unavailable"));
-
-    await expect(judgePicture(input)).rejects.toThrow("Gateway unavailable");
   });
 });

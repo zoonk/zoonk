@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, db, desc } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { readMockAnswer } from "../../exams/mocks/_utils/mock-answers";
 import { listShortParts } from "../../exams/mocks/mock-adapt-rules";
@@ -11,39 +11,25 @@ import { type MockMiss } from "../path/skill-order";
 /** After four weeks of study a mock's misses say little about what the learner knows now. */
 const MOCK_MISSES_DAYS = 28;
 
-async function findLatestFinishedMock({
-  db: client = db,
-  goalId,
-  since,
-}: {
-  db?: TransactionClient;
-  goalId: string;
-  since: Date;
-}): Promise<{ id: string } | null> {
-  return client.query.mockExams
-    .findFirst({
-      columns: { id: true },
-      orderBy: (row) => [desc(row.finishedAt), desc(row.id)],
-      where: { finishedAt: { gte: since }, goalId, status: "finished" },
-    })
-    .then((row) => row ?? null);
-}
-
 /** The oldest finish whose misses still count. */
 export function getMockMissesSince(now: Date): Date {
   return new Date(now.getTime() - MOCK_MISSES_DAYS * MS_PER_DAY);
 }
 
 export function findMockToFollow({
-  db: client,
   goalId,
   now,
 }: {
-  db?: TransactionClient;
   goalId: string;
   now: Date;
-}) {
-  return findLatestFinishedMock({ db: client, goalId, since: getMockMissesSince(now) });
+}): Promise<{ id: string } | null> {
+  return db.query.mockExams
+    .findFirst({
+      columns: { id: true },
+      orderBy: (row) => [desc(row.finishedAt), desc(row.id)],
+      where: { finishedAt: { gte: getMockMissesSince(now) }, goalId, status: "finished" },
+    })
+    .then((row) => row ?? null);
 }
 
 /**

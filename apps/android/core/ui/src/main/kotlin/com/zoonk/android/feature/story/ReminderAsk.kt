@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -41,6 +40,7 @@ import com.zoonk.android.feature.reminders.reminderTime
 import com.zoonk.android.feature.reminders.reminderZone
 import com.zoonk.android.feature.today.daysThisWeek
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageReadout
@@ -55,7 +55,6 @@ import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.util.TimeZone
 
-/** The daily reminder's ask while the learner hasn't answered it. */
 @Stable
 internal class ReminderAsk(
     val time: String,
@@ -143,9 +142,6 @@ internal fun rememberReminderAsk(
     if (editing) {
         TimeOfDayDialog(
             initial = LocalTime.parse(time),
-            title = stringResource(R.string.reminders_time_title),
-            confirmLabel = stringResource(R.string.reminders_save),
-            dismissLabel = stringResource(R.string.reminders_cancel),
             onPick = { time = it.nearestQuarterHour().toString() },
             onDismiss = { editing = false },
         )
@@ -181,12 +177,7 @@ internal fun rememberReminderAsk(
 
 @Composable
 private fun BlockedNote() {
-    Text(
-        stringResource(R.string.reminders_notifications_off),
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
-    )
+    MutedText(stringResource(R.string.reminders_notifications_off), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
 
 @Composable

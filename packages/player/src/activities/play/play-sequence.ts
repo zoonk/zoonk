@@ -9,7 +9,6 @@ export function isSounded(step: PlayScoreStep): step is SoundedStep {
   return step.kind !== "rest";
 }
 
-/** A part's steps in the order they're played, its repeats included. */
 export function partSequence({
   steps,
   times,

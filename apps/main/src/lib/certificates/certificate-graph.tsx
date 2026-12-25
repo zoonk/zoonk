@@ -12,9 +12,6 @@ const LADDER_WEIGHTS = { label: 400, reached: 600 };
 
 type RouteSpec = {
   height: number;
-  labelGap: number;
-  labelHeight: number;
-  labelSize: number;
   ring: number;
   square: number;
   squareRadius: number;
@@ -22,6 +19,8 @@ type RouteSpec = {
   stroke: number;
   width: number;
 };
+
+type RouteLabelSpec = { labelGap: number; labelHeight: number; labelSize: number };
 
 type LadderSpec = {
   bandGap: number;
@@ -51,9 +50,6 @@ function getRouteGeometry({ spec, stations }: { spec: RouteSpec; stations: numbe
 function scaleRoute(spec: RouteSpec, scale: number): RouteSpec {
   return {
     height: spec.height * scale,
-    labelGap: spec.labelGap * scale,
-    labelHeight: spec.labelHeight * scale,
-    labelSize: spec.labelSize * scale,
     ring: spec.ring * scale,
     square: spec.square * scale,
     squareRadius: spec.squareRadius * scale,
@@ -63,7 +59,7 @@ function scaleRoute(spec: RouteSpec, scale: number): RouteSpec {
   };
 }
 
-export function RouteLabel({ label, spec }: { label: string; spec: RouteSpec }) {
+export function RouteLabel({ label, spec }: { label: string; spec: RouteLabelSpec }) {
   return (
     <span
       style={{
@@ -140,7 +136,6 @@ function CertificateRoute({ graph, spec }: { graph: RouteGraph; spec: RouteSpec 
   );
 }
 
-/** One of the route's marks: a box, the line or a station, placed on the route. */
 function Dot({
   color,
   height,
@@ -176,8 +171,7 @@ function getBandCells(band: string): number {
   return band === "C2" ? 1 : 2;
 }
 
-/** A1 to C2 in half steps, filled to the certified level. */
-function CertificateLadder({
+export function CertificateLadder({
   graph,
   scale,
   spec,
@@ -239,7 +233,6 @@ function CertificateLadder({
   );
 }
 
-/** A course's route through its topics, or a language's CEFR ladder. */
 export function CertificateGraph({
   ladder,
   route,

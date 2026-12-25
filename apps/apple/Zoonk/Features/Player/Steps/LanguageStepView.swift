@@ -1093,7 +1093,6 @@ private struct ReadingPromptText: View {
   }
 }
 
-/// Main's dotted underline: the word has more to show, without reading as a link.
 /// A word or phrase whose meaning opens on a tap. With `presents` off, a view around it shows the
 /// meaning with `meaningPopover`, as a conversation's line does above its bubble.
 struct HintedWord: View {

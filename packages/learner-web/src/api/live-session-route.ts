@@ -1,14 +1,11 @@
 import { liveCallSdpInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { postAsLearner } from "../lib/api/learner-api";
 import { isSameOriginRequest } from "../lib/http/is-same-origin-request";
 
 const pathSchema = z.object({ connectionId: uuidSchema(), conversationId: uuidSchema() });
-
-const HTTP_OK = 200;
-const HTTP_NO_CONTENT = 204;
-const HTTP_UNAVAILABLE = 503;
 
 type LiveSessionContext = { params: Promise<{ connectionId: string; conversationId: string }> };
 
@@ -38,7 +35,7 @@ export async function POST(request: Request, context: LiveSessionContext) {
 
   return Response.json(result.json, {
     headers: { "Cache-Control": "no-store" },
-    status: result.ok ? HTTP_OK : (result.status ?? HTTP_UNAVAILABLE),
+    status: result.ok ? httpStatus.ok : (result.status ?? httpStatus.serviceUnavailable),
   });
 }
 
@@ -61,6 +58,6 @@ export async function DELETE(request: Request, context: LiveSessionContext) {
 
   return new Response(null, {
     headers: { "Cache-Control": "no-store" },
-    status: result.ok ? HTTP_NO_CONTENT : (result.status ?? HTTP_UNAVAILABLE),
+    status: result.ok ? httpStatus.noContent : (result.status ?? httpStatus.serviceUnavailable),
   });
 }

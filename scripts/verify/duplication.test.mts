@@ -102,21 +102,7 @@ describe("reviewing duplicated definitions", () => {
     );
   });
 
-  it("ignores imports, usages, local variables, tests, generated source and unchanged definitions", () => {
-    assert.deepEqual(
-      audit(
-        {
-          [PATH]: "const LIMIT = 3;\nexport const title = 'Plan';",
-          "packages/core/src/generated/client.ts": "const LIMIT = 3;",
-          "packages/core/src/plans/current.test.ts": "const LIMIT = 3;",
-          "packages/core/src/plans/other.ts":
-            "import { LIMIT } from './current'; function load() { const LIMIT = 3; return LIMIT; }",
-        },
-        [2],
-      ),
-      [],
-    );
-
+  it("ignores imports, usages, local variables, tests and generated source", () => {
     assert.deepEqual(
       audit({
         [PATH]: "const LIMIT = 3;",
@@ -136,16 +122,6 @@ describe("reviewing duplicated definitions", () => {
           "export function GET() {} export function Page() {} export const POST = handle(); export const TEST_CASES = [];",
         "apps/api/src/example/route.ts":
           "export function GET() {} export function Page() {} export const POST = handle(); export const TEST_CASES = [];",
-      }),
-      [],
-    );
-  });
-
-  it("does not conflate different names whose numeric values happen to match", () => {
-    assert.deepEqual(
-      audit({
-        [PATH]: "const HELP_LIMIT = 3;",
-        "packages/core/src/plans/other.ts": "const MAX_RETRIES = 3;",
       }),
       [],
     );

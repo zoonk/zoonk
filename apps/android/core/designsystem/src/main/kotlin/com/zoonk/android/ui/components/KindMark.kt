@@ -67,17 +67,13 @@ val LearnKind.color: Color
             LearnKind.MindMap -> MaterialTheme.zoonk.kindMindMap
         }
 
-/**
- * Only where kinds sit side by side; a list of one kind shows each row's `StatusMark`. A row that opens a place
- * passes that place's [icon] in the kind's color.
- */
+/** Only where kinds sit side by side; a list of one kind shows each row's `StatusMark`. */
 @Composable
 fun KindMark(
     kind: LearnKind,
     modifier: Modifier = Modifier,
-    @DrawableRes icon: Int = kind.icon,
 ) {
-    PlaceMark(icon, modifier, tint = kind.color)
+    PlaceMark(kind.icon, modifier, tint = kind.color)
 }
 
 /** A row's place [icon] at a kind mark's size, so a list mixing kinds and places draws one size of mark. */

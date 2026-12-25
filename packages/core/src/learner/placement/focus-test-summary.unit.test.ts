@@ -2,15 +2,7 @@ import { describe, expect, it } from "vitest";
 import { NEW_FOCUS_TEST_RECORD } from "./focus-test-state";
 import { readTodayFocusTest } from "./focus-test-summary";
 
-const SUMMARY = {
-  asked: 0,
-  complete: false,
-  offerQuestions: 15,
-  quick: 24,
-  suggested: [],
-  total: 24,
-  unasked: 24,
-};
+const SUMMARY = { asked: 0, complete: false, offerQuestions: 15, total: 24 };
 
 function examGoal(focusTest: object | null) {
   return {

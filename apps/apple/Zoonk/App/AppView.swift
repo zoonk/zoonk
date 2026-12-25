@@ -20,11 +20,7 @@ struct AppView: View {
       .task {
         await subscriptions.observeTransactionUpdates(
           synchronizationScope: { session.account?.user.id },
-          synchronize: { signedTransaction, expectedAccountID in
-            await session.synchronizeAppleSubscription(
-              signedTransaction: signedTransaction,
-              expectedAccountID: expectedAccountID)
-          })
+          synchronize: session.synchronizeAppleSubscription)
       }
       .task(id: session.account?.user.id) {
         guard session.account != nil else {
@@ -32,12 +28,8 @@ struct AppView: View {
         }
 
         await subscriptions.reconcileCurrentEntitlements(
-          synchronizationScope: session.account?.user.id
-        ) { signedTransaction, expectedAccountID in
-          await session.synchronizeAppleSubscription(
-            signedTransaction: signedTransaction,
-            expectedAccountID: expectedAccountID)
-        }
+          synchronizationScope: session.account?.user.id,
+          synchronize: session.synchronizeAppleSubscription)
       }
       .task(id: session.authenticatedSession) {
         if session.authenticatedSession != nil {
@@ -80,11 +72,7 @@ struct AppView: View {
 
         await subscriptions.reconcileUnfinishedTransactions(
           owner: { session.subscriptionOwner },
-          synchronize: { signedTransaction, expectedAccountID in
-            await session.synchronizeAppleSubscription(
-              signedTransaction: signedTransaction,
-              expectedAccountID: expectedAccountID)
-          })
+          synchronize: session.synchronizeAppleSubscription)
       }
     default:
       break

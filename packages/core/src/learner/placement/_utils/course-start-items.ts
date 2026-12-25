@@ -69,9 +69,7 @@ export async function applyCourseStart({
       : [];
 
   return {
-    heldUntilTomorrow: false,
     partLessonsSkipped: countLessons(items),
-    sharedItemIds: [],
     testedOutPlanItemIds: items.map((item) => item.id),
   };
 }

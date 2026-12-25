@@ -1,15 +1,5 @@
 import "server-only";
-import {
-  type TransactionClient,
-  count,
-  db,
-  eq,
-  foundRow,
-  matching,
-  sql,
-  sum,
-  tables,
-} from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 
 export async function listStaffJobLanes({
   jobId,
@@ -124,32 +114,4 @@ export function admitStaffJob({
 
     return { jobId: job.id, status: "started" };
   });
-}
-
-export async function readStaffJob(jobId: string, client: TransactionClient = db) {
-  const job = await client.query.staffJobs.findFirst({
-    columns: { createdAt: true, endedAt: true, id: true, key: true },
-    where: { id: jobId },
-  });
-
-  if (!job) {
-    return null;
-  }
-
-  const groups = await client
-    .select({
-      costUsd: sum(tables.staffJobItems.costUsd).mapWith(Number),
-      count: count(),
-      status: tables.staffJobItems.status,
-    })
-    .from(tables.staffJobItems)
-    .where(eq(tables.staffJobItems.jobId, jobId))
-    .groupBy(tables.staffJobItems.status);
-
-  return {
-    costUsd: groups.reduce((total, group) => total + (group.costUsd ?? 0), 0),
-    groups,
-    job,
-    targets: groups.reduce((total, group) => total + group.count, 0),
-  };
 }

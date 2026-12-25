@@ -2,6 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-turns";
 import { cutPathStages } from "./cut-path-stages";
+import { runsOf } from "./lesson-blocks";
 import { orderStageChapters } from "./order-stage-chapters";
 
 function lesson(key: string, chapterId: string | null, skillId = key): ChapterLesson {
@@ -24,22 +25,6 @@ function exam(items: ChapterLesson[]): ChapterOrder {
   return { graph: { skills }, kind: "exam", skills };
 }
 
-function runs(items: ChapterLesson[]) {
-  const groups: ChapterLesson[][] = [];
-
-  for (const item of items) {
-    const last = groups.at(-1);
-
-    if (last?.[0] && chapterKey(last[0]) === chapterKey(item)) {
-      last.push(item);
-    } else {
-      groups.push([item]);
-    }
-  }
-
-  return groups;
-}
-
 describe(orderStageChapters, () => {
   it.each(["learn", "exam", "language"] as const)(
     "keeps the %s path intact and in prerequisite order",
@@ -59,7 +44,7 @@ describe(orderStageChapters, () => {
             const ordered = orderStageChapters({ items, order, prerequisites });
             const cut = cutPathStages({ items, order, prerequisites, saved: [] });
             const path = cut.blocks.flatMap((block) => block.items);
-            const chapters = runs(path);
+            const chapters = runsOf(path, chapterKey);
 
             expect(path.map((item) => item.key).toSorted()).toStrictEqual(
               items.map((item) => item.key).toSorted(),
@@ -191,7 +176,10 @@ describe(orderStageChapters, () => {
     expect(cutPathStages({ ...input, saved })).toStrictEqual(ordered);
 
     expect(
-      runs(ordered.blocks.flatMap((block) => block.items)).map((run) => run[0]?.chapterId),
+      runsOf(
+        ordered.blocks.flatMap((block) => block.items),
+        chapterKey,
+      ).map((run) => run[0]?.chapterId),
     ).toStrictEqual(["A", "B", "D", "E", "C", "F"]);
   });
 });

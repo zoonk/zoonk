@@ -11,6 +11,7 @@ import {
 import { speakingSectionViewSchema } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { passMarksSchema } from "@zoonk/core/library/exams/pass-marks";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
+import { itemSetViewSchema } from "@zoonk/core/library/items/item-set-view";
 import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { milestoneSchema, missionMomentSchema } from "@zoonk/core/sessions/completion-contract";
 import { reachedSchema } from "@zoonk/core/sessions/reached-schema";
@@ -25,7 +26,6 @@ import {
   questionVisualSchema,
 } from "./common";
 import { clockTimeSchema } from "./exams";
-import { itemSetSchema } from "./item-set";
 import { mockLeftOutSchema } from "./mock-left-out";
 import { mockSectionPaceSchema } from "./mock-pace";
 import {
@@ -60,7 +60,7 @@ const mockQuestionSchema = z.object({
   options: z.array(z.string()).nullable(),
   question: z.string(),
   select: questionSelectSchema.nullable(),
-  set: itemSetSchema
+  set: itemSetViewSchema
     .nullable()
     .meta({
       description:

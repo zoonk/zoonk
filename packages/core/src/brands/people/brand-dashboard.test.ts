@@ -3,9 +3,10 @@ import { type Goal, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   brandMemberFixture,
   openBrandAction,
@@ -31,22 +32,15 @@ import { listBrandPeople } from "./list-brand-people";
 
 type Company = Awaited<ReturnType<typeof brandSiteFixture>>;
 
-async function subscribe(organizationId: string) {
-  await db
-    .insert(tables.subscriptions)
-    .values({
-      periodStart: new Date(),
-      plan: "brand",
-      referenceId: organizationId,
-      status: "active",
-    });
-}
-
 async function companyFixture({ subscribed = true }: { subscribed?: boolean } = {}) {
   const company = await brandSiteFixture();
 
   if (subscribed) {
-    await subscribe(company.organization.id);
+    await subscriptionFixture({
+      periodStart: new Date(),
+      plan: "brand",
+      referenceId: company.organization.id,
+    });
   }
 
   return company;
@@ -261,8 +255,7 @@ describe("what a company reads about its learners", () => {
   });
 
   it("ends the last week on the reader's own day, not on tomorrow in UTC", async () => {
-    freezeClock();
-    vi.setSystemTime("2026-12-23T02:00:00Z");
+    freezeClock(new Date("2026-12-23T02:00:00Z"));
     const company = await companyFixture();
     const { organizationId } = company.site;
     await signInAs(company.owner);
@@ -489,7 +482,7 @@ describe("what a company reads about its learners", () => {
     const company = await companyFixture();
     const organizationId = company.organization.id;
 
-    const [ana, ben, { user: admin }, { user: other }] = await Promise.all([
+    const [ana, , { user: admin }, { user: other }] = await Promise.all([
       askerFixture({ company, words: "Nobody pays me" }),
       askerFixture({ agreed: false, company, words: "Not me" }),
       brandMemberFixture({ organizationId, role: "admin" }),
@@ -514,7 +507,6 @@ describe("what a company reads about its learners", () => {
     const people = "people" in opened ? await Array.fromAsync(opened.people) : [];
 
     expect(people.map((person) => person.email)).toStrictEqual([ana.user.email]);
-    expect(people.map((person) => person.email)).not.toContain(ben.user.email);
 
     await signInAs(other);
 

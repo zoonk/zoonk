@@ -2,7 +2,7 @@
 
 import { buildAcademyAction } from "@/lib/setup-actions";
 import { usePageProgress } from "@/lib/use-page-progress";
-import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-wait";
+import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-failure-notice";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";

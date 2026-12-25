@@ -85,24 +85,6 @@ async function restoreReplacedFact({
   return transaction.query.memoryFacts.findFirst({ where: { id: previousFactId } }).then(foundRow);
 }
 
-async function restoreRemovedFact({
-  previousFactId,
-  transaction,
-  userId,
-}: {
-  previousFactId: string;
-  transaction: TransactionClient;
-  userId: string;
-}): Promise<MemoryFact> {
-  const restored = await restoreRemovedMemoryFact({ factId: previousFactId, transaction, userId });
-
-  if (!restored) {
-    throw new MemoryUndoConflictError();
-  }
-
-  return restored;
-}
-
 async function undoChange({
   change,
   transaction,
@@ -124,11 +106,14 @@ async function undoChange({
     return { removedFactId: factId, restored: null };
   }
 
-  if (!previousFactId) {
+  const restored =
+    previousFactId &&
+    (await restoreRemovedMemoryFact({ factId: previousFactId, transaction, userId }));
+
+  if (!restored) {
     throw new MemoryUndoConflictError();
   }
 
-  const restored = await restoreRemovedFact({ previousFactId, transaction, userId });
   return { removedFactId: null, restored };
 }
 
@@ -160,10 +145,6 @@ export async function undoMemoryChanges(input: MemoryUndoInput): Promise<MemoryU
   }
 
   const userId = session.user.id;
-
-  if (input.changes.length === 0) {
-    return { removedFactIds: [], restored: [], status: "undone" };
-  }
 
   const result = await db
     .transaction(async (transaction) => {

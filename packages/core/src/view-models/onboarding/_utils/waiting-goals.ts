@@ -5,17 +5,16 @@ import { getActiveGoalsLeft } from "../../../entitlements/_utils/active-goals-le
 import { type EntitlementTier } from "../../../entitlements/contract";
 import { defaultDisplayName } from "../../../goals/_utils/goal-display-name";
 import { getGoalLanguageFlag } from "../../../goals/_utils/goal-language-flag";
-import { type PathGoalCreateInput } from "../../../goals/goal-path-contract";
+import { type GoalCreateInput } from "../../../goals/goal-contract";
 import { withPlannableDate } from "../../../plans/target-date-range";
 import { type UnderstoodGoalView } from "../onboarding-contract";
 import { parseStoredUnderstanding } from "./onboarding-draft";
 import { readDetail } from "./onboarding-goals";
-import { toPathGoalDraft } from "./path-draft-view";
 
 export type WaitingGoal = {
   displayName: string;
   id: string;
-  input: PathGoalCreateInput;
+  input: GoalCreateInput;
   languageFlag: string | null;
   locked: boolean;
 };
@@ -56,8 +55,8 @@ function toWaitingInput({
   goal: UnderstoodGoalView;
   place: number;
   today: string;
-}): PathGoalCreateInput {
-  const draft = toPathGoalDraft(withPlannableDate({ draft: goal.draft, today }));
+}): GoalCreateInput {
+  const draft = withPlannableDate({ draft: goal.draft, today });
 
   return { goals: [{ ...draft, details: { ...draft.details, onboardingPlace: place } }] };
 }

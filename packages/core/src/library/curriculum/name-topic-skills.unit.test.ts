@@ -1,4 +1,5 @@
 import { nameTopicSkills } from "@zoonk/ai/tasks/plans/topic-skill-names";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { nameUncoveredTopicSkills } from "./name-topic-skills";
 
@@ -20,8 +21,8 @@ function skill(key: string, name: string, namedFromTopic?: boolean) {
 
 describe(nameUncoveredTopicSkills, () => {
   it("names the skills a syllabus line named and keeps the rest", async () => {
-    vi.mocked(nameTopicSkills).mockResolvedValue({
-      data: [
+    vi.mocked(nameTopicSkills).mockResolvedValue(
+      taskResult([
         {
           description: "Valutare se un'affermazione segue dalle premesse date.",
           name: "Stabilire se un'affermazione è vera",
@@ -30,12 +31,8 @@ describe(nameUncoveredTopicSkills, () => {
           description: "Trovare i massimi e i minimi relativi di una funzione.",
           name: "Trovare massimi e minimi relativi",
         },
-      ],
-      provenance: {} as never,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+      ]),
+    );
 
     const graph = await nameUncoveredTopicSkills({
       graph: {
@@ -74,13 +71,7 @@ describe(nameUncoveredTopicSkills, () => {
   });
 
   it("fails, so its step runs again, when the model leaves a topic skill unnamed", async () => {
-    vi.mocked(nameTopicSkills).mockResolvedValue({
-      data: [null],
-      provenance: {} as never,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(nameTopicSkills).mockResolvedValue(taskResult([null]));
 
     await expect(
       nameUncoveredTopicSkills({

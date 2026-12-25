@@ -1,6 +1,5 @@
 package com.zoonk.android.ui.richtext
 
-import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule

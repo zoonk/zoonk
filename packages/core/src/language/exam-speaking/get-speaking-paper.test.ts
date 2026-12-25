@@ -1,7 +1,8 @@
 import { isGeminiLiveAvailable } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
 import { isGptLiveAvailable } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
-import { db, eq, foundRow, tables } from "@zoonk/db";
-import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { db, eq, tables } from "@zoonk/db";
+import { languageConversationFixture, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
@@ -35,9 +36,7 @@ describe("the speaking paper read", () => {
       .where(eq(tables.goals.id, goal.id));
 
     if (plus) {
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+      await subscriptionFixture({ referenceId: user.id });
     }
 
     mockSession(user.id);
@@ -73,50 +72,36 @@ describe("the speaking paper read", () => {
           targetLanguage: "es",
         })
         .where(eq(tables.goals.id, goal.id)),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+      subscriptionFixture({ referenceId: user.id }),
     ]);
 
-    const conversation = foundRow(
-      await db
-        .insert(tables.languageConversations)
-        .values({
-          endedAt: new Date("2026-10-01T12:00:00Z"),
-          feedback: {
-            brief: false,
-            criteria: [{ bandHigh: 3, bandLow: 3, criterion: "coherence", evidence: "", tip: "" }],
-            focus: "coherence",
-            heard: true,
-            kind: "examSpeaking",
-          },
-          goalId: goal.id,
-          kind: "examSpeaking",
-          language: "en",
+    const conversation = await languageConversationFixture({
+      endedAt: new Date("2026-10-01T12:00:00Z"),
+      feedback: {
+        brief: false,
+        criteria: [{ bandHigh: 3, bandLow: 3, criterion: "coherence", evidence: "", tip: "" }],
+        focus: "coherence",
+        heard: true,
+        kind: "examSpeaking",
+      },
+      goalId: goal.id,
+      kind: "examSpeaking",
+      language: "en",
+      level: "B2",
+      minutes: 5,
+      scenario: {
+        examTask: {
+          card: { instructions: [], photos: [], prompts: [], summary: "", table: null, text: null },
+          exam: "dele",
           level: "B2",
-          minutes: 5,
-          scenario: {
-            examTask: {
-              card: {
-                instructions: [],
-                photos: [],
-                prompts: [],
-                summary: "",
-                table: null,
-                text: null,
-              },
-              exam: "dele",
-              level: "B2",
-              task: "t3",
-            },
-          },
-          status: "completed",
-          targetLanguage: "es",
-          titleSnapshot: "DELE B2 task 3",
-          userId: user.id,
-        })
-        .returning(),
-    );
+          task: "t3",
+        },
+      },
+      status: "completed",
+      targetLanguage: "es",
+      titleSnapshot: "DELE B2 task 3",
+      userId: user.id,
+    });
 
     mockSession(user.id);
     vi.mocked(isGeminiLiveAvailable).mockReturnValue(available);

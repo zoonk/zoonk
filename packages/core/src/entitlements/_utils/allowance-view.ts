@@ -58,19 +58,14 @@ function toAllowanceItem({
   const common = {
     dailyLimit: (kind === "conversation" ? rule.daySeconds : rule.day) ?? null,
     fairUseDailyLimit: rule.fairUseDay ?? null,
+    rollingLimit: rule.rolling30Days ?? null,
     totalLimit: rule.total ?? null,
+    usedLast30Days: usage.rolling,
     usedToday: usage.day,
     usedTotal: usage.total,
   };
 
-  const remaining = getRemaining({
-    item: { ...common, rollingLimit: rule.rolling30Days ?? null },
-    usage,
-  });
-
-  const rollingLimit = rule.rolling30Days ?? null;
-  const usedLast30Days = kind === "lessonStart" ? totals.lessonStarts.count : usage.rolling;
-
+  const remaining = getRemaining({ item: common, usage });
   const availableAt = getUsageAvailableAt({ counts: used, kind, now, tier });
 
   return {
@@ -78,8 +73,6 @@ function toAllowanceItem({
     availableAt,
     kind,
     remaining: kind === "conversation" && availableAt ? 0 : remaining,
-    rollingLimit,
-    usedLast30Days,
   };
 }
 

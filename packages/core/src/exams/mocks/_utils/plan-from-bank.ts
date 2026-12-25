@@ -4,31 +4,32 @@ import { loadListeningExam, toListeningExam } from "../../listening/listening-ex
 import { getMockFormatMix } from "../mock-format-mix";
 import { planOptionMock } from "../mock-option-plan";
 import { type MockOption } from "../mock-options";
-import { type MockCandidate, type MockPlan, countPlannedQuestions } from "../mock-plan";
-import { countReused } from "../mock-reuse";
+import {
+  type MockCandidate,
+  type MockPlan,
+  countPlannedQuestions,
+  getPlannedItemIds,
+} from "../mock-plan";
 import { outlineWrittenPrompts } from "../written-test-plan";
 import { type AnytimeMockSetup, loadMockSkillIds } from "./anytime-mock-setup";
 import { loadMockCandidates } from "./mock-candidates";
 import { loadListeningCandidates } from "./mock-listening";
 
-type BankPlan = {
+export type BankPlan = {
   candidates: MockCandidate[];
-  plan: MockPlan;
+  plan: MockPlan & { reused: number };
   available: AnytimeMockSetup;
   reuse: boolean;
 };
 
-type MockBank = {
-  client: TransactionClient;
-  exclude: ReadonlySet<string>;
-  goal: Goal;
-  setup: AnytimeMockSetup;
-  userId: string;
-  reuse?: boolean;
-  now?: Date;
-};
-
-async function loadAvailableSetup({ client, exclude, goal, reuse, now, setup, userId }: MockBank) {
+async function loadAvailableSetup({
+  client,
+  goal,
+  reuse,
+  now,
+  setup,
+  userId,
+}: BankInput & { client: TransactionClient }) {
   if (setup.missingParts.length === 0 && setup.listening.size === 0) {
     return setup;
   }
@@ -39,7 +40,6 @@ async function loadAvailableSetup({ client, exclude, goal, reuse, now, setup, us
       client === db
         ? toListeningExam({ ...goal, examBlueprint: setup.blueprint })
         : await loadListeningExam(goal.id, client),
-    exclude: [...exclude],
     mix: getMockFormatMix(setup.structure),
     now,
     reuse,
@@ -61,7 +61,6 @@ type BankInput = {
   client?: TransactionClient;
   reuse?: boolean;
   now?: Date;
-  exclude?: ReadonlySet<string>;
 };
 
 export async function planFromBank({
@@ -81,7 +80,6 @@ export async function loadMockBank({
   client = db,
   now,
   reuse = false,
-  exclude,
   goal,
   setup,
   userId,
@@ -89,7 +87,6 @@ export async function loadMockBank({
   const loaded = await loadMockCandidates({
     client,
     goal,
-    itemIds: null,
     now,
     reuse,
     skillIds: await loadMockSkillIds(goal.id, client),
@@ -97,14 +94,29 @@ export async function loadMockBank({
     userId,
   });
 
-  const protectedIds = exclude ?? new Set<string>();
-
   const available =
-    reuse || protectedIds.size > 0 || client !== db
-      ? await loadAvailableSetup({ client, exclude: protectedIds, goal, now, reuse, setup, userId })
+    reuse || client !== db
+      ? await loadAvailableSetup({ client, goal, now, reuse, setup, userId })
       : setup;
 
-  return { available, reuse, text: loaded.filter((item) => !protectedIds.has(item.itemId)) };
+  return { available, reuse, text: loaded };
+}
+
+function countReused({
+  candidates,
+  plan,
+}: {
+  candidates: readonly MockCandidate[];
+  plan: MockPlan;
+}): number {
+  const answered = new Set(
+    candidates.filter((candidate) => candidate.answered).map((candidate) => candidate.itemId),
+  );
+
+  return Math.min(
+    countPlannedQuestions(plan),
+    getPlannedItemIds(plan).filter((id) => answered.has(id)).length,
+  );
 }
 
 export function planFromMockBank({
@@ -129,7 +141,7 @@ export function planFromMockBank({
     return {
       available,
       candidates,
-      plan: { ...freshPlan, reused: countReused({ candidates, sections: freshPlan.sections }) },
+      plan: { ...freshPlan, reused: countReused({ candidates, plan: freshPlan }) },
       reuse,
     };
   }
@@ -142,7 +154,7 @@ export function planFromMockBank({
   return {
     available,
     candidates,
-    plan: { ...plan, reused: countReused({ candidates, sections: plan.sections }) },
+    plan: { ...plan, reused: countReused({ candidates, plan }) },
     reuse,
   };
 }

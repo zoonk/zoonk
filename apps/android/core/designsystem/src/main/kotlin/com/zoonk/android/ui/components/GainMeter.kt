@@ -1,12 +1,11 @@
 package com.zoonk.android.ui.components
 
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 /**
- * Main's `GainMeter` in a column (`size="line"`): what there was [before] plus what was just
+ * Main's `GainMeter`: what there was [before] plus what was just
  * [gained], each a share of the whole, 0 to 1. The gain is the lighter part at the meter's own
  * height, so it reads as the new piece without a word.
  */
@@ -15,7 +14,6 @@ fun GainMeter(
     before: Float,
     gained: Float,
     modifier: Modifier = Modifier,
-    contentDescription: String? = null,
 ) {
     val had = before.coerceIn(0f, 1f)
     val gain = gained.coerceIn(0f, 1f - had)
@@ -29,7 +27,6 @@ fun GainMeter(
             MeterPart(MeterPart.Fill.Track, rest).takeIf { rest > 0f },
         ),
         modifier,
-        contentDescription = contentDescription,
     )
 }
 

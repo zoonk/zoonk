@@ -1,18 +1,14 @@
+import { readEnumQueryParam } from "@/lib/query-param";
+
 const defaultUserSort = "newest-signups";
 const userSorts = [defaultUserSort, "brain-power"] as const;
 
 export type UserSort = (typeof userSorts)[number];
 
 export function parseUserSort(value?: string | string[]): UserSort {
-  const sort = Array.isArray(value) ? value[0] : value;
-
-  return isUserSort(sort) ? sort : defaultUserSort;
+  return readEnumQueryParam({ allowed: userSorts, value }) ?? defaultUserSort;
 }
 
 export function getUserSortQueryValue(sort: UserSort): string | undefined {
   return sort === defaultUserSort ? undefined : sort;
-}
-
-function isUserSort(value: string | undefined): value is UserSort {
-  return userSorts.some((sort) => sort === value);
 }

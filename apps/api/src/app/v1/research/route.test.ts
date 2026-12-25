@@ -45,27 +45,24 @@ describe("POST /v1/research", () => {
     } as unknown as Awaited<ReturnType<typeof start>>);
   });
 
-  it.each(["completed"])(
-    "follows the goal's %s research run instead of paying for another",
-    async (status) => {
-      goalWithRun("wrun_first");
-      lastRun({ status });
+  it("follows the goal's completed research run instead of paying for another", async () => {
+    goalWithRun("wrun_first");
+    lastRun({ status: "completed" });
 
-      const response = await createResearch(researchRequest({ goalId: GOAL_ID }));
+    const response = await createResearch(researchRequest({ goalId: GOAL_ID }));
 
-      expect(response.status).toBe(202);
-      expect(response.headers.get("Location")).toBe("/v1/research/wrun_first");
+    expect(response.status).toBe(202);
+    expect(response.headers.get("Location")).toBe("/v1/research/wrun_first");
 
-      await expect(response.json()).resolves.toStrictEqual({
-        id: "wrun_first",
-        onboardingMissions: null,
-        result: null,
-        status,
-      });
+    await expect(response.json()).resolves.toStrictEqual({
+      id: "wrun_first",
+      onboardingMissions: null,
+      result: null,
+      status: "completed",
+    });
 
-      expect(start).not.toHaveBeenCalled();
-    },
-  );
+    expect(start).not.toHaveBeenCalled();
+  });
 
   it("starts again only after a failed run, or when the goal has none", async () => {
     goalWithRun("wrun_first");

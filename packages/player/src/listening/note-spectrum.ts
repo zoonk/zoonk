@@ -1,5 +1,5 @@
 import { createFft } from "./fft";
-import { A4_HZ, A4_MIDI, CENTS, FRAME, SEMITONES, SPECTRUM } from "./listening-constants";
+import { A4_HZ, A4_MIDI, FRAME, SEMITONES, SPECTRUM } from "./listening-constants";
 
 const BINS = (SPECTRUM.highestMidi - SPECTRUM.lowestMidi) * SPECTRUM.binsPerSemitone + 1;
 
@@ -53,8 +53,6 @@ function tuningShift(spectrum: Float64Array): number {
   return (Math.atan2(y, x) * SPECTRUM.binsPerSemitone) / (2 * Math.PI);
 }
 
-export type NoteSpectrum = { bins: Float64Array; cents: number };
-
 /** A spectrum on the piano's scale, moved to concert pitch, so a flat guitar reads like a tuned one. */
 export function createNoteSpectrum(sampleRate: number) {
   const size = FRAME.spectrumWindow;
@@ -90,7 +88,7 @@ export function createNoteSpectrum(sampleRate: number) {
     return best;
   }
 
-  return (samples: Float64Array): NoteSpectrum => {
+  return (samples: Float64Array): Float64Array => {
     fillMagnitudes(samples);
 
     const raw = centers.map((center) => readBin(center));
@@ -98,10 +96,8 @@ export function createNoteSpectrum(sampleRate: number) {
     const scaled = raw.map((value) => (top > 0 ? Math.sqrt(value / top) : 0));
     const shift = tuningShift(scaled);
 
-    const bins = scaled.map((_, bin) =>
+    return scaled.map((_, bin) =>
       interpolate(scaled, Math.min(BINS - 1, Math.max(0, bin + shift))),
     );
-
-    return { bins, cents: (shift * CENTS) / SPECTRUM.binsPerSemitone };
   };
 }

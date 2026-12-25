@@ -34,7 +34,6 @@ class MockChooserViewModel(
 
     val refusal: StateFlow<MockStartOutcome?> = mutableRefusal.asStateFlow()
 
-    /** The mock to open: started, or the one that was running. */
     val opened: StateFlow<String?> = mutableOpened.asStateFlow()
 
     /** The learner pressed Start on a locked mock, or the server refused a start: the gate shows while the mocks read locked. */

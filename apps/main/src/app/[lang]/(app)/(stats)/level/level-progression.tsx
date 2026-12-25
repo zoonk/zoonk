@@ -12,7 +12,6 @@ import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { BELT_COLORS_ORDER, LEVELS_PER_COLOR } from "@zoonk/utils/belt-level";
-import { formatWholeNumber } from "@zoonk/utils/number";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { BeltRack } from "./belt-rack";
 
@@ -48,7 +47,7 @@ async function NextStep({
             description:
               "How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.",
             message: "{points} BP to go",
-            values: { points: formatWholeNumber({ format, value: level.bpToNextLevel }) },
+            values: { points: format.number(level.bpToNextLevel) },
           })}
         </PageSectionDetail>
       </PageSectionHeader>
@@ -93,7 +92,7 @@ export async function LevelProgression({ currentBelt }: { currentBelt: BeltLevel
               description:
                 "The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”.",
               message: "{points} BP",
-              values: { points: formatWholeNumber({ format, value: currentBelt.totalBrainPower }) },
+              values: { points: format.number(currentBelt.totalBrainPower) },
             })}
           </p>
         </div>
@@ -125,10 +124,7 @@ export async function LevelProgression({ currentBelt }: { currentBelt: BeltLevel
                   "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Next}} at {points} BP",
                 values: {
                   color: nextBelt.key,
-                  points: formatWholeNumber({
-                    format,
-                    value: currentBelt.nextBelt.startBrainPower,
-                  }),
+                  points: format.number(currentBelt.nextBelt.startBrainPower),
                 },
               })}
             </PageSectionDetail>

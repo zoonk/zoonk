@@ -11,7 +11,6 @@ import { findWeekBeat } from "../../../sessions/_utils/week-beat";
 import { withActivityMissionMoment } from "../../../sessions/missions/activity-mission-result";
 import { settleLearnerMissions } from "../../../sessions/missions/settle-learner-missions";
 import { settleMissions } from "../../../sessions/missions/settle-missions";
-import { NOTHING_REACHED } from "../../../sessions/reached";
 import { type ProgressChange } from "../../../stats/credit-activity";
 import { openFinishDay } from "../../../stops/_utils/day-record";
 import { type LanguageConversationCompletionInput } from "../conversation-contract";
@@ -34,81 +33,59 @@ export async function finishConversationDay({
   const { userId } = learner;
   const finished = await findOwnedConversation({ conversationId, userId });
 
-  if (!finished) {
+  if (finished?.row.status !== "completed") {
     return { status: "notFound" as const };
   }
 
-  if (finished.row.status === "completed") {
-    const timeZone = await getLearnerTimeZone({ timeZone: input.timeZone, userId });
-    const source = { id: conversationId, kind: "conversation" };
+  const timeZone = await getLearnerTimeZone({ timeZone: input.timeZone, userId });
+  const source = { id: conversationId, kind: "conversation" };
 
-    const block = finished.row.studyBlockId
-      ? await db.query.studySessionBlocks.findFirst({
-          columns: { id: true, sessionId: true },
-          where: { id: finished.row.studyBlockId, session: { userId } },
-        })
-      : null;
+  const block = finished.row.studyBlockId
+    ? await db.query.studySessionBlocks.findFirst({
+        columns: { id: true, sessionId: true },
+        where: { id: finished.row.studyBlockId, session: { userId } },
+      })
+    : null;
 
-    const callEvent = await db.query.learningEvents.findFirst({
-      columns: { contentIds: true },
-      where: {
-        RAW: (row) => jsonAt(row.contentIds, ["conversationId"]).eq(conversationId),
-        userId,
-      },
-    });
+  const callEvent = await db.query.learningEvents.findFirst({
+    columns: { contentIds: true },
+    where: { RAW: (row) => jsonAt(row.contentIds, ["conversationId"]).eq(conversationId), userId },
+  });
 
-    const celebration = await celebrateProgress({
-      preferredGlasses: prefersGlasses(callEvent?.contentIds, "heart"),
-      progress,
-      settleDay: async () => {
-        if (block) {
-          const { id: blockId, sessionId } = block;
-          const finishDayId = (await openFinishDay({ blockId, userId })) ?? sessionId;
-          await settleMissions({ blockId, sessionId: finishDayId, source, userId });
-        }
+  const celebration = await celebrateProgress({
+    preferredGlasses: prefersGlasses(callEvent?.contentIds, "heart"),
+    progress,
+    settleDay: async () => {
+      if (block) {
+        const { id: blockId, sessionId } = block;
+        const finishDayId = (await openFinishDay({ blockId, userId })) ?? sessionId;
+        await settleMissions({ blockId, sessionId: finishDayId, source, userId });
+      }
 
-        await settleLearnerMissions({ source, timeZone, userId });
-      },
-      userId,
-    });
+      await settleLearnerMissions({ source, timeZone, userId });
+    },
+    userId,
+  });
 
-    const [conversation, week] = await Promise.all([
-      deliverConversationView({ owned: finished, userId }),
-      findWeekBeat({ activityId: conversationId, userId }),
-    ]);
+  const [conversation, week] = await Promise.all([
+    deliverConversationView({ owned: finished, userId }),
+    findWeekBeat({ activityId: conversationId, userId }),
+  ]);
 
-    revalidateCacheTags([getUserProgressCacheTag(userId)]);
-
-    return conversation
-      ? withActivityMissionMoment({
-          result: toSiteResult(learner, {
-            ...celebration,
-            ...readCallEnding(callEvent?.contentIds),
-            conversation,
-            status: "completed" as const,
-            week,
-          }),
-          source,
-          timeZone,
-          userId,
-        })
-      : { status: "notFound" as const };
-  }
-
-  const conversation = await deliverConversationView({ owned: finished, userId });
+  revalidateCacheTags([getUserProgressCacheTag(userId)]);
 
   return conversation
-    ? {
-        ceremony: null,
-        certificates: [],
-        conversation,
-        finishedBlock: null,
-        missionMoment: null,
-        onboardingMissions: null,
-        reached: NOTHING_REACHED,
-        stageWon: null,
-        status: "completed" as const,
-        week: null,
-      }
+    ? withActivityMissionMoment({
+        result: toSiteResult(learner, {
+          ...celebration,
+          ...readCallEnding(callEvent?.contentIds),
+          conversation,
+          status: "completed" as const,
+          week,
+        }),
+        source,
+        timeZone,
+        userId,
+      })
     : { status: "notFound" as const };
 }

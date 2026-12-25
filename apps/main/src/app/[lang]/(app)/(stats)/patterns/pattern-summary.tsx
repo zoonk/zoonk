@@ -1,8 +1,8 @@
 import { type ScorePatternsData } from "@zoonk/core/progress/get-score-patterns";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { WEEKDAYS_FROM_MONDAY } from "@zoonk/utils/calendar-day";
+import { formatWeekdayName } from "@zoonk/utils/date-format";
 import { getExtracted, getFormatter } from "next-intl/server";
-import { getScoreWeekdayLabel, getScoreWeekdayShortLabel } from "./_utils/weekday";
 
 export async function getDayFinding(verdict: ScorePatternsData["dayVerdict"] | undefined) {
   const [t, locale, format] = await Promise.all([getExtracted(), getAppLocale(), getFormatter()]);
@@ -20,8 +20,8 @@ export async function getDayFinding(verdict: ScorePatternsData["dayVerdict"] | u
     return { days, title, value: verdict?.kind === "even" ? t("Similar scores") : null };
   }
 
-  const names = days.map((dayOfWeek) => getScoreWeekdayLabel({ dayOfWeek, locale }));
-  const shortNames = days.map((dayOfWeek) => getScoreWeekdayShortLabel({ dayOfWeek, locale }));
+  const names = days.map((weekday) => formatWeekdayName({ locale, weekday }));
+  const shortNames = days.map((weekday) => formatWeekdayName({ locale, weekday, width: "short" }));
 
   return {
     days,

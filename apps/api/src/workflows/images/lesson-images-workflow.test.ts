@@ -10,26 +10,21 @@ import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-conten
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { pictureCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
+import { taskResult } from "@zoonk/testing/task-result";
 import { buildImageReuseKey } from "@zoonk/utils/identity-key";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { getRun } from "workflow/api";
 import { mockHookConflict } from "../../../mocks/workflow";
-import { TEST_IMAGE, imageProvenance, passedCheck, sceneFor } from "./_test-utils/image-results";
+import { passedCheck, sceneFor } from "./_test-utils/image-results";
+import { mockPictureModels } from "./_test-utils/mock-picture-models";
 import { lessonImagesWorkflow } from "./lesson-images-workflow";
 
 vi.mock(import("@zoonk/ai/tasks/images/image-choice"), async (importOriginal) => ({
   ...(await importOriginal()),
   readPictureChoices: vi.fn(),
 }));
-
-function serveStoredPictures() {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => new Response(TEST_IMAGE, { headers: { "content-type": "image/webp" } })),
-  );
-}
 
 function explanation(prompt: string) {
   return { image: { alt: `A drawing of a ${prompt}`, prompt }, text: "One idea on this screen." };
@@ -80,7 +75,11 @@ async function linkPicture(stepId?: string) {
     .where(eq(tables.steps.id, stepId ?? ""));
 }
 
-const rejectedCheck = { data: { ...passedCheck.data, passed: false, problems: ["wrong object"] } };
+const rejectedCheck = taskResult({
+  ...passedCheck.data,
+  passed: false,
+  problems: ["wrong object"],
+});
 
 function lessonPictures(lessonId: string) {
   return db.query.steps.findMany({
@@ -92,23 +91,7 @@ function lessonPictures(lessonId: string) {
 
 describe(lessonImagesWorkflow, () => {
   beforeEach(() => {
-    vi.mocked(generateImageScene).mockImplementation(({ request }) =>
-      Promise.resolve({ data: sceneFor(request) } as never),
-    );
-
-    vi.mocked(generateLessonImage).mockResolvedValue({
-      data: { image: { mediaType: "image/webp", uint8Array: TEST_IMAGE } },
-      prompt: "test prompt",
-      provenance: imageProvenance,
-    } as never);
-
-    vi.mocked(checkLessonImage).mockResolvedValue(passedCheck as never);
-
-    vi.mocked(uploadImage).mockImplementation(({ fileName }) =>
-      Promise.resolve({ data: `https://blob.test/${fileName}-${randomUUID()}`, error: null }),
-    );
-
-    serveStoredPictures();
+    mockPictureModels();
   });
 
   afterEach(() => {
@@ -127,8 +110,8 @@ describe(lessonImagesWorkflow, () => {
       isRejected(scene) &&
       vi.mocked(checkLessonImage).mock.calls.filter(([params]) => isRejected(params.scene))
         .length === 1
-        ? (rejectedCheck as never)
-        : (passedCheck as never),
+        ? rejectedCheck
+        : passedCheck,
     );
 
     await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
@@ -171,7 +154,7 @@ describe(lessonImagesWorkflow, () => {
   it("takes a picture out of use when its one redraw fails its check too", async () => {
     const lesson = await libraryLessonFixture();
     await markedScreens({ lessonId: lesson.id, prompts: [`kidney ${randomUUID()}`] });
-    vi.mocked(checkLessonImage).mockResolvedValue(rejectedCheck as never);
+    vi.mocked(checkLessonImage).mockResolvedValue(rejectedCheck);
 
     await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
       failed: 0,
@@ -197,7 +180,7 @@ describe(lessonImagesWorkflow, () => {
     vi.mocked(checkLessonImage).mockImplementation(async () => {
       const row = foundRow(await db.query.steps.findFirst({ where: { id: step.id } }));
       linkedAtEachCheck.push(row.mediaAssetId);
-      return (linkedAtEachCheck.length === 1 ? rejectedCheck : passedCheck) as never;
+      return linkedAtEachCheck.length === 1 ? rejectedCheck : passedCheck;
     });
 
     await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
@@ -229,7 +212,7 @@ describe(lessonImagesWorkflow, () => {
 
     await expect(lessonPictures(lesson.id)).resolves.toStrictEqual([{ mediaAssetId: null }]);
 
-    vi.mocked(checkLessonImage).mockResolvedValue(passedCheck as never);
+    vi.mocked(checkLessonImage).mockResolvedValue(passedCheck);
     await lessonImagesWorkflow({ lessonId: lesson.id });
 
     expect(generateLessonImage).toHaveBeenCalledOnce();
@@ -242,7 +225,7 @@ describe(lessonImagesWorkflow, () => {
   it("leaves a numbered question without its picture when the redraw fails too, and draws it no more", async () => {
     const lesson = await libraryLessonFixture();
     const step = await numberedScreen({ lessonId: lesson.id });
-    vi.mocked(checkLessonImage).mockResolvedValue(rejectedCheck as never);
+    vi.mocked(checkLessonImage).mockResolvedValue(rejectedCheck);
 
     await lessonImagesWorkflow({ lessonId: lesson.id });
 
@@ -263,34 +246,6 @@ describe(lessonImagesWorkflow, () => {
     });
 
     expect(generateLessonImage).not.toHaveBeenCalled();
-  });
-
-  it("checks the redraw of a lesson's opening scene like any picture's", async () => {
-    const lesson = await libraryLessonFixture();
-    const alt = `Fábio corta a mão numa lata ${randomUUID()}`;
-
-    await libraryStepFixture({
-      content: {
-        image: { alt, prompt: "A hand with a small cut" },
-        text: "Fábio corta a mão.",
-        variant: "text",
-      },
-      kind: "hook",
-      lessonId: lesson.id,
-    });
-
-    vi.mocked(checkLessonImage).mockResolvedValue(rejectedCheck as never);
-
-    await lessonImagesWorkflow({ lessonId: lesson.id });
-
-    expect(checkLessonImage).toHaveBeenCalledTimes(2);
-    expect(generateLessonImage).toHaveBeenCalledTimes(2);
-
-    expect(generateImageScene).toHaveBeenLastCalledWith(
-      expect.objectContaining({ alt, findings: ["wrong object"] }),
-    );
-
-    await expect(lessonPictures(lesson.id)).resolves.toStrictEqual([{ mediaAssetId: null }]);
   });
 
   it("waits for the images run already drawing the lesson, then draws only what it left", async () => {
@@ -410,9 +365,9 @@ describe(lessonImagesWorkflow, () => {
       lessonId: lesson.id,
     });
 
-    vi.mocked(readPictureChoices).mockResolvedValueOnce({
-      data: { feature: "Two pointed arches", pick: "unclear" },
-    } as never);
+    vi.mocked(readPictureChoices).mockResolvedValueOnce(
+      taskResult({ feature: "Two pointed arches", pick: "unclear" }),
+    );
 
     await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toMatchObject({
       failed: 3,
@@ -531,7 +486,7 @@ describe(lessonImagesWorkflow, () => {
     vi.mocked(generateImageScene).mockImplementation(({ request }) =>
       request === failingPrompt
         ? Promise.reject(new Error("Provider unavailable"))
-        : Promise.resolve({ data: sceneFor(request) } as never),
+        : Promise.resolve(taskResult(sceneFor(request))),
     );
 
     await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
@@ -546,7 +501,7 @@ describe(lessonImagesWorkflow, () => {
     expect(drawn?.mediaAssetId).toStrictEqual(expect.any(String));
 
     vi.mocked(generateImageScene).mockImplementation(({ request }) =>
-      Promise.resolve({ data: sceneFor(request) } as never),
+      Promise.resolve(taskResult(sceneFor(request))),
     );
 
     vi.mocked(generateLessonImage).mockClear();

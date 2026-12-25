@@ -86,7 +86,6 @@ async function loadTurnFocusTest({
     goal,
     ownership,
     plan: setup.plan,
-    record,
     suggested: rows.flatMap((row) => row.areas),
     tx,
   });
@@ -124,7 +123,6 @@ async function loadTurnFocusTest({
       inputsKey: setup.inputsKey,
       offer,
       progress,
-      rows,
       settled,
     }),
     view: toFocusTestView({

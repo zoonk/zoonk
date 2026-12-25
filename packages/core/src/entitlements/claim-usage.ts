@@ -18,7 +18,6 @@ type UsageClaim = {
   tutorRevision?: number;
   generated?: boolean;
   kind: UsageKind;
-  seconds?: number;
   /** The goal and lesson the use is for. A company that sponsors them pays for it. */
   subject?: ClaimSubject;
   targetId: string;
@@ -28,7 +27,6 @@ async function claimAs({
   tutorRevision,
   generated = false,
   kind,
-  seconds,
   subject,
   targetId,
   viewer,
@@ -43,7 +41,6 @@ async function claimAs({
     kind,
     now: new Date(),
     preparing,
-    ...(seconds === undefined ? {} : { seconds }),
     subject,
     targetId,
     tutorRevision,
@@ -57,7 +54,7 @@ async function claimAs({
   return decision;
 }
 
-/** Claim immediately before work and obey the decision; targetId makes retries free. Calls may hold fewer seconds than requested. */
+/** Claim immediately before work and obey the decision; targetId makes retries free. */
 export async function claimUsage(claim: UsageClaim): Promise<UsageDecision> {
   return claimAs({ ...claim, viewer: await getEntitlementViewer() });
 }

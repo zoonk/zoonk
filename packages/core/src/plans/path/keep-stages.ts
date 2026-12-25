@@ -87,11 +87,7 @@ export function isReached({
 function keptBlocks({ most, stops }: { most: number; stops: readonly SavedStop[] }) {
   const blocks = savedBlocks(stops);
 
-  const last = blocks.findLastIndex(
-    (block) =>
-      block.items.some((item) => isReached(item)) || (block.saved && isReached(block.saved)),
-  );
-
+  const last = blocks.findLastIndex((block) => !isUntouched(block));
   const practice = blocks[last]?.saved;
   const end = practice?.kind === "practice" && isReached(practice) ? last + 2 : last + 1;
 

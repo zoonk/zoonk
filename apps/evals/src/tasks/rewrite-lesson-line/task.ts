@@ -1,15 +1,11 @@
-import { createFixedScore } from "@/lib/score";
+import { scoreFlaws } from "@/lib/score";
 import { type Task } from "@/lib/types";
 import {
   type LineRewrite,
   type RewriteLessonLineParams,
   rewriteLessonLine,
 } from "@zoonk/ai/tasks/brands/rewrite-lesson-line";
-import { z } from "zod";
 import { type LineExpected, TEST_CASES } from "./test-cases";
-
-const inputSchema = z.object({ line: z.string() });
-const outputSchema = z.object({ fits: z.boolean(), text: z.string() });
 
 /** What someone who asked for this change would send back. */
 function findFlaws({
@@ -50,15 +46,12 @@ export const rewriteLessonLineTask: Task<RewriteLessonLineParams, LineRewrite, L
     const flaws = testCase.expected
       ? findFlaws({
           expected: testCase.expected,
-          line: inputSchema.parse(testCase.userInput).line,
-          rewrite: outputSchema.parse(JSON.parse(output)),
+          line: (testCase.userInput as RewriteLessonLineParams).line,
+          rewrite: JSON.parse(output) as LineRewrite,
         })
       : [];
 
-    return createFixedScore({
-      conclusion: flaws.length > 0 ? flaws.join(". ") : "None",
-      score: flaws.length > 0 ? 1 : 10,
-    });
+    return scoreFlaws(flaws);
   },
   testCases: TEST_CASES,
 };

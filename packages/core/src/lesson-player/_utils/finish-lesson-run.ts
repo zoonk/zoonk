@@ -21,11 +21,11 @@ import {
 } from "../../sessions/_utils/plan-items";
 import { trackBlockCompleted } from "../../sessions/_utils/session-events";
 import { readBlockPayload } from "../../sessions/block-payload";
+import { EMPTY_OUTCOME, getAnswersEnergyDelta, getOutcomeBonus } from "../../sessions/brain-power";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { creditActivity } from "../../stats/credit-activity";
 import { type FinishFacts, settleFinishedStop } from "../../stops/_utils/finish-facts";
 import { type LessonRunTally } from "../lesson-run";
-import { scoreLibraryLesson } from "../lesson-score";
 import { lessonPlacementOfferSchema } from "../placement-offer-contract";
 import { recordSkippedWritingSteps } from "./completion-steps";
 import { trackLessonCompleted } from "./lesson-events";
@@ -138,8 +138,6 @@ export async function finishLessonRun({
     const isFirstCompletion = !isReplay;
     const isReview = isReplay || secondTakeSkillId !== null;
 
-    const score = scoreLibraryLesson({ ...tally, answerPoints, isFirstCompletion });
-
     const seconds = await getLessonCompletionSeconds({
       answers,
       block,
@@ -149,9 +147,14 @@ export async function finishLessonRun({
     });
 
     const outcome = {
-      brainPower: score.brainPower,
+      brainPower:
+        answerPoints +
+        getOutcomeBonus({ ...EMPTY_OUTCOME, firstLessonCompletion: isFirstCompletion }),
       correctAnswers: tally.correctCount,
-      energyDelta: score.energyDelta,
+      energyDelta: getAnswersEnergyDelta({
+        correct: tally.correctCount,
+        incorrect: tally.incorrectCount,
+      }),
       incorrectAnswers: tally.incorrectCount,
       seconds,
     };
@@ -247,8 +250,9 @@ export async function finishLessonRun({
     return {
       completedBlock: blockDone ? block : null,
       completion: {
-        ...score,
+        brainPower: outcome.brainPower,
         correctCount: tally.correctCount,
+        energyDelta: outcome.energyDelta,
         incorrectCount: tally.incorrectCount,
         isFirstCompletion,
         seconds,

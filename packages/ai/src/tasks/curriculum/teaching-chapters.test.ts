@@ -4,8 +4,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { findTeachingChapters } from "./teaching-chapters";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./teaching-chapters.prompt.md", () => ({ default: "" }));
 
 vi.mock("ai", async (importOriginal) => {

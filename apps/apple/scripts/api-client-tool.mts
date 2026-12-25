@@ -112,15 +112,13 @@ function runSwiftBuild({
 export function ensureGeneratorTools({
   environment = process.env,
   generatorDirectory,
-  toolBaseDirectory = apiClientToolDirectory,
   toolHash,
 }: {
   environment?: Record<string, string | undefined>;
   generatorDirectory: string;
-  toolBaseDirectory?: string;
   toolHash: string;
 }): ToolBinaries {
-  const directory = path.join(toolBaseDirectory, toolHash);
+  const directory = path.join(apiClientToolDirectory, toolHash);
   const binDirectory = path.join(directory, "bin");
   const ready = path.join(directory, API_CLIENT_READY_FILE);
 
@@ -129,7 +127,7 @@ export function ensureGeneratorTools({
     splitter: path.join(binDirectory, "GenerateSplitSources"),
   };
 
-  mkdirSync(toolBaseDirectory, { recursive: true });
+  mkdirSync(apiClientToolDirectory, { recursive: true });
   const lock = openExclusiveLock({ lockPath: `${directory}.lock` });
 
   try {
@@ -222,7 +220,6 @@ export function generateIntoCache({
   environment,
   generate,
   generatorDirectory,
-  toolBaseDirectory,
   toolHash,
 }: {
   cacheEntryDirectory: string;
@@ -232,7 +229,6 @@ export function generateIntoCache({
   environment: Record<string, string | undefined>;
   generate?: GenerateCallback;
   generatorDirectory: string;
-  toolBaseDirectory: string;
   toolHash: string;
 }): void {
   rmSync(cacheEntryDirectory, { force: true, recursive: true });
@@ -253,12 +249,7 @@ export function generateIntoCache({
         outputDirectory: stagingDirectory,
       });
     } else {
-      const binaries = ensureGeneratorTools({
-        environment,
-        generatorDirectory,
-        toolBaseDirectory,
-        toolHash,
-      });
+      const binaries = ensureGeneratorTools({ environment, generatorDirectory, toolHash });
 
       runGenerator({
         binaries,

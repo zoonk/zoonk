@@ -76,7 +76,6 @@ function addModule({ dark, runs, x, y }: { dark: boolean; runs: QrRun[]; x: numb
   return [...runs, { length: 1, start: x, y }];
 }
 
-/** Each row's dark modules as runs, inside the quiet zone. */
 function getQrRuns(matrix: boolean[][]): QrRun[] {
   return matrix
     .slice(QR_BORDER, -QR_BORDER)

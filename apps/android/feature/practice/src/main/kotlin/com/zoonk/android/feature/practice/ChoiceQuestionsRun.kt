@@ -43,7 +43,6 @@ import java.util.UUID
 
 enum class UndoState { Idle, Pending, Done, Failed }
 
-/** The line over a result's bar when undoing didn't save. */
 @Composable
 internal fun UndoFailed(state: UndoState) {
     if (state != UndoState.Failed) return
@@ -55,7 +54,6 @@ internal fun UndoFailed(state: UndoState) {
     )
 }
 
-/** Undo, before the result's main action in its row. */
 @Composable
 internal fun UndoButton(
     state: UndoState,
@@ -209,7 +207,6 @@ private fun answeredSegments(
         }
     }
 
-/** A question's recording, with its place among the set's questions. */
 @Composable
 private fun ListeningSet(
     set: ItemSet,

@@ -1,6 +1,7 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type InferToolInput, type StepResult, generateText, tool } from "ai";
 import { z } from "zod";
 import { zoonkGateway } from "../../gateway";
@@ -77,12 +78,6 @@ export type GoalTutorSearchResult =
 const SEARCH_DESCRIPTION =
   "Searches the web for current sources on a fact that changes: the law and court rulings on it, official or exam rules, figures. Search once per message, with up to three keyword queries (such as one for the provision and one for court rulings on it). Only the subject's terms reach the search: the law's, courts' and exam rules' words, the names of the exam, course and screen they study, and references (a law's number and year, an article, a ruling, this year). Names, places, employers and other numbers are dropped.";
 
-function uniqueByUrl(sources: readonly SearchSource[]): SearchSource[] {
-  return sources.filter(
-    (source, index) => sources.findIndex(({ url }) => url === source.url) === index,
-  );
-}
-
 function toSearchResult(steps: readonly StepResult<typeof parallelTools>[]): GoalTutorSearchResult {
   const searched = steps.flatMap((step) => step.staticToolCalls.map((call) => call.input));
 
@@ -97,7 +92,10 @@ function toSearchResult(steps: readonly StepResult<typeof parallelTools>[]): Goa
     return { status: "unavailable" };
   }
 
-  const results = uniqueByUrl(found.flat().map((source) => toSearchSource(source)));
+  const results = uniqueBy(
+    found.flat().map((source) => toSearchSource(source)),
+    ({ url }) => url,
+  );
 
   return { results: results.slice(0, SEARCH_RESULTS), searched, status: "found" };
 }

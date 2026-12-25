@@ -12,17 +12,15 @@ import { OnboardingSecondaryButton } from "../onboarding/onboarding-frame";
  * A bar's second action. A failure takes the line above the row, so the buttons stay put. `quiet`
  * is a bar's other action on the way into a goal, as a test's result there offers it.
  */
-export function UndoButton({
+function UndoButton({
   disabled,
   failed,
-  label,
   onUndo,
   pending,
   quiet = false,
 }: {
   disabled?: boolean;
   failed: boolean;
-  label?: string;
   onUndo: () => void;
   pending: boolean;
   quiet?: boolean;
@@ -40,7 +38,7 @@ export function UndoButton({
             icon={<Undo2Icon aria-hidden="true" />}
             type="submit"
           >
-            {label ?? t("Undo")}
+            {t("Undo")}
           </OnboardingSecondaryButton>
         ) : (
           <Button
@@ -52,7 +50,7 @@ export function UndoButton({
             size="xl"
             variant="outline"
           >
-            {label ?? t("Undo")}
+            {t("Undo")}
           </Button>
         )}
       </form>
@@ -65,8 +63,11 @@ export type ResultUndo = {
   onUndo: (changeId: string) => Promise<boolean>;
 };
 
-export function useResultUndo({ changeId, onUndo }: ResultUndo) {
-  const t = useExtracted();
+export function useResultUndo({
+  changeId,
+  onUndo,
+  quiet = false,
+}: ResultUndo & { quiet?: boolean }) {
   const [undoneId, setUndoneId] = useState<string | null>(null);
   const [failedId, setFailedId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -99,10 +100,9 @@ export function useResultUndo({ changeId, onUndo }: ResultUndo) {
         <UndoButton
           disabled={disabled}
           failed={failedId === changeId}
-          label={t("Undo")}
           onUndo={undo}
           pending={pending}
-          quiet
+          quiet={quiet}
         />
       ),
     pending,

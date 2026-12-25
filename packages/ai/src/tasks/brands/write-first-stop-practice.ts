@@ -1,15 +1,13 @@
 import "server-only";
 import { normalizeString } from "@zoonk/utils/string";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { fitOptions } from "../_utils/fit-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type QuickExplanation, quickCheckSchema } from "../explain/quick-explanation";
 import { MAX_CHECK_OPTIONS } from "../lesson-writer/written-lesson-schema";
 import promptTemplate from "./write-first-stop-practice.prompt.md";
@@ -85,29 +83,18 @@ export async function writeFirstStopPractice({
 
   const userPrompt = formatUntrustedInput({ EXPLANATION: formatExplanation(explanation) });
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema }),
-          prompt: userPrompt,
-          providerOptions: buildProviderOptions({
-            fallbackModels,
-            model,
-            serviceTier: taskServiceTier("write-first-stop-practice"),
-            useFallback,
-          }),
-          reasoning,
-        }),
-      ),
+    fallbackModels,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("write-first-stop-practice"),
     systemPrompt,
     task: "write-first-stop-practice",
+    useFallback,
+    userPrompt,
   });
-
-  failFilteredAnswer(result);
 
   return { data: repair(result.output), provenance, systemPrompt, usage: result.usage, userPrompt };
 }

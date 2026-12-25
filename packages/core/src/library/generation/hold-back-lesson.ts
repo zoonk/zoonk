@@ -28,8 +28,8 @@ export async function moveOnWithoutLesson(
   const planIds = [...new Set(items.map((item) => item.planId))];
 
   /** Queue changes lock blocks before plan items; use the same order to avoid a cycle. */
-  const { rows: blocks } = await tx.execute<{ id: string; sessionId: string }>(sql`
-    SELECT block.id, block.session_id AS "sessionId" FROM study_session_blocks AS block
+  const { rows: blocks } = await tx.execute<{ id: string }>(sql`
+    SELECT block.id FROM study_session_blocks AS block
     WHERE block.kind = 'learn' AND block.lesson_id = ${lessonId}::uuid AND block.status = 'active'
     ORDER BY block.id FOR UPDATE OF block
   `);
@@ -37,14 +37,7 @@ export async function moveOnWithoutLesson(
   await tx
     .update(tables.studySessionBlocks)
     .set({ status: "skipped" })
-    .where(
-      matching.studySessionBlocks({
-        id: { in: blocks.map((block) => block.id) },
-        kind: "learn",
-        lessonId,
-        status: "active",
-      }),
-    );
+    .where(matching.studySessionBlocks({ id: { in: blocks.map((block) => block.id) } }));
 
   await tx
     .delete(tables.planItems)

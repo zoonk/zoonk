@@ -179,7 +179,6 @@ private fun ProcessOrderExplain(checked: ActivityChecked) {
     }
 }
 
-/** An explanation's steps in order, each with its place, its icon and why. */
 @Composable
 private fun ExploredStep(
     step: ProcessStep,
@@ -205,7 +204,6 @@ private fun ExploredStep(
     }
 }
 
-/** A step's place and its process icon, one line of the step's text tall. */
 @Composable
 private fun StepMarks(
     icon: ProcessIconName?,

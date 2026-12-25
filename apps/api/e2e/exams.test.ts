@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { request } from "@playwright/test";
+import { type APIRequestContext, request } from "@playwright/test";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { examResultResponseSchema, examViewResponseSchema } from "../src/lib/openapi/schemas/exams";
 import {
@@ -29,15 +30,21 @@ import {
 } from "./helpers/exams";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const REPORT = { maxScore: 12, passed: true, scale: "points", score: 10 } as const;
 
+/** What a mock earned is recorded a moment after the hand-in, and its result then shows it. */
+async function waitUntilSettled({ api, path }: { api: APIRequestContext; path: string }) {
+  async function isSettling() {
+    const view = await readBody({ response: await api.get(path), schema: mockViewResponseSchema });
+    return view.settling;
+  }
+
+  await expect.poll(isSettling, { timeout: 30_000 }).toBe(false);
+}
+
 test.describe("Exams API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication", async () => {
     const api = await request.newContext({ baseURL });
     const id = randomUUID();
@@ -71,19 +78,12 @@ test.describe("Exams API", () => {
         .insert(tables.mockExams)
         .values({
           conditions: {
-            day: null,
+            ...MOCK_CONDITIONS,
             examQuestions: 3,
             fullLength: false,
-            partialCredit: "allOrNothing",
-            purpose: "practice",
-            reused: 0,
             scoring: "irt",
             sections: [],
-            shape: null,
-            startTime: null,
             timeZone: "UTC",
-            timedOutSections: [],
-            wrongPenalty: 0,
           },
           finishedAt: new Date(),
           result: {
@@ -309,9 +309,11 @@ test.describe("Exams API", () => {
 
     expect(finished.status).toBe("finished");
 
+    await waitUntilSettled({ api, path });
+
     const view = await readBody({ response: await api.get(path), schema: mockViewResponseSchema });
 
-    expect(view.result).toStrictEqual(finished.mock.result);
+    expect(view.result).toStrictEqual({ ...finished.mock.result, preparation: expect.anything() });
 
     const blank = (running.current?.questions.length ?? 0) - 2;
 
@@ -400,17 +402,8 @@ test.describe("Exams API", () => {
 
     await api.post(`${path}/sections/0/submissions`, { data: { timeZone: "UTC" } });
 
-    // The plan's offer comes once what the mock earned is recorded, a moment after the hand-in.
-    async function isSettling() {
-      const view = await readBody({
-        response: await api.get(path),
-        schema: mockViewResponseSchema,
-      });
-
-      return view.settling;
-    }
-
-    await expect.poll(isSettling, { timeout: 30_000 }).toBe(false);
+    // The plan's offer comes once the mock settles.
+    await waitUntilSettled({ api, path });
 
     const skipped = await readBody({
       response: await api.post(`${path}/plan-changes`, {

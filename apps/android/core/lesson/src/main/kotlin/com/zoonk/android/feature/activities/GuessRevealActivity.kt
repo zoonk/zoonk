@@ -47,7 +47,6 @@ private fun GuessRevealActivity(props: ActivityProps) {
     )
 }
 
-/** How far the guess was, how the real value is worked out, and what to take from it. */
 @Composable
 private fun GuessRevealExplain(checked: ActivityChecked) {
     val fields = (checked.content as GuessRevealContent).value.fields
@@ -58,7 +57,7 @@ private fun GuessRevealExplain(checked: ActivityChecked) {
         if (actual != null && guess != null) ActivityGuessComparison(actual, guess, checked.isCorrect, fields.unit)
         (fields.truth as? ComputedTruth)?.let { GuessWorkings(it.value.workings) }
         fields.comparison?.let { RichText(it, style = MaterialTheme.typography.bodyMedium) }
-        ActivityTakeaway(fields.takeaway)
+        ActivityHintRow(fields.takeaway)
     }
 }
 

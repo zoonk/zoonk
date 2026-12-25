@@ -146,7 +146,7 @@ final class LessonPlayerStateTests: XCTestCase {
   }
 
   func testSkippingAReplayShowsTheSampleInTheLanguageBeingAskedFor() throws {
-    let spoken = try step(spokenStep("say", listening: true, dictation: false))
+    let spoken = try step(spokenStep)
     let mode = spoken.spokenAnswerMode(
       canSpeak: false, cantTalk: false, cantListen: false, answer: nil, heard: nil)
     XCTAssertTrue(spoken.hasWordBank(answer: nil, spokenMode: mode))
@@ -551,9 +551,6 @@ private func teaching(
 private let textHook = teaching(
   "hook", kind: "hook", content: #"{"variant": "text", "text": "Why?"}"#)
 
-private let explanation = teaching(
-  "explanation", kind: "explanation", content: #"{"title": "Idea", "text": "Paris is **big**."}"#)
-
 private func check(id: String) -> String {
   teaching(
     id, kind: "check",
@@ -578,26 +575,18 @@ private let typedAnswer = teaching(
   content:
     #"{"question": "Why?", "basis": null, "keyPoints": ["size"], "sampleAnswer": "Because."}"#)
 
-private func spokenStep(_ id: String, listening: Bool = false, dictation: Bool = true) -> String {
-  let exercise =
-    listening
-    ? """
-    , "listening": {"id": "listen", "position": 0, "kind": "listening", "content": {},
-      "sentence": {"id": "s", "sentence": "\(dictation ? "Hello there!" : "Bonjour !")", "translation": "Hello there!",
-        "audioUrl": "https://example.test/hello.mp3", "distractors": [], "translationDistractors": [],
-        "ordersPending": false, "otherSentenceOrders": [], "otherTranslationOrders": [], "readsItself": \(dictation)},
-      "word": null, "wordBankOptions": [{"word":"Hello"}, {"word":"Hello"}, {"word":"there!"}], "sentenceWordOptions": [],
-      "readingPromptWords": [], "fillBlankOptions": [], "translationOptions": [],
-      "vocabularyOptions": [], "matchColumnsRightItems": []}
-    """ : ""
-
-  return """
-    {"id": "\(id)", "position": 0, "skillId": null, "citation": null, "image": null,
-     "imagePending": false, "kind": "spokenAnswer", "content": {"language": "fr",
-       "prompt": "Say hello.", "targetText": "Bonjour", "romanization": null,
-       "translation": null}\(exercise)}
-    """
-}
+private let spokenStep = """
+  {"id": "say", "position": 0, "skillId": null, "citation": null, "image": null,
+   "imagePending": false, "kind": "spokenAnswer", "content": {"language": "fr",
+     "prompt": "Say hello.", "targetText": "Bonjour", "romanization": null,
+     "translation": null}, "listening": {"id": "listen", "position": 0, "kind": "listening", "content": {},
+    "sentence": {"id": "s", "sentence": "Bonjour !", "translation": "Hello there!",
+      "audioUrl": "https://example.test/hello.mp3", "distractors": [], "translationDistractors": [],
+      "ordersPending": false, "otherSentenceOrders": [], "otherTranslationOrders": [], "readsItself": false},
+    "word": null, "wordBankOptions": [{"word":"Hello"}, {"word":"Hello"}, {"word":"there!"}], "sentenceWordOptions": [],
+    "readingPromptWords": [], "fillBlankOptions": [], "translationOptions": [],
+    "vocabularyOptions": [], "matchColumnsRightItems": []}}
+  """
 
 private let summary = teaching(
   "summary", kind: "summary", content: #"{"ideas": [{"text": "Paris"}]}"#)
@@ -620,12 +609,6 @@ private func language(
        "matchColumnsRightItems": []}}
     """
 }
-
-private let fillBlank = language(
-  "blank", kind: "fillBlank",
-  content:
-    #"{"template": "Je [BLANK] ici.", "answers": ["suis"], "distractors": ["es"], "feedback": "Je → suis."}"#
-)
 
 private let reading = language(
   "reading", kind: "reading", content: "{}",

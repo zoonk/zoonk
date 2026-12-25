@@ -123,6 +123,7 @@ export function UserDropdownMenu({
       {(isAccount || !publicBar) && (
         <PlanItem isAccount={isAccount} plus={summary?.tier === "plus"} />
       )}
+      <MenuPageItem page="download">{t("Get the app")}</MenuPageItem>
       <MenuPageItem page="support">
         {t({ description: "[support] The help area for contacting Zoonk.", message: "Help" })}
       </MenuPageItem>

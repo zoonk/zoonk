@@ -10,7 +10,6 @@ typealias ContractReader = @Sendable (APIClientFactory) async throws -> Any
 
 /// Every read the app makes, and each write whose answer has a list of values no read sends.
 let contractReaders: [String: ContractReader] = [
-  // Account and settings
   "exportCurrentUserData": {
     String(
       decoding: try await SettingsAPI(clients: $0).exportAccountData(token: "t"), as: UTF8.self)
@@ -44,7 +43,6 @@ let contractReaders: [String: ContractReader] = [
   "updateOwnLevel": {
     try await LearnerSummaryAPI(clients: $0).setAudience(token: "t", goalID: "1", audience: "none")
   },
-  // Buddy
   "getCurrentUserBuddy": { try await BuddyAPI(clients: $0).status(timeZone: "UTC", token: "t") },
   "listCurrentUserMilestones": { try await BuddyAPI(clients: $0).collection(token: "t") },
   "listCurrentUserMilestoneWins": {
@@ -74,7 +72,6 @@ let contractReaders: [String: ContractReader] = [
       .plan(goalId: "1", conversationId: "1"), question: "Why?", suggestion: nil, requestId: "1",
       token: "t")
   },
-  // Today and the session
   "getToday": { try await StudyAPI(clients: $0).getToday(token: "t", timeZone: "UTC") },
   "getCurrentUserWeeklyRecap": {
     try await StudyAPI(clients: $0).getWeeklyRecap(token: "t", goalID: "1", day: "2026-01-01")
@@ -98,7 +95,6 @@ let contractReaders: [String: ContractReader] = [
   },
   "startWriting": { try await StudyAPI(clients: $0).startWriting(token: "t", blockID: "1") },
   "getGoalNext": { try await OnboardingAPI(clients: $0).goalNext(goalID: "1", token: "t") as Any },
-  // Plan
   "getGoalPlan": { try await PlanAPI(clients: $0).plan(token: "t", goalId: "1") },
   "getGoalMap": { try await PlanAPI(clients: $0).planEnd(token: "t", goalId: "1") },
   "getGoalProgress": { try await PlanAPI(clients: $0).standing(token: "t", goalId: "1") },
@@ -132,7 +128,6 @@ let contractReaders: [String: ContractReader] = [
   "createAreaPractice": {
     try await GoalContentAPI(clients: $0).practice(token: "t", goalId: "1", areaId: "1")
   },
-  // Starting a goal
   "createGoals": {
     try OnboardingStore.CreatedGoals(
       await OnboardingAPI(clients: $0).createGoals(.init(goals: []), token: "t"))
@@ -172,7 +167,6 @@ let contractReaders: [String: ContractReader] = [
   "createGoalFromPlanLink": {
     try await OnboardingAPI(clients: $0).startFromPlanLink(id: "1", title: nil, token: "t")
   },
-  // Lessons
   "getLibraryLesson": { try await LessonPlayerAPI(clients: $0).getLesson(id: "1", token: "t") },
   "getLibraryLessonReadiness": {
     try await LessonPlayerAPI(clients: $0).getReadiness(id: "1", token: "t")
@@ -220,14 +214,14 @@ let contractReaders: [String: ContractReader] = [
     let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
     return try await BaseMapAPI(clients: clients, directory: folder).getBaseMap(id: "world")
   },
-  // Practice
   "getStudyBlock": {
     try await PracticeAPI(clients: $0).studyBlock(token: "t", sessionId: "1", blockId: "1")
   },
   "getCheckpoint": { try await PracticeAPI(clients: $0).checkpoint(token: "t", blockId: "1") },
   "getChallenge": { try await PracticeAPI(clients: $0).challenge(token: "t", planItemId: "1") },
   "createChallengeGeneration": {
-    try await PracticeAPI(clients: $0).writeChallenge(token: "t", planItemId: "1")
+    // In a list, since the sweep reads a bare string as the learner's exported file.
+    [try await PracticeAPI(clients: $0).writeChallenge(token: "t", planItemId: "1") as Any]
   },
   "getCurrentUserMistakePractice": {
     try await PracticeAPI(clients: $0).mistakePractice(token: "t", goalId: "1", scope: .notebook)
@@ -247,7 +241,7 @@ let contractReaders: [String: ContractReader] = [
   "createStudyBlockCompletion": {
     let done = try await PracticeAPI(clients: $0).finishStudyBlock(
       token: "t", sessionId: "1", blockId: "1")
-    return [try StudyJSON.recode(done, as: BlockMoment.self), done.checkpoint as Any]
+    return [try PracticeJSON.recode(done, as: BlockMoment.self), done.checkpoint as Any]
   },
   "getTestOut": {
     try await PracticeAPI(clients: $0).testOut(token: "t", goalId: "1", testOutId: "1")
@@ -255,7 +249,6 @@ let contractReaders: [String: ContractReader] = [
   "startTestOut": {
     try await PracticeAPI(clients: $0).startTestOut(token: "t", goalId: "1", scope: .chapter("1"))
   },
-  // Exams
   "getExam": { try await ExamAPI(clients: $0).exam(token: "t", goalId: "1") as Any },
   "listMocks": { try await ExamAPI(clients: $0).mockOptions(token: "t", goalId: "1") as Any },
   "getMock": { try await ExamAPI(clients: $0).mock(token: "t", blockId: "1") as Any },
@@ -278,7 +271,6 @@ let contractReaders: [String: ContractReader] = [
     try await ExamAPI(clients: $0).submitEssay(
       token: "t", blockId: "1", admissionId: "1", text: "Text", durationMs: 1)
   },
-  // Speaking and calls
   "getSpeakingPaper": {
     try await VoiceAPI(clients: $0).speakingPaper(goalId: "1", token: "t") as Any
   },
@@ -332,7 +324,6 @@ let contractReaders: [String: ContractReader] = [
     guard case .completed(let call) = done else { return done }
     return DayResult(call) as Any
   },
-  // Mind maps
   "listGoalMindMaps": { try await MindMapsAPI(clients: $0).list(token: "t", goalId: "1") },
   "getChapterMindMap": {
     try await MindMapsAPI(clients: $0).map(token: "t", goalId: "1", chapterId: "1")
@@ -359,7 +350,6 @@ let contractReaders: [String: ContractReader] = [
   "getOwnMindMap": { try await OwnMindMapsAPI(clients: $0).map(token: "t", id: "1") },
   "getSharedMindMap": { try await OwnMindMapsAPI(clients: $0).sharedMap(code: "1") },
   "listOwnMindMaps": { try await OwnMindMapsAPI(clients: $0).list(token: "t") },
-  // Brands
   "listBrands": {
     try await BrandsAPI(clients: $0).list(language: "en", query: nil, cursor: nil)
   },
@@ -385,7 +375,6 @@ let contractReaders: [String: ContractReader] = [
   "createBrandRequestGeneration": {
     try await BrandRequestsAPI(clients: $0).readAgain(id: "1", token: "t")
   },
-  // Courses and progress
   "listCourses": {
     try await CourseCatalogAPI(clients: $0).listCourses(
       query: CourseCatalogQuery(language: "en"))

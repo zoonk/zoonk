@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type MockExam, db, eq, foundRow, tables } from "@zoonk/db";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { anotherLiveConversation } from "../../../language/conversations/_test-utils/live-call-fixture";
 import { examSpeakingScenarioSchema } from "../../../language/conversations/conversation-contract";
 import {
@@ -30,13 +31,7 @@ function taskFeedback(task: string) {
 
 function sittingConditions({ itemIds = [], sectionId }: { itemIds?: string[]; sectionId: string }) {
   return {
-    day: null,
-    examQuestions: null,
-    fullLength: true,
-    partialCredit: "allOrNothing",
-    purpose: "practice",
-    reused: 0,
-    scoring: "raw",
+    ...MOCK_CONDITIONS,
     sections: [
       {
         essays: [],
@@ -58,9 +53,6 @@ function sittingConditions({ itemIds = [], sectionId }: { itemIds?: string[]; se
       },
     ],
     shape: { area: null, day: null, kind: "full" },
-    startTime: null,
-    timeZone: null,
-    timedOutSections: [],
     wrongPenalty: 1,
   };
 }

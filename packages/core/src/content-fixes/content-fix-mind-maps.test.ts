@@ -1,14 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
-import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
+import { PHOTOSYNTHESIS_MAP, drawnMindMapFixture } from "@zoonk/testing/fixtures/mind-maps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { normalizeString } from "@zoonk/utils/string";
 import { API_URL } from "@zoonk/utils/url";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
 import { runDeferredWork } from "../_test-utils/deferred-work";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { drawTestImage } from "../library/media/_test-utils/image-mocks";
 import { getPublicMindMap } from "../mind-maps/public-mind-maps";
 import {
@@ -20,75 +22,23 @@ import {
   showStandaloneMindMap,
 } from "../mind-maps/standalone-map-generation";
 import {
+  applyChanges,
   approve,
-  proposeFix,
+  proposedFix,
   revertFix,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
 
-const structure: MindMapStructure = {
-  branches: ["Light", "Chlorophyll", "Sugar"].map((title) => ({
-    drawing: "a leaf",
-    explanation: `${title} in one sentence.`,
-    points: [`A point on ${title}`],
-    title,
-  })),
-  centralIdea: "Plants turn light into food.",
-  comparison: null,
-  summary: "Leaves make sugar from light, water and air.",
-  title: "Photosynthesis",
+const corrected = {
+  ...PHOTOSYNTHESIS_MAP,
+  centralIdea: "Plants turn light, water and air into sugar.",
 };
 
-const corrected = { ...structure, centralIdea: "Plants turn light, water and air into sugar." };
+const { provenance } = taskResult(null, { model: "openai/gpt-image-2.5-flare" });
 
-const provenance = {
-  generatedAt: "2026-12-10T12:00:00.000Z",
-  latencyMs: 1000,
-  model: "openai/gpt-image-2.5-flare",
-  promptVersion: "test",
-  provider: "openai",
-  requestedModel: "openai/gpt-image-2.5-flare",
-  runId: "test-run",
-  usage: {},
-};
-
-async function drawnMap({ ownerId }: { ownerId?: string } = {}) {
-  const title = `Photosynthesis ${randomUUID().slice(0, 8)}`;
-  const key = normalizeString(title);
-
-  return db
-    .insert(tables.mindMaps)
-    .values({
-      generatedAt: new Date(),
-      identityKey: ownerId ? `${ownerId}:${key}` : key,
-      imageCheckedAt: new Date(),
-      imageHeight: 900,
-      imageModel: "openai/gpt-image-2.5-flare",
-      imageUrl: `https://blob.test/${randomUUID()}.webp`,
-      imageWidth: 1600,
-      language: "en",
-      normalizedTitle: key,
-      ownerId: ownerId ?? null,
-      scope: `${title}, for school`,
-      slug: ownerId ? null : `photosynthesis-${randomUUID().slice(0, 8)}`,
-      status: "completed",
-      structure,
-      thumbnailUrl: `https://blob.test/${randomUUID()}-thumb.webp`,
-      title,
-      visibility: ownerId ? "private" : "public",
-    })
-    .returning()
-    .then(foundRow);
-}
-
-async function applyFix(changes: object[]) {
-  await signInProposer();
-  const fix = await proposeFix({ changes, reason: "Correct the topic map." });
-  const approver = await signInApprover();
-  const decided = await approve({ fixId: fix.id, key: approver.key });
-  return { decided: "fix" in decided ? decided.fix?.status : decided.status, fix };
+function drawnMap({ ownerId }: { ownerId?: string } = {}) {
+  return drawnMindMapFixture({ imageModel: "openai/gpt-image-2.5-flare", ownerId });
 }
 
 function runsAlive(...live: string[]) {
@@ -123,11 +73,6 @@ describe("topic mind map fixes", () => {
     serveStoredFile({ data: image, mediaType: "image/webp" });
   });
 
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-  });
-
   it("applies a public map's new title and outline at once and owes one redraw of its picture", async () => {
     const map = await drawnMap();
     const flush = runDeferredWork();
@@ -137,7 +82,7 @@ describe("topic mind map fixes", () => {
 
     const title = `Photosynthesis in plants ${randomUUID().slice(0, 8)}`;
 
-    const { decided, fix } = await applyFix([
+    const { fix } = await applyChanges([
       { id: map.id, model: "MindMap", set: { structure: corrected, title } },
     ]);
 
@@ -171,7 +116,6 @@ describe("topic mind map fixes", () => {
 
     expect({
       claims: claims.filter(Boolean).length,
-      decided,
       effects: fix.effects,
       owed: owed.filter((id) => id === map.id).length,
       owedAfter: owedAfter.includes(map.id),
@@ -194,7 +138,6 @@ describe("topic mind map fixes", () => {
       started,
     }).toStrictEqual({
       claims: 1,
-      decided: "applied",
       effects: [{ kind: "mindMapRedrawOwed", mindMapId: map.id }],
       owed: 1,
       owedAfter: false,
@@ -245,7 +188,7 @@ describe("topic mind map fixes", () => {
       }),
     ).resolves.toMatchObject({ status: "invalid" });
 
-    const { decided, fix } = await applyFix([
+    const { fix } = await applyChanges([
       { id: map.id, model: "MindMap", set: { title: `${map.title} basics` } },
     ]);
 
@@ -258,25 +201,21 @@ describe("topic mind map fixes", () => {
       title: `${map.title} basics`,
     });
 
-    expect({ decided, effects: fix.effects }).toStrictEqual({ decided: "applied", effects: [] });
+    expect(fix.effects).toStrictEqual([]);
   });
 
   it("puts the old outline and its checked picture back when an outline fix is reverted, owing no redraw", async () => {
     const map = await drawnMap();
 
-    const { fix } = await applyFix([
+    const { fix } = await applyChanges([
       { id: map.id, model: "MindMap", set: { structure: corrected } },
     ]);
 
     await signInProposer();
-    const revert = await revertFix({ fixId: fix.id, reason: "Put it back." });
+    const revert = proposedFix(await revertFix({ fixId: fix.id, reason: "Put it back." }));
 
-    if (revert.status !== "proposed") {
-      throw new Error(`Expected a revert, got ${revert.status}`);
-    }
-
-    const approver = await signInApprover();
-    await approve({ fixId: revert.fix.id, key: approver.key });
+    const approver = await signInStaffWithPasskey();
+    await approve({ fixId: revert.id, key: approver.key });
 
     const [row, page, owed] = await Promise.all([
       db.query.mindMaps.findFirst({ where: { id: map.id } }).then(foundRow),
@@ -285,7 +224,7 @@ describe("topic mind map fixes", () => {
     ]);
 
     expect({
-      effects: revert.fix.effects,
+      effects: revert.effects,
       image: page.status === "ready" ? page.mindMap.image : null,
       owed: owed.includes(map.id),
       row: { imageUrl: row.imageUrl, redrawOwedAt: row.redrawOwedAt, structure: row.structure },
@@ -293,7 +232,7 @@ describe("topic mind map fixes", () => {
       effects: [],
       image: expect.objectContaining({ height: map.imageHeight, width: map.imageWidth }),
       owed: false,
-      row: { imageUrl: map.imageUrl, redrawOwedAt: null, structure },
+      row: { imageUrl: map.imageUrl, redrawOwedAt: null, structure: PHOTOSYNTHESIS_MAP },
     });
   });
 });

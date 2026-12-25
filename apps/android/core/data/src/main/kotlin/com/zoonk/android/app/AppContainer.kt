@@ -61,7 +61,6 @@ import com.zoonk.android.feature.brands.BrandsStore
 import com.zoonk.android.feature.brands.LiveBrandRequestsApi
 import com.zoonk.android.feature.brands.LiveBrandsApi
 import com.zoonk.android.feature.buddy.BuddyStore
-import com.zoonk.android.feature.buddy.LiveBuddyApi
 import com.zoonk.android.feature.buddy.SavedBuddy
 import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.LiveCatalogApi
@@ -100,14 +99,12 @@ import com.zoonk.android.feature.language.AlphabetStore
 import com.zoonk.android.feature.language.LanguageProgressStore
 import com.zoonk.android.feature.language.LanguageUnitStore
 import com.zoonk.android.feature.language.LiveAlphabetApi
-import com.zoonk.android.feature.language.LiveLanguageProgressApi
 import com.zoonk.android.feature.language.LiveLanguageUnitApi
 import com.zoonk.android.feature.language.LiveReadingScriptApi
 import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.livecall.LiveCallTransports
 import com.zoonk.android.feature.livecall.WebRtcLiveCallTransport
 import com.zoonk.android.feature.maps.BaseMapStore
-import com.zoonk.android.feature.maps.LiveBaseMapApi
 import com.zoonk.android.feature.memory.LiveMemoryApi
 import com.zoonk.android.feature.memory.MemoryStore
 import com.zoonk.android.feature.mindmaps.LiveMindMapApi
@@ -193,7 +190,6 @@ import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.io.File
 import java.util.UUID
-import kotlin.time.TimeSource
 
 class AppContainer private constructor(
     context: Context,
@@ -201,7 +197,6 @@ class AppContainer private constructor(
     credentials: SessionCredentials,
     preview: Preview?,
     analyticsSdk: AnalyticsSdk?,
-    val timeSource: TimeSource = TimeSource.Monotonic,
 ) {
     constructor(context: Context, apiBaseUrl: String, analyticsSdk: AnalyticsSdk?) : this(
         context,
@@ -254,10 +249,10 @@ class AppContainer private constructor(
             clearCredentialState = { clearCredentialState(context) },
             restoreKeys = if (preview == null) DeviceRestoreKeys(context) else RestoreKeys.None,
         )
-    val cache = AppCache(sessions, scope, timeSource)
+    val cache = AppCache(sessions, scope)
 
     /** Base-map drawings, loaded with each lesson, block, mock or test that names one. */
-    val baseMaps = BaseMapStore(cache, LiveBaseMapApi(api))
+    val baseMaps = BaseMapStore(cache, api)
 
     val writingWaits = WritingWaits { kind, scope -> ContentWritingWait(kind, scope, sessions) { LiveGenerationSource(api, it) } }
     private val isForeground =
@@ -319,7 +314,6 @@ class AppContainer private constructor(
     val mindMaps = MindMapStore(LiveMindMapApi(api, images), cache)
     val ownMindMaps = OwnMindMapStore(LiveOwnMindMapApi(api), cache)
 
-    // Account and Plus (L1).
     val account = AccountStore(LiveAccountApi(api), sessions, cache)
     val memory = MemoryStore(LiveMemoryApi(api), cache)
     val profileQuestions = ProfileQuestionsStore(LiveProfileQuestionsApi(api), cache)
@@ -350,7 +344,6 @@ class AppContainer private constructor(
             plans::decideChange,
         )
 
-    // Speech clips and recorded answers.
     val voiceFiles = VoiceFiles(File(context.cacheDir, "voice-clips"), api.http, images::isPrivate, sessions)
     val speech =
         SpeechPlayer(
@@ -365,16 +358,13 @@ class AppContainer private constructor(
         )
     val sounds = Sounds(context, speech)
 
-    // Lesson player (L4).
     val todayChoices = TodayChoices(drafts)
     val explain = ExplainStore(LiveExplainApi(api, baseMaps), cache)
 
-    // Activities (L5).
     val codeSandbox = CodeSandbox(context, scope)
     val codeRuns: CodeRuns = LiveCodeRuns(api, cache)
     val activityHints: ActivityHints = LiveActivityHints(api, cache)
 
-    // Today and the session (lane L3).
     val today = TodayStore(LiveTodayApi(api), cache, scope, timeZone)
     val onboardingMissions = OnboardingMissionStore(LiveOnboardingMissionApi(api), cache, today)
     val goalStops = GoalStopStore(LiveGoalStopApi(api), cache, today, timeZone)
@@ -398,17 +388,15 @@ class AppContainer private constructor(
     val certificates = CertificateStore(preview?.certificatesApi ?: LiveCertificatesApi(api), cache)
     val certificateFiles = CertificateFiles(File(context.cacheDir, "certificates"), api.http)
 
-    // Pronunciation reviews (L8).
     val pronunciation = PronunciationStore(LivePronunciationApi(api), cache, timeZone)
 
     /** "I said it right" on a wrong spoken verdict, wherever a take is graded. */
     val spokenTakes = SpokenTakes(LiveSpokenTakeApi(api), cache)
 
-    // Live calls and speaking (L9).
     val conversations = ConversationStore(LiveConversationApi(api), cache, writingWaits)
     val speaking = SpeakingStore(LiveSpeakingApi(api), cache)
     val languageUnits = LanguageUnitStore(LiveLanguageUnitApi(api), cache)
-    val languageProgress = LanguageProgressStore(LiveLanguageProgressApi(api), cache)
+    val languageProgress = LanguageProgressStore(api, cache)
     val alphabet = AlphabetStore(LiveAlphabetApi(api), cache)
     val readingScripts = ReadingScriptStore(LiveReadingScriptApi(api), cache, learnerSummary.summary)
     val callTransports =
@@ -429,7 +417,6 @@ class AppContainer private constructor(
     val brands = BrandsStore(LiveBrandsApi(api), cache)
     val brandRequests = BrandRequestsStore(LiveBrandRequestsApi(api), cache, onboarding::startAsGuest)
 
-    // Practice and checks (lane L6).
     val questionBlocks = QuestionBlockStore(LiveQuestionBlockApi(api, baseMaps), cache, timeZone)
     val mistakes = MistakesStore(LiveMistakesApi(api, baseMaps), cache, timeZone)
     val mistakesNotebook = MistakesNotebookStore(LiveNotebookApi(api, baseMaps), cache, sessions, timeZone)
@@ -441,7 +428,7 @@ class AppContainer private constructor(
     val focusTests = FocusTestStore(LiveFocusTestApi(api), cache)
     val essays = EssayStore(LiveEssayApi(api), cache, drafts, timeZone)
 
-    val buddy = BuddyStore(LiveBuddyApi(api), cache, timeZone, learnerSummary.summary, scope, isForeground)
+    val buddy = BuddyStore(api, cache, timeZone, learnerSummary.summary, scope, isForeground)
     val collection = CollectionStore(LiveCollectionApi(api), cache, sessions, learningProfile::setBuddyGlasses)
 
     /** Who the shell shows screens to, which its gates read. */
@@ -465,7 +452,6 @@ class AppContainer private constructor(
     val codeLanguages = CodeLanguageStore(LiveCodeLanguageApi(api), cache, scope)
     val stats = StatsStore(LiveStatsApi(api), cache)
 
-    // Exams and mocks (L7).
     val exams = ExamStore(LiveExamApi(api), cache, timeZone)
     val mocks = MockStore(LiveMockApi(api), cache)
     val mockStarter = MockStarter(LiveMockStartApi(api), cache, mocks)
@@ -509,7 +495,6 @@ class AppContainer private constructor(
         fun preview(
             context: Context,
             access: LearnerAccess? = LearnerAccess.SignedIn,
-            timeSource: TimeSource = TimeSource.Monotonic,
             account: MeResponse? = null,
             sessionApi: SessionApi? = null,
             certificatesApi: CertificatesApi? = null,
@@ -519,7 +504,6 @@ class AppContainer private constructor(
             account?.let(::PreviewCredentials) ?: NoStoredSession,
             preview = Preview(access, sessionApi ?: account?.let(::PreviewSessionApi), certificatesApi),
             analyticsSdk = null,
-            timeSource,
         )
 
         private const val PREVIEW_API_BASE_URL = "http://localhost:4000"

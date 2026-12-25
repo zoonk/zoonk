@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { getPlanExamDays } from "../../exams/_utils/plan-exam-days";
 import { examEditionSchema } from "./blueprint-contract";
+import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 import { getExamDaysLookupForAdmin } from "./exam-days-lookup-view";
 import { findExamDaysLookup, recordExamDays } from "./record-exam-days";
 
@@ -22,11 +23,26 @@ const ORDER_2027 = [
 
 const SOURCE = { title: "Расписание ЕГЭ", url: "https://obrnadzor.gov.ru/order.pdf" };
 
+const DAY_2026 = {
+  date: "2026-06-04",
+  label: "Физика",
+  passage: "ЕГЭ в 2026 году … 4 июня 2026 года (четверг) – физика, литература",
+};
+
+const DAY_2027 = {
+  date: "2027-06-03",
+  label: "Физика",
+  passage: "3 июня 2027 года (четверг) – физика, литература",
+};
+
+function findingOn(status: "draft" | "lastSitting" | "official", day: typeof DAY_2026) {
+  return { dates: [day], oneDatePerCandidate: false, source: SOURCE, status };
+}
+
 function edition(days: string[]) {
   return {
+    ...EMPTY_BLUEPRINT_CONTENT.edition,
     annexHashes: {},
-    check: null,
-    citations: [],
     dates: days.map((date) => ({
       citation: { passage: "", sourceId: "notice" },
       date,
@@ -34,10 +50,6 @@ function edition(days: string[]) {
       label: "Физика",
       startTime: null,
     })),
-    noticeUrl: null,
-    questionCount: null,
-    sourceHash: null,
-    timeZone: null,
     year: 2027,
   };
 }
@@ -182,21 +194,10 @@ describe(recordExamDays, () => {
       officialOrder(ORDER_2027),
     ]);
 
-    const lastSitting = {
-      date: "2026-06-04",
-      label: "Физика",
-      passage: "ЕГЭ в 2026 году … 4 июня 2026 года (четверг) – физика, литература",
-    };
-
     await expect(
       recordExamDays({
         examBlueprintId: blueprint.id,
-        finding: {
-          dates: [lastSitting],
-          oneDatePerCandidate: false,
-          source: SOURCE,
-          status: "lastSitting",
-        },
+        finding: findingOn("lastSitting", DAY_2026),
         sourceId: lastOrder.id,
       }),
     ).resolves.toBe("basis");
@@ -209,21 +210,10 @@ describe(recordExamDays, () => {
 
     expect(withBasis.edition.dates).toStrictEqual([]);
 
-    const official = {
-      date: "2027-06-03",
-      label: "Физика",
-      passage: "3 июня 2027 года (четверг) – физика, литература",
-    };
-
     await expect(
       recordExamDays({
         examBlueprintId: blueprint.id,
-        finding: {
-          dates: [official],
-          oneDatePerCandidate: false,
-          source: SOURCE,
-          status: "official",
-        },
+        finding: findingOn("official", DAY_2027),
         sourceId: order.id,
       }),
     ).resolves.toBe("days");
@@ -240,12 +230,7 @@ describe(recordExamDays, () => {
     await expect(
       recordExamDays({
         examBlueprintId: blueprint.id,
-        finding: {
-          dates: [official],
-          oneDatePerCandidate: false,
-          source: SOURCE,
-          status: "official",
-        },
+        finding: findingOn("official", DAY_2027),
         sourceId: order.id,
       }),
     ).resolves.toBe("days");
@@ -268,18 +253,7 @@ describe(recordExamDays, () => {
 
     await recordExamDays({
       examBlueprintId: blueprint.id,
-      finding: {
-        dates: [
-          {
-            date: "2026-06-04",
-            label: "Физика",
-            passage: "ЕГЭ в 2026 году … 4 июня 2026 года (четверг) – физика, литература",
-          },
-        ],
-        oneDatePerCandidate: false,
-        source: SOURCE,
-        status: "lastSitting",
-      },
+      finding: findingOn("lastSitting", DAY_2026),
       sourceId: lastOrder.id,
     });
 
@@ -292,7 +266,7 @@ describe(recordExamDays, () => {
     await expect(
       recordExamDays({
         examBlueprintId: blueprint.id,
-        finding: { dates: [draftDay], oneDatePerCandidate: false, source: SOURCE, status: "draft" },
+        finding: findingOn("draft", draftDay),
         sourceId: draft.id,
       }),
     ).resolves.toBe("basis");
@@ -315,12 +289,7 @@ describe(recordExamDays, () => {
     await expect(
       recordExamDays({
         examBlueprintId: blueprint.id,
-        finding: {
-          dates: [asThisYears],
-          oneDatePerCandidate: false,
-          source: SOURCE,
-          status: "official",
-        },
+        finding: findingOn("official", asThisYears),
         sourceId: lastOrder.id,
       }),
     ).resolves.toBeNull();
@@ -338,21 +307,10 @@ describe(recordExamDays, () => {
       officialOrder(ORDER_2027, "news.example.ru"),
     ]);
 
-    const official = {
-      date: "2027-06-03",
-      label: "Физика",
-      passage: "3 июня 2027 года (четверг) – физика, литература",
-    };
-
     await expect(
       recordExamDays({
         examBlueprintId: blueprint.id,
-        finding: {
-          dates: [official],
-          oneDatePerCandidate: false,
-          source: SOURCE,
-          status: "official",
-        },
+        finding: findingOn("official", DAY_2027),
         sourceId: copied.id,
       }),
     ).resolves.toBeNull();
@@ -388,18 +346,7 @@ describe(getExamDaysLookupForAdmin, () => {
 
     await recordExamDays({
       examBlueprintId: blueprint.id,
-      finding: {
-        dates: [
-          {
-            date: "2027-06-03",
-            label: "Физика",
-            passage: "3 июня 2027 года (четверг) – физика, литература",
-          },
-        ],
-        oneDatePerCandidate: false,
-        source: SOURCE,
-        status: "official",
-      },
+      finding: findingOn("official", DAY_2027),
       sourceId: order.id,
     });
 

@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.conversation
 
-import android.icu.text.ListFormatter
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -12,7 +11,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.SpeakingPaperTask
-import java.util.Locale
 import kotlin.math.roundToLong
 
 /** The exam's way of saying how long a task lasts; a range keeps its own words. */
@@ -106,12 +104,6 @@ private val TASK_ACTIVITIES =
         "talkWithExaminer" to R.string.conversation_activity_talk_with_examiner,
         "weighProposals" to R.string.conversation_activity_weigh_proposals,
     )
-
-/** "A, B and C" in the reader's language. */
-fun spokenList(
-    items: List<String>,
-    locale: Locale,
-): String = ListFormatter.getInstance(locale).format(items)
 
 /** Words in the language the learner studies, so TalkBack reads them in that language. */
 fun inLanguage(

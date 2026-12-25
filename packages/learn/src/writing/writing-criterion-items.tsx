@@ -123,10 +123,6 @@ export function CriterionItems({ items }: { items: readonly Item[] }) {
 
   const stacked = items.some(({ description, met }) => met && description.length > LONG_NAME);
 
-  if (items.length === 0) {
-    return null;
-  }
-
   return (
     <ul className="flex flex-col">
       {items.map((item) =>

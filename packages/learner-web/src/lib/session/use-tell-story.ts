@@ -1,7 +1,6 @@
 "use client";
 
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
-import { useCallback } from "react";
 import { handOverStory } from "./story-handoff";
 import { useContinueStudy, useOpenSession } from "./use-study-navigation";
 
@@ -13,21 +12,18 @@ export function useTellStory() {
   const openSession = useOpenSession();
   const continueStudy = useContinueStudy();
 
-  return useCallback(
-    (
-      told: { goalId: string | null; story?: CompletionStory | null } & NonNullable<
-        Parameters<typeof continueStudy>[0]
-      >,
-    ): Promise<boolean> => {
-      const { goalId, story } = told;
+  return (
+    told: { goalId: string | null; story?: CompletionStory | null } & NonNullable<
+      Parameters<typeof continueStudy>[0]
+    >,
+  ): Promise<boolean> => {
+    const { goalId, story } = told;
 
-      if (!goalId || !story || story.beats.length === 0) {
-        return continueStudy(told);
-      }
+    if (!goalId || !story || story.beats.length === 0) {
+      return continueStudy(told);
+    }
 
-      openSession({ goalId, limit: null, storyId: handOverStory(story) });
-      return Promise.resolve(true);
-    },
-    [continueStudy, openSession],
-  );
+    openSession({ goalId, limit: null, storyId: handOverStory(story) });
+    return Promise.resolve(true);
+  };
 }

@@ -46,8 +46,7 @@ function toPageLabel(page: MaterialPage): string {
   return `${page.unit} ${page.ref.split(":").at(-1)}`;
 }
 
-/** A guideline isn't written in articles, so a numbered list in it is never read as one. */
-function toGuidelinePages({ index, source }: { index: number; source: MaterialSource }): LawPage[] {
+function toOrdinaryPages({ index, source }: { index: number; source: MaterialSource }): LawPage[] {
   return toSourcePages({ index, source }).map((page) => ({
     article: null,
     label: toPageLabel(page),
@@ -55,6 +54,7 @@ function toGuidelinePages({ index, source }: { index: number; source: MaterialSo
   }));
 }
 
+/** A guideline isn't written in articles, so a numbered list in it is never read as one. */
 export function toLinkedSourcePages({
   index,
   isGuideline,
@@ -64,7 +64,7 @@ export function toLinkedSourcePages({
   isGuideline: boolean;
   source: MaterialSource;
 }): LawPage[] {
-  return isGuideline ? toGuidelinePages({ index, source }) : toLawPages({ index, source });
+  return isGuideline ? toOrdinaryPages({ index, source }) : toLawPages({ index, source });
 }
 
 /** A law's article pages, or its ordinary pages when it isn't written in articles. */
@@ -77,13 +77,7 @@ export function toLawPages({
 }): LawPage[] {
   const pieces = splitLawArticlePieces(source.text);
 
-  return pieces
-    ? toArticlePages({ index, pieces, source })
-    : toSourcePages({ index, source }).map((page) => ({
-        article: null,
-        label: toPageLabel(page),
-        page,
-      }));
+  return pieces ? toArticlePages({ index, pieces, source }) : toOrdinaryPages({ index, source });
 }
 
 export type LawToSelect = {

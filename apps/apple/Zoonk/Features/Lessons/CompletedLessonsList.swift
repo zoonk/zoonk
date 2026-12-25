@@ -179,7 +179,6 @@ private var everyLessonTitle: Text {
   )
 }
 
-/// The filter where there's no room beside the list: each group with its count.
 private struct CompletedLessonGroupChips: View {
   let filter: CompletedLessonsFilter
   @Binding var selection: String?
@@ -304,13 +303,9 @@ private struct GroupDot: View {
 extension CompletedLessonsFilter {
   /// One color per group, in the filter's order, as main's `GROUP_TONES`.
   fileprivate var tones: [String: Color] {
-    let palette: [Color] = [
-      .vizAccent, .vizSecondary, .vizHighlight, .vizSeries4, .vizSeries5, .vizSeries6,
-    ]
-
-    return Dictionary(
+    Dictionary(
       uniqueKeysWithValues: groups.enumerated().map { index, group in
-        (group.key, palette[index % palette.count])
+        (group.key, LessonSeriesMark(index).tone)
       })
   }
 }

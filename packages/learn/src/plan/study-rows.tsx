@@ -67,7 +67,7 @@ export function PracticeAmountRow() {
         const picked = AMOUNTS.find((option) => option === value);
 
         if (picked) {
-          void change([{ amount: picked, kind: "setPractice", until: null }], choice.pick(picked));
+          change([{ amount: picked, kind: "setPractice", until: null }], choice.pick(picked));
         }
       }}
       pending={isPending}
@@ -105,7 +105,7 @@ export function ReviewRow() {
       })}
       onChange={(value) => {
         const picked = value === "off";
-        void change([{ kind: "setReview", off: picked, until: null }], choice.pick(picked));
+        change([{ kind: "setReview", off: picked, until: null }], choice.pick(picked));
       }}
       pending={isPending}
       shown={choice.shown ? offWord : onWord}
@@ -145,7 +145,7 @@ export function MockCadenceRow() {
         const picked = CADENCES.find((option) => option === value);
 
         if (picked) {
-          void change([{ cadence: picked, kind: "setMockCadence" }], choice.pick(picked));
+          change([{ cadence: picked, kind: "setMockCadence" }], choice.pick(picked));
         }
       }}
       pending={isPending}

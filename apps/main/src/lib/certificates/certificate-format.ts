@@ -1,4 +1,4 @@
-import { getTotalDuration } from "@/lib/public/total-duration";
+import { roundTotalMinutes } from "@/lib/public/total-duration";
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { parseCefrScore } from "@zoonk/utils/cefr";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -6,7 +6,6 @@ import { formatDuration } from "@zoonk/utils/duration";
 import { getNumberFormatter } from "@zoonk/utils/localized-number";
 
 const SECONDS_PER_MINUTE = 60;
-const MINUTES_PER_HOUR = 60;
 const MAX_TOPICS = 6;
 
 /** `completedOn` is the learner's own day, so it's read at UTC midnight and no time zone moves it. */
@@ -20,15 +19,9 @@ export function formatCertificateDate({
   return formatIsoDate({ isoDate, locale, role: "sentence", today: isoDate, year: "always" });
 }
 
-/** The plan's estimate, rounded the way the catalog rounds course lengths: whole hours past one. */
-function roundStudyMinutes(minutes: number): number {
-  const duration = getTotalDuration(Math.round(minutes));
-  return "hours" in duration ? duration.hours * MINUTES_PER_HOUR : duration.minutes;
-}
-
 /** "~41 hr": the one way a certificate writes its study time, in its facts and on its post. */
 export function formatStudyTime({ locale, minutes }: { locale: string; minutes: number }): string {
-  return `~${formatDuration({ locale, totalSeconds: roundStudyMinutes(minutes) * SECONDS_PER_MINUTE })}`;
+  return `~${formatDuration({ locale, totalSeconds: roundTotalMinutes(minutes) * SECONDS_PER_MINUTE })}`;
 }
 
 /** The post's study stat as a big number and a small unit: "~41" and "hr", as `formatStudyTime` writes it. */

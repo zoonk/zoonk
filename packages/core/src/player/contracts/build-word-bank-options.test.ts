@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { anyOrder } from "../../_test-utils/any-order";
+import { makeLessonWord } from "./_test-utils/lesson-word";
 import {
   buildFillBlankOptions,
   buildSentenceWordOptions,
@@ -7,25 +8,12 @@ import {
   listTargetBankWords,
   listVoicedBankWords,
 } from "./build-word-bank-options";
-import { type SerializedStep, type SerializedWord } from "./prepare-lesson-data";
+import { type SerializedStep } from "./prepare-lesson-data";
 import { type DistractorWord } from "./translation-options";
 
 type SerializedSentence = NonNullable<SerializedStep["sentence"]>;
 
 const LANGUAGES = { language: "pt", targetLanguage: "de" };
-
-function makeLessonWord(overrides: Partial<SerializedWord> = {}): SerializedWord {
-  return {
-    audioUrl: null,
-    distractors: [],
-    id: "lesson-word",
-    pronunciation: null,
-    romanization: null,
-    translation: "translation",
-    word: "word",
-    ...overrides,
-  };
-}
 
 function makeSentence(overrides: Partial<SerializedSentence> = {}): SerializedSentence {
   return {

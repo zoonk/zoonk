@@ -1,6 +1,7 @@
 import { generateAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import {
   type WriteAlphabetLessonResult,
@@ -33,22 +34,9 @@ const HANGUL: Content = {
 };
 
 function mockContent(data: Content) {
-  vi.mocked(generateAlphabetLesson).mockResolvedValueOnce({
-    data,
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-6-luna",
-      promptVersion: "test-prompt",
-      provider: "openai",
-      requestedModel: "openai/gpt-6-luna",
-      runId: crypto.randomUUID(),
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(generateAlphabetLesson).mockResolvedValueOnce(
+    taskResult(data, { model: "openai/gpt-6-luna" }),
+  );
 }
 
 function freshLearnerLanguage(): string {

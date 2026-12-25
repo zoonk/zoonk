@@ -1,44 +1,28 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type ExamStructure } from "./blueprint-contract";
+import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 import { localizeExam } from "./words/exam-words";
 import { listWrittenTasks, preserveWrittenTaskKeys } from "./written-tasks";
 
 const citation = { passage: "", sourceId: "notice" };
 
-const EDITION = {
-  check: null,
-  citations: [],
-  dates: [],
-  noticeUrl: null,
-  questionCount: null,
-  sourceHash: null,
-  timeZone: null,
-  year: 2027,
-};
+const EDITION = { ...EMPTY_BLUEPRINT_CONTENT.edition, year: 2027 };
 
-const UNLISTED: ExamStructure = {
-  formats: [],
+const UNLISTED: ExamStructure = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "raw" },
     sections: [{ day: null, kind: "written", minutes: 90, name: "Redação", questions: 1 }],
     timeLimitMinutes: 90,
     totalQuestions: 1,
   },
-  rules: [],
-  subjects: [],
-};
+});
 
-const ESSAY_FORMAT: ExamStructure = {
+const ESSAY_FORMAT: ExamStructure = blueprintStructure({
   formats: [
     { citation, description: "Texto dissertativo-argumentativo", kind: "essay", options: null },
   ],
-  mock: null,
-  rules: [],
-  subjects: [],
-};
+});
 
 const WORDS = {
   Redação: "Essay",

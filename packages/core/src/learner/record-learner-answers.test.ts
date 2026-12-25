@@ -24,7 +24,6 @@ async function setupContent() {
   return { items, skills };
 }
 
-/** A learner with memory on one skill and two notebook entries from two days before. */
 async function setupLearner({ items, skills }: Shared) {
   const user = await userFixture();
   const missed = new Date(HAND_IN.getTime() - 2 * DAY_MS);
@@ -58,7 +57,6 @@ async function setupLearner({ items, skills }: Shared) {
   return user.id;
 }
 
-/** Right, wrong, unanswered and diagnostic answers, several in a row on one skill. */
 function paper({ items }: Shared, userId: string): LearnerAnswer[] {
   const plan = [
     { correct: true, item: 0 },

@@ -18,7 +18,6 @@ import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonFit
 import com.zoonk.api.models.LessonGeneration
-import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonReadiness
@@ -39,25 +38,22 @@ private const val NEXT_LESSON_ID = "00000000-0000-4000-8000-0000000000cc"
 const val CHAPTER_ID = "00000000-0000-4000-8000-0000000000dd"
 private const val DONE_LESSON_ID = "00000000-0000-4000-8000-0000000000ff"
 
-fun playable(
-    steps: List<LessonStep>,
-    map: LessonMap? = null,
-) = PlayableLesson(
-    id = LESSON_ID,
-    title = "Why clouds float",
-    description = "What keeps a cloud up.",
-    language = "en",
-    targetLanguage = null,
-    chapterId = CHAPTER_ID,
-    steps = steps,
-    map = map,
-    tutorSuggestions = emptyList(),
-)
+fun playable(steps: List<LessonStep>) =
+    PlayableLesson(
+        id = LESSON_ID,
+        title = "Why clouds float",
+        description = "What keeps a cloud up.",
+        language = "en",
+        targetLanguage = null,
+        chapterId = CHAPTER_ID,
+        steps = steps,
+        map = null,
+        tutorSuggestions = emptyList(),
+    )
 
 fun checkResult(
     isCorrect: Boolean,
     feedback: String? = null,
-    keyPoints: String = "null",
     checked: Boolean = true,
     expected: ActivityExpected? = null,
     correctAnswer: String? = null,
@@ -70,7 +66,7 @@ fun checkResult(
                 it,
             )
         }},"feedback":${JsonPrimitive(feedback)},
-         "isCorrect":$isCorrect,"keyPoints":$keyPoints,"savedMistake":false,"score":null,"spelling":null}
+         "isCorrect":$isCorrect,"keyPoints":null,"savedMistake":false,"score":null,"spelling":null}
         """.trimIndent(),
     )
 
@@ -122,8 +118,6 @@ class FakeLessonPlayerApi(
     val clockUpdates = mutableListOf<Pair<AuthenticatedSession, LessonClockInput>>()
     var clockResponse: suspend (LessonClockInput) -> LessonClockResult = { LessonClockResult(LessonClockResult.Status.UPDATED) }
 
-    /** The lesson opening an older server sent with the run, which the player ignores. */
-    var support = "null"
     var startFailures = 0
     var checkFailures = 0
     var completeFailures = 0
@@ -155,24 +149,22 @@ class FakeLessonPlayerApi(
         studySessionId: String?,
         runId: String?,
         goalId: String?,
-    ): LessonStart {
+    ): LibraryLessonRun {
         startRunIds += runId
         startGate?.await()
         if (startFailures > 0) {
             startFailures--
             throw ApiException(ApiError.Network)
         }
-        return LessonStart.Started(
-            ApiJson.decodeFromString(
-                """
-                {"place":${runPlace?.let { ApiJson.encodeToString(LessonPlace.serializer(), it) }},"clockId":${clockId?.let {
-                    "\"$it\""
-                } ?: "null"},"sessionId":${runSessionId?.let {
-                    "\"$it\""
-                }},"answers":$runAnswers,"hyperdrive":{"knownStepIds":[],"streak":0},"optionalStepIds":$optionalStepIds,"runId":"$RUN_ID",
-                 "replay":false,"saved":false,"startedAt":"2026-10-28T10:00:00Z","support":$support}
-                """.trimIndent(),
-            ),
+        return ApiJson.decodeFromString(
+            """
+            {"place":${runPlace?.let { ApiJson.encodeToString(LessonPlace.serializer(), it) }},"clockId":${clockId?.let {
+                "\"$it\""
+            } ?: "null"},"sessionId":${runSessionId?.let {
+                "\"$it\""
+            }},"answers":$runAnswers,"hyperdrive":{"knownStepIds":[],"streak":0},"optionalStepIds":$optionalStepIds,"runId":"$RUN_ID",
+             "replay":false,"saved":false,"startedAt":"2026-10-28T10:00:00Z"}
+            """.trimIndent(),
         )
     }
 

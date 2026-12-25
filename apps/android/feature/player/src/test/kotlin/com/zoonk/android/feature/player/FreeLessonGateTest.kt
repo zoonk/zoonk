@@ -69,7 +69,7 @@ class FreeLessonGateTest {
     private val clock by lazy { TestClock(rule.mainClock) }
 }
 
-private val EXITS =
+internal val EXITS =
     object : LessonPlayerExits {
         override fun close() = Unit
 

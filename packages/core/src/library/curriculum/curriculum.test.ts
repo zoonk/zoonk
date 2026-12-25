@@ -3,7 +3,7 @@ import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   courseChapterFixture,
   libraryChapterFixture,
@@ -20,7 +20,8 @@ import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateTag } from "next/cache";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag, getCourseRouteCacheTag } from "../../cache/tags";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import {
@@ -31,6 +32,7 @@ import {
   uniqueWord,
 } from "../identity/_test-utils/identity-mocks";
 import { saveGoalSkills } from "./_test-utils/save-goal-skills";
+import { outlineSkill, waitingGoal } from "./_test-utils/waiting-goals";
 import {
   claimCourseOutline,
   findUntaughtSkills,
@@ -41,12 +43,7 @@ import { findOrCreateGoalCourse } from "./find-or-create-goal-course";
 import { replanGoalsWaitingOnSkills } from "./replan-waiting-goals";
 import { type OutlineChapter, saveOutlineChapter } from "./save-outline-chapter";
 
-const provenance = {
-  generatedAt: new Date(),
-  model: "openai/gpt-6-sol",
-  promptVersion: "v1",
-  runId: "run",
-};
+const provenance = generatedProvenance({ generatedAt: new Date() });
 
 const scope = {
   generalGoal: "Learn physics",
@@ -98,7 +95,6 @@ function mockReuseOf(ids: readonly string[]) {
 
 describe(saveGoalSkills, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
   });
@@ -143,7 +139,6 @@ describe(saveGoalSkills, () => {
 
 describe(findOrCreateGoalCourse, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
   });
@@ -229,7 +224,6 @@ describe(findOrCreateGoalCourse, () => {
 
 describe(saveOutlineChapter, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
   });
@@ -777,87 +771,24 @@ const NOW = new Date("2020-09-28T12:00:00Z");
 
 describe(replanGoalsWaitingOnSkills, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("replaces a skill's stand-in with its outlined lessons, in chapter order, leaving today's session in place", async () => {
-    const user = await userFixture();
-
-    const [goal, first, second] = await Promise.all([
-      goalFixture({
-        details: { answered: ["purpose", "level", "targetDate", "buddy", "placement", "schedule"] },
-        userId: user.id,
-      }),
-      skillFixture(),
-      skillFixture(),
-    ]);
-
+    const [first, second] = await Promise.all([skillFixture(), skillFixture()]);
+    const { goal } = await waitingGoal(first, second);
     const today = getDateInTimeZone({ date: new Date(), timeZone: "UTC" });
-
-    await db
-      .insert(tables.plans)
-      .values({ goalId: goal.id, settings: { startDate: today.toISOString().slice(0, 10) } });
-
-    await createGoalPath({
-      goalId: goal.id,
-      graph: {
-        skills: [
-          {
-            area: "Physics",
-            lessons: 2,
-            name: first.name,
-            round: 0,
-            skillId: first.id,
-            weight: null,
-          },
-          {
-            area: "Physics",
-            lessons: 2,
-            name: second.name,
-            round: 0,
-            skillId: second.id,
-            weight: null,
-          },
-        ],
-      },
-    });
 
     const planned = await studySessionFixture({
       goalId: goal.id,
       localDate: today,
-      userId: user.id,
+      userId: goal.userId,
     });
 
-    const course = await courseFixture({ outlineStatus: "running" });
-    const word = uniqueWord();
-
-    const saved = await saveOutlineChapter({
-      chapter: outlineChapter({
-        lessons: [
-          outlineLesson(`Part one ${word}`, [`Skill one ${word}`]),
-          outlineLesson(`Part two ${word}`, [`Skill two ${word}`]),
-        ],
-        skillKeys: ["first"],
-        title: `Chapter ${word}`,
-      }),
-      courseId: course.id,
-      goalSkills: [
-        { description: first.description, id: first.id, key: "first", name: first.name },
-      ],
-      level: "beginner",
-      position: 0,
-      provenance,
-      scope,
-      workflowRunId: randomUUID(),
-    });
+    const lessonIds = await outlineSkill(first);
 
     await expect(replanGoalsWaitingOnSkills({ skillIds: [first.id] })).resolves.toStrictEqual({
       failedGoalIds: [],
@@ -872,8 +803,8 @@ describe(replanGoalsWaitingOnSkills, () => {
     const ofSkill = (skillId: string) =>
       items.flatMap((item) => (item.skillId === skillId ? [item.lessonId ?? item.skillId] : []));
 
-    expect(items).toHaveLength(saved.lessonIds.length + 1);
-    expect(ofSkill(first.id)).toStrictEqual(saved.lessonIds);
+    expect(items).toHaveLength(lessonIds.length + 1);
+    expect(ofSkill(first.id)).toStrictEqual(lessonIds);
     expect(ofSkill(second.id)).toStrictEqual([second.id]);
     expect(items.slice(0, 2).every((item) => item.skillId === first.id)).toBe(true);
 
@@ -883,42 +814,14 @@ describe(replanGoalsWaitingOnSkills, () => {
   });
 
   it("keeps today's session and the plan's version when re-planning a goal changes nothing", async () => {
-    const user = await userFixture();
-
-    const [goal, skill] = await Promise.all([
-      goalFixture({
-        details: { answered: ["purpose", "level", "targetDate", "buddy", "placement", "schedule"] },
-        userId: user.id,
-      }),
-      skillFixture(),
-    ]);
-
+    const skill = await skillFixture();
+    const { goal } = await waitingGoal(skill);
     const today = getDateInTimeZone({ date: new Date(), timeZone: "UTC" });
-
-    await db
-      .insert(tables.plans)
-      .values({ goalId: goal.id, settings: { startDate: today.toISOString().slice(0, 10) } });
-
-    await createGoalPath({
-      goalId: goal.id,
-      graph: {
-        skills: [
-          {
-            area: "Physics",
-            lessons: 2,
-            name: skill.name,
-            round: 0,
-            skillId: skill.id,
-            weight: null,
-          },
-        ],
-      },
-    });
 
     const planned = await studySessionFixture({
       goalId: goal.id,
       localDate: today,
-      userId: user.id,
+      userId: goal.userId,
     });
 
     const before = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
@@ -959,11 +862,7 @@ describe(replanGoalsWaitingOnSkills, () => {
 
     await createGoalPath({
       goalId: goal.id,
-      graph: {
-        skills: [
-          { area: null, lessons: 4, name: skill.name, round: 0, skillId: skill.id, weight: null },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...skill, lessons: 4 }]) },
     });
 
     const course = await courseFixture({ outlineStatus: "running" });

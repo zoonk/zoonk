@@ -1,0 +1,60 @@
+name: Look for changes in a pull request
+description: >-
+  Says whether a pull request changes any of the given paths since its last passing run, or at all
+  when it has none. Whatever it can't compare counts as changed.
+
+inputs:
+  workflow:
+    description: The file name of the workflow whose passing runs count, such as `android.yml`.
+    required: true
+  paths:
+    description: The files and folders to look at, one per line.
+    required: true
+
+outputs:
+  changed:
+    description: "`false` when none of them changed."
+    value: ${{ steps.diff.outputs.changed }}
+
+runs:
+  using: composite
+  steps:
+    # PR path filters compare the whole branch, including earlier native edits.
+    # https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#git-diff-comparisons
+    # The push's own `before` would miss edits whose run was cancelled, so compare with the newest passing run.
+    - name: Check files changed since the last passing run
+      id: diff
+      shell: bash
+      env:
+        EVENT_NAME: ${{ github.event_name }}
+        WORKFLOW: ${{ inputs.workflow }}
+        PATHS: ${{ inputs.paths }}
+        BRANCH: ${{ github.head_ref }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        changed() {
+          echo "changed=$1" >> "$GITHUB_OUTPUT"
+          exit 0
+        }
+
+        if [[ "$EVENT_NAME" != pull_request ]]; then changed true; fi
+
+        # A fork's PR can share this branch name, so keep only runs of this PR's own repository.
+        passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?branch=$BRANCH&status=success&per_page=20" \
+          --jq "[.workflow_runs[] | select(.head_repository.full_name == \"$HEAD_REPO\")][0].head_sha // \"\"") || passed=""
+        if [[ -n "$passed" ]] && git fetch --no-tags --filter=blob:none --depth=1 origin "$passed" "$HEAD_SHA"; then
+          echo "Comparing with $passed, the head of the newest passing run"
+          range=("$passed" "$HEAD_SHA")
+        elif git fetch --no-tags --filter=blob:none --depth=2 origin "$GITHUB_SHA"; then
+          echo "No run of this pull request passed yet, so comparing with its base"
+          range=("$GITHUB_SHA^1" "$GITHUB_SHA")
+        else
+          changed true
+        fi
+
+        mapfile -t paths <<< "${PATHS%$'\n'}"
+        files=$(git diff --name-only --no-renames "${range[@]}" -- "${paths[@]}") || changed true
+        echo "$files"
+        if [[ -n "$files" ]]; then changed true; else changed false; fi

@@ -1,4 +1,3 @@
-import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getCheckpoint } from "@zoonk/core/checkpoints/get-checkpoint";
 import { openLanguageCheckpointCall } from "@zoonk/core/language/conversations/start-language-conversation";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
@@ -6,7 +5,6 @@ import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { cacheTag } from "next/cache";
 import { Fragment, Suspense } from "react";
 import { LazyCallClient } from "../call/lazy-call-client";
 import { AuthGateScreen } from "../components/auth-gate";
@@ -19,6 +17,7 @@ import { type RouteProps } from "../i18n/route-props";
 import { getTutorAsker } from "../lib/learn/tutor-viewer";
 import { readBlockSkip } from "../lib/session/read-stop-skip";
 import { getSessionBlockReturn } from "../lib/session/session-block-return";
+import { tagStudyRead } from "../lib/session/tag-study-read";
 import { CheckpointClient } from "./checkpoint-client";
 import { CheckpointSkeleton } from "./checkpoint-skeleton";
 
@@ -33,11 +32,7 @@ export async function getCheckpointMetadata(): Promise<Metadata> {
 async function loadCheckpoint(blockId: string) {
   "use cache: private";
 
-  const session = await getLearnerSession();
-
-  if (session) {
-    cacheTag(getUserProgressCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
-  }
+  await tagStudyRead();
 
   return getCheckpoint(blockId);
 }

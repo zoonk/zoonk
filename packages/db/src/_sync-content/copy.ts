@@ -6,7 +6,6 @@ import {
   getColumnValues,
   getRowIds,
   insertRows,
-  keepKnownReferences,
   mapColumn,
   runInOrder,
 } from "./rows";
@@ -29,7 +28,7 @@ function remap({ column, ids }: { column: string; ids: IdMap }): Transform {
 }
 
 function keepKnown({ column, known }: { column: string; known: ReadonlySet<string> }): Transform {
-  return (data) => keepKnownReferences({ column, data, known });
+  return (data) => mapColumn({ column, data, map: (value) => (known.has(value) ? value : null) });
 }
 
 function applyTransforms(data: TableRows, transforms: Transform[]): TableRows {

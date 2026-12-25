@@ -10,6 +10,7 @@ import {
   subarray,
 } from "fast-check";
 import { describe, expect, it } from "vitest";
+import { answer } from "../_test-utils/placement-answer";
 import { findNextQuestion } from "./_utils/next-placement-skill";
 import { type PlacementEvidence } from "./placement-beliefs";
 import { type PlacementSkill } from "./placement-graph";
@@ -97,19 +98,6 @@ const CONTRADICTED: PlacementSkill[] = [
     sectionTitle: "Law",
   },
 ];
-
-function answer(
-  skillId: string,
-  outcome: PlacementEvidence["outcome"],
-  format: PlacementEvidence["format"] = "multipleChoice",
-): PlacementEvidence {
-  return {
-    ...(format === "multipleChoice" && { content: { options: ["a", "b", "c", "d"], select: 1 } }),
-    format,
-    outcome,
-    skillId,
-  };
-}
 
 function confirmation(skillId: string): PlacementEvidence[] {
   return [

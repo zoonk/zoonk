@@ -5,8 +5,9 @@ import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   TEST_AI_PRICE,
   companyLearner,
@@ -37,17 +38,7 @@ function call({
 }: Partial<AiGeneration> & { costUsd?: number | null; holdId?: string | null }): AiGeneration {
   return {
     context: { ...(holdId && { holdId }) },
-    provenance: {
-      costUsd: costUsd ?? undefined,
-      generatedAt: new Date().toISOString(),
-      latencyMs: 10,
-      model: "openai/gpt-6-sol",
-      promptVersion: "1",
-      provider: "openai",
-      requestedModel: "openai/gpt-6-sol",
-      runId: randomUUID(),
-      usage: {},
-    },
+    provenance: { ...taskResult(null).provenance, costUsd: costUsd ?? undefined },
     task: "lesson-content",
     ...rest,
   };
@@ -99,11 +90,6 @@ async function study({
 
 describe("what a company pays for", () => {
   beforeEach(() => setAiPrice());
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.useRealTimers();
-  });
 
   it("pays for its own lesson in its own plan, apart from the learner's allowance", async () => {
     const { organizationId } = await payingCompany();

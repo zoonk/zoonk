@@ -206,19 +206,6 @@ function RunnerFooter({ onHandIn }: { onHandIn: () => void }) {
   // In a written answer's field Enter is a new line, so it never moves on from one.
   const written = runner.view.current?.questions[runner.position]?.format === "essay";
 
-  function next() {
-    if (waiting) {
-      return;
-    }
-
-    if (isLastQuestion) {
-      onHandIn();
-      return;
-    }
-
-    runner.go(runner.position + 1);
-  }
-
   // Enter moves on after a key picked an answer; handing in stays a deliberate click.
   useShortcut("next", () => !waiting && runner.go(runner.position + 1));
   useShortcut("previous", () => runner.go(runner.position - 1));
@@ -238,7 +225,7 @@ function RunnerFooter({ onHandIn }: { onHandIn: () => void }) {
             busy={handingIn}
             disabled={runner.pending || waiting}
             enter="off"
-            onPress={next}
+            onPress={onHandIn}
           >
             {nextLabel}
           </QuestionMainAction>
@@ -250,7 +237,7 @@ function RunnerFooter({ onHandIn }: { onHandIn: () => void }) {
             }
             disabled={runner.pending || waiting}
             enter={written ? "off" : "bound"}
-            onPress={next}
+            onPress={() => runner.go(runner.position + 1)}
           />
         )}
       </QuestionActions>

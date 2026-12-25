@@ -1,13 +1,13 @@
 import "server-only";
 import { type SubjectScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { type PathSyllabusView } from "../../view-models/syllabus/syllabus-contract";
+import { type SyllabusSubject } from "../../view-models/syllabus/syllabus-contract";
 
 export function buildSubjectContextSnapshot({
   language,
   syllabusSubject,
 }: {
   language: string;
-  syllabusSubject: PathSyllabusView["subjects"][number];
+  syllabusSubject: SyllabusSubject;
 }): SubjectScopeContext {
   return {
     chapters: syllabusSubject.chapters.map((chapter) => ({

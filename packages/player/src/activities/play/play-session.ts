@@ -73,7 +73,6 @@ export function createPlaySession({
     }
   }
 
-  /** Goes to whatever comes after the marks so far. */
   function goOn() {
     stop();
     const part = context.part();

@@ -51,7 +51,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : getNotFoundMetadata();
 }
 
-/** One of a company's courses, as its own page shows it, with nobody leaving zoonk.com. */
 export default async function CompanyCoursePage({ params }: Props) {
   const [read, { lang }] = await Promise.all([readCourse(params), params]);
 

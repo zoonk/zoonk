@@ -289,7 +289,7 @@ export function PlayBlock({
   if (moment) {
     return (
       <SessionStory
-        beats={getBlockStoryBeats({ result: moment, taskKind: props.block.kind })}
+        beats={getBlockStoryBeats(moment)}
         buddy={buddy}
         exitHref={props.exitHref}
         moment={moment}

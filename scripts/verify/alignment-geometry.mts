@@ -48,7 +48,7 @@ export function tenths(value: number) {
 }
 
 /** A finding's size, fine enough that a miss just past a 1-unit tolerance doesn't print as 1. */
-function hundredths(value: number) {
+export function hundredths(value: number) {
   return Math.round(value * 100) / 100;
 }
 

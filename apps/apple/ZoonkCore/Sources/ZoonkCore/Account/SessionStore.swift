@@ -269,13 +269,7 @@ public final class SessionStore {
       guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
         return false
       }
-      switch error as? AccountAPIError {
-      case .disposableEmail: failure = .disposableEmail
-      case .invalidEmail: failure = .invalidEmail
-      case .network: failure = .network
-      case .rateLimited: failure = .rateLimited
-      default: failure = .emailCodeDelivery
-      }
+      failure = getFailure(error, fallback: .emailCodeDelivery)
       return false
     }
   }
@@ -513,62 +507,32 @@ public final class SessionStore {
   }
 
   public func deleteAccount() async -> AccountDeletionResult {
-    guard let authenticatedSession else {
-      return .failed
-    }
-
-    let token = authenticatedSession.bearerToken
-    markInteractiveOperationStarted()
-    let revision = interactiveOperationRevision
-    let workingRevision = startWorkingOperation()
-    failure = nil
-    defer { finishWorkingOperation(workingRevision) }
-
-    do {
-      let response = try await api.deleteAccount(token: token)
-      guard isCurrentAccountSession(authenticatedSession) else {
-        return .failed
-      }
-      return completeAccountDeletion(response)
-    } catch AccountAPIError.reauthenticationRequired {
-      guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
-        return .failed
-      }
-      return .emailReauthenticationRequired
-    } catch AccountAPIError.unauthorized {
-      guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
-        return .failed
-      }
-      return clearLocalSession(sessionEnded: false) ? .signedOut : .failed
-    } catch {
-      guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
-        return .failed
-      }
-      let reconciliation = await reconcileAmbiguousDeletion(
-        after: error, session: authenticatedSession, revision: revision)
-
-      guard
-        isCurrentAccountOperation(authenticatedSession, revision: revision)
-          || reconciliation == .signedOut
-      else { return .failed }
-
-      if reconciliation == .signedOut {
-        return .signedOut
-      }
-
-      failure = getAccountDeletionFailure(error)
-      return .failed
-    }
+    await delete()
   }
 
   public func deleteAccount(reauthorizedWith credentials: AppleSignInCredentials) async
     -> AccountDeletionResult
   {
+    await delete(appleCredentials: credentials)
+  }
+
+  /// Uses the original session, so the server consumes the code without the signup-capable login
+  /// endpoint.
+  public func deleteAccount(
+    reauthorizedEmail email: String,
+    code: String
+  ) async -> AccountDeletionResult {
+    await delete(emailCredentials: EmailReauthenticationCredentials(email: email, otp: code))
+  }
+
+  private func delete(
+    appleCredentials: AppleSignInCredentials? = nil,
+    emailCredentials: EmailReauthenticationCredentials? = nil
+  ) async -> AccountDeletionResult {
     guard let authenticatedSession else {
       return .failed
     }
 
-    let token = authenticatedSession.bearerToken
     markInteractiveOperationStarted()
     let revision = interactiveOperationRevision
     let workingRevision = startWorkingOperation()
@@ -576,30 +540,30 @@ public final class SessionStore {
     defer { finishWorkingOperation(workingRevision) }
 
     do {
-      let response = try await api.deleteAccount(token: token, appleCredentials: credentials)
+      let response = try await api.deleteAccount(
+        token: authenticatedSession.bearerToken,
+        appleCredentials: appleCredentials,
+        emailCredentials: emailCredentials)
       guard isCurrentAccountSession(authenticatedSession) else {
         return .failed
       }
       return completeAccountDeletion(response)
-    } catch AccountAPIError.appleCredentialMismatch {
-      guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
-        return .failed
-      }
-      return .emailReauthenticationRequired
-    } catch AccountAPIError.reauthenticationRequired {
-      guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
-        return .failed
-      }
-      return .emailReauthenticationRequired
-    } catch AccountAPIError.unauthorized {
-      guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
-        return .failed
-      }
-      return clearLocalSession(sessionEnded: false) ? .signedOut : .failed
     } catch {
       guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
         return .failed
       }
+
+      switch error as? AccountAPIError {
+      case .appleCredentialMismatch where appleCredentials != nil:
+        return .emailReauthenticationRequired
+      case .reauthenticationRequired where emailCredentials == nil:
+        return .emailReauthenticationRequired
+      case .unauthorized:
+        return clearLocalSession(sessionEnded: false) ? .signedOut : .failed
+      default:
+        break
+      }
+
       let reconciliation = await reconcileAmbiguousDeletion(
         after: error, session: authenticatedSession, revision: revision)
 
@@ -609,72 +573,15 @@ public final class SessionStore {
       else { return .failed }
 
       switch reconciliation {
-      case .accountExists:
+      case .accountExists where appleCredentials != nil:
         return .emailReauthenticationRequired
       case .signedOut:
         return .signedOut
-      case .notNeeded, .unavailable:
+      case .accountExists, .notNeeded, .unavailable:
         break
       }
 
-      failure = getAccountDeletionFailure(error)
-      return .failed
-    }
-  }
-
-  /// Uses the original session, so the server consumes the code without the signup-capable login
-  /// endpoint.
-  public func deleteAccount(
-    reauthorizedEmail email: String,
-    code: String
-  ) async -> AccountDeletionResult {
-    guard let authenticatedSession else {
-      return .failed
-    }
-
-    let token = authenticatedSession.bearerToken
-    markInteractiveOperationStarted()
-    let revision = interactiveOperationRevision
-    let workingRevision = startWorkingOperation()
-    failure = nil
-    defer { finishWorkingOperation(workingRevision) }
-
-    do {
-      let response = try await api.deleteAccount(
-        token: token,
-        emailCredentials: EmailReauthenticationCredentials(email: email, otp: code))
-      guard isCurrentAccountSession(authenticatedSession) else {
-        return .failed
-      }
-      return completeAccountDeletion(response)
-    } catch AccountAPIError.accountMismatch {
-      guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
-        return .failed
-      }
-      failure = .accountMismatch
-      return .failed
-    } catch AccountAPIError.unauthorized {
-      guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
-        return .failed
-      }
-      return clearLocalSession(sessionEnded: false) ? .signedOut : .failed
-    } catch {
-      guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
-        return .failed
-      }
-      let reconciliation = await reconcileAmbiguousDeletion(
-        after: error, session: authenticatedSession, revision: revision)
-
-      guard
-        isCurrentAccountOperation(authenticatedSession, revision: revision)
-          || reconciliation == .signedOut
-      else { return .failed }
-
-      if reconciliation == .signedOut {
-        return .signedOut
-      }
-
-      failure = getAccountDeletionFailure(error)
+      failure = getFailure(error, fallback: .accountDeletion)
       return .failed
     }
   }
@@ -869,14 +776,14 @@ public final class SessionStore {
     accountRefreshRevision = UUID()
   }
 
-  private func getFailure(_ error: Error) -> AccountFailure {
+  private func getFailure(_ error: Error, fallback: AccountFailure = .signIn) -> AccountFailure {
     guard let apiError = error as? AccountAPIError else {
-      return .signIn
+      return fallback
     }
 
     switch apiError {
-    case .accountDisabled, .accountMismatch, .appleCredentialMismatch:
-      return .signIn
+    case .accountMismatch:
+      return .accountMismatch
     case .disposableEmail:
       return .disposableEmail
     case .expiredCode:
@@ -885,51 +792,19 @@ public final class SessionStore {
       return .lockedCode
     case .invalidCode:
       return .invalidCode
-    case .invalidAppStorePurchase:
-      return .signIn
     case .invalidEmail:
       return .invalidEmail
     case .network:
       return .network
     case .rateLimited:
       return .rateLimited
-    case .reauthenticationRequired:
-      return .accountDeletion
     case .usernameTaken:
       return .usernameTaken
     case .validation:
       return .validation
-    case .invalidResponse, .unauthorized:
-      return .signIn
-    }
-  }
-
-  private func getAccountDeletionFailure(_ error: Error) -> AccountFailure {
-    guard let apiError = error as? AccountAPIError else {
-      return .accountDeletion
-    }
-
-    switch apiError {
-    case .accountMismatch:
-      return .accountMismatch
-    case .accountDisabled, .appleCredentialMismatch, .disposableEmail:
-      return .accountDeletion
-    case .expiredCode:
-      return .expiredCode
-    case .lockedCode:
-      return .lockedCode
-    case .invalidCode:
-      return .invalidCode
-    case .invalidAppStorePurchase:
-      return .accountDeletion
-    case .invalidEmail:
-      return .invalidEmail
-    case .network:
-      return .network
-    case .rateLimited:
-      return .rateLimited
-    case .invalidResponse, .reauthenticationRequired, .unauthorized, .usernameTaken, .validation:
-      return .accountDeletion
+    case .accountDisabled, .appleCredentialMismatch, .invalidAppStorePurchase, .invalidResponse,
+      .reauthenticationRequired, .unauthorized:
+      return fallback
     }
   }
 }
