@@ -32,7 +32,13 @@ class LinearScale(
 fun niceTicks(
     domain: ClosedFloatingPointRange<Double>,
     count: Int = DEFAULT_TICK_COUNT,
-): List<Double> = ticksWithin(domain, niceStep(domain.endInclusive - domain.start, count))
+): List<Double> {
+    val step = niceStep(domain.endInclusive - domain.start, count)
+    if (!step.isFinite()) return emptyList()
+    val first = ceil(cleanFloat(domain.start / step)) * step
+    val total = floor(cleanFloat((domain.endInclusive - first) / step)).toInt()
+    return (0..total).map { cleanFloat(first + it * step) }
+}
 
 /**
  * Starts at zero by default so bars aren't exaggerated by a cropped axis; line charts of data far
