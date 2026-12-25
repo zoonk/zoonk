@@ -25,16 +25,14 @@ const kindsSchema = z
   .partialRecord(z.enum(["call", "chat", "help", "newLesson"]), cents)
   .nullable();
 
-const monthSchema = z.object({
+export const monthSchema = z.object({
   ai: z.object({
     cents,
     kinds: kindsSchema,
     owedCents: cents.describe("The part that isn't inside a contract's price"),
   }),
-  closedDays: z
-    .object({ firstDay: z.date(), lastDay: z.date() })
-    .nullable()
-    .describe("Days a card that failed closed the plan, which nobody pays for"),
+  /** Days a card that failed closed the plan, which nobody pays for. */
+  closedDays: z.object({ firstDay: z.date(), lastDay: z.date() }).nullable(),
   currency: z.string(),
   firstDay: z.date(),
   fixedCents: cents.describe("What a contract has for everybody, due in these days"),
@@ -45,28 +43,32 @@ const monthSchema = z.object({
   totalCents: cents,
 });
 
-const planSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("none") }),
-  z.object({
-    contractOn: z.date().nullable().describe("The first day of the contract that comes after it"),
-    endsAt: z.date().nullable(),
-    isPaused: z
-      .boolean()
-      .describe("The card failed for a week, so nothing new starts until it's paid"),
-    /** False when a contract ends it. */
-    isTheirsToKeep: z.boolean(),
-    kind: z.literal("card"),
-    monthEndsAt: z.date().nullable(),
-    paidBy: z.date().nullable().describe("When it closes, or closed, unless the card is paid"),
-  }),
-  z.object({
-    aiInsideCents: cents.nullable(),
-    endsOn: z.date().nullable().describe("Null once it passed: it goes on until our team ends it"),
-    kind: z.literal("contract"),
-    priceCents: cents.nullable(),
-    unit: z.enum(["everyone", "personMonth"]),
-  }),
-]);
+export const noPlanSchema = z.object({ kind: z.literal("none") });
+
+export const cardPlanSchema = z.object({
+  /** The first day of the contract that comes after it. */
+  contractOn: z.date().nullable(),
+  endsAt: z.date().nullable(),
+  /** Its card failed for a week, so nothing new starts until it's paid, and nobody pays for those days. */
+  isPaused: z.boolean(),
+  /** False when a contract ends it. */
+  isTheirsToKeep: z.boolean(),
+  kind: z.literal("card"),
+  monthEndsAt: z.date().nullable(),
+  /** When it closes, or closed, unless the card is paid. */
+  paidBy: z.date().nullable(),
+});
+
+export const contractPlanSchema = z.object({
+  aiInsideCents: cents.nullable(),
+  /** Null once it passed: it goes on until our team ends it. */
+  endsOn: z.date().nullable(),
+  kind: z.literal("contract"),
+  priceCents: cents.nullable(),
+  unit: z.enum(["everyone", "personMonth"]),
+});
+
+const planSchema = z.discriminatedUnion("kind", [noPlanSchema, cardPlanSchema, contractPlanSchema]);
 
 type Plan = z.infer<typeof planSchema>;
 
