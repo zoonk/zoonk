@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db, foundRow } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 
@@ -12,18 +12,19 @@ export async function getFoundCompany(organizationId: string) {
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  return prisma.organization.findUniqueOrThrow({
-    select: {
-      description: true,
-      name: true,
-      products: {
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        select: { id: true, name: true },
-        where: { archivedAt: null },
+  return db.query.organizations
+    .findFirst({
+      columns: { description: true, name: true },
+      where: { id: organizationId },
+      with: {
+        products: {
+          columns: { id: true, name: true },
+          orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+          where: { archivedAt: { isNull: true } },
+        },
       },
-    },
-    where: { id: organizationId },
-  });
+    })
+    .then(foundRow);
 }
 
 export type FoundCompany = Awaited<ReturnType<typeof getFoundCompany>>;

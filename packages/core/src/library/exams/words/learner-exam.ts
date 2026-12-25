@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamBlueprint, type TransactionClient, prisma } from "@zoonk/db";
+import { type ExamBlueprint, type TransactionClient, db } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { logWarning } from "@zoonk/utils/logger";
 import { z } from "zod";
@@ -165,7 +165,7 @@ async function loadLearnerWords(
     blueprint,
     language,
   }: { blueprint: Partial<TextColumns> & Pick<ExamBlueprint, "id" | "language">; language: string },
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<ExamWords | null> {
   const languages = { blueprintLanguage: blueprint.language, language };
 
@@ -173,11 +173,9 @@ async function loadLearnerWords(
     return null;
   }
 
-  const row = await db.examBlueprintWords.findUnique({
-    select: { words: true },
-    where: {
-      blueprintLanguage: { examBlueprintId: blueprint.id, language: getBaseLanguage(language) },
-    },
+  const row = await client.query.examBlueprintWords.findFirst({
+    columns: { words: true },
+    where: { examBlueprintId: blueprint.id, language: getBaseLanguage(language) },
   });
 
   const stored = toExamWords(row?.words);
@@ -192,9 +190,9 @@ export async function toLearnerBlueprint<
   Row extends Partial<TextColumns> & Pick<ExamBlueprint, "id" | "language">,
 >(
   { blueprint, language, wording }: { blueprint: Row; language: string; wording?: Wording },
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<LearnerBlueprint<Row>> {
-  const words = await loadLearnerWords({ blueprint, language }, db);
+  const words = await loadLearnerWords({ blueprint, language }, client);
   return localizeBlueprint({ blueprint, language, wording, words });
 }
 
@@ -205,19 +203,20 @@ export async function loadLearnerBlueprint(
     language,
     wording,
   }: { examBlueprintId: string; language: string; wording?: Wording },
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<LearnerBlueprint<ExamBlueprint> | null> {
-  const blueprint = await db.examBlueprint.findUnique({ where: { id: examBlueprintId } });
-  return blueprint && toLearnerBlueprint({ blueprint, language, wording }, db);
+  const blueprint = await client.query.examBlueprints.findFirst({ where: { id: examBlueprintId } });
+  return blueprint ? toLearnerBlueprint({ blueprint, language, wording }, client) : null;
 }
 
 export async function toLearnerExamGoal<
   T extends { examBlueprint: ExamBlueprint | null; language: string },
->(goal: T, db: TransactionClient = prisma, wording?: Wording) {
+>(goal: T, client: TransactionClient = db, wording?: Wording) {
   const { examBlueprint: blueprint, ...facts } = goal;
 
   const examBlueprint =
-    blueprint && (await toLearnerBlueprint({ blueprint, language: goal.language, wording }, db));
+    blueprint &&
+    (await toLearnerBlueprint({ blueprint, language: goal.language, wording }, client));
 
   return { ...facts, examBlueprint };
 }

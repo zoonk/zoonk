@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { parseItemContent } from "../items/item-content";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { safeParseStepContent } from "../steps/contract/step-contract";
@@ -58,17 +58,13 @@ export async function loadSecondTakeWrongAnswers({
   lessonId: string;
   skillId: string;
 }) {
-  const questions = await prisma.step.findMany({
-    orderBy: [{ position: "asc" }, { id: "asc" }],
-    select: {
-      content: true,
-      item: { select: { content: true, format: true, skillId: true } },
-      kind: true,
-    },
+  const questions = await db.query.steps.findMany({
+    columns: { content: true, kind: true },
+    orderBy: (row) => [asc(row.position), asc(row.id)],
     where: {
       ...CURRENT_STEPS,
       AND: [
-        { OR: [{ skillId }, { skillId: null }] },
+        { OR: [{ skillId }, { skillId: { isNull: true } }] },
         {
           OR: [
             { kind: { in: ["check", "multipleChoice"] } },
@@ -78,6 +74,7 @@ export async function loadSecondTakeWrongAnswers({
       ],
       lessonId,
     },
+    with: { item: { columns: { content: true, format: true, skillId: true } } },
   });
 
   const wrong = questions.flatMap((question) => getWrongAnswers(question, skillId));

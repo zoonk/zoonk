@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { count, db, gte, tables } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { z } from "zod";
 import {
@@ -24,8 +24,8 @@ async function readRecordedTests({
   bankRunId: string;
   pair: LanguagePair;
 }): Promise<RecordedLevelTest[]> {
-  const rows = await prisma.anonymousLevelTest.findMany({
-    select: { answers: true, startScore: true },
+  const rows = await db.query.anonymousLevelTests.findMany({
+    columns: { answers: true, startScore: true },
     where: { ...pair, bankRunId },
   });
 
@@ -68,10 +68,13 @@ async function checkBank({ bankRunId, pair }: { bankRunId: string; pair: Languag
  * answers show to be wrong, in every bank with enough tests. It makes no model call.
  */
 export async function checkLevelTestAnswers(): Promise<{ removed: number }> {
-  const banks = await prisma.anonymousLevelTest.groupBy({
-    by: ["language", "targetLanguage", "bankRunId"],
-    having: { id: { _count: { gte: MIN_GROUP } } },
-  });
+  const { bankRunId: runId, language: from, targetLanguage: to } = tables.anonymousLevelTests;
+
+  const banks = await db
+    .select({ bankRunId: runId, language: from, targetLanguage: to })
+    .from(tables.anonymousLevelTests)
+    .groupBy(from, to, runId)
+    .having(gte(count(), MIN_GROUP));
 
   let removed = 0;
 

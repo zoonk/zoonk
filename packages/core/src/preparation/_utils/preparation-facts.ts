@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Plan, type Subscription, prisma } from "@zoonk/db";
+import { type Goal, type Plan, type Subscription, db } from "@zoonk/db";
 import { findActiveSubscription } from "../../auth/subscription";
 import { getExamPrepAccess } from "../../entitlements/limits";
 import { loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
@@ -49,8 +49,8 @@ async function loadGoalWithTest({
 }) {
   const goal =
     providedGoal ??
-    (await prisma.goal.findUnique({
-      select: {
+    (await db.query.goals.findFirst({
+      columns: {
         details: true,
         examBlueprintId: true,
         id: true,
@@ -62,7 +62,9 @@ async function loadGoalWithTest({
       where: { id: goalId },
     }));
 
-  return { goal, testKind: await loadGoalTestKind({ goal, subscription, userId }) };
+  const testKind = await loadGoalTestKind({ goal: goal ?? null, subscription, userId });
+
+  return { goal: goal ?? null, testKind };
 }
 
 /** The plan, goal and weights a measure reads; a hand-in doesn't change them. */

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
@@ -20,9 +20,12 @@ async function signIn({
   isAnonymous?: boolean;
   user: Awaited<ReturnType<typeof userFixture>>;
 }) {
-  const session = await prisma.session.create({
-    data: { expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: user.id },
-  });
+  const session = foundRow(
+    await db
+      .insert(tables.sessions)
+      .values({ expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: user.id })
+      .returning(),
+  );
 
   mockAccountSession({ isAnonymous, sessionId: session.id, user });
   return session;
@@ -58,7 +61,9 @@ describe("study reminder settings", () => {
       timeZone: "America/Sao_Paulo",
     });
 
-    await expect(prisma.studyReminder.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.studyReminders, eq(tables.studyReminders.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("saves a first reminder and phone while other requests hold every database connection but one", async () => {
@@ -70,7 +75,7 @@ describe("study reminder settings", () => {
       withOneFreeConnection(() => selectStudyReminderPhone(phone())),
     ).resolves.toMatchObject({ reminder: { push: { phone: { label: "Ana's iPhone" } } } });
 
-    await prisma.studyReminder.delete({ where: { userId: user.id } });
+    await db.delete(tables.studyReminders).where(eq(tables.studyReminders.userId, user.id));
 
     await expect(
       withOneFreeConnection(() => updateStudyReminder({ emailOn: true, locale: "en" })),
@@ -84,7 +89,9 @@ describe("study reminder settings", () => {
       status: "timeNotOnQuarterHour",
     });
 
-    await expect(prisma.studyReminder.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.studyReminders, eq(tables.studyReminders.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("returns null without a session", async () => {
@@ -103,7 +110,9 @@ describe("study reminder settings", () => {
       status: "updated",
     });
 
-    const before = await prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } });
+    const before = foundRow(
+      await db.query.studyReminders.findFirst({ where: { userId: user.id } }),
+    );
 
     expect(before).toMatchObject({ enabledAt: null, locale: "pt", time: "21:15" });
 
@@ -111,7 +120,7 @@ describe("study reminder settings", () => {
       reminder: { email: { address: user.email, on: true }, time: "21:15" },
     });
 
-    const after = await prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } });
+    const after = foundRow(await db.query.studyReminders.findFirst({ where: { userId: user.id } }));
 
     expect(after).toMatchObject({ emailOn: true, locale: "en", time: "21:15" });
     expect(after.enabledAt).toBeInstanceOf(Date);
@@ -172,12 +181,12 @@ describe("study reminder settings", () => {
       await updateStudyReminder({ locale: "en", pushOn: true });
 
       if (state === "deleted") {
-        await prisma.session.delete({ where: { id: first.id } });
+        await db.delete(tables.sessions).where(eq(tables.sessions.id, first.id));
       } else {
-        await prisma.session.update({
-          data: { expiresAt: new Date("2026-10-02T12:00:00Z") },
-          where: { id: first.id },
-        });
+        await db
+          .update(tables.sessions)
+          .set({ expiresAt: new Date("2026-10-02T12:00:00Z") })
+          .where(eq(tables.sessions.id, first.id));
       }
 
       vi.setSystemTime(new Date("2026-11-07T12:00:00Z"));
@@ -195,7 +204,7 @@ describe("study reminder settings", () => {
       });
 
       await expect(
-        prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+        db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
       ).resolves.toMatchObject({ enabledAt: new Date("2026-11-07T12:00:00Z") });
 
       vi.setSystemTime(new Date("2026-11-15T12:00:00Z"));
@@ -205,7 +214,7 @@ describe("study reminder settings", () => {
       });
 
       await expect(
-        prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+        db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
       ).resolves.toMatchObject({ enabledAt: new Date("2026-11-07T12:00:00Z") });
     },
   );
@@ -252,7 +261,9 @@ describe("study reminder offer", () => {
       status: "ready",
     });
 
-    const reminder = await prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } });
+    const reminder = foundRow(
+      await db.query.studyReminders.findFirst({ where: { userId: user.id } }),
+    );
 
     expect(reminder).toMatchObject({ emailOn: false, locale: "ko", pushOn: false, time: "19:00" });
     expect(reminder.offeredAt).toBeInstanceOf(Date);
@@ -288,7 +299,7 @@ describe("study reminder phone", () => {
     });
 
     await expect(
-      prisma.studyReminder.findUniqueOrThrow({ where: { userId: previous.id } }),
+      db.query.studyReminders.findFirst({ where: { userId: previous.id } }).then(foundRow),
     ).resolves.toMatchObject({ pushLabel: null, pushOn: false, pushToken: null });
   });
 
@@ -302,16 +313,16 @@ describe("study reminder phone", () => {
       await updateStudyReminder({ locale: "en", pushOn: true });
 
       if (state === "deleted") {
-        await prisma.session.delete({ where: { id: session.id } });
+        await db.delete(tables.sessions).where(eq(tables.sessions.id, session.id));
       } else {
-        await prisma.session.update({
-          data: { expiresAt: new Date(0) },
-          where: { id: session.id },
-        });
+        await db
+          .update(tables.sessions)
+          .set({ expiresAt: new Date(0) })
+          .where(eq(tables.sessions.id, session.id));
       }
 
       await expect(
-        prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+        db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
       ).resolves.toMatchObject({ pushSessionId: state === "deleted" ? null : session.id });
 
       const nextSession = await signIn({ user });
@@ -327,7 +338,7 @@ describe("study reminder phone", () => {
       });
 
       await expect(
-        prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+        db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
       ).resolves.toMatchObject({ pushSessionId: nextSession.id });
     },
   );
@@ -346,7 +357,7 @@ describe("study reminder email unsubscribe", () => {
     await expect(turnOffStudyReminderEmail(token)).resolves.toBe("off");
 
     await expect(
-      prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+      db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ emailOn: false, pushOn: true });
   });
 
@@ -361,7 +372,7 @@ describe("study reminder email unsubscribe", () => {
     await expect(turnOffStudyReminderEmail("not-a-token")).resolves.toBe("invalid");
 
     await expect(
-      prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+      db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ emailOn: true });
   });
 });

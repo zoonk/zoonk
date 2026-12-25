@@ -1,5 +1,24 @@
-import { AnyNull, type TransactionClient } from "@zoonk/db";
-import { type DatabaseField, type DatabaseModel } from "@zoonk/db/schema";
+import {
+  type AnyPgColumn,
+  type SQL,
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  jsonAt,
+  lt,
+  lte,
+  ne,
+  notInArray,
+  sum,
+  tables,
+} from "@zoonk/db";
+import { type DatabaseField, type DatabaseModel } from "@zoonk/db/database-schema";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type StaffFilter, StaffInputError, staffIntegerMax } from "./input";
@@ -7,6 +26,9 @@ import { getEnumValues, readableFields, readableModels } from "./registry";
 
 const numericText = /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/iu;
 const MAX_MEMBERSHIP_VALUES = 1000;
+const MAX_FILTER_VALUES = 32_767;
+
+const COMPARE = { eq, gt, gte, lt, lte, ne };
 
 const integer = z.preprocess(
   numberFromText,
@@ -26,6 +48,16 @@ const bigint = z
       .min(-(2n ** 63n))
       .max(2n ** 63n - 1n),
   );
+
+export function staffTable(model: DatabaseModel) {
+  // oxlint-disable-next-line import/namespace -- The model names one of these tables.
+  return tables[model.table];
+}
+
+function columnOf(model: DatabaseModel, name: string): AnyPgColumn {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The model's fields are listed from this table's columns.
+  return Reflect.get(staffTable(model), name) as AnyPgColumn;
+}
 
 export function requireStaffModel(name: string) {
   const model = readableModels.find((entry) => entry.name === name);
@@ -59,7 +91,7 @@ function scalarSchema(field: DatabaseField): z.ZodType {
 
   switch (field.type) {
     case "String":
-      return field.nativeType?.[0] === "Uuid" ? uuidSchema() : z.string();
+      return field.isUuid ? uuidSchema() : z.string();
     case "Int":
       return integer;
     case "Float":
@@ -93,23 +125,23 @@ function fieldValue({ field, value }: { field: DatabaseField; value: unknown }):
   });
 }
 
-function parseFieldValue({
+function parseFieldValue<Value>({
   field,
   schema,
   value,
   isList = field.isList,
 }: {
   field: DatabaseField;
-  schema: z.ZodType;
+  schema: z.ZodType<Value>;
   value: unknown;
   isList?: boolean;
-}): unknown {
+}): Value {
   const parsed = schema.safeParse(value);
 
   if (!parsed.success) {
     const options = field.kind === "enum" ? getEnumValues(field.type) : undefined;
 
-    const type = field.nativeType?.[0] === "Uuid" ? "UUID" : field.type;
+    const type = field.isUuid ? "UUID" : field.type;
     const expected = isList ? `an array of ${type} values` : type;
 
     const format =
@@ -159,8 +191,26 @@ function allowedOps(field: DatabaseField): string[] {
   ];
 }
 
-function filterWhere({ model, filter }: { model: DatabaseModel; filter: StaffFilter }) {
+/** A JSON column's null and the database's own read the same. */
+function nullChecks({ column, field }: { column: AnyPgColumn; field: DatabaseField }) {
+  return field.type === "Json"
+    ? jsonAt(column)
+    : { isNotNull: () => isNotNull(column), isNull: () => isNull(column) };
+}
+
+function requireValue({ filter, ops }: { filter: StaffFilter; ops: readonly string[] }): void {
+  if (
+    ops.includes("isNull") &&
+    (filter.op === "eq" || filter.op === "ne") &&
+    (filter.value === null || filter.value === undefined || filter.value === "null")
+  ) {
+    throw new StaffInputError("Use isNull or notNull for null checks.");
+  }
+}
+
+function filterWhere({ model, filter }: { model: DatabaseModel; filter: StaffFilter }): SQL {
   const field = requireField({ model, name: filter.field });
+  const column = columnOf(model, field.name);
   const ops = allowedOps(field);
 
   if (!ops.includes(filter.op)) {
@@ -169,21 +219,15 @@ function filterWhere({ model, filter }: { model: DatabaseModel; filter: StaffFil
     );
   }
 
-  if (
-    ops.includes("isNull") &&
-    (filter.op === "eq" || filter.op === "ne") &&
-    (filter.value === null || filter.value === undefined || filter.value === "null")
-  ) {
-    throw new StaffInputError("Use isNull or notNull for null checks.");
-  }
+  requireValue({ filter, ops });
 
   if (filter.op === "isNull" || filter.op === "notNull") {
     if (filter.value !== undefined) {
       throw new StaffInputError(`${filter.op} takes no value`);
     }
 
-    const value = field.type === "Json" ? AnyNull : null;
-    return { [field.name]: { [filter.op === "isNull" ? "equals" : "not"]: value } };
+    const { isNotNull: isFilled, isNull: isEmpty } = nullChecks({ column, field });
+    return filter.op === "isNull" ? isEmpty() : isFilled();
   }
 
   if (filter.op === "in" || filter.op === "notIn") {
@@ -198,17 +242,30 @@ function filterWhere({ model, filter }: { model: DatabaseModel; filter: StaffFil
       value: filter.value,
     });
 
-    return { [field.name]: { [filter.op]: values } };
+    return filter.op === "in" ? inArray(column, values) : notInArray(column, values);
   }
 
   const parsed = fieldValue({ field, value: filter.value });
-  const value = field.type === "Json" && parsed === null ? AnyNull : parsed;
-  const op = prismaOp(filter.op);
-  return { [field.name]: { [op]: value } };
+
+  if (field.type !== "Json") {
+    return COMPARE[filter.op](column, parsed);
+  }
+
+  const value = jsonAt(column);
+
+  if (parsed === null) {
+    return filter.op === "eq" ? value.isNull() : value.isNotNull();
+  }
+
+  return filter.op === "eq" ? value.eq(parsed) : value.ne(parsed);
 }
 
 export function staffWhere({ model, filters }: { model: DatabaseModel; filters: StaffFilter[] }) {
-  return { AND: filters.map((filter) => filterWhere({ filter, model })) };
+  if (filters.flatMap((filter) => filter.value).length > MAX_FILTER_VALUES) {
+    throw new StaffInputError("Too many filter values in one request.");
+  }
+
+  return and(...filters.map((filter) => filterWhere({ filter, model })));
 }
 
 export function staffId({ model, id }: { model: DatabaseModel; id: unknown }) {
@@ -220,7 +277,7 @@ export function staffId({ model, id }: { model: DatabaseModel; id: unknown }) {
     );
   }
 
-  return { [primary.name]: fieldValue({ field: primary, value: id }) };
+  return eq(columnOf(model, primary.name), fieldValue({ field: primary, value: id }));
 }
 
 function requireScalarField({
@@ -246,15 +303,11 @@ function requireScalarField({
   return field;
 }
 
-const SUMMABLE_TYPES = new Set(["Int", "BigInt", "Float", "Decimal"]);
+const SUMMABLE_TYPES = new Set(["Int", "BigInt", "Float"]);
 
-/** Prisma's `_sum` of one readable number field, or nothing when none is asked for. */
-export function staffSum({ model, sum }: { model: DatabaseModel; sum?: string }) {
-  if (sum === undefined) {
-    return {};
-  }
-
-  const field = requireField({ model, name: sum });
+/** The total of one readable number field. */
+export function staffSum({ model, name }: { model: DatabaseModel; name: string }) {
+  const field = requireField({ model, name });
 
   if (field.isList || !SUMMABLE_TYPES.has(field.type)) {
     throw new StaffInputError(
@@ -265,21 +318,15 @@ export function staffSum({ model, sum }: { model: DatabaseModel; sum?: string })
     );
   }
 
-  return { _sum: { [field.name]: true } };
+  const total = sum(columnOf(model, field.name));
+
+  // A total can pass what a number holds exactly, so a big integer's stays text.
+  return field.type === "BigInt" ? total : total.mapWith(Number);
 }
 
-/** Groups by one readable field, the largest groups first; ties keep the field's order. */
-export function staffGroupBy({ by, model }: { by: string; model: DatabaseModel }) {
-  const field = requireScalarField({ model, name: by, use: "grouped" });
-
-  const counted =
-    model.fields.find((entry) => entry.isId)?.name ?? model.primaryKey[0] ?? field.name;
-
-  return {
-    _count: true,
-    by: [field.name],
-    orderBy: [{ _count: { [counted]: "desc" } }, { [field.name]: "asc" }],
-  };
+/** The column to group by, for one readable field. */
+export function staffGroupColumn({ by, model }: { by: string; model: DatabaseModel }) {
+  return columnOf(model, requireScalarField({ model, name: by, use: "grouped" }).name);
 }
 
 export function staffOrder({
@@ -288,53 +335,27 @@ export function staffOrder({
 }: {
   model: DatabaseModel;
   orderBy?: { field: string; direction: "asc" | "desc" };
-}) {
+}): SQL[] {
   if (orderBy) {
     requireScalarField({ model, name: orderBy.field, use: "sorted" });
   }
 
   const primary = readableFields(model).filter(
-    (field) => field.isId || model.primaryKey.some((name) => name === field.name),
+    (field) => field.isId || model.primaryKey.includes(field.name),
   );
 
+  const direct = { asc, desc };
+
   return [
-    ...(orderBy ? [{ [orderBy.field]: orderBy.direction }] : []),
+    ...(orderBy ? [direct[orderBy.direction](columnOf(model, orderBy.field))] : []),
     ...primary
       .filter((field) => field.name !== orderBy?.field)
-      .map((field) => ({ [field.name]: "asc" })),
+      .map((field) => asc(columnOf(model, field.name))),
   ];
-}
-
-type StaffDelegate = {
-  findMany: (args: Record<string, unknown>) => Promise<Record<string, unknown>[]>;
-  findUnique: (args: Record<string, unknown>) => Promise<Record<string, unknown> | null>;
-  count: (args: Record<string, unknown>) => Promise<number>;
-  groupBy: (args: Record<string, unknown>) => Promise<Record<string, unknown>[]>;
-  aggregate: (args: Record<string, unknown>) => Promise<Record<string, unknown>>;
-};
-
-export function staffDelegate({
-  client,
-  model,
-}: {
-  client: TransactionClient;
-  model: DatabaseModel;
-}) {
-  const key = model.name.slice(0, 1).toLowerCase() + model.name.slice(1);
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Prisma's per-model signatures share these operations.
-  return Reflect.get(client, key) as StaffDelegate;
 }
 
 /** Every readable field, or only the named ones, so a read never loads columns nobody asked for. */
 export function staffSelect({ fields, model }: { fields?: string[]; model: DatabaseModel }) {
   const selected = fields?.map((name) => requireField({ model, name })) ?? readableFields(model);
-  return Object.fromEntries(selected.map((field) => [field.name, true]));
-}
-
-function prismaOp(op: string) {
-  if (op === "eq") {
-    return "equals";
-  }
-
-  return op === "ne" ? "not" : op;
+  return Object.fromEntries(selected.map((field) => [field.name, columnOf(model, field.name)]));
 }

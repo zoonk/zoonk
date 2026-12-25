@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -29,10 +29,12 @@ function setAsideLesson(attrs: Parameters<typeof libraryLessonFixture>[0] = {}) 
 }
 
 function readLesson(lessonId: string) {
-  return prisma.lesson.findUniqueOrThrow({
-    select: { contentRunId: true, contentStatus: true, heldBackDrafts: true, setAsideAt: true },
-    where: { id: lessonId },
-  });
+  return db.query.lessons
+    .findFirst({
+      columns: { contentRunId: true, contentStatus: true, heldBackDrafts: true, setAsideAt: true },
+      where: { id: lessonId },
+    })
+    .then(foundRow);
 }
 
 describe(approveSetAsideRedraft, () => {
@@ -115,18 +117,18 @@ describe(releaseSetAsideLesson, () => {
       setAsideAt: null,
     });
 
-    const marked = await prisma.plan.findUniqueOrThrow({ where: { id: dependent.id } });
+    const marked = foundRow(await db.query.plans.findFirst({ where: { id: dependent.id } }));
 
     expect(marked.inputVersion).toBe(dependent.inputVersion + 1);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: unrelated.id } }),
+      db.query.plans.findFirst({ where: { id: unrelated.id } }).then(foundRow),
     ).resolves.toMatchObject({ inputVersion: unrelated.inputVersion });
 
     await releaseSetAsideLesson(lesson.id);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: dependent.id } }),
+      db.query.plans.findFirst({ where: { id: dependent.id } }).then(foundRow),
     ).resolves.toMatchObject({ inputVersion: marked.inputVersion });
   });
 });

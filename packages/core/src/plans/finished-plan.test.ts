@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -19,26 +19,27 @@ describe("finishing a path", () => {
 
     const [known, studied] = library.lessons;
 
-    await prisma.$transaction([
-      prisma.planItem.updateMany({
-        data: { status: "testedOut" },
-        where: { lessonId: known!.id, planId: plan.id },
-      }),
-      prisma.planItem.updateMany({
-        data: { completedAt: new Date(), status: "done" },
-        where: { lessonId: studied!.id, planId: plan.id },
-      }),
-    ]);
+    await db.transaction(async (tx) => {
+      await tx
+        .update(tables.planItems)
+        .set({ status: "testedOut" })
+        .where(matching.planItems({ lessonId: known!.id, planId: plan.id }));
+
+      await tx
+        .update(tables.planItems)
+        .set({ completedAt: new Date(), status: "done" })
+        .where(matching.planItems({ lessonId: studied!.id, planId: plan.id }));
+    });
 
     await expect(getGoalPath(goal.id)).resolves.toMatchObject({
       plan: { numbers: { known: 1, studied: 1, total: 2 }, state: null },
       status: "ready",
     });
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: new Date(), status: "done" },
-      where: { kind: "boss", planId: plan.id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: new Date(), status: "done" })
+      .where(matching.planItems({ kind: "boss", planId: plan.id }));
 
     await expect(getGoalPath(goal.id)).resolves.toMatchObject({
       plan: { numbers: { known: 1, studied: 1, total: 2 }, state: "finished" },

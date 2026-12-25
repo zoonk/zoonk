@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -57,9 +57,11 @@ async function createListeningExamGoal(userId: string) {
     }),
     skillFixture({ name: `Note details heard ${unique}` }),
     skillFixture({ name: `Read for gist ${unique}` }),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
-    }),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
+      .returning()
+      .then(foundRow),
   ]);
 
   const goal = await goalFixture({
@@ -133,10 +135,6 @@ test.describe("Mock listening API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires authentication", async () => {

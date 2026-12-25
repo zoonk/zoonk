@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import {
@@ -10,21 +10,26 @@ import { saveBankWords } from "./_utils/shared-vocabulary";
 import { type SilentRow, listLessonSilentAudio } from "./silent-audio";
 
 async function readLesson(lessonId: string) {
-  return prisma.lesson.findUnique({
-    select: {
-      generatedAt: true,
-      model: true,
-      promptVersion: true,
-      runId: true,
-      sentences: {
-        select: { distractors: true, sentence: { select: { sentence: true } }, sentenceId: true },
+  return db.query.lessons
+    .findFirst({
+      columns: {
+        generatedAt: true,
+        model: true,
+        promptVersion: true,
+        runId: true,
+        targetLanguage: true,
       },
-      steps: { select: { content: true, kind: true, sentenceId: true } },
-      targetLanguage: true,
-      words: { select: { word: { select: { word: true } } } },
-    },
-    where: { id: lessonId },
-  });
+      where: { id: lessonId },
+      with: {
+        sentences: {
+          columns: { distractors: true, sentenceId: true },
+          with: { sentence: { columns: { sentence: true } } },
+        },
+        steps: { columns: { content: true, kind: true, sentenceId: true } },
+        words: { columns: {}, with: { word: { columns: { word: true } } } },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 /**
@@ -44,9 +49,9 @@ export async function saveLessonTileWords({
     return [];
   }
 
-  const organization = await prisma.organization.findUniqueOrThrow({
-    where: { slug: AI_ORG_SLUG },
-  });
+  const organization = foundRow(
+    await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }),
+  );
 
   const toKey = (word: string) => normalizeWordKey({ language: targetLanguage, word });
   const lessonWordKeys = new Set(lesson.words.map((link) => toKey(link.word.word)));

@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, db } from "@zoonk/db";
 import {
   type CheckpointOutcome,
   getCheckpointOutcome,
@@ -33,7 +33,7 @@ export type SettleInput = {
 
 export async function prepareQuestionBlock({
   block,
-  db = prisma,
+  db: client = db,
   session,
   userId,
 }: SettleInput & { db?: TransactionClient }): Promise<
@@ -43,7 +43,7 @@ export async function prepareQuestionBlock({
 
   const answers = await loadSessionAnswers({
     blocks: session.blocks,
-    db,
+    db: client,
     sessionId: session.id,
     userId,
   });
@@ -60,7 +60,7 @@ export async function prepareQuestionBlock({
       block.kind !== "produce" &&
       getSavedQuestionIds(payload).length === 0 &&
       itemIds.length > 0 &&
-      (await countAskableQuestions({ db, itemIds, userId })) === 0
+      (await countAskableQuestions({ db: client, itemIds, userId })) === 0
     ) {
       return "emptyBlock";
     }
@@ -75,7 +75,7 @@ export async function prepareQuestionBlock({
   // Judge checkpoints against questions still askable, rather than deleted or unavailable questions.
   const questions =
     payload.checkpoint && answered < itemIds.length
-      ? await countAskableQuestions({ answeredItemIds: answeredIds, db, itemIds, userId })
+      ? await countAskableQuestions({ answeredItemIds: answeredIds, db: client, itemIds, userId })
       : itemIds.length;
 
   if (

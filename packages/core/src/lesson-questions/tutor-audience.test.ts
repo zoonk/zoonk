@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { type ContentAudience, type GoalAudienceChoice } from "@zoonk/db/enums";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -33,17 +33,19 @@ async function screenIn(audience: ContentAudience | null) {
     throw new Error("Expected the lesson's two screens");
   }
 
-  await prisma.tutorSharedAnswer.createMany({
-    data: [step, nextStep].map((screen) => ({
-      answer: SHARED_ANSWER,
-      model: "openai/gpt-6-luna",
-      promptVersion: "earlier-tutor-prompt",
-      question: "I want to go deeper",
-      runId: `run-${randomUUID()}`,
-      stepId: screen.id,
-      suggestion: "deeper",
-    })),
-  });
+  await db
+    .insert(tables.tutorSharedAnswers)
+    .values(
+      [step, nextStep].map((screen) => ({
+        answer: SHARED_ANSWER,
+        model: "openai/gpt-6-luna",
+        promptVersion: "earlier-tutor-prompt",
+        question: "I want to go deeper",
+        runId: `run-${randomUUID()}`,
+        stepId: screen.id,
+        suggestion: "deeper" as const,
+      })),
+    );
 
   return { course, lesson, nextStep, step };
 }
@@ -149,7 +151,9 @@ describe("who the tutor writes for on a screen", () => {
 
     expect(warm).toMatchObject({ answer: SHARED_ANSWER, status: "completed" });
 
-    await prisma.tutorSharedAnswer.deleteMany({ where: { stepId: screen.step.id } });
+    await db
+      .delete(tables.tutorSharedAnswers)
+      .where(eq(tables.tutorSharedAnswers.stepId, screen.step.id));
 
     const fresh = await tapDeeper({ screen, userId: other.user.id });
 
@@ -194,7 +198,9 @@ describe("who the tutor writes for on a screen", () => {
 
       await answer({ questionId: asked.id, revision: claim.revision });
 
-      const shared = await prisma.tutorSharedAnswer.findMany({ where: { stepId: screen.step.id } });
+      const shared = await db.query.tutorSharedAnswers.findMany({
+        where: { stepId: screen.step.id },
+      });
 
       expect(shared.map((row) => row.answer)).toStrictEqual([SHARED_ANSWER]);
     },

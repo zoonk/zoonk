@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { describe, expect, it } from "vitest";
@@ -25,10 +25,10 @@ async function languageLessonSetup(
 ) {
   const setup = await setupPlayableLesson({ steps });
 
-  await prisma.lesson.update({
-    data: { language: "pt", targetLanguage: "en" },
-    where: { id: setup.lesson.id },
-  });
+  await db
+    .update(tables.lessons)
+    .set({ language: "pt", targetLanguage: "en" })
+    .where(eq(tables.lessons.id, setup.lesson.id));
 
   const goal = await goalFixture({
     kind: "language",
@@ -43,7 +43,7 @@ async function languageLessonSetup(
 }
 
 async function skippedActivities(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { id: planId } }));
   return parsePlanSettings(plan.settings).skippedActivities;
 }
 

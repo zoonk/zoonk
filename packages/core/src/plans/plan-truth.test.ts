@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import {
@@ -51,10 +51,10 @@ async function setup() {
 
   const library = await planLibraryFixture({ rounds: ["Basics", "Further"], skills: SKILLS });
 
-  await prisma.lesson.updateMany({
-    data: { estimatedMinutes: 6 },
-    where: { id: { in: library.lessons.map((lesson) => lesson.id) } },
-  });
+  await db
+    .update(tables.lessons)
+    .set({ estimatedMinutes: 6 })
+    .where(matching.lessons({ id: { in: library.lessons.map((lesson) => lesson.id) } }));
 
   const graph = {
     ...library.graph,
@@ -153,10 +153,10 @@ describe("a plan's headline and its topics tell one truth", () => {
       chapterLessonFixture({ chapterId: appliedChapter.id, lessonId: shared.id, position: 0 }),
     ]);
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: NOW, status: "testedOut" },
-      where: { lessonId: shared.id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: NOW, status: "testedOut" })
+      .where(eq(tables.planItems.lessonId, shared.id));
 
     await refreshGoalPath({ goalId: goal.id });
 

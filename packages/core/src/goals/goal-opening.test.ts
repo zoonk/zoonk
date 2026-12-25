@@ -1,4 +1,4 @@
-import { type Course, type Skill, prisma } from "@zoonk/db";
+import { type Course, type Skill, db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -299,7 +299,10 @@ describe(readSavedGoalOpening, () => {
       scope: { country: null, ownerId: user.id },
     });
 
-    await prisma.goal.update({ data: { openingStartedAt: new Date() }, where: { id: goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ openingStartedAt: new Date() })
+      .where(eq(tables.goals.id, goal.id));
 
     await expect(
       readSavedGoalOpening(goal.id, { country: null, ownerId: user.id }),
@@ -328,7 +331,11 @@ describe(readSavedGoalOpening, () => {
     };
 
     await saveGoalOpening(request);
-    await prisma.goal.update({ data: { audience: "practitioner" }, where: { id: goal.id } });
+
+    await db
+      .update(tables.goals)
+      .set({ audience: "practitioner" })
+      .where(eq(tables.goals.id, goal.id));
 
     await expect(
       readSavedGoalOpening(goal.id, { audience: "practitioner", country: null, ownerId: null }),
@@ -361,8 +368,8 @@ describe(readSavedGoalOpening, () => {
       userId: user.id,
     });
 
-    const opening = await resolveReadyOpening(prisma, { ...goal, hasMaterial: false });
-    await prisma.goal.update({ data: opening, where: { id: goal.id } });
+    const opening = await resolveReadyOpening(db, { ...goal, hasMaterial: false });
+    await db.update(tables.goals).set(opening).where(eq(tables.goals.id, goal.id));
 
     await expect(
       readSavedGoalOpening(goal.id, { audience: "practitioner", country: null, ownerId: null }),
@@ -379,13 +386,13 @@ describe(readSavedGoalOpening, () => {
 
     const opening = openingFor({ course, skill });
 
-    await prisma.goal.update({
-      data: {
+    await db
+      .update(tables.goals)
+      .set({
         openingLessonId: first.id,
         openingSkill: { ...opening, course: { id: course.id, key: "legacy", title: course.title } },
-      },
-      where: { id: goal.id },
-    });
+      })
+      .where(eq(tables.goals.id, goal.id));
 
     await expect(
       readSavedGoalOpening(goal.id, { country: "PT", ownerId: null }),
@@ -422,7 +429,7 @@ describe(readSavedGoalOpening, () => {
       readSavedGoalOpening(goal.id, { country: null, ownerId: null }),
     ).resolves.toMatchObject({ lesson: { id: first.id } });
 
-    await prisma.course.update({ data: { country: "PT" }, where: { id: course.id } });
+    await db.update(tables.courses).set({ country: "PT" }).where(eq(tables.courses.id, course.id));
 
     await expect(
       readSavedGoalOpening(goal.id, { country: "PT", ownerId: null }),
@@ -447,7 +454,11 @@ describe("a first lesson the plan doesn't hold", () => {
         libraryLessonFixture({ contentStatus: "completed" }),
       ]);
 
-      await prisma.goal.update({ data: { openingLessonId: lesson.id }, where: { id: goal.id } });
+      await db
+        .update(tables.goals)
+        .set({ openingLessonId: lesson.id })
+        .where(eq(tables.goals.id, goal.id));
+
       return { goalId: goal.id, lessonId: lesson.id };
     };
 
@@ -455,8 +466,8 @@ describe("a first lesson the plan doesn't hold", () => {
       await createGoalPath({ goalId, graph: library.graph });
 
       const [goal, first] = await Promise.all([
-        prisma.goal.findUniqueOrThrow({ where: { id: goalId } }),
-        prisma.planItem.findFirst({
+        db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+        db.query.planItems.findFirst({
           orderBy: { position: "asc" },
           where: { kind: "lesson", plan: { goalId } },
         }),
@@ -467,10 +478,10 @@ describe("a first lesson the plan doesn't hold", () => {
 
     const [waiting, opened] = [await setup(), await setup()];
 
-    await prisma.goal.update({
-      data: { openingStartedAt: new Date() },
-      where: { id: opened.goalId },
-    });
+    await db
+      .update(tables.goals)
+      .set({ openingStartedAt: new Date() })
+      .where(eq(tables.goals.id, opened.goalId));
 
     const replaced = await planOpening(waiting.goalId);
 

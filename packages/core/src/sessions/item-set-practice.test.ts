@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { listeningGoalFixture, listeningSetFixture } from "@zoonk/testing/fixtures/listening";
@@ -57,10 +57,10 @@ async function passageFixture() {
   ]);
 
   await Promise.all([
-    prisma.planItem.update({
-      data: { completedAt: daysAgo(4), status: "done" },
-      where: { id: planItems[0]?.id },
-    }),
+    db
+      .update(tables.planItems)
+      .set({ completedAt: daysAgo(4), status: "done" })
+      .where(eq(tables.planItems.id, foundRow(planItems[0]).id)),
     dueSkillFixture({ due: daysAgo(-10), skillId, userId: user.id }),
   ]);
 
@@ -167,12 +167,12 @@ describe("question sets in practice", () => {
 
   it("asks a group longer than a set's practice when it's all there is to ask", async () => {
     const { alone, goal, setItems, skillId, user } = await passageFixture();
-    const set = await prisma.item.findUniqueOrThrow({ where: { id: setItems[0] } });
+    const set = foundRow(await db.query.items.findFirst({ where: { id: foundRow(setItems[0]) } }));
 
-    await prisma.item.updateMany({
-      data: { retiredAt: SESSION_NOW },
-      where: { id: { in: alone } },
-    });
+    await db
+      .update(tables.items)
+      .set({ retiredAt: SESSION_NOW })
+      .where(matching.items({ id: { in: [...alone] } }));
 
     const longer = await Promise.all(
       [3, 4, 5, 6].map((setPosition) =>
@@ -213,7 +213,10 @@ describe("question sets in practice", () => {
       itemIds: readBlockPayload(block).itemIds.filter((id) => !setItems.includes(id)),
     };
 
-    await prisma.studySessionBlock.update({ data: { payload }, where: { id: block.id } });
+    await db
+      .update(tables.studySessionBlocks)
+      .set({ payload })
+      .where(eq(tables.studySessionBlocks.id, block.id));
 
     const ref = { blockId: block.id, sessionId: block.sessionId };
     await startStudyBlock({ ...ref, input: {} });

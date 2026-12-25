@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -29,17 +29,19 @@ export async function makeProposedMedia({
     return { status: "notFound" };
   }
 
-  await prisma.$transaction(async (tx) => {
-    const started = await tx.contentFix.updateManyAndReturn({
-      data: { mediaOwedAt: new Date(), mediaUnconfirmed: false },
-      select: { id: true, proposerId: true },
-      where: {
-        ...ofScope(companyScope(actor)),
-        batchId,
-        mediaUnconfirmed: true,
-        status: "proposed",
-      },
-    });
+  await db.transaction(async (tx) => {
+    const started = await tx
+      .update(tables.contentFixes)
+      .set({ mediaOwedAt: new Date(), mediaUnconfirmed: false })
+      .where(
+        matching.contentFixes({
+          ...ofScope(companyScope(actor)),
+          batchId,
+          mediaUnconfirmed: true,
+          status: "proposed",
+        }),
+      )
+      .returning({ id: tables.contentFixes.id, proposerId: tables.contentFixes.proposerId });
 
     const [first] = started;
 

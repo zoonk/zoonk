@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, prisma } from "@zoonk/db";
+import { type StudySessionBlock, db, foundRow, matching, tables } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { loadBlockGoalNext } from "../../stops/_utils/block-goal-next";
 import { getNextHold } from "../../stops/_utils/next-hold";
@@ -36,8 +36,9 @@ export async function finishEmptyBlock({
 
   if (!payload.checkpointAbandoned) {
     const settled = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-      const { count } = await tx.studySessionBlock.updateMany({
-        data: {
+      const { rowCount } = await tx
+        .update(tables.studySessionBlocks)
+        .set({
           completedAt: now,
           payload: {
             ...payload,
@@ -46,15 +47,16 @@ export async function finishEmptyBlock({
             timing: pausedBlockTiming({ block, now }),
           },
           status: "skipped",
-        },
-        where: { id: block.id, status: "active" },
-      });
+        })
+        .where(matching.studySessionBlocks({ id: block.id, status: "active" }));
 
-      return count > 0 || unchanged(false);
+      return Boolean(rowCount) || unchanged(false);
     });
 
     if (!settled) {
-      const current = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+      const current = foundRow(
+        await db.query.studySessionBlocks.findFirst({ where: { id: block.id } }),
+      );
 
       return readBlockPayload(current).checkpointAbandoned
         ? finishNeutralMoment({ block: current, session, timeZone, userId })

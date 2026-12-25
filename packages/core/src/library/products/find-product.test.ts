@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import {
   brandFixture,
   productFixture,
@@ -183,10 +183,10 @@ describe(findProduct, () => {
     ]);
 
     const freshness = async (releasesSourceId: string, releasesHash: string | null) => {
-      await prisma.product.update({
-        data: { releasesHash, releasesSourceId },
-        where: { id: product.id },
-      });
+      await db
+        .update(tables.products)
+        .set({ releasesHash, releasesSourceId })
+        .where(eq(tables.products.id, product.id));
 
       const found = await findProduct({ hints: hints(lookup), now: NOW });
       return found?.isFresh;

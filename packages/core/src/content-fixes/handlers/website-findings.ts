@@ -1,4 +1,4 @@
-import { DbNull, type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { z } from "zod";
 import { oweAcademy } from "../../brands/academy/owe-academy";
@@ -60,8 +60,8 @@ async function addProducts(
 ): Promise<{ rewritten: Set<string> }> {
   const { id: websiteDocumentId, organizationId } = taken;
 
-  const rows = await tx.product.findMany({
-    select: { id: true, slug: true, websiteDocumentId: true },
+  const rows = await tx.query.products.findMany({
+    columns: { id: true, slug: true, websiteDocumentId: true },
     where: { organizationId },
   });
 
@@ -79,13 +79,15 @@ async function addProducts(
 
   await Promise.all(
     back.map((product) =>
-      tx.product.update({
-        data: {
+      tx
+        .update(tables.products)
+        .set({
           archivedAt: null,
           ...(rewritten.has(product.id) && describeFound(product, websiteDocumentId)),
-        },
-        where: { id: product.id },
-      }),
+        })
+        .where(eq(tables.products.id, product.id))
+        .returning()
+        .then(foundRow),
     ),
   );
 
@@ -111,7 +113,10 @@ async function addProducts(
     };
   });
 
-  await tx.product.createMany({ data });
+  if (data.length > 0) {
+    await tx.insert(tables.products).values(data);
+  }
+
   return { rewritten };
 }
 
@@ -126,7 +131,7 @@ async function resolveTaking(
   db: TransactionClient,
   { id, products, revision }: { id: string; products: Taken["products"]; revision: string },
 ): Promise<Resolution<Taken & { op: "takeFindings" }>> {
-  const document = await db.brandDocument.findUnique({ where: { id } });
+  const document = await db.query.brandDocuments.findFirst({ where: { id } });
   const findings = readFindings(document?.findings);
 
   if (!document || !findings || findings.revision !== revision) {
@@ -181,15 +186,15 @@ async function nameProducts(
     return products.flatMap(({ id, key }) => (id ? [{ id, key }] : []));
   }
 
-  const document = await db.brandDocument.findUnique({ where: { id: documentId } });
+  const document = await db.query.brandDocuments.findFirst({ where: { id: documentId } });
   const found = readFindings(document?.findings)?.products ?? [];
 
-  const former = await db.product.findMany({
-    select: { id: true, normalizedName: true },
+  const former = await db.query.products.findMany({
+    columns: { id: true, normalizedName: true },
     where: {
-      archivedAt: { not: null },
+      archivedAt: { isNotNull: true },
       normalizedName: { in: found.map(({ name }) => toNameKey(name)) },
-      organizationId: document?.organizationId,
+      ...(document && { organizationId: document.organizationId }),
     },
   });
 
@@ -226,7 +231,13 @@ export const findingsTake = defineFixHandler({
       rewritten,
     });
 
-    await tx.brandDocument.update({ data: { findings: DbNull }, where: { id: stored.id } });
+    foundRow(
+      await tx
+        .update(tables.brandDocuments)
+        .set({ findings: null })
+        .where(eq(tables.brandDocuments.id, stored.id))
+        .returning({ id: tables.brandDocuments.id }),
+    );
 
     await oweAcademy(tx, {
       organizationId: stored.organizationId,
@@ -253,7 +264,7 @@ export const findingsTake = defineFixHandler({
       unit: { id: stored.id, kind: "brandDocument" },
     }),
   stored: takenSchema.extend({ op: z.literal("takeFindings") }),
-  table: sql`brand_documents`,
+  table: "brand_documents",
   targets: findingsTargets,
   toProposed: ({ findings, id, products }) => ({ id, products, revision: findings.revision }),
 });
@@ -264,32 +275,43 @@ type Left = Taken & { op: "leaveFindings" };
 export const findingsLeave = defineFixHandler({
   apply: async (tx, stored, { now }) => {
     const ids = stored.products.map(({ id }) => id);
-    await tx.product.updateMany({ data: { archivedAt: now }, where: { id: { in: ids } } });
+
+    await tx
+      .update(tables.products)
+      .set({ archivedAt: now })
+      .where(matching.products({ id: { in: [...ids] } }));
 
     await dropFoundLines(tx, {
       organizationId: stored.organizationId,
       products: listTaken(stored),
     });
 
-    await tx.brandDocument.update({
-      data: { findings: stored.findings },
-      where: { id: stored.id },
-    });
+    foundRow(
+      await tx
+        .update(tables.brandDocuments)
+        .set({ findings: stored.findings })
+        .where(eq(tables.brandDocuments.id, stored.id))
+        .returning({ id: tables.brandDocuments.id }),
+    );
   },
   audience: "company",
   model: MODEL,
   named: ({ id }: Left) => id,
   op: "leaveFindings",
   resolve: async (db, stored: Left) => {
-    const website = await db.brandDocument.findUnique({ where: { id: stored.id } });
+    const website = await db.query.brandDocuments.findFirst({ where: { id: stored.id } });
 
     if (!website || website.findings !== null) {
       return refuse("This website was read again since, and has something else to choose from.");
     }
 
-    const active = await db.product.count({
-      where: { archivedAt: null, id: { in: stored.products.map(({ id }) => id) } },
-    });
+    const active = await db.$count(
+      tables.products,
+      matching.products({
+        archivedAt: { isNull: true },
+        id: { in: stored.products.map(({ id }) => id) },
+      }),
+    );
 
     return active === stored.products.length
       ? { effects: [], ok: true, stored, unit: { id: stored.id, kind: "brandDocument" } }
@@ -303,7 +325,7 @@ export const findingsLeave = defineFixHandler({
       unit: { id: stored.id, kind: "brandDocument" },
     }),
   stored: takenSchema.extend({ op: z.literal("leaveFindings") }),
-  table: sql`brand_documents`,
+  table: "brand_documents",
   targets: findingsTargets,
   toProposed: (stored: Left) => stored,
 });

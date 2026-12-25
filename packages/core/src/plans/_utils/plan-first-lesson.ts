@@ -1,10 +1,10 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 
 export async function findPlanFirstLessonId({
   currentLessonId,
   userId,
-  db = prisma,
+  db: client = db,
   goalId,
 }: {
   currentLessonId?: string;
@@ -12,17 +12,19 @@ export async function findPlanFirstLessonId({
   db?: TransactionClient;
   goalId: string;
 }): Promise<string | null> {
-  const first = await db.planItem.findFirst({
+  const first = await client.query.planItems.findFirst({
+    columns: { lessonId: true },
     orderBy: { position: "asc" },
-    select: { lessonId: true },
     where: {
       kind: "lesson",
       plan: {
         goalId,
-        ...(userId && { goal: { kind: { not: "explain" }, status: "active", userId } }),
+        ...(userId && { goal: { kind: { ne: "explain" }, status: "active", userId } }),
       },
       status: "todo",
-      ...(currentLessonId && { OR: [{ lessonId: null }, { lessonId: { not: currentLessonId } }] }),
+      ...(currentLessonId && {
+        OR: [{ lessonId: { isNull: true } }, { lessonId: { ne: currentLessonId } }],
+      }),
     },
   });
 

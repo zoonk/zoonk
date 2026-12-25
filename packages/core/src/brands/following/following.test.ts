@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -42,9 +42,9 @@ async function signIn({ isGuest = false } = {}) {
 async function subscribedCompany() {
   const { organization } = await brandSiteFixture({ name: `Harbor Kayaks ${randomUUID()}` });
 
-  await prisma.subscription.create({
-    data: { plan: "brand", provider: "stripe", referenceId: organization.id, status: "active" },
-  });
+  await db
+    .insert(tables.subscriptions)
+    .values({ plan: "brand", provider: "stripe", referenceId: organization.id, status: "active" });
 
   return organization;
 }
@@ -64,9 +64,7 @@ async function zoonkBrand({ days = 30 }: { days?: number } = {}) {
 }
 
 function readPerson({ brandId, userId }: { brandId: string; userId: string }) {
-  return prisma.brandPerson.findUnique({
-    where: { organizationUser: { organizationId: brandId, userId } },
-  });
+  return db.query.brandPeople.findFirst({ where: { organizationId: brandId, userId } });
 }
 
 async function followedSince({
@@ -78,9 +76,9 @@ async function followedSince({
   days: number;
   userId: string;
 }) {
-  await prisma.brandPerson.create({
-    data: { followedAt: daysAgo(days), organizationId: brandId, userId },
-  });
+  await db
+    .insert(tables.brandPeople)
+    .values({ followedAt: daysAgo(days), organizationId: brandId, userId });
 }
 
 async function readFollowed(brandId: string) {
@@ -103,7 +101,7 @@ describe(followBrand, () => {
       status: "agreementNeeded",
     });
 
-    await expect(readPerson(tie)).resolves.toBeNull();
+    await expect(readPerson(tie)).resolves.toBeUndefined();
 
     await expect(followBrand({ agreed: true, brandId: company.id })).resolves.toStrictEqual({
       status: "ready",
@@ -136,9 +134,9 @@ describe(followBrand, () => {
 
     await expect(followBrand({ brandId: brand.id })).resolves.toStrictEqual({ status: "ready" });
 
-    await prisma.brandPerson.create({
-      data: { consentedAt: new Date(), organizationId: company.id, userId: user.id },
-    });
+    await db
+      .insert(tables.brandPeople)
+      .values({ consentedAt: new Date(), organizationId: company.id, userId: user.id });
 
     await expect(followBrand({ brandId: company.id })).resolves.toStrictEqual({ status: "ready" });
 
@@ -193,16 +191,24 @@ describe(listFollowedBrands, () => {
       productNames: expect.arrayContaining([product.name]),
     });
 
-    const subscription = await prisma.subscription.create({
-      data: { plan: "brand", provider: "stripe", referenceId: organization.id, status: "active" },
-    });
+    const subscription = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({
+          plan: "brand",
+          provider: "stripe",
+          referenceId: organization.id,
+          status: "active",
+        })
+        .returning(),
+    );
 
     await expect(readFollowed(organization.id)).resolves.toMatchObject({ id: organization.id });
 
-    await prisma.subscription.update({
-      data: { endedAt: new Date(), status: "canceled" },
-      where: { id: subscription.id },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ endedAt: new Date(), status: "canceled" })
+      .where(eq(tables.subscriptions.id, subscription.id));
 
     await expect(readFollowed(organization.id)).resolves.toMatchObject({ id: organization.id });
 
@@ -210,15 +216,15 @@ describe(listFollowedBrands, () => {
 
     await expect(isOffered()).resolves.toBe(false);
 
-    await prisma.brandPerson.updateMany({
-      data: { followedAt: new Date() },
-      where: { organizationId: organization.id, userId: user.id },
-    });
+    await db
+      .update(tables.brandPeople)
+      .set({ followedAt: new Date() })
+      .where(matching.brandPeople({ organizationId: organization.id, userId: user.id }));
 
-    await prisma.brandSite.update({
-      data: { removedAt: new Date() },
-      where: { organizationId: organization.id },
-    });
+    await db
+      .update(tables.brandSites)
+      .set({ removedAt: new Date() })
+      .where(eq(tables.brandSites.organizationId, organization.id));
 
     await expect(readFollowed(organization.id)).resolves.toBeUndefined();
   });

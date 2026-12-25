@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
@@ -8,45 +8,45 @@ describe(countDatabaseStatements, () => {
     const user = await userFixture();
 
     const counts = await countDatabaseStatements(() =>
-      prisma.$transaction(async (tx) => {
-        await tx.userProgress.create({ data: { userId: user.id } });
+      db.transaction(async (tx) => {
+        await tx.insert(tables.userProgress).values({ userId: user.id });
 
-        await tx.userProgress.update({
-          data: { totalBrainPower: 10n },
-          where: { userId: user.id },
-        });
+        await tx
+          .update(tables.userProgress)
+          .set({ totalBrainPower: 10n })
+          .where(eq(tables.userProgress.userId, user.id));
 
-        await tx.$executeRaw`MERGE INTO users USING (SELECT ${user.id}::uuid AS id) AS source
-        ON users.id = source.id WHEN MATCHED THEN UPDATE SET name = 'Merged'`;
+        await tx.execute(sql`MERGE INTO users USING (SELECT ${user.id}::uuid AS id) AS source
+        ON users.id = source.id WHEN MATCHED THEN UPDATE SET name = 'Merged'`);
 
-        await tx.userProgress.delete({ where: { userId: user.id } });
+        await tx.delete(tables.userProgress).where(eq(tables.userProgress.userId, user.id));
       }),
     );
 
     expect(counts).toMatchObject({ statements: 6, writes: 4 });
 
-    const updated = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    const updated = foundRow(await db.query.users.findFirst({ where: { id: user.id } }));
 
     expect(updated.name).toBe("Merged");
 
     await expect(
-      prisma.userProgress.findUnique({ where: { userId: user.id } }),
-    ).resolves.toBeNull();
+      db.query.userProgress.findFirst({ where: { userId: user.id } }),
+    ).resolves.toBeUndefined();
   });
 
   it("counts a mutating CTE and ignores SQL words in literals and comments", async () => {
     const user = await userFixture();
 
-    const counts = await countDatabaseStatements(
-      () =>
-        prisma.$queryRaw`WITH changed AS (UPDATE users SET name = 'UPDATE; DELETE' WHERE id = ${user.id}::uuid RETURNING id) SELECT id FROM changed /* INSERT */`,
+    const counts = await countDatabaseStatements(() =>
+      db.execute(
+        sql`WITH changed AS (UPDATE users SET name = 'UPDATE; DELETE' WHERE id = ${user.id}::uuid RETURNING id) SELECT id FROM changed /* INSERT */`,
+      ),
     );
 
     expect(counts).toMatchObject({ statements: 1, writes: 1 });
 
-    const read = await countDatabaseStatements(
-      () =>
-        prisma.$queryRaw`SELECT 'INSERT; UPDATE' AS text, $$DELETE; MERGE$$ AS literal /* UPDATE */`,
+    const read = await countDatabaseStatements(() =>
+      db.execute(sql`SELECT 'INSERT; UPDATE' AS text, $$DELETE; MERGE$$ AS literal /* UPDATE */`),
     );
 
     expect(read).toMatchObject({ statements: 1, writes: 0 });
@@ -57,8 +57,12 @@ describe(countDatabaseStatements, () => {
 
     const counts = await countDatabaseStatements(async () => {
       await expect(
-        prisma.$transaction(async (tx) => {
-          await tx.user.update({ data: { name: "Rolled back" }, where: { id: user.id } });
+        db.transaction(async (tx) => {
+          await tx
+            .update(tables.users)
+            .set({ name: "Rolled back" })
+            .where(eq(tables.users.id, user.id));
+
           throw new Error("Abort counted write");
         }),
       ).rejects.toThrow("Abort counted write");
@@ -66,7 +70,7 @@ describe(countDatabaseStatements, () => {
 
     expect(counts).toMatchObject({ statements: 3, writes: 1 });
 
-    const unchanged = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    const unchanged = foundRow(await db.query.users.findFirst({ where: { id: user.id } }));
 
     expect(unchanged.name).toBe(user.name);
   });
@@ -76,10 +80,15 @@ describe(countDatabaseStatements, () => {
 
     const [read, write] = await Promise.all([
       countDatabaseStatements(() =>
-        countDatabaseStatements(() => prisma.user.findUnique({ where: { id: user.id } })),
+        countDatabaseStatements(() => db.query.users.findFirst({ where: { id: user.id } })),
       ),
       countDatabaseStatements(() =>
-        prisma.user.update({ data: { name: "Concurrent" }, where: { id: user.id } }),
+        db
+          .update(tables.users)
+          .set({ name: "Concurrent" })
+          .where(eq(tables.users.id, user.id))
+          .returning()
+          .then(foundRow),
       ),
     ]);
 

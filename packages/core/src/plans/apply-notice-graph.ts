@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, jsonAt } from "@zoonk/db";
 import { loadSkillSurvivors } from "../learner/_utils/update-learner-skill";
 import {
   loadNoticeSubjects,
@@ -31,10 +31,10 @@ import { PlanConflictError, withPlanRetry } from "./plan-conflict";
 type NoticeRepair = NonNullable<Awaited<ReturnType<typeof prepareNoticeGraphRepair>>>;
 
 async function loadPlanAdditions(planId: string): Promise<Set<string>> {
-  const changes = await prisma.planChange.findMany({
-    select: { payload: true },
+  const changes = await db.query.planChanges.findMany({
+    columns: { payload: true },
     where: {
-      payload: { array_contains: [{ kind: "addSkills" }], path: ["operations"] },
+      RAW: (row) => jsonAt(row.payload, ["operations"]).contains([{ kind: "addSkills" }]),
       planId,
       status: "applied",
     },
@@ -162,16 +162,10 @@ async function checkNoticeGraph({
   legacy,
   notice,
 }: NoticeGraphInput) {
-  const saved = await prisma.plan.findFirst({
-    select: {
-      goal: { select: { language: true } },
-      graph: true,
-      id: true,
-      inputVersion: true,
-      settings: true,
-      version: true,
-    },
+  const saved = await db.query.plans.findFirst({
+    columns: { graph: true, id: true, inputVersion: true, settings: true, version: true },
     where: { goal: { examBlueprintId: blueprintId, kind: "exam", status: "active" }, goalId },
+    with: { goal: { columns: { language: true } } },
   });
 
   const current = parsePlanGraph(saved?.graph);

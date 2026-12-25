@@ -1,11 +1,10 @@
 import { type LessonQuestionPriorTurn } from "@zoonk/ai/tasks/lessons/lesson-question";
 import "server-only";
-import { type LessonQuestion, type TransactionClient } from "@zoonk/db";
+import { type Filter, type LessonQuestion, type TransactionClient, desc, sameAs } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { blockingQuestionWhere } from "../answer-status";
 import { aboutCheckedAnswerWhere, findAboutCheckedAnswer } from "./about-checked-answer";
 import { getQuestionMistakeId, mistakeQuestionWhere } from "./mistake-scope";
-import { lessonQuestionResourceOmit } from "./question-resource";
 import { questionsOf } from "./questions-of";
 
 const MAX_PRIOR_TURNS = 12;
@@ -23,8 +22,8 @@ function toPriorTurns(
 function sameStepWhere(question: { contextSnapshot: unknown; libraryStepId: string | null }) {
   return {
     ...mistakeQuestionWhere(getQuestionMistakeId(question.contextSnapshot)),
-    libraryStepId: question.libraryStepId,
-  };
+    libraryStepId: sameAs(question.libraryStepId),
+  } satisfies Filter<"lessonQuestions">;
 }
 
 /** Exclude earlier checked-answer turns while giving hints; restore them only after the question is checked again. */
@@ -50,13 +49,16 @@ export async function getPriorTurns({
     questionIds: [question.id],
   });
 
-  const questions = await transaction.lessonQuestion.findMany({
-    omit: lessonQuestionResourceOmit,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: MAX_PRIOR_TURNS,
+  const questions = await transaction.query.lessonQuestions.findMany({
+    columns: { answer: true, question: true },
+    limit: MAX_PRIOR_TURNS,
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: {
-      OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: question.id } }],
-      answer: { not: null },
+      OR: [
+        { createdAt: { lt: createdAt } },
+        { createdAt: { eq: createdAt }, id: { lt: question.id } },
+      ],
+      answer: { isNotNull: true },
       status: "completed",
       ...sameStepWhere(question),
       ...(aboutAnswer.has(question.id) ? {} : { NOT: aboutCheckedAnswerWhere }),
@@ -77,12 +79,12 @@ export async function hasBlockingQuestion({
   question: LessonQuestion;
   transaction: TransactionClient;
 }) {
-  const other = await transaction.lessonQuestion.findFirst({
-    select: { id: true },
+  const other = await transaction.query.lessonQuestions.findFirst({
+    columns: { id: true },
     where: {
       ...sameStepWhere(question),
       ...blockingQuestionWhere({ now, question }),
-      id: { not: question.id },
+      id: { ne: question.id },
       threadId: question.threadId,
     },
   });

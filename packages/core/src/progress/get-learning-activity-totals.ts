@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, sum, tables } from "@zoonk/db";
 import {
   type ProgressHistoryOptions,
   readLifetimeDailyProgress,
@@ -22,23 +22,28 @@ async function findLearningActivityTotals({
 
     return {
       learningDays: rows.filter((row) => isLearningDay(row)).length,
-      totalLearningSeconds: rows.reduce((sum, row) => sum + row.timeSpentSeconds, 0),
-      totalLessonCompletions: rows.reduce((sum, row) => sum + row.lessonsCompleted, 0),
+      totalLearningSeconds: rows.reduce((seconds, row) => seconds + row.timeSpentSeconds, 0),
+      totalLessonCompletions: rows.reduce((lessons, row) => lessons + row.lessonsCompleted, 0),
     };
   }
 
-  const [learningDays, { _sum: sums }] = await Promise.all([
-    prisma.dailyProgress.count({ where: { ...LEARNING_DAY_WHERE, userId } }),
-    prisma.dailyProgress.aggregate({
-      _sum: { lessonsCompleted: true, timeSpentSeconds: true },
-      where: { userId },
-    }),
+  const { dailyProgress } = tables;
+
+  const [learningDays, [total]] = await Promise.all([
+    db.$count(dailyProgress, matching.dailyProgress({ ...LEARNING_DAY_WHERE, userId })),
+    db
+      .select({
+        lessons: sum(dailyProgress.lessonsCompleted).mapWith(Number),
+        seconds: sum(dailyProgress.timeSpentSeconds).mapWith(Number),
+      })
+      .from(dailyProgress)
+      .where(eq(dailyProgress.userId, userId)),
   ]);
 
   return {
     learningDays,
-    totalLearningSeconds: sums.timeSpentSeconds ?? 0,
-    totalLessonCompletions: sums.lessonsCompleted ?? 0,
+    totalLearningSeconds: total?.seconds ?? 0,
+    totalLessonCompletions: total?.lessons ?? 0,
   };
 }
 

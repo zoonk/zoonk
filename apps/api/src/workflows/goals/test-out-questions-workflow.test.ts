@@ -1,7 +1,7 @@
 import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
 import { getTestOut } from "@zoonk/core/learner/test-out/get-test-out";
 import { startTestOut } from "@zoonk/core/learner/test-out/start-test-out";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
@@ -60,7 +60,7 @@ async function chapterNeedingQuestions() {
     throw new Error("Expected the chapter's skills");
   }
 
-  await prisma.item.deleteMany({ where: { skillId: withoutItems.id } });
+  await db.delete(tables.items).where(eq(tables.items.skillId, withoutItems.id));
   mockSession(user.id);
 
   return { path: { chapterId: chapters[0]?.id ?? "", goalId: goal.id }, withoutItems };
@@ -127,7 +127,10 @@ describe(testOutQuestionsWorkflow, () => {
     );
 
     await expect(
-      prisma.item.count({ where: { format: "multipleChoice", skillId: withoutItems.id } }),
+      db.$count(
+        tables.items,
+        matching.items({ format: "multipleChoice", skillId: withoutItems.id }),
+      ),
     ).resolves.toBe(1);
 
     expect(streamedSteps()).toStrictEqual([
@@ -162,7 +165,7 @@ describe(testOutQuestionsWorkflow, () => {
     await expect(testOutQuestionsWorkflow(retry)).rejects.toThrow(StreamedRunFailureError);
 
     await expect(
-      prisma.usageRecord.findUniqueOrThrow({ where: { id: request.usageId } }),
+      db.query.usageRecords.findFirst({ where: { id: request.usageId } }).then(foundRow),
     ).resolves.toMatchObject({ releasedAt: null });
 
     expect(streamedSteps()).toStrictEqual([
@@ -173,7 +176,10 @@ describe(testOutQuestionsWorkflow, () => {
     ]);
 
     await expect(
-      prisma.item.count({ where: { format: "multipleChoice", skillId: withoutItems.id } }),
+      db.$count(
+        tables.items,
+        matching.items({ format: "multipleChoice", skillId: withoutItems.id }),
+      ),
     ).resolves.toBe(1);
 
     await expect(readQuestions(request)).resolves.toStrictEqual([]);
@@ -241,7 +247,7 @@ describe(testOutQuestionsWorkflow, () => {
     await expect(testOutQuestionsWorkflow(request)).rejects.toThrow(StreamedRunFailureError);
 
     await expect(
-      prisma.usageRecord.findUniqueOrThrow({ where: { id: request.usageId } }),
+      db.query.usageRecords.findFirst({ where: { id: request.usageId } }).then(foundRow),
     ).resolves.toMatchObject({ releasedAt: expect.any(Date) });
 
     const retry = await startWriting(path);

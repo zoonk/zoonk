@@ -1,6 +1,6 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
-import { type SeededToday } from "@zoonk/db/prisma/seed";
+import { type Goal, db, foundRow, matching, tables } from "@zoonk/db";
+import { type SeededToday } from "@zoonk/db/seed";
 import { readBlockPayload } from "../sessions/block-payload";
 import { findCurrentBlock, listBlockItems } from "../stops/_utils/current-block";
 import { loadNewDayMissions } from "../stops/_utils/day-record";
@@ -43,7 +43,7 @@ export async function buildSeededToday({
   today: SeededToday;
 }): Promise<void> {
   const { now } = today;
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
   const facts = await loadPathFacts({ goal, now });
   const blocks = facts ? await planToday({ facts, goal, now }) : [];
 
@@ -59,16 +59,22 @@ export async function buildSeededToday({
     missions: missions ?? {},
   });
 
-  const finished = await prisma.studySessionBlock.findMany({
+  const finished = await db.query.studySessionBlocks.findMany({
     where: { sessionId: today.sessionId, status: "completed" },
   });
 
   await Promise.all(
     finished.map((block) =>
-      prisma.planItem.updateMany({
-        data: { completedAt: block.completedAt, status: "done" },
-        where: { id: readBlockPayload(block).planItemId ?? "", plan: { goalId }, status: "todo" },
-      }),
+      db
+        .update(tables.planItems)
+        .set({ completedAt: block.completedAt, status: "done" })
+        .where(
+          matching.planItems({
+            id: readBlockPayload(block).planItemId ?? "",
+            plan: { goalId },
+            status: "todo",
+          }),
+        ),
     ),
   );
 }

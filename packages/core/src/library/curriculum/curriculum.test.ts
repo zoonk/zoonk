@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -133,7 +133,10 @@ describe(saveGoalSkills, () => {
     ]);
 
     await expect(
-      prisma.skill.count({ where: { name: { in: skills.map((skill) => skill.name) } } }),
+      db.$count(
+        tables.skills,
+        matching.skills({ name: { in: skills.map((skill) => skill.name) } }),
+      ),
     ).resolves.toBe(skills.length);
   });
 });
@@ -273,12 +276,12 @@ describe(saveOutlineChapter, () => {
     expect(again).toStrictEqual({ ...saved, kept: true });
 
     const [placement, tags, lessons] = await Promise.all([
-      prisma.courseChapter.findMany({ where: { courseId: course.id } }),
-      prisma.chapterSkill.findMany({ where: { chapterId: saved.chapterId } }),
-      prisma.lesson.findMany({
-        include: { skills: { include: { skill: true }, orderBy: { createdAt: "asc" } } },
-        omit: { spec: true, summary: true },
-        where: { id: { in: saved.lessonIds } },
+      db.query.courseChapters.findMany({ where: { courseId: course.id } }),
+      db.query.chapterSkills.findMany({ where: { chapterId: saved.chapterId } }),
+      db.query.lessons.findMany({
+        columns: { spec: false, summary: false },
+        where: { id: { in: [...saved.lessonIds] } },
+        with: { skills: { orderBy: { createdAt: "asc" }, with: { skill: true } } },
       }),
     ]);
 
@@ -299,7 +302,7 @@ describe(saveOutlineChapter, () => {
     expect(netForce?.skills.map((entry) => entry.skillId)).toContain(goalSkill.id);
 
     await expect(
-      prisma.chapter.findUniqueOrThrow({ where: { id: saved.chapterId } }),
+      db.query.chapters.findFirst({ where: { id: saved.chapterId } }).then(foundRow),
     ).resolves.toMatchObject({
       homeCourseId: course.id,
       outlineStatus: "completed",
@@ -356,11 +359,11 @@ describe(saveOutlineChapter, () => {
     );
 
     const [sharedSkills, lessons] = await Promise.all([
-      prisma.skill.findMany({ where: { name: shared } }),
-      prisma.lesson.findMany({
-        include: { skills: true },
-        omit: { spec: true, summary: true },
-        where: { id: { in: saved.lessonIds } },
+      db.query.skills.findMany({ where: { name: shared } }),
+      db.query.lessons.findMany({
+        columns: { spec: false, summary: false },
+        where: { id: { in: [...saved.lessonIds] } },
+        with: { skills: true },
       }),
     ]);
 
@@ -406,12 +409,12 @@ describe(saveOutlineChapter, () => {
     expect(again).toStrictEqual({ ...saved, kept: true });
 
     const [lessons, sharedSkills] = await Promise.all([
-      prisma.lesson.findMany({
-        include: { skills: true },
-        omit: { spec: true, summary: true },
-        where: { id: { in: saved.lessonIds } },
+      db.query.lessons.findMany({
+        columns: { spec: false, summary: false },
+        where: { id: { in: [...saved.lessonIds] } },
+        with: { skills: true },
       }),
-      prisma.skill.findMany({ where: { name: shared } }),
+      db.query.skills.findMany({ where: { name: shared } }),
     ]);
 
     const titleOf = (id: string | undefined) => lessons.find((lesson) => lesson.id === id)?.title;
@@ -466,8 +469,8 @@ describe(saveOutlineChapter, () => {
 
     await expect(
       Promise.all([
-        prisma.skill.count({ where: { name: outlined.skill } }),
-        prisma.lesson.count({ where: { title: outlined.lesson } }),
+        db.$count(tables.skills, eq(tables.skills.name, outlined.skill)),
+        db.$count(tables.lessons, eq(tables.lessons.title, outlined.lesson)),
       ]),
     ).resolves.toStrictEqual([0, 0]);
   });
@@ -555,21 +558,17 @@ describe("course outline state", () => {
     ]);
 
     await Promise.all([
-      prisma.courseChapter.createMany({
-        data: [
-          { chapterId: concepts.id, courseId: course.id, level: "beginner", position: 0 },
-          { chapterId: practice.id, courseId: course.id, level: "beginner", position: 1 },
-        ],
-      }),
+      db.insert(tables.courseChapters).values([
+        { chapterId: concepts.id, courseId: course.id, level: "beginner", position: 0 },
+        { chapterId: practice.id, courseId: course.id, level: "beginner", position: 1 },
+      ]),
       chapterLessonFixture({ chapterId: concepts.id, lessonId: conceptLesson.id }),
       chapterLessonFixture({ chapterId: practice.id, lessonId: practiceLesson.id }),
-      prisma.lessonSkill.createMany({
-        data: [
-          { lessonId: conceptLesson.id, skillId: byConcept.id },
-          { lessonId: practiceLesson.id, skillId: byToolLesson.id },
-        ],
-      }),
-      prisma.chapterSkill.create({ data: { chapterId: practice.id, skillId: byToolChapter.id } }),
+      db.insert(tables.lessonSkills).values([
+        { lessonId: conceptLesson.id, skillId: byConcept.id },
+        { lessonId: practiceLesson.id, skillId: byToolLesson.id },
+      ]),
+      db.insert(tables.chapterSkills).values({ chapterId: practice.id, skillId: byToolChapter.id }),
     ]);
 
     const skillIds = [byConcept.id, byToolLesson.id, byToolChapter.id];
@@ -599,7 +598,7 @@ describe("course outline state", () => {
     await finishCourseOutline({ courseId: course.id, status: "completed", workflowRunId: first });
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      db.query.courses.findFirst({ where: { id: course.id } }).then(foundRow),
     ).resolves.toMatchObject({ isPublished: true, outlineStatus: "completed" });
 
     await expect(claimCourseOutline({ courseId: course.id, workflowRunId: second })).resolves.toBe(
@@ -655,8 +654,8 @@ describe("course outline state", () => {
     expect(results.toSorted()).toStrictEqual(["claimed", "running"]);
 
     const [stored, categories] = await Promise.all([
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
-      prisma.courseCategory.findMany({ where: { courseId: course.id } }),
+      db.query.courses.findFirst({ where: { id: course.id } }).then(foundRow),
+      db.query.courseCategories.findMany({ where: { courseId: course.id } }),
     ]);
 
     expect(stored).toMatchObject({
@@ -706,8 +705,8 @@ describe("course outline state", () => {
     ).resolves.toBe("claimed");
 
     const [stored, categories] = await Promise.all([
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
-      prisma.courseCategory.findMany({ where: { courseId: course.id } }),
+      db.query.courses.findFirst({ where: { id: course.id } }).then(foundRow),
+      db.query.courseCategories.findMany({ where: { courseId: course.id } }),
     ]);
 
     expect(stored).toMatchObject({
@@ -727,12 +726,12 @@ describe("course outline state", () => {
     ]);
 
     await Promise.all([
-      prisma.courseChapter.create({
-        data: { chapterId: beginner.id, courseId: course.id, level: "beginner", position: 2 },
-      }),
-      prisma.courseChapter.create({
-        data: { chapterId: advanced.id, courseId: course.id, level: "advanced", position: 0 },
-      }),
+      db
+        .insert(tables.courseChapters)
+        .values({ chapterId: beginner.id, courseId: course.id, level: "beginner", position: 2 }),
+      db
+        .insert(tables.courseChapters)
+        .values({ chapterId: advanced.id, courseId: course.id, level: "advanced", position: 0 }),
     ]);
 
     const context = await getCourseBandContext({ courseId: course.id, level: "beginner" });
@@ -803,9 +802,9 @@ describe(replanGoalsWaitingOnSkills, () => {
 
     const today = getDateInTimeZone({ date: new Date(), timeZone: "UTC" });
 
-    await prisma.plan.create({
-      data: { goalId: goal.id, settings: { startDate: today.toISOString().slice(0, 10) } },
-    });
+    await db
+      .insert(tables.plans)
+      .values({ goalId: goal.id, settings: { startDate: today.toISOString().slice(0, 10) } });
 
     await createGoalPath({
       goalId: goal.id,
@@ -865,7 +864,7 @@ describe(replanGoalsWaitingOnSkills, () => {
       goalIds: [goal.id],
     });
 
-    const items = await prisma.planItem.findMany({
+    const items = await db.query.planItems.findMany({
       orderBy: { position: "asc" },
       where: { kind: "lesson", plan: { goalId: goal.id } },
     });
@@ -879,8 +878,8 @@ describe(replanGoalsWaitingOnSkills, () => {
     expect(items.slice(0, 2).every((item) => item.skillId === first.id)).toBe(true);
 
     await expect(
-      prisma.studySession.findUnique({ where: { id: planned.id } }),
-    ).resolves.not.toBeNull();
+      db.query.studySessions.findFirst({ where: { id: planned.id } }),
+    ).resolves.toBeDefined();
   });
 
   it("keeps today's session and the plan's version when re-planning a goal changes nothing", async () => {
@@ -896,9 +895,9 @@ describe(replanGoalsWaitingOnSkills, () => {
 
     const today = getDateInTimeZone({ date: new Date(), timeZone: "UTC" });
 
-    await prisma.plan.create({
-      data: { goalId: goal.id, settings: { startDate: today.toISOString().slice(0, 10) } },
-    });
+    await db
+      .insert(tables.plans)
+      .values({ goalId: goal.id, settings: { startDate: today.toISOString().slice(0, 10) } });
 
     await createGoalPath({
       goalId: goal.id,
@@ -922,19 +921,19 @@ describe(replanGoalsWaitingOnSkills, () => {
       userId: user.id,
     });
 
-    const before = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const before = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
 
     await expect(
       replanGoalsWaitingOnSkills({ goalIds: [goal.id], skillIds: [] }),
     ).resolves.toStrictEqual({ failedGoalIds: [], goalIds: [goal.id] });
 
-    const after = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const after = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
 
     expect(after.version).toBe(before.version);
 
     await expect(
-      prisma.studySession.findUnique({ where: { id: planned.id } }),
-    ).resolves.not.toBeNull();
+      db.query.studySessions.findFirst({ where: { id: planned.id } }),
+    ).resolves.toBeDefined();
   });
 
   it("re-plans a goal re-planned from the band's first chapter again, so its later chapters' lessons join", async () => {
@@ -954,9 +953,9 @@ describe(replanGoalsWaitingOnSkills, () => {
       { description: skill.description, id: skill.id, key: "only", name: skill.name },
     ];
 
-    await prisma.plan.create({
-      data: { goalId: goal.id, settings: { startDate: today.toISOString().slice(0, 10) } },
-    });
+    await db
+      .insert(tables.plans)
+      .values({ goalId: goal.id, settings: { startDate: today.toISOString().slice(0, 10) } });
 
     await createGoalPath({
       goalId: goal.id,
@@ -996,7 +995,7 @@ describe(replanGoalsWaitingOnSkills, () => {
       replanGoalsWaitingOnSkills({ goalIds: partway.goalIds, skillIds: [skill.id] }),
     ).resolves.toStrictEqual({ failedGoalIds: [], goalIds: [goal.id] });
 
-    const items = await prisma.planItem.findMany({
+    const items = await db.query.planItems.findMany({
       orderBy: { position: "asc" },
       where: { kind: "lesson", plan: { goalId: goal.id } },
     });

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CourseList, readTeamAcademy } from "../../academy/read-team-academy";
@@ -58,10 +58,12 @@ export const getAcademyPage = defineCapability({
   path: "/academy",
   role: "member",
   run: async ({ organizationId, slug }, { language: asked }) => {
-    const { languages } = await prisma.brandSite.findUniqueOrThrow({
-      select: { languages: true },
-      where: { organizationId },
-    });
+    const { languages } = foundRow(
+      await db.query.brandSites.findFirst({
+        columns: { languages: true },
+        where: { organizationId },
+      }),
+    );
 
     const [main = "en"] = languages;
     const language = asked ?? main;

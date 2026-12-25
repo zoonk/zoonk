@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -39,7 +39,7 @@ async function plannedExam(examDay: "booked" | "official") {
   mockSession(user.id);
   await createGoalPath({ goalId: goal.id, graph: library.graph });
 
-  const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+  const saved = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
   return saved.targetDate?.toISOString().slice(0, 10) ?? null;
 }
 

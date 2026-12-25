@@ -1,5 +1,12 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type StudySessionBlock,
+  type TransactionClient,
+  db,
+  eq,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { playTemplate } from "../../library/activities/templates/play";
@@ -73,10 +80,13 @@ async function settlePlayedSet(
     estimatedMinutes: block.estimatedMinutes,
   });
 
-  await tx.studySessionBlock.update({
-    data: { completedAt: now, status: "completed" },
-    where: { id: block.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.studySessionBlocks)
+      .set({ completedAt: now, status: "completed" })
+      .where(eq(tables.studySessionBlocks.id, block.id))
+      .returning({ id: tables.studySessionBlocks.id }),
+  );
 
   await recordPlayedParts(tx, {
     answeredAt: now,
@@ -107,7 +117,13 @@ async function settlePlayedSet(
   });
 
   // Saved before the finished block and stage are read, whose totals sum their stops' rewards.
-  await tx.studySessionBlock.update({ data: { brainPower }, where: { id: block.id } });
+  foundRow(
+    await tx
+      .update(tables.studySessionBlocks)
+      .set({ brainPower })
+      .where(eq(tables.studySessionBlocks.id, block.id))
+      .returning({ id: tables.studySessionBlocks.id }),
+  );
 
   const finish = planItem?.completed
     ? await settleFinishedStop(tx, {
@@ -141,7 +157,14 @@ async function settlePlayedSet(
     timing,
   };
 
-  await tx.studySessionBlock.update({ data: { payload: settled }, where: { id: block.id } });
+  foundRow(
+    await tx
+      .update(tables.studySessionBlocks)
+      .set({ payload: settled })
+      .where(eq(tables.studySessionBlocks.id, block.id))
+      .returning({ id: tables.studySessionBlocks.id }),
+  );
+
   return { energy: progress.energy, payload: settled, seconds };
 }
 
@@ -170,18 +193,21 @@ async function passOverLockedSet(
       ? story.beats
       : [await loadWeekBeat({ client: tx, completionId, goalId, localDate, userId })];
 
-  await tx.studySessionBlock.update({
-    data: {
-      payload: {
-        ...payload,
-        skippedAt: now.toISOString(),
-        story: { ...story, beats },
-        timing: pausedBlockTiming({ block, now }),
-      },
-      status: "skipped",
-    },
-    where: { id: block.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.studySessionBlocks)
+      .set({
+        payload: {
+          ...payload,
+          skippedAt: now.toISOString(),
+          story: { ...story, beats },
+          timing: pausedBlockTiming({ block, now }),
+        },
+        status: "skipped",
+      })
+      .where(eq(tables.studySessionBlocks.id, block.id))
+      .returning({ id: tables.studySessionBlocks.id }),
+  );
 }
 
 /**
@@ -194,14 +220,16 @@ async function passOverSet(input: PlayedBlock): Promise<FinishStudyBlockResult> 
 
   await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
     await lockSessionAnswerBlock({ blockId: block.id, sessionId: session.id, tx, userId });
-    const current = await tx.studySessionBlock.findUnique({ where: { id: block.id } });
+    const current = await tx.query.studySessionBlocks.findFirst({ where: { id: block.id } });
 
     return current?.status === "active"
       ? passOverLockedSet(tx, { ...input, block: current })
       : unchanged(null);
   });
 
-  const current = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+  const current = foundRow(
+    await db.query.studySessionBlocks.findFirst({ where: { id: block.id } }),
+  );
 
   // Skipped from the menu instead, it has no story to tell.
   return current.status === "skipped" && readBlockPayload(current).story
@@ -263,7 +291,7 @@ async function settleOnce(input: Parameters<typeof settlePlayedSet>[1]): Promise
 
   return writeLearnerChange<Settled | null>({ planInputs: true, userId }, async (tx) => {
     await lockSessionAnswerBlock({ blockId: block.id, sessionId: session.id, tx, userId });
-    const current = await tx.studySessionBlock.findUnique({ where: { id: block.id } });
+    const current = await tx.query.studySessionBlocks.findFirst({ where: { id: block.id } });
 
     return current?.status === "active"
       ? settlePlayedSet(tx, { ...input, block: current })
@@ -272,6 +300,6 @@ async function settleOnce(input: Parameters<typeof settlePlayedSet>[1]): Promise
 }
 
 async function readFinishedPayload(blockId: string): Promise<BlockPayload | null> {
-  const block = await prisma.studySessionBlock.findUnique({ where: { id: blockId } });
+  const block = await db.query.studySessionBlocks.findFirst({ where: { id: blockId } });
   return block?.status === "completed" ? readBlockPayload(block) : null;
 }

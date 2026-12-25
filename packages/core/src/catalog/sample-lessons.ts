@@ -1,5 +1,14 @@
 import "server-only";
-import { type GoalKind, getOpenCourseWhere, prisma } from "@zoonk/db";
+import {
+  type GoalKind,
+  asc,
+  count,
+  db,
+  desc,
+  getOpenCourseWhere,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getLanguageFlagCode } from "@zoonk/utils/language-flags";
 import { getContentLocale } from "@zoonk/utils/locale";
@@ -30,25 +39,29 @@ async function listFollowedCourses({
   language: string;
   since: Date;
 }) {
-  const groups = await prisma.goal.groupBy({
-    _count: { primaryCourseId: true },
-    by: ["primaryCourseId"],
-    orderBy: [{ _count: { primaryCourseId: "desc" } }, { primaryCourseId: "asc" }],
-    take: CANDIDATE_COURSES,
-    where: {
-      createdAt: { gte: since },
-      kind,
-      primaryCourse: getOpenCourseWhere({
-        audience: null,
-        country: null,
-        language,
-        visibility: "public",
-      }),
-    },
-  });
+  const courseId = tables.goals.primaryCourseId;
 
-  return groups.flatMap(({ _count, primaryCourseId }) =>
-    primaryCourseId ? [{ courseId: primaryCourseId, goals: _count.primaryCourseId }] : [],
+  const groups = await db
+    .select({ courseId, goals: count(courseId) })
+    .from(tables.goals)
+    .where(
+      matching.goals({
+        createdAt: { gte: since },
+        kind,
+        primaryCourse: getOpenCourseWhere({
+          audience: { isNull: true },
+          country: { isNull: true },
+          language,
+          visibility: "public",
+        }),
+      }),
+    )
+    .groupBy(courseId)
+    .orderBy(desc(count(courseId)), asc(courseId))
+    .limit(CANDIDATE_COURSES);
+
+  return groups.flatMap((group) =>
+    group.courseId ? [{ courseId: group.courseId, goals: group.goals }] : [],
   );
 }
 
@@ -132,8 +145,8 @@ async function findSampleCourses(language: string): Promise<SampleCourse[]> {
 
 async function toSampleOpenings(found: readonly SampleCourse[]): Promise<SampleOpening[]> {
   const [startable, courses] = await Promise.all([
-    prisma.lesson.findMany({
-      select: { id: true },
+    db.query.lessons.findMany({
+      columns: { id: true },
       where: {
         AND: [
           startableLessonWhere(null),
@@ -141,8 +154,8 @@ async function toSampleOpenings(found: readonly SampleCourse[]): Promise<SampleO
         ],
       },
     }),
-    prisma.course.findMany({
-      select: { id: true, targetLanguage: true, title: true },
+    db.query.courses.findMany({
+      columns: { id: true, targetLanguage: true, title: true },
       where: { id: { in: found.map(({ courseId }) => courseId) } },
     }),
   ]);

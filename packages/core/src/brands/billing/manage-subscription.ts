@@ -1,7 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
-import { type Subscription, prisma } from "@zoonk/db";
+import { type Subscription, db, foundRow } from "@zoonk/db";
 import { OWN_DOMAIN } from "../pages/address";
 import { CHECKOUT_PARAM, DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
@@ -15,16 +15,18 @@ import { syncCompanySubscription } from "./handle-company-event";
 import { readLastCheckout, settleUnsavedCheckout } from "./settle-checkout";
 
 function findLiveSubscription(organizationId: string): Promise<Subscription | null> {
-  return prisma.subscription.findFirst({
-    orderBy: { id: "desc" },
-    where: {
-      endedAt: null,
-      plan: COMPANY_PLAN.name,
-      provider: "stripe",
-      referenceId: organizationId,
-      status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
-    },
-  });
+  return db.query.subscriptions
+    .findFirst({
+      orderBy: { id: "desc" },
+      where: {
+        endedAt: { isNull: true },
+        plan: COMPANY_PLAN.name,
+        provider: "stripe",
+        referenceId: organizationId,
+        status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 function isEnding(subscription: Subscription): boolean {
@@ -51,11 +53,10 @@ async function openCheckout(
   const { organizationId, slug, userId } = actor;
 
   const [user, { domain }, price] = await Promise.all([
-    prisma.user.findUniqueOrThrow({ select: { email: true }, where: { id: userId } }),
-    prisma.organization.findUniqueOrThrow({
-      select: { domain: true },
-      where: { id: organizationId },
-    }),
+    db.query.users.findFirst({ columns: { email: true }, where: { id: userId } }).then(foundRow),
+    db.query.organizations
+      .findFirst({ columns: { domain: true }, where: { id: organizationId } })
+      .then(foundRow),
     getCompanyPriceId(),
   ]);
 

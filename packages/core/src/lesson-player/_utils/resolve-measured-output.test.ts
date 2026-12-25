@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { linkGuestAccount } from "../../../../auth/src/guests/link-guest-account";
@@ -48,7 +48,7 @@ describe(resolveMeasuredOutput, () => {
     "grades a linked guest's run with a request ID collision: %s",
     async (collision) => {
       const [account, guest] = await Promise.all([userFixture(), userFixture()]);
-      await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+      await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
       const id = randomUUID();
       const requestId = randomUUID();
 
@@ -60,22 +60,22 @@ describe(resolveMeasuredOutput, () => {
         stop: "done",
       } as const;
 
-      await prisma.codeRun.create({
-        data: { ...run, id, output: "hello", sandboxName: `run-${id}`, userId: guest.id },
-      });
+      await db
+        .insert(tables.codeRuns)
+        .values({ ...run, id, output: "hello", sandboxName: `run-${id}`, userId: guest.id });
 
       const accountRunId = randomUUID();
 
       if (collision) {
-        await prisma.codeRun.create({
-          data: {
+        await db
+          .insert(tables.codeRuns)
+          .values({
             ...run,
             id: accountRunId,
             output: "different output",
             sandboxName: `run-${accountRunId}`,
             userId: account.id,
-          },
-        });
+          });
       }
 
       await linkGuestAccount({ account, guestUserId: guest.id });
@@ -95,9 +95,7 @@ describe(resolveMeasuredOutput, () => {
       expect(grade).toMatchObject({ isCorrect: true });
 
       await expect(
-        prisma.codeRun.findUnique({
-          where: { userId_requestId: { requestId, userId: account.id } },
-        }),
+        db.query.codeRuns.findFirst({ where: { requestId, userId: account.id } }),
       ).resolves.toMatchObject({ id: collision ? accountRunId : id });
     },
   );
@@ -125,8 +123,9 @@ describe(resolveMeasuredOutput, () => {
     const [viewer, differentOwner] = await Promise.all([userFixture(), userFixture()]);
     const id = randomUUID();
 
-    await prisma.codeRun.create({
-      data: {
+    await db
+      .insert(tables.codeRuns)
+      .values({
         finishedAt: finished ? new Date() : null,
         id,
         input: "input" in run && run.input ? [...run.input] : [],
@@ -137,8 +136,7 @@ describe(resolveMeasuredOutput, () => {
         startedAt: new Date(),
         stop,
         userId: owned ? viewer.id : differentOwner.id,
-      },
-    });
+      });
 
     await expect(
       resolveMeasuredOutput({ answer: output(id), step: codeStep("java"), userId: viewer.id }),

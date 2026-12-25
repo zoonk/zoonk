@@ -1,4 +1,4 @@
-import { type ItemFormat } from "@zoonk/db";
+import { type Filter, type ItemFormat, jsonAt } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import {
   type BankItem,
@@ -50,9 +50,9 @@ export const QUESTION_ITEM_FORMATS = [
 ] as const satisfies ItemFormat[];
 
 const SHORT_TYPED_ANSWER = {
-  NOT: { content: { equals: [], path: ["acceptedAnswers"] } },
-  format: "typed" as const,
-};
+  NOT: { RAW: (row) => jsonAt(row.content, ["acceptedAnswers"]).eq([]) },
+  format: "typed",
+} satisfies Filter<"items">;
 
 /** Typed practice requires accepted wordings; explanations, speech, and essays belong to produce blocks. */
 export function getPracticeItemFilter({ typed }: { typed: boolean }) {
@@ -61,7 +61,7 @@ export function getPracticeItemFilter({ typed }: { typed: boolean }) {
       { format: { in: [...QUESTION_ITEM_FORMATS, "order" as const] } },
       ...(typed ? [SHORT_TYPED_ANSWER] : []),
     ],
-  };
+  } satisfies Filter<"items">;
 }
 
 export type SessionItem = (ChoiceItem | MatchItem | MathItem | OrderItem | TypedItem) & {

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db, jsonAt } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getAnswerAttemptId } from "../../../learner/_utils/answer-once";
 import { type SpokenAnswerGrade, spokenAnswerGradeSchema } from "../spoken-answer-contract";
@@ -20,13 +20,13 @@ export async function getLessonRecordingId({
     userId,
   });
 
-  const savedGrades = await prisma.modelGrade.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { id: true },
+  const savedGrades = await db.query.modelGrades.findMany({
+    columns: { id: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: {
       OR: [
         { id: derivedId },
-        { result: { equals: lessonRecordingKey, path: ["lessonRecordingKey"] } },
+        { RAW: (row) => jsonAt(row.result, ["lessonRecordingKey"]).eq(lessonRecordingKey) },
       ],
       questionId: stepId,
       userId,
@@ -52,9 +52,9 @@ export async function readCurrentLessonGrade({
     return saved;
   }
 
-  const take = await prisma.spokenTake.findFirst({
-    select: { id: true },
-    where: { disputedAt: null, id: saved.disputeId, surface: "lesson", userId },
+  const take = await db.query.spokenTakes.findFirst({
+    columns: { id: true },
+    where: { disputedAt: { isNull: true }, id: saved.disputeId, surface: "lesson", userId },
   });
 
   return { ...saved, disputeId: take?.id ?? null };

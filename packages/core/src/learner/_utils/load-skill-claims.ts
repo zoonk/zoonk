@@ -1,5 +1,5 @@
 import "server-only";
-import { type Plan, type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
+import { type Plan, type PlanItem, type TransactionClient, db } from "@zoonk/db";
 import { getLessonSkillRows, toIdKey } from "../../library/_utils/shared-rows";
 import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
 import { loadPassedOverClaims } from "../../plans/_utils/load-passed-over-claims";
@@ -47,8 +47,8 @@ async function loadClaimLessonSkills({
   }
 
   return lessonIds.length > 0
-    ? prisma.lessonSkill.findMany({
-        select: { lessonId: true, skillId: true },
+    ? db.query.lessonSkills.findMany({
+        columns: { lessonId: true, skillId: true },
         where: { lessonId: { in: [...lessonIds] } },
       })
     : [];
@@ -67,16 +67,16 @@ async function loadPlanEvents({
   const [items, plan] =
     known === undefined
       ? await Promise.all([
-          prisma.planItem.findMany({
-            select: { completedAt: true, id: true, lessonId: true, skillId: true, status: true },
+          db.query.planItems.findMany({
+            columns: { completedAt: true, id: true, lessonId: true, skillId: true, status: true },
             where: {
-              completedAt: { not: null },
+              completedAt: { isNotNull: true },
               kind: { in: [...LEARN_KINDS] },
               plan: { goalId },
               status: { in: ["done", "testedOut"] },
             },
           }),
-          prisma.plan.findUnique({ select: { graph: true }, where: { goalId } }),
+          db.query.plans.findFirst({ columns: { graph: true }, where: { goalId } }),
         ])
       : [known?.items.filter((item) => isClaimingItem(item)) ?? [], known];
 
@@ -170,7 +170,7 @@ export async function loadClaimEvents({
   const [fromPlan, answers, written] = await Promise.all([
     planEvents ?? loadPlanClaimEvents({ goalId, skillIds: asked }),
     loadAnswerEvents({ skillIds: skillIds.filter((id) => !writtenAsked.has(id)), userId }),
-    loadWritingEvidence({ examBlueprintId, skillIds: writtenAsked, tx: prisma, userId }),
+    loadWritingEvidence({ examBlueprintId, skillIds: writtenAsked, tx: db, userId }),
   ]);
 
   return [
@@ -185,7 +185,7 @@ export async function loadSkillConfirmations({
   skillIds,
   timeZone,
   today,
-  tx = prisma,
+  tx = db,
   userId,
 }: {
   goalId: string;
@@ -240,8 +240,8 @@ export async function loadSkillsToConfirm({
   goalId: string;
   userId: string;
 }): Promise<string[]> {
-  const plan = await prisma.plan.findUnique({
-    select: { graph: true, settings: true },
+  const plan = await db.query.plans.findFirst({
+    columns: { graph: true, settings: true },
     where: { goalId },
   });
 

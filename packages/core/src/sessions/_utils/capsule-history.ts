@@ -17,7 +17,7 @@ export function loadCapsuleHistory({
     columns: sql`answer, answered_at AS "answeredAt", is_correct AS "isCorrect", item_id AS "itemId"`,
     order: "last",
     userId,
-    where: sql`item_id = ANY(${[...itemIds]}::uuid[])
+    where: sql`item_id = ANY(${sql.param([...itemIds])}::uuid[])
       AND (study_session_id IS NULL OR study_session_id <> ${sessionId}::uuid)`,
   });
 }

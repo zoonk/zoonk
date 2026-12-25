@@ -1,6 +1,6 @@
 import "server-only";
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { interleaveByWeight } from "@zoonk/utils/interleave";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
@@ -60,6 +60,23 @@ function getShareOf({
   };
 }
 
+function loadMissedSkills({
+  skillIds,
+  tx,
+  userId,
+}: {
+  skillIds: readonly string[];
+  tx: TransactionClient;
+  userId: string;
+}) {
+  return tx
+    .selectDistinct({ skillId: tables.mistakes.skillId })
+    .from(tables.mistakes)
+    .where(
+      matching.mistakes({ ...openVisibleMistakeWhere, skillId: { in: [...skillIds] }, userId }),
+    );
+}
+
 /** Never repeats an answer from the last day, unless `closesBlock`. */
 export async function loadPracticeItems({
   bank: questionBank,
@@ -76,7 +93,7 @@ export async function loadPracticeItems({
   picks,
   skillIds,
   skillAreaShares = null,
-  tx = prisma,
+  tx = db,
   typed,
   userId,
 }: {
@@ -110,13 +127,11 @@ export async function loadPracticeItems({
 
   const [studied, mistakes] = await readDatabaseFacts(
     tx,
-    () => tx.learnerSkill.findMany({ where: { reps: { gt: 0 }, skillId: { in: pool }, userId } }),
     () =>
-      tx.mistake.findMany({
-        distinct: ["skillId"],
-        select: { skillId: true },
-        where: { ...openVisibleMistakeWhere, skillId: { in: pool }, userId },
+      tx.query.learnerSkills.findMany({
+        where: { reps: { gt: 0 }, skillId: { in: [...pool] }, userId },
       }),
+    () => loadMissedSkills({ skillIds: pool, tx, userId }),
   );
 
   const studiedBySkill = new Map(studied.map((row) => [row.skillId, row]));
@@ -129,9 +144,9 @@ export async function loadPracticeItems({
   const [items, sets] = await readDatabaseFacts(
     tx,
     () =>
-      tx.item.findMany({
+      tx.query.items.findMany({
+        columns: { difficulty: true, examBlueprintId: true, field: true, id: true, skillId: true },
         orderBy: { id: "asc" },
-        select: { difficulty: true, examBlueprintId: true, field: true, id: true, skillId: true },
         where: {
           ...getPracticeItemFilter({ typed }),
           skillId: { in: candidates.filter((skillId) => !listeningSkillIds.has(skillId)) },

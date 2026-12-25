@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
@@ -101,7 +101,7 @@ describe("Buddy request facts", () => {
       });
 
       await expect(
-        prisma.studySession.findUniqueOrThrow({ where: { id: saved.id } }),
+        db.query.studySessions.findFirst({ where: { id: saved.id } }).then(foundRow),
       ).resolves.toMatchObject({ goalId: selected.id, localDate: TODAY, missions: NO_MISSIONS });
     },
   );

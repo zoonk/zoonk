@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -89,36 +89,34 @@ describe(getScorePatterns, () => {
       }),
     ]);
 
-    await prisma.dailyProgress.createMany({
-      data: [
-        {
-          correctAnswers: 1,
-          date: new Date("2026-01-04T00:00:00.000Z"),
-          dayOfWeek: 0,
-          incorrectAnswers: 1,
-          userId: user.id,
-        },
-        {
-          correctAnswers: 9,
-          date: new Date("2026-01-05T00:00:00.000Z"),
-          dayOfWeek: 1,
-          incorrectAnswers: 3,
-          userId: user.id,
-        },
-        {
-          correctAnswers: 1,
-          date: new Date("2026-01-06T00:00:00.000Z"),
-          dayOfWeek: 2,
-          userId: user.id,
-        },
-        {
-          correctAnswers: 10,
-          date: new Date("2026-02-01T00:00:00.000Z"),
-          dayOfWeek: 3,
-          userId: user.id,
-        },
-      ],
-    });
+    await db.insert(tables.dailyProgress).values([
+      {
+        correctAnswers: 1,
+        date: new Date("2026-01-04T00:00:00.000Z"),
+        dayOfWeek: 0,
+        incorrectAnswers: 1,
+        userId: user.id,
+      },
+      {
+        correctAnswers: 9,
+        date: new Date("2026-01-05T00:00:00.000Z"),
+        dayOfWeek: 1,
+        incorrectAnswers: 3,
+        userId: user.id,
+      },
+      {
+        correctAnswers: 1,
+        date: new Date("2026-01-06T00:00:00.000Z"),
+        dayOfWeek: 2,
+        userId: user.id,
+      },
+      {
+        correctAnswers: 10,
+        date: new Date("2026-02-01T00:00:00.000Z"),
+        dayOfWeek: 3,
+        userId: user.id,
+      },
+    ]);
 
     const result = await getScorePatterns();
 
@@ -186,34 +184,32 @@ describe(getScorePatterns, () => {
       }),
     ]);
 
-    await prisma.dailyProgress.createMany({
-      data: [
-        {
-          correctAnswers: 10,
-          date: new Date("2025-12-14T00:00:00.000Z"),
-          dayOfWeek: 0,
-          userId: user.id,
-        },
-        {
-          correctAnswers: 2,
-          date: new Date("2025-12-15T00:00:00.000Z"),
-          dayOfWeek: 1,
-          userId: user.id,
-        },
-        {
-          correctAnswers: 3,
-          date: new Date("2026-03-14T00:00:00.000Z"),
-          dayOfWeek: 6,
-          userId: user.id,
-        },
-        {
-          date: new Date("2026-03-15T00:00:00.000Z"),
-          dayOfWeek: 0,
-          incorrectAnswers: 10,
-          userId: user.id,
-        },
-      ],
-    });
+    await db.insert(tables.dailyProgress).values([
+      {
+        correctAnswers: 10,
+        date: new Date("2025-12-14T00:00:00.000Z"),
+        dayOfWeek: 0,
+        userId: user.id,
+      },
+      {
+        correctAnswers: 2,
+        date: new Date("2025-12-15T00:00:00.000Z"),
+        dayOfWeek: 1,
+        userId: user.id,
+      },
+      {
+        correctAnswers: 3,
+        date: new Date("2026-03-14T00:00:00.000Z"),
+        dayOfWeek: 6,
+        userId: user.id,
+      },
+      {
+        date: new Date("2026-03-15T00:00:00.000Z"),
+        dayOfWeek: 0,
+        incorrectAnswers: 10,
+        userId: user.id,
+      },
+    ]);
 
     const result = await getScorePatterns();
 

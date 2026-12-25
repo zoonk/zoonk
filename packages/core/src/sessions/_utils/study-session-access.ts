@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type StudySession, type StudySessionBlock, prisma } from "@zoonk/db";
+import { type Goal, type StudySession, type StudySessionBlock, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getLearnerSession } from "../../users/get-session";
 
@@ -11,8 +11,7 @@ type OwnedStudySession =
   | { status: "unauthorized" };
 
 export const STUDY_SESSION_INCLUDE = {
-  blocks: { orderBy: { position: "asc" } },
-  goal: true,
+  with: { blocks: { orderBy: { position: "asc" } }, goal: true },
 } as const;
 
 /** Internal: `userId` must come from a session or a learner's own write, never from a client. */
@@ -26,8 +25,8 @@ async function findStudySessionFor({
   organizationId?: string;
 }): Promise<Exclude<OwnedStudySession, { status: "unauthorized" }>> {
   const row = isUuid(sessionId)
-    ? await prisma.studySession.findFirst({
-        include: STUDY_SESSION_INCLUDE,
+    ? await db.query.studySessions.findFirst({
+        ...STUDY_SESSION_INCLUDE,
         where: { id: sessionId, userId, ...(organizationId && { goal: { organizationId } }) },
       })
     : null;

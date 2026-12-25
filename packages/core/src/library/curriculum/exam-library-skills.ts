@@ -1,6 +1,6 @@
 import "server-only";
 import { type ExamLibrary, type LibrarySkill } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, db, sql } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 
 async function listExamSkillIds({
@@ -10,13 +10,13 @@ async function listExamSkillIds({
   examBlueprintId: string;
   language: string;
 }) {
-  const skills = await prisma.skill.findMany({
+  const skills = await db.query.skills.findMany({
     where: {
-      audience: null,
-      items: { some: { examBlueprintId, language, retiredAt: null } },
+      audience: { isNull: true },
+      items: { examBlueprintId, language, retiredAt: { isNull: true } },
       language,
-      mergedIntoId: null,
-      targetLanguage: null,
+      mergedIntoId: { isNull: true },
+      targetLanguage: { isNull: true },
       visibility: "public",
     },
   });
@@ -38,7 +38,8 @@ async function listCourseSkills({
   language: string;
   skillIds?: readonly string[];
 }) {
-  return prisma.$queryRaw<{ courseId: string; lessons: number; skillId: string }[]>`
+  return db
+    .execute<{ courseId: string; lessons: number; skillId: string }>(sql`
     WITH chapter_courses AS (
       SELECT id AS chapter_id, home_course_id AS course_id FROM library_chapters
       WHERE home_course_id IS NOT NULL
@@ -58,8 +59,8 @@ async function listCourseSkills({
       LEFT JOIN library_lessons AS lesson ON lesson.id = placement.lesson_id
         AND lesson.visibility = 'public' AND lesson.set_aside_at IS NULL
         AND lesson.language = ${language} AND lesson.target_language IS NULL
-      WHERE (chapter.course_id = ANY(${[...courseIds]}::uuid[]) AND lesson.id IS NOT NULL)
-        OR chapter.skill_id = ANY(${[...skillIds]}::uuid[])
+      WHERE (chapter.course_id = ANY(${sql.param([...courseIds])}::uuid[]) AND lesson.id IS NOT NULL)
+        OR chapter.skill_id = ANY(${sql.param([...skillIds])}::uuid[])
       UNION ALL
       SELECT link.skill_id, placement.course_id, lesson.id
       FROM lesson_skills AS link
@@ -72,7 +73,7 @@ async function listCourseSkills({
         AND lesson.target_language IS NULL
         AND chapter.visibility = 'public' AND chapter.language = ${language}
         AND chapter.target_language IS NULL
-        AND link.skill_id = ANY(${[...skillIds]}::uuid[])
+        AND link.skill_id = ANY(${sql.param([...skillIds])}::uuid[])
     ), memberships AS (
       SELECT skill_id::text, course_id::text,
         GREATEST(COUNT(DISTINCT lesson_id), 1)::int AS lessons, false AS is_placed
@@ -91,27 +92,30 @@ async function listCourseSkills({
     JOIN courses AS course ON course.id::text = membership.course_id
     WHERE course.audience IS NULL AND course.visibility = 'public' AND course.language = ${language}
       AND course.target_language IS NULL
-      AND (membership.course_id = ANY(${[...courseIds]}::text[])
-        OR membership.skill_id = ANY(${[...skillIds]}::text[]))
+      AND (membership.course_id = ANY(${sql.param([...courseIds])}::text[])
+        OR membership.skill_id = ANY(${sql.param([...skillIds])}::text[]))
     GROUP BY membership.course_id, membership.skill_id
-    ORDER BY BOOL_OR(membership.course_id = ANY(${[...frameCourseIds]}::text[])) DESC,
+    ORDER BY BOOL_OR(membership.course_id = ANY(${sql.param([...frameCourseIds])}::text[])) DESC,
       BOOL_OR(membership.is_placed) DESC, membership.course_id, membership.skill_id
-  `;
+  `)
+    .then(({ rows }) => rows);
 }
 
 /** Every link from these skills down to the skills they build on, however deep. */
 async function listPrerequisiteLinks(skillIds: readonly string[]) {
-  return prisma.$queryRaw<{ prerequisiteId: string; skillId: string }[]>`
+  return db
+    .execute<{ prerequisiteId: string; skillId: string }>(sql`
     WITH RECURSIVE reached(skill_id, prerequisite_id) AS (
       SELECT skill_id, prerequisite_id FROM skill_prerequisites
-      WHERE skill_id = ANY(${[...skillIds]}::uuid[])
+      WHERE skill_id = ANY(${sql.param([...skillIds])}::uuid[])
       UNION
       SELECT link.skill_id, link.prerequisite_id
       FROM skill_prerequisites AS link
       JOIN reached ON link.skill_id = reached.prerequisite_id
     )
     SELECT skill_id AS "skillId", prerequisite_id AS "prerequisiteId" FROM reached
-  `;
+  `)
+    .then(({ rows }) => rows);
 }
 
 const FALLBACK_LEVEL: CourseLevel = "intermediate";
@@ -152,13 +156,13 @@ async function loadExamLibrarySkills({
       : []),
   ];
 
-  const skills = await prisma.skill.findMany({
+  const skills = await db.query.skills.findMany({
     where: {
-      audience: null,
+      audience: { isNull: true },
       id: { in: [...new Set(placed.map((entry) => entry.skillId))] },
       language,
-      mergedIntoId: null,
-      targetLanguage: null,
+      mergedIntoId: { isNull: true },
+      targetLanguage: { isNull: true },
       visibility: "public",
     },
   });
@@ -213,8 +217,8 @@ export async function findExamLibrary({
     language,
   });
 
-  const outside = await prisma.course.findMany({
-    select: { id: true, title: true },
+  const outside = await db.query.courses.findMany({
+    columns: { id: true, title: true },
     where: {
       id: { in: skills.flatMap(({ courseId }) => (keyByCourseId.has(courseId) ? [] : courseId)) },
     },
@@ -244,7 +248,8 @@ export async function listExamCourses({
 }: {
   language: string;
 }): Promise<{ skills: string[]; title: string }[]> {
-  return prisma.$queryRaw<{ skills: string[]; title: string }[]>`
+  return db
+    .execute<{ skills: string[]; title: string }>(sql`
     WITH eligible AS (
       SELECT course.id::text AS course_id, course.normalized_title, course.title, course.created_at
       FROM courses AS course
@@ -277,5 +282,6 @@ export async function listExamCourses({
     ), ARRAY[]::text[]) AS skills
     FROM listed
     ORDER BY listed.normalized_title
-  `;
+  `)
+    .then(({ rows }) => rows);
 }

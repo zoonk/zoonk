@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { auth } from "@zoonk/auth";
 import { registerServerSinks } from "@zoonk/core/server-sinks";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -61,9 +61,11 @@ function toCookieHeaders(responseHeaders: Headers) {
 /** A queued map request, a finished chapter's map and a second take, none of whose runs started. */
 async function oweGuestWork(guestId: string) {
   const [request, chapter, lesson, goal, skill, original] = await Promise.all([
-    prisma.learnerMindMap.create({
-      data: { clientKey: randomUUID(), inputHash: randomUUID(), language: "en", userId: guestId },
-    }),
+    db
+      .insert(tables.learnerMindMaps)
+      .values({ clientKey: randomUUID(), inputHash: randomUUID(), language: "en", userId: guestId })
+      .returning()
+      .then(foundRow),
     libraryChapterFixture({ title: "Cells" }),
     libraryLessonFixture({ contentStatus: "completed" }),
     goalFixture({ userId: guestId }),
@@ -87,28 +89,26 @@ async function oweGuestWork(guestId: string) {
     }),
     lessonSkillFixture({ lessonId: original.id, skillId: skill.id }),
     libraryStepFixture({ lessonId: original.id, skillId: skill.id }),
-    prisma.followUp.createMany({
-      data: [
-        {
-          input: { learnerMapId: request.id },
-          key: request.id,
-          kind: "makeMindMap",
-          userId: guestId,
-        },
-        {
-          input: { chapterId: chapter.id, goalId: goal.id },
-          key: chapter.id,
-          kind: "makeChapterMindMap",
-          userId: guestId,
-        },
-        {
-          input: { skillId: skill.id, userId: guestId },
-          key: skill.id,
-          kind: "writeSecondTake",
-          userId: guestId,
-        },
-      ],
-    }),
+    db.insert(tables.followUps).values([
+      {
+        input: { learnerMapId: request.id },
+        key: request.id,
+        kind: "makeMindMap",
+        userId: guestId,
+      },
+      {
+        input: { chapterId: chapter.id, goalId: goal.id },
+        key: chapter.id,
+        kind: "makeChapterMindMap",
+        userId: guestId,
+      },
+      {
+        input: { skillId: skill.id, userId: guestId },
+        key: skill.id,
+        kind: "writeSecondTake",
+        userId: guestId,
+      },
+    ]),
   ]);
 
   return { chapterId: chapter.id, goalId: goal.id, requestId: request.id, skill };
@@ -147,9 +147,11 @@ describe("a guest's owed work when they sign up", () => {
     getStartMock().mockClear();
     await followUpsWorkflow({ userId: user.id });
 
-    const secondTake = await prisma.lesson.findFirstOrThrow({
-      where: { identityKey: `retake:${owed.skill.id}`, language: owed.skill.language },
-    });
+    const secondTake = foundRow(
+      await db.query.lessons.findFirst({
+        where: { identityKey: `retake:${owed.skill.id}`, language: owed.skill.language },
+      }),
+    );
 
     expect(getStartMock()).toHaveBeenCalledWith(
       mindMapRequestWorkflow,
@@ -170,9 +172,11 @@ describe("a guest's owed work when they sign up", () => {
     );
 
     await expect(
-      prisma.learnerMindMap.findUniqueOrThrow({ where: { id: owed.requestId } }),
+      db.query.learnerMindMaps.findFirst({ where: { id: owed.requestId } }).then(foundRow),
     ).resolves.toMatchObject({ userId: user.id });
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      0,
+    );
   });
 });

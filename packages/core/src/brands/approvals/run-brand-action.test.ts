@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,9 +17,9 @@ async function companyFixture() {
 
 function readTeam(organizationId: string) {
   return Promise.all([
-    prisma.member.findMany({ orderBy: { id: "asc" }, where: { organizationId } }),
-    prisma.invitation.findMany({ where: { organizationId } }),
-    prisma.brandSite.findUnique({ where: { organizationId } }),
+    db.query.members.findMany({ orderBy: { id: "asc" }, where: { organizationId } }),
+    db.query.invitations.findMany({ where: { organizationId } }),
+    db.query.brandSites.findFirst({ where: { organizationId } }),
   ]);
 }
 
@@ -62,7 +62,10 @@ describe(runBrandAction, () => {
     });
 
     await expect(
-      prisma.verification.count({ where: { value: { contains: organizationId } } }),
+      db.$count(
+        tables.verifications,
+        matching.verifications({ value: { like: `%${organizationId}%` } }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -85,7 +88,7 @@ describe(runBrandAction, () => {
     expect(asAdmin).toStrictEqual(actions.map(() => ({ status: "forbidden" })));
     expect(asStranger).toStrictEqual(actions.map(() => ({ status: "notFound" })));
 
-    await prisma.member.deleteMany({ where: { organizationId, userId: admin.id } });
+    await db.delete(tables.members).where(matching.members({ organizationId, userId: admin.id }));
 
     await expect(readTeam(organizationId)).resolves.toStrictEqual(before);
   });
@@ -149,9 +152,9 @@ describe(runBrandAction, () => {
     expect(answers).toContainEqual(expect.objectContaining({ status: "done" }));
     expect(answers).toContainEqual(expect.objectContaining({ status: "refused" }));
 
-    await expect(prisma.member.count({ where: { organizationId, role: "owner" } })).resolves.toBe(
-      1,
-    );
+    await expect(
+      db.$count(tables.members, matching.members({ organizationId, role: "owner" })),
+    ).resolves.toBe(1);
   });
 
   it("drops the invitations an owner sent when they stop being one", async () => {
@@ -159,12 +162,10 @@ describe(runBrandAction, () => {
     const other = await brandMemberFixture({ organizationId, role: "owner" });
     const invitation = { expiresAt: new Date("2099-01-01"), organizationId, role: "owner" };
 
-    await prisma.invitation.createMany({
-      data: [
-        { ...invitation, email: "friend@example.test", inviterId: other.user.id },
-        { ...invitation, email: "colleague@example.test", inviterId: owner.id },
-      ],
-    });
+    await db.insert(tables.invitations).values([
+      { ...invitation, email: "friend@example.test", inviterId: other.user.id },
+      { ...invitation, email: "colleague@example.test", inviterId: owner.id },
+    ]);
 
     await expect(
       runBrandAction({
@@ -174,7 +175,7 @@ describe(runBrandAction, () => {
     ).resolves.toStrictEqual({ status: "done" });
 
     await expect(
-      prisma.invitation.findMany({ select: { email: true }, where: { organizationId } }),
+      db.query.invitations.findMany({ columns: { email: true }, where: { organizationId } }),
     ).resolves.toStrictEqual([{ email: "colleague@example.test" }]);
   });
 

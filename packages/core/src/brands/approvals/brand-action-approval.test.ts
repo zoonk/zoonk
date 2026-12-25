@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -28,7 +28,7 @@ async function teamFixture() {
 }
 
 function roleOf(memberId: string) {
-  return prisma.member.findUnique({ select: { role: true }, where: { id: memberId } });
+  return db.query.members.findFirst({ columns: { role: true }, where: { id: memberId } });
 }
 
 describe(approveBrandAction, () => {
@@ -79,7 +79,12 @@ describe(approveBrandAction, () => {
     });
 
     const stranger = await signInWithPasskey(await userFixture());
-    await prisma.user.update({ data: { name: "Someone" }, where: { id: teammate.user.id } });
+
+    await db
+      .update(tables.users)
+      .set({ name: "Someone" })
+      .where(eq(tables.users.id, teammate.user.id));
+
     await signInAs(owner);
 
     await expect(approveBrandAction(signed)).resolves.toStrictEqual({ status: "changed" });
@@ -104,14 +109,14 @@ describe(approveBrandAction, () => {
 
     await signInAs(owner);
 
-    await prisma.member.updateMany({
-      data: { role: "admin" },
-      where: { organizationId, userId: owner.id },
-    });
+    await db
+      .update(tables.members)
+      .set({ role: "admin" })
+      .where(matching.members({ organizationId, userId: owner.id }));
 
     await expect(approveBrandAction(signed)).resolves.toStrictEqual({ status: "forbidden" });
 
-    await prisma.member.deleteMany({ where: { organizationId, userId: owner.id } });
+    await db.delete(tables.members).where(matching.members({ organizationId, userId: owner.id }));
 
     await expect(approveBrandAction(signed)).resolves.toStrictEqual({ status: "notFound" });
     await expect(roleOf(teammate.member.id)).resolves.toStrictEqual({ role: "member" });
@@ -156,7 +161,10 @@ describe(approveBrandAction, () => {
     ).resolves.toMatchObject({ status: "done" });
 
     await expect(
-      prisma.invitation.count({ where: { email, organizationId, status: "pending" } }),
+      db.$count(
+        tables.invitations,
+        matching.invitations({ email, organizationId, status: "pending" }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -165,8 +173,9 @@ describe(approveBrandAction, () => {
     const requestId = randomUUID();
     const input = { memberId: teammate.member.id, role: "owner" };
 
-    await prisma.verification.create({
-      data: {
+    await db
+      .insert(tables.verifications)
+      .values({
         expiresAt: new Date("2099-01-01"),
         identifier: `brand-action:${requestId}`,
         value: JSON.stringify({
@@ -175,8 +184,7 @@ describe(approveBrandAction, () => {
           status: "waiting",
           userId: owner.id,
         }),
-      },
-    });
+      });
 
     await expect(getBrandActionRequest(requestId)).resolves.toStrictEqual({ status: "notFound" });
   });

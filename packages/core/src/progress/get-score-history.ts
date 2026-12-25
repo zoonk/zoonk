@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { formatLabel } from "@zoonk/utils/chart";
 import {
   type ProgressHistoryOptions,
@@ -64,7 +64,7 @@ function findScoreHistoryRows({
   startDate: Date;
   userId: string;
 }): Promise<DatedAnswerCounts[]> {
-  return prisma.dailyProgress.findMany({
+  return db.query.dailyProgress.findMany({
     orderBy: { date: "asc" },
     where: { date: { gte: startDate, lte: endDate }, userId },
   });
