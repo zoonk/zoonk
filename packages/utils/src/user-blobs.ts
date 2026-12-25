@@ -147,17 +147,9 @@ function rewriteFileObject(
         return [key, { ...rewriteFileObject(entry, toUrl), url: toUrl(entry.url) }];
       }
 
-      return [key, rewriteFileUrls(entry, toUrl)];
+      return [key, withFileUrls(entry, toUrl)];
     }),
   );
-}
-
-function rewriteFileUrls(value: unknown, toUrl: (url: string) => string): unknown {
-  if (Array.isArray(value)) {
-    return value.map((item) => rewriteFileUrls(item, toUrl));
-  }
-
-  return isPlainObject(value) ? rewriteFileObject(value, toUrl) : value;
 }
 
 /**
@@ -165,6 +157,10 @@ function rewriteFileUrls(value: unknown, toUrl: (url: string) => string): unknow
  * stored address into one its reader can open, such as the owner file route of the API or of Main.
  * Everything else is left as it was.
  */
-export function withFileUrls(body: unknown, toUrl: (url: string) => string): unknown {
-  return rewriteFileUrls(body, toUrl);
+export function withFileUrls(value: unknown, toUrl: (url: string) => string): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item) => withFileUrls(item, toUrl));
+  }
+
+  return isPlainObject(value) ? rewriteFileObject(value, toUrl) : value;
 }

@@ -294,22 +294,11 @@ export function getContentCurrency(country: string): string | null {
   return isCountryCode(country) ? (CONTENT_CURRENCIES[country] ?? null) : null;
 }
 
-/** `first` codes lead in their order; the rest follow by name in the learner's language. */
-export function getCountryChoices({
-  first = [],
-  userLanguage,
-}: {
-  first?: readonly string[];
-  userLanguage: string;
-}): CountryChoice[] {
+export function getCountryChoices({ userLanguage }: { userLanguage: string }): CountryChoice[] {
   const names = new Intl.DisplayNames([userLanguage], { type: "region" });
   const collator = new Intl.Collator(userLanguage);
-  const leading = [...new Set(first)].filter((code) => isCountryCode(code));
-  const toChoice = (code: string) => ({ code, name: names.of(code) ?? code });
 
-  const rest = COUNTRY_CODES.filter((code) => !leading.includes(code))
-    .map((code) => toChoice(code))
-    .toSorted((a, b) => collator.compare(a.name, b.name));
-
-  return [...leading.map((code) => toChoice(code)), ...rest];
+  return COUNTRY_CODES.map((code) => ({ code, name: names.of(code) ?? code })).toSorted((a, b) =>
+    collator.compare(a.name, b.name),
+  );
 }

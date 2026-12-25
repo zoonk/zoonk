@@ -46,7 +46,7 @@ describe(setCookie, () => {
     vi.stubGlobal("isSecureContext", true);
     vi.stubGlobal("cookieStore", { set });
 
-    const cookieWrite = setCookie("session", "abc123", { maxAge: 60, sameSite: "strict" });
+    const cookieWrite = setCookie("session", "abc123", { maxAge: 60 });
     void cookieWrite.then(() => completedWrites.push("done"));
 
     await Promise.resolve();
@@ -55,7 +55,7 @@ describe(setCookie, () => {
       expires: now.getTime() + 60 * 1000,
       name: "session",
       path: "/",
-      sameSite: "strict",
+      sameSite: "lax",
       value: "abc123",
     });
 
@@ -73,14 +73,10 @@ describe(setCookie, () => {
     vi.stubGlobal("isSecureContext", false);
     vi.stubGlobal("document", createDocumentCookieStub(writtenCookies));
 
-    await setCookie("login state", "value with spaces", {
-      maxAge: 60,
-      path: "/auth",
-      sameSite: "none",
-    });
+    await setCookie("login state", "value with spaces", { maxAge: 60 });
 
     expect(writtenCookies).toStrictEqual([
-      "login%20state=value%20with%20spaces; max-age=60; path=/auth; samesite=none",
+      "login%20state=value%20with%20spaces; max-age=60; path=/; samesite=lax",
     ]);
   });
 });

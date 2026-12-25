@@ -1,7 +1,5 @@
 export const authAndSecurity = [
   "ads",
-  "api",
-  "auth",
   "authentication",
   "authorize",
   "avatar",
