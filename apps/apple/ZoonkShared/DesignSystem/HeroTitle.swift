@@ -67,6 +67,15 @@ extension EnvironmentValues {
   @Entry fileprivate var isHeroTitleShown: Binding<Bool> = .constant(true)
 }
 
+/// Whether the bar shows the page's name, for a bar whose own items leave it the room.
+struct BarTitleShownKey: PreferenceKey {
+  static let defaultValue = false
+
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = value || nextValue()
+  }
+}
+
 private struct BarTitleAfterHero: ViewModifier {
   let title: String
 
@@ -94,6 +103,7 @@ private struct BarTitleAfterHero: ViewModifier {
       .toolbarTitleDisplayMode(.inline)
       .toolbar(removing: isHeroShown ? .title : nil)
       .environment(\.isHeroTitleShown, $isHeroShown)
+      .preference(key: BarTitleShownKey.self, value: !isHeroShown)
   }
 }
 

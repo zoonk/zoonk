@@ -6,10 +6,14 @@ struct PersonBar: ToolbarContent {
   let person: PersonHere
   /// The most a school's name takes, which the bar would otherwise drop.
   let nameWidth: CGFloat
+  /// The page was scrolled, so its own title is in the bar and the school's name leaves it the room.
+  let hasTitle: Bool
 
   var body: some ToolbarContent {
-    ToolbarItem(placement: .topBarLeading) { SchoolMenu(nameWidth: nameWidth) }
-      .sharedBackgroundVisibility(.hidden)
+    if !hasTitle {
+      ToolbarItem(placement: .topBarLeading) { SchoolMenu(nameWidth: nameWidth) }
+        .sharedBackgroundVisibility(.hidden)
+    }
     ToolbarItem(placement: .topBarTrailing) { AccountMenu(person: person) }
   }
 }
@@ -142,7 +146,7 @@ private struct AccountMenu: View {
     .accessibilityLabel(
       Text("Your account, \(name)", tableName: "Places", comment: "The menu with who is signed in")
     )
-    .signsOut(person, isAsked: $asksToLeave)
+    .sendsFirst(of: person, isAsked: $asksToLeave) { dependencies.sessions.signOut(person) }
   }
 
   /// Which account this is, when the name alone doesn't say.
