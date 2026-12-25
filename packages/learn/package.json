@@ -167,6 +167,7 @@
     "./feedback/report-problem-item": "./src/feedback/report-problem-item.tsx",
     "./focus-test/focus-test-actions": "./src/focus-test/focus-test-actions.ts",
     "./focus-test/focus-test-flow": "./src/focus-test/focus-test-flow.tsx",
+    "./generation/generation-failure-notice": "./src/generation/generation-failure-notice.tsx",
     "./generation/generation-follower": "./src/generation/generation-follower.tsx",
     "./generation/generation-kinds": "./src/generation/generation-kinds.ts",
     "./generation/generation-run": "./src/generation/generation-run.ts",

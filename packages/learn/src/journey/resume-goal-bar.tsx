@@ -7,13 +7,8 @@ import { EnterButton } from "../_components/enter-button";
 import { ChangeSaveError } from "../_components/save-error";
 import { type GoalStatusOutcome } from "./goal-actions";
 
-function useGoalLimitText() {
-  const t = useExtracted();
-  return t("That’s as many goals as you can study at once. Pause another goal to resume this one.");
-}
-
 function ResumeError({ outcome }: { outcome: Exclude<GoalStatusOutcome, "saved"> }) {
-  const limitText = useGoalLimitText();
+  const t = useExtracted();
 
   if (outcome !== "limitReached") {
     return <ChangeSaveError />;
@@ -21,7 +16,7 @@ function ResumeError({ outcome }: { outcome: Exclude<GoalStatusOutcome, "saved">
 
   return (
     <p className="text-destructive-text text-sm" role="alert">
-      {limitText}
+      {t("That’s as many goals as you can study at once. Pause another goal to resume this one.")}
     </p>
   );
 }

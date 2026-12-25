@@ -19,11 +19,6 @@ type Range = { high: number; low: number };
 
 type Part = WrittenProjection["parts"][number];
 
-/** A server from before `scale` says a part is in points by having measured it in points. */
-function getPartScale(part: Part): "levels" | "points" {
-  return part.scale ?? (part.range ? "points" : "levels");
-}
-
 function ScoreRow({
   children,
   decimals,
@@ -236,7 +231,7 @@ export function WrittenProjectionScore({
           <ScoreRow
             decimals={part.decimals}
             key={part.name}
-            levels={getPartScale(part) === "levels"}
+            levels={part.scale === "levels"}
             max={part.max}
             minimumShare={part.minimum && getMinimumShare({ max: part.max, minimum: part.minimum })}
             name={part.name}
@@ -244,7 +239,7 @@ export function WrittenProjectionScore({
             range={part.range}
             written
           >
-            {getPartScale(part) === "points" && <TaskRows part={part} />}
+            {part.scale === "points" && <TaskRows part={part} />}
             <WrittenStandingLine part={part} />
           </ScoreRow>
         ))}

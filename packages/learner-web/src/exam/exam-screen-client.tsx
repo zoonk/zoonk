@@ -41,7 +41,6 @@ export function ExamScreenClient({
   const hrefs: ExamHrefs = {
     back: "/plan",
     callTask: (task) => callHref({ from: "exam", source: { goalId, kind: "examSpeaking", task } }),
-    challenge: (planItemId) => `/challenge/${planItemId}`,
     examTask: (conversationId) => `/conversation/${conversationId}?from=exam`,
     mock: (blockId) => `/mock/${blockId}`,
     speakingMock: callHref({ from: "exam", source: { goalId, kind: "speakingMock" } }),
