@@ -1,6 +1,7 @@
 import { normalizeString } from "@zoonk/utils/string";
 import { findPlaceholderText } from "@zoonk/utils/text-flaws";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type z } from "zod";
 import { LESSON_SIZE, getMaxLessonMinutes } from "../../lesson-spec/lesson-spec-rules";
 import { type CourseLevel } from "./course-levels";
@@ -37,8 +38,7 @@ function cleanTools(tools: readonly OutlineTool[]): OutlineTool[] {
     .map((tool) => ({ ...tool, key: normalizeString(tool.name), name: tool.name.trim() }))
     .filter((tool) => tool.name);
 
-  return named
-    .filter((tool, index) => named.findIndex((other) => other.key === tool.key) === index)
+  return uniqueBy(named, (tool) => tool.key)
     .map((tool) => ({
       essential: named.some((other) => other.key === tool.key && other.essential),
       name: tool.name,

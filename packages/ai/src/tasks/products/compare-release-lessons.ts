@@ -1,5 +1,6 @@
 import "server-only";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -83,10 +84,7 @@ function keepSkills(skills: readonly { description: string; name: string }[]) {
     }))
     .filter((skill) => skill.name !== "");
 
-  return plain.filter(
-    (skill, index) =>
-      plain.findIndex((other) => other.name.toLowerCase() === skill.name.toLowerCase()) === index,
-  );
+  return uniqueBy(plain, (skill) => skill.name.toLowerCase());
 }
 
 function repairWhatsNew(whatsNew: RawComparison["whatsNew"]): ReleaseComparison["whatsNew"] {
@@ -113,9 +111,10 @@ function repairReleaseComparison({
   const known = raw.changed.filter((entry) => entry.lesson >= 1 && entry.lesson <= lessonCount);
 
   return {
-    changed: known
-      .filter((entry, index) => known.findIndex((other) => other.lesson === entry.lesson) === index)
-      .map((entry) => ({ change: toPlainLine(entry.change), lesson: entry.lesson })),
+    changed: uniqueBy(known, (entry) => entry.lesson).map((entry) => ({
+      change: toPlainLine(entry.change),
+      lesson: entry.lesson,
+    })),
     whatsNew: repairWhatsNew(raw.whatsNew),
   };
 }

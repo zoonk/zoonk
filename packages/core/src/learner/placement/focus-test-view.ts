@@ -1,3 +1,4 @@
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type ExamAreaColor } from "../../exams/exam-area-colors";
 import { type PlanChangeView } from "../../plans/plan-view-contract";
 import {
@@ -122,9 +123,7 @@ function listFocusSubjects({
         };
   });
 
-  return rows.filter(
-    (row, index) => rows.findIndex((other) => other.subject.key === row.subject.key) === index,
-  );
+  return uniqueBy(rows, (row) => row.subject.key);
 }
 
 export type FocusPlan = {

@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, db } from "@zoonk/db";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { type QuestionBank } from "../../library/items/question-bank";
 import { parsePlanGraph } from "../path/plan-state";
@@ -71,9 +72,7 @@ function findRoots({
       }),
   );
 
-  return roots
-    .filter((root, index) => roots.findIndex((other) => other.skill.id === root.skill.id) === index)
-    .slice(0, MAX_GAPS);
+  return uniqueBy(roots, (root) => root.skill.id).slice(0, MAX_GAPS);
 }
 
 function toGap({

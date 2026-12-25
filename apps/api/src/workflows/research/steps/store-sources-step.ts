@@ -9,6 +9,7 @@ import {
   listReadableSourceIds,
   storeWebSource,
 } from "@zoonk/core/library/sources/web-sources";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { failPermanently } from "../../_shared/fail-permanently";
 import { readPublicPages } from "../read-upload-workflow";
 
@@ -92,16 +93,13 @@ export async function storeSource(input: StoreSourceInput): Promise<StoredSource
   return { documentType: input.document.documentType, kind: input.document.kind, sourceId };
 }
 
-function uniqueSources(sources: StoredSource[]): StoredSource[] {
-  return sources.filter(
-    (source, index) => sources.findIndex((other) => other.sourceId === source.sourceId) === index,
-  );
-}
-
 export async function keepReadableSourcesStep(stored: StoredSource[]): Promise<StoredSource[]> {
   "use step";
 
   const readable = new Set(await listReadableSourceIds(stored.map((source) => source.sourceId)));
 
-  return uniqueSources(stored.filter((source) => readable.has(source.sourceId)));
+  return uniqueBy(
+    stored.filter((source) => readable.has(source.sourceId)),
+    (source) => source.sourceId,
+  );
 }

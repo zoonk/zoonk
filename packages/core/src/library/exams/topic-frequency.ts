@@ -1,5 +1,6 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { normalizeString } from "@zoonk/utils/string";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { namesMatch } from "../../exams/_utils/name-match";
 import { type ExamStructure, type TopicFrequency } from "./blueprint-contract";
 import { toStems, toTopicKey } from "./topic-key";
@@ -83,10 +84,7 @@ export function listTopicLevels({
     return subject && topic ? [{ level: entry.level, subject: subject.name, topic }] : [];
   });
 
-  return levels.filter(
-    (level, index) =>
-      levels.findIndex((other) => toLevelKey(other) === toLevelKey(level)) === index,
-  );
+  return uniqueBy(levels, (level) => toLevelKey(level));
 }
 
 function isRecent({ checkedAt, now }: { checkedAt: string; now: Date }): boolean {

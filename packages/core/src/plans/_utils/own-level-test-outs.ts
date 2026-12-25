@@ -1,3 +1,4 @@
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { isTopicArea } from "../../learner/_utils/goal-plan-projection";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { type OwnLevel, START_POSITIONS } from "../../learner/placement/placement-steps";
@@ -23,10 +24,5 @@ export function findLevelTestOuts({
     .filter((skill) => openSkillIds.has(skill.id) && !isTopicArea(skill.areaId))
     .map((skill) => ({ chapterId: skill.areaId, title: skill.areaTitle }));
 
-  return chapters
-    .filter(
-      (chapter, index) =>
-        chapters.findIndex((other) => other.chapterId === chapter.chapterId) === index,
-    )
-    .slice(0, MAX_TEST_OUTS);
+  return uniqueBy(chapters, (chapter) => chapter.chapterId).slice(0, MAX_TEST_OUTS);
 }

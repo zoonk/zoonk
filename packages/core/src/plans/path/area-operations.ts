@@ -1,3 +1,4 @@
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type PlanOperation } from "../plan-contract";
 import { getSkillArea } from "./graph-areas";
 import { type FocusPart, type PlanSettings, type PlanState } from "./plan-state";
@@ -47,9 +48,7 @@ function toFocusParts({
     return areas.includes(part.area) && skillIds.length > 0 ? [{ ...part, skillIds }] : [];
   });
 
-  return named.filter(
-    (part, index) => named.findIndex((other) => other.area === part.area) === index,
-  );
+  return uniqueBy(named, (part) => part.area);
 }
 
 function updateSettings({

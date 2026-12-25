@@ -2,6 +2,7 @@ import "server-only";
 import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { type Goal, db } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { listFinishedLessonIds } from "../../../catalog/_utils/finished-lessons";
 import { readLessonMapSentences } from "../../../library/lessons/lesson-map";
 import { matchesQuery } from "./lookup-text";
@@ -34,15 +35,14 @@ export async function lookUpLesson({
 
   const wanted = normalizeString(query);
 
-  const found = items
-    .flatMap((item) =>
+  const found = uniqueBy(
+    items.flatMap((item) =>
       item.lesson && item.lessonId && matchesQuery({ query, text: item.lesson.title })
         ? [{ ...item, lesson: item.lesson, lessonId: item.lessonId }]
         : [],
-    )
-    .filter(
-      (item, index, all) => all.findIndex((other) => other.lessonId === item.lessonId) === index,
-    );
+    ),
+    (item) => item.lessonId,
+  );
 
   const exact = found.filter((item) => normalizeString(item.lesson.title) === wanted);
   const matches = (exact.length > 0 ? exact : found).slice(0, MAX_LESSONS);

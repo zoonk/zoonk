@@ -1,18 +1,13 @@
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { isWorkFinished } from "../../../plans/_utils/work-progress";
 import { LEARN_KINDS } from "../../../plans/path/plan-item-rules";
 import { type GoalMap } from "../../_utils/goal-map";
-import { type MapArea, type MapSkill } from "../../map/map-contract";
+import { type MapArea } from "../../map/map-contract";
 
 export type ChapterArea = Pick<MapArea, "skills" | "state"> & {
   nextChapterId: string | null;
   position: number;
 };
-
-function uniqueSkills(skills: readonly MapSkill[]): MapSkill[] {
-  return skills.filter(
-    (skill, index) => skills.findIndex((other) => other.skillId === skill.skillId) === index,
-  );
-}
 
 function getItemAreaState({
   chapterId,
@@ -55,8 +50,9 @@ function buildItemArea({ chapterId, map }: { chapterId: string; map: GoalMap }) 
   const inChapter = learnItems.filter((item) => item.chapterId === chapterId);
   const skillIds = new Set(inChapter.flatMap((item) => item.skillIds));
 
-  const skills = uniqueSkills(
+  const skills = uniqueBy(
     map.areas.flatMap((area) => area.skills).filter((skill) => skillIds.has(skill.skillId)),
+    (skill) => skill.skillId,
   );
 
   return { skills, state: getItemAreaState({ chapterId, map }) };

@@ -1,4 +1,5 @@
 import { isFromCurrentBoard } from "@zoonk/utils/exam-boards";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 
 export const TOPIC_FREQUENCY_LEVELS = ["high", "medium", "low"] as const;
 
@@ -74,9 +75,7 @@ function toTopics({
       : [];
   });
 
-  return rated.filter(
-    (item, index) => rated.findIndex((other) => other.topic === item.topic) === index,
-  );
+  return uniqueBy(rated, (item) => item.topic);
 }
 
 /**
@@ -124,9 +123,5 @@ export function toTopicFrequencyFinding({
       : [];
   });
 
-  return {
-    subjects: found.filter(
-      (entry, index) => found.findIndex((other) => other.name === entry.name) === index,
-    ),
-  };
+  return { subjects: uniqueBy(found, (entry) => entry.name) };
 }

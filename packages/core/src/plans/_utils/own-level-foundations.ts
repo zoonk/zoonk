@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { type PathOperation } from "../path-plan-contract";
 import { type PlanContext } from "./plan-context";
@@ -37,8 +38,8 @@ export async function findFoundationOperations({
     weakSkills: goalSkills.filter((skill) => entryIds.has(skill.id)),
   });
 
-  const skills = gaps
-    .flatMap((gap) =>
+  const skills = uniqueBy(
+    gaps.flatMap((gap) =>
       gap.skills.map((skill) => ({
         area: null,
         beforeSkillId: gap.beforeSkill.id,
@@ -46,10 +47,9 @@ export async function findFoundationOperations({
         name: skill.name,
         skillId: skill.id,
       })),
-    )
-    .filter(
-      (skill, index, all) => all.findIndex((other) => other.skillId === skill.skillId) === index,
-    );
+    ),
+    (skill) => skill.skillId,
+  );
 
   return skills.length > 0 ? [{ kind: "addSkills", skills }] : [];
 }

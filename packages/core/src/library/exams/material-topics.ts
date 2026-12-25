@@ -1,3 +1,4 @@
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import {
   type BlueprintContent,
   type ExamStructure,
@@ -210,10 +211,7 @@ export function toMaterialContent({
     ...toAnnouncedFrequency({ content, documents, formats }),
   ];
 
-  const frequency = marked.filter(
-    (entry, index) =>
-      marked.findIndex((other) => toFrequencyKey(other) === toFrequencyKey(entry)) === index,
-  );
+  const frequency = uniqueBy(marked, (entry) => toFrequencyKey(entry));
 
   return {
     ...content,

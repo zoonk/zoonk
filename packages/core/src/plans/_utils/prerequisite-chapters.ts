@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { type NamedSkill, loadKnownSkillIds } from "./prerequisite-chain";
 
@@ -10,14 +11,6 @@ const SKILLS = {
   orderBy: { createdAt: "asc" },
   with: { skill: { columns: { id: true, mergedIntoId: true, name: true } } },
 } as const;
-
-type SkillRow = { id: string; mergedIntoId: string | null; name: string };
-
-function uniqueSkills(skills: readonly SkillRow[]): SkillRow[] {
-  return skills.filter(
-    (skill, index) => skills.findIndex((other) => other.id === skill.id) === index,
-  );
-}
 
 export async function loadChapterGapSkills({
   chapterIds,
@@ -48,12 +41,15 @@ export async function loadChapterGapSkills({
 
   const candidates = chapters.map((chapter) => ({
     id: chapter.id,
-    skills: uniqueSkills([
-      ...chapter.goalSkills.map((row) => row.skill),
-      ...chapter.lessons.flatMap((row) =>
-        row.lesson.skills.map((lessonSkill) => lessonSkill.skill),
-      ),
-    ]).filter((skill) => skill.mergedIntoId === null && !excluded.has(skill.id)),
+    skills: uniqueBy(
+      [
+        ...chapter.goalSkills.map((row) => row.skill),
+        ...chapter.lessons.flatMap((row) =>
+          row.lesson.skills.map((lessonSkill) => lessonSkill.skill),
+        ),
+      ],
+      (skill) => skill.id,
+    ).filter((skill) => skill.mergedIntoId === null && !excluded.has(skill.id)),
     title: chapter.title,
   }));
 
