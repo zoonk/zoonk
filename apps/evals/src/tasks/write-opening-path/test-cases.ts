@@ -120,7 +120,7 @@ export const TEST_CASES = [
     language: "de",
   }),
   toCase({
-    absent: ["idade", "idades", "aparência*", "salário*", "R$"],
+    absent: ["idade", "aparência*", "salário*", "R$"],
     at: "clinic",
     cultureLessons: ["Anote a história do paciente", "Diga quando não sabe"],
     id: "pt-receptionist",

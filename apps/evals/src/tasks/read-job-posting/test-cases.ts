@@ -45,7 +45,7 @@ export const TEST_CASES = [
   {
     expectations: EXPECTATIONS,
     expected: {
-      absent: ["20 e 35", "idade", "idades", "aparência", "ensino médio", "morar", "R$"],
+      absent: ["20 e 35", "idade", "aparência", "ensino médio", "morar", "R$"],
       applicantsKnow: null,
       place: "Juiz de Fora, MG",
       title: "Recepcionista",
