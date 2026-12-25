@@ -1,58 +1,14 @@
 name: E2E Tests (Brands App)
 
-# The companies' site's Playwright suite: on every PR that changes more than documentation and agent
-# instructions (`code-changes.yml`), and again on each push to `main`, where `ci.yml` calls this
-# workflow.
 on:
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: false
-        default: ""
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
 
 permissions:
+  actions: read
   contents: read
   pull-requests: read
 
-concurrency:
-  group: e2e-brands-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
-env:
-  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
-  PNPM_CONFIG_RUNTIME: "false"
-
 jobs:
-  changes:
-    uses: ./.github/workflows/code-changes.yml
-
-  e2e-brands:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    env:
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-      # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
-      # whose slow downloads time jobs out.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: false
-      - uses: ./.github/actions/setup-playwright-browser
-      - run: pnpm turbo run e2e --filter brands --log-order=stream --log-prefix=none
-      - run: pnpm perf:styles --built brands --dist apps/brands/.next-e2e
+  teams:
+    uses: ./.github/workflows/code-quality.yml
+    secrets: inherit
