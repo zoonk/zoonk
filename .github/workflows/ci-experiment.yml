@@ -14,18 +14,26 @@ env:
 jobs:
   android-lint:
     if: contains(github.event.head_commit.message, 'android lint')
+    name: android-lint (${{ matrix.variant }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: today
+            jvm: ""
+          - variant: profile
+            jvm: "-XX:StartFlightRecording=filename=/tmp/lint.jfr,settings=profile"
+          - variant: c1
+            jvm: "-XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=512m"
+          - variant: headers
+            jvm: "-XX:+UseCompactObjectHeaders"
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: ./.github/actions/setup-workspace
         with:
-          node-version-file: package.json
-      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          install: false
-      - run: pnpm install --frozen-lockfile --prod --ignore-scripts --filter @zoonk/i18n
+          package: "@zoonk/i18n"
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -33,72 +41,57 @@ jobs:
       - uses: ./.github/actions/android-last-build
         with:
           build: checks
-      - name: Weigh what the saved build holds
+      - name: Which class makes one analysis wait for another
+        if: matrix.variant == 'profile'
         run: |
-          du -xsm ~/.gradle/caches/* ~/.gradle/caches/*/* ~/.gradle/wrapper ~/.m2 2>/dev/null | sort -rn | head -40
-          echo "--- transforms by age"
-          for t in ~/.gradle/caches/*/transforms; do echo "$t $(ls "$t" | wc -l) entries"; find "$t" -maxdepth 1 -mindepth 1 -printf '%TY-%Tm-%Td\n' | sort | uniq -c | tail -12; done
-          echo "--- project"
-          cd apps/android && du -xsm .gradle build */build */*/build 2>/dev/null | sort -rn | head -12
-      - name: Which lint options this AGP has
+          jar=$(find ~/.gradle/caches/modules-2 -name "gradle-9*.jar" -path "*com.android.tools.build/gradle/*" | head -1)
+          mkdir -p /tmp/agp && cd /tmp/agp && unzip -q "$jar" 'com/android/build/gradle/internal/lint/*'
+          grep -l "LINT_PARTIAL_RESULTS" -r . | sort | head -40
+          echo "--- readers of the partial results"
+          for c in $(grep -l "LINT_PARTIAL_RESULTS" -r . | sort | grep -vE "Test|Report" | head -12); do
+            echo "== $c"; javap -c -p "$c" | grep -B45 -A14 "LINT_PARTIAL_RESULTS" | grep -E "^  [a-z].*\(|LINT_|ifeq|ifne|getArtifact|Classpath|CLASSPATH|setFrom|from" | cut -c1-230 | head -50
+          done
+      - name: Bring everything but lint up to date
         run: |
-          jar=$(find ~/.gradle/caches -name "gradle-9*.jar" -path "*com.android.tools.build*" | head -1); echo "$jar"
-          for c in BooleanOption OptionalBooleanOption IntegerOption StringOption; do unzip -p "$jar" "com/android/build/gradle/options/$c.class" | strings -n 6 | grep -iE "lint" || true; done
-          javap -cp "$jar" -p com.android.build.gradle.internal.lint.AndroidLintAnalysisTask | grep -E "get[A-Z].*\(\)" | cut -c1-170 || true
-          javap -cp "$jar" -p com.android.build.gradle.internal.lint.VariantInputs | grep -E "get[A-Z].*\(\)" | cut -c1-170 || true
-      - name: What one feature's analysis waits for
-        run: |
-          cd apps/android && ./gradlew --no-daemon --console=plain --no-build-cache --dry-run :feature:today:lintAnalyzeRelease > /tmp/dry.txt 2>&1 || tail -20 /tmp/dry.txt
-          grep -iE "lint" /tmp/dry.txt | head -80 || true
-      - name: Analyze every module again, with a profile
+          cd apps/android && ./gradlew --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC" -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8" -Pandroid.experimental.lint.reservedMemoryPerTask=512m :app:lintRelease > /tmp/first.txt 2>&1 || { tail -60 /tmp/first.txt; exit 1; }
+          grep -E "BUILD|actionable" /tmp/first.txt
+      - name: Analyze every module again
         env:
-          GRADLE_OPTS: -Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8 -XX:StartFlightRecording=filename=/tmp/lint.jfr,settings=profile
+          JVM: ${{ matrix.jvm }}
         run: |
-          find apps/android -type d -name "lint_partial_results" -path "*/build/*" -prune -print | head -60 | tee /tmp/removed.txt | wc -l
-          xargs rm -rf < /tmp/removed.txt
-          (while sleep 5; do echo "cpu $(date +%T) $(vmstat 1 2 | tail -1 | awk '{print 100-$15}')% busy"; done) > /tmp/cpu.txt &
-          sampler=$!
+          find apps/android -type d -name "lint_partial_results" -path "*/build/*" -prune -print > /tmp/removed.txt
+          wc -l < /tmp/removed.txt; xargs rm -rf < /tmp/removed.txt
           cd apps/android
-          ./gradlew --no-daemon --console=plain --no-build-cache --warning-mode=fail -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC" -Dorg.gradle.jvmargs="$GRADLE_OPTS" -Pandroid.experimental.lint.reservedMemoryPerTask=512m --info :app:lintRelease 2>&1 | while IFS= read -r line; do printf '%(%T)T %s\n' -1 "$line"; done > /tmp/gradle.txt || { tail -60 /tmp/gradle.txt; exit 1; }
-          kill $sampler
+          ./gradlew --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC" -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8 $JVM" -Pandroid.experimental.lint.reservedMemoryPerTask=512m --info :app:lintRelease 2>&1 | while IFS= read -r line; do printf '%(%T)T %s\n' -1 "$line"; done > /tmp/gradle.txt || { tail -60 /tmp/gradle.txt; exit 1; }
           grep -E "BUILD|actionable" /tmp/gradle.txt
-      - name: When each analysis started and ended
-        if: always()
+          grep -E "lint[A-Za-z]*Release .*started" /tmp/gradle.txt | grep -v Resolve | cut -c1-120
+      - name: What the time went on
+        if: matrix.variant == 'profile'
         run: |
-          grep -E "lintAnalyzeRelease.*(started|completed|Took)" /tmp/gradle.txt | cut -c1-200 | head -60 || true
-          grep -cE "started" /tmp/gradle.txt || true
-          cat /tmp/cpu.txt
-      - name: Where the time goes
-        if: always()
-        run: |
-          ls -la /tmp/lint*.jfr || exit 0
           cat > /tmp/lab.py <<'LAB'
-          """Attribute JFR execution samples of a lint run to detectors and phases. usage: jfr print ... | python3 lint-lab.py"""
-          import sys,re,collections
-          det=collections.Counter(); phase=collections.Counter(); leaf=collections.Counter(); n=0
-          frames=[]; instack=False
-          def flush():
-              global n
-              if not frames: return
-              n+=1
-              leaf[frames[0]]+=1
-              d=next((re.search(r"([A-Za-z0-9_]+(?:Detector|Visitor|Checker))\b",f)[1] for f in frames if re.search(r"(Detector|\.checks\.|com\.zoonk\.lint)",f) and re.search(r"([A-Za-z0-9_]+(?:Detector|Visitor|Checker))\b",f)),None)
-              det[d or "(no detector)"]+=1
-              for p,rx in (("parse/UAST env","UastEnvironment|KotlinUastResolve|configureProject"),("resolve (K2 analysis)","analysis\\.api|LowLevelFir|\\.fir\\."),("class files","ClassReader|JarFileIssue|visitClass"),("resources xml","ResourceVisitor|XmlVisitor"),("compile","kotlin\\.cli|kotlinc"),("gradle","org\\.gradle\\.")):
-                  if any(re.search(rx,f) for f in frames): phase[p]+=1; break
-              else: phase["other"]+=1
-          for line in sys.stdin:
-              s=line.strip()
-              if s.startswith("stackTrace = ["): instack=True; frames=[]; continue
-              if instack:
-                  if s.startswith("]"): instack=False; flush(); frames=[]
-                  else: frames.append(re.sub(r"\s+line:.*","",s))
-          print("samples",n)
+          import sys,re,json,collections,subprocess
+          raw=subprocess.run(["jfr","print","--json","--stack-depth","200","--events","jdk.ExecutionSample","/tmp/lint.jfr"],capture_output=True)
+          print(raw.stderr.decode()[:300])
+          ev=json.loads(raw.stdout)["recording"]["events"]
+          det=collections.Counter(); phase=collections.Counter(); thr=collections.Counter(); leaf=collections.Counter(); minute=collections.defaultdict(collections.Counter)
+          for e in ev:
+              v=e["values"]; st=v.get("stackTrace") or {}
+              fr=[(f["method"]["type"]["name"]+"."+f["method"]["name"]) for f in st.get("frames",[]) if f.get("method")]
+              if not fr: continue
+              leaf[fr[0]]+=1
+              d=next((re.search(r"([A-Za-z0-9_]+(?:Detector|Visitor|Checker))",f)[1] for f in fr if re.search(r"(checks|com.zoonk.lint)",f) and re.search(r"([A-Za-z0-9_]+(?:Detector|Visitor|Checker))",f)),"(none)")
+              det[d]+=1
+              p="other"
+              for name,rx in (("resolve","analysis.api|LowLevelFir|kotlin.fir|/fir/"),("class files","ClassReader|JarFile|visitClass|bytecode|asm"),("environment","UastEnvironment|configureProject|CoreEnvironment"),("parse","psi.impl|PsiFile|KotlinParser"),("compile","compiler")):
+                  if any(re.search(rx,f) for f in fr): p=name; break
+              phase[p]+=1; minute[v["startTime"][11:16]][p]+=1
+          n=sum(phase.values()); print("samples",n)
           for t,c in (("phase",phase),("detector",det),("leaf",leaf)):
               print("==",t)
-              for k,v in c.most_common(28): print(f"{100*v/max(1,n):5.1f}% {k[:150]}")
+              for k,x in c.most_common(25): print(f"{100*x/n:5.1f}% {k[:140]}")
+          for m in sorted(minute): print(m,dict(minute[m]))
           LAB
-          jfr print --events jdk.ExecutionSample --stack-depth 200 /tmp/lint.jfr | python3 /tmp/lab.py
+          python3 /tmp/lab.py
 
   apple-tests:
     if: contains(github.event.head_commit.message, 'apple tests')

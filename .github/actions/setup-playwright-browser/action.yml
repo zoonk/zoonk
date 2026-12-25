@@ -22,9 +22,11 @@ runs:
         path: ~/.cache/ms-playwright
         key: playwright-headless-shell-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
 
+    # Outside the repository, whose package.json refuses the Node.js the runner image ships.
     - name: Install Playwright headless shell
       if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
+      working-directory: ${{ runner.temp }}
       env:
         VERSION: ${{ steps.playwright.outputs.version }}
       run: npx --yes "playwright@$VERSION" install chromium-headless-shell
