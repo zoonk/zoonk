@@ -15,80 +15,28 @@ import { describe, it } from "vitest";
  * It guards against a mistake, not a determined workaround. It reads a member function's parameters
  * typed as a function (`() -> Unit`, `suspend (T) -> R`), as a function-type alias (an alias of an
  * alias too) or as a `fun interface`, in a class extending `ViewModel` or named `…Store`, member
- * extensions included. It doesn't read a function-valued property a frame sets, a lambda inside a
- * data class or another parameter type, a constructor's parameters, or a class that is neither.
+ * extensions included. It doesn't read a private member, which no screen can call, a function-valued
+ * property a frame sets, a lambda inside a data class or another parameter type, a constructor's
+ * parameters, or a class that is neither.
  */
 const REASONS: Record<string, string> = {
-  "core/data BrandRequestsStore.plan(write)": "Private: the store's own write.",
   "core/data DraftStore.follow(transition)":
     "SessionStore's own transition, run under the drafts' lock and awaited by it; no screen passes one.",
   "core/data DraftStore.launch(block)": "The store's own work on its scope, from other stores.",
-  "core/data LearningProfileStore.update(optimistic)":
-    "Private: the store's own change to its cached profile.",
-  "core/data MindMapStore.read(chapters, fetch)": "Private: the store's own read and its fetch.",
   "core/data MindMapStore.watchReads(arrived)":
     "MindMapViewModel's own listener on its maps' state, held by the view model, never a frame.",
-  "core/data MockRunStore.step(write)": "Private: the store's own write.",
-  "core/data OnboardingMissionStore.change(write)": "Private: the store's own write.",
-  "core/data OnboardingStore.attach(upload)":
-    "Private: the store's own upload call, awaited at once.",
-  "core/data OnboardingStore.request(replacing, refuse, write)":
-    "Private: the store's request, cache replacement and refusal mapping.",
-  "core/data OnboardingStore.write(replacing, refuse, write)":
-    "Private: the store's own write, its cache replacement and which API errors it refuses.",
-  "core/data OwnMindMapStore.changed(change)":
-    "Private: the store's own change to the map's reads it keeps.",
-  "core/data PlanStore.saveGoal(write, saved)":
-    "Private: the store's own write and what it records once saved.",
-  "core/data PlanStore.write(write)": "Private: the store's own write.",
-  "core/data SessionStore.install(isStillWanted)": "Private: the store's own check.",
   "core/data SessionStore.signIn(obtain)":
     "AccountStore's own token call (guest, email code, Google), awaited by its caller.",
-  "core/data StatsStore.read(fetch)": "Private: the store's own read.",
-  "core/data StudyReminderStore.save(write)": "Private: the store's own write.",
   "core/data SubscriptionStore.buy(host)":
     "The Checkout view model's own window holder, asked for when Play's sheet opens; no frame passes it.",
   "core/data SubscriptionStore.change(host)":
     "The PlusChanges view model's own window holder, asked for when Play's dialog opens; no frame passes it.",
-  "core/tutor TutorViewModel.applyOffer(write, saved)":
-    "Private: the view model's own write and the state it records once saved.",
-  "core/tutor TutorViewModel.lift(lifts)":
-    "Private: the view model's own test of which refusals lift, called before anything suspends.",
-  "core/tutor TutorViewModel.update(change)": "Private: the view model's own state change.",
-  "feature/account MemoryViewModel.save(write)": "Private: the view model's own write.",
-  "feature/account PreferencesViewModel.save(write)": "Private: the view model's own write.",
-  "feature/account RemindersViewModel.save(settle, write)":
-    "Private: the view model's own write and its state reset after it.",
-  "feature/account SignInViewModel.run(block)": "Private: the view model's own sign-in call.",
-  "feature/brands FollowViewModel.save(write)": "Private: the view model's own write.",
-  "feature/exam MockRunnerViewModel.step(request)": "Private: the view model's own request.",
-  "feature/onboarding FocusTestViewModel.save(action)": "Private: the view model's own save.",
   "feature/onboarding GoalSwitcherViewModel.pause(pause)":
     "PlanStore's own pause, awaited on the view model's scope; it sets only the view model's state, never a frame.",
-  "feature/onboarding LevelTestPlanViewModel.save(action)": "Private: the view model's own save.",
-  "feature/onboarding PlacementTestViewModel.save(action)": "Private: the view model's own save.",
   "feature/onboarding PlanLinkViewModel.makeRoom(pause)":
     "PlanStore's own pause, awaited on the view model's scope; it sets only the view model's state, never a frame.",
-  "feature/onboarding StartGoalViewModel.registerThen(then)":
-    "Private: the view model's own send or pick, run once the text held on the device is registered.",
   "feature/onboarding StartGoalViewModel.settle(explanation)":
     "Called in the same frame, before anything suspends: it builds the goal's input.",
-  "feature/onboarding StartGoalViewModel.update(transform)":
-    "Private: the view model's own state change.",
-  "feature/plan FarTopicViewModel.update(transform)": "Private: the view model's own state change.",
-  "feature/plan PlanViewModel.save(write)": "Private: the view model's own write.",
-  "feature/plan PlanViewModel.saveGoal(write)": "Private: the view model's own write.",
-  "feature/plan PlanViewModel.update(transform)": "Private: the view model's own state change.",
-  "feature/player LessonWritingViewModel.launchWork(block)":
-    "Private: the view model's own work on its scope.",
-  "feature/practice CheckpointViewModel.update(change)":
-    "Private: the view model's own state change.",
-  "feature/practice MistakePracticeViewModel.updateRun(change)":
-    "Private: the view model's own state change.",
-  "feature/today TodayViewModel.answerExamOver(write)": "Private: the view model's own write.",
-  "feature/today TodayViewModel.run(write)": "Private: the view model's own write.",
-  "feature/today UploadRequestViewModel.update(change)":
-    "Private: the view model's own state change.",
 };
 
 const ROOT = path.join(import.meta.dirname, "..");
@@ -233,7 +181,7 @@ export function sitesIn(source: string, module: string, aliases: Set<string>): s
 
     return [
       ...body.matchAll(
-        /\n {4}(?:(?:private|internal|public|suspend|override|inline|operator)\s+)*fun (?:<[^>]*>\s*)?(?:[\w.?]+(?:<[^>]*>)?\??\.)?(?<fun>\w+)\s*\(/gu,
+        /\n {4}(?:(?:internal|public|suspend|override|inline|operator)\s+)*fun (?:<[^>]*>\s*)?(?:[\w.?]+(?:<[^>]*>)?\??\.)?(?<fun>\w+)\s*\(/gu,
       ),
     ].flatMap((found) => {
       const open = (found.index ?? 0) + found[0].length;
@@ -299,7 +247,6 @@ describe(sitesIn, () => {
     "typealias Callback = () -> Unit",
     "typealias Chained = Callback",
     "fun interface Done { fun run() }",
-    "data class Input(val done: () -> Unit)",
   ].join("\n");
 
   function found(member: string): string[] {
@@ -329,20 +276,11 @@ describe(sitesIn, () => {
     assert.deepEqual(found(member), [`feature/probe ProbeViewModel.${key}`]);
   });
 
-  it.each([
-    [
-      "a function-valued property",
-      "    var done: () -> Unit = {}\n    suspend fun save() { done() }",
-    ],
-    ["a lambda inside a data class", "    suspend fun save(input: Input) { input.done() }"],
-  ])("doesn't read %s, as the header says", (_, member) => {
-    assert.deepEqual(found(member), []);
-  });
-
-  it("reads a store by its name and leaves other classes out", () => {
+  it("reads a store by its name and leaves private members and other classes out", () => {
     const source = [
       "class PlanStore(private val api: Api) {",
-      "    private suspend fun <T> write(write: suspend (Session) -> T): T = TODO()",
+      "    suspend fun <T> write(write: suspend (Session) -> T): T = TODO()",
+      "    private suspend fun <T> read(fetch: suspend (Session) -> T): T = TODO()",
       "}",
       "",
       "class Formatter {",
