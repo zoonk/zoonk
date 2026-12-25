@@ -24,6 +24,7 @@ on:
       - apps/apple/Makefile
       - apps/apple/scripts/**
       - apps/apple/ZoonkCore/**
+      - apps/schools/src/components/signing/translator-page.ts
       - packages/core/fixtures/**
       - packages/core/src/library/activities/base-maps/generated/index.json
       - packages/learn/src/code/fixtures/syntax-golden.json
@@ -89,6 +90,7 @@ jobs:
             apps/apple/ZoonkCore
             apps/apple/Makefile
             apps/apple/scripts/xcode-digest.sh
+            apps/schools/src/components/signing/translator-page.ts
             packages/core/fixtures
             packages/core/src/library/activities/base-maps/generated/index.json
             packages/learn/src/code/fixtures/syntax-golden.json
