@@ -2,7 +2,6 @@ import { DbNull, type TeamsProof, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { createCertificateCode } from "../../certificates/_utils/certificate-code";
-import { pickClause } from "../../requirements/applies-to";
 import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -10,7 +9,7 @@ import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { getCompanyDay, toIsoDay } from "../required/_utils/today";
 import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
-import { addMonths, earliest, latest } from "../work/_utils/days";
+import { addMonths, earliest, latest, monthsBetween } from "../work/_utils/days";
 import { dropUnbegun } from "../work/_utils/drop-unbegun";
 import { lockPeople, lockProof } from "../work/_utils/lock-people";
 import { findLastDay, readOpenWorks } from "../work/_utils/open-works";
@@ -20,10 +19,6 @@ import { giveMissing } from "../work/give-missing";
 const MAX_TEXT = 200;
 const textSchema = z.string().trim().min(1).max(MAX_TEXT);
 const daySchema = z.iso.date();
-
-function isSameDay(a: Date | null, b: Date | null): boolean {
-  return Number(a) === Number(b);
-}
 
 type Changes = { doneOn?: string; taughtOn?: string };
 
@@ -69,29 +64,25 @@ async function readDay(
     : { doneOn: day, taughtOn: proof.taughtOn };
 }
 
-/** An end date somebody typed stays, and a record is never kept for less than it was. */
+/** One we worked out is as many months from the right day as it was from the wrong one. */
+function moveEnd({ doneOn, proof }: { doneOn: Date; proof: TeamsProof }): Date | null {
+  const { isEndGiven, validUntil } = proof;
+
+  return validUntil && !isEndGiven
+    ? addMonths(doneOn, monthsBetween(proof.doneOn, validUntil))
+    : validUntil;
+}
+
+/** A record is never kept for less than it was. */
 async function moveDates(db: PeopleDb, { doneOn, proof }: { doneOn: Date; proof: TeamsProof }) {
-  const [company, work] = await Promise.all([
-    readPlacedCompany(db),
-    proof.workId
-      ? db.teamsWork.findFirst({
-          include: { assignment: { select: { everyMonths: true } } },
-          where: { id: proof.workId },
-        })
-      : null,
-  ]);
+  const validUntil = moveEnd({ doneOn, proof });
+
+  if (validUntil && validUntil < doneOn) {
+    return refuse("afterItsEnd");
+  }
 
   const card = proof.cardId ? findLawCard(proof.cardId) : null;
-  const facts = toRequirementFacts(company);
-  const byLaw = pickClause(card?.when.again ?? [], facts)?.months;
-
-  const months = [byLaw, work?.assignment.everyMonths].filter((every) => typeof every === "number");
-  const workOut = (day: Date) => (months.length > 0 ? addMonths(day, Math.min(...months)) : null);
-
-  const validUntil = isSameDay(proof.validUntil, workOut(proof.doneOn))
-    ? workOut(doneOn)
-    : proof.validUntil;
-
+  const facts = toRequirementFacts(await readPlacedCompany(db));
   const kept = getKeepUntil({ card, doneOn, facts, until: validUntil });
 
   const keepUntil = proof.keepUntil && (!kept || kept < proof.keepUntil) ? proof.keepUntil : kept;

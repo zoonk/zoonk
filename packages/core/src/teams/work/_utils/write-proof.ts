@@ -6,10 +6,8 @@ import { type LawCard } from "../../../requirements/requirement-contract";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { keepText } from "../texts";
 import { signatureSchema } from "../work-facts";
-import { addMonths } from "./days";
+import { MONTHS_PER_YEAR, addMonths } from "./days";
 import { countSeconds, leastSeconds } from "./list-needs";
-
-const MONTHS_PER_YEAR = 12;
 
 type Finished = NonNullable<Awaited<ReturnType<typeof readFinished>>>;
 

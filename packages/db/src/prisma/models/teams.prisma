@@ -675,6 +675,8 @@ model TeamsProof {
   fileName        String?          @map("file_name")
   confirmedBy     String?          @map("confirmed_by")
   validUntil      DateTime?        @map("valid_until") @db.Date
+  /// `validUntil` is the day on the paper, so no correction moves it. False: worked out from `doneOn`.
+  isEndGiven      Boolean          @default(false) @map("is_end_given")
   /// The last day a law might want it kept, as far as we knew the day it was made. Null: none that we knew.
   /// It's never deleted before it, and the company's morning asks the law's card again, as it and the company
   /// are that day, before it deletes one.

@@ -112,6 +112,11 @@ function CorrectSheet({
       {
         onReady: onClose,
         refusals: {
+          afterItsEnd: t({
+            description:
+              "Somebody corrected the day of a certificate from elsewhere to one after the day it's good until.",
+            message: "That’s after this certificate ended.",
+          }),
           alreadyCorrected: t({
             description: "Two people corrected the same training record at once.",
             message: "Somebody corrected this one already.",

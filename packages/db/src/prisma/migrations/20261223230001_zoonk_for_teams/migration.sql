@@ -539,6 +539,7 @@ CREATE TABLE "teams_proofs" (
     "file_name" TEXT,
     "confirmed_by" TEXT,
     "valid_until" DATE,
+    "is_end_given" BOOLEAN NOT NULL DEFAULT false,
     "keep_until" DATE,
     "import_id" UUID,
     "corrects_id" UUID,
