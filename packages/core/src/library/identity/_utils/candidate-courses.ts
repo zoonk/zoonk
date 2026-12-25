@@ -3,22 +3,19 @@ type ChapterCourses = {
   courses: { course: { title: string } }[];
 };
 
+export const COURSES_OF_CHAPTER = {
+  courses: {
+    columns: {},
+    orderBy: { createdAt: "asc" },
+    with: { course: { columns: { title: true } } },
+  },
+  homeCourse: { columns: { title: true } },
+} as const;
+
 export const CHAPTER_COURSES_QUERY = {
   columns: {},
   orderBy: { createdAt: "asc" },
-  with: {
-    chapter: {
-      columns: {},
-      with: {
-        courses: {
-          columns: {},
-          orderBy: { createdAt: "asc" },
-          with: { course: { columns: { title: true } } },
-        },
-        homeCourse: { columns: { title: true } },
-      },
-    },
-  },
+  with: { chapter: { columns: {}, with: COURSES_OF_CHAPTER } },
 } as const;
 
 function unique(titles: readonly (string | undefined)[]): string[] {

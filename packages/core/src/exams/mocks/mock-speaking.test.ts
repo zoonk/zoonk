@@ -17,10 +17,10 @@ import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { writeTestCall } from "../../language/conversations/_test-utils/write-test-call";
 import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
+import { startFullMock } from "./_test-utils/mock-learner";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
 import { mockConditionsSchema } from "./mock-contract";
-import { startAnytimeMock } from "./start-anytime-mock";
 import { startMockSpeaking } from "./start-mock-speaking";
 import { submitMockSection } from "./submit-mock-section";
 
@@ -82,19 +82,6 @@ async function speakingSetup() {
   mockSession(user.id);
 
   return { goal };
-}
-
-async function startFullMock(goalId: string) {
-  const started = await startAnytimeMock({
-    goalId,
-    input: { shape: { area: null, day: null, kind: "full" } },
-  });
-
-  if (started.status !== "started") {
-    throw new Error(`Expected a started mock, got ${started.status}`);
-  }
-
-  return started.id;
 }
 
 async function readSpeakingSectionId(mockId: string) {

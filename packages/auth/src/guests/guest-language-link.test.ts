@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { createLearner } from "./_test-utils/learner-data";
+import { createAccountWithGuests, createLearner } from "./_test-utils/learner-data";
 import { linkGuestAccount } from "./link-guest-account";
 
 const OLDER = new Date("2026-09-01T00:00:00Z");
@@ -251,11 +251,7 @@ describe("guest language linking", () => {
   });
 
   it("merges concurrent guests' first language evidence without private courses", async () => {
-    const [accountId, firstGuestId, secondGuestId] = await Promise.all([
-      createLearner({ isAnonymous: false }),
-      createLearner({ isAnonymous: true }),
-      createLearner({ isAnonymous: true }),
-    ]);
+    const { accountId, firstGuestId, secondGuestId } = await createAccountWithGuests();
 
     const wordId = randomUUID();
 

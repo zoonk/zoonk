@@ -5,6 +5,7 @@ import { type SupportedLocale, getFormattingLocale } from "@zoonk/utils/locale";
 import dynamic from "next/dynamic";
 
 /** Imported statically, every locale's catalogs would load on every page. */
+// copied-on-purpose: Next loads one language only when dynamic() holds its import in that app.
 const PROVIDERS = {
   de: dynamic(() => import("./de").then((module) => module.Messages)),
   en: dynamic(() => import("./en").then((module) => module.Messages)),

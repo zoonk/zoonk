@@ -15,7 +15,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { describe, expect, it, vi } from "vitest";
 import {
-  holdTransaction,
+  holdProgress,
   waitForBlocked,
 } from "../../../auth/src/guests/_test-utils/blocked-sessions";
 import {
@@ -145,11 +145,7 @@ describe("block completion during guest linking", () => {
         db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
       ).resolves.toMatchObject({ status: "completed" });
 
-      const { blocker, held, release } = await holdTransaction((transaction) =>
-        transaction.execute(sql`
-          SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
-        `),
-      );
+      const { blocker, held, release } = await holdProgress(account.userId);
 
       const linking = Promise.allSettled([
         signInWithPassword({ email: account.email, headers: guest.headers }),

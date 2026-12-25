@@ -43,7 +43,6 @@ describe(getCurrentUserProgress, () => {
     const result = await getCurrentUserScorePatterns();
 
     expect(result?.patterns?.weekdays).toHaveLength(7);
-    expect(result?.patterns?.times).toHaveLength(4);
 
     expect(result?.patterns?.weekdays[CURRENT_DATE.getUTCDay()]).toMatchObject({
       correctAnswers: 1,
@@ -52,11 +51,14 @@ describe(getCurrentUserProgress, () => {
       totalAnswers: 1,
     });
 
-    expect(result?.patterns?.times).toStrictEqual([
-      { correctAnswers: 0, incorrectAnswers: 0, period: 0, score: 0, totalAnswers: 0 },
-      { correctAnswers: 0, incorrectAnswers: 0, period: 1, score: 0, totalAnswers: 0 },
-      { correctAnswers: 0, incorrectAnswers: 0, period: 2, score: 0, totalAnswers: 0 },
-      { correctAnswers: 0, incorrectAnswers: 0, period: 3, score: 0, totalAnswers: 0 },
-    ]);
+    expect(result?.patterns?.times).toStrictEqual(
+      Array.from({ length: 4 }, (_, period) => ({
+        correctAnswers: 0,
+        incorrectAnswers: 0,
+        period,
+        score: 0,
+        totalAnswers: 0,
+      })),
+    );
   });
 });

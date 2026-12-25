@@ -23,6 +23,16 @@ export async function createLearner({ isAnonymous }: { isAnonymous: boolean }) {
   return id;
 }
 
+export async function createAccountWithGuests() {
+  const [accountId, firstGuestId, secondGuestId] = await Promise.all([
+    createLearner({ isAnonymous: false }),
+    createLearner({ isAnonymous: true }),
+    createLearner({ isAnonymous: true }),
+  ]);
+
+  return { accountId, firstGuestId, secondGuestId };
+}
+
 /** This package can't depend on the shared fixtures. */
 export async function createSkill() {
   const id = randomUUID();

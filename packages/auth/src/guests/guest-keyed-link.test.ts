@@ -4,6 +4,7 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { waitForBlocked } from "./_test-utils/blocked-sessions";
 import {
+  createAccountWithGuests,
   createCertificate,
   createLearner,
   createLesson,
@@ -288,11 +289,8 @@ function readRows({ table, userId }: { table: KeyedTable; userId: string }) {
 
 describe("guest keyed-row linking", () => {
   it.each(TABLES)("links concurrent guests sharing %s", async (table) => {
-    const [accountId, ...userIds] = await Promise.all([
-      createLearner({ isAnonymous: false }),
-      createLearner({ isAnonymous: true }),
-      createLearner({ isAnonymous: true }),
-    ]);
+    const { accountId, firstGuestId, secondGuestId } = await createAccountWithGuests();
+    const userIds = [firstGuestId, secondGuestId];
 
     const sourceRows = await seedSharedRows({ table, userIds });
     const release = Promise.withResolvers<null>();

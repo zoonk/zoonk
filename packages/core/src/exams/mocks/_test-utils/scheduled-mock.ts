@@ -129,7 +129,7 @@ export async function answerRight({ blockId, count }: { blockId: string; count: 
   return running;
 }
 
-export async function startAnytime(goalId: string) {
+export async function firstAnytimeShape(goalId: string) {
   const options = await getMockOptions({ goalId });
   const option = options.status === "ready" ? options.view.options[0] : undefined;
 
@@ -137,7 +137,11 @@ export async function startAnytime(goalId: string) {
     throw new Error("Expected a mock to take any time");
   }
 
-  const shape = { area: option.area, day: option.day, kind: option.kind };
+  return { area: option.area, day: option.day, kind: option.kind };
+}
+
+export async function startAnytime(goalId: string) {
+  const shape = await firstAnytimeShape(goalId);
   const started = await startAnytimeMock({ goalId, input: { shape } });
 
   if (started.status !== "started") {

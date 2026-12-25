@@ -4,6 +4,10 @@ import Observation
 @MainActor
 @Observable
 final class ExamStore {
+  private static let examDomains: Set<DataDomain> = [
+    .goals, .learnerModel, .learningProfile, .userSubscription,
+  ]
+
   @ObservationIgnored let api: ExamAPI
   @ObservationIgnored let cache: AppCache
   @ObservationIgnored private var exams: [String: Resource<ExamView>] = [:]
@@ -20,9 +24,7 @@ final class ExamStore {
 
   func exam(goalId: String) -> Resource<ExamView> {
     exams.kept(goalId) {
-      cache.resource(
-        audience: .signedIn, domains: [.goals, .learnerModel, .learningProfile, .userSubscription]
-      ) { [api] session in
+      cache.resource(audience: .signedIn, domains: Self.examDomains) { [api] session in
         guard let session else { return nil }
         return try await api.exam(token: session.bearerToken, goalId: goalId)
       }
@@ -31,9 +33,7 @@ final class ExamStore {
 
   func mockOptions(goalId: String) -> Resource<MockOptions> {
     options.kept(goalId) {
-      cache.resource(
-        audience: .signedIn, domains: [.goals, .learnerModel, .learningProfile, .userSubscription]
-      ) { [api] session in
+      cache.resource(audience: .signedIn, domains: Self.examDomains) { [api] session in
         guard let session else { return nil }
         return try await api.mockOptions(token: session.bearerToken, goalId: goalId)
       }

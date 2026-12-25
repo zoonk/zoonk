@@ -66,6 +66,13 @@ async function navigationSetup(navigation: SectionNavigation) {
   return { id, itemIds: (mock.current?.questions ?? []).map((item) => item.itemId) };
 }
 
+async function expectPick(
+  mockId: string,
+  [index, itemId = "", status]: [number, string | undefined, "locked" | "saved"],
+) {
+  await expect(pick({ index, itemId, mockId })).resolves.toStrictEqual({ status });
+}
+
 describe("a mock section that moves like the real exam's", () => {
   it("never goes back to a question once left, and its end review changes only so many answers", async () => {
     const { id, itemIds } = await navigationSetup(GMAT_LIKE);
@@ -78,13 +85,8 @@ describe("a mock section that moves like the real exam's", () => {
     await pick({ index: 0, itemId: first ?? "", mockId: id });
     await pick({ index: 0, itemId: second ?? "", mockId: id });
 
-    await expect(pick({ index: 1, itemId: second ?? "", mockId: id })).resolves.toStrictEqual({
-      status: "saved",
-    });
-
-    await expect(pick({ index: 1, itemId: first ?? "", mockId: id })).resolves.toStrictEqual({
-      status: "locked",
-    });
+    await expectPick(id, [1, second, "saved"]);
+    await expectPick(id, [1, first, "locked"]);
 
     await expect(
       saveMockAnswer({
@@ -107,21 +109,10 @@ describe("a mock section that moves like the real exam's", () => {
       await pick({ index: 0, itemId, mockId: id });
     }
 
-    await expect(pick({ index: 1, itemId: first ?? "", mockId: id })).resolves.toStrictEqual({
-      status: "saved",
-    });
-
-    await expect(pick({ index: 1, itemId: third ?? "", mockId: id })).resolves.toStrictEqual({
-      status: "saved",
-    });
-
-    await expect(pick({ index: 0, itemId: first ?? "", mockId: id })).resolves.toStrictEqual({
-      status: "saved",
-    });
-
-    await expect(pick({ index: 1, itemId: fourth ?? "", mockId: id })).resolves.toStrictEqual({
-      status: "locked",
-    });
+    await expectPick(id, [1, first, "saved"]);
+    await expectPick(id, [1, third, "saved"]);
+    await expectPick(id, [0, first, "saved"]);
+    await expectPick(id, [1, fourth, "locked"]);
 
     const reviewed = await readMock(id);
 
@@ -142,9 +133,7 @@ describe("a mock section that moves like the real exam's", () => {
     await pick({ index: 0, itemId: first ?? "", mockId: id });
     await pick({ index: 0, itemId: second ?? "", mockId: id });
 
-    await expect(pick({ index: 1, itemId: first ?? "", mockId: id })).resolves.toStrictEqual({
-      status: "saved",
-    });
+    await expectPick(id, [1, first, "saved"]);
 
     const free = await readMock(id);
 

@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { type writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
-import { completeLessonContent } from "@zoonk/core/library/generation/lesson-generation-state";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { taskResult } from "@zoonk/testing/task-result";
-import { writeLessonContent } from "../../../../../packages/core/src/_test-utils/write-lesson-content";
+import { publishLessonContent } from "../../../../../packages/core/src/_test-utils/write-lesson-content";
 import { recordedLessonFixture } from "./recorded-lesson";
 import { recordedOutput } from "./recorded-outputs";
 
@@ -49,12 +48,6 @@ export async function publishRecordedLesson() {
   });
 
   await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id });
-  const written = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
-
-  if (written.status !== "published") {
-    throw new Error(`The test lesson wasn't published: ${written.status}`);
-  }
-
-  await completeLessonContent({ lessonId: lesson.id, workflowRunId });
+  const written = await publishLessonContent({ lessonId: lesson.id, workflowRunId });
   return { lesson, plan: written.check };
 }

@@ -5,6 +5,7 @@ import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
 import {
+  holdProgress,
   holdTransaction,
   waitForBlocked,
 } from "../../../../auth/src/guests/_test-utils/blocked-sessions";
@@ -169,11 +170,7 @@ describe("guest linking during private curriculum persistence", () => {
     const { account, guest } = await createLinkOwners();
     const identityKey = scopeIdentityKey({ key: randomUUID(), ownerId: guest.guestId });
 
-    const { blocker, held, release } = await holdTransaction(async (transaction) => {
-      await transaction.execute(sql`
-        SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
-      `);
-    });
+    const { blocker, held, release } = await holdProgress(account.userId);
 
     const linking = Promise.allSettled([
       signInWithPassword({ email: account.email, headers: guest.headers }),

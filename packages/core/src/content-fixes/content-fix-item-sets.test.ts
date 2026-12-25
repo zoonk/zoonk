@@ -7,9 +7,8 @@ import {
   textSetContent,
 } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
-import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import {
-  approve,
+  applyFix,
   proposeFix,
   proposedFix,
   revertFix,
@@ -52,12 +51,7 @@ describe("whole ItemSet fixes", () => {
     const { set, item, input } = await setup();
     await signInProposer();
     const fix = await proposeFix(input);
-    const approver = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key: approver.key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-      status: "decided",
-    });
+    await applyFix(fix.id);
 
     const original = foundRow(
       await db.query.itemSets.findFirst({ where: { id: set.id }, with: { items: true } }),
@@ -90,13 +84,7 @@ describe("whole ItemSet fixes", () => {
 
     await signInProposer();
     const reverted = proposedFix(await revertFix({ fixId: fix.id, reason: "Restore original" }));
-
-    const nextApprover = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: reverted.id, key: nextApprover.key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-      status: "decided",
-    });
+    await applyFix(reverted.id);
 
     await expect(
       db.query.items.findFirst({ where: { id: item.id } }).then(foundRow),

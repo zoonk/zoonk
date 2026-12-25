@@ -1,11 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { checkCitedFacts } from "@zoonk/ai/tasks/research/check-cited-facts";
-import { checkExamReading } from "@zoonk/ai/tasks/research/check-exam-reading";
 import {
   type BlueprintExtraction,
   extractExamBlueprint,
 } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
-import { extractQuestionFormats } from "@zoonk/ai/tasks/research/extract-question-formats";
 import { findDomainShares } from "@zoonk/ai/tasks/research/find-domain-shares";
 import { findPartNumbers } from "@zoonk/ai/tasks/research/find-part-numbers";
 import { readSubjectTopics } from "@zoonk/ai/tasks/research/read-subject-topics";
@@ -25,19 +23,8 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { servePage } from "../../../../../packages/core/src/_test-utils/served-pages";
 import { readNoticeAgainWorkflow } from "../freshness/read-notice-again-workflow";
+import { mockCleanReading } from "./_test-utils/clean-exam-reading";
 import { ensureExamWords } from "./steps/exam-words-steps";
-
-function mockCleanReading() {
-  vi.mocked(extractQuestionFormats).mockResolvedValue(taskResult([]));
-
-  vi.mocked(checkExamReading).mockResolvedValue(
-    taskResult({ missingSubjects: [], statedCounts: [] }),
-  );
-
-  vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) =>
-    taskResult({ supportedIds: facts.map((fact) => fact.id) }),
-  );
-}
 
 const TOTAL_LINE = "The FE exam has 110 questions and lasts 5 hours and 20 minutes.";
 
@@ -215,7 +202,7 @@ const WHOLE = {
 } as const;
 
 describe("a reading whose subjects each hold the whole exam", () => {
-  beforeEach(mockCleanReading);
+  beforeEach(() => mockCleanReading());
 
   it("is read once more, told which subjects, and set aside when it still has them", async () => {
     const { blueprint, identity, source } = await storedExam();
@@ -284,7 +271,7 @@ function withChemical(choiceGroup: string | null): BlueprintExtraction {
 }
 
 describe("a re-read of the same notice", () => {
-  beforeEach(mockCleanReading);
+  beforeEach(() => mockCleanReading());
 
   it("keeps the options and counts it stored when the check refuses them, and checks what it reads anew", async () => {
     const { blueprint } = await storedExam();
@@ -325,7 +312,7 @@ describe("a re-read of the same notice", () => {
 });
 
 describe("a reading whose counts outnumber the exam's", () => {
-  beforeEach(mockCleanReading);
+  beforeEach(() => mockCleanReading());
 
   it("is read once more, told the counts, when a choice's option was read as compulsory", async () => {
     const { blueprint } = await storedExam();
@@ -353,7 +340,7 @@ describe("a reading whose counts outnumber the exam's", () => {
 });
 
 describe("a reading whose subjects have headings", () => {
-  beforeEach(mockCleanReading);
+  beforeEach(() => mockCleanReading());
 
   it("saves each heading's official share of its subject, with the passage that states it", async () => {
     const { blueprint } = await storedExam({ extraction: satReading(), notice: SAT_NOTICE });
@@ -519,7 +506,7 @@ function twoPaperReading(): BlueprintExtraction {
 }
 
 describe("a reading whose subjects sit in two parts that count", () => {
-  beforeEach(mockCleanReading);
+  beforeEach(() => mockCleanReading());
 
   it("saves each subject's numbers in the other part, with the passage that states them", async () => {
     const { blueprint } = await storedExam({

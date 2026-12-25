@@ -31,6 +31,11 @@ async function finish(admission: Awaited<ReturnType<typeof runLearnerProgram>>) 
   return admission.run(() => {});
 }
 
+async function expectNoRun(userId: string) {
+  await expect(db.$count(tables.codeRuns, eq(tables.codeRuns.userId, userId))).resolves.toBe(0);
+  expect(sandboxDriver.fork).not.toHaveBeenCalled();
+}
+
 describe("learner code run admission", () => {
   it("admits one run across languages and replays a request without calling the driver again", async () => {
     const user = await signInLearner();
@@ -337,8 +342,7 @@ describe("learner code run admission", () => {
       status: "limitReached",
     });
 
-    await expect(db.$count(tables.codeRuns, eq(tables.codeRuns.userId, user.id))).resolves.toBe(0);
-    expect(sandboxDriver.fork).not.toHaveBeenCalled();
+    await expectNoRun(user.id);
   });
 
   it("refuses a guest when the shared budget is spent", async () => {
@@ -357,9 +361,7 @@ describe("learner code run admission", () => {
 
     await expect(runLearnerProgram(program())).resolves.toStrictEqual({ status: "signUpRequired" });
 
-    await expect(db.$count(tables.codeRuns, eq(tables.codeRuns.userId, user.id))).resolves.toBe(0);
-
-    expect(sandboxDriver.fork).not.toHaveBeenCalled();
+    await expectNoRun(user.id);
   });
 
   it("bounds the source by UTF-8 bytes", () => {

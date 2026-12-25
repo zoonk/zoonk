@@ -690,8 +690,7 @@ describe("a skill's size through re-plans and merges", () => {
     await testOutSkill(fixture, 0);
     await refreshGoalPath({ goalId: fixture.goal.id });
 
-    const [next] = await listTodoLessons(fixture);
-    await finishLessonId(fixture, next?.lessonId ?? "");
+    await finishNextLesson(fixture);
 
     await expect(listLevelKeys(fixture.user.id)).resolves.not.toContain("it:A1");
   });
@@ -814,6 +813,11 @@ function listTodoLessons({ plan }: ItalianPlan) {
   });
 }
 
+async function finishNextLesson(fixture: ItalianPlan) {
+  const [next] = await listTodoLessons(fixture);
+  await finishLessonId(fixture, next?.lessonId ?? "");
+}
+
 async function listLevelKeys(userId: string) {
   const certificates = await listLevelCertificates(userId);
   return certificates.map((row) => row.key);
@@ -913,14 +917,11 @@ describe("a level's size, each written lesson counted once", () => {
       .where(eq(tables.goals.id, fixture.goal.id));
 
     await refreshGoalPath({ goalId: fixture.goal.id });
-    const [first] = await listTodoLessons(fixture);
-
-    await finishLessonId(fixture, first?.lessonId ?? "");
+    await finishNextLesson(fixture);
     await testOutSkill(fixture, 0);
     await refreshGoalPath({ goalId: fixture.goal.id });
 
-    const [next] = await listTodoLessons(fixture);
-    await finishLessonId(fixture, next?.lessonId ?? "");
+    await finishNextLesson(fixture);
 
     await expect(listLevelKeys(fixture.user.id)).resolves.not.toContain("it:A1");
   });

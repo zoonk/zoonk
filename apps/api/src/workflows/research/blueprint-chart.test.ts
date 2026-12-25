@@ -1,11 +1,9 @@
-import { checkCitedFacts } from "@zoonk/ai/tasks/research/check-cited-facts";
-import { checkExamReading } from "@zoonk/ai/tasks/research/check-exam-reading";
 import { extractExamBlueprint } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
-import { extractQuestionFormats } from "@zoonk/ai/tasks/research/extract-question-formats";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { blueprintExtraction } from "../../../../../packages/core/src/library/exams/_test-utils/blueprint-extraction";
+import { mockCleanReading } from "./_test-utils/clean-exam-reading";
 import { extractBlueprint } from "./steps/extract-blueprint-step";
 
 describe(extractBlueprint, () => {
@@ -47,17 +45,7 @@ describe(extractBlueprint, () => {
     });
 
     vi.mocked(extractExamBlueprint).mockResolvedValue(taskResult(extraction));
-    vi.mocked(extractQuestionFormats).mockResolvedValue(taskResult([]));
-
-    vi.mocked(checkExamReading).mockResolvedValue(
-      taskResult({ missingSubjects: [], statedCounts: [] }),
-    );
-
-    vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) =>
-      taskResult({
-        supportedIds: facts.filter(({ id }) => id !== "mock.scoring.scale").map(({ id }) => id),
-      }),
-    );
+    mockCleanReading({ unsupported: "mock.scoring.scale" });
 
     const { content } = await extractBlueprint({
       analytics: { contentScope: "shared" },

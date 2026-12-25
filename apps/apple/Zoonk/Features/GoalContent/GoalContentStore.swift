@@ -124,6 +124,10 @@ private struct AreaPracticeBlock: Decodable {
 @MainActor
 @Observable
 final class GoalContentStore {
+  private static let contentDomains: Set<DataDomain> = [
+    .goals, .learnerModel, .userProgress, .userSubscription,
+  ]
+
   @ObservationIgnored private let saves: LearnerSaves
   @ObservationIgnored private let api: GoalContentAPI
   @ObservationIgnored private let cache: AppCache
@@ -140,9 +144,7 @@ final class GoalContentStore {
     let key = "\(goalId):\(chapterId)"
 
     return chapters.kept(key) {
-      cache.resource(
-        audience: .signedIn, domains: [.goals, .learnerModel, .userProgress, .userSubscription]
-      ) { [api] session in
+      cache.resource(audience: .signedIn, domains: Self.contentDomains) { [api] session in
         guard let session else {
           return nil
         }
@@ -157,9 +159,7 @@ final class GoalContentStore {
     let key = "\(goalId ?? ""):\(chapterId)"
 
     return units.kept(key) {
-      cache.resource(
-        audience: .signedIn, domains: [.goals, .learnerModel, .userProgress, .userSubscription]
-      ) { [api] session in
+      cache.resource(audience: .signedIn, domains: Self.contentDomains) { [api] session in
         guard let session else {
           return nil
         }

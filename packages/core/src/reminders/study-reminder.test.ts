@@ -37,6 +37,22 @@ async function accountLearner() {
   return user;
 }
 
+async function endSession(id: string, how: "deleted" | "expired") {
+  const session = eq(tables.sessions.id, id);
+
+  await (how === "deleted"
+    ? db.delete(tables.sessions).where(session)
+    : db
+        .update(tables.sessions)
+        .set({ expiresAt: new Date(0) })
+        .where(session));
+}
+
+async function readEnabledAt(userId: string) {
+  const reminder = foundRow(await db.query.studyReminders.findFirst({ where: { userId } }));
+  return reminder.enabledAt;
+}
+
 function phone(label = "Ana's iPhone") {
   return { label, locale: "en" as const, platform: "ios" as const, token: `token-${randomUUID()}` };
 }
@@ -176,14 +192,7 @@ describe("study reminder settings", () => {
       await selectStudyReminderPhone(device);
       await updateStudyReminder({ locale: "en", pushOn: true });
 
-      if (state === "deleted") {
-        await db.delete(tables.sessions).where(eq(tables.sessions.id, first.id));
-      } else {
-        await db
-          .update(tables.sessions)
-          .set({ expiresAt: new Date("2026-10-02T12:00:00Z") })
-          .where(eq(tables.sessions.id, first.id));
-      }
+      await endSession(first.id, state);
 
       vi.setSystemTime(new Date("2026-11-07T12:00:00Z"));
       await signIn({ user });
@@ -199,9 +208,7 @@ describe("study reminder settings", () => {
         status: "updated",
       });
 
-      await expect(
-        db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
-      ).resolves.toMatchObject({ enabledAt: new Date("2026-11-07T12:00:00Z") });
+      await expect(readEnabledAt(user.id)).resolves.toStrictEqual(new Date("2026-11-07T12:00:00Z"));
 
       vi.setSystemTime(new Date("2026-11-15T12:00:00Z"));
 
@@ -209,9 +216,7 @@ describe("study reminder settings", () => {
         reminder: { quiet: true },
       });
 
-      await expect(
-        db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
-      ).resolves.toMatchObject({ enabledAt: new Date("2026-11-07T12:00:00Z") });
+      await expect(readEnabledAt(user.id)).resolves.toStrictEqual(new Date("2026-11-07T12:00:00Z"));
     },
   );
 });
@@ -308,14 +313,7 @@ describe("study reminder phone", () => {
       await selectStudyReminderPhone(device);
       await updateStudyReminder({ locale: "en", pushOn: true });
 
-      if (state === "deleted") {
-        await db.delete(tables.sessions).where(eq(tables.sessions.id, session.id));
-      } else {
-        await db
-          .update(tables.sessions)
-          .set({ expiresAt: new Date(0) })
-          .where(eq(tables.sessions.id, session.id));
-      }
+      await endSession(session.id, state);
 
       await expect(
         db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),

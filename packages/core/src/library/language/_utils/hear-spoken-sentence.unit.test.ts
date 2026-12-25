@@ -283,8 +283,11 @@ describe(hearSpokenSentence, () => {
     expect(result.match.isCorrect).toBe(true);
   });
 
-  it("hears no speech when the transcriber writes a stray word the no-speech check doesn't hear", async () => {
-    transcribers({ first: "Uno.", second: "" });
+  it.each([
+    ["a stray word the no-speech check doesn't hear", { first: "Uno.", second: "" }],
+    ["a sound too short for a sentence", { first: "", second: "啊。" }],
+  ])("hears no speech in %s", async (_, heard) => {
+    transcribers(heard);
     verdict("Abito a Milano.", true);
 
     const result = await hearSpokenSentence({
@@ -295,6 +298,7 @@ describe(hearSpokenSentence, () => {
     });
 
     expect(result.match).toMatchObject({ isCorrect: false, normalizedHeard: "" });
+    expect(assessPronunciation).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -323,21 +327,6 @@ describe(hearSpokenSentence, () => {
     });
 
     expect(result.match.isCorrect).toBe(true);
-    expect(assessPronunciation).not.toHaveBeenCalled();
-  });
-
-  it("hears no speech in a sound too short for a sentence the transcriber heard nothing of", async () => {
-    transcribers({ first: "", second: "啊。" });
-    verdict("Abito a Milano.", true);
-
-    const result = await hearSpokenSentence({
-      ...recording,
-      check: "thorough",
-      expected: "Abito a Milano.",
-      language: "it",
-    });
-
-    expect(result.match).toMatchObject({ isCorrect: false, normalizedHeard: "" });
     expect(assessPronunciation).not.toHaveBeenCalled();
   });
 

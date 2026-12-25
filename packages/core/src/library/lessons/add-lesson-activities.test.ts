@@ -15,13 +15,12 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
-import { writeLessonContent } from "../../_test-utils/write-lesson-content";
+import { publishLessonContent } from "../../_test-utils/write-lesson-content";
 import {
   approve,
   proposeFix,
   signInProposer,
 } from "../../content-fixes/_test-utils/content-fix-steps";
-import { completeLessonContent } from "../generation/lesson-generation-state";
 import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
 import { createSourceChangeNotice } from "../sources/content-review-flags";
 import { draftLessonActivities } from "./_test-utils/draft-lesson-activities";
@@ -147,13 +146,7 @@ async function publishLesson() {
   );
 
   mockReview();
-  const result = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
-
-  if (result.status !== "published") {
-    throw new Error(`The test lesson wasn't published: ${result.status}`);
-  }
-
-  await completeLessonContent({ lessonId: lesson.id, workflowRunId });
+  await publishLessonContent({ lessonId: lesson.id, workflowRunId });
 
   const steps = await db.query.steps.findMany({
     orderBy: { position: "asc" },

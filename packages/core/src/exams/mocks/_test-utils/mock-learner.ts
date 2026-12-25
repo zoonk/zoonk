@@ -13,11 +13,13 @@ import { startAnytimeMock } from "../start-anytime-mock";
 export async function mockLearnerFixture({
   blueprintId,
   plus = true,
+  settings,
   skills,
   userId,
 }: {
   blueprintId: string;
   plus?: boolean;
+  settings?: Parameters<typeof planFixture>[0]["settings"];
   skills: { area: string | null; skill: Skill }[];
   userId: string;
 }) {
@@ -31,6 +33,7 @@ export async function mockLearnerFixture({
   const plan = await planFixture({
     goalId: goal.id,
     graph: { skills: plannedSkills(skills.map(({ area, skill }) => ({ ...skill, area }))) },
+    settings,
   });
 
   await Promise.all([

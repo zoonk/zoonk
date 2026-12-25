@@ -1,9 +1,9 @@
-import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it, vi } from "vitest";
 import {
-  holdTransaction,
+  holdProgress,
   waitForBlocked,
 } from "../../../../auth/src/guests/_test-utils/blocked-sessions";
 import {
@@ -99,11 +99,7 @@ async function finishWhileLinking({
   const finished = Promise.allSettled([finishLanguageLevelTest(goal.id)]);
   await seen.promise;
 
-  const { blocker, held, release } = await holdTransaction((transaction) =>
-    transaction.execute(sql`
-      SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
-    `),
-  );
+  const { blocker, held, release } = await holdProgress(account.userId);
 
   const linking = Promise.allSettled([
     signInWithPassword({ email: account.email, headers: guest.headers }),

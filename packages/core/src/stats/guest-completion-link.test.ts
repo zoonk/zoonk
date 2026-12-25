@@ -3,7 +3,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it } from "vitest";
 import {
-  holdTransaction,
+  holdProgress,
   waitForBlocked,
 } from "../../../auth/src/guests/_test-utils/blocked-sessions";
 import {
@@ -39,11 +39,7 @@ async function linkBeforeSettlement({
   rejection: object;
   settle: () => Promise<unknown>;
 }) {
-  const { blocker, held, release } = await holdTransaction((transaction) =>
-    transaction.execute(sql`
-      SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
-    `),
-  );
+  const { blocker, held, release } = await holdProgress(account.userId);
 
   const linking = Promise.allSettled([
     signInWithPassword({ email: account.email, headers: guest.headers }),

@@ -23,7 +23,7 @@ import { assert, describe, expect, it, vi } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { settlePublishedDraft } from "../../_test-utils/settle-published-draft";
-import { writeLessonContent } from "../../_test-utils/write-lesson-content";
+import { publishLessonContent, writeLessonContent } from "../../_test-utils/write-lesson-content";
 import {
   loadStatuteDrillTargets,
   writeStatuteDrills,
@@ -322,13 +322,7 @@ describe("content written while its source changes", () => {
     const { guidance, lesson, workflowRunId } = await sharedLessonWithSource();
 
     mockDraft();
-    const written = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
-
-    if (written.status !== "published") {
-      throw new Error(`The test lesson wasn't published: ${written.status}`);
-    }
-
-    await completeLessonContent({ lessonId: lesson.id, workflowRunId });
+    const written = await publishLessonContent({ lessonId: lesson.id, workflowRunId });
     await changeSource(guidance, forecastText("from −3 °C, a rise of 5 degrees reads 3 °C."));
 
     vi.mocked(checkLessonQuality).mockResolvedValueOnce(

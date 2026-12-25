@@ -10,10 +10,9 @@ import {
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
-import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import {
-  approve,
+  applyFix,
   proposeFix,
   proposedFix,
   revertFix,
@@ -271,22 +270,11 @@ describe.each(models)("shared %s fixes", (model) => {
       reason: "Correct shared content",
     });
 
-    const approver = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key: approver.key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-      status: "decided",
-    });
+    await applyFix(fix.id);
 
     await signInProposer();
     const reverted = proposedFix(await revertFix({ fixId: fix.id, reason: "Restore original" }));
-
-    const nextApprover = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: reverted.id, key: nextApprover.key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-      status: "decided",
-    });
+    await applyFix(reverted.id);
 
     const originals = fix.changes.flatMap((change) => ("fields" in change ? change.fields : []));
 
