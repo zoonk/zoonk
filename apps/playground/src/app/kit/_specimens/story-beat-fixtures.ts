@@ -68,6 +68,7 @@ const BUDDY_STAGE: StoryBeat = {
 };
 
 const CERTIFICATE: Extract<StoryBeat, { kind: "certificate" }>["certificate"] = {
+  audience: null,
   canDo: [],
   category: "science",
   code: "ZK7Q2M9X4T",

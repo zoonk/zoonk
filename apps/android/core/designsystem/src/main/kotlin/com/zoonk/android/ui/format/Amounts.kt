@@ -3,6 +3,7 @@ package com.zoonk.android.ui.format
 import android.icu.math.BigDecimal
 import android.icu.text.CompactDecimalFormat
 import android.icu.text.DecimalFormat
+import android.icu.text.DecimalFormatSymbols
 import android.icu.text.NumberFormat
 import android.icu.text.PluralRules
 import android.icu.util.Currency
@@ -75,6 +76,7 @@ fun roundForDisplay(
 fun moneyFractionDigits(value: Double): Int =
     if (abs(value) >= WHOLE_MONEY_FROM || isWhole(value, MONEY_FRACTION_DIGITS)) 0 else MONEY_FRACTION_DIGITS
 
+/** [currency] is an ISO code, or a sign from [CURRENCY_SYMBOLS]. */
 fun formatMoney(
     value: Double,
     currency: String,
@@ -108,7 +110,7 @@ fun formatMathAnswer(
     locale: Locale,
     unit: String? = null,
 ): String {
-    currencyFor(unit)?.let { return formatMoney(value, it, locale, maximumFractionDigits = MONEY_FRACTION_DIGITS) }
+    if (unit != null && isCurrency(unit)) return formatMoney(value, unit, locale, maximumFractionDigits = MONEY_FRACTION_DIGITS)
 
     val size = abs(value)
     val format =
@@ -125,11 +127,8 @@ fun formatMathAnswer(
     return withUnit(number, unit)
 }
 
-/** The ISO code for a unit that is money ("R$", "€", "USD"), null for any other unit. */
-fun currencyFor(unit: String?): String? {
-    unit ?: return null
-    return CURRENCY_SYMBOLS[unit] ?: unit.takeIf { ISO_CODE.matches(it) }
-}
+/** Whether a unit is money's sign or code: "R$", "€", "USD". */
+fun isCurrency(unit: String): Boolean = unit in CURRENCY_SYMBOLS || ISO_CODE.matches(unit)
 
 /** A sign written against the digits, with no space: "45%", "90°". */
 fun isAttachedUnit(unit: String?): Boolean = unit in ATTACHED_UNITS
@@ -161,12 +160,14 @@ internal data class MoneyUnit(
     val rest: String,
 )
 
-/** "R$" is money, and so is "R$ per month", whose words stay after the amount. */
+/**
+ * "R$" is money, and so is "R$ per month", whose words stay after the amount. The currency is the
+ * sign or code as the unit writes it, which [formatMoney] keeps.
+ */
 internal fun moneyUnit(unit: String?): MoneyUnit? {
-    currencyFor(unit)?.let { return MoneyUnit(it, "") }
     val words = unit?.split(" ").orEmpty()
-    val currency = currencyFor(words.firstOrNull()) ?: return null
-    return MoneyUnit(currency, words.drop(1).joinToString(" ")).takeIf { it.rest.isNotEmpty() }
+    val currency = words.firstOrNull()?.takeIf(::isCurrency) ?: return null
+    return MoneyUnit(currency, words.drop(1).joinToString(" "))
 }
 
 private fun formatCompact(
@@ -185,18 +186,30 @@ private fun formatCompact(
     return withSign(format.format(abs(value)), value, locale)
 }
 
+/** A sign stays as written: by its code alone, "$" would read "USD" in Spanish and "₺" "TRY" in English. */
 private fun currencyFormat(
     currency: String,
     locale: Locale,
     minimumFractionDigits: Int,
     maximumFractionDigits: Int,
-): NumberFormat =
-    NumberFormat.getCurrencyInstance(ULocale.forLocale(locale)).apply {
-        this.currency = Currency.getInstance(currency)
+): NumberFormat {
+    val icuLocale = ULocale.forLocale(locale)
+    val code = Currency.getInstance(CURRENCY_SYMBOLS[currency] ?: currency)
+
+    return (NumberFormat.getCurrencyInstance(icuLocale) as DecimalFormat).apply {
+        this.currency = code
+        if (currency in CURRENCY_SYMBOLS) {
+            decimalFormatSymbols =
+                DecimalFormatSymbols.getInstance(icuLocale).apply {
+                    this.currency = code
+                    currencySymbol = currency
+                }
+        }
         this.minimumFractionDigits = minimumFractionDigits
         this.maximumFractionDigits = maximumFractionDigits
         roundingMode = BigDecimal.ROUND_HALF_UP
     }
+}
 
 private fun isWhole(
     value: Double,
@@ -221,17 +234,22 @@ fun pluralQuantity(
     return (0..PLURAL_SEARCH).firstOrNull { rules.select(it.toDouble()) == category }
 }
 
-private val CURRENCY_SYMBOLS =
+/** Main's `CURRENCY_MARKS`. */
+internal val CURRENCY_SYMBOLS =
     mapOf(
         "$" to "USD",
         "A$" to "AUD",
         "C$" to "CAD",
         "R$" to "BRL",
         "US$" to "USD",
+        "zł" to "PLN",
         "£" to "GBP",
         "¥" to "JPY",
+        "￥" to "JPY",
+        "₩" to "KRW",
         "€" to "EUR",
         "₹" to "INR",
+        "₺" to "TRY",
     )
 
 private val ISO_CODE = Regex("^[A-Z]{3}$")
