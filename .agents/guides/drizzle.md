@@ -19,7 +19,7 @@ We're on Drizzle 1's release candidate, newer than most models' training: check 
 
 - `matching.goals({ … })` turns the same filter into a condition for `update`, `delete`, `select` and `db.$count`. It refuses a filter with no condition, so a write never reaches every row by accident.
 - A write that must change one row ends in `.returning().then(foundRow)`. To claim something once, put what makes it claimable in the write's own filter and read what came back.
-- **A query starts when it's awaited, or when `.then()` is called on it.** Build a transaction's writes inside its callback, with its `tx`, one after another. `db.transaction(run, { timeoutMs })`: PostgreSQL ends one that runs past its limit (5 s), and it wrote nothing. Never let parallel branches write in one: when one fails, what the others send later is saved outside it.
+- **A query starts when it's awaited, or when `.then()` is called on it.** Build a transaction's writes inside its callback, with its `tx`, one after another. `db.transaction(run, { timeoutMs })`: PostgreSQL ends one that runs past its limit (5 s), and it wrote nothing. Its queries run one after another, even from a `Promise.all`, and one sent after it ended is refused.
 - **`.values([])` throws, and so does a `.set()` whose values are all `undefined`:** check first. A counter is `sql`${tables.plans.version} + 1``.
 - An upsert that must not change an existing row is `.onConflictDoNothing()`, which returns nothing for it: read the row after.
 
