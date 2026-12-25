@@ -129,6 +129,7 @@
     "./lib/http/app-write-ledger": "./src/lib/http/app-write-ledger.ts",
     "./lib/http/is-same-origin-request": "./src/lib/http/is-same-origin-request.ts",
     "./lib/http/post-to-app": "./src/lib/http/post-to-app.ts",
+    "./lib/http/read-body": "./src/lib/http/read-body.ts",
     "./lib/http/refresh-stale-pages": "./src/lib/http/refresh-stale-pages.tsx",
     "./lib/http/refresh-until-ready": "./src/lib/http/refresh-until-ready.tsx",
     "./lib/learner/learner-clock": "./src/lib/learner/learner-clock.ts",

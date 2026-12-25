@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { postAsLearner } from "../lib/api/learner-api";
 import { isSameOriginRequest } from "../lib/http/is-same-origin-request";
+import { readBody } from "../lib/http/read-body";
 
 const pathSchema = z.object({ connectionId: uuidSchema(), conversationId: uuidSchema() });
 
@@ -13,26 +14,23 @@ const HTTP_UNAVAILABLE = 503;
 type LiveSessionContext = { params: Promise<{ connectionId: string; conversationId: string }> };
 
 export async function POST(request: Request, context: LiveSessionContext) {
-  if (!isSameOriginRequest(request.headers)) {
-    return new Response(null, { status: 403 });
-  }
-
   const [path, body] = await Promise.all([
     context.params.then((params) => pathSchema.safeParse(params)),
-    request.json().then(
-      (json: unknown) => liveCallSdpInputSchema.safeParse(json),
-      () => null,
-    ),
+    readBody(request, liveCallSdpInputSchema),
   ]);
 
-  if (!path.success || !body?.success) {
+  if (body instanceof Response) {
+    return body;
+  }
+
+  if (!path.success) {
     return new Response(null, { status: 400 });
   }
 
   const { conversationId, connectionId } = path.data;
 
   const result = await postAsLearner({
-    body: body.data,
+    body,
     path: `/v1/language-conversations/${conversationId}/calls/${connectionId}/sdp`,
   });
 

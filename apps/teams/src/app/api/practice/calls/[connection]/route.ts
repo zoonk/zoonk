@@ -1,7 +1,8 @@
-import { answerCall, readCallBody, refuseCall } from "@/lib/practice-call-request";
+import { answerCall, refuseCall } from "@/lib/practice-call-request";
 import { liveCallSdpInputSchema } from "@zoonk/core/live-calls/live-call-setup-contract";
 import { leavePracticeCall, redeemPracticeCallSdp } from "@zoonk/core/practice/call/connect-call";
 import { isSameOriginRequest } from "@zoonk/learner-web/lib/http/is-same-origin-request";
+import { readBody } from "@zoonk/learner-web/lib/http/read-body";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -32,7 +33,7 @@ async function readCall(request: Request, { params }: Context) {
 export async function POST(request: Request, context: Context): Promise<Response> {
   const [call, input] = await Promise.all([
     readCall(request, context),
-    readCallBody(request, liveCallSdpInputSchema),
+    readBody(request, liveCallSdpInputSchema),
   ]);
 
   if (!call) {

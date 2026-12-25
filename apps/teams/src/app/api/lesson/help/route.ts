@@ -1,12 +1,11 @@
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { askHelp } from "@zoonk/core/teams/lessons/ask-help";
-import { isSameOriginRequest } from "@zoonk/learner-web/lib/http/is-same-origin-request";
+import { readBody } from "@zoonk/learner-web/lib/http/read-body";
 import { httpStatus } from "@zoonk/utils/http-status";
 import { z } from "zod";
 
 const bodySchema = z.object({ company: z.string().min(1), input: z.unknown() });
 
-const FORBIDDEN = 403;
 const INVALID = 400;
 const SIGNED_OUT = 401;
 const TOO_MANY = 429;
@@ -28,20 +27,13 @@ function toRefusal(reason: string): Response {
 
 /** Nobody keeps the answer. */
 export async function POST(request: Request): Promise<Response> {
-  if (!isSameOriginRequest(request.headers)) {
-    return new Response(null, { status: FORBIDDEN });
+  const body = await readBody(request, bodySchema);
+
+  if (body instanceof Response) {
+    return body;
   }
 
-  const body = await request.json().then(
-    (json: unknown) => bodySchema.safeParse(json),
-    () => null,
-  );
-
-  if (!body?.success) {
-    return new Response(null, { status: INVALID });
-  }
-
-  const { company, input } = body.data;
+  const { company, input } = body;
   const asked = await askHelp({ company, sent: input });
 
   if (asked.status === "refused") {
