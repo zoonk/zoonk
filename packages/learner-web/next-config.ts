@@ -93,7 +93,7 @@ export function createLearnerNextConfig({
       exposeTestingApiInProductionBuild: isE2E,
       prerenderEarlyExit: false,
       requestInsights: true,
-      turbopackFileSystemCacheForBuild: true,
+      turbopackFileSystemCacheForBuild: !(isE2E && process.env.CI),
       turbopackRustReactCompiler: true,
       typedEnv: true,
       ...localNextBuildExperimental(),
