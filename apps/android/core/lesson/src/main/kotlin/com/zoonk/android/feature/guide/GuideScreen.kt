@@ -345,7 +345,7 @@ private fun TurnVerdict(
     }
 }
 
-/** On a phone the answers leave with the question, so one the app gave is named. */
+/** On a phone the answers leave with the question, so one the app gave is named. Code is read where its gap was. */
 @Composable
 private fun GivenAnswer(move: GuideMove) {
     val style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
@@ -353,11 +353,7 @@ private fun GivenAnswer(move: GuideMove) {
     when (move) {
         is GuideMove.GuidePickValue -> {
             val right = move.value.options.find { it.isCorrect } ?: return
-            if (move.value.isCode) {
-                Text(right.text, modifier, style = style.copy(fontFamily = MaterialTheme.zoonkType.code.fontFamily))
-            } else {
-                RichInlineText(right.text, modifier, style = style)
-            }
+            if (!move.value.isCode) RichInlineText(right.text, modifier, style = style)
         }
 
         is GuideMove.GuideTypeValue -> {
