@@ -39,6 +39,7 @@ let package = Package(
     .target(
       name: "ZoonkSchoolCore",
       dependencies: ["ZoonkCore"],
+      resources: [.copy("Student/vlibras.html")],
       swiftSettings: sharedSwiftSettings
     ),
     .testTarget(
