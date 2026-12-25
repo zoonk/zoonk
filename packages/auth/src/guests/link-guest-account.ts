@@ -33,6 +33,9 @@ import { loadGuestLinkSink } from "./guest-link-sink";
 
 const TRANSFER_ATTEMPTS = 3;
 
+/** The move waits for writers that may each hold their locks for the default limit, and failing it refuses the login. */
+const TRANSFER_TIMEOUT_MS = 30_000;
+
 /** `plansChanged`: another link moved a goal into the account while this one waited, so it starts over to mark that plan. */
 class LinkRollbackError extends Error {
   readonly reason: "alreadyLinked" | "plansChanged";
@@ -182,65 +185,68 @@ async function moveGuestData({
   const finishLink = await loadGuestLinkSink();
 
   const result = await safeAsync(() =>
-    db.transaction(async (transaction) => {
-      const context = { guestUserId, transaction, userId };
+    db.transaction(
+      async (transaction) => {
+        const context = { guestUserId, transaction, userId };
 
-      await markAccountChanged(context);
+        await markAccountChanged(context);
 
-      // The home lock comes before any user foreign-key lock, as in every writer.
-      await lockCourseHome({ homeId: userId, transaction });
+        // The home lock comes before any user foreign-key lock, as in every writer.
+        await lockCourseHome({ homeId: userId, transaction });
 
-      // Locking the guest row before moving any table lets existing writers finish first; later
-      // ones wait until removal and then fail their foreign key.
-      const guests = (
-        await transaction.execute<{ id: string }>(sql`
+        // Locking the guest row before moving any table lets existing writers finish first; later
+        // ones wait until removal and then fail their foreign key.
+        const guests = (
+          await transaction.execute<{ id: string }>(sql`
       SELECT id FROM users
       WHERE id = ${guestUserId}::uuid AND is_anonymous
       FOR UPDATE
     `)
-      ).rows;
+        ).rows;
 
-      if (guests.length === 0) {
-        throw new LinkRollbackError("alreadyLinked");
-      }
+        if (guests.length === 0) {
+          throw new LinkRollbackError("alreadyLinked");
+        }
 
-      const guestGoals = await transaction.query.goals.findMany({
-        columns: { id: true },
-        where: { userId: guestUserId },
-      });
+        const guestGoals = await transaction.query.goals.findMany({
+          columns: { id: true },
+          where: { userId: guestUserId },
+        });
 
-      await mergeOnboardingMissions(context);
-      await moveTutorThreads(context);
-      await movePrivateCourses(context);
-      const guestAnswers = await mergeProfileAnswers(context);
-      await moveOwnedRows(context);
-      await movePrivateKeys(context);
-      await moveKeyedRows(context);
-      await issueEarnedCertificates(transaction, { now: new Date(), plus: "check", userId });
-      await mergeLanguageLevels(context);
+        await mergeOnboardingMissions(context);
+        await moveTutorThreads(context);
+        await movePrivateCourses(context);
+        const guestAnswers = await mergeProfileAnswers(context);
+        await moveOwnedRows(context);
+        await movePrivateKeys(context);
+        await moveKeyedRows(context);
+        await issueEarnedCertificates(transaction, { now: new Date(), plus: "check", userId });
+        await mergeLanguageLevels(context);
 
-      // Lifetime progress before the day, in the order settlements lock them.
-      await mergeUserProgress(context);
-      await mergeDailyProgress(context);
-      await mergeLearningProfile({ ...context, ...guestAnswers, sessionId });
-      await mergeStudyReminder({ ...context, guestSessionId, sessionId });
-      const movedWork = await moveFollowUps(context);
+        // Lifetime progress before the day, in the order settlements lock them.
+        await mergeUserProgress(context);
+        await mergeDailyProgress(context);
+        await mergeLearningProfile({ ...context, ...guestAnswers, sessionId });
+        await mergeStudyReminder({ ...context, guestSessionId, sessionId });
+        const movedWork = await moveFollowUps(context);
 
-      const linkWork = await finishLink(transaction, {
-        goalIds: guestGoals.map((goal) => goal.id),
-        userId,
-      });
+        const linkWork = await finishLink(transaction, {
+          goalIds: guestGoals.map((goal) => goal.id),
+          userId,
+        });
 
-      // Removed here, not in Better Auth's post-link cleanup, so no course is created for the guest in between.
-      foundRow(
-        await transaction
-          .delete(tables.users)
-          .where(eq(tables.users.id, guestUserId))
-          .returning({ id: tables.users.id }),
-      );
+        // Removed here, not in Better Auth's post-link cleanup, so no course is created for the guest in between.
+        foundRow(
+          await transaction
+            .delete(tables.users)
+            .where(eq(tables.users.id, guestUserId))
+            .returning({ id: tables.users.id }),
+        );
 
-      return { owesWork: movedWork || linkWork };
-    }),
+        return { owesWork: movedWork || linkWork };
+      },
+      { timeoutMs: TRANSFER_TIMEOUT_MS },
+    ),
   );
 
   if (!result.error) {
