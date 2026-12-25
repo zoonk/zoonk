@@ -116,20 +116,19 @@ async function NewCourseAction() {
 
 export default async function CoursesPage({ searchParams }: Props) {
   const t = await getExtracted();
+  const title = t("Courses");
 
   return (
-    <DashboardRootPage
-      action={
-        <Suspense fallback={null}>
-          <NewCourseAction />
-        </Suspense>
+    <Suspense
+      fallback={
+        <DashboardRootPage measure="column" title={title}>
+          <RowsSkeleton />
+        </DashboardRootPage>
       }
-      measure="column"
-      title={t("Courses")}
     >
-      <Suspense fallback={<RowsSkeleton />}>
+      <DashboardRootPage action={<NewCourseAction />} measure="column" title={title}>
         <Courses searchParams={searchParams} />
-      </Suspense>
-    </DashboardRootPage>
+      </DashboardRootPage>
+    </Suspense>
   );
 }

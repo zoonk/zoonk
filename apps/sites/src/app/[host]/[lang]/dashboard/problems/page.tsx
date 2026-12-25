@@ -63,19 +63,19 @@ async function Problems({ searchParams }: Pick<Props, "searchParams">) {
 
 export default async function ProblemsPage({ searchParams }: Props) {
   const t = await getExtracted();
+  const title = t("Problems");
 
   return (
-    <DashboardRootPage
-      action={
-        <Suspense fallback={null}>
-          <TicketsLink />
-        </Suspense>
+    <Suspense
+      fallback={
+        <DashboardRootPage title={title}>
+          <RowsSkeleton />
+        </DashboardRootPage>
       }
-      title={t("Problems")}
     >
-      <Suspense fallback={<RowsSkeleton />}>
+      <DashboardRootPage action={<TicketsLink />} title={title}>
         <Problems searchParams={searchParams} />
-      </Suspense>
-    </DashboardRootPage>
+      </DashboardRootPage>
+    </Suspense>
   );
 }

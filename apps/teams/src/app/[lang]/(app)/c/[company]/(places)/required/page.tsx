@@ -74,18 +74,19 @@ async function Add({ params }: Pick<Props, "params">) {
 }
 
 export default async function RequiredPage({ params }: Props) {
+  const title = await getRequiredTitle();
+
   return (
-    <CompanyRootPage
-      action={
-        <Suspense fallback={null}>
-          <Add params={params} />
-        </Suspense>
+    <Suspense
+      fallback={
+        <CompanyRootPage title={title}>
+          <RowsSkeleton />
+        </CompanyRootPage>
       }
-      title={await getRequiredTitle()}
     >
-      <Suspense fallback={<RowsSkeleton />}>
+      <CompanyRootPage action={<Add params={params} />} title={title}>
         <Required params={params} />
-      </Suspense>
-    </CompanyRootPage>
+      </CompanyRootPage>
+    </Suspense>
   );
 }

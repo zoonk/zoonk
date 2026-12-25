@@ -124,19 +124,19 @@ async function Add({ params, searchParams }: Props) {
 
 export default async function PeoplePage({ params, searchParams }: Props) {
   const t = await getExtracted();
+  const title = t({ id: "coworkers", message: "People" });
 
   return (
-    <CompanyRootPage
-      action={
-        <Suspense fallback={null}>
-          <Add params={params} searchParams={searchParams} />
-        </Suspense>
+    <Suspense
+      fallback={
+        <CompanyRootPage title={title}>
+          <ListRowsSkeleton />
+        </CompanyRootPage>
       }
-      title={t({ id: "coworkers", message: "People" })}
     >
-      <Suspense fallback={<ListRowsSkeleton />}>
+      <CompanyRootPage action={<Add params={params} searchParams={searchParams} />} title={title}>
         <People params={params} searchParams={searchParams} />
-      </Suspense>
-    </CompanyRootPage>
+      </CompanyRootPage>
+    </Suspense>
   );
 }

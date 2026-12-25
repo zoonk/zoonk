@@ -50,19 +50,19 @@ async function Export({ params }: Pick<Props, "params">) {
 
 export default async function ResultsPage({ params }: Props) {
   const t = await getExtracted();
+  const title = t("Results");
 
   return (
-    <CompanyRootPage
-      action={
-        <Suspense fallback={null}>
-          <Export params={params} />
-        </Suspense>
+    <Suspense
+      fallback={
+        <CompanyRootPage title={title}>
+          <RowsSkeleton />
+        </CompanyRootPage>
       }
-      title={t("Results")}
     >
-      <Suspense fallback={<RowsSkeleton />}>
+      <CompanyRootPage action={<Export params={params} />} title={title}>
         <SeenResults params={params} />
-      </Suspense>
-    </CompanyRootPage>
+      </CompanyRootPage>
+    </Suspense>
   );
 }

@@ -82,19 +82,19 @@ async function PeopleAction({ searchParams }: Pick<Props, "searchParams">) {
 
 export default async function PeoplePage({ searchParams }: Props) {
   const t = await getExtracted();
+  const title = t("People");
 
   return (
-    <DashboardRootPage
-      action={
-        <Suspense fallback={null}>
-          <PeopleAction searchParams={searchParams} />
-        </Suspense>
+    <Suspense
+      fallback={
+        <DashboardRootPage title={title}>
+          <RowsSkeleton lead />
+        </DashboardRootPage>
       }
-      title={t("People")}
     >
-      <Suspense fallback={<RowsSkeleton lead />}>
+      <DashboardRootPage action={<PeopleAction searchParams={searchParams} />} title={title}>
         <People searchParams={searchParams} />
-      </Suspense>
-    </DashboardRootPage>
+      </DashboardRootPage>
+    </Suspense>
   );
 }

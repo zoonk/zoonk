@@ -86,24 +86,28 @@ async function Today({ params }: Pick<Props, "params">) {
   );
 }
 
+/**
+ * One `Suspense` for the title and the rows: React shows what arrives second 300 ms after the first,
+ * and on most days the title is the word already there.
+ */
 export default async function TodayPage({ params }: Props) {
   const t = await getExtracted();
 
   return (
-    <CompanyRootPage
-      title={
-        <Suspense fallback={t("Today")}>
-          <Title params={params} />
-        </Suspense>
+    <Suspense
+      fallback={
+        <CompanyRootPage title={t("Today")}>
+          <RowsSkeleton />
+        </CompanyRootPage>
       }
     >
-      <Suspense fallback={<RowsSkeleton />}>
+      <CompanyRootPage title={<Title params={params} />}>
         <NowOwnsRow params={params} />
         <QuestionsRow params={params} />
         <NewPeopleToMe params={params} />
         <StillRightRows params={params} />
         <Today params={params} />
-      </Suspense>
-    </CompanyRootPage>
+      </CompanyRootPage>
+    </Suspense>
   );
 }

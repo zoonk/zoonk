@@ -74,19 +74,19 @@ async function Add({ params }: Pick<Props, "params">) {
 
 export default async function TeamsPage({ params }: Props) {
   const t = await getExtracted();
+  const title = t({ id: "coworkers", message: "People" });
 
   return (
-    <CompanyRootPage
-      action={
-        <Suspense fallback={null}>
-          <Add params={params} />
-        </Suspense>
+    <Suspense
+      fallback={
+        <CompanyRootPage title={title}>
+          <ListRowsSkeleton />
+        </CompanyRootPage>
       }
-      title={t({ id: "coworkers", message: "People" })}
     >
-      <Suspense fallback={<ListRowsSkeleton />}>
+      <CompanyRootPage action={<Add params={params} />} title={title}>
         <Teams params={params} />
-      </Suspense>
-    </CompanyRootPage>
+      </CompanyRootPage>
+    </Suspense>
   );
 }
