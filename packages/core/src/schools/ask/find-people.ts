@@ -2,7 +2,7 @@ import { type Filter, asc, eq, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
-import { openOn } from "../access/school-day";
+import { getSchoolDay, keepYearNow, openOn } from "../access/school-day";
 import { digestSecret } from "../access/seal";
 import { toNumberKey } from "../imports/compare-people";
 import { NAME_PARTS } from "../keys/key-students";
@@ -95,10 +95,10 @@ export const findPeople = defineSchoolList({
             with: { adult: NAMES },
           },
           enrollments: {
-            columns: {},
+            columns: { endsOn: true, kind: true, startsOn: true },
             orderBy: { kind: "asc" },
             where: openOn({ now, schools }),
-            with: { schoolClass: { columns: { id: true, name: true } } },
+            with: { schoolClass: { columns: { id: true, name: true, yearId: true } } },
           },
           roles: { columns: { role: true }, where: liveRole(now) },
         },
@@ -168,6 +168,9 @@ export const findPeople = defineSchoolList({
       with: { child: NAMES },
     });
 
+    const [{ timeZone } = { timeZone: "UTC" }] = schools;
+    const day = getSchoolDay({ now, timeZone });
+
     const people = found.map(({ named: own, row }): FoundPerson => {
       const { adults, enrollments, isStudent, roles } = row;
       const isByFamily = !words.every((word) => row.searchName.includes(word));
@@ -177,7 +180,7 @@ export const findPeople = defineSchoolList({
         children: guardians
           .filter(({ adultId }) => adultId === row.id)
           .map(({ child }) => toShownName(child)),
-        classes: enrollments.map(({ schoolClass }) => schoolClass),
+        classes: keepYearNow(enrollments, day).map(({ schoolClass }) => schoolClass),
         family: adult ? toShownName(adult.adult) : null,
         hasLeft: isStudent && enrollments.length === 0,
         id: row.id,

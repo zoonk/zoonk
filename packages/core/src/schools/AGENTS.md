@@ -49,6 +49,8 @@ One question judges every change here: can one school's child ever show up anywh
 
 **What a screen may offer** comes from `may("change", "notes")` in `run`, the same check a change makes, so nobody sees a button that would be refused. A list for one person in every school gets `personIds`, who they are at each.
 
+**A child has a class in two years** from when an office opens the next one, weeks before this one ends. What shows one child asks for the class they're in (`readPlaceNow`, or `pickPlacesNow` and `keepYearNow` for rows already read), never the first or the newest that `openOn` finds.
+
 **A school's day** is its own clock's (`getSchoolDay`), and a class meets by the year's cycle (`day/class-meets.ts`), never by a weekday read in code. An attendance nobody confirmed is no row: say "not taken", never "all here".
 
 **The phone apps ask by name** through one route of the API ([the schools' API](../../../../.agents/guides/schools-api.md)), which knows only what says `isOnPhone`: mark a capability in the change where both apps start calling it, and take the mark away with the last call. Never mark one whose input only our server may write, such as a stored file's path or a plan a model wrote. What's made of several capabilities, or happens before anybody is signed in, is a task ([define-school-task.ts](phone/define-school-task.ts)), and the web's action or page calls the same function.

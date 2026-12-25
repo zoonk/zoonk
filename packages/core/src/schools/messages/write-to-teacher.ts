@@ -4,7 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { openOn } from "../access/school-day";
+import { getSchoolDay, keepYearNow, openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFullName, getInitials } from "../day/shown-name";
 import { startSendingMessages } from "../due/start-due-work";
@@ -30,10 +30,12 @@ async function listTheirTeachers({
   personId: string;
   school: SchoolFacts;
 }) {
-  const enrollments = await db.query.enrollments.findMany({
+  const places = await db.query.enrollments.findMany({
     where: { AND: [openOn({ now, schools: [school] })], personId },
     with: { schoolClass: { with: { year: { columns: { rules: true } } } } },
   });
+
+  const enrollments = keepYearNow(places, getSchoolDay({ now, timeZone: school.timeZone }));
 
   const classIds = enrollments.map(({ classId }) => classId);
 

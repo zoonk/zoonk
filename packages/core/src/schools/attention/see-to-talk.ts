@@ -6,7 +6,7 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getRoleAccess } from "../access/roles";
-import { getSchoolDay, openOn } from "../access/school-day";
+import { getSchoolDay, openOn, pickPlacesNow } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { unseal } from "../access/seal";
 import { getFullName, getInitials } from "../day/shown-name";
@@ -180,7 +180,8 @@ export const seeToTalk = defineSchoolRead({
       with: { person: true, schoolClass: { with: { year: true } } },
     });
 
-    const placeOf = new Map(enrollments.map((enrollment) => [enrollment.personId, enrollment]));
+    const day = getSchoolDay({ now, timeZone: school.timeZone });
+    const placeOf = new Map(pickPlacesNow(enrollments, day).map((one) => [one.personId, one]));
     const owners = await readOwners({ db, now, school });
     const staff = new Map(owners.map(({ person }) => [person.id, person]));
 
@@ -296,16 +297,15 @@ export const countToTalk = defineSchoolRead({
   run: async ({ db, now, school }) => {
     const talks = await readTalks({ db, now, school });
 
+    const waiting = talks.flatMap(({ personId, state }) =>
+      state === "new" || state === "back" ? [personId] : [],
+    );
+
     const here = await db.$count(
-      tables.enrollments,
-      matching.enrollments({
-        AND: [openOn({ now, schools: [school] })],
-        kind: "main",
-        personId: {
-          in: talks.flatMap(({ personId, state }) =>
-            state === "new" || state === "back" ? [personId] : [],
-          ),
-        },
+      tables.schoolPeople,
+      matching.schoolPeople({
+        enrollments: { AND: [openOn({ now, schools: [school] })], kind: "main" },
+        id: { in: waiting },
       }),
     );
 

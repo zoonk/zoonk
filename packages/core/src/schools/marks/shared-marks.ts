@@ -3,9 +3,9 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { nameCourses } from "../classes/name-courses";
+import { readPlaceNow } from "../people/place-now";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { COLUMN_KINDS } from "./cell";
 import { cellSchema } from "./cell-schema";
@@ -98,10 +98,7 @@ export async function readSharedMarks({
   personId: string;
   school: SchoolFacts;
 }) {
-  const enrollment = await db.query.enrollments.findFirst({
-    orderBy: { startsOn: "desc" },
-    where: { AND: [openOn({ now, schools: [school] })], kind: "main", personId },
-  });
+  const enrollment = await readPlaceNow(db, { now, personId, school });
 
   if (!enrollment) {
     return null;

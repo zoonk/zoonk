@@ -1,7 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
-import { openOn } from "../access/school-day";
+import { getSchoolDay, openOn, pickPlacesNow } from "../access/school-day";
 import { getFullName } from "../day/shown-name";
 
 /**
@@ -38,8 +38,11 @@ export const listMySteps = defineSchoolList({
       with: { person: true, schoolClass: { columns: { name: true } } },
     });
 
+    const [{ timeZone } = { timeZone: "UTC" }] = schools;
+    const here = pickPlacesNow(enrollments, getSchoolDay({ now, timeZone }));
+
     return {
-      steps: enrollments.flatMap(({ person, personId, schoolClass }) => {
+      steps: here.flatMap(({ person, personId, schoolClass }) => {
         const theirs = mine.filter((concern) => concern.personId === personId);
 
         return [...new Set(theirs.flatMap(({ nextStep }) => nextStep ?? []))].map((step) => ({

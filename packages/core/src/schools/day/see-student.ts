@@ -2,8 +2,8 @@ import { sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { openOn } from "../access/school-day";
 import { nameCourses } from "../classes/name-courses";
+import { readPlaceNow } from "../people/place-now";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { shownNameSchema } from "./see-class";
@@ -25,10 +25,7 @@ export const seeStudentLearning = defineSchoolRead({
     ),
   }),
   run: async ({ db, now, school }, { personId }) => {
-    const enrollment = await db.query.enrollments.findFirst({
-      where: { AND: [openOn({ now, schools: [school] })], kind: "main", personId },
-      with: { schoolClass: { with: { year: true } } },
-    });
+    const enrollment = await readPlaceNow(db, { now, personId, school });
 
     if (!enrollment) {
       return { languages: [], subjects: [] };

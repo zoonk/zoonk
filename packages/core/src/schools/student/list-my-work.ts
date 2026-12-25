@@ -2,7 +2,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
-import { getSchoolDay, isOpenOnDay, openOn } from "../access/school-day";
+import { getSchoolDay, isOpenOnDay, keepYearNow, openOn } from "../access/school-day";
 import { AWAY_MEANINGS } from "../attendance/away";
 import { nameCourses } from "../classes/name-courses";
 import { type CalendarDay, buildCalendar } from "../places/calendar";
@@ -126,10 +126,12 @@ export const listMyWork = defineSchoolList({
     const timeZone = school?.timeZone ?? "UTC";
     const today = getSchoolDay({ now, timeZone });
 
-    const enrollments = await reach.enrollments.findMany({
+    const open = await reach.enrollments.findMany({
       where: { AND: [openOn({ now, schools })], personId: { in: [...personIds] } },
       with: { schoolClass: { with: { year: true } } },
     });
+
+    const enrollments = keepYearNow(open, today);
 
     // The classes they left too, whose days with them in it stay theirs.
     const places = await reach.enrollments.findMany({

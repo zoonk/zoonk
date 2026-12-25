@@ -3,9 +3,9 @@ import { jsonAt } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { openOn } from "../access/school-day";
 import { readAsks } from "../messages/message-asks";
 import { pickLanguage, readMessageFor } from "../messages/read-message";
+import { readPlaceNow } from "../people/place-now";
 
 const wordsSchema = z.object({
   /** What each teacher wrote, by subject, in the reader's language. `original` says which words these are. */
@@ -22,10 +22,7 @@ export const seeReportWords = defineSchoolRead({
   name: "seeReportWords",
   output: z.array(wordsSchema),
   run: async ({ actor, db, now, school }, { personId }) => {
-    const enrollment = await db.query.enrollments.findFirst({
-      orderBy: { startsOn: "desc" },
-      where: { AND: [openOn({ now, schools: [school] })], kind: "main", personId },
-    });
+    const enrollment = await readPlaceNow(db, { now, personId, school });
 
     const reader = await db.query.schoolPeople.findFirst({
       where: { id: actor.personId },

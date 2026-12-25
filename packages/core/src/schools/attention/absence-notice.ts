@@ -4,10 +4,11 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { getSchoolDay, openOn } from "../access/school-day";
+import { getSchoolDay } from "../access/school-day";
 import { readAttendanceCounts } from "../attendance/count-attendance";
 import { getFullName } from "../day/shown-name";
 import { listPersonIds } from "../people/person-ids";
+import { readPlaceNow } from "../people/place-now";
 import { getAttendanceShare } from "../places/attendance";
 import { findPlace } from "../places/find-place";
 import { localizedSchema } from "../places/place-schema";
@@ -58,10 +59,7 @@ export const seeAbsenceNotice = defineSchoolRead({
     const place = findPlace({ changes: school.settings.place, code: school.place });
     const { absenceNotice } = place;
 
-    const enrollment = await db.query.enrollments.findFirst({
-      where: { AND: [openOn({ now, schools: [school] })], kind: "main", personId },
-      with: { person: true, schoolClass: { with: { year: true } } },
-    });
+    const enrollment = await readPlaceNow(db, { now, personId, school });
 
     if (!absenceNotice || !enrollment) {
       return null;

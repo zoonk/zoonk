@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { openOn } from "../access/school-day";
+import { getSchoolDay, openOn, pickPlaceNow } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { unseal } from "../access/seal";
 import { getFullName, getInitials } from "../day/shown-name";
@@ -123,6 +123,7 @@ export const seeAsks = defineSchoolRead({
       },
     });
 
+    const day = getSchoolDay({ now, timeZone: school.timeZone });
     const asks: SeenAsk[] = [];
 
     for (const { createdAt, id, personId, seen, told, why } of concerns) {
@@ -132,7 +133,7 @@ export const seeAsks = defineSchoolRead({
       if (person) {
         asks.push({
           askedAt: createdAt.toISOString(),
-          className: person.enrollments[0]?.schoolClass.name ?? null,
+          className: pickPlaceNow(person.enrollments, day)?.schoolClass.name ?? null,
           going: going
             ? {
                 isMe: going === actor.personId,

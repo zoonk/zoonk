@@ -2,7 +2,7 @@ import "server-only";
 import { sql } from "@zoonk/db";
 import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolDay, openOn } from "../access/school-day";
+import { getSchoolDay, openOn, pickPlacesNow } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { readAttendanceCounts } from "../attendance/count-attendance";
 import { getMainGrade, makeCalendars } from "../day/read-class";
@@ -20,6 +20,7 @@ import {
   type Rule,
   type Seen,
   type SeenDay,
+  isWorse,
   noticeAway,
   noticeFalls,
   noticeMinimum,
@@ -249,19 +250,6 @@ async function readStandings(
   return new Map(all.flat());
 }
 
-const WORSE = { below: 3, close: 1, plan: 2 } as const;
-
-/** The law's line is passed once: only getting worse is news. */
-function isWorse(seen: Seen, before: readonly Seen[]): boolean {
-  const last = before.find((one) => one.is === "nearMinimum");
-
-  return (
-    seen.is !== "nearMinimum" ||
-    last?.is !== "nearMinimum" ||
-    WORSE[seen.standing] > WORSE[last.standing]
-  );
-}
-
 /**
  * What the fixed rules see about each student now, worked out from the records as they are. It writes nothing
  * and decides nothing: people do, once a week.
@@ -280,10 +268,18 @@ export async function readNoticed({
   school: SchoolFacts;
   talked: TalkedAbout;
 }): Promise<Map<string, Seen[]>> {
-  const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
+  const date = getSchoolDay({ now, timeZone: school.timeZone });
+  const today = toIsoDay(date);
 
-  const students = await db.query.enrollments.findMany({
-    columns: { classId: true, gradeKey: true, id: true, personId: true },
+  const places = await db.query.enrollments.findMany({
+    columns: {
+      classId: true,
+      endsOn: true,
+      gradeKey: true,
+      id: true,
+      personId: true,
+      startsOn: true,
+    },
     where: {
       AND: [openOn({ now, schools: [school] })],
       kind: "main",
@@ -295,6 +291,7 @@ export async function readNoticed({
     },
   });
 
+  const students = pickPlacesNow(places, date);
   const yearIds = [...new Set(students.map(({ schoolClass }) => schoolClass.year.id))];
   const rows = await db.query.schoolYears.findMany({ where: { id: { in: [...yearIds] } } });
   const years = new Map(rows.map(({ id, rules }) => [id, yearRulesSchema.parse(rules)]));
