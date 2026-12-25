@@ -9,11 +9,11 @@ import { appliedFixFixture } from "../content-fixes/_test-utils/applied-fix";
 import { type Json, toJson } from "../content-fixes/_utils/resolved-change";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
+import { startRun } from "./_test-utils/start-run";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
 import { type LessonStepAnswer } from "./contract";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
-import { startLibraryLesson } from "./start-library-lesson";
 
 const TIME_ZONE = "UTC";
 
@@ -74,16 +74,6 @@ function answer({
     input: { answer: value, durationMs: 5000, runId, timeZone: TIME_ZONE },
     stepId,
   });
-}
-
-async function startRun(lessonId: string) {
-  const outcome = await startLibraryLesson({ input: { timeZone: TIME_ZONE }, lessonId });
-
-  if (outcome.status !== "started") {
-    throw new Error(`Expected a started run, got ${outcome.status}`);
-  }
-
-  return outcome.run;
 }
 
 async function savedAnswers({ stepId, userId }: { stepId: string; userId: string }) {

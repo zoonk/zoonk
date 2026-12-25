@@ -15,26 +15,17 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
+import { startRun } from "./_test-utils/start-run";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
 import { startLibraryLesson } from "./start-library-lesson";
 
 const TIME_ZONE = "UTC";
 
-async function startRun(lessonId: string) {
-  const outcome = await startLibraryLesson({ input: { timeZone: TIME_ZONE }, lessonId });
-
-  if (outcome.status !== "started") {
-    throw new Error(`Expected a started run, got ${outcome.status}`);
-  }
-
-  return outcome.run.runId;
-}
-
 describe("non-language open-answer skips", () => {
   it("records don't-know screens on a completed run without grading or answer verdicts, only for that run", async () => {
     const setup = await setupPlayableLesson({ steps: ["typedAnswer", "typedAnswer", "summary"] });
-    const runId = await startRun(setup.lesson.id);
+    const { runId } = await startRun(setup.lesson.id);
 
     const skippedWritingStepIds = setup.steps
       .filter((step) => step.kind === "typedAnswer")
@@ -77,7 +68,7 @@ describe("non-language open-answer skips", () => {
       prisma.dailyProgress.findFirstOrThrow({ where: { userId: setup.user.id } }),
     ).resolves.toMatchObject({ correctAnswers: 0, incorrectAnswers: 0, lessonsCompleted: 1 });
 
-    const nextRunId = await startRun(setup.lesson.id);
+    const { runId: nextRunId } = await startRun(setup.lesson.id);
 
     await expect(
       completeLibraryLesson({
@@ -138,7 +129,7 @@ describe("non-language open-answer skips", () => {
 
   it("skips only the named screen and keeps recorded answers in the completion tally", async () => {
     const setup = await setupPlayableLesson({ steps: ["check", "typedAnswer", "typedAnswer"] });
-    const runId = await startRun(setup.lesson.id);
+    const { runId } = await startRun(setup.lesson.id);
     const writing = setup.steps.filter((step) => step.kind === "typedAnswer");
     const input = { runId, skippedWritingStepIds: [writing[0]!.id], timeZone: TIME_ZONE };
 
@@ -194,7 +185,7 @@ describe("non-language open-answer skips", () => {
       data: Array.from({ length: 5 }, () => ({ questionId: stepId, userId: setup.user.id })),
     });
 
-    const runId = await startRun(setup.lesson.id);
+    const { runId } = await startRun(setup.lesson.id);
 
     await expect(
       checkLessonStep({
@@ -225,7 +216,7 @@ describe("non-language open-answer skips", () => {
   it("rejects non-writing, unknown and other-lesson screen IDs without closing the run", async () => {
     const setup = await setupPlayableLesson({ steps: ["check", "activity", "typedAnswer"] });
     const other = await playableLessonFixture({ steps: ["typedAnswer"] });
-    const runId = await startRun(setup.lesson.id);
+    const { runId } = await startRun(setup.lesson.id);
 
     const ids = [
       stepOfKind(setup.steps, "check").id,
@@ -266,7 +257,7 @@ describe("dictations", () => {
     ]);
 
     mockSession(user.id);
-    const runId = await startRun(lesson.id);
+    const { runId } = await startRun(lesson.id);
 
     await checkLessonStep({
       input: {
@@ -287,7 +278,7 @@ describe("dictations", () => {
 describe("speaking screens", () => {
   it("finishes a lesson whose speaking screen the learner couldn't answer aloud, and counts one they answered", async () => {
     const left = await setupPlayableLesson({ steps: ["check", "spokenAnswer", "summary"] });
-    const leftRunId = await startRun(left.lesson.id);
+    const { runId: leftRunId } = await startRun(left.lesson.id);
 
     await checkLessonStep({
       input: {
@@ -307,7 +298,7 @@ describe("speaking screens", () => {
     ).resolves.toMatchObject({ completion: { incorrectCount: 1 }, status: "completed" });
 
     const answered = await setupPlayableLesson({ steps: ["spokenAnswer", "summary"] });
-    const answeredRunId = await startRun(answered.lesson.id);
+    const { runId: answeredRunId } = await startRun(answered.lesson.id);
     const spoken = stepOfKind(answered.steps, "spokenAnswer");
 
     await checkLessonStep({

@@ -14,7 +14,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
-import { publishLessonVersion } from "../_test-utils/publish-lesson-version";
+import { republishLesson } from "../_test-utils/publish-lesson-version";
 import { claimUsage } from "../entitlements/claim-usage";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import {
@@ -505,27 +505,14 @@ describe("questions about a Library lesson", () => {
     const { lesson, steps } = await setupPlayableLesson({ steps: ["explanation", "check"] });
     const check = stepOfKind(steps, "check");
 
-    await publishLessonVersion({
+    await republishLesson({
       language: lesson.language,
       lessonId: lesson.id,
-      replaces: 1,
-      screens: steps.map((step) => ({
-        content:
-          step.kind === "explanation"
-            ? { text: "A rewritten explanation.", title: "Rewritten" }
-            : (step.content as object),
-        kind: step.kind,
-        mathItem: null,
-        provenance: {
-          generatedAt: new Date(),
-          model: "fix",
-          promptVersion: "fix",
-          runId: "fix",
-          sources: [],
-        },
-        skillId: step.skillId,
-      })),
-      summary: { ideas: [{ text: "A fixed idea." }], shape: "hub" },
+      steps: steps.map((step) =>
+        step.kind === "explanation"
+          ? { ...step, content: { text: "A rewritten explanation.", title: "Rewritten" } }
+          : step,
+      ),
     });
 
     const question = await ask({

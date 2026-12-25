@@ -1,28 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { publishLessonVersion } from "../_test-utils/publish-lesson-version";
+import { republishLesson } from "../_test-utils/publish-lesson-version";
 import { setupPlayableLesson } from "./_test-utils/playable-lesson-setup";
+import { startRun } from "./_test-utils/start-run";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
-import { startLibraryLesson } from "./start-library-lesson";
 
 const TIME_ZONE = "UTC";
-
-async function startRun(lessonId: string) {
-  const outcome = await startLibraryLesson({ input: { timeZone: TIME_ZONE }, lessonId });
-
-  if (outcome.status !== "started") {
-    throw new Error(`Expected a started run, got ${outcome.status}`);
-  }
-
-  return outcome.run.runId;
-}
 
 async function setupHalfAnsweredLesson() {
   const setup = await setupPlayableLesson({ steps: ["check", "check", "summary"] });
   const [answered, unplayable] = setup.steps.filter((step) => step.kind === "check");
-  const runId = await startRun(setup.lesson.id);
+  const { runId } = await startRun(setup.lesson.id);
 
   await checkLessonStep({
     input: {
@@ -66,27 +56,13 @@ describe("screens the app can't show", () => {
     const setup = await setupPlayableLesson({ steps: ["explanation", "check", "summary"] });
     const unplayable = setup.steps.find((step) => step.kind === "check")!;
 
-    await publishLessonVersion({
+    await republishLesson({
       language: setup.lesson.language,
       lessonId: setup.lesson.id,
-      replaces: 1,
-      screens: setup.steps.map((step) => ({
-        content: step.content as object,
-        kind: step.kind,
-        mathItem: null,
-        provenance: {
-          generatedAt: new Date(),
-          model: "fix",
-          promptVersion: "fix",
-          runId: "fix",
-          sources: [],
-        },
-        skillId: step.skillId,
-      })),
-      summary: { ideas: [{ text: "A fixed idea." }], shape: "hub" },
+      steps: setup.steps,
     });
 
-    const runId = await startRun(setup.lesson.id);
+    const { runId } = await startRun(setup.lesson.id);
 
     await expect(
       completeLibraryLesson({
