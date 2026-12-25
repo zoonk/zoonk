@@ -46,7 +46,6 @@ async function ownsMediaAsset({ pathname, ...learner }: FileRequest) {
   return Boolean(picture);
 }
 
-/** A chapter's map, in whichever folder it was drawn. */
 function findChapterMap({ pathname, ...learner }: FileRequest) {
   const url = { like: `%/${escapeLike(pathname)}` };
 

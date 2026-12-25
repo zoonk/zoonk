@@ -4,7 +4,6 @@ import { useExtracted } from "next-intl";
 import { type Material } from "./send-document";
 import { useDailyLimitWords } from "./use-daily-limit-words";
 
-/** Why a website or a file couldn't be added or replaced. */
 export function useRefusalWords() {
   const t = useExtracted();
   const limited = useDailyLimitWords();
