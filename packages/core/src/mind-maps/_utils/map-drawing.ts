@@ -74,12 +74,8 @@ export function toDrawingContext({
   analytics: MindMapAnalytics;
   libraryOnly: boolean;
 }): AiGenerationContext {
-  return {
-    contentScope: libraryOnly ? "shared" : "personal",
-    distinctId: analytics.distinctId,
-    goalId: analytics.goalId,
-    traceId: analytics.runId,
-  };
+  const { runId, ...context } = analytics;
+  return { ...context, contentScope: libraryOnly ? "shared" : "personal", traceId: runId };
 }
 
 const NO_IMAGE = {

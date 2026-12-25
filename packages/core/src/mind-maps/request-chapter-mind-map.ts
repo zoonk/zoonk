@@ -29,7 +29,12 @@ type OnItsWay = "drawing" | "writingLessons";
 
 /** What an admitted map's run starts from: it writes `lessonIds` first, which the claim charged. */
 export type MindMapLaunch = {
-  analytics: { distinctId: string; goalId: string; platform: AnalyticsPlatform | null };
+  analytics: {
+    distinctId: string;
+    goalId: string;
+    holdId?: string;
+    platform: AnalyticsPlatform | null;
+  };
   forExam: boolean;
   lessonIds: string[];
 };
@@ -96,8 +101,8 @@ async function admitMindMap({
       }
 
       await oweMindMapLaunches(transaction, {
-        chapterIds: [chapterId],
         launch,
+        maps: [decided.admission.map],
         userId: viewer.userId,
       });
 

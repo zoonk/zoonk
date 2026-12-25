@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { findHold } from "../../brands/billing/holds";
 import { lockLessonWriters } from "../../entitlements/_utils/lesson-writers";
 import { type UsageLedger } from "../../entitlements/_utils/usage-ledger";
 import { claimBundleInWrite } from "../../entitlements/bundle-claims";
@@ -10,9 +11,12 @@ import { type MindMapLaunch } from "../request-chapter-mind-map";
 import { chapterMapClaims } from "./bulk-chapters";
 import { type MindMapRow, getMindMapStatus } from "./mind-map-view";
 
+/** A map its write admitted, with what a company that pays for it set aside. */
+export type AdmittedMap = { chapterId: string; holdId?: string };
+
 export type ChapterMapAdmission =
   | { decision: RefusedUsage; status: "refused" }
-  | { status: "claimed" }
+  | { map: AdmittedMap; status: "claimed" }
   | { status: "joined"; runId: string | null }
   | { status: "ready" };
 
@@ -58,6 +62,35 @@ export async function lockMindMapRows(
   });
 
   return new Map(rows.map(({ chapterId, ...row }) => [chapterId, row]));
+}
+
+/**
+ * A chapter has one hold whoever asks for its map, so it pays only for a learner whose own claim the
+ * same company took, on a first ask or a retry, and who asks from a goal it still pays for.
+ */
+async function findMapHold(
+  transaction: TransactionClient,
+  { chapterId, ledger }: { chapterId: string; ledger: UsageLedger },
+): Promise<string | undefined> {
+  const organizationId = ledger.sponsored?.sponsor.organizationId;
+
+  if (!organizationId) {
+    return undefined;
+  }
+
+  const [claim, hold] = await Promise.all([
+    transaction.usageRecord.findUnique({
+      select: { sponsorOrganizationId: true },
+      where: {
+        userUsageTarget: { kind: "mindMap", targetId: chapterId, userId: ledger.viewer.userId },
+      },
+    }),
+    findHold({ db: transaction, id: chapterId, work: "map" }),
+  ]);
+
+  return claim?.sponsorOrganizationId === organizationId && hold?.organizationId === organizationId
+    ? hold.id
+    : undefined;
 }
 
 /**
@@ -117,24 +150,26 @@ export async function admitChapterMap(
     where: { chapterId },
   });
 
-  return { admission: { status: "claimed" }, ledger: claim.ledger };
+  const holdId = await findMapHold(transaction, { chapterId, ledger });
+
+  return { admission: { map: { chapterId, holdId }, status: "claimed" }, ledger: claim.ledger };
 }
 
 /** In the admitting write, so a map is owed only if its claim commits, and its run starts from it. */
 export function oweMindMapLaunches(
   transaction: TransactionClient,
-  {
-    chapterIds,
-    launch,
-    userId,
-  }: { chapterIds: readonly string[]; launch: MindMapLaunch; userId: string },
+  { launch, maps, userId }: { launch: MindMapLaunch; maps: readonly AdmittedMap[]; userId: string },
 ) {
-  const goalId = launch.analytics.goalId;
+  const { analytics } = launch;
 
   return oweFollowUps({
     db: transaction,
-    followUps: chapterIds.map((chapterId) => ({
-      input: { chapterId, goalId, launch },
+    followUps: maps.map(({ chapterId, holdId }) => ({
+      input: {
+        chapterId,
+        goalId: analytics.goalId,
+        launch: { ...launch, analytics: { ...analytics, holdId } },
+      },
       kind: "makeChapterMindMap" as const,
     })),
     userId,

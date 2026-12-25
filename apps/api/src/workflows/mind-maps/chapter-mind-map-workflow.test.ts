@@ -2,19 +2,30 @@ import { randomUUID } from "node:crypto";
 import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
+import { listFollowUps } from "@zoonk/core/follow-ups/follow-up-rows";
 import { uploadImage } from "@zoonk/core/images/upload-image";
+import { requestChapterMindMapFor } from "@zoonk/core/mind-maps/request-chapter-mind-map";
 import { prisma } from "@zoonk/db";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FatalError, sleep } from "workflow";
 import { getRun } from "workflow/api";
+import {
+  companyLearner,
+  getBillPeriod,
+  payingCompany,
+  setAiPrice,
+} from "../../../../../packages/core/src/_test-utils/company-learner";
 import { getStartMock } from "../_test-utils/start-mock";
 import { TEST_IMAGE, imageProvenance } from "../images/_test-utils/image-results";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
+import { toChapterMindMapInput } from "./chapter-mind-map-input";
 import { chapterMindMapWorkflow } from "./chapter-mind-map-workflow";
 import { startOwedMindMapRedraws } from "./start-owed-mind-map-redraws";
 
@@ -108,6 +119,35 @@ async function claimedChapter() {
   return chapter;
 }
 
+/** Asks for the map as the learner's tap does, then runs what that owes them. */
+async function askAndDraw(ask: { chapterId: string; goalId: string; userId: string }) {
+  await expect(requestChapterMindMapFor(ask)).resolves.toMatchObject({ status: "drawing" });
+
+  const [owed] = await listFollowUps(ask.userId);
+  const launch = owed?.kind === "makeChapterMindMap" ? owed.input.launch : undefined;
+
+  if (!launch) {
+    throw new Error("Expected the request to owe the map's run");
+  }
+
+  return chapterMindMapWorkflow(toChapterMindMapInput({ chapterId: ask.chapterId, launch }));
+}
+
+/** Each map call's hold since the last time, in the order outline, pictures, checks. */
+function takeCallHolds() {
+  const tasks = [generateMindMapStructure, generateMindMapImage, checkMindMapImage];
+
+  return tasks.flatMap((task) => {
+    const holds = vi.mocked(task).mock.calls.map(([{ analytics }]) => analytics?.holdId ?? null);
+    vi.mocked(task).mockClear();
+    return holds;
+  });
+}
+
+function failNextDrawing() {
+  vi.mocked(generateMindMapImage).mockRejectedValueOnce(new Error("down"));
+}
+
 describe(chapterMindMapWorkflow, () => {
   beforeEach(() => {
     vi.mocked(generateMindMapStructure).mockResolvedValue({
@@ -129,6 +169,65 @@ describe(chapterMindMapWorkflow, () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("puts each call of a company's map on its hold, and never another learner's or a staff redraw's", async () => {
+    setAiPrice();
+
+    const { organizationId } = await payingCompany();
+
+    const [chapter, lesson, { goal, user }, outsider] = await Promise.all([
+      libraryChapterFixture({ title: "Cells" }),
+      libraryLessonFixture({ contentStatus: "completed", title: "What a cell is" }),
+      companyLearner({ lessonIds: [], organizationId }),
+      userFixture(),
+    ]);
+
+    const [plan, ownGoal] = await Promise.all([
+      prisma.plan.findFirstOrThrow({ where: { goalId: goal.id } }),
+      goalFixture({ userId: outsider.id }),
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
+    ]);
+
+    await Promise.all([
+      planItemFixture({ chapterId: chapter.id, kind: "chapter", planId: plan.id, position: 0 }),
+      planFixture({ goalId: ownGoal.id, items: [{ chapterId: chapter.id, kind: "chapter" }] }),
+    ]);
+
+    const forCompany = { chapterId: chapter.id, goalId: goal.id, userId: user.id };
+
+    failNextDrawing();
+
+    await expect(askAndDraw(forCompany)).rejects.toThrow("down");
+
+    const hold = await prisma.brandHold.findFirstOrThrow({ where: { organizationId } });
+
+    expect(takeCallHolds()).toStrictEqual([hold.id, hold.id]);
+    expect(hold.settledAt).not.toBeNull();
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
+
+    failNextDrawing();
+
+    await expect(
+      askAndDraw({ chapterId: chapter.id, goalId: ownGoal.id, userId: outsider.id }),
+    ).rejects.toThrow("down");
+
+    expect(takeCallHolds()).toStrictEqual([null]);
+
+    vi.mocked(checkMindMapImage).mockResolvedValueOnce(failedMapCheck);
+
+    await expect(askAndDraw(forCompany)).resolves.toStrictEqual({ hasImage: true });
+    expect(takeCallHolds()).toStrictEqual([hold.id, hold.id, hold.id, hold.id]);
+
+    await prisma.chapterMindMap.update({
+      data: { redrawOwedAt: new Date() },
+      where: { chapterId: chapter.id },
+    });
+
+    await chapterMindMapWorkflow({ chapterId: chapter.id, redraw: true });
+
+    expect(new Set(takeCallHolds())).toStrictEqual(new Set([null]));
   });
 
   it("sweeps owed shared redraws through the learner map's same run token", async () => {
