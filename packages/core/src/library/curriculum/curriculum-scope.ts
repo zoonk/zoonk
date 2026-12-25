@@ -1,6 +1,12 @@
 import { type CallReuse } from "@zoonk/ai/provider-options";
 import { type SearchTermsParams } from "@zoonk/ai/tasks/identity/library-search-terms";
-import { type ContentAudience, type CourseLevel } from "@zoonk/db";
+import {
+  type ContentAudience,
+  type CourseFormat,
+  type CourseLevel,
+  type GoalKind,
+} from "@zoonk/db";
+import { getLanguageName } from "@zoonk/utils/languages";
 import { getContentCountryScope } from "../content-country";
 import { type CandidateExam } from "../exams/candidate-exams";
 import { type GoalCurriculumInputs } from "./goal-curriculum-inputs";
@@ -31,6 +37,41 @@ export function getGraphCourseScope({
     audience: course?.practitioner ? (scope.audience ?? null) : null,
     country: course?.countrySpecific ? getContentCountryScope(scope) : null,
   };
+}
+
+export function getGoalCourseFormat({
+  kind,
+  ownerId,
+  wholeExam = false,
+}: {
+  kind: GoalKind;
+  ownerId: string | null;
+  wholeExam?: boolean;
+}): CourseFormat {
+  if (ownerId) {
+    return "personalized";
+  }
+
+  if (kind === "exam" && wholeExam) {
+    return "exam";
+  }
+
+  return kind === "language" ? "language" : "core";
+}
+
+/** A language has one shared course, so the language names it, never a graph's title for a variety. */
+export function getGoalCourseTitle({
+  kind,
+  scope: { language, ownerId, targetLanguage },
+  title,
+}: {
+  kind: GoalKind;
+  scope: Pick<CurriculumScope, "language" | "ownerId" | "targetLanguage">;
+  title: string;
+}): string {
+  return kind === "language" && targetLanguage && !ownerId
+    ? getLanguageName({ targetLanguage, userLanguage: language })
+    : title;
 }
 
 /**

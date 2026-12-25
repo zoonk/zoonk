@@ -11,9 +11,10 @@ import { type TextSearch, findRankedIds } from "../_utils/text-search-sql";
 
 type CourseTitleRequest = Pick<
   CourseIdentityRequest,
-  "audience" | "country" | "language" | "ownerId" | "targetLanguage" | "title"
+  "audience" | "country" | "format" | "language" | "ownerId" | "targetLanguage" | "title"
 >;
 
+/** A language's own course never holds an exam's prep for it, so neither is found for the other. */
 export async function findCourseByTitle(
   request: CourseTitleRequest,
   client: TransactionClient = db,
@@ -27,6 +28,7 @@ export async function findCourseByTitle(
           : { organization: { slug: AI_ORG_SLUG }, visibility: "public" }),
         audience: sameAs(request.audience ?? null),
         country: sameAs(getContentCountryScope(request)),
+        format: request.format === "language" ? "language" : { ne: "language" },
         instrument: { isNull: true },
         language: request.language,
         normalizedTitle: normalizeString(request.title),
@@ -62,6 +64,7 @@ async function findCourseCandidateIds({
       AND c.language = ${request.language}
       AND c.visibility = 'public'
       AND c.instrument IS NULL
+      AND (c.format = 'language') = ${request.format === "language"}
       AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}`,
     search,
   });

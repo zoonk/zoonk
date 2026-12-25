@@ -800,7 +800,8 @@ CREATE TABLE "courses" (
 	"icon_generated_at" timestamp(3),
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL,
-	CONSTRAINT "courses_team_teaches_no_language" CHECK (((visibility = 'public'::"LibraryVisibility") OR (user_id IS NOT NULL) OR (target_language IS NULL)))
+	CONSTRAINT "courses_team_teaches_no_language" CHECK (((visibility = 'public'::"LibraryVisibility") OR (user_id IS NOT NULL) OR (target_language IS NULL))),
+	"listed_as_id" uuid
 );
 --> statement-breakpoint
 CREATE TABLE "data_tables" (
@@ -2760,6 +2761,7 @@ CREATE INDEX "courses_product_release_id_idx" ON "courses" ("product_release_id"
 CREATE INDEX "courses_search_idx" ON "courses" USING gin (library_search_vector((language)::text, ARRAY[title, normalized_title, description]));--> statement-breakpoint
 CREATE INDEX "courses_user_id_format_idx" ON "courses" ("user_id","format");--> statement-breakpoint
 CREATE UNIQUE INDEX "courses_user_id_slug_key" ON "courses" ("user_id","slug");--> statement-breakpoint
+CREATE INDEX "courses_listed_as_id_idx" ON "courses" ("listed_as_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "data_tables_request_key_key" ON "data_tables" ("request_key");--> statement-breakpoint
 CREATE INDEX "data_tables_source_id_idx" ON "data_tables" ("source_id");--> statement-breakpoint
 CREATE INDEX "library_lesson_data_tables_data_table_id_idx" ON "library_lesson_data_tables" ("data_table_id");--> statement-breakpoint
@@ -3141,6 +3143,7 @@ ALTER TABLE "courses" ADD CONSTRAINT "courses_organization_id_fkey" FOREIGN KEY 
 ALTER TABLE "courses" ADD CONSTRAINT "courses_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE SET NULL ON UPDATE CASCADE;--> statement-breakpoint
 ALTER TABLE "courses" ADD CONSTRAINT "courses_product_release_id_fkey" FOREIGN KEY ("product_release_id") REFERENCES "product_releases"("id") ON DELETE SET NULL ON UPDATE CASCADE;--> statement-breakpoint
 ALTER TABLE "courses" ADD CONSTRAINT "courses_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;--> statement-breakpoint
+ALTER TABLE "courses" ADD CONSTRAINT "courses_listed_as_id_fkey" FOREIGN KEY ("listed_as_id") REFERENCES "courses"("id") ON DELETE SET NULL ON UPDATE CASCADE;--> statement-breakpoint
 ALTER TABLE "data_tables" ADD CONSTRAINT "data_tables_source_id_fkey" FOREIGN KEY ("source_id") REFERENCES "sources"("id") ON DELETE SET NULL ON UPDATE CASCADE;--> statement-breakpoint
 ALTER TABLE "library_lesson_data_tables" ADD CONSTRAINT "library_lesson_data_tables_data_table_id_fkey" FOREIGN KEY ("data_table_id") REFERENCES "data_tables"("id") ON DELETE CASCADE ON UPDATE CASCADE;--> statement-breakpoint
 ALTER TABLE "library_lesson_data_tables" ADD CONSTRAINT "library_lesson_data_tables_lesson_id_fkey" FOREIGN KEY ("lesson_id") REFERENCES "library_lessons"("id") ON DELETE CASCADE ON UPDATE CASCADE;--> statement-breakpoint

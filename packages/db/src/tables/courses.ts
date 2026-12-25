@@ -49,6 +49,12 @@ export const courses = pgTable(
     landingPage: jsonb("landing_page"),
     language: varchar({ length: 10 }).notNull(),
     /**
+     * The course the catalog shows in this one's place, so people find one course per subject: an
+     * exam's "Língua Inglesa" is listed as "Inglês". It changes what people find, never which course
+     * a goal or an exam uses: this one's page still opens, and its plans and exams keep it.
+     */
+    listedAsId: uuid("listed_as_id"),
+    /**
      * The `details*` and `icon*` columns name the runs that wrote those parts. Each is null when
      * people wrote that part, when no model was needed, and for courses made before provenance.
      */
@@ -90,6 +96,13 @@ export const courses = pgTable(
       .onUpdate("cascade")
       .onDelete("set null"),
     foreignKey({
+      columns: [t.listedAsId],
+      foreignColumns: [t.id],
+      name: "courses_listed_as_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
       columns: [t.organizationId],
       foreignColumns: [organizations.id],
       name: "courses_organization_id_fkey",
@@ -121,6 +134,7 @@ export const courses = pgTable(
       t.createdAt,
       t.id,
     ),
+    index("courses_listed_as_id_idx").on(t.listedAsId),
     index("courses_is_published_normalized_title_idx").on(t.isPublished, t.normalizedTitle),
     index("courses_organization_id_is_published_created_at_idx").on(
       t.organizationId,

@@ -389,6 +389,8 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.courses.id,
       to: r.languageSkillGraphs.primaryCourseId,
     }),
+    listedAs: r.one.courses({ from: r.courses.listedAsId, to: r.courses.id }),
+    listsCourses: r.many.courses({ from: r.courses.id, to: r.courses.listedAsId }),
     organization: r.one.organizations({ from: r.courses.organizationId, to: r.organizations.id }),
     product: r.one.products({ from: r.courses.productId, to: r.products.id }),
     productRelease: r.one.productReleases({

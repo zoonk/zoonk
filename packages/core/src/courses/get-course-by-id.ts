@@ -1,5 +1,5 @@
 import "server-only";
-import { db, getPublishedCourseWhere } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
@@ -16,14 +16,20 @@ async function getPublishedCourseById(courseId: string) {
   return db.query.courses
     .findFirst({
       ...courseInclude,
-      where: getPublishedCourseWhere({
-        OR: [
-          { organization: { kind: "brand" } },
-          { familyId: { isNotNull: true }, userId: { isNull: true } },
+      where: {
+        AND: [
+          // One others are listed as opens before anyone outlined it, since starting them starts it.
+          { OR: [{ isPublished: true }, { listsCourses: true }] },
+          {
+            OR: [
+              { organization: { kind: "brand" } },
+              { familyId: { isNotNull: true }, userId: { isNull: true } },
+            ],
+          },
         ],
         id: courseId,
         visibility: "public",
-      }),
+      },
     })
     .then((row) => row ?? null);
 }

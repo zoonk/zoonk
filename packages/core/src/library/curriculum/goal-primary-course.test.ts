@@ -6,7 +6,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { describe, expect, it } from "vitest";
 import { getGoalsCacheTag } from "../../cache/tags";
-import { getGoalCourseFormat, setGoalPrimaryCourse } from "./goal-primary-course";
+import { getGoalCourseFormat } from "./curriculum-scope";
+import { setGoalPrimaryCourse } from "./goal-primary-course";
 
 describe(setGoalPrimaryCourse, () => {
   it("points a goal without a main course at the course its first phase is taught in, marking only that goal's plan changed", async () => {

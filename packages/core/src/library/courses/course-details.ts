@@ -6,9 +6,11 @@ import {
 } from "@zoonk/ai/tasks/courses/course-details";
 import { asc, db, eq, foundRow, tables } from "@zoonk/db";
 import { type CourseCategory } from "@zoonk/utils/categories";
+import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag } from "../../cache/tags";
 import { type LibraryProvenance } from "../_utils/library-rows";
+import { findOrCreateLanguageCourse } from "../curriculum/find-or-create-goal-course";
 
 type DetailsAnalytics = CourseDetailsParams["analytics"];
 
@@ -25,6 +27,7 @@ function findCourse(courseId: string) {
           orderBy: (row) => [asc(row.level), asc(row.position)],
           with: { chapter: { columns: { description: true, title: true } } },
         },
+        organization: { columns: { slug: true } },
       },
     })
     .then((row) => row ?? null);
@@ -42,11 +45,13 @@ function findMissingDetails(course: DetailsCourse) {
 
 type MissingDetails = ReturnType<typeof findMissingDetails>;
 
+/** A whole exam's course is only ever prep for it, so it's never among the languages. */
 function getFormatCategories(course: DetailsCourse): CourseCategory[] {
-  return [
-    ...(course.format === "exam" ? ["exams" as const] : []),
-    ...(course.targetLanguage ? ["languages" as const] : []),
-  ];
+  if (course.format === "exam") {
+    return ["exams"];
+  }
+
+  return course.targetLanguage ? ["languages"] : [];
 }
 
 function needsModel({ course, missing }: { course: DetailsCourse; missing: MissingDetails }) {
@@ -77,6 +82,33 @@ function toDetailsProvenanceData(provenance: LibraryProvenance) {
   };
 }
 
+/**
+ * The catalog lists one course per language, its own: any other on it, such as an exam's writing or
+ * grammar, is prep people learning the language didn't ask for. A whole exam's course stays listed.
+ */
+async function findListedAs({
+  course,
+  generated,
+}: {
+  course: DetailsCourse;
+  generated: GeneratedDetails | null;
+}): Promise<string | null> {
+  const targetLanguage = course.targetLanguage ?? generated?.data.foreignLanguage;
+  const isLibrary = course.organization?.slug === AI_ORG_SLUG;
+
+  if (!generated || !targetLanguage || !isLibrary || course.format === "exam") {
+    return null;
+  }
+
+  const { id } = await findOrCreateLanguageCourse({
+    language: course.language,
+    provenance: generated.provenance,
+    targetLanguage,
+  });
+
+  return id === course.id ? null : id;
+}
+
 type GeneratedDetails = { data: CourseDetails; provenance: LibraryProvenance };
 
 async function saveMissingDetails({
@@ -90,12 +122,14 @@ async function saveMissingDetails({
 }): Promise<void> {
   const details = generated?.data ?? null;
   const categories = missing.categories ? getCategories({ course, details }) : [];
+  const listedAsId = missing.categories ? await findListedAs({ course, generated }) : null;
 
   await db.transaction(async (tx) => {
     foundRow(
       await tx
         .update(tables.courses)
         .set({
+          ...(listedAsId && { listedAsId }),
           ...(missing.description && details && { description: details.description }),
           ...(missing.landingPage && details && { landingPage: details.landingPage }),
           ...(missing.landingPage && generated && toDetailsProvenanceData(generated.provenance)),

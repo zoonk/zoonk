@@ -26,6 +26,7 @@ export async function findSecondTakeSource({
       identityKey: true,
       level: true,
       summary: true,
+      targetLanguage: true,
       title: true,
     },
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
@@ -42,7 +43,9 @@ export async function findSecondTakeSource({
     with: {
       homeChapter: {
         columns: { title: true },
-        with: { homeCourse: { columns: { audience: true, country: true, title: true } } },
+        with: {
+          homeCourse: { columns: { audience: true, country: true, format: true, title: true } },
+        },
       },
     },
   });
@@ -52,7 +55,16 @@ export async function findSecondTakeSource({
     return map ? [{ ...lesson, map }] : [];
   });
 
+  const planned = mapped.filter((lesson) => !isQuickLessonIdentityKey(lesson.identityKey));
+
+  // One second take serves everyone on the skill, so an exam's lesson on a language comes last.
   return (
-    mapped.find((lesson) => !isQuickLessonIdentityKey(lesson.identityKey)) ?? mapped[0] ?? null
+    planned.find(
+      ({ homeChapter, targetLanguage }) =>
+        !targetLanguage || homeChapter?.homeCourse?.format === "language",
+    ) ??
+    planned[0] ??
+    mapped[0] ??
+    null
   );
 }

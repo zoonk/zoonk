@@ -108,6 +108,7 @@ function findCourseCards({
     }),
     with: {
       categories: MAIN_SUBJECT,
+      listsCourses: { columns: { title: true } },
       organization: { columns: { id: true, logo: true, name: true, slug: true } },
     },
   });

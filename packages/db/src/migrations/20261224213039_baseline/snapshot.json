@@ -5029,6 +5029,17 @@
     },
     {
       "statementType": "create_index",
+      "statementTarget": ["index", "public", "courses", "courses_listed_as_id_idx"],
+      "writes": [
+        "s|idx|public.courses_listed_as_id_idx",
+        "n|idx|public.courses_listed_as_id_idx",
+        "e|idx|public.courses_listed_as_id_idx",
+        "n|rel|public.courses_listed_as_id_idx"
+      ],
+      "reads": ["n|tbl|public.courses", "n|sch|public", "n|col|public.courses.listed_as_id"]
+    },
+    {
+      "statementType": "create_index",
       "statementTarget": ["index", "public", "data_tables", "data_tables_request_key_key"],
       "writes": [
         "s|idx|public.data_tables_request_key_key",
@@ -11670,6 +11681,25 @@
         "n|col|public.courses.user_id",
         "n|col|public.users.id",
         "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "courses"],
+      "writes": [
+        "s|fk|public.courses.courses_listed_as_id_fkey",
+        "n|fk|public.courses.courses_listed_as_id_fkey",
+        "e|fk|public.courses.courses_listed_as_id_fkey",
+        "n|con|public.courses.courses_listed_as_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.courses",
+        "n|sch|public",
+        "n|tbl|public.courses",
+        "n|sch|public",
+        "n|col|public.courses.listed_as_id",
+        "n|col|public.courses.id",
+        "e|uniqueness|public.courses.id"
       ]
     },
     {
@@ -24013,6 +24043,19 @@
       "notNull": true,
       "dimensions": 0,
       "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "courses",
+      "name": "listed_as_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
       "generated": null,
       "identity": null,
       "entityType": "columns"
@@ -45677,6 +45720,26 @@
     },
     {
       "schema": "public",
+      "table": "courses",
+      "name": "courses_listed_as_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "listed_as_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
       "table": "data_tables",
       "name": "data_tables_request_key_key",
       "nameExplicit": true,
@@ -53914,6 +53977,19 @@
       "columnsTo": ["id"],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "courses",
+      "name": "courses_listed_as_id_fkey",
+      "nameExplicit": true,
+      "columns": ["listed_as_id"],
+      "schemaTo": "public",
+      "tableTo": "courses",
+      "columnsTo": ["id"],
+      "onUpdate": "CASCADE",
+      "onDelete": "SET NULL",
       "entityType": "fks"
     },
     {

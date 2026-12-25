@@ -34,6 +34,32 @@ function hasCourseSearchOrganization(course: CourseSearchRow): course is CourseW
   return course.organization !== null;
 }
 
+/** A course is also found by the titles the catalog lists under it: "Língua Inglesa" finds "Inglês". */
+function matchesTitle(
+  title: Filter<"courses">,
+  listedTitle: Filter<"courses"> = title,
+): Filter<"courses"> {
+  return { OR: [title, { listsCourses: listedTitle }] };
+}
+
+/**
+ * A listed title isn't on the card, so it matches only where a word starts: "ing" finds "Inglês" by
+ * "Língua Inglesa", never "Francês" by the "ing" in "Língua Francesa".
+ */
+function containsTitle(normalizedSearch: string): Filter<"courses"> {
+  const words = escapeLike(normalizedSearch);
+
+  return matchesTitle(
+    { normalizedTitle: { ilike: `%${words}%` } },
+    {
+      OR: [
+        { normalizedTitle: { ilike: `${words}%` } },
+        { normalizedTitle: { ilike: `% ${words}%` } },
+      ],
+    },
+  );
+}
+
 function getCourseSearchBuckets({
   baseWhere,
   filterByLanguage,
@@ -45,12 +71,13 @@ function getCourseSearchBuckets({
   language?: string;
   normalizedSearch: string;
 }): Filter<"courses">[] {
-  const exactMatchWhere = { ...baseWhere, normalizedTitle: normalizedSearch };
+  const isExactMatch = matchesTitle({ normalizedTitle: normalizedSearch });
+  const exactMatchWhere = { ...baseWhere, ...isExactMatch };
 
   const containsMatchWhere = {
     ...baseWhere,
-    NOT: { normalizedTitle: normalizedSearch },
-    normalizedTitle: { ilike: `%${escapeLike(normalizedSearch)}%` },
+    NOT: isExactMatch,
+    ...containsTitle(normalizedSearch),
   };
 
   if (!language || filterByLanguage) {

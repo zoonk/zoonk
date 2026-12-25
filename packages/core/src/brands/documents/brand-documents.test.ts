@@ -139,20 +139,16 @@ describe("a company setting up its academy", () => {
       })),
     );
 
-    // One place is left, and two files are sent for it at once: both see it free, then both are kept.
-    const bothKept = Promise.withResolvers<null>();
-    const keep = vi.mocked(setTtl);
-    const keptBefore = keep.mock.calls.length;
+    const bothKept = Promise.withResolvers<[]>();
 
-    keep.mockImplementation(async () => {
-      if (keep.mock.calls.length === keptBefore + 2) {
-        bothKept.resolve(null);
-      }
+    vi.mocked(setTtl)
+      .mockReturnValueOnce(bothKept.promise)
+      .mockImplementationOnce(async () => {
+        bothKept.resolve([]);
+        return [];
+      });
 
-      await bothKept.promise;
-      return [];
-    });
-
+    // One place is left, and two files are sent for it at once.
     const last = await Promise.all([addFile(pathnames[1]), addFile(pathnames[2])]);
 
     expect(last.map(({ status }) => status).toSorted()).toStrictEqual(["added", "setupFull"]);
