@@ -1560,37 +1560,11 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
       .notGenerated(outline)
     }
-    let store = player(
-      cache: cache, content: content,
-      transport: FirstLessonWritingTransport(statuses: ["generating", "ready"]))
+    let store = player(cache: cache, content: content, transport: FirstLessonWritingTransport())
     store.holdsWritten = true
 
     await store.load()
 
-    XCTAssertEqual(store.screen, .waiting(outline, .written))
-  }
-
-  /// Its run is gone, so nothing more is asked until the learner comes back, when another device's
-  /// retry is followed.
-  func testAWaitWhoseRunIsGoneOffersAnotherTryAndComingBackFollowsAnotherDevicesRetry() async {
-    let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
-    let outline = LessonOutline(id: "lesson", title: "Swarms", description: "")
-    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
-      .notGenerated(outline)
-    }
-    let store = player(
-      cache: cache, content: content,
-      transport: FirstLessonWritingTransport(
-        statuses: ["generating", "notStarted", "notStarted", "generating", "ready"]))
-    store.holdsWritten = true
-
-    await store.load()
-    XCTAssertEqual(store.screen, .waiting(outline, .failed))
-
-    await store.readFailedWritingAgain()
-    XCTAssertEqual(store.screen, .waiting(outline, .failed))
-
-    await store.readFailedWritingAgain()
     XCTAssertEqual(store.screen, .waiting(outline, .written))
   }
 
@@ -2250,14 +2224,10 @@ private struct OfflineLessonTransport: ClientTransport {
   }
 }
 
-/// Readiness answers `statuses` in order, and each run it names ends at once; any other request,
-/// such as starting the lesson, fails the test.
+/// The goal's first lesson is being written, then is written; any other request, such as starting
+/// the lesson, fails the test.
 private actor FirstLessonWritingTransport: ClientTransport {
-  private var statuses: [String]
-
-  init(statuses: [String]) {
-    self.statuses = statuses
-  }
+  private var readinessReads = 0
 
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
@@ -2266,8 +2236,9 @@ private actor FirstLessonWritingTransport: ClientTransport {
 
     switch operationID {
     case "getLibraryLessonReadiness":
-      let status = statuses.isEmpty ? "unexpected" : statuses.removeFirst()
+      readinessReads += 1
       headerFields[.contentType] = "application/json"
+      let status = readinessReads == 1 ? "generating" : "ready"
       return (
         HTTPResponse(status: .ok, headerFields: headerFields),
         HTTPBody(

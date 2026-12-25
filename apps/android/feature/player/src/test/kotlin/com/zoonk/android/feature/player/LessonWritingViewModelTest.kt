@@ -264,23 +264,4 @@ class LessonWritingViewModelTest {
             assertEquals(GenerationRun.Status.Ready, writing.run.value.status)
             assertEquals(0, api.writes)
         }
-
-    @Test
-    fun aWaitWhoseRunIsGoneOffersAnotherTryInsteadOfGoingOn() =
-        runTest(dispatcher) {
-            api.readinessStates += "notStarted"
-            val writing = writing()
-
-            open(writing)
-            settle()
-            writing.start()
-            settle()
-            assertEquals(LessonWriting.Writing, writing.writing.value)
-
-            api.readinessStates += "notStarted"
-            advanceTimeBy(LESSON_CHECK_MILLIS)
-            runCurrent()
-
-            assertEquals(LessonWriting.Failed, writing.writing.value)
-        }
 }

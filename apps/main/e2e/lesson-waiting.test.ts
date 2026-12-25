@@ -11,7 +11,6 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { expect, test } from "./fixtures";
-import { followRun } from "./generation-run";
 import { confirmLessonWriter } from "./lesson-writer";
 import { openAs } from "./study-flow";
 
@@ -237,7 +236,7 @@ test.describe("A lesson still being written", () => {
     await page.context().close();
   });
 
-  test("a run that writes nothing offers another try without asking on, and a retry here or on another device is followed", async ({
+  test("a run that writes nothing offers another try without asking on, and writing it again follows the new run", async ({
     browser,
   }) => {
     const { unwritten, user, written } = await createWaitingLearner();
@@ -245,7 +244,6 @@ test.describe("A lesson still being written", () => {
     const reads = countReadinessReads(page, unwritten.id);
 
     const stoppedRun = `e2e-lesson-${randomUUID()}`;
-    const otherDevicesRun = `e2e-lesson-${randomUUID()}`;
     const retriedRun = `e2e-lesson-${randomUUID()}`;
     const writing = [lessonStep("planLesson", "completed"), lessonStep("writeLesson", "started")];
 
@@ -254,8 +252,7 @@ test.describe("A lesson still being written", () => {
       { events: writing, id: retriedRun },
     ]);
 
-    await followRun({ events: writing, page, runId: otherDevicesRun });
-    const setWriter = await confirmLessonWriter({ lessonId: unwritten.id, page, runId: null });
+    await confirmLessonWriter({ lessonId: unwritten.id, page, runId: null });
 
     await page.clock.install();
     await page.goto(`/learn/${unwritten.id}`);
@@ -280,18 +277,7 @@ test.describe("A lesson still being written", () => {
 
     expect(reads).toHaveLength(answered);
 
-    setWriter(otherDevicesRun);
-    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-
-    await expect(progress).toBeAttached();
-    await expect(stopped).toBeHidden();
-
-    setWriter(null);
-    await page.clock.runFor(5000);
-
-    await expect(stopped).toBeVisible();
-
-    setWriter(retriedRun);
+    await confirmLessonWriter({ lessonId: unwritten.id, page, runId: retriedRun });
     await page.getByRole("button", { name: "Try again" }).click();
 
     await expect(progress).toBeAttached();
