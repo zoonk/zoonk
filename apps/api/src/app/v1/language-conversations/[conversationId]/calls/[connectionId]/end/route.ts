@@ -4,8 +4,6 @@ import { languageConversationConnectionPathParamsSchema } from "@/lib/openapi/sc
 import { readPathParams } from "@/lib/request-input";
 import { endLanguageConversationConnection } from "@zoonk/core/language/conversations/end-language-conversation-connection";
 
-const HTTP_NO_CONTENT = 204;
-
 async function endConnection(
   _request: Request,
   context: RouteContext<"/v1/language-conversations/[conversationId]/calls/[connectionId]/end">,
@@ -18,7 +16,7 @@ async function endConnection(
     return conversationRefusalError({ status: result.status });
   }
 
-  return new Response(null, { headers: { "Cache-Control": "no-store" }, status: HTTP_NO_CONTENT });
+  return new Response(null, { headers: { "Cache-Control": "no-store" }, status: 204 });
 }
 
 export const POST = withApiErrorBoundary(

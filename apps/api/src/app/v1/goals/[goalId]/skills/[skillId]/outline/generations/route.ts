@@ -1,4 +1,5 @@
-import { errors, httpStatus } from "@/lib/api-errors";
+import { acceptedGeneration } from "@/lib/accepted-generation";
+import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { goalSkillPathParamsSchema } from "@/lib/openapi/schemas/paths";
@@ -8,18 +9,6 @@ import { requestSkillOutline } from "@zoonk/core/lookahead/skill-outline";
 import { endSkillOutlineAsk } from "@zoonk/core/lookahead/skill-outline-ask";
 import { NextResponse } from "next/server";
 import { start } from "workflow/api";
-
-function writing(generationId: string | null) {
-  return NextResponse.json(
-    { generationId, status: "writing" },
-    {
-      headers: generationId
-        ? { Location: `/v1/generations/${encodeURIComponent(generationId)}` }
-        : undefined,
-      status: httpStatus.accepted,
-    },
-  );
-}
 
 async function createOutlineGeneration(
   _request: Request,
@@ -52,7 +41,7 @@ async function createOutlineGeneration(
   }
 
   if (result.status === "writing") {
-    return writing(null);
+    return acceptedGeneration(null, "writing");
   }
 
   const run = await start(courseOutlineWorkflow, [
@@ -69,7 +58,7 @@ async function createOutlineGeneration(
     throw error;
   });
 
-  return writing(run.runId);
+  return acceptedGeneration(run.runId, "writing");
 }
 
 export const POST = withApiErrorBoundary(

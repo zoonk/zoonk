@@ -1,4 +1,5 @@
 import { acceptedGeneration } from "@/lib/accepted-generation";
+import { httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startCallWriting } from "@/lib/call-writing";
 import { conversationRefusalError } from "@/lib/language-errors";
@@ -6,8 +7,6 @@ import { readBody } from "@/lib/request-input";
 import { languageConversationStartInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { startLanguageConversation } from "@zoonk/core/language/conversations/start-language-conversation";
 import { type NextRequest, NextResponse } from "next/server";
-
-const CREATED = 201;
 
 async function createLanguageConversation(request: NextRequest) {
   const parsed = await readBody(request, languageConversationStartInputSchema);
@@ -26,7 +25,7 @@ async function createLanguageConversation(request: NextRequest) {
     { conversationId: result.conversationId },
     {
       headers: { Location: `/v1/language-conversations/${result.conversationId}` },
-      status: CREATED,
+      status: httpStatus.created,
     },
   );
 }

@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { toAppSteps } from "@/lib/app-steps";
 import { withApiImageUrls } from "@/lib/file-urls";
@@ -16,12 +16,8 @@ async function getGoalExplanation(
 
   const result = await getExplanation({ goalId: path.goalId });
 
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
   if (result.status !== "ready") {
-    return errors.notFound();
+    return accessError(result.status);
   }
 
   const { lesson } = result.explanation;

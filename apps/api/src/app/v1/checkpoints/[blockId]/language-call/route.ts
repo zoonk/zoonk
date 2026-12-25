@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { checkpointPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
@@ -13,12 +13,8 @@ async function getLanguageCheckpointCall(
   const path = await readPathParams(context, checkpointPathParamsSchema);
   const call = await openLanguageCheckpointCall(path.blockId);
 
-  if (call.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (call.status === "notFound") {
-    return errors.notFound();
+  if (call.status === "unauthorized" || call.status === "notFound") {
+    return accessError(call.status);
   }
 
   return NextResponse.json(call);
