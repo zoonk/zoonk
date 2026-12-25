@@ -69,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.feature.essay.WritingLineCount
 import com.zoonk.android.feature.essay.writingReport
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.mock.mockQuestionPlace
@@ -426,7 +427,7 @@ private fun RunnerProgress(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val meta = MaterialTheme.typography.labelMedium.withTabularFigures()
-            Box(Modifier.weight(1f)) { if (question.essay) MockEssayCount(run, question) }
+            Box(Modifier.weight(1f)) { if (question.essay) mockEssayCount(run, question)?.let { WritingLineCount(it, meter = false) } }
             run.moves.itemSeconds?.let { ItemCountdown(it, itemStartedAt, onTimeUp = onQuestionTimeUp) }
             if (place != null) {
                 Text(
@@ -544,20 +545,22 @@ private fun RunnerActions(
                 enabled = !run.pending && !run.timeUp,
                 onClick = onUnsure,
             )
-            MockMainButton(
-                text =
-                    when {
-                        !last -> stringResource(R.string.mock_next)
-                        run.isLastSection -> stringResource(R.string.mock_hand_in)
-                        else -> stringResource(R.string.mock_hand_in_section)
-                    },
+            Button(
                 busy = handingIn,
                 enabled = !run.pending && run.moves.canAdvance,
                 onClick = { if (last) onHandIn() else viewModel.go(run.position + 1) },
                 modifier = width,
                 // Enter goes on, but handing in stays a deliberate press, and in a written answer Enter is a new line, as on main.
                 trailingIcon = if (last || question?.essay == true) null else enterHint(),
-            )
+            ) {
+                Text(
+                    when {
+                        !last -> stringResource(R.string.mock_next)
+                        run.isLastSection -> stringResource(R.string.mock_hand_in)
+                        else -> stringResource(R.string.mock_hand_in_section)
+                    },
+                )
+            }
         }
     }
 }
@@ -674,7 +677,6 @@ private fun HandInDialog(
     )
 }
 
-/** Every question of the section, its notes and its sections: main's answer sheet. */
 @Composable
 private fun AnswerSheet(
     run: MockRun,
@@ -719,7 +721,6 @@ private fun SheetNotes(run: MockRun) {
     }
 }
 
-/** The mock's sections with the one running, as on the answer sheet and the break. */
 @Composable
 internal fun SheetSections(
     run: MockRun,
@@ -778,7 +779,6 @@ internal fun SheetSections(
     }
 }
 
-/** "34 answered · 3 not sure", the second only once one is marked. */
 @Composable
 private fun sheetCounts(counts: SectionCounts): String =
     factsLine(

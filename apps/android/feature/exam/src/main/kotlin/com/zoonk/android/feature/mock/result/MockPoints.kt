@@ -291,10 +291,11 @@ private fun unjudgedLine(entry: MockPointsUnjudgedInner): String {
         }
 
         name == null -> {
-            pluralPoints(
+            pointsText(
                 R.plurals.mock_result_unjudged_together_points,
                 R.string.mock_result_unjudged_together_points_decimal,
                 minimum.value,
+                needed,
             )
         }
 
@@ -313,14 +314,6 @@ private fun unjudgedLine(entry: MockPointsUnjudgedInner): String {
         }
     }
 }
-
-@Composable
-private fun pluralPoints(
-    plural: Int,
-    decimal: Int,
-    value: Double,
-    vararg rest: String,
-): String = pointsText(plural, decimal, value, points(value), *rest)
 
 /** Polish gives decimals a form no whole number takes ("1,5 punktu"), which Android plurals can't pick. */
 @Composable

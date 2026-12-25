@@ -70,8 +70,7 @@ internal fun PracticeChooser(
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val refusal = viewModel.refusal.collectAsStateWithLifecycle().value
     val failed by viewModel.failed.collectAsStateWithLifecycle()
-    // Every mock exam is the real paper, so half of one isn't offered.
-    val options = view.options.filterNot { it.kind == MockOption.Kind.HALF }
+    val options = view.options
     var picked by rememberSaveable(view.goalId) { mutableStateOf<String?>(null) }
     val option = options.firstOrNull { it.key == picked }
     val severalDays = options.count { it.kind == MockOption.Kind.FULL } > 1
@@ -216,9 +215,6 @@ internal fun PracticeChooser(
     }
 }
 
-/**
- * Start stays under the choices, with the previous result beside them where there's room.
- */
 @Composable
 private fun ChooserPage(
     listState: LazyListState,
@@ -242,7 +238,6 @@ private fun ChooserPage(
     )
 }
 
-/** The gate a free learner meets on Start, over the bar that now says Subscribe. */
 @Composable
 private fun MockGate() {
     TrackShown(AnalyticsEvent.SubscriptionGateShown)

@@ -52,7 +52,6 @@ import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.essay.MAX_WRITING_CHARACTERS
 import com.zoonk.android.feature.essay.WritingCount
-import com.zoonk.android.feature.essay.WritingLineCount
 import com.zoonk.android.feature.essay.WritingQuestionBody
 import com.zoonk.android.feature.essay.writingCount
 import com.zoonk.android.feature.player.language.countWords
@@ -244,15 +243,6 @@ internal fun mockEssayCount(
     question.writing?.let { return writingCount(text, it) }
     val words = countWords(text)
     return if (words > 0) WritingCount(pluralStringResource(R.plurals.mock_words, words, words), over = false, share = null) else null
-}
-
-/** The count in the runner's pinned row, so it stays in view however long the answer grows. */
-@Composable
-internal fun MockEssayCount(
-    run: MockRun,
-    question: MockQuestion,
-) {
-    mockEssayCount(run, question)?.let { WritingLineCount(it, meter = false) }
 }
 
 @Composable
@@ -463,15 +453,12 @@ internal fun rememberItemStart(itemId: String): Long {
     return key(itemId) { rememberSaveable { clock.millis() } }
 }
 
-/** The API's longest written answer. */
 private const val ESSAY_LINES = 10
 private val ESSAY_HEIGHT = 288.dp
 private const val MS_PER_SECOND = 1000L
 
-/** Material's disabled emphasis. */
 private const val DISABLED_ALPHA = 0.38f
 
-/** Main's `bg-warning/14`. */
 private const val UNSURE_TINT = 0.14f
 
 internal val MockExam.trueFalseWords: TrueFalseWords

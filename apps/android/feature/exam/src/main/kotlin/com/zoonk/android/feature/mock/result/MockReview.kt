@@ -223,13 +223,11 @@ private fun ViewMark(shown: AnswerView) {
     if (outcome == null) BookmarkMark() else OutcomeMark(outcome)
 }
 
-/** The bookmark as large as a row's mark, its ink on the edge it starts from. */
 @Composable
 private fun BookmarkMark() {
     MarkIcon(R.drawable.ic_bookmark_filled, size = MARK, tint = MaterialTheme.zoonk.warningText)
 }
 
-/** How the answers went as one meter: right, wrong, partly right, then blank on the track. */
 @Composable
 private fun AnswerMeter(counts: Map<AnswerView, Int>) {
     val parts =
@@ -360,7 +358,6 @@ private class Restore(
     var done = false
 }
 
-/** Where the question sits and what it tests, shown once it opens: its number, its section's name when there are several, its subject and topic. */
 @Composable
 private fun entryFacts(
     entry: MockExamReviewInner,
@@ -373,16 +370,6 @@ private fun entryFacts(
         entry.area,
         entry.topic,
     )
-
-@Composable
-private fun outcomeLabel(entry: MockExamReviewInner): String? =
-    when (entry.outcome) {
-        MockExamReviewInner.Outcome.UNKNOWN_DEFAULT_OPEN_API -> null
-        MockExamReviewInner.Outcome.BLANK -> stringResource(R.string.mock_result_blank)
-        MockExamReviewInner.Outcome.PARTIAL -> stringResource(R.string.mock_result_partly_right)
-        MockExamReviewInner.Outcome.RIGHT -> stringResource(R.string.mock_result_right)
-        MockExamReviewInner.Outcome.WRONG -> stringResource(R.string.mock_result_wrong)
-    }
 
 /** [facts] followed, when the learner marked it, by Not sure in amber with its bookmark, which a wrapped line keeps together. */
 @Composable
@@ -436,7 +423,7 @@ private fun ReviewEntry(
             supporting = if (open) null else ({ RightAnswerLine(entry, words) }),
             stateDescription =
                 listOfNotNull(
-                    outcomeLabel(entry),
+                    AnswerView.entries.firstOrNull { it.outcome == entry.outcome }?.let { viewWord(it) },
                     stringResource(R.string.mock_not_sure).takeIf { entry.unsure },
                 ).factsLine(),
             modifier = Modifier.bleed(LIST_ITEM_INSET),
@@ -559,7 +546,7 @@ private fun ReviewAnswers(
 ) {
     val isRight = entry.outcome == MockExamReviewInner.Outcome.RIGHT
     val yours = entry.learnerAnswer.takeUnless { isRight }
-    val right = if (isRight) entry.learnerAnswer ?: entry.correctAnswer else entry.correctAnswer
+    val right = rightAnswer(entry)
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         yours?.let { MistakeAnswer(right = false) { ReviewLine(it, entry, words) } }
