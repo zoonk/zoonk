@@ -13,13 +13,10 @@ import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.StandingBuddy
 import com.zoonk.android.ui.characters.buddyName
-import com.zoonk.android.ui.components.Belt
 import com.zoonk.schools.api.models.StudentBuddy
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.LocalPeopleHere
-
-/** Grown and awake for everybody: at school nothing about a buddy is earned or lost. */
-internal fun schoolLook(kind: BuddyKind) = BuddyLook(kind, belt = Belt.Black)
+import com.zoonk.schools.ui.schoolLook
 
 internal val StudentBuddy.look: BuddyLook get() = schoolLook(BuddyKind.of(kind.value))
 

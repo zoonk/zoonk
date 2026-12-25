@@ -29,6 +29,7 @@ import com.zoonk.schools.api.models.StudentBuddy
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.data.SchoolSessions
 import com.zoonk.schools.data.StudentStore
+import com.zoonk.schools.ui.schoolLook
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
 

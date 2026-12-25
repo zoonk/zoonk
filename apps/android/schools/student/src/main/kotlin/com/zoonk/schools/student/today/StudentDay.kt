@@ -41,6 +41,7 @@ import com.zoonk.schools.student.work.ItemRow
 import com.zoonk.schools.student.work.StartButton
 import com.zoonk.schools.student.work.rememberItemOpener
 import com.zoonk.schools.ui.AllDone
+import com.zoonk.schools.ui.ClassGoalLine
 import com.zoonk.schools.ui.DayDetail
 import com.zoonk.schools.ui.DaySection
 import com.zoonk.schools.ui.TopCard

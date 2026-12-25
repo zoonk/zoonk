@@ -1,4 +1,4 @@
-package com.zoonk.schools.student.today
+package com.zoonk.schools.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,15 +16,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.ui.characters.BuddyExpression
-import com.zoonk.android.ui.characters.BuddyKind
-import com.zoonk.android.ui.characters.StandingBuddy
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.schools.R
-import com.zoonk.schools.student.buddy.schoolLook
 import com.zoonk.android.R as ZoonkR
 
 /**
@@ -32,7 +28,7 @@ import com.zoonk.android.R as ZoonkR
  * nobody can be behind.
  */
 @Composable
-internal fun ClassGoalLine(share: Float) {
+fun ClassGoalLine(share: Float) {
     val isThere = share >= 1f
     val said = stringResource(R.string.school_goal_share, formatPercent(share.toDouble(), currentLocale()))
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -41,13 +37,7 @@ internal fun ClassGoalLine(share: Float) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                 if (share > 0f) Spacer(Modifier.weight(share.coerceAtMost(1f)))
                 Row(horizontalArrangement = Arrangement.spacedBy((-6).dp), verticalAlignment = Alignment.Bottom) {
-                    TEAM.forEach {
-                        StandingBuddy(
-                            schoolLook(it),
-                            48.dp,
-                            expression = if (isThere) BuddyExpression.Cheer else BuddyExpression.Happy,
-                        )
-                    }
+                    TEAM_BUDDIES.indices.forEach { TeamBuddy(it, 48.dp, isHappy = isThere) }
                 }
                 if (share < 1f) Spacer(Modifier.weight(1f - share))
                 Icon(painterResource(ZoonkR.drawable.ic_flag), contentDescription = null, Modifier.size(24.dp))
@@ -56,6 +46,3 @@ internal fun ClassGoalLine(share: Float) {
         }
     }
 }
-
-/** The order the class's wall shows them in. */
-private val TEAM = listOf(BuddyKind.Beep, BuddyKind.Noodle, BuddyKind.Zu, BuddyKind.Otto)

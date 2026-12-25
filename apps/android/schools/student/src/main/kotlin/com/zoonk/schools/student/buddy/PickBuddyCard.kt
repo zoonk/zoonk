@@ -20,6 +20,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.schools.R
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.ui.TopCard
+import com.zoonk.schools.ui.schoolLook
 
 /** On a student's Today until they pick one, and never again. */
 @Composable
