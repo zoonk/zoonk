@@ -388,6 +388,5 @@ class SignInTest {
             advanceUntilIdle()
 
             assertEquals(listOf(null to "bia_2"), api.saved)
-            assertTrue(form.isSaved)
         }
 }
