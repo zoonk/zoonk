@@ -17,7 +17,6 @@ enum AppSheet: Hashable, Identifiable {
   case signIn
   case signInAfterLesson
   case subscription
-  /// The buddy's panel an Ask button opens, over the screen for the same reason.
   case tutor(TutorScope, quote: String?)
 
   var id: Self { self }

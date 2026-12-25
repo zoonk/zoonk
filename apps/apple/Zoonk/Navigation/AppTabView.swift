@@ -215,11 +215,7 @@ struct AppTabView: View {
   /// The Study and Statistics places are a learner's own pages, so someone logged out gets none,
   /// as on main.
   private var isStudyShown: Bool {
-    if case .signedOut = session.state {
-      return false
-    }
-
-    return tabBarPlacement?.listsStudyPlaces == true
+    !isVisitor && tabBarPlacement?.listsStudyPlaces == true
   }
 
   private var studyTabs: [AppTab] {
