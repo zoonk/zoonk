@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, foundRow } from "@zoonk/db";
+import { asc, foundRow, jsonAt } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -10,6 +10,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { AWAY_MEANINGS } from "../attendance/away";
 import { readInClassNow } from "../attendance/expected-students";
 import { nameClassmates } from "../day/shown-name";
+import { type TestWay } from "../tests/test-rules";
 import { WORK_STATE_FIELDS, findWorkState } from "../work/given-rows";
 import { readAnswer, readAsks } from "./message-asks";
 import { pickLanguage } from "./read-message";
@@ -121,7 +122,16 @@ async function listNotHandedIn({
   const given = await db.query.assignments.findMany({
     limit: MOST_GROUPS,
     orderBy: { dueAt: "desc" },
-    where: { classId, dueAt: { gte: since, lte: now }, givenById: { isNotNull: true } },
+    where: {
+      // A pile of papers nobody read yet isn't a class that handed in nothing.
+      OR: [
+        { kind: { ne: "test" } },
+        { RAW: (row) => jsonAt(row.rules, ["way"]).eq("screens" satisfies TestWay) },
+      ],
+      classId,
+      dueAt: { gte: since, lte: now },
+      givenById: { isNotNull: true },
+    },
     with: {
       works: {
         ...WORK_STATE_FIELDS,

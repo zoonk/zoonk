@@ -1,0 +1,73 @@
+import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { type GivenQuestion } from "../work/assignment-content";
+import { copyBankQuestions } from "../work/practice-questions";
+import { ownQuestionSchema, toQuestion } from "./own-question";
+import { MOST_MINUTES, MOST_TRIES, MOST_VERSIONS, TEST_WAYS } from "./test-rules";
+
+export const minutesSchema = z.int().min(1).max(MOST_MINUTES).nullable();
+export const triesSchema = z.int().min(1).max(MOST_TRIES);
+export const versionsSchema = z.int().min(1).max(MOST_VERSIONS);
+
+/** One of the bank's, which is read again, or one a teacher wrote. */
+export const askSchema = z.union([
+  z.strictObject({ itemId: uuidSchema() }),
+  z.strictObject({
+    language: z.string(),
+    question: ownQuestionSchema,
+    skillId: uuidSchema().nullable(),
+  }),
+]);
+
+export type TestAsk = z.input<typeof askSchema>;
+type Ask = z.output<typeof askSchema>;
+
+/** How a class answers it: what a copy of a test keeps of the first one. */
+export const testSetupSchema = z.strictObject({
+  minutes: minutesSchema,
+  tries: triesSchema,
+  versions: versionsSchema,
+  way: z.enum(TEST_WAYS),
+});
+
+/** What the library says of each, read before a school's records open. */
+export async function loadAsks({ asks }: { asks: readonly Ask[] }) {
+  const itemIds = asks.flatMap((ask) => ("itemId" in ask ? [ask.itemId] : []));
+  const skillIds = asks.flatMap((ask) => ("itemId" in ask ? [] : (ask.skillId ?? [])));
+
+  const [copied, skills] = await Promise.all([
+    copyBankQuestions(itemIds),
+    getSkillNameRows(toIdKey(skillIds)),
+  ]);
+
+  return { copied, skillIds: new Set(skills.map(({ id }) => id)) };
+}
+
+/** The questions as a test keeps them, in the order asked for. One the bank no longer asks is left out. */
+export function toGivenQuestions({
+  askOf = {},
+  asks,
+  byId,
+  loaded: { copied, skillIds },
+}: {
+  /** By question of the bank, the exam's own code it was picked for. */
+  askOf?: Record<string, string>;
+  asks: readonly Ask[];
+  /** Who makes the test. */
+  byId: string;
+  loaded: Awaited<ReturnType<typeof loadAsks>>;
+}): GivenQuestion[] {
+  return asks.flatMap((ask): GivenQuestion[] => {
+    if (!("itemId" in ask)) {
+      const { language, question: own, skillId } = ask;
+      const known = skillId !== null && skillIds.has(skillId) ? skillId : null;
+      return [toQuestion({ byId, language, own, skillId: known })];
+    }
+
+    const { question } = copied.find((one) => one.question.itemId === ask.itemId) ?? {};
+    const askId = askOf[ask.itemId];
+    return question ? [askId ? { ...question, askId } : question] : [];
+  });
+}

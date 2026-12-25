@@ -3,11 +3,11 @@ import { getPaper } from "@zoonk/utils/paper-size";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList, defineSchoolRead } from "../access/define-school-capability";
-import { listClassmates, readInClassNow } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { readTest } from "./hold-test";
 import { layoutsSchema, toLayouts } from "./paper-layouts";
 import { getTestNumber } from "./test-rules";
+import { listWhoTakes } from "./who-takes";
 
 const pileSchema = z.object({
   className: z.string(),
@@ -42,18 +42,14 @@ export const seePile = defineSchoolRead({
   isOnPhone: true,
   name: "seePile",
   output: pileSchema.nullable(),
-  run: async ({ actor, db, now, school, target }, { assignmentId }) => {
+  run: async ({ actor, db, now, school }, { assignmentId }) => {
     const test = await readTest(db, assignmentId);
 
-    if (!test?.isGiven || test.rules.way !== "paper" || !target.classId) {
+    if (!test?.isGiven || test.rules.way !== "paper") {
       return null;
     }
 
-    const students = await listClassmates({
-      db,
-      school,
-      where: await readInClassNow({ classId: target.classId, db, now, school }),
-    });
+    const students = await listWhoTakes({ db, now, school, test });
 
     const works = await db.query.works.findMany({
       columns: { enrollmentId: true, sheet: true },

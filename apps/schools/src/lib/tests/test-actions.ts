@@ -6,10 +6,12 @@ import { type SchoolAnswer } from "@zoonk/core/schools/access/school-answer";
 import { countLateTest } from "@zoonk/core/schools/tests/count-late";
 import { type TestChange, changeTest, dropTest } from "@zoonk/core/schools/tests/draft-test";
 import { endTest } from "@zoonk/core/schools/tests/end-test";
+import { draftFirstTest } from "@zoonk/core/schools/tests/first-test-for";
 import { fixKey } from "@zoonk/core/schools/tests/fix-key";
-import { giveMoreTime, giveTest } from "@zoonk/core/schools/tests/give-test";
+import { changeTestDay, giveMoreTime, giveTest } from "@zoonk/core/schools/tests/give-test";
 import {
   type TestBank,
+  copyOwnTest,
   makeTestDraft,
   readTestBank,
   swapTestQuestion,
@@ -34,6 +36,7 @@ const madeSchema = z.strictObject({
   title: z.string(),
 });
 
+const copiedSchema = z.strictObject({ assignmentId: uuidSchema(), classSubjectId: uuidSchema() });
 const questionSchema = z.strictObject({ assignmentId: uuidSchema(), questionId: uuidSchema() });
 const bankSchema = z.strictObject({ assignmentId: uuidSchema(), skillId: uuidSchema().optional() });
 const skillSchema = z.strictObject({ assignmentId: uuidSchema(), skillId: uuidSchema() });
@@ -45,6 +48,20 @@ export async function makeTestAction(
 ): Promise<SchoolAnswer<{ assignmentId: string }>> {
   const { data } = madeSchema.safeParse(input);
   return data ? makeTestDraft(data) : INVALID;
+}
+
+/** One of theirs, as a draft for another class. */
+export async function copyTestAction(
+  input: Unchecked<z.input<typeof copiedSchema>>,
+): Promise<SchoolAnswer<{ assignmentId: string }>> {
+  const { data } = copiedSchema.safeParse(input);
+  return data ? copyOwnTest(data) : INVALID;
+}
+
+export async function draftFirstTestAction(
+  input: Unchecked<z.input<typeof draftFirstTest.input>>,
+): Promise<ChangeAnswer<{ assignmentId: string }>> {
+  return runChange(draftFirstTest, input);
 }
 
 export async function changeTestAction(
@@ -84,6 +101,12 @@ export async function giveTestAction(
   input: Unchecked<z.input<typeof giveTest.input>>,
 ): Promise<ChangeAnswer<unknown>> {
   return runChange(giveTest, input);
+}
+
+export async function changeTestDayAction(
+  input: Unchecked<z.input<typeof changeTestDay.input>>,
+): Promise<ChangeAnswer<unknown>> {
+  return runChange(changeTestDay, input);
 }
 
 export async function giveMoreTimeAction(

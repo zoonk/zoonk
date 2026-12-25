@@ -17,6 +17,7 @@ import { toJson } from "../work/to-json";
 import { changeTest, draftTest } from "./draft-test";
 import { listCandidates } from "./list-candidates";
 import { draftExam } from "./official-exams";
+import { seeTestToCopy } from "./own-tests";
 import { pickFirstTest, pickSwap, pickTest } from "./pick-test";
 import { type SeenTest, seeTest } from "./see-test";
 
@@ -140,16 +141,73 @@ export async function makeTestDraft({
     const { realQuestions: questions } = exam;
 
     return changeSchool(draftTest, {
+      asks: itemIds.map((itemId) => ({ itemId })),
       classSubjectId,
-      exam: { askOf, examBlueprintId, framework, gradeKey, minutes, name, questions },
+      exam: { askOf, examBlueprintId, framework, gradeKey, name, questions },
       isFirst: false,
-      itemIds,
+      setup: { minutes },
       title,
     });
   }
 
   const itemIds = await pickItems({ isFirst, room });
-  return changeSchool(draftTest, { classSubjectId, isFirst, itemIds, title });
+  const asks = itemIds.map((itemId) => ({ itemId }));
+  return changeSchool(draftTest, { asks, classSubjectId, isFirst, title });
+}
+
+/**
+ * A test somebody gave before, as a new draft for one of their classes, in any of their schools. Both ends are
+ * checked as whoever is asking: that they gave that test, and that they may make one here.
+ */
+export async function copyOwnTest({
+  assignmentId,
+  classSubjectId,
+}: {
+  assignmentId: string;
+  classSubjectId: string;
+}): Promise<SchoolAnswer<z.output<typeof draftTest.output>>> {
+  const [answer, room] = [
+    await askSchoolNow(seeTestToCopy, { assignmentId }),
+    await askSchoolNow(seeToGive, { classSubjectId }),
+  ];
+
+  if (answer.status !== "ready") {
+    return answer;
+  }
+
+  if (room.status !== "ready") {
+    return room;
+  }
+
+  const { test } = answer.data;
+
+  if (!test) {
+    return { status: "notFound" };
+  }
+
+  if (!room.data) {
+    return { reason: "yearClosed", status: "refused" };
+  }
+
+  const isSameSchool = test.schoolId === room.data.schoolId;
+  const asks = test.asks.filter(({ isTheirs }) => isTheirs || isSameSchool);
+  const { exam, setup, title } = test;
+
+  return changeSchool(draftTest, {
+    asks: asks.map(({ ask }) => ask),
+    classSubjectId,
+    ...(exam && {
+      exam: {
+        ...exam,
+        askOf: Object.fromEntries(
+          asks.flatMap(({ ask, askId }) => (askId && "itemId" in ask ? [[ask.itemId, askId]] : [])),
+        ),
+      },
+    }),
+    isFirst: false,
+    setup,
+    title,
+  });
 }
 
 const NOTHING_ELSE = { reason: "nothingElse", status: "refused" } as const;

@@ -146,7 +146,8 @@ function readCell({
     });
   }
 
-  const askedOn = toDayHere((assignment ?? { createdAt }).createdAt);
+  // A test is asked on its day, which may be long after its questions were written.
+  const askedOn = toDayHere(assignment?.opensAt ?? assignment?.createdAt ?? createdAt);
   const isOwed = (says !== null || assignment === null) && isOpenOnDay(place, askedOn);
   return toCell({ hasOthers, isAsked: assignment !== null, isOwed, mark, says, scale });
 }

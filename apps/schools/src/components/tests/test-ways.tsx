@@ -64,11 +64,14 @@ function NumberChoices({
 export function TestWays({
   assignmentId,
   isFirst,
+  isForAll,
   offersCards,
   rules,
 }: {
   assignmentId: string;
   isFirst: boolean;
+  /** Somebody alone has no neighbor to need another version from. */
+  isForAll: boolean;
   offersCards: boolean;
   rules: Rules;
 }) {
@@ -123,7 +126,7 @@ export function TestWays({
           ))}
         </div>
       </div>
-      {way !== "cards" && !(isFirst && way === "screens") && (
+      {isForAll && way !== "cards" && !(isFirst && way === "screens") && (
         <NumberChoices
           label={t({
             description: "How many versions of a test there are, so neighbors get different ones.",

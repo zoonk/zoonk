@@ -92,9 +92,9 @@ export async function makeTestSchool({
   const draft = async (changes: readonly TestChange[] = [], isFirst = false) => {
     const { assignmentId } = await ready(
       changeSchool(draftTest, {
+        asks: itemIds.map((itemId) => ({ itemId })),
         classSubjectId: school.subjectId("6A", "math"),
         isFirst,
-        itemIds,
         title: "Things that roll",
       }),
     );

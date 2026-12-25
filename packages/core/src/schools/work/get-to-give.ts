@@ -15,6 +15,7 @@ import { type SchoolAnswer } from "../access/school-answer";
 import { type TextToRead, listTextsFor, readReadingText } from "../reading/reading-texts";
 import { getCourseUnits } from "../student/get-my-day";
 import { type ExamToGive, listExamsToGive } from "../tests/official-exams";
+import { type OwnTest, listOwnTests } from "../tests/own-tests";
 import { seeRubrics } from "../writing/see-rubrics";
 import { STAGES, isOldEnough } from "./old-enough";
 import { type PracticeToGive, getPracticeToGive } from "./practice-to-give";
@@ -40,6 +41,8 @@ export type GiveMenu = GiveRoom & {
   /** Lessons, practice and questions about earlier years all come from one. */
   hasCourse: boolean;
   lessons: { id: string; minutes: number; title: string }[];
+  /** What they gave other classes in this subject, those of the same grades first. */
+  ownTests: OwnTest[];
   skills: { id: string; name: string }[];
 };
 
@@ -54,6 +57,25 @@ function toRoom({
   ...room
 }: Room) {
   return room;
+}
+
+async function listTestsFor({
+  classSubjectId,
+  room: { gradeKeys, subjectKey },
+}: {
+  classSubjectId: string;
+  room: Room;
+}): Promise<OwnTest[]> {
+  const answer = await askSchool(listOwnTests, {});
+  const tests = answer.status === "ready" ? answer.data.tests : [];
+  const isOfGrade = (test: OwnTest) => test.gradeKeys.some((key) => gradeKeys.includes(key));
+
+  return tests
+    .filter(
+      ({ classes, subjectKey: key }) =>
+        key === subjectKey && !classes.some((one) => one.classSubjectId === classSubjectId),
+    )
+    .toSorted((a, b) => Number(isOfGrade(b)) - Number(isOfGrade(a)));
 }
 
 type Student = Room["students"][number];
@@ -119,8 +141,9 @@ export async function getGiveMenu({
   const taught = await getLessonSkillRows(toIdKey(recent));
   const skillIds = toIdKey(taught.map(({ skillId }) => skillId));
 
-  const [exams, names, askable] = await Promise.all([
+  const [exams, ownTests, names, askable] = await Promise.all([
     listExamsToGive(room),
+    listTestsFor({ classSubjectId, room }),
     getSkillNameRows(skillIds),
     age === null
       ? new Set<string>()
@@ -141,6 +164,7 @@ export async function getGiveMenu({
         ...own.filter(({ stage }) => age !== null && isOldEnough({ age, stage })),
         ...lessons,
       ],
+      ownTests,
       skills: [...new Set(newest.map(({ skillId }) => skillId))]
         .filter((id) => askable.has(id))
         .slice(0, MOST_SKILLS)

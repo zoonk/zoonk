@@ -3,16 +3,14 @@ import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { type SchoolsDb } from "../access/in-schools";
-import { type SchoolFacts } from "../access/school-facts";
-import { listClassmates, readInClassNow } from "../attendance/expected-students";
 import { toInstant } from "../day/school-time";
 import { fitsCard } from "../room/room-set";
 import { assignmentContentSchemas } from "../work/assignment-content";
+import { toSchoolDay } from "../work/given-rows";
 import { readClassToGive } from "../work/given-to";
 import { makeVersion } from "../work/make-version";
 import { toJson } from "../work/to-json";
-import { type TestContent, holdDraftTest } from "./hold-test";
+import { type TestContent, holdDraftTest, holdTest } from "./hold-test";
 import { pickShort } from "./pick-test";
 import {
   MOST_WITH_CARDS,
@@ -21,6 +19,7 @@ import {
   dealSheets,
   picksItself,
 } from "./test-rules";
+import { listWhoTakes } from "./who-takes";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 const DAY_STARTS = "00:00";
@@ -62,20 +61,12 @@ function isForCards(questions: TestContent["questions"]): boolean {
   return questions.length <= MOST_WITH_CARDS && questions.every((question) => fitsCard(question));
 }
 
-async function listWhoGets({
-  classId,
-  db,
-  now,
-  school,
-}: {
-  classId: string;
-  db: SchoolsDb;
-  now: Date;
-  school: SchoolFacts;
-}) {
-  const where = await readInClassNow({ classId, db, now, school });
-  const students = await listClassmates({ db, school, where });
-  return students.map(({ enrollmentId }) => enrollmentId);
+/** When it opens and closes. One with no hours has its whole day, and one for any day has neither. */
+function toOpening(when: z.output<typeof whenSchema> | null, timeZone: string) {
+  return {
+    dueAt: when && toInstant({ day: when.day, time: when.ends ?? DAY_ENDS, timeZone }),
+    opensAt: when && toInstant({ day: when.day, time: when.starts ?? DAY_STARTS, timeZone }),
+  };
 }
 
 /**
@@ -87,15 +78,15 @@ export const giveTest = defineSchoolChange({
   area: "work",
   input: z.strictObject({
     assignmentId: uuidSchema(),
-    /** Null for any day, such as paper a teacher hands out when it suits them. */
+    /** Null for any day, such as paper a teacher hands out when it suits them. Paper and cards have no hours. */
     when: whenSchema.nullable(),
   }),
   name: "giveTest",
   output: z.object({}),
   run: async ({ actor, db, now, school, target }, { assignmentId, when }) => {
-    const { content, row, rules } = await holdDraftTest(db, assignmentId);
-    const classId = target.classId ?? "";
-    const { today } = await readClassToGive({ classId, db, now, school });
+    const test = await holdDraftTest(db, assignmentId);
+    const { content, row, rules } = test;
+    const { today } = await readClassToGive({ classId: target.classId ?? "", db, now, school });
 
     if (when && when.day < today) {
       return refuse("dayPassed");
@@ -111,7 +102,8 @@ export const giveTest = defineSchoolChange({
       return refuse("notForCards");
     }
 
-    const enrollmentIds = await listWhoGets({ classId, db, now, school });
+    const students = await listWhoTakes({ db, now, school, test });
+    const enrollmentIds = students.map(({ enrollmentId }) => enrollmentId);
 
     if (enrollmentIds.length === 0) {
       return refuse("nobody");
@@ -127,17 +119,21 @@ export const giveTest = defineSchoolChange({
     );
 
     const versions = makeVersions({ assignmentId, questions, rules: { ...rules, fit } });
-    const sheets = dealSheets({ enrollmentIds, fit, versions: Object.keys(versions) });
-    const { timeZone } = school;
+
+    const sheets = dealSheets({
+      enrollmentIds,
+      fit,
+      isForAll: row.enrollmentIds.length === 0,
+      versions: Object.keys(versions),
+    });
 
     foundRow(
       await db
         .update(tables.assignments)
         .set({
           content: toJson(assignmentContentSchemas.test.parse({ questions, versions })),
-          dueAt: when && toInstant({ day: when.day, time: when.ends ?? DAY_ENDS, timeZone }),
+          ...toOpening(when, school.timeZone),
           givenById: actor.personId,
-          opensAt: when && toInstant({ day: when.day, time: when.starts ?? DAY_STARTS, timeZone }),
           rules: toJson({ ...rules, fit, sheets } satisfies TestRules),
         })
         .where(eq(tables.assignments.id, assignmentId))
@@ -147,6 +143,46 @@ export const giveTest = defineSchoolChange({
     return {
       after: { day: when?.day ?? null, questions: questions.length, title: row.title },
       before: null,
+      output: {},
+    };
+  },
+  target: ({ assignmentId }) => ({ assignment: assignmentId }),
+});
+
+/**
+ * Another day for a test on paper or cards, or any day. Nothing opens or closes by it: it's what students and
+ * families are told, so it has to follow what really happens.
+ */
+export const changeTestDay = defineSchoolChange({
+  alsoChanges: ["learning", "marks"],
+  area: "work",
+  input: z.strictObject({ assignmentId: uuidSchema(), day: z.iso.date().nullable() }),
+  name: "changeTestDay",
+  output: z.object({}),
+  run: async ({ db, now, school, target }, { assignmentId, day }) => {
+    const { isGiven, row, rules } = await holdTest(db, assignmentId);
+    const { timeZone } = school;
+    const { today } = await readClassToGive({ classId: target.classId ?? "", db, now, school });
+
+    if (!isGiven || rules.way === "screens") {
+      return refuse("notThere");
+    }
+
+    if (day && day < today) {
+      return refuse("dayPassed");
+    }
+
+    foundRow(
+      await db
+        .update(tables.assignments)
+        .set(toOpening(day ? { day, ends: null, starts: null } : null, timeZone))
+        .where(eq(tables.assignments.id, assignmentId))
+        .returning({ id: tables.assignments.id }),
+    );
+
+    return {
+      after: { day, title: row.title },
+      before: { day: row.opensAt && toSchoolDay(row.opensAt, timeZone) },
       output: {},
     };
   },
@@ -186,8 +222,9 @@ export const giveMoreTime = defineSchoolChange({
       RETURNING id`)
     ).rows;
 
-    // One student's time is theirs alone. Everyone's moves when it closes, as far as they all got.
-    if (enrollmentId === null) {
+    // One student's time is theirs alone. Everyone's moves when it closes, as far as they all got. With nobody's
+    // clock to move, as on paper, its day stays.
+    if (enrollmentId === null && works.length > 0) {
       await db.execute(sql`
         UPDATE assignments SET due_at = GREATEST(due_at, LEAST(
           (SELECT max(ends_at) FROM works WHERE assignment_id = ${assignmentId}::uuid),

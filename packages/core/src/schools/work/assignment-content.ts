@@ -17,6 +17,8 @@ const givenQuestionSchema = z
   .object({
     /** The official exam's own code it was picked for. One topic of the curriculum may be several of an exam's. */
     askId: uuidSchema().optional(),
+    /** Who added a question of their own, by their id at this school. */
+    byId: uuidSchema().optional(),
     citation: z.string().nullable(),
     /** Its key was wrong: everyone gets the points, sheets read later included. */
     everyoneGetsPoints: z.literal(true).optional(),

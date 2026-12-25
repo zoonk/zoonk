@@ -61,6 +61,10 @@ function given(id: string, over: Partial<Given> = {}): Given {
 
 const due = (day: string) => ({ dueAt: `${day}T23:59:00.000Z`, dueOn: day });
 
+function paper(id: string, over: Partial<Given>): Given {
+  return given(id, { isOpen: false, kind: "test", ...over });
+}
+
 function done(lessonId: string): Given {
   return given(lessonId, { isDone: true, kind: "lesson", lessonId, title: null });
 }
@@ -165,6 +169,20 @@ describe(planDay, () => {
 
     expect(day.catchUp?.map(({ items }) => titles(items))).toStrictEqual([["on a screen"]]);
     expect(day.tests).toMatchObject([{ isMissed: true, isOpen: false, title: "on paper" }]);
+  });
+
+  it("says when a test on paper is, and says nobody missed one that has no day", () => {
+    const day = plan({
+      awayOn: ["2026-09-09"],
+      work: [
+        paper("friday", { ...due("2026-09-11"), givenOn: "2026-09-11" }),
+        paper("any day", { givenOn: null }),
+        paper("over", { ...due("2026-09-08"), givenOn: "2026-09-08" }),
+      ],
+    });
+
+    expect(day.tests).toMatchObject([{ dueOn: "2026-09-11", isMissed: false, title: "friday" }]);
+    expect(day.top).toBeNull();
   });
 
   it("never offers a lesson written for someone older", () => {

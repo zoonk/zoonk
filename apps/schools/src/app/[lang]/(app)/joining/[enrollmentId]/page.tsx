@@ -1,4 +1,5 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { FirstTestRows } from "@/components/student/first-test-rows";
 import { SeatBeside } from "@/components/student/seat-beside";
 import {
   getClassKeysPath,
@@ -53,6 +54,8 @@ async function Newcomer({ params }: Props) {
     classId,
     className,
     classmates,
+    firstTests,
+    languages,
     maySeeKeys,
     mayWriteFamily,
     name,
@@ -80,6 +83,7 @@ async function Newcomer({ params }: Props) {
             <ListRowTitle>{name.full}</ListRowTitle>
           </ListRowContent>
         </ListRowLink>
+        <FirstTestRows enrollmentId={enrollmentId} firstTests={firstTests} languages={languages} />
         {mayWriteFamily && (
           <ListRowLink href={`${getNewMessagePath({ classId, personId })}&welcome=1`}>
             <ListRowIcon>

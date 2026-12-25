@@ -19,19 +19,21 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { ClipboardCheckIcon, LandmarkIcon, PencilIcon, SproutIcon } from "lucide-react";
+import { LandmarkIcon, PencilIcon, PlusIcon, SproutIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { OwnTestsToGive } from "./own-test-rows";
 import { useTestLength } from "./use-test-length";
 import { useTestReasons } from "./use-test-reasons";
 
-/** A new test, drafted from what was taught or as an official exam, the year's first one, and those still being made. */
+/** A new test, drafted from what was taught or as an official exam, the year's first one, those still being made and theirs from other classes. */
 export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; menu: GiveMenu }) {
   const t = useExtracted();
   const router = useRouter();
   const language = useAppLocale();
   const { change, pending } = useChange(useTestReasons());
   const showLength = useTestLength();
-  const { className, exams, hadFirstTest, hasCourse, languages, subjectName, testDrafts } = menu;
+  const { className, exams, hadFirstTest, hasCourse, languages, ownTests } = menu;
+  const { subjectName, testDrafts } = menu;
   const subject = readName({ language, languages, name: subjectName });
   const hasFirst = hadFirstTest || testDrafts.some(({ isFirst }) => isFirst);
 
@@ -76,7 +78,7 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
           }
         >
           <ListRowIcon>
-            <ClipboardCheckIcon />
+            <PlusIcon />
           </ListRowIcon>
           <ListRowContent>
             <ListRowTitle>{t("New test")}</ListRowTitle>
@@ -118,6 +120,7 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
             </ListRowContent>
           </ListRowButton>
         )}
+        <OwnTestsToGive classSubjectId={classSubjectId} tests={ownTests} />
       </ListGroup>
     </PageSection>
   );
