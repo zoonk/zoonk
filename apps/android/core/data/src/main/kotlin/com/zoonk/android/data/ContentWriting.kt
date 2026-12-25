@@ -55,11 +55,7 @@ class ContentWritingWait(
         GenerationFollower(
             kind,
             scope,
-            object : GenerationSource {
-                override fun events(id: String) = generations(owner).events(id)
-
-                override suspend fun status(id: String) = generations(owner).status(id)
-            },
+            generationSource { generations(owner) },
         )
     private val followed = MutableStateFlow<String?>(null)
     private var resend: (() -> Unit)? = null

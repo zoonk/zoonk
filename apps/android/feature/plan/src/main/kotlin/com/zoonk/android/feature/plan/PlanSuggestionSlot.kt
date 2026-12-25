@@ -37,7 +37,6 @@ import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.ForwardIcon
-import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionActions
 import com.zoonk.android.ui.components.SuggestionFrame
@@ -194,7 +193,6 @@ internal fun PlanSuggestionSlot(
     edits: PlanEdits,
     links: PlanLinks,
     layout: SuggestionLayout,
-    modifier: Modifier = Modifier,
     host: SlotHost = SlotHost(),
     state: SlotState = remember { SlotState() },
     examPicks: Map<String, MutableState<List<String>>> = emptyMap(),
@@ -239,7 +237,7 @@ internal fun PlanSuggestionSlot(
         }
     }
 
-    Column(modifier.onFocusChanged { focus.focused = it.hasFocus }.semantics { isTraversalGroup = true }) {
+    Column(Modifier.onFocusChanged { focus.focused = it.hasFocus }.semantics { isTraversalGroup = true }) {
         if (layout == SuggestionLayout.Panel) {
             // The panel's pager heads it, so paging never moves it under the finger.
             SuggestionFrame(head = pager?.let { { it(Modifier.padding(top = 4.dp, end = 12.dp)) } }, content = suggestion)

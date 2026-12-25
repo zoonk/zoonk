@@ -3,12 +3,7 @@ package com.zoonk.android.feature.plan
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,7 +13,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
@@ -36,7 +30,7 @@ import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.MeterTick
-import com.zoonk.android.ui.components.ModalBottomSheet
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
@@ -64,24 +58,6 @@ internal fun standingTitle(standing: Standing) =
             stringResource(R.string.plan_your_progress)
         }
     }
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun DetailsSheet(
-    title: String,
-    onDismiss: () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(start = SHEET_MARGIN, end = SHEET_MARGIN, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(28.dp),
-        ) {
-            Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-            content()
-        }
-    }
-}
 
 @Composable
 internal fun LanguageDetails(
@@ -142,7 +118,7 @@ internal fun PreparationDetails(
     PreparationParts(standing, preparation)
     NextSteps(preparation, progress.stillNeeded, links)
     QuietDisclosure(stringResource(R.string.plan_how_calculated)) {
-        MetaLine(measureNote(preparation, forExam))
+        MutedText(measureNote(preparation, forExam))
     }
 }
 
@@ -168,7 +144,7 @@ private fun EstimatedScoreBlock(
         if (waits && mocks.taken > 0) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 KindDot(LearnKind.Mock)
-                MetaLine(stringResource(R.string.plan_estimate_waits))
+                MutedText(stringResource(R.string.plan_estimate_waits))
             }
         }
         return
@@ -176,7 +152,7 @@ private fun EstimatedScoreBlock(
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         PreparationLabel(stringResource(R.string.plan_estimated_score))
         Readout(scoreRange(score.low, score.high, score.scale))
-        MetaLine(estimateSource(score, mocks))
+        MutedText(estimateSource(score, mocks))
     }
 }
 

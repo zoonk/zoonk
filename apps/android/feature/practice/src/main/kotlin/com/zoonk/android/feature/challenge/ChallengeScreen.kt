@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,7 +25,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -63,10 +60,10 @@ import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.taskColumn
@@ -294,7 +291,6 @@ private fun IntroScreen(
 }
 
 /** A duel keeps its stage alone on a phone: what it asks opens from the header's menu, in a sheet. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DuelIntroMenu(
     blockSkip: StudyBlockSkipAction,
@@ -319,16 +315,7 @@ private fun DuelIntroMenu(
             },
     )
     if (open && topics != null) {
-        ModalBottomSheet(onDismissRequest = { open = false }) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
-                Text(
-                    topics.title,
-                    modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                topics.content()
-            }
-        }
+        TitledSheet(topics.title, onDismiss = { open = false }) { topics.content() }
     }
 }
 

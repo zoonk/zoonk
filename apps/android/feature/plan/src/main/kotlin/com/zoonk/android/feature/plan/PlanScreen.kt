@@ -602,12 +602,7 @@ private fun PlanNoGoal(
                 modifier = Modifier.padding(top = 16.dp),
                 onPasteMaterial = { sender.pasteToStart(it, words.text.toString()) },
             )
-            GoalErrorAlert(
-                sender.error,
-                onCreateAccount = { navigator.open(AppRoute.Login) },
-                onOpenPlan = { navigator.open(AppRoute.Plan()) },
-                onSubscribe = { navigator.open(AppRoute.Subscription) },
-            )
+            GoalErrorAlert(sender.error, navigator::open)
             TryLessonEntry(lessons, Modifier.padding(top = 24.dp), enabled = !sender.isSending)
             if (LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer) {
                 MoreSection(

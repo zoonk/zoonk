@@ -37,7 +37,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
@@ -95,10 +94,6 @@ fun BottomBar(
     arrives: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val slotted = LocalBarBandSlot.current?.band?.takeIf { band == null }
-    val shownBand = band ?: slotted?.content
-    val shownTone = tone ?: slotted?.tone
-    val shownArrives = arrives || slotted?.arrives == true
     val anchors = LocalSnackbarAnchors.current
     val key = remember { Any() }
     var span by remember { mutableStateOf<PageSpan?>(null) }
@@ -125,7 +120,7 @@ fun BottomBar(
             // bar's hairline.
             Box(
                 Modifier
-                    .aboveBar(room, overlap = if (shownTone == null) (columnMargin - BAR_NOTE_GAP).coerceAtLeast(0.dp) else 0.dp) { barTop }
+                    .aboveBar(room, overlap = if (tone == null) (columnMargin - BAR_NOTE_GAP).coerceAtLeast(0.dp) else 0.dp) { barTop }
                     .zIndex(1f)
                     .fillMaxWidth()
                     .semantics { liveRegion = LiveRegionMode.Polite },
@@ -145,7 +140,7 @@ fun BottomBar(
                                         start = columnMargin,
                                         top = columnMargin,
                                         end = columnMargin,
-                                        bottom = if (shownTone == null) 0.dp else columnMargin,
+                                        bottom = if (tone == null) 0.dp else columnMargin,
                                     ),
                                 alignment = if (noteAtEnd) Alignment.End else Alignment.Start,
                             ) { CompositionLocalProvider(LocalBarNoteAtEnd provides noteAtEnd) { it() } }
@@ -153,14 +148,14 @@ fun BottomBar(
                     }
                 }
             }
-            Surface(color = shownTone?.barColor() ?: MaterialTheme.colorScheme.surface) {
+            Surface(color = tone?.barColor() ?: MaterialTheme.colorScheme.surface) {
                 Column {
-                    if (shownTone == null) {
+                    if (tone == null) {
                         BarHairline(edge)
                     } else {
-                        HorizontalDivider(thickness = TONE_LINE, color = shownTone.markColor())
+                        HorizontalDivider(thickness = TONE_LINE, color = tone.markColor())
                     }
-                    BarBand(shownBand, shownArrives, bandColumnWidth, columnAtStart, columnMargin, foldEnd)
+                    BarBand(band, arrives, bandColumnWidth, columnAtStart, columnMargin, foldEnd)
                     CompositionLocalProvider(LocalButtonSize provides ButtonSize.Large, LocalBarRoom provides columnMargin) {
                         BarRow(
                             insets =
@@ -322,52 +317,6 @@ fun BarBandFoot(content: @Composable () -> Unit) {
 }
 
 private val BAND_FOOT_GAP = 12.dp
-
-@Immutable
-internal data class SlottedBand(
-    val tone: FeedbackTone?,
-    val arrives: Boolean,
-    val content: @Composable () -> Unit,
-)
-
-/** Where a screen's [BottomBarBand] waits for its [BottomBar], which may be drawn by a host the screen doesn't know. */
-@Stable
-class BarBandSlot {
-    internal var band by mutableStateOf<SlottedBand?>(null)
-    val hasBand get() = band != null
-}
-
-val LocalBarBandSlot = staticCompositionLocalOf<BarBandSlot?> { null }
-
-/** Main's `BottomBarBandSlot`: around a screen and its bar, so a [BottomBarBand] drawn in the screen shows in its bar. */
-@Composable
-fun BottomBarBandSlot(content: @Composable () -> Unit) {
-    val slot = remember { BarBandSlot() }
-    CompositionLocalProvider(LocalBarBandSlot provides slot, content = content)
-}
-
-/**
- * Main's `BottomBarBand`: a verdict drawn where the answer is checked (a wait's guess, a review's take), shown in the band of
- * the screen's [BottomBar] in its [tone] until it leaves the composition. Outside a [BottomBarBandSlot] it draws in place.
- */
-@Composable
-fun BottomBarBand(
-    tone: FeedbackTone?,
-    arrives: Boolean,
-    content: @Composable () -> Unit,
-) {
-    val slot = LocalBarBandSlot.current
-    if (slot == null) {
-        content()
-        return
-    }
-    val latest = rememberUpdatedState(content)
-    val band = remember(tone, arrives) { SlottedBand(tone, arrives) { latest.value() } }
-    DisposableEffect(slot, band) {
-        slot.band = band
-        onDispose { if (slot.band === band) slot.band = null }
-    }
-}
 
 @Composable
 private fun BarRow(

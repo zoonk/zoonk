@@ -155,14 +155,10 @@ fun StopRow(
 
 /** What comes after the set, as its last quiet row. */
 @Composable
-fun FollowingRow(
-    following: FollowingBlock,
-    modifier: Modifier = Modifier,
-) {
+fun FollowingRow(following: FollowingBlock) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     ListRow(
         headline = { Text(stringResource(R.string.session_set_then, following.title), color = muted) },
-        modifier = modifier,
         leading = { StatusMark(MarkStatus.Todo) },
         meta = {
             Text(

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.GenerationKind
@@ -72,12 +71,9 @@ fun rememberWaitingGoal(
 
 /** Main's `OwnLesson` at a tried lesson's end: the goal's chip over its lesson 1, ready or still written. */
 @Composable
-fun WaitingGoalLesson(
-    goal: WaitingGoal,
-    modifier: Modifier = Modifier,
-) {
+fun WaitingGoalLesson(goal: WaitingGoal) {
     val opened = rememberSaveable { goal.wait.key }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Eyebrow(goal.name)
         SetupStrip(goal.wait, goal.kind, goal.run, arrives = goal.wait.key != opened)
     }

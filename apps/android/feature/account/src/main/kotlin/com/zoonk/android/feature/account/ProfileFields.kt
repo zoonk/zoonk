@@ -35,7 +35,6 @@ import com.zoonk.android.ui.components.submitOnEnter
 @Composable
 fun ProfileFields(
     form: ProfileFormViewModel,
-    modifier: Modifier = Modifier,
     setupAction: (@Composable () -> Unit)? = null,
 ) {
     val isSetup = setupAction != null
@@ -52,7 +51,7 @@ fun ProfileFields(
     val nameHint = if (form.isNameTooLong) stringResource(R.string.account_name_too_long) else null
     LaunchedEffect(Unit) { if (isSetup) nameFocus.requestFocus() }
 
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         OutlinedTextField(
             state = form.nameField,
             modifier =

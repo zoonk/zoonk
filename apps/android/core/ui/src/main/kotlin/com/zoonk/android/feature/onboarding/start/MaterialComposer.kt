@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.onboarding.start
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -241,10 +242,20 @@ class MaterialComposer(
         set(chips.filterNot { it.key == key })
     }
 
-    fun takeText(key: String): String? {
-        val text = chips.find { it.key == key }?.text ?: return null
+    /**
+     * A held text back in [words], on a line of its own after them, its line breaks kept, as main's box puts it back; the
+     * sheet offers it only while both fit.
+     */
+    fun putBack(
+        key: String,
+        words: TextFieldState,
+    ) {
+        val text = chips.find { it.key == key }?.text ?: return
         remove(key)
-        return text
+        words.edit {
+            val typed = toString().trimEnd()
+            replace(0, length, if (typed.isBlank()) text else "$typed\n$text")
+        }
     }
 
     /**

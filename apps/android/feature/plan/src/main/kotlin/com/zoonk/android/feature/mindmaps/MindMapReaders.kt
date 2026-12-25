@@ -249,7 +249,6 @@ private fun ReaderOutcomes(
     ActOn(reader.keepFailed) { app.snackbars.show(if (it) R.string.mindmaps_save_map_failed else R.string.mindmaps_remove_map_failed) }
 }
 
-/** A map's read: the map once it's here, a spinner while it loads, a way back when it doesn't open. */
 @Composable
 internal fun <T> MapLoaded(
     state: LoadState<T>,
@@ -282,7 +281,6 @@ internal fun <T> MapLoaded(
     }
 }
 
-/** Whether the map is in the learner's list, and the tap that keeps it there or takes it off. */
 internal class MapKeep(
     val kept: Boolean,
     val toggle: () -> Unit,

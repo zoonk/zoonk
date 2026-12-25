@@ -53,7 +53,6 @@ import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.android.ui.theme.zoonk
 
 internal val LocalActivityNote = compositionLocalOf<@Composable () -> Unit> { {} }
 

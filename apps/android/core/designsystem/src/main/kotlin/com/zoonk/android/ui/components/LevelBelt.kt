@@ -9,7 +9,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -118,13 +117,6 @@ private fun DrawScope.stripe(
     }
     drawRoundRect(Color.White, Offset(x, STRIPE_TOP), stripeSize, radius)
 }
-
-private fun polygon(vararg points: Float) =
-    Path().apply {
-        moveTo(points[0], points[1])
-        for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1])
-        close()
-    }
 
 private val TAILS =
     listOf(

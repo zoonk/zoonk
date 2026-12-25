@@ -58,7 +58,6 @@ import java.time.ZoneOffset
 internal fun ExamDateReadout(
     examDate: PathExamDate,
     onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val date = examDate.date?.toJavaLocalDate() ?: return
     val locale = currentLocale()
@@ -69,7 +68,7 @@ internal fun ExamDateReadout(
     val color = if (examDate.estimated) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
 
     Row(
-        modifier
+        Modifier
             .clip(MaterialTheme.shapes.small)
             .clickable(role = Role.Button, onClick = onOpen)
             .heightIn(min = 48.dp)
@@ -111,13 +110,9 @@ private fun ExamDayText(
 
 /** The exam's day while nobody knows it yet: the same place says how to add it. */
 @Composable
-internal fun AddExamDateButton(
-    onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun AddExamDateButton(onOpen: () -> Unit) {
     OutlinedButton(
         onClick = onOpen,
-        modifier = modifier,
         size = ButtonSize.Small,
         leadingIcon = { ButtonIcon(R.drawable.ic_flag) },
     ) { Text(stringResource(R.string.plan_add_exam_date)) }

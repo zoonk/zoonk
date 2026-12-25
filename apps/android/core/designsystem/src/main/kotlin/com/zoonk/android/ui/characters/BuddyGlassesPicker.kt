@@ -83,25 +83,6 @@ val BuddyGlasses.label: Int
             BuddyGlasses.FlipUp -> R.string.buddy_glasses_flip_up
         }
 
-/** What the buddy wears, as a row's line says it ("Round glasses", "A monocle"). */
-val BuddyGlasses.worn: Int
-    get() =
-        when (this) {
-            BuddyGlasses.Round -> R.string.buddy_glasses_worn_round
-            BuddyGlasses.Star -> R.string.buddy_glasses_worn_star
-            BuddyGlasses.Aviator -> R.string.buddy_glasses_worn_aviator
-            BuddyGlasses.CatEye -> R.string.buddy_glasses_worn_cat_eye
-            BuddyGlasses.Retro -> R.string.buddy_glasses_worn_retro
-            BuddyGlasses.Monocle -> R.string.buddy_glasses_worn_monocle
-            BuddyGlasses.Diamond -> R.string.buddy_glasses_worn_diamond
-            BuddyGlasses.Heart -> R.string.buddy_glasses_worn_heart
-            BuddyGlasses.Shutter -> R.string.buddy_glasses_worn_shutter
-            BuddyGlasses.HalfMoon -> R.string.buddy_glasses_worn_half_moon
-            BuddyGlasses.Goggles -> R.string.buddy_glasses_worn_goggles
-            BuddyGlasses.Hexagon -> R.string.buddy_glasses_worn_hexagon
-            BuddyGlasses.FlipUp -> R.string.buddy_glasses_worn_flip_up
-        }
-
 /** How the learner earns a pair, as the collection's sheet says it ("Finish your first call"); the diamond's takes the buddy's name. */
 val BuddyGlasses.howToEarn: Int
     get() =

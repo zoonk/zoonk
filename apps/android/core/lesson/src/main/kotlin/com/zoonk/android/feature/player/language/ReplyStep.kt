@@ -57,6 +57,7 @@ import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpokenAudio
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.rememberSpokenAudio
+import com.zoonk.android.feature.conversation.inLanguage
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.steps.FillsView
@@ -223,7 +224,7 @@ private fun EarlierLine(
     val said = saidAs(line, language)
     val words = @Composable {
         BubbleText(
-            targetText(line.text, language),
+            inLanguage(line.text, language),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = targetStyle(language, MaterialTheme.typography.bodyMedium),
         )
@@ -287,7 +288,7 @@ private fun MeaningBubble(
         TheirBubble(tap.semantics { text = said }) {
             Column {
                 BubbleText(
-                    targetText(line.text, language),
+                    inLanguage(line.text, language),
                     style = style,
                     modifier = Modifier.clearAndSetSemantics {},
                     drawMarks = if (meaning == null) null else { lines -> drawDottedUnderline(lines, dots) },
@@ -366,7 +367,7 @@ private fun saidAs(
         stringResource(if (line.speaker == Speaker.YOU) R.string.player_language_you_say else R.string.player_language_they_say),
     )
     append(" ")
-    append(targetText(line.text, language))
+    append(inLanguage(line.text, language))
 }
 
 /** Explain's conversation: every line so far, the learner's reply last, each with its meaning. */
@@ -387,7 +388,7 @@ internal fun ReplyConversation(
             val words = @Composable {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     BubbleText(
-                        targetText(line.text, language),
+                        inLanguage(line.text, language),
                         Modifier.clearAndSetSemantics {},
                         style = targetStyle(language, MaterialTheme.typography.bodyLarge),
                     )

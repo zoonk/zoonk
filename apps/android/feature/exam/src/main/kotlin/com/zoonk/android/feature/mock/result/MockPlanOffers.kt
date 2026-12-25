@@ -40,6 +40,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MeterSkeleton
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PendingReadout
 import com.zoonk.android.ui.components.Readout
@@ -135,7 +136,7 @@ internal fun PlanStep(
             }.stepHeading(),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (!prepared && !movedIsTitle) StepLabel(stringResource(R.string.mock_result_your_plan))
+        if (!prepared && !movedIsTitle) MutedText(stringResource(R.string.mock_result_your_plan))
         when {
             preparation != null -> PreparationReadout(preparation)
             pending -> PendingReadout(stringResource(R.string.mock_result_your_preparation), style = MaterialTheme.typography.displayMedium)
@@ -173,11 +174,6 @@ internal fun ReadoutSkeleton() {
         Readout("0", Modifier.alpha(0f))
         Skeleton(Modifier.matchParentSize())
     }
-}
-
-@Composable
-private fun StepLabel(text: String) {
-    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable

@@ -85,6 +85,7 @@ import com.zoonk.android.ui.components.AllowanceCells
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DropdownMenu
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.LinkText
@@ -540,12 +541,7 @@ fun ComposerNotes(
         }
         tooLong?.let { note ->
             key(note.count) {
-                Text(
-                    stringResource(R.string.onboarding_paste_too_long),
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                InlineFailure(stringResource(R.string.onboarding_paste_too_long))
             }
         }
         failure?.let {

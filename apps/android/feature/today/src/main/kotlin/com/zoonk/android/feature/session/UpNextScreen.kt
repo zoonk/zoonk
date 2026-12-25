@@ -21,10 +21,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.data.GenerationFailure
@@ -33,6 +30,7 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.awaited
 import com.zoonk.android.feature.mock.MockWritingProgress
+import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.feature.player.LessonNotWrittenNotice
 import com.zoonk.android.feature.player.LessonWriting
 import com.zoonk.android.feature.player.leaveTaskFor
@@ -48,6 +46,7 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.GenerationFailureNotice
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.Limit
@@ -248,11 +247,9 @@ internal fun UpNextScreen(
             if (stop.kind != StopKind.Lesson) return@LaunchedEffect
             if (waiting || failed) viewModel.waitForLesson(stop.key) else viewModel.lessonWritten(stop.key)
         }
-        val lifecycle = LocalLifecycleOwner.current.lifecycle
         val followed = stop.lessonId?.takeIf { (lesson != StopLesson.Ready) }
-        LaunchedEffect(followed) {
-            val lessonId = followed ?: return@LaunchedEffect
-            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.followLesson(lessonId, shown.asked, shown.generationId) }
+        if (followed != null) {
+            WhileShown(active = true, key = followed) { viewModel.followLesson(followed, shown.asked, shown.generationId) }
         }
         LaunchedEffect(wait, viewModel.stopAttempt) { wait?.let { viewModel.followStop(it, goalId, shown.generationId) } }
 
@@ -398,12 +395,7 @@ internal fun UpNextScreen(
                             )
                         }
                         if (viewModel.moveFailed) {
-                            Text(
-                                stringResource(R.string.today_save_failed),
-                                modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
+                            InlineFailure(stringResource(R.string.today_save_failed), Modifier.padding(top = 8.dp))
                         }
                     }
                     // An instrument's Review is a set to play, which no question explains.

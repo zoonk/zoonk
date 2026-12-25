@@ -16,6 +16,7 @@ import com.zoonk.android.data.LessonReadinessFollower
 import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
+import com.zoonk.android.data.generationSource
 import com.zoonk.android.data.isStopped
 import com.zoonk.android.feature.mock.MockPaperWait
 import com.zoonk.android.navigation.AppRoute
@@ -92,12 +93,7 @@ class UpNextViewModel(
     var came by mutableStateOf<GoalNextView?>(null)
         private set
 
-    private val source =
-        object : GenerationSource {
-            override fun events(id: String) = generations().events(id)
-
-            override suspend fun status(id: String) = generations().status(id)
-        }
+    private val source = generationSource { generations() }
     private val follower = GenerationFollower(GenerationKind.Lesson, viewModelScope, source)
     private val lessonReadiness = LessonReadinessFollower(follower)
 

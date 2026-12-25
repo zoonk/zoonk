@@ -16,7 +16,6 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlanSteering
 
 /**

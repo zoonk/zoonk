@@ -112,13 +112,10 @@ internal fun BuddyHeader(
 
 /** The buddy's name as the page's heading, alone where nothing about the buddy can change yet. */
 @Composable
-internal fun BuddyName(
-    name: String,
-    modifier: Modifier = Modifier,
-) {
+internal fun BuddyName(name: String) {
     Text(
         name,
-        modifier.padding(horizontal = 8.dp).semantics { heading() },
+        Modifier.padding(horizontal = 8.dp).semantics { heading() },
         style = MaterialTheme.typography.titleLarge,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -130,10 +127,9 @@ internal fun BuddyName(
 internal fun BuddyNameButton(
     name: String,
     onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier
+        Modifier
             .heightIn(min = 48.dp)
             .clip(MaterialTheme.shapes.small)
             .clickable(role = Role.Button, onClick = onOpen)

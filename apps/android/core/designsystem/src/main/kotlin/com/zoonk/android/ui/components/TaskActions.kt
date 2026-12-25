@@ -235,9 +235,6 @@ internal data class BarSlot(
     val ask: Boolean = false,
 )
 
-/**
- * Each line's buttons by index and width. On a narrow bar, the main action takes the room left by the icons.
- */
 internal fun barLines(
     slots: List<BarSlot>,
     width: Int,
@@ -287,7 +284,6 @@ internal fun barLines(
     return lines + listOf(row.map { index -> index to if (slots[index].glyph) slots[index].oneLine else free })
 }
 
-/** True inside a [TaskActions], whose icons match the height of the labeled action beside them. */
 internal val LocalInTaskActions = compositionLocalOf { false }
 
 /** An action that takes a full line in [TaskActions] even next to just one other labeled button. */

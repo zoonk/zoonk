@@ -13,11 +13,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,7 +33,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -45,8 +41,8 @@ import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.GoalRing
-import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -114,7 +110,6 @@ fun WaitPanel(
 /**
  * Main's `WaitStrip`: what is on its way, its ring and the time left. A tap shows its [steps] in a sheet.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WaitStrip(
     label: String,
@@ -154,15 +149,7 @@ fun WaitStrip(
         }
     }
     if (open) {
-        ModalBottomSheet(onDismissRequest = { open = false }) {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text(label, Modifier.semantics { heading() }, style = MaterialTheme.zoonkType.sheetTitle)
-                steps()
-            }
-        }
+        TitledSheet(label, onDismiss = { open = false }, content = steps)
     }
 }
 

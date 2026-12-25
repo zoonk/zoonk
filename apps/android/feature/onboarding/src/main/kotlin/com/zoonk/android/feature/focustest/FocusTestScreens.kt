@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,37 +19,29 @@ import com.zoonk.android.feature.onboarding.setup.FinishFailed
 import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
-import com.zoonk.android.feature.onboarding.start.OnboardingSubject
 import com.zoonk.android.feature.placementtest.TestOffer
 import com.zoonk.android.feature.placementtest.firstLessonCard
 import com.zoonk.android.feature.placementtest.testCard
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.api.models.FocusTest
 
 /**
- * A test screen's one headline, under the test's name and [position] (how long it takes, or what's left), and at most one
+ * A test screen's one headline, under the test's name, and at most one
  * line under it, said again when [announced] and it changes.
  */
 @Composable
 internal fun TestHeader(
     title: String,
     description: String? = null,
-    position: String? = null,
     announced: Boolean = false,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OnboardingSubject(stringResource(R.string.focustest_title), position)
+        Eyebrow(stringResource(R.string.focustest_title))
         OnboardingHeading(title)
-        description?.let { Note(it, if (announced) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier) }
+        description?.let { MutedText(it, if (announced) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier) }
     }
-}
-
-@Composable
-internal fun Note(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(text, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }
 
 /**

@@ -79,15 +79,13 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 
 /**
- * The ready lessons a screen offers and what a row does: [play] opens one, [playing] is the one on its way for a screen
- * that saves something first. A goal's wait passes its [goalId], so its own course is left out.
+ * The ready lessons a screen offers and what a row does: [play] opens one. A goal's wait passes its [goalId], so its own course is left out.
  */
 @Stable
 class TryLessons(
     val store: ReadyLessonStore,
     val play: (ReadyLesson) -> Unit,
     val goalId: String? = null,
-    val playing: String? = null,
 )
 
 val LocalTryLessons = compositionLocalOf<TryLessons?> { null }
@@ -278,7 +276,6 @@ fun ReadyLessonsSheet(
                                 ListRow(
                                     headline = { Text(item.course.title) },
                                     onClick = { lessons.play(item) },
-                                    busy = lessons.playing == item.lesson.id.toString(),
                                     leading = { MarkIcon(item.kind.icon) },
                                     supporting = listRowDescription(item.lesson.title),
                                     trailing = { ListRowPlay() },

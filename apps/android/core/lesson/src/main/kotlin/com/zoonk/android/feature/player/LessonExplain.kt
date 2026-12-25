@@ -64,8 +64,7 @@ private const val TITLE_LENGTH = 40
 /**
  * Everything a verdict leaves out of the bar, for Explain (main's `LessonExplain`): the question, the answer in full, the whole
  * reason, the points a written answer made and missed, the pairs first confused ([boardMisses]), the word's hints, why this
- * answer misses ([explainAnswer]), a conversation's lines in [targetLanguage], the lesson's own screen ([recap]) and its source. The buddy's ask stays the bar's. [asked] is
- * the question in sight right above it, which it then doesn't repeat.
+ * answer misses ([explainAnswer]), a conversation's lines in [targetLanguage], the lesson's own screen ([recap]) and its source. The buddy's ask stays the bar's.
  */
 @Composable
 fun LessonExplain(
@@ -74,7 +73,6 @@ fun LessonExplain(
     recap: @Composable () -> Unit,
     explainAnswer: @Composable () -> Unit,
     targetLanguage: String,
-    asked: Boolean = false,
 ) {
     val result = shown.result
     val step = shown.step
@@ -82,7 +80,7 @@ fun LessonExplain(
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         val asks = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-        step.question()?.takeUnless { asked }?.let { RichInlineText(it, style = asks) }
+        step.question()?.let { RichInlineText(it, style = asks) }
 
         val answer = shown.barAnswer()
         val right = result.correctAnswer.takeIf { result.checked && !result.isCorrect }

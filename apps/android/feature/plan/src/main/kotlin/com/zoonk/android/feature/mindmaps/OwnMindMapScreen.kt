@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -233,12 +232,7 @@ private fun UnderstandBox(
     LaunchedEffect(understand) { if (words.text.isEmpty()) words.edit { replace(0, length, understand) } }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GoalBox(state = words, onSubmit = { sender.send(it, locale.language) }, isSubmitting = sender.isSending, placeholder = title)
-        GoalErrorAlert(
-            sender.error,
-            onCreateAccount = { navigator.open(AppRoute.Login) },
-            onOpenPlan = { navigator.open(AppRoute.Plan()) },
-            onSubscribe = { navigator.open(AppRoute.Subscription) },
-        )
+        GoalErrorAlert(sender.error, navigator::open)
     }
 }
 

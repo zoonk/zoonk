@@ -226,7 +226,6 @@ internal fun MindMapOutlineText(
     }
 }
 
-/** The things a map sets side by side, a column each, their points row by row. */
 @Composable
 private fun ComparisonTable(columns: List<Pair<String, List<String>>>) {
     val rows = columns.maxOfOrNull { it.second.size } ?: 0
@@ -254,7 +253,6 @@ private fun ComparisonTable(columns: List<Pair<String, List<String>>>) {
     }
 }
 
-/** A branch's points, their words on its title's edge. */
 @Composable
 private fun Points(
     points: List<String>,
@@ -299,7 +297,6 @@ internal fun KeyFocus() {
     LaunchedEffect(Unit) { focus.requestFocus() }
 }
 
-/** A map's bookmark in its top bar, wherever the map shows: "Save" until it's "Saved". */
 @Composable
 internal fun MapBookmark(
     saved: Boolean,

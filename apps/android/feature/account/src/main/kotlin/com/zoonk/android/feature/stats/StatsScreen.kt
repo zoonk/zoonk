@@ -52,6 +52,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ChartInspector
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
@@ -246,7 +247,7 @@ internal fun StatsEmpty() {
                 modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium,
             )
-            StatsLine(stringResource(R.string.stats_empty_line))
+            MutedText(stringResource(R.string.stats_empty_line))
         }
     }
 }
@@ -276,12 +277,6 @@ private fun statsEmpty(
         page == StatsPage.Overview -> R.string.stats_start_lesson
         else -> R.string.stats_go_to_today
     }
-}
-
-/** One quiet sentence on a statistics page, such as what its empty state means. */
-@Composable
-internal fun StatsLine(text: String) {
-    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }
 
 /** The overview is the section itself, so the bar names it "Statistics". */

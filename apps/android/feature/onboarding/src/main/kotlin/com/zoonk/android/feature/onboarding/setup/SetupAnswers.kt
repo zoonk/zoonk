@@ -110,8 +110,6 @@ private fun List<PathOnboardingStep>.arriving(next: PathOnboardingStep): List<Pa
         }
     }
 
-internal fun SetupFlow.opening(step: PathOnboardingStep): SetupFlow = current?.let { copy(current = step, history = history + it) } ?: this
-
 /** The screen before this one, as the learner left it; null on the first. */
 internal fun SetupFlow.goingBack(): SetupFlow? =
     history.lastOrNull()?.let {

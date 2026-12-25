@@ -80,7 +80,6 @@ internal fun CallFrame(
     floating: (@Composable BoxScope.() -> Unit)? = null,
     listModifier: Modifier = Modifier,
     bottomBar: (@Composable () -> Unit)? = null,
-    note: (@Composable () -> Unit)? = null,
     aside: (@Composable ColumnScope.() -> Unit)? = null,
     barUnderAside: Boolean = false,
     lonePage: Boolean = false,
@@ -116,7 +115,6 @@ internal fun CallFrame(
             actions = { TaskBlockMenu(blockSkip) },
             exitConfirmation = exitConfirmation,
             bottomBar = bar.takeUnless { barAfterFold },
-            note = note,
             aside =
                 aside?.let { panel ->
                     TaskAside(footer = bar.takeIf { barAfterFold }) {
@@ -225,9 +223,8 @@ internal fun Checklist(
     objectives: List<LanguageConversationObjectivesInner>,
     language: String,
     met: (String) -> Boolean,
-    modifier: Modifier = Modifier,
 ) {
-    Column(modifier) {
+    Column {
         objectives.forEachIndexed { index, objective ->
             if (index > 0) HorizontalDivider()
             ChecklistRow(
@@ -244,11 +241,9 @@ internal fun Checklist(
 internal fun CallNote(
     text: String,
     @DrawableRes icon: Int,
-    modifier: Modifier = Modifier,
-    announce: Boolean = false,
 ) {
     Row(
-        modifier.semantics(mergeDescendants = true) { if (announce) liveRegion = LiveRegionMode.Polite },
+        Modifier.semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(

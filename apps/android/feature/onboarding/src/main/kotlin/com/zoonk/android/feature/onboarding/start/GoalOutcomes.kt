@@ -47,30 +47,13 @@ import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.onboarding.setup.StepForm
 import com.zoonk.android.feature.onboarding.setup.setupNotes
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.StackedTaskActions
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.InstrumentChoice
 import com.zoonk.api.models.LearnerSummaryGoal
-
-/**
- * Main's `OnboardingSubject`: the chip over a test's title, with where the learner is ([position]) on its own line under
- * it, never in the chip, so a longer topic never moves the position or what follows.
- */
-@Composable
-internal fun OnboardingSubject(
-    subject: String,
-    position: String? = null,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Eyebrow(subject)
-        position?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data) }
-    }
-}
 
 @Composable
 internal fun TypedGoal(goal: String) {

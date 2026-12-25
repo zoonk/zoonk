@@ -28,7 +28,6 @@ fun describeChange(ratio: Double): FactChange =
         else -> FactChange.Percent(twoSignificant((ratio - 1) * PERCENT))
     }
 
-/** Each value's bar as a share of the larger one. */
 fun barShares(
     before: Double,
     after: Double,

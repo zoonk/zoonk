@@ -57,6 +57,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.KindDot
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.OutlinedButton
@@ -81,7 +82,6 @@ import com.zoonk.api.models.TutorToolOfferStartGoal
 import com.zoonk.api.models.TutorToolOfferStartGoalCourse
 import com.zoonk.api.models.TutorToolOfferVariety
 
-/** A place or practice the buddy offers under its answer; each opens only from the learner's tap. */
 @Composable
 internal fun TutorOffer(
     offer: TutorToolOffer,
@@ -264,7 +264,6 @@ private fun CatalogCourseRow(
     }
 }
 
-/** Main's subject icon: the course's picture on white, or a book where it has none. */
 @Composable
 private fun CourseImage(imageUrl: String?) {
     val shape = Modifier.size(COURSE_IMAGE_SIZE).clip(MaterialTheme.shapes.medium)
@@ -474,7 +473,6 @@ private fun SettingOffer(
     }
 }
 
-/** Main's `FlagTile`: the country's flag, or [fallback] where it has none. */
 @Composable
 private fun FlagTile(
     flag: String?,
@@ -490,15 +488,9 @@ private fun FlagTile(
     }
 }
 
-/** Why a card's one-tap write didn't take, read out as it arrives. */
 @Composable
 internal fun OfferFailure(message: String) {
-    Text(
-        message,
-        Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
-    )
+    InlineFailure(message, politeness = LiveRegionMode.Assertive)
 }
 
 @Composable
@@ -516,7 +508,6 @@ private fun PlaceOffer(
     ) { OfferButton(stringResource(R.string.tutor_offer_open)) { routes.open(route) } }
 }
 
-/** Main's `OfferCard`; [note] says how it went, in the description's place and type, once the card is used. */
 @Composable
 private fun OfferCard(
     title: String,
@@ -599,7 +590,6 @@ internal fun OfferButton(
     }
 }
 
-/** The card's usual action; with a [gate], tapping it shows the gate in its place instead. */
 @Composable
 private fun OfferAction(
     label: String,

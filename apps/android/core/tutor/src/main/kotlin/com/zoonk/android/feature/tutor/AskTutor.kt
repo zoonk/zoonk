@@ -92,7 +92,6 @@ fun TutorAskButton(
     }
 }
 
-/** The buddy's face, or main's question bubble (lucide message-circle-question) for a learner without one. */
 @Composable
 private fun TutorAskIcon(identity: TutorIdentity) {
     if (identity.look == null) {

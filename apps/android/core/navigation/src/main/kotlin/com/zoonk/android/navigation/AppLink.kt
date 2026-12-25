@@ -400,11 +400,7 @@ object AppLink {
             3 -> {
                 when {
                     first == "settings" && second == "about-you" -> {
-                        AppRoute.ProfileQuestionEdit(
-                            third,
-                            fromToday =
-                                query["from"] == "/today",
-                        )
+                        AppRoute.ProfileQuestionEdit(third)
                     }
 
                     first == "essay" && second == "answers" -> {

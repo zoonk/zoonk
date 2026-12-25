@@ -27,10 +27,7 @@ import com.zoonk.android.feature.activities.play.drawing.InstrumentPosition
 
 /** The phone standing on the table, showing what it will ask for first, and the sound reaching it. */
 @Composable
-fun PlayBridgePicture(
-    model: PlaySetModel,
-    modifier: Modifier = Modifier,
-) {
+fun PlayBridgePicture(model: PlaySetModel) {
     val words = rememberPlayWords(model.set)
     val first =
         model.set.parts
@@ -40,7 +37,7 @@ fun PlayBridgePicture(
     val ink = MaterialTheme.colorScheme.onSurface
     val shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomStart = 26.dp, bottomEnd = 26.dp)
 
-    Column(modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Canvas(Modifier.size(width = 80.dp, height = 128.dp)) {
                 val center = Offset(-size.width * 0.35f, size.height / 2)

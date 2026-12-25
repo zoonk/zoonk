@@ -17,7 +17,7 @@ export const ORIGIN_PARAM = "from";
 /** The goal a lesson opened from Today is for, since Today's path doesn't name it. */
 export const LESSON_GOAL_PARAM = "goal";
 
-export const TODAY_PATH = "/today";
+const TODAY_PATH = "/today";
 
 const CATALOG_PATH =
   /^\/b\/[^\s#/?]+\/c\/[^\s#/?]+(?:\/ch\/[^\s#/?]+(?:\/l\/[^\s#/?]+)?)?(?:#[\w-]+)?$/u;

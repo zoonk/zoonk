@@ -32,7 +32,6 @@ fun ChangedLine(
     right: Boolean,
     lead: String,
     style: TextStyle,
-    modifier: Modifier = Modifier,
     language: String? = null,
     small: Boolean = false,
 ) {
@@ -66,7 +65,7 @@ fun ChangedLine(
     val markSize = with(density) { (if (small) SMALL_MARK else MARK).toDp() }
 
     Row(
-        modifier.semantics(mergeDescendants = true) {},
+        Modifier.semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(if (small) 8.dp else 12.dp),
     ) {
         FirstLineIcon(

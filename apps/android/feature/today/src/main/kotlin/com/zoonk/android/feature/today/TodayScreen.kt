@@ -441,12 +441,7 @@ internal fun FirstGoalPage(
                 )
                 if (guest && signUpAsked) SignUpPrompt { navigate(AppRoute.Login) }
             }
-            GoalErrorAlert(
-                error,
-                onCreateAccount = { navigate(AppRoute.Login) },
-                onOpenPlan = { navigate(AppRoute.Plan()) },
-                onSubscribe = { navigate(AppRoute.Subscription) },
-            )
+            GoalErrorAlert(error, navigate)
             LocalTryLessons.current?.let { TryLessonEntry(it, enabled = !isSending) }
         }
     }
@@ -482,7 +477,6 @@ internal fun UnfinishedGoal(
     val words = draft.prompt.labelCased(currentLocale())
 
     SuggestionCard(
-        label = words,
         mark = SuggestionMark.Symbol(R.drawable.ic_edit),
         card = {
             SuggestionHeader(words, maxLines = 2)

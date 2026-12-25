@@ -62,14 +62,12 @@ import kotlin.time.toJavaInstant
 private val NOT_MADE =
     setOf(GoalMindMap.Status.AVAILABLE, GoalMindMap.Status.WRITING_LESSONS, GoalMindMap.Status.DRAWING, GoalMindMap.Status.FAILED)
 
-/** The Chapters tab's index: the ready maps, by subject. */
 internal fun GoalMindMaps.chapterIndex(): List<IndexGroup<GoalMindMap>> =
     chapters
         .filter { it.status == GoalMindMap.Status.READY }
         .groupBy { it.subject?.key.orEmpty() }
         .map { (key, maps) -> IndexGroup(key, maps.first().subject?.name, maps) }
 
-/** The Lessons tab's index: each chapter with lesson maps, by subject. */
 internal fun GoalMindMaps.lessonIndex(): List<IndexGroup<Pair<LessonMapGroup, GoalMindMap>>> {
     val byId = chapters.associateBy { it.chapterId }
 
@@ -88,7 +86,6 @@ internal fun GoalMindMaps.lessonIndex(): List<IndexGroup<Pair<LessonMapGroup, Go
         }
 }
 
-/** Chapters: the ready maps by subject, then the chapters without a map. */
 internal fun LazyListScope.chaptersTab(
     mindMaps: GoalMindMaps,
     shown: IndexState,
@@ -150,7 +147,6 @@ private fun ChapterRow(
     }
 }
 
-/** The chapters whose map isn't made yet. */
 internal val GoalMindMaps.notMade: List<GoalMindMap> get() = chapters.filter { it.status in NOT_MADE }
 
 /** Main's `needsAttention`: a map on its way, or one that didn't finish with its Try again, so its row leads the list. */

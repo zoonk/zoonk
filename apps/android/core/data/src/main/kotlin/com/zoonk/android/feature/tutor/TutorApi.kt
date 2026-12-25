@@ -371,8 +371,6 @@ private fun answerEvent(chunk: AnswerChunk): TutorAnswerEvent? {
                 null
             }
         }
-    } catch (e: SerializationException) {
-        null
     } catch (e: IllegalArgumentException) {
         null
     }

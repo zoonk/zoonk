@@ -122,7 +122,6 @@ private fun TextFieldBuffer.addCodeStyles(
     }
 }
 
-/** An editor's whole text, colored as it reads. */
 private data class Highlighting(
     private val scanner: CodeScanner,
     private val colors: CodeColors,
@@ -226,10 +225,6 @@ internal fun CodeLineField(
     }
 }
 
-/**
- * Main's `ActivityCodeEditor`: highlighted code that wraps at the editor's edge. Enter starts a new
- * line and Ctrl or Cmd with Enter runs it.
- */
 @Composable
 internal fun CodeEditor(
     state: TextFieldState,
@@ -314,7 +309,6 @@ internal fun CodeEditor(
     }
 }
 
-/** Main's `CodeSnippet`: [before] goes in front of the selection and [after] behind it. */
 data class CodeSnippet(
     val label: String,
     val name: String,
@@ -322,7 +316,6 @@ data class CodeSnippet(
     val after: String = "",
 )
 
-/** Main's `insertAtCursor`: wraps the selection in the snippet and puts the cursor after what it wrapped. */
 fun TextFieldState.insertSnippet(snippet: CodeSnippet) {
     edit {
         val start = selection.min
@@ -333,7 +326,6 @@ fun TextFieldState.insertSnippet(snippet: CodeSnippet) {
     }
 }
 
-/** Main's `ActivitySnippetBar`: buttons that type a symbol or name, each named for TalkBack when its label is a symbol. */
 @Composable
 internal fun SnippetBar(
     snippets: List<CodeSnippet>,
@@ -566,7 +558,6 @@ internal fun RunFailure(
 
 internal fun runText(text: String): AnnotatedString = buildAnnotatedString { withStyle(SpanStyle(fontFamily = GeistMono)) { append(text) } }
 
-/** Main's code field: a box on the page's background, its line in ink with a ring outside while it has focus. */
 internal fun Modifier.codeField(
     colors: ColorScheme,
     focused: Boolean,

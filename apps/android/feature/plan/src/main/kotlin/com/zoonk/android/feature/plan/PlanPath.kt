@@ -9,15 +9,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.collapse
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.today.FoldChevron
@@ -27,7 +24,6 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.markSize
-import com.zoonk.android.ui.theme.zoonk
 
 /**
  * Main's `PathSection`: the plan as one run of numbered stages ending at the goal's flag. Its rows say what it is, so it has
@@ -37,10 +33,9 @@ import com.zoonk.android.ui.theme.zoonk
 internal fun PathSection(
     page: PlanPageState,
     links: PlanLinks,
-    modifier: Modifier = Modifier,
     alphabet: (@Composable () -> Unit)? = null,
 ) {
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         alphabet?.invoke()
         PathStageList(
             page.plan.stages,
@@ -85,7 +80,6 @@ internal fun PendingRedoSection(page: PlanPageState) {
 internal fun MoreChaptersRow(
     text: String,
     open: Boolean = false,
-    indent: Dp = 0.dp,
     onClick: () -> Unit,
 ) {
     val openWords = stringResource(if (open) R.string.disclosure_expanded else R.string.disclosure_collapsed)
@@ -98,18 +92,9 @@ internal fun MoreChaptersRow(
             },
         headline = { Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         onClick = onClick,
-        indent = indent,
         chevron = false,
         leading = { FoldChevron(open) },
     )
 }
 
 internal val SHEET_MARGIN = 24.dp
-
-@Composable
-internal fun MetaLine(
-    text: String,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-) {
-    Text(text = text, style = MaterialTheme.typography.bodyMedium, color = color)
-}

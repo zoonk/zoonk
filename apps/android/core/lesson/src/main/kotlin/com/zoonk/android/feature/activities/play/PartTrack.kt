@@ -13,7 +13,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -33,14 +32,12 @@ import androidx.compose.ui.unit.sp
 import com.zoonk.android.feature.activities.music.AbcTune
 import com.zoonk.android.feature.activities.music.DrawnNotation
 import com.zoonk.android.feature.activities.music.NotationDrawing
-import com.zoonk.android.feature.activities.music.NotationElementId
 import com.zoonk.android.feature.activities.music.NotationTextStyles
 import com.zoonk.android.ui.theme.withTabularFigures
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** The part as blocks, tab or a staff: what core says suits what the learner is learning to read. */
 @Composable
 internal fun PartTrack(
     part: PlayPart,
@@ -48,7 +45,6 @@ internal fun PartTrack(
     snapshot: PlaySnapshot,
     words: PlayWords,
     isTight: Boolean,
-    modifier: Modifier = Modifier,
 ) {
     val strings = set.strings
     val abc = part.abc
@@ -60,16 +56,15 @@ internal fun PartTrack(
                 snapshot,
                 strings.size,
                 if (isTight) TIGHT_TAB_ROW else TAB_ROW,
-                modifier,
             )
         }
 
         part.view == PlayPart.View.Staff && abc != null -> {
-            StaffTrack(part, abc, snapshot, modifier)
+            StaffTrack(part, abc, snapshot)
         }
 
         else -> {
-            BlockTrack(part, snapshot, words, modifier)
+            BlockTrack(part, snapshot, words)
         }
     }
 }
@@ -79,7 +74,6 @@ private fun BlockTrack(
     part: PlayPart,
     snapshot: PlaySnapshot,
     words: PlayWords,
-    modifier: Modifier,
 ) {
     val density = LocalDensity.current
     val states = remember(snapshot, part) { snapshot.stepStates(part) }
@@ -94,12 +88,11 @@ private fun BlockTrack(
             }
         }
 
-    Track(snapshot, layoutOf, modifier.height(BLOCK_ROW)) {
+    Track(snapshot, layoutOf, Modifier.height(BLOCK_ROW)) {
         Chips(part, states, words) { Modifier.fillMaxHeight().padding(vertical = 12.dp) }
     }
 }
 
-/** The strip's chips in sight, each over the time it lasts. */
 @Composable
 internal fun TrackScope.Chips(
     part: PlayPart,
@@ -147,7 +140,6 @@ private fun TabTrack(
     snapshot: PlaySnapshot,
     strings: Int,
     rowHeight: TextUnit,
-    modifier: Modifier,
 ) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
@@ -184,7 +176,7 @@ private fun TabTrack(
     Track(
         snapshot = snapshot,
         layoutOf = layoutOf,
-        modifier = modifier.height(with(density) { (top + (strings - 1) * row + row / 2).toDp() }),
+        modifier = Modifier.height(with(density) { (top + (strings - 1) * row + row / 2).toDp() }),
         ground = { repeat(strings) { drawLine(line, Offset(0f, top + it * row), Offset(size.width, top + it * row), 1.dp.toPx()) } },
     ) {
         val inset = with(density) { TAB_INSET.toPx() }
@@ -228,7 +220,6 @@ private fun StaffTrack(
     part: PlayPart,
     abc: String,
     snapshot: PlaySnapshot,
-    modifier: Modifier,
 ) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
@@ -264,7 +255,7 @@ private fun StaffTrack(
     Track(
         snapshot = snapshot,
         layoutOf = layoutOf,
-        modifier = modifier.height(staff.drawing.height.dp + MARK_ROOM + STAFF_PAD),
+        modifier = Modifier.height(staff.drawing.height.dp + MARK_ROOM + STAFF_PAD),
     ) {
         Canvas(Modifier.fillMaxSize()) {
             for (index in visible) mark(states[index], offset + layout.xs[index], inks.getValue(states[index]), now)

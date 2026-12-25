@@ -27,11 +27,11 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.ShareReadout
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlanPlacementTest
 
 /**
@@ -45,14 +45,13 @@ internal fun PlanSummary(
     standing: Standing?,
     links: PlanLinks,
     opened: MutableState<Boolean>,
-    modifier: Modifier = Modifier,
     onAudience: (() -> Unit)? = null,
     onExamDate: (() -> Unit)? = null,
     suggestion: (@Composable () -> Unit)? = null,
 ) {
     var open by opened
 
-    Column(modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth()) {
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = if (standing == null) Arrangement.End else Arrangement.SpaceBetween,
@@ -85,7 +84,7 @@ internal fun PlanSummary(
     }
 
     if (open && standing != null) {
-        DetailsSheet(standingTitle(standing), onDismiss = { open = false }) {
+        TitledSheet(standingTitle(standing), onDismiss = { open = false }) {
             when (standing) {
                 is Standing.Language -> {
                     val test = page.plan.placementTest as? PlanPlacementTest.PlanPlacementTestLanguageValue

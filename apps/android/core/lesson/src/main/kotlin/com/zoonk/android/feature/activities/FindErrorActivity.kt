@@ -114,7 +114,6 @@ private fun FindErrorActivity(props: ActivityProps) {
     }
 }
 
-/** Main's `FindErrorExplain`: which step is wrong, what it should say, and why. */
 @Composable
 private fun FindErrorExplain(checked: ActivityChecked) {
     val fields = (checked.content as FindErrorContent).value.fields

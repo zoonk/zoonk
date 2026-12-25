@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -36,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
+import com.zoonk.android.feature.activities.ActivityLegendItem
 import com.zoonk.android.feature.activities.ActivityPlot
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityReadout
@@ -598,7 +598,7 @@ private fun ModelLegend(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        LegendItem(
+        ActivityLegendItem(
             if (kind ==
                 BaselineKind.WhatIf
             ) {
@@ -607,9 +607,9 @@ private fun ModelLegend(
                 stringResource(R.string.activities_math_formula_now)
             },
         ) {
-            drawLine(accent, Offset(0f, center.y), Offset(size.width, center.y), 2.dp.toPx())
+            Canvas(LEGEND_LINE) { drawLine(accent, Offset(0f, center.y), Offset(size.width, center.y), 2.dp.toPx()) }
         }
-        LegendItem(
+        ActivityLegendItem(
             stringResource(
                 if (kind ==
                     BaselineKind.WhatIf
@@ -620,26 +620,17 @@ private fun ModelLegend(
                 },
             ),
         ) {
-            val dash = 3.dp.toPx()
-            drawLine(
-                muted,
-                Offset(0f, center.y),
-                Offset(size.width, center.y),
-                2.dp.toPx(),
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
-            )
+            Canvas(LEGEND_LINE) {
+                val dash = 3.dp.toPx()
+                drawLine(
+                    muted,
+                    Offset(0f, center.y),
+                    Offset(size.width, center.y),
+                    2.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
+                )
+            }
         }
-    }
-}
-
-@Composable
-private fun LegendItem(
-    text: String,
-    swatch: DrawScope.() -> Unit,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(width = 16.dp, height = 8.dp), onDraw = swatch)
-        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
     }
 }
 
@@ -648,6 +639,7 @@ private fun SliderEnd(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall.withTabularFigures())
 }
 
+private val LEGEND_LINE = Modifier.size(width = 16.dp, height = 8.dp)
 private const val Y_TICKS = 3
 private const val GUIDE_ALPHA = 0.4f
 private val CHART_AREA = 132.dp

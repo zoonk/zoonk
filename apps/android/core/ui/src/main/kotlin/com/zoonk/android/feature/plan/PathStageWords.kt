@@ -71,13 +71,10 @@ fun stagesName(
 
 /** Main's `NumberTile`: the next stage's number on an ink tile, leading the card that names it; words beside it say it for TalkBack. */
 @Composable
-fun NumberTile(
-    number: Long,
-    modifier: Modifier = Modifier,
-) {
+fun NumberTile(number: Long) {
     val colors = MaterialTheme.colorScheme
     Box(
-        modifier
+        Modifier
             .clearAndSetSemantics {}
             .height(TILE)
             .defaultMinSize(minWidth = TILE)

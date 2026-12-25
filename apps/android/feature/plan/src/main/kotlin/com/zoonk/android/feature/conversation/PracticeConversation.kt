@@ -24,7 +24,6 @@ fun PracticeConversation(
     chapterId: UUID,
     goalId: UUID?,
     open: (AppRoute) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val with = call.character?.let { stringResource(R.string.conversation_practice_with, it.name, it.role) }
 
@@ -32,7 +31,6 @@ fun PracticeConversation(
         // One line: the calls can't start, so the row is muted and says why at its end.
         ListRow(
             headline = { Text(stringResource(R.string.conversation_practice), color = MaterialTheme.colorScheme.onSurfaceVariant) },
-            modifier = modifier,
             leading = { KindDot(LearnKind.Conversation) },
             meta = {
                 Icon(painterResource(R.drawable.ic_pause_filled), contentDescription = null, modifier = Modifier.size(14.dp * glyphScale()))
@@ -43,7 +41,6 @@ fun PracticeConversation(
     } else {
         ListRow(
             headline = { Text(stringResource(R.string.conversation_practice)) },
-            modifier = modifier,
             onClick = { open(AppRoute.Call("practice", goalId?.toString(), chapterId.toString())) },
             leading = { KindDot(LearnKind.Conversation) },
             supporting = with?.let { text -> { Text(text) } },

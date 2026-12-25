@@ -14,6 +14,7 @@ import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.ShownFailure
+import com.zoonk.android.data.generationSource
 import com.zoonk.api.models.Explanation
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -37,12 +38,7 @@ class ExplainViewModel(
         GenerationFollower(
             kind = GenerationKind.Explanation,
             scope = viewModelScope,
-            source =
-                object : GenerationSource {
-                    override fun events(id: String) = generations(owner).events(id)
-
-                    override suspend fun status(id: String) = generations(owner).status(id)
-                },
+            source = generationSource { generations(owner) },
             restart = { writeAgain() },
         )
 

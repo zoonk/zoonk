@@ -23,11 +23,10 @@ import com.zoonk.android.ui.components.listRowWordsStart
 fun FoldedNames(
     names: List<String>,
     indent: Dp,
-    modifier: Modifier = Modifier,
 ) {
     val style = MaterialTheme.typography.bodyMedium
     Column(
-        modifier.fillMaxWidth().padding(
+        Modifier.fillMaxWidth().padding(
             start = indent + listRowWordsStart() - BULLET_WIDTH - BULLET_GAP,
             end = LIST_ITEM_INSET,
             bottom = 8.dp,

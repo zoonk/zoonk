@@ -30,9 +30,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.layout.WindowInsetsRulers
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -67,6 +64,7 @@ import com.zoonk.android.ui.characters.rememberBuddyActorState
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.DestructiveButton
 import com.zoonk.android.ui.components.DropdownMenu
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
@@ -197,13 +195,7 @@ fun BuddyPage(
                         navigator.open(AppRoute.AboutYou)
                     }, enabled = !deleting) { Text(stringResource(R.string.buddy_page_remembers, name)) }
                     if (confirmation == BuddyViewModel.Deletion.Failed) {
-                        Text(
-                            stringResource(R.string.buddy_delete_failed),
-                            Modifier.semantics {
-                                liveRegion = LiveRegionMode.Polite
-                            },
-                            color = MaterialTheme.colorScheme.error,
-                        )
+                        InlineFailure(stringResource(R.string.buddy_delete_failed))
                     }
                 }
             },

@@ -11,10 +11,6 @@ msgctxt "-8iIYU"
 msgid "Reasoning: {arg1}"
 msgstr "理由付け：{arg1}"
 
-msgctxt "-FQPSA"
-msgid "Diamond glasses"
-msgstr "ダイヤモンドのメガネ"
-
 #. Reports a save that keeps failing
 msgctxt "-MRAvz"
 msgid "Report"
@@ -47,10 +43,6 @@ msgstr "共通テストに備える"
 msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "学習計画では、選んだ科目の基礎をスキップします。残りの科目は、短いテストでどこから学ぶかを決めます。"
-
-msgctxt "-v070s"
-msgid "Cat-eye glasses"
-msgstr "キャットアイ型メガネ"
 
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
@@ -192,10 +184,6 @@ msgctxt "1wt-om"
 msgid "The wrong step"
 msgstr "間違っているステップ"
 
-msgctxt "26cOD4"
-msgid "Aviator glasses"
-msgstr "アビエーター型メガネ"
-
 msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
 msgstr "会話練習（Plusより利用回数は少なめ）"
@@ -211,10 +199,6 @@ msgstr "会話練習の回数が増えます"
 msgctxt "2Vj2p8"
 msgid "Go to the chapter"
 msgstr "章を見る"
-
-msgctxt "2bwvfr"
-msgid "Heart glasses"
-msgstr "ハートのメガネ"
 
 #. After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number.
 msgctxt "2meBAa"
@@ -953,10 +937,6 @@ msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
 msgstr "{count, plural, other {{arg1}勝}}"
 
-msgctxt "GCD-go"
-msgid "Retro glasses"
-msgstr "レトロなメガネ"
-
 #. VoiceOver: a filled square of a grid, its row and column values, then its value
 #. A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple".
 msgctxt "GMeyNC"
@@ -1101,14 +1081,6 @@ msgstr "公式ガイドをアップロードする"
 msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "{arg1}は基礎から学習します。"
-
-msgctxt "IzOtG5"
-msgid "Flip-up glasses"
-msgstr "跳ね上げ式メガネ"
-
-msgctxt "JBPL-w"
-msgid "Star glasses"
-msgstr "星形のメガネ"
 
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
@@ -1453,10 +1425,6 @@ msgstr "**明日**に追加"
 msgctxt "OUSaRf"
 msgid "Nothing you did was lost."
 msgstr "ここまでの学習内容はすべて残っています。"
-
-msgctxt "OXejof"
-msgid "Round glasses"
-msgstr "丸メガネ"
 
 #. For TalkBack once checked, after a source's text: the passages the learner marked by mistake, separated by semicolons.
 msgctxt "ObW7Wg"
@@ -2881,10 +2849,6 @@ msgctxt "m1MxQW"
 msgid "Lessons on the way"
 msgstr "レッスンを準備しています"
 
-msgctxt "m57uBA"
-msgid "A monocle"
-msgstr "片眼鏡"
-
 msgctxt "mRR9-l"
 msgid "The mind map didn’t save. Try again."
 msgstr "マインドマップを保存できませんでした。もう一度試してください。"
@@ -3023,10 +2987,6 @@ msgstr "{arg1}すると、目標と一緒に資料を送れます。"
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "証明書にこの名前が載ります。相棒もこの名前で呼びます。"
-
-msgctxt "qAXAfY"
-msgid "Hexagon glasses"
-msgstr "六角形のメガネ"
 
 #. Read by TalkBack after the Buddy tab's name, for the ring of today's missions around the buddy's face: how many of today's missions are done. %1$s is the number done, %2$s the number of today's missions. The noun counts all of today's missions (%2$s), so it stays plural, as in "1 of 3 missions done today".
 msgctxt "qCrLet"
@@ -3494,10 +3454,6 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "購入を復元する"
 
-msgctxt "xv6_Ce"
-msgid "Half-moon glasses"
-msgstr "半月型のメガネ"
-
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
 msgid "Right answer: {arg1}"
@@ -3507,10 +3463,6 @@ msgstr "正解：{arg1}"
 msgctxt "xz5njP"
 msgid "{count, plural, one {These #} other {These #}}"
 msgstr "{count, plural, other {#科目}}"
-
-msgctxt "y-cFex"
-msgid "Shutter glasses"
-msgstr "シャッターサングラス"
 
 #. Asked when the learner goes back or closes the screen during a call.
 msgctxt "y12lGQ"

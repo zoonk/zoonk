@@ -326,7 +326,6 @@ internal fun listCadence(
         else -> null
     }
 
-/** What the page shows besides the list: taps on their way and the learner's plan. */
 internal data class MindMapsState(
     val requests: Map<UUID, MindMapLocal> = emptyMap(),
     val saves: Map<MindMapTarget, Boolean> = emptyMap(),
@@ -517,7 +516,6 @@ private val StudyTab.label: Int
             StudyTab.Saved -> R.string.mindmaps_tab_saved
         }
 
-/** A tab's index: subjects' titles (folding once it's long), its rows, and Show all. */
 internal fun <T> LazyListScope.index(
     tab: StudyTab,
     entries: List<IndexEntry<T>>,
@@ -577,7 +575,6 @@ private fun ShowAll(
     )
 }
 
-/** A row's hairline above it, under the row before it. */
 @Composable
 internal fun Divided(
     divided: Boolean,
@@ -589,7 +586,6 @@ internal fun Divided(
     }
 }
 
-/** Main's `EmptyTab`: one muted line where a tab has nothing to show. */
 @Composable
 internal fun TabEmpty(text: Int) {
     Text(

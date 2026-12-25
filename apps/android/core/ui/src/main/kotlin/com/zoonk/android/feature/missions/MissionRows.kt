@@ -41,12 +41,11 @@ fun MissionRows(
     buddy: BuddyLook,
     buddyName: String,
     onOpen: (MissionOpens) -> Unit,
-    modifier: Modifier = Modifier,
     startsEnabled: Boolean = true,
     opening: (DayMission) -> Boolean = { false },
     openFailed: (DayMission) -> Boolean = { false },
 ) {
-    Column(modifier) {
+    Column {
         missions.forEachIndexed { index, mission ->
             if (index > 0) HorizontalDivider()
             MissionRow(mission, buddy, buddyName, opening(mission), startsEnabled, openFailed(mission), onOpen)

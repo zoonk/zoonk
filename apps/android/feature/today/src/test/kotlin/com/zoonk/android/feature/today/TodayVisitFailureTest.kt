@@ -9,7 +9,6 @@ import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.feature.focustest.FocusTestStore
 import com.zoonk.android.feature.session.todayRead
 import com.zoonk.android.feature.session.todayResponse
-import com.zoonk.api.models.Today
 import com.zoonk.api.models.TodayFocusTest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope

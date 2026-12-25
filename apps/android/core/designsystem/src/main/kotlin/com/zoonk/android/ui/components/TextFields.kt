@@ -104,7 +104,6 @@ fun OutlinedTextField(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     prefix: @Composable (() -> Unit)? = null,
-    suffix: @Composable (() -> Unit)? = null,
     supportingText: @Composable (() -> Unit)? = null,
     isError: Boolean = false,
     maxLength: Int? = null,
@@ -155,7 +154,6 @@ fun OutlinedTextField(
             interactionSource = interaction,
             placeholder = placeholder,
             prefix = prefix,
-            suffix = suffix,
             isError = isError,
             colors = colors,
             contentPadding = padding,
@@ -453,7 +451,6 @@ private fun FieldContainer(
     )
 }
 
-/** Main's `ring-[3px] ring-ring/50` outside a focused field's [ink] line, more contrast included. */
 internal fun Modifier.focusRing(
     shape: Shape,
     ink: Color,
@@ -582,7 +579,6 @@ fun composerFocusThickness(): Dp = if (LocalMoreContrast.current) 3.dp else 1.dp
 /** Main's `px-3`, and its `h-11` on one line of 24sp text. */
 private val FIELD_PADDING = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
 
-/** Main's `aria-invalid:ring-[3px]`, outside the field's line. */
 private val INVALID_RING = 3.dp
 private val FOCUS_RING_WIDTH = 3.dp
 private const val HALF = 0.5f

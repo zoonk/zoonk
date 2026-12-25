@@ -49,7 +49,6 @@ import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.pageTitle
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.OwnedCertificate
 import kotlinx.coroutines.launch
 

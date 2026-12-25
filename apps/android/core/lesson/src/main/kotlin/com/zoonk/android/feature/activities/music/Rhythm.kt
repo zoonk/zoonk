@@ -80,7 +80,6 @@ object Rhythm {
         return delay.takeIf { it in MIN_DEVICE_DELAY_MS..MAX_DEVICE_DELAY_MS }
     }
 
-    /** Each expected time takes the nearest tap left within half a beat, or none. */
     private fun pairTaps(
         beatMs: Double,
         expectedMs: List<Double>,
@@ -131,7 +130,6 @@ object Rhythm {
         return RhythmResults(tapsMs.size - raw.size, hits)
     }
 
-    /** The hit to talk about: a missed one first, then the furthest off. */
     fun worstHit(hits: List<HitResult>): IndexedValue<HitResult>? {
         val off = hits.withIndex().filter { it.value.status != TapStatus.OnTime }
         return off.firstOrNull { it.value.status == TapStatus.Missed } ?: off.maxByOrNull { abs(it.value.offsetMs ?: 0) }

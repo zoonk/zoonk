@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityLegendItem
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -139,19 +140,8 @@ internal fun GuitarFretboard(
 @Composable
 private fun FretboardLegend(isMelody: Boolean) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        LegendItem(stringResource(R.string.activities_music_legend_open)) { OpenMark(isPicked = true) }
-        if (!isMelody) LegendItem(stringResource(R.string.activities_music_legend_muted)) { MutedMark(isPicked = true) }
-    }
-}
-
-@Composable
-private fun LegendItem(
-    text: String,
-    mark: @Composable () -> Unit,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.clearAndSetSemantics {}) { mark() }
-        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+        ActivityLegendItem(stringResource(R.string.activities_music_legend_open)) { OpenMark(isPicked = true) }
+        if (!isMelody) ActivityLegendItem(stringResource(R.string.activities_music_legend_muted)) { MutedMark(isPicked = true) }
     }
 }
 

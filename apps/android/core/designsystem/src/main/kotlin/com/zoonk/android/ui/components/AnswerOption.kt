@@ -54,10 +54,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
-import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.ParentDataModifier
-import androidx.compose.ui.layout.VerticalAlignmentLine
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.painterResource
@@ -69,7 +66,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -102,7 +98,7 @@ fun AnswerOptionGroup(
  * [Role.Checkbox] and ends with a checkbox, one of a pick-one question a [Role.RadioButton] with a radio, so their shape
  * says which before a tap; one that acts at once is a [Role.Button], and one shown after the fact has no role and
  * nothing to press, and neither has a mark. With a keyboard, Space picks a checkbox or radio option and Enter goes on
- * to the screen's main action, as in main's forms. [tag] gives an order step's place. A [glyph] marks the option in
+ * to the screen's main action, as in main's forms. A [glyph] marks the option in
  * place of a number key, on every device, as main's review does (✓, ✗). The key and the mark sit on the words' first
  * line; a [stacked] card, a picture's, takes them over its picture's top corners. [readingContent] supplies a picture's
  * caption for intrinsic sizing without placing a second copy.
@@ -116,7 +112,6 @@ fun AnswerOption(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     role: Role? = Role.RadioButton,
-    tag: (@Composable () -> Unit)? = null,
     glyph: Painter? = null,
     stacked: Boolean = false,
     guessed: Boolean = false,
@@ -143,7 +138,7 @@ fun AnswerOption(
         if (glyph != null) {
             AnswerKey.Visible
         } else {
-            answerKey(LocalConfiguration.current.keyboard, result != null || !enabled, tag != null, keyed = LocalOptionKeys.current)
+            answerKey(LocalConfiguration.current.keyboard, result != null || !enabled, keyed = LocalOptionKeys.current)
         }
     val verdictGlyph = result?.let { painterResource(it.glyph()) }
     val several = role == Role.Checkbox
@@ -155,8 +150,7 @@ fun AnswerOption(
     val indication = LocalIndication.current
     val inputModes = LocalInputModeManager.current
     val label = MaterialTheme.typography.labelLarge.copy(lineHeight = 24.sp)
-    val strategy = if (tag == null) LineBreak.Strategy.Balanced else LineBreak.Strategy.Simple
-    val optionStyle = label.copy(lineBreak = label.lineBreak.copy(strategy = strategy))
+    val optionStyle = label.copy(lineBreak = label.lineBreak.copy(strategy = LineBreak.Strategy.Balanced))
     val spokenResult =
         when {
             result == AnswerResult.Guess || (result != null && picked && guessed) -> stringResource(R.string.answer_tag_your_guess)
@@ -200,7 +194,6 @@ fun AnswerOption(
                 ).then(if (spokenResult == null) Modifier else Modifier.semantics { stateDescription = spokenResult })
                 .padding(if (stacked) PaddingValues(STACKED_PADDING) else PaddingValues(horizontal = 16.dp, vertical = 13.dp)),
         content = { ProvideTextStyle(optionStyle, content) },
-        tag = tag ?: {},
         leading =
             if (key == AnswerKey.None) {
                 null
@@ -375,25 +368,17 @@ internal fun Keycap(
     }
 }
 
-/** Code as an option's words: its tag holds the edge, on its last line when that line leaves room and under it otherwise. */
-internal object CodeWords : ParentDataModifier {
-    override fun Density.modifyParentData(parentData: Any?): Any = this@CodeWords
-}
-
-/** Where code's last line ends, from its start. */
-internal val CodeLastLineEnd = VerticalAlignmentLine(::max)
-
 /**
  * An option's parts: its [leading] key, its words, the [tag] that follows them (beside their end while their longest
  * word leaves room, under them otherwise) and the [mark] at its end, in a column of its own so the words never move
  * under it. The key and the mark sit on the words' first line. A [stacked] card is a picture's: the key and the mark
- * take its top corners and the tag ends the card, under the picture.
+ * take its top corners.
  */
 @Composable
 fun TagBesideOrUnder(
     modifier: Modifier,
     content: @Composable () -> Unit,
-    tag: @Composable () -> Unit,
+    tag: @Composable () -> Unit = {},
     leading: (@Composable () -> Unit)? = null,
     mark: (@Composable () -> Unit)? = null,
     stacked: Boolean = false,
@@ -421,24 +406,17 @@ fun TagBesideOrUnder(
         val text = words.firstOrNull()
         val keyPlaceable = keys.firstOrNull()?.measure(loose)
         val markPlaceable = marks.firstOrNull()?.measure(loose)
-        val label = tags.firstOrNull()
-        val tagMinimum = label?.minIntrinsicWidth(constraints.maxHeight) ?: 0
 
         if (stacked) {
             val reading = readings.firstOrNull()
-            if (reading != null && max(reading.minIntrinsicWidth(constraints.maxHeight), tagMinimum) > width) {
+            if (reading != null && reading.minIntrinsicWidth(constraints.maxHeight) > width) {
                 onReadingOverflow?.invoke()
             }
             val inset = STACKED_CORNER_INSET.roundToPx()
             val picture = text?.measure(loose.copy(maxWidth = width))
-            val pictureHeight = picture?.height ?: 0
-            val tagPlaceable = label?.measure(loose.copy(maxWidth = width))
-            val tagY = pictureHeight + STACKED_PADDING.roundToPx()
-            val height = if (tagPlaceable == null) pictureHeight else tagY + tagPlaceable.height
 
-            return@Layout layout(width, max(height, constraints.minHeight)) {
+            return@Layout layout(width, max(picture?.height ?: 0, constraints.minHeight)) {
                 picture?.placeRelative(0, 0)
-                tagPlaceable?.placeRelative(width - tagPlaceable.width, tagY)
                 keyPlaceable?.placeRelative(inset, inset)
                 markPlaceable?.placeRelative(width - markPlaceable.width - inset, inset)
             }
@@ -454,32 +432,22 @@ fun TagBesideOrUnder(
                 (textMinimum > inner || textMinimum <= besideKeyWidth)
         val contentWidth = if (keyBeside) besideKeyWidth else inner
         val contentX = inner - contentWidth
-        if (readings.isNotEmpty() && max(textMinimum, tagMinimum) > inner) {
+        if (readings.isNotEmpty() && textMinimum > inner) {
             onReadingOverflow?.invoke()
         }
-        val tagAcross = tagMinimum > contentWidth
+        val label = tags.firstOrNull()
+        val tagAcross = (label?.minIntrinsicWidth(constraints.maxHeight) ?: 0) > contentWidth
         val tagPlaceable = label?.measure(loose.copy(maxWidth = if (tagAcross) inner else contentWidth))
         val tagWidth = tagPlaceable?.width ?: 0
         val tagHeight = tagPlaceable?.height ?: 0
         val besideWidth = max(0, contentWidth - gap - tagWidth)
-        // Code keeps its shape at the content's width, so its tag ends its last line at the edge while that line leaves
-        // room; code never wraps to make room.
-        val codePlaceable = text?.takeIf { it.parentData == CodeWords }?.measure(loose.copy(maxWidth = contentWidth))
-        val isCode = codePlaceable != null
         // Beside whenever the words' longest word fits there, so the options of one list never put it two ways.
         val beside =
-            tagPlaceable == null || text == null ||
-                if (codePlaceable != null) {
-                    (codePlaceable[CodeLastLineEnd].takeIf { it != AlignmentLine.Unspecified } ?: codePlaceable.width) <= besideWidth
-                } else {
-                    text.minIntrinsicWidth(constraints.maxHeight) <= besideWidth
-                }
+            tagPlaceable == null || text == null || text.minIntrinsicWidth(constraints.maxHeight) <= besideWidth
         val wordsWidth = if (beside && tagPlaceable != null) besideWidth else contentWidth
-        val wordsPlaceable = codePlaceable ?: text?.measure(loose.copy(maxWidth = wordsWidth))
+        val wordsPlaceable = text?.measure(loose.copy(maxWidth = wordsWidth))
         val wordsHeight = wordsPlaceable?.height ?: 0
         val wordsBaseline = wordsPlaceable?.get(FirstBaseline)?.takeIf { it != AlignmentLine.Unspecified } ?: 0
-        // Beside code, the tag sits on its last line, as it follows the last of an answer's words.
-        val tagLine = if (isCode) wordsPlaceable?.get(LastBaseline)?.takeIf { it != AlignmentLine.Unspecified } ?: 0 else wordsBaseline
         val keyBaseline = keyPlaceable?.get(FirstBaseline)?.takeIf { it != AlignmentLine.Unspecified } ?: 0
         val keyY = if (keyBeside) max(0, wordsBaseline - keyBaseline) else 0
         val contentY =
@@ -496,7 +464,7 @@ fun TagBesideOrUnder(
         val tagBaseline = tagPlaceable?.get(FirstBaseline)?.takeIf { it != AlignmentLine.Unspecified } ?: 0
         val tagY =
             if (beside) {
-                contentY + max(0, tagLine - tagBaseline)
+                contentY + max(0, wordsBaseline - tagBaseline)
             } else {
                 max(contentY + wordsHeight, if (tagAcross) keyBottom else 0) + gap / 2
             }
@@ -506,19 +474,10 @@ fun TagBesideOrUnder(
             keyPlaceable?.placeRelative(0, keyY)
             wordsPlaceable?.placeRelative(contentX, contentY)
             markPlaceable?.placeRelative(width - markPlaceable.width, markY)
-            when {
-                beside -> {
-                    tagPlaceable?.placeRelative(inner - tagWidth, tagY)
-                }
-
-                // Under code, the tag keeps the edge it holds on code's last line.
-                isCode -> {
-                    tagPlaceable.placeRelative(inner - tagWidth, tagY)
-                }
-
-                else -> {
-                    tagPlaceable.placeRelative(if (tagAcross) 0 else contentX, tagY)
-                }
+            if (beside) {
+                tagPlaceable?.placeRelative(inner - tagWidth, tagY)
+            } else {
+                tagPlaceable.placeRelative(if (tagAcross) 0 else contentX, tagY)
             }
         }
     }
@@ -529,17 +488,16 @@ internal enum class AnswerKey { None, Hidden, Visible }
 /** Whether what's here shows its number keys: a keyboard is attached and a key picks it ([LocalOptionKeys]). */
 @Composable
 fun optionKeysShown(): Boolean =
-    answerKey(LocalConfiguration.current.keyboard, checked = false, ordered = false, keyed = LocalOptionKeys.current) != AnswerKey.None
+    answerKey(LocalConfiguration.current.keyboard, checked = false, keyed = LocalOptionKeys.current) != AnswerKey.None
 
-/** An option's number key: only with a keyboard, where the key picks it ([keyed]) and the option isn't a place in an order. */
+/** An option's number key: only with a keyboard, where the key picks it ([keyed]). */
 internal fun answerKey(
     keyboard: Int,
     checked: Boolean,
-    ordered: Boolean,
     keyed: Boolean,
 ): AnswerKey =
     when {
-        !keyed || keyboard == Configuration.KEYBOARD_NOKEYS || keyboard == Configuration.KEYBOARD_UNDEFINED || ordered -> AnswerKey.None
+        !keyed || keyboard == Configuration.KEYBOARD_NOKEYS || keyboard == Configuration.KEYBOARD_UNDEFINED -> AnswerKey.None
         checked -> AnswerKey.Hidden
         else -> AnswerKey.Visible
     }

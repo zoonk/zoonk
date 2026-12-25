@@ -84,8 +84,7 @@ fun QuestionBlockScreen(
 
 /**
  * A session's practice or review block played one question at a time (main's `QuestionBlock`), for
- * its own route or a session screen hosting it. [finished] takes the whole screen once the block is
- * done, as main's day moment does.
+ * its own route or a session screen hosting it.
  */
 @Composable
 fun QuestionBlock(
@@ -95,7 +94,6 @@ fun QuestionBlock(
     navigator: AppNavigator,
     onClose: () -> Unit,
     onLeave: (AppRoute) -> Unit,
-    finished: (@Composable (StudyBlockCompletion) -> Unit)? = null,
 ) {
     val key = remember(sessionId, blockId) { blockKey(sessionId, blockId) }
     if (key == null) {
@@ -109,7 +107,7 @@ fun QuestionBlock(
         ) { QuestionBlockViewModel(key, app.questionBlocks, app.todayChoices, app.sessions) }
     val skip = studyBlockSkip(app, navigator) { it.blockId == key.blockId }
     CompositionLocalProvider(LocalStudyBlockSkip provides skip) {
-        QuestionBlockContent(viewModel, app, navigator, onClose, onLeave, finished)
+        QuestionBlockContent(viewModel, app, navigator, onClose, onLeave)
     }
 }
 
@@ -120,7 +118,6 @@ internal fun QuestionBlockContent(
     navigator: AppNavigator,
     onClose: () -> Unit,
     onLeave: (AppRoute) -> Unit,
-    finished: (@Composable (StudyBlockCompletion) -> Unit)? = null,
 ) {
     val loaded by viewModel.block.collectShown()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
@@ -136,11 +133,7 @@ internal fun QuestionBlockContent(
             val set = remember(state.value.play) { state.value.play?.toPlaySet() }
             val session = app.sessions.current
             val blockFinished: @Composable (StudyBlockCompletion) -> Unit = { completion ->
-                if (finished != null) {
-                    finished(completion)
-                } else {
-                    BlockFinished(completion, state.value.isReview, close, onLeave, navigator::open)
-                }
+                BlockFinished(completion, state.value.isReview, close, onLeave, navigator::open)
             }
             if (set != null && session != null) {
                 PlayBlock(viewModel.key, state.value.block, set, session, app, close, blockFinished)

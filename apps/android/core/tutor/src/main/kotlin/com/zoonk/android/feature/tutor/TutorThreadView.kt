@@ -62,6 +62,7 @@ import com.zoonk.android.ui.OnVisitEnd
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LearnerBubble
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
@@ -228,16 +229,13 @@ internal fun TutorThreadView(
         } else if (failure != null) {
             item(key = "failure", contentType = "failure") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text =
-                            if (failure == TutorFailure.Failed && state.unresolvedQuestion != null) {
-                                stringResource(R.string.tutor_error_last_question)
-                            } else {
-                                failureMessage(failure)
-                            },
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
+                    InlineFailure(
+                        if (failure == TutorFailure.Failed && state.unresolvedQuestion != null) {
+                            stringResource(R.string.tutor_error_last_question)
+                        } else {
+                            failureMessage(failure)
+                        },
+                        politeness = LiveRegionMode.Assertive,
                     )
                     if (failure.blocksComposer) FailureAction(failure, routes, onRetry = vm::send, modifier = Modifier.fillMaxWidth())
                 }
@@ -312,7 +310,6 @@ private fun DayLabel(
     )
 }
 
-/** The buddy's hello, which opens its page: its words across the page, as its answers there. */
 @Composable
 fun TutorGreeting(
     text: String,
@@ -413,7 +410,6 @@ private fun TurnView(
     }
 }
 
-/** The learner's question, then the buddy's [answer]: beside its face in a panel, across the page on the buddy's page. */
 @Composable
 private fun TurnLayout(
     question: String,
@@ -629,7 +625,6 @@ private fun CheckAgain(
     }
 }
 
-/** Main's error action: log in again, subscribe, or try again; a limit or a gone lesson has none. */
 @Composable
 internal fun FailureAction(
     failure: TutorFailure?,
@@ -671,7 +666,6 @@ internal fun EmptyThread(identity: TutorIdentity) {
     )
 }
 
-/** Who can't ask yet: a guest creates an account, a learner whose session ended signs in again. */
 @Composable
 internal fun AccountPrompt(
     access: TutorAccess,
@@ -710,7 +704,6 @@ private val AVATAR_SIZE = 32.dp
 
 private val LOADING_HEIGHT = 96.dp
 
-/** A card's one-tap write (a setting it saves, or the new goal it starts reading): what its write shows, and its tap; other cards write nothing. */
 private fun offerWrite(
     vm: TutorViewModel,
     turnId: String,

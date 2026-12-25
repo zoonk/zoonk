@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityLegendItem
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.interaction
@@ -287,11 +288,11 @@ private fun RhythmGrid(
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                LegendItem(stringResource(R.string.activities_music_rhythm_hits)) {
+                ActivityLegendItem(stringResource(R.string.activities_music_rhythm_hits)) {
                     Box(Modifier.width(12.dp).height(8.dp).background(MaterialTheme.zoonk.vizAccent, RoundedCornerShape(2.dp)))
                 }
-                LegendItem(stringResource(R.string.activities_music_on_time)) { ResultMark(TapStatus.OnTime, LEGEND_DOT) }
-                LegendItem(stringResource(R.string.activities_music_early_or_late)) { ResultMark(TapStatus.Early, LEGEND_DOT) }
+                ActivityLegendItem(stringResource(R.string.activities_music_on_time)) { ResultMark(TapStatus.OnTime, LEGEND_DOT) }
+                ActivityLegendItem(stringResource(R.string.activities_music_early_or_late)) { ResultMark(TapStatus.Early, LEGEND_DOT) }
             }
         }
     }
@@ -334,17 +335,6 @@ private fun ResultMark(
         TapStatus.OnTime -> Box(dot.background(colors.tertiary, CircleShape))
         TapStatus.Early, TapStatus.Late -> Box(dot.background(MaterialTheme.zoonk.warning, CircleShape))
         TapStatus.Missed -> Box(dot.border(2.dp, colors.error, CircleShape))
-    }
-}
-
-@Composable
-private fun LegendItem(
-    text: String,
-    mark: @Composable () -> Unit,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        mark()
-        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
     }
 }
 

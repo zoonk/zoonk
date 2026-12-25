@@ -488,7 +488,6 @@ private fun SqlRowsTable(
     caption: String,
     columns: List<String>,
     rows: SqlRows,
-    modifier: Modifier = Modifier,
     rowStates: List<RowState>? = null,
     framed: Boolean = true,
 ) {
@@ -519,7 +518,7 @@ private fun SqlRowsTable(
     var focused by remember { mutableStateOf(false) }
 
     BoxWithConstraints(
-        modifier
+        Modifier
             .fillMaxWidth()
             .then(frame)
             .focusRing(focused, shape)

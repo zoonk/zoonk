@@ -77,7 +77,6 @@ import com.zoonk.android.feature.questions.fillsPage
 import com.zoonk.android.feature.questions.picks
 import com.zoonk.android.feature.questions.statementOptions
 import com.zoonk.android.feature.questions.trueFalseLabel
-import com.zoonk.android.feature.questions.verdict
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.story.MeterSize

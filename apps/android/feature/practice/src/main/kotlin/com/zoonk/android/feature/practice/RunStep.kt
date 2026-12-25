@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -105,15 +104,13 @@ import com.zoonk.android.ui.components.LocalAnswerPick
 import com.zoonk.android.ui.components.LocalPickKeys
 import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.LocalTaskBarKeys
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.PickKeys
 import com.zoonk.android.ui.components.RevealPage
-import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskBarKey
 import com.zoonk.android.ui.components.TaskBarKeys
-import com.zoonk.android.ui.components.VerdictExplainActions
-import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.focusOnShow
@@ -179,8 +176,6 @@ internal fun RunFrame(
     actions: (@Composable () -> Unit)?,
     closeHint: String? = null,
     aside: (@Composable ColumnScope.() -> Unit)? = null,
-    asideTitle: String? = null,
-    asideMenuItem: (@Composable (close: () -> Unit) -> Unit)? = null,
     note: (@Composable () -> Unit)? = null,
     onNumberKey: ((Int) -> Boolean)? = null,
     verdict: RunVerdict? = null,
@@ -237,7 +232,7 @@ internal fun RunFrame(
                     },
                 title = { LessonTitle(title, if (spokenTitle) Modifier.drawWithContent {} else Modifier) },
                 actions = {
-                    val item = stepMenuItem.value ?: if (asideShown(hasAside, fold)) null else asideMenuItem
+                    val item = stepMenuItem.value
                     TaskBlockMenu(
                         skip,
                         other =
@@ -272,7 +267,7 @@ internal fun RunFrame(
                     when {
                         fold != null -> null
                         set != null -> TaskAside(half = isLongText(set.text)) { ItemSetText(set, inAside = true) }
-                        else -> aside?.let { TaskAside(title = asideTitle, content = it) }
+                        else -> aside?.let { TaskAside(content = it) }
                     },
             ) { padding ->
                 val inlineSet = set == null || fold != null || !taskAsideBeside()
@@ -312,7 +307,6 @@ internal fun RunFrame(
                                     content(StepPart.Screen, inlineSet, shown)
                                     if (shown) {
                                         HorizontalDivider()
-                                        asideTitle?.let { SectionLabel(it) }
                                         aside?.invoke(this)
                                     }
                                 }
@@ -467,24 +461,7 @@ internal fun questionRunVerdict(
     val explains = questionExplains(checked, notes = drillNotes || notes != null)
 
     if (explains && explaining == index) {
-        val close: () -> Unit = {
-            explaining = null
-            row.requestFocus()
-        }
-        VerdictExplainSheet(
-            onDismiss = close,
-            actions = {
-                VerdictExplainActions(onBack = close, ask = ask) { width ->
-                    Button(
-                        onClick = {
-                            explaining = null
-                            onContinue()
-                        },
-                        modifier = width,
-                    ) { Text(stringResource(R.string.practice_continue)) }
-                }
-            },
-        ) {
+        PracticeExplainSheet(row, onHide = { explaining = null }, onContinue = onContinue, ask = ask) {
             QuestionExplain(checked) {
                 if (drillNotes) DrillAnswerNotes(drill, notSure = notSure, trap = checked.feedback.trap)
                 notes?.invoke()
@@ -552,7 +529,9 @@ internal fun AnswerActions(
         if (phase == RunPhase.AnswerFailed) {
             SaveErrorText(run.saveFailures, onRetry = controls::retry.takeIf { controls.canRetry }, onReport = onReportSaveFailure)
         }
-        if (answeredElsewhere) AlreadyAnsweredText()
+        if (answeredElsewhere) {
+            MutedText(stringResource(R.string.practice_already_answered), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
         TaskActions(ask = ask.takeIf { !answeredElsewhere }) { width ->
             val canLeaveBlank = netScored && question.format != QuestionFormat.TrueFalse
             val offer = notSureOffer(question.drill, canLeaveBlank || question.format == QuestionFormat.Typed || question.key != null)
@@ -596,16 +575,6 @@ internal fun AnswerActions(
             }
         }
     }
-}
-
-@Composable
-private fun AlreadyAnsweredText() {
-    Text(
-        stringResource(R.string.practice_already_answered),
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
-    )
 }
 
 @Composable

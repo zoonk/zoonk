@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,9 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import com.zoonk.android.R
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
@@ -48,6 +44,7 @@ import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.GenerationWait
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusOnShow
@@ -295,12 +292,7 @@ internal fun FinishFailed(
     @StringRes message: Int = R.string.onboarding_save_failed,
 ) {
     if (!failed) return
-    Text(
-        text = stringResource(message),
-        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
-    )
+    InlineFailure(stringResource(message))
 }
 
 internal fun String.labelCase() = replaceFirstChar { it.uppercase() }

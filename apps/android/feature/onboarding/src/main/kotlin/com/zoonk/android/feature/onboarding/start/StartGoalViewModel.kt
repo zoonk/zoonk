@@ -382,15 +382,7 @@ class StartGoalViewModel(
         }
     }
 
-    /** A held text back in the words, after them; the sheet offers it only while both fit. */
-    fun putBack(key: String) {
-        // On a line of its own under the words, its line breaks kept, as main's box puts it back.
-        val text = composer.takeText(key) ?: return
-        words.edit {
-            val typed = toString().trimEnd()
-            replace(0, length, if (typed.isBlank()) text else "$typed\n$text")
-        }
-    }
+    fun putBack(key: String) = composer.putBack(key, words)
 
     /** Back from what the material is for: the box as the learner left it. */
     fun backToBox() = update { it.copy(screen = StartScreen.Entry) }

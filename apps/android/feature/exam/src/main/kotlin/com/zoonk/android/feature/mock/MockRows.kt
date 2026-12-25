@@ -21,7 +21,6 @@ import com.zoonk.api.models.MockOptions
 fun MockSummaryRow(
     mock: ExamMockSummary,
     onOpen: (() -> Unit)?,
-    modifier: Modifier = Modifier,
 ) {
     val subject = mockSubject(mock.shape)
     val score = mockMeasure(mock)
@@ -33,7 +32,7 @@ fun MockSummaryRow(
         }
     ListRow(
         headline = { Text(mockTitle(mock.number)) },
-        modifier = modifier.bleed(LIST_ITEM_INSET),
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
         onClick = onOpen,
         leading = { StatusMark(MarkStatus.Done) },
         supporting = detail?.let { { Text(it, style = MaterialTheme.typography.bodySmall.withTabularFigures()) } },

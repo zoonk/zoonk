@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityReadingsShortWritingFeedback
@@ -74,7 +75,7 @@ val shortWritingRenderer =
                         Text(feedback.explanation, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Caption(stringResource(R.string.player_example))
+                            MutedText(stringResource(R.string.player_example))
                             (props.content as Writing)
                                 .value.fields.parts
                                 .forEach { Text(it.sample, style = MaterialTheme.typography.bodyLarge) }
@@ -84,14 +85,6 @@ val shortWritingRenderer =
                 },
             ),
     )
-
-@Composable
-private fun Caption(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(text, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-}
 
 @Composable
 private fun ShortWriting(props: ActivityProps) {
@@ -109,7 +102,7 @@ private fun ShortWriting(props: ActivityProps) {
             val edits = mutableMapOf<String, String>()
             shown.forEach { part ->
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Caption(part.label)
+                    MutedText(part.label)
                     part.original?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
                     if (!props.preview) {
                         val state = rememberTextFieldState(pairs[part.id].orEmpty())
@@ -127,7 +120,7 @@ private fun ShortWriting(props: ActivityProps) {
             if (edits.isNotEmpty() && !props.isLocked) SideEffect { props.onAnswerChange(assignmentAnswer(pairs + edits)) }
         }
         if (!props.preview && fields.parts.all { !pairs[it.id].isNullOrBlank() } && !fields.progress(pairs).ready) {
-            Caption(stringResource(R.string.player_in_your_own_words), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            MutedText(stringResource(R.string.player_in_your_own_words), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
     }
 }
@@ -142,8 +135,8 @@ private fun Comparison(
     Column {
         if (rewrite) {
             Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Caption(stringResource(R.string.activities_geometry_line_before), Modifier.weight(1f))
-                Caption(stringResource(R.string.player_your_answer), Modifier.weight(1f))
+                MutedText(stringResource(R.string.activities_geometry_line_before), Modifier.weight(1f))
+                MutedText(stringResource(R.string.player_your_answer), Modifier.weight(1f))
             }
         }
         fields.parts.forEachIndexed { index, part ->
@@ -194,7 +187,7 @@ private fun Comparison(
             val style = MaterialTheme.typography.bodyLarge
             if (!rewrite && fields.parts.size == 1) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Caption(part.label)
+                    MutedText(part.label)
                     Text(answer, description, fontWeight = FontWeight.Medium, style = style)
                 }
             } else {

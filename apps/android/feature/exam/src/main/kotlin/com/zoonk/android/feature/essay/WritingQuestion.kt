@@ -2,17 +2,12 @@ package com.zoonk.android.feature.essay
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,9 +30,9 @@ import com.zoonk.android.feature.writing.formatPoints
 import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepTitle
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -108,7 +102,6 @@ internal fun WritingCriteriaSection(writing: WritingPromptOutput) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CriteriaRow(writing: WritingPromptOutput) {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -122,29 +115,8 @@ private fun CriteriaRow(writing: WritingPromptOutput) {
     }
 
     if (open) {
-        ModalBottomSheet(onDismissRequest = { open = false }) {
-            SheetColumn {
-                Text(
-                    stringResource(R.string.essay_grading_criteria),
-                    Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                WritingCriteriaList(writing)
-            }
-        }
+        TitledSheet(stringResource(R.string.essay_grading_criteria), onDismiss = { open = false }) { WritingCriteriaList(writing) }
     }
-}
-
-@Composable
-internal fun SheetColumn(content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        Modifier
-            .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        content = content,
-    )
 }
 
 @Composable

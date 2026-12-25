@@ -52,14 +52,13 @@ fun VisitorWelcome(
     isSending: Boolean,
     error: GoalError?,
     onSend: (String) -> Unit,
-    modifier: Modifier = Modifier,
     onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
 ) {
     // Material needs an account: the paperclip says so under the box, as main's does for a visitor.
     var signUpAsked by rememberSaveable { mutableStateOf(false) }
     // The lessons to try sit under the box at every width, as main's home has them.
     BeforeFold(
-        modifier
+        Modifier
             .fillMaxSize()
             .padding(contentPadding)
             .consumeWindowInsets(contentPadding)
@@ -93,12 +92,7 @@ fun VisitorWelcome(
                     if (signUpAsked) SignUpPrompt { navigator.open(AppRoute.Login) }
                 }
 
-                GoalErrorAlert(
-                    error,
-                    onCreateAccount = { navigator.open(AppRoute.Login) },
-                    onOpenPlan = { navigator.open(AppRoute.Plan()) },
-                    onSubscribe = { navigator.open(AppRoute.Subscription) },
-                )
+                GoalErrorAlert(error, navigator::open)
 
                 LocalTryLessons.current?.let { TryLessonEntry(it, enabled = !isSending) }
             }

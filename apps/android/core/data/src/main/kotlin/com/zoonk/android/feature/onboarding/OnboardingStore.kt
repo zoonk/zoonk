@@ -15,6 +15,7 @@ import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.SignInResult
+import com.zoonk.android.data.generationSource
 import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.feature.onboarding.setup.LevelChoice
 import com.zoonk.android.feature.questions.requireAskable
@@ -64,7 +65,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
@@ -298,12 +298,7 @@ class OnboardingStore(
     fun takeHandedOver(): PastedMaterial? = handed.also { handed = null }
 
     /** Reads as whoever is signed in at each read: a visitor's first send signs in a guest while its run is followed. */
-    val generations: GenerationSource =
-        object : GenerationSource {
-            override fun events(id: String) = api.generations(sessions.current).events(id)
-
-            override suspend fun status(id: String) = api.generations(sessions.current).status(id)
-        }
+    val generations: GenerationSource = generationSource { api.generations(sessions.current) }
 
     suspend fun sendGoal(
         goal: String,
@@ -937,8 +932,6 @@ private const val TOO_MANY_REQUESTS = 429
 private inline fun <reified T> JsonElement.decode(): T? =
     try {
         ApiJson.decodeFromJsonElement<T>(jsonObject)
-    } catch (e: SerializationException) {
-        null
     } catch (e: IllegalArgumentException) {
         null
     }

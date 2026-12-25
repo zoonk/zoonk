@@ -108,14 +108,11 @@ internal fun ColumnScope.StepForm(
     onContinue: () -> Unit,
     description: String? = null,
     canContinue: Boolean = true,
-    continueLabel: String? = null,
     onSkip: (() -> Unit)? = null,
     skipLabel: String? = null,
     @DrawableRes skipIcon: Int = R.drawable.ic_skip_next,
     /** Why the question matters, in the buddy's voice. */
     why: String? = null,
-    /** What comes before the question, such as the words it answers. */
-    lead: (@Composable ColumnScope.() -> Unit)? = null,
     /** Said beside the bar's buttons, such as why the answer couldn't be sent. */
     notice: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(continueStep: () -> Unit) -> Unit = {},
@@ -132,12 +129,11 @@ internal fun ColumnScope.StepForm(
         }
         val continueStep = { send(StepSender.Continue, onContinue) }
 
-        lead?.invoke(this)
         StepHeading(title, description, why = why)
         content(continueStep)
         PlanStartNotice()
         PageActions(note = notice) {
-            StepActions(skip, skipLabel, skipIcon, pending, sender, canContinue, continueLabel, send, continueStep)
+            StepActions(skip, skipLabel, skipIcon, pending, sender, canContinue, send, continueStep)
         }
     }
 }
@@ -150,7 +146,6 @@ private fun StepActions(
     pending: Boolean,
     sender: StepSender?,
     canContinue: Boolean,
-    continueLabel: String?,
     send: (StepSender, () -> Unit) -> Unit,
     continueStep: () -> Unit,
 ) {
@@ -175,7 +170,7 @@ private fun StepActions(
             enabled = canContinue && !pending,
             focusableWhenDisabled = pending,
         ) {
-            Text(continueLabel ?: stringResource(R.string.onboarding_continue))
+            Text(stringResource(R.string.onboarding_continue))
         }
     }
 }
@@ -775,7 +770,6 @@ internal fun AnswerField(
     enabled: Boolean = true,
     hideLabel: Boolean = false,
     maxLength: Int = MAX_ANSWER_LENGTH,
-    multiline: Boolean = false,
     onDone: (() -> Unit)? = null,
 ) {
     val focus = remember { FocusRequester() }
@@ -786,7 +780,7 @@ internal fun AnswerField(
         modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { if (hideLabel) contentDescription = label },
         label = if (hideLabel) null else label,
         placeholder = placeholder?.let { { Text(it) } },
-        lineLimits = if (multiline) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
+        lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions =
             KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,

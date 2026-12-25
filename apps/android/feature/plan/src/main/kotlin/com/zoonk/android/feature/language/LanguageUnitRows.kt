@@ -23,13 +23,10 @@ import com.zoonk.android.ui.format.formatList
 
 /** An open circle until it's earned, then a check; decorative: its line says what the learner can do. */
 @Composable
-internal fun CanDoMark(
-    done: Boolean,
-    modifier: Modifier = Modifier,
-) {
+internal fun CanDoMark(done: Boolean) {
     val ring = MaterialTheme.colorScheme.onSurface.copy(alpha = RING_ALPHA)
 
-    Box(modifier.size(markSize()), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) {
         if (done) {
             DoneMark()
         } else {
@@ -46,11 +43,9 @@ internal fun PronunciationRow(
     count: Int,
     words: List<String>,
     onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     ListRow(
         headline = { Text(pluralStringResource(R.plurals.language_say_again, count, count)) },
-        modifier = modifier,
         onClick = onOpen,
         supporting = { Text(formatList(words, currentLocale()), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leading = { MarkIcon(R.drawable.ic_mic, size = 16.dp) },

@@ -1,14 +1,9 @@
 package com.zoonk.android.feature.onboarding.start
 
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
@@ -23,6 +18,7 @@ import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.api.models.Buddy
 import com.zoonk.api.models.BuddyInput
 import com.zoonk.api.models.PathGoalCreateInput
@@ -81,11 +77,7 @@ internal fun ColumnScope.DraftGuide(
             pending = vm.isSavingBuddy || vm.isCreating,
         ) { chosen -> if (!waits) vm.chooseBuddy(chosen, input.takeIf { guide.requiredLeft }) }
         if (vm.buddyFailed) {
-            Text(
-                stringResource(R.string.onboarding_save_failed),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.error,
-            )
+            InlineFailure(stringResource(R.string.onboarding_save_failed))
         }
         return
     }

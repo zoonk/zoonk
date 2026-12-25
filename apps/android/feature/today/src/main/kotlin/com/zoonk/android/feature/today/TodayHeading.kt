@@ -16,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -36,11 +35,10 @@ import com.zoonk.android.ui.format.spaceAfterSentence
 @Composable
 internal fun TodayPageHeader(
     title: String,
-    modifier: Modifier = Modifier,
     buddy: BuddyLook? = null,
     expression: BuddyExpression? = null,
 ) {
-    Column(modifier) {
+    Column {
         buddy?.let { TitleBuddy(it, expression ?: it.everydayExpression) }
         PageTitleRow(title)
     }
@@ -83,15 +81,13 @@ internal fun TodayStatusLine(
     sentence: String,
     clause: String?,
     modifier: Modifier = Modifier,
-    leading: (@Composable () -> Unit)? = null,
-    link: AnnotatedString? = null,
 ) {
     Column(modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
         HorizontalDivider()
         ListRow(
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             leading =
-                leading ?: icon?.let { symbol ->
+                icon?.let { symbol ->
                     {
                         Icon(
                             painterResource(symbol),
@@ -110,10 +106,6 @@ internal fun TodayStatusLine(
                             if (clause != null) {
                                 append(spaceAfterSentence(sentence))
                                 withStyle(SpanStyle(color = muted, fontWeight = FontWeight.Normal)) { append(clause) }
-                            }
-                            if (link != null) {
-                                append(spaceAfterSentence(clause ?: sentence))
-                                append(link)
                             }
                         },
                 )

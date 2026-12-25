@@ -27,9 +27,8 @@ import com.zoonk.api.models.LearnerSummaryMissions
 fun BuddyTabIcon(
     buddy: LearnerSummaryBuddy,
     missions: LearnerSummaryMissions?,
-    modifier: Modifier = Modifier,
 ) {
-    Box(modifier.size(ICON_SIZE), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(ICON_SIZE), contentAlignment = Alignment.Center) {
         if (missions == null) {
             Buddy(buddy.look(), Modifier.fillMaxSize(), crop = BuddyCrop.Face)
         } else {

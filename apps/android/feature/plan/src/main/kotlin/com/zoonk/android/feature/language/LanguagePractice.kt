@@ -70,9 +70,8 @@ internal fun AlphabetRow(
     goalId: UUID,
     model: AlphabetSkipModel,
     open: (AppRoute) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ListRow(
             headline = { Text(alphabet.title) },
             supporting = {

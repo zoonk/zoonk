@@ -55,5 +55,4 @@ fun WeekDayLetter(
     )
 }
 
-/** A week day's ring, the same on every week. */
 val WEEK_RING = 30.dp
