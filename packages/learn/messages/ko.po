@@ -3129,6 +3129,15 @@ msgid "Lessons you finish show up here, so you can do them again anytime."
 msgstr "레슨을 완료하면 여기에 표시돼요. 언제든 다시 해 볼 수 있어요."
 
 #: src/completed-lessons/completed-lessons-view.tsx
+#: src/missions/mission-done-layer.tsx
+#: src/ready-lessons/ready-lesson-list.tsx
+#: src/ready-lessons/ready-lessons-sheet.tsx
+#: src/topic-outline/far-topic-sheet.tsx
+msgctxt "iFsDVR"
+msgid "Loading"
+msgstr "불러오는 중"
+
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/country/country-picker.tsx
 #: src/today/today-week-added.tsx
 msgctxt "eFuLTR"

@@ -39,7 +39,7 @@ function RowLeading({ shown }: { shown: MindMapShown }) {
   return (
     <ListRowLeading>
       {isMaking(shown) ? (
-        <Spinner className="text-muted-foreground size-4" role="presentation" />
+        <Spinner aria-hidden="true" className="text-muted-foreground size-4" />
       ) : (
         <KindIcon kind="mindMap" />
       )}
@@ -87,7 +87,7 @@ function RowAction({
   if (compact && isMaking(shown)) {
     return (
       <span className="flex size-7.5 items-center justify-center">
-        <Spinner className="text-muted-foreground size-4" role="presentation" />
+        <Spinner aria-hidden="true" className="text-muted-foreground size-4" />
       </span>
     );
   }

@@ -492,6 +492,18 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Noch einmal versuchen"
 
+#: src/app/[host]/[lang]/layout.tsx
+#: src/components/dashboard/more-tab.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Schließen"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/[host]/[lang]/layout.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
 #: src/app/[host]/[lang]/setup/layout.tsx
 #: src/components/private-bar.tsx
 msgctxt "TaW_Jm"
@@ -544,6 +556,11 @@ msgstr "Zu viele Versuche. Versuch es später noch einmal."
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
 msgstr "Da ist etwas schiefgelaufen. Versuch es gleich noch einmal."
+
+#: src/components/address-field.tsx
+msgctxt "1SvspN"
+msgid "Checking..."
+msgstr "Wir prüfen…"
 
 #: src/components/address-field.tsx
 msgctxt "2WLaH7"
@@ -1927,11 +1944,6 @@ msgctxt "I5NMJ8"
 msgid "More"
 msgstr "Mehr"
 
-#: src/components/dashboard/more-tab.tsx
-msgctxt "rbrahO"
-msgid "Close"
-msgstr "Schließen"
-
 #. After a large number, on a company's list of people: how many use its page without having shared their name. Their names show here once they do.
 #: src/components/dashboard/no-people.tsx
 msgctxt "f4IJfV"
@@ -2982,6 +2994,11 @@ msgstr "Eine Akademie für dein Unternehmen erstellen"
 msgctxt "FeZQvz"
 msgid "This page is yours"
 msgstr "Diese Seite gehört dir"
+
+#: src/components/page-is-yours.tsx
+msgctxt "iFsDVR"
+msgid "Loading"
+msgstr "Wird geladen"
 
 #. Printed on a company's poster beside a QR code, under the title of a course.
 #: src/components/poster/poster.tsx
