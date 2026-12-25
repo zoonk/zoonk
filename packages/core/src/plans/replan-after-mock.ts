@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { findMockToFollow } from "./_utils/mock-misses";
 import { parsePlanSettings } from "./path/plan-state";
 import { replanPathAfterMock } from "./path/replan-path-after-mock";
@@ -20,7 +20,7 @@ async function findMockToCatchUp({
   }
 
   const [plan, latest] = await Promise.all([
-    prisma.plan.findUnique({ select: { settings: true }, where: { goalId: goal.id } }),
+    db.query.plans.findFirst({ columns: { settings: true }, where: { goalId: goal.id } }),
     findMockToFollow({ goalId: goal.id, now }),
   ]);
 
@@ -38,8 +38,8 @@ export async function catchUpMockReplan({
   now?: Date;
   userId: string;
 }): Promise<void> {
-  const goal = await prisma.goal.findFirst({
-    select: { id: true, kind: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { id: true, kind: true },
     where: { id: goalId, userId },
   });
 

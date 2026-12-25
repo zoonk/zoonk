@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 import { lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { type MistakeReplay, readMistakeReplay } from "../mistake-replay";
 import { type RecordedMistakeSnapshot } from "../mistake-snapshot";
@@ -37,7 +37,7 @@ export async function saveRefreshedMistakes(
 
   const now = new Date().toISOString();
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
     UPDATE mistakes AS entry
     SET fixed_at = CASE WHEN change.fixed THEN ${now}::timestamp ELSE entry.fixed_at END,
       snapshot = change.snapshot,
@@ -45,11 +45,11 @@ export async function saveRefreshedMistakes(
       step_id = COALESCE(change.step_id, entry.step_id),
       updated_at = ${now}::timestamp
     FROM unnest(
-      ${mistakes.map((mistake) => mistake.id)}::uuid[],
-      ${mistakes.map((mistake) => mistake.fixed)}::boolean[],
-      ${mistakes.map((mistake) => JSON.stringify(mistake.snapshot))}::jsonb[],
-      ${mistakes.map((mistake) => mistake.movedToStepId)}::uuid[]
+      ${sql.param(mistakes.map((mistake) => mistake.id))}::uuid[],
+      ${sql.param(mistakes.map((mistake) => mistake.fixed))}::boolean[],
+      ${sql.param(mistakes.map((mistake) => JSON.stringify(mistake.snapshot)))}::jsonb[],
+      ${sql.param(mistakes.map((mistake) => mistake.movedToStepId))}::uuid[]
     ) AS change(id, fixed, snapshot, step_id)
     WHERE entry.id = change.id
-  `;
+  `);
 }

@@ -1,26 +1,27 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { LISTED_COURSE } from "./listed-course";
 
 async function readFirstChapter(courseId: string) {
-  const first = await prisma.courseChapter.findFirst({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    select: {
+  const first = await db.query.courseChapters.findFirst({
+    columns: {},
+    orderBy: (row) => [asc(row.level), asc(row.position)],
+    where: { courseId },
+    with: {
       chapter: {
-        select: {
-          createdAt: true,
+        columns: { createdAt: true, outlineStatus: true },
+        with: {
           lessons: {
+            columns: {},
+            limit: 1,
             orderBy: { position: "asc" },
-            select: { lesson: { select: { contentStatus: true, id: true } } },
-            take: 1,
+            with: { lesson: { columns: { contentStatus: true, id: true } } },
           },
-          outlineStatus: true,
         },
       },
     },
-    where: { courseId },
   });
 
   return first && { ...first.chapter, lesson: first.chapter.lessons[0]?.lesson ?? null };
@@ -45,19 +46,26 @@ function isUnfinished(chapter: FirstChapter): boolean {
  */
 export async function findLeadCourse(organizationId: string): Promise<string | null> {
   const [site, [started, another], lead] = await Promise.all([
-    prisma.brandSite.findUnique({
-      where: { claimedAt: { not: null }, organizationId, removedAt: null, state: "draft" },
+    db.query.brandSites.findFirst({
+      where: {
+        claimedAt: { isNotNull: true },
+        organizationId,
+        removedAt: { isNull: true },
+        state: "draft",
+      },
     }),
-    prisma.academyCourse.findMany({
-      take: 2,
-      where: { course: { courseChapters: { some: {} }, organizationId } },
+    db.query.academyCourses.findMany({
+      limit: 2,
+      orderBy: { courseId: "asc" },
+      where: { course: { courseChapters: true, organizationId } },
     }),
-    prisma.academyCourse.findFirst({
-      orderBy: [{ shelf: { position: "asc" } }, { shelf: { id: "asc" } }, { position: "asc" }],
+    db.query.academyCourses.findFirst({
+      // oxlint-disable-next-line zoonk/ordered-sort, sort-keys -- A related table's column can't be in a list.
+      orderBy: { shelf: { position: "asc", id: "asc" }, position: "asc" },
       where: {
         AND: [LISTED_COURSE, { course: { organizationId } }],
         kind: "idea",
-        originalId: null,
+        originalId: { isNull: true },
       },
     }),
   ]);
@@ -104,7 +112,9 @@ export async function getTeamFirstLesson({
   const { organizationId } = actor;
 
   const [course, lead] = await Promise.all([
-    isUuid(courseId) ? prisma.course.findUnique({ where: { id: courseId, organizationId } }) : null,
+    isUuid(courseId)
+      ? db.query.courses.findFirst({ where: { id: courseId, organizationId } })
+      : null,
     findLeadCourse(organizationId),
   ]);
 

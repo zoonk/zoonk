@@ -1,5 +1,5 @@
 import "server-only";
-import { type Mistake, type MistakePracticeRound, prisma } from "@zoonk/db";
+import { type Mistake, type MistakePracticeRound, db } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { io } from "next/cache";
 import { getRulesByMistake } from "../language/patterns/mistake-rules";
@@ -223,8 +223,8 @@ async function answeredDrills(round: MistakePracticeRound | null) {
     return [];
   }
 
-  return prisma.mistake.findMany({
-    select: { cause: true, id: true, skillId: true },
-    where: { ...visibleMistakeWhere, id: { in: ids }, userId: round.userId },
+  return db.query.mistakes.findMany({
+    columns: { cause: true, id: true, skillId: true },
+    where: { ...visibleMistakeWhere, id: { in: [...ids] }, userId: round.userId },
   });
 }

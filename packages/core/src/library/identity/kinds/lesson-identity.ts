@@ -3,7 +3,7 @@ import {
   type LibraryIdentityCandidate,
   type LibraryIdentitySubject,
 } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type Filter, type SQL, db, sameAs, sql } from "@zoonk/db";
 import {
   buildLessonIdentityKey,
   scopeCompanyKey,
@@ -50,26 +50,28 @@ async function findExactLesson({
   request: LessonIdentityRequest;
 }): Promise<string | null> {
   const audience = request.audience ?? null;
-  const home = { homeChapter: { homeCourse: { audience } } };
+  const taughtTo = sameAs(audience);
+  const home = { homeChapter: { homeCourse: { audience: taughtTo } } } satisfies Filter<"lessons">;
 
-  const lesson = await prisma.lesson.findUnique({
-    select: { id: true, organizationId: true, ownerId: true, visibility: true },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { id: true, organizationId: true, ownerId: true, visibility: true },
     where: {
-      languageIdentity: { identityKey, language: request.language },
+      identityKey,
+      language: request.language,
       ...(audience
         ? {
             OR: [
               home,
               {
                 AND: [
-                  { OR: [{ homeChapter: null }, { homeChapter: { homeCourse: null } }] },
-                  { skills: { some: { skill: { audience } } } },
+                  { OR: [{ homeChapter: false }, { homeChapter: { homeCourse: false } }] },
+                  { skills: { skill: { audience } } },
                 ],
               },
             ],
           }
-        : { OR: [home, { homeChapter: null }, { homeChapter: { homeCourse: null } }] }),
-      skills: { every: { skill: { audience } } },
+        : { OR: [home, { homeChapter: false }, { homeChapter: { homeCourse: false } }] }),
+      NOT: { skills: { NOT: { skill: { audience: taughtTo } } } },
     },
   });
 
@@ -95,7 +97,7 @@ const LESSON_WITH_SKILLS_DOCUMENT = {
  * course, and it reuses no lesson homed in another course of its product, which a release update
  * may rewrite for a later release.
  */
-function toOutsidePinnedSql(courseId: string | null): Sql {
+function toOutsidePinnedSql(courseId: string | null): SQL {
   return sql`NOT EXISTS (
     SELECT 1 FROM library_chapters hc JOIN courses home ON home.id = hc.home_course_id
     WHERE hc.id = l.home_chapter_id
@@ -107,7 +109,7 @@ function toOutsidePinnedSql(courseId: string | null): Sql {
   )`;
 }
 
-function toEligibleLessonSql(request: LessonIdentityRequest): Sql {
+function toEligibleLessonSql(request: LessonIdentityRequest): SQL {
   const contentOwner = getRequestOwner(request);
 
   return sql`l.language = ${request.language}
@@ -144,7 +146,7 @@ function toEligibleLessonSql(request: LessonIdentityRequest): Sql {
     AND ${toOutsidePinnedSql(request.course?.id ?? null)}`;
 }
 
-function toLessonsHoldingSql({ eligible, query }: { eligible: Sql; query: Sql }): Sql {
+function toLessonsHoldingSql({ eligible, query }: { eligible: SQL; query: SQL }): SQL {
   return sql`SELECT l.id FROM ${toIndexedMatchesSql({ document: LESSON_DOCUMENT, query })}
     WHERE ${eligible}`;
 }
@@ -154,10 +156,10 @@ function toLessonsTeachingSql({
   language,
   query,
 }: {
-  eligible: Sql;
+  eligible: SQL;
   language: string;
-  query: Sql;
-}): Sql {
+  query: SQL;
+}): SQL {
   // `OFFSET 0` keeps PostgreSQL from merging steps and rescanning eligibility indexes for each lesson.
   return sql`SELECT l.id FROM ${toIndexedMatchesSql({ document: SKILL_DOCUMENT, query })}
     CROSS JOIN LATERAL (
@@ -216,7 +218,7 @@ async function findRankedLessonIds({
   const { matches, rank } = toVectorSearchSql({ search, vector: sql`document` });
 
   // Materialized so each lesson's document is computed once, for both the match and the rank.
-  const rows = await prisma.$queryRaw<{ id: string }[]>`
+  const { rows } = await db.execute<{ id: string }>(sql`
     WITH pool AS (
       SELECT id FROM (${holding}) holding
       UNION
@@ -232,7 +234,7 @@ async function findRankedLessonIds({
     SELECT id FROM documents
     WHERE ${matches}
     ORDER BY ${rank} DESC, id
-    LIMIT ${MAX_IDENTITY_CANDIDATES}`;
+    LIMIT ${MAX_IDENTITY_CANDIDATES}`);
 
   return rows.map((row) => row.id);
 }
@@ -240,26 +242,29 @@ async function findRankedLessonIds({
 export async function loadLessonCandidates(
   ids: readonly string[],
 ): Promise<LibraryIdentityCandidate[]> {
-  const lessons = await prisma.lesson.findMany({
-    include: {
+  const lessons = await db.query.lessons.findMany({
+    columns: { spec: false, summary: false },
+    where: { id: { in: [...ids] } },
+    with: {
       chapters: {
+        columns: {},
         orderBy: { createdAt: "asc" },
-        select: {
+        with: {
           chapter: {
-            select: {
+            columns: {},
+            with: {
               courses: {
+                columns: {},
                 orderBy: { createdAt: "asc" },
-                select: { course: { select: { title: true } } },
+                with: { course: { columns: { title: true } } },
               },
-              homeCourse: { select: { title: true } },
+              homeCourse: { columns: { title: true } },
             },
           },
         },
       },
-      skills: { include: { skill: { select: { name: true } } } },
+      skills: { with: { skill: { columns: { name: true } } } },
     },
-    omit: { spec: true, summary: true },
-    where: { id: { in: [...ids] } },
   });
 
   return lessons.map((lesson) => ({

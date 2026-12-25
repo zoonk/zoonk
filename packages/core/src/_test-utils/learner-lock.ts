@@ -1,5 +1,5 @@
 import { setTimeout } from "node:timers/promises";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, sql } from "@zoonk/db";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 
 export const LEARNER_LOCK = /FROM users WHERE id = \S+::uuid FOR NO KEY UPDATE/u;
@@ -9,7 +9,8 @@ const POLL_INTERVAL_MS = 50;
 
 async function countBlockedStatements(holderPID: number, statement: RegExp): Promise<number> {
   // A second contender for the same row waits behind the first one, not the holder itself.
-  const blocked = await prisma.$queryRaw<{ query: string }[]>`
+  const blocked = (
+    await db.execute<{ query: string }>(sql`
     WITH RECURSIVE waiting(pid) AS (
       SELECT pid FROM pg_stat_activity WHERE ${holderPID}::int = ANY(pg_blocking_pids(pid))
       UNION
@@ -17,7 +18,8 @@ async function countBlockedStatements(holderPID: number, statement: RegExp): Pro
       JOIN waiting ON waiting.pid = ANY(pg_blocking_pids(activity.pid))
     )
     SELECT query FROM pg_stat_activity WHERE pid IN (SELECT pid FROM waiting)
-  `;
+  `)
+  ).rows;
 
   return blocked.filter(({ query }) => statement.test(query)).length;
 }
@@ -57,9 +59,9 @@ function holdLock({
   const held = Promise.withResolvers<number>();
   const released = Promise.withResolvers<null>();
 
-  const done = prisma.$transaction(async (tx) => {
+  const done = db.transaction(async (tx) => {
     await lock(tx);
-    const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+    const [backend] = (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)).rows;
     held.resolve(backend?.pid ?? 0);
     await released.promise;
     await beforeCommit?.(tx);
@@ -89,26 +91,26 @@ export function holdPlanLock({
 }) {
   return holdLock({
     beforeCommit,
-    lock: (tx) => tx.$queryRaw`SELECT id FROM plans WHERE id = ${planId}::uuid FOR UPDATE`,
+    lock: (tx) => tx.execute(sql`SELECT id FROM plans WHERE id = ${planId}::uuid FOR UPDATE`),
   });
 }
 
 export function holdSourceLock(sourceId: string) {
   return holdLock({
     lock: (tx) =>
-      tx.$queryRaw`SELECT id FROM sources WHERE id = ${sourceId}::uuid FOR NO KEY UPDATE`,
+      tx.execute(sql`SELECT id FROM sources WHERE id = ${sourceId}::uuid FOR NO KEY UPDATE`),
   });
 }
 
 export function holdLessonLock(lessonId: string) {
   return holdLock({
     lock: (tx) =>
-      tx.$queryRaw`SELECT id FROM library_lessons WHERE id = ${lessonId}::uuid FOR UPDATE`,
+      tx.execute(sql`SELECT id FROM library_lessons WHERE id = ${lessonId}::uuid FOR UPDATE`),
   });
 }
 
 export function holdChapterMapsLock() {
-  return holdLock({ lock: (tx) => tx.$executeRaw`LOCK TABLE chapter_mind_maps IN SHARE MODE` });
+  return holdLock({ lock: (tx) => tx.execute(sql`LOCK TABLE chapter_mind_maps IN SHARE MODE`) });
 }
 
 export function holdProductLock({
@@ -121,6 +123,6 @@ export function holdProductLock({
   return holdLock({
     beforeCommit,
     lock: (tx) =>
-      tx.$queryRaw`SELECT id FROM products WHERE id = ${productId}::uuid FOR NO KEY UPDATE`,
+      tx.execute(sql`SELECT id FROM products WHERE id = ${productId}::uuid FOR NO KEY UPDATE`),
   });
 }

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import {
   studySessionBlockFixture,
@@ -87,11 +87,13 @@ describe("a lesson whose story fails to settle after it finished", () => {
     const { goal, planItemId } = await failSettlingLessonFromPlan();
 
     await expect(
-      prisma.studySessionBlock.findFirstOrThrow({ where: { session: { goalId: goal.id } } }),
+      db.query.studySessionBlocks
+        .findFirst({ where: { session: { goalId: goal.id } } })
+        .then(foundRow),
     ).resolves.toMatchObject({ status: "completed" });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: planItemId } }),
+      db.query.planItems.findFirst({ where: { id: planItemId } }).then(foundRow),
     ).resolves.toMatchObject({ status: "done" });
   });
 
@@ -106,7 +108,9 @@ describe("a lesson whose story fails to settle after it finished", () => {
     });
 
     await expect(
-      prisma.studySessionBlock.findFirstOrThrow({ where: { session: { goalId: goal.id } } }),
+      db.query.studySessionBlocks
+        .findFirst({ where: { session: { goalId: goal.id } } })
+        .then(foundRow),
     ).resolves.toMatchObject({ finishedOn: new Date("2026-09-30T00:00:00Z"), status: "completed" });
   });
 });

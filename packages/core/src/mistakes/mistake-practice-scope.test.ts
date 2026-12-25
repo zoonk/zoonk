@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -84,15 +84,18 @@ async function finishedMock({
   mistakeId: string;
   userId: string;
 }) {
-  const mock = await prisma.mockExam.create({
-    data: {
-      conditions: {},
-      finishedAt: new Date(),
-      sectionStartedAt: new Date(),
-      status: "finished",
-      userId,
-    },
-  });
+  const mock = foundRow(
+    await db
+      .insert(tables.mockExams)
+      .values({
+        conditions: {},
+        finishedAt: new Date(),
+        sectionStartedAt: new Date(),
+        status: "finished",
+        userId,
+      })
+      .returning(),
+  );
 
   const attempt = await attemptFixture({
     answer: { selectedIndex: 1 },
@@ -103,7 +106,11 @@ async function finishedMock({
     userId,
   });
 
-  await prisma.mistake.update({ data: { attemptId: attempt.id }, where: { id: mistakeId } });
+  await db
+    .update(tables.mistakes)
+    .set({ attemptId: attempt.id })
+    .where(eq(tables.mistakes.id, mistakeId));
+
   return mock.id;
 }
 
@@ -125,7 +132,10 @@ describe("Scoped mistake practice", () => {
       status: "active",
     });
 
-    await prisma.item.update({ data: { retiredAt: new Date() }, where: { id: retired!.item.id } });
+    await db
+      .update(tables.items)
+      .set({ retiredAt: new Date() })
+      .where(eq(tables.items.id, retired!.item.id));
 
     const input = { blockId: block.id, timeZone: "UTC" };
     const finish = { ...input, answerIds: [] };
@@ -156,7 +166,8 @@ describe("Scoped mistake practice", () => {
         mistakeId: mistake.id,
       });
 
-    const blockRow = () => prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const blockRow = () =>
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow);
 
     await expect(answer(outside!)).resolves.toStrictEqual({ status: "notFound" });
     await expect(answer(last!)).resolves.toMatchObject({ status: "ready" });
@@ -192,7 +203,10 @@ describe("Scoped mistake practice", () => {
     await expect(blockRow()).resolves.toStrictEqual(finished);
 
     await expect(
-      prisma.attempt.count({ where: { studySessionId: null, userId: user.id } }),
+      db.$count(
+        tables.attempts,
+        matching.attempts({ studySessionId: { isNull: true }, userId: user.id }),
+      ),
     ).resolves.toBe(2);
   });
 
@@ -228,7 +242,9 @@ describe("Scoped mistake practice", () => {
       throw new Error(`Expected an answer, got ${answered.status}`);
     }
 
-    const blockRow = () => prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const blockRow = () =>
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow);
+
     const finish = { answerIds: [answered.feedback.answerId], blockId: block.id, timeZone: "UTC" };
 
     await expect(finishMistakePractice(finish)).resolves.toMatchObject({ status: "ready" });
@@ -250,9 +266,9 @@ describe("Scoped mistake practice", () => {
     });
 
     await expect(
-      prisma.mistake.findMany({
+      db.query.mistakes.findMany({
+        columns: { id: true, status: true },
         orderBy: { id: "asc" },
-        select: { id: true, status: true },
         where: { id: { in: [unplayable!.mistake.id, outside!.mistake.id] } },
       }),
     ).resolves.toStrictEqual(
@@ -276,10 +292,10 @@ describe("Scoped mistake practice", () => {
       status: "active",
     });
 
-    await prisma.mistake.updateMany({
-      data: { missedAt: new Date(0) },
-      where: { id: { in: assigned.map(({ mistake }) => mistake.id) } },
-    });
+    await db
+      .update(tables.mistakes)
+      .set({ missedAt: new Date(0) })
+      .where(matching.mistakes({ id: { in: assigned.map(({ mistake }) => mistake.id) } }));
 
     mockSession(user.id);
 
@@ -296,7 +312,9 @@ describe("Scoped mistake practice", () => {
       });
 
     const input = { blockId: block.id, timeZone: "UTC" };
-    const read = () => prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+
+    const read = () =>
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow);
 
     await expect(fix(assigned[0]!)).resolves.toMatchObject({
       feedback: { fixed: true },
@@ -336,30 +354,33 @@ describe("Scoped mistake practice", () => {
       goalFixture({ userId: user.id }),
     ]);
 
-    const mock = await prisma.mockExam.create({
-      data: {
-        conditions: mockConditionsSchema.parse({
-          day: null,
-          examQuestions: null,
-          fullLength: true,
-          partialCredit: "allOrNothing",
-          purpose: "practice",
-          reused: 0,
-          scoring: "raw",
-          sections: [],
-          shape: null,
-          startTime: null,
-          timeZone: "UTC",
-          timedOutSections: [],
-          wrongPenalty: 0,
-        }),
-        finishedAt: new Date(),
-        goalId: goal.id,
-        sectionStartedAt: new Date(),
-        status: "finished",
-        userId: user.id,
-      },
-    });
+    const mock = foundRow(
+      await db
+        .insert(tables.mockExams)
+        .values({
+          conditions: mockConditionsSchema.parse({
+            day: null,
+            examQuestions: null,
+            fullLength: true,
+            partialCredit: "allOrNothing",
+            purpose: "practice",
+            reused: 0,
+            scoring: "raw",
+            sections: [],
+            shape: null,
+            startTime: null,
+            timeZone: "UTC",
+            timedOutSections: [],
+            wrongPenalty: 0,
+          }),
+          finishedAt: new Date(),
+          goalId: goal.id,
+          sectionStartedAt: new Date(),
+          status: "finished",
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     const row = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
     const item = parseChoiceItem(row);
@@ -386,7 +407,10 @@ describe("Scoped mistake practice", () => {
     const earlier = await recordLearnerAnswer(miss);
 
     await Promise.all([
-      prisma.mistake.update({ data: { cause: "gap" }, where: { id: earlier.mistake!.id } }),
+      db
+        .update(tables.mistakes)
+        .set({ cause: "gap" })
+        .where(eq(tables.mistakes.id, earlier.mistake!.id)),
       attemptFixture({ isCorrect: true, itemId: item.id, skillId: skill.id, userId: user.id }),
       attemptFixture({ isCorrect: true, itemId: item.id, skillId: skill.id, userId: user.id }),
     ]);
@@ -408,10 +432,10 @@ describe("Scoped mistake practice", () => {
       status: "ready",
     });
 
-    await prisma.mistake.update({
-      data: { missedAt: new Date(0) },
-      where: { id: earlier.mistake!.id },
-    });
+    await db
+      .update(tables.mistakes)
+      .set({ missedAt: new Date(0) })
+      .where(eq(tables.mistakes.id, earlier.mistake!.id));
 
     const answered = await answerMistakePractice({
       input: {
@@ -441,7 +465,9 @@ describe("Scoped mistake practice", () => {
     ).resolves.toMatchObject({ result: { hasMorePractice: false, total: 1 }, status: "ready" });
 
     await expect(
-      prisma.learningEvent.findFirst({ where: { lessonKind: "mistakePractice", userId: user.id } }),
+      db.query.learningEvents.findFirst({
+        where: { lessonKind: "mistakePractice", userId: user.id },
+      }),
     ).resolves.toMatchObject({ goalId: goal.id });
 
     await expect(getMock(mock.id)).resolves.toMatchObject({
@@ -456,16 +482,16 @@ describe("Scoped mistake practice", () => {
       const user = await userFixture();
       const [first, next] = await questions(user.id);
 
-      await prisma.mistake.update({
-        data: { missedAt: new Date(0) },
-        where: { id: first!.mistake.id },
-      });
+      await db
+        .update(tables.mistakes)
+        .set({ missedAt: new Date(0) })
+        .where(eq(tables.mistakes.id, first!.mistake.id));
 
       if (earlier) {
-        await prisma.mistake.update({
-          data: { missedAt: new Date(0) },
-          where: { id: next!.mistake.id },
-        });
+        await db
+          .update(tables.mistakes)
+          .set({ missedAt: new Date(0) })
+          .where(eq(tables.mistakes.id, next!.mistake.id));
       }
 
       mockSession(user.id);
@@ -501,9 +527,11 @@ describe("Scoped mistake practice", () => {
 
     const [assigned, mock] = await Promise.all([
       questions(user.id),
-      prisma.mockExam.create({
-        data: { conditions: {}, sectionStartedAt: new Date(), userId: user.id },
-      }),
+      db
+        .insert(tables.mockExams)
+        .values({ conditions: {}, sectionStartedAt: new Date(), userId: user.id })
+        .returning()
+        .then(foundRow),
     ]);
 
     const [miss] = assigned;
@@ -516,10 +544,10 @@ describe("Scoped mistake practice", () => {
       userId: user.id,
     });
 
-    await prisma.mistake.update({
-      data: { attemptId: attempt.id },
-      where: { id: miss!.mistake.id },
-    });
+    await db
+      .update(tables.mistakes)
+      .set({ attemptId: attempt.id })
+      .where(eq(tables.mistakes.id, miss!.mistake.id));
 
     mockSession(user.id);
 
@@ -533,10 +561,10 @@ describe("Scoped mistake practice", () => {
       notebook.status === "ready" && notebook.practice.map((entry) => entry.mistakeId),
     ).not.toContain(miss!.mistake.id);
 
-    await prisma.mockExam.update({
-      data: { finishedAt: new Date(), status: "finished" },
-      where: { id: mock.id },
-    });
+    await db
+      .update(tables.mockExams)
+      .set({ finishedAt: new Date(), status: "finished" })
+      .where(eq(tables.mockExams.id, mock.id));
 
     const scoped = await getMistakePractice({ mockId: mock.id });
 

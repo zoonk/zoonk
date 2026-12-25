@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
@@ -81,7 +81,7 @@ describe(getLearnerSummary, () => {
     const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
 
     await Promise.all([
-      prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } }),
+      db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id)),
       learningEventFixture({
         contentIds: { lessonId: lesson.id },
         endedAt: NOW,
@@ -149,9 +149,11 @@ describe(getLearnerSummary, () => {
     const [own, other] = await Promise.all([
       goalFixture({ timezone: "UTC", userId: user.id }),
       goalFixture({ organizationId: open.organizationId, timezone: "UTC", userId: user.id }),
-      prisma.brandPerson.create({
-        data: { consentedAt: NOW, organizationId: open.organizationId, userId: user.id },
-      }),
+      db
+        .insert(tables.brandPeople)
+        .values({ consentedAt: NOW, organizationId: open.organizationId, userId: user.id })
+        .returning()
+        .then(foundRow),
     ]);
 
     signIn(user);
@@ -168,25 +170,31 @@ describe(getLearnerSummary, () => {
     );
 
     // A job's plan the company doesn't pay for was never on its bill.
-    const opening = await prisma.brandOpening.create({
-      data: {
-        applyUrl: "https://halden.example/apply",
-        organizationId: full.organizationId,
-        slug: "mechanic",
-        title: "Mechanic",
-      },
-    });
+    const opening = foundRow(
+      await db
+        .insert(tables.brandOpenings)
+        .values({
+          applyUrl: "https://halden.example/apply",
+          organizationId: full.organizationId,
+          slug: "mechanic",
+          title: "Mechanic",
+        })
+        .returning(),
+    );
 
-    await prisma.goal.update({ data: { brandOpeningId: opening.id }, where: { id: goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ brandOpeningId: opening.id })
+      .where(eq(tables.goals.id, goal.id));
 
     const unpaid = await readGoalCompanies();
 
     expect(unpaid.get(goal.id)).toMatchObject({ lessonsBackAt: null, name });
 
-    await prisma.brandSite.update({
-      data: { removedAt: NOW },
-      where: { organizationId: full.organizationId },
-    });
+    await db
+      .update(tables.brandSites)
+      .set({ removedAt: NOW })
+      .where(eq(tables.brandSites.organizationId, full.organizationId));
 
     const removed = await readGoalCompanies();
 
@@ -272,10 +280,10 @@ describe(getLearnerSummary, () => {
       null,
     ]);
 
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { chapterId: intermediate.id, planId: plan.id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(matching.planItems({ chapterId: intermediate.id, planId: plan.id }));
 
     const later = await getLearnerSummary();
 
@@ -427,10 +435,10 @@ describe(getLearnerSummary, () => {
     const day = await studySessionFixture({ goalId: goal.id, localDate: TODAY, userId: other.id });
     await studySessionBlockFixture({ sessionId: day.id });
 
-    await prisma.userLearningProfile.update({
-      data: { activeGoalId: goal.id },
-      where: { userId: user.id },
-    });
+    await db
+      .update(tables.userLearningProfiles)
+      .set({ activeGoalId: goal.id })
+      .where(eq(tables.userLearningProfiles.userId, user.id));
 
     await expect(getLearnerSummary()).resolves.toMatchObject({
       activeGoalId: null,
@@ -446,7 +454,10 @@ async function learnerWithPlannedGoal() {
   const fixture = await learnerGoalFixture({ rounds: [2], userId: user.id });
 
   await Promise.all([
-    prisma.goal.update({ data: { timezone: "America/Sao_Paulo" }, where: { id: fixture.goal.id } }),
+    db
+      .update(tables.goals)
+      .set({ timezone: "America/Sao_Paulo" })
+      .where(eq(tables.goals.id, fixture.goal.id)),
     learningProfileFixture({ activeGoalId: fixture.goal.id, userId: user.id }),
   ]);
 

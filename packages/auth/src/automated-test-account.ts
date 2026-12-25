@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { isAutomatedTestRequest } from "@zoonk/utils/automated-test";
 import { type GenericEndpointContext } from "better-auth";
 
@@ -19,8 +19,8 @@ export async function markAutomatedTestAccount({
     return;
   }
 
-  await prisma.user.updateMany({
-    data: { analyticsDisabled: true },
-    where: { analyticsDisabled: false, id: userId },
-  });
+  await db
+    .update(tables.users)
+    .set({ analyticsDisabled: true })
+    .where(matching.users({ analyticsDisabled: false, id: userId }));
 }

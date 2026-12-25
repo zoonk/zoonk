@@ -1,5 +1,5 @@
 import "server-only";
-import { BuddyGlasses, type Milestone, prisma } from "@zoonk/db";
+import { BuddyGlasses, type Milestone, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readEntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
@@ -102,16 +102,16 @@ export async function markMilestoneShown(milestoneId: string): Promise<Milestone
 
   const userId = session.user.id;
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await markLearnerChanged(tx, { userId });
 
-    await tx.milestone.updateMany({
-      data: { shownAt: new Date() },
-      where: { id: milestoneId, shownAt: null, userId },
-    });
+    await tx
+      .update(tables.milestones)
+      .set({ shownAt: new Date() })
+      .where(matching.milestones({ id: milestoneId, shownAt: { isNull: true }, userId }));
   });
 
-  const milestone = await prisma.milestone.findFirst({ where: { id: milestoneId, userId } });
+  const milestone = await db.query.milestones.findFirst({ where: { id: milestoneId, userId } });
 
   return milestone ? { milestone, status: "ready" } : { status: "notFound" };
 }

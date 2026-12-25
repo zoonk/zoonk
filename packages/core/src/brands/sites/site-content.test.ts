@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
@@ -6,8 +6,9 @@ import { placeCourse } from "../academy/place-course";
 import { getSiteProduct, listSiteNews, listSiteProducts, searchSite } from "./site-content";
 
 async function releaseFixture(productId: string, { name, days }: { days: number; name: string }) {
-  return prisma.productRelease.create({
-    data: {
+  return db
+    .insert(tables.productReleases)
+    .values({
       model: "test",
       name,
       normalizedName: name.toLowerCase(),
@@ -16,8 +17,9 @@ async function releaseFixture(productId: string, { name, days }: { days: number;
       releasedAt: new Date(Date.now() + days * MS_PER_DAY),
       runId: "test",
       slug: name.toLowerCase().replaceAll(" ", "-"),
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 describe("what a company's site shows", () => {
@@ -43,7 +45,10 @@ describe("what a company's site shows", () => {
 
     await releaseFixture(product.id, { days: -2, name: "Spring" });
 
-    await prisma.product.update({ data: { archivedAt: new Date() }, where: { id: product.id } });
+    await db
+      .update(tables.products)
+      .set({ archivedAt: new Date() })
+      .where(eq(tables.products.id, product.id));
 
     await expect(listSiteProducts({ language: "en", organizationId })).resolves.toStrictEqual([]);
     await expect(listSiteNews({ organizationId })).resolves.toStrictEqual([]);
@@ -56,27 +61,30 @@ describe("what a company's site shows", () => {
     const organizationId = organization.id;
     const place = { language: "en", organizationId };
 
-    const added = await prisma.product.createManyAndReturn({
-      data: Array.from({ length: 120 }, (_, index) => ({
-        createdAt: new Date(Date.now() + index),
-        description: "One of many.",
-        model: "test",
-        name: `Item ${index}`,
-        normalizedName: `item ${index}`,
-        organizationId,
-        promptVersion: "test",
-        runId: "test",
-        slug: `item-${index}`,
-        website: "https://example.com",
-      })),
-    });
+    const added = await db
+      .insert(tables.products)
+      .values(
+        Array.from({ length: 120 }, (_, index) => ({
+          createdAt: new Date(Date.now() + index),
+          description: "One of many.",
+          model: "test",
+          name: `Item ${index}`,
+          normalizedName: `item ${index}`,
+          organizationId,
+          promptVersion: "test",
+          runId: "test",
+          slug: `item-${index}`,
+          website: "https://example.com",
+        })),
+      )
+      .returning();
 
     const newest = added.at(-1);
 
-    await prisma.brandPage.update({
-      data: { productLines: [{ line: "Out this week.", productId: newest?.id }] },
-      where: { id: page.id },
-    });
+    await db
+      .update(tables.brandPages)
+      .set({ productLines: [{ line: "Out this week.", productId: newest?.id }] })
+      .where(eq(tables.brandPages.id, page.id));
 
     const listed = await listSiteProducts(place);
 
@@ -99,7 +107,7 @@ describe("what a company's site shows", () => {
     const organizationId = mine.organization.id;
 
     // The page names the lessons of the courses on it.
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       placeCourse(tx, { ...mine.answer.course, organizationId, productId: mine.product.id }),
     );
 

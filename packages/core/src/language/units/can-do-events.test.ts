@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
@@ -9,7 +9,7 @@ import { trackCallCanDos } from "./can-do-events";
 type Setup = Awaited<ReturnType<typeof languageGoalFixture>>;
 
 async function finishLesson({ lessonId, userId }: { lessonId: string; userId: string }) {
-  const { languageGoals } = await prisma.$transaction((tx) =>
+  const { languageGoals } = await db.transaction((tx) =>
     completeLessonPlanItems(tx, { lessonId, now: new Date(), runOrganizationId: null, userId }),
   );
 
@@ -17,8 +17,9 @@ async function finishLesson({ lessonId, userId }: { lessonId: string; userId: st
 }
 
 function renting({ renting: unit, user }: Setup, { won }: { won: boolean }) {
-  return prisma.languageConversation.create({
-    data: {
+  return db
+    .insert(tables.languageConversations)
+    .values({
       chapterId: unit.id,
       endedAt: new Date(),
       kind: "checkpoint",
@@ -31,8 +32,9 @@ function renting({ renting: unit, user }: Setup, { won }: { won: boolean }) {
       titleSnapshot: RENTING_SCENARIO.title,
       unitEvidence: won,
       userId: user.id,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 function sentCanDos() {

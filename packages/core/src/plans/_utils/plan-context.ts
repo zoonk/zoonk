@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Plan, type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type Plan, type PlanItem, type TransactionClient, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readLanguageAim } from "../../language/aims/language-aims";
@@ -76,7 +76,7 @@ export function getStateTargetDate(state: PlanState): Date | null {
 }
 
 export async function loadPlanContext({
-  db = prisma,
+  db: client = db,
   goal,
   now = new Date(),
   saved,
@@ -89,7 +89,7 @@ export async function loadPlanContext({
   saved?: SavedPlan | null;
   timeZone?: string | null;
 }): Promise<PlanContext | null> {
-  const plan = saved === undefined ? await loadSavedPlan(goal.id, db) : saved;
+  const plan = saved === undefined ? await loadSavedPlan(goal.id, client) : saved;
 
   if (!plan) {
     return null;

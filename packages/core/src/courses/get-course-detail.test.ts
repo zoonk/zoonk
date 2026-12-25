@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -28,7 +28,7 @@ describe(getCourseDetail, () => {
   });
 
   it("opens an ownerless edition by id before it has a catalog address or description", async () => {
-    const family = await prisma.courseFamily.create({ data: {} });
+    const family = foundRow(await db.insert(tables.courseFamilies).values({}).returning());
 
     const edition = await courseFixture({
       description: null,

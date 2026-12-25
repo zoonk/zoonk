@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -88,14 +88,16 @@ describe("a request that read the map as available, then waited at its claim", (
     const chapter = await writtenChapter();
     const [first, waiting] = await Promise.all([learnerOf(chapter), learnerOf(chapter)]);
 
-    await prisma.usageRecord.createMany({
-      data: [1, 2, 3].map(() => ({
-        generated: true,
-        kind: "mindMap" as const,
-        targetId: randomUUID(),
-        userId: waiting.userId,
-      })),
-    });
+    await db
+      .insert(tables.usageRecords)
+      .values(
+        [1, 2, 3].map(() => ({
+          generated: true,
+          kind: "mindMap" as const,
+          targetId: randomUUID(),
+          userId: waiting.userId,
+        })),
+      );
 
     const result = await askHeldBack({
       meanwhile: async () => {
@@ -105,7 +107,10 @@ describe("a request that read the map as available, then waited at its claim", (
     });
 
     expect(result.status).toBe("drawing");
-    await expect(prisma.usageRecord.count({ where: { userId: waiting.userId } })).resolves.toBe(3);
+
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, waiting.userId)),
+    ).resolves.toBe(3);
   });
 
   it("finds the map another learner finished meanwhile ready, and neither charges nor redraws it", async () => {
@@ -116,10 +121,10 @@ describe("a request that read the map as available, then waited at its claim", (
       meanwhile: async () => {
         await expect(requestChapterMindMapFor(first)).resolves.toMatchObject({ status: "drawing" });
 
-        await prisma.chapterMindMap.update({
-          data: { status: "completed", structure: MAP_STRUCTURE },
-          where: { chapterId: chapter.chapterId },
-        });
+        await db
+          .update(tables.chapterMindMaps)
+          .set({ status: "completed", structure: MAP_STRUCTURE })
+          .where(eq(tables.chapterMindMaps.chapterId, chapter.chapterId));
       },
       waiting,
     });
@@ -127,13 +132,15 @@ describe("a request that read the map as available, then waited at its claim", (
     expect(result.status).toBe("ready");
 
     await expect(
-      prisma.chapterMindMap.findUnique({
-        select: { status: true },
+      db.query.chapterMindMaps.findFirst({
+        columns: { status: true },
         where: { chapterId: chapter.chapterId },
       }),
     ).resolves.toStrictEqual({ status: "completed" });
 
-    await expect(prisma.usageRecord.count({ where: { userId: waiting.userId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, waiting.userId)),
+    ).resolves.toBe(0);
   });
 });
 
@@ -157,8 +164,8 @@ describe("two learners asking for the same new map at once", () => {
 
     const charged = await Promise.all(
       asks.map(async ({ userId }) => ({
-        claims: await prisma.usageRecord.count({ where: { userId } }),
-        owed: await prisma.followUp.count({ where: { userId } }),
+        claims: await db.$count(tables.usageRecords, eq(tables.usageRecords.userId, userId)),
+        owed: await db.$count(tables.followUps, eq(tables.followUps.userId, userId)),
       })),
     );
 
@@ -176,16 +183,16 @@ describe("a chapter map shared across learners", () => {
     const first = await learnerOf(chapter);
     const other = await learnerOf(chapter);
     await requestChapterMindMapFor(first);
-    await prisma.followUp.deleteMany({ where: { userId: first.userId } });
+    await db.delete(tables.followUps).where(eq(tables.followUps.userId, first.userId));
 
-    await prisma.chapterMindMap.update({
-      data: {
+    await db
+      .update(tables.chapterMindMaps)
+      .set({
         runId: "quiet",
         structure: MAP_STRUCTURE,
         updatedAt: new Date(Date.now() - 11 * 60_000),
-      },
-      where: { chapterId: chapter.chapterId },
-    });
+      })
+      .where(eq(tables.chapterMindMaps.chapterId, chapter.chapterId));
 
     mockSession(first.userId);
 
@@ -198,8 +205,13 @@ describe("a chapter map shared across learners", () => {
       status: "drawing",
     });
 
-    await expect(prisma.usageRecord.count({ where: { userId: other.userId } })).resolves.toBe(0);
-    await expect(prisma.followUp.count({ where: { userId: other.userId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, other.userId)),
+    ).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.followUps, eq(tables.followUps.userId, other.userId)),
+    ).resolves.toBe(0);
 
     await showChapterMindMap({ chapterId: first.chapterId, drawn: null, runId: "quiet" });
 
@@ -210,33 +222,36 @@ describe("a chapter map shared across learners", () => {
     vi.stubGlobal("zoonkMapRunReader", async () => null);
     const chapter = await writtenChapter();
     const asks = await Promise.all([learnerOf(chapter), learnerOf(chapter)]);
-    const where = { chapterId: chapter.chapterId };
+    const where = { chapterId: chapter.chapterId } satisfies Filter<"chapterMindMaps">;
 
-    await prisma.chapterMindMap.create({
-      data: {
+    await db
+      .insert(tables.chapterMindMaps)
+      .values({
         ...where,
         language: "en",
         runId: "stalled",
         status: "running",
         structure: MAP_STRUCTURE,
-      },
-    });
+      });
 
     await Promise.all(asks.map((ask) => requestChapterMindMapFor(ask)));
     await failChapterMindMap({ ...where, runId: "stalled" });
     await showChapterMindMap({ ...where, drawn: null, runId: "stalled" });
 
-    await expect(prisma.chapterMindMap.findUnique({ where })).resolves.toMatchObject({
+    await expect(db.query.chapterMindMaps.findFirst({ where })).resolves.toMatchObject({
       runId: null,
       status: "running",
     });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "mindMap", targetId: chapter.chapterId } }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "mindMap", targetId: chapter.chapterId }),
+      ),
     ).resolves.toBe(1);
 
     await expect(
-      prisma.followUp.count({ where: { key: `${chapter.chapterId}:launch` } }),
+      db.$count(tables.followUps, eq(tables.followUps.key, `${chapter.chapterId}:launch`)),
     ).resolves.toBe(1);
   });
 });

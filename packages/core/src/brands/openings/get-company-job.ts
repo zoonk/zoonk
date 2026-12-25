@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
@@ -53,8 +53,8 @@ export async function getCompanyJob({
 
   cacheTag(siteTag(reader.organizationId));
 
-  const opening = await prisma.brandOpening.findFirst({
-    select: {
+  const opening = await db.query.brandOpenings.findFirst({
+    columns: {
       applyUrl: true,
       id: true,
       place: true,

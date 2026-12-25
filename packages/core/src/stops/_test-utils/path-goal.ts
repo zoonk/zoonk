@@ -1,4 +1,4 @@
-import { type PlanItemStatus, prisma } from "@zoonk/db";
+import { type PlanItemStatus, db, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -74,10 +74,14 @@ async function askedItemFixture({
 }) {
   const item = await itemFixture({ content: choiceItemContent(), skillId });
 
-  await prisma.step.updateMany({
-    data: { itemId: item.id, skillId },
-    where: { id: { in: steps.flatMap((step) => (step.kind === "check" ? [step.id] : [])) } },
-  });
+  await db
+    .update(tables.steps)
+    .set({ itemId: item.id, skillId })
+    .where(
+      matching.steps({
+        id: { in: steps.flatMap((step) => (step.kind === "check" ? [step.id] : [])) },
+      }),
+    );
 }
 
 /**
@@ -166,14 +170,14 @@ export async function pathGoalFixture({
     goal,
     items: await listItems(plan.id),
     lessons: rows.map(({ lesson }) => lesson),
-    plan: await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
+    plan: foundRow(await db.query.plans.findFirst({ where: { id: plan.id } })),
     skills: rows.map(({ skill }) => skill),
     user,
   };
 }
 
 export function listItems(planId: string) {
-  return prisma.planItem.findMany({ orderBy: { position: "asc" }, where: { planId } });
+  return db.query.planItems.findMany({ orderBy: { position: "asc" }, where: { planId } });
 }
 
 export async function settleItems({
@@ -183,10 +187,10 @@ export async function settleItems({
   ids: readonly string[];
   status?: PlanItemStatus;
 }) {
-  await prisma.planItem.updateMany({
-    data: { completedAt: status === "done" ? PATH_NOW : null, status },
-    where: { id: { in: [...ids] } },
-  });
+  await db
+    .update(tables.planItems)
+    .set({ completedAt: status === "done" ? PATH_NOW : null, status })
+    .where(matching.planItems({ id: { in: [...ids] } }));
 }
 
 /** The element a test's fixture is known to hold, so the test reads without a fallback. */

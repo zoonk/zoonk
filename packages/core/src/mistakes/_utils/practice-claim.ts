@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, jsonAt } from "@zoonk/db";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { askRuleQuestion } from "../../language/patterns/mistake-rules";
 import { readBlockPayload } from "../../sessions/block-payload";
@@ -21,17 +21,17 @@ export async function hasPracticeCredit({
 }): Promise<boolean> {
   const localDate = getDateInTimeZone({ date: answeredAt, timeZone });
 
-  const counted = await transaction.attempt.findFirst({
-    select: { id: true },
+  const counted = await transaction.query.attempts.findFirst({
+    columns: { id: true },
     where: {
-      answer: { equals: mistakeId, path: ["practiceMistakeId"] },
+      RAW: (row) => jsonAt(row.answer, ["practiceMistakeId"]).eq(mistakeId),
       answeredAt: { gte: getStartOfLocalDay({ localDate, timeZone }) },
-      studySessionId: null,
+      studySessionId: { isNull: true },
       userId,
     },
   });
 
-  return counted === null;
+  return !counted;
 }
 
 export function canAnswerBlockMistake({
@@ -62,7 +62,7 @@ export function refuseClosedMistake({
 }) {
   return async function refuse(transaction: TransactionClient): Promise<"closed" | null> {
     if (run?.blockId) {
-      const block = await transaction.studySessionBlock.findFirst({
+      const block = await transaction.query.studySessionBlocks.findFirst({
         where: { id: run.blockId, session: { userId } },
       });
 
@@ -71,8 +71,8 @@ export function refuseClosedMistake({
       }
     }
 
-    const open = await transaction.mistake.findFirst({
-      select: { id: true },
+    const open = await transaction.query.mistakes.findFirst({
+      columns: { id: true },
       where: { ...openVisibleMistakeWhere, id: mistakeId, userId },
     });
 

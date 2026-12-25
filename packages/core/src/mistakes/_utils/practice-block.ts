@@ -1,5 +1,5 @@
 import "server-only";
-import { type Mistake, type TransactionClient, prisma } from "@zoonk/db";
+import { type Mistake, type TransactionClient, db, eq, foundRow, jsonAt, tables } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
@@ -19,12 +19,12 @@ export async function findPracticeBlock({
     return null;
   }
 
-  const block = await prisma.studySessionBlock.findFirst({
-    include: { session: { include: { goal: true } } },
+  const block = await db.query.studySessionBlocks.findFirst({
     where: {
       id: blockId,
       session: { ...(organizationId && { goal: { organizationId } }), userId },
     },
+    with: { session: { with: { goal: true } } },
   });
 
   if (!block) {
@@ -64,7 +64,7 @@ export async function addUncheckedBlockMistakes(
   tx: TransactionClient,
   { blockId, mistakeIds, userId }: { blockId: string; mistakeIds: string[]; userId: string },
 ): Promise<boolean> {
-  const block = await tx.studySessionBlock.findFirst({
+  const block = await tx.query.studySessionBlocks.findFirst({
     where: { id: blockId, session: { userId }, status: "active" },
   });
 
@@ -78,12 +78,15 @@ export async function addUncheckedBlockMistakes(
     return false;
   }
 
-  await tx.studySessionBlock.update({
-    data: {
-      payload: { ...payload, uncheckedMistakeIds: [...payload.uncheckedMistakeIds, ...added] },
-    },
-    where: { id: block.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.studySessionBlocks)
+      .set({
+        payload: { ...payload, uncheckedMistakeIds: [...payload.uncheckedMistakeIds, ...added] },
+      })
+      .where(eq(tables.studySessionBlocks.id, block.id))
+      .returning({ id: tables.studySessionBlocks.id }),
+  );
 
   return true;
 }
@@ -103,14 +106,14 @@ export async function loadPendingBlockMistakes({
   }
 
   const [open, attempts] = await Promise.all([
-    prisma.mistake.findMany({
-      where: { ...openVisibleMistakeWhere, id: { in: mistakeIds }, userId },
+    db.query.mistakes.findMany({
+      where: { ...openVisibleMistakeWhere, id: { in: [...mistakeIds] }, userId },
     }),
-    prisma.attempt.findMany({
-      select: { answer: true },
+    db.query.attempts.findMany({
+      columns: { answer: true },
       where: {
-        answer: { equals: blockId, path: ["practiceBlockId"] },
-        studySessionId: null,
+        RAW: (row) => jsonAt(row.answer, ["practiceBlockId"]).eq(blockId),
+        studySessionId: { isNull: true },
         userId,
       },
     }),

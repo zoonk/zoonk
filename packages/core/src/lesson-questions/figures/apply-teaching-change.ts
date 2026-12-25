@@ -1,5 +1,12 @@
 import "server-only";
-import { type TeachingChange, type TransactionClient } from "@zoonk/db";
+import {
+  type TeachingChange,
+  type TransactionClient,
+  eq,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { hasSayingRoom, writeSaying } from "../../profile/sayings/_utils/saying-writes";
@@ -16,8 +23,8 @@ export async function applyTeachingChange({
   previewStepId?: string;
   tx: TransactionClient;
 }) {
-  const step = await tx.step.findFirst({
-    select: { lessonId: true },
+  const step = await tx.query.steps.findFirst({
+    columns: { lessonId: true },
     where: {
       ...CURRENT_STEPS,
       id: stepId,
@@ -29,14 +36,14 @@ export async function applyTeachingChange({
     return "notPossible";
   }
 
-  const existing = await tx.learnerSaying.findFirst({
-    select: { id: true },
+  const existing = await tx.query.learnerSayings.findFirst({
+    columns: { id: true },
     where: {
       OR: [{ text }, ...(sayingId ? [{ id: sayingId }] : [])],
       goalId,
-      removedAt: null,
+      removedAt: { isNull: true },
       source: "buddy",
-      teachingChanges: { some: { status: "applied" } },
+      teachingChanges: { status: "applied" },
       userId,
     },
   });
@@ -48,16 +55,22 @@ export async function applyTeachingChange({
   const saying =
     existing ??
     (sayingId
-      ? await tx.learnerSaying.update({
-          data: { removedAt: null },
-          where: { id: sayingId, userId },
-        })
+      ? foundRow(
+          await tx
+            .update(tables.learnerSayings)
+            .set({ removedAt: null })
+            .where(matching.learnerSayings({ id: sayingId, userId }))
+            .returning(),
+        )
       : await writeSaying(tx, { goalId, source: "buddy", sourceRef: questionId, text, userId }));
 
-  await tx.teachingChange.update({
-    data: { decidedAt: new Date(), sayingId: saying.id, status: "applied" },
-    where: { id: changeId },
-  });
+  foundRow(
+    await tx
+      .update(tables.teachingChanges)
+      .set({ decidedAt: new Date(), sayingId: saying.id, status: "applied" })
+      .where(eq(tables.teachingChanges.id, changeId))
+      .returning({ id: tables.teachingChanges.id }),
+  );
 
   const drawings = await oweLessonFigures({
     goalId,

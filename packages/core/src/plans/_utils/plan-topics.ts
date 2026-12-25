@@ -1,7 +1,7 @@
 import "server-only";
 import { type PlanEditTopic } from "@zoonk/ai/tasks/plans/plan-edit-intent";
 import { type TopicSkillName, nameTopicSkills } from "@zoonk/ai/tasks/plans/topic-skill-names";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, db } from "@zoonk/db";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { type CurriculumScope } from "../../library/curriculum/curriculum-scope";
 import { resolveScopeSkills } from "../../library/curriculum/resolve-lesson-skills";
@@ -37,8 +37,8 @@ function findAnchorSkillIds({ context, count }: { context: PlanContext; count: n
 
 async function loadTopicScope(goal: PlanContext["goal"]): Promise<CurriculumScope> {
   const course = goal.primaryCourseId
-    ? await prisma.course.findUnique({
-        select: {
+    ? await db.query.courses.findFirst({
+        columns: {
           language: true,
           organizationId: true,
           targetLanguage: true,
@@ -54,7 +54,7 @@ async function loadTopicScope(goal: PlanContext["goal"]): Promise<CurriculumScop
     language: course?.language ?? goal.language,
     ownerId: null,
     targetLanguage: course?.targetLanguage ?? goal.targetLanguage,
-    teamId: course && toCourseReaders(course).teamId,
+    teamId: course ? toCourseReaders(course).teamId : null,
   };
 }
 
@@ -96,8 +96,8 @@ async function nameTopics({
 }
 
 async function loadAnchorLevels(skillIds: readonly (string | null)[]) {
-  const skills = await prisma.skill.findMany({
-    select: { id: true, level: true },
+  const skills = await db.query.skills.findMany({
+    columns: { id: true, level: true },
     where: { id: { in: skillIds.flatMap((skillId) => skillId ?? []) } },
   });
 

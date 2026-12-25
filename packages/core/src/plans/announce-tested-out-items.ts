@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { owePlanStartLessons } from "../follow-ups/owe-goal-lessons";
 import { isPlanReady } from "./_utils/apply-plan-change";
 import { listChangeTopics } from "./_utils/living-plan-change";
@@ -43,8 +43,8 @@ export async function announceTestedOutItems({
       return null;
     }
 
-    const announced = await prisma.planChange.findMany({
-      select: { payload: true },
+    const announced = await db.query.planChanges.findMany({
+      columns: { payload: true },
       where: { kind: "testedOut", planId: context.plan.id, status: "applied" },
     });
 

@@ -9,14 +9,12 @@ skills:
 
 allowBuilds:
   "@parcel/watcher": false
-  "@prisma/engines": true
   "@swc/core": true
   "@tailwindcss/oxide": true
   cbor-extract: false
   core-js: false
   free-email-domains: false
   esbuild: true
-  prisma: true
   sharp: false
   # officeparser's OCR dependency; its postinstall only prints a funding message.
   tesseract.js: false
@@ -94,8 +92,6 @@ overrides:
   "@hono/node-server@>=1.19.10 <2.1.6": ^2.1.6
   # Audit remediation (Neon CLI 9.22.2 pins 5.2.0): diff 5.2.2 stops parsePatch and applyPatch from looping on crafted patches.
   diff@>=5.0.0 <5.2.2: ^5.2.2
-  # Audit remediation (Prisma 7.10's config loader, @prisma/config, pins 3.20.0): 3.22.1 stops Schema.TemplateLiteral's compiled regex from backtracking on crafted input.
-  effect@<=3.22.0: ^3.22.1
   # Audit remediation (Workflow's queue client (@vercel/queue) and CLI (@oclif/core) ask for ^10.2): 11.0.10 fixes the globparts DoS, escape() matching more or less than its input, the pattern-cache memory exhaustion and the proto-key cache bypass; these callers only use minimatch(), which 11 keeps.
   minimatch@>=7.0.0 <11.0.10: ^11.0.10
   # Audit remediation (@tailwindcss/typography pins 6.0.10): 6.1.5 parses flat selectors in linear time.

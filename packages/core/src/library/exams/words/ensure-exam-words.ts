@@ -2,7 +2,7 @@ import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type TranslateExamWordsParams } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { isUnusableOutput } from "@zoonk/ai/unusable-output";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, sql, tables } from "@zoonk/db";
 import { SUPPORTED_LOCALES, getContentLocale } from "@zoonk/utils/locale";
 import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import {
@@ -44,8 +44,8 @@ const NAME_KINDS: ReadonlySet<ExamWordKind> = new Set([
 
 /** The languages the exam already has words in, which a new reading of it must keep whole. */
 export async function listExamWordLanguages(examBlueprintId: string): Promise<string[]> {
-  const rows = await prisma.examBlueprintWords.findMany({
-    select: { language: true },
+  const rows = await db.query.examBlueprintWords.findMany({
+    columns: { language: true },
     where: { examBlueprintId, registered: true, wordingDue: false },
   });
 
@@ -96,10 +96,13 @@ async function wordClaimedExam(request: WordingRequest, latest: WordingState, ow
   });
 
   if (missing.length > 0) {
-    await prisma.examBlueprintWords.update({
-      data: { wordingFailedAt: null, wordingInput: wordingInput(latest) },
-      where: { blueprintLanguage: { examBlueprintId, language }, wordingOwner: owner },
-    });
+    foundRow(
+      await db
+        .update(tables.examBlueprintWords)
+        .set({ wordingFailedAt: null, wordingInput: wordingInput(latest) })
+        .where(matching.examBlueprintWords({ examBlueprintId, language, wordingOwner: owner }))
+        .returning({ id: tables.examBlueprintWords.id }),
+    );
   }
 
   const unwritten = missing.filter(({ sameAs }) => !sameAs);
@@ -121,23 +124,23 @@ async function wordClaimedExam(request: WordingRequest, latest: WordingState, ow
 
   const added = withSharedWordings({ known: words, missing, written: generated?.data.words ?? {} });
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await saveExamWords(tx, { exam, examBlueprintId, language, words: added });
 
     const current = await loadMissing({ examBlueprintId, language }, tx);
 
-    const saved = await tx.examBlueprintWords.updateMany({
-      data: {
+    const saved = await tx
+      .update(tables.examBlueprintWords)
+      .set({
         wordedAt: new Date(),
         wordingDue: Boolean(current?.missing.length),
         wordingFailedAt: null,
         wordingInput: null,
         wordingOwner: null,
-      },
-      where: { examBlueprintId, language, wordingOwner: owner },
-    });
+      })
+      .where(matching.examBlueprintWords({ examBlueprintId, language, wordingOwner: owner }));
 
-    if (!saved.count) {
+    if (!saved.rowCount) {
       throw new Error("The exam wording claim changed before its words were saved.");
     }
   });
@@ -156,7 +159,7 @@ async function wordExam(
 
   const key = { ...request, language };
   const { examBlueprintId } = key;
-  const initial = await loadMissing(key, prisma);
+  const initial = await loadMissing(key, db);
 
   if (!initial) {
     return false;
@@ -173,19 +176,23 @@ async function wordExam(
   checkRecentFailure(initial);
 
   if (!initial.registered) {
-    await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM exam_blueprints WHERE id=${examBlueprintId}::uuid FOR SHARE`;
+    await db.transaction(async (tx) => {
+      await tx.execute(
+        sql`SELECT id FROM exam_blueprints WHERE id=${examBlueprintId}::uuid FOR SHARE`,
+      );
 
-      await tx.examBlueprintWords.upsert({
-        create: { examBlueprintId, language },
-        update: { registered: true },
-        where: { blueprintLanguage: { examBlueprintId, language } },
-      });
+      await tx
+        .insert(tables.examBlueprintWords)
+        .values({ examBlueprintId, language })
+        .onConflictDoUpdate({
+          set: { registered: true },
+          target: [tables.examBlueprintWords.examBlueprintId, tables.examBlueprintWords.language],
+        });
     });
   }
 
   const wrote = await withExamWordingClaim({ examBlueprintId, language }, owner, async () => {
-    const latest = await loadMissing(key, prisma);
+    const latest = await loadMissing(key, db);
 
     if (!latest || isReady(latest)) {
       return false;
@@ -200,8 +207,8 @@ async function wordExam(
     return false;
   }
 
-  const goals = await prisma.goal.findMany({
-    select: { language: true, userId: true },
+  const goals = await db.query.goals.findMany({
+    columns: { language: true, userId: true },
     where: { examBlueprintId },
   });
 
@@ -220,9 +227,12 @@ export async function attemptExamWording(
   owner: string,
 ) {
   if ("goalId" in request) {
-    const goal = await prisma.goal.findFirst({
-      select: { examBlueprintId: true, language: true },
-      where: { id: request.goalId, userId: request.userId },
+    const goal = await db.query.goals.findFirst({
+      columns: { examBlueprintId: true, language: true },
+      where: {
+        id: request.goalId,
+        ...(request.userId !== undefined && { userId: request.userId }),
+      },
     });
 
     return goal?.examBlueprintId
@@ -257,7 +267,8 @@ export async function ensureGoalExamWords(goal: {
 
 /** Includes goals linked by a previous release after the migration registered existing goals. */
 async function listOwedPage(after: string | null) {
-  return prisma.$queryRaw<{ examBlueprintId: string; language: string; recentFailure: boolean }[]>`
+  return db
+    .execute<{ examBlueprintId: string; language: string; recentFailure: boolean }>(sql`
     WITH pending AS (
       SELECT DISTINCT b.id, lower(split_part(replace(g.language,'_','-'),'-',1)) AS language,
         coalesce(w.wording_failed_at > ${new Date(Date.now() - FAILURE_WINDOW_MS)},false) AS "recentFailure"
@@ -279,13 +290,14 @@ async function listOwedPage(after: string | null) {
         OR EXISTS (SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(b.edition->'dates')='array' THEN b.edition->'dates' ELSE '[]' END) d
           JOIN sources s ON s.id::text=d #>> '{citation,sourceId}' WHERE s.visibility='public' AND s.title<>'' AND NOT (w.words ? s.title))
       )))
-        AND lower(split_part(replace(g.language,'_','-'),'-',1)) = ANY(${[...SUPPORTED_LOCALES]}::text[])
+        AND lower(split_part(replace(g.language,'_','-'),'-',1)) = ANY(${sql.param([...SUPPORTED_LOCALES])}::text[])
         AND (${after}::uuid IS NULL OR b.id > ${after}::uuid)
     )
     SELECT id AS "examBlueprintId", language, "recentFailure" FROM pending
     WHERE id IN (SELECT DISTINCT id FROM pending ORDER BY id LIMIT 50)
     ORDER BY id, language
-  `;
+  `)
+    .then(({ rows }) => rows);
 }
 
 export async function listOwedExamWords(
@@ -303,7 +315,7 @@ export async function listOwedExamWords(
           return pair;
         }
 
-        const state = await loadMissing(pair, prisma);
+        const state = await loadMissing(pair, db);
         return state && !recentlyFailed(state) ? pair : null;
       }),
     );

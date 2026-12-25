@@ -7,11 +7,11 @@ import {
 } from "@zoonk/testing/fixtures/products";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { copyCatalog } from "../../../../packages/db/src/prisma/_sync-content/copy";
-import { matchLocalCourses } from "../../../../packages/db/src/prisma/_sync-content/local-courses";
-import { CONTENT_TABLES } from "../../../../packages/db/src/prisma/_sync-content/metadata";
-import { type TableRows, readRows } from "../../../../packages/db/src/prisma/_sync-content/rows";
-import { type SourceCatalog } from "../../../../packages/db/src/prisma/_sync-content/source";
+import { copyCatalog } from "../../../../packages/db/src/_sync-content/copy";
+import { matchLocalCourses } from "../../../../packages/db/src/_sync-content/local-courses";
+import { CONTENT_TABLES } from "../../../../packages/db/src/_sync-content/metadata";
+import { type TableRows, readRows } from "../../../../packages/db/src/_sync-content/rows";
+import { type SourceCatalog } from "../../../../packages/db/src/_sync-content/source";
 
 describe(matchLocalCourses, () => {
   const destination = new Client({ connectionString: process.env.DATABASE_URL });

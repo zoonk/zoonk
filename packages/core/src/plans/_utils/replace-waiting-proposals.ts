@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { type PlanOperation } from "../plan-contract";
 import { getChangeLevers, replacesProposal } from "./change-levers";
 import { parsePlanChangePayload } from "./plan-change-payload";
@@ -52,9 +52,9 @@ export async function replaceWaitingProposals({
   source: string;
   tx: TransactionClient;
 }): Promise<string[]> {
-  const waiting = await tx.planChange.findMany({
-    select: { id: true, payload: true },
-    where: { planId, status: "proposed", ...(except ? { id: { not: except } } : {}) },
+  const waiting = await tx.query.planChanges.findMany({
+    columns: { id: true, payload: true },
+    where: { planId, status: "proposed", ...(except ? { id: { ne: except } } : {}) },
   });
 
   const replaced = getReplacedProposalIds({
@@ -63,10 +63,10 @@ export async function replaceWaitingProposals({
   });
 
   if (replaced.length > 0) {
-    await tx.planChange.updateMany({
-      data: { status: "replaced" },
-      where: { id: { in: replaced }, status: "proposed" },
-    });
+    await tx
+      .update(tables.planChanges)
+      .set({ status: "replaced" })
+      .where(matching.planChanges({ id: { in: [...replaced] }, status: "proposed" }));
   }
 
   return replaced;

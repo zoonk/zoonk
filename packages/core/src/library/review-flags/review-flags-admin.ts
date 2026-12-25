@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
@@ -23,16 +23,16 @@ export async function dismissReviewFlagForAdmin(flagId: string): Promise<AdminFl
     return { status: "notFound" };
   }
 
-  const flag = await prisma.contentReviewFlag.findUnique({ where: { id: flagId } });
+  const flag = await db.query.contentReviewFlags.findFirst({ where: { id: flagId } });
 
   if (!flag) {
     return { status: "notFound" };
   }
 
-  await prisma.contentReviewFlag.updateMany({
-    data: { resolvedAt: new Date(), status: "dismissed" },
-    where: { id: flagId, status: "open" },
-  });
+  await db
+    .update(tables.contentReviewFlags)
+    .set({ resolvedAt: new Date(), status: "dismissed" })
+    .where(matching.contentReviewFlags({ id: flagId, status: "open" }));
 
   return { status: "ready" };
 }
@@ -52,7 +52,7 @@ export async function approveReviewFlagRewrite({
   }
 
   const flag = isUuid(flagId)
-    ? await prisma.contentReviewFlag.findFirst({ where: { id: flagId, status: "open" } })
+    ? await db.query.contentReviewFlags.findFirst({ where: { id: flagId, status: "open" } })
     : null;
 
   return flag ? { flagId: flag.id, status: "ready" } : { status: "notFound" };

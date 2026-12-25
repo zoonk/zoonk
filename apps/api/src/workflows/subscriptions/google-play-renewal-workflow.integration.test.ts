@@ -1,6 +1,6 @@
 import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { waitForSleep } from "@workflow/vitest";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
@@ -77,8 +77,9 @@ async function lapsedRenewal({ acknowledged = true }: { acknowledged?: boolean }
   const user = await userFixture();
   const lapsedAt = new Date(Date.now() - MS_PER_MINUTE);
 
-  return prisma.subscription.create({
-    data: {
+  return db
+    .insert(tables.subscriptions)
+    .values({
       billingInterval: "month",
       periodEnd: lapsedAt,
       periodStart: new Date(lapsedAt.getTime() - 30 * MS_PER_DAY),
@@ -90,8 +91,9 @@ async function lapsedRenewal({ acknowledged = true }: { acknowledged?: boolean }
       referenceId: user.id,
       status: "active",
       userId: user.id,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 async function wakeAndWaitForSuccessor(run: Run<string | null>) {
@@ -109,7 +111,7 @@ async function wakeAndWaitForSuccessor(run: Run<string | null>) {
 }
 
 function findSubscription(id: string) {
-  return prisma.subscription.findUniqueOrThrow({ where: { id } });
+  return db.query.subscriptions.findFirst({ where: { id } }).then(foundRow);
 }
 
 describe(googlePlayRenewalWorkflow, () => {

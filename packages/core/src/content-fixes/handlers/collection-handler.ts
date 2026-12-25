@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type Sql, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope, STAFF_SCOPE, isPrivateTo } from "../_utils/fix-scope";
 import { type FixUnit, type Json, type Resolution, refuse } from "../_utils/resolved-change";
@@ -25,7 +25,7 @@ export function collectionHandler<Model extends string, Operation extends string
   example?: Json;
   model: Model;
   op: Operation;
-  table: Sql;
+  table: string;
   schema: z.ZodType;
   rules: string;
   load: (
@@ -33,7 +33,7 @@ export function collectionHandler<Model extends string, Operation extends string
     id: string,
     after: Json,
     scope: FixScope,
-  ) => Promise<CollectionState | null>;
+  ) => Promise<CollectionState | undefined>;
   write: (tx: TransactionClient, id: string, after: Json) => Promise<void>;
 }) {
   async function resolve(

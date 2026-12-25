@@ -1,4 +1,4 @@
-import { type LearningEvent, prisma } from "@zoonk/db";
+import { type LearningEvent, db, foundRow, tables } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
 
@@ -14,8 +14,9 @@ export async function learningEventFixture(
   const endedAt = attrs.endedAt ?? new Date();
   const seconds = attrs.seconds ?? DEFAULT_LESSON_SECONDS;
 
-  return prisma.learningEvent.create({
-    data: {
+  return db
+    .insert(tables.learningEvents)
+    .values({
       hour: endedAt.getUTCHours(),
       kind: "lesson",
       localDate: toUTCMidnight(endedAt),
@@ -24,6 +25,7 @@ export async function learningEventFixture(
       ...attrs,
       endedAt,
       seconds,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }

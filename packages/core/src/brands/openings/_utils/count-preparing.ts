@@ -1,13 +1,13 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { sharedGoals } from "../../people/_utils/named-people";
 
 /** How many people prepare for each of a company's jobs, of those who let it see what they learn. */
 export async function countPreparing(organizationId: string): Promise<Map<string, number>> {
-  const people = await prisma.goal.groupBy({
-    by: ["brandOpeningId", "userId"],
-    where: { ...sharedGoals(organizationId), brandOpeningId: { not: null } },
-  });
+  const people = await db
+    .selectDistinct({ brandOpeningId: tables.goals.brandOpeningId, userId: tables.goals.userId })
+    .from(tables.goals)
+    .where(matching.goals({ ...sharedGoals(organizationId), brandOpeningId: { isNotNull: true } }));
 
   const counts = new Map<string, number>();
 

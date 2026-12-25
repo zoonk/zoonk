@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -53,13 +53,15 @@ export const listProblems = defineCapability({
   path: "/problems",
   role: "member",
   run: async ({ organizationId }, { answered, days, page }) => {
-    const { skip, take } = readPage(page);
+    const { limit, offset } = readPage(page);
 
-    const found = await prisma.$queryRaw<AskedProblem[]>(sql`
+    const found = (
+      await db.execute<AskedProblem>(sql`
       SELECT * FROM (${askedProblems(organizationId, daysAgo(days))}) asked
       ${answered === undefined ? sql`` : sql`WHERE "hasLesson" = ${answered}`}
       ORDER BY people + tickets DESC, id
-      LIMIT ${take} OFFSET ${skip}`);
+      LIMIT ${limit} OFFSET ${offset}`)
+    ).rows;
 
     const { nextPage, rows } = toPage(found, page);
     return { data: { nextPage, problems: rows }, status: "ok" };
@@ -94,18 +96,20 @@ export const getProblem = defineCapability({
   role: "member",
   run: async ({ organizationId }, { days, page, problemId }) => {
     const [[asked], problem, { pages, words }] = await Promise.all([
-      prisma.$queryRaw<AskedProblem[]>(sql`
+      db
+        .execute<AskedProblem>(sql`
         SELECT * FROM (${askedProblems(organizationId, daysAgo(days))}) asked
-        WHERE id = ${problemId}::uuid`),
-      prisma.brandProblem.findFirst({
-        include: {
+        WHERE id = ${problemId}::uuid`)
+        .then(({ rows }) => rows),
+      db.query.brandProblems.findFirst({
+        where: { id: problemId, organizationId },
+        with: {
           products: {
-            include: { product: { select: { name: true } } },
             orderBy: { position: "asc" },
             where: OFFERED_PRODUCT,
+            with: { product: { columns: { name: true } } },
           },
         },
-        where: { id: problemId, organizationId },
       }),
       listWords({ organizationId, page, problemId }),
     ]);

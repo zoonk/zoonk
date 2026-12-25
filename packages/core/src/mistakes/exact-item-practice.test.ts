@@ -1,5 +1,5 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -78,10 +78,10 @@ async function recordNumeric({
   });
 
   if (recorded.mistake) {
-    await prisma.mistake.update({
-      data: { createdAt: YESTERDAY, missedAt: YESTERDAY },
-      where: { id: recorded.mistake.id },
-    });
+    await db
+      .update(tables.mistakes)
+      .set({ createdAt: YESTERDAY, missedAt: YESTERDAY })
+      .where(eq(tables.mistakes.id, recorded.mistake.id));
   }
 
   return recorded;
@@ -113,7 +113,7 @@ describe("exact bank question practice", () => {
 
     expect(first.mistake?.id).not.toBe(second.mistake?.id);
 
-    await prisma.item.delete({ where: { id: setup.item.id } });
+    await db.delete(tables.items).where(eq(tables.items.id, setup.item.id));
     const practice = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
 
     expect(practice.status).toBe("ready");
@@ -139,7 +139,10 @@ describe("exact bank question practice", () => {
     await answerMistakePractice({ input, mistakeId: first.mistake.id });
 
     await expect(
-      prisma.milestone.count({ where: { key: "flipUp", kind: "glasses", userId: setup.user.id } }),
+      db.$count(
+        tables.milestones,
+        matching.milestones({ key: "flipUp", kind: "glasses", userId: setup.user.id }),
+      ),
     ).resolves.toBe(1);
 
     expect(result).toMatchObject({
@@ -154,7 +157,7 @@ describe("exact bank question practice", () => {
     });
 
     await expect(
-      prisma.mistake.findUnique({ where: { id: second.mistake.id } }),
+      db.query.mistakes.findFirst({ where: { id: second.mistake.id } }),
     ).resolves.toMatchObject({ status: "open" });
   });
 
@@ -166,10 +169,10 @@ describe("exact bank question practice", () => {
       throw new Error("The original must be saved");
     }
 
-    await prisma.mistake.update({
-      data: { snapshot: readMistakeSnapshot(first.mistake.snapshot) },
-      where: { id: first.mistake.id },
-    });
+    await db
+      .update(tables.mistakes)
+      .set({ snapshot: readMistakeSnapshot(first.mistake.snapshot) })
+      .where(eq(tables.mistakes.id, first.mistake.id));
 
     const different = await recordNumeric({ ...setup, correct: true, discount: 10, price: 200 });
 
@@ -258,10 +261,10 @@ async function missedOriginal({
     throw new Error("The wrong answer must save a mistake");
   }
 
-  await prisma.mistake.update({
-    data: { createdAt: YESTERDAY, missedAt: YESTERDAY },
-    where: { id: recorded.mistake.id },
-  });
+  await db
+    .update(tables.mistakes)
+    .set({ createdAt: YESTERDAY, missedAt: YESTERDAY })
+    .where(eq(tables.mistakes.id, recorded.mistake.id));
 
   mockSession(user.id);
   return { item, mistakeId: recorded.mistake.id, user };
@@ -403,7 +406,7 @@ describe("other original bank formats", () => {
     expect(gradeTypedAnswer).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.modelGrade.count({ where: { questionId: item.id, userId: user.id } }),
+      db.$count(tables.modelGrades, matching.modelGrades({ questionId: item.id, userId: user.id })),
     ).resolves.toBe(1);
   });
 });

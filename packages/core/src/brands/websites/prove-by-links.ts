@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { isHostedHelp, toRegistrableDomain } from "../../library/products/registrable-domain";
 import { readDocumentPage } from "../documents/_utils/document-page";
@@ -52,17 +52,27 @@ export async function proveByLinks({
     return false;
   }
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
 
     if (await isRunByAnother({ domain, organizationId }, tx)) {
       return false;
     }
 
-    const { count } = await tx.brandDocument.updateMany({
-      data: { proof: "link", provedAt: new Date(), provedDomain: domain },
-      where: { archivedAt: null, id: documentId, organizationId, provedDomain: null },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.brandDocuments)
+          .set({ proof: "link", provedAt: new Date(), provedDomain: domain })
+          .where(
+            matching.brandDocuments({
+              archivedAt: { isNull: true },
+              id: documentId,
+              organizationId,
+              provedDomain: { isNull: true },
+            }),
+          )
+      ).rowCount ?? 0;
 
     return count > 0;
   });

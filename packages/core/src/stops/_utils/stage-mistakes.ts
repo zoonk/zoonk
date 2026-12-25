@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Mistake } from "@zoonk/db";
+import { type Goal, type Mistake, asc, desc, jsonAt } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import {
@@ -53,11 +53,13 @@ export async function loadStartMistakesInputs(goal: Goal): Promise<MistakesInput
 
 /** The goal's started mistakes run, whichever stage it began in. */
 function findActiveMistakes({ client, goalId }: { client: StopClient; goalId: string }) {
-  return client.studySessionBlock.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true, mistakesStage: true, payload: true, sessionId: true, status: true },
-    where: { mistakesStage: { not: null }, session: { goalId }, status: "active" },
-  });
+  return client.query.studySessionBlocks
+    .findFirst({
+      columns: { id: true, mistakesStage: true, payload: true, sessionId: true, status: true },
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+      where: { mistakesStage: { isNotNull: true }, session: { goalId }, status: "active" },
+    })
+    .then((row) => row ?? null);
 }
 
 /**
@@ -104,28 +106,28 @@ async function isStageUnclaimed({
   const itemIds = facts.items.flatMap((item) => (item.stage === stage && item.id ? [item.id] : []));
 
   const [claim, lesson, started] = await Promise.all([
-    client.studySessionBlock.findUnique({
-      select: { id: true },
-      where: { stageMistakes: { mistakesPlanId: facts.planId, mistakesStage: stage } },
+    client.query.studySessionBlocks.findFirst({
+      columns: { id: true },
+      where: { mistakesPlanId: facts.planId, mistakesStage: stage },
     }),
-    client.studySessionBlock.findFirst({
-      select: { id: true },
+    client.query.studySessionBlocks.findFirst({
+      columns: { id: true },
       where: { kind: "learn", session: { goalId: goal.id }, status: "completed" },
     }),
     // A lesson started and then skipped leaves no active block, but the stage was begun all the same.
     itemIds.length > 0
-      ? client.studySessionBlock.findFirst({
-          select: { id: true },
+      ? client.query.studySessionBlocks.findFirst({
+          columns: { id: true },
           where: {
-            OR: itemIds.map((id) => ({ payload: { equals: id, path: ["planItemId"] } })),
+            OR: itemIds.map((id) => ({ RAW: (row) => jsonAt(row.payload, ["planItemId"]).eq(id) })),
             session: { goalId: goal.id },
-            startedAt: { not: null },
+            startedAt: { isNotNull: true },
           },
         })
       : null,
   ]);
 
-  return !claim && !started && lesson !== null;
+  return !claim && !started && Boolean(lesson);
 }
 
 function isSpoken({ replay }: Eligible): boolean {
@@ -150,21 +152,25 @@ async function loadAskableMistakes({
   inputs: MistakesInputs;
 }): Promise<Eligible[]> {
   const [mistakes, held] = await Promise.all([
-    client.mistake.findMany({
-      orderBy: [{ missedAt: "asc" }, { id: "asc" }],
+    client.query.mistakes.findMany({
+      orderBy: (row) => [asc(row.missedAt), asc(row.id)],
       where: {
         ...openVisibleMistakeWhere,
         ...goalMistakesOf(goal, inputs.skillIds),
-        NOT: { attempt: { studySession: { goalId: { not: goal.id } } } },
+        NOT: { attempt: { studySession: { goalId: { ne: goal.id } } } },
         missedAt: {
           gte: goal.createdAt,
           lt: getStartOfLocalDay({ localDate: facts.today, timeZone: facts.timeZone }),
         },
       },
     }),
-    client.studySessionBlock.findMany({
-      select: { payload: true },
-      where: { mistakesStage: { not: null }, session: { userId: goal.userId }, status: "active" },
+    client.query.studySessionBlocks.findMany({
+      columns: { payload: true },
+      where: {
+        mistakesStage: { isNotNull: true },
+        session: { userId: goal.userId },
+        status: "active",
+      },
     }),
   ]);
 
@@ -244,11 +250,11 @@ async function countServed({
   client: StopClient;
   goal: Goal;
 }): Promise<number> {
-  const answers = await client.attempt.findMany({
-    select: { answer: true },
+  const answers = await client.query.attempts.findMany({
+    columns: { answer: true },
     where: {
-      answer: { equals: block.id, path: ["practiceBlockId"] },
-      studySessionId: null,
+      RAW: (row) => jsonAt(row.answer, ["practiceBlockId"]).eq(block.id),
+      studySessionId: { isNull: true },
       userId: goal.userId,
     },
   });

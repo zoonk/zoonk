@@ -4,7 +4,7 @@ import {
   writeFirstStopPractice,
 } from "@zoonk/ai/tasks/brands/write-first-stop-practice";
 import { type QuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation";
-import { prisma } from "@zoonk/db";
+import { db, jsonAt } from "@zoonk/db";
 import { hasFinishedLesson } from "../../lesson-player/_utils/lesson-runs";
 import { type LibraryProvenance } from "../../library/_utils/library-rows";
 import { PRACTICE_KEY_END } from "../../library/_utils/made-here";
@@ -100,20 +100,21 @@ export async function findReadyPractice({
   organizationId?: string;
   userId: string;
 }): Promise<{ lessonId: string; title: string } | null> {
-  const stops = await prisma.planItem.findMany({
-    select: { lesson: { select: { identityKey: true } } },
+  const stops = await db.query.planItems.findMany({
+    columns: {},
     where: {
-      facts: { equals: true, path: ["firstStop"] },
+      RAW: (row) => jsonAt(row.facts, ["firstStop"]).eq(true),
       plan: {
-        goal: { organizationId: organizationId ?? { not: null }, userId },
-        items: { some: { lessonId } },
+        goal: { organizationId: organizationId ?? { isNotNull: true }, userId },
+        items: { lessonId },
       },
     },
+    with: { lesson: { columns: { identityKey: true } } },
   });
 
-  const practice = await prisma.lesson.findFirst({
+  const practice = await db.query.lessons.findFirst({
+    columns: { id: true, title: true },
     orderBy: { createdAt: "desc" },
-    select: { id: true, title: true },
     where: {
       contentStatus: "completed",
       identityKey: {

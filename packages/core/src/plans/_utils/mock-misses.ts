@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { readMockAnswer } from "../../exams/mocks/_utils/mock-answers";
 import { listShortParts } from "../../exams/mocks/mock-adapt-rules";
@@ -23,11 +23,13 @@ export function findMockToFollow({
   goalId: string;
   now: Date;
 }): Promise<{ id: string } | null> {
-  return prisma.mockExam.findFirst({
-    orderBy: [{ finishedAt: "desc" }, { id: "desc" }],
-    select: { id: true },
-    where: { finishedAt: { gte: getMockMissesSince(now) }, goalId, status: "finished" },
-  });
+  return db.query.mockExams
+    .findFirst({
+      columns: { id: true },
+      orderBy: (row) => [desc(row.finishedAt), desc(row.id)],
+      where: { finishedAt: { gte: getMockMissesSince(now) }, goalId, status: "finished" },
+    })
+    .then((row) => row ?? null);
 }
 
 /**
@@ -36,13 +38,13 @@ export function findMockToFollow({
  * minimum is a `shortPart` miss.
  */
 async function loadMockMisses(mockId: string): Promise<Map<string, MockMiss>> {
-  const mock = await prisma.mockExam.findUnique({
-    select: {
-      answers: { select: { answer: true, itemId: true } },
-      attempts: { select: { isCorrect: true, itemId: true, skillId: true } },
-      result: true,
-    },
+  const mock = await db.query.mockExams.findFirst({
+    columns: { result: true },
     where: { id: mockId },
+    with: {
+      answers: { columns: { answer: true, itemId: true } },
+      attempts: { columns: { isCorrect: true, itemId: true, skillId: true } },
+    },
   });
 
   if (!mock) {

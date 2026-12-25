@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
@@ -16,7 +16,7 @@ async function setup() {
 }
 
 async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
   return { inputVersion: saved.inputVersion };
 }
 
@@ -29,7 +29,7 @@ describe("milestone writes", () => {
       awardMilestones({ brainPower: { after: 7600, before: 7400 }, userId: day.user.id });
 
     await Promise.all([award(), award()]);
-    const rows = await prisma.milestone.findMany({ where: { userId: day.user.id } });
+    const rows = await db.query.milestones.findMany({ where: { userId: day.user.id } });
 
     expect(rows.map(({ key, kind }) => `${kind}:${key}`).toSorted()).toStrictEqual([
       "belt:orange",
@@ -50,7 +50,7 @@ describe("milestone writes", () => {
       Promise.all([markMilestoneShown(row.id), markMilestoneShown(row.id)]),
     ).resolves.toMatchObject([{ status: "ready" }, { status: "ready" }]);
 
-    const shown = await prisma.milestone.findUniqueOrThrow({ where: { id: row.id } });
+    const shown = foundRow(await db.query.milestones.findFirst({ where: { id: row.id } }));
 
     expect(shown.shownAt).toBeInstanceOf(Date);
 
@@ -75,7 +75,7 @@ describe("milestone writes", () => {
     await expect(versions(day)).resolves.toStrictEqual(before);
 
     await expect(
-      prisma.milestone.findUniqueOrThrow({ where: { id: row.id } }),
+      db.query.milestones.findFirst({ where: { id: row.id } }).then(foundRow),
     ).resolves.toMatchObject({ shownAt: null, userId: other.id });
   });
 });

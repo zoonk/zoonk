@@ -1,5 +1,5 @@
 import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -129,12 +129,10 @@ describe(startTeamCourse, () => {
     const team = { organizationId, ownerId: null, visibility: "private" };
 
     const [course, chapter, lessons, skills] = await Promise.all([
-      prisma.course.findUniqueOrThrow({ where: { id: answer.courseId } }),
-      prisma.chapter.findUniqueOrThrow({ where: { id: answer.chapterId } }),
-      prisma.lesson.findMany({ where: { id: { in: answer.lessonIds } } }),
-      prisma.skill.findMany({
-        where: { lessons: { some: { lessonId: { in: answer.lessonIds } } } },
-      }),
+      db.query.courses.findFirst({ where: { id: answer.courseId } }).then(foundRow),
+      db.query.chapters.findFirst({ where: { id: answer.chapterId } }).then(foundRow),
+      db.query.lessons.findMany({ where: { id: { in: [...answer.lessonIds] } } }),
+      db.query.skills.findMany({ where: { lessons: { lessonId: { in: [...answer.lessonIds] } } } }),
     ]);
 
     expect(course).toMatchObject({ organizationId, userId: null, visibility: "private" });
@@ -152,8 +150,13 @@ describe(startTeamCourse, () => {
     const { answer } = await teamCourse();
 
     await expect(
-      prisma.course.update({ data: { targetLanguage: "it" }, where: { id: answer.courseId } }),
-    ).rejects.toThrow("courses_team_teaches_no_language");
+      db
+        .update(tables.courses)
+        .set({ targetLanguage: "it" })
+        .where(eq(tables.courses.id, answer.courseId))
+        .returning()
+        .then(foundRow),
+    ).rejects.toMatchObject({ cause: { constraint: "courses_team_teaches_no_language" } });
   });
 
   it("opens for its members only", async () => {
@@ -175,9 +178,9 @@ describe(startTeamCourse, () => {
       status: "existing",
     });
 
-    const { goalId, id: planId } = await prisma.plan.findFirstOrThrow({
-      where: { goal: { organizationId } },
-    });
+    const { goalId, id: planId } = foundRow(
+      await db.query.plans.findFirst({ where: { goal: { organizationId } } }),
+    );
 
     await expect(getPathLink(planId)).resolves.toStrictEqual({ status: "notFound" });
     await expect(getGoalPath(goalId)).resolves.toMatchObject({ plan: { shareable: false } });
@@ -208,7 +211,9 @@ describe(startTeamCourse, () => {
     await startTeamCourse({ courseId: answer.courseId, organizationId });
     await signInAs(owner);
 
-    const { title } = await prisma.course.findUniqueOrThrow({ where: { id: answer.courseId } });
+    const { title } = foundRow(
+      await db.query.courses.findFirst({ where: { id: answer.courseId } }),
+    );
 
     await expect(getBrandPerson({ organizationId, personId })).resolves.toStrictEqual({
       status: "notFound",
@@ -221,11 +226,13 @@ describe(startTeamCourse, () => {
 
     const person = { consentedAt: new Date() };
 
-    await prisma.brandPerson.upsert({
-      create: { ...person, organizationId, userId: personId },
-      update: person,
-      where: { organizationUser: { organizationId, userId: personId } },
-    });
+    await db
+      .insert(tables.brandPeople)
+      .values({ ...person, organizationId, userId: personId })
+      .onConflictDoUpdate({
+        set: person,
+        target: [tables.brandPeople.organizationId, tables.brandPeople.userId],
+      });
 
     await expect(listBrandPeople({ organizationId })).resolves.toMatchObject({
       people: [{ id: personId, learning: { title } }],
@@ -263,7 +270,7 @@ describe(startTeamCourse, () => {
       }),
     ).resolves.toMatchObject({ status: "done" });
 
-    await expect(prisma.goal.findMany({ where: { organizationId } })).resolves.toMatchObject([
+    await expect(db.query.goals.findMany({ where: { organizationId } })).resolves.toMatchObject([
       { userId: owner.id },
     ]);
 
@@ -276,13 +283,13 @@ describe(startTeamCourse, () => {
       WORDS_COPIED_IN,
     );
 
-    const theirs = { where: { userId: teammate.user.id } };
+    const userId = teammate.user.id;
 
     await expect(
       Promise.all([
-        prisma.learningEvent.count(theirs),
-        prisma.modelGrade.count(theirs),
-        prisma.studySession.count(theirs),
+        db.$count(tables.learningEvents, eq(tables.learningEvents.userId, userId)),
+        db.$count(tables.modelGrades, eq(tables.modelGrades.userId, userId)),
+        db.$count(tables.studySessions, eq(tables.studySessions.userId, userId)),
       ]),
     ).resolves.toStrictEqual([4, 3, 1]);
 

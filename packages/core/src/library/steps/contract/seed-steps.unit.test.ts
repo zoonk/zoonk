@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { localizeObject } from "../../../../../db/src/prisma/seed/_utils/localize";
-import { enemCourse } from "../../../../../db/src/prisma/seed/library/enem/enem-course";
-import { censoLiteracyTable } from "../../../../../db/src/prisma/seed/library/enem/enem-data-tables";
-import { englishCourse } from "../../../../../db/src/prisma/seed/library/english/english-course";
-import { kanbanCourse } from "../../../../../db/src/prisma/seed/library/kanban-course";
-import { physicsCourse } from "../../../../../db/src/prisma/seed/library/physics/physics-course";
-import { serbianCourse } from "../../../../../db/src/prisma/seed/library/serbian/serbian-course";
-import { stockMarketCourse } from "../../../../../db/src/prisma/seed/library/stock-market/stock-market-course";
+import { localizeObject } from "../../../../../db/src/seed/_utils/localize";
+import { enemCourse } from "../../../../../db/src/seed/library/enem/enem-course";
+import { censoLiteracyTable } from "../../../../../db/src/seed/library/enem/enem-data-tables";
+import { englishCourse } from "../../../../../db/src/seed/library/english/english-course";
+import { kanbanCourse } from "../../../../../db/src/seed/library/kanban-course";
+import { physicsCourse } from "../../../../../db/src/seed/library/physics/physics-course";
+import { serbianCourse } from "../../../../../db/src/seed/library/serbian/serbian-course";
+import { stockMarketCourse } from "../../../../../db/src/seed/library/stock-market/stock-market-course";
 import { checkDrawnActivityData } from "../../activities/activity-data";
 import { describeContentIssues, safeParseStepContent } from "./step-contract";
 

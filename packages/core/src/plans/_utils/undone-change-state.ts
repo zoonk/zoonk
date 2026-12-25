@@ -14,9 +14,9 @@ async function isAskedAgain({
   const payload = parsePlanChangePayload(change.payload);
   const levers = getChangeLevers({ operations: payload.operations, source: payload.source });
 
-  const waiting = await tx.planChange.findMany({
-    select: { payload: true },
-    where: { id: { not: change.id }, planId: change.planId, status: "proposed" },
+  const waiting = await tx.query.planChanges.findMany({
+    columns: { payload: true },
+    where: { id: { ne: change.id }, planId: change.planId, status: "proposed" },
   });
 
   return waiting.some((other) => {

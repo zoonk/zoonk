@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { hasUnitCalls } from "../../checkpoints/_utils/call-access";
@@ -170,7 +170,7 @@ export async function buildPathView({
       goal.examBlueprintId
         ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
         : null,
-      loadStartedItemIds(prisma, goal.id),
+      loadStartedItemIds(db, goal.id),
     ]);
 
   const hidden = listHiddenPractices({

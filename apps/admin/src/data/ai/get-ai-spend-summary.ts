@@ -1,6 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { count, db, foundRow, gte, matching, sum, tables } from "@zoonk/db";
 import { getAiSpendSince } from "./_utils/ai-spend-since";
 
 export async function getAiSpendSummary(days: number) {
@@ -10,39 +10,41 @@ export async function getAiSpendSummary(days: number) {
   const since = await getAiSpendSince(days);
 
   const [totals, unpriced] = await Promise.all([
-    prisma.aiCall.aggregate({
-      _count: { id: true },
-      _sum: {
-        cacheReadTokens: true,
-        costUsd: true,
-        gatewayCostUsd: true,
-        inputTokens: true,
-        outputTokens: true,
-      },
-      where: { createdAt: { gte: since } },
-    }),
-    prisma.aiCall.count({
-      where: {
+    db
+      .select({
+        cacheReadTokens: sum(tables.aiCalls.cacheReadTokens).mapWith(Number),
+        calls: count(),
+        costUsd: sum(tables.aiCalls.costUsd).mapWith(Number),
+        gatewayCostUsd: sum(tables.aiCalls.gatewayCostUsd).mapWith(Number),
+        inputTokens: sum(tables.aiCalls.inputTokens).mapWith(Number),
+        outputTokens: sum(tables.aiCalls.outputTokens).mapWith(Number),
+      })
+      .from(tables.aiCalls)
+      .where(gte(tables.aiCalls.createdAt, since))
+      .then(foundRow),
+    db.$count(
+      tables.aiCalls,
+      matching.aiCalls({
         OR: [
           { inputTokens: { gt: 0 } },
           { outputTokens: { gt: 0 } },
-          { audioSeconds: { not: null } },
-          { characters: { not: null } },
-          { images: { not: null } },
+          { audioSeconds: { isNotNull: true } },
+          { characters: { isNotNull: true } },
+          { images: { isNotNull: true } },
         ],
-        costUsd: null,
+        costUsd: { isNull: true },
         createdAt: { gte: since },
-      },
-    }),
+      }),
+    ),
   ]);
 
   return {
-    cacheReadTokens: totals._sum.cacheReadTokens ?? 0,
-    calls: totals._count.id,
-    costUsd: totals._sum.costUsd ?? 0,
-    gatewayCostUsd: totals._sum.gatewayCostUsd ?? 0,
-    inputTokens: totals._sum.inputTokens ?? 0,
-    outputTokens: totals._sum.outputTokens ?? 0,
+    cacheReadTokens: totals.cacheReadTokens ?? 0,
+    calls: totals.calls,
+    costUsd: totals.costUsd ?? 0,
+    gatewayCostUsd: totals.gatewayCostUsd ?? 0,
+    inputTokens: totals.inputTokens ?? 0,
+    outputTokens: totals.outputTokens ?? 0,
     unpricedCalls: unpriced,
   };
 }

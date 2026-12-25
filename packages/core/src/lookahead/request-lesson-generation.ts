@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, sql } from "@zoonk/db";
 import { getRequestPlatform } from "../analytics/request-platform";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -55,15 +55,11 @@ type AskedLesson = {
  */
 async function findLessonGoal({ goalId, lessonId, organizationId, userId }: AskedLesson) {
   const [activeId, holders] = await Promise.all([
-    findActiveGoalId(userId, undefined, prisma, organizationId),
-    prisma.goal.findMany({
+    findActiveGoalId(userId, undefined, db, organizationId),
+    db.query.goals.findMany({
+      columns: { id: true, kind: true },
       orderBy: { updatedAt: "desc" },
-      select: { id: true, kind: true },
-      where: {
-        organizationId: organizationId ?? undefined,
-        plan: { items: { some: { lessonId } } },
-        userId,
-      },
+      where: { ...(organizationId && { organizationId }), plan: { items: { lessonId } }, userId },
     }),
   ]);
 
@@ -77,7 +73,7 @@ async function findLessonGoal({ goalId, lessonId, organizationId, userId }: Aske
   }
 
   return activeId
-    ? prisma.goal.findUnique({ select: { id: true, kind: true }, where: { id: activeId } })
+    ? db.query.goals.findFirst({ columns: { id: true, kind: true }, where: { id: activeId } })
     : null;
 }
 
@@ -118,7 +114,7 @@ async function releaseUnstartedGuestLesson({
   transaction: TransactionClient;
   userId: string;
 }): Promise<void> {
-  await transaction.$executeRaw`
+  await transaction.execute(sql`
     UPDATE usage_records SET released_at = NOW(), target_id = id
     WHERE user_id = ${userId}::uuid AND kind = 'lesson_start' AND generated
       AND counted_at IS NULL AND released_at IS NULL AND target_id <> ${lessonId}::uuid
@@ -127,7 +123,7 @@ async function releaseUnstartedGuestLesson({
         WHERE released.user_id = ${userId}::uuid AND released.kind = 'lesson_start'
           AND released.generated AND released.released_at IS NOT NULL
       )
-  `;
+  `);
 }
 
 async function admitWriting({
@@ -270,8 +266,8 @@ export async function requestLessonGenerationFor({
   lessonId: string;
   userId: string;
 }): Promise<LessonGenerationRequest> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { identityKey: true, organizationId: true, ownerId: true, visibility: true },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { identityKey: true, organizationId: true, ownerId: true, visibility: true },
     where: { id: lessonId },
   });
 

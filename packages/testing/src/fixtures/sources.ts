@@ -5,7 +5,11 @@ import {
   type LearnerSource,
   type Source,
   type SourceChangeNotice,
-  prisma,
+  db,
+  eq,
+  foundRow,
+  sql,
+  tables,
 } from "@zoonk/db";
 import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
 
@@ -13,8 +17,9 @@ export async function sourceFixture(attrs?: FixtureAttrs<Source, "reusePolicy" |
   const key = randomUUID();
   const url = `https://example.test/sources/${key}`;
 
-  return prisma.source.create({
-    data: {
+  return db
+    .insert(tables.sources)
+    .values({
       contentHash: `test-hash-${key}`,
       fetchedAt: new Date(),
       identityKey: url,
@@ -23,8 +28,9 @@ export async function sourceFixture(attrs?: FixtureAttrs<Source, "reusePolicy" |
       title: "Test source",
       url,
       ...attrs,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 export const DISCIPLINE = "Discipline";
@@ -48,8 +54,9 @@ export const FE_STRUCTURE = {
 export async function examBlueprintFixture(
   attrs?: FixtureAttrs<ExamBlueprint, "edition" | "structure" | "topicFrequency">,
 ) {
-  return prisma.examBlueprint.create({
-    data: {
+  return db
+    .insert(tables.examBlueprints)
+    .values({
       country: "BR",
       identityKey: `test-exam-${randomUUID()}`,
       language: "en",
@@ -57,8 +64,9 @@ export async function examBlueprintFixture(
       structure: { formats: ["multipleChoice"], subjects: [{ name: "Test subject", weight: 1 }] },
       ...fixtureProvenance(),
       ...attrs,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 /** With `goalId`, the goal reads the source too, as the learner's material or research's find. */
@@ -67,7 +75,12 @@ export async function learnerSourceFixture({
   ...attrs
 }: FixtureAttrs<LearnerSource> &
   Pick<LearnerSource, "sourceId" | "userId"> & { goalId?: string | null }) {
-  const link = await prisma.learnerSource.create({ data: { origin: "upload", ...attrs } });
+  const link = foundRow(
+    await db
+      .insert(tables.learnerSources)
+      .values({ origin: "upload", ...attrs })
+      .returning(),
+  );
 
   if (goalId) {
     await goalSourceFixture({ goalId, origin: link.origin, sourceId: link.sourceId });
@@ -79,14 +92,19 @@ export async function learnerSourceFixture({
 export async function goalSourceFixture(
   attrs: FixtureAttrs<GoalSource> & Pick<GoalSource, "goalId" | "sourceId">,
 ) {
-  return prisma.goalSource.create({ data: { origin: "upload", ...attrs } });
+  return db
+    .insert(tables.goalSources)
+    .values({ origin: "upload", ...attrs })
+    .returning()
+    .then(foundRow);
 }
 
 export async function sourceChangeNoticeFixture(
   attrs: FixtureAttrs<SourceChangeNotice> & Pick<SourceChangeNotice, "sourceId">,
 ) {
-  return prisma.sourceChangeNotice.create({
-    data: {
+  return db
+    .insert(tables.sourceChangeNotices)
+    .values({
       contentHash: `test-hash-${randomUUID()}`,
       fields: ["edition.questionCount"],
       language: "en",
@@ -94,8 +112,9 @@ export async function sourceChangeNoticeFixture(
       previousHash: `test-hash-${randomUUID()}`,
       ...fixtureProvenance(),
       ...attrs,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 export async function unnoticedSourceChangeFixture({
@@ -109,15 +128,18 @@ export async function unnoticedSourceChangeFixture({
   previousHash?: string;
   sourceId: string;
 }) {
-  const source = await prisma.source.update({
-    data: {
-      unnoticedChangedAt: changedAt,
-      unnoticedChanges: changes,
-      unnoticedFromHash: previousHash,
-      unnoticedRevision: { increment: 1 },
-    },
-    where: { id: sourceId },
-  });
+  const source = foundRow(
+    await db
+      .update(tables.sources)
+      .set({
+        unnoticedChangedAt: changedAt,
+        unnoticedChanges: changes,
+        unnoticedFromHash: previousHash,
+        unnoticedRevision: sql`${tables.sources.unnoticedRevision} + ${1}`,
+      })
+      .where(eq(tables.sources.id, sourceId))
+      .returning(),
+  );
 
   return { previousHash, revision: source.unnoticedRevision };
 }

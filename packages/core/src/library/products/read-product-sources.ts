@@ -3,15 +3,15 @@ import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-eve
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { readProductPages } from "@zoonk/ai/tasks/research/read-product-pages";
 import { type ProductHints } from "@zoonk/ai/tasks/research/source-research-plan";
-import { type ProductWhereInput, prisma } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { toNameKey, whereProductNamed } from "./product-keys";
 import { type CheckedProductReading, checkProductReading } from "./product-reading";
 import { toRegistrableDomain } from "./registrable-domain";
 
 /** The name keys, names and aliases, of the products `where` finds. */
-async function listProductKeys(where: ProductWhereInput): Promise<string[]> {
-  const products = await prisma.product.findMany({
-    select: { aliases: true, normalizedName: true },
+async function listProductKeys(where: Filter<"products">): Promise<string[]> {
+  const products = await db.query.products.findMany({
+    columns: { aliases: true, normalizedName: true },
     where,
   });
 
@@ -59,8 +59,8 @@ async function loadReadSources({
   releasesPageIds: readonly string[];
   sourceIds: readonly string[];
 }): Promise<ReadSource[]> {
-  const rows = await prisma.source.findMany({
-    select: { contentHash: true, extractedText: true, id: true, title: true, url: true },
+  const rows = await db.query.sources.findMany({
+    columns: { contentHash: true, extractedText: true, id: true, title: true, url: true },
     where: { id: { in: [...sourceIds] } },
   });
 
@@ -150,7 +150,7 @@ export async function readSourceVersions({
   sources,
 }: ReadInput & {
   /** The product as saved, if it is, and the brand's other saved products. */
-  products: { own: ProductWhereInput; siblings: ProductWhereInput };
+  products: { own: Filter<"products">; siblings: Filter<"products"> };
   sources: readonly ReadSource[];
 }): Promise<ProductSourcesReading> {
   const [{ data, provenance }, productKeys, siblingKeys] = await Promise.all([

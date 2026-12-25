@@ -1,6 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
-import { normalizeString } from "@zoonk/utils/string";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { parseCourseLandingPageContent } from "../../courses/course-landing-page";
 import { retitleLessonPlanItems } from "../../plans/_utils/retitle-lesson-plan-items";
@@ -26,16 +24,16 @@ import {
   toRevertedSet,
   toSetProposal,
 } from "./fix-handler";
-import { clearedDescription, extraData, summaryProblem } from "./text-row-fields";
+import { clearedDescription, extraData, summaryProblem, textData } from "./text-row-fields";
 
 type TextModel = "Chapter" | "Course" | "Lesson";
 
 const UNIT_KINDS = { Chapter: "chapter", Course: "course", Lesson: "lesson" } as const;
 
 const TABLES = {
-  Chapter: sql`library_chapters`,
-  Course: sql`courses`,
-  Lesson: sql`library_lessons`,
+  Chapter: "library_chapters",
+  Course: "courses",
+  Lesson: "library_lessons",
 } as const;
 
 const FIELDS = {
@@ -112,9 +110,8 @@ function toValue({ after, field }: { after: Json; field: string }): Json {
 
 async function loadTextRow(db: TransactionClient, { id, model }: { id: string; model: TextModel }) {
   if (model === "Course") {
-    const course = await db.course.findUnique({
-      select: {
-        academyCourse: { select: { courseId: true } },
+    const course = await db.query.courses.findFirst({
+      columns: {
         description: true,
         landingPage: true,
         title: true,
@@ -122,6 +119,7 @@ async function loadTextRow(db: TransactionClient, { id, model }: { id: string; m
         visibility: true,
       },
       where: { id },
+      with: { academyCourse: { columns: { courseId: true } } },
     });
 
     return (
@@ -134,16 +132,22 @@ async function loadTextRow(db: TransactionClient, { id, model }: { id: string; m
   }
 
   if (model === "Chapter") {
-    const chapter = await db.chapter.findUnique({
-      select: { description: true, objectives: true, ownerId: true, title: true, visibility: true },
+    const chapter = await db.query.chapters.findFirst({
+      columns: {
+        description: true,
+        objectives: true,
+        ownerId: true,
+        title: true,
+        visibility: true,
+      },
       where: { id },
     });
 
     return chapter && { owned: chapter, row: chapter };
   }
 
-  const lesson = await db.lesson.findUnique({
-    select: {
+  const lesson = await db.query.lessons.findFirst({
+    columns: {
       canDo: true,
       description: true,
       ownerId: true,
@@ -240,40 +244,43 @@ async function resolveTextRow<Model extends TextModel>(
   };
 }
 
-function textData(fields: readonly { after: unknown; field: string }[]) {
-  const { description, summary, title } = Object.fromEntries(
-    fields.map(({ after, field }) => [field, after] as const),
-  );
-
-  return {
-    ...(typeof title === "string" ? { normalizedTitle: normalizeString(title), title } : {}),
-    ...(typeof description === "string" ? { description } : {}),
-    ...(isJsonObject(summary) ? { summary } : {}),
-  };
-}
-
 async function applyText(
   tx: TransactionClient,
   { fields, id, model }: { fields: readonly FieldChange[]; id: string; model: TextModel },
 ): Promise<void> {
-  const where = { id };
-
   if (model === "Course") {
-    await tx.course.update({
-      data: { ...textData(fields), ...clearedDescription(fields), ...extraData(fields) },
-      where,
-    });
+    foundRow(
+      await tx
+        .update(tables.courses)
+        .set({ ...textData(fields), ...clearedDescription(fields), ...extraData(fields) })
+        .where(eq(tables.courses.id, id))
+        .returning({ id: tables.courses.id }),
+    );
 
     return;
   }
 
   if (model === "Chapter") {
-    await tx.chapter.update({ data: { ...textData(fields), ...extraData(fields) }, where });
+    foundRow(
+      await tx
+        .update(tables.chapters)
+        .set({ ...textData(fields), ...extraData(fields) })
+        .where(eq(tables.chapters.id, id))
+        .returning({ id: tables.chapters.id }),
+    );
+
     return;
   }
 
   const data = textData(fields);
-  await tx.lesson.update({ data: { ...data, ...extraData(fields) }, where });
+
+  foundRow(
+    await tx
+      .update(tables.lessons)
+      .set({ ...data, ...extraData(fields) })
+      .where(eq(tables.lessons.id, id))
+      .returning({ id: tables.lessons.id }),
+  );
 
   if (data.title) {
     await retitleLessonPlanItems(tx, { lessonId: id, title: data.title });

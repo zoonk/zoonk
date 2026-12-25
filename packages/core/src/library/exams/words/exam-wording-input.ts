@@ -22,7 +22,7 @@ export async function loadMissing(
   { examBlueprintId, incoming, language }: ExamLanguage,
   db: TransactionClient,
 ) {
-  const blueprint = await db.examBlueprint.findUnique({ where: { id: examBlueprintId } });
+  const blueprint = await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } });
 
   if (!blueprint) {
     return null;
@@ -40,17 +40,20 @@ export async function loadMissing(
 
   const [sources, notices, cutoffs, weights, row] = await Promise.all([
     dateSourceWords(db, official),
-    db.sourceChangeNotice.findMany({ select: { message: true }, where: { examBlueprintId } }),
-    db.targetCutoff.findMany({
-      select: { edition: true, quota: true, sourceTitle: true },
+    db.query.sourceChangeNotices.findMany({
+      columns: { message: true },
+      where: { examBlueprintId },
+    }),
+    db.query.targetCutoffs.findMany({
+      columns: { edition: true, quota: true, sourceTitle: true },
       where: { examBlueprintId, status: "found" },
     }),
-    db.examCourseWeights.findMany({
-      select: { edition: true, sourceTitle: true },
+    db.query.examCourseWeights.findMany({
+      columns: { edition: true, sourceTitle: true },
       where: { examBlueprintId, status: "found" },
     }),
-    db.examBlueprintWords.findUnique({
-      select: {
+    db.query.examBlueprintWords.findFirst({
+      columns: {
         registered: true,
         wordedAt: true,
         wordingDue: true,
@@ -59,7 +62,7 @@ export async function loadMissing(
         wordingOwner: true,
         words: true,
       },
-      where: { blueprintLanguage: { examBlueprintId, language } },
+      where: { examBlueprintId, language },
     }),
   ]);
 

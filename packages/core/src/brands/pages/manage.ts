@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type BrandSite, prisma } from "@zoonk/db";
+import { type BrandSite, type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { isValidLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -35,35 +35,35 @@ export async function listBrandPages({
     return staff;
   }
 
-  const where = {
-    organization: search
-      ? {
+  const found = search
+    ? ({
+        organization: {
           OR: [
-            { domain: { contains: search.toLowerCase() } },
-            { slug: { contains: search.toLowerCase() } },
-            { name: { contains: search, mode: "insensitive" as const } },
+            { domain: { like: `%${search.toLowerCase()}%` } },
+            { slug: { like: `%${search.toLowerCase()}%` } },
+            { name: { ilike: `%${search}%` } },
           ],
-        }
-      : undefined,
-  };
+        },
+      } satisfies Filter<"brandSites">)
+    : null;
 
   const [rows, total] = await Promise.all([
-    prisma.brandSite.findMany({
-      orderBy: [{ prospectedAt: { nulls: "last", sort: "desc" } }, { id: "desc" }],
-      select: {
+    db.query.brandSites.findMany({
+      columns: {
         claimedAt: true,
         firstOpenedAt: true,
-        organization: { select: { domain: true, logo: true, name: true, slug: true } },
         organizationId: true,
         previewKey: true,
         removedAt: true,
         state: true,
       },
-      skip: offset,
-      take: limit,
-      where,
+      limit,
+      offset,
+      orderBy: (row, { desc, sql }) => [sql`${row.prospectedAt} desc nulls last`, desc(row.id)],
+      with: { organization: { columns: { domain: true, logo: true, name: true, slug: true } } },
+      ...(found && { where: found }),
     }),
-    prisma.brandSite.count({ where }),
+    db.$count(tables.brandSites, found ? matching.brandSites(found) : undefined),
   ]);
 
   const subscribed = await findSubscribedBrands(rows.map((row) => row.organizationId));
@@ -110,9 +110,9 @@ export async function getStaffPageLink(organizationId: string) {
 
   const row =
     staff.status === "ready" && isUuid(organizationId)
-      ? await prisma.brandSite.findUnique({
-          include: { organization: { select: { slug: true } } },
+      ? await db.query.brandSites.findFirst({
           where: { organizationId },
+          with: { organization: { columns: { slug: true } } },
         })
       : null;
 
@@ -135,11 +135,11 @@ export async function switchLanguage(
   { language, on }: LanguageSwitch,
 ) {
   const result = await withTeamLocked(organizationId, async (tx) => {
-    const row = await tx.brandSite.findUnique({
+    const row = await tx.query.brandSites.findFirst({
       where: {
-        organization: { members: { some: { role: { in: ["admin", "owner"] }, userId } } },
+        organization: { members: { role: { in: ["admin", "owner"] }, userId } },
         organizationId,
-        removedAt: null,
+        removedAt: { isNull: true },
         state: "ready",
       },
     });
@@ -153,12 +153,18 @@ export async function switchLanguage(
     const kept = others.filter((code) => code !== language);
     const enabled = on && language !== primary ? [primary, ...kept, language] : [primary, ...kept];
 
-    const pages = await tx.brandPage.findMany({
-      select: { language: true },
+    const pages = await tx.query.brandPages.findMany({
+      columns: { language: true },
       where: { organizationId },
     });
 
-    await tx.brandSite.update({ data: { languages: enabled }, where: { organizationId } });
+    foundRow(
+      await tx
+        .update(tables.brandSites)
+        .set({ languages: enabled })
+        .where(eq(tables.brandSites.organizationId, organizationId))
+        .returning({ id: tables.brandSites.id }),
+    );
 
     // What the page got while it was out of this language. A new page owes its own once it's written.
     if (on && pages.some((page) => page.language === language)) {
@@ -219,12 +225,12 @@ export async function removeBrandPage({
 
   const removedAt = new Date();
 
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
 
-    const row = await tx.brandSite.findUnique({
-      include: { organization: { select: { slug: true } } },
+    const row = await tx.query.brandSites.findFirst({
       where: { organizationId },
+      with: { organization: { columns: { slug: true } } },
     });
 
     if (!row) {
@@ -232,7 +238,13 @@ export async function removeBrandPage({
     }
 
     if (!row.removedAt) {
-      await tx.brandSite.update({ data: { removedAt }, where: { organizationId } });
+      foundRow(
+        await tx
+          .update(tables.brandSites)
+          .set({ removedAt })
+          .where(eq(tables.brandSites.organizationId, organizationId))
+          .returning({ id: tables.brandSites.id }),
+      );
     }
 
     return { domain: await oweDomain(tx, organizationId), slug: row.organization.slug };

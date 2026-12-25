@@ -30,13 +30,13 @@ export async function SourcePrivateDetails({ source }: { source: AdminPrivateSou
           {formatDateTime(source.updatedAt, { timeZone })}
         </DetailField>
         <DetailField label="Learners">
-          {source._count.learnerSources.toLocaleString("en")}
+          {source.totals.learnerSources.toLocaleString("en")}
         </DetailField>
         <DetailField label="Exams read from it">
-          {source._count.examBlueprints.toLocaleString("en")}
+          {source.totals.examBlueprints.toLocaleString("en")}
         </DetailField>
         <DetailField label="Practice questions citing it">
-          {source._count.items.toLocaleString("en")}
+          {source.totals.items.toLocaleString("en")}
         </DetailField>
       </DetailFields>
     </AdminSection>

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import {
@@ -42,7 +42,7 @@ async function proposeRefused(change: unknown) {
 }
 
 function categoriesOf(courseId: string) {
-  return prisma.courseCategory
+  return db.query.courseCategories
     .findMany({ orderBy: { category: "asc" }, where: { courseId } })
     .then((rows) => rows.map((row) => row.category));
 }
@@ -116,7 +116,7 @@ describe("product fixes", () => {
     expect(decision).toMatchObject({ fix: { status: "applied" } });
 
     await expect(
-      prisma.product.findUniqueOrThrow({ where: { id: product.id } }),
+      db.query.products.findFirst({ where: { id: product.id } }).then(foundRow),
     ).resolves.toMatchObject({
       description: "A React framework for websites.",
       name: "Next.js",
@@ -164,7 +164,7 @@ describe("product release fixes", () => {
     expect(decision).toMatchObject({ fix: { status: "applied" } });
 
     await expect(
-      prisma.productRelease.findUniqueOrThrow({ where: { id: release.id } }),
+      db.query.productReleases.findFirst({ where: { id: release.id } }).then(foundRow),
     ).resolves.toMatchObject({
       releasedAt: new Date("2025-10-21"),
       releasedMonthOnly: false,
@@ -174,7 +174,7 @@ describe("product release fixes", () => {
     await expect(revertAndApprove(fix.id)).resolves.toMatchObject({ fix: { status: "applied" } });
 
     await expect(
-      prisma.productRelease.findUniqueOrThrow({ where: { id: release.id } }),
+      db.query.productReleases.findFirst({ where: { id: release.id } }).then(foundRow),
     ).resolves.toMatchObject({
       releasedAt: new Date("2026-10-01"),
       releasedMonthOnly: true,
@@ -201,7 +201,7 @@ describe("brand fixes", () => {
     expect(decision).toMatchObject({ fix: { status: "applied" } });
 
     await expect(
-      prisma.organization.findUniqueOrThrow({ where: { id: brand.id } }),
+      db.query.organizations.findFirst({ where: { id: brand.id } }).then(foundRow),
     ).resolves.toMatchObject({ description: "Makes tools for the web.", name: "Vercel" });
   });
 
@@ -212,9 +212,9 @@ describe("brand fixes", () => {
       userFixture(),
     ]);
 
-    await prisma.member.create({
-      data: { organizationId: member.id, role: "member", userId: user.id },
-    });
+    await db
+      .insert(tables.members)
+      .values({ organizationId: member.id, role: "member", userId: user.id });
 
     await expect(
       proposeRefused({ id: account.id, model: "Organization", set: { name: "Renamed" } }),

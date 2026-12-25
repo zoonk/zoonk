@@ -3,7 +3,7 @@ import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-f
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
 import { getStatsDateBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type SQL, db, foundRow, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -24,7 +24,7 @@ function getRhythmSeriesSql({
   end: Date;
   start: Date;
   timeZone: string;
-}): Sql {
+}): SQL {
   const today = getDateInTimeZone({ date: new Date(), timeZone });
   const activityStart = new Date(start.getTime() - EARLIER_DAYS_IN_WEEK * MS_PER_DAY);
 
@@ -57,10 +57,12 @@ export async function getActiveLearnerAverages(start: Date, end: Date, timeZone:
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const [averages] = await prisma.$queryRaw<[ActiveLearnerRhythm]>`
+  const { rows } = await db.execute<ActiveLearnerRhythm>(sql`
     SELECT AVG(rhythm.daily)::float AS daily, AVG(rhythm.weekly)::float AS weekly
     FROM (${getRhythmSeriesSql({ end, start, timeZone })}) rhythm
-  `;
+  `);
+
+  const averages = foundRow(rows);
 
   return { daily: averages.daily ?? 0, weekly: averages.weekly ?? 0 };
 }
@@ -76,7 +78,8 @@ export async function getActiveLearnerRhythmTrend(
 
   const dateBucketSql = getStatsDateBucketSql({ date: sql`rhythm.day`, period });
 
-  return prisma.$queryRaw<(ActiveLearnerRhythm & { date: Date })[]>`
+  return db
+    .execute<ActiveLearnerRhythm & { date: Date }>(sql`
       SELECT
         ${dateBucketSql} AS date,
         AVG(rhythm.daily)::float AS daily,
@@ -84,5 +87,6 @@ export async function getActiveLearnerRhythmTrend(
       FROM (${getRhythmSeriesSql({ end, start, timeZone })}) rhythm
       GROUP BY ${dateBucketSql}
       ORDER BY ${dateBucketSql} ASC
-    `;
+    `)
+    .then(({ rows }) => rows);
 }

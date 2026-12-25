@@ -4,7 +4,7 @@ import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity"
 import { getZonedTimestampSql } from "@/data/stats/_utils/stats-date-bucket";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 
 export type SignupRetentionRow = {
@@ -37,7 +37,8 @@ export async function getSignupRetention(start: Date, end: Date, timeZone: strin
     start: new Date(range.start.getTime() - MS_PER_DAY),
   });
 
-  return prisma.$queryRaw<SignupRetentionRow[]>`
+  return db
+    .execute<SignupRetentionRow>(sql`
     WITH valid_zones AS MATERIALIZED (SELECT name FROM pg_timezone_names),
     cohort AS (
       SELECT
@@ -89,5 +90,6 @@ export async function getSignupRetention(start: Date, end: Date, timeZone: strin
     FROM retention
     GROUP BY signup_week
     ORDER BY signup_week DESC
-  `;
+  `)
+    .then(({ rows }) => rows);
 }

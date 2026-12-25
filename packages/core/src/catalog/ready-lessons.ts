@@ -1,5 +1,5 @@
 import "server-only";
-import { type Course, getOpenCourseWhere, prisma } from "@zoonk/db";
+import { type Course, asc, db, getOpenCourseWhere } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { getLanguageFlagCode } from "@zoonk/utils/language-flags";
 import { getContentLocale } from "@zoonk/utils/locale";
@@ -49,9 +49,9 @@ async function toReadyLessons(courses: readonly PageCourse[]): Promise<ReadyLess
 
   const lessonIds = starts.flatMap(({ start }) => start?.lesson.id ?? []);
 
-  const startable = await prisma.lesson.findMany({
-    select: { id: true },
-    where: { AND: [startableLessonWhere(null), { id: { in: lessonIds } }] },
+  const startable = await db.query.lessons.findMany({
+    columns: { id: true },
+    where: { AND: [startableLessonWhere(null), { id: { in: [...lessonIds] } }] },
   });
 
   const written = new Set(startable.map(({ id }) => id));
@@ -92,17 +92,17 @@ async function loadReadyPage({
 
   const after = cursor ? readReadyCursor(cursor) : null;
 
-  const courses = await prisma.course.findMany({
-    orderBy: [{ normalizedTitle: "asc" }, { id: "asc" }],
-    select: { format: true, id: true, normalizedTitle: true, targetLanguage: true, title: true },
-    take: PAGE_SIZE + 1,
+  const courses = await db.query.courses.findMany({
+    columns: { format: true, id: true, normalizedTitle: true, targetLanguage: true, title: true },
+    limit: PAGE_SIZE + 1,
+    orderBy: (row) => [asc(row.normalizedTitle), asc(row.id)],
     where: getOpenCourseWhere({
-      audience: null,
-      country: null,
+      audience: { isNull: true },
+      country: { isNull: true },
       id: { notIn: [...leftOut] },
       language,
       visibility: "public",
-      ...(query && { normalizedTitle: { contains: escapeLike(query) } }),
+      ...(query && { normalizedTitle: { like: `%${escapeLike(query)}%` } }),
       ...(after && {
         OR: [
           { normalizedTitle: { gt: after.title } },

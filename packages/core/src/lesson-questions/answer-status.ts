@@ -1,5 +1,5 @@
 import { ANSWER_DEADLINE_MS } from "@zoonk/ai/tasks/_utils/answer-deadline";
-import { type LessonQuestion } from "@zoonk/db";
+import { type Filter, type LessonQuestion } from "@zoonk/db";
 
 /** After its deadline, a running answer still gets this long to save or fail. */
 const SAVE_MARGIN_MS = 30_000;
@@ -61,17 +61,17 @@ export function blockingQuestionWhere({
 
   return {
     OR: [
-      { status: "running" as const, updatedAt: { gte: cutoff } },
+      { status: "running", updatedAt: { gte: cutoff } },
       {
-        NOT: { contextKind: "plan" as const, updatedAt: { lt: cutoff } },
-        status: "pending" as const,
+        status: "pending",
         ...(pending && {
           OR: [
             { createdAt: { lt: question.createdAt } },
-            { createdAt: question.createdAt, id: { lt: question.id } },
+            { createdAt: { eq: question.createdAt }, id: { lt: question.id } },
           ],
         }),
+        NOT: { contextKind: "plan", updatedAt: { lt: cutoff } },
       },
     ],
-  };
+  } satisfies Filter<"lessonQuestions">;
 }

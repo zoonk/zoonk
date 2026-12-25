@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -244,9 +244,9 @@ describe("identity between companies and the library", () => {
       ),
     );
 
-    const chapters = await prisma.chapter.findMany({
-      include: { homeLessons: { include: { skills: true } } },
+    const chapters = await db.query.chapters.findMany({
       where: { id: { in: saved.map(({ chapterId }) => chapterId) } },
+      with: { homeLessons: { with: { skills: true } } },
     });
 
     const owners = courses.map((course) => course.contentOwner.organizationId);

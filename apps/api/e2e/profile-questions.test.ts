@@ -1,6 +1,6 @@
 import { request } from "@playwright/test";
 import { profileQuestionsResponseSchema } from "@zoonk/core/profile/questions/profile-question-view-schemas";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -48,7 +48,7 @@ test("profile answers persist privately, enforce consent and memory settings, an
     "futsal",
   );
 
-  const facts = await prisma.memoryFact.findMany({ where: { userId: user.id } });
+  const facts = await db.query.memoryFacts.findMany({ where: { userId: user.id } });
 
   expect(facts).toMatchObject([{ sensitive: false, statement: "Joga futebol" }]);
 
@@ -96,9 +96,9 @@ test("profile answers persist privately, enforce consent and memory settings, an
 
   expect(skippedAll.status()).toBe(200);
 
-  const plan = await prisma.plan.findUnique({ where: { goalId: goal.id } });
+  const plan = await db.query.plans.findFirst({ where: { goalId: goal.id } });
 
-  expect(plan).toBeNull();
+  expect(plan).toBeUndefined();
 
   const picks = ["Medscape", "Tasy", "UpToDate", "Whitebook"];
   await learningProfileFixture({ suggestedTools: picks, userId: user.id });

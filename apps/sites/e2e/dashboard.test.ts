@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { instant } from "@next/playwright";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
@@ -29,20 +29,25 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
   const learner = await userFixture({ name: words });
 
   const [document, opening, fix, shelf] = await Promise.all([
-    prisma.brandDocument.create({
-      data: {
+    db
+      .insert(tables.brandDocuments)
+      .values({
         organizationId,
         origin: "site",
         state: "ready",
         title: words,
         url: `https://help.${organization.domain ?? ""}`,
-      },
-    }),
-    prisma.brandOpening.create({
-      data: { applyUrl: "https://jobs.example/1", organizationId, slug: "job", title: words },
-    }),
-    prisma.contentFix.create({
-      data: {
+      })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.brandOpenings)
+      .values({ applyUrl: "https://jobs.example/1", organizationId, slug: "job", title: words })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.contentFixes)
+      .values({
         batchId: randomUUID(),
         changes: [
           {
@@ -60,41 +65,70 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
         reason: words,
         unit: "course",
         unitId: courseId,
-      },
-    }),
-    prisma.academyShelf.create({
-      data: { organizationId, position: 0, titles: { create: { language: "en", title: words } } },
-    }),
-    prisma.course.update({ data: { title: words }, where: { id: courseId } }),
-    prisma.lesson.update({ data: { title: words }, where: { id: first.lesson.id } }),
-    prisma.brandProblem.update({ data: { title: words }, where: { id: problem.id } }),
-    prisma.brandPerson.create({
-      data: { consentedAt: new Date(), organizationId, userId: learner.id },
-    }),
+      })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.academyShelves)
+      .values({ organizationId, position: 0 })
+      .returning()
+      .then(foundRow),
+    db
+      .update(tables.courses)
+      .set({ title: words })
+      .where(eq(tables.courses.id, courseId))
+      .returning()
+      .then(foundRow),
+    db
+      .update(tables.lessons)
+      .set({ title: words })
+      .where(eq(tables.lessons.id, first.lesson.id))
+      .returning()
+      .then(foundRow),
+    db
+      .update(tables.brandProblems)
+      .set({ title: words })
+      .where(eq(tables.brandProblems.id, problem.id))
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.brandPeople)
+      .values({ consentedAt: new Date(), organizationId, userId: learner.id })
+      .returning()
+      .then(foundRow),
     subscribeCompany(organizationId),
   ]);
 
-  await prisma.course.create({
-    data: {
-      academyCourse: {
-        create: {
-          kind: "idea",
-          language: "en",
-          line: words,
-          plan: [{ does: null, title: words }],
-          position: 0,
-          productId: product.id,
-          shelfId: shelf.id,
-        },
-      },
+  await db
+    .insert(tables.academyShelfTitles)
+    .values({ language: "en", shelfId: shelf.id, title: words });
+
+  const course = foundRow(
+    await db
+      .insert(tables.courses)
+      .values({
+        language: "en",
+        normalizedTitle: words,
+        organizationId,
+        outlineStatus: "pending",
+        slug: "on-the-page",
+        title: words,
+      })
+      .returning(),
+  );
+
+  await db
+    .insert(tables.academyCourses)
+    .values({
+      courseId: course.id,
+      kind: "idea",
       language: "en",
-      normalizedTitle: words,
-      organizationId,
-      outlineStatus: "pending",
-      slug: "on-the-page",
-      title: words,
-    },
-  });
+      line: words,
+      plan: [{ does: null, title: words }],
+      position: 0,
+      productId: product.id,
+      shelfId: shelf.id,
+    });
 
   await goalFixture({
     brandOpeningId: opening.id,
@@ -125,13 +159,15 @@ async function twoCompanies() {
   const [ours, theirs] = await Promise.all([
     nameRecords(here, CURRENT),
     nameRecords(there, ELSEWHERE),
-    prisma.member.createMany({
-      data: [here, there].map(({ organization }) => ({
-        organizationId: organization.id,
-        role: "owner" as const,
-        userId: account.userId,
-      })),
-    }),
+    db
+      .insert(tables.members)
+      .values(
+        [here, there].map(({ organization }) => ({
+          organizationId: organization.id,
+          role: "owner",
+          userId: account.userId,
+        })),
+      ),
   ]);
 
   return { account, host: `${here.organization.slug}.zoonk.app`, ours, theirs };

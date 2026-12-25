@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { findRuleMistake } from "../language/patterns/mistake-rules";
 import { findSavedAttempt, getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
@@ -77,7 +77,7 @@ async function recordPracticeAnswer(
 ): Promise<MistakePracticeAnswerResult> {
   const { userId } = learner;
 
-  const missed = await prisma.mistake.findFirst({
+  const missed = await db.query.mistakes.findFirst({
     where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: mistakeId },
   });
 

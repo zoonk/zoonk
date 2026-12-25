@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
@@ -38,9 +38,13 @@ describe("preparation after taking a subject out", () => {
 
       await Promise.all([
         skillPrerequisiteFixture({ prerequisiteId: skills[3]!.id, skillId: advanced.id }),
-        prisma.goal.update({ data: { kind: "exam", timezone: "UTC" }, where: { id: goal.id } }),
-        prisma.plan.update({
-          data: {
+        db
+          .update(tables.goals)
+          .set({ kind: "exam", timezone: "UTC" })
+          .where(eq(tables.goals.id, goal.id)),
+        db
+          .update(tables.plans)
+          .set({
             graph: {
               skills: [
                 ...skills.map((skill, round) => ({
@@ -68,21 +72,20 @@ describe("preparation after taking a subject out", () => {
               pastBasicsAreas: ["Past basics"],
               skippedAreas: ["Removed"],
             },
-          },
-          where: { id: plan.id },
-        }),
-        prisma.planItem.deleteMany({
-          where: { id: { in: planItems.slice(2).map((item) => item.id) } },
-        }),
-        prisma.planItem.update({
-          data: {
+          })
+          .where(eq(tables.plans.id, plan.id)),
+        db
+          .delete(tables.planItems)
+          .where(matching.planItems({ id: { in: planItems.slice(2).map((item) => item.id) } })),
+        db
+          .update(tables.planItems)
+          .set({
             completedAt: now,
             lessonId: lesson.id,
             skillId: source === "direct" ? removed.id : null,
             status: "done",
-          },
-          where: { id: planItems[0]!.id },
-        }),
+          })
+          .where(eq(tables.planItems.id, planItems[0]!.id)),
         ...[removed, finer].flatMap((skill) => [
           lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
           attemptFixture({ answeredAt: now, skillId: skill.id, userId: user.id }),

@@ -1,6 +1,6 @@
 import "server-only";
 import { type DrawnForm } from "@zoonk/ai/tasks/tutor/figure-forms";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import {
   type EntitlementViewer,
   getEntitlementViewerFor,
@@ -34,11 +34,14 @@ export async function claimFigures({
 }) {
   const stepIds = batches.flatMap((batch) => batch.stepIds);
 
-  const claimed = await tx.tutorFigure.createManyAndReturn({
-    data: stepIds.toSorted().map((stepId) => ({ form, stepId })),
-    select: { id: true, stepId: true },
-    skipDuplicates: true,
-  });
+  const claimed =
+    stepIds.length > 0
+      ? await tx
+          .insert(tables.tutorFigures)
+          .values(stepIds.toSorted().map((stepId) => ({ form, stepId })))
+          .onConflictDoNothing()
+          .returning({ id: tables.tutorFigures.id, stepId: tables.tutorFigures.stepId })
+      : [];
 
   const byStep = new Map(claimed.map(({ id, stepId }) => [stepId, id]));
   const followUps: FollowUp[] = [];
@@ -58,9 +61,9 @@ export async function claimFigures({
   }
 
   if (refused.length > 0) {
-    await tx.tutorFigure.deleteMany({
-      where: { id: { in: refused.flatMap((batch) => batch.figureIds) } },
-    });
+    await tx
+      .delete(tables.tutorFigures)
+      .where(matching.tutorFigures({ id: { in: refused.flatMap((batch) => batch.figureIds) } }));
   }
 
   if (followUps.length > 0) {
@@ -124,15 +127,15 @@ export async function oweLessonFigures({
     return false;
   }
 
-  const steps = await tx.step.findMany({
+  const steps = await tx.query.steps.findMany({
+    columns: { id: true, lessonId: true },
     orderBy: { position: "asc" },
-    select: { id: true, lessonId: true },
     where: {
       ...CURRENT_STEPS,
+      NOT: { tutorFigures: { form: change.form } },
       kind: "explanation",
       lesson: libraryRowsVisibleTo(userId),
-      lessonId: { in: lessonIds },
-      tutorFigures: { none: { form: change.form } },
+      lessonId: { in: [...lessonIds] },
     },
   });
 
@@ -184,20 +187,23 @@ export async function owePublishedLessonFigures({
     return;
   }
 
-  const goal = await tx.goal.findUnique({
-    select: { userId: true },
+  const goal = await tx.query.goals.findFirst({
+    columns: { userId: true },
     where: {
       id: goalId,
       ...(!planGoalId && {
         user: {
           usageRecords: {
-            some: { generated: true, kind: "lessonStart", releasedAt: null, targetId: lessonId },
+            generated: true,
+            kind: "lessonStart",
+            releasedAt: { isNull: true },
+            targetId: lessonId,
           },
         },
       }),
-      plan: { items: { some: { lessonId, status: "todo" } } },
+      plan: { items: { lessonId, status: "todo" } },
       status: "active",
-      teachingChanges: { some: { status: "applied" } },
+      teachingChanges: { status: "applied" },
     },
   });
 

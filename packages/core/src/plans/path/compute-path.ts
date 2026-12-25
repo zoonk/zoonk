@@ -110,7 +110,7 @@ export async function computePath({
   state = context.state,
   wording,
 }: {
-  client?: Pick<TransactionClient, "lesson" | "studySessionBlock">;
+  client?: TransactionClient;
   context: PlanContext;
   now?: Date;
   /** A change's preview, which counts the quick lessons its save creates before they exist. */

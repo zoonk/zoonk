@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql, tables } from "@zoonk/db";
 import { findExamSpeakingSetup } from "../../language/exam-speaking/_utils/exam-speaking-setup";
 import {
   type WrittenExamCard,
@@ -44,8 +44,8 @@ function isWholePaper({
 }
 
 async function findUnwrittenPaper({ mockId, userId }: SittingPaper) {
-  const mock = await prisma.mockExam.findFirst({
-    select: { conditions: true, goalId: true },
+  const mock = await db.query.mockExams.findFirst({
+    columns: { conditions: true, goalId: true },
     where: { id: mockId, status: "active", userId },
   });
 
@@ -118,7 +118,7 @@ export async function saveSpeakingPaper({
   });
 
   await writeLearnerChange({ userId: sitting.userId }, async (tx) => {
-    const bound = await tx.$executeRaw(sql`
+    const { rowCount } = await tx.execute<never>(sql`
     UPDATE mock_exams
     SET conditions = jsonb_set(conditions, ARRAY['sections', ${String(paper.index)}, 'speakingSectionId'], to_jsonb(${sectionId}::text)),
         updated_at = now()
@@ -127,11 +127,16 @@ export async function saveSpeakingPaper({
       AND conditions -> 'sections' -> ${paper.index}::int ->> 'speakingSectionId' IS NULL
   `);
 
+    const bound = rowCount ?? 0;
+
     if (bound === 0) {
       return unchanged(null);
     }
 
-    await tx.languageConversation.createMany({ data: calls });
+    if (calls.length > 0) {
+      await tx.insert(tables.languageConversations).values(calls);
+    }
+
     return null;
   });
 }

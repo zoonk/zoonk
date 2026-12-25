@@ -1,4 +1,4 @@
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { addDays, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
@@ -55,12 +55,12 @@ function toStatus({
 }
 
 export async function loadTurnStates({
-  client = prisma,
+  client = db,
   settings,
   targetDate,
   today,
 }: {
-  client?: Pick<TransactionClient, "studySessionBlock">;
+  client?: TransactionClient;
   settings: Pick<PlanSettings, "mocks">;
   targetDate: Date | null;
   today: Date;
@@ -70,9 +70,9 @@ export async function loadTurnStates({
 
   const blocks =
     blockIds.length > 0
-      ? await client.studySessionBlock.findMany({
-          select: { id: true, startedAt: true, status: true },
-          where: { id: { in: blockIds } },
+      ? await client.query.studySessionBlocks.findMany({
+          columns: { id: true, startedAt: true, status: true },
+          where: { id: { in: [...blockIds] } },
         })
       : [];
 
@@ -173,7 +173,7 @@ export async function checkMockTurns({
   }
 
   const subscription = await findActiveSubscriptionForUser({
-    client: prisma,
+    client: db,
     now: new Date(),
     userId: goal.userId,
   });

@@ -1,4 +1,4 @@
-import { type Skill, prisma } from "@zoonk/db";
+import { type Skill, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -152,32 +152,37 @@ async function finishedMock({
     unansweredAtTimeout: 0,
   });
 
-  const mock = await prisma.mockExam.create({
-    data: {
-      conditions,
-      finishedAt,
-      goalId: fixture.goal.id,
-      result,
-      sectionStartedAt: finishedAt,
-      startedAt: finishedAt,
-      status: "finished",
-      userId: fixture.user.id,
-    },
-  });
+  const mock = foundRow(
+    await db
+      .insert(tables.mockExams)
+      .values({
+        conditions,
+        finishedAt,
+        goalId: fixture.goal.id,
+        result,
+        sectionStartedAt: finishedAt,
+        startedAt: finishedAt,
+        status: "finished",
+        userId: fixture.user.id,
+      })
+      .returning(),
+  );
 
   await Promise.all(
     answers.flatMap(({ outcome, skill }) => {
       const item = fixture.itemOf(skill);
 
       return [
-        prisma.mockExamAnswer.create({
-          data: {
+        db
+          .insert(tables.mockExamAnswers)
+          .values({
             answer:
               outcome === "blank" ? undefined : { selectedIndex: outcome === "right" ? 0 : 1 },
             itemId: item.id,
             mockExamId: mock.id,
-          },
-        }),
+          })
+          .returning()
+          .then(foundRow),
         attemptFixture({
           answer: outcome === "blank" ? { dontKnow: true } : { selectedIndex: 0 },
           isCorrect: outcome === "right",
@@ -195,9 +200,9 @@ async function finishedMock({
 
 async function readPlan(planId: string) {
   const [plan, items, changes] = await Promise.all([
-    prisma.plan.findUniqueOrThrow({ where: { id: planId } }),
-    prisma.planItem.findMany({ orderBy: { position: "asc" }, where: { planId } }),
-    prisma.planChange.findMany({ orderBy: { createdAt: "asc" }, where: { planId } }),
+    db.query.plans.findFirst({ where: { id: planId } }).then(foundRow),
+    db.query.planItems.findMany({ orderBy: { position: "asc" }, where: { planId } }),
+    db.query.planChanges.findMany({ orderBy: { createdAt: "asc" }, where: { planId } }),
   ]);
 
   return {
@@ -233,12 +238,17 @@ async function relearnSetup() {
   const fixture = await setup();
   const known = fixture.library.skills[0]!;
   const missed = lastTopic(fixture, "Português");
-  const taught = await prisma.lessonSkill.findMany({ where: { skillId: known.id } });
+  const taught = await db.query.lessonSkills.findMany({ where: { skillId: known.id } });
 
-  await prisma.planItem.updateMany({
-    data: { completedAt: new Date(), status: "testedOut" },
-    where: { lessonId: { in: taught.map((row) => row.lessonId) }, planId: fixture.plan.id },
-  });
+  await db
+    .update(tables.planItems)
+    .set({ completedAt: new Date(), status: "testedOut" })
+    .where(
+      matching.planItems({
+        lessonId: { in: taught.map((row) => row.lessonId) },
+        planId: fixture.plan.id,
+      }),
+    );
 
   const mock = await finishedMock({
     answers: [
@@ -270,7 +280,10 @@ describe("path mock recovery", () => {
 
     expect(relearnedStatuses({ after: before, taught })).toStrictEqual(["testedOut", "testedOut"]);
 
-    await prisma.plan.update({ data: { inputsKey: "old-layout" }, where: { id: fixture.plan.id } });
+    await db
+      .update(tables.plans)
+      .set({ inputsKey: "old-layout" })
+      .where(eq(tables.plans.id, fixture.plan.id));
 
     await catchUpMockReplan({ goalId: fixture.goal.id, userId: fixture.goal.userId });
 
@@ -313,10 +326,10 @@ describe("path mock recovery", () => {
     const { fixture, mock, taught } = await relearnSetup();
     const lesson = taught[0]!;
 
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { lessonId: lesson.lessonId, planId: fixture.plan.id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(matching.planItems({ lessonId: lesson.lessonId, planId: fixture.plan.id }));
 
     await refreshGoalPath({ goalId: fixture.goal.id });
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type FollowUp as FollowUpRow, prisma } from "@zoonk/db";
+import { type FollowUp as FollowUpRow, asc, db, eq, matching, sql, tables } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
@@ -23,7 +23,7 @@ async function readRow(row: FollowUpRow): Promise<OwedFollowUp | null> {
     tags: { "follow-up.id": row.id },
   });
 
-  await prisma.followUp.deleteMany({ where: { id: row.id } });
+  await db.delete(tables.followUps).where(eq(tables.followUps.id, row.id));
   return null;
 }
 
@@ -32,10 +32,14 @@ export async function listFollowUps(
   userId: string,
   started: readonly Pick<OwedFollowUp, "id" | "revision">[] = [],
 ): Promise<OwedFollowUp[]> {
-  const rows = await prisma.followUp.findMany({
+  const rows = await db.query.followUps.findMany({
+    limit: BATCH,
     orderBy: { requestedAt: "asc" },
-    take: BATCH,
-    where: { ...(started.length > 0 ? { NOT: [...started] } : {}), failedAt: null, userId },
+    where: {
+      ...(started.length > 0 ? { NOT: { OR: [...started] } } : {}),
+      failedAt: { isNull: true },
+      userId,
+    },
   });
 
   const read = await Promise.all(rows.map((row) => readRow(row)));
@@ -50,10 +54,12 @@ export async function endFollowUp({
   id: string;
   revision: number;
 }): Promise<void> {
-  const ended = await prisma.$queryRaw<{ rebuilt: boolean; userId: string }[]>`
+  const ended = (
+    await db.execute<{ rebuilt: boolean; userId: string }>(sql`
     DELETE FROM follow_ups WHERE id = ${id}::uuid AND revision = ${revision}
     RETURNING user_id AS "userId", kind = 'rebuild_goal_curriculum'::"FollowUpKind" AS rebuilt
-  `;
+  `)
+  ).rows;
 
   for (const row of ended) {
     if (row.rebuilt) {
@@ -64,12 +70,17 @@ export async function endFollowUp({
 
 /** Learners whose owed work no run has taken for a while, such as after a start that failed. */
 export async function listLearnersWithOldFollowUps(): Promise<string[]> {
-  const rows = await prisma.followUp.groupBy({
-    by: ["userId"],
-    orderBy: { userId: "asc" },
-    take: SWEPT_LEARNERS,
-    where: { failedAt: null, requestedAt: { lt: new Date(Date.now() - OLD_AFTER_MS) } },
-  });
+  const rows = await db
+    .selectDistinct({ userId: tables.followUps.userId })
+    .from(tables.followUps)
+    .where(
+      matching.followUps({
+        failedAt: { isNull: true },
+        requestedAt: { lt: new Date(Date.now() - OLD_AFTER_MS) },
+      }),
+    )
+    .orderBy(asc(tables.followUps.userId))
+    .limit(SWEPT_LEARNERS);
 
   return rows.map((row) => row.userId);
 }

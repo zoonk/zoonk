@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { instant } from "@next/playwright";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
@@ -45,7 +45,10 @@ async function createChapter(goalSuffix: string, position: number) {
   await Promise.all([
     chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
     lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
-    prisma.lesson.update({ data: { homeChapterId: chapter.id }, where: { id: lesson.id } }),
+    db
+      .update(tables.lessons)
+      .set({ homeChapterId: chapter.id })
+      .where(eq(tables.lessons.id, lesson.id)),
   ]);
 
   return { chapter, lessonId: lesson.id, skillId: skill.id };
@@ -87,38 +90,44 @@ async function createOwnMap(userId: string) {
   const title = `My atom notes ${uniqueTag(6)}`;
   const key = `${userId}:${normalizeString(title)}`;
 
-  const map = await prisma.mindMap.create({
-    data: {
-      generatedAt: new Date(),
-      identityKey: key,
-      imageCheckedAt: new Date(),
-      imageHeight: 1,
-      imageUrl: PICTURE,
-      imageWidth: 1,
-      language: "en",
-      normalizedTitle: normalizeString(title),
-      ownerId: userId,
-      scope: title,
-      status: "completed",
-      structure: STRUCTURE,
-      thumbnailUrl: PICTURE,
-      title,
-      visibility: "private",
-    },
-  });
+  const map = foundRow(
+    await db
+      .insert(tables.mindMaps)
+      .values({
+        generatedAt: new Date(),
+        identityKey: key,
+        imageCheckedAt: new Date(),
+        imageHeight: 1,
+        imageUrl: PICTURE,
+        imageWidth: 1,
+        language: "en",
+        normalizedTitle: normalizeString(title),
+        ownerId: userId,
+        scope: title,
+        status: "completed",
+        structure: STRUCTURE,
+        thumbnailUrl: PICTURE,
+        title,
+        visibility: "private",
+      })
+      .returning(),
+  );
 
-  const row = await prisma.learnerMindMap.create({
-    data: {
-      clientKey: randomUUID(),
-      inputHash: randomUUID(),
-      language: "en",
-      mindMapId: map.id,
-      status: "linked",
-      title,
-      userId,
-      words: "Map my atom notes",
-    },
-  });
+  const row = foundRow(
+    await db
+      .insert(tables.learnerMindMaps)
+      .values({
+        clientKey: randomUUID(),
+        inputHash: randomUUID(),
+        language: "en",
+        mindMapId: map.id,
+        status: "linked",
+        title,
+        userId,
+        words: "Map my atom notes",
+      })
+      .returning(),
+  );
 
   return { id: row.id, title };
 }
@@ -141,11 +150,10 @@ async function drawMap(chapterId: string) {
     thumbnailUrl: PICTURE,
   };
 
-  await prisma.chapterMindMap.upsert({
-    create: { ...map, chapterId, language: "en" },
-    update: map,
-    where: { chapterId },
-  });
+  await db
+    .insert(tables.chapterMindMaps)
+    .values({ ...map, chapterId, language: "en" })
+    .onConflictDoUpdate({ set: map, target: tables.chapterMindMaps.chapterId });
 }
 
 /**
@@ -211,7 +219,9 @@ test.describe("Mind maps", () => {
     await Promise.all([drawMap(first.chapter.id), drawMap(second.chapter.id)]);
 
     const page = await openAs(browser, user);
-    const savedCount = () => prisma.savedMindMap.count({ where: { userId: user.id } });
+
+    const savedCount = () =>
+      db.$count(tables.savedMindMaps, eq(tables.savedMindMaps.userId, user.id));
 
     try {
       // The row's link prefetches as soon as it's on screen, which can be before it hydrates.

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { authorizeSite, redeemSiteCode, siteLoginState } from "@zoonk/auth/site-login";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -39,18 +39,22 @@ export async function siteAccount() {
   const verifiedAt = new Date();
 
   const [domain, subscription, goal, elsewhere, personal] = await Promise.all([
-    prisma.brandDomain.create({
-      data: { challenge: randomUUID(), hostname, organizationId, verifiedAt },
-    }),
-    prisma.subscription.create({
-      data: {
+    db
+      .insert(tables.brandDomains)
+      .values({ challenge: randomUUID(), hostname, organizationId, verifiedAt })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.subscriptions)
+      .values({
         periodEnd: new Date(Date.now() + DAYS_LEFT * MS_PER_DAY),
         periodStart: new Date(),
         plan: "brand",
         referenceId: organizationId,
         status: "active",
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
     goalFixture({ organizationId, title: CURRENT, userId }),
     goalFixture({ organizationId: other.organization.id, title: ELSEWHERE, userId }),
     goalFixture({ title: PERSONAL, userId }),
@@ -70,9 +74,11 @@ export async function siteAccount() {
       })),
     }),
     learningProfileFixture({ activeGoalId: personal.id, userId }),
-    prisma.brandPerson.create({
-      data: { consentedAt: new Date(), currentGoalId: goal.id, organizationId, userId },
-    }),
+    db
+      .insert(tables.brandPeople)
+      .values({ consentedAt: new Date(), currentGoalId: goal.id, organizationId, userId })
+      .returning()
+      .then(foundRow),
   ]);
 
   return {

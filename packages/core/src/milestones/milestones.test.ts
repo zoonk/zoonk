@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
   attemptFixture,
@@ -367,15 +367,15 @@ describe(getBuddyStatus, () => {
       status: "ready",
     });
 
-    await prisma.dailyProgress.create({
-      data: {
+    await db
+      .insert(tables.dailyProgress)
+      .values({
         date: new Date(new Date().toISOString().slice(0, 10)),
         dayOfWeek: 0,
         lessonsCompleted: 1,
         timeSpentSeconds: 300,
         userId: user.id,
-      },
-    });
+      });
 
     const awake = await getBuddyStatus({ timeZone: "UTC" });
 

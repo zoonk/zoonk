@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import {
   type PlacementQuickFormat,
   getPlacementQuickFormat,
@@ -50,13 +50,14 @@ export async function pickItemSetTargets({
   );
 
   const [rows, sets] = await Promise.all([
-    prisma.skill.findMany({
-      select: ITEM_WRITING_SKILL_SELECT,
+    db.query.skills.findMany({
+      ...ITEM_WRITING_SKILL_SELECT,
       where: { id: { in: firstSkills.map((skill) => skill.skillId) } },
     }),
-    prisma.itemSet.findMany({
-      select: { content: true, items: { select: { skillId: true } }, mockOnly: true },
+    db.query.itemSets.findMany({
+      columns: { content: true, mockOnly: true },
       where: { examBlueprintId: blueprint.id },
+      with: { items: { columns: { skillId: true } } },
     }),
   ]);
 
