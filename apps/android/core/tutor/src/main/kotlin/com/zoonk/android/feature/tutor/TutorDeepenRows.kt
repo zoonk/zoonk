@@ -13,16 +13,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.plan.PlanDateWords
 import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.PlanChangeDeepen
@@ -90,7 +87,7 @@ internal fun TutorDeepenRows(
             DeepenRow(R.drawable.ic_circle_dashed, R.string.tutor_deepen_written) {
                 RowFacts(
                     pluralStringResource(R.plurals.tutor_deepen_new_lessons, writing, writing),
-                    lead = stringResource(R.string.tutor_deepen_preparing),
+                    note = stringResource(R.string.tutor_deepen_preparing),
                 )
             }
         }
@@ -120,13 +117,13 @@ private fun DonorRow(donor: PlanChangeDeepenDonorsInner) {
                     formatNumber(strength.correct.toDouble(), locale),
                     formatNumber(strength.total.toDouble(), locale),
                 )
-            RowFacts(title, PlanDateWords(correct, correct, date = true))
+            RowFacts(title, note = correct, data = true)
             Meter(
                 share = strength.correct.toFloat() / strength.total,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
             )
         } else {
-            RowFacts(title, stringResource(R.string.tutor_deepen_priority).let { PlanDateWords(it, it) })
+            RowFacts(title, note = stringResource(R.string.tutor_deepen_priority))
         }
     }
 }
@@ -153,9 +150,9 @@ private fun DeepenRow(
 @Composable
 private fun RowFacts(
     title: String,
-    value: PlanDateWords? = null,
+    note: String? = null,
+    data: Boolean = false,
     emphasized: Boolean = false,
-    lead: String? = null,
 ) {
     FlowRow(
         Modifier.fillMaxWidth(),
@@ -168,16 +165,12 @@ private fun RowFacts(
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (emphasized) FontWeight.Medium else null,
         )
-        if (value == null && lead == null) return@FlowRow
-        val dateFace = MaterialTheme.zoonkType.data.toSpanStyle()
+        if (note == null) return@FlowRow
+        val style = MaterialTheme.typography.bodySmall
         Text(
-            buildAnnotatedString {
-                val line = factsLine(lead, value?.text)
-                append(line)
-                if (value?.date == true && lead == null) addStyle(dateFace, line.length - value.text.length, line.length)
-            },
+            note,
             Modifier.alignByBaseline(),
-            style = MaterialTheme.typography.bodySmall,
+            style = if (data) style.merge(MaterialTheme.zoonkType.data.toSpanStyle()) else style,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
