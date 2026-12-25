@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type SchoolsDb } from "../access/in-schools";
 import { recordSecondStep } from "../access/second-step";
-import { workInSchool } from "../access/work-in-school";
 import {
   type SeededClass,
   seededClassId,
@@ -13,6 +12,7 @@ import {
 } from "../seed/seeded-ids";
 import { type SeededAdult, type SeededSchool, writeSchool } from "../seed/write-school";
 import { signInToSchool } from "./sign-in";
+import { withinSchool } from "./within-school";
 
 const PRINCIPAL = { name: ["Paula", "Nadar"], role: "principal" } as const;
 
@@ -54,15 +54,7 @@ export async function makeOneSchool({
       recordSecondStep({ sessionId: await signInToSchool(account), userId: account.id }),
     subjectId: (name: string, subject: string) => seededSubjectId(key, { name, subject }),
     /** Reads or writes the school's rows with no person behind it. */
-    within: async <T>(run: (db: SchoolsDb) => Promise<T>): Promise<T> => {
-      const result = await workInSchool(schoolId, async ({ db }) => ({ value: await run(db) }));
-
-      if (!result) {
-        throw new Error("The school is gone");
-      }
-
-      return result.value;
-    },
+    within: <T>(run: (db: SchoolsDb) => Promise<T>) => withinSchool(schoolId, run),
     yearId: seededId(key, "year"),
   };
 }

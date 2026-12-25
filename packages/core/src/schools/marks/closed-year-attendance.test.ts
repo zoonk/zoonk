@@ -3,6 +3,7 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { toSeen } from "../_test-utils/seen-roll";
 import { type OneSchool, closeTerms, writeColumns, writeDays } from "../_test-utils/term-marks";
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -176,13 +177,7 @@ describe("attendance in a year's result", { timeout: A_WHOLE_YEAR_MS }, () => {
           classSubjectId: null,
           day,
           marks: [],
-          seen: {
-            marks: roll.students.flatMap(({ code, enrollmentId }) =>
-              code ? [{ code, enrollmentId }] : [],
-            ),
-            revision: roll.revision,
-            students: roll.students.map(({ enrollmentId }) => enrollmentId),
-          },
+          seen: toSeen(roll),
           slot: 1,
           takenAt: new Date().toISOString(),
         }),

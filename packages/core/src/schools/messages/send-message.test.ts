@@ -1,14 +1,12 @@
-import { type translateSchoolMessage } from "@zoonk/ai/tasks/schools/translate-school-message";
 import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
-import { type SchoolsDb } from "../access/in-schools";
 import { askByLink, changeByLink } from "../access/run-by-link";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import { workInSchool } from "../access/work-in-school";
 import { listQuestions } from "../families/list-children";
 import { readDeliveryLink } from "../sessions/delivery-link";
 import { type FakeChannel, type Sent, makeFakeChannel } from "./_test-utils/fake-channel";
+import { translateSchoolMessage as translate } from "./_test-utils/fake-translator";
 import { runSchoolWork } from "./_test-utils/run-school-work";
 import { answerMessage } from "./answer-message";
 import { listTalks } from "./list-talks";
@@ -23,13 +21,10 @@ const channels = vi.hoisted(() => ({ open: new Map() }));
 
 vi.mock("./channels/open-channels", () => ({ openChannels: () => channels.open }));
 
-const translate = vi.hoisted(() => vi.fn());
-
-vi.mock("@zoonk/ai/tasks/schools/translate-school-message", () => ({
-  translateSchoolMessage: translate,
-}));
-
-type Asked = Parameters<typeof translateSchoolMessage>[0];
+vi.mock(
+  "@zoonk/ai/tasks/schools/translate-school-message",
+  () => import("./_test-utils/fake-translator"),
+);
 
 const MINUTE = 60_000;
 /** A school day at ten in the morning. */
@@ -53,18 +48,6 @@ describe("a message to families", { timeout: 60_000 }, () => {
   let texts: FakeChannel;
 
   const work = () => runSchoolWork(world.home.schoolId);
-
-  const atHome = async <T>(run: (db: SchoolsDb) => Promise<T>) => {
-    const done = await workInSchool(world.home.schoolId, async ({ db }) => ({
-      row: await run(db),
-    }));
-
-    if (!done) {
-      throw new Error("No school");
-    }
-
-    return done.row;
-  };
 
   const write = (
     words: string,
@@ -99,11 +82,11 @@ describe("a message to families", { timeout: 60_000 }, () => {
 
     translate
       .mockReset()
-      .mockImplementation(async ({ options, to, words }: Asked) => ({
+      .mockImplementation(async ({ options, to, words }) => ({
         data: { options: options.map((one) => `[${to}] ${one}`), words: `[${to}] ${words}` },
       }));
 
-    await atHome(async (db) => {
+    await world.within(async (db) => {
       await db.delete(tables.schoolMessages);
       await db.delete(tables.schoolDues);
       await db.update(tables.contacts).set({ language: null, returnedAt: null, stoppedAt: null });
@@ -115,7 +98,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
   });
 
   it("reaches them in their own language with nobody's name in a model, and their words come back in the teacher's", async () => {
-    await atHome((db) => db.update(tables.contacts).set({ language: "ar" }));
+    await world.within((db) => db.update(tables.contacts).set({ language: "ar" }));
 
     await write("Ava needs a jacket on Friday. Write to hana@example.com, says Hana.", {
       kind: "yesNo",
@@ -174,7 +157,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
   });
 
   it("goes in the teacher's words when no translation comes, rather than not at all", async () => {
-    await atHome((db) => db.update(tables.contacts).set({ language: "tr" }));
+    await world.within((db) => db.update(tables.contacts).set({ language: "tr" }));
     translate.mockRejectedValue(new Error("No model"));
     await write("Bring a hat.");
 
@@ -214,7 +197,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
   it("goes another way when a text comes back before we hear that it was taken", async () => {
     const phone = "+15125550188";
 
-    const contact = await atHome(async (db) => {
+    const contact = await world.within(async (db) => {
       const { adultId } = foundRow(
         await db.query.guardians.findFirst({
           where: { childId: world.home.personId, maySee: true },
@@ -245,7 +228,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
     expect(texts.to(phone)).toHaveLength(1);
     expect(mail.sent).toMatchObject([{ words: "The bus leaves at eight." }]);
 
-    await atHome((db) =>
+    await world.within((db) =>
       db
         .delete(tables.contacts)
         .where(eq(tables.contacts.id, contact.id))
@@ -280,7 +263,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
   it("stops for good when they say so by text, and says so to the school", async () => {
     const phone = "+15125550177";
 
-    const contactId = await atHome(async (db) => {
+    const contactId = await world.within(async (db) => {
       const guardian = foundRow(
         await db.query.guardians.findFirst({
           where: { childId: world.home.personId, maySee: true },
@@ -308,7 +291,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
     await receiveEvents([{ ...reply, channel: "text", id: "SM1", stops: false, words: "STOP." }]);
 
     await expect(
-      atHome((db) => db.query.contacts.findFirst({ where: { id: contactId } })),
+      world.within((db) => db.query.contacts.findFirst({ where: { id: contactId } })),
     ).resolves.toMatchObject({ stoppedAt: expect.any(Date) });
 
     await write("Another one.");
@@ -318,7 +301,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
     expect(texts.to(phone)).toHaveLength(1);
     expect(mail.sent).toHaveLength(1);
 
-    await atHome((db) =>
+    await world.within((db) =>
       db
         .delete(tables.contacts)
         .where(eq(tables.contacts.id, contactId))
@@ -331,7 +314,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
     const LANGUAGES = ["en", "es", "ar", "vi", "zh"];
     const { classId, enrollmentId } = world.home;
 
-    const { gradeKey, startsOn } = await atHome((db) =>
+    const { gradeKey, startsOn } = await world.within((db) =>
       db.query.enrollments.findFirst({ where: { id: enrollmentId } }).then(foundRow),
     );
 
@@ -343,7 +326,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
       index,
     }));
 
-    await atHome(async (db) => {
+    await world.within(async (db) => {
       await db
         .insert(tables.schoolPeople)
         .values(
@@ -441,7 +424,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
     expect(states.get("unreached")).toHaveLength(72);
     expect(seen.data.languages.toSorted()).toStrictEqual(LANGUAGES.toSorted());
 
-    await atHome((db) =>
+    await world.within((db) =>
       db
         .delete(tables.schoolPeople)
         .where(

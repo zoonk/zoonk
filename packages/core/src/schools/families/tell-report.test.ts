@@ -1,4 +1,3 @@
-import { type translateSchoolMessage } from "@zoonk/ai/tasks/schools/translate-school-message";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +10,7 @@ import { closeTerm, shareTerm, takeBackTerm } from "../marks/close-term";
 import { saveComment } from "../marks/reports";
 import { seeSharedMarks } from "../marks/shared-marks";
 import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
+import { translateSchoolMessage } from "../messages/_test-utils/fake-translator";
 import { runSchoolWork } from "../messages/_test-utils/run-school-work";
 import { seeMessage } from "../messages/see-message";
 import { readDeliveryLink } from "../sessions/delivery-link";
@@ -21,11 +21,10 @@ const channels = vi.hoisted(() => ({ open: new Map() }));
 
 vi.mock("../messages/channels/open-channels", () => ({ openChannels: () => channels.open }));
 
-const ai = vi.hoisted(() => ({ translate: vi.fn() }));
-
-vi.mock("@zoonk/ai/tasks/schools/translate-school-message", () => ({
-  translateSchoolMessage: ai.translate,
-}));
+vi.mock(
+  "@zoonk/ai/tasks/schools/translate-school-message",
+  () => import("../messages/_test-utils/fake-translator"),
+);
 
 const AVA = ["Ava", "Moss"] as const;
 const HOUR = 3_600_000;
@@ -85,9 +84,9 @@ describe("a child's report", { timeout: 60_000 }, () => {
     mail = makeFakeChannel("email");
     channels.open = new Map([["email", mail.channel]]);
 
-    ai.translate
+    translateSchoolMessage
       .mockReset()
-      .mockImplementation(async (asked: Parameters<typeof translateSchoolMessage>[0]) => ({
+      .mockImplementation(async (asked) => ({
         data: {
           options: asked.options.map((words) => `[${asked.to}] ${words}`),
           words: asked.words && `[${asked.to}] ${asked.words}`,
@@ -142,7 +141,7 @@ describe("a child's report", { timeout: 60_000 }, () => {
     expect(mail.to(mother.email.toLowerCase())).toHaveLength(1);
     expect(mail.sent[0]?.title).toContain("Ava");
 
-    const sentToModels = JSON.stringify(ai.translate.mock.calls);
+    const sentToModels = JSON.stringify(translateSchoolMessage.mock.calls);
 
     expect(sentToModels).not.toContain("Ava");
 
@@ -279,7 +278,7 @@ describe("a child's report", { timeout: 60_000 }, () => {
   });
 
   it("goes once when two sweeps take it together, and in the teacher's words when nobody can translate it", async () => {
-    ai.translate.mockRejectedValue(new Error("No model"));
+    translateSchoolMessage.mockRejectedValue(new Error("No model"));
     await share("science", "Next, Ava will measure how plants grow.");
     await share("math", "Ava compares fractions with ease.");
     wait(DAY);

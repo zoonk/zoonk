@@ -3,9 +3,7 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it } from "vitest";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
-import { type SchoolsDb } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import { workInSchool } from "../access/work-in-school";
 import { recordAiChoice, sayAiChoice, seeAiChoice, seeAiNoes } from "./family-no";
 import { familySaidNo } from "./may-use-ai";
 
@@ -15,18 +13,6 @@ describe("a family's no to AI", { timeout: 60_000 }, () => {
   let motherId: string;
   let otherId: string;
 
-  const atHome = async <T>(run: (db: SchoolsDb) => Promise<T>) => {
-    const done = await workInSchool(world.home.schoolId, async ({ db }) => ({
-      row: await run(db),
-    }));
-
-    if (!done) {
-      throw new Error("No school");
-    }
-
-    return done.row;
-  };
-
   const say = (mayUse: boolean) =>
     world.as("mother", () => changeSchool(sayAiChoice, { mayUse, personId }));
 
@@ -35,11 +21,11 @@ describe("a family's no to AI", { timeout: 60_000 }, () => {
 
   const seeAsMother = () => world.as("mother", () => askSchool(seeAiChoice, { personId }));
   const seeAsOffice = () => world.as("office", () => askSchool(seeAiNoes, { personId }));
-  const isNo = () => atHome((db) => familySaidNo(db, personId));
+  const isNo = () => world.within((db) => familySaidNo(db, personId));
 
   /** Another adult of the same child's. */
   const addAdult = (maySee: boolean) =>
-    atHome(async (db) => {
+    world.within(async (db) => {
       const adult = foundRow(
         await db
           .insert(tables.schoolPeople)
@@ -60,7 +46,7 @@ describe("a family's no to AI", { timeout: 60_000 }, () => {
     ({ personId } = world.home);
     otherId = await addAdult(true);
 
-    const mother = await atHome((db) =>
+    const mother = await world.within((db) =>
       db.query.guardians
         .findFirst({ where: { childId: personId, relation: "mother" } })
         .then(foundRow),
@@ -120,7 +106,7 @@ describe("a family's no to AI", { timeout: 60_000 }, () => {
 
     await record(otherId, false);
 
-    const history = await atHome((db) =>
+    const history = await world.within((db) =>
       db.query.schoolHistories.findMany({ where: { capability: "recordAiChoice", personId } }),
     );
 
@@ -130,7 +116,7 @@ describe("a family's no to AI", { timeout: 60_000 }, () => {
   });
 
   it("follows a child whose two records were joined, and can still be taken back", async () => {
-    const twin = await atHome((db) =>
+    const twin = await world.within((db) =>
       db
         .insert(tables.schoolPeople)
         .values({ familyName: "Moss", givenName: "Ava", searchName: "ava moss" })
@@ -140,7 +126,7 @@ describe("a family's no to AI", { timeout: 60_000 }, () => {
 
     await say(false);
 
-    await atHome(async (db) => {
+    await world.within(async (db) => {
       await db
         .update(tables.schoolConsents)
         .set({ personId: twin.id })

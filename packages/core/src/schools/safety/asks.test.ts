@@ -1,8 +1,9 @@
-import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, matching, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { setSettings } from "../_test-utils/set-settings";
 import { signInToSchool } from "../_test-utils/sign-in";
 import {
   askSchool,
@@ -10,7 +11,6 @@ import {
   openSchoolRecord,
   runSchoolCapability,
 } from "../access/run-school-capability";
-import { workInSchool } from "../access/work-in-school";
 import { seeFirstDay } from "../schools/first-day";
 import { ASKED, WROTE } from "./ask-reasons";
 import { askForPerson, goToStudent, sayWeTalked, seeTalk } from "./asks";
@@ -21,9 +21,6 @@ import { countAsks, seeAsks } from "./see-asks";
 import { planHelpersToTell, takeHelpersToTell } from "./tell-helpers";
 
 let world: SchoolWorld;
-
-const inSchool = <T>(run: Parameters<typeof workInSchool<T>>[1]) =>
-  workInSchool(world.home.schoolId, run);
 
 const ask = () =>
   world.as("student", () => changeSchool(askForPerson, { personId: world.home.personId }));
@@ -50,7 +47,7 @@ const waitingFor = (persona: "counselor" | "principal") =>
 
 /** Moves the ask back, as if it had been waiting that long. */
 const letPass = (minutes: number) =>
-  inSchool(async ({ db: client }) => {
+  world.within(async (client) => {
     const past = new Date(Date.now() - minutes * MS_PER_MINUTE);
 
     await client
@@ -93,7 +90,7 @@ describe("a student who asks for a person", () => {
   });
 
   beforeEach(async () => {
-    await inSchool(async ({ db: client }) => {
+    await world.within(async (client) => {
       await client.delete(tables.concerns);
       await client.delete(tables.schoolDues);
     });
@@ -156,7 +153,7 @@ describe("a student who asks for a person", () => {
     );
 
     await expect(talk()).resolves.toMatchObject({ asked: null });
-    await expect(inSchool(({ db: client }) => client.$count(tables.schoolDues))).resolves.toBe(0);
+    await expect(world.within((client) => client.$count(tables.schoolDues))).resolves.toBe(0);
 
     await world.as("principal", () =>
       changeSchool(sayWeTalked, { askIds, personId, talked: false }),
@@ -168,7 +165,7 @@ describe("a student who asks for a person", () => {
   it("is never ended by an id sent for another student", async () => {
     await ask();
 
-    const [concern] = (await inSchool(({ db: client }) => client.query.concerns.findMany())) ?? [];
+    const [concern] = (await world.within((client) => client.query.concerns.findMany())) ?? [];
 
     await world.as("principal", () =>
       changeSchool(sayWeTalked, {
@@ -179,14 +176,14 @@ describe("a student who asks for a person", () => {
     );
 
     await expect(talk()).resolves.toMatchObject({ asked: { coming: null } });
-    await expect(inSchool(({ db: client }) => client.$count(tables.schoolDues))).resolves.toBe(1);
+    await expect(world.within((client) => client.$count(tables.schoolDues))).resolves.toBe(1);
   });
 
   it("is seen by nobody else, in no list and no history, whatever their role", async () => {
     await ask();
     await world.as("counselor", () => openSchoolRecord(seeAsks, { schoolId: world.home.schoolId }));
 
-    const rows = await inSchool(({ db: client }) =>
+    const rows = await world.within((client) =>
       client.query.schoolHistories.findMany({
         where: { OR: [{ area: "asks" }, { personId: world.home.personId }] },
       }),
@@ -223,7 +220,7 @@ describe("a student who asks for a person", () => {
     // Flagged twice, as when the same text is handed in again, it's read once.
     for (const said of [words, words, "I can't go home."]) {
       // oxlint-disable-next-line no-await-in-loop -- One after the other, on the same concern.
-      await inSchool(({ db: client }) =>
+      await world.within((client) =>
         reportWords({ db: client, now: new Date(), personId, words: said }),
       );
     }
@@ -238,7 +235,7 @@ describe("a student who asks for a person", () => {
       data: { asks: [{ why: WROTE, words: [words, "I can't go home."] }] },
     });
 
-    const rows = await inSchool(({ db: client }) => client.query.concerns.findMany());
+    const rows = await world.within((client) => client.query.concerns.findMany());
 
     // Whoever has the database alone reads nothing.
     expect(JSON.stringify(rows)).not.toMatch(/notice|home/u);
@@ -290,7 +287,7 @@ describe("who answers", () => {
 
     const roles = { personId: world.staffId("counselor") } satisfies Filter<"schoolRoles">;
 
-    await inSchool(({ db: client }) =>
+    await world.within((client) =>
       client
         .update(tables.schoolRoles)
         .set({ endsAt: new Date() })
@@ -304,7 +301,7 @@ describe("who answers", () => {
     await expect(talk()).resolves.toMatchObject({ asked: { known: [expect.any(String)] } });
     await expect(waitingFor("principal")).resolves.toBe(1);
 
-    await inSchool(({ db: client }) =>
+    await world.within((client) =>
       client.update(tables.schoolRoles).set({ endsAt: null }).where(matching.schoolRoles(roles)),
     );
   });
@@ -323,12 +320,7 @@ describe("who answers", () => {
       change([one, { personId: world.home.personId, place: "" }]),
     ).resolves.toStrictEqual({ reason: "notHere", status: "refused" });
 
-    const { settings } = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
-
-    await db
-      .update(tables.schools)
-      .set({ settings: { ...(settings as object), helpers: [one.personId] } })
-      .where(eq(tables.schools.id, schoolId));
+    await setSettings(schoolId, { helpers: [one.personId] });
 
     await expect(ask()).resolves.toStrictEqual({ status: "notFound" });
   });

@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { type AiExit, watchAiExits } from "@zoonk/ai/ai-lock";
-import { count, db, eq, foundRow, tables } from "@zoonk/db";
+import { count, foundRow, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { beforeAll, describe, expect, it } from "vitest";
 import { addSchoolSession } from "../_test-utils/school-session";
+import { setSettings } from "../_test-utils/set-settings";
 import { asSomeone } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
@@ -336,12 +337,7 @@ describe("a school day with AI off", () => {
     const [name = ["", ""] as const] = students;
     const personId = seededPersonId(KEY, name);
 
-    const { settings } = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
-
-    await db
-      .update(tables.schools)
-      .set({ settings: { ...(settings as object), ai: { "6": "on" } } })
-      .where(eq(tables.schools.id, schoolId));
+    await setSettings(schoolId, { ai: { "6": "on" } });
 
     await inSchool(async ({ db: client }) => {
       await client.delete(tables.works);

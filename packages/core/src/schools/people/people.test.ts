@@ -1,7 +1,8 @@
 import { eq, foundRow, matching, sameAs, tables } from "@zoonk/db";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { ready } from "../_test-utils/test-school";
 import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
@@ -49,6 +50,33 @@ type Change = { status: string } & { data?: { changeId: string } };
 function undo(world: SchoolWorld, { change, personId }: { change: Change; personId: string }) {
   const changeId = change.data?.changeId ?? "";
   return world.as("office", () => changeSchool(undoEnrollmentChange, { changeId, personId }));
+}
+
+/** A second record of the child everything is about, in the same class. */
+async function addTwin(world: SchoolWorld): Promise<string> {
+  const { classId, schoolId } = world.home;
+
+  const { personId } = await ready(
+    world.as("office", () =>
+      changeSchool(addStudent, {
+        classId,
+        facts: { familyName: "Moss", givenName: "Ava J." },
+        schoolId,
+        startsOn: "2026-09-20",
+      }),
+    ),
+  );
+
+  return personId;
+}
+
+/** For `beforeEach`. */
+function stayOnOctoberFirst() {
+  vi.useFakeTimers({ now: new Date("2026-10-01T15:00:00Z"), toFake: ["Date"] });
+
+  return () => {
+    vi.useRealTimers();
+  };
 }
 
 describe("the people of a school", () => {
@@ -349,18 +377,8 @@ describe("the people of a school", () => {
   });
 
   it("joins a second record of someone, shows both histories and takes them apart again", async () => {
-    const { classId, personId, schoolId } = world.home;
-
-    const twin = await world.as("office", () =>
-      changeSchool(addStudent, {
-        classId,
-        facts: { familyName: "Moss", givenName: "Ava J." },
-        schoolId,
-        startsOn: "2026-09-20",
-      }),
-    );
-
-    const otherId = twin.status === "ready" ? twin.data.personId : "";
+    const { personId, schoolId } = world.home;
+    const otherId = await addTwin(world);
 
     await expect(
       world.as("office", () => changeSchool(joinPeople, { otherId, personId })),
@@ -383,18 +401,8 @@ describe("the people of a school", () => {
   });
 
   it("lends the class of a second record, and gives it back with its number", async () => {
-    const { classId, personId, schoolId } = world.home;
-
-    const twin = await world.as("office", () =>
-      changeSchool(addStudent, {
-        classId,
-        facts: { familyName: "Moss", givenName: "Ava J." },
-        schoolId,
-        startsOn: "2026-09-20",
-      }),
-    );
-
-    const otherId = twin.status === "ready" ? twin.data.personId : "";
+    const { personId, schoolId } = world.home;
+    const otherId = await addTwin(world);
 
     const readNumbers = () =>
       inSchools({ read: [schoolId] }, async (db) => {
@@ -514,13 +522,7 @@ async function openSchoolWithAna() {
 }
 
 describe("a child's place in a class", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ now: new Date("2026-10-01T15:00:00Z"), toFake: ["Date"] });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  beforeEach(stayOnOctoberFirst);
 
   it("ends with a departure, a move planned after it too, and comes back whole", async () => {
     const { callRoll, leave, move, undo: takeBack } = await openSchoolWithAna();
@@ -693,13 +695,7 @@ async function openMixed(gradeKeys: string[]) {
 }
 
 describe("a child's grade in a class of several", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ now: new Date("2026-10-01T15:00:00Z"), toFake: ["Date"] });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  beforeEach(stayOnOctoberFirst);
 
   it("changes in the same place, once, and a closed term keeps its mark", async () => {
     const { change, closeTerm, readGrades, within } = await openMixed(["5"]);

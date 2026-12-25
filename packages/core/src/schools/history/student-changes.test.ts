@@ -1,6 +1,7 @@
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { toSeen } from "../_test-utils/seen-roll";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { type OneSchool, writeColumns } from "../_test-utils/term-marks";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -118,7 +119,7 @@ describe("whose grade and attendance the history says changed", { timeout: 60_00
     await signInToSchool(teacher);
 
     const say = async (codes: Record<string, string>) => {
-      const { revision, students } = await ready(askSchool(seeRoll, { classId, day: DAY }));
+      const roll = await ready(askSchool(seeRoll, { classId, day: DAY }));
 
       await ready(
         changeSchool(takeAttendance, {
@@ -127,13 +128,7 @@ describe("whose grade and attendance the history says changed", { timeout: 60_00
           classSubjectId: null,
           day: DAY,
           marks: Object.entries(codes).map(([enrollmentId, code]) => ({ code, enrollmentId })),
-          seen: {
-            marks: students.flatMap(({ code, enrollmentId }) =>
-              code && revision > 0 ? [{ code, enrollmentId }] : [],
-            ),
-            revision,
-            students: students.map(({ enrollmentId }) => enrollmentId),
-          },
+          seen: toSeen(roll),
           slot: 1,
           takenAt: new Date().toISOString(),
         }),
