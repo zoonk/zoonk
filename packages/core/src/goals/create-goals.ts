@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { trackOnboardingProgress } from "../analytics/track-onboarding-progress";
@@ -57,12 +57,14 @@ async function hasValidReferences({ goals, userId }: { goals: GoalDraft[]; userI
   const courseIds = [...new Set(goals.flatMap((goal) => goal.primaryCourseId ?? []))];
 
   const [blueprints, courses] = await Promise.all([
-    prisma.examBlueprint.count({
-      where: { ...ownedRowsVisibleTo(userId), id: { in: blueprintIds } },
-    }),
-    prisma.course.count({
-      where: { OR: [{ visibility: "public" }, { userId }], id: { in: courseIds } },
-    }),
+    db.$count(
+      tables.examBlueprints,
+      matching.examBlueprints({ ...ownedRowsVisibleTo(userId), id: { in: [...blueprintIds] } }),
+    ),
+    db.$count(
+      tables.courses,
+      matching.courses({ OR: [{ visibility: "public" }, { userId }], id: { in: [...courseIds] } }),
+    ),
   ]);
 
   return blueprints === blueprintIds.length && courses === courseIds.length;
@@ -77,9 +79,9 @@ async function loadTestedLanguages(goals: GoalDraft[]): Promise<Map<string, stri
     return new Map();
   }
 
-  const blueprints = await prisma.examBlueprint.findMany({
-    select: { id: true, structure: true },
-    where: { id: { in: ids } },
+  const blueprints = await db.query.examBlueprints.findMany({
+    columns: { id: true, structure: true },
+    where: { id: { in: [...ids] } },
   });
 
   return new Map(
@@ -304,12 +306,12 @@ async function saveGoals({
     ...(input.pauseGoalId ? [getLearnerModelCacheTag(userId)] : []),
   ]);
 
-  const activeGoalId = await findActiveGoalId(userId, undefined, prisma, viewer.organizationId);
+  const activeGoalId = await findActiveGoalId(userId, undefined, db, viewer.organizationId);
 
   await saveWorkAnswerFromGoals({ goalIds: results.ids, userId });
   await Promise.all(results.exams.map((id) => settleExamBackgroundPlacement(id)));
 
-  const rows = await prisma.goal.findMany({ where: { id: { in: results.ids } } });
+  const rows = await db.query.goals.findMany({ where: { id: { in: [...results.ids] } } });
   const goals = results.ids.flatMap((id) => rows.find((goal) => goal.id === id) ?? []);
 
   goals

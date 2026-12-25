@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -102,7 +102,7 @@ describe("mistake drills in today's session", () => {
     });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      db.query.mistakes.findFirst({ where: { id: mistake.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "fixed" });
   });
 
@@ -111,8 +111,9 @@ describe("mistake drills in today's session", () => {
     const capsule = await itemFixture({ content: choiceItemContent(), skillId: item.skillId });
     const payload = readBlockPayload(block);
 
-    await prisma.studySessionBlock.update({
-      data: {
+    await db
+      .update(tables.studySessionBlocks)
+      .set({
         payload: toBlockPayload({
           ...payload,
           capsules: [
@@ -126,9 +127,8 @@ describe("mistake drills in today's session", () => {
             },
           ],
         }),
-      },
-      where: { id: block.id },
-    });
+      })
+      .where(eq(tables.studySessionBlocks.id, block.id));
 
     await expect(
       answerBlockInOrder({ blockId: block.id, sessionId: session.id }),
@@ -137,13 +137,16 @@ describe("mistake drills in today's session", () => {
       { feedback: { isCorrect: true }, status: "ready" },
     ]);
 
-    const before = await prisma.userProgress.findUnique({ where: { userId: user.id } });
+    const before = await db.query.userProgress.findFirst({ where: { userId: user.id } });
 
     await finishStudyBlock({ blockId: block.id, input: {}, sessionId: session.id });
 
     const [progress, events] = await Promise.all([
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
-      prisma.learningEvent.findMany({ orderBy: { lessonKind: "asc" }, where: { userId: user.id } }),
+      db.query.userProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
+      db.query.learningEvents.findMany({
+        orderBy: { lessonKind: "asc" },
+        where: { userId: user.id },
+      }),
     ]);
 
     expect(events).toMatchObject([
@@ -169,15 +172,15 @@ describe("mistake drills in today's session", () => {
       sessionId: session.id,
     });
 
-    const totalBefore = await prisma.userProgress.findUnique({ where: { userId: user.id } });
+    const totalBefore = await db.query.userProgress.findFirst({ where: { userId: user.id } });
 
     await expect(
       finishStudyBlock({ blockId: block.id, input: {}, sessionId: session.id }),
     ).resolves.toMatchObject({ status: "ready" });
 
     const [progress, events] = await Promise.all([
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
-      prisma.learningEvent.findMany({ where: { userId: user.id } }),
+      db.query.userProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
+      db.query.learningEvents.findMany({ where: { userId: user.id } }),
     ]);
 
     const gained = Number(progress.totalBrainPower - (totalBefore?.totalBrainPower ?? 0n));

@@ -1,5 +1,15 @@
 import { randomBytes } from "node:crypto";
-import { type Sql, type TransactionClient, getAddressWhere, prisma, sql } from "@zoonk/db";
+import {
+  type SQL,
+  type TransactionClient,
+  db,
+  eq,
+  foundRow,
+  getAddressWhere,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { RESERVED_NAMES } from "@zoonk/utils/reserved-names";
 import { parse } from "tldts";
 import { COURSE_LIST_CACHE_TAG, companyNameTag } from "../../cache/tags";
@@ -64,11 +74,11 @@ function skeleton(slug: string) {
 const RESERVED_LOOKS = new Set([...RESERVED_NAMES].map((name) => skeleton(name)));
 
 export async function lockNames(tx: TransactionClient) {
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(51885, 0)::text`;
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(51885, 0)::text`);
 }
 
 /** `skeleton`, for a column. */
-function looksOf(column: Sql) {
+function looksOf(column: SQL) {
   return sql`replace(replace(translate(${column}, '01-', 'ol'), 'rn', 'm'), 'vv', 'w')`;
 }
 
@@ -122,7 +132,8 @@ export async function checkName({
 
   const own = organizationId ?? null;
 
-  const [match] = await tx.$queryRaw<{ slug: string }[]>(sql`
+  const [match] = (
+    await tx.execute<{ slug: string }>(sql`
     SELECT slug FROM (
       SELECT o.slug FROM organizations o
       WHERE ${looksOf(sql`o.slug`)} = ${key}
@@ -134,7 +145,8 @@ export async function checkName({
     ) held
     ORDER BY (slug = ${slug}) DESC
     LIMIT 1
-  `);
+  `)
+  ).rows;
 
   if (!match) {
     return "available";
@@ -156,16 +168,23 @@ async function makeWay({
   slug: string;
   tx: TransactionClient;
 }): Promise<{ id: string; slug: string }[]> {
-  const moved = await tx.$queryRaw<{ id: string; slug: string }[]>(sql`
+  const moved = (
+    await tx.execute<{ id: string; slug: string }>(sql`
     SELECT o.id, o.slug FROM organizations o
     WHERE ${looksOf(sql`o.slug`)} = ${skeleton(slug)}
       AND o.id <> ${organizationId}::uuid
       AND ${givesWayTo(slug)}
-  `);
+  `)
+  ).rows;
 
   await Promise.all(
     moved.map((page) =>
-      tx.organization.update({ data: { slug: withSuffix(page.slug) }, where: { id: page.id } }),
+      tx
+        .update(tables.organizations)
+        .set({ slug: withSuffix(page.slug) })
+        .where(eq(tables.organizations.id, page.id))
+        .returning()
+        .then(foundRow),
     ),
   );
 
@@ -185,16 +204,26 @@ export async function moveAddress({
   slug: string;
   tx: TransactionClient;
 }): Promise<string[]> {
-  const { slug: before } = await tx.organization.findUniqueOrThrow({
-    where: { id: organizationId },
-  });
+  const { slug: before } = foundRow(
+    await tx.query.organizations.findFirst({ where: { id: organizationId } }),
+  );
 
   const moved = await makeWay({ organizationId, slug, tx });
 
   if (before !== slug) {
-    await tx.brandPastAddress.deleteMany({ where: { organizationId, slug } });
-    await tx.organization.update({ data: { slug }, where: { id: organizationId } });
-    await tx.brandPastAddress.create({ data: { organizationId, slug: before } });
+    await tx
+      .delete(tables.brandPastAddresses)
+      .where(matching.brandPastAddresses({ organizationId, slug }));
+
+    foundRow(
+      await tx
+        .update(tables.organizations)
+        .set({ slug })
+        .where(eq(tables.organizations.id, organizationId))
+        .returning({ id: tables.organizations.id }),
+    );
+
+    await tx.insert(tables.brandPastAddresses).values({ organizationId, slug: before });
   }
 
   return [
@@ -233,7 +262,8 @@ export function isNameOfDomain({ domain, slug }: { domain: string; slug: string 
 
 /** Companies people already know here whose address is inside a name, such as Acme in `acme-help`. */
 export function findNamesInside({ owner, slug }: { owner: AddressOwner; slug: string }) {
-  return prisma.$queryRaw<{ domain: string | null; name: string }[]>(sql`
+  return db
+    .execute<{ domain: string | null; name: string }>(sql`
     SELECT o.domain, o.name FROM organizations o
     JOIN brand_sites site ON site.organization_id = o.id
     WHERE site.claimed_at IS NOT NULL
@@ -243,7 +273,8 @@ export function findNamesInside({ owner, slug }: { owner: AddressOwner; slug: st
       AND strpos(${skeleton(slug)}, ${looksOf(sql`o.slug`)}) > 0
     ORDER BY length(o.slug) DESC
     LIMIT ${MAX_NAMES_INSIDE}
-  `);
+  `)
+    .then(({ rows }) => rows);
 }
 
 /**
@@ -263,7 +294,7 @@ export async function checkAddress({
 }): Promise<"available" | "full" | "reserved" | "taken" | "unchecked"> {
   const { domain, organizationId } = owner;
 
-  const held = await tx.organization.findFirst({
+  const held = await tx.query.organizations.findFirst({
     where: { ...getAddressWhere(slug), id: organizationId },
   });
 
@@ -286,7 +317,10 @@ export async function checkAddress({
     return "reserved";
   }
 
-  const past = await tx.brandPastAddress.count({ where: { organizationId } });
+  const past = await tx.$count(
+    tables.brandPastAddresses,
+    eq(tables.brandPastAddresses.organizationId, organizationId),
+  );
 
   if (past + 1 >= MAX_ADDRESSES) {
     return "full";
@@ -310,7 +344,7 @@ export async function suggestAddress({
     return slug;
   }
 
-  const name = await checkName({ domain, organizationId, proven: true, slug: short, tx: prisma });
+  const name = await checkName({ domain, organizationId, proven: true, slug: short, tx: db });
   return name === "available" ? short : slug;
 }
 

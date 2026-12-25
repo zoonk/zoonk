@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db, jsonAt, matching, tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { levelTestOutLevelSchema } from "../../../language/level-test/level-test-contract";
 import {
@@ -30,22 +30,25 @@ async function listLevelTopics({
   levels,
   now = new Date(),
   timeZone,
-  tx = prisma,
+  tx = db,
   userId,
 }: LevelAvailability & { levels: readonly TestOutLevel[] }) {
-  const lessons = await tx.planItem.findMany({
+  const lessons = await tx.query.planItems.findMany({
+    columns: {},
     orderBy: { position: "asc" },
-    select: {
+    where: { kind: "lesson", plan: { goalId }, status: "todo" },
+    with: {
       lesson: {
-        select: {
+        columns: {},
+        with: {
           skills: {
-            select: { skill: { select: { cefrLevel: true, id: true } } },
+            columns: {},
             where: { skill: { cefrLevel: { in: [...levels] } } },
+            with: { skill: { columns: { cefrLevel: true, id: true } } },
           },
         },
       },
     },
-    where: { kind: "lesson", plan: { goalId }, status: "todo" },
   });
 
   const skills = new Map(
@@ -62,18 +65,19 @@ async function listLevelTopics({
 
   const [undone, misses] = await Promise.all([
     loadUndoneTestOuts(goalId, { timeZone, tx }),
-    tx.attempt.findMany({
-      distinct: ["skillId"],
-      select: { skillId: true },
-      where: {
-        fromLesson: false,
-        isCorrect: false,
-        itemId: { not: null },
-        localDate: { gte: today },
-        skillId: { in: [...skills.keys()] },
-        userId,
-      },
-    }),
+    tx
+      .selectDistinct({ skillId: tables.attempts.skillId })
+      .from(tables.attempts)
+      .where(
+        matching.attempts({
+          fromLesson: false,
+          isCorrect: false,
+          itemId: { isNotNull: true },
+          localDate: { gte: today },
+          skillId: { in: [...skills.keys()] },
+          userId,
+        }),
+      ),
   ]);
 
   const blocked = new Set([
@@ -112,10 +116,15 @@ export async function nextLevelTestOut({
   goal,
   ...input
 }: LevelAvailability & { goal: Pick<Goal, "details"> }): Promise<TestOutLevel | null> {
-  const open = await (input.tx ?? prisma).testOut.findFirst({
+  const open = await (input.tx ?? db).query.testOuts.findFirst({
+    columns: { level: true },
     orderBy: { createdAt: "desc" },
-    select: { level: true },
-    where: { finishedAt: null, goalId: input.goalId, level: { not: null }, userId: input.userId },
+    where: {
+      finishedAt: { isNull: true },
+      goalId: input.goalId,
+      level: { isNotNull: true },
+      userId: input.userId,
+    },
   });
 
   const summary = readLevelTestSummary(goal);
@@ -131,7 +140,7 @@ export async function isLevelTestOutOffered({
   goalId,
   level,
   timeZone,
-  tx = prisma,
+  tx = db,
   userId,
 }: LevelAvailability & { goal: Pick<Goal, "details">; level: TestOutLevel }): Promise<boolean> {
   const { attempt } = readLevelTestAttempts(goal);
@@ -146,16 +155,17 @@ export async function isLevelTestOutOffered({
     return true;
   }
 
-  const lessonOffer = await tx.learningEvent.findFirst({
-    select: { id: true },
+  const lessonOffer = await tx.query.learningEvents.findFirst({
+    columns: { id: true },
     where: {
-      contentIds: { equals: { goalId, kind: "levelTestOut", level }, path: ["placementOffer"] },
+      RAW: (row) =>
+        jsonAt(row.contentIds, ["placementOffer"]).eq({ goalId, kind: "levelTestOut", level }),
       kind: "lesson",
       userId,
     },
   });
 
-  return lessonOffer !== null;
+  return Boolean(lessonOffer);
 }
 
 const BANK_INCLUDE = ITEM_SET_INCLUDE;
@@ -173,19 +183,19 @@ function loadLevelBank({
   tx: TransactionClient;
   userId: string;
 }) {
-  return tx.item.findMany({
-    include: BANK_INCLUDE,
+  return tx.query.items.findMany({
+    ...BANK_INCLUDE,
     orderBy: { id: "asc" },
     where: {
       AND: [
-        ...getItemAudienceFilter({ bank, inSets: true }).AND,
+        getItemAudienceFilter({ bank, inSets: true }),
         ...getPublicMaterialFilters(),
-        { OR: [{ setId: null }, { set: { AND: getPublicMaterialFilters() } }] },
-        { OR: [{ sourceId: null }, { source: { is: libraryRowsVisibleTo(userId) } }] },
+        { OR: [{ setId: { isNull: true } }, { set: { AND: getPublicMaterialFilters() } }] },
+        { OR: [{ sourceId: { isNull: true } }, { source: libraryRowsVisibleTo(userId) }] },
       ],
-      attempts: { none: { userId } },
+      NOT: { attempts: { userId } },
       format: { in: ["multipleChoice", "matchPairs", "order"] },
-      retiredAt: null,
+      retiredAt: { isNull: true },
       skill: { ...libraryRowsVisibleTo(userId) },
       skillId: { in: [...skillIds] },
     },

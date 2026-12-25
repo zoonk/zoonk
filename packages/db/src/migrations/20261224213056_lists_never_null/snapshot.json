@@ -1,0 +1,904 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6c76ed5e-d160-47bf-9324-dda01ff37ee9",
+  "prevIds": ["3f224d41-4220-4671-b794-37a01bf1df49"],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "members", "home_put_away"],
+      "writes": ["s|colprop|public.members.home_put_away.notNull"],
+      "reads": ["n|tbl|public.members", "n|sch|public", "n|col|public.members.home_put_away"],
+      "sqlHash": "e9aeeeb8346b8e2a"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "brand_documents", "unread_pages"],
+      "writes": ["s|colprop|public.brand_documents.unread_pages.notNull"],
+      "reads": [
+        "n|tbl|public.brand_documents",
+        "n|sch|public",
+        "n|col|public.brand_documents.unread_pages"
+      ],
+      "sqlHash": "78fcbdd4f70046e5"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "brand_sites", "languages"],
+      "writes": [
+        "s|colprop|public.brand_sites.languages.notNull",
+        "s|colprop|public.brand_sites.languages.default"
+      ],
+      "reads": ["n|tbl|public.brand_sites", "n|sch|public", "n|col|public.brand_sites.languages"],
+      "sqlHash": "44a4e955920014f3"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "brand_sites", "linked_sites"],
+      "writes": ["s|colprop|public.brand_sites.linked_sites.notNull"],
+      "reads": [
+        "n|tbl|public.brand_sites",
+        "n|sch|public",
+        "n|col|public.brand_sites.linked_sites"
+      ],
+      "sqlHash": "cd1f75f8091a6a0e"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "code_runs", "input"],
+      "writes": ["s|colprop|public.code_runs.input.notNull"],
+      "reads": ["n|tbl|public.code_runs", "n|sch|public", "n|col|public.code_runs.input"],
+      "sqlHash": "f1642a72995d8016"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "content_fixes", "request_kept"],
+      "writes": ["s|colprop|public.content_fixes.request_kept.notNull"],
+      "reads": [
+        "n|tbl|public.content_fixes",
+        "n|sch|public",
+        "n|col|public.content_fixes.request_kept"
+      ],
+      "sqlHash": "258e9afa48a27d7f"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "writing_admissions", "item_ids"],
+      "writes": [
+        "s|colprop|public.writing_admissions.item_ids.notNull",
+        "s|colprop|public.writing_admissions.item_ids.default"
+      ],
+      "reads": [
+        "n|tbl|public.writing_admissions",
+        "n|sch|public",
+        "n|col|public.writing_admissions.item_ids"
+      ],
+      "sqlHash": "66dc8ab555914d14"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "goals", "curriculum_questions"],
+      "writes": ["s|colprop|public.goals.curriculum_questions.notNull"],
+      "reads": ["n|tbl|public.goals", "n|sch|public", "n|col|public.goals.curriculum_questions"],
+      "sqlHash": "2876b3e7c2939bcb"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "plans", "source_skill_ids"],
+      "writes": ["s|colprop|public.plans.source_skill_ids.notNull"],
+      "reads": ["n|tbl|public.plans", "n|sch|public", "n|col|public.plans.source_skill_ids"],
+      "sqlHash": "3110f2c938775b78"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "plans", "setup_tasks"],
+      "writes": ["s|colprop|public.plans.setup_tasks.notNull"],
+      "reads": ["n|tbl|public.plans", "n|sch|public", "n|col|public.plans.setup_tasks"],
+      "sqlHash": "34c77b710df8cc48"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "language_conversations", "objectives_met"],
+      "writes": ["s|colprop|public.language_conversations.objectives_met.notNull"],
+      "reads": [
+        "n|tbl|public.language_conversations",
+        "n|sch|public",
+        "n|col|public.language_conversations.objectives_met"
+      ],
+      "sqlHash": "c64803bac7121380"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "mistake_patterns", "mistake_ids"],
+      "writes": ["s|colprop|public.mistake_patterns.mistake_ids.notNull"],
+      "reads": [
+        "n|tbl|public.mistake_patterns",
+        "n|sch|public",
+        "n|col|public.mistake_patterns.mistake_ids"
+      ],
+      "sqlHash": "ead1c7f74d36f1af"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "spoken_takes", "flagged_words"],
+      "writes": ["s|colprop|public.spoken_takes.flagged_words.notNull"],
+      "reads": [
+        "n|tbl|public.spoken_takes",
+        "n|sch|public",
+        "n|col|public.spoken_takes.flagged_words"
+      ],
+      "sqlHash": "98f84b965ad8a10e"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "spoken_takes", "unscored_words"],
+      "writes": ["s|colprop|public.spoken_takes.unscored_words.notNull"],
+      "reads": [
+        "n|tbl|public.spoken_takes",
+        "n|sch|public",
+        "n|col|public.spoken_takes.unscored_words"
+      ],
+      "sqlHash": "bdf1c92bf069c33c"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "mistake_practice_rounds", "mistake_ids"],
+      "writes": [
+        "s|colprop|public.mistake_practice_rounds.mistake_ids.notNull",
+        "s|colprop|public.mistake_practice_rounds.mistake_ids.default"
+      ],
+      "reads": [
+        "n|tbl|public.mistake_practice_rounds",
+        "n|sch|public",
+        "n|col|public.mistake_practice_rounds.mistake_ids"
+      ],
+      "sqlHash": "7573bac6c9826115"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "mistake_practice_rounds", "seen_lesson_ids"],
+      "writes": ["s|colprop|public.mistake_practice_rounds.seen_lesson_ids.notNull"],
+      "reads": [
+        "n|tbl|public.mistake_practice_rounds",
+        "n|sch|public",
+        "n|col|public.mistake_practice_rounds.seen_lesson_ids"
+      ],
+      "sqlHash": "3237a186af50b307"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "library_chapters", "objectives"],
+      "writes": ["s|colprop|public.library_chapters.objectives.notNull"],
+      "reads": [
+        "n|tbl|public.library_chapters",
+        "n|sch|public",
+        "n|col|public.library_chapters.objectives"
+      ],
+      "sqlHash": "ee37282978fd0dfa"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "lesson_icons", "tags"],
+      "writes": [
+        "s|colprop|public.lesson_icons.tags.notNull",
+        "s|colprop|public.lesson_icons.tags.default"
+      ],
+      "reads": ["n|tbl|public.lesson_icons", "n|sch|public", "n|col|public.lesson_icons.tags"],
+      "sqlHash": "54152814c107d357"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "library_lesson_sources", "articles"],
+      "writes": [
+        "s|colprop|public.library_lesson_sources.articles.notNull",
+        "s|colprop|public.library_lesson_sources.articles.default"
+      ],
+      "reads": [
+        "n|tbl|public.library_lesson_sources",
+        "n|sch|public",
+        "n|col|public.library_lesson_sources.articles"
+      ],
+      "sqlHash": "ee4960b06ddfb6e9"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "library_lesson_sources", "search_terms"],
+      "writes": ["s|colprop|public.library_lesson_sources.search_terms.notNull"],
+      "reads": [
+        "n|tbl|public.library_lesson_sources",
+        "n|sch|public",
+        "n|col|public.library_lesson_sources.search_terms"
+      ],
+      "sqlHash": "050f052f7cb7e8f8"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "library_lessons", "related_questions"],
+      "writes": ["s|colprop|public.library_lessons.related_questions.notNull"],
+      "reads": [
+        "n|tbl|public.library_lessons",
+        "n|sch|public",
+        "n|col|public.library_lessons.related_questions"
+      ],
+      "sqlHash": "de0d4e0d52d56d7e"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "learner_mind_maps", "source_ids"],
+      "writes": ["s|colprop|public.learner_mind_maps.source_ids.notNull"],
+      "reads": [
+        "n|tbl|public.learner_mind_maps",
+        "n|sch|public",
+        "n|col|public.learner_mind_maps.source_ids"
+      ],
+      "sqlHash": "606ab478164292e0"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "learner_mind_maps", "near_map_ids"],
+      "writes": ["s|colprop|public.learner_mind_maps.near_map_ids.notNull"],
+      "reads": [
+        "n|tbl|public.learner_mind_maps",
+        "n|sch|public",
+        "n|col|public.learner_mind_maps.near_map_ids"
+      ],
+      "sqlHash": "427c83ee8436a6d8"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "device_codes", "resources"],
+      "writes": [
+        "s|colprop|public.device_codes.resources.notNull",
+        "s|colprop|public.device_codes.resources.default"
+      ],
+      "reads": ["n|tbl|public.device_codes", "n|sch|public", "n|col|public.device_codes.resources"],
+      "sqlHash": "95281f1eefde4e80"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_access_tokens", "resources"],
+      "writes": [
+        "s|colprop|public.oauth_access_tokens.resources.notNull",
+        "s|colprop|public.oauth_access_tokens.resources.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_access_tokens",
+        "n|sch|public",
+        "n|col|public.oauth_access_tokens.resources"
+      ],
+      "sqlHash": "67cea9da3755173e"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_access_tokens", "requested_user_info_claims"],
+      "writes": [
+        "s|colprop|public.oauth_access_tokens.requested_user_info_claims.notNull",
+        "s|colprop|public.oauth_access_tokens.requested_user_info_claims.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_access_tokens",
+        "n|sch|public",
+        "n|col|public.oauth_access_tokens.requested_user_info_claims"
+      ],
+      "sqlHash": "a6973b52e7b21c43"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_access_tokens", "scopes"],
+      "writes": [
+        "s|colprop|public.oauth_access_tokens.scopes.notNull",
+        "s|colprop|public.oauth_access_tokens.scopes.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_access_tokens",
+        "n|sch|public",
+        "n|col|public.oauth_access_tokens.scopes"
+      ],
+      "sqlHash": "4f9a56264e5efe28"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_clients", "scopes"],
+      "writes": [
+        "s|colprop|public.oauth_clients.scopes.notNull",
+        "s|colprop|public.oauth_clients.scopes.default"
+      ],
+      "reads": ["n|tbl|public.oauth_clients", "n|sch|public", "n|col|public.oauth_clients.scopes"],
+      "sqlHash": "4fd5cbb7b79a6047"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_clients", "client_credentials_scopes"],
+      "writes": ["s|colprop|public.oauth_clients.client_credentials_scopes.notNull"],
+      "reads": [
+        "n|tbl|public.oauth_clients",
+        "n|sch|public",
+        "n|col|public.oauth_clients.client_credentials_scopes"
+      ],
+      "sqlHash": "ef3f3a4fde4eccef"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_clients", "contacts"],
+      "writes": [
+        "s|colprop|public.oauth_clients.contacts.notNull",
+        "s|colprop|public.oauth_clients.contacts.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_clients",
+        "n|sch|public",
+        "n|col|public.oauth_clients.contacts"
+      ],
+      "sqlHash": "6633f8660d8346b7"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_clients", "redirect_uris"],
+      "writes": [
+        "s|colprop|public.oauth_clients.redirect_uris.notNull",
+        "s|colprop|public.oauth_clients.redirect_uris.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_clients",
+        "n|sch|public",
+        "n|col|public.oauth_clients.redirect_uris"
+      ],
+      "sqlHash": "d1fd5f4586b79c01"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_clients", "post_logout_redirect_uris"],
+      "writes": [
+        "s|colprop|public.oauth_clients.post_logout_redirect_uris.notNull",
+        "s|colprop|public.oauth_clients.post_logout_redirect_uris.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_clients",
+        "n|sch|public",
+        "n|col|public.oauth_clients.post_logout_redirect_uris"
+      ],
+      "sqlHash": "1a1cbc38c9832ddc"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_clients", "grant_types"],
+      "writes": [
+        "s|colprop|public.oauth_clients.grant_types.notNull",
+        "s|colprop|public.oauth_clients.grant_types.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_clients",
+        "n|sch|public",
+        "n|col|public.oauth_clients.grant_types"
+      ],
+      "sqlHash": "4b48baa43a107009"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_clients", "response_types"],
+      "writes": [
+        "s|colprop|public.oauth_clients.response_types.notNull",
+        "s|colprop|public.oauth_clients.response_types.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_clients",
+        "n|sch|public",
+        "n|col|public.oauth_clients.response_types"
+      ],
+      "sqlHash": "0c82ac90f4a2c305"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_consents", "resources"],
+      "writes": [
+        "s|colprop|public.oauth_consents.resources.notNull",
+        "s|colprop|public.oauth_consents.resources.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_consents",
+        "n|sch|public",
+        "n|col|public.oauth_consents.resources"
+      ],
+      "sqlHash": "bd96cd2624a2ad2c"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_consents", "requested_user_info_claims"],
+      "writes": [
+        "s|colprop|public.oauth_consents.requested_user_info_claims.notNull",
+        "s|colprop|public.oauth_consents.requested_user_info_claims.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_consents",
+        "n|sch|public",
+        "n|col|public.oauth_consents.requested_user_info_claims"
+      ],
+      "sqlHash": "35bd072335b46953"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_consents", "scopes"],
+      "writes": [
+        "s|colprop|public.oauth_consents.scopes.notNull",
+        "s|colprop|public.oauth_consents.scopes.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_consents",
+        "n|sch|public",
+        "n|col|public.oauth_consents.scopes"
+      ],
+      "sqlHash": "44e8411a2a2ab48f"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_refresh_tokens", "resources"],
+      "writes": [
+        "s|colprop|public.oauth_refresh_tokens.resources.notNull",
+        "s|colprop|public.oauth_refresh_tokens.resources.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_refresh_tokens",
+        "n|sch|public",
+        "n|col|public.oauth_refresh_tokens.resources"
+      ],
+      "sqlHash": "8b7678abaca02e88"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_refresh_tokens", "requested_user_info_claims"],
+      "writes": [
+        "s|colprop|public.oauth_refresh_tokens.requested_user_info_claims.notNull",
+        "s|colprop|public.oauth_refresh_tokens.requested_user_info_claims.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_refresh_tokens",
+        "n|sch|public",
+        "n|col|public.oauth_refresh_tokens.requested_user_info_claims"
+      ],
+      "sqlHash": "e9522902551b85db"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_refresh_tokens", "scopes"],
+      "writes": [
+        "s|colprop|public.oauth_refresh_tokens.scopes.notNull",
+        "s|colprop|public.oauth_refresh_tokens.scopes.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_refresh_tokens",
+        "n|sch|public",
+        "n|col|public.oauth_refresh_tokens.scopes"
+      ],
+      "sqlHash": "005cb76498191dd6"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_resources", "allowed_scopes"],
+      "writes": [
+        "s|colprop|public.oauth_resources.allowed_scopes.notNull",
+        "s|colprop|public.oauth_resources.allowed_scopes.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_resources",
+        "n|sch|public",
+        "n|col|public.oauth_resources.allowed_scopes"
+      ],
+      "sqlHash": "3782b6e91553f930"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "onboarding_drafts", "source_ids"],
+      "writes": ["s|colprop|public.onboarding_drafts.source_ids.notNull"],
+      "reads": [
+        "n|tbl|public.onboarding_drafts",
+        "n|sch|public",
+        "n|col|public.onboarding_drafts.source_ids"
+      ],
+      "sqlHash": "90cbb7604605a2b2"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "onboarding_missions", "done"],
+      "writes": ["s|colprop|public.onboarding_missions.done.notNull"],
+      "reads": [
+        "n|tbl|public.onboarding_missions",
+        "n|sch|public",
+        "n|col|public.onboarding_missions.done"
+      ],
+      "sqlHash": "dc8a7875671aceb9"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "onboarding_missions", "skipped"],
+      "writes": ["s|colprop|public.onboarding_missions.skipped.notNull"],
+      "reads": [
+        "n|tbl|public.onboarding_missions",
+        "n|sch|public",
+        "n|col|public.onboarding_missions.skipped"
+      ],
+      "sqlHash": "abbc9f4dbdb80e07"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "products", "aliases"],
+      "writes": ["s|colprop|public.products.aliases.notNull"],
+      "reads": ["n|tbl|public.products", "n|sch|public", "n|col|public.products.aliases"],
+      "sqlHash": "00f0da8c3fbf3a48"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "learner_sources", "organization_ids"],
+      "writes": ["s|colprop|public.learner_sources.organization_ids.notNull"],
+      "reads": [
+        "n|tbl|public.learner_sources",
+        "n|sch|public",
+        "n|col|public.learner_sources.organization_ids"
+      ],
+      "sqlHash": "a36ac8d7cd6fcf85"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "source_change_notices", "fields"],
+      "writes": [
+        "s|colprop|public.source_change_notices.fields.notNull",
+        "s|colprop|public.source_change_notices.fields.default"
+      ],
+      "reads": [
+        "n|tbl|public.source_change_notices",
+        "n|sch|public",
+        "n|col|public.source_change_notices.fields"
+      ],
+      "sqlHash": "f0608369f093323f"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "user_learning_profiles", "suggested_tools"],
+      "writes": ["s|colprop|public.user_learning_profiles.suggested_tools.notNull"],
+      "reads": [
+        "n|tbl|public.user_learning_profiles",
+        "n|sch|public",
+        "n|col|public.user_learning_profiles.suggested_tools"
+      ],
+      "sqlHash": "c3173f31391b2ae0"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "user_learning_profiles", "start_source_ids"],
+      "writes": ["s|colprop|public.user_learning_profiles.start_source_ids.notNull"],
+      "reads": [
+        "n|tbl|public.user_learning_profiles",
+        "n|sch|public",
+        "n|col|public.user_learning_profiles.start_source_ids"
+      ],
+      "sqlHash": "c63d80b8a74799de"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "lesson_sentences", "other_sentence_orders"],
+      "writes": ["s|colprop|public.lesson_sentences.other_sentence_orders.notNull"],
+      "reads": [
+        "n|tbl|public.lesson_sentences",
+        "n|sch|public",
+        "n|col|public.lesson_sentences.other_sentence_orders"
+      ],
+      "sqlHash": "7bca0bae46de1343"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "lesson_sentences", "other_translation_orders"],
+      "writes": ["s|colprop|public.lesson_sentences.other_translation_orders.notNull"],
+      "reads": [
+        "n|tbl|public.lesson_sentences",
+        "n|sch|public",
+        "n|col|public.lesson_sentences.other_translation_orders"
+      ],
+      "sqlHash": "ad3eae61724304b1"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "lesson_sentences", "distractors"],
+      "writes": ["s|colprop|public.lesson_sentences.distractors.notNull"],
+      "reads": [
+        "n|tbl|public.lesson_sentences",
+        "n|sch|public",
+        "n|col|public.lesson_sentences.distractors"
+      ],
+      "sqlHash": "8efc89783162a151"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "lesson_sentences", "translation_distractors"],
+      "writes": ["s|colprop|public.lesson_sentences.translation_distractors.notNull"],
+      "reads": [
+        "n|tbl|public.lesson_sentences",
+        "n|sch|public",
+        "n|col|public.lesson_sentences.translation_distractors"
+      ],
+      "sqlHash": "2309d4f361697d0d"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "lesson_words", "distractors"],
+      "writes": ["s|colprop|public.lesson_words.distractors.notNull"],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public",
+        "n|col|public.lesson_words.distractors"
+      ],
+      "sqlHash": "8e63f912117885bd"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"members\",\"home_put_away\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"brand_documents\",\"unread_pages\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"brand_sites\",\"languages\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"brand_sites\",\"linked_sites\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"code_runs\",\"input\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"content_fixes\",\"request_kept\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"writing_admissions\",\"item_ids\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"goals\",\"curriculum_questions\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"plans\",\"source_skill_ids\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"plans\",\"setup_tasks\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"language_conversations\",\"objectives_met\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"mistake_patterns\",\"mistake_ids\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"spoken_takes\",\"flagged_words\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"spoken_takes\",\"unscored_words\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"mistake_practice_rounds\",\"mistake_ids\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"mistake_practice_rounds\",\"seen_lesson_ids\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"library_chapters\",\"objectives\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"lesson_icons\",\"tags\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"library_lesson_sources\",\"articles\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"library_lesson_sources\",\"search_terms\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"library_lessons\",\"related_questions\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"learner_mind_maps\",\"source_ids\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"learner_mind_maps\",\"near_map_ids\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"device_codes\",\"resources\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_access_tokens\",\"resources\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_access_tokens\",\"requested_user_info_claims\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_access_tokens\",\"scopes\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_clients\",\"scopes\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_clients\",\"client_credentials_scopes\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_clients\",\"contacts\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_clients\",\"redirect_uris\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_clients\",\"post_logout_redirect_uris\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_clients\",\"grant_types\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_clients\",\"response_types\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_consents\",\"resources\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_consents\",\"requested_user_info_claims\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_consents\",\"scopes\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_refresh_tokens\",\"resources\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_refresh_tokens\",\"requested_user_info_claims\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_refresh_tokens\",\"scopes\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_resources\",\"allowed_scopes\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"onboarding_drafts\",\"source_ids\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"onboarding_missions\",\"done\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"onboarding_missions\",\"skipped\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"products\",\"aliases\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"learner_sources\",\"organization_ids\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"source_change_notices\",\"fields\"]",
+      "set": { "notNull": true, "default": "'{}'" }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"user_learning_profiles\",\"suggested_tools\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"user_learning_profiles\",\"start_source_ids\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"lesson_sentences\",\"other_sentence_orders\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"lesson_sentences\",\"other_translation_orders\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"lesson_sentences\",\"distractors\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"lesson_sentences\",\"translation_distractors\"]",
+      "set": { "notNull": true }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"lesson_words\",\"distractors\"]",
+      "set": { "notNull": true }
+    }
+  ]
+}

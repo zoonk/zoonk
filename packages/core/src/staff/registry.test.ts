@@ -1,4 +1,4 @@
-import { databaseSchema } from "@zoonk/db/schema";
+import { databaseSchema } from "@zoonk/db/database-schema";
 import { describe, expect, it } from "vitest";
 import { describeModels } from "./describe-models";
 import { staffCredentialPolicy } from "./policy";
@@ -8,7 +8,7 @@ import { serializeStaffValue } from "./serialize";
 const { excludedModels, reviewedFields, strippedFields } = staffCredentialPolicy;
 
 describe("staff registry", () => {
-  it("requires a credential review for every suspicious scalar in the Prisma DMMF", () => {
+  it("requires a credential review for every suspicious scalar in the database", () => {
     const unreviewed = databaseSchema.models.flatMap((model) => {
       if (excludedModels.includes(model.name)) {
         return [];
@@ -45,7 +45,7 @@ describe("staff registry", () => {
     const session = models.find((model) => model.name === "Session");
 
     expect(session?.fields.map((field) => field.name)).not.toContain("token");
-    expect(session?.relations).toStrictEqual(["user", "studyReminders"]);
+    expect(session?.relations.toSorted()).toStrictEqual(["studyReminders", "user"]);
 
     expect(models.find((model) => model.name === "FollowUp")?.fields).toContainEqual(
       expect.objectContaining({ name: "kind", values: expect.arrayContaining(["refreshPath"]) }),

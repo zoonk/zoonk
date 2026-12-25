@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
@@ -26,11 +27,11 @@ export async function skipAlphabetIntro(goalId: string): Promise<SkipAlphabetInt
   const result = await writeLearnerChange<SkipAlphabetIntroResult>(
     { planInputs: true, userId },
     async (tx) => {
-      await tx.$queryRaw`
+      await tx.execute(sql`
       SELECT id FROM goals WHERE id = ${goal.id}::uuid AND user_id = ${userId}::uuid FOR UPDATE
-    `;
+    `);
 
-      const current = await tx.goal.findFirst({ where: { id: goal.id, userId } });
+      const current = await tx.query.goals.findFirst({ where: { id: goal.id, userId } });
 
       if (!current) {
         return unchanged({ status: "notFound" } as const);
@@ -53,10 +54,13 @@ export async function skipAlphabetIntro(goalId: string): Promise<SkipAlphabetInt
         return unchanged({ status: "skipped" } as const);
       }
 
-      await tx.goal.update({
-        data: { details: { ...details, [ALPHABET_INTRO_DETAIL]: "skipped" } },
-        where: { id: goal.id },
-      });
+      foundRow(
+        await tx
+          .update(tables.goals)
+          .set({ details: { ...details, [ALPHABET_INTRO_DETAIL]: "skipped" } })
+          .where(eq(tables.goals.id, goal.id))
+          .returning({ id: tables.goals.id }),
+      );
 
       return { status: "skipped" } as const;
     },

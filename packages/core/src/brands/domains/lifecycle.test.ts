@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { resolveTxt } from "node:dns/promises";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -87,16 +87,24 @@ describe("Custom domains", () => {
 
     await expect(connect()).resolves.toMatchObject({ status: "refused" });
 
-    await prisma.subscription.create({
-      data: { plan: "brand", referenceId: organizationId, status: "active" },
-    });
+    await db
+      .insert(tables.subscriptions)
+      .values({ plan: "brand", referenceId: organizationId, status: "active" });
 
     await expect(connect()).resolves.toStrictEqual({ status: "done" });
 
-    const where = { organizationId };
-    const row = await prisma.brandDomain.findUniqueOrThrow({ where });
+    const where = { organizationId } satisfies Filter<"brandDomains">;
+    const row = foundRow(await db.query.brandDomains.findFirst({ where }));
     const { id } = row;
-    const due = () => prisma.brandDomain.update({ data: { checkedAt: null }, where });
+
+    const due = () =>
+      db
+        .update(tables.brandDomains)
+        .set({ checkedAt: null })
+        .where(matching.brandDomains(where))
+        .returning()
+        .then(foundRow);
+
     vi.mocked(resolveTxt).mockResolvedValue([["former-owner"]]);
 
     await expect(refreshDomain(id)).resolves.toBe("proof");
@@ -137,10 +145,10 @@ describe("Custom domains", () => {
 
     await expect(refreshDomain(id)).resolves.toBe("failing");
 
-    await prisma.brandDomain.update({
-      data: { checkedAt: null, failingSince: new Date(Date.now() - 3 * MS_PER_DAY) },
-      where,
-    });
+    await db
+      .update(tables.brandDomains)
+      .set({ checkedAt: null, failingSince: new Date(Date.now() - 3 * MS_PER_DAY) })
+      .where(matching.brandDomains(where));
 
     await expect(refreshDomain(id)).resolves.toBe("removed");
     await expect(findLiveSite(hostname)).resolves.toBeNull();
@@ -159,13 +167,15 @@ describe("Custom domains", () => {
 
     const [mine, theirs] = await Promise.all(
       [first, second].map(async ({ organization }) => {
-        await prisma.subscription.create({
-          data: { plan: "brand", referenceId: organization.id, status: "active" },
-        });
+        await db
+          .insert(tables.subscriptions)
+          .values({ plan: "brand", referenceId: organization.id, status: "active" });
 
-        return prisma.brandDomain.create({
-          data: { challenge: randomUUID(), hostname, organizationId: organization.id },
-        });
+        return db
+          .insert(tables.brandDomains)
+          .values({ challenge: randomUUID(), hostname, organizationId: organization.id })
+          .returning()
+          .then(foundRow);
       }),
     );
 
@@ -199,7 +209,10 @@ describe("Custom domains", () => {
 
     expect(changes.at(-1)).toBe(`DELETE /v9/projects/sites/domains/${hostname}`);
 
-    await prisma.brandDomain.update({ data: { checkedAt: null }, where: { id: theirs.id } });
+    await db
+      .update(tables.brandDomains)
+      .set({ checkedAt: null })
+      .where(eq(tables.brandDomains.id, theirs.id));
 
     await expect(refreshDomain(theirs.id)).resolves.toBe("live");
   });

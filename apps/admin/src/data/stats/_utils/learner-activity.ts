@@ -1,10 +1,10 @@
 import { lessonRunSql } from "@/data/stats/_utils/lesson-run";
-import { type Sql, sql } from "@zoonk/db";
+import { type SQL, sql } from "@zoonk/db";
 
 type Range = { end: Date; start: Date };
 
 /** daily_progress credits any activity as a lesson. Only the ledger identifies actual lessons. */
-export function getLearnerActivityDaysSql(range?: Range): Sql {
+export function getLearnerActivityDaysSql(range?: Range): SQL {
   return sql`
     SELECT activity.user_id, activity.activity_date,
       MAX(activity.seconds) AS time_spent_seconds,

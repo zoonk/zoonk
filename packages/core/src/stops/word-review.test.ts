@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -35,8 +35,11 @@ async function studiedWords() {
   const session = await studySessionFixture({ goalId: goal.id, userId });
 
   await Promise.all([
-    prisma.lesson.update({ data: { targetLanguage: "es" }, where: { id: lessonId } }),
-    prisma.planItem.update({ data: { status: "done" }, where: { id: pick(items, 0).id } }),
+    db.update(tables.lessons).set({ targetLanguage: "es" }).where(eq(tables.lessons.id, lessonId)),
+    db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.id, pick(items, 0).id)),
     studySessionBlockFixture({
       completedAt: PATH_NOW,
       kind: "learn",
@@ -59,8 +62,9 @@ async function studiedWords() {
       });
 
       await Promise.all([
-        prisma.lessonWord.create({
-          data: {
+        db
+          .insert(tables.lessonWords)
+          .values({
             lessonId,
             model: "test",
             position,
@@ -68,11 +72,10 @@ async function studiedWords() {
             runId: "test",
             translation,
             wordId,
-          },
-        }),
-        prisma.learnerWord.create({
-          data: { language: "es", learnedAt, text: word, userId, wordId },
-        }),
+          }),
+        db
+          .insert(tables.learnerWords)
+          .values({ language: "es", learnedAt, text: word, userId, wordId }),
         attemptFixture({ answeredAt: learnedAt, stepId, studySessionId: session.id, userId }),
       ]);
     }),
@@ -139,7 +142,7 @@ describe("word meanings", () => {
       detail: { questions: [{ answered: { isCorrect: false }, key, left, right }] },
     });
 
-    const rows = await prisma.wordMeaningReview.findMany({ where: { userId: goal.userId } });
+    const rows = await db.query.wordMeaningReviews.findMany({ where: { userId: goal.userId } });
 
     expect(rows).toHaveLength(4);
 
@@ -181,7 +184,7 @@ describe("word meanings", () => {
       }),
     ).resolves.toMatchObject({ feedback: { explanation: null, isCorrect: true } });
 
-    const updated = await prisma.wordMeaningReview.findMany({ where: { userId: goal.userId } });
+    const updated = await db.query.wordMeaningReviews.findMany({ where: { userId: goal.userId } });
 
     for (const row of updated) {
       expect(row.dueOn).toStrictEqual(new Date(Date.UTC(2026, 9, row.meaning === "bread" ? 4 : 3)));
@@ -193,15 +196,15 @@ describe("word meanings", () => {
     vi.setSystemTime(PATH_NOW);
     const { goal, lessonId } = await studiedWords();
 
-    await prisma.learnerWord.updateMany({
-      data: { learnedAt: PATH_NOW },
-      where: { text: "libro", userId: goal.userId },
-    });
+    await db
+      .update(tables.learnerWords)
+      .set({ learnedAt: PATH_NOW })
+      .where(matching.learnerWords({ text: "libro", userId: goal.userId }));
 
-    await prisma.lessonWord.updateMany({
-      data: { translation: " House " },
-      where: { lessonId, translation: "bread" },
-    });
+    await db
+      .update(tables.lessonWords)
+      .set({ translation: " House " })
+      .where(matching.lessonWords({ lessonId, translation: "bread" }));
 
     const next = await readNext(goal.id);
 
@@ -224,9 +227,10 @@ describe("word meanings", () => {
     ).resolves.toMatchObject({ feedback: { isCorrect: false, savedToNotebook: false } });
 
     await expect(
-      prisma.wordMeaningReview.count({
-        where: { dueOn: new Date("2026-10-01"), userId: goal.userId },
-      }),
+      db.$count(
+        tables.wordMeaningReviews,
+        matching.wordMeaningReviews({ dueOn: { eq: new Date("2026-10-01") }, userId: goal.userId }),
+      ),
     ).resolves.toBe(words.length);
   });
 });

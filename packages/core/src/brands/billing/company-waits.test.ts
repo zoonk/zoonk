@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { productFixture, productReleaseFixture } from "@zoonk/testing/fixtures/products";
 import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -46,9 +46,12 @@ async function flaggedLesson(organizationId: string | null) {
   const [lesson, source] = await Promise.all([companyLesson({ organizationId }), sourceFixture()]);
   const notice = await sourceChangeNoticeFixture({ sourceId: source.id });
 
-  const flag = await prisma.contentReviewFlag.create({
-    data: { lessonId: lesson.id, noticeId: notice.id },
-  });
+  const flag = foundRow(
+    await db
+      .insert(tables.contentReviewFlags)
+      .values({ lessonId: lesson.id, noticeId: notice.id })
+      .returning(),
+  );
 
   return { flagId: flag.id, lesson };
 }
@@ -62,8 +65,9 @@ function changeWithPicture({ organizationId, owner }: Company) {
     request: "A bike with its saddle at hip height",
   };
 
-  return prisma.contentFix.create({
-    data: {
+  return db
+    .insert(tables.contentFixes)
+    .values({
       batchId: randomUUID(),
       changes: [],
       effects: {},
@@ -75,13 +79,15 @@ function changeWithPicture({ organizationId, owner }: Company) {
       reason: "",
       unit: "lesson",
       unitId: randomUUID(),
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 function approvedRewrite({ organizationId, owner }: Company, lessonId: string) {
-  return prisma.contentFix.create({
-    data: {
+  return db
+    .insert(tables.contentFixes)
+    .values({
       batchId: randomUUID(),
       changes: [{ id: lessonId, op: "rewrite" }],
       decidedAt: new Date(),
@@ -94,8 +100,9 @@ function approvedRewrite({ organizationId, owner }: Company, lessonId: string) {
       status: "applied",
       unit: "lesson",
       unitId: lessonId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 describe("a company's own work at a full limit", () => {
@@ -186,10 +193,10 @@ describe("a company's own work at a full limit", () => {
     const lesson = await companyLesson({ organizationId: company.organizationId });
     const fix = await approvedRewrite(company, lesson.id);
 
-    await prisma.subscription.update({
-      data: { endedAt: new Date(), status: "canceled" },
-      where: { id: company.subscription.id },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ endedAt: new Date(), status: "canceled" })
+      .where(eq(tables.subscriptions.id, company.subscription.id));
 
     await expect(
       holdApprovedRewrite({ fixId: fix.id, lessonId: lesson.id }),
@@ -204,16 +211,21 @@ describe("a company's own work at a full limit", () => {
     const [product] = await Promise.all([
       productFixture({ organizationId }),
       companyLearner({ lessonIds, organizationId }).then(({ goal }) =>
-        prisma.goal.update({ data: { primaryCourseId: answer.course.id }, where: { id: goal.id } }),
+        db
+          .update(tables.goals)
+          .set({ primaryCourseId: answer.course.id })
+          .where(eq(tables.goals.id, goal.id))
+          .returning()
+          .then(foundRow),
       ),
     ]);
 
     await productReleaseFixture({ productId: product.id, releasedAt: new Date("2026-01-10") });
 
-    await prisma.course.update({
-      data: { productId: product.id },
-      where: { id: answer.course.id },
-    });
+    await db
+      .update(tables.courses)
+      .set({ productId: product.id })
+      .where(eq(tables.courses.id, answer.course.id));
 
     const courses = { courseIds: [answer.course.id] };
 
@@ -281,24 +293,24 @@ describe("a company's own work at a full limit", () => {
     const company = await payingCompany({ limit: FULL + 1 });
     const { organizationId, owner, subscription } = company;
 
-    await prisma.brandPeriod.create({
-      data: {
+    await db
+      .insert(tables.brandPeriods)
+      .values({
         endsAt: new Date(),
         organizationId,
-        settledMicros: MICROS_PER_DOLLAR,
+        settledMicros: BigInt(MICROS_PER_DOLLAR),
         startsAt: subscription.periodStart ?? new Date(),
         subscriptionId: subscription.id,
-      },
-    });
+      });
 
     const fix = await changeWithPicture(company);
 
     await expect(holdFixMedia(fix.id)).resolves.toStrictEqual({ status: "waiting" });
 
-    await prisma.subscription.update({
-      data: { periodStart: new Date() },
-      where: { id: subscription.id },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ periodStart: new Date() })
+      .where(eq(tables.subscriptions.id, subscription.id));
 
     await tidyBill(organizationId);
 

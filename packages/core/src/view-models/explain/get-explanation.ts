@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { hasStudyGoal } from "../../goals/_utils/study-goal";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
@@ -41,15 +41,10 @@ async function findGoFurtherCourse({
     return null;
   }
 
-  const course = await prisma.course.findFirst({
-    select: {
-      description: true,
-      id: true,
-      organization: { select: { slug: true } },
-      slug: true,
-      title: true,
-    },
+  const course = await db.query.courses.findFirst({
+    columns: { description: true, id: true, slug: true, title: true },
     where: { OR: [{ visibility: "public" }, { userId }], id: courseId },
+    with: { organization: { columns: { slug: true } } },
   });
 
   if (!course?.organization) {
@@ -66,10 +61,10 @@ async function findGoFurtherCourse({
 }
 
 async function findExplanationLessonId(goalId: string): Promise<string | null> {
-  const item = await prisma.planItem.findFirst({
+  const item = await db.query.planItems.findFirst({
+    columns: { lessonId: true },
     orderBy: { position: "asc" },
-    select: { lessonId: true },
-    where: { kind: "lesson", lessonId: { not: null }, plan: { goalId } },
+    where: { kind: "lesson", lessonId: { isNotNull: true }, plan: { goalId } },
   });
 
   return item?.lessonId ?? null;

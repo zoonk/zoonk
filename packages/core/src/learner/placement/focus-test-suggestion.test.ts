@@ -1,5 +1,5 @@
-import { prisma } from "@zoonk/db";
-import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
+import { db, eq, foundRow, jsonAt, tables } from "@zoonk/db";
+import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it, vi } from "vitest";
@@ -43,10 +43,10 @@ async function sit(goalId: string, answers: number) {
 async function read(goalId: string) {
   const [view, changes] = await Promise.all([
     getGoalPlacement({ goalId }),
-    prisma.planChange.findMany({
+    db.query.planChanges.findMany({
+      columns: { status: true },
       orderBy: { createdAt: "asc" },
-      select: { status: true },
-      where: { payload: { equals: "focusTest", path: ["source"] }, plan: { goalId } },
+      where: { RAW: (row) => jsonAt(row.payload, ["source"]).eq("focusTest"), plan: { goalId } },
     }),
   ]);
 
@@ -83,7 +83,7 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
 
     await expect(read(goal.id)).resolves.toStrictEqual({ changes: [], focus: "suggested" });
 
-    const open = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const open = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     expect(readFocusTestRecord(open)?.sitting).not.toBeNull();
 
@@ -138,25 +138,25 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
 
     expect(focus).toMatchObject({ proposal: { canApply: true }, state: "proposed" });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      settings: { focusAreas: ["Informática"] },
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ settings: { focusAreas: ["Informática"] } });
   });
 
   it("allows an empty plan focus despite stored ownership left by an earlier writer", async () => {
     const { goal, plan } = await shortPlanExamGoalFixture({ goal: SHOWN });
-    const current = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const current = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
     const details = isJsonObject(current.details) ? current.details : {};
     const record = readFocusTestRecord(current) ?? NEW_FOCUS_TEST_RECORD;
 
-    await prisma.goal.update({
-      data: { details: { ...details, focusTest: { ...record, focus: ["Ética"] } } },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ details: { ...details, focusTest: { ...record, focus: ["Ética"] } } })
+      .where(eq(tables.goals.id, goal.id));
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      settings: { focusAreas: [] },
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ settings: { focusAreas: [] } });
 
     await expect(
       proposals.proposePathChange({
@@ -167,7 +167,7 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
       }),
     ).resolves.toMatchObject({ status: "proposed" });
 
-    const admitted = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const admitted = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     expect(readFocusTestRecord(admitted)?.focus).toStrictEqual(["Ética"]);
   });
@@ -186,7 +186,7 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
 
     await expect(chooseFocus(goal.id, ["Ética"])).resolves.not.toBe("");
 
-    const replaced = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const replaced = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     await expect(
       changeGoalPath({
@@ -195,9 +195,9 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
       }),
     ).resolves.toMatchObject({ status: "applied" });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      settings: { focusAreas: [] },
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ settings: { focusAreas: [] } });
 
     await expect(read(goal.id)).resolves.toStrictEqual({
       changes: ["applied"],
@@ -232,15 +232,15 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
       decidePathChange({ changeId: own, decision: { status: "undone" }, goalId: goal.id }),
     ).resolves.toMatchObject({ status: "updated" });
 
-    const restored = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const restored = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     const areas = focus!.rows.flatMap((row) => row.areas);
 
     expect(readFocusTestRecord(restored)?.focus).toStrictEqual(areas);
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      settings: { focusAreas: areas },
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ settings: { focusAreas: areas } });
 
     await expect(read(goal.id)).resolves.toStrictEqual({ changes: ["applied"], focus: "current" });
 
@@ -282,13 +282,13 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     ).resolves.toMatchObject({ status: "updated" });
 
     const areas = focus!.rows.flatMap((row) => row.areas);
-    const restored = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const restored = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     expect(readFocusTestRecord(restored)?.focus).toStrictEqual(areas);
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      settings: { focusAreas: areas },
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ settings: { focusAreas: areas } });
 
     await expect(read(goal.id)).resolves.toStrictEqual({ changes: ["applied"], focus: "current" });
   });
@@ -340,13 +340,13 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
-    const restored = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const restored = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     expect(readFocusTestRecord(restored)?.focus).toStrictEqual(areas);
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      settings: { focusAreas: areas },
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ settings: { focusAreas: areas } });
 
     await expect(read(goal.id)).resolves.toStrictEqual({
       changes: ["applied", "undone"],

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
@@ -49,7 +49,7 @@ describe(readItemSkillRows, () => {
 
     const rows = await readItemSkillRows(
       { chapterIds: [], lessonIds: [lowerLesson ?? "", higherLesson ?? ""] },
-      prisma,
+      db,
     );
 
     expect(rows.lessonSkills.map((row) => row.skillId)).toStrictEqual([
@@ -69,7 +69,7 @@ describe(readItemSkillRows, () => {
     await lessonSkillFixture({ lessonId, skillId: skills.higher });
     await lessonSkillFixture({ lessonId, skillId: skills.lower });
 
-    const rows = await readItemSkillRows({ chapterIds: [chapterId], lessonIds: [] }, prisma);
+    const rows = await readItemSkillRows({ chapterIds: [chapterId], lessonIds: [] }, db);
 
     expect(
       rows.chapterLessons.flatMap((row) => row.lesson.skills.map((skill) => skill.skillId)),
@@ -88,10 +88,7 @@ describe(readItemSkillRows, () => {
     vi.setSystemTime(Date.now() + 1000);
     await lessonSkillFixture({ lessonId, skillId: skills.lower });
 
-    const rows = await readItemSkillRows(
-      { chapterIds: [chapterId], lessonIds: [lessonId] },
-      prisma,
-    );
+    const rows = await readItemSkillRows({ chapterIds: [chapterId], lessonIds: [lessonId] }, db);
 
     expect({
       byChapter: rows.chapterLessons.flatMap((row) =>

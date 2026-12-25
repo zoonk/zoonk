@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -51,7 +51,7 @@ describe(updatePathGoal, () => {
 
   it("renames only the label without rebuilding the plan or owing generation", async () => {
     const { goal, plan } = await setup();
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const before = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     const result = await updatePathGoal({
       goalId: goal.id,
@@ -63,14 +63,13 @@ describe(updatePathGoal, () => {
       status: "updated",
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      displayName: "Night school",
-      title: goal.title,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ displayName: "Night school", title: goal.title });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toStrictEqual(
-      before,
-    );
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toStrictEqual(before);
   });
 
   it("marks the learner's plans changed with a source or calendar change, and not on a no-op", async () => {
@@ -82,21 +81,21 @@ describe(updatePathGoal, () => {
       status: "updated",
     });
 
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     expect(saved.inputVersion).toBeGreaterThan(plan.inputVersion);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: otherPlan.id } }),
+      db.query.plans.findFirst({ where: { id: otherPlan.id } }).then(foundRow),
     ).resolves.toMatchObject({ inputVersion: otherPlan.inputVersion + 1 });
 
     await expect(updatePathGoal({ goalId: goal.id, input })).resolves.toMatchObject({
       status: "updated",
     });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: saved.inputVersion,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ inputVersion: saved.inputVersion });
   });
 
   it("saves the learner's time zone and keeps the plan on the undated path", async () => {
@@ -106,11 +105,11 @@ describe(updatePathGoal, () => {
       updatePathGoal({ goalId: goal.id, input: { timeZone: "Pacific/Kiritimati" } }),
     ).resolves.toMatchObject({ status: "updated" });
 
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     expect(saved.inputsKey).toMatch(/^stages:/u);
 
-    await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(db.query.goals.findFirst({ where: { id: goal.id } })).resolves.toMatchObject({
       timezone: "Pacific/Kiritimati",
     });
   });
@@ -131,7 +130,7 @@ describe(updatePathGoal, () => {
     await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const before = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     await expect(
       updatePathGoal({ goalId: goal.id, input: { targetRegion: "AR" } }),
@@ -151,9 +150,9 @@ describe(updatePathGoal, () => {
       status: "updated",
     });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toStrictEqual(
-      before,
-    );
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toStrictEqual(before);
   });
 
   it("refuses a date on a goal that isn't an exam", async () => {
@@ -170,9 +169,9 @@ describe(updatePathGoal, () => {
 
     await updatePathGoal({ goalId: goal.id, input: { status: "archived" } });
 
-    const profile = await prisma.userLearningProfile.findUniqueOrThrow({
-      where: { userId: user.id },
-    });
+    const profile = foundRow(
+      await db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }),
+    );
 
     expect(profile.activeGoalId).toBe(other.id);
   });
@@ -183,7 +182,7 @@ describe(updatePathGoal, () => {
     await updatePathGoal({ goalId: goal.id, input: { status: "completed" } });
 
     const profile = () =>
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } });
+      db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }).then(foundRow);
 
     await expect(profile()).resolves.toMatchObject({ activeGoalId: goal.id });
 
@@ -196,10 +195,10 @@ describe(updatePathGoal, () => {
   it('sends "Goal Reached" once when the learner completes a goal', async () => {
     const { goal, user } = await signedInGoal();
 
-    await prisma.goal.update({
-      data: { createdAt: new Date("2020-09-18T12:00:00Z") },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ createdAt: new Date("2020-09-18T12:00:00Z") })
+      .where(eq(tables.goals.id, goal.id));
 
     const flush = runDeferredWork();
     vi.mocked(trackServerEvent).mockClear();

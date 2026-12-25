@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -30,8 +30,9 @@ async function primaryAndNamedCourse() {
         name: `Public exam ${index}`,
       });
 
-      await prisma.examSkillGraph.create({
-        data: {
+      await db
+        .insert(tables.examSkillGraphs)
+        .values({
           examBlueprintId: blueprint.id,
           generatedAt: NOW,
           graph: {
@@ -51,8 +52,7 @@ async function primaryAndNamedCourse() {
           primaryCourseId,
           promptVersion: "fixture",
           runId: "fixture",
-        },
-      });
+        });
 
       return blueprint;
     }),

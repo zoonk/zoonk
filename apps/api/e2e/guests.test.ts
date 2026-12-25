@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { createGuest } from "./helpers/bearer";
@@ -37,9 +37,11 @@ test.describe("Guests API", () => {
       data: { buddy: { kind: "otto", name: "Octo" } },
     });
 
-    const guest = await prisma.userLearningProfile.findFirstOrThrow({
-      where: { buddyKind: "otto", user: { isAnonymous: true, sessions: { some: { token } } } },
-    });
+    const guest = foundRow(
+      await db.query.userLearningProfiles.findFirst({
+        where: { buddyKind: "otto", user: { isAnonymous: true, sessions: { token } } },
+      }),
+    );
 
     const email = `e2e-guest-${uniqueTag()}@zoonk.test`;
 
@@ -51,10 +53,12 @@ test.describe("Guests API", () => {
     expect(signUp.ok()).toBe(true);
 
     await expect(
-      prisma.userLearningProfile.findFirst({ where: { user: { email } } }),
+      db.query.userLearningProfiles.findFirst({ where: { user: { email } } }),
     ).resolves.toMatchObject({ buddyKind: "otto", buddyName: "Octo" });
 
-    await expect(prisma.user.findUnique({ where: { id: guest.userId } })).resolves.toBeNull();
+    await expect(
+      db.query.users.findFirst({ where: { id: guest.userId } }),
+    ).resolves.toBeUndefined();
 
     await guestApi.dispose();
   });

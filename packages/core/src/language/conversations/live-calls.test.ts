@@ -11,7 +11,7 @@ import {
   createGptLiveSession,
   isGptLiveAvailable,
 } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sum, tables } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
@@ -119,13 +119,13 @@ async function live(conversationId: string): Promise<LanguageConversationSetup> 
 }
 
 function connection(id: string) {
-  return prisma.liveCallConnection.findUniqueOrThrow({ where: { id } });
+  return db.query.liveCallConnections.findFirst({ where: { id } }).then(foundRow);
 }
 
 function usage({ connectionId, userId }: { connectionId: string; userId: string }) {
-  return prisma.usageRecord.findUniqueOrThrow({
-    where: { userUsageTarget: { kind: "conversation", targetId: connectionId, userId } },
-  });
+  return db.query.usageRecords
+    .findFirst({ where: { kind: "conversation", targetId: connectionId, userId } })
+    .then(foundRow);
 }
 
 function noGoodbye() {
@@ -145,21 +145,21 @@ async function runWholeCall(conversationId: string): Promise<LanguageConversatio
 }
 
 async function callSecondsUsed(userId: string): Promise<number | null> {
-  const { _sum } = await prisma.usageRecord.aggregate({
-    _sum: { seconds: true },
-    where: { kind: "conversation", userId },
-  });
+  const [used] = await db
+    .select({ seconds: sum(tables.usageRecords.seconds).mapWith(Number) })
+    .from(tables.usageRecords)
+    .where(matching.usageRecords({ kind: "conversation", userId }));
 
-  return _sum.seconds;
+  return used?.seconds ?? null;
 }
 
 async function costMicrosSpent(userId: string): Promise<number | null> {
-  const { _sum } = await prisma.usageRecord.aggregate({
-    _sum: { costMicros: true },
-    where: { userId },
-  });
+  const [spent] = await db
+    .select({ costMicros: sum(tables.usageRecords.costMicros).mapWith(Number) })
+    .from(tables.usageRecords)
+    .where(eq(tables.usageRecords.userId, userId));
 
-  return _sum.costMicros;
+  return spent?.costMicros ?? null;
 }
 
 function pendingCreation() {
@@ -192,16 +192,16 @@ describe("live calls", () => {
       const { conversation, user } = await learner();
 
       await Promise.all([
-        prisma.languageConversation.update({
-          data: {
+        db
+          .update(tables.languageConversations)
+          .set({
             scenario: { ...RENTING_SCENARIO, openingLine: "Добар дан" },
             targetLanguage: "sr",
-          },
-          where: { id: conversation.id },
-        }),
-        prisma.learnerLanguage.create({
-          data: { language: "sr", readingScript: script, userId: user.id },
-        }),
+          })
+          .where(eq(tables.languageConversations.id, conversation.id)),
+        db
+          .insert(tables.learnerLanguages)
+          .values({ language: "sr", readingScript: script, userId: user.id }),
       ]);
 
       const setup = await live(conversation.id);
@@ -241,7 +241,11 @@ describe("live calls", () => {
     });
 
     await expect(callSecondsUsed(user.id)).resolves.toBe(80 + TWO_MINUTES);
-    await expect(prisma.liveCallConnection.count({ where: { userId: user.id } })).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.liveCallConnections, eq(tables.liveCallConnections.userId, user.id)),
+    ).resolves.toBe(1);
+
     expect(createGeminiLiveSession).toHaveBeenCalledOnce();
   });
 
@@ -262,10 +266,10 @@ describe("live calls", () => {
   it("gives a character the accent of the country the learner studies for, and an examiner the exam's own", async () => {
     const { conversation } = await learner({ kind: "examSpeaking", plus: true });
 
-    await prisma.languageConversation.update({
-      data: { targetRegion: "MX" },
-      where: { id: conversation.id },
-    });
+    await db
+      .update(tables.languageConversations)
+      .set({ targetRegion: "MX" })
+      .where(eq(tables.languageConversations.id, conversation.id));
 
     await live(conversation.id);
 
@@ -273,10 +277,10 @@ describe("live calls", () => {
 
     const practice = await learner();
 
-    await prisma.languageConversation.update({
-      data: { targetRegion: "GB" },
-      where: { id: practice.conversation.id },
-    });
+    await db
+      .update(tables.languageConversations)
+      .set({ targetRegion: "GB" })
+      .where(eq(tables.languageConversations.id, practice.conversation.id));
 
     await live(practice.conversation.id);
 
@@ -287,7 +291,11 @@ describe("live calls", () => {
     const { conversation, user } = await learner({ minutes: 5 });
 
     await expect(reserve(conversation.id)).resolves.toStrictEqual({ status: "plusRequired" });
-    await expect(prisma.liveCallConnection.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.liveCallConnections, eq(tables.liveCallConnections.userId, user.id)),
+    ).resolves.toBe(0);
+
     expect(createGeminiLiveSession).not.toHaveBeenCalled();
   });
 
@@ -641,13 +649,13 @@ describe("live calls", () => {
     });
 
     await expect(
-      prisma.liveCallConnection.aggregate({
-        _sum: { costMicros: true },
-        where: { userId: user.id },
-      }),
-    ).resolves.toStrictEqual({
-      _sum: { costMicros: budget - 1 + getGeminiLiveCostMicros(TWO_MINUTES + WRAP_UP) },
-    });
+      db
+        .select({ costMicros: sum(tables.liveCallConnections.costMicros).mapWith(Number) })
+        .from(tables.liveCallConnections)
+        .where(eq(tables.liveCallConnections.userId, user.id)),
+    ).resolves.toStrictEqual([
+      { costMicros: budget - 1 + getGeminiLiveCostMicros(TWO_MINUTES + WRAP_UP) },
+    ]);
   });
 
   it("[1] admits a free month's two 2-minute calls run to their hard stop, a whole third with a minute left, and no fourth", async () => {
@@ -659,7 +667,7 @@ describe("live calls", () => {
     advance(DAY_SECONDS);
 
     await expect(
-      prisma.usageRecord.findMany({
+      db.query.usageRecords.findMany({
         orderBy: { createdAt: "asc" },
         where: { kind: "conversation", userId: user.id },
       }),
@@ -736,17 +744,20 @@ describe("live calls", () => {
 
     expect(answers.filter((answer) => answer.status === "ready").length).toBeGreaterThan(0);
 
-    const [open, held] = await Promise.all([
-      prisma.liveCallConnection.findMany({ where: { state: { not: "ended" }, userId: user.id } }),
-      prisma.usageRecord.aggregate({
-        _sum: { costMicros: true, seconds: true },
-        where: { kind: "conversation", userId: user.id },
-      }),
+    const [open, [held]] = await Promise.all([
+      db.query.liveCallConnections.findMany({ where: { state: { ne: "ended" }, userId: user.id } }),
+      db
+        .select({
+          costMicros: sum(tables.usageRecords.costMicros).mapWith(Number),
+          seconds: sum(tables.usageRecords.seconds).mapWith(Number),
+        })
+        .from(tables.usageRecords)
+        .where(matching.usageRecords({ kind: "conversation", userId: user.id })),
     ]);
 
     expect(open).toHaveLength(1);
 
-    expect(held._sum).toStrictEqual({
+    expect(held).toStrictEqual({
       costMicros: getLiveCallReservationMicros(TWO_MINUTES),
       seconds: TWO_MINUTES,
     });
@@ -809,17 +820,17 @@ describe("live calls", () => {
     const setup = await reserved(conversation.id);
     const saved = Promise.withResolvers<null>();
 
-    const starting = prisma.$transaction(async (transaction) => {
+    const starting = db.transaction(async (transaction) => {
       await lockUsageForViewer({ transaction, userId: user.id });
 
-      await transaction.liveCallConnection.update({
-        data: {
+      await transaction
+        .update(tables.liveCallConnections)
+        .set({
           liveModel: GEMINI_LIVE_MODEL,
           providerSessionId: "session-saved",
           state: "starting",
-        },
-        where: { id: setup.connectionId },
-      });
+        })
+        .where(eq(tables.liveCallConnections.id, setup.connectionId));
 
       await saved.promise;
     });
@@ -1059,7 +1070,7 @@ describe("live calls", () => {
     const { conversation, user } = await learner();
     const setup = await live(conversation.id);
 
-    await prisma.user.delete({ where: { id: user.id } });
+    await db.delete(tables.users).where(eq(tables.users.id, user.id));
     advance(TWO_MINUTES);
 
     await expect(
@@ -1103,9 +1114,9 @@ describe("live calls", () => {
       startLanguageConversation({ chapterId: renting.id, kind: "practice", minutes: 2 }),
     ).resolves.toStrictEqual({ status: "callsPaused" });
 
-    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      db.$count(tables.languageConversations, eq(tables.languageConversations.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("[4] pauses calls at Connect and at the SDP step without any provider's key", async () => {

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { del } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -95,7 +95,7 @@ describe(shareSourceUpload, () => {
       sourceId: source.id,
     });
 
-    const shared = await prisma.source.findUniqueOrThrow({ where: { id: source.id } });
+    const shared = foundRow(await db.query.sources.findFirst({ where: { id: source.id } }));
 
     expect(shared).toMatchObject({
       blobUrl: null,
@@ -112,9 +112,9 @@ describe(shareSourceUpload, () => {
     expect(shared.reusePolicy).toMatchObject({ pastQuestions: "allowedWithCitation" });
     expect(del).toHaveBeenCalledWith(source.blobUrl, PRIVATE_STORE);
 
-    await prisma.user.delete({ where: { id: user.id } });
+    await db.delete(tables.users).where(eq(tables.users.id, user.id));
 
-    await expect(prisma.source.findUnique({ where: { id: source.id } })).resolves.not.toBeNull();
+    await expect(db.query.sources.findFirst({ where: { id: source.id } })).resolves.toBeDefined();
   });
 
   it("keeps an upload private when the publisher's copy reads differently", async () => {
@@ -131,7 +131,7 @@ describe(shareSourceUpload, () => {
     await expect(shareNotice(source.id)).resolves.toBeNull();
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
     ).resolves.toMatchObject({ blobUrl: source.blobUrl, ownerId: user.id, visibility: "private" });
 
     expect(del).not.toHaveBeenCalled();
@@ -192,9 +192,11 @@ describe(shareSourceUpload, () => {
 
     expect(del).toHaveBeenCalledWith(duplicate.blobUrl, PRIVATE_STORE);
 
-    await expect(prisma.source.findUnique({ where: { id: duplicate.id } })).resolves.toBeNull();
+    await expect(
+      db.query.sources.findFirst({ where: { id: duplicate.id } }),
+    ).resolves.toBeUndefined();
 
-    const links = await prisma.learnerSource.findMany({ where: { sourceId: shared.id } });
+    const links = await db.query.learnerSources.findMany({ where: { sourceId: shared.id } });
 
     expect(links.map((link) => link.userId).toSorted()).toStrictEqual(
       [first.id, second.id, both.id].toSorted(),
@@ -251,18 +253,16 @@ describe(shareSourceUpload, () => {
       libraryStepFixture({ lessonId: lesson.id, position: 1 }),
     ]);
 
-    await prisma.stepSource.createMany({
-      data: [
-        { contentHash: "version-read", sourceId: duplicate.id, stepId: readOne.id },
-        { contentHash: duplicate.contentHash, sourceId: duplicate.id, stepId: readBoth.id },
-        { contentHash: shared.contentHash, sourceId: shared.id, stepId: readBoth.id },
-      ],
-    });
+    await db.insert(tables.stepSources).values([
+      { contentHash: "version-read", sourceId: duplicate.id, stepId: readOne.id },
+      { contentHash: duplicate.contentHash, sourceId: duplicate.id, stepId: readBoth.id },
+      { contentHash: shared.contentHash, sourceId: shared.id, stepId: readBoth.id },
+    ]);
 
     await expect(shareNotice(duplicate.id)).resolves.toMatchObject({ merged: true });
 
-    const reads = await prisma.stepSource.findMany({
-      select: { contentHash: true, sourceId: true, stepId: true },
+    const reads = await db.query.stepSources.findMany({
+      columns: { contentHash: true, sourceId: true, stepId: true },
       where: { step: { lessonId: lesson.id } },
     });
 
@@ -294,7 +294,7 @@ describe(shareSourceUpload, () => {
     await expect(shareNotice(late.id)).resolves.toBeNull();
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: late.id } }),
+      db.query.sources.findFirst({ where: { id: late.id } }).then(foundRow),
     ).resolves.toMatchObject({ blobUrl: late.blobUrl, extractedText: text, visibility: "private" });
 
     expect(del).not.toHaveBeenCalled();
@@ -323,12 +323,12 @@ describe(shareSourceUpload, () => {
     await expect(shareNotice(upload.id)).resolves.toMatchObject({ merged: true });
 
     const [links, attached] = await Promise.all([
-      prisma.learnerSource.findMany({
-        select: { origin: true, sourceId: true },
+      db.query.learnerSources.findMany({
+        columns: { origin: true, sourceId: true },
         where: { userId: learner.id },
       }),
-      prisma.goalSource.findMany({
-        select: { answeredAt: true, origin: true, sourceId: true },
+      db.query.goalSources.findMany({
+        columns: { answeredAt: true, origin: true, sourceId: true },
         where: { goalId: goal.id },
       }),
     ]);
@@ -352,12 +352,12 @@ describe(shareSourceUpload, () => {
     await expect(shareNotice(upload.id)).resolves.toMatchObject({ merged: true });
 
     await expect(
-      prisma.sourceRedirect.findUniqueOrThrow({ where: { fromId: upload.id } }),
+      db.query.sourceRedirects.findFirst({ where: { fromId: upload.id } }).then(foundRow),
     ).resolves.toMatchObject({ toId: shared.id, userId: learner.id });
 
     await expect(
-      prisma.goalSource.findMany({
-        select: { origin: true, sourceId: true },
+      db.query.goalSources.findMany({
+        columns: { origin: true, sourceId: true },
         where: { goalId: goal.id },
       }),
     ).resolves.toStrictEqual([{ origin: "upload", sourceId: shared.id }]);
@@ -400,7 +400,7 @@ describe(shareSourceUpload, () => {
     await linkGoalToResearchSources({ goalId: goal.id, sourceIds: [upload.id] });
 
     await expect(
-      prisma.goalSource.findMany({ select: { sourceId: true }, where: { goalId: goal.id } }),
+      db.query.goalSources.findMany({ columns: { sourceId: true }, where: { goalId: goal.id } }),
     ).resolves.toStrictEqual([{ sourceId: shared.id }]);
   });
 

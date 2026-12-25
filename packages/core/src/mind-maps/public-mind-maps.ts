@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type PrivateFile, readPrivateFile } from "../files/read-private-file";
 import {
   findPublicMindMapByKey,
@@ -25,7 +25,7 @@ export type PublicMindMapResult =
 
 /** A shared topic map anyone can open, with no session. Private maps have no slug. */
 export async function getPublicMindMap(slug: string): Promise<PublicMindMapResult> {
-  const stored = await prisma.mindMap.findUnique({ where: { slug, visibility: "public" } });
+  const stored = await db.query.mindMaps.findFirst({ where: { slug, visibility: "public" } });
   const map = stored && (await resolveStandaloneMap(stored));
   const status = map && toPageStatus(getMapProgress(map));
 
@@ -70,7 +70,9 @@ async function findSharedMap(code: string) {
     return null;
   }
 
-  return prisma.mindMap.findUnique({ where: { shareCode: code, visibility: "private" } });
+  return db.query.mindMaps
+    .findFirst({ where: { shareCode: code, visibility: "private" } })
+    .then((row) => row ?? null);
 }
 
 export type SharedMindMapResult =

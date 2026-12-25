@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getInstrumentWaitlistCacheTag } from "../cache/tags";
@@ -32,16 +32,19 @@ export async function joinInstrumentWaitlist(
   const userId = session.user.id;
   const normalizedInstrument = normalizeString(input.instrument);
 
-  const entry = await prisma.instrumentWaitlistEntry.upsert({
-    create: {
+  await db
+    .insert(tables.instrumentWaitlistEntries)
+    .values({
       instrument: input.instrument.trim(),
       language: input.language,
       normalizedInstrument,
       userId,
-    },
-    update: {},
-    where: { userInstrument: { normalizedInstrument, userId } },
-  });
+    })
+    .onConflictDoNothing();
+
+  const entry = foundRow(
+    await db.query.instrumentWaitlistEntries.findFirst({ where: { normalizedInstrument, userId } }),
+  );
 
   revalidateCacheTags([getInstrumentWaitlistCacheTag(userId)]);
 

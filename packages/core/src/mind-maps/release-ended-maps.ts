@@ -1,25 +1,25 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { resolveChapterRun } from "./_utils/drawing-run";
 import { resolveStandaloneMap } from "./_utils/standalone-map-run";
 
 /** A crashed workflow can't record its failure. Clear abandoned drawings even if nobody asks again. */
 export async function releaseEndedMaps(): Promise<void> {
   const query = {
+    limit: 100,
     orderBy: { updatedAt: "asc" },
-    take: 100,
-    where: { redrawOwedAt: null, status: "running" },
+    where: { redrawOwedAt: { isNull: true }, status: "running" },
   } as const;
 
   const [chapters, maps] = await Promise.all([
-    prisma.chapterMindMap.findMany(query),
-    prisma.mindMap.findMany(query),
+    db.query.chapterMindMaps.findMany(query),
+    db.query.mindMaps.findMany(query),
   ]);
 
-  const launches = await prisma.followUp.findMany({
-    select: { key: true },
+  const launches = await db.query.followUps.findMany({
+    columns: { key: true },
     where: {
-      failedAt: null,
+      failedAt: { isNull: true },
       key: { in: chapters.filter((row) => !row.runId).map((row) => `${row.chapterId}:launch`) },
       kind: "makeChapterMindMap",
     },

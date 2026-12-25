@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { isCountryCode } from "@zoonk/utils/countries";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
@@ -31,11 +31,10 @@ export function rejectInvalidName(name: unknown) {
 }
 
 export const ensureUserProgressAfterAuthCreate: UserCreateAfterHook = async (user) => {
-  await prisma.userProgress.upsert({
-    create: { lastActiveAt: user.createdAt ?? new Date(), userId: user.id },
-    update: {},
-    where: { userId: user.id },
-  });
+  await db
+    .insert(tables.userProgress)
+    .values({ lastActiveAt: user.createdAt ?? new Date(), userId: user.id })
+    .onConflictDoNothing({ target: tables.userProgress.userId });
 };
 
 /**
@@ -68,18 +67,18 @@ async function fillEmptyHomeCountry({
   sessionStart: Date;
   userId: string;
 }) {
-  const filled = await prisma.userLearningProfile.updateMany({
-    data: { homeCountry },
-    where: { homeCountry: null, userId },
-  });
+  const filled = await db
+    .update(tables.userLearningProfiles)
+    .set({ homeCountry })
+    .where(matching.userLearningProfiles({ homeCountry: { isNull: true }, userId }));
 
-  if (filled.count === 0) {
+  if ((filled.rowCount ?? 0) === 0) {
     // Stamped with the session's start, which no later write can have: linking a guest replaces
     // only a row still carrying that stamp on both timestamps, so one the learner changed stays.
-    await prisma.userLearningProfile.createMany({
-      data: [{ createdAt: sessionStart, homeCountry, updatedAt: sessionStart, userId }],
-      skipDuplicates: true,
-    });
+    await db
+      .insert(tables.userLearningProfiles)
+      .values([{ createdAt: sessionStart, homeCountry, updatedAt: sessionStart, userId }])
+      .onConflictDoNothing();
   }
 }
 

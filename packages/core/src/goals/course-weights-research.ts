@@ -1,6 +1,6 @@
 import { type CourseWeightsFinding } from "@zoonk/ai/tasks/research/find-course-weights";
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sql, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -52,9 +52,10 @@ export async function findCourseWeightsLookup({
   goalId: string;
   year: number;
 }): Promise<CourseWeightsLookup | null> {
-  const goal = await prisma.goal.findUnique({
-    select: { details: true, examBlueprint: true, kind: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { details: true, kind: true },
     where: { id: goalId },
+    with: { examBlueprint: true },
   });
 
   const blueprint = goal?.examBlueprint;
@@ -100,9 +101,10 @@ async function copyToGoal({
     subjects: unknown;
   };
 }): Promise<void> {
-  const goal = await prisma.goal.findUnique({
-    select: { examBlueprint: true, language: true, userId: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { language: true, userId: true },
     where: { id: goalId },
+    with: { examBlueprint: true },
   });
 
   if (!goal?.examBlueprint || goal.examBlueprint.id !== lookup.examBlueprintId) {
@@ -134,7 +136,7 @@ async function copyToGoal({
   const marker = { goalIds: [goalId], planInputs: true, userId: goal.userId };
 
   const saved = await writeLearnerChange(marker, async (tx) => {
-    const current = await tx.goal.findUnique({ where: { id: goalId } });
+    const current = await tx.query.goals.findFirst({ where: { id: goalId } });
     const details = isJsonObject(current?.details) ? current.details : {};
 
     if (
@@ -146,13 +148,15 @@ async function copyToGoal({
       return unchanged(false);
     }
 
-    const updated = await tx.$executeRaw`
+    const { rowCount } = await tx.execute<never>(sql`
       UPDATE goals
       SET details = jsonb_set(details, '{courseWeights}', ${JSON.stringify(courseWeights)}::jsonb),
         updated_at = ${new Date()}
       WHERE id = ${goalId}::uuid
         AND details->'courseWeights' IS DISTINCT FROM ${JSON.stringify(courseWeights)}::jsonb
-    `;
+    `);
+
+    const updated = rowCount ?? 0;
 
     if (updated === 0) {
       return unchanged(false);
@@ -182,14 +186,8 @@ export async function copyStoredCourseWeights({
   goalId: string;
   lookup: CourseWeightsLookup;
 }): Promise<boolean> {
-  const stored = await prisma.examCourseWeights.findUnique({
-    where: {
-      blueprintTargetYear: {
-        examBlueprintId: lookup.examBlueprintId,
-        targetKey: lookup.key,
-        year: lookup.year,
-      },
-    },
+  const stored = await db.query.examCourseWeights.findFirst({
+    where: { examBlueprintId: lookup.examBlueprintId, targetKey: lookup.key, year: lookup.year },
   });
 
   if (!stored) {
@@ -224,7 +222,7 @@ export async function recordCourseWeights({
 
   const found = finding.status === "found" && subjects.length === lookup.subjects.length;
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockSourceBlueprint(tx, lookup.examBlueprintId);
 
     if (found) {
@@ -236,8 +234,9 @@ export async function recordCourseWeights({
       });
     }
 
-    await tx.examCourseWeights.createMany({
-      data: {
+    await tx
+      .insert(tables.examCourseWeights)
+      .values({
         edition: found ? finding.edition : null,
         examBlueprintId: lookup.examBlueprintId,
         model: provenance.model,
@@ -249,9 +248,8 @@ export async function recordCourseWeights({
         subjects: found ? subjects : [],
         targetKey: lookup.key,
         year: lookup.year,
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
   });
 
   await copyStoredCourseWeights({ goalId, lookup });

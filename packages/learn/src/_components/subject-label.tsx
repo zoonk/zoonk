@@ -3,14 +3,8 @@ import { type CourseCategory, isValidCategory } from "@zoonk/utils/categories";
 
 export type Subject = CourseCategory | "general";
 
-type CategoryRow = { category: string; createdAt: Date };
-
-export function getSubject(categories: readonly CategoryRow[]): Subject {
-  const [first] = categories.toSorted(
-    (one, other) => one.createdAt.getTime() - other.createdAt.getTime(),
-  );
-
-  return first && isValidCategory(first.category) ? first.category : "general";
+export function getSubject([main]: readonly { category: string }[]): Subject {
+  return main && isValidCategory(main.category) ? main.category : "general";
 }
 
 export function SubjectLabel({

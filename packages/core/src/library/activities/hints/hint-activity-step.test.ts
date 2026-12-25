@@ -1,5 +1,5 @@
 import { activityHint } from "@zoonk/ai/tasks/hints/activity-hint";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { programInputFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -50,7 +50,10 @@ function codeWork(line3: string): ActivityHintInput {
 }
 
 function countAssists(userId: string) {
-  return prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } });
+  return db.$count(
+    tables.usageRecords,
+    matching.usageRecords({ kind: "assist", releasedAt: { isNull: true }, userId }),
+  );
 }
 
 describe(hintActivityStep, () => {

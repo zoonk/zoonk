@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
@@ -27,11 +27,11 @@ export async function saveWritingDraft({
 
   const userId = actor.user.id;
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await markLearnerChanged(tx, { userId });
     await lockUsageForViewer({ transaction: tx, userId });
 
-    const block = await tx.studySessionBlock.findFirst({
+    const block = await tx.query.studySessionBlocks.findFirst({
       where: {
         id: blockId,
         kind: "produce",
@@ -54,8 +54,8 @@ export async function saveWritingDraft({
       return { status: "notFound" as const };
     }
 
-    const submitted = await tx.attempt.findFirst({
-      select: { id: true },
+    const submitted = await tx.query.attempts.findFirst({
+      columns: { id: true },
       where: { id: getWritingAttemptId({ admissionId: input.admissionId, itemId }), userId },
     });
 
@@ -75,10 +75,13 @@ export async function saveWritingDraft({
 
     const draft = { revision: current.revision + 1, text: input.text };
 
-    await tx.studySessionBlock.update({
-      data: { payload: { ...payload, writing: { ...writing, draft } } },
-      where: { id: blockId },
-    });
+    foundRow(
+      await tx
+        .update(tables.studySessionBlocks)
+        .set({ payload: { ...payload, writing: { ...writing, draft } } })
+        .where(eq(tables.studySessionBlocks.id, blockId))
+        .returning({ id: tables.studySessionBlocks.id }),
+    );
 
     return { draft: { ...draft, admissionId: input.admissionId }, status: "ready" as const };
   });

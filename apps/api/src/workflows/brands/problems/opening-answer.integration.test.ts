@@ -3,7 +3,7 @@ import { writeOpeningPath } from "@zoonk/ai/tasks/brands/write-opening-path";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { readAnswerCourse } from "@zoonk/core/brands/problems/answer-course";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
@@ -62,33 +62,37 @@ async function companyWithJobs(titles: readonly string[]) {
     visibility: "public",
   });
 
-  await prisma.brandDocument.create({
-    data: {
-      organizationId,
-      origin: "upload",
-      sources: { create: { sourceId: source.id } },
-      title: "How we work",
-      topic: "culture",
-    },
-  });
+  const document = foundRow(
+    await db
+      .insert(tables.brandDocuments)
+      .values({ organizationId, origin: "upload", title: "How we work", topic: "culture" })
+      .returning(),
+  );
 
-  return prisma.brandOpening.createManyAndReturn({
-    data: titles.map((title, index) => ({
-      applyUrl: "https://halden.example/apply",
-      organizationId,
-      slug: `job-${index}`,
-      title,
-    })),
-  });
+  await db
+    .insert(tables.brandDocumentSources)
+    .values({ documentId: document.id, sourceId: source.id });
+
+  return db
+    .insert(tables.brandOpenings)
+    .values(
+      titles.map((title, index) => ({
+        applyUrl: "https://halden.example/apply",
+        organizationId,
+        slug: `job-${index}`,
+        title,
+      })),
+    )
+    .returning();
 }
 
 async function listLessons(openingId: string) {
   const course = await readAnswerCourse({ id: openingId, kind: "opening", language: "en" });
 
-  const rows = await prisma.chapterLesson.findMany({
-    include: { lesson: true },
+  const rows = await db.query.chapterLessons.findMany({
     orderBy: { position: "asc" },
-    where: { chapterId: course?.chapterId },
+    where: { chapterId: foundRow(course).chapterId },
+    with: { lesson: true },
   });
 
   return rows.map(({ lesson, lessonId }) => ({ lessonId, title: lesson.title }));

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it } from "vitest";
@@ -23,7 +23,7 @@ describe(completeLessonContent, () => {
     await expect(completeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toBe(true);
     await expect(completeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toBe(true);
 
-    const stored = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+    const stored = foundRow(await db.query.lessons.findFirst({ where: { id: lesson.id } }));
 
     expect(stored.contentStatus).toBe("completed");
     expect(stored.updatedAt.getTime()).toBeGreaterThan(saved.getTime());

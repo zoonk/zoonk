@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -46,17 +46,16 @@ describe("content-country changes", () => {
     ]);
 
     await expect(
-      prisma.followUp.findMany({ where: { kind: "rebuildGoalCurriculum", userId: user.id } }),
+      db.query.followUps.findMany({ where: { kind: "rebuildGoalCurriculum", userId: user.id } }),
     ).resolves.toMatchObject([{ key: goal.id, revision: 0 }]);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      contentCountry: "PT",
-      status: "active",
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ contentCountry: "PT", status: "active" });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      graph: plan.graph,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ graph: plan.graph });
   });
 
   it("keeps the last country, rebuilds an older goal, and does not rebuild a general goal", async () => {
@@ -65,18 +64,24 @@ describe("content-country changes", () => {
     await updatePathGoal({ goalId: legacy.goal.id, input: { contentCountry: "DE" } });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: legacy.goal.id } }),
+      db.query.goals.findFirst({ where: { id: legacy.goal.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentCountry: "DE", details: { countryDependent: true } });
 
     await expect(
-      prisma.followUp.count({ where: { kind: "rebuildGoalCurriculum", userId: legacy.user.id } }),
+      db.$count(
+        tables.followUps,
+        matching.followUps({ kind: "rebuildGoalCurriculum", userId: legacy.user.id }),
+      ),
     ).resolves.toBe(1);
 
     const general = await countryGoal(false);
     await updatePathGoal({ goalId: general.goal.id, input: { contentCountry: "PT" } });
 
     await expect(
-      prisma.followUp.count({ where: { kind: "rebuildGoalCurriculum", userId: general.user.id } }),
+      db.$count(
+        tables.followUps,
+        matching.followUps({ kind: "rebuildGoalCurriculum", userId: general.user.id }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -90,10 +95,10 @@ describe("content-country changes", () => {
       );
 
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
       ).resolves.toMatchObject({ details: { countryDependent: true } });
 
-      const owed = await prisma.followUp.findMany({
+      const owed = await db.query.followUps.findMany({
         where: { key: goal.id, kind: "rebuildGoalCurriculum", userId: user.id },
       });
 
@@ -126,12 +131,15 @@ describe("content-country changes", () => {
     ).resolves.toMatchObject({ status: "invalid" });
 
     await expect(
-      prisma.followUp.count({ where: { kind: "rebuildGoalCurriculum", userId: user.id } }),
+      db.$count(
+        tables.followUps,
+        matching.followUps({ kind: "rebuildGoalCurriculum", userId: user.id }),
+      ),
     ).resolves.toBe(0);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      contentCountry: null,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ contentCountry: null });
   });
 
   it("switches the primary course with the new graph and keeps finished lessons", async () => {
@@ -144,14 +152,21 @@ describe("content-country changes", () => {
       planLibraryFixture({ skills: [{ lessons: 2 }] }),
     ]);
 
-    await prisma.goal.update({ data: { primaryCourseId: oldCourse.id }, where: { id: goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ primaryCourseId: oldCourse.id })
+      .where(eq(tables.goals.id, goal.id));
+
     await createGoalPath({ goalId: goal.id, graph: oldLibrary.graph });
 
-    const first = await prisma.planItem.findFirstOrThrow({
-      where: { kind: "lesson", planId: plan.id },
-    });
+    const first = foundRow(
+      await db.query.planItems.findFirst({ where: { kind: "lesson", planId: plan.id } }),
+    );
 
-    await prisma.planItem.update({ data: { status: "done" }, where: { id: first.id } });
+    await db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.id, first.id));
 
     await createGoalPath({
       goalId: goal.id,
@@ -159,13 +174,12 @@ describe("content-country changes", () => {
       primaryCourseId: nextCourse.id,
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      primaryCourseId: nextCourse.id,
-      status: "active",
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ primaryCourseId: nextCourse.id, status: "active" });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: first.id } }),
+      db.query.planItems.findFirst({ where: { id: first.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "done" });
   });
 
@@ -178,18 +192,24 @@ describe("content-country changes", () => {
       planLibraryFixture({ skills: [{ lessons: 1 }] }),
     ]);
 
-    await prisma.goal.update({ data: { primaryCourseId: oldCourse.id }, where: { id: goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ primaryCourseId: oldCourse.id })
+      .where(eq(tables.goals.id, goal.id));
 
-    const owed = await prisma.followUp.create({
-      data: {
-        input: { goalId: goal.id },
-        key: goal.id,
-        kind: "rebuildGoalCurriculum",
-        requestedAt: new Date(),
-        revision: 1,
-        userId: user.id,
-      },
-    });
+    const owed = foundRow(
+      await db
+        .insert(tables.followUps)
+        .values({
+          input: { goalId: goal.id },
+          key: goal.id,
+          kind: "rebuildGoalCurriculum",
+          requestedAt: new Date(),
+          revision: 1,
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     await expect(
       createGoalPath({
@@ -200,13 +220,12 @@ describe("content-country changes", () => {
       }),
     ).rejects.toThrow("newer content-country change");
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      graph: plan.graph,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ graph: plan.graph });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      primaryCourseId: oldCourse.id,
-      status: "active",
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ primaryCourseId: oldCourse.id, status: "active" });
   });
 });

@@ -19,16 +19,16 @@ export async function findTargetLesson({
   record: StudySessionRow;
   tx: TransactionClient;
 }): Promise<StopBlockData | null> {
-  const item = await tx.planItem.findFirst({
-    include: { lesson: { include: { skills: { select: { skillId: true } } } } },
+  const item = await tx.query.planItems.findFirst({
     orderBy: { position: "asc" },
     where: {
-      id: { in: planItemIds },
+      id: { in: [...planItemIds] },
       kind: { in: [...LEARN_KINDS] },
       lesson: startableLessonWhere(record.userId),
       plan: { goalId: record.goalId ?? "" },
       status: "todo",
     },
+    with: { lesson: { with: { skills: { columns: { skillId: true } } } } },
   });
 
   const lesson = item?.lesson;

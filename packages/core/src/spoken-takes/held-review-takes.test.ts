@@ -1,6 +1,6 @@
 import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { assert, describe, expect, it, vi } from "vitest";
@@ -40,9 +40,12 @@ function submitReview({
 describe("held pronunciation review takes", () => {
   it("saves the zone when the learner speaks and leaves a later trip alone when the take counts", async () => {
     const { goal, review, user } = await learnerWithReview();
-    const where = { id: goal.id };
-    const saved = () => prisma.goal.findUniqueOrThrow({ select: { timezone: true }, where });
-    await prisma.goal.update({ data: { timezone: "UTC" }, where });
+    const where = { id: goal.id } satisfies Filter<"goals">;
+
+    const saved = () =>
+      db.query.goals.findFirst({ columns: { timezone: true }, where }).then(foundRow);
+
+    await db.update(tables.goals).set({ timezone: "UTC" }).where(matching.goals(where));
 
     const take = await sayReview({
       goalId: goal.id,
@@ -53,7 +56,7 @@ describe("held pronunciation review takes", () => {
 
     await expect(saved()).resolves.toMatchObject({ timezone: TIME_ZONE });
 
-    await prisma.goal.update({ data: { timezone: "Europe/London" }, where });
+    await db.update(tables.goals).set({ timezone: "Europe/London" }).where(matching.goals(where));
     const held = { userId: user.id, where: { id: take.attemptId } };
 
     await expect(countHeldTakes(held)).resolves.toBe(1);
@@ -78,12 +81,12 @@ describe("held pronunciation review takes", () => {
 
     await expect(finishPronunciationRound({ input, roundId })).resolves.toStrictEqual(finished);
 
-    const where = { userId: user.id };
+    const where = { userId: user.id } satisfies Filter<"goals">;
 
     const [attempts, day, events] = await Promise.all([
-      prisma.attempt.count({ where }),
-      prisma.dailyProgress.findFirstOrThrow({ where }),
-      prisma.learningEvent.findMany({ where }),
+      db.$count(tables.attempts, matching.attempts(where)),
+      db.query.dailyProgress.findFirst({ where }).then(foundRow),
+      db.query.learningEvents.findMany({ where }),
     ]);
 
     expect(attempts).toBe(2);
@@ -110,17 +113,21 @@ describe("held pronunciation review takes", () => {
 
     dropNextHeldTake();
 
-    await expect(sayReview(earlier)).rejects.toThrow("Connection lost");
+    await expect(sayReview(earlier)).rejects.toMatchObject({
+      cause: { message: "Connection lost" },
+    });
 
     vi.restoreAllMocks();
 
     await sayReview({ ...base, heard: word.word });
 
     const schedule = () =>
-      prisma.pronunciationReview.findUniqueOrThrow({
-        select: { dueAt: true, lastReviewedAt: true, stage: true },
-        where: { id: review.id },
-      });
+      db.query.pronunciationReviews
+        .findFirst({
+          columns: { dueAt: true, lastReviewedAt: true, stage: true },
+          where: { id: review.id },
+        })
+        .then(foundRow);
 
     const afterRight = await schedule();
 
@@ -171,14 +178,16 @@ describe("held pronunciation review takes", () => {
       status: "disputed",
     });
 
-    await prisma.spokenTake.update({
-      data: { disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) },
-      where: { id: first.attemptId },
-    });
+    await db
+      .update(tables.spokenTakes)
+      .set({ disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) })
+      .where(eq(tables.spokenTakes.id, first.attemptId));
 
     await deleteExpiredSpokenTakes();
 
-    await expect(prisma.spokenTake.count({ where: { id: first.attemptId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.spokenTakes, eq(tables.spokenTakes.id, first.attemptId)),
+    ).resolves.toBe(0);
 
     const replay = await submitReview(take);
 
@@ -187,11 +196,15 @@ describe("held pronunciation review takes", () => {
       roundId: take.roundId,
     });
 
-    await expect(prisma.attempt.count({ where: { id: first.attemptId } })).resolves.toBe(0);
+    await expect(db.$count(tables.attempts, eq(tables.attempts.id, first.attemptId))).resolves.toBe(
+      0,
+    );
+
     expect(finished).toStrictEqual({ status: "invalid" });
+
     expect(replay).toStrictEqual({ status: "notFound" });
 
-    const saved = await prisma.modelGrade.findUnique({ where: { id: first.attemptId } });
+    const saved = await db.query.modelGrades.findFirst({ where: { id: first.attemptId } });
 
     expect(saved?.result).toStrictEqual({ status: "disputed" });
   });
@@ -219,9 +232,11 @@ describe("held pronunciation review takes", () => {
     const retry = await submitReview(first);
 
     await expect(finish()).resolves.toStrictEqual(finished);
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(1);
 
-    await expect(prisma.spokenTake.count({ where: { roundId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.spokenTakes, eq(tables.spokenTakes.roundId, roundId)),
+    ).resolves.toBe(0);
 
     expect(retry).toStrictEqual({ grade: right, status: "graded" });
     expect(mock.calls).toHaveLength(callsBeforeLateAnswer);
@@ -260,8 +275,13 @@ describe("held pronunciation review takes", () => {
 
       expect(finished).toMatchObject({ result: { correct: 1, total: 1 }, status: "ready" });
 
-      await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
-      await expect(prisma.spokenTake.count({ where: { roundId } })).resolves.toBe(0);
+      await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(
+        1,
+      );
+
+      await expect(
+        db.$count(tables.spokenTakes, eq(tables.spokenTakes.roundId, roundId)),
+      ).resolves.toBe(0);
     },
   );
 });

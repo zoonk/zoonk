@@ -1,5 +1,5 @@
 import { BRANDS_CLI_CLIENT_ID } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { type BrandActor } from "../../_utils/brand-actor";
 import { holdsRole } from "../../team/roles";
 import { HOME_CARDS, type HomeCard } from "../home-cards";
@@ -10,22 +10,31 @@ const ADMIN_CARDS = new Set<HomeCard>(["jobs", "team"]);
 /** What the company already does, from what's there: nobody has to tick anything off. */
 async function listDone(organizationId: string): Promise<Set<HomeCard>> {
   const [tools, lessonChanges, members, invitations, jobs] = await Promise.all([
-    prisma.oauthRefreshToken.count({
-      where: {
+    db.$count(
+      tables.oauthRefreshTokens,
+      matching.oauthRefreshTokens({
         OR: [
           { referenceId: organizationId },
-          { clientId: BRANDS_CLI_CLIENT_ID, user: { members: { some: { organizationId } } } },
+          { clientId: BRANDS_CLI_CLIENT_ID, user: { members: { organizationId } } },
         ],
         expiresAt: { gt: new Date() },
-        revoked: null,
-      },
-    }),
-    prisma.contentFix.count({
-      where: { organizationId, status: "applied", unit: { in: ["chapter", "course", "lesson"] } },
-    }),
-    prisma.member.count({ where: { organizationId } }),
-    prisma.invitation.count({ where: { organizationId, status: "pending" } }),
-    prisma.brandSite.count({ where: { jobsUrl: { not: null }, organizationId } }),
+        revoked: { isNull: true },
+      }),
+    ),
+    db.$count(
+      tables.contentFixes,
+      matching.contentFixes({
+        organizationId,
+        status: "applied",
+        unit: { in: ["chapter", "course", "lesson"] },
+      }),
+    ),
+    db.$count(tables.members, eq(tables.members.organizationId, organizationId)),
+    db.$count(tables.invitations, matching.invitations({ organizationId, status: "pending" })),
+    db.$count(
+      tables.brandSites,
+      matching.brandSites({ jobsUrl: { isNotNull: true }, organizationId }),
+    ),
   ]);
 
   const done: Record<Exclude<HomeCard, "problems">, boolean> = {
@@ -46,7 +55,7 @@ export async function listHomeCards({
 }: Pick<BrandActor, "organizationId" | "role" | "userId">): Promise<HomeCard[]> {
   const [done, member] = await Promise.all([
     listDone(organizationId),
-    prisma.member.findUniqueOrThrow({ where: { organizationUser: { organizationId, userId } } }),
+    db.query.members.findFirst({ where: { organizationId, userId } }).then(foundRow),
   ]);
 
   return HOME_CARDS.filter(

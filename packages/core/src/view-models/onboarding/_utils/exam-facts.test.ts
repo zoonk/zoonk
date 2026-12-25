@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
 import { type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decision";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildExamIdentityKey } from "../../../library/exams/exam-identity";
@@ -261,8 +261,9 @@ describe(searchStoredExam, () => {
       year: 2027,
     });
 
-    await prisma.examBlueprintWords.create({
-      data: {
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({
         examBlueprintId: blueprint.id,
         language: "en",
         words: {
@@ -270,8 +271,7 @@ describe(searchStoredExam, () => {
           "Official notice": "Official schedule",
           [examName]: `National exam ${blueprint.id}`,
         },
-      },
-    });
+      });
 
     const english = lookupFor({ examName: `National exam ${blueprint.id}`, ...placed("BR") });
 

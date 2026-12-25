@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { changeGoalPath } from "../plans/change-goal-plan";
@@ -47,7 +47,7 @@ describe("the practice a learner chooses", () => {
     await playLesson({ lessonId: third.lesson.id, steps: third.steps });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: practice.id } }),
+      db.query.planItems.findFirst({ where: { id: practice.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "skipped" });
 
     const after = await readNext(goal.id);

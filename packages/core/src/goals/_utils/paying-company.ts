@@ -16,8 +16,8 @@ export async function findPayingCompany(
     return organizationId ?? undefined;
   }
 
-  const site = await tx.brandSite.findUnique({
-    select: { paysJobPrep: true },
+  const site = await tx.query.brandSites.findFirst({
+    columns: { paysJobPrep: true },
     where: { organizationId },
   });
 

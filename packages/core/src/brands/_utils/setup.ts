@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { findBrandSubscription } from "../sites/subscription";
 import { type BrandRefusal, getBrandActor } from "./brand-actor";
@@ -27,24 +27,33 @@ export const SETUP_LIMITS = {
 /** Its company runs it, hasn't gone live and doesn't pay yet, so what's read for it is at our cost. */
 export async function isInSetup(
   organizationId: string,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<boolean> {
   const [site, subscription] = await Promise.all([
-    db.brandSite.findUnique({
-      select: { id: true },
-      where: { claimedAt: { not: null }, organizationId, removedAt: null, state: { not: "ready" } },
+    client.query.brandSites.findFirst({
+      columns: { id: true },
+      where: {
+        claimedAt: { isNotNull: true },
+        organizationId,
+        removedAt: { isNull: true },
+        state: { ne: "ready" },
+      },
     }),
-    findBrandSubscription({ db, organizationId }),
+    findBrandSubscription({ db: client, organizationId }),
   ]);
 
-  return site !== null && subscription === null;
+  return site !== undefined && subscription === null;
 }
 
 export async function hasSetupRoom(
   organizationId: string,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<boolean> {
-  const added = await db.brandDocument.count({ where: { isMain: false, organizationId } });
+  const added = await client.$count(
+    tables.brandDocuments,
+    matching.brandDocuments({ isMain: false, organizationId }),
+  );
+
   return added < SETUP_LIMITS.sources;
 }
 

@@ -1,7 +1,7 @@
 import { waitForSleep } from "@workflow/vitest";
 import { generateStatuteDrills } from "@zoonk/ai/tasks/items/statute-drills";
 import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   examBlueprintFixture,
@@ -81,7 +81,7 @@ async function flaggedDrill() {
   });
 
   assert(notice, "The owed change should get its notice.");
-  const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: notice.id } });
+  const flags = await db.query.contentReviewFlags.findMany({ where: { noticeId: notice.id } });
   return { flagIds: flags.map((flag) => flag.id), item, law };
 }
 
@@ -136,7 +136,7 @@ describe("flagged content turns", () => {
       style: "cebraspe",
     });
 
-    const updated = await prisma.item.findUniqueOrThrow({ where: { id: item.id } });
+    const updated = foundRow(await db.query.items.findFirst({ where: { id: item.id } }));
 
     expect(updated).toMatchObject({
       content: expect.objectContaining({ statement: DRILLS.drills[0]?.statement }),

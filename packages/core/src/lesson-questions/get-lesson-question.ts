@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getLearnerScope } from "../learner/_utils/learner-scope";
 import {
@@ -23,10 +23,10 @@ export async function getLessonQuestion({ questionId }: { questionId: string }) 
     return { status: "notFound" as const };
   }
 
-  const question = await prisma.lessonQuestion.findFirst({
-    include: { ...lessonQuestionResourceQuery.include, thread: true },
-    omit: lessonQuestionResourceQuery.omit,
+  const question = await db.query.lessonQuestions.findFirst({
+    ...lessonQuestionResourceQuery,
     where: { id: questionId, ...questionsOf(learner) },
+    with: { ...lessonQuestionResourceQuery.with, thread: true },
   });
 
   if (!question) {

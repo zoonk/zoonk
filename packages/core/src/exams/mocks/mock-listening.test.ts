@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import {
@@ -72,9 +72,9 @@ async function listeningSetup({
         skillId: reading.id,
       }),
     ),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    }),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
   ]);
 
   mockSession(user.id);
@@ -101,7 +101,7 @@ describe("a mock's listening section", () => {
       throw new Error(`Expected a started mock, got ${started.status}`);
     }
 
-    const stored = await prisma.mockExam.findUniqueOrThrow({ where: { id: started.id } });
+    const stored = foundRow(await db.query.mockExams.findFirst({ where: { id: started.id } }));
     const { sections } = mockConditionsSchema.parse(stored.conditions);
 
     expect(sections.map((section) => [section.name, section.kind ?? null])).toStrictEqual([
@@ -133,23 +133,25 @@ describe("a mock's listening section", () => {
       status: "finished",
     });
 
-    const original = await prisma.mockExam.findUniqueOrThrow({ where: { id: first.id } });
+    const original = foundRow(await db.query.mockExams.findFirst({ where: { id: first.id } }));
 
-    await prisma.mockExam.createMany({
-      data: Array.from({ length: 9 }, () => ({
-        conditions: original.conditions as object,
-        examBlueprintId: original.examBlueprintId,
-        goalId: goal.id,
-        sectionStartedAt: original.startedAt,
-        status: "finished",
-        userId: goal.userId,
-      })),
-    });
+    await db
+      .insert(tables.mockExams)
+      .values(
+        Array.from({ length: 9 }, () => ({
+          conditions: original.conditions as object,
+          examBlueprintId: original.examBlueprintId,
+          goalId: goal.id,
+          sectionStartedAt: original.startedAt,
+          status: "finished" as const,
+          userId: goal.userId,
+        })),
+      );
 
-    await prisma.goal.update({
-      data: { requestedMock: { papers: [], shape: FULL } },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ requestedMock: { papers: [], shape: FULL } })
+      .where(eq(tables.goals.id, goal.id));
 
     const writing = await listMockPrepWrites({ goalId: goal.id });
 
@@ -161,7 +163,7 @@ describe("a mock's listening section", () => {
       throw new Error(`Expected a started fair-use mock, got ${repeated.status}`);
     }
 
-    const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { id: repeated.id } });
+    const sitting = foundRow(await db.query.mockExams.findFirst({ where: { id: repeated.id } }));
     const { reused, sections } = mockConditionsSchema.parse(sitting.conditions);
     const audio = sections.find((section) => section.kind === "listening");
 
@@ -204,7 +206,9 @@ describe("a mock's listening section", () => {
       later: true,
     });
 
-    await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.mockExams, eq(tables.mockExams.goalId, goal.id))).resolves.toBe(
+      0,
+    );
   });
 
   it("a repeated task needs a different recording even within the same paper", async () => {

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
@@ -34,17 +34,23 @@ async function connected({
   const url = `https://${host}`;
   const revision = randomUUID();
 
-  const website = await prisma.brandDocument.create({
-    data: {
-      findings: { products: await Promise.all(products.map((name) => found(name, url))), revision },
-      organizationId,
-      origin: "site",
-      ...(provedDomain && { proof: "email", provedAt: new Date(), provedDomain }),
-      state: "ready",
-      title: host,
-      url,
-    },
-  });
+  const website = foundRow(
+    await db
+      .insert(tables.brandDocuments)
+      .values({
+        findings: {
+          products: await Promise.all(products.map((name) => found(name, url))),
+          revision,
+        },
+        organizationId,
+        origin: "site",
+        ...(provedDomain && { proof: "email", provedAt: new Date(), provedDomain }),
+        state: "ready",
+        title: host,
+        url,
+      })
+      .returning(),
+  );
 
   const { user } = await brandMemberFixture({ organizationId, role: "admin" });
   await signInAs(user);
@@ -69,15 +75,18 @@ function take({ organizationId, revision, website }: Connected, products: string
 }
 
 function listFrom(websiteDocumentId: string) {
-  return prisma.product
-    .findMany({ orderBy: { name: "asc" }, where: { archivedAt: null, websiteDocumentId } })
+  return db.query.products
+    .findMany({
+      orderBy: { name: "asc" },
+      where: { archivedAt: { isNull: true }, websiteDocumentId },
+    })
     .then((products) => products.map((product) => product.name));
 }
 
 async function readPage(organizationId: string) {
-  const page = await prisma.brandPage.findFirstOrThrow({
-    where: { language: "en", organizationId },
-  });
+  const page = foundRow(
+    await db.query.brandPages.findFirst({ where: { language: "en", organizationId } }),
+  );
 
   return page.productLines as { line: string; productId: string }[];
 }
@@ -102,7 +111,7 @@ describe("taking what a website brings", () => {
     const taken = await take(world, ["Tidewater Cards"]);
     const batchId = taken.status === "published" ? taken.batchId : "";
 
-    const [product] = await prisma.product.findMany({
+    const [product] = await db.query.products.findMany({
       where: { websiteDocumentId: world.website.id },
     });
 
@@ -112,16 +121,16 @@ describe("taking what a website brings", () => {
 
     await expect(listFrom(world.website.id)).resolves.toStrictEqual([]);
 
-    const website = await prisma.brandDocument.findUniqueOrThrow({
-      where: { id: world.website.id },
-    });
+    const website = foundRow(
+      await db.query.brandDocuments.findFirst({ where: { id: world.website.id } }),
+    );
 
     expect(website.findings).toStrictEqual(world.website.findings);
 
     await take(world, ["Tidewater Cards"]);
 
     await expect(
-      prisma.product.findUnique({ where: { id: product?.id ?? "" } }),
+      db.query.products.findFirst({ where: { id: product?.id ?? "" } }),
     ).resolves.toMatchObject({ archivedAt: null });
 
     const after = await readPage(world.organizationId);
@@ -134,15 +143,18 @@ describe("taking what a website brings", () => {
     const revision = randomUUID();
     const url = `https://store.${world.website.title.replace(/^shop\./u, "")}`;
 
-    const website = await prisma.brandDocument.create({
-      data: {
-        findings: { products: [await found("Tidewater Tiles", url)], revision },
-        organizationId: world.organizationId,
-        origin: "site",
-        title: url,
-        url,
-      },
-    });
+    const website = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({
+          findings: { products: [await found("Tidewater Tiles", url)], revision },
+          organizationId: world.organizationId,
+          origin: "site",
+          title: url,
+          url,
+        })
+        .returning(),
+    );
 
     const before = await readPage(world.organizationId);
 
@@ -162,9 +174,9 @@ describe("taking what a website brings", () => {
     const { organizationId } = world;
     await subscribe(organizationId);
 
-    const page = await prisma.brandPage.findFirstOrThrow({
-      where: { language: "en", organizationId },
-    });
+    const page = foundRow(
+      await db.query.brandPages.findFirst({ where: { language: "en", organizationId } }),
+    );
 
     const line = "Cards our own printer makes.";
     const lines = await readPage(organizationId);
@@ -197,10 +209,10 @@ describe("taking what a website brings", () => {
     const left = await take(world, []);
     const newer = { products: [], revision: randomUUID() };
 
-    await prisma.brandDocument.update({
-      data: { findings: newer },
-      where: { id: world.website.id },
-    });
+    await db
+      .update(tables.brandDocuments)
+      .set({ findings: newer })
+      .where(eq(tables.brandDocuments.id, world.website.id));
 
     await undoBrandChanges({
       input: { batchId: left.status === "published" ? left.batchId : "" },
@@ -208,7 +220,7 @@ describe("taking what a website brings", () => {
     });
 
     await expect(
-      prisma.brandDocument.findUnique({ where: { id: world.website.id } }),
+      db.query.brandDocuments.findFirst({ where: { id: world.website.id } }),
     ).resolves.toMatchObject({ findings: newer });
   });
 
@@ -225,10 +237,10 @@ describe("taking what a website brings", () => {
   it("refuses another company's products until the website is shown to be its own", async () => {
     const world = await connected();
 
-    await prisma.brandDocument.update({
-      data: { url: "https://velocino.example" },
-      where: { id: world.website.id },
-    });
+    await db
+      .update(tables.brandDocuments)
+      .set({ url: "https://velocino.example" })
+      .where(eq(tables.brandDocuments.id, world.website.id));
 
     await expect(take(world, ["Tidewater Cards"])).resolves.toMatchObject({ status: "invalid" });
   });
@@ -238,7 +250,11 @@ describe("without a plan", () => {
   it("still refuses an edit of a lesson, alone or sent with a website's", async () => {
     const world = await companyWorld();
     const { organizationId } = world;
-    await prisma.subscription.deleteMany({ where: { referenceId: organizationId } });
+
+    await db
+      .delete(tables.subscriptions)
+      .where(eq(tables.subscriptions.referenceId, organizationId));
+
     const { user } = await brandMemberFixture({ organizationId, role: "admin" });
     await signInAs(user);
 
@@ -254,7 +270,10 @@ describe("without a plan", () => {
     await expect(publish(lesson)).resolves.toStrictEqual({ status: "subscriptionNeeded" });
     await expect(publish(website, lesson)).resolves.toStrictEqual({ status: "subscriptionNeeded" });
 
-    await expect(prisma.contentFix.count({ where: { organizationId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.contentFixes, eq(tables.contentFixes.organizationId, organizationId)),
+    ).resolves.toBe(0);
+
     await expect(publish(website)).resolves.toMatchObject({ status: "published" });
   });
 });
@@ -292,7 +311,7 @@ describe("a domain or a page that changes hands", () => {
     await take(world, ["Tidewater Cards"]);
     const owner = await brandSiteFixture();
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       takeBackDomain(tx, { domain, organizationId: owner.organization.id }),
     );
 
@@ -305,17 +324,17 @@ describe("a domain or a page that changes hands", () => {
     const world = await connected({ provedDomain: domain });
     const { organizationId, website } = world;
 
-    await prisma.brandDocument.update({
-      data: { url: `https://${domain}/shop` },
-      where: { id: website.id },
-    });
+    await db
+      .update(tables.brandDocuments)
+      .set({ url: `https://${domain}/shop` })
+      .where(eq(tables.brandDocuments.id, website.id));
 
     await take(world, ["Tidewater Cards"]);
     await subscribe(organizationId);
 
-    const product = await prisma.product.findFirstOrThrow({
-      where: { websiteDocumentId: website.id },
-    });
+    const product = foundRow(
+      await db.query.products.findFirst({ where: { websiteDocumentId: website.id } }),
+    );
 
     const set = { website: `https://${domain}/elsewhere` };
 
@@ -328,11 +347,11 @@ describe("a domain or a page that changes hands", () => {
 
     const owner = await brandSiteFixture();
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       takeBackDomain(tx, { domain, organizationId: owner.organization.id }),
     );
 
-    const after = await prisma.product.findUniqueOrThrow({ where: { id: product.id } });
+    const after = foundRow(await db.query.products.findFirst({ where: { id: product.id } }));
 
     expect(after).toMatchObject({ archivedAt: expect.any(Date), ...set });
   });
@@ -351,7 +370,7 @@ describe("a domain or a page that changes hands", () => {
 
     const owner = await brandSiteFixture();
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       takeBackDomain(tx, { domain, organizationId: owner.organization.id }),
     );
 
@@ -372,31 +391,34 @@ describe("a domain or a page that changes hands", () => {
     await take(world, ["Tidewater Cards"]);
     const owner = await brandSiteFixture();
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       takeBackDomain(tx, { domain, organizationId: owner.organization.id }),
     );
 
-    const own = await prisma.organization.findUniqueOrThrow({ where: { id: organizationId } });
+    const own = foundRow(await db.query.organizations.findFirst({ where: { id: organizationId } }));
     const url = `https://shop.${own.domain}`;
     const again = await found("Tidewater Cards", url);
 
-    const website = await prisma.brandDocument.create({
-      data: {
-        findings: { products: [again], revision },
-        organizationId,
-        origin: "site",
-        state: "ready",
-        title: url,
-        url,
-      },
-    });
+    const website = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({
+          findings: { products: [again], revision },
+          organizationId,
+          origin: "site",
+          state: "ready",
+          title: url,
+          url,
+        })
+        .returning(),
+    );
 
     await expect(take({ ...world, website }, ["Tidewater Cards"])).resolves.toMatchObject({
       status: "published",
     });
 
     await expect(
-      prisma.product.findMany({ where: { name: "Tidewater Cards", organizationId } }),
+      db.query.products.findMany({ where: { name: "Tidewater Cards", organizationId } }),
     ).resolves.toMatchObject([
       {
         archivedAt: null,
@@ -413,11 +435,12 @@ describe("a domain or a page that changes hands", () => {
     await take(world, ["Tidewater Cards"]);
     const { organizationId } = world;
 
-    await prisma.brandSite.update({ data: { claimedAt: new Date() }, where: { organizationId } });
+    await db
+      .update(tables.brandSites)
+      .set({ claimedAt: new Date() })
+      .where(eq(tables.brandSites.organizationId, organizationId));
 
-    await prisma.$transaction((tx) =>
-      giveBrandPage(tx, { organizationId, people: [], proof: "dns" }),
-    );
+    await db.transaction((tx) => giveBrandPage(tx, { organizationId, people: [], proof: "dns" }));
 
     await expect(listFrom(world.website.id)).resolves.toStrictEqual([]);
   });

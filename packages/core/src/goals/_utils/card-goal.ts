@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type OnboardingDraft, type TransactionClient } from "@zoonk/db";
+import { type Goal, type OnboardingDraft, type TransactionClient, sameAs } from "@zoonk/db";
 import { composeGoalWords, readClarifications } from "../goal-clarifications";
 import { type GoalDraft } from "../goal-contract";
 
@@ -75,20 +75,21 @@ export async function findCardGoal(
     return { draft, status: "new" };
   }
 
-  const saved = await tx.onboardingDraft.findFirst({
-    select: {
-      clarifications: true,
-      goals: {
-        orderBy: { createdAt: "desc" },
-        select: { id: true },
-        take: 1,
-        where: { onboardingPlace: card.place, status: { not: "archived" } },
-      },
-      materialIntent: true,
-      prompt: true,
-      sourceIds: true,
+  const saved = await tx.query.onboardingDrafts.findFirst({
+    columns: { clarifications: true, materialIntent: true, prompt: true, sourceIds: true },
+    where: {
+      id: card.draftId,
+      ...(organizationId !== undefined && { organizationId: sameAs(organizationId) }),
+      userId,
     },
-    where: { id: card.draftId, organizationId, userId },
+    with: {
+      goals: {
+        columns: { id: true },
+        limit: 1,
+        orderBy: { createdAt: "desc" },
+        where: { onboardingPlace: card.place, status: { ne: "archived" } },
+      },
+    },
   });
 
   if (!saved) {

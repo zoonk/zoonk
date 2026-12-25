@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
@@ -17,8 +17,9 @@ test("a completed call's HTTP retry returns the same mission moment and studied 
     const { goal, renting } = await languageGoalFixture({ userId: learner.userId });
 
     const [call, day] = await Promise.all([
-      prisma.languageConversation.create({
-        data: {
+      db
+        .insert(tables.languageConversations)
+        .values({
           chapterId: renting.id,
           endedAt: new Date(),
           goalId: goal.id,
@@ -32,8 +33,9 @@ test("a completed call's HTTP retry returns the same mission moment and studied 
           targetLanguage: "en",
           titleSnapshot: "A renting call",
           userId: learner.userId,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
       studySessionFixture({
         goalId: goal.id,
         missions: {
@@ -45,8 +47,9 @@ test("a completed call's HTTP retry returns the same mission moment and studied 
     ]);
 
     const [connection] = await Promise.all([
-      prisma.liveCallConnection.create({
-        data: {
+      db
+        .insert(tables.liveCallConnections)
+        .values({
           conversationId: call.id,
           costMicros: 0,
           deadlineAt: new Date(),
@@ -54,8 +57,9 @@ test("a completed call's HTTP retry returns the same mission moment and studied 
           heldSeconds: 0,
           state: "ended",
           userId: learner.userId,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
       learningEventFixture({
         brainPower: 0,
         contentIds: { conversationId: call.id },
@@ -92,11 +96,11 @@ test("a completed call's HTTP retry returns the same mission moment and studied 
     expect(replay).toStrictEqual(first);
 
     await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: day.id } }),
+      db.query.studySessions.findFirst({ where: { id: day.id } }).then(foundRow),
     ).resolves.toMatchObject({ missions: { picks: [{ done: 1, kind: "call", total: 1 }] } });
 
     await expect(
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: learner.userId } }),
+      db.query.userProgress.findFirst({ where: { userId: learner.userId } }).then(foundRow),
     ).resolves.toMatchObject({ totalBrainPower: 0n });
   } finally {
     await learner.api.dispose();

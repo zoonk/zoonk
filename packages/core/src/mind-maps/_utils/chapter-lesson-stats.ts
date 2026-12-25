@@ -1,11 +1,11 @@
 import "server-only";
-import { type Sql, sql } from "@zoonk/db";
+import { type SQL, sql } from "@zoonk/db";
 
 /**
  * One row for the chapter's library lessons: their ids, how many are still to write (a set-aside
  * lesson never will be) and whether any is written. A map draws from every written one.
  */
-export function chapterLessonStats(chapterId: Sql): Sql {
+export function chapterLessonStats(chapterId: SQL): SQL {
   return sql`
     SELECT
       coalesce(array_agg(cl.lesson_id), '{}') AS lesson_ids,

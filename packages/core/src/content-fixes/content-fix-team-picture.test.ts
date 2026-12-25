@@ -1,5 +1,5 @@
 import { put } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../_test-utils/blob-uploads";
 import { companyWorld } from "../_test-utils/company-world";
@@ -24,26 +24,29 @@ async function pictureFor({
   lessonId: string;
   organizationId: string;
 }) {
-  const { id: fixId } = await prisma.contentFix.create({
-    data: {
-      batchId: crypto.randomUUID(),
-      changes: [],
-      effects: [],
-      media: [],
-      organizationId,
-      proposerClientId: "test",
-      reason: "Show the slip",
-      unit: "lesson",
-      unitId: lessonId,
-    },
-  });
+  const { id: fixId } = foundRow(
+    await db
+      .insert(tables.contentFixes)
+      .values({
+        batchId: crypto.randomUUID(),
+        changes: [],
+        effects: [],
+        media: [],
+        organizationId,
+        proposerClientId: "test",
+        reason: "Show the slip",
+        unit: "lesson",
+        unitId: lessonId,
+      })
+      .returning(),
+  );
 
   const scene = testScene();
   mockDrawnImages([await drawTestImage()]);
   const drawn = await drawFixPicture({ findings: [], fixId, need, scene });
   const options = vi.mocked(put).mock.lastCall?.[2];
   const { mediaAssetId } = await storeFixPicture({ drawn, fixId, need, scene });
-  const asset = await prisma.mediaAsset.findUniqueOrThrow({ where: { id: mediaAssetId } });
+  const asset = foundRow(await db.query.mediaAssets.findFirst({ where: { id: mediaAssetId } }));
 
   return {
     access: options?.access,
@@ -58,7 +61,10 @@ describe("a picture a company adds to its lesson", () => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
     storeBlobUploads();
 
-    await prisma.lesson.update({ data: { visibility: "private" }, where: { id: lessonId } });
+    await db
+      .update(tables.lessons)
+      .set({ visibility: "private" })
+      .where(eq(tables.lessons.id, lessonId));
 
     await expect(pictureFor({ lessonId, organizationId })).resolves.toStrictEqual({
       access: "private",

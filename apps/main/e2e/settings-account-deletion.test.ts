@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { expect, test } from "./fixtures";
 
 test.describe("Account data", () => {
@@ -17,7 +17,7 @@ test.describe("Account data", () => {
     await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
 
     await expect
-      .poll(() => prisma.user.findUnique({ where: { id: noProgressUser.id } }))
-      .toBeNull();
+      .poll(() => db.query.users.findFirst({ where: { id: noProgressUser.id } }))
+      .toBeUndefined();
   });
 });

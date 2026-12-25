@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheLife } from "next/cache";
 import { getSitemapCourseWhere } from "./course-where";
 import { isSitemapPage } from "./sitemap-page-ids";
@@ -27,16 +27,16 @@ async function listSitemapLibraryChapterPage(page: number): Promise<SitemapChapt
     getSitemapPageRowIds({ page, resource: "library-chapters" }),
   ]);
 
-  const chapters = await prisma.chapter.findMany({
+  const chapters = await db.query.chapters.findMany({
+    columns: { slug: true, updatedAt: true },
     orderBy: { id: "asc" },
-    select: {
+    where: { ...where, id: { in: [...ids] } },
+    with: {
       homeCourse: {
-        select: { language: true, organization: { select: { slug: true } }, slug: true },
+        columns: { language: true, slug: true },
+        with: { organization: { columns: { slug: true } } },
       },
-      slug: true,
-      updatedAt: true,
     },
-    where: { ...where, id: { in: ids } },
   });
 
   warnIfSitemapPageIsFull({ page, resource: "library-chapters", rows: chapters.length });

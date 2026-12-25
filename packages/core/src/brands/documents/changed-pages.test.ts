@@ -1,5 +1,5 @@
 import { findChangedLessons } from "@zoonk/ai/tasks/brands/find-changed-lessons";
-import { type BrandDocument, type Source, prisma } from "@zoonk/db";
+import { type BrandDocument, type Source, db, eq, foundRow, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { companyWorld } from "../../_test-utils/company-world";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
@@ -29,11 +29,11 @@ function page(name: string, text: string) {
 }
 
 async function teachFrom({ lessonId, source }: { lessonId: string; source: Source }) {
-  const step = await prisma.step.findFirstOrThrow({ where: { lessonId, ...CURRENT_STEPS } });
+  const step = foundRow(await db.query.steps.findFirst({ where: { lessonId, ...CURRENT_STEPS } }));
 
-  await prisma.stepSource.create({
-    data: { contentHash: source.contentHash, sourceId: source.id, stepId: step.id },
-  });
+  await db
+    .insert(tables.stepSources)
+    .values({ contentHash: source.contentHash, sourceId: source.id, stepId: step.id });
 }
 
 /** Two lessons, each written from a page of its own. */
@@ -41,10 +41,10 @@ async function taughtDocument(document: Partial<Pick<BrandDocument, "audience" |
   const world = await companyWorld();
   const documentId = world.document.id;
 
-  await prisma.brandDocument.update({
-    data: { ...document, runId: RUN },
-    where: { id: documentId },
-  });
+  await db
+    .update(tables.brandDocuments)
+    .set({ ...document, runId: RUN })
+    .where(eq(tables.brandDocuments.id, documentId));
 
   await saveDocumentPages({
     documentId,
@@ -52,9 +52,9 @@ async function taughtDocument(document: Partial<Pick<BrandDocument, "audience" |
     runId: RUN,
   });
 
-  const sources = await prisma.source.findMany({
+  const sources = await db.query.sources.findMany({
     orderBy: { title: "desc" },
-    where: { brandDocuments: { some: { documentId } } },
+    where: { brandDocuments: { documentId } },
   });
 
   const [refunds, chain] = sources;
@@ -89,7 +89,7 @@ async function checkLessons(documentId: string) {
 }
 
 async function waitingFor(organizationId: string) {
-  const fixes = await prisma.contentFix.findMany({
+  const fixes = await db.query.contentFixes.findMany({
     orderBy: { id: "asc" },
     where: { organizationId, proposerClientId: REWRITE_CLIENT, status: "proposed" },
   });
@@ -122,7 +122,7 @@ describe("a page its lessons were written from changes", () => {
       { changes: [{ op: "rewrite", why: "Refunds now take 20 days, not 30." }], unitId: lessonId },
     ]);
 
-    await expect(prisma.lesson.findUnique({ where: { id: lessonId } })).resolves.toMatchObject({
+    await expect(db.query.lessons.findFirst({ where: { id: lessonId } })).resolves.toMatchObject({
       contentStatus: "completed",
     });
   });
@@ -202,7 +202,7 @@ describe("a page its lessons were written from changes", () => {
     await expect(waitingFor(organizationId)).resolves.toStrictEqual([]);
 
     await expect(
-      prisma.stepSource.findFirst({ where: { sourceId: refunds.id } }),
+      db.query.stepSources.findFirst({ where: { sourceId: refunds.id } }),
     ).resolves.toMatchObject({ contentHash: "Refunds take 30 days. We reply fast." });
   });
 });

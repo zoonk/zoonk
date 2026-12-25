@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, jsonAt } from "@zoonk/db";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../../cache/tags";
 import { getLearnerTimeZone } from "../../../learner/_utils/goal-time-zone";
@@ -41,15 +41,15 @@ export async function finishConversationDay({
   const source = { id: conversationId, kind: "conversation" };
 
   const block = finished.row.studyBlockId
-    ? await prisma.studySessionBlock.findFirst({
-        select: { id: true, sessionId: true },
+    ? await db.query.studySessionBlocks.findFirst({
+        columns: { id: true, sessionId: true },
         where: { id: finished.row.studyBlockId, session: { userId } },
       })
     : null;
 
-  const callEvent = await prisma.learningEvent.findFirst({
-    select: { contentIds: true },
-    where: { contentIds: { equals: conversationId, path: ["conversationId"] }, userId },
+  const callEvent = await db.query.learningEvents.findFirst({
+    columns: { contentIds: true },
+    where: { RAW: (row) => jsonAt(row.contentIds, ["conversationId"]).eq(conversationId), userId },
   });
 
   const celebration = await celebrateProgress({

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -136,7 +136,7 @@ describe("country onboarding lifecycle", () => {
     await saveAnswerInputs({ goal: current, input: { country: null, question: "contentCountry" } });
 
     await expect(
-      prisma.followUp.findMany({ where: { key: current.id, kind: "rebuildGoalCurriculum" } }),
+      db.query.followUps.findMany({ where: { key: current.id, kind: "rebuildGoalCurriculum" } }),
     ).resolves.toMatchObject([{ revision: 0 }]);
   });
 
@@ -152,18 +152,21 @@ describe("country onboarding lifecycle", () => {
     await planFixture({ goalId: general.id });
     const library = await planLibraryFixture({ skills: [{ lessons: 1 }] });
     await createGoalPath({ goalId: general.id, graph: library.graph });
-    const current = await prisma.goal.findUniqueOrThrow({ where: { id: general.id } });
+    const current = foundRow(await db.query.goals.findFirst({ where: { id: general.id } }));
 
     await expect(
       saveAnswerInputs({ goal: current, input: { country: "PT", question: "contentCountry" } }),
     ).resolves.toMatchObject({ status: "invalid" });
 
     await expect(
-      prisma.followUp.count({ where: { key: general.id, kind: "rebuildGoalCurriculum" } }),
+      db.$count(
+        tables.followUps,
+        matching.followUps({ key: general.id, kind: "rebuildGoalCurriculum" }),
+      ),
     ).resolves.toBe(0);
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: general.id } }),
+      db.query.goals.findFirst({ where: { id: general.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentCountry: null, details: { countryDependent: false } });
   });
 
@@ -199,7 +202,7 @@ describe("country onboarding lifecycle", () => {
       await saveAnswerInputs({ goal, input: { country: "PT", question: "contentCountry" } });
 
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
       ).resolves.toMatchObject({
         contentCountry: "PT",
         details: {
@@ -210,7 +213,7 @@ describe("country onboarding lifecycle", () => {
       });
 
       await expect(
-        prisma.followUp.findMany({ where: { key: goal.id, kind: "rebuildGoalCurriculum" } }),
+        db.query.followUps.findMany({ where: { key: goal.id, kind: "rebuildGoalCurriculum" } }),
       ).resolves.toMatchObject([{ revision: 0 }]);
     },
   );
@@ -254,7 +257,7 @@ describe("country onboarding lifecycle", () => {
       }
 
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: created.goals[0].id } }),
+        db.query.goals.findFirst({ where: { id: created.goals[0].id } }).then(foundRow),
       ).resolves.toMatchObject({
         contentCountry: null,
         details: { contentCountrySource: "picked" },
@@ -303,7 +306,7 @@ describe("country onboarding lifecycle", () => {
       throw new Error("Expected the exam goal to start");
     }
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: created.goals[0].id } });
+    const saved = foundRow(await db.query.goals.findFirst({ where: { id: created.goals[0].id } }));
 
     expect(saved).toMatchObject({
       contentCountry: null,
@@ -376,11 +379,16 @@ describe("country rebuild continuity", () => {
 
     expect(during).toMatchObject({ plan: { ready: true }, status: "ready" });
 
-    const owed = await prisma.followUp.findFirstOrThrow({
-      where: { key: goal.id, kind: "rebuildGoalCurriculum" },
-    });
+    const owed = foundRow(
+      await db.query.followUps.findFirst({
+        where: { key: goal.id, kind: "rebuildGoalCurriculum" },
+      }),
+    );
 
-    await prisma.goal.update({ data: { generationRunId: "run-2" }, where: { id: goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ generationRunId: "run-2" })
+      .where(eq(tables.goals.id, goal.id));
 
     await finishGoalRebuild({
       failed: true,

@@ -1,4 +1,4 @@
-import { DbNull, type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, sameAs, tables } from "@zoonk/db";
 import { LessonScreenSuggestion } from "@zoonk/db/enums";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
@@ -27,7 +27,7 @@ type Loaded = {
   unit: FixUnit;
 };
 
-/** Dates become text, as the change stores them and Prisma takes them back. */
+/** Dates become text, as the change stores them and the database takes them back. */
 function toRow(row: object): Row {
   return rowSchema.parse(
     Object.fromEntries(
@@ -54,7 +54,6 @@ function removalStored<Model extends string, Op extends RemovalOp>(model: Model,
 function removalHandlers<
   Model extends "AnswerExplanation" | "ChapterMindMap" | "TutorFigure" | "TutorSharedAnswer",
 >(spec: {
-  drop: (tx: TransactionClient, id: string) => Promise<unknown>;
   /** Who wrote what's at the place it had, for something a place holds one of. */
   findWriter?: (db: TransactionClient, row: Row) => Promise<string | null>;
   load: (db: TransactionClient, id: string, scope: FixScope) => Promise<Loaded | null>;
@@ -64,11 +63,11 @@ function removalHandlers<
   /** The column people read. */
   shows: string;
 }) {
-  const table = {
-    AnswerExplanation: sql`answer_explanations`,
-    ChapterMindMap: sql`chapter_mind_maps`,
-    TutorFigure: sql`tutor_figures`,
-    TutorSharedAnswer: sql`tutor_shared_answers`,
+  const { name: table, rows } = {
+    AnswerExplanation: { name: "answer_explanations", rows: tables.answerExplanations },
+    ChapterMindMap: { name: "chapter_mind_maps", rows: tables.chapterMindMaps },
+    TutorFigure: { name: "tutor_figures", rows: tables.tutorFigures },
+    TutorSharedAnswer: { name: "tutor_shared_answers", rows: tables.tutorSharedAnswers },
   }[spec.model];
 
   const removal = removalStored(spec.model, "remove");
@@ -153,7 +152,7 @@ function removalHandlers<
     }),
     remove: defineFixHandler({
       apply: async (tx, { id }) => {
-        await spec.drop(tx, id);
+        foundRow(await tx.delete(rows).where(eq(rows.id, id)).returning({ id: rows.id }));
       },
       audience: "company",
       model: spec.model,
@@ -178,12 +177,8 @@ function removalHandlers<
 }
 
 export const ON_SCREEN = {
-  select: {
-    lesson: { select: { ownerId: true, visibility: true } },
-    lessonId: true,
-    retiredAt: true,
-    staged: true,
-  },
+  columns: { lessonId: true, retiredAt: true, staged: true },
+  with: { lesson: { columns: { ownerId: true, visibility: true } } },
 } as const;
 
 type OnScreen = {
@@ -210,16 +205,23 @@ const answerPlace = z.object({
   stepId: idSchema.nullable(),
 });
 
+function toAnswerPlace(row: Row) {
+  const { itemId, stepId, ...place } = answerPlace.parse(row);
+  return { ...place, itemId: sameAs(itemId), stepId: sameAs(stepId) };
+}
+
 export const buddyAnswerRemoval = removalHandlers({
-  drop: (tx, id) => tx.tutorSharedAnswer.delete({ where: { id } }),
   findWriter: async (db, row) => {
-    const there = await db.tutorSharedAnswer.findFirst({ where: suggestionPlace.parse(row) });
+    const there = await db.query.tutorSharedAnswers.findFirst({
+      where: suggestionPlace.parse(row),
+    });
+
     return there?.model ?? null;
   },
   load: async (db, id, scope) => {
-    const found = await db.tutorSharedAnswer.findUnique({
-      include: { step: ON_SCREEN },
+    const found = await db.query.tutorSharedAnswers.findFirst({
       where: { id },
+      with: { step: ON_SCREEN },
     });
 
     if (!found) {
@@ -237,10 +239,12 @@ export const buddyAnswerRemoval = removalHandlers({
   model: "TutorSharedAnswer",
   putBack: async (tx, row) => {
     // Ours, written since for whoever asked next.
-    await tx.tutorSharedAnswer.deleteMany({ where: suggestionPlace.parse(row) });
+    await tx
+      .delete(tables.tutorSharedAnswers)
+      .where(matching.tutorSharedAnswers(suggestionPlace.parse(row)));
 
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
-    return tx.tutorSharedAnswer.create({ data: row as never });
+    await tx.insert(tables.tutorSharedAnswers).values(row as never);
   },
   rules:
     "The next person who taps that suggestion gets a new answer from Zoonk's AI, on the company's bill.",
@@ -248,15 +252,14 @@ export const buddyAnswerRemoval = removalHandlers({
 });
 
 export const explanationRemoval = removalHandlers({
-  drop: (tx, id) => tx.answerExplanation.delete({ where: { id } }),
   findWriter: async (db, row) => {
-    const there = await db.answerExplanation.findFirst({ where: answerPlace.parse(row) });
+    const there = await db.query.answerExplanations.findFirst({ where: toAnswerPlace(row) });
     return there?.model ?? null;
   },
   load: async (db, id, scope) => {
-    const found = await db.answerExplanation.findUnique({
-      include: { item: QUESTION_READERS, step: ON_SCREEN },
+    const found = await db.query.answerExplanations.findFirst({
       where: { id },
+      with: { item: QUESTION_READERS, step: ON_SCREEN },
     });
 
     if (!found) {
@@ -276,10 +279,12 @@ export const explanationRemoval = removalHandlers({
   },
   model: "AnswerExplanation",
   putBack: async (tx, row) => {
-    await tx.answerExplanation.deleteMany({ where: answerPlace.parse(row) });
+    await tx
+      .delete(tables.answerExplanations)
+      .where(matching.answerExplanations(toAnswerPlace(row)));
 
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
-    return tx.answerExplanation.create({ data: row as never });
+    await tx.insert(tables.answerExplanations).values(row as never);
   },
   rules:
     "The next person who gives that answer and asks why gets a new one from Zoonk's AI, on the company's bill.",
@@ -287,9 +292,11 @@ export const explanationRemoval = removalHandlers({
 });
 
 export const drawingRemoval = removalHandlers({
-  drop: (tx, id) => tx.tutorFigure.delete({ where: { id } }),
   load: async (db, id, scope) => {
-    const found = await db.tutorFigure.findUnique({ include: { step: ON_SCREEN }, where: { id } });
+    const found = await db.query.tutorFigures.findFirst({
+      where: { id },
+      with: { step: ON_SCREEN },
+    });
 
     if (!found) {
       return null;
@@ -304,21 +311,19 @@ export const drawingRemoval = removalHandlers({
     };
   },
   model: "TutorFigure",
-  putBack: (tx, row) =>
-    tx.tutorFigure.create({
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
-      data: { ...row, content: row.content ?? DbNull } as never,
-    }),
+  putBack: async (tx, row) => {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
+    await tx.insert(tables.tutorFigures).values(row as never);
+  },
   rules: "A drawing the buddy made for a screen because someone asked for one.",
   shows: "content",
 });
 
 export const chapterMapRemoval = removalHandlers({
-  drop: (tx, id) => tx.chapterMindMap.delete({ where: { id } }),
   load: async (db, id, scope) => {
-    const found = await db.chapterMindMap.findUnique({
-      include: { chapter: { select: { ownerId: true, visibility: true } } },
+    const found = await db.query.chapterMindMaps.findFirst({
       where: { id },
+      with: { chapter: { columns: { ownerId: true, visibility: true } } },
     });
 
     if (!found) {
@@ -336,11 +341,11 @@ export const chapterMapRemoval = removalHandlers({
     };
   },
   model: "ChapterMindMap",
-  putBack: (tx, row) =>
-    tx.chapterMindMap.create({
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
-      data: { ...row, structure: isJsonObject(row.structure) ? row.structure : DbNull } as never,
-    }),
+  putBack: async (tx, row) => {
+    const values = { ...row, structure: isJsonObject(row.structure) ? row.structure : null };
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
+    await tx.insert(tables.chapterMindMaps).values(values as never);
+  },
   rules: "A chapter's map. Anyone who asks for it again gets a new one from Zoonk's AI.",
   shows: "structure",
 });

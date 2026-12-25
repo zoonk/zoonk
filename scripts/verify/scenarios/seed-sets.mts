@@ -1,4 +1,4 @@
-import { prisma } from "../../../packages/db/src/index.ts";
+import { db, eq, foundRow, tables } from "../../../packages/db/src/index.ts";
 import { goalFixture, planFixture } from "../../../packages/testing/src/fixtures/goals.ts";
 import { learningProfileFixture } from "../../../packages/testing/src/fixtures/learning-profiles.ts";
 import { libraryChapterFixture } from "../../../packages/testing/src/fixtures/library-chapters.ts";
@@ -30,7 +30,11 @@ export async function seedFirstSet({ goal, state }: SeedContext) {
     }),
   );
 
-  await prisma.plan.delete({ where: { goalId: goal.id } });
+  await db
+    .delete(tables.plans)
+    .where(eq(tables.plans.goalId, goal.id))
+    .returning({ id: tables.plans.id })
+    .then(foundRow);
 
   const items = lessons.map((lesson) => ({
     chapterId: lesson.homeChapterId,
@@ -60,11 +64,13 @@ export async function seedFirstSet({ goal, state }: SeedContext) {
 }
 
 export async function seedFinishedGoal({ goal, now, userId }: SeedContext) {
-  const entry = await prisma.courseChapter.findFirstOrThrow({
-    include: { chapter: true },
-    orderBy: { position: "asc" },
-    where: { courseId: goal.primaryCourseId ?? "", level: "overview" },
-  });
+  const entry = foundRow(
+    await db.query.courseChapters.findFirst({
+      orderBy: { position: "asc" },
+      where: { courseId: goal.primaryCourseId ?? "", level: "overview" },
+      with: { chapter: true },
+    }),
+  );
 
   const finished = await goalFixture({
     primaryCourseId: entry.courseId,
@@ -78,10 +84,10 @@ export async function seedFinishedGoal({ goal, now, userId }: SeedContext) {
   });
 
   await Promise.all([
-    prisma.planItem.updateMany({
-      data: { completedAt: now, status: "done" },
-      where: { planId: plan.id },
-    }),
+    db
+      .update(tables.planItems)
+      .set({ completedAt: now, status: "done" })
+      .where(eq(tables.planItems.planId, plan.id)),
     learningProfileFixture({ activeGoalId: finished.id, userId }),
   ]);
 

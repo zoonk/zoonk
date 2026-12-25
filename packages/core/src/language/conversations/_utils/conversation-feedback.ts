@@ -1,7 +1,7 @@
 import "server-only";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
-import { type LanguageConversation, prisma } from "@zoonk/db";
+import { type LanguageConversation, db } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { toProvenanceData } from "../../../library/_utils/library-rows";
 import { type ExamTaskSnapshot } from "../../exam-speaking/speaking-contract";
@@ -103,8 +103,8 @@ export async function writeCallReviewFeedback(input: ReviewInput): Promise<Writt
     return null;
   }
 
-  const profile = await prisma.userLearningProfile.findUnique({
-    select: { addressForm: true },
+  const profile = await db.query.userLearningProfiles.findFirst({
+    columns: { addressForm: true },
     where: { userId: input.userId },
   });
 

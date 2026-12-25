@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Organization, prisma } from "@zoonk/db";
+import { type Organization, db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import {
   courseChapterFixture,
@@ -9,15 +9,16 @@ import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { answerExplanationFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
-import { getAcademy } from "../brands/academy/get-academy";
 import { COMPANY_WRITER } from "../library/courses/whole-course";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { companyAcademy } from "./company-academy";
 
 export function subscribe(organizationId: string) {
-  return prisma.subscription.create({
-    data: { plan: "brand", referenceId: organizationId, status: "active" },
-  });
+  return db
+    .insert(tables.subscriptions)
+    .values({ plan: "brand", referenceId: organizationId, status: "active" })
+    .returning()
+    .then(foundRow);
 }
 
 const CHAPTER_MAP = {
@@ -38,8 +39,9 @@ async function secondWebsite({ domain, id }: Pick<Organization, "domain" | "id">
   const source = await sourceFixture();
   const url = `https://shop.${domain ?? ""}`;
 
-  return prisma.brandDocument.create({
-    data: {
+  return db
+    .insert(tables.brandDocuments)
+    .values({
       findings: {
         products: [
           {
@@ -58,8 +60,49 @@ async function secondWebsite({ domain, id }: Pick<Organization, "domain" | "id">
       state: "ready",
       title: "Shop",
       url,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
+}
+
+/** What our AI drew and said beside the lessons: a suggestion's answer, a chapter's map and a table. */
+async function aiAnswers({ chapterId, stepId }: { chapterId: string; stepId: string }) {
+  const provenance = { model: "test", promptVersion: "test", runId: "test" };
+
+  const [buddyAnswer, chapterMap, drawing] = await Promise.all([
+    db
+      .insert(tables.tutorSharedAnswers)
+      .values({
+        ...provenance,
+        answer: "An unpaid invoice is money you already earned.",
+        question: "simpler",
+        stepId,
+        suggestion: "simpler",
+      })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.chapterMindMaps)
+      .values({ chapterId, language: "en", status: "completed", structure: CHAPTER_MAP })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.tutorFigures)
+      .values({
+        ...provenance,
+        content: {
+          fields: { headings: ["When", "What"], rows: [["Day 1", "Invoice sent"]] },
+          template: "table",
+        },
+        form: "table",
+        status: "ready",
+        stepId,
+      })
+      .returning()
+      .then(foundRow),
+  ]);
+
+  return { buddyAnswer, chapterMap, drawing };
 }
 
 /** A subscribed company with one of everything its team can change. */
@@ -81,51 +124,57 @@ export async function companyWorld() {
   });
 
   const [document, opening, otherProblem, extra, bankItem, asset, steps] = await Promise.all([
-    prisma.brandDocument.create({
-      data: {
+    db
+      .insert(tables.brandDocuments)
+      .values({
         organizationId,
         origin: "site",
         // Read already, so it isn't one of the few the daily sweep lists.
         state: "ready",
         title: "Help center",
         url: "https://help.example",
-      },
-    }),
-    prisma.brandOpening.create({
-      data: {
+      })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.brandOpenings)
+      .values({
         applyUrl: "https://jobs.example/support",
         organizationId,
         slug: `support-${randomUUID()}`,
         title: "Support specialist",
-      },
-    }),
-    prisma.brandProblem.create({
-      data: {
+      })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.brandProblems)
+      .values({
         answerable: false,
         identityKey: randomUUID(),
         language: site.problem.language,
         organizationId,
         summary: "Customers pay weeks late.",
         title: "Customers never pay on time",
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
     companyCourseFixture({ lessons: 1, organizationId, title: "Late payments" }),
     itemFixture({ organizationId, skillId: first.skillId }),
     mediaAssetFixture(),
-    prisma.step.findMany({
+    db.query.steps.findMany({
       orderBy: { position: "asc" },
       where: { lessonId: first.lesson.id, ...CURRENT_STEPS },
     }),
     courseChapterFixture({ chapterId: chapter.id, courseId, position: 1 }),
     subscribe(organizationId),
-    prisma.brandPage.create({
-      data: {
+    db
+      .insert(tables.brandPages)
+      .values({
         example: "receber dos clientes em dia",
         language: "pt",
         line: "Faturas para quem trabalha por conta própria.",
         organizationId,
-      },
-    }),
+      }),
   ]);
 
   const otherChapterLessonId = extra.lessons[0]?.lesson.id ?? "";
@@ -142,45 +191,28 @@ export async function companyWorld() {
     throw new Error("Expected a hook, an explanation, a worked example and a check");
   }
 
-  const elsewhere = await prisma.step.findFirstOrThrow({
-    where: { kind: "check", lessonId: second.lesson.id, ...CURRENT_STEPS },
-  });
+  const elsewhere = foundRow(
+    await db.query.steps.findFirst({
+      where: { kind: "check", lessonId: second.lesson.id, ...CURRENT_STEPS },
+    }),
+  );
 
   const [answer] = await Promise.all([
     answerExplanationFixture({ model: COMPANY_WRITER, stepId: elsewhere.id }),
-    prisma.step.update({ data: { mediaAssetId: asset.id }, where: { id: worked.id } }),
+    db
+      .update(tables.steps)
+      .set({ mediaAssetId: asset.id })
+      .where(eq(tables.steps.id, worked.id))
+      .returning({ id: tables.steps.id })
+      .then(foundRow),
     // Our AI's, for what someone typed.
     answerExplanationFixture({ stepId: elsewhere.id }),
   ]);
 
-  const provenance = { model: "test", promptVersion: "test", runId: "test" };
-
-  const [buddyAnswer, chapterMap, drawing] = await Promise.all([
-    prisma.tutorSharedAnswer.create({
-      data: {
-        ...provenance,
-        answer: "An unpaid invoice is money you already earned.",
-        question: "simpler",
-        stepId: worked.id,
-        suggestion: "simpler",
-      },
-    }),
-    prisma.chapterMindMap.create({
-      data: { chapterId: chapter.id, language: "en", status: "completed", structure: CHAPTER_MAP },
-    }),
-    prisma.tutorFigure.create({
-      data: {
-        ...provenance,
-        content: {
-          fields: { headings: ["When", "What"], rows: [["Day 1", "Invoice sent"]] },
-          template: "table",
-        },
-        form: "table",
-        status: "ready",
-        stepId: worked.id,
-      },
-    }),
-  ]);
+  const { buddyAnswer, chapterMap, drawing } = await aiAnswers({
+    chapterId: chapter.id,
+    stepId: worked.id,
+  });
 
   const [website, page] = await Promise.all([
     secondWebsite(site.organization),
@@ -213,97 +245,3 @@ export async function companyWorld() {
 }
 
 export type CompanyWorld = Awaited<ReturnType<typeof companyWorld>>;
-
-/** What people can see of a company's content, without ids or dates, to compare before and after. */
-export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "organizationId">) {
-  const [shown, organization, courses, products, documents, openings, items, problems] =
-    await Promise.all([
-      getAcademy({ language: "en", organizationId }),
-      prisma.organization.findUniqueOrThrow({
-        select: {
-          brandPages: {
-            orderBy: { language: "asc" },
-            select: { example: true, line: true, productLines: true },
-          },
-          brandSite: { select: { color: true, languages: true } },
-          name: true,
-        },
-        where: { id: organizationId },
-      }),
-      prisma.course.findMany({
-        orderBy: { title: "asc" },
-        select: {
-          courseChapters: {
-            orderBy: { position: "asc" },
-            select: {
-              chapter: {
-                select: {
-                  lessons: {
-                    orderBy: { position: "asc" },
-                    select: {
-                      lesson: {
-                        select: {
-                          skills: {
-                            orderBy: { skillId: "asc" },
-                            select: { skill: { select: { description: true, name: true } } },
-                          },
-                          steps: {
-                            orderBy: { position: "asc" },
-                            select: {
-                              answerExplanations: { select: { explanation: true } },
-                              content: true,
-                              mediaAssetId: true,
-                              sharedTutorAnswers: { select: { answer: true, suggestion: true } },
-                              tutorFigures: { select: { content: true, form: true } },
-                            },
-                            where: CURRENT_STEPS,
-                          },
-                          title: true,
-                        },
-                      },
-                    },
-                  },
-                  mindMap: { select: { imageUrl: true, structure: true } },
-                  title: true,
-                },
-              },
-            },
-          },
-          title: true,
-        },
-        where: { archivedAt: null, isPublished: true, organizationId },
-      }),
-      prisma.product.findMany({
-        orderBy: { name: "asc" },
-        select: { description: true, name: true },
-        where: { archivedAt: null, organizationId },
-      }),
-      prisma.brandDocument.findMany({
-        orderBy: { title: "asc" },
-        select: { title: true },
-        where: { archivedAt: null, organizationId },
-      }),
-      prisma.brandOpening.findMany({
-        orderBy: { title: "asc" },
-        select: { title: true },
-        where: { organizationId, status: "open" },
-      }),
-      prisma.item.findMany({
-        orderBy: { id: "asc" },
-        select: { content: true },
-        where: { organizationId, retiredAt: null },
-      }),
-      prisma.brandProblem.findMany({
-        orderBy: { title: "asc" },
-        select: { mergedInto: { select: { title: true } }, title: true },
-        where: { NOT: { course: { archivedAt: { not: null } } }, organizationId },
-      }),
-    ]);
-
-  const onPage = shown.shelves.map(({ courses: listed, title }) => ({
-    courses: listed.map((course) => [course.title, course.line, course.lessons]),
-    title,
-  }));
-
-  return { courses, documents, items, onPage, openings, organization, problems, products };
-}

@@ -1,6 +1,6 @@
 import "server-only";
 import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { contentSeenBy } from "../../_utils/team-only";
@@ -21,9 +21,13 @@ export const getChapterMap = defineCapability({
   path: "/chapters/{chapterId}/map",
   role: "member",
   run: async (actor, { chapterId }) => {
-    const map = await prisma.chapterMindMap.findFirst({
+    const map = await db.query.chapterMindMaps.findFirst({
       where: {
-        chapter: { organizationId: actor.organizationId, ownerId: null, ...contentSeenBy(actor) },
+        chapter: {
+          organizationId: actor.organizationId,
+          ownerId: { isNull: true },
+          ...contentSeenBy(actor),
+        },
         chapterId,
       },
     });

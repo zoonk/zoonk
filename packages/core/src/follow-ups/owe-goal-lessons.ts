@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { oweLessonFigures } from "../lesson-questions/figures/claim-figures";
 import { askForLessons } from "../lookahead/lessons-ask";
 import { type FollowUp } from "./follow-up-contract";
@@ -14,7 +14,7 @@ import { oweFollowUps, recordFollowUps } from "./owe-follow-ups";
  */
 export async function oweGoalLessons({
   also = [],
-  db,
+  db: client,
   goalId,
   userId,
 }: {
@@ -23,12 +23,12 @@ export async function oweGoalLessons({
   goalId: string;
   userId: string;
 }): Promise<void> {
-  const lessonsAskedAt = await askForLessons({ db, goalId });
+  const lessonsAskedAt = await askForLessons({ db: client, goalId });
 
-  await oweLessonFigures({ goalId, tx: db, userId });
+  await oweLessonFigures({ goalId, tx: client, userId });
 
   await oweFollowUps({
-    db,
+    db: client,
     followUps: [{ input: { goalId, lessonsAskedAt }, kind: "prepareGoalLessons" }, ...also],
     userId,
   });
@@ -36,7 +36,7 @@ export async function oweGoalLessons({
 
 /** For a write that moved where the plan starts, such as a placement; pass its transaction when it has one. */
 export async function owePlanStartLessons({
-  db,
+  db: client,
   goalId,
   userId,
 }: {
@@ -44,12 +44,17 @@ export async function owePlanStartLessons({
   goalId: string;
   userId: string;
 }): Promise<void> {
-  if (!db) {
-    await prisma.$transaction((tx) => owePlanStartLessons({ db: tx, goalId, userId }));
+  if (!client) {
+    await db.transaction((tx) => owePlanStartLessons({ db: tx, goalId, userId }));
     return;
   }
 
-  await oweGoalLessons({ also: await getFirstLessonWrite({ db, goalId }), db, goalId, userId });
+  await oweGoalLessons({
+    also: await getFirstLessonWrite({ db: client, goalId }),
+    db: client,
+    goalId,
+    userId,
+  });
 }
 
 /**
@@ -58,17 +63,17 @@ export async function owePlanStartLessons({
  * wait for Today to ask. Without `lessonId`, every active goal of these plans.
  */
 export async function oweOpeningLessons(
-  db: TransactionClient,
+  client: TransactionClient,
   { lessonId, planIds }: { lessonId?: string; planIds: readonly string[] },
 ): Promise<void> {
   if (planIds.length === 0) {
     return;
   }
 
-  const goals = await db.goal.findMany({
-    select: { id: true, userId: true },
+  const goals = await client.query.goals.findMany({
+    columns: { id: true, userId: true },
     where: {
-      kind: { not: "explain" },
+      kind: { ne: "explain" },
       ...(lessonId && { openingLessonId: lessonId }),
       plan: { id: { in: [...planIds] } },
       status: "active",
@@ -77,7 +82,7 @@ export async function oweOpeningLessons(
 
   for (const goal of goals) {
     // oxlint-disable-next-line no-await-in-loop -- Each goal's ask is written in turn on the transaction's one connection.
-    await oweGoalLessons({ db, goalId: goal.id, userId: goal.userId });
+    await oweGoalLessons({ db: client, goalId: goal.id, userId: goal.userId });
   }
 }
 
@@ -87,25 +92,25 @@ export async function oweOpeningLessons(
  * the link to start once it commits.
  */
 export async function recordPlannedGoalLessons(
-  db: TransactionClient,
+  client: TransactionClient,
   { goalIds, userId }: { goalIds: readonly string[]; userId: string },
 ): Promise<boolean> {
-  const goals = await db.goal.findMany({
-    select: { id: true },
-    where: { id: { in: [...goalIds] }, kind: { not: "explain" }, status: "active", userId },
+  const goals = await client.query.goals.findMany({
+    columns: { id: true },
+    where: { id: { in: [...goalIds] }, kind: { ne: "explain" }, status: "active", userId },
   });
 
   const followUps: FollowUp[] = [];
 
   for (const goal of goals) {
     // oxlint-disable-next-line no-await-in-loop -- Each goal's ask is written in turn on the transaction's one connection.
-    const lessonsAskedAt = await askForLessons({ db, goalId: goal.id });
+    const lessonsAskedAt = await askForLessons({ db: client, goalId: goal.id });
 
     if (lessonsAskedAt !== null) {
       followUps.push({ input: { goalId: goal.id, lessonsAskedAt }, kind: "prepareGoalLessons" });
     }
   }
 
-  await recordFollowUps({ db, followUps, userId });
+  await recordFollowUps({ db: client, followUps, userId });
   return followUps.length > 0;
 }

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { getString } from "@zoonk/utils/json";
 import { uniqueTag } from "../unique-tag";
@@ -40,27 +40,27 @@ export async function createE2EUser(
     throw new Error(`Sign-up failed for ${email}: ${signupResponse.status()} - ${body}`);
   }
 
-  const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+  const user = foundRow(await db.query.users.findFirst({ where: { email } }));
 
   if (options?.orgRole) {
     const org = await getAiOrganization();
 
-    await prisma.member.create({
-      data: { id: randomUUID(), organizationId: org.id, role: options.orgRole, userId: user.id },
-    });
+    await db
+      .insert(tables.members)
+      .values({ id: randomUUID(), organizationId: org.id, role: options.orgRole, userId: user.id });
   }
 
   if (options?.withSubscription) {
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         id: randomUUID(),
         plan: "plus",
         referenceId: user.id,
         status: "active",
         stripeCustomerId: `cus_e2e_${uniqueId}`,
         stripeSubscriptionId: `sub_e2e_${uniqueId}`,
-      },
-    });
+      });
   }
 
   if (options?.withProgress) {

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   studySessionBlockFixture,
@@ -23,7 +23,7 @@ async function settlementFixture() {
     planItemFixture({ kind: "boss", planId: plan.id, position: 2 }),
     studySessionFixture({ goalId: goal.id, userId: user.id }),
     studySessionFixture({ goalId: goal.id, localDate: new Date("2026-01-01"), userId: user.id }),
-    prisma.userProgress.create({ data: { userId: user.id } }),
+    db.insert(tables.userProgress).values({ userId: user.id }).returning().then(foundRow),
   ]);
 
   const block = await studySessionBlockFixture({
@@ -32,22 +32,31 @@ async function settlementFixture() {
     sessionId: session.id,
   });
 
-  const row = await prisma.languageConversation.create({
-    data: {
-      goalId: goal.id,
-      kind: "checkpoint",
-      language: "en",
-      level: "A2",
-      minutes: 1,
-      reviewRunId: REVIEW_RUN_ID,
-      scenario: {},
-      studyBlockId: block.id,
-      targetLanguage: "es",
-      titleSnapshot: "A checkpoint call",
-      userId: user.id,
-    },
-    include: { chapter: { select: { id: true, title: true } } },
-  });
+  const { id } = foundRow(
+    await db
+      .insert(tables.languageConversations)
+      .values({
+        goalId: goal.id,
+        kind: "checkpoint",
+        language: "en",
+        level: "A2",
+        minutes: 1,
+        reviewRunId: REVIEW_RUN_ID,
+        scenario: {},
+        studyBlockId: block.id,
+        targetLanguage: "es",
+        titleSnapshot: "A checkpoint call",
+        userId: user.id,
+      })
+      .returning({ id: tables.languageConversations.id }),
+  );
+
+  const row = foundRow(
+    await db.query.languageConversations.findFirst({
+      where: { id },
+      with: { chapter: { columns: { id: true, title: true } } },
+    }),
+  );
 
   return { block, currentItem, currentSession, oldItem, row, user };
 }
@@ -83,23 +92,23 @@ describe("conversation settlement during queue changes", () => {
     const { block, row, user } = await settlementFixture();
     const now = new Date();
 
-    await prisma.studySessionBlock.update({
-      data: {
+    await db
+      .update(tables.studySessionBlocks)
+      .set({
         payload: {
           ...readBlockPayload(block),
           timing: { activeAt: new Date(now.getTime() - 20_000).toISOString(), elapsedMs: 0 },
         },
         startedAt: new Date(now.getTime() - 20_000),
         status: "active",
-      },
-      where: { id: block.id },
-    });
+      })
+      .where(eq(tables.studySessionBlocks.id, block.id));
 
     await settle({ row, spokenSeconds: 5, userId: user.id });
 
     const [event, finished] = await Promise.all([
-      prisma.learningEvent.findFirstOrThrow({ where: { userId: user.id } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      db.query.learningEvents.findFirst({ where: { userId: user.id } }).then(foundRow),
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
     ]);
 
     expect(event.seconds).toBe(5);
@@ -116,14 +125,14 @@ describe("conversation settlement during queue changes", () => {
     const now = new Date();
     const focusedMs = 12_999;
 
-    await prisma.studySessionBlock.update({
-      data: {
+    await db
+      .update(tables.studySessionBlocks)
+      .set({
         payload: { ...readBlockPayload(block), timing: { activeAt: null, elapsedMs: focusedMs } },
         startedAt: new Date(now.getTime() - 45_000),
         status: "active",
-      },
-      where: { id: block.id },
-    });
+      })
+      .where(eq(tables.studySessionBlocks.id, block.id));
 
     const other = await studySessionBlockFixture({
       kind: "practice",
@@ -138,11 +147,11 @@ describe("conversation settlement during queue changes", () => {
     await expect(settle({ row, spokenSeconds: 20, userId: user.id })).resolves.not.toBeNull();
 
     const [event, daily, savedCall, finished, unchanged] = await Promise.all([
-      prisma.learningEvent.findFirstOrThrow({ where: { userId: user.id } }),
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: row.id } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: other.id } }),
+      db.query.learningEvents.findFirst({ where: { userId: user.id } }).then(foundRow),
+      db.query.dailyProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
+      db.query.languageConversations.findFirst({ where: { id: row.id } }).then(foundRow),
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
+      db.query.studySessionBlocks.findFirst({ where: { id: other.id } }).then(foundRow),
     ]);
 
     expect(event.seconds).toBe(12);
@@ -165,12 +174,14 @@ describe("conversation settlement during queue changes", () => {
       const locked = Promise.withResolvers<number>();
       const release = Promise.withResolvers<null>();
 
-      const holder = prisma.$transaction(async (tx) => {
-        const [connection] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+      const holder = db.transaction(async (tx) => {
+        const [connection] = (
+          await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)
+        ).rows;
 
-        await tx.$queryRaw`
+        await tx.execute(sql`
           SELECT id FROM user_progress WHERE user_id = ${user.id}::uuid FOR UPDATE
-        `;
+        `);
 
         locked.resolve(connection!.pid);
         await release.promise;
@@ -183,10 +194,12 @@ describe("conversation settlement during queue changes", () => {
       try {
         await vi.waitFor(
           async () => {
-            const waiting = await prisma.$queryRaw<{ pid: number }[]>`
+            const waiting = (
+              await db.execute<{ pid: number }>(sql`
               SELECT pid FROM pg_stat_activity
               WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-            `;
+            `)
+            ).rows;
 
             expect(waiting.length).toBeGreaterThan(0);
           },
@@ -194,12 +207,14 @@ describe("conversation settlement during queue changes", () => {
         );
 
         if (change === "delete") {
-          await prisma.studySessionBlock.delete({ where: { id: block.id } });
+          await db
+            .delete(tables.studySessionBlocks)
+            .where(eq(tables.studySessionBlocks.id, block.id));
         } else {
-          await prisma.studySessionBlock.update({
-            data: { payload: { planItemId: currentItem.id }, sessionId: currentSession.id },
-            where: { id: block.id },
-          });
+          await db
+            .update(tables.studySessionBlocks)
+            .set({ payload: { planItemId: currentItem.id }, sessionId: currentSession.id })
+            .where(eq(tables.studySessionBlocks.id, block.id));
         }
       } finally {
         release.resolve(null);
@@ -209,9 +224,9 @@ describe("conversation settlement during queue changes", () => {
       await expect(settlement).resolves.not.toBeNull();
 
       const [event, savedOldItem, savedCurrentItem] = await Promise.all([
-        prisma.learningEvent.findFirstOrThrow({ where: { userId: user.id } }),
-        prisma.planItem.findUniqueOrThrow({ where: { id: oldItem.id } }),
-        prisma.planItem.findUniqueOrThrow({ where: { id: currentItem.id } }),
+        db.query.learningEvents.findFirst({ where: { userId: user.id } }).then(foundRow),
+        db.query.planItems.findFirst({ where: { id: oldItem.id } }).then(foundRow),
+        db.query.planItems.findFirst({ where: { id: currentItem.id } }).then(foundRow),
       ]);
 
       expect(savedOldItem.status).toBe("todo");

@@ -4,7 +4,12 @@ import {
   type CourseLevel,
   type Skill,
   type TransactionClient,
-  prisma,
+  db,
+  foundRow,
+  matching,
+  sameAs,
+  sql,
+  tables,
 } from "@zoonk/db";
 import { assertIdentityKeyScope } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
@@ -40,8 +45,9 @@ export async function createSkill(
 
   const { created, row } = await createOrFindByIdentity({
     create: () =>
-      prisma.skill.create({
-        data: {
+      db
+        .insert(tables.skills)
+        .values({
           audience: input.audience ?? null,
           country: getContentCountryScope(input),
           description: input.description,
@@ -55,13 +61,14 @@ export async function createSkill(
           targetLanguage: input.targetLanguage,
           ...toPrivateColumns(input),
           ...toProvenanceData(input.provenance),
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     findExisting: () =>
-      prisma.skill.findUnique({
+      db.query.skills.findFirst({
         where: sourceId
-          ? { id: sourceId, ownerId: input.ownerId }
-          : { languageIdentity: { identityKey: input.identityKey, language: input.language } },
+          ? { id: sourceId, ownerId: sameAs(input.ownerId) }
+          : { identityKey: input.identityKey, language: input.language },
       }),
   });
 
@@ -83,13 +90,13 @@ export async function addSkillsPrerequisites(
 
   const skillIds = links.flatMap((link) => [link.skillId, link.prerequisiteId]);
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     // Two graphs that link the same skills, or a merge of one, wait here instead of deadlocking.
-    await tx.$queryRaw`
-      SELECT id FROM skills WHERE id = ANY(${skillIds}::uuid[]) ORDER BY id FOR NO KEY UPDATE
-    `;
+    await tx.execute(sql`
+      SELECT id FROM skills WHERE id = ANY(${sql.param(skillIds)}::uuid[]) ORDER BY id FOR NO KEY UPDATE
+    `);
 
-    await tx.skillPrerequisite.createMany({ data: links, skipDuplicates: true });
+    await tx.insert(tables.skillPrerequisites).values(links).onConflictDoNothing();
   });
 
   revalidateCacheTags([...new Set(links.map(({ skillId }) => getSkillCacheTag(skillId)))]);
@@ -102,18 +109,27 @@ export async function writeSkillsPrerequisites(
     updates,
   }: { among: ReadonlySet<string>; updates: readonly { kept: string[]; skillId: string }[] },
 ): Promise<void> {
-  await tx.skillPrerequisite.deleteMany({
-    where: {
-      NOT: { OR: updates.map(({ kept, skillId }) => ({ prerequisiteId: { in: kept }, skillId })) },
-      prerequisiteId: { in: [...among] },
-      skillId: { in: updates.map((update) => update.skillId) },
-    },
-  });
+  if (updates.length === 0) {
+    return;
+  }
 
-  await tx.skillPrerequisite.createMany({
-    data: updates.flatMap(({ kept, skillId }) =>
-      kept.map((prerequisiteId) => ({ prerequisiteId, skillId })),
-    ),
-    skipDuplicates: true,
-  });
+  await tx
+    .delete(tables.skillPrerequisites)
+    .where(
+      matching.skillPrerequisites({
+        NOT: {
+          OR: updates.map(({ kept, skillId }) => ({ prerequisiteId: { in: [...kept] }, skillId })),
+        },
+        prerequisiteId: { in: [...among] },
+        skillId: { in: updates.map((update) => update.skillId) },
+      }),
+    );
+
+  const rows = updates.flatMap(({ kept, skillId }) =>
+    kept.map((prerequisiteId) => ({ prerequisiteId, skillId })),
+  );
+
+  if (rows.length > 0) {
+    await tx.insert(tables.skillPrerequisites).values(rows).onConflictDoNothing();
+  }
 }

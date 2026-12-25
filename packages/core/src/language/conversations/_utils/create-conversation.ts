@@ -1,6 +1,6 @@
 import "server-only";
 import { LIVE_CONVERSATION_MODEL } from "@zoonk/ai/tasks/language/live-conversation-models";
-import { type Goal, type LanguageConversationKind } from "@zoonk/db";
+import { type Goal, type LanguageConversationKind, foundRow, tables } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { findFactForCall } from "../../../memory/call-fact";
@@ -59,8 +59,10 @@ export function createConversation(input: NewConversation) {
         ? await findFactForCall({ now: new Date(), transaction, userId })
         : null;
 
-    return transaction.languageConversation.create({
-      data: { ...toConversationData(input), memoryFactId },
-    });
+    return transaction
+      .insert(tables.languageConversations)
+      .values({ ...toConversationData(input), memoryFactId })
+      .returning()
+      .then(foundRow);
   });
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { type LiveCallConnection, prisma } from "@zoonk/db";
+import { type LiveCallConnection, db } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -42,7 +42,7 @@ async function startCheckpointBlock(
   StartStudyBlockResult,
   { status: "needsChoice" | "preparing" | "ready" }
 > | null> {
-  const block = await prisma.studySessionBlock.findUnique({ where: { id: studyBlockId } });
+  const block = await db.query.studySessionBlocks.findFirst({ where: { id: studyBlockId } });
 
   if (!block) {
     return { status: "notFound" };

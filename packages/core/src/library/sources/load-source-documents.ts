@@ -1,5 +1,5 @@
 import "server-only";
-import { type Source, prisma } from "@zoonk/db";
+import { type Source, db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { PermanentDocumentError, fetchDocument } from "./fetch-document";
 import { followSourceRedirects } from "./own-sources";
@@ -100,7 +100,7 @@ export async function loadUploadForVisibility({
   ownerId: string;
   sourceId: string;
 }) {
-  const source = await prisma.source.findFirst({ where: { id: sourceId, ownerId } });
+  const source = await db.query.sources.findFirst({ where: { id: sourceId, ownerId } });
 
   return source && canCheckUploadVisibility(source)
     ? toSourceDocument({ preferText: false, source })
@@ -173,7 +173,7 @@ export async function loadSourceDocuments(
   { preferText = false }: { preferText?: boolean } = {},
 ): Promise<SourceDocument[]> {
   const sourceIds = await followSourceRedirects(sentIds);
-  const sources = await prisma.source.findMany({ where: { id: { in: sourceIds } } });
+  const sources = await db.query.sources.findMany({ where: { id: { in: [...sourceIds] } } });
   const byId = new Map(sources.map((source) => [source.id, source]));
 
   const ordered = sourceIds

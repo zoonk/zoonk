@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
@@ -33,7 +33,12 @@ async function ask({
 }
 
 function completeTurn(id: string, answer: string) {
-  return prisma.lessonQuestion.update({ data: { answer, status: "completed" }, where: { id } });
+  return db
+    .update(tables.lessonQuestions)
+    .set({ answer, status: "completed" })
+    .where(eq(tables.lessonQuestions.id, id))
+    .returning()
+    .then(foundRow);
 }
 
 describe("Buddy conversations", () => {
@@ -97,9 +102,11 @@ describe("Buddy conversations", () => {
       ...earlierIds.map((id) => ({ goalId: goal.id, id, updatedAt: firstAskedAt })),
     ];
 
-    await prisma.lessonQuestionThread.createMany({
-      data: threads.map((thread) => ({ ...thread, kind: "plan", userId: user.id })),
-    });
+    if (threads.length > 0) {
+      await db
+        .insert(tables.lessonQuestionThreads)
+        .values(threads.map((thread) => ({ ...thread, kind: "plan" as const, userId: user.id })));
+    }
 
     const turns = [
       { createdAt: firstAskedAt, question: "  Where\n\t do I   start? ", threadId: latestId },
@@ -111,17 +118,21 @@ describe("Buddy conversations", () => {
       })),
     ];
 
-    await prisma.lessonQuestion.createMany({
-      data: turns.map((turn) => ({
-        ...turn,
-        contextKind: "plan",
-        contextSnapshot: {},
-        goalId: turn.threadId === otherGoalId ? otherGoal.id : goal.id,
-        requestFingerprint: "fixture",
-        requestId: randomUUID(),
-        status: "completed",
-      })),
-    });
+    if (turns.length > 0) {
+      await db
+        .insert(tables.lessonQuestions)
+        .values(
+          turns.map((turn) => ({
+            ...turn,
+            contextKind: "plan" as const,
+            contextSnapshot: {},
+            goalId: turn.threadId === otherGoalId ? otherGoal.id : goal.id,
+            requestFingerprint: "fixture",
+            requestId: randomUUID(),
+            status: "completed" as const,
+          })),
+        );
+    }
 
     vi.setSystemTime(new Date("2030-01-02T07:59:59Z"));
 
@@ -163,24 +174,24 @@ describe("Buddy conversations", () => {
 
     const movedAt = new Date("2030-01-02T07:59:30Z");
 
-    await prisma.lessonQuestionThread.update({
-      data: {
-        questions: {
-          create: {
-            contextKind: "plan",
-            contextSnapshot: {},
-            createdAt: movedAt,
-            goalId: goal.id,
-            question: "Can you give another example?",
-            requestFingerprint: "fixture",
-            requestId: randomUUID(),
-            status: "completed",
-          },
-        },
-        updatedAt: movedAt,
-      },
-      where: { id: boundary.id },
-    });
+    await db
+      .insert(tables.lessonQuestions)
+      .values({
+        contextKind: "plan",
+        contextSnapshot: {},
+        createdAt: movedAt,
+        goalId: goal.id,
+        question: "Can you give another example?",
+        requestFingerprint: "fixture",
+        requestId: randomUUID(),
+        status: "completed",
+        threadId: boundary.id,
+      });
+
+    await db
+      .update(tables.lessonQuestionThreads)
+      .set({ updatedAt: movedAt })
+      .where(eq(tables.lessonQuestionThreads.id, boundary.id));
 
     await expect(
       listBuddyConversations({ cursor: firstPage.nextCursor, goalId: goal.id }),

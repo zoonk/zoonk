@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -44,21 +44,24 @@ describe("legacy original identity", () => {
         userId: user.id,
       });
 
-      const edited = await prisma.item.update({
-        data: {
-          content:
-            change === "answer"
-              ? {
-                  ...content,
-                  options: content.options.map((option) => ({
-                    ...option,
-                    isCorrect: !option.isCorrect,
-                  })),
-                }
-              : { ...content, context: "A changed passage with different assumptions." },
-        },
-        where: { id: original.id },
-      });
+      const edited = foundRow(
+        await db
+          .update(tables.items)
+          .set({
+            content:
+              change === "answer"
+                ? {
+                    ...content,
+                    options: content.options.map((option) => ({
+                      ...option,
+                      isCorrect: !option.isCorrect,
+                    })),
+                  }
+                : { ...content, context: "A changed passage with different assumptions." },
+          })
+          .where(eq(tables.items.id, original.id))
+          .returning(),
+      );
 
       mockSession(user.id);
 
@@ -89,9 +92,9 @@ describe("legacy original identity", () => {
 
       expect(recorded.mistake?.id).not.toBe(mistake.id);
 
-      await expect(prisma.mistake.findUnique({ where: { id: mistake.id } })).resolves.toMatchObject(
-        { snapshot, status: "open" },
-      );
+      await expect(
+        db.query.mistakes.findFirst({ where: { id: mistake.id } }),
+      ).resolves.toMatchObject({ snapshot, status: "open" });
     },
   );
 });
