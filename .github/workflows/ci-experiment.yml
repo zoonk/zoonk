@@ -12,67 +12,6 @@ env:
   PNPM_CONFIG_RUNTIME: "false"
 
 jobs:
-  android-home:
-    if: contains(github.event.head_commit.message, 'home lab')
-    runs-on: ubuntu-latest
-    timeout-minutes: 50
-    env:
-      GRADLE_OPTS: -Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - parallel:
-          - uses: ./.github/actions/setup-workspace
-            with:
-              package: "@zoonk/i18n"
-          - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-            with:
-              distribution: temurin
-              java-version: 25
-          - uses: ./.github/actions/android-last-build
-            with:
-              build: checks
-      - name: Clean what one build on a reused configuration cache never touches
-        run: |
-          lscpu | grep "Model name"
-          home=$HOME/.gradle/caches; transforms=$(ls -d $home/*/transforms); journal=$home/journal-1
-          sizes() { echo "-- $1: home $(du -sm $HOME/.gradle | cut -f1) MB, transforms $(du -sm $transforms | cut -f1) MB in $(ls $transforms | wc -l) entries"; }
-          sizes "as restored"
-          echo "== transforms by the day they were made (MB, entries)"
-          for d in $transforms/*/; do echo "$(date -r $d +%m-%d) $(du -sk $d | cut -f1)"; done | awk '{s[$1]+=$2; n[$1]++} END{for (d in s) printf "%s %6d MB %6d\n", d, s[d]/1024, n[d]}' | sort
-          echo "== the biggest, by what they hold"
-          du -sk $transforms/*/ | sort -rn | head -400 | while read -r size d; do echo "$size $(find $d/transformed -mindepth 1 -maxdepth 1 -printf '%f\n' 2>/dev/null | head -1)"; done | awk '{s[$2]+=$1; n[$2]++} END{for (k in s) printf "%6d MB %4d %s\n", s[k]/1024, n[k], k}' | sort -rn | head -25
-          mkdir -p $HOME/.gradle/init.d
-          cat > $HOME/.gradle/init.d/keep-a-day.gradle.kts <<'K'
-          beforeSettings {
-              caches {
-                  cleanup.set(Cleanup.ALWAYS)
-                  createdResources.setRemoveUnusedEntriesAfterDays(1)
-              }
-          }
-          K
-          cd apps/android
-          lint() {
-            start=$(date +%s)
-            ./gradlew --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC" -Dorg.gradle.jvmargs="$GRADLE_OPTS" \
-              -Pandroid.experimental.lint.reservedMemoryPerTask=512m :app:lintRelease > /tmp/gradle.txt 2>&1 || { echo "FAILED"; tail -30 /tmp/gradle.txt; }
-            echo "== $1: $(( $(date +%s) - start ))s"
-            grep -E "onfiguration cache|BUILD|actionable|went wrong|FileNotFound|NoClassDef|ClassNotFound|Download" /tmp/gradle.txt | cut -c1-240 | head -20
-            sizes "after $1"
-          }
-          lint "first run, which stores the configuration"
-          for turn in 1 2 3; do
-            # Every entry looks ten days old, so the run keeps only what it marks as used.
-            rm -f $journal/file-access.bin; sed -i "s/^inceptionTimestamp=.*/inceptionTimestamp=$(date -d '10 days ago' +%s)000/" $journal/file-access.properties
-            find $transforms -mindepth 1 -maxdepth 1 -exec touch -d '10 days ago' {} +
-            echo "internal val homeLabTurn = $turn" > core/data/src/main/kotlin/com/zoonk/android/data/HomeLab.kt
-            lint "turn $turn on a reused configuration"
-          done
-          rm -f core/data/src/main/kotlin/com/zoonk/android/data/HomeLab.kt
-          echo "// The build logic changed" >> build-logic/convention/build.gradle.kts
-          lint "a new configuration"
-          s=$(date +%s.%N); (cd $HOME && tar -cf - .gradle/caches .gradle/wrapper .m2/repository/org/robolectri* 2>/dev/null | zstd -T0 -q -o /tmp/home.tar.zst); echo "pack $(echo "$(date +%s.%N) - $s" | bc)s"; ls -l /tmp/home.tar.zst
-          mkdir /tmp/out; s=$(date +%s.%N); zstd -dc /tmp/home.tar.zst | tar -xf - -C /tmp/out; echo "write $(echo "$(date +%s.%N) - $s" | bc)s"
-
   lint-profile:
     if: contains(github.event.head_commit.message, 'check-time lab')
     runs-on: ${{ matrix.os }}
@@ -194,3 +133,32 @@ jobs:
           }
           run compiled make -C apps/apple run-mac-tests XCODEBUILD_ARGUMENTS="-resultBundlePath $RUNNER_TEMP/compiled.xcresult"
           grep -hE "elapsed" "$RUNNER_TEMP/compiled.txt" | cut -c1-200 | tail -3 || true
+
+  workflow-lab:
+    if: contains(github.event.head_commit.message, 'workers lab')
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        workers: [3, 4, 5, 6]
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_test
+      DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_test
+      - uses: ./.github/actions/setup-workspace
+      - uses: ./.github/actions/wait-for-postgres
+      - name: The whole workflow suite, twice
+        run: |
+          lscpu | grep "Model name"; pnpm --filter @zoonk/db db:setup:test
+          cpu() { awk '/^cpu /{print $2+$3+$4+$7+$8, $5+$6}' /proc/stat; }
+          for turn in 1 2; do
+            read -r b0 i0 < <(cpu); start=$(date +%s)
+            (cd apps/api && pnpm exec vitest run --config vitest.workflow.config.mts --maxWorkers=${{ matrix.workers }} > /tmp/out.txt 2>&1) && result=passed || result=failed
+            read -r b1 i1 < <(cpu); echo "== ${{ matrix.workers }} at once, turn $turn: $(( $(date +%s) - start ))s, $result, processor busy $(( 100*(b1-b0)/((b1-b0)+(i1-i0)) ))%"
+            grep -E "Test Files|      Tests |FAIL|Error:|Duration" /tmp/out.txt | cut -c1-220 | head -20
+          done
