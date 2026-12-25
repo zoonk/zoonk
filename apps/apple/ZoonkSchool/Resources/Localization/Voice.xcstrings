@@ -8,7 +8,7 @@
       "comment" : "Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score."
     },
     "Open Settings" : {
-      "comment" : "[system-settings] Opens the app's page in iOS Settings to manage microphone access.\n[system-settings] Opens the app’s page in iOS Settings to manage microphone access."
+      "comment" : "[system-settings] Opens the app’s page in iOS Settings to manage microphone access."
     },
     "Our team can listen to this recording and fix how we check speech." : {
       "comment" : "After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer."
