@@ -10,14 +10,7 @@ import {
   TimerIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-} from "../_components/list-group";
+import { ListGroup, ListRowIconLink } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { QuietDisclosure } from "../_components/quiet-disclosure";
 import { type AlphabetLink, AlphabetRow } from "../language/units/alphabet-row";
@@ -52,27 +45,6 @@ export function PathSection({
 
       <JourneyPathList links={links} />
     </PageSection>
-  );
-}
-
-function MoreRow({
-  children,
-  href,
-  icon,
-}: {
-  children: React.ReactNode;
-  href: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <ListRowLink className="lg:hidden" href={href}>
-      <ListRowLeading>
-        <ListRowIcon>{icon}</ListRowIcon>
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>{children}</ListRowTitle>
-      </ListRowContent>
-    </ListRowLink>
   );
 }
 
@@ -114,29 +86,44 @@ export function MoreSection({
       <ListGroup>
         {children}
         {links.mocks && (
-          <MoreRow href={links.mocks} icon={<TimerIcon />}>
-            {t("Mock exam")}
-          </MoreRow>
+          <ListRowIconLink
+            className="lg:hidden"
+            href={links.mocks}
+            icon={<TimerIcon />}
+            title={t("Mock exam")}
+          />
         )}
         {links.lessons && (
-          <MoreRow href={links.lessons} icon={<HistoryIcon />}>
-            {t("Your lessons")}
-          </MoreRow>
+          <ListRowIconLink
+            className="lg:hidden"
+            href={links.lessons}
+            icon={<HistoryIcon />}
+            title={t("Your lessons")}
+          />
         )}
         {links.mindMaps && (
-          <MoreRow href={links.mindMaps} icon={<NetworkIcon />}>
-            {t("Mind maps")}
-          </MoreRow>
+          <ListRowIconLink
+            className="lg:hidden"
+            href={links.mindMaps}
+            icon={<NetworkIcon />}
+            title={t("Mind maps")}
+          />
         )}
         {links.exam && (
-          <MoreRow href={links.exam} icon={<GraduationCapIcon />}>
-            {t("Your exam")}
-          </MoreRow>
+          <ListRowIconLink
+            className="lg:hidden"
+            href={links.exam}
+            icon={<GraduationCapIcon />}
+            title={t("Your exam")}
+          />
         )}
         {links.brands && (
-          <MoreRow href={links.brands} icon={<StoreIcon />}>
-            {t("Brands")}
-          </MoreRow>
+          <ListRowIconLink
+            className="lg:hidden"
+            href={links.brands}
+            icon={<StoreIcon />}
+            title={t("Brands")}
+          />
         )}
       </ListGroup>
     </PageSection>
@@ -156,16 +143,12 @@ export function ProductCourses({ links }: { links: JourneyPathLinks }) {
 
     function chapterRow({ chapterId, title }: (typeof chapters)[number]) {
       return (
-        <ListRowLink href={links.chapter(chapterId)} key={chapterId}>
-          <ListRowLeading>
-            <ListRowIcon>
-              <BookOpenIcon />
-            </ListRowIcon>
-          </ListRowLeading>
-          <ListRowContent>
-            <ListRowTitle>{title}</ListRowTitle>
-          </ListRowContent>
-        </ListRowLink>
+        <ListRowIconLink
+          href={links.chapter(chapterId)}
+          key={chapterId}
+          icon={<BookOpenIcon />}
+          title={title}
+        />
       );
     }
 
