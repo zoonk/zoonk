@@ -1,3 +1,5 @@
+import { capitalizeFirst } from "./string";
+
 export type ReadingScript = "Cyrl" | "Latn";
 
 const SERBIAN_LATIN = new Map([
@@ -242,10 +244,6 @@ export type ScriptChoice = {
 
 const SAMPLES: Record<string, string> = { sr: "Здраво" };
 
-function capitalize(name: string): string {
-  return name.charAt(0).toUpperCase() + name.slice(1);
-}
-
 /** The scripts a learner can read the language in, the stored one first; empty for one script. */
 export function getScriptChoices({
   language,
@@ -259,7 +257,7 @@ export function getScriptChoices({
 
   return getReadingScripts(language).map((code) => ({
     code,
-    name: capitalize(names.of(code) ?? code),
+    name: capitalizeFirst(names.of(code) ?? code),
     sample: inReadingScript({ language, script: code, text: sample }),
   }));
 }
