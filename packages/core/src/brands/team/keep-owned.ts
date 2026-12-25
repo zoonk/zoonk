@@ -2,13 +2,15 @@ import "server-only";
 import { type Filter, type TransactionClient, asc, db, eq, foundRow, tables } from "@zoonk/db";
 import { withTeamLocked } from "./lock-team";
 
-/** Someone who can sign in to run the page. */
-const CAN_ACT = {
-  user: { OR: [{ banned: { isNull: true } }, { banned: false }] },
+const NOT_BANNED = [{ banned: { isNull: true } }, { banned: false }] satisfies Filter<"users">[];
+
+/** Someone banned for a while comes back to run it. */
+export const ACTIVE_OWNER = {
+  role: "owner",
+  user: { OR: [...NOT_BANNED, { banExpires: { isNotNull: true } }] },
 } satisfies Filter<"members">;
 
-export const ACTIVE_OWNER = { ...CAN_ACT, role: "owner" } satisfies Filter<"members">;
-const ACTIVE_ADMIN = { ...CAN_ACT, role: "admin" } satisfies Filter<"members">;
+const ACTIVE_ADMIN = { role: "admin", user: { OR: NOT_BANNED } } satisfies Filter<"members">;
 
 async function passOnPage(tx: TransactionClient, organizationId: string): Promise<boolean> {
   const owner = await tx.query.members.findFirst({

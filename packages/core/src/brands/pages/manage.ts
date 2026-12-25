@@ -76,7 +76,7 @@ export async function listBrandPages({
 
   const pages = rows.map(({ organization: { members, ...organization }, previewKey, ...row }) => ({
     ...row,
-    /** Nobody who can sign in owns it, which ends its plan. */
+    /** Nobody is left to own it, which ends its plan. */
     hasLostOwner: row.claimedAt !== null && members.length === 0,
     link: linkTo({ ...row, organization, previewKey }),
     organization,
