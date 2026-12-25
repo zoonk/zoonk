@@ -67,29 +67,6 @@ function findFormatSkillIds({
   );
 }
 
-function findAnnouncedSkillIds({
-  announcements,
-  skills,
-}: {
-  announcements: readonly string[];
-  skills: readonly Pick<PlanGraphSkill, "name" | "skillId" | "topics">[];
-}): Set<string> {
-  if (announcements.length === 0) {
-    return new Set();
-  }
-
-  const asked = findAnnounced({
-    announcements,
-    named: skills.map((skill) => ({
-      id: skill.skillId,
-      skillIds: [skill.skillId],
-      words: [skill.name, ...(skill.topics ?? [])],
-    })),
-  });
-
-  return new Set([...asked, ...findFormatSkillIds({ announcements, skills })]);
-}
-
 export function markAnnouncedUnits({
   announcements,
   lessons,
@@ -109,12 +86,21 @@ export function markAnnouncedUnits({
 
   const announced = findAnnouncedLessonIds({ announcements, lessons });
   const formatSkills = findFormatSkillIds({ announcements, skills });
-  const askedSkills = findAnnouncedSkillIds({ announcements, skills });
+
+  const askedSkills = findAnnounced({
+    announcements,
+    named: skills.map((skill) => ({
+      id: skill.skillId,
+      skillIds: [skill.skillId],
+      words: [skill.name, ...(skill.topics ?? [])],
+    })),
+  });
 
   const isAnnounced = (unit: QueueUnit) =>
-    unit.lessonId === null
+    (unit.skillId !== null && formatSkills.has(unit.skillId)) ||
+    (unit.lessonId === null
       ? unit.skillId !== null && askedSkills.has(unit.skillId)
-      : announced.has(unit.lessonId) || (unit.skillId !== null && formatSkills.has(unit.skillId));
+      : announced.has(unit.lessonId));
 
   return units.map((unit) => (isAnnounced(unit) ? { ...unit, announced: true } : unit));
 }

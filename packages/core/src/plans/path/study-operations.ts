@@ -5,7 +5,7 @@ import { type BaseChoice, type PlanState } from "./plan-state";
 
 type OperationResult = { error: "extraUnavailable" | "notExam" } | { state: PlanState };
 
-const STUDY_KINDS: ReadonlySet<PlanOperation["kind"]> = new Set([
+const STUDY_KINDS = [
   "setBaseChoices",
   "setDifficultyBias",
   "setExtras",
@@ -16,7 +16,7 @@ const STUDY_KINDS: ReadonlySet<PlanOperation["kind"]> = new Set([
   "addMockTurns",
   "removeMockTurns",
   "setWrittenCadence",
-]);
+] as const;
 
 function setBaseChoices({
   choices,
@@ -87,22 +87,7 @@ function addMockTurns({
   return { ...mocks, turns: [...kept, ...added].toSorted((a, b) => a.from.localeCompare(b.from)) };
 }
 
-export type StudyOperation = Extract<
-  PlanOperation,
-  {
-    kind:
-      | "setBaseChoices"
-      | "setDifficultyBias"
-      | "setExtras"
-      | "setFullCourse"
-      | "setMockCadence"
-      | "setPractice"
-      | "setReview"
-      | "addMockTurns"
-      | "removeMockTurns"
-      | "setWrittenCadence";
-  }
->;
+export type StudyOperation = Extract<PlanOperation, { kind: (typeof STUDY_KINDS)[number] }>;
 
 export function applyStudyOperation({
   goalKind,
@@ -159,5 +144,5 @@ export function applyStudyOperation({
 }
 
 export function isStudyOperation(operation: PlanOperation): operation is StudyOperation {
-  return STUDY_KINDS.has(operation.kind);
+  return STUDY_KINDS.some((kind) => kind === operation.kind);
 }
