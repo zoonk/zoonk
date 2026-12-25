@@ -119,9 +119,10 @@ export function listContractNeeds({
 
   const agreed = contracts.filter(({ state }) => state === "agreed");
 
+  // One whose amount nobody knows yet can't have come, so it isn't late.
   const [oldestDue] = agreed
     .flatMap(({ payments }) => payments)
-    .filter(({ amount, dueOn, paidOn }) => !paidOn && amount !== 0n && toIsoDay(dueOn) < today)
+    .filter(({ amount, dueOn, paidOn }) => !paidOn && amount && toIsoDay(dueOn) < today)
     .map(({ dueOn }) => toIsoDay(dueOn))
     .toSorted();
 

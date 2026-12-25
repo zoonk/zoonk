@@ -37,6 +37,19 @@ export async function addToPayments(
 ): Promise<void> {
   await lockContract(tx, contractId);
 
+  // One without an amount from before this day was for a month cut by the last day that was agreed, which the
+  // contract went on past. That whole month is counted now.
+  await tx
+    .delete(tables.contractPayments)
+    .where(
+      matching.contractPayments({
+        amount: { isNull: true },
+        contractId,
+        dueOn: { lt: day },
+        paidOn: { isNull: true },
+      }),
+    );
+
   const next = await tx.query.contractPayments.findFirst({
     orderBy: { dueOn: "asc" },
     where: { contractId, dueOn: { gte: day }, paidOn: { isNull: true } },

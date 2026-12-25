@@ -2,6 +2,7 @@ import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { type ContractProduct, db, eq, matching, tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
 import { keepUploadedBlob } from "../library/sources/upload-blob";
@@ -86,6 +87,17 @@ export async function endContract({
 
     if (!run || (run.endsAt !== null && run.endsAt <= now)) {
       return { status: "notFound" };
+    }
+
+    const isPastItsDays = run.plan.untilAt !== null && run.plan.untilAt <= now;
+
+    // It stops when the next one starts, and a later day would give it that one's days.
+    if (
+      isPastItsDays &&
+      run.endsAt &&
+      toDay(lastDay) >= getDateInTimeZone({ date: run.endsAt, timeZone })
+    ) {
+      return { status: "invalid" };
     }
 
     const isShorter = await shortenContract({

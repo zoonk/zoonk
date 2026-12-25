@@ -243,6 +243,26 @@ describe("a plan given by contract", () => {
     ]);
   });
 
+  it("leaves alone one agreed before it for later days", async () => {
+    const family = await makeFamily(0);
+    const { headId } = family;
+    const sooner = { ...agreed().terms, endsOn: "2097-01-20", startsOn: "2097-01-05" };
+
+    await signAndGive({ family, sent: agreed() });
+    await signAndGive({ family, sent: agreed({ terms: sooner }) });
+
+    await db.transaction((tx) =>
+      settleContracts(tx, {
+        family,
+        now: new Date("2097-01-10T12:00:00Z"),
+        product: "schools",
+        timeZone: TIME_ZONE,
+      }),
+    );
+
+    await expect(plansAt(headId, "2098-01-31T12:00:00Z")).resolves.toHaveLength(1);
+  });
+
   it("answers the request they made, and never one from somebody else", async () => {
     const [family, other] = await Promise.all([makeFamily(0), makeFamily(0)]);
 
