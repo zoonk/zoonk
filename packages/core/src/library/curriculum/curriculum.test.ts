@@ -3,7 +3,7 @@ import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   courseChapterFixture,
   libraryChapterFixture,
@@ -874,11 +874,7 @@ describe(replanGoalsWaitingOnSkills, () => {
 
     await createGoalPath({
       goalId: goal.id,
-      graph: {
-        skills: [
-          { area: null, lessons: 4, name: skill.name, round: 0, skillId: skill.id, weight: null },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...skill, lessons: 4 }]) },
     });
 
     const course = await courseFixture({ outlineStatus: "running" });

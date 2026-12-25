@@ -1,7 +1,7 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { courseBandsFixture, courseChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -50,33 +50,27 @@ async function examCourse(
     ...attrs,
   });
 
-  await db
-    .insert(tables.examSkillGraphs)
-    .values({
-      examBlueprintId: blueprint.id,
-      generatedAt: NOW,
-      graph: untaught
-        ? {
-            ...fixture.library.graph,
-            skills: [
-              ...fixture.library.graph.skills,
-              {
-                area: "Engineering",
-                lessons: 2,
-                name: untaught.name,
-                round: 0,
-                skillId: untaught.id,
-                weight: null,
-              },
-            ],
-          }
-        : fixture.library.graph,
-      language: blueprint.language,
-      model: "test",
-      primaryCourseId: fixture.course.id,
-      promptVersion: "test",
-      runId: crypto.randomUUID(),
-    });
+  await examSkillGraphFixture({
+    blueprint,
+    generatedAt: NOW,
+    graph: untaught
+      ? {
+          ...fixture.library.graph,
+          skills: [
+            ...fixture.library.graph.skills,
+            {
+              area: "Engineering",
+              lessons: 2,
+              name: untaught.name,
+              round: 0,
+              skillId: untaught.id,
+              weight: null,
+            },
+          ],
+        }
+      : fixture.library.graph,
+    primaryCourseId: fixture.course.id,
+  });
 
   return { ...fixture, blueprint };
 }

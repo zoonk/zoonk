@@ -13,7 +13,7 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -655,30 +655,24 @@ describe(startCoursePath, () => {
         examBlueprintFixture({ name: "Robotics exam" }),
       ]);
 
-      await db
-        .insert(tables.examSkillGraphs)
-        .values({
-          examBlueprintId: blueprint.id,
-          generatedAt: NOW,
-          graph: {
-            skills: examSkills.map((name) => ({
-              area: null,
-              ...(attribution === "none"
-                ? {}
-                : { courseIds: [attribution === "course" ? course.id : randomUUID()] }),
-              lessons: 1,
-              name,
-              round: 0,
-              skillId: skills.get(name) ?? "",
-              weight: null,
-            })),
-          },
-          language: blueprint.language,
-          model: "test",
-          primaryCourseId: course.id,
-          promptVersion: "test",
-          runId: randomUUID(),
-        });
+      await examSkillGraphFixture({
+        blueprint,
+        generatedAt: NOW,
+        graph: {
+          skills: examSkills.map((name) => ({
+            area: null,
+            ...(attribution === "none"
+              ? {}
+              : { courseIds: [attribution === "course" ? course.id : randomUUID()] }),
+            lessons: 1,
+            name,
+            round: 0,
+            skillId: skills.get(name) ?? "",
+            weight: null,
+          })),
+        },
+        primaryCourseId: course.id,
+      });
 
       mockSession(user.id);
 
@@ -698,18 +692,12 @@ describe(startCoursePath, () => {
       examBlueprintFixture({ edition: examEdition("2020-11-08") }),
     ]);
 
-    await db
-      .insert(tables.examSkillGraphs)
-      .values({
-        examBlueprintId: blueprint.id,
-        generatedAt: NOW,
-        graph: {},
-        language: blueprint.language,
-        model: "test",
-        primaryCourseId: course.id,
-        promptVersion: "test",
-        runId: randomUUID(),
-      });
+    await examSkillGraphFixture({
+      blueprint,
+      generatedAt: NOW,
+      graph: {},
+      primaryCourseId: course.id,
+    });
 
     mockSession(user.id);
 

@@ -1,5 +1,10 @@
 import { type Skill } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { startAnytimeMock } from "../start-anytime-mock";
@@ -25,16 +30,7 @@ export async function mockLearnerFixture({
 
   const plan = await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: skills.map(({ area, skill }) => ({
-        area,
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
-    },
+    graph: { skills: plannedSkills(skills.map(({ area, skill }) => ({ ...skill, area }))) },
   });
 
   await Promise.all([

@@ -1,5 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import {
   chapterSkillFixture,
@@ -159,16 +160,7 @@ describe(createGoalPath, () => {
 
     await createGoalPath({
       goalId: goal.id,
-      graph: {
-        skills: [described, correlations].map((skill) => ({
-          area: null,
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
-      },
+      graph: { skills: plannedSkills([described, correlations]) },
     });
 
     const items = await db.query.planItems.findMany({
@@ -219,14 +211,7 @@ describe(createGoalPath, () => {
       }),
     );
 
-    await createGoalPath({
-      goalId: goal.id,
-      graph: {
-        skills: [
-          { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
-        ],
-      },
-    });
+    await createGoalPath({ goalId: goal.id, graph: { skills: plannedSkills([skill]) } });
 
     const items = await db.query.planItems.findMany({ where: { kind: "lesson", planId: plan.id } });
 
@@ -271,14 +256,9 @@ describe(createGoalPath, () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        skills: skills.map((skill, index) => ({
-          area: "Biology",
-          lessons: index + 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
+        skills: plannedSkills(
+          skills.map((skill, index) => ({ ...skill, area: "Biology", lessons: index + 1 })),
+        ),
       },
     });
 
@@ -455,16 +435,7 @@ describe(createGoalPath, () => {
 
     await createGoalPath({
       goalId: goal.id,
-      graph: {
-        skills: [owning, holder, selling].map((skill) => ({
-          area: null,
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
-      },
+      graph: { skills: plannedSkills([owning, holder, selling]) },
     });
 
     const items = await db.query.planItems.findMany({

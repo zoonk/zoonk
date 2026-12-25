@@ -1,7 +1,12 @@
 import { gradeWritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
 import { writeWritingPrompt } from "@zoonk/ai/tasks/items/write-writing-prompt";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -61,18 +66,7 @@ async function setup(structure = CGU) {
     userId: user.id,
   });
 
-  const graph = {
-    skills: [
-      {
-        area: "Writing",
-        lessons: 1,
-        name: writing.name,
-        round: 0,
-        skillId: writing.id,
-        weight: null,
-      },
-    ],
-  };
+  const graph = { skills: plannedSkills([{ ...writing, area: "Writing" }]) };
 
   const plan = await planFixture({ goalId: goal.id, graph, settings: { startDate: "2026-09-30" } });
   await planItemFixture({ kind: "lesson", planId: plan.id, skillId: writing.id, status: "done" });

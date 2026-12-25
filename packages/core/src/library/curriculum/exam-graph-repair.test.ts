@@ -2,7 +2,11 @@ import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  examSkillGraphFixture,
+  skillFixture,
+  skillPrerequisiteFixture,
+} from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -82,17 +86,7 @@ async function writtenGraph(country?: string) {
     })),
   };
 
-  await db
-    .insert(tables.examSkillGraphs)
-    .values({
-      examBlueprintId: blueprint.id,
-      generatedAt: new Date(),
-      graph,
-      language: blueprint.language,
-      model: "openai/gpt-6-sol",
-      promptVersion: "graph-test",
-      runId: "graph-run",
-    });
+  await examSkillGraphFixture({ blueprint, graph });
 
   return { blueprint, graph, reading, strategy };
 }

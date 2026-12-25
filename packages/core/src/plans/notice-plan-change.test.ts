@@ -1,6 +1,6 @@
 import { type ExamBlueprint, db, eq, foundRow, tables } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -138,17 +138,7 @@ function saveSharedGraph({
   blueprint: Pick<ExamBlueprint, "id" | "language">;
   graph: PlanGraph;
 }) {
-  return db
-    .insert(tables.examSkillGraphs)
-    .values({
-      examBlueprintId: blueprint.id,
-      generatedAt: new Date(),
-      graph,
-      language: blueprint.language,
-      model: "test",
-      promptVersion: "test",
-      runId: "test",
-    });
+  return examSkillGraphFixture({ blueprint, graph });
 }
 
 async function readTargetDate(goalId: string): Promise<string | null> {

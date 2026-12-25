@@ -3,7 +3,12 @@ import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { type Source, db, eq, foundRow, sql, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -168,11 +173,7 @@ async function lawGoal() {
   await Promise.all([
     planFixture({
       goalId: goal.id,
-      graph: {
-        skills: [
-          { area: "Law", lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: 3 },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...skill, area: "Law", weight: 3 }]) },
     }),
     learnerSourceFixture({
       goalId: goal.id,

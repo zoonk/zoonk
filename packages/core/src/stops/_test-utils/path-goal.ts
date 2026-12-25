@@ -1,5 +1,10 @@
 import { type PlanItemStatus, db, foundRow, matching, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -124,14 +129,7 @@ export async function pathGoalFixture({
     goalId: goal.id,
     graph: {
       skills: built.flatMap(({ area, round, rows }) =>
-        rows.map(({ skill }) => ({
-          area: area ?? null,
-          lessons: 1,
-          name: skill.name,
-          round,
-          skillId: skill.id,
-          weight: null,
-        })),
+        plannedSkills(rows.map(({ skill }) => ({ ...skill, area: area ?? null, round }))),
       ),
     },
     inputsKey: null,

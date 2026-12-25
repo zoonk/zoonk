@@ -1,5 +1,10 @@
 import { type Item, type Skill, db, eq, foundRow, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -120,16 +125,7 @@ export async function examTestGoalFixture({
 
   const plan = await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: skills.map((skill) => ({
-        area: skill.area,
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
-    },
+    graph: { skills: plannedSkills(skills) },
     placementPreparedAt: new Date(),
   });
 

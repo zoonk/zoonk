@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   courseChapterFixture,
   libraryChapterFixture,
@@ -10,7 +11,11 @@ import {
   lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  examSkillGraphFixture,
+  languageSkillGraphFixture,
+  skillFixture,
+} from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { assert, describe, expect, it } from "vitest";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
@@ -79,11 +84,7 @@ describe("content fix regressions", () => {
         language: "en",
         primaryCourseId: course.id,
       },
-      graph: {
-        skills: [
-          { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
-        ],
-      },
+      graph: { skills: plannedSkills([skill]) },
       userId: null,
     };
 
@@ -116,37 +117,16 @@ describe("content fix regressions", () => {
 
     const blueprint = await examBlueprintFixture({ language: "en" });
 
-    const graph = {
-      skills: [
-        {
-          area: null,
-          courseIds: [course.id],
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        },
-      ],
-    };
+    const graph = { skills: plannedSkills([{ ...skill, courseIds: [course.id] }]) };
 
-    const row = foundRow(
-      await db
-        .insert(tables.examSkillGraphs)
-        .values({
-          createdAt: new Date("2026-01-01"),
-          examBlueprintId: blueprint.id,
-          generatedAt: new Date("2026-01-01"),
-          graph,
-          language: blueprint.language,
-          model: "test",
-          primaryCourseId: course.id,
-          promptVersion: "test",
-          runId: "test",
-          updatedAt: new Date("2026-01-01"),
-        })
-        .returning(),
-    );
+    const row = await examSkillGraphFixture({
+      blueprint,
+      createdAt: new Date("2026-01-01"),
+      generatedAt: new Date("2026-01-01"),
+      graph,
+      primaryCourseId: course.id,
+      updatedAt: new Date("2026-01-01"),
+    });
 
     const extraSkills = graph.skills.map((entry) => ({
       ...entry,
@@ -215,33 +195,9 @@ describe("content fix regressions", () => {
 
       const skill = await skillFixture();
 
-      const graph = {
-        skills: [
-          {
-            area: null,
-            courseIds: [draft.id],
-            lessons: 1,
-            name: skill.name,
-            round: 0,
-            skillId: skill.id,
-            weight: null,
-          },
-        ],
-      };
+      const graph = { skills: plannedSkills([{ ...skill, courseIds: [draft.id] }]) };
 
-      const row = foundRow(
-        await db
-          .insert(tables.languageSkillGraphs)
-          .values({
-            generatedAt: new Date(),
-            graph,
-            model: "test",
-            promptKey: randomUUID(),
-            promptVersion: "test",
-            runId: "test",
-          })
-          .returning(),
-      );
+      const row = await languageSkillGraphFixture({ graph, promptKey: randomUUID() });
 
       await signInProposer();
 

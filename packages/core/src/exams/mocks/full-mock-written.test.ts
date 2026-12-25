@@ -5,9 +5,10 @@ import {
   goalFixture,
   planFixture,
   planItemFixture,
+  plannedSkills,
   studiedLessonsFixture,
 } from "@zoonk/testing/fixtures/goals";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { itemFixture, mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -100,24 +101,10 @@ async function setup({ objectiveCount = 0, plus = true, shortOnly = false, struc
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      skills: [
-        {
-          area: "Control",
-          lessons: 1,
-          name: control.name,
-          round: 0,
-          skillId: control.id,
-          weight: null,
-        },
-        {
-          area: "Writing",
-          lessons: 1,
-          name: writing.name,
-          round: 0,
-          skillId: writing.id,
-          weight: null,
-        },
-      ],
+      skills: plannedSkills([
+        { ...control, area: "Control" },
+        { ...writing, area: "Writing" },
+      ]),
     },
   });
 
@@ -160,16 +147,7 @@ async function setup({ objectiveCount = 0, plus = true, shortOnly = false, struc
   const [short, long, objective] = await Promise.all([
     prompt("short"),
     shortOnly ? null : prompt("long"),
-    Promise.all(
-      Array.from({ length: objectiveCount }, () =>
-        itemFixture({
-          content: choiceItemContent(),
-          examBlueprintId: blueprint.id,
-          mockOnly: true,
-          skillId: control.id,
-        }),
-      ),
-    ),
+    mockQuestionFixtures({ blueprintId: blueprint.id, count: objectiveCount, skillId: control.id }),
     planItemFixture({ kind: "lesson", planId: plan.id, position: 0, skillId: control.id }),
     plus && subscriptionFixture({ referenceId: user.id }),
   ]);

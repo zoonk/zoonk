@@ -2,6 +2,7 @@ import { db, foundRow } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -33,16 +34,7 @@ describe("checkpoint stored correction evidence", () => {
 
     const block = await studySessionBlockFixture({
       kind: "checkpoint",
-      payload: toBlockPayload({
-        checkpoint: {
-          kind: "boss",
-          mock: false,
-          passMark: 1,
-          rematch: false,
-          timeLimitMinutes: null,
-        },
-        itemIds: [item.id],
-      }),
+      payload: toBlockPayload({ checkpoint: bossCheckpoint(), itemIds: [item.id] }),
       sessionId: session.id,
       startedAt: new Date(),
       status: "active",

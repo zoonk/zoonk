@@ -87,6 +87,11 @@ export async function studySessionBlockFixture(
     .then(foundRow);
 }
 
+/** A unit's closing challenge, as its block's payload names it. */
+export function bossCheckpoint(passMark = 1) {
+  return { kind: "boss" as const, mock: false, passMark, rematch: false, timeLimitMinutes: null };
+}
+
 /** Leaves the plan for `layOutPlanFixture` to lay out. */
 export async function studySessionPlanFixture({
   goal,

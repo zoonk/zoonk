@@ -1,6 +1,6 @@
 import { type CourseLevel, db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   chapterSkillFixture,
   courseBandsFixture,
@@ -12,7 +12,7 @@ import {
   lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -24,7 +24,6 @@ import { createGoalPath } from "../../plans/create-goal-plan";
 import { findBeyondNoticeSkillIds } from "../../plans/path/beyond-notice-skills";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { MissingExamWordsError } from "../exams/words/exam-words";
-import { examGraphFixture } from "./_test-utils/exam-graphs";
 import { getStartedCourseScope, pinPlanGraphToCourse } from "./course-start-graph";
 import { type CurriculumScope } from "./curriculum-scope";
 import { resetExamSkillGraphForAdmin } from "./exam-skill-graph-reset";
@@ -102,15 +101,15 @@ async function builtGoal({
     .where(eq(tables.goals.id, inputs.goal.id));
 
   const graph = {
-    skills: skills.map((skill) => ({
-      area: "Immunology",
-      courseIds: [course.id],
-      lessons: 3,
-      name: skill.name,
-      round: 0,
-      skillId: skill.id,
-      weight: 3,
-    })),
+    skills: plannedSkills(
+      skills.map((skill) => ({
+        ...skill,
+        area: "Immunology",
+        courseIds: [course.id],
+        lessons: 3,
+        weight: 3,
+      })),
+    ),
   };
 
   await saveExamSkillGraph({
@@ -294,7 +293,7 @@ async function storedExamGraph() {
     ],
   };
 
-  await examGraphFixture({ blueprint, graph, primaryCourseId: examCourse.id });
+  await examSkillGraphFixture({ blueprint, graph, primaryCourseId: examCourse.id });
 
   return { blueprint, english, examCourse, functions, reading };
 }
@@ -419,7 +418,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
       skills: [examSkill(declared, []), examSkill(noticed, ["Funções"]), examSkill(unknown)],
     };
 
-    await examGraphFixture({ blueprint, graph, primaryCourseId: course.id });
+    await examSkillGraphFixture({ blueprint, graph, primaryCourseId: course.id });
 
     await Promise.all(
       [
@@ -504,19 +503,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
 
     await saveExamSkillGraph({
       ...started,
-      graph: {
-        skills: [
-          {
-            area: null,
-            courseIds: [course.id],
-            lessons: 2,
-            name: skill.name,
-            round: 0,
-            skillId: skill.id,
-            weight: null,
-          },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...skill, courseIds: [course.id], lessons: 2 }]) },
       provenance: {
         generatedAt: new Date(),
         model: "openai/gpt-6-sol",
@@ -585,7 +572,7 @@ async function examOfTwoCourses() {
   };
 
   await Promise.all([
-    examGraphFixture({ blueprint, graph, primaryCourseId: wholeCourse.id }),
+    examSkillGraphFixture({ blueprint, graph, primaryCourseId: wholeCourse.id }),
     itemFixture({ examBlueprintId: blueprint.id, language: "pt", skillId: subject.id }),
     placedChapter({
       area: "Matemática",
@@ -687,7 +674,7 @@ describe("the part of an exam's graph a started course plans", () => {
     };
 
     await Promise.all([
-      examGraphFixture({ blueprint, graph, primaryCourseId: languages.id }),
+      examSkillGraphFixture({ blueprint, graph, primaryCourseId: languages.id }),
       itemFixture({ examBlueprintId: blueprint.id, language: "pt", skillId: reading.id }),
       placedChapter({ area: "Linguagens", courseId: enem.id, position: 0, skills: [reading] }),
     ]);
@@ -733,7 +720,7 @@ describe("the part of an exam's graph a started course plans", () => {
       skillFixture(),
     ]);
 
-    await examGraphFixture({
+    await examSkillGraphFixture({
       blueprint,
       graph: {
         skills: [examGraphSkill(reading, { area: "Linguagens", courseIds: [languages.id] })],
@@ -906,15 +893,9 @@ async function claimedGraph(
     .where(eq(tables.goals.id, inputs.goal.id));
 
   const graph = {
-    skills: skills.map((skill) => ({
-      area: "Italiano",
-      courseIds: [course.id],
-      lessons: 12,
-      name: skill.name,
-      round: 0,
-      skillId: skill.id,
-      weight: null,
-    })),
+    skills: plannedSkills(
+      skills.map((skill) => ({ ...skill, area: "Italiano", courseIds: [course.id], lessons: 12 })),
+    ),
   };
 
   const kept = await claimLanguageSkillGraph({

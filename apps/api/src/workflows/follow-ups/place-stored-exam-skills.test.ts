@@ -4,7 +4,12 @@ import { ensureGoalExamWords } from "@zoonk/core/library/exams/words/ensure-exam
 import { EGE_PHYSICS } from "@zoonk/core/seed/ege-physics-exam";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { db, foundRow, matching, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import {
   chapterSkillFixture,
@@ -212,11 +217,7 @@ describe("placing pre-existing exam plans after their first wording", () => {
 
         return planFixture({
           goalId: goal.id,
-          graph: {
-            skills: [
-              { area: skill.name, lessons: 1, name: skill.name, round: 0, skillId: skill.id },
-            ],
-          },
+          graph: { skills: plannedSkills([{ ...skill, area: skill.name }]) },
         });
       }),
     );

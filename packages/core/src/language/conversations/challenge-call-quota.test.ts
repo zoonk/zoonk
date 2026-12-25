@@ -2,6 +2,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -61,16 +62,7 @@ async function reachedChallenge() {
 
   const block = await studySessionBlockFixture({
     kind: "checkpoint",
-    payload: {
-      checkpoint: {
-        kind: "boss",
-        mock: false,
-        passMark: 0,
-        rematch: false,
-        timeLimitMinutes: null,
-      },
-      planItemId: item.id,
-    },
+    payload: { checkpoint: bossCheckpoint(0), planItemId: item.id },
     sessionId: session.id,
   });
 

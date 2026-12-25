@@ -136,14 +136,9 @@ async function examSetup({
     planFixture({
       goalId: goal.id,
       graph: {
-        skills: skills.map((skill, index) => ({
-          area: areas[index] ?? "",
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
+        skills: plannedSkills(
+          skills.map((skill, index) => ({ ...skill, area: areas[index] ?? "" })),
+        ),
       },
     }),
     plus ? subscriptionFixture({ referenceId: user.id }) : null,

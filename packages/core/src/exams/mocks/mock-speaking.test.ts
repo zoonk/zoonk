@@ -1,8 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { generateExamSpeakingCard } from "@zoonk/ai/tasks/language/exam-speaking-card";
 import { db, foundRow } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
+import { mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -66,30 +71,16 @@ async function speakingSetup() {
 
   const plan = await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: [
-        {
-          area: "Lectura",
-          lessons: 1,
-          name: reading.name,
-          round: 0,
-          skillId: reading.id,
-          weight: null,
-        },
-      ],
-    },
+    graph: { skills: plannedSkills([{ ...reading, area: "Lectura" }]) },
   });
 
   await Promise.all([
     planItemFixture({ kind: "lesson", planId: plan.id, position: 0, skillId: reading.id }),
-    ...Array.from({ length: READING_QUESTIONS }, () =>
-      itemFixture({
-        content: choiceItemContent(),
-        examBlueprintId: blueprint.id,
-        mockOnly: true,
-        skillId: reading.id,
-      }),
-    ),
+    mockQuestionFixtures({
+      blueprintId: blueprint.id,
+      count: READING_QUESTIONS,
+      skillId: reading.id,
+    }),
     subscriptionFixture({ referenceId: user.id }),
   ]);
 

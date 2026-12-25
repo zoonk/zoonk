@@ -1,5 +1,6 @@
 import { db, eq, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   courseChapterFixture,
   libraryChapterFixture,
@@ -111,17 +112,9 @@ async function setup() {
   await createGoalPath({
     goalId: goal.id,
     graph: {
-      skills: [
-        {
-          area: "Inglês",
-          courseIds: [course.id],
-          lessons: SKILL_LESSONS,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        },
-      ],
+      skills: plannedSkills([
+        { ...skill, area: "Inglês", courseIds: [course.id], lessons: SKILL_LESSONS },
+      ]),
     },
   });
 
@@ -304,15 +297,9 @@ describe("skill extensions", () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        skills: skills.map((skill) => ({
-          area: "Inglês",
-          courseIds: [course.id],
-          lessons: 8,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
+        skills: plannedSkills(
+          skills.map((skill) => ({ ...skill, area: "Inglês", courseIds: [course.id], lessons: 8 })),
+        ),
       },
     });
 

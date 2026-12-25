@@ -1,5 +1,10 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  choiceItemContent,
+  itemFixture,
+  mockQuestionFixtures,
+  skillFixture,
+} from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -76,15 +81,8 @@ async function breakSetup() {
   });
 
   await Promise.all(
-    skills.flatMap((skill) =>
-      Array.from({ length: 6 }, () =>
-        itemFixture({
-          content: choiceItemContent(),
-          examBlueprintId: blueprint.id,
-          mockOnly: true,
-          skillId: skill.id,
-        }),
-      ),
+    skills.map((skill) =>
+      mockQuestionFixtures({ blueprintId: blueprint.id, count: 6, skillId: skill.id }),
     ),
   );
 

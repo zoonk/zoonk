@@ -1,6 +1,11 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import {
@@ -275,11 +280,7 @@ describe(getPathSyllabusView, () => {
 
     await planFixture({
       goalId: goal.id,
-      graph: {
-        skills: [
-          { area: "Writing", lessons: 1, name: writing.name, round: 0, skillId: writing.id },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...writing, area: "Writing" }]) },
       inputsKey: "stages:fixture",
     });
 
@@ -505,13 +506,9 @@ describe(getPathSyllabusView, () => {
     await planFixture({
       goalId: goal.id,
       graph: {
-        skills: skills.map((skill, index) => ({
-          area: headings[index],
-          lessons: 2,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-        })),
+        skills: plannedSkills(
+          skills.map((skill, index) => ({ ...skill, area: headings[index], lessons: 2 })),
+        ),
       },
       inputsKey: "stages:fixture",
     });
@@ -559,13 +556,7 @@ describe(getPathSyllabusView, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        skills: [membrane, osmosis].map((skill) => ({
-          area: skill.name,
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-        })),
+        skills: plannedSkills([membrane, osmosis].map((skill) => ({ ...skill, area: skill.name }))),
       },
       inputsKey: "stages:fixture",
     });

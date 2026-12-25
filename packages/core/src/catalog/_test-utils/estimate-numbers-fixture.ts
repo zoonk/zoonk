@@ -1,4 +1,3 @@
-import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   chapterSkillFixture,
@@ -10,7 +9,7 @@ import {
   lessonSkillFixture,
   libraryLessonsFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 
 const NUMBERS_TODAY = "2020-09-28";
@@ -91,18 +90,12 @@ export async function estimateNumbersFixture() {
     })),
   };
 
-  await db
-    .insert(tables.examSkillGraphs)
-    .values({
-      examBlueprintId: blueprint.id,
-      generatedAt: NUMBERS_NOW,
-      graph,
-      language: blueprint.language,
-      model: "fixture",
-      primaryCourseId: course.id,
-      promptVersion: "fixture",
-      runId: "fixture",
-    });
+  await examSkillGraphFixture({
+    blueprint,
+    generatedAt: NUMBERS_NOW,
+    graph,
+    primaryCourseId: course.id,
+  });
 
   return { blueprint, chapters, course, graph, skills };
 }

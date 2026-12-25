@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -48,14 +48,13 @@ async function jeeGoal() {
   await planFixture({
     goalId: goal.id,
     graph: {
-      skills: skills.map((skill, index) => ({
-        area: null,
-        lessons: 1,
-        name: skill.name,
-        round: index < 4 ? 0 : 1,
-        skillId: skill.id,
-        weight: weights[index] ?? null,
-      })),
+      skills: plannedSkills(
+        skills.map((skill, index) => ({
+          ...skill,
+          round: index < 4 ? 0 : 1,
+          weight: weights[index] ?? null,
+        })),
+      ),
     },
   });
 
@@ -95,14 +94,9 @@ async function splitIntoSubjects({
       .update(tables.plans)
       .set({
         graph: {
-          skills: skills.map(({ area, round, skill, weight }) => ({
-            area,
-            lessons: 1,
-            name: skill.name,
-            round,
-            skillId: skill.id,
-            weight,
-          })),
+          skills: plannedSkills(
+            skills.map(({ area, round, skill, weight }) => ({ ...skill, area, round, weight })),
+          ),
         },
       })
       .where(eq(tables.plans.goalId, goal.id)),

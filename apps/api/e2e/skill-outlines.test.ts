@@ -5,7 +5,12 @@ import { db } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { skillOutlineGenerationSchema } from "../src/lib/openapi/schemas/skill-outlines";
@@ -23,19 +28,7 @@ async function createFarGoal({ userId }: { userId: string }) {
 
   const plan = await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: [
-        {
-          area: null,
-          courseIds: [course.id],
-          lessons: 12,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        },
-      ],
-    },
+    graph: { skills: plannedSkills([{ ...skill, courseIds: [course.id], lessons: 12 }]) },
   });
 
   await planItemFixture({ planId: plan.id, position: 0, skillId: skill.id });

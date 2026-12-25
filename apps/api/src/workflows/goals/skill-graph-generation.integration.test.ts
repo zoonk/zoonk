@@ -7,11 +7,10 @@ import {
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
-import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
@@ -117,17 +116,10 @@ describe("durable skill graph generation", () => {
 
     const otherExam = await examBlueprintFixture();
 
-    await db
-      .insert(tables.examSkillGraphs)
-      .values({
-        examBlueprintId: otherExam.id,
-        generatedAt: new Date(),
-        graph: { skills: [{ courseIds: [course.id], lessons: 4, skillId: skill.id }] },
-        language: otherExam.language,
-        model: "test",
-        promptVersion: "test",
-        runId: randomUUID(),
-      });
+    await examSkillGraphFixture({
+      blueprint: otherExam,
+      graph: { skills: [{ courseIds: [course.id], lessons: 4, skillId: skill.id }] },
+    });
 
     const { data, ...frame } = taskResult({
       ...FRAME,

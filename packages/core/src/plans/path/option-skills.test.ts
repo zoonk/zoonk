@@ -1,4 +1,5 @@
 import { db, tables } from "@zoonk/db";
+import { examSkillGraphFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { readMockStructure } from "../../exams/mocks/_utils/read-mock-structure";
@@ -202,17 +203,7 @@ describe(chooseExamOptionSkills, () => {
 
     expect(ids(pickedFrench)).toStrictEqual(["french-reading", "french-writing", "common-writing"]);
 
-    await db
-      .insert(tables.examSkillGraphs)
-      .values({
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: full,
-        language: blueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: crypto.randomUUID(),
-      });
+    await examSkillGraphFixture({ blueprint, graph: full });
 
     const rebuilt = await pick({ ...full, skills: [common] }, french);
 

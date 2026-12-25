@@ -1,7 +1,7 @@
 import { focusTestSummarySchema } from "@zoonk/core/learner/placement/focus-test-contract";
 import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   placementAnswerResponseSchema,
@@ -20,14 +20,9 @@ test("Focus test API saves a guest's answers, resumes, and continues without a u
   await planFixture({
     goalId: goal.id,
     graph: {
-      skills: skills.map((skill, index) => ({
-        area: `Subject ${index + 1}`,
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(
+        skills.map((skill, index) => ({ ...skill, area: `Subject ${index + 1}` })),
+      ),
     },
     items: skills.map((skill) => ({ skillId: skill.id })),
     placementPreparedAt: new Date(),

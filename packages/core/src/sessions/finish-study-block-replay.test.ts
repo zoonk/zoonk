@@ -1,6 +1,7 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -22,13 +23,7 @@ import { doneBeat } from "./story-facts";
 
 const NOTHING = { energy: null, level: null };
 
-const BOSS: BlockPayload["checkpoint"] = {
-  kind: "boss",
-  mock: false,
-  passMark: 1,
-  rematch: false,
-  timeLimitMinutes: null,
-};
+const BOSS: BlockPayload["checkpoint"] = bossCheckpoint();
 
 const PRACTICE_MISSION = { picks: [{ anchor: {}, kind: "practice", total: 1 }], version: 1 };
 

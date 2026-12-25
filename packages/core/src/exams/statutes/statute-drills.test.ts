@@ -1,5 +1,5 @@
 import { db, matching, tables } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   examBlueprintFixture,
@@ -55,17 +55,10 @@ async function lawGoal({
   await planFixture({
     goalId: goal.id,
     graph: {
-      skills: [
-        { area: "Law", lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: 3 },
-        {
-          area: "Portuguese",
-          lessons: 1,
-          name: other.name,
-          round: 0,
-          skillId: other.id,
-          weight: 2,
-        },
-      ],
+      skills: plannedSkills([
+        { ...skill, area: "Law", weight: 3 },
+        { ...other, area: "Portuguese", weight: 2 },
+      ]),
     },
   });
 

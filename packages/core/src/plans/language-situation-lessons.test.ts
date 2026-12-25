@@ -1,5 +1,6 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   courseChapterFixture,
   libraryChapterFixture,
@@ -96,15 +97,9 @@ async function aimedGoal({
   await createGoalPath({
     goalId: goal.id,
     graph: {
-      skills: skills.map((skill) => ({
-        area: "English",
-        courseIds: [courseId],
-        lessons: skill.lessons,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(
+        skills.map((skill) => ({ ...skill, area: "English", courseIds: [courseId] })),
+      ),
     },
   });
 

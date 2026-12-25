@@ -37,7 +37,7 @@ import { refreshGoalPath } from "@zoonk/core/plans/refresh-goal-path";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { markPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planItemFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -1502,15 +1502,7 @@ describe(goalContentWorkflow, () => {
         .update(tables.plans)
         .set({
           graph: {
-            skills: skills.map((skill) => ({
-              area: null,
-              courseIds: [course.id],
-              lessons: 1,
-              name: skill.name,
-              round: 0,
-              skillId: skill.id,
-              weight: null,
-            })),
+            skills: plannedSkills(skills.map((skill) => ({ ...skill, courseIds: [course.id] }))),
           },
         })
         .where(eq(tables.plans.goalId, goal.id))
@@ -1576,21 +1568,7 @@ describe(goalContentWorkflow, () => {
     const plan = foundRow(
       await db
         .update(tables.plans)
-        .set({
-          graph: {
-            skills: [
-              {
-                area: null,
-                courseIds: [course.id],
-                lessons: 1,
-                name: skill.name,
-                round: 0,
-                skillId: skill.id,
-                weight: null,
-              },
-            ],
-          },
-        })
+        .set({ graph: { skills: plannedSkills([{ ...skill, courseIds: [course.id] }]) } })
         .where(eq(tables.plans.goalId, goal.id))
         .returning(),
     );

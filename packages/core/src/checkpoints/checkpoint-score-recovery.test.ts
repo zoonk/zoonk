@@ -1,5 +1,6 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -48,13 +49,7 @@ describe("finished challenge score recovery", () => {
     const block = await studySessionBlockFixture({
       kind: "checkpoint",
       payload: toBlockPayload({
-        checkpoint: {
-          kind: "boss",
-          mock: false,
-          passMark: 5,
-          rematch: false,
-          timeLimitMinutes: null,
-        },
+        checkpoint: bossCheckpoint(5),
         itemIds: items.map((item) => item.id),
         planItemId: boss.id,
         skillIds: skills.map((skill) => skill.id),

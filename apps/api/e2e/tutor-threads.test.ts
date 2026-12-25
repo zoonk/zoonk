@@ -10,7 +10,12 @@ import {
 import { pathSyllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -74,16 +79,10 @@ async function createModulesGoal(userId: string) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      skills: [
-        {
-          area: "User research",
-          lessons: 1,
-          name: interview.name,
-          round: 0,
-          skillId: interview.id,
-        },
-        { area: "Prototyping", lessons: 1, name: prototype.name, round: 0, skillId: prototype.id },
-      ],
+      skills: plannedSkills([
+        { ...interview, area: "User research" },
+        { ...prototype, area: "Prototyping" },
+      ]),
     },
   });
 

@@ -5,7 +5,7 @@ import {
   planItemFixture,
   plannedSkills,
 } from "@zoonk/testing/fixtures/goals";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseRows } from "@zoonk/testing/statement-counter";
@@ -59,19 +59,7 @@ describe(examNoticePlansWorkflow, () => {
 
     const [plan, shared] = await Promise.all([
       planFixture({ goalId: goal.id, graph }),
-      db
-        .insert(tables.examSkillGraphs)
-        .values({
-          examBlueprintId: blueprint.id,
-          generatedAt: new Date(),
-          graph,
-          language: blueprint.language,
-          model: "test",
-          promptVersion: "test",
-          runId: "test",
-        })
-        .returning()
-        .then(foundRow),
+      examSkillGraphFixture({ blueprint, graph }),
     ]);
 
     await examNoticePlansWorkflow({ examBlueprintId: blueprint.id });

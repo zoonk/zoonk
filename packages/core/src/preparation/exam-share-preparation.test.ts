@@ -1,5 +1,10 @@
 import { db, eq, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -39,14 +44,13 @@ describe(getPathGoalPreparation, () => {
       userId: user.id,
     });
 
-    const graphSkills = [math, ...languages].map((entry, index) => ({
-      area: index === 0 ? "Math" : "Language",
-      lessons: 1,
-      name: entry.name,
-      round: 0,
-      skillId: entry.id,
-      weight: 1,
-    }));
+    const graphSkills = plannedSkills(
+      [math, ...languages].map((entry, index) => ({
+        ...entry,
+        area: index === 0 ? "Math" : "Language",
+        weight: 1,
+      })),
+    );
 
     const plan = await planFixture({ goalId: goal.id, graph: { skills: graphSkills } });
 

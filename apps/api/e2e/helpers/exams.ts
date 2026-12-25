@@ -1,8 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { type APIRequestContext } from "@playwright/test";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -68,14 +73,7 @@ export async function createExamGoal(userId: string, reserveQuestions = MOCK_QUE
   });
 
   await Promise.all([
-    ...Array.from({ length: reserveQuestions }, () =>
-      itemFixture({
-        content: choiceItemContent(),
-        examBlueprintId: blueprint.id,
-        mockOnly: true,
-        skillId: skill.id,
-      }),
-    ),
+    mockQuestionFixtures({ blueprintId: blueprint.id, count: reserveQuestions, skillId: skill.id }),
     lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
     planFixture({
       goalId: goal.id,
@@ -137,14 +135,9 @@ export async function createBreakExamGoal(userId: string) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      skills: skills.map((skill, index) => ({
-        area: BREAK_AREAS[index] ?? "",
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(
+        skills.map((skill, index) => ({ ...skill, area: BREAK_AREAS[index] ?? "" })),
+      ),
     },
   });
 
@@ -152,15 +145,12 @@ export async function createBreakExamGoal(userId: string) {
     ...skills.map((skill, position) =>
       planItemFixture({ kind: "lesson", planId: plan.id, position, skillId: skill.id }),
     ),
-    ...skills.flatMap((skill) =>
-      Array.from({ length: BREAK_SECTION_QUESTIONS }, () =>
-        itemFixture({
-          content: choiceItemContent(),
-          examBlueprintId: blueprint.id,
-          mockOnly: true,
-          skillId: skill.id,
-        }),
-      ),
+    ...skills.map((skill) =>
+      mockQuestionFixtures({
+        blueprintId: blueprint.id,
+        count: BREAK_SECTION_QUESTIONS,
+        skillId: skill.id,
+      }),
     ),
   ]);
 

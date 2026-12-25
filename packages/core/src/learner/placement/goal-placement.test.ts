@@ -1,5 +1,10 @@
 import { db, eq, matching, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import {
   choiceItemContent,
@@ -64,14 +69,9 @@ async function graphGoalFixture({
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      skills: skills.map((skill, index) => ({
-        area: planSkills[index]?.area ?? null,
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(
+        skills.map((skill, index) => ({ ...skill, area: planSkills[index]?.area ?? null })),
+      ),
     },
   });
 

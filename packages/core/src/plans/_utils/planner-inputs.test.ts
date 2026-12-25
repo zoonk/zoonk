@@ -1,5 +1,5 @@
-import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   chapterSkillFixture,
   courseChapterFixture,
@@ -10,7 +10,7 @@ import {
   lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -181,19 +181,7 @@ describe(loadGoalPlannerLessons, () => {
 
     const lessons = await loadGoalPlannerLessons({
       goal,
-      graph: {
-        skills: [
-          {
-            area: null,
-            courseIds: [course.id],
-            lessons: 2,
-            name: skill.name,
-            round: 0,
-            skillId: skill.id,
-            weight: null,
-          },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...skill, courseIds: [course.id], lessons: 2 }]) },
       userId: user.id,
     });
 
@@ -212,17 +200,10 @@ describe(chooseExamOptionSkills, () => {
 
     const small = { ...item, lessons: 2, name: "Read set notation", skillId: "notation" };
 
-    await db
-      .insert(tables.examSkillGraphs)
-      .values({
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: { skills: [{ ...item, lessons: 12 }, { ...option, lessons: 8 }, small] },
-        language: blueprint.language,
-        model: "test/fixture",
-        promptVersion: "test",
-        runId: crypto.randomUUID(),
-      });
+    await examSkillGraphFixture({
+      blueprint,
+      graph: { skills: [{ ...item, lessons: 12 }, { ...option, lessons: 8 }, small] },
+    });
 
     const planned = await Promise.all(
       [4, 24].map((lessons) =>

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   choiceItemContent,
   itemFixture,
@@ -52,14 +52,14 @@ async function examGoal() {
   await planFixture({
     goalId: goal.id,
     graph: {
-      skills: skills.map((skill, index) => ({
-        area: layout[index]?.area ?? null,
-        lessons: 1,
-        name: skill.name,
-        round: layout[index]?.round ?? 0,
-        skillId: skill.id,
-        weight: layout[index]?.weight ?? null,
-      })),
+      skills: plannedSkills(
+        skills.map((skill, index) => ({
+          ...skill,
+          area: layout[index]?.area ?? null,
+          round: layout[index]?.round ?? 0,
+          weight: layout[index]?.weight ?? null,
+        })),
+      ),
     },
   });
 

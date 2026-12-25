@@ -1,4 +1,4 @@
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -64,16 +64,7 @@ async function navigationSetup(navigation: SectionNavigation) {
     userId: user.id,
   });
 
-  await Promise.all(
-    Array.from({ length: QUESTIONS }, () =>
-      itemFixture({
-        content: choiceItemContent(),
-        examBlueprintId: blueprint.id,
-        mockOnly: true,
-        skillId: skill.id,
-      }),
-    ),
-  );
+  await mockQuestionFixtures({ blueprintId: blueprint.id, count: QUESTIONS, skillId: skill.id });
 
   const id = await startFullMock(goal.id);
   const mock = await readMock(id);

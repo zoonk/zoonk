@@ -17,7 +17,7 @@ import { createGoalPath } from "@zoonk/core/plans/create-goal-plan";
 import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   courseChapterFixture,
   libraryChapterFixture,
@@ -1714,17 +1714,7 @@ describe(courseOutlineWorkflow, () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        skills: [
-          {
-            area: "Inglês",
-            courseIds: [course.id],
-            lessons: 12,
-            name: skill.name,
-            round: 0,
-            skillId: skill.id,
-            weight: null,
-          },
-        ],
+        skills: plannedSkills([{ ...skill, area: "Inglês", courseIds: [course.id], lessons: 12 }]),
       },
     });
 

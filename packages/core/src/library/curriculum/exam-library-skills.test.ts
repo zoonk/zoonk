@@ -12,13 +12,12 @@ import {
   lessonSkillFixture,
   libraryLessonsFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { skillFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, skillFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { type PlanGraph } from "../../plans/path/plan-state";
-import { examGraphFixture } from "./_test-utils/exam-graphs";
 import { saveGoalSkills } from "./_test-utils/save-goal-skills";
 import { findExamLibrary } from "./exam-library-skills";
 import { type GoalSkillGraph, linkGoalSkillPrerequisites } from "./save-goal-skills";
@@ -173,7 +172,7 @@ describe("Library skills", () => {
       ...lessons.map((lesson, position) =>
         chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position }),
       ),
-      examGraphFixture({
+      examSkillGraphFixture({
         blueprint: otherBlueprint,
         graph: toPlanGraph([{ course, lessons: 1, skill: placed }]),
       }),
@@ -216,7 +215,7 @@ describe("Library skills", () => {
       .values({ prerequisiteId: base!.id, skillId: placed!.id });
 
     await Promise.all([
-      examGraphFixture({
+      examSkillGraphFixture({
         blueprint: otherBlueprint,
         graph: toPlanGraph([
           { course, skill: base! },
@@ -225,7 +224,7 @@ describe("Library skills", () => {
           { course, skill: merged! },
         ]),
       }),
-      examGraphFixture({ blueprint, graph: toPlanGraph([{ course, skill: own! }]) }),
+      examSkillGraphFixture({ blueprint, graph: toPlanGraph([{ course, skill: own! }]) }),
     ]);
 
     const { skills: listed } = await findExamLibrary({
@@ -268,7 +267,7 @@ describe(findExamLibrary, () => {
       { prerequisiteId: equations!.id, skillId: speeds!.id },
     ]);
 
-    await examGraphFixture({
+    await examSkillGraphFixture({
       blueprint: otherBlueprint,
       graph: toPlanGraph([
         { course: mathematics, skill: arithmetic! },

@@ -1,5 +1,5 @@
 import { db, eq, matching, tables } from "@zoonk/db";
-import { planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { planItemFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -334,12 +334,13 @@ describe(getPathGoalPreparation, () => {
       .update(tables.plans)
       .set({
         graph: {
-          skills: [...skills, leftOut].map((skill, index) => ({
-            lessons: 3,
-            name: skill.name,
-            round: index < 2 ? 0 : 1,
-            skillId: skill.id,
-          })),
+          skills: plannedSkills(
+            [...skills, leftOut].map((skill, index) => ({
+              ...skill,
+              lessons: 3,
+              round: index < 2 ? 0 : 1,
+            })),
+          ),
         },
       })
       .where(eq(tables.plans.id, plan.id));
@@ -535,12 +536,13 @@ describe(getPathGoalPreparation, () => {
       .update(tables.plans)
       .set({
         graph: {
-          skills: [...skills, leftOut].map((skill, index) => ({
-            lessons: 3,
-            name: skill.name,
-            round: index < 2 ? 0 : 1,
-            skillId: skill.id,
-          })),
+          skills: plannedSkills(
+            [...skills, leftOut].map((skill, index) => ({
+              ...skill,
+              lessons: 3,
+              round: index < 2 ? 0 : 1,
+            })),
+          ),
         },
       })
       .where(eq(tables.plans.id, plan.id));

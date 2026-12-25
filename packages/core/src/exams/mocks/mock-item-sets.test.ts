@@ -2,6 +2,7 @@ import {
   choiceItemContent,
   itemFixture,
   itemSetFixture,
+  mockQuestionFixtures,
   skillFixture,
 } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -69,16 +70,7 @@ async function setsSetup() {
     ),
   );
 
-  await Promise.all(
-    Array.from({ length: SINGLES }, () =>
-      itemFixture({
-        content: choiceItemContent(),
-        examBlueprintId: blueprint.id,
-        mockOnly: true,
-        skillId: skill.id,
-      }),
-    ),
-  );
+  await mockQuestionFixtures({ blueprintId: blueprint.id, count: SINGLES, skillId: skill.id });
 
   return {
     id: await startFullMock(goal.id),

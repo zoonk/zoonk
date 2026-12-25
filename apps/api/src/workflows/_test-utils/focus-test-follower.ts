@@ -1,5 +1,5 @@
 import { db, foundRow } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 
@@ -17,9 +17,7 @@ export async function followWithOutdatedSummary(examBlueprintId: string) {
 
   await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: [{ area: "Reading", lessons: 2, name: skill.name, round: 0, skillId: skill.id }],
-    },
+    graph: { skills: plannedSkills([{ ...skill, area: "Reading", lessons: 2 }]) },
   });
 
   return goal;

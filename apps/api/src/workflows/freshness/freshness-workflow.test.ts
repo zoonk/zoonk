@@ -36,14 +36,14 @@ import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { blobStoreFixture } from "@zoonk/testing/fixtures/blobs";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import {
   brandFixture,
   productFixture,
   productReleaseFixture,
 } from "@zoonk/testing/fixtures/products";
-import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, learnerSourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
@@ -463,9 +463,7 @@ describe(freshnessWorkflow, () => {
 
     await planFixture({
       goalId: goal.id,
-      graph: {
-        skills: [{ area: "Reading", lessons: 2, name: skill.name, round: 0, skillId: skill.id }],
-      },
+      graph: { skills: plannedSkills([{ ...skill, area: "Reading", lessons: 2 }]) },
     });
 
     const current = withExamDate({ extraction, line: OLD_DATE_LINE });
@@ -699,9 +697,7 @@ describe(freshnessWorkflow, () => {
 
     await planFixture({
       goalId: goal.id,
-      graph: {
-        skills: [{ area: "Reading", lessons: 2, name: skill.name, round: 0, skillId: skill.id }],
-      },
+      graph: { skills: plannedSkills([{ ...skill, area: "Reading", lessons: 2 }]) },
     });
 
     serveNotice(`${notice}\n${NEXT_EDITION_LINE}`);
@@ -898,17 +894,7 @@ describe(freshnessWorkflow, () => {
     });
 
     await Promise.all([
-      db
-        .insert(tables.examSkillGraphs)
-        .values({
-          examBlueprintId: blueprint.id,
-          generatedAt: new Date(),
-          graph,
-          language: blueprint.language,
-          model: "test/fixture",
-          promptVersion: "test",
-          runId: randomUUID(),
-        }),
+      examSkillGraphFixture({ blueprint, graph }),
       planFixture({ goalId: goal.id, graph }),
     ]);
 
@@ -979,28 +965,14 @@ describe(freshnessWorkflow, () => {
       skillFixture(),
     ]);
 
-    await db
-      .insert(tables.examSkillGraphs)
-      .values({
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: {
-          skills: [
-            {
-              area: "Introduction",
-              courseIds: [course.id],
-              lessons: 5,
-              name: skill.name,
-              round: 0,
-              skillId: skill.id,
-            },
-          ],
-        },
-        language: blueprint.language,
-        model: "test/fixture",
-        promptVersion: "test",
-        runId: randomUUID(),
-      });
+    await examSkillGraphFixture({
+      blueprint,
+      graph: {
+        skills: plannedSkills([
+          { ...skill, area: "Introduction", courseIds: [course.id], lessons: 5 },
+        ]),
+      },
+    });
 
     const level = "beginner" as const;
 

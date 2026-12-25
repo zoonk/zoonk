@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockAccountSession } from "../_test-utils/mock-session";
@@ -81,16 +82,7 @@ describe.each([true, false])("background re-plan bursts (guest: %s)", (isAnonymo
 
     await createGoalPath({
       goalId: goal.id,
-      graph: {
-        skills: skills.map((skill) => ({
-          area: null,
-          lessons: 3,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
-      },
+      graph: { skills: plannedSkills(skills.map((skill) => ({ ...skill, lessons: 3 }))) },
     });
 
     const start = await coursePlacementSitting(

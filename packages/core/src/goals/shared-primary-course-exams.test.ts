@@ -2,7 +2,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -71,22 +71,13 @@ async function sharedCourse({
         ),
       };
 
-      const stored = foundRow(
-        await db
-          .insert(tables.examSkillGraphs)
-          .values({
-            examBlueprintId: blueprint.id,
-            generatedAt: NOW,
-            graph,
-            language: blueprint.language,
-            model: "fixture",
-            primaryCourseId: primary ? course.id : null,
-            promptVersion: "fixture",
-            runId: "fixture",
-            updatedAt: new Date(NOW.getTime() + index * 60_000),
-          })
-          .returning(),
-      );
+      const stored = await examSkillGraphFixture({
+        blueprint,
+        generatedAt: NOW,
+        graph,
+        primaryCourseId: primary ? course.id : null,
+        updatedAt: new Date(NOW.getTime() + index * 60_000),
+      });
 
       return { blueprint, graph, stored };
     }),

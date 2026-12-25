@@ -1,5 +1,10 @@
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -35,15 +40,12 @@ describe(listPlanOutlineNeeds, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        skills: [notes, written, basics, advanced].map((skill) => ({
-          area: null,
-          courseIds: [courseOf.get(skill.id) ?? ""],
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
+        skills: plannedSkills(
+          [notes, written, basics, advanced].map((skill) => ({
+            ...skill,
+            courseIds: [courseOf.get(skill.id) ?? ""],
+          })),
+        ),
       },
     });
 
@@ -114,18 +116,7 @@ describe(listPlanOutlineNeeds, () => {
 
     const plan = await planFixture({
       goalId: goal.id,
-      graph: {
-        skills: [
-          {
-            area: "Inglês",
-            lessons: 8,
-            name: topic.name,
-            round: 0,
-            skillId: topic.id,
-            weight: null,
-          },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...topic, area: "Inglês", lessons: 8 }]) },
     });
 
     await planItemFixture({ planId: plan.id, position: 0, skillId: topic.id });
@@ -172,26 +163,17 @@ describe(listPlanOutlineNeeds, () => {
             weight: 2,
           },
         ],
-        skills: [
+        skills: plannedSkills([
+          { ...skill, area: "Ética Profissional", courseIds: [course.id], lessons: 4, weight: 3 },
           {
-            area: "Ética Profissional",
-            courseIds: [course.id],
-            lessons: 4,
-            name: skill.name,
-            round: 0,
-            skillId: skill.id,
-            weight: 3,
-          },
-          {
+            ...otherSkill,
             area: "Direito Constitucional",
             courseIds: [otherCourse.id],
             lessons: 4,
-            name: otherSkill.name,
             round: 1,
-            skillId: otherSkill.id,
             weight: 3,
           },
-        ],
+        ]),
       },
     });
 

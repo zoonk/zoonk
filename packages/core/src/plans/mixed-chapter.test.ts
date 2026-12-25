@@ -1,5 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   chapterSkillFixture,
   courseChapterFixture,
@@ -73,15 +74,9 @@ describe(createGoalPath, () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        skills: topics.map(({ area, skill }) => ({
-          area,
-          courseIds: [course.id],
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
+        skills: plannedSkills(
+          topics.map(({ area, skill }) => ({ ...skill, area, courseIds: [course.id] })),
+        ),
       },
     });
 

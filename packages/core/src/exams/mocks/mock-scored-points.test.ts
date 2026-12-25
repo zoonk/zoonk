@@ -1,5 +1,5 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -126,15 +126,8 @@ async function setup(examStructure: object = structure({ p2Points: 2 })) {
   });
 
   await Promise.all(
-    skills.flatMap((skill) =>
-      Array.from({ length: ITEMS_PER_AREA }, () =>
-        itemFixture({
-          content: choiceItemContent(),
-          examBlueprintId: blueprint.id,
-          mockOnly: true,
-          skillId: skill.id,
-        }),
-      ),
+    skills.map((skill) =>
+      mockQuestionFixtures({ blueprintId: blueprint.id, count: ITEMS_PER_AREA, skillId: skill.id }),
     ),
   );
 

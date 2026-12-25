@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   courseChapterFixture,
   libraryChapterFixture,
@@ -11,7 +11,7 @@ import {
   lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { languageSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
@@ -335,34 +335,13 @@ describe("shared plan graphs", () => {
     const course = await courseFixture({ isPublished: true });
     const skill = await skillFixture();
 
-    const graph = {
-      skills: [
-        {
-          area: null,
-          courseIds: [course.id],
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        },
-      ],
-    };
+    const graph = { skills: plannedSkills([{ ...skill, courseIds: [course.id] }]) };
 
-    const row = foundRow(
-      await db
-        .insert(tables.languageSkillGraphs)
-        .values({
-          generatedAt: new Date(),
-          graph,
-          model: "test",
-          primaryCourseId: course.id,
-          promptKey: randomUUID(),
-          promptVersion: "test",
-          runId: "test",
-        })
-        .returning(),
-    );
+    const row = await languageSkillGraphFixture({
+      graph,
+      primaryCourseId: course.id,
+      promptKey: randomUUID(),
+    });
 
     const fixed = { ...graph, skills: graph.skills.map((entry) => ({ ...entry, lessons: 2 })) };
 

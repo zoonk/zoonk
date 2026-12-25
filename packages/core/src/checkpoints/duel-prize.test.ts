@@ -2,6 +2,7 @@ import { db, tables } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -55,13 +56,7 @@ async function openedDuels() {
       estimatedMinutes: 8,
       kind: "checkpoint",
       payload: toBlockPayload({
-        checkpoint: {
-          kind: "boss",
-          mock: false,
-          passMark: PASS_MARK,
-          rematch: false,
-          timeLimitMinutes: null,
-        },
+        checkpoint: bossCheckpoint(PASS_MARK),
         itemIds: questions.map(({ id }) => id),
         planItemId: item.id,
         skillIds: [skillId],

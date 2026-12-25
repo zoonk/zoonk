@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { db, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   courseChapterFixture,
   libraryChapterFixture,
@@ -348,17 +348,9 @@ describe("planning a skill from its own course", () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        skills: [
-          {
-            area: "Língua Portuguesa",
-            courseIds: [portuguese.id],
-            lessons: 2,
-            name: skill.name,
-            round: 0,
-            skillId: skill.id,
-            weight: null,
-          },
-        ],
+        skills: plannedSkills([
+          { ...skill, area: "Língua Portuguesa", courseIds: [portuguese.id], lessons: 2 },
+        ]),
       },
     });
 

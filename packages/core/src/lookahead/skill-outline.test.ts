@@ -1,6 +1,11 @@
 import { db, eq, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import {
   chapterSkillFixture,
   courseChapterFixture,
@@ -38,15 +43,9 @@ async function farPlan({ beginner = 2, isAnonymous = false } = {}) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      skills: all.map((skill) => ({
-        area: null,
-        courseIds: [course.id],
-        lessons: 12,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(
+        all.map((skill) => ({ ...skill, courseIds: [course.id], lessons: 12 })),
+      ),
     },
   });
 

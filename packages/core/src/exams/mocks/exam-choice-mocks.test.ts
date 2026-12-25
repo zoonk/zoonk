@@ -1,6 +1,11 @@
 import { db, eq, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
+import { mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -79,16 +84,7 @@ async function setup(examChoices: readonly { group: string; subjects: string[] }
 
   const plan = await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: skills.map(({ area, skill }) => ({
-        area,
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
-    },
+    graph: { skills: plannedSkills(skills.map(({ area, skill }) => ({ ...skill, area }))) },
     settings: { examChoices },
   });
 
@@ -96,15 +92,8 @@ async function setup(examChoices: readonly { group: string; subjects: string[] }
     ...skills.map(({ skill }, position) =>
       planItemFixture({ kind: "lesson", planId: plan.id, position, skillId: skill.id }),
     ),
-    ...skills.flatMap(({ skill }) =>
-      Array.from({ length: 3 }, () =>
-        itemFixture({
-          content: choiceItemContent(),
-          examBlueprintId: blueprint.id,
-          mockOnly: true,
-          skillId: skill.id,
-        }),
-      ),
+    ...skills.map(({ skill }) =>
+      mockQuestionFixtures({ blueprintId: blueprint.id, count: 3, skillId: skill.id }),
     ),
     subscriptionFixture({ referenceId: user.id }),
   ]);

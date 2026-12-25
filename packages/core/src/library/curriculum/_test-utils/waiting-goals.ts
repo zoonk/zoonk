@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Course, db, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { type skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { createGoalPath } from "../../../plans/create-goal-plan";
@@ -33,14 +33,7 @@ export async function waitingGoal(...skills: Skill[]) {
   await createGoalPath({
     goalId: goal.id,
     graph: {
-      skills: skills.map((skill) => ({
-        area: "Physics",
-        lessons: 2,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(skills.map((skill) => ({ ...skill, area: "Physics", lessons: 2 }))),
     },
   });
 

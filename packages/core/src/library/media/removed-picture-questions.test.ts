@@ -3,6 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -131,15 +132,7 @@ describe("a question whose picture is removed after a failed check", () => {
   it("drops out of a checkpoint that hasn't asked it yet, which then finishes without it", async () => {
     const { answer, asset, ids, plain } = await heldQuestions({
       kind: "checkpoint",
-      payload: {
-        checkpoint: {
-          kind: "boss",
-          mock: false,
-          passMark: 1,
-          rematch: false,
-          timeLimitMinutes: null,
-        },
-      },
+      payload: { checkpoint: bossCheckpoint() },
     });
 
     await answer(plain.id);

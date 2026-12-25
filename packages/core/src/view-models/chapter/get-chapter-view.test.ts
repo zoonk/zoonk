@@ -1,5 +1,5 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { planItemFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   learnerSkillFixture,
   mistakeFixture,
@@ -341,13 +341,13 @@ describe(getChapterView, () => {
         .update(tables.plans)
         .set({
           graph: {
-            skills: skills.map((skill, index) => ({
-              area: index < 2 ? "Removed" : "Kept",
-              lessons: 1,
-              name: skill.name,
-              round: Math.floor(index / 2),
-              skillId: skill.id,
-            })),
+            skills: plannedSkills(
+              skills.map((skill, index) => ({
+                ...skill,
+                area: index < 2 ? "Removed" : "Kept",
+                round: Math.floor(index / 2),
+              })),
+            ),
           },
           settings: { skippedAreas: ["Removed"] },
         })

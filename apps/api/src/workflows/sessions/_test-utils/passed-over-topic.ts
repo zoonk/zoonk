@@ -1,5 +1,5 @@
 import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
@@ -35,18 +35,7 @@ export async function passedOverTopic() {
 
   await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: [
-        {
-          area: "Biologia",
-          lessons: 1,
-          name: nucleus.name,
-          round: 0,
-          skillId: nucleus.id,
-          weight: null,
-        },
-      ],
-    },
+    graph: { skills: plannedSkills([{ ...nucleus, area: "Biologia" }]) },
     inputsKey: "stages:claims",
     settings: { baseChoices: [{ choice: "skip", skillId: nucleus.id }] },
   });

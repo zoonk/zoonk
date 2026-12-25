@@ -1,4 +1,5 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   attemptFixture,
   mistakeFixture,
@@ -176,13 +177,13 @@ describe(listCurrentUserMistakes, () => {
         .update(tables.plans)
         .set({
           graph: {
-            skills: [removed, kept].map((skill, round) => ({
-              area: round === 0 ? "Removed" : "Kept",
-              lessons: 1,
-              name: skill?.name,
-              round,
-              skillId: skill?.id,
-            })),
+            skills: plannedSkills(
+              [removed, kept].map((skill, round) => ({
+                ...foundRow(skill),
+                area: round === 0 ? "Removed" : "Kept",
+                round,
+              })),
+            ),
           },
         })
         .where(eq(tables.plans.id, plan.id)),
@@ -247,13 +248,13 @@ describe(listCurrentUserMistakes, () => {
         .update(tables.plans)
         .set({
           graph: {
-            skills: skills.map((skill, round) => ({
-              area: round === 0 ? "Removed" : "Kept",
-              lessons: 1,
-              name: skill.name,
-              round,
-              skillId: skill.id,
-            })),
+            skills: plannedSkills(
+              skills.map((skill, round) => ({
+                ...skill,
+                area: round === 0 ? "Removed" : "Kept",
+                round,
+              })),
+            ),
           },
           settings: { skippedAreas: ["Removed"] },
         })

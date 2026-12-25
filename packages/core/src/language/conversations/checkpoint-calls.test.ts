@@ -2,6 +2,7 @@ import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversat
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -61,16 +62,7 @@ async function reachedCheckpointFixture({ speaking }: { speaking: number }) {
 
   const block = await studySessionBlockFixture({
     kind: "checkpoint",
-    payload: {
-      checkpoint: {
-        kind: "boss",
-        mock: false,
-        passMark: 0,
-        rematch: false,
-        timeLimitMinutes: null,
-      },
-      planItemId: boss.id,
-    },
+    payload: { checkpoint: bossCheckpoint(0), planItemId: boss.id },
     sessionId: session.id,
   });
 

@@ -2,7 +2,12 @@ import { randomUUID } from "node:crypto";
 import { type Page, expect } from "@playwright/test";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { TWO_AREAS, examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -64,14 +69,7 @@ export async function createAnytimeMockLearner({
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      skills: skills.map((skill, index) => ({
-        area: areaOf(index),
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(skills.map((skill, index) => ({ ...skill, area: areaOf(index) }))),
     },
   });
 

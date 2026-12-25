@@ -1,10 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { listeningContent, listeningSetFixture } from "@zoonk/testing/fixtures/listening";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  choiceItemContent,
+  itemFixture,
+  mockQuestionFixtures,
+  skillFixture,
+} from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { mockViewResponseSchema } from "../src/lib/openapi/schemas/mock-exam";
@@ -72,17 +82,12 @@ async function createListeningExamGoal(userId: string) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      skills: [
-        { area: "Listening", skill },
-        { area: "Reading", skill: reading },
-      ].map((entry) => ({
-        area: entry.area,
-        lessons: 1,
-        name: entry.skill.name,
-        round: 0,
-        skillId: entry.skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(
+        [
+          { area: "Listening", skill },
+          { area: "Reading", skill: reading },
+        ].map((entry) => ({ ...entry.skill, area: entry.area })),
+      ),
     },
   });
 
@@ -112,14 +117,11 @@ async function createListeningExamGoal(userId: string) {
         }),
       ),
     ),
-    ...Array.from({ length: READING_QUESTIONS }, () =>
-      itemFixture({
-        content: choiceItemContent(),
-        examBlueprintId: blueprint.id,
-        mockOnly: true,
-        skillId: reading.id,
-      }),
-    ),
+    mockQuestionFixtures({
+      blueprintId: blueprint.id,
+      count: READING_QUESTIONS,
+      skillId: reading.id,
+    }),
     planItemFixture({ kind: "lesson", planId: plan.id, position: 0, skillId: reading.id }),
   ]);
 

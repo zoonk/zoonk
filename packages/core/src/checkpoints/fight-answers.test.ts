@@ -3,6 +3,7 @@ import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -45,13 +46,7 @@ async function setup() {
     estimatedMinutes: 8,
     kind: "checkpoint",
     payload: toBlockPayload({
-      checkpoint: {
-        kind: "boss",
-        mock: false,
-        passMark: getPassMark(questions.length),
-        rematch: false,
-        timeLimitMinutes: null,
-      },
+      checkpoint: bossCheckpoint(getPassMark(questions.length)),
       itemIds: questions.map(({ id }) => id),
       planItemId: item.id,
       skillIds: [skill.id],

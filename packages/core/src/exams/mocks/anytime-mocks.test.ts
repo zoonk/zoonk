@@ -2,7 +2,7 @@ import { type Filter, db, eq, foundRow, matching, sameAs, tables } from "@zoonk/
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { itemFixture, mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   TWO_AREAS,
   TWO_AREA_MOCK_STRUCTURE,
@@ -69,15 +69,8 @@ async function anytimeSetup({
   });
 
   await Promise.all(
-    skills.flatMap((skill) =>
-      Array.from({ length: itemsPerSkill }, () =>
-        itemFixture({
-          content: choiceItemContent(),
-          examBlueprintId: blueprint.id,
-          mockOnly: true,
-          skillId: skill.id,
-        }),
-      ),
+    skills.map((skill) =>
+      mockQuestionFixtures({ blueprintId: blueprint.id, count: itemsPerSkill, skillId: skill.id }),
     ),
   );
 

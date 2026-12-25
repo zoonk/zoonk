@@ -1,4 +1,5 @@
 import { db, eq, tables } from "@zoonk/db";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   attemptFixture,
   learnerSkillFixture,
@@ -121,14 +122,14 @@ describe(getPathProgressView, () => {
       .update(tables.plans)
       .set({
         graph: {
-          skills: skills.map((skill, index) => ({
-            area: "Math",
-            lessons: 1,
-            name: skill.name,
-            round: index < 2 ? 0 : 1,
-            skillId: skill.id,
-            weight: index === 1 ? 5 : 1,
-          })),
+          skills: plannedSkills(
+            skills.map((skill, index) => ({
+              ...skill,
+              area: "Math",
+              round: index < 2 ? 0 : 1,
+              weight: index === 1 ? 5 : 1,
+            })),
+          ),
         },
       })
       .where(eq(tables.plans.id, plan.id));

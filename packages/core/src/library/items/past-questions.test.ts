@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type PastQuestion } from "@zoonk/ai/tasks/items/past-questions";
 import { db } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -73,10 +73,7 @@ async function examGoal({
     userId: user.id,
   });
 
-  await planFixture({
-    goalId: goal.id,
-    graph: { skills: [{ lessons: 1, name: skill.name, round: 0, skillId: skill.id }] },
-  });
+  await planFixture({ goalId: goal.id, graph: { skills: plannedSkills([skill]) } });
 
   return { blueprint, goal, skill };
 }

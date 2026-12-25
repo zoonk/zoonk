@@ -302,19 +302,7 @@ describe(getLearnerSummary, () => {
 
     await planFixture({
       goalId: goal.id,
-      graph: {
-        skills: [
-          {
-            area: null,
-            courseIds: [other.id],
-            lessons: 1,
-            name: standInSkill.name,
-            round: 0,
-            skillId: standInSkill.id,
-            weight: null,
-          },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...standInSkill, courseIds: [other.id] }]) },
       items: [
         { skillId: standInSkill.id },
         { chapterId: otherChapter.id, skillId: otherSkill.id },
