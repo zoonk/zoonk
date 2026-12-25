@@ -204,7 +204,7 @@
       "trainingId"
     ],
     "command": "training",
-    "description": "One training: its courseId in each language, its lessons, its documents and what stands between it and a person's yes. How it goes is counted for the whole company or the teams this person leads, never by name.",
+    "description": "One training: its courseId in each language, its lessons, its documents and what stands between it and a person's yes. How it goes is counted for the whole company or the teams this person leads, never by name: peopleAt is where the person sees who finished.",
     "file": false,
     "method": "GET",
     "options": [],
@@ -276,7 +276,7 @@
   {
     "arguments": [],
     "command": "ask",
-    "description": "Asks to give a course, a conversation or something to do to whole teams, to add a conversation to practice, or to write to whoever still has something to do. With batchId, the lessons propose_changes stored are read on the same page and approved with one passkey. Nobody gets anything until a person approves at approveAt: always give them that link.",
+    "description": "Asks to give a course, a conversation or something to do to whole teams, to add a conversation to practice, or to remind whoever still has something to do, in words you write. With batchId, the lessons propose_changes stored are read on the same page and approved with one passkey, so this approveAt is the only link to give. Nobody gets anything until a person approves at approveAt: always give them that link.",
     "file": true,
     "method": "POST",
     "options": [],

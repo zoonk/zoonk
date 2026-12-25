@@ -2911,7 +2911,7 @@
     },
     "/companies/{company}/trainings/{trainingId}": {
       "get": {
-        "description": "One training: its courseId in each language, its lessons, its documents and what stands between it and a person's yes. How it goes is counted for the whole company or the teams this person leads, never by name.",
+        "description": "One training: its courseId in each language, its lessons, its documents and what stands between it and a person's yes. How it goes is counted for the whole company or the teams this person leads, never by name: peopleAt is where the person sees who finished.",
         "operationId": "get_training",
         "security": [
           {
@@ -2951,6 +2951,18 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "peopleAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The page with who finished, for the person to open. null: it isn't theirs to see"
+                    },
                     "progress": {
                       "anyOf": [
                         {
@@ -2962,7 +2974,8 @@
                             "done": {
                               "type": "integer",
                               "minimum": -9007199254740991,
-                              "maximum": 9007199254740991
+                              "maximum": 9007199254740991,
+                              "description": "People with nothing of it left to do. One that comes back opens again before the last time stops counting, so list_required can say more are covered"
                             },
                             "dueOn": {
                               "anyOf": [
@@ -2974,7 +2987,8 @@
                                 {
                                   "type": "null"
                                 }
-                              ]
+                              ],
+                              "description": "The first day anybody left was given, which can have passed"
                             },
                             "hard": {
                               "type": "array",
@@ -3127,7 +3141,8 @@
                             "notYet": {
                               "type": "integer",
                               "minimum": -9007199254740991,
-                              "maximum": 9007199254740991
+                              "maximum": 9007199254740991,
+                              "description": "People who haven't started what they have of it now"
                             },
                             "people": {
                               "type": "integer",
@@ -3869,6 +3884,7 @@
                     }
                   },
                   "required": [
+                    "peopleAt",
                     "progress",
                     "training"
                   ],
@@ -4620,7 +4636,8 @@
                           "done": {
                             "type": "integer",
                             "minimum": 0,
-                            "maximum": 9007199254740991
+                            "maximum": 9007199254740991,
+                            "description": "People it still counts for today"
                           },
                           "everyMonths": {
                             "anyOf": [
@@ -4766,12 +4783,14 @@
                     "learned": {
                       "type": "integer",
                       "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "maximum": 9007199254740991,
+                      "description": "People who started or finished something in the last 30 days"
                     },
                     "minutes": {
                       "type": "integer",
                       "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "maximum": 9007199254740991,
+                      "description": "Planned, of what a law or the company's own date asked, done in the last 30 days"
                     },
                     "rows": {
                       "type": "array",
@@ -4811,7 +4830,8 @@
                           "trainingId"
                         ],
                         "additionalProperties": false
-                      }
+                      },
+                      "description": "Empty while there's nothing to say yet, which never means that all is well"
                     },
                     "teams": {
                       "type": "array",
@@ -4837,7 +4857,8 @@
                     "toGo": {
                       "type": "integer",
                       "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "maximum": 9007199254740991,
+                      "description": "People with a course left that a law asks for. No other course counts"
                     },
                     "today": {
                       "type": "string",
@@ -5012,7 +5033,8 @@
                               "cents": {
                                 "type": "integer",
                                 "minimum": 0,
-                                "maximum": 9007199254740991
+                                "maximum": 9007199254740991,
+                                "description": "By the day, for everybody who was there, so whoever left is in it too"
                               },
                               "count": {
                                 "type": "integer",
@@ -5199,7 +5221,8 @@
                                 "cents": {
                                   "type": "integer",
                                   "minimum": 0,
-                                  "maximum": 9007199254740991
+                                  "maximum": 9007199254740991,
+                                  "description": "By the day, for everybody who was there, so whoever left is in it too"
                                 },
                                 "count": {
                                   "type": "integer",
@@ -5468,7 +5491,7 @@
     },
     "/companies/{company}/requests": {
       "post": {
-        "description": "Asks to give a course, a conversation or something to do to whole teams, to add a conversation to practice, or to write to whoever still has something to do. With batchId, the lessons propose_changes stored are read on the same page and approved with one passkey. Nobody gets anything until a person approves at approveAt: always give them that link.",
+        "description": "Asks to give a course, a conversation or something to do to whole teams, to add a conversation to practice, or to remind whoever still has something to do, in words you write. With batchId, the lessons propose_changes stored are read on the same page and approved with one passkey, so this approveAt is the only link to give. Nobody gets anything until a person approves at approveAt: always give them that link.",
         "operationId": "ask_for_team",
         "security": [
           {
@@ -5750,7 +5773,7 @@
                     "additionalProperties": false
                   },
                   "message": {
-                    "description": "Goes to whoever in those teams still has it to do, in their working hours",
+                    "description": "A reminder about one course or conversation. Goes to whoever in those teams still has it to do, in their working hours, so you never need to know who that is",
                     "type": "object",
                     "properties": {
                       "about": {

@@ -36,7 +36,10 @@ export const monthSchema = z.object({
   fixedCents: cents.describe("What a contract has for everybody, due in these days"),
   id: z.string(),
   lastDay: z.date(),
-  people: z.object({ cents, count: z.int().nonnegative() }),
+  people: z.object({
+    cents: cents.describe("By the day, for everybody who was there, so whoever left is in it too"),
+    count: z.int().nonnegative(),
+  }),
   personCents: cents.nullable(),
   totalCents: cents,
 });

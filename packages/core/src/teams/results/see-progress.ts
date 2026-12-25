@@ -131,7 +131,11 @@ export const seeProgress = defineTeamsRead({
   needs: "leads",
   output: z.object({
     canTeach: z.boolean(),
-    done: z.int(),
+    done: z
+      .int()
+      .describe(
+        "People with nothing of it left to do. One that comes back opens again before the last time stops counting, so list_required can say more are covered",
+      ),
     dueOn: z.date().nullable(),
     /** The hardest first. Empty for fewer than five people. */
     hard: z.array(z.string()),
@@ -144,7 +148,7 @@ export const seeProgress = defineTeamsRead({
     news: z
       .object({ days: z.int().nullable(), done: z.int(), people: z.int(), words: z.string() })
       .nullable(),
-    notYet: z.int(),
+    notYet: z.int().describe("People who haven't started what they have of it now"),
     people: z.int(),
     /** For whoever keeps it right and whoever runs the company. */
     said: z.array(z.string()),

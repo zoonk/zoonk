@@ -24,12 +24,15 @@ export const seeResults = defineTeamsRead({
   name: "seeResults",
   needs: "runs",
   output: z.object({
-    learned: z.int(),
-    /** Planned, of what a law or the company's own date asked, done in the last 30 days. */
-    minutes: z.int(),
-    rows: z.array(rowSchema),
+    learned: z.int().describe("People who started or finished something in the last 30 days"),
+    minutes: z
+      .int()
+      .describe("Planned, of what a law or the company's own date asked, done in the last 30 days"),
+    rows: z
+      .array(rowSchema)
+      .describe("Empty while there's nothing to say yet, which never means that all is well"),
     teams: z.array(z.object({ id: uuidSchema(), name: z.string() })),
-    toGo: z.int(),
+    toGo: z.int().describe("People with a course left that a law asks for. No other course counts"),
     today: z.date(),
   }),
   reach: "people",
