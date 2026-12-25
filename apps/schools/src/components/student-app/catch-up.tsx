@@ -61,7 +61,7 @@ function MissedClassRow({
 
   return (
     <ListRow>
-      <ListRowLeading className={cn(photos.length > 0 && "row-first-line")}>
+      <ListRowLeading className={cn(photos.length > 0 && "row-first-line self-start")}>
         <SubjectGlyph subject={getSchoolSubject(subject.key)} />
       </ListRowLeading>
       <ListRowContent className="gap-2.5">
