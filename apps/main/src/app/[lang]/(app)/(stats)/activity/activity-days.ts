@@ -4,10 +4,7 @@ import { type ChartPointDetail } from "@zoonk/ui/components/chart-inspector";
 import { formatDuration } from "@zoonk/utils/duration";
 import { getExtracted } from "next-intl/server";
 import { getProgressDayFormatter } from "../_components/progress-insight-date-label";
-import { StatsCalendar, type StatsCalendarLegend } from "../_components/stats-calendar";
 import { getActivityCalendarIntensity } from "./_utils/activity-calendar-intensity";
-
-const ACTIVITY_CHART_TITLE_ID = "activity-chart-title";
 
 /** Blue means studied, as everywhere in the app. */
 const INTENSITY_CLASSES = [
@@ -34,7 +31,7 @@ function getActivityDayClasses(days: LearningActivityDay[]): string[] {
 }
 
 /** Each day's shade and what its tooltip says, and the legend that reads the shades. */
-async function getActivityDays(days: LearningActivityDay[]) {
+export async function getActivityDays(days: LearningActivityDay[]) {
   const [t, legend, locale] = await Promise.all([
     getExtracted(),
     getExtracted("activityLegend"),
@@ -67,47 +64,30 @@ async function getActivityDays(days: LearningActivityDay[]) {
     intensityClass: classes[index] ?? INTENSITY_CLASSES[0],
   }));
 
-  const legendText: StatsCalendarLegend = {
-    classes: INTENSITY_CLASSES.slice(1),
-    high: legend({
-      description: "[activity-legend] The dark end of a heatmap's legend: more activity.",
-      message: "More",
-    }),
-    label: legend({
-      description: "Legend of a heatmap, from the lightest to the darkest squares.",
-      message: "Activity from less to more",
-    }),
-    low: legend({
-      description: "[activity-legend] The light end of a heatmap's legend: less activity.",
-      message: "Less",
-    }),
-    title: t({
-      description:
-        "[activity-legend] Names the legend of a calendar of the days the learner studied: a darker square means more minutes studied that day.",
-      id: "activityLegendStudyTime",
-      message: "Study time",
-    }),
-  };
-
   return {
     details: days.map((day): ChartPointDetail => [formatDay(day.date), formatStudy(day)]),
     gridLabel: t("Activity by day"),
-    legend: legendText,
+    legend: {
+      classes: INTENSITY_CLASSES.slice(1),
+      high: legend({
+        description: "[activity-legend] The dark end of a heatmap's legend: more activity.",
+        message: "More",
+      }),
+      label: legend({
+        description: "Legend of a heatmap, from the lightest to the darkest squares.",
+        message: "Activity from less to more",
+      }),
+      low: legend({
+        description: "[activity-legend] The light end of a heatmap's legend: less activity.",
+        message: "Less",
+      }),
+      title: t({
+        description:
+          "[activity-legend] Names the legend of a calendar of the days the learner studied: a darker square means more minutes studied that day.",
+        id: "activityLegendStudyTime",
+        message: "Study time",
+      }),
+    },
     shaded,
   };
-}
-
-/** A year of days, a column a week. */
-export async function ActivityChart({ days }: { days: LearningActivityDay[] }) {
-  const { details, gridLabel, legend, shaded } = await getActivityDays(days);
-
-  return (
-    <StatsCalendar
-      days={shaded}
-      details={details}
-      gridLabel={gridLabel}
-      legend={legend}
-      titleId={ACTIVITY_CHART_TITLE_ID}
-    />
-  );
 }

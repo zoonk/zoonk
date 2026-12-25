@@ -3,9 +3,9 @@
 import { type ScorePerformance } from "@zoonk/core/progress/score-performance";
 import { formatMetricPercent } from "@zoonk/utils/number";
 import { useExtracted, useFormatter } from "next-intl";
-import { ProgressChartFigure } from "../_components/progress-chart-figure";
 import { type SerializedScoreDataPoint } from "./score-chart";
 
+/** Recharts measures the chart from this parent, which needs `min-w-0` to shrink in a flex row. */
 export function ScoreChartFigure({
   children,
   dataPoints,
@@ -20,7 +20,7 @@ export function ScoreChartFigure({
   const formattedScore = formatMetricPercent({ format, value: performance.score });
 
   return (
-    <ProgressChartFigure label={t("Weekly score trend")}>
+    <figure aria-label={t("Weekly score trend")} className="w-full min-w-0">
       <figcaption className="sr-only">
         {t("{score} across {count, plural, one {# answer} other {# answers}}", {
           count: performance.totalAnswers,
@@ -40,6 +40,6 @@ export function ScoreChartFigure({
       </figcaption>
 
       {children}
-    </ProgressChartFigure>
+    </figure>
   );
 }
