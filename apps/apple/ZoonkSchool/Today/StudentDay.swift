@@ -33,7 +33,7 @@ private struct FirstCard: View {
       if let now = order.now {
         NowCard(item: now, languages: day.languages, opener: opener)
       } else if let away = day.catchUp {
-        AwayCard(away: away, isFirst: true)
+        AwayCard(away: away, isFirst: order.isAwayFirst)
       }
     }
     .overlay(alignment: .topTrailing) {
@@ -67,6 +67,18 @@ private struct StudentDay: View {
 
     if order.now == nil, day.catchUp == nil { NothingLeft(buddy: buddy) }
     if buddy == nil { PickBuddyCard() }
+
+    if !day.events.isEmpty {
+      Section {
+        ForEach(day.events, id: \.self) { event in
+          ListRow(event.title) {
+            RowSymbol("calendar")
+          } trailing: {
+            DayDetail(words: SchoolDay.near(event.day, today: day.today))
+          }
+        }
+      }
+    }
 
     section(LocalizedStringResource("To do", table: "Today"), order.due) {
       ItemRow(item: $0, opener: opener, end: dueDay($0), hasLetter: $0.hasWords)
@@ -113,7 +125,7 @@ private struct StudentDay: View {
 extension OwnDayOrder where Item == StudentItem {
   fileprivate init(_ day: StudentToday) {
     self.init(
-      top: day.top?.value1, next: day.next, due: day.due, wasAway: day.catchUp != nil,
+      top: day.top?.value1, next: day.next, due: day.due, hasMissed: day.catchUp?.hasToDo == true,
       isInClass: day.isInClass, isTest: { $0.kind == .test })
   }
 }
@@ -147,6 +159,11 @@ private struct NowCard: View {
   }
 }
 
+extension StudentToday.CatchUpPayload {
+  /// False when there's only what was on the board.
+  fileprivate var hasToDo: Bool { contains { !$0.items.isEmpty } }
+}
+
 /// For whoever was away: one door to all of it, in the order the class did it.
 private struct AwayCard: View {
   @Environment(SchoolRouter.self) private var router
@@ -158,7 +175,11 @@ private struct AwayCard: View {
     let start = Button {
       router.open(CatchUpPage())
     } label: {
-      StartLabel()
+      if away.hasToDo {
+        StartLabel()
+      } else {
+        Text("Open", tableName: "Today", comment: "[open-action] Opens what waits for someone.")
+      }
     }
     .controlSize(.large)
     .buttonSizing(.flexible)

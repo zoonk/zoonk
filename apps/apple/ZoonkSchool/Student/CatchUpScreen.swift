@@ -8,8 +8,8 @@ struct CatchUpPage: SchoolPage {
   var screen: some View { CatchUpScreen() }
 }
 
-/// What the class did on each day they weren't here, in order. What they've done since is gone from
-/// it.
+/// What the class did on each day they weren't here, in order, and what was on the board. What they've
+/// done since is gone from it.
 private struct CatchUpScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @State private var opener = ItemOpener()
@@ -17,7 +17,7 @@ private struct CatchUpScreen: View {
   private var day: Resource<StudentToday> { dependencies.today.student }
 
   private var missed: [StudentToday.CatchUpPayloadPayload] {
-    (day.value?.catchUp ?? []).filter { !$0.items.isEmpty }
+    day.value?.catchUp ?? []
   }
 
   var body: some View {
@@ -31,6 +31,9 @@ private struct CatchUpScreen: View {
 
       ForEach(missed, id: \.day) { missed in
         Section {
+          ForEach(missed.classes, id: \.sessionId) {
+            MissedClassRow(missed: $0, languages: day.languages)
+          }
           ForEach(missed.items, id: \.key) { item in
             ItemRow(item: item, opener: opener, end: item.length)
           }
@@ -40,12 +43,41 @@ private struct CatchUpScreen: View {
       }
     }
     .bottomBar {
-      if let first = missed.first?.items.first {
+      if let first = missed.lazy.compactMap(\.items.first).first {
         StartButton(item: first, opener: opener)
           .buttonStyle(.mainAction)
       }
     }
     .onVisitEnd { opener.leave() }
+  }
+}
+
+/// A class with nothing to do about it: its topic, and what was on the board.
+private struct MissedClassRow: View {
+  @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
+
+  let missed: SchoolSchemas.MissedClass
+  let languages: [String]
+
+  var body: some View {
+    let subject = SchoolSubject.name(missed.subject.name.additionalProperties, in: languages)
+
+    VStack(alignment: .leading, spacing: 10) {
+      ListRow(missed.title ?? subject) {
+        SubjectGlyph(subject: SchoolSubject.color(of: missed.subject.key))
+      }
+
+      if !missed.photos.isEmpty {
+        BoardTiles {
+          ForEach(missed.photos.enumerated(), id: \.element) { index, name in
+            PhotoTile(
+              path: "board-photos/\(missed.sessionId)/\(name)",
+              label: HandedInFile.Kind.photo.label(index + 1), shape: .board)
+          }
+        }
+        .padding(.leading, markWidth + MarkColumnMetrics.gap)
+      }
+    }
   }
 }
 

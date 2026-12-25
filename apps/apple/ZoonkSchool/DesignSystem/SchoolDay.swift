@@ -4,10 +4,16 @@ import Foundation
 enum SchoolDay {
   private static let daysANameIsEnough = 6
 
-  /// "Monday". A day further than a week away says its date too.
+  /// "Monday". A day further than a week away says its date too, never its year.
   static func coming(_ day: String, today: String) -> String {
     PlanDate.days(from: today, to: day) <= daysANameIsEnough
-      ? PlanDate.weekdayName(day) : PlanDate.text(day, today: today, weekday: true)
+      ? PlanDate.weekdayName(day)
+      : PlanDate.format(day, .row, today: today, weekday: true, year: .never)
+  }
+
+  /// The same, where a day that came is there too, such as a fair's.
+  static func near(_ day: String, today: String) -> String {
+    day == today ? String(localized: "Today", table: "School") : coming(day, today: today)
   }
 
   /// An hour of the timetable as its reader writes one, from the school's `HH:mm`.

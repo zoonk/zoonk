@@ -58,7 +58,7 @@ private struct TheirFile: View {
 
   @ViewBuilder private var label: some View {
     let label = Label {
-      Text(verbatim: file.label(number))
+      Text(verbatim: file.kind.label(number))
     } icon: {
       ZStack {
         Image(systemName: "paperclip").opacity(opening.isRunning ? 0 : 1)
@@ -84,7 +84,7 @@ private struct TheirFile: View {
     let files = dependencies.schoolFiles
     let ending = (file.name as NSString).pathExtension
     opening.run {
-      opened = await files.document(path, named: "\(file.label(number)).\(ending)")
+      opened = await files.document(path, named: "\(file.kind.label(number)).\(ending)")
       return opened != nil
     }
   }
