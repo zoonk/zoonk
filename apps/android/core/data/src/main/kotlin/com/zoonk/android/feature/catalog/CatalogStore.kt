@@ -181,8 +181,6 @@ internal fun String.toUuid(): UUID =
         throw ApiException(ApiError.NotFound)
     }
 
-fun String.toUuidOrNull(): UUID? = runCatching { UUID.fromString(this) }.getOrNull()
-
 class LiveCatalogApi(
     private val api: ApiClients,
 ) : CatalogApi {

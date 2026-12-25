@@ -41,7 +41,7 @@ internal fun AskedQuestion(
     answer: Answer?,
     part: StepPart,
     inlineSet: Boolean,
-    onSay: (answer: Answer, isTyped: Boolean) -> Unit,
+    onSay: (answer: Answer?, isTyped: Boolean) -> Unit,
     onNext: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -58,7 +58,7 @@ internal fun AskedQuestion(
 private fun AnswerField(
     question: Question,
     answer: Answer?,
-    onSay: (answer: Answer, isTyped: Boolean) -> Unit,
+    onSay: (answer: Answer?, isTyped: Boolean) -> Unit,
     onNext: () -> Unit,
 ) {
     val words = TrueFalseWords.TrueFalse
@@ -83,7 +83,7 @@ private fun AnswerField(
                 question.unit,
                 mark = null,
                 enabled = true,
-                onAnswer = { typed -> if (typed != null && typed != answer) onSay(typed, true) },
+                onAnswer = { typed -> if (typed != answer) onSay(typed, true) },
                 onSubmit = {
                     onSay(it, true)
                     onNext()
@@ -93,7 +93,7 @@ private fun AnswerField(
         }
 
         else -> {
-            WrittenAnswer((answer as? Answer.Text)?.text.orEmpty()) { onSay(Answer.Text(it), true) }
+            WrittenAnswer((answer as? Answer.Text)?.text.orEmpty()) { text -> onSay(text.takeIf(String::isNotBlank)?.let { Answer.Text(it) }, true) }
         }
     }
 }

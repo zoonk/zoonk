@@ -1,6 +1,6 @@
 import { eq, foundRow, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type OneSchool } from "../_test-utils/term-marks";
 import { askSchool } from "../access/run-school-capability";
@@ -96,9 +96,10 @@ describe("a school's day", () => {
     });
   });
 
-  beforeEach(() => school.signIn());
-
-  afterAll(() => vi.useRealTimers());
+  beforeEach(async () => {
+    vi.useFakeTimers({ now: MORNING, toFake: ["Date"] });
+    await school.signIn();
+  });
 
   it("counts each student once, only in the classes that said, and names the ones that didn't", async () => {
     await takeRoll({

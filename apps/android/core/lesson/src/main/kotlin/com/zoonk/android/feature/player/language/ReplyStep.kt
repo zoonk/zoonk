@@ -57,7 +57,6 @@ import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpokenAudio
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.rememberSpokenAudio
-import com.zoonk.android.feature.conversation.inLanguage
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.steps.FillsView
@@ -70,6 +69,7 @@ import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.TakeTaskBarKey
 import com.zoonk.android.ui.components.TaskBarKey
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkMotion

@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { signInToSchool } from "../_test-utils/sign-in";
 import { type OneSchool, closeTerms, writeColumns, writeDays } from "../_test-utils/term-marks";
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -15,6 +17,8 @@ import { closeClassYear, seePapers } from "./papers";
 
 const SILAS = ["Silas", "Greer"] as const;
 const PIA = ["Pia", "Kowal"] as const;
+const GRACE = ["Grace", "Lin"] as const;
+const PAULA = ["Paula", "Nadar"] as const;
 const A_WHOLE_YEAR_MS = 60_000;
 
 async function readStudent(school: OneSchool, className: string) {
@@ -123,16 +127,24 @@ describe("attendance in a year's result", { timeout: A_WHOLE_YEAR_MS }, () => {
     expect(subjects.find(({ id }) => id === school.subjectId("6B", "math"))?.absences).toBe(5);
   });
 
-  it("works a closed year out again once an attendance in it is put right", async () => {
+  it("works a closed year out again once whoever may change it puts its attendance right", async () => {
     const className = "Blue";
+    const teacher = await userFixture({ name: "Grace Lin" });
 
     const school = await makeOneSchool({
       classes: [{ grade: "6", name: className, students: [SILAS], subjects: ["math"] }],
+      staff: [
+        {
+          email: teacher.email,
+          name: GRACE,
+          place: { inClass: className, subject: "math" },
+          role: "teacher",
+        },
+      ],
       year: 2026,
     });
 
     const classId = school.classId(className);
-    const principalId = school.personId(["Paula", "Nadar"]);
     const { rules } = await school.within((db) => readYear(db, school.yearId));
     const termKeys = rules.terms.map(({ key }) => key);
     vi.setSystemTime(new Date(`${rules.ends}T20:00:00Z`));
@@ -164,14 +176,15 @@ describe("attendance in a year's result", { timeout: A_WHOLE_YEAR_MS }, () => {
       addIsoDays({ day: first, days: index }),
     ).filter((date) => listRollSlots({ ...schoolClass, date }).length > 0);
 
-    for (const day of missed) {
-      // oxlint-disable-next-line no-await-in-loop -- One day after another, as somebody would.
-      const roll = await ready(askSchool(seeRoll, { classId, day, slot: 1 }));
+    /** Says he was there on each of those days, until somebody else has to. */
+    const sayHere = async (by: typeof GRACE | typeof PAULA) => {
+      for (const day of missed) {
+        // oxlint-disable-next-line no-await-in-loop -- One day after another, as somebody would.
+        const roll = await ready(askSchool(seeRoll, { classId, day, slot: 1 }));
 
-      // oxlint-disable-next-line no-await-in-loop -- As above.
-      await ready(
-        changeSchool(takeAttendance, {
-          by: principalId,
+        // oxlint-disable-next-line no-await-in-loop -- As above.
+        const saved = await changeSchool(takeAttendance, {
+          by: school.personId(by),
           classId,
           classSubjectId: null,
           day,
@@ -185,9 +198,27 @@ describe("attendance in a year's result", { timeout: A_WHOLE_YEAR_MS }, () => {
           },
           slot: 1,
           takenAt: new Date().toISOString(),
-        }),
-      );
-    }
+        });
+
+        if (saved.status !== "ready") {
+          return saved;
+        }
+      }
+
+      return null;
+    };
+
+    await signInToSchool(teacher);
+
+    await expect(sayHere(GRACE)).resolves.toStrictEqual({
+      reason: "someoneAbove",
+      status: "refused",
+    });
+
+    await school.signIn();
+
+    await expect(readStudent(school, className)).resolves.toMatchObject({ outcome: "failed" });
+    await expect(sayHere(PAULA)).resolves.toBeNull();
 
     // 17 of 20 days: under the 90% that passes, and enough for a plan.
     await expect(readStudent(school, className)).resolves.toMatchObject({ outcome: "plan" });

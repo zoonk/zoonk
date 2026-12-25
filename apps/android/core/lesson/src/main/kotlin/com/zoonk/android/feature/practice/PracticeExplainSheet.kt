@@ -12,7 +12,7 @@ import com.zoonk.android.ui.components.VerdictExplainSheet
 
 /** Explain over a practice's question: closing it gives focus back to the [row] that opened it. */
 @Composable
-internal fun PracticeExplainSheet(
+fun PracticeExplainSheet(
     row: FocusRequester,
     onHide: () -> Unit,
     onContinue: () -> Unit,

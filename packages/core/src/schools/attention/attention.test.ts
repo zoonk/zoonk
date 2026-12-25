@@ -1,7 +1,7 @@
 import { type Filter, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { type OneSchool } from "../_test-utils/term-marks";
@@ -116,9 +116,10 @@ describe("the students a team talks about in its weekly meeting", () => {
     await takeMondays({ away: 6, from: FIRST_MONDAY, weeks: 9 });
   });
 
-  beforeEach(() => school.signIn());
-
-  afterAll(() => vi.useRealTimers());
+  beforeEach(async () => {
+    vi.useFakeTimers({ now: MEETING, toFake: ["Date"] });
+    await school.signIn();
+  });
 
   it("lists who the rules see, and puts nobody on record before somebody does something", async () => {
     await expect(list()).resolves.toStrictEqual([
