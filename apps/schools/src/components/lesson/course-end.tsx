@@ -59,6 +59,7 @@ export function CourseEnd({
         <DrawnCertificate
           className="rounded-xl"
           facts={{
+            audience: null,
             completedOn,
             courseLevel: null,
             kind: "course",

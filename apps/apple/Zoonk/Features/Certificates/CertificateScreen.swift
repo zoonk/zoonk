@@ -416,7 +416,7 @@ private struct CertificateDetails<Name: View, Link: View, Footer: View>: View {
         CertificateDetailRow(
           label: Text("Level", tableName: "Certificates", comment: "A course certificate's level")
         ) {
-          Text(level.localizedTitle)
+          Text(level.title(audience: facts.audience))
             .typeWeight(.medium)
         }
       }

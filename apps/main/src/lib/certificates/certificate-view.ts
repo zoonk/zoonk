@@ -187,7 +187,9 @@ async function getCourseFinePrint({ facts, locale }: KindInput): Promise<string>
 async function getCourseView(input: KindInput): Promise<KindView> {
   const { facts, locale } = input;
 
-  const level = facts.courseLevel && getCourseLevelNames(facts.language)[facts.courseLevel];
+  const level =
+    facts.courseLevel && getCourseLevelNames(facts.language, facts.audience)[facts.courseLevel];
+
   const topics = facts.topics.length;
 
   const [t, categoryNames, studyFacts, stats, meta] = await Promise.all([

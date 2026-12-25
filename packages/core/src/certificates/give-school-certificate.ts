@@ -33,7 +33,7 @@ export async function giveSchoolCertificate(
     code: createRandomCode(CERTIFICATE_CODE_LENGTH),
     completedOn,
     courseId: course.id,
-    details: { ...details, lessonsTestedOut: 0 } satisfies CourseCertificateDetails,
+    details: { ...details, audience: null, lessonsTestedOut: 0 } satisfies CourseCertificateDetails,
     holderId: holder.id,
     issuedAt: now,
     issuerId: issuer.id,

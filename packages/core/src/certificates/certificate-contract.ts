@@ -1,4 +1,4 @@
-import { CertificateKind, CourseLevel } from "@zoonk/db/enums";
+import { CertificateKind, ContentAudience, CourseLevel } from "@zoonk/db/enums";
 import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -23,6 +23,8 @@ export function normalizeCertificateCode(input: string): string | null {
 const countSchema = z.int().min(0);
 
 export const courseCertificateDetailsSchema = z.object({
+  /** Missing on certificates earned before it was kept, unless the course is for professionals. */
+  audience: z.enum(ContentAudience).nullable().default(null),
   category: z.enum(COURSE_CATEGORIES).nullable(),
   /** A school gave it to a student, whose page says the course, the school, the day and no more. */
   isStudents: z.literal(true).optional(),
@@ -44,6 +46,13 @@ export type LanguageLevelCertificateDetails = z.infer<typeof languageLevelCertif
 
 /** A plain shape, so the API can add its links without an `allOf` strict clients can't decode. */
 const certificateFactsShape = {
+  audience: z
+    .enum(ContentAudience)
+    .nullable()
+    .meta({
+      description:
+        "Course: whom it was written for when the certificate was earned. Null for a general audience, and for language levels",
+    }),
   canDo: z
     .array(z.string())
     .meta({ description: "Language level: what the learner can do, in the certificate's words" }),

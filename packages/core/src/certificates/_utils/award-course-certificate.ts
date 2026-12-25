@@ -85,10 +85,12 @@ function listTopics({
 }
 
 function buildDetails({
+  audience,
   category,
   topics,
   unit,
 }: {
+  audience: CourseCertificateDetails["audience"];
   category: string | null;
   topics: string[];
   unit: CertificateUnit;
@@ -97,6 +99,7 @@ function buildDetails({
   const studied = lessons.filter((item) => getWorkProgress(item.status) === "studied");
 
   return {
+    audience,
     category: isValidCategory(category) ? category : null,
     lessonsStudied: countLessons(studied),
     lessonsTestedOut: countLessons(
@@ -141,6 +144,7 @@ export async function writeFinishedUnits(
     courseId: goal.primaryCourseId,
     courseLevel: unit.courseLevel,
     details: buildDetails({
+      audience: unit.audience,
       category: category?.category ?? null,
       topics: listTopics({ chapters, plan, unit }),
       unit,

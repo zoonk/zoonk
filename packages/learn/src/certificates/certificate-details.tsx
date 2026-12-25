@@ -68,7 +68,11 @@ function useFactRows(facts: CertificateFacts) {
           value: facts.school.name,
         }
       : null,
-    facts.courseLevel && { label: t("Level"), mono: false, value: levelName(facts.courseLevel) },
+    facts.courseLevel && {
+      label: t("Level"),
+      mono: false,
+      value: levelName(facts.courseLevel, facts.audience),
+    },
     {
       label: t({
         description:
