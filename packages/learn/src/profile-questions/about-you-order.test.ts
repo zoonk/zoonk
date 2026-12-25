@@ -1,4 +1,4 @@
-import { type MemoryFactView } from "@zoonk/core/memory/memory-contract";
+import { type MemoryFactView, memoryCategorySchema } from "@zoonk/core/memory/memory-contract";
 import { type ProfileQuestionsView } from "@zoonk/core/profile/questions/profile-question-contract";
 import { describe, expect, it } from "vitest";
 import { ABOUT_YOU_GROUPS, findAboutYouNotes } from "./about-you-order";
@@ -53,13 +53,8 @@ describe(findAboutYouNotes, () => {
   });
 
   it("gives every kind of memory a place on the page", () => {
-    expect(ABOUT_YOU_GROUPS.flatMap((group) => group.notes).toSorted()).toStrictEqual([
-      "background",
-      "context",
-      "goals",
-      "learning",
-      "preferences",
-      "routine",
-    ]);
+    expect(ABOUT_YOU_GROUPS.flatMap((group) => group.notes).toSorted()).toStrictEqual(
+      memoryCategorySchema.options.toSorted(),
+    );
   });
 });

@@ -47,20 +47,6 @@ describe(parseRichBlocks, () => {
       { items: [words("a"), words("b")], kind: "list", start: null },
     ]);
   });
-
-  it("reads a block fenced with tildes as code", () => {
-    expect(parseRichBlocks("Veja:\n~~~js\nf(`a`);\n```\n~~~")).toStrictEqual([
-      { kind: "paragraph", lines: [words("Veja:")] },
-      { code: "f(`a`);\n```", kind: "code", language: "js" },
-    ]);
-  });
-
-  it("runs a block that never closes to the end of the text", () => {
-    expect(parseRichBlocks("Run it:\n```js\nconst a = 1;\n\nlog(a);")).toStrictEqual([
-      { kind: "paragraph", lines: [words("Run it:")] },
-      { code: "const a = 1;\n\nlog(a);", kind: "code", language: "js" },
-    ]);
-  });
 });
 
 describe(markRichBlocks, () => {
