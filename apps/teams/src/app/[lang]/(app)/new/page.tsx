@@ -1,11 +1,12 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { NewCompany } from "@/components/company/new-company";
 import { StepPage } from "@/components/steps/step-page";
-import { NEW_COMPANY_PATH } from "@/lib/company-paths";
+import { MY_COMPANY_PATH, NEW_COMPANY_PATH } from "@/lib/company-paths";
 import { getRequestPlace } from "@/lib/request-place";
-import { NEED_PARAM } from "@/lib/site-paths";
+import { NEED_PARAM, START_PATH, type SitePath } from "@/lib/site-paths";
 import { getVisit } from "@/lib/visit";
 import { getCompanyStart } from "@zoonk/core/teams/company/company-start";
+import { getMyCompanies } from "@zoonk/core/teams/company/my-companies";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { loginHref } from "@zoonk/learner-web/lib/auth/login-href";
@@ -23,13 +24,25 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const NO_COMPANY_PATH = "/courses" satisfies SitePath;
+
+/** The site's first page and `/c` send whoever is logged in with no company here, so neither is a way back for them. */
+function getWayBack({ hasCompany, need }: { hasCompany: boolean; need: string | null }): string {
+  if (need) {
+    return `${START_PATH}?${NEED_PARAM}=${encodeURIComponent(need)}`;
+  }
+
+  return hasCompany ? MY_COMPANY_PATH : NO_COMPANY_PATH;
+}
+
 async function Start({ searchParams }: Pick<Props, "searchParams">) {
-  const [query, start, place, locale, visit] = await Promise.all([
+  const [query, start, place, locale, visit, mine] = await Promise.all([
     searchParams,
     getCompanyStart(),
     getRequestPlace(),
     getAppLocale(),
     getVisit(),
+    getMyCompanies(),
   ]);
 
   const typed = query[NEED_PARAM];
@@ -42,7 +55,13 @@ async function Start({ searchParams }: Pick<Props, "searchParams">) {
 
   return (
     <FreshVisit>
-      <NewCompany language={locale} need={need} place={place} start={start} />
+      <NewCompany
+        backHref={getWayBack({ hasCompany: Boolean(mine?.companies.length), need })}
+        language={locale}
+        need={need}
+        place={place}
+        start={start}
+      />
     </FreshVisit>
   );
 }

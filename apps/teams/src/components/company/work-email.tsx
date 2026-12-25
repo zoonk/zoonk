@@ -51,11 +51,13 @@ function OwnPages({ onPage, pages }: { onPage: (page: Page) => void; pages: Page
 }
 
 export function WorkEmail({
+  backHref,
   domain,
   onFound,
   onPage,
   pages,
 }: {
+  backHref: string;
   domain: string | null;
   /** Null when there's no site to read. */
   onFound: (site: CompanySite | null) => void;
@@ -105,6 +107,8 @@ export function WorkEmail({
             </BottomBarActions>
           </BottomBar>
         }
+        end={{ href: backHref, label: t("Cancel") }}
+        subtitle={t("We get your company’s name, logo and color from it.")}
         title={<label htmlFor={id}>{title}</label>}
       >
         <Input
