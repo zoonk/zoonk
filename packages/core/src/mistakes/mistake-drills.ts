@@ -1,4 +1,4 @@
-import { type MistakeCause } from "@zoonk/db";
+import { type Mistake, type MistakeCause } from "@zoonk/db";
 import { type MistakeRule } from "../language/patterns/pattern-contract";
 
 export const MISTAKE_DRILL_KINDS = [
@@ -40,9 +40,9 @@ export function getDrillKind(cause: MistakeCause | null): MistakeDrillKind {
   return cause ? DRILL_KINDS[cause] : "retry";
 }
 
-export type PracticeCandidate = { id: string; skillId: string | null };
+export type PracticeCandidate = Pick<Mistake, "conversationId" | "id" | "skillId">;
 
-/** Keeps the given order (oldest first) with one-per-skill breadth. */
+/** Keeps the given order (oldest first) with one-per-topic breadth. */
 export function selectMistakesToPractice<TMistake extends PracticeCandidate>({
   limit,
   mistakes,
@@ -50,13 +50,13 @@ export function selectMistakesToPractice<TMistake extends PracticeCandidate>({
   limit: number;
   mistakes: readonly TMistake[];
 }): TMistake[] {
-  const firstPerSkill = mistakes.filter(
-    (mistake, index) =>
-      mistake.skillId === null ||
-      mistakes.findIndex((other) => other.skillId === mistake.skillId) === index,
+  const topics = mistakes.map((mistake) => mistake.skillId ?? mistake.conversationId);
+
+  const firstPerTopic = mistakes.filter(
+    (_, index) => topics[index] === null || topics.indexOf(topics[index] ?? null) === index,
   );
 
-  const rest = mistakes.filter((mistake) => !firstPerSkill.includes(mistake));
+  const rest = mistakes.filter((mistake) => !firstPerTopic.includes(mistake));
 
-  return [...firstPerSkill, ...rest].slice(0, limit);
+  return [...firstPerTopic, ...rest].slice(0, limit);
 }

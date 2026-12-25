@@ -4200,6 +4200,16 @@ msgid "Can I type instead of speaking?"
 msgstr "声に出さずに入力してもいいですか？"
 
 #: src/components/marketing/pages/conversation-practice.tsx
+msgctxt "marketing.YSpnGs"
+msgid "They’re saved, and each one comes back on another day until you get it right."
+msgstr "保存され、正しく答えられるまで別の日にもう一度出てきます。"
+
+#: src/components/marketing/pages/conversation-practice.tsx
+msgctxt "marketing.kpGN1z"
+msgid "What happens to my mistakes after a call?"
+msgstr "会話練習のあと、間違えたところはどうなりますか？"
+
+#: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.7MuNVg"
 msgid "English, Spanish, French, Japanese and more. Tell us where you’ll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City."
 msgstr "英語、スペイン語、フランス語、日本語などに対応しています。どこでその言語を使うか教えてください。ロンドンで家賃について尋ねたり、メキシコシティでタクシーの運転手に道順を伝えたりできます。"
@@ -4685,9 +4695,9 @@ msgid "When does a mistake count as fixed?"
 msgstr "間違えた問題は、いつ克服済みになりますか？"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.AVvwSv"
-msgid "No. It’s saved when you check your answer, and it comes back on its own."
-msgstr "いいえ。答え合わせをすると保存され、別の日に自動で再出題されます。"
+msgctxt "marketing.vddbnd"
+msgid "No. It’s saved when you check your answer or finish a practice call, and it comes back on its own."
+msgstr "いいえ。答え合わせをしたとき、または会話練習を終えたときに保存され、後日また出てきます。"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.v4X0MD"

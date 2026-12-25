@@ -29,7 +29,9 @@ export const mistakeListInputSchema = z
     cause: z.enum(["gap", "misread", "trap", "time", "guess"] satisfies MistakeCause[]).optional(),
     goalId: uuidSchema()
       .optional()
-      .meta({ description: "Only this goal's mistakes: on its skills, or on no goal's" }),
+      .meta({
+        description: "Only this goal's mistakes: on its skills, in its calls, or on no goal's",
+      }),
     limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
     offset: z.coerce.number().int().min(0).default(0),
     skillId: uuidSchema().optional(),
@@ -61,7 +63,7 @@ export const mistakePracticeInputSchema = z
       .optional()
       .meta({
         description:
-          "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
+          "Only this goal's mistakes: on its skills, in its calls, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
       }),
     includeAllFormats: z
       .enum(["true", "false"])
@@ -77,9 +79,7 @@ export const mistakePracticeInputSchema = z
       .describe("Include the last submitted activity until its result is acknowledged"),
     skillId: uuidSchema()
       .optional()
-      .meta({
-        description: "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
-      }),
+      .meta({ description: "Only this topic's mistakes (a mistake's `skill`), within the goal's" }),
     timeZone: answerTimeZoneSchema,
   })
   .strict()
