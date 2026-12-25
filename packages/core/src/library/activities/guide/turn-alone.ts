@@ -89,7 +89,7 @@ function toScreenAlone(
     said: (picked) => picked.map((letter) => offeredAs(offered, letter)?.text ?? letter).join(", "),
     text: [
       tell,
-      ...sceneInWords(turn, content),
+      ...sceneInWords(turn, { content, language }),
       [ask, howToAnswer(move)].filter(Boolean).join(" "),
       ...offered.map(({ text }, index) => `${LETTERS.charAt(index)}: ${text}`),
     ]
