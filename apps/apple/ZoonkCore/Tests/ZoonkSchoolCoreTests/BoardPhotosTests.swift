@@ -39,4 +39,17 @@ struct BoardPhotosTests {
     #expect(board.isUnusable)
     #expect(board.photos.map(\.file.name) == ["right"])
   }
+
+  @Test func oneOnItsWayCantBeTakenOutAsIfItNeverLeft() async throws {
+    let board = BoardPhotos()
+    board.add(photo("left"))
+    board.add(photo("right"))
+
+    try await board.send { going in
+      board.remove(going)
+      #expect(board.photos.contains { $0.id == going.id })
+      if let next = board.photos.last, next.id != going.id { board.remove(next) }
+    }
+    #expect(board.photos.map(\.file.name) == ["left"])
+  }
 }
