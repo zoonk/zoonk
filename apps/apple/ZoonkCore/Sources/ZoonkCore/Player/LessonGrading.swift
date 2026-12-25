@@ -233,7 +233,7 @@ public enum LessonGrading {
   /// rounds it (251.495 is 251.5, though the double sits just below it).
   public static func roundToPlaces(_ value: Double, _ places: Int) -> Double {
     guard
-      var decimal = Decimal(string: numberText(value), locale: Locale(identifier: "en_US_POSIX"))
+      var decimal = Decimal(string: JavaScriptNumber.text(value), locale: Locale(identifier: "en_US_POSIX"))
     else {
       return value
     }
@@ -270,14 +270,16 @@ public enum LessonGrading {
 
   /// Decimal places a number has as typed: 0.667 has 3, 2 has none, 1e-7 has 7.
   public static func countDecimalPlaces(_ value: Double) -> Int {
-    let parts = numberText(abs(value)).split(separator: "e-", omittingEmptySubsequences: false)
+    let parts = JavaScriptNumber.text(abs(value)).split(
+      separator: "e-", omittingEmptySubsequences: false)
     let places = parts[0].split(separator: ".").dropFirst().first?.count ?? 0
     return places + (parts.count > 1 ? Int(parts[1]) ?? 0 : 0)
   }
 
   /// Significant digits as typed: 12 and 0.38 have 2, 0.4 and 10 have 1, 0 has none.
   private static func countSignificantDigits(_ value: Double) -> Int {
-    let mantissa = numberText(abs(value)).split(separator: "e").first.map(String.init) ?? ""
+    let mantissa =
+      JavaScriptNumber.text(abs(value)).split(separator: "e").first.map(String.init) ?? ""
     let digits = mantissa.replacingOccurrences(of: ".", with: "").drop { $0 == "0" }
     let significant =
       mantissa.contains(".")
@@ -285,13 +287,6 @@ public enum LessonGrading {
       : digits.dropLast(
         digits.reversed().prefix { $0 == "0" }.count)
     return significant.count
-  }
-
-  /// A number written as JavaScript's `String(number)` writes it, which core counts places in:
-  /// "12", not Swift's "12.0".
-  private static func numberText(_ value: Double) -> String {
-    let text = "\(value)"
-    return text.hasSuffix(".0") ? String(text.dropLast(2)) : text
   }
 
   public static func gradeExercise(_ exercise: LanguageExercise, answer: LessonAnswer)

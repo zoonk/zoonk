@@ -168,10 +168,8 @@ struct WrittenProjectionSections: View {
 enum PlanScore {
   static func range(low: Double, high: Double, scale: String?) -> String {
     if scale == "percent" {
-      let style = FloatingPointFormatStyle<Double>.Percent(locale: .appLanguage).precision(
-        .fractionLength(0))
-      let start = (low / 100).formatted(style)
-      let end = (high / 100).formatted(style)
+      let start = (low / 100).formatted(.share())
+      let end = (high / 100).formatted(.share())
       return start == end ? start : String(localized: "\(start)–\(end)", table: "Plan")
     }
     let start = ActivityNumberFormat.format(low, digits: 2, grouping: false)

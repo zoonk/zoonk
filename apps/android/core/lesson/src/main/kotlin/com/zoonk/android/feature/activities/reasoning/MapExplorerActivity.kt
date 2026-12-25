@@ -494,6 +494,7 @@ private fun baseMapName(id: String): Int? =
         "africa" -> R.string.activities_reasoning_map_africa
         "americas" -> R.string.activities_reasoning_map_americas
         "asia" -> R.string.activities_reasoning_map_asia
+        "brazil-regions" -> R.string.activities_reasoning_map_brazil_regions
         "brazil-states" -> R.string.activities_reasoning_map_brazil_states
         "europe" -> R.string.activities_reasoning_map_europe
         "europe-1914" -> R.string.activities_reasoning_map_europe_1914

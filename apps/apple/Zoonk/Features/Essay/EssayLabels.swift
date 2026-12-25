@@ -10,7 +10,9 @@ enum WritingLabels {
       return ActivityNumberFormat.format(value, digits: 1, locale: locale)
     }
 
-    return value.formatted(.number.precision(.fractionLength(decimals)).locale(locale))
+    return value.formatted(
+      .number.precision(.fractionLength(decimals)).rounded(rule: ActivityNumberFormat.halfUp)
+        .locale(locale))
   }
 
   /// A fixed amount, such as a maximum or a minimum, as it is: "22", "9.5", "1.25". It never pads
@@ -18,14 +20,14 @@ enum WritingLabels {
   static func partPoints(_ value: Double) -> String {
     let format = FloatingPointFormatStyle<Double>.number
       .precision(.fractionLength(0...2))
-      .rounded(rule: .toNearestOrAwayFromZero)
+      .rounded(rule: ActivityNumberFormat.halfUp)
       .locale(locale)
     return value.formatted(format)
   }
 
   /// A share, like "50%".
   static func share(_ value: Double) -> String {
-    value.formatted(.percent.precision(.fractionLength(0)).locale(locale))
+    value.formatted(ActivityNumberFormat.share(digits: 0, locale: locale))
   }
 
   /// 0.3 × 10 is 3.0000000000000004 in floating point, which must still round to 3.

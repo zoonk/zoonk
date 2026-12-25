@@ -585,11 +585,8 @@ final class MockRun {
     if let shown, shown.itemId == itemId {
       let afterDeadline = max(0, current.map { now().timeIntervalSince($0.deadline) } ?? 0)
       let elapsed = max(.zero, (instant - shown.at) - .seconds(afterDeadline))
-      let elapsedMs =
-        Int(elapsed.components.seconds * 1000)
-        + Int(elapsed.components.attoseconds / 1_000_000_000_000_000)
       let limit = question?.format == .essay ? 24 * 60 * 60 * 1000 : 3_600_000
-      draft.durationMs = min(draft.durationMs + elapsedMs, limit)
+      draft.durationMs = min(draft.durationMs + elapsed.milliseconds, limit)
     }
 
     shown = (itemId, instant)
