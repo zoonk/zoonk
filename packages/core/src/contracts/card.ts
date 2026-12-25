@@ -1,5 +1,5 @@
 import { type Subscription } from "@zoonk/db";
-import { addDays, earliest } from "@zoonk/utils/calendar-day";
+import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type Pause, isPausedAt } from "../companies/money/card-pause";
 import { type Contract } from "./contract";
@@ -25,9 +25,11 @@ export type StoredCard = Pick<Subscription, keyof typeof CARD_COLUMNS> & {
 
 /** A plan paid by card, at one moment. Days are the customer's own, as a contract's. */
 export type Card = StoredCard & {
-  /** Its days are over, or Stripe ended it. One that's over here and not in Stripe still has to be canceled. */
+  /** Its days are over. One that's over here and not in Stripe still has to be canceled. */
   isOver: boolean;
-  /** Its last day by itself, whatever contract comes: when Stripe ended it, or when its owner canceled it for. */
+  /** Another plan took its days, before it ended by itself. */
+  isTaken: boolean;
+  /** Its last day by itself, whatever contract comes: the one Stripe ended it on, or its owner canceled it for. */
   lastDay: Date | null;
   /** Null for one from before we kept it, which began before any contract. */
   startsOn: Date | null;
@@ -36,16 +38,54 @@ export type Card = StoredCard & {
 };
 
 type Days = { startsOn: Date; stopsOn: Date | null };
+type ToDay = (moment: Date) => Date;
 
-/** The day it ended on in Stripe, or the last of a month it finished or will. */
-function findLastDay({ cancelAt, endedAt, periodEnd }: StoredCard, timeZone: string): Date | null {
-  const toDay = (date: Date) => getDateInTimeZone({ date, timeZone });
+const JUST_BEFORE_MS = 1;
 
-  if (!endedAt) {
-    return cancelAt && addDays(toDay(cancelAt), -1);
+/** The moment Stripe ends it, or ended it. */
+function getEnd({
+  cancelAt,
+  cancelAtPeriodEnd,
+  endedAt,
+  periodEnd,
+}: Pick<StoredCard, "cancelAt" | "cancelAtPeriodEnd" | "endedAt" | "periodEnd">): Date | null {
+  return endedAt ?? cancelAt ?? (cancelAtPeriodEnd ? periodEnd : null);
+}
+
+/**
+ * A day is one plan's, whole, so the day it ends on is still its own, until midnight. One that a failed payment had
+ * closed when it ended gave nobody anything since, so its last day is the one before it closed.
+ */
+function findLastDay(card: StoredCard, toDay: ToDay): Date | null {
+  const { brandPeriods, endedAt } = card;
+  const end = getEnd(card);
+  const closed = endedAt && brandPeriods.find((month) => isPausedAt(month, endedAt));
+
+  if (closed?.pausedAt) {
+    return addDays(toDay(closed.pausedAt), -1);
   }
 
-  return periodEnd && endedAt >= periodEnd ? addDays(toDay(periodEnd), -1) : toDay(endedAt);
+  return end && toDay(new Date(end.getTime() - JUST_BEFORE_MS));
+}
+
+/** One bought after another ended, on a day that one still has, has the days after it. */
+function findFirstDay({ startedAt }: StoredCard, earlier: readonly Card[], toDay: ToDay) {
+  const day = startedAt && toDay(startedAt);
+
+  const had = earlier.flatMap(({ stopsOn }) =>
+    day && stopsOn && stopsOn >= day ? [addDays(stopsOn, 1)] : [],
+  );
+
+  return day && latest(day, ...had);
+}
+
+/** Two at once: the first one stays, and the other never has a day. */
+function isSecond({ startedAt }: StoredCard, earlier: readonly Card[], toDay: ToDay): boolean {
+  return earlier.some((card) => {
+    const end = getEnd(card);
+    const isOverByThen = startedAt && card.stopsOn && card.stopsOn < toDay(startedAt);
+    return !isOverByThen && (end === null || (startedAt !== null && end > startedAt));
+  });
 }
 
 /**
@@ -73,7 +113,37 @@ function findTaken(startsOn: Date | null, contracts: readonly Days[]): Date | nu
   return later.length > 0 ? addDays(earliest(...later), -1) : null;
 }
 
-/** Give it every contract of theirs, as `describeContracts` returns them. */
+function describeCard(
+  card: StoredCard,
+  {
+    contracts,
+    earlier,
+    now,
+    toDay,
+  }: { contracts: readonly Days[]; earlier: readonly Card[]; now: Date; toDay: ToDay },
+): Card {
+  const { startedAt } = card;
+  const bought = startedAt && toDay(startedAt);
+  const lastDay = findLastDay(card, toDay);
+
+  const taken = isSecond(card, earlier, toDay)
+    ? addDays(bought ?? toDay(now), -1)
+    : findTaken(bought, contracts);
+
+  const ends = [lastDay, taken].filter((day) => day !== null);
+  const stopsOn = ends.length > 0 ? earliest(...ends) : null;
+
+  return {
+    ...card,
+    isOver: stopsOn !== null && stopsOn < toDay(now),
+    isTaken: taken !== null && (lastDay === null || taken < lastDay),
+    lastDay,
+    startsOn: findFirstDay(card, earlier, toDay),
+    stopsOn,
+  };
+}
+
+/** Give it every card and contract of theirs, the oldest card first and contracts as `describeContracts` returns them. */
 export function describeCards(
   cards: readonly StoredCard[],
   {
@@ -86,10 +156,11 @@ export function describeCards(
     timeZoneOf: (organizationId: string | null) => string;
   },
 ): Card[] {
-  return cards.map((card) => {
-    const { endedAt, referenceId, startedAt } = card;
+  const described: Card[] = [];
+
+  for (const card of cards) {
+    const { referenceId } = card;
     const timeZone = timeZoneOf(referenceId);
-    const startsOn = startedAt && getDateInTimeZone({ date: startedAt, timeZone });
 
     const own = contracts.flatMap(({ organizationId, state, ...contract }) =>
       organizationId === referenceId && state === "agreed" && contract.startsOn
@@ -97,32 +168,34 @@ export function describeCards(
         : [],
     );
 
-    const lastDay = findLastDay(card, timeZone);
+    described.push(
+      describeCard(card, {
+        contracts: own,
+        earlier: described.filter((one) => one.referenceId === referenceId),
+        now,
+        toDay: (date) => getDateInTimeZone({ date, timeZone }),
+      }),
+    );
+  }
 
-    // One its owner canceled can still be kept, so it goes on until Stripe ends it.
-    const ends = [endedAt ? lastDay : null, findTaken(startsOn, own)].filter((day) => day !== null);
-
-    const stopsOn = ends.length > 0 ? earliest(...ends) : null;
-    const today = getDateInTimeZone({ date: now, timeZone });
-
-    return {
-      ...card,
-      isOver: endedAt !== null || (stopsOn !== null && stopsOn < today),
-      lastDay,
-      startsOn,
-      stopsOn,
-    };
-  });
+  return described;
 }
 
-const LIVE = new Set(["active", "past_due", "trialing", "unpaid"]);
+/** Paid while another plan had its days. */
+export function hasNoDay({ startsOn, stopsOn }: Pick<Card, "startsOn" | "stopsOn">): boolean {
+  return startsOn !== null && stopsOn !== null && stopsOn < startsOn;
+}
 
 /** Somebody can get in with it. One that failed goes on until `pauseCard` closes it. */
-export function isOpen({ brandPeriods, isOver, status }: Card, now: Date): boolean {
-  return !isOver && LIVE.has(status ?? "") && !brandPeriods.some((month) => isPausedAt(month, now));
+export function isOpen({ brandPeriods, isOver }: Card, now: Date): boolean {
+  return !isOver && !brandPeriods.some((month) => isPausedAt(month, now));
 }
 
-/** The one they pay for now, or that a payment that failed closed: what they can change, cancel or keep. */
+/**
+ * The one they pay for now, or that a payment that failed closed: what they can change, cancel or keep. One that
+ * ended today comes after one bought since, which starts tomorrow.
+ */
 export function findCard(cards: readonly Card[]): Card | null {
-  return cards.findLast(({ isOver, status }) => !isOver && status !== "canceled") ?? null;
+  const left = cards.filter(({ isOver }) => !isOver);
+  return left.find(({ endedAt }) => endedAt === null) ?? left[0] ?? null;
 }

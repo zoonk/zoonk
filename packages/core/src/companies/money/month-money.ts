@@ -50,15 +50,11 @@ export async function ensureRate(currency: string): Promise<boolean> {
   return !error;
 }
 
-/** A price for everybody isn't by the month, and one for each person is on the contract, or on the card's last month. */
-export async function readPersonCents(
+/** What a person costs by card: what its checkout said, or its last month. */
+export async function readCardPrice(
   tx: TransactionClient,
-  { agreed, plan }: { agreed?: number; plan: LivePlan },
+  { agreed, subscriptionId }: { agreed?: number; subscriptionId: string },
 ): Promise<number | null> {
-  if (plan.provider === "zoonk") {
-    return getPersonPrice(plan.contract);
-  }
-
   if (agreed !== undefined) {
     return agreed;
   }
@@ -66,12 +62,22 @@ export async function readPersonCents(
   const last = await tx.query.brandPeriods.findFirst({
     columns: { personCents: true },
     orderBy: { startsAt: "desc" },
-    where: { subscriptionId: plan.id },
+    where: { subscriptionId },
   });
 
   if (!last) {
-    throw new Error(`Plan ${plan.id} never said what a person costs`);
+    throw new Error(`Plan ${subscriptionId} never said what a person costs`);
   }
 
   return last.personCents;
+}
+
+/** A price for everybody isn't by the month, and one for each person is on the contract, or on the card. */
+export async function readPersonCents(
+  tx: TransactionClient,
+  { agreed, plan }: { agreed?: number; plan: LivePlan },
+): Promise<number | null> {
+  return plan.provider === "zoonk"
+    ? getPersonPrice(plan.contract)
+    : readCardPrice(tx, { agreed, subscriptionId: plan.id });
 }

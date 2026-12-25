@@ -39,6 +39,11 @@ export const billTextSchema = z.object({
     noPlanSchema.extend({ next: nextTextSchema }),
     cardPlanSchema.extend({
       endsAt: momentSchema.nullable(),
+      isLastDay: z
+        .boolean()
+        .describe(
+          "It ended today and works until midnight. One paid by card today starts tomorrow",
+        ),
       isPaused: z
         .boolean()
         .describe("The card failed for a week, so nothing new starts until it's paid"),

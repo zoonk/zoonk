@@ -5,18 +5,16 @@ import { isUnpaid, toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import { type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { openLateMonth, pauseCard, resumeCard } from "../../companies/money/card-pause";
-import { isRunning } from "../../contracts/contract";
-import { lockPlanDays } from "../../contracts/held-plans";
-import { readContracts } from "../../contracts/read-contracts";
+import { pauseCard, resumeCard } from "../../companies/money/card-pause";
+import { type Card } from "../../contracts/card";
+import { readPlans } from "../../contracts/read-plans";
 import { getTeamsTag } from "../../teams/access/run-teams-capability";
 import { fixTeamsCurrency } from "../../teams/money/_utils/teams-bill-settings";
 import { PERSON_CENTS_KEY } from "../../teams/money/_utils/teams-plan";
 import { sitePageTags } from "../sites/get-site";
-import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
+import { readBillTerms } from "./_utils/bill-terms";
 import { lockBill, lockPlan } from "./_utils/lock-bill";
-import { openPeriod } from "./_utils/period";
-import { refundMonth } from "./_utils/refund-month";
+import { openCardMonths, openPeriod } from "./_utils/period";
 import type Stripe from "stripe";
 
 /**
@@ -61,46 +59,33 @@ function toRow(subscription: Stripe.Subscription) {
 /** Stripe is read inside the write, so it gets longer than a query alone. */
 const READ_STRIPE = { timeoutMs: 30_000 };
 
+export type SavedSubscription = {
+  card: Card;
+  /** False for one we first hear of when its days are over: nobody ever got in with it. */
+  isKept: boolean;
+  organizationId: string;
+  subscription: Stripe.Subscription;
+};
+
 /**
  * Makes our copy of a company's subscription match Stripe's, as it is now rather than as an event
- * saw it, and opens the bill of its period. Null for a subscription that isn't a company's.
+ * saw it, and opens the bills of its months. Null for a subscription that isn't a company's.
  */
 export async function saveCompanySubscription(
   subscriptionId: string,
-): Promise<{ organizationId: string; subscription: Stripe.Subscription } | null> {
+): Promise<SavedSubscription | null> {
   const saved = await db.transaction(async (tx) => {
     await lockPlan(tx, subscriptionId);
     const subscription = await stripeClient.subscriptions.retrieve(subscriptionId);
     return readCompanyId(subscription) ? saveRead(tx, subscription) : null;
   }, READ_STRIPE);
 
-  if (!saved) {
-    return null;
-  }
-
-  if (saved === "alreadyEnded") {
-    return null;
-  }
-
-  if (saved === "underContract") {
-    // The money first: a run that dies here finds the plan still going, and gives nothing back twice.
-    await refundMonth({ subscription: await stripeClient.subscriptions.retrieve(subscriptionId) });
-    await stripeClient.subscriptions.cancel(subscriptionId, { prorate: false });
-
-    reportFailure("A company with a contract paid by card too, so the card's plan was stopped", {
-      tags: { "stripe.subscription": subscriptionId },
-    });
-
-    return null;
-  }
-
-  const { changed, organizationId, subscription } = saved;
-
-  if (changed) {
+  if (saved?.changed) {
+    const { organizationId } = saved;
     revalidateCourseContent([...sitePageTags(organizationId), getTeamsTag(organizationId)]);
   }
 
-  return { organizationId, subscription };
+  return saved;
 }
 
 /** Agreed at the checkout, so a price that changes later isn't theirs. */
@@ -109,31 +94,48 @@ function readPersonCents({ metadata }: Stripe.Subscription): number | undefined 
   return cents === undefined ? undefined : Number(cents);
 }
 
-/**
- * Whether it was paid on a day a contract had, as from a page left open. It never has a day, so it isn't kept, now or
- * when we hear of it after that contract ended.
- */
-async function isUnderContract(
+/** Its months until its last day here, then whether each was paid: late or twice, the news ends in the same place. */
+async function followTeamsMonths(
   tx: TransactionClient,
-  {
-    organizationId,
-    startedAt,
-    terms,
-  }: { organizationId: string; startedAt: Date; terms: BillTerms },
-): Promise<boolean> {
-  await lockPlanDays(tx, { headId: organizationId, product: terms.product });
+  { card, now, subscription }: { card: Card; now: Date; subscription: Stripe.Subscription },
+): Promise<void> {
+  const { periodStart: startsAt, status } = toRow(subscription);
+  const month = { now, startsAt, status, subscriptionId: card.id };
 
-  const contracts = await readContracts({
-    db: tx,
-    now: startedAt,
-    organizationIds: [organizationId],
-    product: terms.product,
+  await openCardMonths(tx, {
+    anchor: toDate(subscription.billing_cycle_anchor),
+    card,
+    personCents: readPersonCents(subscription),
   });
 
-  return contracts.some((contract) => isRunning(contract));
+  if (isUnpaid(subscription)) {
+    await pauseCard(tx, month);
+  } else if (status === "active" || status === "trialing") {
+    await resumeCard(tx, month);
+  }
 }
 
-async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription) {
+async function noteFailure(
+  tx: TransactionClient,
+  { startsAt, subscriptionId }: { startsAt: Date; subscriptionId: string },
+): Promise<void> {
+  const period = await tx.query.brandPeriods.findFirst({
+    columns: { id: true },
+    where: { startsAt: { eq: startsAt }, subscriptionId },
+  });
+
+  if (period) {
+    await tx
+      .insert(tables.brandBillNotices)
+      .values([{ kind: "paymentFailed", periodId: period.id }])
+      .onConflictDoNothing();
+  }
+}
+
+async function saveRead(
+  tx: TransactionClient,
+  subscription: Stripe.Subscription,
+): Promise<(SavedSubscription & { changed: boolean }) | null> {
   const row = toRow(subscription);
   const organizationId = await findPayer(tx, row.stripeCustomerId);
 
@@ -152,11 +154,29 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
     where: { provider: "stripe", stripeSubscriptionId: subscription.id },
   });
 
-  if (!saved && (await isUnderContract(tx, { organizationId, startedAt: row.startedAt, terms }))) {
-    return row.endedAt ? ("alreadyEnded" as const) : ("underContract" as const);
+  const now = new Date();
+  const plans = { db: tx, now, organizationIds: [organizationId], product: terms.product };
+
+  if (!saved) {
+    const heard = {
+      ...row,
+      brandPeriods: [],
+      id: subscription.id,
+      plan: terms.planName,
+      referenceId: organizationId,
+      stripeSubscriptionId: subscription.id,
+    };
+
+    const card = foundRow((await readPlans({ ...plans, heard })).cards.at(-1));
+
+    if (card.isOver && (card.isTaken || terms.product === "teams")) {
+      return { card, changed: false, isKept: false, organizationId, subscription };
+    }
   }
 
-  if (terms.product === "teams") {
+  const isTeams = terms.product === "teams";
+
+  if (isTeams) {
     await fixTeamsCurrency(tx, { currency: subscription.currency, organizationId });
   }
 
@@ -180,38 +200,23 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
         .returning()
         .then(foundRow));
 
-  const now = new Date();
+  const { cards } = await readPlans(plans);
+  const card = foundRow(cards.find(({ id }) => id === subscriptionId));
   const unpaid = isUnpaid(subscription);
-  const isTeams = terms.product === "teams";
-  const card = { now, startsAt: row.periodStart, status: row.status, subscriptionId };
-  const isPaid = row.status === "active" || row.status === "trialing";
-  const hasReopened = isTeams && isPaid && (await resumeCard(tx, card));
 
-  const period = await openPeriod(tx, {
-    // It had the plan as the month began, however late we hear that it failed.
-    now: isTeams && unpaid ? row.periodStart : now,
-    organizationId,
-    personCents: readPersonCents(subscription),
-  });
+  await (isTeams
+    ? followTeamsMonths(tx, { card, now, subscription })
+    : card.isOver || openPeriod(tx, { now, organizationId }));
 
-  if (hasReopened) {
-    await openLateMonth(tx, card);
-  }
-
-  if (isTeams && unpaid) {
-    await pauseCard(tx, card);
-  }
-
-  if (period && unpaid) {
-    await tx
-      .insert(tables.brandBillNotices)
-      .values([{ kind: "paymentFailed", periodId: period.id }])
-      .onConflictDoNothing();
+  if (unpaid) {
+    await noteFailure(tx, { startsAt: row.periodStart, subscriptionId });
   }
 
   return {
+    card,
     // An unpaid plan stops counting a week later with no event to say so, so each hourly look counts.
     changed: !saved || saved.status !== row.status || row.endedAt !== null || unpaid,
+    isKept: true,
     organizationId,
     subscription,
   };

@@ -21,14 +21,12 @@ export function RequestSection({ request }: { request: TeamRequest }) {
 }
 
 function CardPlan({ card }: { card: NonNullable<TeamsCustomerDetail["card"]> }) {
-  const until = card.stopsOn ?? card.lastDay;
-
   return (
     <AdminSection title="What it has">
       <DetailFields>
         <DetailField label="Pays by">Card, in the app</DetailField>
         {card.startsOn && <DetailField label="Since">{formatDay(card.startsOn)}</DetailField>}
-        {until && <DetailField label="Until">{formatDay(until)}</DetailField>}
+        {card.stopsOn && <DetailField label="Until">{formatDay(card.stopsOn)}</DetailField>}
       </DetailFields>
     </AdminSection>
   );

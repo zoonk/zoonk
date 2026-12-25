@@ -14,7 +14,8 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toCents, toMonthCents } from "../../../brands/billing/_utils/bill-amounts";
 import { drawMissingMonths } from "../../../brands/billing/_utils/period";
 import { countAiOwed } from "../../../companies/money/count-ai-owed";
-import { type Contract, isCounted } from "../../../contracts/contract";
+import { type Card } from "../../../contracts/card";
+import { type Contract, isCounted, isRunning } from "../../../contracts/contract";
 import { getCountedDays } from "../../../contracts/payment-days";
 import { type Plans, readPlans } from "../../../contracts/read-plans";
 import { toMonthPeople } from "./charge-people";
@@ -39,7 +40,7 @@ export type TeamMonth = {
   /** The days it's charged for, both of them included, on the company's calendar. */
   firstDay: Date;
   id: string;
-  /** Nothing closed it, and today is one of its days. */
+  /** Nothing closed it, and its plan is in it. */
   isNow: boolean;
   /** What's on it, for whoever asks how much of a limit is left. Nothing was used in one nobody opened yet. */
   used: Pick<BrandPeriod, "reservedMicros" | "settledMicros" | "usdRate">;
@@ -96,7 +97,20 @@ function listFixed(contract: Contract | null, { charged, isLast }: Days): Contra
   );
 }
 
+/** The month its plan is in, where new work goes: by card, until Stripe says that the next one began. */
+function isMonthOf(
+  { card, contract }: { card: Card | null; contract: Contract | null },
+  { now, period: { endsAt, startsAt } }: { now: Date; period: BrandPeriod },
+): boolean {
+  if (contract) {
+    return isRunning(contract) && startsAt <= now && now < endsAt;
+  }
+
+  return card !== null && !card.isOver && card.periodStart?.getTime() === startsAt.getTime();
+}
+
 function toTeamMonth({
+  card,
   contract,
   days,
   now,
@@ -104,6 +118,7 @@ function toTeamMonth({
   period,
   sums,
 }: {
+  card: Card | null;
   contract: Contract | null;
   days: Days;
   now: Date;
@@ -136,7 +151,7 @@ function toTeamMonth({
     fixedCents,
     fixedIds: fixed.map(({ id }) => id),
     id: period.id,
-    isNow: period.closedAt === null && period.startsAt <= now && now < period.endsAt,
+    isNow: period.closedAt === null && isMonthOf({ card, contract }, { now, period }),
     lastDay: latest(days.charged.from, days.charged.to),
     organizationId: period.organizationId,
     people,
@@ -187,7 +202,7 @@ async function readPeriods(
     tx.query.brandPeriods.findMany({
       where: {
         organizationId: { in: [...organizationIds] },
-        ...(onlyNow && { endsAt: { gt: now } }),
+        ...(onlyNow && { closedAt: { isNull: true } }),
       },
     }),
     listTeamsBillSettings(tx, organizationIds),
@@ -207,12 +222,9 @@ async function readPeriods(
     opened: stored,
   });
 
-  const isShown = ({ closedAt, endsAt, startsAt }: BrandPeriod) =>
-    !onlyNow || (closedAt === null && startsAt <= now && now < endsAt);
-
   return {
-    drawn: drawn.filter((period) => isShown(period)),
-    stored: stored.filter((period) => isShown(period)),
+    drawn,
+    stored,
     zones: new Map(companies.map(({ organizationId, timeZone }) => [organizationId, timeZone])),
   };
 }
@@ -268,6 +280,7 @@ export async function readTeamMonths(
     const { days, people } = readDaysAndPeople(read, period);
 
     const month = toTeamMonth({
+      card: plans.cards.find(({ id }) => id === period.subscriptionId) ?? null,
       contract: contractOf.get(period.subscriptionId) ?? null,
       days,
       now,
@@ -279,7 +292,8 @@ export async function readTeamMonths(
       })),
     });
 
-    return month.totalCents > 0 || days.charged.from <= days.charged.to ? [month] : [];
+    const isShown = month.totalCents > 0 || days.charged.from <= days.charged.to;
+    return isShown && (month.isNow || !asked.onlyNow) ? [month] : [];
   });
 
   return { months, plans };

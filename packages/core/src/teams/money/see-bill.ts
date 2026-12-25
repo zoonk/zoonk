@@ -70,6 +70,8 @@ export const receivedSchema = z.object({
 
 export const cardPlanSchema = z.object({
   endsAt: z.date().nullable(),
+  /** It ended today and goes on until midnight, so a new one can be bought and starts tomorrow. */
+  isLastDay: z.boolean(),
   /** Its card failed for a week, so nothing new starts until it's paid, and nobody pays for those days. */
   isPaused: z.boolean(),
   /** Its owner canceled, and can still keep it. */
@@ -135,14 +137,15 @@ function describePlan(
     return { plan: { kind: "none", next }, subscriptionId: null };
   }
 
-  const { brandPeriods, cancelAt, cancelAtPeriodEnd, id, periodEnd } = card;
+  const { brandPeriods, cancelAt, cancelAtPeriodEnd, endedAt, id, periodEnd } = card;
   const failed = brandPeriods.find(({ resumedAt }) => resumedAt === null);
 
   return {
     plan: {
-      endsAt: cancelAt ?? (cancelAtPeriodEnd ? periodEnd : null),
+      endsAt: endedAt ?? cancelAt ?? (cancelAtPeriodEnd ? periodEnd : null),
+      isLastDay: endedAt !== null,
       isPaused: brandPeriods.some((month) => isPausedAt(month, now)),
-      isTheirsToKeep: cancelAtPeriodEnd === true,
+      isTheirsToKeep: cancelAtPeriodEnd === true && endedAt === null,
       kind: "card",
       monthEndsAt: periodEnd,
       next,
@@ -276,7 +279,7 @@ export const seeAi = defineTeamsRead({
     // The month new work goes on, before anything opened it too.
     const { card, contract } = findPlanNow(plans, now);
     const planId = contract?.subscriptionId ?? card?.id;
-    const month = months.find(({ subscriptionId }) => subscriptionId === planId);
+    const month = months.find((one) => one.isNow && one.subscriptionId === planId);
 
     return {
       aiCents: month?.ai.cents ?? 0,

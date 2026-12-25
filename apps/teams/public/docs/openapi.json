@@ -5428,6 +5428,9 @@
                                 }
                               ]
                             },
+                            "isLastDay": {
+                              "type": "boolean"
+                            },
                             "isPaused": {
                               "type": "boolean",
                               "description": "The card failed for a week, so nothing new starts until it's paid"
@@ -5524,6 +5527,7 @@
                           },
                           "required": [
                             "endsAt",
+                            "isLastDay",
                             "isPaused",
                             "isTheirsToKeep",
                             "kind",
