@@ -100,23 +100,4 @@ private actor TwoGoals: LearnerSummaryAPIClient {
       nextChangeAt: one.nextChangeAt, places: one.places, readAt: one.readAt, tier: one.tier,
       timeZone: one.timeZone)
   }
-
-  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
-    -> Bool
-  {
-    true
-  }
-
-  func setTargetRegion(token: String, goalID: String, region: String?) async throws -> Bool {
-    true
-  }
-
-  func setContentCountry(token: String, goalID: String, country: String?) async throws
-    -> ContentCountryChange
-  {
-    .notOffered
-  }
-
-  func retryRebuild(token: String, goalID: String) async throws {}
-  func setAudience(token: String, goalID: String, audience: String) async throws {}
 }

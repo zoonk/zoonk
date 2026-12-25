@@ -148,7 +148,6 @@ struct LearnerPlaces: Equatable, Sendable {
 
 struct LearnerIdentity: Equatable, Sendable {
   let isAnonymous: Bool
-  let signedInAt: Date
   let userID: String
 }
 
@@ -342,7 +341,6 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
     homeCountry: summary.homeCountry,
     identity: LearnerIdentity(
       isAnonymous: summary.identity.isAnonymous,
-      signedInAt: dateFromEpochMilliseconds(summary.identity.signedInAt),
       userID: summary.identity.userId),
     level: summary.level.map { level in
       LearnerLevel(

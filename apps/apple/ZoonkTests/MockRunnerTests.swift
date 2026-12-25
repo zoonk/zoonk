@@ -360,7 +360,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
   func testAnUnsupportedRequiredQuestionKeepsTheWholeMockOutOfTheRunner() async {
     let transport = MockTransport(
       itemIds: [Self.itemOne, Self.itemTwo], lastFormat: "futureFormat")
-    let store = makeStore(transport, session: .preview(account: .keptAnswersFixture))
+    let store = makeStore(transport, session: .preview(account: .planTestAccount))
     let read = store.mock(blockId: Self.blockId)
     await read.load()
 
@@ -372,7 +372,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
 
   func testAnAnswerKeptWhenClosingOfflineGoesOutWhenTheMockOpensAgain() async throws {
     let transport = MockTransport(itemIds: [Self.itemOne, Self.itemTwo])
-    let store = makeStore(transport, session: .preview(account: .keptAnswersFixture))
+    let store = makeStore(transport, session: .preview(account: .planTestAccount))
     let firstVisit = try await open(store)
     firstVisit.show(Self.itemOne)
 
@@ -404,7 +404,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
 
   func testWrittenTextIsKeptBeforeDebounceAndSentWithItsOriginalEditOnReopen() async throws {
     let transport = MockTransport(itemIds: [Self.itemOne], format: "essay")
-    let store = makeStore(transport, session: .preview(account: .keptAnswersFixture))
+    let store = makeStore(transport, session: .preview(account: .planTestAccount))
     let firstVisit = try await open(store)
     let question = try XCTUnwrap(firstVisit.question)
     XCTAssertEqual(question.format, .essay)
@@ -424,7 +424,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
 
   func testAnAnswerWhoseSessionEndedStaysKeptAndUnsaved() async throws {
     let transport = MockTransport(itemIds: [Self.itemOne])
-    let session = SessionStore.preview(account: .keptAnswersFixture)
+    let session = SessionStore.preview(account: .planTestAccount)
     let run = try await open(makeStore(transport, session: session))
     run.show(Self.itemOne)
 
@@ -462,7 +462,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
     await coldLaunch.queue.idle()
     coldLaunch.queue.stop()
 
-    account.answer(.keptAnswersFixture)
+    account.answer(.planTestAccount)
     await restoring.value
     let reopened = try await open(store)
     await reopened.queue.idle()
@@ -475,7 +475,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
 
   func testARequiredMockSavesOnlyThePicksLeftWhenAdvancing() async throws {
     let transport = MockTransport(itemIds: [Self.itemOne, Self.itemTwo])
-    let run = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
+    let run = try await open(makeStore(transport, session: .preview(account: .planTestAccount)))
     defer { run.stop() }
     run.mock.update { view in
       var view = view
@@ -515,7 +515,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
   func testLeavingABlankStatementBlankPreservesTheLastReviewChange() async throws {
     let transport = MockTransport(
       itemIds: [Self.itemOne, Self.itemTwo], review: (allowed: 1, changed: []), format: "trueFalse")
-    let run = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
+    let run = try await open(makeStore(transport, session: .preview(account: .planTestAccount)))
     run.go(to: 0)
     let question = try XCTUnwrap(run.question)
     let answer = run.answerBinding(for: question)
@@ -546,7 +546,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
       review: (allowed: 2, changed: [Self.itemOne]))
     unsent.keep(stored[0], inPlace: false)
 
-    let run = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
+    let run = try await open(makeStore(transport, session: .preview(account: .planTestAccount)))
 
     XCTAssertEqual(run.position, 2)
     XCTAssertEqual(run.drafts[Self.itemOne]?.answer, .choice(0))
@@ -575,7 +575,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
       review: (allowed: 1, changed: [Self.itemTwo]))
     unsent.keep(keptChange, inPlace: false)
 
-    let run = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
+    let run = try await open(makeStore(transport, session: .preview(account: .planTestAccount)))
 
     XCTAssertEqual(run.moves.changesLeft, 0)
     XCTAssertFalse(run.moves.canChange(0), "No change was left for question 1")
@@ -585,7 +585,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
 
   func testTheQuestionOnScreenCountsItsTimeSoFar() async throws {
     let transport = MockTransport(itemIds: [Self.itemOne, Self.itemTwo], format: "essay")
-    let run = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
+    let run = try await open(makeStore(transport, session: .preview(account: .planTestAccount)))
 
     run.show(Self.itemOne)
     let writing = run.timeOnQuestion(Self.itemOne, at: .now + .seconds(1800))
@@ -601,7 +601,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
       MockDraft(answer: .choice(0), durationMs: 0, unsure: false, itemId: Self.itemOne),
       inPlace: false)
     let transport = MockTransport(itemIds: [Self.itemOne], status: "finished", format: "essay")
-    let run = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
+    let run = try await open(makeStore(transport, session: .preview(account: .planTestAccount)))
 
     XCTAssertEqual(run.essayGrading, .grading)
     XCTAssertTrue(unsent.read().isEmpty)
@@ -795,13 +795,4 @@ private actor MockTransport: ClientTransport {
       }
       """
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let keptAnswersFixture = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test", id: "kept-answers-learner", image: nil, name: "Learner",
-      username: "learner"))
 }

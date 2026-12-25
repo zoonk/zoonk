@@ -99,7 +99,6 @@ private struct VisitHost<Page: View>: View {
 /// `release()` lets it.
 actor PageServer: ClientTransport {
   static let goalID = "00000000-0000-4000-8000-000000000001"
-  static let subjectKey = "biology"
 
   private(set) var writes: [String] = []
   private var completedWrites = 0
@@ -171,7 +170,7 @@ actor PageServer: ClientTransport {
 /// One goal of `kind`, the one every page shows.
 struct OneGoalSummary: LearnerSummaryAPIClient {
   let kind: LearnerGoal.Kind
-  var level: LearnerLevel? = nil
+  var status: LearnerGoal.Status = .active
   var rebuildAPI: LearnerSummaryAPI? = nil
 
   func getSummary(token: String) async throws -> LearnerSummary {
@@ -183,34 +182,31 @@ struct OneGoalSummary: LearnerSummaryAPIClient {
       buddy: BuddyLook(), buddyName: nil,
       goals: [
         LearnerGoal(
-          id: PageServer.goalID, kind: kind, language: "en", status: .active,
+          id: PageServer.goalID, kind: kind, language: "en", status: status,
           targetDate: nil, displayName: "Biology", title: "Biology")
       ],
-      identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
-      level: level, nextChangeAt: .distantFuture,
+      identity: LearnerIdentity(isAnonymous: false, userID: "learner"),
+      level: nil, nextChangeAt: .distantFuture,
       places: LearnerPlaces(
         certificates: false, exam: kind == .exam, lessons: false, mindMaps: false,
         mistakes: false, speaking: true),
       readAt: .now, tier: .plus, timeZone: "America/Sao_Paulo")
   }
 
-  func switchGoal(token: String, goalID: String) async throws {}
-  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
-    -> Bool
-  {
-    true
-  }
-
-  func setTargetRegion(token: String, goalID: String, region: String?) async throws -> Bool {
-    true
-  }
-  func setContentCountry(token: String, goalID: String, country: String?) async throws
-    -> ContentCountryChange
-  {
-    .notOffered
-  }
   func retryRebuild(token: String, goalID: String) async throws {
     try await rebuildAPI?.retryRebuild(token: token, goalID: goalID)
   }
+}
+
+extension LearnerSummaryAPIClient {
+  func switchGoal(token: String, goalID: String) async throws {}
+  func setTargetRegion(token: String, goalID: String, region: String?) async throws -> Bool { true }
+  func setContentCountry(token: String, goalID: String, country: String?) async throws
+    -> ContentCountryChange
+  { .notOffered }
+  func retryRebuild(token: String, goalID: String) async throws {}
   func setAudience(token: String, goalID: String, audience: String) async throws {}
+  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
+    -> Bool
+  { true }
 }

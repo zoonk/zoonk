@@ -28,7 +28,7 @@ final class UsageAnalyticsTests: XCTestCase {
       buddy: BuddyLook(),
       buddyName: nil,
       goals: [],
-      identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
+      identity: LearnerIdentity(isAnonymous: false, userID: "learner"),
       level: nil,
       nextChangeAt: .distantFuture,
       places: LearnerPlaces(
