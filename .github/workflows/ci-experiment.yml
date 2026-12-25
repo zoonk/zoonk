@@ -12,6 +12,83 @@ env:
   PNPM_CONFIG_RUNTIME: "false"
 
 jobs:
+  trim-lab:
+    if: contains(github.event.head_commit.message, 'trim lab')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { build: release, heap: 8g }
+          - { build: checks, heap: 6g }
+          - { build: tests-1, heap: 4g }
+    env:
+      GRADLE_ARGUMENTS: --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC"
+      GRADLE_OPTS: -Xmx${{ matrix.heap }} -XX:+UseParallelGC -Dfile.encoding=UTF-8
+      BUILD: ${{ matrix.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - parallel:
+          - uses: ./.github/actions/setup-workspace
+            with:
+              package: "@zoonk/i18n"
+          - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+            with:
+              distribution: temurin
+              java-version: 25
+          - uses: ./.github/actions/android-last-build
+            with:
+              build: ${{ matrix.build }}
+      - name: Keep only what the last build used
+        run: |
+          lscpu | grep "Model name"
+          transforms=$(ls -d ~/.gradle/caches/*/transforms)
+          sizes() { echo "   home $(du -sm ~/.gradle | cut -f1) MB, transforms $(du -sm $transforms | cut -f1) MB in $(ls $transforms | wc -l) entries"; }
+          echo "== as restored"; sizes
+          echo "== transforms by the day they were made (MB, entries)"
+          du -sk --time $transforms/*/ | awk '{split($2,d," "); s[$2]+=$1; n[$2]++} END{for (k in s) printf "   %s %6d MB %6d\n", k, s[k]/1024, n[k]}' | sort | tail -14
+          echo "== the most room, by what they hold"
+          du -sk $transforms/*/ | sort -rn | head -3000 | while read -r size d; do echo "$size $(find $d/transformed -mindepth 1 -maxdepth 1 -printf '%f\n' 2>/dev/null | head -1)"; done | awk '{s[$2]+=$1; n[$2]++} END{for (k in s) printf "   %6d MB %4d %s\n", s[k]/1024, n[k], k}' | sort -rn | head -14
+          case $BUILD in
+            release) args=(build) ;;
+            checks) args=(lint "LINT_TASKS=:app:lintRelease") ;;
+            tests-1) args=(test "TEST_TASKS=$(node apps/android/scripts/test-shard-tasks.mts --shard 1/2)") ;;
+          esac
+          extra=""; [ $BUILD = release ] && extra="-x lintVitalRelease"; [ $BUILD = checks ] && extra="-Pandroid.experimental.lint.reservedMemoryPerTask=512m -Pandroid.experimental.lint.analysisPerComponent=false"; [ $BUILD = tests-1 ] && extra="-Pzoonk.testJvms=4"
+          # usage: run <name>: changes a line every module depends on, then does the job's work
+          turn=0
+          run() {
+            turn=$((turn + 1)); echo "internal val trimLabTurn = $turn" > apps/android/core/data/src/main/kotlin/com/zoonk/android/data/TrimLab.kt
+            start=$(date +%s)
+            make -C apps/android "${args[@]}" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"$GRADLE_OPTS\" $extra" > /tmp/gradle.txt 2>&1 || { echo "FAILED"; tail -30 /tmp/gradle.txt; }
+            echo "== $1: $(( $(date +%s) - start ))s"; grep -E "BUILD|actionable|onfiguration cache entry|Download " /tmp/gradle.txt | cut -c1-150 | head -6; sizes
+          }
+          trim() {
+            mkdir -p /tmp/empty; touch /tmp/empty/settings.gradle.kts
+            cat > /tmp/trim.init.gradle.kts <<'K'
+          beforeSettings {
+              caches {
+                  cleanup.set(Cleanup.ALWAYS)
+                  createdResources.removeUnusedEntriesOlderThan.set(System.currentTimeMillis() - 40 * 60 * 1000)
+              }
+          }
+          K
+            start=$(date +%s); apps/android/gradlew --no-daemon --quiet --project-dir /tmp/empty --init-script /tmp/trim.init.gradle.kts help > /tmp/trim.txt 2>&1 || { echo "FAILED"; tail -20 /tmp/trim.txt; }
+            echo "== trim: $(( $(date +%s) - start ))s"; tail -3 /tmp/trim.txt | cut -c1-200; sizes
+          }
+          pack() { t=$(date +%s.%N); (cd ~ && tar -cf - --exclude='.gradle/caches/build-cache-*' .gradle/caches .gradle/wrapper $(ls -d .m2/repository/org/robolectri* 2>/dev/null) | zstd -T0 --long=31 -q -f -o /dev/shm/h.zst); echo "   packed to $(($(stat -c %s /dev/shm/h.zst)/1000000)) MB in $(echo "$(date +%s.%N) - $t" | bc)s"; }
+          # The restored home was last used by main's builds, so everything in it is fresh to the journal's day.
+          run "a first build"
+          run "the next one"
+          pack
+          trim
+          pack
+          run "the next one, after trimming"
+          trim
+          pack
+          run "and another"
+
   window-lab:
     if: contains(github.event.head_commit.message, 'window lab')
     runs-on: ubuntu-latest
