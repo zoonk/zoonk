@@ -90,6 +90,6 @@ Alignment is measured, not looked at: every load reads the shared pieces and the
 
 Some of the same rules fail `pnpm lint` before a page is measured, each with its fix in the message, and `.oxlintrc.json` turns one off only in the file that owns the piece: `zoonk/no-page-top-spacing`, `zoonk/no-plus-badge`, `zoonk/one-glyph-button`, `zoonk/no-hand-made-format`, `zoonk/no-hand-made-fold`, `zoonk/no-hand-made-panel`, `zoonk/no-hand-placed-icon-button`, `zoonk/one-answer-option`, `zoonk/one-question-action-bar` and `zoonk/shortcut-keys`. A way around one that lint can't read (a title pushed down another way) is what the page checks measure.
 
-The native apps hold the date and duration rule too: `make -C apps/apple formatting-check` and Android lint's `CentralizedFormatting`, both warnings until the screens that still format their own move (`FORMATTING_SEVERITY`, `apps/android/lint.xml`).
+The native apps hold the date and duration rule too: `make -C apps/apple formatting-check` fails on it, and Android lint's `CentralizedFormatting` warns until the screens that still format their own move (`apps/android/lint.xml`).
 
 `pnpm verify:catalog` checks every English string in the web's, Apple's and Android's catalogs (CI runs it); the phrases, and which platforms each fails, are in `scripts/verify/rules/catalog.mts`.

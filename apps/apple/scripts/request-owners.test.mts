@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
+import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "vitest";
 import { REQUEST_STATES } from "./request-owner-exemptions.mts";
@@ -194,48 +194,28 @@ const LOOSE_ROUTES: Record<string, string> = {
 
 const SOURCES = path.join(import.meta.dirname, "../Zoonk");
 
-async function swiftFiles(directory: string): Promise<string[]> {
-  const entries = await readdir(directory, { withFileTypes: true });
-
-  const nested = await Promise.all(
-    entries.map((entry) => {
-      const full = path.join(directory, entry.name);
-
-      if (entry.isDirectory()) {
-        return swiftFiles(full);
-      }
-
-      return Promise.resolve(entry.name.endsWith(".swift") ? [full] : []);
-    }),
-  );
-
-  return nested.flat();
+function sources(): { relative: string; source: string }[] {
+  return globSync("**/*.swift", { cwd: SOURCES }).map((relative) => ({
+    relative,
+    source: readFileSync(path.join(SOURCES, relative), "utf8"),
+  }));
 }
 
-async function sources(): Promise<{ relative: string; source: string }[]> {
-  const files = await swiftFiles(SOURCES);
-
-  return Promise.all(
-    files.map(async (file) => ({
-      relative: path.relative(SOURCES, file),
-      source: await readFile(file, "utf8"),
-    })),
-  );
+function sites(): string[] {
+  return sources()
+    .flatMap(({ source, relative }) => sitesIn(source, relative))
+    .toSorted();
 }
 
-async function sites(): Promise<string[]> {
-  const files = await sources();
-  return files.flatMap(({ source, relative }) => sitesIn(source, relative)).toSorted();
-}
-
-async function looseRoutes(): Promise<string[]> {
-  const files = await sources();
-  return files.flatMap(({ source, relative }) => looseRoutesIn(source, relative)).toSorted();
+function looseRoutes(): string[] {
+  return sources()
+    .flatMap(({ source, relative }) => looseRoutesIn(source, relative))
+    .toSorted();
 }
 
 describe("what a view ends as it disappears", () => {
-  it("says why that disappearance is its owner's", async () => {
-    const found = await sites();
+  it("says why that disappearance is its owner's", () => {
+    const found = sites();
 
     assert.deepEqual(
       found.filter((site) => !(site in OWNERS)),
@@ -252,8 +232,8 @@ describe("what a view ends as it disappears", () => {
 });
 
 describe("what a task nobody keeps opens after it waits", () => {
-  it("says why routing then is right", async () => {
-    const found = await looseRoutes();
+  it("says why routing then is right", () => {
+    const found = looseRoutes();
 
     assert.deepEqual(
       found.filter((site) => !(site in LOOSE_ROUTES)),
@@ -347,11 +327,9 @@ describe(sitesIn, () => {
 });
 
 describe("request outcomes have an owner", () => {
-  it("rejects screen failure state beside a raw task, even at a listed disappearance", async () => {
-    const files = await sources();
-
+  it("rejects screen failure state beside a raw task, even at a listed disappearance", () => {
     assert.deepEqual(
-      files
+      sources()
         .flatMap(({ source, relative }) => screenFailuresIn(source, relative))
         .filter((site) => !(site in REQUEST_STATES)),
       [],
@@ -359,11 +337,9 @@ describe("request outcomes have an owner", () => {
     );
   });
 
-  it("keeps only exemptions the source still needs", async () => {
-    const files = await sources();
-
+  it("keeps only exemptions the source still needs", () => {
     const found = new Set(
-      files.flatMap(({ source, relative }) => screenFailuresIn(source, relative)),
+      sources().flatMap(({ source, relative }) => screenFailuresIn(source, relative)),
     );
 
     assert.deepEqual(
