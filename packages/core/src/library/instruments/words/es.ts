@@ -27,12 +27,6 @@ export const es: LanguageWords = {
   families: {
     bowed: {
       lessons: {
-        concert: {
-          body: {
-            text: "Si algo se te va, sigue adelante. Casi nadie lo nota.",
-            title: "Respira hondo",
-          },
-        },
         "first-sound": {
           body: {
             picture: "Una mano curvada sobre el extremo de un arco",
@@ -89,12 +83,6 @@ export const es: LanguageWords = {
     },
     brass: {
       lessons: {
-        concert: {
-          body: {
-            text: "Si algo se te va, sigue adelante. Casi nadie lo nota.",
-            title: "Respira hondo",
-          },
-        },
         "fifth-note": {
           body: {
             text: "Los labios cansados son normales al principio. Haz una pausa corta cuando la necesites.",
@@ -143,12 +131,6 @@ export const es: LanguageWords = {
     },
     frets: {
       lessons: {
-        concert: {
-          body: {
-            text: "Si algo se te va, sigue adelante. Casi nadie lo nota.",
-            title: "Respira hondo",
-          },
-        },
         "first-chord": {
           body: {
             text: "Apóyalos en las puntas. Las yemas sensibles son normales al principio, el dolor no.",
@@ -200,12 +182,6 @@ export const es: LanguageWords = {
     },
     keys: {
       lessons: {
-        concert: {
-          body: {
-            text: "Si algo se te va, sigue adelante. Casi nadie lo nota.",
-            title: "Respira hondo",
-          },
-        },
         "first-chord": {
           body: {
             text: "Presiona las teclas en el mismo instante, como si fueran una sola.",
@@ -270,13 +246,7 @@ export const es: LanguageWords = {
     voice: {
       lessons: {
         "amazing-grace": { canDo: "Cantar Sublime gracia" },
-        concert: {
-          body: {
-            text: "Si algo se te va, sigue adelante. Casi nadie lo nota.",
-            title: "Respira hondo",
-          },
-          canDo: "Cantar varias melodías seguidas",
-        },
+        concert: { canDo: "Cantar varias melodías seguidas" },
         "fifth-note": {
           body: {
             text: "Deja la mandíbula suelta. Si se siente tensa, canta más suave.",
@@ -334,12 +304,6 @@ export const es: LanguageWords = {
     },
     woodwind: {
       lessons: {
-        concert: {
-          body: {
-            text: "Si algo se te va, sigue adelante. Casi nadie lo nota.",
-            title: "Respira hondo",
-          },
-        },
         "fifth-note": {
           body: {
             text: "Los labios cansados son normales al principio. Haz una pausa corta cuando la necesites.",
@@ -467,6 +431,10 @@ export const es: LanguageWords = {
       title: "Acordes para una melodía",
     },
     concert: {
+      body: {
+        text: "Si algo se te va, sigue adelante. Casi nadie lo nota.",
+        title: "Respira hondo",
+      },
       bridge: {
         text: "Invita a alguien a escuchar, si quieres.",
         title: "Cuatro melodías seguidas",
@@ -507,10 +475,6 @@ export const es: LanguageWords = {
         title: "Deja la pantalla donde puedas verla",
       },
       canDo: "Tocar tres notas y el comienzo de una melodía",
-      newThing: {
-        text: "Cada una tiene su lugar. Primero escucha, luego encuéntrala.",
-        title: "Tres notas",
-      },
       result: "Esas tres notas son el comienzo de una melodía de verdad.",
       skill: "Primeras notas",
       title: "Tus primeras notas",

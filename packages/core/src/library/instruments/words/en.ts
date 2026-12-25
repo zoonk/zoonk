@@ -21,12 +21,6 @@ export const en: LanguageWords = {
   families: {
     bowed: {
       lessons: {
-        concert: {
-          body: {
-            text: "If something slips, keep going. Most listeners never notice.",
-            title: "Take a breath",
-          },
-        },
         "first-sound": {
           body: {
             picture: "A hand curved over the end of a bow",
@@ -83,12 +77,6 @@ export const en: LanguageWords = {
     },
     brass: {
       lessons: {
-        concert: {
-          body: {
-            text: "If something slips, keep going. Most listeners never notice.",
-            title: "Take a breath",
-          },
-        },
         "fifth-note": {
           body: {
             text: "Tired lips are normal at first. Take a short break when you need one.",
@@ -137,12 +125,6 @@ export const en: LanguageWords = {
     },
     frets: {
       lessons: {
-        concert: {
-          body: {
-            text: "If something slips, keep going. Most listeners never notice.",
-            title: "Take a breath",
-          },
-        },
         "first-chord": {
           body: {
             text: "Stand them on their tips. Sore fingertips are normal at first, pain isn’t.",
@@ -194,12 +176,6 @@ export const en: LanguageWords = {
     },
     keys: {
       lessons: {
-        concert: {
-          body: {
-            text: "If something slips, keep going. Most listeners never notice.",
-            title: "Take a breath",
-          },
-        },
         "first-chord": {
           body: {
             text: "Press the keys at the same moment, as if they were one.",
@@ -264,13 +240,7 @@ export const en: LanguageWords = {
     voice: {
       lessons: {
         "amazing-grace": { canDo: "Sing Amazing Grace" },
-        concert: {
-          body: {
-            text: "If something slips, keep going. Most listeners never notice.",
-            title: "Take a breath",
-          },
-          canDo: "Sing several tunes in a row",
-        },
+        concert: { canDo: "Sing several tunes in a row" },
         "fifth-note": {
           body: {
             text: "Keep your jaw loose. If it feels tight, sing softer.",
@@ -325,12 +295,6 @@ export const en: LanguageWords = {
     },
     woodwind: {
       lessons: {
-        concert: {
-          body: {
-            text: "If something slips, keep going. Most listeners never notice.",
-            title: "Take a breath",
-          },
-        },
         "fifth-note": {
           body: {
             text: "Tired lips are normal at first. Take a short break when you need one.",
@@ -459,6 +423,10 @@ export const en: LanguageWords = {
       title: "Chords for a tune",
     },
     concert: {
+      body: {
+        text: "If something slips, keep going. Most listeners never notice.",
+        title: "Take a breath",
+      },
       bridge: { text: "Invite someone to listen, if you like.", title: "Four tunes in a row" },
       canDo: "Play several tunes in a row",
       result: "Four tunes in a row make a concert.",
@@ -493,10 +461,6 @@ export const en: LanguageWords = {
         title: "Keep the screen where you can see it",
       },
       canDo: "Play three notes and the start of a tune",
-      newThing: {
-        text: "Each one has its own place. Listen first, then find it.",
-        title: "Three notes",
-      },
       result: "Those three notes start a real tune.",
       skill: "First notes",
       title: "Your first notes",

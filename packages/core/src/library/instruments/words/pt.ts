@@ -24,12 +24,6 @@ export const pt: LanguageWords = {
   families: {
     bowed: {
       lessons: {
-        concert: {
-          body: {
-            text: "Se algo escapar, siga em frente. Quase ninguém percebe.",
-            title: "Respire fundo",
-          },
-        },
         "first-sound": {
           body: {
             picture: "Uma mão curvada sobre a ponta de um arco",
@@ -86,12 +80,6 @@ export const pt: LanguageWords = {
     },
     brass: {
       lessons: {
-        concert: {
-          body: {
-            text: "Se algo escapar, siga em frente. Quase ninguém percebe.",
-            title: "Respire fundo",
-          },
-        },
         "fifth-note": {
           body: {
             text: "Lábios cansados são normais no começo. Faça uma pausa curta quando precisar.",
@@ -140,12 +128,6 @@ export const pt: LanguageWords = {
     },
     frets: {
       lessons: {
-        concert: {
-          body: {
-            text: "Se algo escapar, siga em frente. Quase ninguém percebe.",
-            title: "Respire fundo",
-          },
-        },
         "first-chord": {
           body: {
             text: "Apoie nas pontas deles. Pontas doloridas são normais no começo, dor não.",
@@ -197,12 +179,6 @@ export const pt: LanguageWords = {
     },
     keys: {
       lessons: {
-        concert: {
-          body: {
-            text: "Se algo escapar, siga em frente. Quase ninguém percebe.",
-            title: "Respire fundo",
-          },
-        },
         "first-chord": {
           body: {
             text: "Aperte as teclas no mesmo instante, como se fossem uma só.",
@@ -267,13 +243,7 @@ export const pt: LanguageWords = {
     voice: {
       lessons: {
         "amazing-grace": { canDo: "Cantar Amazing Grace" },
-        concert: {
-          body: {
-            text: "Se algo escapar, siga em frente. Quase ninguém percebe.",
-            title: "Respire fundo",
-          },
-          canDo: "Cantar várias músicas seguidas",
-        },
+        concert: { canDo: "Cantar várias músicas seguidas" },
         "fifth-note": {
           body: {
             text: "Deixe o queixo solto. Se apertar, cante mais baixinho.",
@@ -327,12 +297,6 @@ export const pt: LanguageWords = {
     },
     woodwind: {
       lessons: {
-        concert: {
-          body: {
-            text: "Se algo escapar, siga em frente. Quase ninguém percebe.",
-            title: "Respire fundo",
-          },
-        },
         "fifth-note": {
           body: {
             text: "Lábios cansados são normais no começo. Faça uma pausa curta quando precisar.",
@@ -469,6 +433,10 @@ export const pt: LanguageWords = {
       title: "Acordes para uma música",
     },
     concert: {
+      body: {
+        text: "Se algo escapar, siga em frente. Quase ninguém percebe.",
+        title: "Respire fundo",
+      },
       bridge: { text: "Chame alguém para ouvir, se quiser.", title: "Quatro músicas seguidas" },
       canDo: "Tocar várias músicas seguidas",
       result: "Quatro músicas seguidas já são um concerto.",
@@ -503,10 +471,6 @@ export const pt: LanguageWords = {
         title: "Deixe a tela onde você consiga ver",
       },
       canDo: "Tocar três notas e o começo de uma música",
-      newThing: {
-        text: "Cada uma tem seu lugar. Primeiro ouça, depois encontre.",
-        title: "Três notas",
-      },
       result: "Essas três notas são o começo de uma música de verdade.",
       skill: "Primeiras notas",
       title: "Suas primeiras notas",

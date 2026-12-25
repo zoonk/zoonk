@@ -2,7 +2,7 @@ import { type InstrumentFamily, type LessonWords, type MethodWords } from "../co
 import { type LessonKey } from "../method/lesson-keys";
 
 type SharedWords = Omit<LessonWords, "body" | "newThing" | "prompt"> &
-  Partial<Pick<LessonWords, "newThing">>;
+  Partial<Pick<LessonWords, "body" | "newThing">>;
 
 /** One language's words as they are written: a lesson once, and only what a family says otherwise. */
 export type LanguageWords = Omit<MethodWords, "lessons"> & {

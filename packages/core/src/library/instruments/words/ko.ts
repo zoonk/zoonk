@@ -15,12 +15,6 @@ export const ko: LanguageWords = {
   families: {
     bowed: {
       lessons: {
-        concert: {
-          body: {
-            text: "놓친 음이 있어도 계속 가세요. 듣는 사람은 대부분 몰라요.",
-            title: "숨을 고르세요",
-          },
-        },
         "first-sound": {
           body: {
             picture: "활 끝을 둥글게 감싸 쥔 손",
@@ -65,12 +59,6 @@ export const ko: LanguageWords = {
     },
     brass: {
       lessons: {
-        concert: {
-          body: {
-            text: "놓친 음이 있어도 계속 가세요. 듣는 사람은 대부분 몰라요.",
-            title: "숨을 고르세요",
-          },
-        },
         "fifth-note": {
           body: {
             text: "처음에는 입술이 지치는 게 당연해요. 필요하면 잠깐 쉬세요.",
@@ -116,12 +104,6 @@ export const ko: LanguageWords = {
     },
     frets: {
       lessons: {
-        concert: {
-          body: {
-            text: "놓친 음이 있어도 계속 가세요. 듣는 사람은 대부분 몰라요.",
-            title: "숨을 고르세요",
-          },
-        },
         "first-chord": {
           body: {
             text: "손끝을 세워서 올리세요. 처음에는 손끝이 얼얼할 수 있지만 아프면 쉬세요.",
@@ -169,12 +151,6 @@ export const ko: LanguageWords = {
     },
     keys: {
       lessons: {
-        concert: {
-          body: {
-            text: "놓친 음이 있어도 계속 가세요. 듣는 사람은 대부분 몰라요.",
-            title: "숨을 고르세요",
-          },
-        },
         "first-chord": {
           body: { text: "건반 하나를 누르듯이 동시에 누르세요.", title: "한꺼번에" },
         },
@@ -219,13 +195,7 @@ export const ko: LanguageWords = {
     voice: {
       lessons: {
         "amazing-grace": { canDo: "‘어메이징 그레이스’ 부르기" },
-        concert: {
-          body: {
-            text: "놓친 음이 있어도 계속 가세요. 듣는 사람은 대부분 몰라요.",
-            title: "숨을 고르세요",
-          },
-          canDo: "여러 곡을 이어서 부르기",
-        },
+        concert: { canDo: "여러 곡을 이어서 부르기" },
         "fifth-note": {
           body: {
             text: "턱 힘을 빼세요. 조이는 느낌이 들면 더 작게 부르세요.",
@@ -274,12 +244,6 @@ export const ko: LanguageWords = {
     },
     woodwind: {
       lessons: {
-        concert: {
-          body: {
-            text: "놓친 음이 있어도 계속 가세요. 듣는 사람은 대부분 몰라요.",
-            title: "숨을 고르세요",
-          },
-        },
         "fifth-note": {
           body: {
             text: "처음에는 입술이 지치는 게 당연해요. 필요하면 잠깐 쉬세요.",
@@ -383,6 +347,10 @@ export const ko: LanguageWords = {
       title: "곡에 붙이는 코드",
     },
     concert: {
+      body: {
+        text: "놓친 음이 있어도 계속 가세요. 듣는 사람은 대부분 몰라요.",
+        title: "숨을 고르세요",
+      },
       bridge: { text: "원한다면 누군가에게 들려주세요.", title: "네 곡을 이어서" },
       canDo: "여러 곡을 이어서 연주하기",
       result: "네 곡을 이으면 연주회가 돼요.",
@@ -411,7 +379,6 @@ export const ko: LanguageWords = {
     "first-notes": {
       bridge: { text: "천천히 하세요. Zoonk이 기다릴게요.", title: "화면을 잘 보이는 곳에 두세요" },
       canDo: "세 음과 곡의 첫머리 연주하기",
-      newThing: { text: "음마다 자리가 있어요. 먼저 듣고 찾아보세요.", title: "세 음" },
       result: "이 세 음은 진짜 곡의 첫머리예요.",
       skill: "첫 음",
       title: "나의 첫 음",

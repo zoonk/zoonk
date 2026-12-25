@@ -30,12 +30,6 @@ export const fr: LanguageWords = {
   families: {
     bowed: {
       lessons: {
-        concert: {
-          body: {
-            text: "Si quelque chose t’échappe, continue. Presque personne ne le remarque.",
-            title: "Respire un bon coup",
-          },
-        },
         "first-sound": {
           body: {
             picture: "Une main arrondie sur le bout d’un archet",
@@ -92,12 +86,6 @@ export const fr: LanguageWords = {
     },
     brass: {
       lessons: {
-        concert: {
-          body: {
-            text: "Si quelque chose t’échappe, continue. Presque personne ne le remarque.",
-            title: "Respire un bon coup",
-          },
-        },
         "fifth-note": {
           body: {
             text: "Des lèvres fatiguées, c’est normal au début. Fais une petite pause quand il le faut.",
@@ -146,12 +134,6 @@ export const fr: LanguageWords = {
     },
     frets: {
       lessons: {
-        concert: {
-          body: {
-            text: "Si quelque chose t’échappe, continue. Presque personne ne le remarque.",
-            title: "Respire un bon coup",
-          },
-        },
         "first-chord": {
           body: {
             text: "Pose-les sur leur pointe. Le bout des doigts sensible, c’est normal au début, la douleur non.",
@@ -203,12 +185,6 @@ export const fr: LanguageWords = {
     },
     keys: {
       lessons: {
-        concert: {
-          body: {
-            text: "Si quelque chose t’échappe, continue. Presque personne ne le remarque.",
-            title: "Respire un bon coup",
-          },
-        },
         "first-chord": {
           body: {
             text: "Appuie sur les touches au même instant, comme si c’était une seule.",
@@ -273,13 +249,7 @@ export const fr: LanguageWords = {
     voice: {
       lessons: {
         "amazing-grace": { canDo: "Chanter Amazing Grace" },
-        concert: {
-          body: {
-            text: "Si quelque chose t’échappe, continue. Presque personne ne le remarque.",
-            title: "Respire un bon coup",
-          },
-          canDo: "Chanter plusieurs airs à la suite",
-        },
+        concert: { canDo: "Chanter plusieurs airs à la suite" },
         "fifth-note": {
           body: {
             text: "Garde la mâchoire souple. Si ça serre, chante plus doucement.",
@@ -340,12 +310,6 @@ export const fr: LanguageWords = {
     },
     woodwind: {
       lessons: {
-        concert: {
-          body: {
-            text: "Si quelque chose t’échappe, continue. Presque personne ne le remarque.",
-            title: "Respire un bon coup",
-          },
-        },
         "fifth-note": {
           body: {
             text: "Des lèvres fatiguées, c’est normal au début. Fais une petite pause quand il le faut.",
@@ -473,6 +437,10 @@ export const fr: LanguageWords = {
       title: "Des accords pour un air",
     },
     concert: {
+      body: {
+        text: "Si quelque chose t’échappe, continue. Presque personne ne le remarque.",
+        title: "Respire un bon coup",
+      },
       bridge: { text: "Invite quelqu’un à écouter, si tu veux.", title: "Quatre airs à la suite" },
       canDo: "Jouer plusieurs airs à la suite",
       result: "Quatre airs à la suite, c’est un concert.",
@@ -507,10 +475,6 @@ export const fr: LanguageWords = {
     "first-notes": {
       bridge: { text: "Prends ton temps. Zoonk t’attend.", title: "Garde l’écran bien en vue" },
       canDo: "Jouer trois notes et le début d’un air",
-      newThing: {
-        text: "Chacune a sa place. Écoute d’abord, puis trouve-la.",
-        title: "Trois notes",
-      },
       result: "Ces trois notes sont le début d’un vrai air.",
       skill: "Premières notes",
       title: "Tes premières notes",

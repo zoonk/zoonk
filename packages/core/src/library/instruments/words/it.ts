@@ -27,12 +27,6 @@ export const it: LanguageWords = {
   families: {
     bowed: {
       lessons: {
-        concert: {
-          body: {
-            text: "Se qualcosa ti sfugge, vai avanti. Quasi nessuno se ne accorge.",
-            title: "Fai un bel respiro",
-          },
-        },
         "first-sound": {
           body: {
             picture: "Una mano curva sull’estremità di un archetto",
@@ -89,12 +83,6 @@ export const it: LanguageWords = {
     },
     brass: {
       lessons: {
-        concert: {
-          body: {
-            text: "Se qualcosa ti sfugge, vai avanti. Quasi nessuno se ne accorge.",
-            title: "Fai un bel respiro",
-          },
-        },
         "fifth-note": {
           body: {
             text: "All’inizio le labbra stanche sono normali. Fai una breve pausa quando ti serve.",
@@ -143,12 +131,6 @@ export const it: LanguageWords = {
     },
     frets: {
       lessons: {
-        concert: {
-          body: {
-            text: "Se qualcosa ti sfugge, vai avanti. Quasi nessuno se ne accorge.",
-            title: "Fai un bel respiro",
-          },
-        },
         "first-chord": {
           body: {
             text: "Appoggiale sulle punte. All’inizio i polpastrelli sensibili sono normali, il dolore no.",
@@ -200,12 +182,6 @@ export const it: LanguageWords = {
     },
     keys: {
       lessons: {
-        concert: {
-          body: {
-            text: "Se qualcosa ti sfugge, vai avanti. Quasi nessuno se ne accorge.",
-            title: "Fai un bel respiro",
-          },
-        },
         "first-chord": {
           body: {
             text: "Premi i tasti nello stesso istante, come se fossero uno solo.",
@@ -267,13 +243,7 @@ export const it: LanguageWords = {
     voice: {
       lessons: {
         "amazing-grace": { canDo: "Cantare Amazing Grace" },
-        concert: {
-          body: {
-            text: "Se qualcosa ti sfugge, vai avanti. Quasi nessuno se ne accorge.",
-            title: "Fai un bel respiro",
-          },
-          canDo: "Cantare più melodie di fila",
-        },
+        concert: { canDo: "Cantare più melodie di fila" },
         "fifth-note": {
           body: {
             text: "Tieni la mandibola sciolta. Se senti stringere, canta più piano.",
@@ -331,12 +301,6 @@ export const it: LanguageWords = {
     },
     woodwind: {
       lessons: {
-        concert: {
-          body: {
-            text: "Se qualcosa ti sfugge, vai avanti. Quasi nessuno se ne accorge.",
-            title: "Fai un bel respiro",
-          },
-        },
         "fifth-note": {
           body: {
             text: "All’inizio le labbra stanche sono normali. Fai una breve pausa quando ti serve.",
@@ -470,6 +434,10 @@ export const it: LanguageWords = {
       title: "Accordi per una melodia",
     },
     concert: {
+      body: {
+        text: "Se qualcosa ti sfugge, vai avanti. Quasi nessuno se ne accorge.",
+        title: "Fai un bel respiro",
+      },
       bridge: { text: "Invita qualcuno ad ascoltare, se ti va.", title: "Quattro melodie di fila" },
       canDo: "Suonare più melodie di fila",
       result: "Quattro melodie di fila sono un concerto.",
@@ -504,7 +472,6 @@ export const it: LanguageWords = {
         title: "Tieni lo schermo dove puoi vederlo",
       },
       canDo: "Suonare tre note e l’inizio di una melodia",
-      newThing: { text: "Ognuna ha il suo posto. Prima ascolta, poi trovala.", title: "Tre note" },
       result: "Queste tre note sono l’inizio di una vera melodia.",
       skill: "Prime note",
       title: "Le tue prime note",
