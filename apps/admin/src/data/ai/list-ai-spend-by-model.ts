@@ -11,11 +11,8 @@ export async function listAiSpendByModel(days: number) {
 
   const rows = await db
     .select({
-      cacheReadTokens: sum(tables.aiCalls.cacheReadTokens).mapWith(Number),
-      cacheWriteTokens: sum(tables.aiCalls.cacheWriteTokens).mapWith(Number),
       calls: count(),
       costUsd: sum(tables.aiCalls.costUsd).mapWith(Number),
-      gatewayCostUsd: sum(tables.aiCalls.gatewayCostUsd).mapWith(Number),
       inputTokens: sum(tables.aiCalls.inputTokens).mapWith(Number),
       model: tables.aiCalls.model,
       outputTokens: sum(tables.aiCalls.outputTokens).mapWith(Number),
@@ -27,11 +24,8 @@ export async function listAiSpendByModel(days: number) {
     .orderBy(desc(sum(tables.aiCalls.costUsd)));
 
   return rows.map((row) => ({
-    cacheReadTokens: row.cacheReadTokens ?? 0,
-    cacheWriteTokens: row.cacheWriteTokens ?? 0,
     calls: row.calls,
     costUsd: row.costUsd ?? 0,
-    gatewayCostUsd: row.gatewayCostUsd,
     inputTokens: row.inputTokens ?? 0,
     model: row.model,
     outputTokens: row.outputTokens ?? 0,
