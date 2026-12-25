@@ -235,13 +235,21 @@ export async function readPaidBeforeStart(
 ): Promise<TeamMonth[]> {
   const contracts = await tx.query.organizationContracts.findMany({
     where: { organizationId, product: "teams", state: "agreed" },
-    with: { payments: { where: { amount: { isNotNull: true }, paidOn: { isNotNull: true } } } },
+    with: {
+      payments: { where: { amount: { isNotNull: true }, paidOn: { isNotNull: true } } },
+      subscription: { columns: {}, with: { brandPeriods: { columns: { id: true }, limit: 1 } } },
+    },
   });
 
   const started = new Set(listContractDays(contracts).map(({ id }) => id));
 
   return contracts
-    .filter(({ subscriptionId }) => subscriptionId !== null && !started.has(subscriptionId))
+    .filter(
+      ({ subscription, subscriptionId }) =>
+        subscriptionId !== null &&
+        !started.has(subscriptionId) &&
+        subscription?.brandPeriods.length === 0,
+    )
     .flatMap(({ currency, payments }) =>
       payments.flatMap(({ amount, id, paidOn }) =>
         paidOn

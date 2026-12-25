@@ -113,7 +113,12 @@ export function getChargedDays({
     // One taken back before its first day has none.
     const end = run ? run.endsAt : period.startsAt;
     const to = end ? earliest(month.to, addDays(toDay(end), -1)) : month.to;
-    const isLast = end !== null && end <= period.endsAt;
+
+    // One that never ran, though its first month had opened, has only that one.
+    const isLast = run
+      ? end !== null && end > period.startsAt && end <= period.endsAt
+      : period.startsAt.getTime() === plan?.periodStart?.getTime();
+
     return { charged: { from: month.from, to }, closed: null, isLast, month };
   }
 
