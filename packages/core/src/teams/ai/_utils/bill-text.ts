@@ -7,6 +7,7 @@ import {
   monthSchema,
   nextSchema,
   noPlanSchema,
+  receivedSchema,
   type seeBill,
 } from "../../money/see-bill";
 
@@ -35,7 +36,7 @@ export const billTextSchema = z.object({
   offerCents: z.int().nonnegative(),
   people: z.int().nonnegative(),
   plan: z.discriminatedUnion("kind", [
-    noPlanSchema,
+    noPlanSchema.extend({ next: nextTextSchema }),
     cardPlanSchema.extend({
       endsAt: momentSchema.nullable(),
       isPaused: z
@@ -56,6 +57,9 @@ export const billTextSchema = z.object({
       next: nextTextSchema,
     }),
   ]),
+  received: z
+    .array(receivedSchema.extend({ paidOn: daySchema, startsOn: daySchema.nullable() }))
+    .describe("Money that came and isn't on a bill yet"),
 });
 
 type Bill = z.output<typeof seeBill.output>;
@@ -93,17 +97,24 @@ function toPlanText(plan: Bill["plan"]): BillText["plan"] {
     };
   }
 
+  const next = toNext(plan.next);
+
   return plan.kind === "contract"
-    ? { ...plan, endsOn: toDay(plan.endsOn), next: toNext(plan.next) }
-    : plan;
+    ? { ...plan, endsOn: toDay(plan.endsOn), next }
+    : { ...plan, next };
 }
 
-export function toBillText({ bills, ceiling, month, plan, ...bill }: Bill): BillText {
+export function toBillText({ bills, ceiling, month, plan, received, ...bill }: Bill): BillText {
   return {
     ...bill,
     bills: bills.map((earlier) => toMonthText(earlier)),
     ceiling: ceiling && { ...ceiling, until: toMoment(ceiling.until) },
     month: month && toMonthText(month),
     plan: toPlanText(plan),
+    received: received.map(({ paidOn, startsOn, ...one }) => ({
+      ...one,
+      paidOn: toIsoDay(paidOn),
+      startsOn: toDay(startsOn),
+    })),
   };
 }

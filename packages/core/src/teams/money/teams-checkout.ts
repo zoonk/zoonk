@@ -3,7 +3,7 @@ import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
-import { type Subscription, db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { getPortalConfigurationId } from "../../brands/billing/_utils/portal-configuration";
@@ -12,9 +12,11 @@ import { syncCompanySubscription } from "../../brands/billing/handle-company-eve
 import { readLastCheckout, settleUnsavedCheckout } from "../../brands/billing/settle-checkout";
 import { findLivePlan } from "../../companies/money/find-live-plan";
 import { ensureRate } from "../../companies/money/month-money";
+import { type Card, findCard } from "../../contracts/card";
+import { readPlans } from "../../contracts/read-plans";
 import { getTeamsUrl } from "../teams-url";
 import { listTeamsBillSettings } from "./_utils/teams-bill-settings";
-import { PERSON_CENTS_KEY, TEAMS_PLAN } from "./_utils/teams-plan";
+import { PERSON_CENTS_KEY } from "./_utils/teams-plan";
 import { PAID_PARAM, getBillingPath, getOwnPagePath } from "./billing-paths";
 
 export type Checkout = {
@@ -28,19 +30,11 @@ export type Checkout = {
 const GONE = { problem: "gone", status: "refused" } as const;
 const SUBSCRIBED = { problem: "alreadySubscribed", status: "refused" } as const;
 
-function findCardPlan(organizationId: string): Promise<Subscription | null> {
-  return db.query.subscriptions
-    .findFirst({
-      orderBy: { id: "desc" },
-      where: {
-        endedAt: { isNull: true },
-        plan: TEAMS_PLAN.name,
-        provider: "stripe",
-        referenceId: organizationId,
-        status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
-      },
-    })
-    .then((row) => row ?? null);
+/** The one that's on, or that a failed payment closed. One a contract ended is over, though Stripe hasn't heard. */
+async function findCardPlan(organizationId: string): Promise<Card | null> {
+  const now = new Date();
+  const { cards } = await readPlans({ now, organizationIds: [organizationId], product: "teams" });
+  return findCard(cards);
 }
 
 /** Under the bill's lock, so two tabs make one customer. */

@@ -1,13 +1,11 @@
 import "server-only";
 import { type ContractProduct, type TransactionClient, sql } from "@zoonk/db";
-import { addDays } from "@zoonk/utils/calendar-day";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type Contract, findOwnEnd } from "./contract";
-import { CONTRACT_PLANS } from "./contract-terms";
 import { type HeldPlan, type PlanFamily } from "./plan-changes";
-import { readContracts } from "./read-contracts";
+import { type Plans, readPlans } from "./read-plans";
 
 const LOCK_NAMESPACE = 51_876;
+const LONG_AGO = new Date(0);
 
 /** Until the transaction ends, so of two plans made at the same moment the second sees the first. */
 export async function lockPlanDays(
@@ -20,7 +18,7 @@ export async function lockPlanDays(
 }
 
 /** Every contract of theirs that was agreed and not taken back. One that's over still has its days. */
-export function listHeldContracts(contracts: readonly Contract[]): HeldPlan[] {
+function listHeldContracts(contracts: readonly Contract[]): HeldPlan[] {
   const standing = contracts.filter(({ state }) => state === "agreed");
 
   return standing.flatMap((contract) => {
@@ -48,62 +46,39 @@ export function listHeldContracts(contracts: readonly Contract[]): HeldPlan[] {
   });
 }
 
-type Asked = {
-  db: TransactionClient;
-  family: PlanFamily & { timeZone: string };
-  now: Date;
-  product: ContractProduct;
-};
+/** Every plan of theirs that has days, or had them. One paid while a contract ran never did. */
+export function listHeldPlans({ cards, contracts }: Plans): HeldPlan[] {
+  const agreed = listHeldContracts(contracts);
 
-/**
- * A card's row isn't a plan until its first payment goes through. It renews until Stripe says it ended, and one
- * that did has nothing to stop.
- */
-export async function readHeldCards({ db, family, now, product }: Asked): Promise<HeldPlan[]> {
-  const rows = await db.query.subscriptions.findMany({
-    where: {
-      OR: [
-        { status: { isNull: true } },
-        { status: { notIn: ["incomplete", "incomplete_expired"] } },
-      ],
-      periodStart: { isNotNull: true },
-      plan: { in: [...CONTRACT_PLANS[product]] },
-      provider: { ne: "zoonk" },
-      referenceId: { in: [...family.memberIds] },
-    },
-  });
+  const held = cards
+    .filter(({ startsOn, stopsOn }) => !startsOn || !stopsOn || startsOn <= stopsOn)
+    .map(({ id, lastDay, periodStart, plan, referenceId, startsOn }): HeldPlan => ({
+      coveredIds: [],
+      id,
+      isCard: true,
+      isUpcoming: false,
+      lastDay,
+      plan,
+      referenceId,
+      replacedBy: agreed.filter(
+        (contract) =>
+          contract.referenceId === referenceId && (!startsOn || contract.startsOn > startsOn),
+      ),
+      startsOn: startsOn ?? periodStart ?? LONG_AGO,
+    }));
 
-  const { timeZone } = family;
-
-  return rows.flatMap(({ cancelAt, endedAt, id, periodStart, plan, referenceId }) => {
-    const endsAt = endedAt ?? cancelAt;
-
-    return periodStart && (endsAt === null || endsAt > now)
-      ? [
-          {
-            coveredIds: [],
-            id,
-            isCard: true,
-            isUpcoming: false,
-            lastDay: endsAt && addDays(getDateInTimeZone({ date: endsAt, timeZone }), -1),
-            plan,
-            referenceId,
-            replacedBy: [],
-            startsOn: getDateInTimeZone({ date: periodStart, timeZone }),
-          },
-        ]
-      : [];
-  });
+  return [...held, ...agreed];
 }
 
 /** Every plan of theirs, by card or by contract, for whoever makes another one. */
-export async function readHeldPlans(asked: Asked): Promise<HeldPlan[]> {
-  const { family, ...rest } = asked;
-
-  const [cards, contracts] = await Promise.all([
-    readHeldCards(asked),
-    readContracts({ ...rest, organizationIds: family.memberIds }),
-  ]);
-
-  return [...cards, ...listHeldContracts(contracts)];
+export async function readHeldPlans({
+  family: { memberIds },
+  ...asked
+}: {
+  db: TransactionClient;
+  family: PlanFamily;
+  now: Date;
+  product: ContractProduct;
+}): Promise<HeldPlan[]> {
+  return listHeldPlans(await readPlans({ ...asked, organizationIds: memberIds }));
 }

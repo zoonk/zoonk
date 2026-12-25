@@ -33,6 +33,7 @@ export function PlanButton({ hasPlan, isMain }: { hasPlan: boolean; isMain: bool
 export function PlanSheet({
   children,
   draft,
+  firstStart,
   hasPlan,
   name,
   requestId,
@@ -42,6 +43,8 @@ export function PlanSheet({
 }: {
   children: React.ReactNode;
   draft: ContractDraft;
+  /** The first day a new plan can have. */
+  firstStart: string;
   hasPlan: boolean;
   name: string;
   requestId: string | null;
@@ -76,6 +79,7 @@ export function PlanSheet({
           <ContractForm
             action={givePlanAction}
             draft={draft}
+            firstStart={firstStart}
             // What they have changed, so the next form starts from it.
             key={JSON.stringify([draft, running])}
             holder={{

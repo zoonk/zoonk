@@ -1,4 +1,5 @@
 import { addIsoDays, daysBetweenIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
+import { type Card } from "./card";
 import { type Contract, pickContract } from "./contract";
 
 const SOON_DAYS = 60;
@@ -10,8 +11,19 @@ export type ContractNeed =
   | { kind: "asked"; since: Date }
   | { kind: "over"; people: number };
 
-/** The last day anything was agreed for, by the contract that has it. */
-function findEnd(contracts: readonly Contract[], today: string): ContractNeed[] {
+type Asked = {
+  /** For a product whose plans by card are on the same timeline. */
+  cards?: readonly Card[];
+  contracts: readonly Contract[];
+  people: number | null;
+  today: string;
+};
+
+/** The last day anything was agreed for, by the contract that has it. A card after it goes on by itself. */
+function findEnd(
+  { cards = [], contracts }: Pick<Asked, "cards" | "contracts">,
+  today: string,
+): ContractNeed[] {
   const [last] = contracts
     .filter(({ state }) => state === "agreed")
     .flatMap(({ endsOn, price, stopsOn }) => {
@@ -20,7 +32,7 @@ function findEnd(contracts: readonly Contract[], today: string): ContractNeed[] 
     })
     .toSorted((a, b) => Number(b.day) - Number(a.day));
 
-  if (!last) {
+  if (!last || cards.some(({ startsOn }) => startsOn && startsOn > last.day)) {
     return [];
   }
 
@@ -37,15 +49,7 @@ function findEnd(contracts: readonly Contract[], today: string): ContractNeed[] 
   return days <= SOON_DAYS ? [{ days, kind: "endsSoon" }] : [];
 }
 
-export function listContractNeeds({
-  contracts,
-  people,
-  today,
-}: {
-  contracts: readonly Contract[];
-  people: number | null;
-  today: string;
-}): ContractNeed[] {
+export function listContractNeeds({ cards, contracts, people, today }: Asked): ContractNeed[] {
   const asked = contracts
     .filter(({ stage }) => stage === "asked")
     .map(({ createdAt }): ContractNeed => ({ kind: "asked", since: createdAt }));
@@ -56,7 +60,9 @@ export function listContractNeeds({
     .map(({ dueOn }) => toIsoDay(dueOn))
     .toSorted();
 
-  const current = pickContract(contracts.filter(({ state }) => state === "agreed"));
+  const isByCard = cards?.some(({ isOver }) => !isOver);
+  const agreed = contracts.filter(({ state }) => state === "agreed");
+  const current = isByCard ? null : pickContract(agreed);
   const over = people !== null && current?.people ? people - current.people : 0;
 
   return [
@@ -64,7 +70,7 @@ export function listContractNeeds({
     ...(oldestDue
       ? [{ days: daysBetweenIsoDays({ from: oldestDue, to: today }), kind: "late" as const }]
       : []),
-    ...findEnd(contracts, today),
+    ...findEnd({ cards, contracts }, today),
     ...(over > 0 ? [{ kind: "over" as const, people: over }] : []),
   ];
 }

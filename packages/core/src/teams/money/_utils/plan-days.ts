@@ -1,43 +1,11 @@
 import "server-only";
-import { type BrandPeriod, type Subscription, type TransactionClient } from "@zoonk/db";
+import { type BrandPeriod } from "@zoonk/db";
 import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { PAUSES, type Pause, isPausedAt } from "../../../companies/money/card-pause";
-import { type Contract } from "../../../contracts/contract";
-import { readContracts } from "../../../contracts/read-contracts";
+import { isPausedAt } from "../../../companies/money/card-pause";
+import { type Card } from "../../../contracts/card";
+import { type Plans } from "../../../contracts/read-plans";
 import { type Days } from "./people-days";
-import { TEAMS_PLAN } from "./teams-plan";
-
-const CARD_FIELDS = {
-  columns: { endedAt: true, id: true, periodEnd: true, referenceId: true },
-} as const;
-
-type Card = Pick<Subscription, keyof (typeof CARD_FIELDS)["columns"]> & {
-  /** When a card that failed closed it. */
-  brandPeriods: Pause[];
-};
-
-export type CompanyPlans = { cards: Card[]; contracts: Contract[] };
-
-export async function listCompanyPlans(
-  db: TransactionClient,
-  { now, organizationIds }: { now: Date; organizationIds: readonly string[] },
-): Promise<CompanyPlans> {
-  const [cards, contracts] = await Promise.all([
-    db.query.subscriptions.findMany({
-      ...CARD_FIELDS,
-      where: {
-        plan: TEAMS_PLAN.name,
-        provider: "stripe",
-        referenceId: { in: [...organizationIds] },
-      },
-      with: { brandPeriods: PAUSES },
-    }),
-    readContracts({ db, now, organizationIds, product: "teams" }),
-  ]);
-
-  return { cards, contracts };
-}
 
 type Period = Pick<
   BrandPeriod,
@@ -46,26 +14,15 @@ type Period = Pick<
 
 type ToDay = (moment: Date) => Date;
 
-/** The last day on a card's own bill: the one it ended on, or the last of a month it finished. */
-function getCardEnd({ endedAt, periodEnd }: Card, toDay: ToDay): Date | null {
-  if (!endedAt) {
-    return null;
-  }
-
-  return periodEnd && endedAt >= periodEnd ? addDays(toDay(periodEnd), -1) : toDay(endedAt);
-}
-
 /** The last day an earlier card was charged for. One that ended unpaid had closed before that. */
-function getLastPaidDay(card: Card, toDay: ToDay): Date | null {
-  const end = getCardEnd(card, toDay);
-
-  const closed = card.brandPeriods.flatMap((month) =>
-    month.pausedAt && card.endedAt && isPausedAt(month, card.endedAt)
+function getLastPaidDay({ brandPeriods, endedAt, stopsOn }: Card, toDay: ToDay): Date | null {
+  const closed = brandPeriods.flatMap((month) =>
+    month.pausedAt && endedAt && isPausedAt(month, endedAt)
       ? [addDays(toDay(month.pausedAt), -1)]
       : [],
   );
 
-  return end && earliest(end, ...closed);
+  return stopsOn && earliest(stopsOn, ...closed);
 }
 
 /** The days nobody could get in, from the one it closed on until the one before it opened again. */
@@ -99,8 +56,8 @@ function leaveOut(charged: Days, closed: Days | null): { charged: Days; closed: 
 
 /**
  * A month and the days of it its plan is charged for. Every page, bill and payment counts from here, so each day
- * of a company is in one plan alone. A contract's first day is its own, whatever the card that paid before it did
- * that day, a day a card already paid isn't on the next one's bill, and days a failed card closed aren't on any.
+ * of a company is in one plan alone. A day a card already paid isn't on the next one's bill, and days a failed card
+ * closed aren't on any.
  * `isLast` is for a contract's: no other month comes after it.
  */
 export function getChargedDays({
@@ -111,7 +68,7 @@ export function getChargedDays({
 }: {
   now: Date;
   period: Period;
-  plans: CompanyPlans;
+  plans: Plans;
   timeZone: string;
 }): { charged: Days; closed: Days | null; isLast: boolean; month: Days } {
   const toDay = (date: Date) => getDateInTimeZone({ date, timeZone });
@@ -127,28 +84,13 @@ export function getChargedDays({
 
   const own = cards.filter(({ referenceId }) => referenceId === organizationId);
   const card = own.find(({ id }) => id === subscriptionId);
-  const end = card ? getCardEnd(card, toDay) : null;
+  const to = card?.stopsOn ? earliest(month.to, card.stopsOn) : month.to;
 
-  // Whatever starts first after this month began. One before it that's over took none of its days.
-  const starts = contracts.flatMap(({ startsOn, state, stopsOn, ...one }) =>
-    one.organizationId === organizationId &&
-    state === "agreed" &&
-    startsOn &&
-    (stopsOn === null || stopsOn >= month.from)
-      ? [startsOn]
-      : [],
-  );
-
+  // One bought the day another ended starts its days the day after.
   const paidByCards = own
-    .filter(({ endedAt, id }) => id !== subscriptionId && endedAt && endedAt <= period.startsAt)
-    .map((other) => getLastPaidDay(other, toDay))
+    .slice(0, card ? own.indexOf(card) : 0)
+    .map((earlier) => getLastPaidDay(earlier, toDay))
     .filter((day) => day !== null);
-
-  const to = earliest(
-    month.to,
-    ...(end ? [end] : []),
-    ...starts.filter((day) => !end || day <= end).map((day) => addDays(day, -1)),
-  );
 
   const from = latest(month.from, ...paidByCards.map((day) => addDays(day, 1)));
 

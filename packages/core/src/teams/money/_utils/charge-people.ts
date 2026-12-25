@@ -1,8 +1,9 @@
 import "server-only";
 import { type BrandPeriod, type TransactionClient, tables } from "@zoonk/db";
 import { MICROS_PER_CENT } from "../../../brands/billing/_utils/bill-amounts";
+import { readPlans } from "../../../contracts/read-plans";
 import { countPersonDays, toPeopleCents } from "./people-days";
-import { getChargedDays, listCompanyPlans } from "./plan-days";
+import { getChargedDays } from "./plan-days";
 import { type MonthStay, listStays, listTeamsBillSettings } from "./teams-bill-settings";
 
 export function toMonthPeople({
@@ -42,7 +43,7 @@ export async function chargePeople(tx: TransactionClient, period: BrandPeriod): 
 
   const [stays, plans, [company]] = await Promise.all([
     listStays(tx, [period]),
-    listCompanyPlans(tx, { now, organizationIds: [period.organizationId] }),
+    readPlans({ db: tx, now, organizationIds: [period.organizationId], product: "teams" }),
     listTeamsBillSettings(tx, [period.organizationId]),
   ]);
 

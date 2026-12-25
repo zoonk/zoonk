@@ -9,6 +9,8 @@ import {
   matching,
   tables,
 } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { lockBill } from "../brands/billing/_utils/lock-bill";
 import { keepUploadedBlob } from "../library/sources/upload-blob";
@@ -24,7 +26,13 @@ import {
 } from "./contract-terms";
 import { lockPlanDays, readHeldPlans } from "./held-plans";
 import { listInstallments } from "./payment-days";
-import { type HeldPlan, type PlanFamily, findChanged, leavesOthers } from "./plan-changes";
+import {
+  type HeldPlan,
+  type PlanFamily,
+  findChanged,
+  findFirstStart,
+  leavesOthers,
+} from "./plan-changes";
 
 export type GiveContractResult =
   | StaffSessionRefusal
@@ -50,14 +58,25 @@ function checkPlans({
   endsCards,
   family,
   plans,
+  product,
   stops,
 }: {
   asked: NewPlan;
   endsCards: boolean;
-  family: PlanFamily;
+  family: Signer;
   plans: readonly HeldPlan[];
+  product: ContractProduct;
   stops: readonly string[];
 }) {
+  if (!PRODUCT_CONTRACTS[product].startsInPast) {
+    const today = getDateInTimeZone({ date: new Date(), timeZone: family.timeZone });
+    const first = findFirstStart(plans, today);
+
+    if (asked.startsOn < first) {
+      return { message: `Start it on ${toIsoDay(first)} or later.`, status: "invalid" as const };
+    }
+  }
+
   const changed = Object.values(findChanged({ asked, family, plans })).flat();
 
   if (!endsCards && changed.some(({ isCard }) => isCard)) {
@@ -175,7 +194,6 @@ async function saveContract({
   return id;
 }
 
-/** Nothing of theirs was billed, or this one's first day would be refused. */
 async function takeBack(
   tx: TransactionClient,
   { plans, staffId }: { plans: readonly HeldPlan[]; staffId: string },
@@ -193,22 +211,12 @@ async function takeBack(
   }
 }
 
-type FindProblem = (tx: TransactionClient, terms: ContractTerms) => Promise<string | null>;
-
-export type GivenContract = {
-  /** The plans that lose days to it, taken back or stopped. */
-  changedIds: string[];
-  contractId: string;
-  now: Date;
-};
-
 /**
  * The plan is open from its first day whether it's paid or not. It writes which ones it takes the place of, and
  * nothing on those: what was agreed for them stays, and they get their days again if this one is taken back.
  *
  * `endsCards` is for a product that ends a card's plan by itself on the contract's first day, so our team agrees
- * on one day and presses once. `findProblem` says why this product can't start one then, asked before the passkey
- * and again in the write. `onGiven` is what the product does in the same write.
+ * on one day and presses once. `onGiven` is what the product does in the same write.
  *
  * `findSigner` reads everyone whose plan days could meet these: a company alone, or a network with its
  * schools. It answers null for an organization that product doesn't know.
@@ -216,7 +224,6 @@ export type GivenContract = {
 export async function giveContract({
   approval,
   endsCards = false,
-  findProblem,
   findSigner,
   onGiven,
   organizationId,
@@ -225,9 +232,8 @@ export async function giveContract({
 }: {
   approval?: PasskeyAssertion;
   endsCards?: boolean;
-  findProblem?: FindProblem;
   findSigner: (organizationId: string) => Promise<Signer | null>;
-  onGiven?: (tx: TransactionClient, given: GivenContract) => Promise<void>;
+  onGiven?: (tx: TransactionClient) => Promise<void>;
   organizationId: string;
   product: ContractProduct;
   sent: unknown;
@@ -287,15 +293,8 @@ export async function giveContract({
   const readPlans = (client: TransactionClient) =>
     readHeldPlans({ db: client, family: signer, now: new Date(), product });
 
-  const check = async (tx: TransactionClient) => {
-    const message = await findProblem?.(tx, terms);
-
-    if (message) {
-      return { message, status: "invalid" as const };
-    }
-
-    return checkPlans({ asked, endsCards, family: signer, plans: await readPlans(tx), stops });
-  };
+  const check = async (tx: TransactionClient) =>
+    checkPlans({ asked, endsCards, family: signer, plans: await readPlans(tx), product, stops });
 
   // Asked before the passkey too, so nobody signs what's about to be refused.
   const early = await check(db);
@@ -329,7 +328,8 @@ export async function giveContract({
 
     const plans = await readPlans(tx);
     const { stops: stopped, takesBack } = findChanged({ asked, family: signer, plans });
-    const replacesIds = stopped.map(({ id }) => id);
+    // A card's last day follows from this contract's first one, and needs nobody to name it.
+    const replacesIds = stopped.filter(({ isCard }) => !isCard).map(({ id }) => id);
     await takeBack(tx, { plans: takesBack, staffId: gate.userId });
 
     const contractId = await saveContract({
@@ -341,8 +341,7 @@ export async function giveContract({
       tx,
     });
 
-    const changedIds = [...takesBack.map(({ id }) => id), ...replacesIds];
-    await onGiven?.(tx, { changedIds, contractId, now: new Date() });
+    await onGiven?.(tx);
     return { contractId, status: "given" as const };
   });
 }

@@ -13,7 +13,7 @@ import { getTeam, getTeamRequest } from "@/data/teams/teams";
 import { countryName } from "@/lib/country-name";
 import { formatCount } from "@/lib/format";
 import { readQueryParam } from "@/lib/query-param";
-import { type Contract, isAhead } from "@zoonk/core/contracts/contract";
+import { type Contract, isAhead, isRunning } from "@zoonk/core/contracts/contract";
 import { type TeamsCustomerDetail } from "@zoonk/core/teams/staff/get-teams-customer";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
@@ -38,18 +38,17 @@ const TABS = [
   { label: "History", value: "history" as const },
 ];
 
-function findRunning({ contracts, currentId, today }: TeamsCustomerDetail) {
-  const current = contracts.find(({ id }) => id === currentId);
+/** The contract that's on, with the last days our team can choose for it. */
+function findRunning({ contracts }: TeamsCustomerDetail) {
+  const running = contracts.find((contract) => isRunning(contract));
 
-  if (!current?.endsOn || !isAhead(current)) {
-    return null;
-  }
+  return running?.lastDays
+    ? { from: running.lastDays.from, id: running.id, to: running.lastDays.to }
+    : null;
+}
 
-  const agreed = toIsoDay(current.endsOn);
-  const stop = current.stopsOn && toIsoDay(current.stopsOn);
-
-  // One that went on past the last day that was agreed has only today or later, until it stops.
-  return { id: current.id, latestEnd: stop ?? (agreed >= today ? agreed : null) };
+function hasPlan({ card, contracts }: TeamsCustomerDetail): boolean {
+  return card !== null || contracts.some((contract) => isAhead(contract));
 }
 
 function findRequest({ contracts }: TeamsCustomerDetail) {
@@ -62,7 +61,7 @@ function TeamHeader({ customer }: { customer: TeamsCustomerDetail }) {
 
   return (
     <AdminDetailHeader
-      actions={<PlanButton hasPlan={running !== null} isMain={running === null} />}
+      actions={<PlanButton hasPlan={hasPlan(customer)} isMain={!hasPlan(customer)} />}
       facts={[
         countryName(company.country),
         formatCount(people, "person", "people"),
@@ -165,7 +164,8 @@ async function TeamDetail({ params, searchParams }: PageProps<"/teams/[id]">) {
     <PlanSheet
       companyId={id}
       draft={toDraft(customer)}
-      hasPlan={findRunning(customer) !== null}
+      firstStart={customer.firstStart}
+      hasPlan={hasPlan(customer)}
       name={customer.company.name}
       requestId={findRequest(customer)}
       running={customer.plans}

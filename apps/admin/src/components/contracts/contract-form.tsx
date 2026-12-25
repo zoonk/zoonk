@@ -22,6 +22,7 @@ const NOT_AN_AMOUNT = "Write the price as 108,000 or 108,000.50.";
 export function ContractForm({
   action,
   draft,
+  firstStart,
   holder,
   onGiven,
   people,
@@ -34,6 +35,8 @@ export function ContractForm({
   /** Reads `ownerId` and `contract` from the form. */
   action: (formData: FormData) => Promise<StaffWriteOutcome>;
   draft: ContractDraft;
+  /** The first day it can start. Left out by a product that can write down days that passed. */
+  firstStart?: string;
   holder: PlanHolder;
   onGiven: () => void;
   people: PeopleWords;
@@ -79,7 +82,13 @@ export function ContractForm({
       }}
     >
       <DrawerContent className="grid gap-x-4 gap-y-5 pt-3 sm:grid-cols-2">
-        <PlanFields onType={type} people={people} plans={plans} typed={typed} />
+        <PlanFields
+          firstStart={firstStart}
+          onType={type}
+          people={people}
+          plans={plans}
+          typed={typed}
+        />
         <PriceFields onType={type} people={people} typed={typed} />
         <UseFields onType={type} people={people} typed={typed} />
 

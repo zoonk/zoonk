@@ -59,10 +59,11 @@ async function AddCardBar({ params }: Pick<Props, "params">) {
 async function Bills({
   bills,
   params,
-}: Pick<Props, "params"> & { bills: Awaited<ReturnType<typeof getBill>>["bills"] }) {
+  received,
+}: Pick<Props, "params"> & Pick<Awaited<ReturnType<typeof getBill>>, "bills" | "received">) {
   const { company } = await params;
   const pages = await getBillPages(company);
-  return <PastBills bills={bills} pages={pages} />;
+  return <PastBills bills={bills} pages={pages} received={received} />;
 }
 
 async function Bill({ params, searchParams }: Props) {
@@ -75,12 +76,13 @@ async function Bill({ params, searchParams }: Props) {
     searchParams,
   ]);
 
-  const { bills, currency, month, plan } = bill;
+  const { bills, currency, month, plan, received } = bill;
   // One amount for everybody, paid when it was agreed, has no month to add up.
   const isOnePrice = plan.kind === "contract" && plan.unit === "everyone";
-  const isOffered = plan.kind === "none" && closedAt === null;
+  // Whoever agreed on a plan with us isn't sold another.
+  const isOffered = plan.kind === "none" && !plan.next && closedAt === null;
 
-  if (plan.kind === "none" && search[PAID_PARAM]) {
+  if (plan.kind === "none" && !plan.next && search[PAID_PARAM]) {
     return <ConfirmingPayment company={company} />;
   }
 
@@ -93,6 +95,7 @@ async function Bill({ params, searchParams }: Props) {
           <OpenAgainButton company={company} />
         </div>
       )}
+      {plan.kind === "none" && <PlanNotice company={company} currency={currency} plan={plan} />}
       {plan.kind !== "none" && (
         <>
           <PlanNotice company={company} currency={currency} plan={plan} />
@@ -117,11 +120,11 @@ async function Bill({ params, searchParams }: Props) {
           <Agreed currency={currency} plan={plan} />
         </PageSection>
       )}
-      {bills.length > 0 && (
+      {bills.length + received.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Bills")}</PageSectionTitle>
-          <Suspense fallback={<PastBills bills={bills} pages={new Map()} />}>
-            <Bills bills={bills} params={params} />
+          <Suspense fallback={<PastBills bills={bills} pages={new Map()} received={received} />}>
+            <Bills bills={bills} params={params} received={received} />
           </Suspense>
         </PageSection>
       )}

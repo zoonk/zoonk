@@ -126,12 +126,9 @@ function PastBill({
           </ListRowDescription>
         )}
       </ListRowContent>
-      {/* What came for a plan that never started is for nobody. */}
-      {people.count > 0 && (
-        <ListRowTrailing>
-          {t("{count, plural, one {# person} other {# people}}", { count: people.count })}
-        </ListRowTrailing>
-      )}
+      <ListRowTrailing>
+        {t("{count, plural, one {# person} other {# people}}", { count: people.count })}
+      </ListRowTrailing>
       {/* A bill of an agreed price keeps the column's room, so everything lines up. */}
       {hasAiColumn && (
         <ListRowTrailing className="hidden min-w-28 justify-end sm:flex sm:empty:flex">
@@ -164,25 +161,73 @@ function PastBill({
   );
 }
 
+/** Money that came for days no bill has yet, on the day it came. */
+function Received({ payment }: { payment: Bill["received"][number] }) {
+  const t = useExtracted();
+  const day = useFormatIsoDate();
+  const { cents, currency, paidOn, startsOn } = payment;
+  const money = useMoney(currency);
+
+  return (
+    <ListRow className="items-center">
+      <ListRowContent>
+        <ListRowTitle>
+          {t({
+            description:
+              "On a list of a company's bills: money we received. {day} is a day, such as Jan 5.",
+            message: "Paid {day}",
+            values: { day: day(toIsoDay(paidOn)) },
+          })}
+        </ListRowTitle>
+        {startsOn && (
+          <ListRowDescription>
+            {t({
+              description:
+                "Under “Paid Jan 5” on a list of a company's bills: the plan it paid for hasn't started. {day} is its first day, such as Feb 1.",
+              message: "For the plan from {day}",
+              values: { day: day(toIsoDay(startsOn)) },
+            })}
+          </ListRowDescription>
+        )}
+      </ListRowContent>
+      <ListRowTrailing className="text-foreground min-w-16 justify-end">
+        {money(cents)}
+      </ListRowTrailing>
+      <GivenMenuSpace />
+    </ListRow>
+  );
+}
+
 export function PastBills({
   bills,
   pages,
+  received,
 }: {
   bills: Bill["bills"];
   pages: ReadonlyMap<string, string>;
+  received: Bill["received"];
 }) {
   const hasAiColumn = bills.some(({ fixedCents }) => fixedCents === 0);
 
+  const rows = [
+    ...received.map((payment) => ({ month: null, on: payment.paidOn, payment })),
+    ...bills.map((month) => ({ month, on: month.firstDay, payment: null })),
+  ].toSorted((a, b) => Number(b.on) - Number(a.on));
+
   return (
     <ListGroup>
-      {bills.map((month) => (
-        <PastBill
-          hasAiColumn={hasAiColumn}
-          key={month.id}
-          month={month}
-          page={pages.get(month.id)}
-        />
-      ))}
+      {rows.map(({ month, payment }) =>
+        payment ? (
+          <Received key={payment.id} payment={payment} />
+        ) : (
+          <PastBill
+            hasAiColumn={hasAiColumn}
+            key={month.id}
+            month={month}
+            page={pages.get(month.id)}
+          />
+        ),
+      )}
     </ListGroup>
   );
 }

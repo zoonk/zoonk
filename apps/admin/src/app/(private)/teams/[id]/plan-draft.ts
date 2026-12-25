@@ -2,7 +2,7 @@ import "server-only";
 import { type ContractDraft, getYearEnd } from "@/components/contracts/contract-draft";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
-import { type Contract } from "@zoonk/core/contracts/contract";
+import { type Contract, pickContract } from "@zoonk/core/contracts/contract";
 import { getDayAfter } from "@zoonk/core/contracts/contract-needs";
 import { type ContractFacts } from "@zoonk/core/contracts/contract-terms";
 import { type TeamsCustomerDetail } from "@zoonk/core/teams/staff/get-teams-customer";
@@ -46,13 +46,19 @@ export function toFacts(contract: Contract): ContractFacts {
   };
 }
 
-function getStart(running: Contract | null, today: string): string {
-  if (!running?.endsOn) {
-    return today;
+/** The day after the one it has, when that's near, and else the first one a new plan can have. */
+function getStart(
+  running: Contract | null,
+  { firstStart, today }: Pick<TeamsCustomerDetail, "firstStart" | "today">,
+): string {
+  const after = running && getDayAfter(running);
+
+  if (!running?.endsOn || !after) {
+    return firstStart;
   }
 
   const left = daysBetweenIsoDays({ from: today, to: toIsoDay(running.endsOn) });
-  return left >= 0 && left <= RENEWAL_DAYS ? (getDayAfter(running) ?? today) : today;
+  return left >= 0 && left <= RENEWAL_DAYS && after > firstStart ? after : firstStart;
 }
 
 /** The order and the file are the other contract's. */
@@ -65,14 +71,14 @@ function toNextFacts(contract: Contract | null): ContractFacts {
 export function toDraft({
   company,
   contracts,
-  currentId,
+  firstStart,
   people,
   today,
 }: TeamsCustomerDetail): ContractDraft {
-  const current = contracts.find(({ id }) => id === currentId) ?? null;
+  const current = pickContract(contracts);
   const running = current?.state === "agreed" ? current : null;
   const request = contracts.find(({ state }) => state === "asked");
-  const startsOn = getStart(running, today);
+  const startsOn = getStart(running, { firstStart, today });
   const currency = getBillCurrency(company.country);
 
   return {

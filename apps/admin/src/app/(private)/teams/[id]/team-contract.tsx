@@ -5,7 +5,7 @@ import { ContractPayments } from "@/components/contracts/contract-payments";
 import { ContractTermsList } from "@/components/contracts/contract-terms-list";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { formatDay } from "@/lib/format";
-import { type Contract as TeamRequest } from "@zoonk/core/contracts/contract";
+import { type Contract as TeamRequest, isAhead, isRunning } from "@zoonk/core/contracts/contract";
 import { type TeamsCustomerDetail } from "@zoonk/core/teams/staff/get-teams-customer";
 import { PEOPLE } from "../team-words";
 import { toFacts } from "./plan-draft";
@@ -20,19 +20,17 @@ export function RequestSection({ request }: { request: TeamRequest }) {
   );
 }
 
-function CardPlan({ plans }: Pick<TeamsCustomerDetail, "plans">) {
-  const card = plans.find(({ isCard }) => isCard);
+function CardPlan({ card }: { card: NonNullable<TeamsCustomerDetail["card"]> }) {
+  const until = card.stopsOn ?? card.lastDay;
 
-  return card ? (
+  return (
     <AdminSection title="What it has">
       <DetailFields>
         <DetailField label="Pays by">Card, in the app</DetailField>
-        <DetailField label="Since">{formatDay(card.startsOn)}</DetailField>
-        {card.lastDay && <DetailField label="Until">{formatDay(card.lastDay)}</DetailField>}
+        {card.startsOn && <DetailField label="Since">{formatDay(card.startsOn)}</DetailField>}
+        {until && <DetailField label="Until">{formatDay(until)}</DetailField>}
       </DetailFields>
     </AdminSection>
-  ) : (
-    <AdminSectionEmpty>No plan yet.</AdminSectionEmpty>
   );
 }
 
@@ -101,26 +99,40 @@ function describeRun({ startsOn, stopsOn }: Contract): string {
   return [startsOn, stopsOn].map((day) => day && formatDay(day)).join(" to ");
 }
 
+/** The contract that's on, or the last one it had when nothing is on or to come. */
+function findShown({ card, contracts }: TeamsCustomerDetail): Contract | undefined {
+  const isIdle = !card && !contracts.some((contract) => isAhead(contract));
+
+  return (
+    contracts.find((contract) => isRunning(contract)) ??
+    (isIdle ? contracts.find(({ stage }) => stage === "ended") : undefined)
+  );
+}
+
 export function TeamContract({ customer }: { customer: TeamsCustomerDetail }) {
-  const { ceiling, company, contracts, currentId, months, people, plans, today } = customer;
-  const contract = contracts.find(({ id, state }) => id === currentId && state === "agreed");
+  const { card, ceiling, company, contracts, months, people, today } = customer;
+  const contract = findShown(customer);
   const request = contracts.find(({ state }) => state === "asked");
-  const shown = contract ?? request;
+  const later = contracts.filter(({ stage }) => stage === "upcoming");
+  const [next] = later;
+  const contact = contract ?? next ?? request;
   const running = months.find(({ isNow }) => isNow);
-  const others = contracts.filter(({ id }) => id !== contract?.id).toReversed();
-  const later = others.filter(({ stage }) => stage === "upcoming");
-  const over = others.filter(({ stage }) => stage === "ended");
+
+  const over = contracts
+    .filter(({ id, stage }) => stage === "ended" && id !== contract?.id)
+    .toReversed();
 
   return (
     <AdminDetailColumns
       aside={
         <>
-          {shown && <ContractContact contractId={shown.id} facts={toFacts(shown)} />}
+          {contact && <ContractContact contractId={contact.id} facts={toFacts(contact)} />}
           {running && <MonthMoney ceiling={ceiling} month={running} />}
         </>
       }
     >
       {request && <RequestSection request={request} />}
+      {card && <CardPlan card={card} />}
       {contract && (
         <AdminSection title="What was agreed">
           <ContractTermsList
@@ -145,16 +157,18 @@ export function TeamContract({ customer }: { customer: TeamsCustomerDetail }) {
       {contract && (
         <Payments companyId={company.id} contract={contract} title="Payments" today={today} />
       )}
-      {later.map((next) => (
+      {later.map((upcoming) => (
         <NextPlan
           companyId={company.id}
-          contract={next}
-          key={next.id}
+          contract={upcoming}
+          key={upcoming.id}
           people={people}
           today={today}
         />
       ))}
-      {!contract && !request && <CardPlan plans={plans} />}
+      {!card && !contract && !next && !request && (
+        <AdminSectionEmpty>No plan yet.</AdminSectionEmpty>
+      )}
     </AdminDetailColumns>
   );
 }

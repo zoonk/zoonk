@@ -7,12 +7,20 @@ import {
 import { addDays, earliest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 
-/** `goesOn`: past the last day that was agreed, until our team ends it or another takes its place. */
+/**
+ * `goesOn`: past the last day that was agreed, until our team ends it or another takes its place.
+ *
+ * `startsInPast`: one can be written down for days that passed. Where people and AI are counted by the month it
+ * can't: those days are on somebody's bill already, or nobody counted them.
+ */
 export const PRODUCT_CONTRACTS = {
-  brands: { countsPeople: false, goesOn: true },
-  schools: { countsPeople: false, goesOn: false },
-  teams: { countsPeople: true, goesOn: true },
-} as const satisfies Record<ContractProduct, { countsPeople: boolean; goesOn: boolean }>;
+  brands: { countsPeople: false, goesOn: true, startsInPast: false },
+  schools: { countsPeople: false, goesOn: false, startsInPast: true },
+  teams: { countsPeople: true, goesOn: true, startsInPast: false },
+} as const satisfies Record<
+  ContractProduct,
+  { countsPeople: boolean; goesOn: boolean; startsInPast: boolean }
+>;
 
 export type StoredContract = OrganizationContract & {
   payments: ContractPayment[];
@@ -204,4 +212,23 @@ export function isCounted({ aiInside, price, priceUnit }: Contract): boolean {
 
 export function getPersonPrice({ price, priceUnit }: Contract): number | null {
   return priceUnit === "personMonth" ? price : null;
+}
+
+/**
+ * The last days our team can choose for a contract, for the form that offers them and the write that takes one:
+ * from today, since what was used was used, until where it stops anyway. One that went on past the last day that
+ * was agreed can end on any. Null when it can't end sooner than it does.
+ */
+export function getLastDays(
+  { endedOn, endsOn, stopsOn }: Contract,
+  today: Date,
+): { from: Date; to: Date | null } | null {
+  const ends = [
+    ...(endedOn ? [addDays(endedOn, -1)] : []),
+    ...(stopsOn ? [stopsOn] : []),
+    ...(endsOn && endsOn >= today ? [endsOn] : []),
+  ];
+
+  const to = ends.length > 0 ? earliest(...ends) : null;
+  return to && to < today ? null : { from: today, to };
 }

@@ -9,23 +9,13 @@ import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
-import { type Contract, isAhead } from "./contract";
+import { getLastDays, isAhead } from "./contract";
 import { contractFactsSchema, contractFileSchema } from "./contract-terms";
 import { lockPlanDays } from "./held-plans";
 import { type PlanFamily } from "./plan-changes";
 import { readContracts } from "./read-contracts";
 
 type Changed = StaffSessionRefusal | { status: "done" | "invalid" | "notFound" };
-
-/** The last days our team can choose: today, since what was used was used, until where it stops anyway. */
-function mayEndOn({ endedOn, endsOn, stopsOn }: Contract, day: Date, today: Date): boolean {
-  if (day < today || (endedOn && day >= endedOn) || (stopsOn && day > stopsOn)) {
-    return false;
-  }
-
-  // One that went on past the last day that was agreed can end any day.
-  return endsOn === null || endsOn < today || day <= endsOn;
-}
 
 /**
  * One that didn't start yet is taken back, and whatever it was going to take the place of goes on as it was
@@ -76,7 +66,9 @@ export async function endContract({
     const isTakenBack = contract.stage === "upcoming";
     const endedOn = new Date(lastDay);
 
-    if (!isTakenBack && !mayEndOn(contract, endedOn, getDateInTimeZone({ date: now, timeZone }))) {
+    const days = getLastDays(contract, getDateInTimeZone({ date: now, timeZone }));
+
+    if (!isTakenBack && (!days || endedOn < days.from || (days.to && endedOn > days.to))) {
       return { status: "invalid" };
     }
 

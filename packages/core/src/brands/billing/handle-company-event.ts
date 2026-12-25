@@ -4,6 +4,7 @@ import { db, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
+import { readPlans } from "../../contracts/read-plans";
 import { TEAMS_PLAN } from "../../teams/money/_utils/teams-plan";
 import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
 import { letWaitingIn } from "../../teams/people/let-waiting-in";
@@ -17,7 +18,7 @@ import { getStripeId } from "./_utils/stripe-id";
 import { askBilling } from "./ask-billing";
 import { billContractPeriods } from "./bill-contract-period";
 import { billPeriod } from "./bill-period";
-import { followContract } from "./follow-contract";
+import { cancelOverCard } from "./cancel-over-card";
 import { readCompanyId, saveCompanySubscription } from "./save-company-subscription";
 import { tidyBill } from "./tidy-bill";
 import type Stripe from "stripe";
@@ -70,7 +71,7 @@ export async function syncCompanySubscription(subscriptionId: string): Promise<v
 
   const lostAt = await findLostAt(found.organizationId);
 
-  const changed = lostAt ? await endPlan(found.subscription) : await followContract(found);
+  const changed = lostAt ? await endPlan(found.subscription) : await cancelOverCard(found);
 
   const saved = changed ? await saveCompanySubscription(subscriptionId) : found;
 
@@ -135,20 +136,21 @@ async function endSecondSubscription({
   organizationId,
   subscription,
 }: CompanySubscription): Promise<boolean> {
-  const { planName } = await readBillTerms(db, organizationId);
+  const { product } = await readBillTerms(db, organizationId);
 
-  const others = await db.$count(
-    tables.subscriptions,
-    matching.subscriptions({
-      endedAt: { isNull: true },
-      plan: planName,
-      provider: "stripe",
-      referenceId: organizationId,
-      stripeSubscriptionId: { ne: subscription.id },
-    }),
+  const { cards } = await readPlans({
+    now: new Date(),
+    organizationIds: [organizationId],
+    product,
+  });
+
+  const over = new Set(cards.flatMap((card) => (card.isOver ? card.stripeSubscriptionId : [])));
+
+  const hasOther = cards.some(
+    ({ isOver, stripeSubscriptionId }) => !isOver && stripeSubscriptionId !== subscription.id,
   );
 
-  if (others === 0 || !LIVE_STATUSES.has(subscription.status)) {
+  if (!hasOther || !LIVE_STATUSES.has(subscription.status)) {
     return false;
   }
 
@@ -157,8 +159,12 @@ async function endSecondSubscription({
     status: "all",
   });
 
+  // One a contract ended isn't the first, though Stripe hasn't heard yet.
   const [first] = data
-    .filter((entry) => LIVE_STATUSES.has(entry.status) && readCompanyId(entry) !== null)
+    .filter(
+      (entry) =>
+        LIVE_STATUSES.has(entry.status) && readCompanyId(entry) !== null && !over.has(entry.id),
+    )
     .toSorted((a, b) => a.created - b.created || a.id.localeCompare(b.id));
 
   if (!first || first.id === subscription.id) {
@@ -272,11 +278,14 @@ async function openMissedMonths(organizationId: string): Promise<void> {
   });
 }
 
-/** Repairs what a missed event or a run that died left behind for one company, however it pays. */
+/**
+ * Repairs what a missed event or a run that died left behind for one company, however it pays. What our own contracts
+ * owe comes first, so it never waits for Stripe to answer.
+ */
 export async function reconcileCompanyBill(organizationId: string): Promise<void> {
-  await syncWithStripe(organizationId);
   await openMissedMonths(organizationId);
   await billContractPeriods(organizationId);
+  await syncWithStripe(organizationId);
   await letWaitingIn(organizationId);
   await tidyBill(organizationId);
 }

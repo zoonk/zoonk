@@ -22,7 +22,7 @@ export function TakeBackButton({
     <AdminConfirmDialog
       action={endPlanAction}
       confirmLabel="Take it back"
-      description="It never starts, and the plan before it goes on as it was agreed."
+      description="It never starts, and a plan it has now goes on as it was agreed."
       destructive
       title={`Take back the plan from ${startsOn}?`}
       trigger={

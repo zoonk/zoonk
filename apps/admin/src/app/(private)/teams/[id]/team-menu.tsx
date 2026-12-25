@@ -5,6 +5,7 @@ import { AdminConfirmDialog } from "@/components/admin-confirm-dialog";
 import { LabeledField } from "@/components/contracts/labeled-field";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Input } from "@zoonk/ui/components/input";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { BanIcon, GaugeIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { declineRequestAction } from "./_actions/decline-request";
@@ -24,7 +25,7 @@ export function TeamMenu({
   requestId: string | null;
   /** It never paid a bill, so ours holds its AI. */
   hasCeiling: boolean;
-  running: { id: string; latestEnd: string | null } | null;
+  running: { from: Date; id: string; to: Date | null } | null;
   companyId: string | null;
   today: string;
 }) {
@@ -88,8 +89,8 @@ export function TeamMenu({
           {(id) => (
             <Input
               id={id}
-              max={running?.latestEnd ?? undefined}
-              min={today}
+              max={running?.to ? toIsoDay(running.to) : undefined}
+              min={running ? toIsoDay(running.from) : today}
               name="lastDay"
               onChange={(event) => setLastDay(event.target.value)}
               required

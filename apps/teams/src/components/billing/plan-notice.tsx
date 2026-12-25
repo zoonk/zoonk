@@ -131,11 +131,11 @@ export function PlanNotice({
   const day = useFormatMomentDate();
   const describeNext = useNext(currency);
 
-  if (plan.kind !== "card") {
+  if (plan.kind === "contract") {
     return null;
   }
 
-  if (plan.isPaused || plan.paidBy) {
+  if (plan.kind === "card" && (plan.isPaused || plan.paidBy)) {
     return <CardFailed company={company} paidBy={plan.isPaused ? null : plan.paidBy} />;
   }
 
@@ -143,7 +143,7 @@ export function PlanNotice({
     return <p className="text-sm">{describeNext(plan.next)}</p>;
   }
 
-  return plan.endsAt ? (
+  return plan.kind === "card" && plan.endsAt ? (
     <p className="text-sm">{t("Your plan ends on {day}.", { day: day(plan.endsAt) })}</p>
   ) : null;
 }

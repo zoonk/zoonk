@@ -16,8 +16,9 @@ import { drawMissingMonths } from "../../../brands/billing/_utils/period";
 import { countAiOwed } from "../../../companies/money/count-ai-owed";
 import { type Contract, isCounted } from "../../../contracts/contract";
 import { getCountedDays } from "../../../contracts/payment-days";
+import { type Plans, readPlans } from "../../../contracts/read-plans";
 import { toMonthPeople } from "./charge-people";
-import { type CompanyPlans, getChargedDays, listCompanyPlans } from "./plan-days";
+import { getChargedDays } from "./plan-days";
 import { type MonthStay, listStays, listTeamsBillSettings } from "./teams-bill-settings";
 
 /** Below this many people, what AI was for would say who used it. */
@@ -33,11 +34,15 @@ export type TeamMonth = {
   currency: string;
   /** What was agreed for everybody and is due in these days. Zero by card, and for a price for each person. */
   fixedCents: number;
+  /** The payments of it. */
+  fixedIds: string[];
   /** The days it's charged for, both of them included, on the company's calendar. */
   firstDay: Date;
   id: string;
   /** Nothing closed it, and today is one of its days. */
   isNow: boolean;
+  /** What's on it, for whoever asks how much of a limit is left. Nothing was used in one nobody opened yet. */
+  used: Pick<BrandPeriod, "reservedMicros" | "settledMicros" | "usdRate">;
   lastDay: Date;
   organizationId: string;
   people: { cents: number; count: number };
@@ -84,13 +89,11 @@ function countThere({
 }
 
 /** Installments due in these days. One that came for later is on the contract's last bill, once it's cut short. */
-function sumFixed(contract: Contract | null, { charged, isLast }: Days): number {
-  const due = contract?.payments.filter(
+function listFixed(contract: Contract | null, { charged, isLast }: Days): Contract["payments"] {
+  return (contract?.payments ?? []).filter(
     ({ dueOn, kind }) =>
       kind === "agreed" && dueOn >= charged.from && (dueOn <= charged.to || isLast),
   );
-
-  return (due ?? []).reduce((added, { amount }) => added + amount, 0);
 }
 
 function toTeamMonth({
@@ -118,7 +121,8 @@ function toTeamMonth({
   );
 
   const owedCents = countAiOwed(aiCents, contract);
-  const fixedCents = sumFixed(contract, days);
+  const fixed = listFixed(contract, days);
+  const fixedCents = fixed.reduce((added, { amount }) => added + amount, 0);
 
   return {
     ai: {
@@ -130,6 +134,7 @@ function toTeamMonth({
     currency: period.currency ?? DEFAULT_CURRENCY,
     firstDay: days.charged.from,
     fixedCents,
+    fixedIds: fixed.map(({ id }) => id),
     id: period.id,
     isNow: period.closedAt === null && period.startsAt <= now && now < period.endsAt,
     lastDay: latest(days.charged.from, days.charged.to),
@@ -139,13 +144,14 @@ function toTeamMonth({
     subscriptionId: period.subscriptionId,
     totalCents: fixedCents + people.cents + owedCents,
     usdRate: Number(period.usdRate ?? 1),
+    used: period,
   };
 }
 
 type Read = {
   charged: ReadonlyMap<string, bigint>;
   now: Date;
-  plans: CompanyPlans;
+  plans: Plans;
   stays: readonly MonthStay[];
   zones: ReadonlyMap<string, string>;
 };
@@ -219,9 +225,9 @@ async function readPeriods(
 export async function readTeamMonths(
   tx: TransactionClient,
   asked: Asked,
-): Promise<{ contracts: Contract[]; months: TeamMonth[] }> {
+): Promise<{ months: TeamMonth[]; plans: Plans }> {
   const { now, organizationIds } = asked;
-  const plans = await listCompanyPlans(tx, { now, organizationIds });
+  const plans = await readPlans({ db: tx, now, organizationIds, product: "teams" });
   const { contracts } = plans;
   const { drawn, stored, zones } = await readPeriods(tx, { ...asked, contracts });
   const periodIds = stored.map(({ id }) => id);
@@ -276,7 +282,7 @@ export async function readTeamMonths(
     return month.totalCents > 0 || days.charged.from <= days.charged.to ? [month] : [];
   });
 
-  return { contracts, months };
+  return { months, plans };
 }
 
 /**

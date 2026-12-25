@@ -51,9 +51,23 @@ function findStop(
 }
 
 /**
+ * The first day a new plan can have, for the form that offers it and the write that takes it: today when no plan
+ * has it, or else tomorrow. So one plan never takes a day from another that already had it, and what a day cost is
+ * never counted twice or moved.
+ */
+export function findFirstStart(plans: readonly HeldPlan[], today: Date): Date {
+  const hasToday = plans.some((plan) => {
+    const stop = findStop(plan);
+    return plan.startsOn <= today && (stop === null || stop >= today);
+  });
+
+  return hasToday ? addDays(today, 1) : today;
+}
+
+/**
  * What a new contract changes, which our team is told before it signs. Only one can wait to start, so one that
- * didn't yet is taken back. The one that runs stops the day before, unless it began on the new one's first day
- * or later: then the new one has all its days, and it's taken back too.
+ * didn't yet is taken back, and the one that runs stops the day before. Where one can be written down for days that
+ * passed, one that began on them or later is taken back too.
  */
 export function findChanged<Plan extends HeldPlan>({
   asked,

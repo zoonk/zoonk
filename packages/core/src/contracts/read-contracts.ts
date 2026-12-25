@@ -6,12 +6,13 @@ import { type Contract, describeContracts } from "./contract";
 const DEFAULT_ZONE = "UTC";
 
 /** The calendar each customer's days are counted on. */
-async function readTimeZones(
+export async function readTimeZones(
   client: TransactionClient,
   { organizationIds, product }: { organizationIds: readonly string[]; product: ContractProduct },
-): Promise<Map<string, string>> {
+): Promise<(organizationId: string | null) => string> {
   const companies = product === "teams" ? await listTeamsBillSettings(client, organizationIds) : [];
-  return new Map(companies.map(({ organizationId, timeZone }) => [organizationId, timeZone]));
+  const zones = new Map(companies.map((one) => [one.organizationId, one.timeZone]));
+  return (id) => (id && zones.get(id)) || DEFAULT_ZONE;
 }
 
 type Asked = { db?: TransactionClient; now: Date; product: ContractProduct };
@@ -31,12 +32,8 @@ async function readWhere(
   }
 
   const organizationIds = [...new Set(rows.flatMap((row) => row.organizationId ?? []))];
-  const zones = await readTimeZones(client, { organizationIds, product });
-
-  return describeContracts(rows, {
-    now,
-    timeZoneOf: (id) => (id && zones.get(id)) || DEFAULT_ZONE,
-  });
+  const timeZoneOf = await readTimeZones(client, { organizationIds, product });
+  return describeContracts(rows, { now, timeZoneOf });
 }
 
 /**
@@ -52,9 +49,9 @@ export function readContracts({
     : readWhere(asked, { organizationId: { in: [...organizationIds] } });
 }
 
-/** Everybody's, and what somebody we don't know yet asked for, for our team's list. */
-export function readEveryContract(asked: Asked): Promise<Contract[]> {
-  return readWhere(asked, { state: { ne: "declined" } });
+/** What somebody we don't know yet asked for, for our team's list. */
+export function readRequests(asked: Asked): Promise<Contract[]> {
+  return readWhere(asked, { organizationId: { isNull: true }, state: "asked" });
 }
 
 /** Somebody asked to talk, whether or not it's a customer now. */

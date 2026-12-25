@@ -67,11 +67,12 @@ function PickField({
 }
 
 export function PlanFields({
+  firstStart,
   onType,
   people,
   plans,
   typed,
-}: FieldsProps & { plans: readonly ContractPlan[] }) {
+}: FieldsProps & { firstStart: string | undefined; plans: readonly ContractPlan[] }) {
   const { endsOn, startsOn } = typed;
 
   function start(next: string) {
@@ -108,6 +109,7 @@ export function PlanFields({
         {(id) => (
           <Input
             id={id}
+            min={firstStart}
             onChange={(event) => start(event.target.value)}
             required
             type="date"

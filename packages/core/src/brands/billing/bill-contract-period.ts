@@ -22,7 +22,7 @@ function countOwed(lines: readonly BillLine[], contract: Contract): number {
  * Asks for what a contract's months added, once every month a payment covers is on a closed bill: until then its
  * amount could still change, and nobody can say it came. `day` is any of those days. Asking again changes nothing.
  */
-export async function askForUsed(
+async function askForUsed(
   tx: TransactionClient,
   { contract, day }: { contract: Contract; day: Date },
 ): Promise<void> {

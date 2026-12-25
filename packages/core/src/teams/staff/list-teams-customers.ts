@@ -5,10 +5,10 @@ import { io } from "next/cache";
 import { cache } from "react";
 import { listBillTerms } from "../../brands/billing/_utils/bill-terms";
 import { getCeilingState } from "../../brands/billing/_utils/note-bill";
-import { readEveryContract } from "../../contracts/read-contracts";
+import { readRequests } from "../../contracts/read-contracts";
+import { readPlans } from "../../contracts/read-plans";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { readTeamMonths } from "../money/_utils/read-team-month";
-import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 import {
   type ListedTeamsCustomer,
   type StoredTeamsCompany,
@@ -91,15 +91,16 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
 
   const companies = await readCompanies(db);
 
-  const [organizations, contracts, cards, counts, ceilings] = await Promise.all([
+  const [organizations, requests, plans, counts, ceilings] = await Promise.all([
     db.query.organizations.findMany({
       columns: { id: true, logo: true, name: true },
       where: { kind: "teams" },
     }),
-    readEveryContract({ now, product: "teams" }),
-    db.query.subscriptions.findMany({
-      orderBy: { periodStart: "desc" },
-      where: { plan: TEAMS_PLAN.name, provider: "stripe" },
+    readRequests({ now, product: "teams" }),
+    readPlans({
+      now,
+      organizationIds: companies.map(({ organizationId }) => organizationId),
+      product: "teams",
     }),
     countTeams(now),
     readCeilings(now, companies),
@@ -113,7 +114,6 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
     return look
       ? [
           toTeamsCustomer({
-            card: cards.find(({ referenceId }) => referenceId === id),
             company: {
               ceiling: ceilings.get(id) ?? null,
               color,
@@ -126,14 +126,16 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
               timeZone,
               trainings: counts.trainings.get(id) ?? 0,
             },
-            contracts: contracts.filter(({ organizationId }) => organizationId === id),
             now,
+            plans: {
+              cards: plans.cards.filter(({ referenceId }) => referenceId === id),
+              contracts: plans.contracts.filter(({ organizationId }) => organizationId === id),
+            },
           }),
         ]
       : [];
   });
 
-  const requests = contracts.filter(({ organizationId }) => organizationId === null);
   return [...requests.map((contract) => toTeamsRequest(contract)), ...customers];
 });
 

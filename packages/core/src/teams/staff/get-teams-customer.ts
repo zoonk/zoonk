@@ -4,8 +4,10 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
-import { pickContract } from "../../contracts/contract";
-import { listHeldContracts, readHeldCards } from "../../contracts/held-plans";
+import { findCard } from "../../contracts/card";
+import { getLastDays } from "../../contracts/contract";
+import { listHeldPlans } from "../../contracts/held-plans";
+import { findFirstStart } from "../../contracts/plan-changes";
 import { readRequest } from "../../contracts/read-contracts";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { readShownCeiling } from "../money/_utils/read-ceiling";
@@ -68,10 +70,7 @@ async function readUse({
   organizationId: string;
   timeZone: string;
 }) {
-  const { contracts, months } = await readTeamMonths(db, {
-    now,
-    organizationIds: [organizationId],
-  });
+  const { months, plans } = await readTeamMonths(db, { now, organizationIds: [organizationId] });
 
   const costs = await readAiCosts(
     organizationId,
@@ -82,8 +81,8 @@ async function readUse({
   );
 
   return {
-    contracts,
     months: months.map((month) => ({ ...month, aiCostUsd: costs.get(month.id) ?? 0 })),
+    plans,
   };
 }
 
@@ -117,11 +116,13 @@ export async function getTeamsCustomer(id: string) {
 
   const { address, color, country, timeZone } = company;
 
-  const [{ contracts, months }, cards, ceiling] = await Promise.all([
+  const [{ months, plans }, ceiling] = await Promise.all([
     readUse({ now, organizationId: id, timeZone }),
-    readHeldCards({ db, family: { headId: id, memberIds: [id], timeZone }, now, product: "teams" }),
     readShownCeiling(db, { now, organizationId: id }),
   ]);
+
+  const { cards, contracts } = plans;
+  const held = listHeldPlans(plans);
 
   const staffIds = contracts.flatMap(({ endedById, givenById, payments }) => [
     endedById,
@@ -137,21 +138,21 @@ export async function getTeamsCustomer(id: string) {
   const today = getDateInTimeZone({ date: now, timeZone });
 
   return {
+    /** The plan it pays for by itself, unless it's over. */
+    card: findCard(cards),
     ceiling,
     company: { address, color, country, id, logo: organization.logo, name: organization.name },
     contracts: contracts.map((contract) => ({
       ...contract,
+      lastDays: getLastDays(contract, today),
       soFar: countSoFar(contract, { months, today }),
     })),
-    currentId: pickContract(contracts)?.id ?? null,
+    firstStart: toIsoDay(findFirstStart(held, today)),
     learned: counts.learned.get(id) ?? 0,
     months: months.slice(0, MONTHS_SHOWN),
     names: Object.fromEntries(names.map((one) => [one.id, one.name])),
     people: counts.people.get(id) ?? 0,
-    plans: [...cards, ...listHeldContracts(contracts)].map((plan) => ({
-      ...plan,
-      signer: organization.name,
-    })),
+    plans: held.map((plan) => ({ ...plan, signer: organization.name })),
     status: "ready" as const,
     today: toIsoDay(today),
   };

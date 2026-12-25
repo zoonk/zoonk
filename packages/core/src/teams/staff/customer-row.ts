@@ -1,8 +1,9 @@
-import { type Subscription } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { type Contract, type ContractStage, pickContract } from "../../contracts/contract";
+import { type Card, findCard } from "../../contracts/card";
+import { type Contract, type ContractStage, findNext, isRunning } from "../../contracts/contract";
 import { type ContractNeed, listContractNeeds } from "../../contracts/contract-needs";
+import { type Plans } from "../../contracts/read-plans";
 
 /** `alone`: they made a course and nobody else is in, so it's worth a call. */
 export type TeamsNeed =
@@ -30,11 +31,6 @@ export type ListedTeamsCustomer = TeamsCustomer & {
   month: { cents: number; currency: string } | null;
 };
 
-export type TeamsCard = Pick<
-  Subscription,
-  "cancelAt" | "cancelAtPeriodEnd" | "endedAt" | "periodEnd" | "periodStart" | "status"
->;
-
 export type StoredTeamsCompany = {
   ceiling: "near" | "reached" | null;
   color: string | null;
@@ -61,33 +57,47 @@ const NEED_ORDER: TeamsNeed["kind"][] = [
   "alone",
 ];
 
-function getCardStage({ endedAt, status }: TeamsCard): ContractStage {
-  return endedAt || status === "canceled" ? "ended" : "active";
+type Shown = Pick<TeamsCustomer, "endsOn" | "payHow" | "stage">;
+
+function describeCard({ isOver, lastDay, stopsOn }: Card): Shown {
+  return { endsOn: stopsOn ?? lastDay, payHow: "card", stage: isOver ? "ended" : "active" };
 }
 
-function toPlan({
-  card,
-  contracts,
-}: {
-  card: TeamsCard | undefined;
-  contracts: readonly Contract[];
-}): Pick<TeamsCustomer, "endsOn" | "payHow" | "stage"> {
-  const contract = pickContract(contracts);
+function describeContract({ endsOn, payHow, stage, stopsOn }: Contract): Shown {
+  return { endsOn: stopsOn ?? endsOn, payHow, stage };
+}
 
-  if (contract) {
-    const { endsOn, payHow, stage, stopsOn } = contract;
-    return { endsOn: stopsOn ?? endsOn, payHow, stage };
+/** What gives them everything now, or a card that failed, and else the next one, and else the last they had. */
+function toPlan({ cards, contracts }: Plans): Shown {
+  const running = contracts.find((contract) => isRunning(contract));
+  const card = findCard(cards);
+  const next = findNext(contracts);
+
+  if (running) {
+    return describeContract(running);
   }
 
-  if (!card) {
-    return { endsOn: null, payHow: null, stage: "none" };
+  if (card) {
+    return describeCard(card);
   }
 
-  return {
-    endsOn: card.cancelAt ?? (card.cancelAtPeriodEnd ? card.periodEnd : card.endedAt),
-    payHow: "card",
-    stage: getCardStage(card),
-  };
+  if (next) {
+    return describeContract(next);
+  }
+
+  const asked = contracts.find(({ stage }) => stage === "asked");
+
+  if (asked) {
+    return describeContract(asked);
+  }
+
+  const over = [
+    ...cards.map((one) => describeCard(one)),
+    ...contracts.filter(({ stage }) => stage === "ended").map((one) => describeContract(one)),
+  ];
+
+  const [last] = over.toSorted((a, b) => Number(b.endsOn) - Number(a.endsOn));
+  return last ?? { endsOn: null, payHow: null, stage: "none" };
 }
 
 function daysSince(day: Date | null, now: Date): number {
@@ -100,22 +110,21 @@ const CEILING_NEEDS = {
 } as const satisfies Record<string, TeamsNeed>;
 
 export function toTeamsCustomer({
-  card,
   company,
-  contracts,
   now,
+  plans,
 }: {
-  card: TeamsCard | undefined;
   company: StoredTeamsCompany;
-  contracts: readonly Contract[];
   now: Date;
+  plans: Plans;
 }): TeamsCustomer {
   const { ceiling, people, timeZone, trainings, ...shown } = company;
   const today = getIsoDay({ now, timeZone });
-  const plan = toPlan({ card, contracts });
+  const plan = toPlan(plans);
+  const card = findCard(plans.cards);
 
   const needs: TeamsNeed[] = [
-    ...listContractNeeds({ contracts, people, today }),
+    ...listContractNeeds({ ...plans, people, today }),
     ...(ceiling ? [CEILING_NEEDS[ceiling]] : []),
     ...(card?.status === "past_due"
       ? [{ days: daysSince(card.periodStart, now), kind: "cardFailed" as const }]

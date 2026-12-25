@@ -6,8 +6,9 @@ import { type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { openLateMonth, pauseCard, resumeCard } from "../../companies/money/card-pause";
-import { findLivePlan } from "../../companies/money/find-live-plan";
+import { isRunning } from "../../contracts/contract";
 import { lockPlanDays } from "../../contracts/held-plans";
+import { readContracts } from "../../contracts/read-contracts";
 import { getTeamsTag } from "../../teams/access/run-teams-capability";
 import { fixTeamsCurrency } from "../../teams/money/_utils/teams-bill-settings";
 import { PERSON_CENTS_KEY } from "../../teams/money/_utils/teams-plan";
@@ -50,6 +51,7 @@ function toRow(subscription: Stripe.Subscription) {
     endedAt: subscription.ended_at ? toDate(subscription.ended_at) : null,
     periodEnd: toDate(item.current_period_end),
     periodStart: toDate(item.current_period_start),
+    startedAt: toDate(subscription.start_date),
     status: subscription.status,
     stripeCustomerId:
       typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id,
@@ -108,18 +110,27 @@ function readPersonCents({ metadata }: Stripe.Subscription): number | undefined 
 }
 
 /**
- * Whether a contract runs now, which leaves no room for a card. One that's still to start does: the card pays
- * until that day.
+ * Whether it was paid on a day a contract had, as from a page left open. It never has a day, so it isn't kept, now or
+ * when we hear of it after that contract ended.
  */
 async function isUnderContract(
   tx: TransactionClient,
-  { organizationId, terms }: { organizationId: string; terms: BillTerms },
+  {
+    organizationId,
+    startedAt,
+    terms,
+  }: { organizationId: string; startedAt: Date; terms: BillTerms },
 ): Promise<boolean> {
   await lockPlanDays(tx, { headId: organizationId, product: terms.product });
 
-  const live = await findLivePlan(tx, { now: new Date(), organizationId, product: terms.product });
+  const contracts = await readContracts({
+    db: tx,
+    now: startedAt,
+    organizationIds: [organizationId],
+    product: terms.product,
+  });
 
-  return live?.provider === "zoonk";
+  return contracts.some((contract) => isRunning(contract));
 }
 
 async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription) {
@@ -141,7 +152,7 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
     where: { provider: "stripe", stripeSubscriptionId: subscription.id },
   });
 
-  if (!saved && (await isUnderContract(tx, { organizationId, terms }))) {
+  if (!saved && (await isUnderContract(tx, { organizationId, startedAt: row.startedAt, terms }))) {
     return row.endedAt ? ("alreadyEnded" as const) : ("underContract" as const);
   }
 
