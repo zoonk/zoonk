@@ -449,6 +449,8 @@ private enum MapWords {
     case "americas":
       Text("Map of the Americas", tableName: "Activities")
     case "asia": Text("Map of Asia", tableName: "Activities")
+    case "brazil-regions":
+      Text("Map of Brazil by region", tableName: "Activities")
     case "brazil-states":
       Text("Map of Brazil by state", tableName: "Activities")
     case "europe": Text("Map of Europe", tableName: "Activities")

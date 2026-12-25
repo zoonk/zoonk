@@ -11862,6 +11862,12 @@ msgctxt "lv_2Yj"
 msgid "{value} choose {base}"
 msgstr "{value} po {base}"
 
+#. Screen reader words for the ring ∘ between two functions in a formula, said in its place between their names, as a math teacher reads the symbol aloud: "f composed with g".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "fPCL2L"
+msgid "composed with"
+msgstr "złożone z"
+
 #. Screen reader words for logical disjunction in a formula.
 #: src/rich-text/use-spoken-text.ts
 msgctxt "Ntjkqd"
@@ -11874,11 +11880,23 @@ msgctxt "taDaN1"
 msgid "floor of"
 msgstr "podłoga z"
 
+#. Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "AMoKX0"
+msgid "from {lower} to {upper}"
+msgstr "od {lower} do {upper}"
+
 #. Screen reader words for a remainder operation in a formula.
 #: src/rich-text/use-spoken-text.ts
 msgctxt "ePZxNT"
 msgid "modulo"
 msgstr "modulo"
+
+#. Screen reader words for what a sum or an integral covers when it has no upper limit, said after its symbol: "∑ over i".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "JfZl7J"
+msgid "over {lower}"
+msgstr "po {lower}"
 
 #. Screen reader words for a brace above a group in a formula.
 #: src/rich-text/use-spoken-text.ts
@@ -11909,6 +11927,12 @@ msgstr "{value} podkreślone"
 msgctxt "8YYiY6"
 msgid "unknown symbol"
 msgstr "nieznany symbol"
+
+#. Screen reader words for the upper limit of a sum or an integral that has no lower one, said after its symbol: "∑ up to n".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "4bIvhE"
+msgid "up to {upper}"
+msgstr "do {upper}"
 
 #. Screen reader words for exclusive disjunction in a formula.
 #: src/rich-text/use-spoken-text.ts

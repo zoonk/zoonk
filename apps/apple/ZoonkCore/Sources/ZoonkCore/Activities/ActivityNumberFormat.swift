@@ -38,19 +38,18 @@ public enum ActivityNumberFormat {
     minimumFractionDigits: Int? = nil,
     grouping: Bool = true,
     compact: Bool = false,
-    rounding: FloatingPointRoundingRule = .toNearestOrEven,
     locale: Locale
   ) -> String {
     if let money = money(unit) {
       let amount = formatMoney(
         value, currency: money.currency, signed: signed, digits: digits, compact: compact,
-        minimumFractionDigits: minimumFractionDigits, rounding: rounding, locale: locale)
+        minimumFractionDigits: minimumFractionDigits, locale: locale)
       return money.rest.isEmpty ? amount : "\(amount) \(money.rest)"
     }
 
     var style = FloatingPointFormatStyle<Double>.number.locale(locale)
       .precision(.fractionLength(0...min(max(digits ?? fractionDigits(value), 0), 20)))
-      .rounded(rule: rounding)
+      .rounded(rule: halfUp)
       .sign(strategy: signed ? .always(includingZero: false) : .automatic)
       .grouping(grouping ? .automatic : .never)
 
@@ -70,19 +69,30 @@ public enum ActivityNumberFormat {
     return isAttached(unit) ? number + unit : "\(number)\u{00A0}\(unit)"
   }
 
+  /// As the web and Android round: 1.125 reads 1.13, where the system's default reads 1.12.
+  public static let halfUp = FloatingPointRoundingRule.toNearestOrAwayFromZero
+
+  /// A share as a percentage with at most `digits` decimals.
+  public static func share(digits: Int, locale: Locale)
+    -> FloatingPointFormatStyle<Double>.Percent
+  {
+    .percent.precision(.fractionLength(0...digits)).rounded(rule: halfUp).locale(locale)
+  }
+
   /// Main's `formatLocalizedNumber` with `percent`.
   public static func percent(_ ratio: Double, digits: Int, locale: Locale) -> String {
-    display(ratio, .percent.precision(.fractionLength(0...digits)).locale(locale))
+    display(ratio, share(digits: digits, locale: locale))
   }
 
   public static func displayDigits(_ value: Double, unit: String? = nil) -> Int {
     money(unit) == nil ? fractionDigits(value) : moneyDigits(value)
   }
 
-  /// Rounded by a format style, as `format` rounds: ties to even, so 1.125 reads 1.12.
+  /// Rounded by a format style, as `format` rounds.
   public static func roundedForDisplay(_ value: Double, unit: String? = nil) -> Double {
     let style = FloatingPointFormatStyle<Double>.number.locale(Locale(identifier: "en_US_POSIX"))
       .precision(.fractionLength(0...displayDigits(value, unit: unit)))
+      .rounded(rule: halfUp)
       .grouping(.never)
 
     return Double(value.formatted(style)) ?? value
@@ -101,14 +111,14 @@ public enum ActivityNumberFormat {
   /// Main's `formatMoney`, unless the caller asks for digits.
   private static func formatMoney(
     _ value: Double, currency: String, signed: Bool, digits: Int?, compact: Bool,
-    minimumFractionDigits: Int?, rounding: FloatingPointRoundingRule, locale: Locale
+    minimumFractionDigits: Int?, locale: Locale
   ) -> String {
     let maximum = digits ?? moneyDigits(value)
     let minimum = minimumFractionDigits ?? (isWhole(value, places: maximum) ? 0 : min(maximum, 2))
 
     var style = FloatingPointFormatStyle<Double>.Currency(code: currency, locale: locale)
       .precision(.fractionLength(minimum...max(maximum, minimum)))
-      .rounded(rule: rounding)
+      .rounded(rule: halfUp)
       .sign(strategy: signed ? .always(showZero: false) : .automatic)
 
     if compact {

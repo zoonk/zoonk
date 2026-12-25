@@ -179,7 +179,7 @@ private struct LessonPlayerContent: View {
               label: Text(
                 "Lesson progress", tableName: "Player"),
               value: Text(
-                store.state?.progress ?? 0, format: .percent.precision(.fractionLength(0))))
+                store.state?.progress ?? 0, format: .share()))
           }
         )
         // A story's dots take the bar's middle, as main's story frame has them.

@@ -113,6 +113,8 @@ class ActivityRenderer(
     val explain: ActivityExplain? = null,
     val practice: PracticeTool = PracticeTool(),
     val numericQuestionAsTitle: (ActivityStepContent) -> Boolean = { false },
+    /** The canvas asks something of its own first and holds the check question back, through [LocalCanvasQuestion]. */
+    val asksFirst: (ActivityStepContent) -> Boolean = { false },
 )
 
 class PracticeTool(

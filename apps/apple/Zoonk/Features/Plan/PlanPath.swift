@@ -862,7 +862,7 @@ struct SyllabusSubjectRow: View {
     -> CGFloat
   {
     TypeStyle.data.width(
-      of: 1.0.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage)),
+      of: 1.0.formatted(.share()),
       dynamicTypeSize: dynamicTypeSize, legibility: legibility)
   }
 
@@ -905,7 +905,7 @@ struct SyllabusSubjectRow: View {
       }
     } value: {
       if let shownShare {
-        Text(shownShare, format: .percent.precision(.fractionLength(0)))
+        Text(shownShare, format: .share())
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
           // Side by side, every share as wide as the widest, so the bars end on one edge; stacked

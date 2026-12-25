@@ -213,7 +213,7 @@ describe("native account deletion through the production email-code API", () => 
       requestHeaders: phoneHeaders({ authorization: `Bearer ${user.token}` }),
     });
 
-    expect(response.status).toBe(401);
+    expect(response.status).toBe(403);
 
     await expect(response.json()).resolves.toMatchObject({
       error: { code: "ACCOUNT_DELETION_EMAIL_MISMATCH" },

@@ -162,7 +162,9 @@ struct AdjustPlanSheet: View {
 
   private var failed: Binding<Bool> {
     Binding {
-      editor.failed || audience.save.outcome == false || scriptSave.outcome == false
+      // The Prerequisites sheet says its own over this one.
+      (editor.failed && !changingBases) || audience.save.outcome == false
+        || scriptSave.outcome == false
     } set: { isShown in
       if !isShown {
         editor.failed = false

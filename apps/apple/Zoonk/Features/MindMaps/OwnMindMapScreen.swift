@@ -387,6 +387,9 @@ private struct OwnMindMapPage: View {
   }
 
   private func startSharing(_ map: OwnMindMap) {
+    // What Stop sharing said is about the old link.
+    stopping.outcome = nil
+
     let shown = { (code: String) in
       MindMapShareSheet.Shown(
         code: code, title: map.shownTitle,

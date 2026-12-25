@@ -71,13 +71,14 @@ internal fun ExamSpeakingResult(
                 }
             }.orEmpty()
     val focus = graded.firstOrNull { it.first.key == feedback?.focus }
+    val focusTitle = stringResource(R.string.conversation_work_on_first)
     val steps =
         buildList {
             if (feedback != null && graded.isNotEmpty()) {
                 add(ResultStep("criteria") { CriteriaStep(task, feedback) })
                 focus?.let { (criterion, grade) ->
                     add(
-                        ResultStep("focus") {
+                        ResultStep("focus", title = focusTitle) {
                             FocusStep(criterionGloss(criterion.key, criterion.name), grade.evidence, grade.tip)
                         },
                     )
@@ -327,6 +328,8 @@ internal fun SpeakingMockResult(
         }
     val focus = feedback?.criteria?.firstOrNull { it.criterion == feedback.focus }
     val title = callTitle(conversation.exam, conversation.examTask)
+    val criteriaTitle = stringResource(R.string.conversation_by_criterion)
+    val focusTitle = stringResource(R.string.conversation_work_on_first)
     val steps =
         buildList {
             if (feedback == null) {
@@ -335,11 +338,19 @@ internal fun SpeakingMockResult(
             }
             add(ResultStep("band") { BandStep(title, feedback) })
             if (feedback.criteria.isNotEmpty()) {
-                add(ResultStep("criteria") { MockCriteriaStep(feedback, typed = conversation.result?.spokenSeconds == 0L) })
+                add(
+                    ResultStep("criteria", title = criteriaTitle) {
+                        MockCriteriaStep(
+                            feedback,
+                            typed =
+                                conversation.result?.spokenSeconds == 0L,
+                        )
+                    },
+                )
             }
             focus?.let {
                 add(
-                    ResultStep("focus") { FocusStep(mockCriterionName(it.criterion), it.evidence, it.tip) },
+                    ResultStep("focus", title = focusTitle) { FocusStep(mockCriterionName(it.criterion), it.evidence, it.tip) },
                 )
             }
         }
