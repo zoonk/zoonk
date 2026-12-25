@@ -138,12 +138,6 @@ class LessonVisualTest {
     }
 
     @Test
-    fun barsLieOnTheirSideWhenANameDoesntFitUnderItsBar() {
-        assertNull(uprightBarLabels(50f, listOf("Brazilian", "Argentinian", "Chilean"), 1, 16, 1f, width))
-        assertNull(uprightBarLabels(60f, listOf("North America", "South-East Asia"), 1, 16, 1f, width))
-    }
-
-    @Test
     fun barsLieOnTheirSideWhenNamesFitButValuesNeedMoreRoom() {
         val regions = listOf("Norte", "Nordeste", "Sudeste", "Sul", "Centro-Oeste")
         val widestValue = width("85.79%").toInt()

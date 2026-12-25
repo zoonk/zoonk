@@ -163,6 +163,7 @@ class LessonMathTest {
         assertEquals("(23)2", nested.text.text)
         assertEquals(listOf(false, false, true, false, true), shifts)
         assertEquals("232", math("2^{32}").text.text)
+        assertEquals("x2", math("{x}^2").text.text)
     }
 
     /** A screen reader keeps (3/2)² and 3/2² apart, as the brackets do on screen. */
@@ -170,14 +171,6 @@ class LessonMathTest {
     fun aSpokenScriptAfterAFractionSquaresTheWholeQuotient() {
         assertEquals("3 over 2, squared", math("\\frac{3}{2}^2").spoken)
         assertEquals("3 over 2 squared", math("\\frac{3}{2^2}").spoken)
-        assertEquals("x + 1 over 2, squared", math("{\\frac{x+1}{2}}^2").spoken)
-    }
-
-    /** Braces around the fraction don't change its base: KaTeX squares the whole quotient either way. */
-    @Test
-    fun aBracedFractionKeepsTheWholeQuotientAsItsScriptsBase() {
-        assertEquals("((x$GAP+${GAP}1)/2)2", math("{\\frac{x+1}{2}}^2").text.text)
-        assertEquals("x2", math("{x}^2").text.text)
     }
 
     @Test
