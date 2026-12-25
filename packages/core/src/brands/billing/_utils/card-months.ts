@@ -3,7 +3,6 @@ import { stripeClient } from "@zoonk/auth/stripe/client";
 import { toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import { type BrandPeriod, type TransactionClient, tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { addMissedPauses } from "../../../companies/money/card-pause";
 import { readCardPrice, readNewestRate } from "../../../companies/money/month-money";
 import { type Card } from "../../../contracts/card";
 import { readBillTerms } from "./bill-terms";
@@ -37,31 +36,6 @@ async function listStripeMonths(
   // What an invoice says of a month comes last, so it's what stays.
   const byStart = new Map([...now, ...months].map((month) => [month.startsAt.getTime(), month]));
   return [...byStart.values()].toSorted((a, b) => Number(a.startsAt) - Number(b.startsAt));
-}
-
-/** Each time our team paused it in Stripe since then and resumed it. Stripe keeps what happened for 30 days. */
-async function listStripePauses(
-  subscription: string,
-  since: Date,
-): Promise<{ from: Date; to: Date }[]> {
-  const events = await stripeClient.events
-    .list({
-      created: { gte: Math.floor(since.getTime() / 1000) },
-      types: ["customer.subscription.paused", "customer.subscription.resumed"],
-    })
-    .autoPagingToArray({ limit: READ_AT_MOST });
-
-  const own = events
-    .filter(({ data: { object } }) => "id" in object && object.id === subscription)
-    .toReversed();
-
-  return own.flatMap(({ created, type }, index) => {
-    const next = own[index + 1];
-
-    return type === "customer.subscription.paused" && next?.type === "customer.subscription.resumed"
-      ? [{ from: toDate(created), to: toDate(next.created) }]
-      : [];
-  });
 }
 
 /**
@@ -111,16 +85,13 @@ export async function openCardMonths(
     // One that Stripe began before it heard that the company had closed.
     .filter(({ startsAt }) => !cardEndsAt || startsAt < cardEndsAt);
 
-  const [first] = missing;
-
-  if (!first) {
+  if (missing.length === 0) {
     return;
   }
 
-  const [usdRate, personCents, pauses] = await Promise.all([
+  const [usdRate, personCents] = await Promise.all([
     readNewestRate(tx, currency),
     readCardPrice(tx, { agreed, subscriptionId }),
-    listStripePauses(subscription, (newest ?? first).startsAt),
   ]);
 
   await tx
@@ -136,6 +107,4 @@ export async function openCardMonths(
       })),
     )
     .onConflictDoNothing();
-
-  await addMissedPauses(tx, { missed: pauses, subscriptionId });
 }

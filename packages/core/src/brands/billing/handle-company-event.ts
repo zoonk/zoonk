@@ -6,6 +6,7 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { inTurn } from "../../_utils/in-turn";
 import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
 import { listGone, listOwnerless } from "../../teams/people/_utils/owners";
+import { endLastDays } from "../../teams/people/end-last-days";
 import { keepOwned } from "../../teams/people/keep-owned";
 import { letWaitingIn } from "../../teams/people/let-waiting-in";
 import { cancelNow, isCustomerGone } from "./_utils/ask-stripe-once";
@@ -16,6 +17,7 @@ import { lockBill } from "./_utils/lock-bill";
 import { openContractMonths } from "./_utils/period";
 import { listPeriodsToBill } from "./_utils/periods-to-bill";
 import { refundMonth } from "./_utils/refund-month";
+import { hearPauses, isAboutPause, settlePauses } from "./_utils/settle-pauses";
 import { getStripeId } from "./_utils/stripe-id";
 import { askBilling } from "./ask-billing";
 import { billContractPeriods } from "./bill-contract-period";
@@ -83,6 +85,17 @@ async function closeUnbilled(periods: readonly BrandPeriod[]): Promise<void> {
  */
 async function billEndedPeriods(organizationId: string): Promise<void> {
   const periods = await listPeriodsToBill(organizationId);
+
+  if (periods.length === 0) {
+    return;
+  }
+
+  const { product } = await readBillTerms(db, organizationId);
+
+  if (product === "teams") {
+    await endLastDays({ now: new Date(), organizationId });
+  }
+
   const plans = Map.groupBy(periods, ({ subscriptionId }) => subscriptionId);
 
   const rows = await db.query.subscriptions.findMany({
@@ -91,21 +104,32 @@ async function billEndedPeriods(organizationId: string): Promise<void> {
   });
 
   await inTurn(rows, async ({ id, stripeSubscriptionId }) => {
-    const payer = await readPayer(
-      await stripeClient.subscriptions.retrieve(foundRow(stripeSubscriptionId)),
-    );
+    const [first, ...later] = plans.get(id) ?? [];
 
-    if (await isCustomerGone(payer.customerId)) {
-      await closeUnbilled(plans.get(id) ?? []);
+    if (!first) {
       return;
     }
 
-    const [first, ...later] = plans.get(id) ?? [];
+    const subscription = await stripeClient.subscriptions.retrieve(foundRow(stripeSubscriptionId));
 
-    if (first) {
-      await billPeriod({ ...payer, period: first });
-      await Promise.all(later.map((period) => billPeriod({ ...payer, period })));
+    if (product === "teams") {
+      await settlePauses({
+        organizationId,
+        since: first.startsAt,
+        subscription,
+        subscriptionId: id,
+      });
     }
+
+    const payer = await readPayer(subscription);
+
+    if (await isCustomerGone(payer.customerId)) {
+      await closeUnbilled([first, ...later]);
+      return;
+    }
+
+    await billPeriod({ ...payer, period: first });
+    await Promise.all(later.map((period) => billPeriod({ ...payer, period })));
   });
 }
 
@@ -305,6 +329,10 @@ export async function handleCompanyEvent(event: Stripe.Event): Promise<void> {
 
   if (id) {
     await syncCompanySubscription(id);
+
+    if (isAboutPause(event)) {
+      await hearPauses(id);
+    }
   }
 
   // The last bill of a plan that ended is on an invoice that names no plan.

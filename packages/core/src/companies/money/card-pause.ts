@@ -42,40 +42,60 @@ async function readMonths(tx: TransactionClient, subscriptionId: string) {
   return { months, open: open[0] ?? null };
 }
 
+type Pause = { from: Date; to: Date | null };
+
+const isBefore = (a: Date | null, b: Date) => a !== null && a < b;
+
+/** One pause for all that cross each other: nobody could get in from the first until the last. */
+function join(pauses: readonly Pause[]): Pause[] {
+  const joined: Pause[] = [];
+
+  for (const pause of pauses.toSorted((a, b) => Number(a.from) - Number(b.from))) {
+    const last = joined.at(-1);
+
+    if (last && !isBefore(last.to, pause.from)) {
+      last.to &&= pause.to && latest(last.to, pause.to);
+    } else {
+      joined.push({ ...pause });
+    }
+  }
+
+  return joined;
+}
+
 /**
- * Pauses that began and ended before anybody told us. One we heard of in time is known by the moments we heard it, so
- * it's any that crosses this one. A month whose bill is closed stays as it was asked.
+ * What Stripe says of each time our team paused it, for what we heard late or never did: a pause is from the moment it
+ * began, and until we heard that it was over, since nobody could get in before that. A month whose bill is closed
+ * stays as it was asked, and one that failed keeps the end of its week while that's still to come.
  */
-export async function addMissedPauses(
+export async function addStripePauses(
   tx: TransactionClient,
-  {
-    missed,
-    subscriptionId,
-  }: { missed: readonly { from: Date; to: Date }[]; subscriptionId: string },
+  { now, pauses, subscriptionId }: { now: Date; pauses: readonly Pause[]; subscriptionId: string },
 ): Promise<void> {
+  if (pauses.length === 0) {
+    return;
+  }
+
   const months = await tx.query.brandPeriods.findMany({
     columns: { closedAt: true, id: true, pauses: true, startsAt: true },
-    orderBy: { startsAt: "desc" },
+    orderBy: { startsAt: "asc" },
     where: { subscriptionId },
   });
 
   const known = months.flatMap((month) => listPauses(month));
+  const isAhead = ({ from }: Pause) => from > now;
+  const joined = join([...known.filter((pause) => !isAhead(pause)), ...pauses]);
+  const all = [...joined, ...known.filter((pause) => isAhead(pause))];
 
-  const found = missed
-    .filter(({ from, to }) => !known.some((one) => one.from < to && (!one.to || one.to > from)))
-    .map((pause) => ({ ...pause, month: months.find(({ startsAt }) => startsAt <= pause.from) }));
+  // Stripe begins no month while it's paused, so each is in the one it began in.
+  await inTurn(months.entries(), async ([index, { closedAt, id, startsAt }]) => {
+    const next = months[index + 1]?.startsAt ?? null;
+    const own = all.filter(({ from }) => from >= startsAt && (!next || from < next));
 
-  await inTurn(
-    months.filter(({ closedAt }) => !closedAt),
-    async (month) => {
-      const own = found.filter((pause) => pause.month === month);
-
-      if (own.length > 0) {
-        const pauses = [...month.pauses, ...own.flatMap(({ from, to }) => [from, to])];
-        await write(tx, { id: month.id, pauses: pauses.toSorted((a, b) => Number(a) - Number(b)) });
-      }
-    },
-  );
+    if (!closedAt) {
+      await write(tx, { id, pauses: own.flatMap(({ from, to }) => (to ? [from, to] : [from])) });
+    }
+  });
 }
 
 const write = (tx: TransactionClient, { id, pauses }: { id: string; pauses: Date[] }) =>
