@@ -22,14 +22,20 @@ export async function getAllowance(): Promise<Allowance | null> {
 
   cacheTag(getUserSubscriptionCacheTag(viewer.userId));
 
-  const { ownTier, sponsorId, tier, userId } = viewer;
+  const { sponsorId, tier, userId } = viewer;
 
-  const [now, ownTotals, totals] = await Promise.all([
+  const [now, totals] = await Promise.all([
     getRequestInstant(),
-    readUsageTotals(userId),
     readUsageTotals(userId, sponsorId),
   ]);
 
-  const allowance = toAllowance({ now, own: { tier: ownTier, totals: ownTotals }, tier, totals });
+  const allowance = toAllowance({
+    now,
+    // The site isn't told that someone bought Plus on Zoonk.
+    ...(sponsorId && { unpaid: { tier: "free", totals } }),
+    tier,
+    totals,
+  });
+
   return viewer.organizationId ? toShownAllowance(allowance) : allowance;
 }
