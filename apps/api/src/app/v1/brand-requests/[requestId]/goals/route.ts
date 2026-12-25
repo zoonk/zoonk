@@ -8,8 +8,6 @@ import { brandPlanInputSchema } from "@zoonk/core/brands/problems/brand-request-
 import { startBrandPlan } from "@zoonk/core/brands/problems/start-brand-plan";
 import { type NextRequest, NextResponse } from "next/server";
 
-const CREATED = 201;
-
 async function createBrandRequestGoal(
   request: NextRequest,
   context: RouteContext<"/v1/brand-requests/[requestId]/goals">,
@@ -23,7 +21,9 @@ async function createBrandRequestGoal(
 
   switch (plan.status) {
     case "created":
-      return NextResponse.json(await prepareBrandPlan({ plan, requestId }), { status: CREATED });
+      return NextResponse.json(await prepareBrandPlan({ plan, requestId }), {
+        status: httpStatus.created,
+      });
     case "existing":
       return NextResponse.json(await prepareBrandPlan({ plan, requestId }), {
         status: httpStatus.ok,

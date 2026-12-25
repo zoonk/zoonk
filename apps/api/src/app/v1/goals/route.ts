@@ -8,8 +8,6 @@ import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { type NextRequest, NextResponse } from "next/server";
 
-const CREATED = 201;
-
 function toRefusalView(refusal: GoalRefusal) {
   const { decision, index } = refusal;
 
@@ -64,7 +62,7 @@ async function createGoal(request: NextRequest) {
       onboardingMissions: result.onboardingMissions,
       refused: result.refused.map((refusal) => toRefusalView(refusal)),
     },
-    { status: CREATED },
+    { status: httpStatus.created },
   );
 }
 

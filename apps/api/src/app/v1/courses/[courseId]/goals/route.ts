@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { prepareGoals } from "@/lib/goal-content";
 import { toGoalStart } from "@/lib/goal-start";
@@ -8,8 +8,6 @@ import { readBody, readPathParams } from "@/lib/request-input";
 import { coursePathStartInputSchema } from "@zoonk/core/goals/course-start-contract";
 import { startCoursePath } from "@zoonk/core/goals/start-course-goal";
 import { type NextRequest, NextResponse } from "next/server";
-
-const CREATED = 201;
 
 async function startFromCourse(
   request: NextRequest,
@@ -25,7 +23,7 @@ async function startFromCourse(
   switch (result.status) {
     case "created":
       await prepareGoals([result.goal]);
-      return NextResponse.json(toGoalStart(result), { status: CREATED });
+      return NextResponse.json(toGoalStart(result), { status: httpStatus.created });
     case "existing":
       await prepareGoals([result.goal]);
       return NextResponse.json(toGoalStart(result));

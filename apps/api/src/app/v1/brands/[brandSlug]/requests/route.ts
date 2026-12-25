@@ -8,8 +8,6 @@ import { brandRequestInputSchema } from "@zoonk/core/brands/problems/brand-reque
 import { startBrandRequest } from "@zoonk/core/brands/problems/start-brand-request";
 import { type NextRequest, NextResponse } from "next/server";
 
-const CREATED = 201;
-
 async function createBrandRequest(
   request: NextRequest,
   context: RouteContext<"/v1/brands/[brandSlug]/requests">,
@@ -24,7 +22,7 @@ async function createBrandRequest(
   switch (result.status) {
     case "read":
       await answerAhead(result.request);
-      return NextResponse.json(result.request, { status: CREATED });
+      return NextResponse.json(result.request, { status: httpStatus.created });
     case "reading":
       return NextResponse.json(await readBrandRequest(result.request), {
         status: httpStatus.accepted,
