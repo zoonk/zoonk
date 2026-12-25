@@ -88,11 +88,7 @@ export async function loadMockItems(
       const mockItem: MockItem = {
         ...item,
         citation: toItemCitation(row),
-        irt: toIrtItem({
-          difficulty: row.difficulty,
-          discrimination: row.discrimination,
-          options: getOptionCount(item),
-        }),
+        irt: toIrtItem({ difficulty: row.difficulty, options: getOptionCount(item) }),
         set: toItemSetView({ item: row, reveal }),
       };
 

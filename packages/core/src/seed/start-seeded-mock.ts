@@ -62,7 +62,6 @@ export async function writeOwnQuestions({
             {
               content: template.content,
               difficulty: template.difficulty,
-              discrimination: template.discrimination,
               examBlueprintId: goal.examBlueprintId,
               format: template.format,
               id: crypto.randomUUID(),

@@ -120,7 +120,8 @@ model Item {
   field                 String?
   content               Json
   difficulty            Float?
-  discrimination        Float?
+  /// Unused.
+  discrimination        Float?                 @ignore
   examBlueprintId       String?                @map("exam_blueprint_id") @db.Uuid
   examBlueprint         ExamBlueprint?         @relation(fields: [examBlueprintId], references: [id], onDelete: SetNull)
   sourceId              String?                @map("source_id") @db.Uuid
