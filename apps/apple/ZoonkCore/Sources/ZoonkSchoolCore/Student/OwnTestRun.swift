@@ -109,6 +109,8 @@ public final class OwnTestRun<Question: Sendable, Answer: Codable & Equatable & 
   public private(set) var isOver = false
   /// Handing in, or waiting for the year's first test to say what it asks next.
   public private(set) var isMoving = false
+  /// It ended with something they said that never got there, so it isn't all handed in.
+  public private(set) var hasLost = false
   /// Handing in didn't get through.
   public private(set) var hasFailed = false
   public var time: QuestionTime
@@ -203,11 +205,12 @@ public final class OwnTestRun<Question: Sendable, Answer: Codable & Equatable & 
   }
 
   private func end() {
-    guard !isOver else { return }
+    guard !isOver, let running else { return }
+    // Half a number is an answer that never got there too.
+    flush()
     isOver = true
-    held = nil
-    soon?.cancel()
-    if let running { waiting.drop(kind) { $0.hasPrefix("\(running.workID):") } }
+    hasLost = waiting.turnDown(
+      kind.name, under: SaidOnTest<Answer>.places(in: running.workID))
     whenOver()
   }
 

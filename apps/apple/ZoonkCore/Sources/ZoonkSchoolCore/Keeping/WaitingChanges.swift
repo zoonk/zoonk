@@ -56,6 +56,9 @@ public enum Sent<Content: Sendable>: Sendable {
   case saved
   /// It never will.
   case refused
+  /// Nor anything else of its kind whose place starts so, such as the other answers of a test that's
+  /// over.
+  case ended(under: String)
   /// Nothing yet. It goes again.
   case notYet
   /// It stays here as `Content`, for its person to say something about first.
@@ -201,9 +204,23 @@ public final class WaitingChanges {
     }
   }
 
-  /// Takes back what the school no longer needs, such as the answers of a test that's over.
-  public func drop(_ kind: some WaitingKind, where isGone: (_ place: String) -> Bool) {
-    for one in all where one.kind == kind.name && isGone(one.place) { remove(one) }
+  /// What waited about something that's over never gets there, and its person hears so once. False
+  /// when nothing did.
+  @discardableResult
+  public func turnDown(_ kind: String, under start: String) -> Bool {
+    turnDown(all.filter { $0.kind == kind && $0.place.hasPrefix(start) })
+  }
+
+  /// The first one speaks for all of them.
+  @discardableResult
+  private func turnDown(_ gone: [any WaitingChange]) -> Bool {
+    guard let one = gone.first else { return false }
+    gone.forEach(remove)
+    let refused = RefusedChange(
+      id: one.key, kind: one.kind, place: one.place, label: one.label, owner: one.owner)
+    allRefused.append(refused)
+    kept.keep(refused, as: name(of: refused), of: refused.owner, isUnsent: true)
+    return true
   }
 
   /// Sends everything that can go now, and returns once each was tried.
@@ -273,11 +290,9 @@ public final class WaitingChanges {
     case .saved:
       remove(one)
     case .refused:
-      remove(one)
-      let refused = RefusedChange(
-        id: one.key, kind: one.kind, place: one.place, label: one.label, owner: one.owner)
-      allRefused.append(refused)
-      kept.keep(refused, as: name(of: refused), of: refused.owner, isUnsent: true)
+      turnDown([one])
+    case .ended(let start):
+      turnDown(one.kind, under: start)
     case .notYet:
       var tried = one
       tried.wasTried = true

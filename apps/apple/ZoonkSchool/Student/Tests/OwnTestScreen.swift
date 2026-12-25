@@ -24,7 +24,9 @@ private struct OwnTestScreen: View {
 
     Group {
       if let run, run.isOver {
-        TestStop(assignmentID: assignmentID, state: .done, seesResults: test?.seesResults == true)
+        TestStop(
+          assignmentID: assignmentID, state: run.hasLost ? .closed : .done,
+          seesResults: test?.seesResults == true)
       } else if let run, let running = run.running {
         TakenTest(run: run, running: running, signing: signing, signed: signed)
       } else if let test, test.state != .open {
