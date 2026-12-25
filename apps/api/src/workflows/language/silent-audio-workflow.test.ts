@@ -1,4 +1,3 @@
-import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { listSilentAudio } from "@zoonk/core/library/language/silent-audio";
 import { prisma } from "@zoonk/db";
@@ -7,29 +6,10 @@ import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { getRun } from "workflow/api";
+import { storeBlobUploads } from "../../../../../packages/core/src/_test-utils/blob-uploads";
+import { voicedClip } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { silentAudioWorkflow } from "./silent-audio-workflow";
-
-function voiced() {
-  return {
-    clip: {
-      audio: new Uint8Array([1]),
-      durationMs: 900,
-      format: "mp3" as const,
-      provenance: {
-        generatedAt: new Date().toISOString(),
-        latencyMs: 1,
-        model: "google/gemini-3.8-flash-tts",
-        promptVersion: "test",
-        provider: "google",
-        requestedModel: "google/gemini-3.8-flash-tts",
-        runId: "speech-run",
-        usage: {},
-      },
-    },
-    status: "voiced" as const,
-  };
-}
 
 describe(silentAudioWorkflow, () => {
   it("voices the words it can and counts a run against a word no voice could make a clip for", async () => {
@@ -40,17 +20,12 @@ describe(silentAudioWorkflow, () => {
       wordFixture({ organizationId: organization.id, targetLanguage: "fr", word: "Bonjour." }),
     ]);
 
-    vi.mocked(put).mockImplementation(async (pathname) => ({
-      contentDisposition: "inline",
-      contentType: "audio/mpeg",
-      downloadUrl: `https://blob.test/${pathname}`,
-      etag: "",
-      pathname,
-      url: `https://blob.test/${pathname}`,
-    }));
+    storeBlobUploads();
 
     vi.mocked(voiceClipWithModel).mockImplementation(async ({ model, text }) =>
-      text === "zzz." ? { reason: `${model} returned silent audio`, status: "rejected" } : voiced(),
+      text === "zzz."
+        ? { reason: `${model} returned silent audio`, status: "rejected" }
+        : voicedClip(),
     );
 
     const ids = new Set([failing.id, voicedWord.id]);
@@ -68,7 +43,7 @@ describe(silentAudioWorkflow, () => {
 
     expect(rows.find((row) => row.id === voicedWord.id)).toMatchObject({
       audioFailures: 0,
-      audioUrl: expect.stringContaining("blob.test/audio/"),
+      audioUrl: expect.stringMatching(/^https:\/\/blob\.test\/.+-audio\//u),
     });
   });
 

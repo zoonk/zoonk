@@ -9,6 +9,7 @@ import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
+import { taskResult } from "../_test-utils/recorded-outputs";
 import { STORED, serveStoredFiles } from "../_test-utils/stored-files";
 import { speechClipChecksWorkflow } from "./speech-clip-checks-workflow";
 import type * as MediaChecks from "@zoonk/core/library/media/media-checks";
@@ -60,16 +61,7 @@ function voiceWithEachModel() {
       audio: new TextEncoder().encode(model),
       durationMs: 900,
       format: "mp3",
-      provenance: {
-        generatedAt: new Date().toISOString(),
-        latencyMs: 1,
-        model,
-        promptVersion: "test",
-        provider: "test",
-        requestedModel: model,
-        runId: randomUUID(),
-        usage: {},
-      },
+      provenance: taskResult(null, model).provenance,
     },
     status: "voiced",
   }));
