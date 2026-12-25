@@ -62,7 +62,6 @@ export const KIT_PIECES = [
       { id: "belt", label: "New belt" },
       { id: "energy", label: "Energy" },
       { id: "week", label: "Week" },
-      { id: "goal", label: "Goal" },
       { id: "win", label: "Duel won" },
       { id: "loss", label: "Duel lost" },
       { id: "certificate", label: "Second choice" },
@@ -146,12 +145,11 @@ export const KIT_PIECES = [
     id: "gain-meter",
     states: [
       { id: "live", label: "Try it" },
-      { id: "stage", label: "On a story screen" },
       { id: "line", label: "In a column" },
       { id: "edges", label: "Every share" },
     ],
     summary:
-      "What there was before plus what was just gained, in one meter: the gain taller with a halo on a story screen, lighter in a column. A task's end and a mock result's plan step draw the same one.",
+      "What there was before plus what was just gained, in one meter, the gain lighter. A mock result's plan step draws it.",
     title: "Before-plus-gained meter",
   },
   {
