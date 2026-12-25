@@ -1,16 +1,27 @@
 package com.zoonk.android.feature.player
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.feature.guide.PracticeGuides
+import com.zoonk.android.feature.player.model.toLessonStep
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepAnswer.LessonStepAnswerActivityValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerTurnsValue
+import com.zoonk.api.models.PlayableLibraryStep
 import com.zoonk.api.models.PlayedTurn
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -84,5 +95,32 @@ class GuidedPracticeTest {
                 ?.drop(2)
                 ?.firstOrNull(),
         )
+    }
+
+    @Test
+    fun aPracticeEndingInAChoiceHearsItsHandleMove() {
+        val sample =
+            PracticeGuides.all
+                .getValue("distributionExplorer")
+                .getValue("step")
+                .jsonObject
+        val content = sample.getValue("content").jsonObject
+        val check =
+            PracticeGuides.all
+                .getValue("mapExplorer")
+                .getValue("step")
+                .jsonObject
+                .getValue("content")
+                .jsonObject
+                .getValue("check")
+        val step = JsonObject(sample + ("content" to JsonObject(content + ("check" to check))) + ("roundedAnswer" to JsonNull))
+        harness.play(listOf(ApiJson.decodeFromJsonElement(PlayableLibraryStep.serializer(), step).toLessonStep()))
+        harness.tap(next)
+
+        val handles = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
+        handles.onFirst().performSemanticsAction(SemanticsActions.SetProgress) { check(it(70f)) }
+        rule.mainClock.advanceTimeBy(1_000)
+
+        rule.onNodeWithText(next).assertIsEnabled()
     }
 }
