@@ -22,6 +22,17 @@ import { makeCompany } from "./teams-world";
 
 type Member = { personId: string; userId: string };
 
+/** Nobody signs in with an account that was banned or is gone, which it can be a moment later. */
+async function actAs(userId: string, run: () => Promise<unknown>): Promise<void> {
+  if (await hasAccount(userId)) {
+    const { error } = await safeAsync(() => signedInAs(userId, run));
+
+    if (error && (await hasAccount(userId))) {
+      throw error;
+    }
+  }
+}
+
 /** One company with these people, and what each of them can do about who owns it. */
 export async function makeOwnerWorld({ deletion, team }: Pick<OwnerCase, "deletion" | "team">) {
   const { address, db: client, organizationId } = await makeCompany();
@@ -59,26 +70,14 @@ export async function makeOwnerWorld({ deletion, team }: Pick<OwnerCase, "deleti
 
   const get = (name: Name): Member => foundRow(members.get(name));
 
-  /** Nobody signs in with an account that was banned or is gone, which it can be a moment later. */
-  async function press(name: Name, capability: TeamsCapability, sent: object): Promise<void> {
-    const { userId } = get(name);
-
-    if (await hasAccount(userId)) {
-      const { error } = await safeAsync(() =>
-        signedInAs(userId, () => runTeamsCapability({ capability, company: address, sent })),
-      );
-
-      if (error && (await hasAccount(userId))) {
-        throw error;
-      }
-    }
-  }
+  const press = (name: Name, capability: TeamsCapability, sent: object): Promise<void> =>
+    actAs(get(name).userId, () => runTeamsCapability({ capability, company: address, sent }));
 
   async function actAsZoe({ what }: Act): Promise<void> {
     if (what === "deletes") {
       await deleteAccount(zoe.id, deletion);
-    } else if (await hasAccount(zoe.id)) {
-      await signedInAs(zoe.id, () => joinByDomain({ address, locale: "en", name: "Zoe" }));
+    } else {
+      await actAs(zoe.id, () => joinByDomain({ address, locale: "en", name: "Zoe" }));
     }
   }
 
