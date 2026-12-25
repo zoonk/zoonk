@@ -246,22 +246,22 @@ describe("a door", () => {
             personId: person.id,
             personName: "Somebody",
             source: "elsewhere" as const,
-            title: "First aid",
+            title: "Ladders",
           })),
         );
 
       const door = openTeam("nina");
-      const proofs = await door.query.teamsProofs.findMany({ where: { title: "First aid" } });
+      const proofs = await door.query.teamsProofs.findMany({ where: { title: "Ladders" } });
       const others = { personId: { in: [carla.id, elena.id] } };
       const ofElena = matching.teamsProofs({ personId: elena.id });
-      const ofBoth = matching.teamsProofs({ ...others, title: "First aid" });
+      const ofBoth = matching.teamsProofs({ ...others, title: "Ladders" });
 
       expect(new Set(proofs.map(({ personId }) => personId))).toStrictEqual(
         new Set([carla.id, nina.id]),
       );
 
-      await expect(door.$count(tables.teamsProofs, ofBoth)).resolves.toBe(1);
       await expect(door.$count(tables.teamsProofs, ofElena)).resolves.toBe(0);
+      await expect(door.$count(tables.teamsProofs, ofBoth)).resolves.toBe(1);
       await expect(door.query.teamsWorks.findMany({ where: others })).resolves.toStrictEqual([]);
       await expect(door.query.teamsStays.findMany({ where: others })).resolves.toStrictEqual([]);
 
