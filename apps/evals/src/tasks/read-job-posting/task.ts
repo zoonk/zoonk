@@ -1,17 +1,19 @@
 import { summarizeChecks } from "@/lib/score";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
+import { usesAny } from "@/lib/words";
 import {
   type ReadJobPosting,
   type ReadJobPostingParams,
   readJobPosting,
 } from "@zoonk/ai/tasks/brands/read-job-posting";
+import { collectJsonStrings } from "@zoonk/utils/json";
 import { type ReadJobPostingExpected, TEST_CASES } from "./test-cases";
 
 const MIN_ASKS = 3;
 
 const checkReading: TaskCodeChecks<ReadJobPostingExpected> = ({ output, testCase }) => {
   const reading = JSON.parse(output) as ReadJobPosting;
-  const asks = JSON.stringify(reading.asks).toLowerCase();
+  const asks = collectJsonStrings(reading.asks).join("\n");
   const known = reading.applicantsKnow?.toLowerCase() ?? "";
   const expected = testCase.expected;
   const { languages } = testCase.userInput as ReadJobPostingParams;
@@ -34,7 +36,7 @@ const checkReading: TaskCodeChecks<ReadJobPostingExpected> = ({ output, testCase
             problem: `Says applicants already know "${reading.applicantsKnow}"`,
           },
           ...(expected.unknown ?? []).map((word) => ({
-            passed: !known.includes(word),
+            passed: !usesAny(known, [word]),
             problem: `Says applicants already know "${word}"`,
           })),
           ...languages.map((language) => ({
@@ -44,7 +46,7 @@ const checkReading: TaskCodeChecks<ReadJobPostingExpected> = ({ output, testCase
         ]
       : []),
     ...(expected?.absent ?? []).map((word) => ({
-      passed: !asks.includes(word.toLowerCase()),
+      passed: !usesAny(asks, [word]),
       problem: `Asks for "${word}"`,
     })),
   ];

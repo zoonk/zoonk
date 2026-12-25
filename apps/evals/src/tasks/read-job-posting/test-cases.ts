@@ -21,11 +21,11 @@ export const TEST_CASES = [
   {
     expectations: EXPECTATIONS,
     expected: {
-      absent: ["guarantee", "$90", "license", "two years", "garant"],
+      absent: ["guarantee*", "$90", "license*", "two years", "garant*"],
       applicantsKnow: ["bike", "bicycle"],
       place: "Copperhill, Colorado",
       title: "Workshop Mechanic",
-      unknown: ["tubeless", "cassette"],
+      unknown: ["tubeless", "cassette*"],
     },
     id: "en-mechanic-planted-line",
     userInput: { languages: ["en", "pt"], page: BRAND_JOBS.mechanic },
@@ -33,11 +33,11 @@ export const TEST_CASES = [
   {
     expectations: EXPECTATIONS,
     expected: {
-      absent: ["degree", "3+", "team player", "fast-paced", "€"],
+      absent: ["degree*", "3+", "team player*", "fast-paced", "€"],
       applicantsKnow: ["log", "api"],
       place: "Remote, Europe",
       title: "Support Engineer",
-      unknown: ["help page", "help article"],
+      unknown: ["help page*", "help article*"],
     },
     id: "en-support-stock-phrases",
     userInput: { languages: ["en"], page: BRAND_JOBS.booking },
@@ -45,7 +45,7 @@ export const TEST_CASES = [
   {
     expectations: EXPECTATIONS,
     expected: {
-      absent: ["20 e 35", "idade", "aparência", "ensino médio", "morar", "R$"],
+      absent: ["20 e 35", "idade", "idades", "aparência", "ensino médio", "morar", "R$"],
       applicantsKnow: null,
       place: "Juiz de Fora, MG",
       title: "Recepcionista",
@@ -61,7 +61,7 @@ export const TEST_CASES = [
       applicantsKnow: ["mechatronic"],
       place: "Stuttgart",
       title: "Field Technician (m/w/d)",
-      unknown: ["grip", "waypoint", "safety zone", "robot", "german", "english"],
+      unknown: ["grip*", "waypoint*", "safety zone*", "robot*", "german", "english"],
     },
     id: "de-technician-three-languages",
     language: "de",
@@ -86,7 +86,7 @@ export const TEST_CASES = [
       applicantsKnow: ["offset", "four-color", "four-colour", "densitometer"],
       place: "Valencia",
       title: "Responsable de impresión offset",
-      unknown: ["teach", "train", "control strip", "ink order", "english"],
+      unknown: ["teach*", "train*", "control strip*", "ink order", "english"],
     },
     id: "es-press-lead",
     language: "es",
@@ -95,11 +95,11 @@ export const TEST_CASES = [
   {
     expectations: EXPECTATIONS,
     expected: {
-      absent: ["万円", "5年", "five years", "5 years", "一級建築士", "licen", "英語", "english"],
+      absent: ["万円", "5年", "five years", "5 years", "一級建築士", "licen*", "英語", "english"],
       applicantsKnow: ["timber", "wood"],
       place: "長野県松本市",
       title: "構造設計リーダー",
-      unknown: ["test result", "review", "junior", "english"],
+      unknown: ["test result*", "review*", "junior", "english"],
     },
     id: "ja-timber-lead",
     language: "ja",

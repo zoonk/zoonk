@@ -1,6 +1,6 @@
 import { isAboveBand } from "@/lib/course-levels";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
-import { includesAny } from "@/lib/words";
+import { includesAny, usesAny } from "@/lib/words";
 import {
   type GoalOpeningParams,
   generateGoalOpening,
@@ -25,7 +25,7 @@ function findOffGoalLessons({
     .map(({ description, title }) => ({ name: title, text: `${title} ${description}` }));
 
   const generic = [{ name: skill.name, text: skillText }, ...lessons].filter(
-    ({ text }) => expected.none && includesAny(text, expected.none),
+    ({ text }) => expected.none && usesAny(text, expected.none),
   );
 
   return [

@@ -1,7 +1,8 @@
 import { createFixedScore } from "@/lib/score";
 import { type ClassificationOutcome, type TaskScorer } from "@/lib/types";
+import { usesAny } from "@/lib/words";
 import { type PlanEditKind } from "@zoonk/ai/tasks/plans/plan-edit-intent";
-import { isJsonObject } from "@zoonk/utils/json";
+import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
 
 export type ExpectedChange = {
   areas?: string[];
@@ -78,8 +79,7 @@ function matchesParts(value: unknown, expected: NonNullable<ExpectedChange["part
 }
 
 function avoidsWords(value: unknown, avoid: readonly string[]): boolean {
-  const text = JSON.stringify(value ?? []).toLowerCase();
-  return avoid.every((word) => !text.includes(word.toLowerCase()));
+  return !usesAny(collectJsonStrings(value).join("\n"), avoid);
 }
 
 function matchesTopics(value: unknown, expected: NonNullable<ExpectedChange["topics"]>): boolean {
