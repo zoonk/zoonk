@@ -220,8 +220,10 @@ private fun RunBoard(
                 decrease = change.takeIf { enabled && run.limit == fields.limits.high },
                 increase = change.takeIf { enabled && run.limit == fields.limits.low },
             )
-            if (run.day < fields.days) {
-                ActivityBarAction(stringResource(R.string.player_board_advance), enabled = !props.isLocked) {
+            // A board that's free to play with keeps its button, so nothing moves when the days run out.
+            val hasDays = run.day < fields.days
+            if (hasDays || props.phase == ActivityPhase.Explore) {
+                ActivityBarAction(stringResource(R.string.player_board_advance), enabled = hasDays && !props.isLocked) {
                     props.onAnswerChange(run.copy(day = run.day + 1).answer())
                 }
             }
