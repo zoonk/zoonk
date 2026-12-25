@@ -105,26 +105,22 @@ export const seeRoll = defineSchoolRead({
     const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
     const day = asked ?? today;
     const date = parseIsoDay(day);
-    const schoolClass = await readClassDays({ classId, db });
-    const { calendar, grade, rules, subjects } = schoolClass;
 
-    const isTheirs = await readTheirSubjects({
-      area: "attendance",
-      classId,
-      db,
-      now,
-      personId: actor.personId,
-      school,
-    });
+    // None needs another, so they share a trip.
+    const [schoolClass, isTheirs, taken] = await Promise.all([
+      readClassDays({ classId, db }),
+      readTheirSubjects({ area: "attendance", classId, db, now, personId: actor.personId, school }),
+      db.query.attendanceRolls.findMany({
+        columns: { slot: true },
+        where: { classId, day: { eq: date } },
+      }),
+    ]);
+
+    const { calendar, grade, rules, subjects } = schoolClass;
 
     const slots = listRollSlots({ calendar, date: day, grade, rules, subjects }).filter(
       ({ classSubjectId }) => classSubjectId === null || isTheirs(classSubjectId),
     );
-
-    const taken = await db.query.attendanceRolls.findMany({
-      columns: { slot: true },
-      where: { classId, day: { eq: date } },
-    });
 
     const takenSlots = new Set(taken.map(({ slot }) => slot));
     const slot = pickSlot({ asked: askedSlot, slots, takenSlots });
@@ -154,20 +150,20 @@ export const seeRoll = defineSchoolRead({
     });
 
     const personIds = students.map(({ personId }) => personId);
-    const alerts = await readAlerts({ db, personIds });
 
-    const startOf = await readStarts({
-      classId,
-      day: date,
-      db,
-      personIds: students.map(({ wholeId }) => wholeId),
-      rules,
-      slot: slot?.slot ?? 1,
-      timeZone: school.timeZone,
-    });
-
-    const takenBy =
-      roll?.takenById && (await db.query.schoolPeople.findFirst({ where: { id: roll.takenById } }));
+    const [alerts, startOf, takenBy] = await Promise.all([
+      readAlerts({ db, personIds }),
+      readStarts({
+        classId,
+        day: date,
+        db,
+        personIds: students.map(({ wholeId }) => wholeId),
+        rules,
+        slot: slot?.slot ?? 1,
+        timeZone: school.timeZone,
+      }),
+      roll?.takenById && db.query.schoolPeople.findFirst({ where: { id: roll.takenById } }),
+    ]);
 
     const marks = new Map(roll?.marks.map(({ code, enrollmentId }) => [enrollmentId, code]));
     const counted = new Set(roll?.expected);

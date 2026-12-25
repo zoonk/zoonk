@@ -91,16 +91,38 @@ export const listPeople = defineSchoolList({
     const parents = { adult: { ...hasWords(query), ...isOne }, child: isOne };
     const { guardians, schoolPeople } = tables;
 
-    const families = await reach.guardians
-      .select({ adultId: guardians.adultId }, parents)
-      .groupBy(guardians.adultId);
+    // The page itself, unless it's of families: the counts don't need it, so they share its trip.
+    const [families, staffCount, studentCount, people] = await Promise.all([
+      reach.guardians.select({ adultId: guardians.adultId }, parents).groupBy(guardians.adultId),
+      reach.schoolPeople.count(staff),
+      reach.schoolPeople.count(students),
+      kind === "families"
+        ? []
+        : reach.schoolPeople.findMany({
+            ...NAMES,
+            limit: PAGE,
+            offset: skip,
+            orderBy: (row) => [asc(row.searchName), asc(row.id)],
+            where: kind === "staff" ? staff : students,
+            with: {
+              adults: {
+                columns: {},
+                limit: 1,
+                orderBy: { createdAt: "asc" },
+                with: { adult: NAMES },
+              },
+              enrollments: {
+                columns: { number: true },
+                orderBy: (row) => [asc(row.kind), asc(row.startsOn)],
+                where: enrolled,
+                with: { schoolClass: { columns: { name: true } } },
+              },
+              roles: { columns: { role: true }, where: liveRole(now) },
+            },
+          }),
+    ]);
 
-    const counts = {
-      families: families.length,
-      staff: await reach.schoolPeople.count(staff),
-      students: await reach.schoolPeople.count(students),
-    };
-
+    const counts = { families: families.length, staff: staffCount, students: studentCount };
     const hasMore = counts[kind] > skip + PAGE;
 
     if (kind === "families") {
@@ -140,24 +162,6 @@ export const listPeople = defineSchoolList({
         })),
       };
     }
-
-    const people = await reach.schoolPeople.findMany({
-      ...NAMES,
-      limit: PAGE,
-      offset: skip,
-      orderBy: (row) => [asc(row.searchName), asc(row.id)],
-      where: kind === "staff" ? staff : students,
-      with: {
-        adults: { columns: {}, limit: 1, orderBy: { createdAt: "asc" }, with: { adult: NAMES } },
-        enrollments: {
-          columns: { number: true },
-          orderBy: (row) => [asc(row.kind), asc(row.startsOn)],
-          where: enrolled,
-          with: { schoolClass: { columns: { name: true } } },
-        },
-        roles: { columns: { role: true }, where: liveRole(now) },
-      },
-    });
 
     return {
       counts,
