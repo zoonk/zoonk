@@ -4,7 +4,12 @@ import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   courseChapterFixture,
@@ -257,17 +262,10 @@ describe(sessionPreparationWorkflow, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        skills: [
-          {
-            area: null,
-            courseIds: [course.id],
-            lessons: 4,
-            name: skill.name,
-            round: 0,
-            skillId: skill.id,
-            weight: null,
-          },
-        ],
+        skills: plannedSkills([{ ...skill, lessons: 4 }]).map((entry) => ({
+          ...entry,
+          courseIds: [course.id],
+        })),
       },
     });
 
@@ -292,89 +290,79 @@ describe(sessionPreparationWorkflow, () => {
     expect(JSON.stringify(vi.mocked(start).mock.calls)).not.toContain(later.id);
   });
 
-  it.each([{ background: false, when: "today" }])(
-    "outlines the next chapter of a language skill whose stand-in is due $when",
-    async ({ background }) => {
-      const user = await userFixture();
+  it("outlines the next chapter of a language skill whose stand-in is due today", async () => {
+    const user = await userFixture();
 
-      const [course, skill, chapter, lesson] = await Promise.all([
-        courseFixture({ language: "pt", outlineStatus: "completed", targetLanguage: "en" }),
-        skillFixture({ language: "pt", targetLanguage: "en" }),
-        libraryChapterFixture({ language: "pt", targetLanguage: "en" }),
-        libraryLessonFixture({ language: "pt", targetLanguage: "en" }),
-      ]);
+    const [course, skill, chapter, lesson] = await Promise.all([
+      courseFixture({ language: "pt", outlineStatus: "completed", targetLanguage: "en" }),
+      skillFixture({ language: "pt", targetLanguage: "en" }),
+      libraryChapterFixture({ language: "pt", targetLanguage: "en" }),
+      libraryLessonFixture({ language: "pt", targetLanguage: "en" }),
+    ]);
 
-      const goal = await goalFixture({
-        kind: "language",
-        language: "pt",
-        primaryCourseId: course.id,
-        targetLanguage: "en",
-        userId: user.id,
-      });
+    const goal = await goalFixture({
+      kind: "language",
+      language: "pt",
+      primaryCourseId: course.id,
+      targetLanguage: "en",
+      userId: user.id,
+    });
 
-      const plan = await planFixture({
-        goalId: goal.id,
-        graph: {
-          skills: [
-            {
-              area: null,
-              courseIds: [course.id],
-              lessons: 12,
-              name: skill.name,
-              round: 0,
-              skillId: skill.id,
-              weight: null,
-            },
-          ],
-        },
-      });
+    const plan = await planFixture({
+      goalId: goal.id,
+      graph: {
+        skills: plannedSkills([{ ...skill, lessons: 12 }]).map((entry) => ({
+          ...entry,
+          courseIds: [course.id],
+        })),
+      },
+    });
 
-      await Promise.all([
-        courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
-        prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: skill.id } }),
-        chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
-        planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, skillId: skill.id }),
-        planItemFixture({ planId: plan.id, position: 1, skillId: skill.id }),
-      ]);
+    await Promise.all([
+      courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
+      prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: skill.id } }),
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
+      planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, skillId: skill.id }),
+      planItemFixture({ planId: plan.id, position: 1, skillId: skill.id }),
+    ]);
 
-      await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
+    await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
 
-      const ref = {
-        area: null,
-        description: skill.description,
-        id: skill.id,
-        key: skill.id,
-        name: skill.name,
-      };
+    const ref = {
+      area: null,
+      description: skill.description,
+      id: skill.id,
+      key: skill.id,
+      name: skill.name,
+    };
 
-      expect(start).toHaveBeenCalledWith(courseOutlineWorkflow, [
-        {
-          analytics: { distinctId: user.id, goalId: goal.id },
-          background,
-          ...(background ? {} : { waitedSkillId: skill.id }),
-          bands: [
-            {
-              extend: [{ afterChapterId: chapter.id, lessons: 11, skill: ref }],
-              level: "beginner",
-              skills: [],
-              withToolChapters: true,
-            },
-          ],
-          courseId: course.id,
-          forGuest: false,
-          scope: {
-            exams: [],
-            // Named by the language it teaches, never the goal's title.
-            generalGoal: "Inglês",
-            language: course.language,
-            ownerId: null,
-            targetLanguage: course.targetLanguage,
-            teamId: null,
+    expect(start).toHaveBeenCalledWith(courseOutlineWorkflow, [
+      {
+        analytics: { distinctId: user.id, goalId: goal.id },
+        background: false,
+        bands: [
+          {
+            extend: [{ afterChapterId: chapter.id, lessons: 11, skill: ref }],
+            level: "beginner",
+            skills: [],
+            withToolChapters: true,
           },
+        ],
+        courseId: course.id,
+        forGuest: false,
+        scope: {
+          exams: [],
+          // Named by the language it teaches, never the goal's title.
+          generalGoal: "Inglês",
+          language: course.language,
+          ownerId: null,
+          targetLanguage: course.targetLanguage,
+          teamId: null,
         },
-      ]);
-    },
-  );
+        waitedSkillId: skill.id,
+      },
+    ]);
+  });
 
   it("starts the writing of a Plus learner's next checkpoint call ahead, so opening it never waits", async () => {
     const { checkpoints, goal, items, renting, user } = await languageGoalFixture();
