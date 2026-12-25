@@ -15,21 +15,27 @@ import { useState } from "react";
 /** `held`: a limit or a set-aside lesson, whose notice carries its own way on. */
 type LessonStageState = "failed" | "held" | "starting" | "unwritten" | "writing" | "written";
 
+/** `roomOnly`: the wait's bar, empty because the lesson opens by itself, so nothing moves. */
 export function StartLessonBar({
   busy = false,
-  disabled = false,
   onStart,
+  roomOnly = false,
 }: {
   busy?: boolean;
-  disabled?: boolean;
   onStart?: () => void;
+  roomOnly?: boolean;
 }) {
   const t = useExtracted();
 
   return (
     <TaskActionBar>
       <TaskActions>
-        <TaskMainButton busy={busy} disabled={disabled} onClick={() => onStart?.()}>
+        <TaskMainButton
+          busy={busy}
+          className={roomOnly ? "invisible" : undefined}
+          disabled={roomOnly}
+          onClick={() => onStart?.()}
+        >
           {t({
             description: "[start-button] Button that starts a learning activity.",
             message: "Start",
@@ -60,7 +66,7 @@ function StageBar({ onStart, state }: { onStart?: () => void; state: LessonStage
   return state === "failed" ? (
     <RetryBar onRetry={onStart} />
   ) : (
-    <StartLessonBar busy={state === "starting"} disabled={state === "writing"} onStart={onStart} />
+    <StartLessonBar busy={state === "starting"} onStart={onStart} roomOnly={state === "writing"} />
   );
 }
 

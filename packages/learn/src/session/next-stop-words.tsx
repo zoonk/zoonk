@@ -58,7 +58,7 @@ function UnderTitle({ children, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-const LINE_CLASS = "text-muted-foreground text-base leading-6 lg:text-xl";
+const LINE_CLASS = "text-muted-foreground text-base leading-6 text-balance lg:text-xl";
 
 function StopFacts({ facts }: Pick<NextStopView, "facts">) {
   return (

@@ -68,6 +68,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.WritingSteps
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.rememberGenerationProgress
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.ReadyAlternative
@@ -234,7 +235,8 @@ private fun LessonStage(
                             Button(
                                 busy = moment == LessonMoment.Opening,
                                 onClick = onStart,
-                                modifier = main,
+                                // The lesson opens by itself, so the wait keeps only the button's room.
+                                modifier = if (moment == LessonMoment.Writing) main.reservesRoom() else main,
                                 enabled = moment != LessonMoment.Opening && moment != LessonMoment.Writing,
                             ) { Text(stringResource(if (failed) R.string.player_try_again else R.string.player_start_this_lesson)) }
                         }

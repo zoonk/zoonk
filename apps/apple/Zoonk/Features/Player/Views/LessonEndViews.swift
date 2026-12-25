@@ -1096,6 +1096,9 @@ struct LessonWaitingView: View {
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
         .disabled(isWriting)
+        // The lesson opens by itself, so the wait keeps only the button's room.
+        .opacity(isWriting ? 0 : 1)
+        .accessibilityHidden(isWriting)
       }
     }
     .announcesStatus(notWrittenLine)

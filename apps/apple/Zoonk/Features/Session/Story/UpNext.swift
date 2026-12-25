@@ -221,6 +221,7 @@ struct StopStageWords: View {
     Text(verbatim: line)
       .typeStyle(style)
       .foregroundStyle(.mutedForeground)
+      .balancedLines()
   }
 }
 
