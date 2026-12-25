@@ -27,10 +27,14 @@ private struct FillTableActivity: View {
   private var pairs: [String: String] { context.answer?.pairs ?? [:] }
   private var checked: Bool { context.result != nil }
   private var active: String? {
-    selected
-      ?? fields.grid.flatMap { $0 }.first { slot in
-        slot.unit == nil && slot.id.map { pairs[$0] == nil } == true
-      }?.id
+    if let selected { return selected }
+
+    let empty = fields.grid.joined().first { (slot: Slot) -> Bool in
+      guard slot.unit == nil, let id = slot.id else { return false }
+      return pairs[id] == nil
+    }
+
+    return empty?.id
   }
   private var receipt: Bool { fields.arrangement == .receipt }
   private var paired: Bool { fields.arrangement == .pairs }

@@ -4,7 +4,7 @@ import { getOpenGraphTitleWeight } from "@/lib/metadata/open-graph-title-weight"
 import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { ShareCardFigure } from "@/lib/metadata/share-card-art";
 import { shareCardFonts } from "@/lib/metadata/share-card-fonts";
-import { SHARE_CARD_SIZE } from "@/lib/metadata/share-card-image";
+import { OWN_PICTURES_RENDERER, SHARE_CARD_SIZE } from "@/lib/metadata/share-card-image";
 import { keepEm, splitMarkedTitle } from "@/lib/metadata/share-card-title";
 import { SHARE_CARD_TONES } from "@/lib/metadata/share-card-tones";
 import { routing } from "@zoonk/learner-web/i18n/routing";
@@ -172,6 +172,6 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
         lead={t("I want to")}
       />
     </ShareCardField>,
-    { ...SHARE_CARD_SIZE, fonts: shareCardFonts },
+    { ...SHARE_CARD_SIZE, fonts: shareCardFonts, renderer: OWN_PICTURES_RENDERER },
   );
 }

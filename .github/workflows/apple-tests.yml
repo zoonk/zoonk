@@ -21,10 +21,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       # The on-demand simulator build shares main's packages and generated client.
-      - name: Restore the last build
-        uses: ./.github/actions/apple-last-build
-        with:
-          build: simulator
+      - parallel:
+          - name: Set up the translation generator
+            uses: ./.github/actions/setup-workspace
+            with:
+              package: "@zoonk/i18n"
+          - name: Restore the Swift packages and the API client
+            uses: ./.github/actions/apple-packages
 
       - name: Run unit tests
         env:

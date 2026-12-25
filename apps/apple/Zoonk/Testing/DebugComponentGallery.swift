@@ -721,7 +721,10 @@
   }
 
   private struct RecordCues: View {
-    private let voice = (0..<60).map { abs(sin(Double($0) * 0.55)) * (0.35 + Double($0 % 7) / 10) }
+    private let voice: [Double] = (0..<60).map { index in
+      let wave: Double = abs(sin(Double(index) * 0.55))
+      return wave * (0.35 + Double(index % 7) / 10)
+    }
 
     var body: some View {
       VStack(alignment: .leading, spacing: 16) {

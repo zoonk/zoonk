@@ -1,25 +1,19 @@
 name: Reuse a build from main
-description: Save or restore a build outside the shared Actions cache.
+description: Restores a build main saved with save-build, outside the shared Actions cache.
 
 inputs:
   name:
     description: The artifact name, shared by compatible builds.
     required: true
   path:
-    description: Directory to restore or save.
+    description: Directory to restore.
     required: true
   workflow:
-    description: Workflow file that publishes this build on pushes to main.
+    description: Workflow file that saves this build on pushes to main.
     default: ci.yml
   fingerprint:
     description: Identifies identical inputs within a set of compatible builds.
     default: ""
-  retention-days:
-    description: How long to keep the artifact after this upload.
-    default: "90"
-  save:
-    description: Save the directory instead of restoring it.
-    default: "false"
 
 outputs:
   name:
@@ -38,10 +32,11 @@ outputs:
 runs:
   using: composite
   steps:
+    # Jobs restore several builds at once, so this action uses no downloaded one: steps that download
+    # the same action at the same time delete each other's copy.
     - name: Restore the latest compatible build
       id: restore
       continue-on-error: true
-      if: inputs.save != 'true'
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
@@ -98,29 +93,3 @@ runs:
           fi
           break
         done
-
-    - name: Pack the build
-      id: pack
-      continue-on-error: true
-      if: inputs.save == 'true'
-      shell: bash
-      env:
-        DIRECTORY: ${{ inputs.path }}
-        FINGERPRINT: ${{ inputs.fingerprint }}
-      run: |
-        mkdir -p "$RUNNER_TEMP/last-build"
-        echo "$FINGERPRINT" > "$RUNNER_TEMP/last-build/fingerprint"
-        # The pax format keeps each file's time to the nanosecond. Xcode compares times exactly, so
-        # a time cut to the second makes it rebuild every file of a restored build.
-        tar --format=pax -C "${DIRECTORY/#\~/$HOME}" -cf - . | zstd -T0 --long=30 -q -f -o "$RUNNER_TEMP/last-build/build.tar.zst"
-
-    - name: Save the build
-      if: steps.pack.outcome == 'success'
-      continue-on-error: true
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: ${{ inputs.name }}
-        path: ${{ runner.temp }}/last-build
-        compression-level: 0
-        retention-days: ${{ inputs.retention-days }}
-        overwrite: true

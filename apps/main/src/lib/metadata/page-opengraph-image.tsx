@@ -19,6 +19,7 @@ import { ArtTile, CoverTile, createShareCardImage } from "./catalog-opengraph-im
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
 import { PAPER_COLORS } from "./paper-palette";
 import { ShareCardFigure, ShareCardGroup } from "./share-card-art";
+import { OWN_PICTURES_RENDERER } from "./share-card-image";
 import { getRenderableImageSrc } from "./share-card-image-src";
 import { keepEm, splitMarkedTitle, splitPromise } from "./share-card-title";
 
@@ -57,6 +58,10 @@ const SUBJECT_IMAGES = new Map(
 const FIGURE = { bottom: 24, right: 14, size: 500 };
 const PROP_TILT = 6;
 
+function createPageCard(card: Omit<Parameters<typeof createShareCardImage>[0], "renderer">) {
+  return createShareCardImage({ ...card, renderer: OWN_PICTURES_RENDERER });
+}
+
 async function createMarketingCard({ locale, slug }: { locale: string; slug: MarketingSlug }) {
   const [heroes, features, solutions] = await Promise.all([
     getMarketingHeroes(locale),
@@ -67,7 +72,7 @@ async function createMarketingCard({ locale, slug }: { locale: string; slug: Mar
   const { art, tone } = isSolutionSlug(slug) ? SOLUTION_LOOKS[slug] : FEATURE_LOOKS[slug];
   const { name } = isSolutionSlug(slug) ? solutions[slug] : features[slug];
 
-  return createShareCardImage({
+  return createPageCard({
     art: <ShareCardFigure art={art} tilt={"prop" in art ? PROP_TILT : 0} {...FIGURE} />,
     language: locale,
     title: splitPromise({ language: locale, name, promise: heroes[slug].promise }),
@@ -78,7 +83,7 @@ async function createMarketingCard({ locale, slug }: { locale: string; slug: Mar
 async function createSolutionsCard(locale: string) {
   const t = await getExtracted({ locale, namespace: "marketing" });
 
-  return createShareCardImage({
+  return createPageCard({
     art: <ShareCardGroup name="solutions" />,
     language: locale,
     title: splitMarkedTitle(
@@ -96,7 +101,7 @@ async function createSolutionsCard(locale: string) {
 async function createFeaturesCard(locale: string) {
   const t = await getExtracted({ locale, namespace: "marketing" });
 
-  return createShareCardImage({
+  return createPageCard({
     art: <ShareCardGroup name="features" />,
     language: locale,
     title: splitMarkedTitle(
@@ -154,7 +159,7 @@ function PlanRow({ locale, name, summary }: { locale: string; name: string; summ
 async function createPricingCard(locale: string) {
   const [title, plans] = await Promise.all([getPricingHeadline(locale), getPlanSummaries(locale)]);
 
-  return createShareCardImage({
+  return createPageCard({
     art: (
       <ArtTile>
         <div
@@ -181,7 +186,7 @@ async function createPricingCard(locale: string) {
 async function createCatalogCard(locale: string) {
   const t = await getExtracted({ locale });
 
-  return createShareCardImage({
+  return createPageCard({
     art: <ShareCardGroup name="courses" />,
     language: locale,
     title: splitMarkedTitle(
@@ -199,7 +204,7 @@ async function createCatalogCard(locale: string) {
 async function createBrandsCard(locale: string) {
   const t = await getExtracted({ locale });
 
-  return createShareCardImage({
+  return createPageCard({
     art: <ShareCardGroup name="brands" />,
     language: locale,
     title: splitMarkedTitle(
@@ -223,7 +228,7 @@ async function createCategoryCard({
 }) {
   const titles = await getCategoryTitles(locale);
 
-  return createShareCardImage({
+  return createPageCard({
     art: <CoverTile src={SUBJECT_IMAGES.get(category) ?? ""} />,
     language: locale,
     title: { lead: titles[category] ?? "" },

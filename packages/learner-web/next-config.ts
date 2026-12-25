@@ -1,3 +1,4 @@
+import { availableParallelism } from "node:os";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
@@ -12,6 +13,12 @@ import createNextIntlPlugin from "next-intl/plugin";
 const CACHE_IMAGE_DAYS = 30;
 
 const isE2E = process.env.E2E_TESTING === "true";
+
+/**
+ * CI throws the build its E2E suites run on away, so nothing reads its cache. Its source maps only
+ * name the line of a page that fails to prerender, which a local `build:e2e` still does.
+ */
+const isThrowawayBuild = isE2E && Boolean(process.env.CI);
 
 const e2eAliases: Record<string, string> = isE2E
   ? {
@@ -84,6 +91,7 @@ export function createLearnerNextConfig({
   const nextConfig = {
     cacheComponents: true,
     distDir: isE2E ? ".next-e2e" : ".next",
+    enablePrerenderSourceMaps: !isThrowawayBuild,
     env: { API_ON_OWN_ORIGIN: String(apiOnOwnOrigin), ZOONK_APP: app },
     experimental: {
       agentFeedback: true,
@@ -93,9 +101,14 @@ export function createLearnerNextConfig({
       exposeTestingApiInProductionBuild: isE2E,
       prerenderEarlyExit: false,
       requestInsights: true,
-      turbopackFileSystemCacheForBuild: true,
+      turbopackFileSystemCacheForBuild: !isThrowawayBuild,
       turbopackRustReactCompiler: true,
       typedEnv: true,
+      // Each worker prerenders one fixed slice of the pages, and some slices take twice as long as
+      // others, so one worker more than there are cores finishes sooner than Next's one fewer.
+      ...(isThrowawayBuild ? { cpus: availableParallelism() + 1 } : {}),
+      // Left unset otherwise, since `true` also publishes the browser's source maps.
+      ...(isThrowawayBuild ? { turbopackSourceMaps: false } : {}),
       ...localNextBuildExperimental(),
     },
     headers: getPublicAppSecurityHeaders,

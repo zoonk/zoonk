@@ -1,0 +1,33 @@
+name: Set up the workspace
+description: >-
+  Installs Node.js and the workspace's packages, straight from the registry: downloading them takes
+  less time than restoring a saved store did.
+
+inputs:
+  package:
+    description: The one workspace package to install, for a job that needs no other. Empty installs them all.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # Node comes from the runner's tool cache or GitHub's own releases: pnpm/setup would download it
+    # from nodejs.org, whose slow downloads time jobs out.
+    - name: Setup Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: package.json
+
+    - name: Setup pnpm
+      uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      with:
+        node-version-file: false
+        install: ${{ inputs.package == '' }}
+
+    - name: Install one package
+      if: inputs.package != ''
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+        PNPM_CONFIG_RUNTIME: "false"
+      run: pnpm install --frozen-lockfile --prod --ignore-scripts --filter "$PACKAGE"
