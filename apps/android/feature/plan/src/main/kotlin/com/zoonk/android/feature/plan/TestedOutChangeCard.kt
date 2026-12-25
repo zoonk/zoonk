@@ -30,7 +30,6 @@ fun TestedOutChangeCard(
     val restored = undone || change.status == PlanChange.Status.UNDONE
     val title = planChangeSentence(change)
     SuggestionCard(
-        label = title,
         modifier = modifier,
         mark = SuggestionMark.Symbol(R.drawable.ic_playlist_add),
         answered = restored,

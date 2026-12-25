@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.ui.code.CodeBlock
 import com.zoonk.android.ui.code.CodeSnippet
-import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.keptWhole
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.richtext.RichSegment
@@ -135,18 +134,16 @@ fun itemLine(text: String): SpokenText = richText(remember(text) { parseItemLine
 fun spokenItemLine(text: String): String = itemLine(text).let { it.spoken ?: it.text.text }
 
 /**
- * The question itself, with its math, as a TalkBack heading; quiet once it's graded. A [translation]
- * reads under it in the learner's language. A verdict's reveal scrolls it away whole ([keptWhole]).
+ * The question itself, with its math, as a TalkBack heading; quiet once it's graded. A verdict's reveal scrolls it away whole ([keptWhole]).
  */
 @Composable
 fun QuestionTitle(
     text: String,
     modifier: Modifier = Modifier,
     graded: Boolean = false,
-    translation: String = "",
 ) {
     val style = MaterialTheme.typography.titleLarge.copy(lineHeight = 27.sp)
-    Column(modifier.keptWhole(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier.keptWhole()) {
         RichText(
             text = text,
             modifier =
@@ -156,9 +153,6 @@ fun QuestionTitle(
                 },
             style = if (graded) style.copy(color = MaterialTheme.colorScheme.onSurfaceVariant) else style,
         )
-        if (translation.isNotBlank()) {
-            ReadingText(translation, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
-        }
     }
 }
 

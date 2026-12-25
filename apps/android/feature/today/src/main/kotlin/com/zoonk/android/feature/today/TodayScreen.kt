@@ -482,7 +482,6 @@ internal fun UnfinishedGoal(
     val words = draft.prompt.labelCased(currentLocale())
 
     SuggestionCard(
-        label = words,
         mark = SuggestionMark.Symbol(R.drawable.ic_edit),
         card = {
             SuggestionHeader(words, maxLines = 2)

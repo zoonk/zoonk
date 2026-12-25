@@ -566,8 +566,7 @@ fun CodeLine(
 /**
  * Lines of code under one sideways scroller. In a narrow frame the lines wrap; in a wider one they
  * keep their shape and the code scrolls under its line numbers, by touch and by the arrow keys,
- * Home and End, taking keyboard focus while there's more to see. [wraps] decides it instead, as for
- * code with fields in it. For TalkBack it's one stop that says its [label] and then each line's
+ * Home and End, taking keyboard focus while there's more to see. For TalkBack it's one stop that says its [label] and then each line's
  * reading, or, with [stopPerLine], one stop per line, for a line the learner edits or one marked as
  * the current step. Code that [holdsFields] lets them take focus instead, as main's scroller does when
  * something inside it can, so the frame never rings itself. Code reads left to right in every language.
@@ -577,7 +576,6 @@ fun CodeFrame(
     label: String,
     modifier: Modifier = Modifier,
     variant: CodeFrameVariant = CodeFrameVariant.Inset,
-    wraps: Boolean? = null,
     stopPerLine: Boolean = false,
     holdsFields: Boolean = false,
     content: @Composable ColumnScope.(wraps: Boolean) -> Unit,
@@ -600,7 +598,7 @@ fun CodeFrame(
                 .then(if (panel) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh) else Modifier)
                 .focusRing(focused, shape),
         ) {
-            val wrapped = wraps ?: (maxWidth < WRAPS_BELOW)
+            val wrapped = maxWidth < WRAPS_BELOW
 
             // The panel's start padding stays outside what scrolls, so the numbers stay put at its edge.
             val start = if (panel) PANEL_PADDING else 0.dp

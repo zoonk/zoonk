@@ -245,10 +245,9 @@ internal fun CallNote(
     text: String,
     @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
-    announce: Boolean = false,
 ) {
     Row(
-        modifier.semantics(mergeDescendants = true) { if (announce) liveRegion = LiveRegionMode.Polite },
+        modifier.semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(

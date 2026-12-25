@@ -146,17 +146,14 @@ fun Suggestion(
 
 /**
  * Main's `TodaySuggestionCard`: [card], a [SuggestionHeader] over its reason and the actions, beside the mark in one frame
- * at every width. Its [SuggestionOpen] opens [content] in a bottom sheet titled [label]; with no [content], [card]
- * answers on its own. Once [answered], an open sheet closes and focus moves to the card's [SuggestionResult].
+ * at every width. Once [answered], focus moves to the card's [SuggestionResult].
  */
 @Composable
 fun SuggestionCard(
-    label: String,
     modifier: Modifier = Modifier,
     mark: SuggestionMark = SuggestionMark.New,
     answered: Boolean = false,
     card: @Composable SuggestionContentScope.() -> Unit,
-    content: (@Composable SuggestionContentScope.() -> Unit)? = null,
 ) {
     val held = rememberHeld(mark, answered)
     val frame = held.frame
@@ -174,9 +171,6 @@ fun SuggestionCard(
                     }
                 }
             }
-        }
-        if (held.open && content != null) {
-            SuggestionSheet(label, onClose = held::close, onFocus = { held.moveFocus(frame.sheetFocus) }, content)
         }
     }
 }
@@ -292,14 +286,12 @@ fun SuggestionMainAction(
     onClick: () -> Unit,
     enabled: Boolean = true,
     busy: Boolean = false,
-    leadingIcon: (@Composable () -> Unit)? = null,
 ) = SuggestionAction(
     text,
     onClick,
     enabled = enabled,
     busy = busy,
     secondary = LocalPresentation.current != Presentation.Sheet,
-    leadingIcon = leadingIcon,
 )
 
 /** On a line it's always [secondary], beside the summary. */

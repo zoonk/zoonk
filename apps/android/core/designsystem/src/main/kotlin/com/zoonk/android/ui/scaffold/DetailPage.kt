@@ -23,7 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
- * [content] is told whether the aside is beside it: where it isn't, [content] shows what [aside] and [asideBar] hold its own way.
+ * [content] is told whether the aside is beside it: where it isn't, [content] shows what [aside] holds its own way.
  * A [noteRoom] made with [listState] scrolls the column to a note too tall to draw over it.
  */
 @Composable
@@ -32,7 +32,6 @@ fun DetailPage(
     asideLabel: String,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
-    asideBar: (@Composable () -> Unit)? = null,
     noteRoom: BarNoteRoom? = null,
     mainBar: (@Composable () -> Unit)? = null,
     content: LazyListScope.(asideBeside: Boolean) -> Unit,
@@ -58,7 +57,6 @@ fun DetailPage(
                                     verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
                                     content = it,
                                 )
-                                asideBar?.let { bar -> BottomBar { bar() } }
                             }
                         }
                     }
