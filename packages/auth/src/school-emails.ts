@@ -1,39 +1,9 @@
-import { sendEmail } from "@zoonk/mailer";
 import { formatPrice } from "@zoonk/utils/currency";
-import { escapeHtml } from "@zoonk/utils/escape-html";
-import {
-  EMAIL_BUTTON_STYLE,
-  EMAIL_MONO_FONT,
-  EMAIL_MUTED_COLOR,
-  EMAIL_TEXT_STYLE,
-} from "./email-style";
+import { emailCode, emailNote, sendLetter, sendStyledEmail } from "./email-parts";
 import { getRequestTranslation, getTranslation } from "./translations/get-translations";
 
-async function send(email: {
-  html: string;
-  replyTo?: string;
-  subject: string;
-  to: string;
-}): Promise<void> {
-  const { error } = await sendEmail({
-    htmlBody: `<div style="${EMAIL_TEXT_STYLE}">${email.html}</div>`,
-    replyTo: email.replyTo,
-    subject: email.subject,
-    to: email.to,
-  });
-
-  if (error) {
-    throw error;
-  }
-}
-
-function quiet(text: string): string {
-  return `<p style="margin:0;font-size:12px;color:${EMAIL_MUTED_COLOR}">${escapeHtml(text)}</p>`;
-}
-
-function button(label: string, url: string): string {
-  return `<p style="margin:0 0 24px"><a href="${escapeHtml(url)}" style="${EMAIL_BUTTON_STYLE}">${escapeHtml(label)}</a></p>`;
-}
+/** Who hears about a school, in their language, and the page it's about. */
+type ToSchool = { email: string; language: string; school: string; url: string };
 
 const LONGEST_NAME = 60;
 const letters = new Intl.Segmenter();
@@ -51,26 +21,17 @@ export async function sendSchoolJoinRequest({
   personEmail,
   school,
   url,
-}: {
-  email: string;
-  person: string;
-  personEmail: string;
-  school: string;
-  url: string;
-}): Promise<void> {
+}: Omit<ToSchool, "language"> & { person: string; personEmail: string }): Promise<void> {
   const t = await getRequestTranslation();
 
-  const fill = (text: string) =>
-    text
-      .replace("{person}", () => shortenName(person))
-      .replace("{email}", () => personEmail)
-      .replace("{school}", () => school);
-
-  await send({
-    html: `<p style="margin:0 0 20px">${escapeHtml(fill(t.schoolJoinIntro))}</p>${button(t.schoolJoinAction, url)}${quiet(t.schoolJoinIgnore)}`,
+  await sendLetter({
+    action: { label: t.schoolJoinAction, url },
+    email,
+    intro: t.schoolJoinIntro,
+    note: t.schoolJoinIgnore,
     replyTo: personEmail,
-    subject: fill(t.schoolJoinSubject),
-    to: email,
+    subject: t.schoolJoinSubject,
+    values: { email: personEmail, person: shortenName(person), school },
   });
 }
 
@@ -81,22 +42,16 @@ export async function sendSchoolInvitation({
   person,
   school,
   url,
-}: {
-  email: string;
-  language?: string;
-  person: string;
-  school: string;
-  url: string;
-}): Promise<void> {
+}: Omit<ToSchool, "language"> & { language?: string; person: string }): Promise<void> {
   const t = await (language ? getTranslation(language) : getRequestTranslation());
 
-  const fill = (text: string) =>
-    text.replace("{person}", () => person).replace("{school}", () => school);
-
-  await send({
-    html: `<p style="margin:0 0 20px">${escapeHtml(fill(t.schoolInvitationIntro))}</p>${button(t.schoolInvitationAction, url)}${quiet(t.schoolInvitationExpiry)}`,
-    subject: fill(t.schoolInvitationSubject),
-    to: email,
+  await sendLetter({
+    action: { label: t.schoolInvitationAction, url },
+    email,
+    intro: t.schoolInvitationIntro,
+    note: t.schoolInvitationExpiry,
+    subject: t.schoolInvitationSubject,
+    values: { person, school },
   });
 }
 
@@ -106,19 +61,15 @@ export async function sendSchoolConfirmed({
   language,
   school,
   url,
-}: {
-  email: string;
-  language: string;
-  school: string;
-  url: string;
-}): Promise<void> {
+}: ToSchool): Promise<void> {
   const t = await getTranslation(language);
-  const fill = (text: string) => text.replace("{school}", () => school);
 
-  await send({
-    html: `<p style="margin:0 0 20px">${escapeHtml(t.schoolConfirmedIntro)}</p>${button(t.schoolConfirmedAction, url)}`,
-    subject: fill(t.schoolConfirmedSubject),
-    to: email,
+  await sendLetter({
+    action: { label: t.schoolConfirmedAction, url },
+    email,
+    intro: t.schoolConfirmedIntro,
+    subject: t.schoolConfirmedSubject,
+    values: { school },
   });
 }
 
@@ -132,8 +83,8 @@ export async function sendSecondStepCode({
 }): Promise<void> {
   const t = await getRequestTranslation();
 
-  await send({
-    html: `<p style="margin:0 0 6px;color:${EMAIL_MUTED_COLOR}">${escapeHtml(t.schoolCodeIntro)}</p><p style="margin:0 0 20px;font-family:${EMAIL_MONO_FONT};font-size:36px;line-height:1.1;font-weight:600;letter-spacing:0.08em">${code}</p>${quiet(t.schoolCodeDisclaimer)}`,
+  await sendStyledEmail({
+    parts: [emailCode(t.schoolCodeIntro, code), emailNote(t.schoolCodeDisclaimer)],
     subject: t.schoolCodeSubject.replace("{code}", () => code),
     to: email,
   });
@@ -153,30 +104,27 @@ export async function sendSchoolRenewal({
   school,
   students,
   url,
-}: {
+}: ToSchool & {
   /** In the currency's smallest unit. */
   amount: number;
   currency: string;
-  email: string;
-  language: string;
   on: Date;
-  school: string;
   students: number;
-  url: string;
 }): Promise<void> {
   const t = await getTranslation(language);
 
-  const fill = (text: string) =>
-    text
-      .replace("{amount}", () => formatPrice(amount, currency, language))
-      .replace("{day}", () => toDay(on, language))
-      .replace("{school}", () => school)
-      .replace("{students}", () => new Intl.NumberFormat(language).format(students));
-
-  await send({
-    html: `<p style="margin:0 0 20px">${escapeHtml(fill(t.schoolRenewalIntro))}</p>${button(t.schoolBillAction, url)}${quiet(t.schoolRenewalCount)}`,
-    subject: fill(t.schoolRenewalSubject),
-    to: email,
+  await sendLetter({
+    action: { label: t.schoolBillAction, url },
+    email,
+    intro: t.schoolRenewalIntro,
+    note: t.schoolRenewalCount,
+    subject: t.schoolRenewalSubject,
+    values: {
+      amount: formatPrice(amount, currency, language),
+      day: toDay(on, language),
+      school,
+      students: new Intl.NumberFormat(language).format(students),
+    },
   });
 }
 
@@ -186,20 +134,15 @@ export async function sendSchoolPaymentFailed({
   language,
   school,
   url,
-}: {
-  email: string;
-  language: string;
-  school: string;
-  url: string;
-}): Promise<void> {
+}: ToSchool): Promise<void> {
   const t = await getTranslation(language);
 
-  const fill = (text: string) => text.replace("{school}", () => school);
-
-  await send({
-    html: `<p style="margin:0 0 20px">${escapeHtml(fill(t.schoolPaymentFailedIntro))}</p>${button(t.schoolBillAction, url)}`,
-    subject: fill(t.schoolPaymentFailedSubject),
-    to: email,
+  await sendLetter({
+    action: { label: t.schoolBillAction, url },
+    email,
+    intro: t.schoolPaymentFailedIntro,
+    subject: t.schoolPaymentFailedSubject,
+    values: { school },
   });
 }
 
@@ -210,22 +153,15 @@ export async function sendSchoolDeletionNotice({
   on,
   school,
   url,
-}: {
-  email: string;
-  language: string;
-  on: Date;
-  school: string;
-  url: string;
-}): Promise<void> {
+}: ToSchool & { on: Date }): Promise<void> {
   const t = await getTranslation(language);
 
-  const fill = (text: string) =>
-    text.replace("{day}", () => toDay(on, language)).replace("{school}", () => school);
-
-  await send({
-    html: `<p style="margin:0 0 20px">${escapeHtml(fill(t.schoolDeletionIntro))}</p>${button(t.schoolDeletionAction, url)}`,
-    subject: fill(t.schoolDeletionSubject),
-    to: email,
+  await sendLetter({
+    action: { label: t.schoolDeletionAction, url },
+    email,
+    intro: t.schoolDeletionIntro,
+    subject: t.schoolDeletionSubject,
+    values: { day: toDay(on, language), school },
   });
 }
 
@@ -237,25 +173,18 @@ export async function sendSchoolDeleted({
   people,
   school,
   schoolId,
-}: {
-  email: string;
-  language: string;
-  on: Date;
-  people: number;
-  school: string;
-  schoolId: string;
-}): Promise<void> {
+}: Omit<ToSchool, "url"> & { on: Date; people: number; schoolId: string }): Promise<void> {
   const t = await getTranslation(language);
 
-  const fill = (text: string) =>
-    text
-      .replace("{day}", () => toDay(on, language))
-      .replace("{people}", () => new Intl.NumberFormat(language).format(people))
-      .replace("{school}", () => school);
-
-  await send({
-    html: `<p style="margin:0 0 20px">${escapeHtml(fill(t.schoolDeletedBody))}</p>${quiet(t.schoolDeletedCode.replace("{code}", () => schoolId))}`,
-    subject: fill(t.schoolDeletedSubject),
-    to: email,
+  await sendLetter({
+    email,
+    intro: t.schoolDeletedBody,
+    note: t.schoolDeletedCode.replace("{code}", () => schoolId),
+    subject: t.schoolDeletedSubject,
+    values: {
+      day: toDay(on, language),
+      people: new Intl.NumberFormat(language).format(people),
+      school,
+    },
   });
 }
