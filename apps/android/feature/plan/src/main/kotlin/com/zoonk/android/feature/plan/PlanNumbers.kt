@@ -196,7 +196,7 @@ internal fun scoreRange(
     val high = formatNumber(end, locale, grouping = grouping)
     return when (scale) {
         EstimatedScore.Scale.PERCENT -> {
-            joined(stringResource(R.string.plan_score_percent, low), stringResource(R.string.plan_score_percent, high))
+            rangeText(stringResource(R.string.plan_score_percent, low), stringResource(R.string.plan_score_percent, high))
         }
 
         EstimatedScore.Scale.TOEFL -> {

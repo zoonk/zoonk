@@ -251,10 +251,18 @@ class MockRunnerViewModelTest {
             val store = store()
 
             api.mock = navigatedMock(A_MINUTE_EACH, twoMinutesOnTheLast)
-            assertTrue(store.runner().state.value.timeUp)
+            assertTrue(
+                store
+                    .runner()
+                    .state.value.timeUp,
+            )
 
             api.mock = navigatedMock(A_MINUTE_EACH.replace("\"answerChanges\":null", "\"answerChanges\":3"), twoMinutesOnTheLast)
-            assertFalse(store.runner().state.value.timeUp)
+            assertFalse(
+                store
+                    .runner()
+                    .state.value.timeUp,
+            )
         }
 
     @Test

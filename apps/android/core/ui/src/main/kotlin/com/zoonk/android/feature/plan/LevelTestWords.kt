@@ -10,8 +10,7 @@ import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 
 /** "B1–B2": the levels a skill's answers place it between, never one level it can't promise. */
 @Composable
-fun levelRange(range: LanguageLevelTestResultResultRangesValue): String =
-    rangeText(range.low.value, range.high.value)
+fun levelRange(range: LanguageLevelTestResultResultRangesValue): String = rangeText(range.low.value, range.high.value)
 
 /** "Level" alone is the game's level, so the test says whose level it finds. */
 @Composable

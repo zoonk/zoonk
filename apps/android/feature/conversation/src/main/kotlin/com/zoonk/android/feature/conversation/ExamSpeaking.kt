@@ -49,9 +49,9 @@ import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.SpeakingCard
 import com.zoonk.api.models.SpeakingEstimate
 import com.zoonk.api.models.SpeakingTask
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
-import kotlinx.coroutines.delay
 
 @Composable
 fun examTaskTitle(task: ExamSpeakingTask) =
