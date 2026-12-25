@@ -116,6 +116,7 @@ class LessonWritingViewModel(
     }
 
     private fun show(readiness: LessonReadiness) {
+        // Readiness names a run from its start, so an awaited lesson that has none couldn't be written.
         val awaited = mutableWriting.value.let { it == LessonWriting.Writing || it == LessonWriting.Failed }
         mutableAlternative.value = readiness.alternative
         mutableWriting.value =
@@ -123,7 +124,6 @@ class LessonWritingViewModel(
                 readiness.status == LessonReadiness.Status.READY -> LessonWriting.Ready
                 readiness.status == LessonReadiness.Status.GENERATING && readiness.generationId != null -> LessonWriting.Writing
                 readiness.setAside -> LessonWriting.SetAside
-                // Readiness names a run from its start, so an awaited lesson that has none couldn't be written.
                 readiness.status == LessonReadiness.Status.FAILED || awaited -> LessonWriting.Failed
                 else -> LessonWriting.NotStarted
             }
