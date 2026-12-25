@@ -6,6 +6,7 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { EmailAddress } from "@zoonk/ui/components/email-address";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { ArrowRightIcon, UserRoundIcon } from "lucide-react";
 import { type Metadata } from "next";
@@ -140,7 +141,6 @@ async function CliLoginBody({ searchParams }: Pick<Props, "searchParams">) {
   }
 
   const { email, image, name } = session.user;
-  const at = email.lastIndexOf("@");
 
   return (
     <>
@@ -149,10 +149,8 @@ async function CliLoginBody({ searchParams }: Pick<Props, "searchParams">) {
         account={<AccountAvatar image={image} name={name || email} />}
         code={userCode}
         email={
-          <p className="wrap-anywhere">
-            {email.slice(0, at)}
-            <wbr />
-            {email.slice(at)}
+          <p>
+            <EmailAddress>{email}</EmailAddress>
           </p>
         }
       />

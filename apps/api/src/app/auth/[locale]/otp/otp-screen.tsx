@@ -2,6 +2,7 @@ import { AuthDescription, AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
 import { OTP, OTPDescriptionSkeleton, OTPFormSkeleton } from "@/components/otp";
 import { getAuthPageLocale } from "@/i18n/page-locale";
+import { EmailAddress } from "@zoonk/ui/components/email-address";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -27,29 +28,10 @@ export async function CodeSentTo({ email: sentTo }: { email: Promise<string | nu
   return (
     email &&
     t.rich("Enter the code we sent to <address>{email}</address>.", {
-      address: emailAddress(email),
+      address: () => <EmailAddress>{email}</EmailAddress>,
       email,
     })
   );
-}
-
-/** An address that has to wrap breaks only before its "@", never at a hyphen or dot inside it. */
-function emailAddress(email: string) {
-  const at = email.lastIndexOf("@");
-
-  return function EmailAddress() {
-    if (at <= 0) {
-      return <span className="whitespace-nowrap">{email}</span>;
-    }
-
-    return (
-      <>
-        <span className="whitespace-nowrap">{email.slice(0, at)}</span>
-        <wbr />
-        <span className="whitespace-nowrap">{email.slice(at)}</span>
-      </>
-    );
-  };
 }
 
 async function CodeForm({

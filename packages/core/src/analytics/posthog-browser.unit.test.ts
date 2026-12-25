@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { type EMAIL_MASKING } from "./mask-emails";
 
 const client = vi.hoisted(() => ({
   has_opted_out_capturing: vi.fn(() => false),
-  init: vi.fn(),
+  init: vi.fn<(token: string, options: typeof EMAIL_MASKING) => void>(),
   opt_in_capturing: vi.fn(),
   opt_out_capturing: vi.fn(),
   startSessionRecording: vi.fn(),
@@ -118,6 +119,49 @@ describe("PostHog in the browser", () => {
     dispatch("touchstart");
 
     await expect(held).resolves.toBe(client);
+  });
+
+  it("sends no email a page shows, in a replay or an event", async () => {
+    const posthog = await loadModule();
+    const start = posthog.startPostHog();
+
+    dispatch("keydown");
+    await start;
+
+    const [, options] = client.init.mock.calls[0] ?? [];
+    const { before_send: maskEvent, session_recording: replay } = options ?? {};
+    const url = "https://zoonk.test/otp?email=ana.silva%2Bzoonk%40example.com&next=today";
+    const maskedUrl = "https://zoonk.test/otp?email=[email]&next=today";
+
+    expect(replay?.maskTextSelector).toBe("*");
+
+    expect(replay?.maskTextFn("Enviamos o código para joão.d'ávila+z@example.com.br.")).toBe(
+      "Enviamos o código para [email].",
+    );
+
+    expect(replay?.maskTextFn("Oi, @ana! 2 @ R$ 3.50")).toBe("Oi, @ana! 2 @ R$ 3.50");
+    expect(replay?.maskAttributeFn("href", "mailto:ana@example.com")).toBe("mailto:[email]");
+
+    expect(
+      replay?.maskCapturedNetworkRequestFn({
+        duration: 1,
+        entryType: "resource",
+        name: url,
+        startTime: 1,
+      }),
+    ).toMatchObject({ name: maskedUrl });
+
+    expect(
+      maskEvent?.({
+        event: "$autocapture",
+        properties: { $current_url: url, $elements: [{ $el_text: "Ana ana@example.com" }] },
+        uuid: "event",
+      }),
+    ).toStrictEqual({
+      event: "$autocapture",
+      properties: { $current_url: maskedUrl, $elements: [{ $el_text: "Ana [email]" }] },
+      uuid: "event",
+    });
   });
 
   it("tells other analytics whether the page shares, even without PostHog", async () => {
