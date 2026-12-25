@@ -103,14 +103,26 @@ function logQueries(pool: Pool, file: string) {
   });
 }
 
+/** How PostgreSQL's codes start for a value that doesn't fit its type: their message quotes the value. */
+const BAD_VALUE = "22";
+const QUOTED = /".*"/su;
+
 /**
  * PostgreSQL quotes the row it refused in an error's `detail` and `where`, and so a learner's words. A
  * server prints an error nobody caught whole, so it leaves here without them.
  */
 function dropQuotedValues(error: unknown) {
-  if (error instanceof DatabaseError) {
-    delete error.detail;
-    delete error.where;
+  if (!(error instanceof DatabaseError)) {
+    return;
+  }
+
+  delete error.detail;
+  delete error.where;
+
+  if (error.code?.startsWith(BAD_VALUE)) {
+    const { message } = error;
+    error.message = message.replace(QUOTED, "a value");
+    error.stack = error.stack?.replace(message, () => error.message);
   }
 }
 

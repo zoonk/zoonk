@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { inspect } from "node:util";
-import { type TransactionClient, db, isUniqueConstraintError, tables } from "@zoonk/db";
+import { type TransactionClient, db, isUniqueConstraintError, sql, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 
 type Save = (write: (client: TransactionClient) => Promise<unknown>) => Promise<unknown>;
@@ -23,5 +23,21 @@ describe("a query the database refuses", () => {
 
     expect(isUniqueConstraintError(refused)).toBe(true);
     expect(inspect(refused, { depth: null })).not.toContain(email);
+  });
+
+  it.each([
+    { code: "22007", type: "date" },
+    { code: "22P02", type: "integer" },
+    { code: "22P02", type: "uuid" },
+    { code: "22P02", type: "jsonb" },
+  ])("quotes nothing of text that isn't $type", async ({ code, type }) => {
+    const refused: unknown = await db
+      .execute(sql`select ${'{"she said "she might\nleave"'}::${sql.raw(type)}`)
+      .catch((error: unknown) => error);
+
+    const printed = inspect(refused, { depth: null });
+
+    expect(printed).toContain(code);
+    expect(printed).not.toMatch(/she|leave/u);
   });
 });
