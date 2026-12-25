@@ -8,9 +8,7 @@ export const TODAY_NOTICE_KINDS = [
   "uploadRequest",
 ] as const;
 
-type TodayNoticeKind = (typeof TODAY_NOTICE_KINDS)[number];
-
-export type GoalTodayNoticeKind = TodayNoticeKind;
+export type GoalTodayNoticeKind = (typeof TODAY_NOTICE_KINDS)[number];
 
 type GoalTodayNotices = {
   exam: { resultReported: boolean } | null;
