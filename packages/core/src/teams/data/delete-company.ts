@@ -46,6 +46,7 @@ async function deleteRows(tx: TransactionClient, organizationId: string): Promis
   const openedById = openers?.get(organizationId);
 
   await db.teamsOwnPart.deleteMany({ where: {} });
+  await db.teamsSavedLesson.deleteMany({ where: {} });
   await db.practiceRun.deleteMany({ where: {} });
   // Its proof and its history can only go with the whole company, so it goes in one statement.
   await db.teamsCompany.deleteMany({ where: {} });

@@ -60,6 +60,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     }),
     isAboutTheirs: false,
   },
+  askForLesson: aboutLesson(),
   countAlone: aboutCourse(),
   finishLesson: aboutLesson(() => ({ round: 1, version: 1 })),
   keepClock: aboutLesson(() => ({ state: "running" })),
@@ -76,6 +77,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   openLesson: aboutLesson(() => ({ version: 1 })),
   openNotePhoto: { input: () => ({ fileName: "tape.jpg" }), isAboutTheirs: false },
   pickLanguage: { input: () => ({ language: "en" }), isAboutTheirs: false },
+  saveGivenLesson: aboutLesson(() => ({ saved: true })),
   saveMark: aboutLesson(({ refunds }) => ({
     attemptId: randomUUID(),
     isCorrect: true,
