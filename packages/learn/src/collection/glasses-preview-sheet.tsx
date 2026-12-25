@@ -14,7 +14,7 @@ import { useExtracted } from "next-intl";
 import { EnterButton, EnterLink } from "../_components/enter-button";
 import { SheetHeader } from "../_components/sheet-header";
 import { BuddyArt } from "../buddies/buddy-art";
-import { BuddyGlassesHowToEarn, BuddyGlassesName } from "../buddies/buddy-labels";
+import { BuddyGlassesHowToEarn, useBuddyGlassesName } from "../buddies/buddy-labels";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useGlassesActionLabel } from "./collection-labels";
 import { type CollectionLinks, useCollectionOpen } from "./collection-open";
@@ -86,15 +86,15 @@ export function GlassesPreviewSheet({
   /** The last pair opened, kept while the sheet slides away. */
   pair: CollectionGlasses | null;
 }) {
+  const glassesName = useBuddyGlassesName();
+
   return (
     <Drawer onOpenChange={onOpenChange} open={open}>
       <DrawerPopup data-slot="glasses-preview">
         {pair && (
           <>
             <SheetHeader>
-              <DrawerTitle>
-                <BuddyGlassesName glasses={pair.glasses} />
-              </DrawerTitle>
+              <DrawerTitle>{glassesName(pair.glasses)}</DrawerTitle>
               <DrawerDescription>
                 <BuddyGlassesHowToEarn buddy={buddy} glasses={pair.glasses} />
               </DrawerDescription>
