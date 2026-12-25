@@ -63,11 +63,7 @@ struct DayPage<Value: Equatable & Sendable, Lead: View, Content: View>: View {
     Group {
       switch day.state {
       case .loaded(let value):
-        PlacePage(.today) {
-          lead(value)
-        } content: {
-          content(value)
-        }
+        PlacePage(.today, lead: { lead(value) }) { content(value) }
       case .failed:
         PageLoadFailure {
           Label {

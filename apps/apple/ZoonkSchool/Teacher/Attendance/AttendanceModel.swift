@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 
 /// Who's missing in one class. Nothing counts until "Done", and another day or lesson starts with

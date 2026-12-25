@@ -16,9 +16,7 @@ struct MessagesScreen: View {
       case .loaded(let talks):
         let isSeveral = Set(talks.map(\.schoolId)).count > 1
 
-        PlacePage(.messages) {
-          StartWriting()
-        } content: {
+        PlacePage(.messages, action: { StartWriting() }) {
           Section {
             ForEach(talks, id: \.id) { talk in
               Button {
