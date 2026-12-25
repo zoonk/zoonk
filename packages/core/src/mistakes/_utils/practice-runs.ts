@@ -10,7 +10,7 @@ import {
   jsonAt,
 } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { isJsonObject } from "@zoonk/utils/json";
+import { getString, isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { getAnswerTimeMs } from "../../stats/_utils/settle-answered-activity";
 
 const MISTAKE_PRACTICE_LEDGER_KIND = "mistakePractice";
@@ -86,15 +86,8 @@ export function loadRecordedBlockPractice(
   });
 }
 
-function readRunAnswerIds(event: Pick<LearningEvent, "contentIds">): string[] {
-  const { contentIds } = event;
-
-  if (typeof contentIds !== "object" || contentIds === null || !("answerIds" in contentIds)) {
-    return [];
-  }
-
-  const { answerIds } = contentIds;
-  return typeof answerIds === "string" ? answerIds.split(ANSWER_ID_SEPARATOR) : [];
+function readRunAnswerIds({ contentIds }: Pick<LearningEvent, "contentIds">): string[] {
+  return getString(contentIds, "answerIds")?.split(ANSWER_ID_SEPARATOR) ?? [];
 }
 
 export function getPracticeGlasses(answers: readonly PracticeAnswer[]): string[] {
@@ -104,15 +97,9 @@ export function getPracticeGlasses(answers: readonly PracticeAnswer[]): string[]
 }
 
 export function readFixedMistakeIds(answer: Attempt["answer"]): string[] {
-  if (!isJsonObject(answer)) {
-    return [];
-  }
-
-  if (answer.dontKnow === true || !Array.isArray(answer.fixedMistakeIds)) {
-    return [];
-  }
-
-  return answer.fixedMistakeIds.filter((id): id is string => typeof id === "string");
+  return isJsonObject(answer) && answer.dontKnow !== true
+    ? readStringArray(answer.fixedMistakeIds)
+    : [];
 }
 
 export function toRunContentIds(answers: readonly PracticeAnswer[]): Record<string, string> {

@@ -285,11 +285,7 @@ describe("path mock recovery", () => {
       .set({ inputsKey: "old-layout" })
       .where(eq(tables.plans.id, fixture.plan.id));
 
-    await catchUpMockReplan({
-      goalId: fixture.goal.id,
-      timeZone: UTC,
-      userId: fixture.goal.userId,
-    });
+    await catchUpMockReplan({ goalId: fixture.goal.id, userId: fixture.goal.userId });
 
     const opened = await readPlan(fixture.plan.id);
 
@@ -300,11 +296,7 @@ describe("path mock recovery", () => {
       "relearn",
     ]);
 
-    await catchUpMockReplan({
-      goalId: fixture.goal.id,
-      timeZone: UTC,
-      userId: fixture.goal.userId,
-    });
+    await catchUpMockReplan({ goalId: fixture.goal.id, userId: fixture.goal.userId });
 
     await expect(readPlan(fixture.plan.id)).resolves.toMatchObject({ version: opened.version });
   });
@@ -321,7 +313,6 @@ describe("path mock recovery", () => {
     await catchUpMockReplan({
       goalId: fixture.goal.id,
       now: new Date(Date.now() + 120_000),
-      timeZone: UTC,
       userId: fixture.goal.userId,
     });
 

@@ -21,10 +21,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import {
+  eightOptionMistake,
   mistakeShowing,
   pickInMistake,
   shownMistakeOptions,
-  shownOptionTexts,
 } from "../_test-utils/shown-choice";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { recordLearnerAnswer } from "../learner/_test-utils/record-answer";
@@ -133,46 +133,6 @@ describe(getMistakePractice, () => {
     expect(questions[0]?.set).toMatchObject({ count: 2, position: 1, title: "The Sunday library" });
   });
 
-  it("keeps a passage question for its own mistake's drill, never another mistake's", async () => {
-    const { original, skill, user } = await setup();
-    const set = await itemSetFixture({ content: textSetContent("The Sunday library") });
-
-    const missed = await itemFixture({
-      content: choiceItemContent(),
-      setId: set.id,
-      setPosition: 0,
-      skillId: skill.id,
-    });
-
-    const [passageMistake, plainMistake] = await Promise.all([
-      mistakeFixture({
-        cause: "gap",
-        createdAt: YESTERDAY,
-        itemId: missed.id,
-        skillId: skill.id,
-        userId: user.id,
-      }),
-      mistakeFixture({
-        cause: "gap",
-        createdAt: YESTERDAY,
-        itemId: original.id,
-        skillId: skill.id,
-        userId: user.id,
-      }),
-    ]);
-
-    const result = await getMistakePractice({ timeZone: "UTC" });
-    const practice = result.status === "ready" ? result.practice : [];
-
-    const questionsOf = (mistakeId: string) =>
-      practice
-        .find((entry) => entry.mistakeId === mistakeId)
-        ?.questions.map((question) => question.itemId);
-
-    expect(questionsOf(passageMistake.id)).toStrictEqual([missed.id]);
-    expect(questionsOf(plainMistake.id)).toStrictEqual([original.id]);
-  });
-
   it("goes over a lesson the learner can open, with its summary, before a gap's questions", async () => {
     const { original, skill, user } = await setup();
     const owner = await userFixture();
@@ -272,51 +232,21 @@ describe(getMistakePractice, () => {
     vi.setSystemTime(new Date("2026-11-12T13:00:00Z"));
     const timeZone = "UTC";
     const { skill, user } = await setup();
-    const content = choiceItemContent();
 
-    const extras = ["Fifth", "Sixth", "Seventh", "Eighth"].map((text) => ({
-      isCorrect: false,
-      misconception: null,
-      reason: `${text} isn't it.`,
-      text,
-    }));
-
-    const options = [...content.options, ...extras];
-    const stored = options.map((option) => option.text);
-    const item = await itemFixture({ content: { ...content, options }, skillId: skill.id });
-
-    const mistake = await mistakeFixture({
-      cause: "gap",
-      createdAt: new Date("2026-11-11T12:00:00Z"),
-      itemId: item.id,
+    const { before, item, layout, missedAt, mistake, stored } = await eightOptionMistake({
       skillId: skill.id,
       userId: user.id,
     });
-
-    const layout = (missedAt: Date) =>
-      shownOptionTexts({ blockId: getMistakeShowing({ id: mistake.id, missedAt }), item });
 
     const shownNow = async () => {
       const result = await getMistakePractice({ timeZone });
       return result.status === "ready" ? (result.practice[0]?.questions[0]?.options ?? []) : [];
     };
 
-    const before = layout(mistake.missedAt);
-
     expect(before).toStrictEqual(expect.arrayContaining(stored));
     expect(before).not.toStrictEqual(stored);
     await expect(shownNow()).resolves.toStrictEqual(before);
     await expect(shownNow()).resolves.toStrictEqual(before);
-
-    // The miss's time decides the next order, so answer at a time whose order moves the right answer.
-    const missedAt = Array.from(
-      { length: 60 },
-      (_, minute) => new Date(Date.UTC(2026, 10, 12, 14, minute)),
-    ).find((time) => layout(time).indexOf("Right answer") !== before.indexOf("Right answer"));
-
-    if (!missedAt) {
-      throw new Error("Expected a miss time that moves the right answer");
-    }
 
     vi.setSystemTime(missedAt);
     const attemptId = crypto.randomUUID();

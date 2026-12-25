@@ -129,6 +129,7 @@ export async function loadRunMistakes({
     timeZone,
   });
 
+  // A run holds ten questions at most; what's left stays in the notebook for the next run.
   return {
     mistakes: [...questions, ...entries.filter(({ id }) => shared.has(id)), ...ordered].slice(
       0,
@@ -153,15 +154,9 @@ function orderPractice<TEntry extends Mistake>({
   const earlierIds = new Set(earlier.map((mistake) => mistake.id));
   const today = mistakes.filter((mistake) => !earlierIds.has(mistake.id));
 
-  // A run holds ten questions at most; what's left stays in the notebook for the next run.
-  if (mockId) {
-    return [...earlier, ...today].slice(0, QUESTION_CAP);
-  }
-
-  const first = selectMistakesToPractice({ limit: QUESTION_CAP, mistakes: earlier });
-
-  return [
-    ...first,
-    ...selectMistakesToPractice({ limit: QUESTION_CAP - first.length, mistakes: today }),
-  ];
+  return mockId
+    ? [...earlier, ...today]
+    : [earlier, today].flatMap((ready) =>
+        selectMistakesToPractice({ limit: QUESTION_CAP, mistakes: ready }),
+      );
 }

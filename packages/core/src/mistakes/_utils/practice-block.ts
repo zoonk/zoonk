@@ -1,11 +1,11 @@
 import "server-only";
 import { type Mistake, type TransactionClient, db, eq, foundRow, jsonAt, tables } from "@zoonk/db";
+import { getString } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { loadMistakeReplays } from "../mistake-replay";
-import { readPracticeMistakeId } from "./practice-claim";
 import { openVisibleMistakeWhere } from "./visible-mistake";
 
 export async function findPracticeBlock({
@@ -119,7 +119,10 @@ export async function loadPendingBlockMistakes({
     }),
   ]);
 
-  const answered = new Set(attempts.map((attempt) => readPracticeMistakeId(attempt.answer)));
+  const answered = new Set(
+    attempts.map((attempt) => getString(attempt.answer, "practiceMistakeId")),
+  );
+
   const byId = new Map(open.map((mistake) => [mistake.id, mistake]));
 
   const ordered = mistakeIds

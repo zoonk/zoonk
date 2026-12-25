@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Filter, db, eq, matching, sql, tables } from "@zoonk/db";
+import { type Filter, db, eq, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -8,6 +8,13 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import {
+  LEARNER_LOCK,
+  holdChapterMapsLock,
+  holdLearnerLock,
+  waitForBlockedStatement,
+} from "../_test-utils/learner-lock";
+import { MAP_STRUCTURE } from "../_test-utils/map-structure";
 import { mockSession } from "../_test-utils/mock-session";
 import { failChapterMindMap, showChapterMindMap } from "./chapter-mind-map-generation";
 import { getChapterMindMap } from "./get-chapter-mind-map";
@@ -25,43 +32,15 @@ async function learnerOf({ chapterId, lessonId }: { chapterId: string; lessonId:
 
 /** A real table lock holds both requests at their map claim, after each read the map as available. */
 async function askTogether(asks: Parameters<typeof requestChapterMindMapFor>[0][]) {
-  const ready = Promise.withResolvers<number>();
-  const release = Promise.withResolvers<null>();
-
-  const locking = db.transaction(
-    async (tx) => {
-      await tx.execute(sql`LOCK TABLE chapter_mind_maps IN SHARE MODE`);
-
-      const [connection] = (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`))
-        .rows;
-
-      ready.resolve(connection!.pid);
-      await release.promise;
-    },
-    { timeoutMs: 12_000 },
-  );
-
-  void locking.catch(ready.reject);
-  const pid = await ready.promise;
+  const lock = holdChapterMapsLock();
+  const pid = await lock.pid;
   const requests = Promise.all(asks.map((ask) => requestChapterMindMapFor(ask)));
 
   try {
-    await expect
-      .poll(
-        () =>
-          db
-            .execute<{ query: string }>(sql`
-          SELECT query FROM pg_stat_activity
-          WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-            AND query ~* 'chapter_mind_maps'
-        `)
-            .then(({ rows }) => rows),
-        { interval: 10, timeout: 4000 },
-      )
-      .toHaveLength(asks.length);
+    await waitForBlockedStatement(pid, /chapter_mind_maps/u, asks.length);
   } finally {
-    release.resolve(null);
-    await locking;
+    lock.release();
+    await lock.done;
   }
 
   return requests;
@@ -78,44 +57,16 @@ async function askHeldBack({
   meanwhile: () => Promise<void>;
   waiting: Parameters<typeof requestChapterMindMapFor>[0];
 }) {
-  const ready = Promise.withResolvers<number>();
-  const release = Promise.withResolvers<null>();
-
-  const locking = db.transaction(
-    async (tx) => {
-      await tx.execute(sql`SELECT id FROM users WHERE id = ${waiting.userId}::uuid FOR UPDATE`);
-
-      const [connection] = (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`))
-        .rows;
-
-      ready.resolve(connection!.pid);
-      await release.promise;
-    },
-    { timeoutMs: 12_000 },
-  );
-
-  void locking.catch(ready.reject);
-  const pid = await ready.promise;
+  const lock = holdLearnerLock({ userId: waiting.userId });
+  const pid = await lock.pid;
   const request = requestChapterMindMapFor(waiting);
 
   try {
-    await expect
-      .poll(
-        () =>
-          db
-            .execute<{ pid: number }>(sql`
-          SELECT pid FROM pg_stat_activity
-          WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-        `)
-            .then(({ rows }) => rows),
-        { interval: 10, timeout: 4000 },
-      )
-      .toHaveLength(1);
-
+    await waitForBlockedStatement(pid, LEARNER_LOCK);
     await meanwhile();
   } finally {
-    release.resolve(null);
-    await locking;
+    lock.release();
+    await lock.done;
   }
 
   return request;
@@ -131,19 +82,6 @@ async function writtenChapter() {
 
   return { chapterId: chapter.id, lessonId: lesson.id };
 }
-
-const STRUCTURE = {
-  branches: ["Atom", "Nucleus", "Electron"].map((title) => ({
-    drawing: title,
-    explanation: `What ${title} means`,
-    points: [title],
-    title,
-  })),
-  centralIdea: "Matter is made of atoms",
-  comparison: null,
-  summary: "Atoms have a nucleus and electrons",
-  title: "Atoms",
-};
 
 describe("a request that read the map as available, then waited at its claim", () => {
   it("joins the map another learner started meanwhile for free, even at its limit", async () => {
@@ -185,7 +123,7 @@ describe("a request that read the map as available, then waited at its claim", (
 
         await db
           .update(tables.chapterMindMaps)
-          .set({ status: "completed", structure: STRUCTURE })
+          .set({ status: "completed", structure: MAP_STRUCTURE })
           .where(eq(tables.chapterMindMaps.chapterId, chapter.chapterId));
       },
       waiting,
@@ -249,7 +187,11 @@ describe("a chapter map shared across learners", () => {
 
     await db
       .update(tables.chapterMindMaps)
-      .set({ runId: "quiet", structure: STRUCTURE, updatedAt: new Date(Date.now() - 11 * 60_000) })
+      .set({
+        runId: "quiet",
+        structure: MAP_STRUCTURE,
+        updatedAt: new Date(Date.now() - 11 * 60_000),
+      })
       .where(eq(tables.chapterMindMaps.chapterId, chapter.chapterId));
 
     mockSession(first.userId);
@@ -289,7 +231,7 @@ describe("a chapter map shared across learners", () => {
         language: "en",
         runId: "stalled",
         status: "running",
-        structure: STRUCTURE,
+        structure: MAP_STRUCTURE,
       });
 
     await Promise.all(asks.map((ask) => requestChapterMindMapFor(ask)));

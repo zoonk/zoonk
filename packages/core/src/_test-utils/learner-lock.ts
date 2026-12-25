@@ -109,6 +109,10 @@ export function holdLessonLock(lessonId: string) {
   });
 }
 
+export function holdChapterMapsLock() {
+  return holdLock({ lock: (tx) => tx.execute(sql`LOCK TABLE chapter_mind_maps IN SHARE MODE`) });
+}
+
 export function holdProductLock({
   beforeCommit,
   productId,

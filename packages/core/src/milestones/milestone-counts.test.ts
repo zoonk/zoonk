@@ -33,9 +33,7 @@ async function expectCounts(userId: string, counts: MilestoneCounts): Promise<vo
     stages: Math.min(counts.stages, GLASSES_TARGETS.stages),
   });
 
-  expect(getGlassesProgress(measured.result, ["round"])).toStrictEqual(
-    getGlassesProgress(counts, ["round"]),
-  );
+  expect(getGlassesProgress(measured.result)).toStrictEqual(getGlassesProgress(counts));
 
   expect(getEarnedGlasses(measured.result)).toStrictEqual(getEarnedGlasses(counts));
 }

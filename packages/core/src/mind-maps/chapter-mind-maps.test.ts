@@ -137,7 +137,7 @@ function runsAlive(...runIds: string[]) {
 }
 
 async function drawnSharedMap() {
-  const { finished, goal } = await finishedChapter();
+  const { finished, goal, user } = await finishedChapter();
   const analytics = runAnalytics();
   await requestChapterMindMap({ chapterId: finished, goalId: goal.id });
   await holdChapterMindMap({ chapterId: finished, runId: analytics.runId });
@@ -149,25 +149,19 @@ async function drawnSharedMap() {
     await db.query.chapterMindMaps.findFirst({ where: { chapterId: finished } }),
   );
 
-  return { analytics, finished, map };
+  return { analytics, finished, goal, map, user };
 }
 
-function titleFix(mapId: string) {
+function titleFix(mapId: string, title = "Corrected outline") {
   return {
-    changes: [
-      {
-        id: mapId,
-        model: "ChapterMindMap",
-        set: { structure: { ...structure, title: "Corrected outline" } },
-      },
-    ],
+    changes: [{ id: mapId, model: "ChapterMindMap", set: { structure: { ...structure, title } } }],
     reason: "Fix the map title.",
   };
 }
 
-async function applyTitleFix(mapId: string) {
+async function applyTitleFix(mapId: string, title?: string) {
   await signInProposer();
-  const fix = await proposeFix(titleFix(mapId));
+  const fix = await proposeFix(titleFix(mapId, title));
 
   const approver = await signInApprover();
   await approve({ fixId: fix.id, key: approver.key });
@@ -618,20 +612,10 @@ describe("chapter mind maps", () => {
   });
 
   it("keeps the corrected outline ready and uncharged while one shared redraw owns the map", async () => {
-    const { finished, goal, user } = await finishedChapter();
-    const analytics = runAnalytics();
-    await requestChapterMindMap({ chapterId: finished, goalId: goal.id });
-    await holdChapterMindMap({ chapterId: finished, runId: analytics.runId });
-    await writeChapterMindMapStructure({ analytics, chapterId: finished });
-    const drawn = await drawChapterMindMap({ analytics, chapterId: finished });
-    await showChapterMindMap({ chapterId: finished, drawn, runId: analytics.runId });
+    const { finished, goal, map, user } = await drawnSharedMap();
 
     await db.delete(tables.followUps).where(eq(tables.followUps.userId, user.id));
     await db.delete(tables.usageRecords).where(eq(tables.usageRecords.userId, user.id));
-
-    const map = foundRow(
-      await db.query.chapterMindMaps.findFirst({ where: { chapterId: finished } }),
-    );
 
     const before = await getChapterMindMap({ chapterId: finished });
 
@@ -641,18 +625,7 @@ describe("chapter mind maps", () => {
     );
 
     await signInProposer();
-
-    const fix = await proposeFix({
-      changes: [
-        {
-          id: map.id,
-          model: "ChapterMindMap",
-          set: { structure: { ...structure, title: "Corrected outline" } },
-        },
-      ],
-      reason: "Fix the map title.",
-    });
-
+    const fix = await proposeFix(titleFix(map.id));
     const approver = await signInApprover();
     const decided = await approve({ fixId: fix.id, key: approver.key });
 
@@ -795,21 +768,7 @@ describe("chapter mind maps", () => {
     const exhausted = foundRow(await db.query.chapterMindMaps.findFirst({ where: { id: map.id } }));
     const owedAfterExhausted = await listOwedMindMapRedraws();
 
-    await signInProposer();
-
-    const fix = await proposeFix({
-      changes: [
-        {
-          id: map.id,
-          model: "ChapterMindMap",
-          set: { structure: { ...structure, title: "Corrected again" } },
-        },
-      ],
-      reason: "Fix the map title again.",
-    });
-
-    const approver = await signInApprover();
-    await approve({ fixId: fix.id, key: approver.key });
+    await applyTitleFix(map.id, "Corrected again");
 
     expect({
       claims,

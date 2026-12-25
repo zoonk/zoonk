@@ -1,14 +1,13 @@
 import "server-only";
-import { type Attempt, type Mistake } from "@zoonk/db";
+import { type Mistake } from "@zoonk/db";
 import { z } from "zod";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
 import { gradeTypedItemAnswer } from "../../learner/_utils/typed-grading";
-import { readRecordedAnswer } from "../../sessions/_utils/session-items";
 import { type MistakePracticeAnswerResult } from "../answer-mistake-practice";
 import { type MistakePracticeAnswerInput } from "../contract";
 import { applyDrillRules } from "../drill-answer";
 import { type MistakeDrillKind } from "../mistake-drills";
-import { getAnsweredShowing, getPracticeAnswerKeys, gradeMistakeItem } from "../mistake-item";
+import { getPracticeAnswerKeys, gradeMistakeItem } from "../mistake-item";
 import { type MistakeReplay } from "../mistake-replay";
 import { cachedGradeDuration } from "./cached-grade-duration";
 import { recordPracticeAnswerFeedback } from "./practice-feedback";
@@ -22,7 +21,6 @@ export async function answerItemMistake({
   replay,
   userId,
   attemptId,
-  saved,
   kind,
   timeZone,
 }: {
@@ -32,14 +30,11 @@ export async function answerItemMistake({
   replay: Extract<MistakeReplay, { kind: "item" }>;
   userId: string;
   attemptId: string;
-  saved: Attempt | null;
   kind: MistakeDrillKind;
   timeZone: string;
 }): Promise<MistakePracticeAnswerResult> {
   const { item } = replay;
-  const answer = saved ? (readRecordedAnswer(saved.answer) ?? input.answer) : input.answer;
-
-  const showing = saved ? getAnsweredShowing({ answer: saved.answer, mistake }) : input.showing;
+  const { answer, showing } = input;
   const graded = gradeMistakeItem({ answer, replay, showing });
   const model = item.format === "typed" && "text" in answer && !graded.isCorrect;
 
@@ -55,16 +50,14 @@ export async function answerItemMistake({
             result: {
               durationMs: input.durationMs,
               text: answer.text,
-              verdict: saved
-                ? { feedback: null, isCorrect: saved.isCorrect }
-                : await gradeTypedItemAnswer({
-                    claimId: attemptId,
-                    item,
-                    practicedLanguage: null,
-                    subject: { goalId },
-                    text: answer.text,
-                    userId,
-                  }),
+              verdict: await gradeTypedItemAnswer({
+                claimId: attemptId,
+                item,
+                practicedLanguage: null,
+                subject: { goalId },
+                text: answer.text,
+                userId,
+              }),
             },
           }),
           questionId: item.id,
@@ -137,6 +130,5 @@ export async function answerItemMistake({
     input,
     mistakeId: mistake.id,
     run: input.run && { ...input.run, goalId },
-    saved,
   });
 }

@@ -11,7 +11,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getStudiedWeeklyRecap, getWeeklyRecap } from "./get-weekly-recap";
+import { getWeeklyRecap } from "./get-weekly-recap";
 
 const MONDAY = new Date("2026-10-12T00:00:00Z");
 const TUESDAY = new Date("2026-10-13T00:00:00Z");
@@ -179,7 +179,7 @@ describe(getWeeklyRecap, () => {
     await learningEventFixture({ goalId: goal.id, localDate: MONDAY, userId: user.id });
 
     const { result, writes } = await countDatabaseStatements(() =>
-      getStudiedWeeklyRecap({ goalId: goal.id, weekStart: "2026-10-12" }),
+      getWeeklyRecap({ goalId: goal.id, weekStart: "2026-10-12" }),
     );
 
     const days = result.status === "ready" ? result.recap.days : [];

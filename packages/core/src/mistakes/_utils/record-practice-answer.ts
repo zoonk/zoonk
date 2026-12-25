@@ -16,7 +16,6 @@ export function recordPracticeAnswer({
   mistakeId,
   platform,
   run,
-  saved,
   withAnswer,
 }: {
   answer: Omit<LearnerAnswer, "practicedMistakeId" | "purpose">;
@@ -26,13 +25,8 @@ export function recordPracticeAnswer({
   mistakeId: string;
   platform?: AnalyticsPlatform | null;
   run?: MistakePracticeAnswerInput["run"];
-  saved?: Attempt | null;
   withAnswer?: (transaction: TransactionClient, attempt: Attempt) => Promise<void>;
 }) {
-  if (saved) {
-    return Promise.resolve({ saved, status: "saved" as const });
-  }
-
   const refuseClosed = refuseClosedMistake({ mistakeId, run, userId: answer.userId });
 
   return recordAnswerOnce({

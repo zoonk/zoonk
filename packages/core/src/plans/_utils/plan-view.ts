@@ -1,12 +1,10 @@
 import { db } from "@zoonk/db";
 import { getExamAreaColor } from "../../exams/exam-area-colors";
-import { readFocusTestSummary } from "../../learner/placement/focus-test-summary";
 import { getSkillArea } from "../path/graph-areas";
 import { type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { isReviewOff, readPracticeAmount } from "../path/study-choices";
 import { type PlanView } from "../plan-view-contract";
 import { listPlanAreaNames } from "./plan-area-order";
-import { type PlanContext } from "./plan-context";
 import { type PlanReadContext } from "./plan-read-projection";
 
 export function buildAreas({
@@ -77,8 +75,4 @@ export function buildSteeringView({
     review: { off: reviewOff, until: reviewOff ? settings.review.until : null },
     skippedActivities: settings.skippedActivities,
   };
-}
-
-export function readPlanFocusTest({ goal }: PlanContext) {
-  return readFocusTestSummary({ goal });
 }

@@ -1,15 +1,15 @@
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { CODE_ALPHABET } from "../_utils/code-alphabet";
 import { MAX_GOAL_SOURCES } from "../goals/goal-input-limits";
 import { mindMapImageSchema, mindMapOutlineSchema } from "./mind-map-contract";
 
-export const MIND_MAP_SHARE_CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 export const MIND_MAP_SHARE_CODE_LENGTH = 16;
 
 export const mindMapShareCodeSchema = z
   .string()
-  .regex(new RegExp(`^[${MIND_MAP_SHARE_CODE_ALPHABET}]{${MIND_MAP_SHARE_CODE_LENGTH}}$`, "u"))
+  .regex(new RegExp(`^[${CODE_ALPHABET}]{${MIND_MAP_SHARE_CODE_LENGTH}}$`, "u"))
   .meta({ description: "A private map's share link code" });
 
 /** Long enough for a question or a paragraph; longer material goes in as an upload. */

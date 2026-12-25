@@ -83,11 +83,20 @@ function onGoal(
   return goal ? { opens: opens(goal.id) } : { blockedBy: "goal" };
 }
 
-function onPath(facts: TargetFacts, step: OnboardingStepKey, kind?: GoalKind): Target {
+function onPath(
+  facts: TargetFacts,
+  step: OnboardingStepKey,
+  kind?: GoalKind,
+  otherwise?: (goalId: string) => StepOpens,
+): Target {
   const stop = (!kind || facts.current?.kind === kind) && findStop(facts, step);
 
   if (stop) {
     return { opens: stop };
+  }
+
+  if (otherwise) {
+    return onGoal(facts, kind, otherwise);
   }
 
   return findGoal(facts, kind) ? { blockedBy: "notYet" } : { blockedBy: "goal" };
@@ -122,26 +131,6 @@ function toNewGoalTarget(facts: TargetFacts, goalKind: "exam" | "language" | "le
   return facts.isGuest ? { blockedBy: "account" } : { opens: { goalKind, kind: "newGoal" } };
 }
 
-function toLessonTarget(facts: TargetFacts, step: OnboardingStepKey): Target {
-  const stop = findStop(facts, step);
-
-  if (stop) {
-    return { opens: stop };
-  }
-
-  return onGoal(facts, undefined, (goalId) => ({ goalId, kind: "goal" }));
-}
-
-function toMockTarget(facts: TargetFacts): Target {
-  const stop = facts.current?.kind === "exam" && findStop(facts, "mock");
-
-  if (stop) {
-    return { opens: stop };
-  }
-
-  return onGoal(facts, "exam", (goalId) => ({ goalId, kind: "mockChooser" }));
-}
-
 const STEP_TARGETS: Record<OnboardingStepKey, (facts: TargetFacts) => Target> = {
   askBuddy: (facts) => (facts.isGuest ? { blockedBy: "account" } : { opens: { kind: "buddy" } }),
   call: (facts) => (facts.isGuest ? { blockedBy: "account" } : onPath(facts, "call", "language")),
@@ -155,12 +144,12 @@ const STEP_TARGETS: Record<OnboardingStepKey, (facts: TargetFacts) => Target> = 
   focus: (facts) => onGoal(facts, "exam", (goalId) => ({ goalId, kind: "examFocus" })),
   goal: () => ({ opens: { goalKind: "learn", kind: "newGoal" } }),
   languageGoal: (facts) => toNewGoalTarget(facts, "language"),
-  lesson: (facts) => toLessonTarget(facts, "lesson"),
+  lesson: (facts) => onPath(facts, "lesson", undefined, (goalId) => ({ goalId, kind: "goal" })),
   levelTest: (facts) => onGoal(facts, "language", (goalId) => ({ goalId, kind: "levelTest" })),
   mindMap: () => ({ opens: { kind: "mindMaps" } }),
   mistakes: (facts) =>
     facts.hasMistakes ? { opens: { kind: "mistakes" } } : { blockedBy: "notYet" },
-  mock: (facts) => toMockTarget(facts),
+  mock: (facts) => onPath(facts, "mock", "exam", (goalId) => ({ goalId, kind: "mockChooser" })),
   pathPractice: (facts) => onPath(facts, "pathPractice"),
   personalize: (facts) => toPersonalizeTarget(facts),
   placement: (facts) => onTestedCourse(facts, (goalId) => ({ goalId, kind: "placement" })),
@@ -168,7 +157,8 @@ const STEP_TARGETS: Record<OnboardingStepKey, (facts: TargetFacts) => Target> = 
   pronunciation: (facts) =>
     onGoal(facts, "language", (goalId) => ({ goalId, kind: "pronunciation" })),
   review: (facts) => onPath(facts, "review"),
-  saveLesson: (facts) => toLessonTarget(facts, "saveLesson"),
+  saveLesson: (facts) =>
+    onPath(facts, "saveLesson", undefined, (goalId) => ({ goalId, kind: "goal" })),
   upload: (facts) => onGoal(facts, undefined, (goalId) => ({ goalId, kind: "upload" })),
 };
 

@@ -72,7 +72,7 @@ export async function announceTestedOutItems({
     const topics = listChangeTopics({
       graph: context.state.graph,
       skillIds: new Set(items.flatMap(({ skillId }) => skillId ?? [])),
-    }).flatMap((area) => area.topics);
+    });
 
     const planVersion = context.plan.version + 1;
 

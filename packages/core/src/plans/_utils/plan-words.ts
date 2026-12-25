@@ -1,6 +1,5 @@
 import "server-only";
 import { type PlanEditKind, interpretPlanEdit } from "@zoonk/ai/tasks/plans/plan-edit-intent";
-import { isPathOperation } from "../path/path-operations";
 import { type PlanOperation } from "../plan-contract";
 import {
   type OpenDeepening,
@@ -10,7 +9,6 @@ import {
   matchPlannedTopic,
   prepareDeepening,
 } from "./deepen-request";
-import { describePlanOperation } from "./describe-plan-operation";
 import { withTopicPart } from "./focus-topic-part";
 import { type PlanContext } from "./plan-context";
 import { loadSkillHeadings, toPlanEditInput } from "./plan-edit-input";
@@ -25,26 +23,6 @@ type ResolvedEdits = {
   operations: PlanOperation[];
   plannedTopics?: PlannedTopic[];
 };
-
-type WordOperation = PlanEdit["data"]["operations"][number];
-
-function describeDeferred(operation: WordOperation): string[] {
-  if (operation.kind === "addTopics") {
-    return operation.topics.map(({ name }) => describeTopic(name));
-  }
-
-  if (operation.kind === "addExamStrategy") {
-    return ["add exam strategy lessons"];
-  }
-
-  if (operation.kind === "deepenTopic") {
-    return [
-      operation.objective ? `more lessons on ${operation.objective}` : "more lessons on this topic",
-    ];
-  }
-
-  return isPathOperation(operation, "exam") ? [describePlanOperation(operation)] : [];
-}
 
 function describeTopic(name: string) {
   return `add lessons on ${name}`;
@@ -112,18 +90,17 @@ async function toPlanOperations({
   context,
   edit,
   request,
-  examStrategy,
   lesson,
   open,
 }: {
   context: PlanContext;
   edit: PlanEdit;
-  examStrategy: PlanOperation | undefined;
   request: string;
   lesson?: PlanEditLesson;
   open?: OpenDeepening;
 }): Promise<ResolvedEdits> {
-  const explicit = edit.data.operations.find((operation) => operation.kind === "deepenTopic");
+  const deepenings = edit.data.operations.filter((operation) => operation.kind === "deepenTopic");
+  const [explicit] = deepenings;
 
   if (explicit) {
     const revised = explicit.revise ? open?.operation : undefined;
@@ -144,9 +121,11 @@ async function toPlanOperations({
     const objective = explicit.objective ?? revised?.objective ?? target.anchor.title;
 
     return {
-      leftOut: edit.data.operations
-        .filter((operation) => operation !== explicit)
-        .flatMap((operation) => describeDeferred(operation)),
+      leftOut: deepenings
+        .slice(1)
+        .map(({ objective: other }) =>
+          other ? `more lessons on ${other}` : "more lessons on this topic",
+        ),
       operations: [
         await prepareDeepening({
           context,
@@ -161,44 +140,11 @@ async function toPlanOperations({
   const topicEdits = edit.data.operations.filter((operation) => operation.kind === "addTopics");
   const topicChanges = await resolveTopicEdits({ context, edits: topicEdits });
 
-  if (topicChanges.operations[0]?.kind === "deepenTopic") {
-    const deferred = edit.data.operations.filter((operation) => operation.kind !== "addTopics");
+  const focused = edit.data.operations
+    .filter((operation) => operation.kind === "focusAreas")
+    .map((operation) => withTopicPart({ context, operation, request }));
 
-    return {
-      ...topicChanges,
-      leftOut: [
-        ...deferred.flatMap((operation) => describeDeferred(operation)),
-        ...(topicChanges.leftOut ?? []),
-      ],
-    };
-  }
-
-  const operations = await Promise.all(
-    edit.data.operations.map(async (operation): Promise<PlanOperation | undefined> => {
-      if (operation.kind === "deepenTopic" || operation.kind === "addTopics") {
-        return undefined;
-      }
-
-      if (operation.kind === "addExamStrategy") {
-        return examStrategy;
-      }
-
-      if (operation.kind === "focusAreas") {
-        return withTopicPart({ context, operation, request });
-      }
-
-      return isPathOperation(operation, context.goal.kind) ? operation : undefined;
-    }),
-  );
-
-  return {
-    leftOut: topicChanges.leftOut,
-    operations: [
-      ...operations.filter((operation): operation is PlanOperation => operation !== undefined),
-      ...topicChanges.operations,
-    ],
-    plannedTopics: topicChanges.plannedTopics,
-  };
+  return { ...topicChanges, operations: [...focused, ...topicChanges.operations] };
 }
 
 export async function interpretPlanWords({
@@ -223,13 +169,8 @@ export async function interpretPlanWords({
     loadSkillHeadings(context),
   ]);
 
-  const skills = context.state.graph.extraSkills?.map((skill) => skill.skillId) ?? [];
-
-  const examStrategy =
-    skills.length > 0 ? { kind: "setExtras" as const, skillIds: skills } : undefined;
-
   const edit = await interpretPlanEdit({
-    examStrategyOffered: examStrategy !== undefined,
+    examStrategyOffered: (context.state.graph.extraSkills?.length ?? 0) > 0,
     ...toPlanEditInput({ context, headings, lesson, open }),
     kind,
     lessons,
@@ -241,13 +182,12 @@ export async function interpretPlanWords({
     leftOut = [],
     operations,
     plannedTopics = [],
-  } = await toPlanOperations({ context, edit, examStrategy, lesson, open, request: text });
+  } = await toPlanOperations({ context, edit, lesson, open, request: text });
 
   const [plannedTopic] = operations.length === 0 ? plannedTopics : [];
 
   return {
     data: {
-      ...edit.data,
       leftOut: [
         ...edit.data.leftOut,
         ...leftOut,
@@ -260,7 +200,6 @@ export async function interpretPlanWords({
       )
         ? open?.id
         : undefined,
-      understood: edit.data.understood && operations.length > 0,
     },
     provenance: edit.provenance,
   };

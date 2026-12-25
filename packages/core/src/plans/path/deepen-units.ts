@@ -10,12 +10,10 @@ import {
 } from "./plan-units";
 
 function markDeepeningUnits({
-  deepeningKeep,
   graph,
   settings,
   units,
 }: {
-  deepeningKeep?: ReadonlySet<string>;
   graph: PlanGraph;
   settings: PlanSettings;
   units: QueueUnit[];
@@ -26,16 +24,8 @@ function markDeepeningUnits({
 
   const pinned = new Set(settings.deepenings.flatMap((entry) => entry.lessonIds));
 
-  const kept = units.filter((unit) => {
-    if (unit.lessonId && pinned.has(unit.lessonId)) {
-      return true;
-    }
-
-    return deepeningKeep?.has(unit.key) ?? true;
-  });
-
   const placeholders = new Set(
-    kept.filter((unit) => unit.lessonId === null).map((unit) => unit.skillId),
+    units.filter((unit) => unit.lessonId === null).map((unit) => unit.skillId),
   );
 
   const skills = new Map(graph.skills.map((skill) => [skill.skillId, skill]));
@@ -68,18 +58,14 @@ function markDeepeningUnits({
   });
 
   return [
-    ...kept.map((unit) =>
+    ...units.map((unit) =>
       unit.lessonId && pinned.has(unit.lessonId) ? { ...unit, announced: true } : unit,
     ),
     ...waiting,
   ];
 }
 export function buildDeepeningLessonUnits(
-  input: Parameters<typeof buildLessonUnits>[0] & {
-    deepeningKeep?: ReadonlySet<string>;
-    graph: PlanGraph;
-    settings: PlanSettings;
-  },
+  input: Parameters<typeof buildLessonUnits>[0] & { graph: PlanGraph; settings: PlanSettings },
 ): QueueUnit[] {
   return markDeepeningUnits({ ...input, units: buildLessonUnits(input) });
 }
