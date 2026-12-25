@@ -198,23 +198,17 @@ jobs:
           fi
 
   suites:
-    name: e2e (${{ matrix.suite }})
+    name: e2e (chromium ${{ matrix.shard }})
     needs: [build, build-api]
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      # Duration-balanced sharding (`scripts/e2e/shard-tests.mts`) spreads every spec across 7 equal
-      # chromium shards instead of leaving one runner idle on a single spec.
+      # `scripts/e2e/shard-tests.mts` spreads the spec files by how long each takes, so the shards end
+      # together. Each also spends about 40 seconds setting up, and other pushes share the runners, so
+      # past 9 a busy hour gets slower.
       matrix:
-        include:
-          - { suite: chromium 1/7, project: chromium, shard: 1/7 }
-          - { suite: chromium 2/7, project: chromium, shard: 2/7 }
-          - { suite: chromium 3/7, project: chromium, shard: 3/7 }
-          - { suite: chromium 4/7, project: chromium, shard: 4/7 }
-          - { suite: chromium 5/7, project: chromium, shard: 5/7 }
-          - { suite: chromium 6/7, project: chromium, shard: 6/7 }
-          - { suite: chromium 7/7, project: chromium, shard: 7/7 }
+        shard: ["1/9", "2/9", "3/9", "4/9", "5/9", "6/9", "7/9", "8/9", "9/9"]
 
     steps:
       - name: Check out code
@@ -260,13 +254,13 @@ jobs:
           fi
           mapfile -t files <<< "$selected"
           pnpm turbo run e2e:suite --filter main --env-mode=loose --log-order=stream \
-            --log-prefix=none -- --project=${{ matrix.project }} --workers=2 "${files[@]}"
+            --log-prefix=none -- --project=chromium --workers=2 "${files[@]}"
 
       - name: Summarize failure contexts
         if: failure()
         run: >-
           node scripts/e2e/summarize-failures.mts apps/main/test-results
-          "Main E2E (${{ matrix.suite }})"
+          "Main E2E (chromium ${{ matrix.shard }})"
 
       - name: Upload failure contexts
         if: failure()
