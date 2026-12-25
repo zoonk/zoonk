@@ -17,10 +17,7 @@ type Days = { endsAt: Date | null; startsAt: Date };
 type Coverage = Pick<HeldPlan, "coveredIds" | "referenceId">;
 
 /** Everyone a plan reaches: the ones picked, all of a network's, or only whoever has it. */
-function listCovered(
-  { coveredIds, referenceId }: Coverage,
-  family: PlanFamily,
-): readonly string[] {
+function listCovered({ coveredIds, referenceId }: Coverage, family: PlanFamily): readonly string[] {
   if (coveredIds.length > 0) {
     return coveredIds;
   }
