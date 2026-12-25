@@ -9,8 +9,13 @@ export type Thing = Giving["what"];
 
 type Giveable = z.output<typeof listGiveable.output>["trainings"][number];
 
-/** `law` is what one says of giving it, which the sheet opens with. */
-export type NamedThing = { law?: Giveable["lawGiving"]; thing: Thing; title: string };
+/** `law` is what one says of giving it, which the sheet opens with, and `minutes` how long it is, when that's known. */
+export type NamedThing = {
+  law?: Giveable["lawGiving"];
+  minutes?: number;
+  thing: Thing;
+  title: string;
+};
 
 export type GiveFrom = {
   group?: { id: string; name: string };

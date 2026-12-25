@@ -4,7 +4,11 @@ import { type SystemDb, systemDb } from "../access/system-db";
 import { isLawPoint } from "../required/_utils/law-lessons";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { isUnchecked, readBrief } from "./brief";
-import { type TeachableLesson, findTeachableCourse } from "./find-teachable-course";
+import {
+  type TeachableLesson,
+  findTeachableCourse,
+  listFirstLessons,
+} from "./find-teachable-course";
 import { EDITIONS_IN_ORDER } from "./in-order";
 
 export type WhatsLeft = {
@@ -86,7 +90,10 @@ export async function findWhatsLeft(
       edition && course?.isOwn
         ? listUnread({ edition, lessons, situationId: training.situationId })
         : [],
-    unwritten: lessons.flatMap(({ id, isWritten }) => (isWritten ? [] : [id])),
+    // The others are written as people get to them, and whoever runs training isn't told which are.
+    unwritten: (course?.isCatalog ? listFirstLessons(course) : lessons).flatMap(
+      ({ id, isWritten }) => (isWritten ? [] : [id]),
+    ),
     waiting: waiting.length,
     waitingToWrite: waiting.filter(({ isWritten }) => !isWritten).length,
   };

@@ -2,7 +2,7 @@
 
 import { useLanguageName } from "@/components/given/given-title";
 import { CourseArt, type ShelfCourse, useShelves } from "@/components/shelves";
-import { type FoundChapter, searchLibraryAction } from "@/lib/actions/library-actions";
+import { type FoundCourse, searchLibraryAction } from "@/lib/actions/library-actions";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
@@ -11,13 +11,13 @@ import { SUPPORTED_LOCALES, type SupportedLocale, isValidLocale } from "@zoonk/u
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { FoundChapters, FoundLanguage } from "./found-chapters";
+import { FoundCourses, FoundLanguage } from "./found-courses";
 import { SHELF_GRID_CLASS, SHELF_NAME_CLASS, SHELF_TILE_CLASS } from "./shelf-tile";
 
 const PAUSE_MS = 350;
 const LEAST_LETTERS = 2;
 
-type Found = { chapters: FoundChapter[]; words: string };
+type Found = { courses: FoundCourse[]; words: string };
 
 function useTypedLanguage(words: string): SupportedLocale | null {
   const nameOf = useLanguageName();
@@ -53,7 +53,7 @@ function useLibrarySearch(company: string) {
       }
 
       if (answer?.status === "ready") {
-        setFound({ chapters: answer.data, words: asked });
+        setFound({ courses: answer.data, words: asked });
       } else {
         failed();
       }
@@ -64,7 +64,7 @@ function useLibrarySearch(company: string) {
 
   return {
     asked: asked.length < LEAST_LETTERS ? null : asked,
-    found: found?.words === asked ? found.chapters : null,
+    found: found?.words === asked ? found.courses : null,
     search,
     words,
   };
@@ -143,7 +143,7 @@ export function LibrarySearch({
           )}
           {!taken &&
             (found ? (
-              <FoundChapters chapters={found} company={company} words={asked} />
+              <FoundCourses courses={found} company={company} words={asked} />
             ) : (
               <RowsSkeleton />
             ))}

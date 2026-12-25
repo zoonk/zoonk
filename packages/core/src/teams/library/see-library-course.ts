@@ -4,53 +4,57 @@ import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
-import { loadLibraryChapters } from "../trainings/find-library-chapters";
+import { listGivableChapterIds, loadLibraryChapters } from "../trainings/find-library-chapters";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
-import { findNextChapterId } from "./next-chapter";
 
-const chapterSchema = z.object({
+const lessonSchema = z.object({
   id: uuidSchema(),
-  lessons: z.array(
-    z.object({ id: uuidSchema(), isWritten: z.boolean(), minutes: z.int(), title: z.string() }),
-  ),
+  isWritten: z.boolean(),
+  minutes: z.int(),
   title: z.string(),
 });
 
-export const seeLibraryChapter = defineTeamsRead({
+const chapterSchema = z.object({
+  id: uuidSchema(),
+  lessons: z.array(lessonSchema),
+  title: z.string(),
+});
+
+/** By one of its chapters, which is what somebody finds. */
+export const seeLibraryCourse = defineTeamsRead({
   input: z.strictObject({ chapterId: uuidSchema() }),
-  name: "seeLibraryChapter",
+  name: "seeLibraryCourse",
   needs: "writes",
   output: z.object({
-    chapter: chapterSchema,
+    /** Every one that can be given, in their order. */
+    chapters: z.array(chapterSchema),
     course: z.object({ id: uuidSchema(), title: z.string() }),
-    next: chapterSchema.nullable(),
     today: z.date(),
   }),
   reach: "company",
   run: async ({ actor: { organizationId }, db, now }, { chapterId }) => {
-    const [chapter] = await loadLibraryChapters({ chapterIds: [chapterId], courseIds: [] });
+    const [found] = await loadLibraryChapters({ chapterIds: [chapterId], courseIds: [] });
 
     const course =
-      chapter &&
+      found &&
       (await findTeachableCourse(prisma, {
         chapterIds: [chapterId],
-        courseId: chapter.course.id,
+        courseId: found.course.id,
         organizationId,
       }));
 
-    if (!course || course.isOwn) {
+    if (!course?.isCatalog) {
       return notThere();
     }
 
-    const { today } = await readToday(db, now);
-    const nextId = await findNextChapterId(prisma, { chapterId, courseId: course.id });
-
-    const [next] = nextId ? await loadLibraryChapters({ chapterIds: [nextId], courseIds: [] }) : [];
+    const [{ today }, chapterIds] = await Promise.all([
+      readToday(db, now),
+      listGivableChapterIds(prisma, course.id),
+    ]);
 
     return {
-      chapter,
+      chapters: await loadLibraryChapters({ chapterIds, courseIds: [] }),
       course: { id: course.id, title: course.title },
-      next: next?.course.id === course.id ? next : null,
       today,
     };
   },

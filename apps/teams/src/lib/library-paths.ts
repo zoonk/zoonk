@@ -3,7 +3,8 @@ import { getCompanyPath } from "./company-paths";
 export const LIBRARY_PATH = "/courses/library";
 export const OWN_COURSES_PATH = "/settings/own-courses";
 
-export function getLibraryChapterPath({
+/** At the chapter somebody found, whose course opens. */
+export function getLibraryCoursePath({
   chapterId,
   company,
 }: {

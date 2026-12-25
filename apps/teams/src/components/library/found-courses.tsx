@@ -2,9 +2,9 @@
 
 import { Give } from "@/components/give/give";
 import { useLanguageName } from "@/components/given/given-title";
-import { type FoundChapter } from "@/lib/actions/library-actions";
+import { type FoundCourse } from "@/lib/actions/library-actions";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getLibraryChapterPath } from "@/lib/library-paths";
+import { getLibraryCoursePath } from "@/lib/library-paths";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import {
   ListGroup,
@@ -64,12 +64,12 @@ export function FoundLanguage({
   );
 }
 
-export function FoundChapters({
-  chapters,
+export function FoundCourses({
+  courses,
   company,
   words,
 }: {
-  chapters: readonly FoundChapter[];
+  courses: readonly FoundCourse[];
   company: string;
   words: string;
 }) {
@@ -78,17 +78,17 @@ export function FoundChapters({
   return (
     <PageSection>
       <ListGroup>
-        {chapters.map(({ course, id, lessons, title }) => (
-          <ListRowLink href={getLibraryChapterPath({ chapterId: id, company })} key={id}>
+        {courses.map(({ chapter, chapterId, chapters, id, title }) => (
+          <ListRowLink href={getLibraryCoursePath({ chapterId, company })} key={id}>
             <ListRowIcon>
               <BookOpenIcon />
             </ListRowIcon>
             <ListRowContent>
               <ListRowTitle>{title}</ListRowTitle>
-              <ListRowDescription>{course.title}</ListRowDescription>
+              {chapter && <ListRowDescription>{chapter}</ListRowDescription>}
             </ListRowContent>
             <ListRowTrailing>
-              {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons })}
+              {t("{count, plural, one {# chapter} other {# chapters}}", { count: chapters })}
             </ListRowTrailing>
           </ListRowLink>
         ))}

@@ -193,6 +193,16 @@ describe("a whole course of Zoonk's, given at once", () => {
     const askAs = (persona: Persona) =>
       ask(world, { as: persona, capability: askForLesson, sent: { givenId, lessonId } });
 
+    const setLimit = (aiLimitMicros: bigint | null) =>
+      world.db.teamsCompany.updateMany({ data: { aiLimitMicros }, where: {} });
+
+    await setLimit(1n);
+
+    // Far from where they are, it waits for room on the bill.
+    await expect(askAs("nina")).resolves.toMatchObject({ reason: "limitFull", status: "refused" });
+
+    await setLimit(null);
+
     await expect(askAs("priya")).resolves.toMatchObject({ status: "notFound" });
 
     const twice = await Promise.all([askAs("nina"), askAs("nina")]);

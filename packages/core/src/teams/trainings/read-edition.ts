@@ -6,10 +6,15 @@ import { getLessonGenerationStates } from "../../library/generation/lesson-gener
 import { type SaidLesson, readLanguageGap } from "../languages/language-pair";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { type Brief, TEST_WORK, isGoing } from "./brief";
-import { findTeachableCourse } from "./find-teachable-course";
+import {
+  type TeachableCourse,
+  findTeachableCourse,
+  listFirstLessons,
+} from "./find-teachable-course";
 import { namingSchema, toNaming, toWriting, writingSchema } from "./training-parts";
 
 const lessonSchema = z.object({
+  chapterId: uuidSchema(),
   /** Of another language, its new version when one waits for a yes. */
   id: uuidSchema(),
   isRead: z.boolean(),
@@ -21,9 +26,12 @@ const lessonSchema = z.object({
 });
 
 export const editionSchema = z.object({
+  chapters: z.array(z.object({ id: uuidSchema(), title: z.string() })),
   courseId: uuidSchema(),
   id: uuidSchema(),
   isBehind: z.boolean(),
+  /** One of Zoonk's: its first lessons are written when it's given, and the others as people get to them. */
+  isCatalog: z.boolean(),
   isGoing: z.boolean(),
   isReady: z.boolean(),
   /** Every lesson of it is there, and its test. */
@@ -52,6 +60,15 @@ function toShown({
 }) {
   const id = said?.version?.isWritten ? said.version.id : lessonId;
   return { id, isRead: read.has(id), isUnsure: said?.isUnsure ?? false };
+}
+
+/** Of one of Zoonk's courses, the ones it doesn't open with. */
+function listLater(course: TeachableCourse | null): Set<string> {
+  const first = new Set(course ? listFirstLessons(course).map(({ id }) => id) : []);
+
+  return new Set(
+    course?.isCatalog ? course.lessons.flatMap(({ id }) => (first.has(id) ? [] : [id])) : [],
+  );
 }
 
 /** One language of a course, for whoever writes it. */
@@ -97,21 +114,31 @@ export async function readEdition(
 
   // Another language's test is written on its own, or with the rest of that language.
   const testWorks = isMain ? [TEST_WORK] : [TEST_WORK, courseId];
+  const later = listLater(course);
+
+  const toShownWriting = (id: string, writing: ReturnType<typeof toWriting>) =>
+    later.has(id) && writing !== "failed" ? ("asTheyGo" as const) : writing;
 
   return {
+    chapters: course?.chapters ?? [],
     isBehind: gap.isBehind,
+    isCatalog: course?.isCatalog ?? false,
     isGoing: isGoing(brief, courseId),
     isOwn,
-    isWhole: gap.isWhole && lessons.every(({ isWritten }) => isWritten),
-    lessons: lessons.map(({ id, isTest, isWritten, minutes, title }) => ({
+    isWhole: gap.isWhole && lessons.every(({ id, isWritten }) => isWritten || later.has(id)),
+    lessons: lessons.map(({ chapterId, id, isTest, isWritten, minutes, title }) => ({
+      chapterId,
       ...toShown({ id, read, said: said.get(id) }),
       minutes,
       title,
-      writing: toWriting({
-        isGoing: isTest ? isWorkedOn(...testWorks) : isWorkedOn(courseId),
-        isWritten,
-        state: states.get(id)?.status,
-      }),
+      writing: toShownWriting(
+        id,
+        toWriting({
+          isGoing: isTest ? isWorkedOn(...testWorks) : isWorkedOn(courseId),
+          isWritten,
+          state: states.get(id)?.status,
+        }),
+      ),
     })),
     lost: gap.lessons.flatMap(({ lost }) => lost),
     naming: toNaming({ isGoing: isWorkedOn(courseId), status: row?.outlineStatus }),

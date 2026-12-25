@@ -8,6 +8,7 @@ import { getLessonGenerationStates } from "../../library/generation/lesson-gener
 import { defineOwnChange } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { notThere, refuse } from "../access/teams-answer";
+import { hasLivePlan } from "../has-live-plan";
 import { LESSONS_AHEAD } from "../trainings/find-teachable-course";
 import { requestWriting } from "../writing/request-writing";
 import { type OpenedCourse, isLeft } from "./given";
@@ -55,7 +56,7 @@ export const askForLesson = defineOwnChange({
   output: z.object({ isWritten: z.boolean() }),
   run: async ({ now, ...asking }, named) => {
     const { actor, tx } = asking;
-    const { isCatalog, lesson } = await openForChange(asking, { ...named, version: null });
+    const { isCatalog, lesson, lessons } = await openForChange(asking, { ...named, version: null });
 
     if (lesson.version !== null) {
       return { isWritten: true };
@@ -67,19 +68,34 @@ export const askForLesson = defineOwnChange({
 
     const { organizationId, userId } = actor;
     const lessonIds = [named.lessonId];
-    const asked = await askForLessons(tx, { lessonIds, now, organizationId, userId });
+    const next = lessons.filter((one) => isLeft(one)).slice(0, LESSONS_AHEAD);
+
+    const isNext = lessons.some(({ part }) => part) && next.some(({ id }) => id === named.lessonId);
+
+    const asked = await askForLessons(tx, { isNext, lessonIds, now, organizationId, userId });
     return asked.status === "owed" ? { isWritten: false } : refuse(asked.status);
   },
 });
 
 /**
- * On the bill of whoever gave the course, once for everybody. Somebody is in it already, so a full limit
- * doesn't stop it. Of people who get there together, the first one asks.
+ * On the bill of whoever gave the course, once for everybody. `isNext` is what somebody who began it gets to
+ * next, which a full limit doesn't stop. Any other lesson waits for room, and none is written without a plan. Of
+ * people who get there together, the first one asks.
  */
 export async function askForLessons(
   tx: TransactionClient,
-  { lessonIds, now, organizationId, userId }: Asking & { lessonIds: readonly string[] },
+  {
+    isNext,
+    lessonIds,
+    now,
+    organizationId,
+    userId,
+  }: Asking & { isNext: boolean; lessonIds: readonly string[] },
 ): ReturnType<typeof requestWriting> {
+  if (!(await hasLivePlan(organizationId, { db: tx, now }))) {
+    return { status: "noPlan" };
+  }
+
   await lockBill(tx, organizationId);
   const held = await listOnTheirWay(tx, { lessonIds, now, organizationId });
 
@@ -87,7 +103,7 @@ export async function askForLessons(
     lessons: lessonIds.filter((id) => !held.has(id)),
     now,
     payer: { kind: "company", organizationId },
-    started: true,
+    started: isNext,
     userId,
   });
 }
@@ -112,7 +128,7 @@ export async function askAhead(
     .flatMap(({ id, version }) => (version === null ? [id] : []));
 
   if (isCatalog && missing.length > 0) {
-    await askForLessons(tx, { ...asking, lessonIds: missing });
+    await askForLessons(tx, { ...asking, isNext: true, lessonIds: missing });
   }
 }
 
