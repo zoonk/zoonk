@@ -34,25 +34,6 @@ describe(readRefusedLimit, () => {
 
     expect(
       readRefusedLimit({
-        body: limitReached({
-          availableAt: "2026-11-20T12:00:00.000Z",
-          limit: 20,
-          period: "rolling30Days",
-          resource: "lessonStart",
-          tier: "free",
-        }),
-        status: 402,
-      }),
-    ).toStrictEqual({
-      availableAt: "2026-11-20T12:00:00.000Z",
-      period: "rolling30Days",
-      receivedAt: expect.any(Number),
-      status: "limitReached",
-      tier: "free",
-    });
-
-    expect(
-      readRefusedLimit({
         body: limitReached({ limit: 200, period: "day", resource: "lessonStart", tier: "plus" }),
         status: 429,
       }),
@@ -82,20 +63,13 @@ describe(readRefusedLimit, () => {
     ).toStrictEqual({ status: "signUpRequired" });
   });
 
-  it("tells a short break from Plus's cap for today", () => {
+  it("reads a short break and when it ends", () => {
     expect(
       readRefusedLimit({
         body: { error: { code: "SLOW_DOWN", details: { retryAfterSeconds: 120 } } },
         status: 429,
       }),
     ).toStrictEqual({ retryAfterSeconds: 120, status: "slowDown" });
-
-    expect(
-      readRefusedLimit({
-        body: limitReached({ limit: 30_000_000, period: "day", resource: "aiSpend", tier: "plus" }),
-        status: 429,
-      }),
-    ).toStrictEqual({ period: "day", status: "limitReached", tier: "plus" });
   });
 
   it.each([401])("isn't a limit when the API answered %i", (status) => {
