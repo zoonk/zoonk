@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
@@ -71,7 +71,7 @@ describe(releaseStaleLessonClaims, () => {
     expect(states.get(takenOver.id)).toStrictEqual({ runId: other, status: "generating" });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: held.id } }),
+      db.query.lessons.findFirst({ where: { id: held.id } }).then(foundRow),
     ).resolves.toMatchObject({ specStatus: "failed" });
   });
 });
@@ -133,7 +133,9 @@ describe(requestLessonGeneration, () => {
       status: "setAside",
     });
 
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(0);
 
     await expect(requestLessonGeneration({ lessonId: heldBack.id })).resolves.toMatchObject({
       lessonId: heldBack.id,
@@ -162,8 +164,8 @@ describe(requestLessonGeneration, () => {
     await requestLessonGeneration({ lessonId: lesson.id });
 
     await expect(
-      prisma.usageRecord.findMany({
-        select: { generated: true, kind: true, targetId: true },
+      db.query.usageRecords.findMany({
+        columns: { generated: true, kind: true, targetId: true },
         where: { userId: user.id },
       }),
     ).resolves.toStrictEqual([{ generated: true, kind: "lessonStart", targetId: lesson.id }]);
@@ -185,9 +187,10 @@ describe(requestLessonGeneration, () => {
     expect(requests.map((request) => request.status)).toStrictEqual(["start", "start"]);
 
     await expect(
-      prisma.usageRecord.count({
-        where: { generated: true, kind: "lessonStart", targetId: lesson.id },
-      }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ generated: true, kind: "lessonStart", targetId: lesson.id }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -199,7 +202,7 @@ describe(requestLessonGeneration, () => {
       libraryLessonFixture(),
     ]);
 
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
     const lessonId = lesson.id;
     mockSession(writer.id);
 
@@ -209,17 +212,20 @@ describe(requestLessonGeneration, () => {
 
     await expect(requestLessonGeneration({ lessonId })).resolves.toMatchObject({ status: "start" });
 
-    const where = { targetId: lessonId, userId: guest.id };
+    const where = { targetId: lessonId, userId: guest.id } satisfies Filter<"usageRecords">;
 
-    await expect(prisma.usageRecord.count({ where })).resolves.toBe(0);
+    await expect(db.$count(tables.usageRecords, matching.usageRecords(where))).resolves.toBe(0);
 
-    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(eq(tables.lessons.id, lessonId));
 
     await expect(
       startLibraryLesson({ input: { timeZone: "UTC" }, lessonId }),
     ).resolves.toMatchObject({ status: "started" });
 
-    await expect(prisma.usageRecord.findFirstOrThrow({ where })).resolves.toMatchObject({
+    await expect(db.query.usageRecords.findFirst({ where }).then(foundRow)).resolves.toMatchObject({
       costMicros: 0,
       countedAt: expect.any(Date),
       generated: false,
@@ -238,7 +244,7 @@ describe(requestLessonGeneration, () => {
     ]);
 
     const lesson = await libraryLessonFixture({ ownerId: guest.id });
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
     mockGuestSession(guest.id);
 
     await expect(requestLessonGeneration({ lessonId: lesson.id })).resolves.toMatchObject({
@@ -248,18 +254,18 @@ describe(requestLessonGeneration, () => {
     const workflowRunId = randomUUID();
 
     await Promise.all([
-      prisma.lesson.update({
-        data: { contentRunId: workflowRunId, contentStatus: "running" },
-        where: { id: lesson.id },
-      }),
-      prisma.usageRecord.create({
-        data: {
+      db
+        .update(tables.lessons)
+        .set({ contentRunId: workflowRunId, contentStatus: "running" })
+        .where(eq(tables.lessons.id, lesson.id)),
+      db
+        .insert(tables.usageRecords)
+        .values({
           countedAt: new Date(),
           kind: "lessonStart",
           targetId: lesson.id,
           userId: played.id,
-        },
-      }),
+        }),
       learningEventFixture({
         contentIds: { lessonId: lesson.id },
         lessonKind: "library",
@@ -281,7 +287,7 @@ describe(requestLessonGeneration, () => {
     expect(allowance?.generatedLessons?.used).toBe(0);
 
     await expect(
-      prisma.usageRecord.findFirstOrThrow({ where: { userId: guest.id } }),
+      db.query.usageRecords.findFirst({ where: { userId: guest.id } }).then(foundRow),
     ).resolves.toMatchObject({
       costMicros: 200_000,
       guestSpendMicros: 200_000,
@@ -289,7 +295,7 @@ describe(requestLessonGeneration, () => {
     });
 
     await expect(
-      prisma.usageRecord.findFirstOrThrow({ where: { userId: played.id } }),
+      db.query.usageRecords.findFirst({ where: { userId: played.id } }).then(foundRow),
     ).resolves.toMatchObject({ releasedAt: null, targetId: lesson.id });
 
     await expect(requestLessonGeneration({ lessonId: next.id })).resolves.toMatchObject({
@@ -324,7 +330,7 @@ describe(requestLessonGeneration, () => {
     const [first, second] = await Promise.all([libraryLessonFixture(), libraryLessonFixture()]);
 
     await Promise.all([
-      prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } }),
+      db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id)),
       planItemFixture({ lessonId: first.id, planId: plan.id, position: 0 }),
       planItemFixture({ lessonId: second.id, planId: plan.id, position: 1 }),
     ]);
@@ -341,8 +347,8 @@ describe(requestLessonGeneration, () => {
     });
 
     await expect(
-      prisma.usageRecord.findMany({
-        select: { generated: true, targetId: true },
+      db.query.usageRecords.findMany({
+        columns: { generated: true, targetId: true },
         where: { userId: guest.id },
       }),
     ).resolves.toStrictEqual([{ generated: true, targetId: first.id }]);
@@ -355,7 +361,12 @@ describe(requestLessonGeneration, () => {
       libraryLessonFixture(),
       libraryLessonFixture(),
       libraryLessonFixture(),
-      prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } }),
+      db
+        .update(tables.users)
+        .set({ isAnonymous: true })
+        .where(eq(tables.users.id, guest.id))
+        .returning()
+        .then(foundRow),
     ]);
 
     const request = (lessonId: string) =>
@@ -370,9 +381,9 @@ describe(requestLessonGeneration, () => {
     });
 
     await expect(
-      prisma.usageRecord.findMany({
-        select: { targetId: true },
-        where: { generated: true, releasedAt: null, userId: guest.id },
+      db.query.usageRecords.findMany({
+        columns: { targetId: true },
+        where: { generated: true, releasedAt: { isNull: true }, userId: guest.id },
       }),
     ).resolves.toStrictEqual([{ targetId: next.id }]);
   });
@@ -380,7 +391,7 @@ describe(requestLessonGeneration, () => {
   it("counts a lesson outside the plan as the lesson start it leads to, and refuses a guest past their one", async () => {
     const [lesson, guest] = await Promise.all([libraryLessonFixture(), userFixture()]);
 
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
     await usageRecordsFixture({ count: 1, generated: true, userId: guest.id });
     mockGuestSession(guest.id);
 

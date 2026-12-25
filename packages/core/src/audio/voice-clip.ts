@@ -20,6 +20,7 @@ import {
 import { toSlug } from "@zoonk/utils/string";
 import { deleteStoredFile } from "../files/delete-stored-file";
 import { readStoredFile } from "../files/read-stored-file";
+import { type ContentAnalytics } from "../library/generation/content-analytics";
 import { AUDIO_MIME_TYPE, uploadSpeechClip } from "./_utils/speech-clips";
 import { uploadAudio } from "./upload-audio";
 
@@ -32,7 +33,7 @@ export type ClipDestination =
   | { kind: "speechClip"; ownerId: string | null };
 
 /** Every voicing a workflow pays for carries its run, so its cost reads back to that run. */
-export type ClipAnalytics = { distinctId?: string; goalId?: string; traceId: string };
+export type ClipAnalytics = ContentAnalytics & { traceId: string };
 
 /** Other learners can ask for a clip any time, so a check before it's shown doesn't queue behind flex work. */
 export const STRICT_CHECK_TIER = chooseServiceTier({ wait: "soon" });

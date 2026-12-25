@@ -1,7 +1,7 @@
 import "server-only";
 import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { type GoalTutorPage, type TutorLink } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getActivityDay } from "../../../learner/_utils/activity-day";
 import { findCountedGoals } from "../../../lesson-player/_utils/lesson-runs";
 import { sumBrainPower } from "../../../lesson-player/_utils/site-study";
@@ -46,7 +46,7 @@ function getMissionTitle({ detail }: GoalMission): string | null {
 /** With a company, only what was earned in the goals with it. */
 async function readBrainPower({ date, goal }: { date: Date; goal: Lookup["goal"] }) {
   const { userId } = goal;
-  const goalIds = await findCountedGoals(prisma, goal);
+  const goalIds = await findCountedGoals(db, goal);
 
   if (goalIds) {
     const [today, total] = await Promise.all([
@@ -59,7 +59,7 @@ async function readBrainPower({ date, goal }: { date: Date; goal: Lookup["goal"]
 
   const [progress, day] = await Promise.all([
     getUserProgress({ userId }),
-    prisma.dailyProgress.findUnique({ where: { userDate: { date, userId } } }),
+    db.query.dailyProgress.findFirst({ where: { date: { eq: date }, userId } }),
   ]);
 
   return { today: day?.brainPowerEarned ?? 0, total: Number(progress?.totalBrainPower ?? 0) };

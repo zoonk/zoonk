@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -89,8 +89,8 @@ async function setup() {
 }
 
 function lessonsOf({ planId, skillId }: { planId: string; skillId: string }) {
-  return prisma.planItem.findMany({
-    select: { completedAt: true, status: true },
+  return db.query.planItems.findMany({
+    columns: { completedAt: true, status: true },
     where: { kind: "lesson", planId, skillId },
   });
 }
@@ -123,24 +123,24 @@ describe("a skill that joins an exam's written part", () => {
     expect(after).toStrictEqual(after.map(() => ({ completedAt: null, status: "todo" })));
 
     await expect(
-      prisma.learnerSkill.findUniqueOrThrow({
-        where: { userSkill: { skillId: languageId, userId: user.id } },
-      }),
+      db.query.learnerSkills
+        .findFirst({ where: { skillId: languageId, userId: user.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({ reps: 7, state: "solid" });
   });
 
   it("brings back lessons a notice change moved into it, after every lesson was finished", async () => {
     const { blueprint, goal, languageId, plan } = await setup();
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: PLACED_AT, status: "done" },
-      where: { kind: "lesson", planId: plan.id, status: "todo" },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: PLACED_AT, status: "done" })
+      .where(matching.planItems({ kind: "lesson", planId: plan.id, status: "todo" }));
 
-    await prisma.examBlueprint.update({
-      data: { structure: toStructure(["Discursiva", "Português"]) },
-      where: { id: blueprint.id },
-    });
+    await db
+      .update(tables.examBlueprints)
+      .set({ structure: toStructure(["Discursiva", "Português"]) })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
 
     vi.setSystemTime(new Date("2020-09-30T12:00:00Z"));
     await refreshGoalPath({ goalId: goal.id });

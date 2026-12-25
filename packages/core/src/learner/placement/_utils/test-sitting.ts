@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { type AnalyticsEvent } from "../../../analytics/events";
 import { testEventContext, testStartRow, trackTestEvents } from "../../../analytics/test-events";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
@@ -69,7 +69,13 @@ export async function openTestSitting({
         return saved.after.sitting;
       }
 
-      await tx.plan.update({ data: { placementPreparedAt: null }, where: { goalId: goal.id } });
+      foundRow(
+        await tx
+          .update(tables.plans)
+          .set({ placementPreparedAt: null })
+          .where(eq(tables.plans.goalId, goal.id))
+          .returning({ id: tables.plans.id }),
+      );
 
       await oweFollowUps({
         db: tx,
@@ -205,16 +211,15 @@ export async function refreshTestSummary({
   goalId: string;
   tx: TransactionClient;
 }): Promise<void> {
-  const goal = await tx.goal.findUnique({ where: { id: goalId } });
+  const goal = await tx.query.goals.findFirst({ where: { id: goalId } });
 
   if (!goal || !readFocusTestRecord(goal)?.summary) {
     return;
   }
 
-  const plan = await tx.plan.findUniqueOrThrow({
-    select: { graph: true, settings: true },
-    where: { goalId },
-  });
+  const plan = foundRow(
+    await tx.query.plans.findFirst({ columns: { graph: true, settings: true }, where: { goalId } }),
+  );
 
   await keepSummaryCurrent({ goal, plan: getPlanState({ goal, plan }), tx });
 }

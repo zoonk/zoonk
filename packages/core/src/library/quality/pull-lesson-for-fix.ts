@@ -1,15 +1,15 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 
 export async function pullLessonForFix(lessonId: string): Promise<boolean> {
-  const { count } = await prisma.lesson.updateMany({
-    data: { contentStatus: "failed" },
-    where: { contentStatus: "completed", id: lessonId },
-  });
+  const { rowCount } = await db
+    .update(tables.lessons)
+    .set({ contentStatus: "failed" })
+    .where(matching.lessons({ contentStatus: "completed", id: lessonId }));
 
-  if (count === 0) {
+  if (!rowCount) {
     return false;
   }
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { type TutorSubject } from "./tutor-subject";
 
 const NOT_FOUND = { status: "notFound" } as const;
@@ -7,19 +7,26 @@ const NOT_FOUND = { status: "notFound" } as const;
 export function getSubjectThreadColumn(subject: TutorSubject) {
   switch (subject.kind) {
     case "call":
-      return { languageConversationId: subject.call.id };
+      return { languageConversationId: subject.call.id } satisfies Filter<"lessonQuestionThreads">;
     case "chapter":
-      return { chapterId: subject.chapterId };
+      return { chapterId: subject.chapterId } satisfies Filter<"lessonQuestionThreads">;
     case "item":
-      return { itemId: subject.item.id };
+      return { itemId: subject.item.id } satisfies Filter<"lessonQuestionThreads">;
     case "lesson":
-      return { libraryLessonId: subject.lesson.id };
+      return { libraryLessonId: subject.lesson.id } satisfies Filter<"lessonQuestionThreads">;
     case "mock":
-      return { mockExamId: subject.mockExamId };
+      return { mockExamId: subject.mockExamId } satisfies Filter<"lessonQuestionThreads">;
     case "plan":
-      return { goalId: subject.goal.id, id: subject.conversationId, kind: subject.kind };
+      return {
+        goalId: subject.goal.id,
+        id: subject.conversationId,
+        kind: subject.kind,
+      } satisfies Filter<"lessonQuestionThreads">;
     case "subject":
-      return { subjectGoalId: subject.goal.id, subjectKey: subject.syllabusSubject.key };
+      return {
+        subjectGoalId: subject.goal.id,
+        subjectKey: subject.syllabusSubject.key,
+      } satisfies Filter<"lessonQuestionThreads">;
     default:
       return subject satisfies never;
   }
@@ -33,7 +40,7 @@ export async function findTutorThread({
   userId: string;
 }) {
   if (subject.kind === "plan") {
-    const thread = await prisma.lessonQuestionThread.findUnique({
+    const thread = await db.query.lessonQuestionThreads.findFirst({
       where: { id: subject.conversationId },
     });
 
@@ -46,8 +53,8 @@ export async function findTutorThread({
 
     if (
       !thread &&
-      (await prisma.tutorQuestionActivity.findFirst({
-        select: { questionId: true },
+      (await db.query.tutorQuestionActivities.findFirst({
+        columns: { questionId: true },
         where: { conversationId: subject.conversationId },
       }))
     ) {
@@ -57,7 +64,7 @@ export async function findTutorThread({
     return { status: "ready" as const, thread };
   }
 
-  const thread = await prisma.lessonQuestionThread.findFirst({
+  const thread = await db.query.lessonQuestionThreads.findFirst({
     where: { ...getSubjectThreadColumn(subject), userId },
   });
 

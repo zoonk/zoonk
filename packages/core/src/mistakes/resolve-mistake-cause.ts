@@ -3,7 +3,7 @@ import {
   type MistakeCauseInput,
   classifyMistakeCause,
 } from "@zoonk/ai/tasks/mistakes/mistake-cause";
-import { type MistakeCause } from "@zoonk/db";
+import { type MistakeCause, matching, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
@@ -27,21 +27,21 @@ export async function resolveMistakeCause({
   });
 
   const saved = await writeLearnerChange({ userId }, async (tx) => {
-    const [mistake] = await tx.mistake.updateManyAndReturn({
-      data: { cause: data.cause },
-      select: { attemptId: true },
-      where: { cause: null, id: mistakeId, userId },
-    });
+    const [mistake] = await tx
+      .update(tables.mistakes)
+      .set({ cause: data.cause })
+      .where(matching.mistakes({ cause: { isNull: true }, id: mistakeId, userId }))
+      .returning({ attemptId: tables.mistakes.attemptId });
 
     if (!mistake) {
       return unchanged(null);
     }
 
     if (mistake.attemptId) {
-      await tx.attempt.updateMany({
-        data: { cause: data.cause },
-        where: { cause: null, id: mistake.attemptId, userId },
-      });
+      await tx
+        .update(tables.attempts)
+        .set({ cause: data.cause })
+        .where(matching.attempts({ cause: { isNull: true }, id: mistake.attemptId, userId }));
     }
 
     return data.cause;

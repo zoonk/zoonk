@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getRequestPlatform } from "../analytics/request-platform";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
@@ -50,8 +50,8 @@ export type ChapterMindMapRequest =
 
 /** The chapter's lessons the run writes or joins first: every one not written and not set aside. */
 async function findLessonsToWrite(chapterId: string): Promise<string[]> {
-  const rows = await prisma.chapterLesson.findMany({
-    select: { lessonId: true },
+  const rows = await db.query.chapterLessons.findMany({
+    columns: { lessonId: true },
     where: { chapterId },
   });
 

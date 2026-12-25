@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -72,7 +72,10 @@ function officialOrder(extractedText: string, host = "obrnadzor.gov.ru") {
 }
 
 async function readEdition(examBlueprintId: string) {
-  const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: examBlueprintId } });
+  const stored = foundRow(
+    await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
+  );
+
   return { edition: examEditionSchema.parse(stored.edition), examDate: stored.examDate };
 }
 
@@ -118,10 +121,10 @@ describe(recordExamDays, () => {
 
     const examBlueprintId = blueprint.id;
 
-    await prisma.examBlueprint.update({
-      data: { edition: { ...edition([]), year: 2099 } },
-      where: { id: examBlueprintId },
-    });
+    await db
+      .update(tables.examBlueprints)
+      .set({ edition: { ...edition([]), year: 2099 } })
+      .where(eq(tables.examBlueprints.id, examBlueprintId));
 
     const finding = {
       dates: dates.map((date) => ({ date, label: "Физика", passage: date })),
@@ -132,7 +135,9 @@ describe(recordExamDays, () => {
 
     const plan = async () =>
       getPlanExamDays({
-        blueprint: await prisma.examBlueprint.findUniqueOrThrow({ where: { id: examBlueprintId } }),
+        blueprint: foundRow(
+          await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
+        ),
         details: { examMonth: 8, examYear: 2099 },
         goalDate: null,
         today: "2099-01-01",

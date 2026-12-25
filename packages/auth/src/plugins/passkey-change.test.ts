@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { betterAuth } from "better-auth/minimal";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -72,7 +72,7 @@ async function signUp(existingEmail?: string) {
     : await request("/sign-up/email", { email, name: "Staff", password });
 
   const { token, user } = body as { token: string; user: { id: string } };
-  await prisma.user.update({ data: { emailVerified: true }, where: { id: user.id } });
+  await db.update(tables.users).set({ emailVerified: true }).where(eq(tables.users.id, user.id));
 
   /** Signs in again with a code sent to this address, as the page does before a first passkey. */
   async function enterCode() {
@@ -111,7 +111,10 @@ async function signUp(existingEmail?: string) {
   }
 
   async function passkeys() {
-    return prisma.passkey.findMany({ orderBy: { createdAt: "asc" }, where: { userId: user.id } });
+    return db.query.passkeys.findMany({
+      orderBy: { createdAt: "asc" },
+      where: { userId: user.id },
+    });
   }
 
   return {
@@ -374,7 +377,7 @@ describe("staff authority", () => {
     "/admin/ban-user",
   ] as const)("blocks the unused authority-changing endpoint %s", async (path) => {
     const admin = await signUp();
-    await prisma.user.update({ data: { role: "admin" }, where: { id: admin.userId } });
+    await db.update(tables.users).set({ role: "admin" }).where(eq(tables.users.id, admin.userId));
     await admin.registerFirst(makeRestoreKey());
     const agent = await signUp();
     await agent.registerFirst(makeRestoreKey());
@@ -392,22 +395,24 @@ describe("staff authority", () => {
     await expect(admin.request(path, body)).resolves.toMatchObject({ status: 403 });
 
     await expect(
-      prisma.user.findUniqueOrThrow({ where: { id: agent.userId } }),
+      db.query.users.findFirst({ where: { id: agent.userId } }).then(foundRow),
     ).resolves.toMatchObject({ role: "user" });
 
-    await expect(prisma.user.findUnique({ where: { email } })).resolves.toBeNull();
+    await expect(db.query.users.findFirst({ where: { email } })).resolves.toBeUndefined();
   });
 
   it("refuses impersonation, which would let a session act as anyone", async () => {
     const admin = await signUp();
     const learner = await signUp();
-    await prisma.user.update({ data: { role: "admin" }, where: { id: admin.userId } });
+    await db.update(tables.users).set({ role: "admin" }).where(eq(tables.users.id, admin.userId));
 
     await expect(
       admin.request("/admin/impersonate-user", { userId: learner.userId }),
     ).resolves.toMatchObject({ body: { code: "STAFF_AUTHORITY_LOCKED" }, status: 403 });
 
-    await expect(prisma.session.count({ where: { userId: learner.userId } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.sessions, eq(tables.sessions.userId, learner.userId)),
+    ).resolves.toBe(1);
 
     await expect(admin.request("/admin/stop-impersonating", {})).resolves.not.toMatchObject({
       body: { code: "STAFF_AUTHORITY_LOCKED" },
@@ -418,22 +423,22 @@ describe("staff authority", () => {
 describe("staff authority restoration", () => {
   it("cannot unban a revoked admin through a browser session", async () => {
     const admin = await signUp();
-    await prisma.user.update({ data: { role: "admin" }, where: { id: admin.userId } });
+    await db.update(tables.users).set({ role: "admin" }).where(eq(tables.users.id, admin.userId));
     await admin.registerFirst(makeRestoreKey());
     const revoked = await signUp();
     await revoked.registerFirst(makeRestoreKey());
 
-    await prisma.user.update({
-      data: { banReason: "Staff access revoked", banned: true, role: "admin" },
-      where: { id: revoked.userId },
-    });
+    await db
+      .update(tables.users)
+      .set({ banReason: "Staff access revoked", banned: true, role: "admin" })
+      .where(eq(tables.users.id, revoked.userId));
 
     await expect(
       admin.request("/admin/unban-user", { userId: revoked.userId }),
     ).resolves.toMatchObject({ body: { code: "STAFF_AUTHORITY_LOCKED" }, status: 403 });
 
     await expect(
-      prisma.user.findUniqueOrThrow({ where: { id: revoked.userId } }),
+      db.query.users.findFirst({ where: { id: revoked.userId } }).then(foundRow),
     ).resolves.toMatchObject({ banned: true, role: "admin" });
 
     await expect(revoked.passkeys()).resolves.toHaveLength(1);

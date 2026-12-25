@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -155,7 +155,7 @@ describe(saveLessonSpecs, () => {
 
     const [, splitId] = saved.status === "saved" ? saved.lessonIds : [];
 
-    const order = await prisma.chapterLesson.findMany({
+    const order = await db.query.chapterLessons.findMany({
       orderBy: { position: "asc" },
       where: { chapterId: chapter.id },
     });
@@ -168,8 +168,8 @@ describe(saveLessonSpecs, () => {
     ]);
 
     const [stored, split] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: first.id } }),
-      prisma.lesson.findUniqueOrThrow({ where: { id: splitId ?? "" } }),
+      db.query.lessons.findFirst({ where: { id: first.id } }).then(foundRow),
+      db.query.lessons.findFirst({ where: { id: splitId ?? "" } }).then(foundRow),
     ]);
 
     expect(stored).toMatchObject({
@@ -227,8 +227,8 @@ describe(saveLessonSpecs, () => {
     });
 
     const [lesson, items] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: first.id } }),
-      prisma.planItem.findMany({ where: { id: { in: [todo.id, done.id] } } }),
+      db.query.lessons.findFirst({ where: { id: first.id } }).then(foundRow),
+      db.query.planItems.findMany({ where: { id: { in: [todo.id, done.id] } } }),
     ]);
 
     expect(lesson).toMatchObject({
@@ -268,11 +268,11 @@ describe(saveLessonSpecs, () => {
       .mock.calls.map(([input]) => input.subjects.map((subject) => subject.item.title));
 
     const [splits, order] = await Promise.all([
-      prisma.lesson.findMany({
-        omit: { spec: true, summary: true },
-        where: { id: { in: splitIds } },
+      db.query.lessons.findMany({
+        columns: { spec: false, summary: false },
+        where: { id: { in: [...splitIds] } },
       }),
-      prisma.chapterLesson.findMany({
+      db.query.chapterLessons.findMany({
         orderBy: { position: "asc" },
         where: { chapterId: chapter.id },
       }),
@@ -300,9 +300,9 @@ describe(saveLessonSpecs, () => {
     await Promise.all([
       claimLibraryGeneration({ id: planned.id, target: "lessonSpec", workflowRunId: earlierRun }),
       claimLibraryGeneration({ id: first.id, target: "lessonSpec", workflowRunId }),
-      prisma.lessonSource.create({
-        data: { articles: ["Art. 1º"], lessonId: first.id, sourceId: law.id },
-      }),
+      db
+        .insert(tables.lessonSources)
+        .values({ articles: ["Art. 1º"], lessonId: first.id, sourceId: law.id }),
     ]);
 
     const earlier = await saveLessonSpecs({
@@ -328,9 +328,9 @@ describe(saveLessonSpecs, () => {
 
     expect(reusedId).toBe(sharedId);
 
-    const links = await prisma.lessonSource.findMany({
+    const links = await db.query.lessonSources.findMany({
+      columns: { articles: true, lessonId: true },
       orderBy: { createdAt: "asc" },
-      select: { articles: true, lessonId: true },
       where: { sourceId: law.id },
     });
 
@@ -381,11 +381,11 @@ describe(saveLessonSpecs, () => {
     ).resolves.toStrictEqual({ lessonIds: [lesson.id], status: "saved" });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toMatchObject({ title: spec.title });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),
+      db.query.planItems.findFirst({ where: { id: item.id } }).then(foundRow),
     ).resolves.toMatchObject({ titleSnapshot: spec.title });
   });
 
@@ -395,7 +395,10 @@ describe(saveLessonSpecs, () => {
     await claimLibraryGeneration({ id: first.id, target: "lessonSpec", workflowRunId });
     const part = splitPart("Temperatures, part two");
 
-    await prisma.lesson.update({ data: { specStatus: "pending" }, where: { id: first.id } });
+    await db
+      .update(tables.lessons)
+      .set({ specStatus: "pending" })
+      .where(eq(tables.lessons.id, first.id));
 
     await expect(
       saveLessonSpecs({
@@ -409,8 +412,8 @@ describe(saveLessonSpecs, () => {
     ).resolves.toStrictEqual({ status: "notClaimed" });
 
     const [split, placements] = await Promise.all([
-      prisma.lesson.findFirst({ where: { title: part.title } }),
-      prisma.chapterLesson.count({ where: { chapterId: chapter.id } }),
+      db.query.lessons.findFirst({ where: { title: part.title } }),
+      db.$count(tables.chapterLessons, eq(tables.chapterLessons.chapterId, chapter.id)),
     ]);
 
     expect({ placements, specStatus: split?.specStatus }).toStrictEqual({

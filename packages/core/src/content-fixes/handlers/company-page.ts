@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { PAGE_LIMITS } from "../../brands/pages/page-limits";
@@ -32,8 +32,8 @@ const pageFields = {
 };
 
 function findArchived(db: TransactionClient, lines: z.infer<typeof productLinesSchema>) {
-  return db.product.findMany({
-    where: { archivedAt: { not: null }, id: { in: lines.map(({ productId }) => productId) } },
+  return db.query.products.findMany({
+    where: { archivedAt: { isNotNull: true }, id: { in: lines.map(({ productId }) => productId) } },
   });
 }
 
@@ -76,7 +76,7 @@ export const brandPageSet = sharedRowHandler({
   complete: keepArchivedLines,
   fields: pageFields,
   load: async (db, id) => {
-    const page = await db.brandPage.findUnique({ where: { id } });
+    const page = await db.query.brandPages.findFirst({ where: { id } });
 
     return (
       page && {
@@ -89,16 +89,18 @@ export const brandPageSet = sharedRowHandler({
   named: ({ productLines }) => productLines,
   rules:
     "One language's words on the company's page: the line under its name, the words that finish the box's “I want to”, and each product's one line in the page's order. Send a whole field.",
-  table: sql`brand_pages`,
+  table: "brand_pages",
   validate: (row, next, { db }) =>
     changesField({ next, row }, "productLines")
       ? productLinesProblem(db, { next: next.productLines ?? [], row: row.productLines ?? [] })
       : null,
   write: (tx, id, values, { now }) =>
-    tx.brandPage.update({
-      data: { ...z.object(pageFields).partial().parse(values), editedAt: now },
-      where: { id },
-    }),
+    tx
+      .update(tables.brandPages)
+      .set({ ...z.object(pageFields).partial().parse(values), editedAt: now })
+      .where(eq(tables.brandPages.id, id))
+      .returning()
+      .then(foundRow),
 });
 
 const siteFields = {
@@ -120,7 +122,7 @@ export const brandSiteSet = sharedRowHandler({
   audience: "company",
   fields: siteFields,
   load: async (db, id) => {
-    const site = await db.brandSite.findUnique({ where: { id } });
+    const site = await db.query.brandSites.findFirst({ where: { id } });
 
     return (
       site && {
@@ -131,7 +133,7 @@ export const brandSiteSet = sharedRowHandler({
   },
   model: "BrandSite",
   rules: "The company's color and the languages its page is in.",
-  table: sql`brand_sites`,
+  table: "brand_sites",
   validate: async (row, next, { db, id }) => {
     if (!changesField({ next, row }, "languages")) {
       return null;
@@ -144,9 +146,9 @@ export const brandSiteSet = sharedRowHandler({
       return `languages keeps ${main} first: the page was made in it.`;
     }
 
-    const written = await db.brandPage.findMany({
-      select: { language: true },
-      where: { language: { in: languages }, organization: { brandSite: { id } } },
+    const written = await db.query.brandPages.findMany({
+      columns: { language: true },
+      where: { language: { in: [...languages] }, organization: { brandSite: { id } } },
     });
 
     const missing = languages.find((code) => !written.some((page) => page.language === code));
@@ -156,5 +158,10 @@ export const brandSiteSet = sharedRowHandler({
       : null;
   },
   write: (tx, id, values) =>
-    tx.brandSite.update({ data: z.object(siteFields).partial().parse(values), where: { id } }),
+    tx
+      .update(tables.brandSites)
+      .set(z.object(siteFields).partial().parse(values))
+      .where(eq(tables.brandSites.id, id))
+      .returning()
+      .then(foundRow),
 });

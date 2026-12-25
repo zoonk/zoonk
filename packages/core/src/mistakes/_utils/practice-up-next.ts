@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { loadGoalNext } from "../../stops/_utils/goal-agenda";
 import { type GoalNext } from "../../stops/goal-next-contract";
@@ -29,7 +29,7 @@ export async function loadPracticeUpNext({
   const activeId = goal ? null : await findActiveGoalId(userId);
 
   const open =
-    goal ?? (activeId ? await prisma.goal.findFirst({ where: { id: activeId, userId } }) : null);
+    goal ?? (activeId ? await db.query.goals.findFirst({ where: { id: activeId, userId } }) : null);
 
   const goalNext =
     open?.status === "active"

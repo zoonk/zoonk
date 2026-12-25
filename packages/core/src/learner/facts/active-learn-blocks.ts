@@ -1,4 +1,4 @@
-import { type StudySessionBlock, prisma } from "@zoonk/db";
+import { type StudySessionBlock, db } from "@zoonk/db";
 import { type ActiveLearnBlock } from "../../plans/_utils/up-next-item";
 import { readBlockPayload } from "../../sessions/block-payload";
 
@@ -6,9 +6,9 @@ export async function readActiveLearnBlocks(
   userId: string,
   goalId: string,
 ): Promise<ActiveLearnBlock[]> {
-  const blocks = await prisma.studySessionBlock.findMany({
+  const blocks = await db.query.studySessionBlocks.findMany({
+    columns: { kind: true, lessonId: true, payload: true, status: true },
     orderBy: { startedAt: "desc" },
-    select: { kind: true, lessonId: true, payload: true, status: true },
     where: { kind: "learn", session: { goalId, userId }, status: "active" },
   });
 

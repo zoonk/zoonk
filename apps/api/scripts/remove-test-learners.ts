@@ -1,7 +1,7 @@
 /** Lists the test learners by default; `--yes` removes them. */
 import { parseArgs } from "node:util";
 import { list } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { closeDatabase } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logInfo, reportFailure } from "@zoonk/utils/logger";
 import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
@@ -117,5 +117,5 @@ try {
   reportFailure("Removing test learners failed", { error });
   process.exitCode = 1;
 } finally {
-  await prisma.$disconnect();
+  await closeDatabase();
 }

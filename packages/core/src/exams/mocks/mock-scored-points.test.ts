@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -156,9 +156,9 @@ async function setup(examStructure: object = structure({ p2Points: 2 })) {
         }),
       ),
     ),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    }),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
   ]);
 
   mockSession(user.id);
@@ -195,10 +195,10 @@ describe("a mock scored in the notice's points", () => {
 
     const id = started.status === "started" ? started.id : "";
 
-    await prisma.examBlueprint.update({
-      data: { structure: structure({ p2Points: 5 }) },
-      where: { id: blueprint.id },
-    });
+    await db
+      .update(tables.examBlueprints)
+      .set({ structure: structure({ p2Points: 5 }) })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
 
     const running = await readMock(id);
 
@@ -222,7 +222,7 @@ describe("a mock scored in the notice's points", () => {
 
     await finishMock({ blockId: id, input: { timeZone: UTC } });
 
-    const row = await prisma.mockExam.findUniqueOrThrow({ where: { id } });
+    const row = foundRow(await db.query.mockExams.findFirst({ where: { id } }));
     const marking = mockConditionsSchema.parse(row.conditions).marking;
     const finished = await readMock(id);
 
@@ -264,7 +264,7 @@ describe("a mock of a scaled exam whose notice states each question's points", (
     });
 
     const id = started.status === "started" ? started.id : "";
-    const row = await prisma.mockExam.findUniqueOrThrow({ where: { id } });
+    const row = foundRow(await db.query.mockExams.findFirst({ where: { id } }));
     const items = mockConditionsSchema.parse(row.conditions).marking?.items ?? {};
     const running = await readMock(id);
 

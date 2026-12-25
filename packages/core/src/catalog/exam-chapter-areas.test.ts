@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
@@ -15,10 +15,12 @@ describe(getExamChapterAreas, () => {
 
     await Promise.all(
       areas.map(([chapterId, area]) =>
-        prisma.courseChapter.update({
-          data: { area },
-          where: { courseId_chapterId: { chapterId, courseId: course.id } },
-        }),
+        db
+          .update(tables.courseChapters)
+          .set({ area })
+          .where(matching.courseChapters({ chapterId, courseId: course.id }))
+          .returning()
+          .then(foundRow),
       ),
     );
 

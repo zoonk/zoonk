@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, sql, tables } from "@zoonk/db";
 import { findHold } from "../../brands/billing/holds";
 import { lockLessonWriters } from "../../entitlements/_utils/lesson-writers";
 import { type UsageLedger } from "../../entitlements/_utils/usage-ledger";
@@ -31,22 +31,22 @@ export async function lockMindMapRows(
 ): Promise<Map<string, MindMapRow>> {
   const ids = [...chapterIds].toSorted();
 
-  await transaction.$executeRaw`
+  await transaction.execute(sql`
     INSERT INTO chapter_mind_maps (chapter_id, language, status, created_at, updated_at)
     SELECT c.id, c.language, 'pending', ${now}::timestamp, ${now}::timestamp
     FROM library_chapters c
-    WHERE c.id = ANY(${ids}::uuid[])
+    WHERE c.id = ANY(${sql.param(ids)}::uuid[])
     ORDER BY c.id
-    ON CONFLICT (chapter_id) DO NOTHING`;
+    ON CONFLICT (chapter_id) DO NOTHING`);
 
-  await transaction.$queryRaw`
+  await transaction.execute(sql`
     SELECT id FROM chapter_mind_maps
-    WHERE chapter_id = ANY(${ids}::uuid[])
+    WHERE chapter_id = ANY(${sql.param(ids)}::uuid[])
     ORDER BY chapter_id
-    FOR UPDATE`;
+    FOR UPDATE`);
 
-  const rows = await transaction.chapterMindMap.findMany({
-    select: {
+  const rows = await transaction.query.chapterMindMaps.findMany({
+    columns: {
       chapterId: true,
       imageHeight: true,
       imageUrl: true,
@@ -58,7 +58,7 @@ export async function lockMindMapRows(
       thumbnailUrl: true,
       updatedAt: true,
     },
-    where: { chapterId: { in: ids } },
+    where: { chapterId: { in: [...ids] } },
   });
 
   return new Map(rows.map(({ chapterId, ...row }) => [chapterId, row]));
@@ -79,11 +79,9 @@ async function findMapHold(
   }
 
   const [claim, hold] = await Promise.all([
-    transaction.usageRecord.findUnique({
-      select: { sponsorOrganizationId: true },
-      where: {
-        userUsageTarget: { kind: "mindMap", targetId: chapterId, userId: ledger.viewer.userId },
-      },
+    transaction.query.usageRecords.findFirst({
+      columns: { sponsorOrganizationId: true },
+      where: { kind: "mindMap", targetId: chapterId, userId: ledger.viewer.userId },
     }),
     findHold({ db: transaction, id: chapterId, work: "map" }),
   ]);
@@ -145,10 +143,13 @@ export async function admitChapterMap(
     return { admission: { decision: claim.decision, status: "refused" }, ledger: claim.ledger };
   }
 
-  await transaction.chapterMindMap.update({
-    data: { runId: null, status: "running", updatedAt: ledger.now },
-    where: { chapterId },
-  });
+  foundRow(
+    await transaction
+      .update(tables.chapterMindMaps)
+      .set({ runId: null, status: "running", updatedAt: ledger.now })
+      .where(eq(tables.chapterMindMaps.chapterId, chapterId))
+      .returning({ id: tables.chapterMindMaps.id }),
+  );
 
   const holdId = await findMapHold(transaction, { chapterId, ledger });
 

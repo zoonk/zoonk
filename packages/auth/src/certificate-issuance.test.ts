@@ -1,14 +1,14 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { issueEarnedCertificates } from "./certificate-issuance";
 import { createCertificate, createLearner } from "./guests/_test-utils/learner-data";
 
 function issue(userId: string, plus: "check" | { grantedAt: Date }, now = new Date()) {
-  return prisma.$transaction((tx) => issueEarnedCertificates(tx, { now, plus, userId }));
+  return db.transaction((tx) => issueEarnedCertificates(tx, { now, plus, userId }));
 }
 
 function readIssuedAt(userId: string) {
-  return prisma.certificate.findMany({ select: { issuedAt: true }, where: { userId } });
+  return db.query.certificates.findMany({ columns: { issuedAt: true }, where: { userId } });
 }
 
 describe(issueEarnedCertificates, () => {
@@ -18,9 +18,9 @@ describe(issueEarnedCertificates, () => {
 
     await Promise.all([
       createCertificate({ userId }),
-      prisma.subscription.create({
-        data: { plan: "plus", referenceId: userId, status: "active", userId },
-      }),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", referenceId: userId, status: "active", userId }),
     ]);
 
     await expect(issue(userId, "check", first)).resolves.toBe(1);
@@ -49,9 +49,9 @@ describe(issueEarnedCertificates, () => {
     const userId = await createLearner({ isAnonymous: false });
     const earned = await createCertificate({ userId });
 
-    await prisma.subscription.create({
-      data: { plan: "plus", referenceId: userId, status: "active", userId },
-    });
+    await db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", referenceId: userId, status: "active", userId });
 
     await expect(
       issue(userId, { grantedAt: new Date(earned.createdAt.getTime() - 1000) }),

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { closeDatabase, db, foundRow, tables } from "@zoonk/db";
 import {
   getDatabaseUrl,
   getLocalDatabaseUrl,
@@ -39,12 +39,15 @@ if (!parsed.success) {
 }
 
 try {
-  const user = await prisma.user.findUniqueOrThrow({ select: { id: true }, where: { email } });
+  const user = foundRow(
+    await db.query.users.findFirst({ columns: { id: true }, where: { email } }),
+  );
 
-  const session = await prisma.studySession.findFirst({
+  const session = await db.query.studySessions.findFirst({
+    columns: { id: true, localDate: true },
     orderBy: { localDate: "desc" },
-    select: { blocks: { select: { position: true } }, id: true, localDate: true },
     where: { userId: user.id },
+    with: { blocks: { columns: { position: true } } },
   });
 
   if (!session) {
@@ -53,17 +56,22 @@ try {
 
   const blockId = randomUUID();
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     const beats = await Promise.all(
       parsed.data.beats.map(async (beat) => {
         if (beat.kind === "milestone") {
           const key = { key: beat.key, kind: beat.milestoneKind, userId: user.id };
 
-          const row = await tx.milestone.upsert({
-            create: { ...key, earnedAt: new Date(0) },
-            update: { shownAt: null },
-            where: { userMilestone: key },
-          });
+          const row = foundRow(
+            await tx
+              .insert(tables.milestones)
+              .values({ ...key, earnedAt: new Date(0) })
+              .onConflictDoUpdate({
+                set: { shownAt: null },
+                target: [tables.milestones.userId, tables.milestones.kind, tables.milestones.key],
+              })
+              .returning(),
+          );
 
           return beat.carried ? null : { ...beat, id: `milestone:${row.id}`, milestoneId: row.id };
         }
@@ -71,8 +79,9 @@ try {
         if (beat.kind === "certificate") {
           const code = createCertificateCode();
 
-          await tx.certificate.create({
-            data: {
+          await tx
+            .insert(tables.certificates)
+            .values({
               code,
               completedOn: new Date(beat.certificate.completedOn),
               courseLevel: beat.certificate.courseLevel,
@@ -82,8 +91,7 @@ try {
               language: beat.certificate.language,
               title: beat.certificate.title,
               userId: user.id,
-            },
-          });
+            });
 
           return {
             ...beat,
@@ -94,9 +102,12 @@ try {
         }
 
         if (beat.kind === "duelOutcome" && beat.outcome === "won") {
-          const badge = await tx.milestone.create({
-            data: { key: `trapHunter:${blockId}`, kind: "badge", userId: user.id },
-          });
+          const badge = foundRow(
+            await tx
+              .insert(tables.milestones)
+              .values({ key: `trapHunter:${blockId}`, kind: "badge", userId: user.id })
+              .returning(),
+          );
 
           return { ...beat, badgeId: badge.id, id: `duelOutcome:${blockId}` };
         }
@@ -113,8 +124,9 @@ try {
 
     const opening = story.beats[0];
 
-    await tx.studySessionBlock.create({
-      data: {
+    await tx
+      .insert(tables.studySessionBlocks)
+      .values({
         brainPower: fixture?.brainPower ?? 0,
         completedAt: new Date(),
         finishedOn: session.localDate,
@@ -136,12 +148,11 @@ try {
         position: Math.max(0, ...session.blocks.map(({ position }) => position + 1)),
         sessionId: session.id,
         status: "completed",
-      },
-    });
+      });
   });
 
   process.stderr.write("Added to the learner's latest day.\n");
   process.stdout.write(`/v1/study-sessions/${session.id}/blocks/${blockId}/completions\n`);
 } finally {
-  await prisma.$disconnect();
+  await closeDatabase();
 }

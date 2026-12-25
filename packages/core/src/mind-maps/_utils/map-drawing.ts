@@ -3,7 +3,7 @@ import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-eve
 import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
 import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { type GenerationStatus } from "@zoonk/db";
+import { type GenerationStatus, type SQL, sameAs, sql } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { readStoredFile } from "../../files/read-stored-file";
 import { findMapRun } from "../map-run";
@@ -43,7 +43,7 @@ type DrawingData = {
   imageModel?: string | null;
   imageUrl?: string | null;
   imageWidth?: number | null;
-  redrawAttempts?: { increment: number };
+  redrawAttempts?: SQL;
   redrawOwedAt?: null;
   runId?: string;
   status?: GenerationStatus;
@@ -53,8 +53,8 @@ type DrawingData = {
 type DrawingWhere = {
   imageUrl?: string;
   redrawAttempts?: { gte: number } | { lt: number };
-  redrawOwedAt?: { not: null } | null;
-  runId: string | null;
+  redrawOwedAt?: { isNotNull: true } | { isNull: true };
+  runId: string | { eq: string } | { isNull: true };
   status?: GenerationStatus;
 };
 
@@ -62,7 +62,7 @@ type DrawingWhere = {
 export type DrawingRows = {
   find: () => Promise<DrawingRow | null>;
   /** Updates the map only where the filter still holds, so a run that lost the map writes nothing. */
-  update: (args: { data: DrawingData; where: DrawingWhere }) => Promise<{ count: number }>;
+  update: (args: { data: DrawingData; where: DrawingWhere }) => Promise<number>;
   /** Names the map in errors and logs. */
   label: string;
 };
@@ -117,10 +117,10 @@ export async function holdDrawing({
 
   const claimed = await rows.update({
     data: { runId },
-    where: { redrawOwedAt: null, runId: map.runId, status: "running" },
+    where: { redrawOwedAt: { isNull: true }, runId: sameAs(map.runId), status: "running" },
   });
 
-  return claimed.count === 1;
+  return claimed === 1;
 }
 
 /** A run that fails gives its redraw up itself; this ends the redraws whose runs keep dying before they can. */
@@ -153,17 +153,17 @@ export async function claimRedraw({
   }
 
   const unowned = {
-    redrawOwedAt: { not: null },
-    runId: map.runId,
-    status: running ? ("running" as const) : ("completed" as const),
-  };
+    redrawOwedAt: { isNotNull: true },
+    runId: sameAs(map.runId),
+    status: running ? "running" : "completed",
+  } satisfies DrawingWhere;
 
   const claimed = await rows.update({
-    data: { redrawAttempts: { increment: 1 }, runId, status: "running" },
+    data: { redrawAttempts: sql`redraw_attempts + 1`, runId, status: "running" },
     where: { ...unowned, redrawAttempts: { lt: MAX_REDRAW_ATTEMPTS } },
   });
 
-  if (claimed.count > 0) {
+  if (claimed > 0) {
     return true;
   }
 

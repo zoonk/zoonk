@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { expect, test } from "./fixtures";
 import { followRun, stopRuns } from "./generation-run";
@@ -91,7 +91,7 @@ test.describe("Refreshing mid-onboarding", () => {
 
     await expect
       .poll(async () => {
-        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+        const saved = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
         return saved.status;
       })
       .toBe("archived");
@@ -136,10 +136,10 @@ test.describe("Waiting for a test the learner asked for", () => {
 
     // Only the question writer's last step hands a waiting test its questions, and no writer runs
     // here. So the wait ends as it does when that writer stops short, and the retry reads them.
-    await prisma.$executeRaw`
+    await db.execute(sql`
       UPDATE goals SET details = jsonb_set(details, '{placementTest,attempt,search,failed}', 'true')
       WHERE id = ${goal.id}::uuid
-    `;
+    `);
 
     const retry = page.getByRole("button", { exact: true, name: "Try again" });
 
@@ -159,15 +159,18 @@ test.describe("When a wait can't go on", () => {
     const goal = await createMappedGoal(noProgressUser.id);
     const runId = `e2e-rebuild-${randomUUID()}`;
 
-    await prisma.goal.update({
-      data: {
+    await db
+      .update(tables.goals)
+      .set({
         details: { answered: [...ANSWERED, "placement"], subject: "algebra" },
         generationRunId: runId,
-      },
-      where: { id: goal.id },
-    });
+      })
+      .where(eq(tables.goals.id, goal.id));
 
-    await prisma.plan.update({ data: { buildFailedAt: new Date() }, where: { goalId: goal.id } });
+    await db
+      .update(tables.plans)
+      .set({ buildFailedAt: new Date() })
+      .where(eq(tables.plans.goalId, goal.id));
 
     await stopRuns({ entityId: goal.id, page });
     await page.goto(`/start/${goal.id}`);
@@ -181,7 +184,7 @@ test.describe("When a wait can't go on", () => {
 
     await expect
       .poll(async () => {
-        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+        const saved = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
         return saved.generationRunId;
       })
       .not.toBe(runId);

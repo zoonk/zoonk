@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { owedClipsData } from "../../library/lessons/screen-clips";
@@ -32,9 +32,10 @@ type Proposed = {
 };
 
 async function resolve(db: TransactionClient, proposed: Proposed): Promise<Resolution<Stored>> {
-  const step = await db.step.findUnique({
-    select: { ...screenSelect, content: true },
+  const step = await db.query.steps.findFirst({
+    columns: { ...screenSelect.columns, content: true },
     where: { id: proposed.id },
+    with: { ...screenSelect.with },
   });
 
   if (!step) {
@@ -65,18 +66,19 @@ async function resolve(db: TransactionClient, proposed: Proposed): Promise<Resol
 
   const restoredAssets = proposed.restorePictures?.map((picture) => picture.mediaAssetId) ?? [];
 
-  const available = await db.mediaAsset.count({
-    where: { id: { in: [...new Set(restoredAssets)] }, visibility: "public" },
-  });
+  const available = await db.$count(
+    tables.mediaAssets,
+    matching.mediaAssets({ id: { in: [...new Set(restoredAssets)] }, visibility: "public" }),
+  );
 
   if (available !== new Set(restoredAssets).size) {
     return refuse("An option picture's asset no longer exists or is not public.");
   }
 
   const [pictures, written] = await Promise.all([
-    db.stepOptionPicture.findMany({
-      select: { mediaAssetId: true, optionId: true },
-      where: { optionId: { in: result.removedIds }, stepId },
+    db.query.stepOptionPictures.findMany({
+      columns: { mediaAssetId: true, optionId: true },
+      where: { optionId: { in: [...result.removedIds] }, stepId },
     }),
     writtenFromScreen(db, stepId),
   ]);
@@ -113,23 +115,33 @@ export const stepSetOptions = defineFixHandler({
       throw new Error("Missing screen content");
     }
 
-    const updated = await tx.step.update({
-      data: { content, ...owedClipsData(content) },
-      where: { id: stored.id },
-    });
+    const updated = foundRow(
+      await tx
+        .update(tables.steps)
+        .set({ content, ...owedClipsData(content) })
+        .where(eq(tables.steps.id, stored.id))
+        .returning(),
+    );
 
     const stepId = updated.id;
     await deleteWrittenFromScreens(tx, [stepId]);
 
     await syncStepCheckQuestion(tx, updated);
 
-    await tx.stepOptionPicture.deleteMany({
-      where: { optionId: { in: stored.pictures.map((picture) => picture.optionId) }, stepId },
-    });
+    await tx
+      .delete(tables.stepOptionPictures)
+      .where(
+        matching.stepOptionPictures({
+          optionId: { in: stored.pictures.map((picture) => picture.optionId) },
+          stepId,
+        }),
+      );
 
-    await tx.stepOptionPicture.createMany({
-      data: stored.restorePictures.map((picture) => ({ ...picture, stepId })),
-    });
+    const rows = stored.restorePictures.map((picture) => ({ ...picture, stepId }));
+
+    if (rows.length > 0) {
+      await tx.insert(tables.stepOptionPictures).values(rows);
+    }
   },
   audience: "everyone",
   model: "Step",
@@ -158,7 +170,7 @@ export const stepSetOptions = defineFixHandler({
     });
   },
   stored: storedSchema,
-  table: sql`library_steps`,
+  table: "library_steps",
   targets: ({ id }) => [{ id, model: "Step", part: "content" }],
   toProposed: (stored) => ({
     allowedIds: stored.mintedIds,

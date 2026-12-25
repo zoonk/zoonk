@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, asc, db } from "@zoonk/db";
 import {
   BrandDocumentAudience,
   BrandDocumentOrigin,
@@ -9,6 +9,7 @@ import {
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { documentsSeenBy } from "../../_utils/team-only";
+import { countSources } from "../../documents/_utils/count-sources";
 import { countPreparing } from "../../openings/_utils/count-preparing";
 import { readFindings } from "../../websites/findings";
 import { listOwnWebsites } from "../../websites/own-websites";
@@ -23,7 +24,9 @@ const archivedInput = z
 const listInput = z.strictObject({ archived: archivedInput, page: pageSchema });
 
 function whereArchived(archived: boolean) {
-  return { archivedAt: archived ? { not: null } : null };
+  return {
+    archivedAt: archived ? { isNotNull: true } : { isNull: true },
+  } satisfies Filter<"products">;
 }
 
 export const listProducts = defineCapability({
@@ -53,8 +56,8 @@ export const listProducts = defineCapability({
   path: "/products",
   role: "member",
   run: async ({ organizationId }, { archived, page }) => {
-    const found = await prisma.product.findMany({
-      orderBy: [{ name: "asc" }, { id: "asc" }],
+    const found = await db.query.products.findMany({
+      orderBy: (row) => [asc(row.name), asc(row.id)],
       where: { organizationId, ...whereArchived(archived) },
       ...readPage(page),
     });
@@ -121,20 +124,21 @@ export const listSources = defineCapability({
   role: "member",
   run: async (actor, { archived, page }) => {
     const [found, { websites }] = await Promise.all([
-      prisma.brandDocument.findMany({
-        include: {
-          _count: { select: { sources: true } },
-          sources: {
-            orderBy: { sourceId: "asc" },
-            select: { source: { select: { id: true, title: true } } },
-            take: MAX_NAMED_PAGES,
-          },
-        },
+      db.query.brandDocuments.findMany({
+        extras: { pages: countSources },
         orderBy: { id: "desc" },
         where: {
           organizationId: actor.organizationId,
           ...documentsSeenBy(actor),
           ...whereArchived(archived),
+        },
+        with: {
+          sources: {
+            columns: {},
+            limit: MAX_NAMED_PAGES,
+            orderBy: { sourceId: "asc" },
+            with: { source: { columns: { id: true, title: true } } },
+          },
         },
         ...readPage(page),
       }),
@@ -147,12 +151,11 @@ export const listSources = defineCapability({
     return {
       data: {
         nextPage,
-        sources: rows.map(({ _count, findings, readAt, sources, ...row }) => ({
+        sources: rows.map(({ findings, readAt, sources, ...row }) => ({
           ...row,
           found: own.has(row.id) ? readFindings(findings) : null,
           isOwn: own.has(row.id),
           namedPages: sources.map(({ source }) => source),
-          pages: _count.sources,
           readAt: readAt?.toISOString() ?? null,
           // A file's address is its place in our private storage.
           url: row.origin === "upload" ? null : row.url,
@@ -195,7 +198,7 @@ export const listOpenings = defineCapability({
   path: "/openings",
   role: "member",
   run: async ({ organizationId }, { page, status }) => {
-    const found = await prisma.brandOpening.findMany({
+    const found = await db.query.brandOpenings.findMany({
       orderBy: { id: "desc" },
       where: { organizationId, status },
       ...readPage(page),

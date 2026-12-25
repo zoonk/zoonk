@@ -1,6 +1,6 @@
 import "server-only";
 import { get } from "@vercel/blob";
-import { type SpokenTake, prisma } from "@zoonk/db";
+import { type Filter, type SpokenTake, db } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -25,14 +25,17 @@ const gradedWordsSchema = z.array(
  * page's read passes the request's instant (`getRequestInstant`), never a clock read in a render.
  */
 export function listenableTakesWhere(now: Date) {
-  return { ...unexpiredTakesWhere(now), recordingUrl: { not: null } };
+  return {
+    ...unexpiredTakesWhere(now),
+    recordingUrl: { isNotNull: true },
+  } satisfies Filter<"spokenTakes">;
 }
 
 export function findListenableTake(takeId: string, now: Date) {
   return isUuid(takeId)
-    ? prisma.spokenTake.findFirst({
-        include: { labeledBy: { select: { id: true, name: true } } },
+    ? db.query.spokenTakes.findFirst({
         where: { ...listenableTakesWhere(now), id: takeId },
+        with: { labeledBy: { columns: { id: true, name: true } } },
       })
     : null;
 }

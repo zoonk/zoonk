@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { LISTED_COURSE } from "../../academy/listed-course";
 import { type AnswerTarget } from "../brand-request-contract";
 import { ANSWERED_PROBLEM } from "./answered-problem";
@@ -10,16 +10,16 @@ import { ANSWERED_PROBLEM } from "./answered-problem";
  */
 export async function toWrittenTarget(
   target: AnswerTarget,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<AnswerTarget> {
   const course =
     target.kind === "problem"
-      ? await db.academyCourse.findFirst({
-          select: { courseId: true },
+      ? await client.query.academyCourses.findFirst({
+          columns: { courseId: true },
           where: {
             AND: [
               LISTED_COURSE,
-              { course: { brandProblems: { some: { ...ANSWERED_PROBLEM, id: target.id } } } },
+              { course: { brandProblems: { ...ANSWERED_PROBLEM, id: target.id } } },
             ],
           },
         })

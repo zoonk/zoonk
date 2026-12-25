@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { enemBiologyGoal, setClock } from "./_test-utils/enem-biology";
@@ -14,14 +14,14 @@ async function setup() {
 }
 
 function findQuickLessons(skillId: string) {
-  return prisma.lesson.findMany({
-    select: { id: true },
-    where: { identityKey: { endsWith: `quick:${skillId}` } },
+  return db.query.lessons.findMany({
+    columns: { id: true },
+    where: { identityKey: { like: `%quick:${skillId}` } },
   });
 }
 
 async function skillLessons({ planId, skillId }: { planId: string; skillId: string }) {
-  const items = await prisma.planItem.findMany({
+  const items = await db.query.planItems.findMany({
     orderBy: { position: "asc" },
     where: { kind: "lesson", planId, skillId },
   });

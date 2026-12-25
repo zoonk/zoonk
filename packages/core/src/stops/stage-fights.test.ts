@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getCheckpoint } from "../checkpoints/get-checkpoint";
@@ -63,9 +63,9 @@ async function play({
     sessionId: opening.sessionId,
   });
 
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({
-    where: { id: opening.blockId },
-  });
+  const block = foundRow(
+    await db.query.studySessionBlocks.findFirst({ where: { id: opening.blockId } }),
+  );
 
   return { block, completion, payload: readBlockPayload(block), stop };
 }
@@ -84,7 +84,7 @@ async function readStartedFight({ goalId, stopKey }: { goalId: string; stopKey: 
 }
 
 function readStatus(id: string) {
-  return prisma.planItem.findUniqueOrThrow({ select: { status: true }, where: { id } });
+  return db.query.planItems.findFirst({ columns: { status: true }, where: { id } }).then(foundRow);
 }
 
 describe("a stage's fight", () => {
@@ -269,7 +269,9 @@ describe(requestFightQuestionsFor, () => {
 
     await expect(ask()).resolves.toStrictEqual({ status: "ready" });
 
-    await prisma.item.deleteMany({ where: { skillId: { in: skills.map(({ id }) => id) } } });
+    await db
+      .delete(tables.items)
+      .where(matching.items({ skillId: { in: skills.map(({ id }) => id) } }));
 
     const first = await ask();
 
@@ -281,7 +283,10 @@ describe(requestFightQuestionsFor, () => {
     await expect(ask()).resolves.toStrictEqual(first);
 
     await expect(
-      prisma.usageRecord.count({ where: { targetId: fight.id, userId: goal.userId } }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ targetId: fight.id, userId: goal.userId }),
+      ),
     ).resolves.toBe(1);
   });
 });
@@ -293,15 +298,18 @@ describe("a fight saved before stages", () => {
 
     const rows = await listItems(plan.id);
 
-    const old = await prisma.planItem.create({
-      data: {
-        kind: "boss",
-        planId: plan.id,
-        position: rows.length,
-        status: "todo",
-        titleSnapshot: "Basics",
-      },
-    });
+    const old = foundRow(
+      await db
+        .insert(tables.planItems)
+        .values({
+          kind: "boss",
+          planId: plan.id,
+          position: rows.length,
+          status: "todo",
+          titleSnapshot: "Basics",
+        })
+        .returning(),
+    );
 
     const { opening } = await startedStop({ goalId: goal.id, stopKey: "boss:1" });
     const saved = await listItems(plan.id);
@@ -309,9 +317,9 @@ describe("a fight saved before stages", () => {
     expect(saved.at(-1)).toMatchObject({ id: old.id, kind: "boss", stage: 1 });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({
-        where: { id: opening.kind === "challenge" ? opening.blockId : "" },
-      }),
+      db.query.studySessionBlocks
+        .findFirst({ where: { id: opening.kind === "challenge" ? opening.blockId : "" } })
+        .then(foundRow),
     ).resolves.toMatchObject({ payload: { planItemId: old.id } });
   });
 });

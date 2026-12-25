@@ -1,9 +1,9 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { HANDED_IN } from "./handed-in-mock";
 
 export async function countFinishedMocksBefore({
-  client = prisma,
+  client = db,
   createdAt,
   goalId,
 }: {
@@ -15,7 +15,12 @@ export async function countFinishedMocksBefore({
     return 0;
   }
 
-  return client.mockExam.count({
-    where: { goalId, status: HANDED_IN, ...(createdAt && { createdAt: { lt: createdAt } }) },
-  });
+  return client.$count(
+    tables.mockExams,
+    matching.mockExams({
+      goalId,
+      status: HANDED_IN,
+      ...(createdAt && { createdAt: { lt: createdAt } }),
+    }),
+  );
 }

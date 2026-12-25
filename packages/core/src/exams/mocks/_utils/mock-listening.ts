@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { type ListeningExam } from "../../listening/listening-exam";
 import { type ListeningPart } from "../../listening/listening-parts";
 import { pickListeningSets } from "../../listening/pick-listening-sets";
@@ -13,7 +13,7 @@ export type MockListening = {
 };
 
 export async function loadListeningCandidates({
-  client = prisma,
+  client = db,
   exam,
   exclude,
   mix,
@@ -54,10 +54,17 @@ export async function loadListeningCandidates({
 
   const setIds = picks.flatMap((pick) => pick.setId ?? []);
 
-  const items = await client.item.findMany({
+  const items = await client.query.items.findMany({
+    columns: {
+      content: true,
+      difficulty: true,
+      format: true,
+      id: true,
+      setId: true,
+      skillId: true,
+    },
     orderBy: { setPosition: "asc" },
-    select: { content: true, difficulty: true, format: true, id: true, setId: true, skillId: true },
-    where: { setId: { in: setIds } },
+    where: { setId: { in: [...setIds] } },
   });
 
   const bySet = Map.groupBy(items, (item) => item.setId ?? "");

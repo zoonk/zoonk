@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
@@ -97,7 +97,10 @@ async function setup() {
     });
 
   await Promise.all([
-    prisma.lesson.update({ data: { title: OSMOSIS }, where: { id: osmosis?.id ?? "" } }),
+    db
+      .update(tables.lessons)
+      .set({ title: OSMOSIS })
+      .where(eq(tables.lessons.id, osmosis?.id ?? "")),
     answer(0, false),
     answer(1, false),
     answer(2, true),
@@ -133,7 +136,7 @@ describe("a class test whose material announces its questions", () => {
   it("keeps the lesson on his miss the teacher announced an essay on, before what he knows", async () => {
     const { nucleus, passive, plan, virus } = await setup();
 
-    const lessons = await prisma.planItem.findMany({
+    const lessons = await db.query.planItems.findMany({
       orderBy: { position: "asc" },
       where: { kind: "lesson", planId: plan.id },
     });
@@ -187,7 +190,7 @@ const FORMAT_SKILLS = [
 ];
 
 async function listSkillTitles({ planId, skillId }: { planId: string; skillId: string }) {
-  const items = await prisma.planItem.findMany({
+  const items = await db.query.planItems.findMany({
     orderBy: { position: "asc" },
     where: { kind: "lesson", planId, skillId, status: "todo" },
   });

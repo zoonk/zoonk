@@ -2,7 +2,7 @@ import {
   type MindMapStructure,
   mindMapStructureSchema,
 } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { after as afterResponse } from "next/server";
 import { z } from "zod";
 import { startMindMapRedraw } from "../../follow-ups/follow-up-starter";
@@ -99,9 +99,9 @@ export const RUNNING_MAP =
   "Wait for the current mind-map run before fixing its text. If that run died, the map frees up when a learner asks for it again or its owed redraw is settled by the daily sweep.";
 
 async function loadMap(db: TransactionClient, id: string, scope: FixScope) {
-  const row = await db.chapterMindMap.findUnique({
-    include: { chapter: { select: { ownerId: true, visibility: true } } },
+  const row = await db.query.chapterMindMaps.findFirst({
     where: { id },
+    with: { chapter: { columns: { ownerId: true, visibility: true } } },
   });
 
   if (!row) {
@@ -169,17 +169,20 @@ async function apply(tx: TransactionClient, stored: Stored, context: FixContext)
   // A new picture is our AI's work, which no company said yes to: people read the outline instead.
   const redraws = !restored && context.writer === "staff";
 
-  const row = await tx.chapterMindMap.update({
-    data: {
-      ...(restored ?? NO_PICTURE),
-      redrawAttempts: 0,
-      redrawOwedAt: redraws ? context.now : null,
-      runId: null,
-      status: "completed",
-      structure: mindMapStructureSchema.parse(structure),
-    },
-    where: { id: stored.id },
-  });
+  const row = foundRow(
+    await tx
+      .update(tables.chapterMindMaps)
+      .set({
+        ...(restored ?? NO_PICTURE),
+        redrawAttempts: 0,
+        redrawOwedAt: redraws ? context.now : null,
+        runId: null,
+        status: "completed",
+        structure: mindMapStructureSchema.parse(structure),
+      })
+      .where(eq(tables.chapterMindMaps.id, stored.id))
+      .returning(),
+  );
 
   if (redraws) {
     afterResponse(() => startMindMapRedraw({ chapterId: row.chapterId }));
@@ -213,7 +216,7 @@ export const mindMapSet = defineFixHandler({
     op: z.literal("set"),
     picture: pictureChangeSchema,
   }),
-  table: sql`chapter_mind_maps`,
+  table: "chapter_mind_maps",
   targets: (stored) => [...fieldTargets(stored), { id: stored.id, model: MODEL, part: "picture" }],
   toProposed: (stored) => ({
     ...toSetProposal(stored),

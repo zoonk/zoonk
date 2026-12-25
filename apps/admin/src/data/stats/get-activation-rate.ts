@@ -3,7 +3,7 @@ import "server-only";
 import { lessonRunWhere } from "@/data/stats/_utils/lesson-run";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 
 export async function getActivationRate(start: Date, end: Date, timeZone: string) {
   "use cache: private";
@@ -14,16 +14,17 @@ export async function getActivationRate(start: Date, end: Date, timeZone: string
   const userWhere = {
     ...registeredAnalyticsUserWhere,
     createdAt: { gte: range.start, lte: range.end },
-  };
+  } satisfies Filter<"users">;
 
   const [activated, total] = await Promise.all([
-    prisma.user.count({
-      where: {
+    db.$count(
+      tables.users,
+      matching.users({
         ...userWhere,
-        learningEvents: { some: { endedAt: { not: null }, ...lessonRunWhere } },
-      },
-    }),
-    prisma.user.count({ where: userWhere }),
+        learningEvents: { endedAt: { isNotNull: true }, ...lessonRunWhere },
+      }),
+    ),
+    db.$count(tables.users, matching.users(userWhere)),
   ]);
 
   const rate = total === 0 ? null : (activated / total) * 100;

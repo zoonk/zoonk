@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { countOnceToday } from "../_utils/daily-count";
 import { findBrandSubscription } from "../sites/subscription";
@@ -19,13 +19,17 @@ async function getDailyLimit(organizationId: string): Promise<number> {
 /** Said before someone connects or reads a website, so it never ends without a word. */
 export async function hasWebsiteSearchLeft(
   organizationId: string,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<boolean> {
   const [limit, used] = await Promise.all([
     getDailyLimit(organizationId),
-    db.verification.count({
-      where: { expiresAt: { gt: new Date() }, identifier: searchKey(organizationId) },
-    }),
+    client.$count(
+      tables.verifications,
+      matching.verifications({
+        expiresAt: { gt: new Date() },
+        identifier: searchKey(organizationId),
+      }),
+    ),
   ]);
 
   return used < limit;
@@ -35,7 +39,7 @@ export async function hasWebsiteSearchLeft(
 export async function claimWebsiteSearch(organizationId: string): Promise<boolean> {
   const limit = await getDailyLimit(organizationId);
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
     return countOnceToday(tx, { key: searchKey(organizationId), limit });
   });

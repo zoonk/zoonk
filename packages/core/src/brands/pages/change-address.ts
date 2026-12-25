@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { z } from "zod";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { type BrandActor } from "../_utils/brand-actor";
@@ -31,8 +31,8 @@ export function refuseAddress(status: keyof typeof PROBLEMS) {
 export async function readAddressOwner({
   organizationId,
 }: Pick<BrandActor, "organizationId">): Promise<AddressOwner | null> {
-  const company = await prisma.organization.findUnique({
-    select: { domain: true, name: true },
+  const company = await db.query.organizations.findFirst({
+    columns: { domain: true, name: true },
     where: { id: organizationId },
   });
 
@@ -56,7 +56,7 @@ export const changeAddress = defineApprovedAction({
       return refuseAddress("refused");
     }
 
-    const status = await checkAddress({ owner, slug, tx: prisma });
+    const status = await checkAddress({ owner, slug, tx: db });
 
     return status === "available"
       ? { details: { from: actor.slug, to: slug }, status: "ready" }
@@ -72,12 +72,14 @@ export const changeAddress = defineApprovedAction({
       return refuseAddress("refused");
     }
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.transaction(async (tx) => {
       await lockNames(tx);
       await lockTeam(tx, organizationId);
 
       // Two changes at once both start from the address it had: the second reads again.
-      const current = await tx.organization.findUniqueOrThrow({ where: { id: organizationId } });
+      const current = foundRow(
+        await tx.query.organizations.findFirst({ where: { id: organizationId } }),
+      );
 
       if (current.slug !== actor.slug || !(await isStillOwner(tx, actor))) {
         return refuseAddress("refused");

@@ -1,7 +1,7 @@
 import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -61,17 +61,16 @@ async function replyOwingClips() {
 }
 
 function findClips(texts: string[]) {
-  return prisma.mediaAsset.findMany({
-    select: { ownerId: true, prompt: true },
+  return db.query.mediaAssets.findMany({
+    columns: { ownerId: true, prompt: true },
     where: { reuseKey: { in: texts.map((text) => getSpeechClipKey({ language: "es", text })) } },
   });
 }
 
 function findStep(id: string) {
-  return prisma.step.findUniqueOrThrow({
-    select: { clipFailures: true, clipsOwedAt: true },
-    where: { id },
-  });
+  return db.query.steps
+    .findFirst({ columns: { clipFailures: true, clipsOwedAt: true }, where: { id } })
+    .then(foundRow);
 }
 
 describe(lessonClipsWorkflow, () => {
@@ -125,13 +124,20 @@ describe(lessonClipsWorkflow, () => {
       getSpeechClipKey({ language: "sr", text }),
     );
 
-    await expect(prisma.mediaAsset.count({ where: { reuseKey: { in: keys } } })).resolves.toBe(2);
+    await expect(
+      db.$count(tables.mediaAssets, matching.mediaAssets({ reuseKey: { in: [...keys] } })),
+    ).resolves.toBe(2);
   });
 
   it("leaves a private lesson's lines for its learner's tap, so none is stored unasked", async () => {
     const { heard, lessonId } = await replyOwingClips();
     const owner = await userFixture();
-    await prisma.lesson.update({ data: { ownerId: owner.id }, where: { id: lessonId } });
+
+    await db
+      .update(tables.lessons)
+      .set({ ownerId: owner.id })
+      .where(eq(tables.lessons.id, lessonId));
+
     vi.mocked(voiceClipWithModel).mockClear();
 
     await lessonClipsWorkflow({ lessonId });
@@ -179,7 +185,11 @@ describe(lessonClipsWorkflow, () => {
     const { lessonId, stepId } = await replyOwingClips();
 
     vi.mocked(voiceClipWithModel).mockImplementation(async () => {
-      await prisma.step.update({ data: { clipsOwedAt: new Date() }, where: { id: stepId } });
+      await db
+        .update(tables.steps)
+        .set({ clipsOwedAt: new Date() })
+        .where(eq(tables.steps.id, stepId));
+
       return voiced;
     });
 

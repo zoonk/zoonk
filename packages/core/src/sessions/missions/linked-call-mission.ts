@@ -72,18 +72,21 @@ export async function findSourceLink(
 ): Promise<SourceLink> {
   const call =
     source?.kind === "conversation"
-      ? await tx.languageConversation.findFirst({
-          select: { endedAt: true, studyBlockId: true },
+      ? await tx.query.languageConversations.findFirst({
+          columns: { endedAt: true, studyBlockId: true },
           where: { id: source.id, status: "completed", userId },
         })
       : null;
 
   const mock =
     source?.kind === "mockExam"
-      ? await tx.mockExam.findFirst({ select: { blockId: true }, where: { id: source.id, userId } })
+      ? await tx.query.mockExams.findFirst({
+          columns: { blockId: true },
+          where: { id: source.id, userId },
+        })
       : null;
 
-  return { call, mockBlockId: mock?.blockId ?? null };
+  return { call: call ?? null, mockBlockId: mock?.blockId ?? null };
 }
 
 /** Only the session block a call or mock actually finished may credit that block's mission. */

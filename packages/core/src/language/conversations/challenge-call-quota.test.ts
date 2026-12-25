@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
@@ -29,27 +29,37 @@ import {
 async function reachedChallenge() {
   const setup = await languageGoalFixture();
   const { goal, plan, renting, user } = setup;
-  await prisma.planItem.updateMany({ data: { status: "done" }, where: { planId: plan.id } });
+
+  await db
+    .update(tables.planItems)
+    .set({ status: "done" })
+    .where(eq(tables.planItems.planId, plan.id));
 
   const [item, session] = await Promise.all([
     planItemFixture({ kind: "boss", planId: plan.id, position: 10, stage: 2 }),
     studySessionFixture({ goalId: goal.id, userId: user.id }),
-    prisma.languageSkillLevel.create({
-      data: { language: "en", score: 4, skill: "speaking", startScore: 4, userId: user.id },
-    }),
-    prisma.conversationScenario.create({
-      data: {
+    db
+      .insert(tables.languageSkillLevels)
+      .values({ language: "en", score: 4, skill: "speaking", startScore: 4, userId: user.id })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.conversationScenarios)
+      .values({
         chapterId: renting.id,
         content: RENTING_SCENARIO,
         level: "C1",
         model: "test",
         promptVersion: "test",
         runId: "test",
-      },
-    }),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    }),
+      })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
+      .returning()
+      .then(foundRow),
   ]);
 
   const block = await studySessionBlockFixture({
@@ -101,10 +111,10 @@ describe("Plus challenge call quota", () => {
       status: "ready",
     });
 
-    await prisma.subscription.updateMany({
-      data: { status: "canceled" },
-      where: { referenceId: user.id },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ status: "canceled" })
+      .where(eq(tables.subscriptions.referenceId, user.id));
 
     await expect(openLanguageCheckpointCall(block.id)).resolves.toStrictEqual({
       conversationId,
@@ -137,10 +147,10 @@ describe("Plus challenge call quota", () => {
     const { conversationId, user } = await reachedChallenge();
     await connectTestCall(conversationId);
 
-    await prisma.subscription.updateMany({
-      data: { status: "canceled" },
-      where: { referenceId: user.id },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ status: "canceled" })
+      .where(eq(tables.subscriptions.referenceId, user.id));
 
     await expect(
       completeLanguageConversation({
@@ -157,10 +167,10 @@ describe("Plus challenge call quota", () => {
   it("keeps a started challenge call open but refuses to connect it after Plus lapses", async () => {
     const { block, conversationId, user } = await reachedChallenge();
 
-    await prisma.subscription.updateMany({
-      data: { status: "canceled" },
-      where: { referenceId: user.id },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ status: "canceled" })
+      .where(eq(tables.subscriptions.referenceId, user.id));
 
     await expect(openLanguageCheckpointCall(block.id)).resolves.toStrictEqual({
       conversationId,

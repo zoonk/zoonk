@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { MINUTES_PER_REVIEW } from "../learner/review-load";
 import {
   PRACTICE_MINUTES_PER_QUESTION,
@@ -66,8 +66,8 @@ export async function loadPracticeMistakes({
   goal: MistakeGoal;
   skillIds: readonly string[];
 }): Promise<TimedPracticeMistake[]> {
-  const mistakes = await prisma.mistake.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  const mistakes = await db.query.mistakes.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { ...openVisibleMistakeWhere, ...notebookOf(goal, skillIds) },
   });
 

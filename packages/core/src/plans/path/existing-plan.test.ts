@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
@@ -17,15 +17,17 @@ describe("a path projected from a plan saved before stages", () => {
 
     await createGoalPath({ goalId, graph: library.graph });
 
-    const plan = await prisma.plan.findUniqueOrThrow({
-      include: {
-        items: {
-          orderBy: { position: "asc" },
-          where: { kind: "lesson", lessonId: { not: null }, status: "todo" },
+    const plan = foundRow(
+      await db.query.plans.findFirst({
+        where: { goalId },
+        with: {
+          items: {
+            orderBy: { position: "asc" },
+            where: { kind: "lesson", lessonId: { isNotNull: true }, status: "todo" },
+          },
         },
-      },
-      where: { goalId },
-    });
+      }),
+    );
 
     const [withdrawn, dropped] = plan.items.slice(-2);
 
@@ -36,21 +38,37 @@ describe("a path projected from a plan saved before stages", () => {
     const oldKey = "path:earlier";
     const oldDate = new Date("2020-09-29");
 
-    await prisma.$transaction([
-      prisma.plan.update({ data: { inputsKey: oldKey }, where: { id: plan.id } }),
-      prisma.lesson.update({ data: { setAsideAt: oldDate }, where: { id: withdrawn.lessonId } }),
-      prisma.planItem.delete({ where: { id: dropped.id } }),
-    ]);
+    await db.transaction(async (tx) => {
+      await tx
+        .update(tables.plans)
+        .set({ inputsKey: oldKey })
+        .where(eq(tables.plans.id, plan.id))
+        .returning()
+        .then(foundRow);
 
-    await prisma.planChange.create({
-      data: {
+      await tx
+        .update(tables.lessons)
+        .set({ setAsideAt: oldDate })
+        .where(eq(tables.lessons.id, foundRow(withdrawn.lessonId)))
+        .returning()
+        .then(foundRow);
+
+      await tx
+        .delete(tables.planItems)
+        .where(eq(tables.planItems.id, dropped.id))
+        .returning()
+        .then(foundRow);
+    });
+
+    await db
+      .insert(tables.planChanges)
+      .values({
         kind: "edited",
         payload: { operations: [{ kind: "setTargetDate", targetDate: null }] },
         planId: plan.id,
         reason: "Study time",
         status: "proposed",
-      },
-    });
+      });
 
     mockSession(userId);
 
@@ -64,20 +82,22 @@ describe("a path projected from a plan saved before stages", () => {
       expect.objectContaining({ id: null, lessonId: dropped.lessonId }),
     );
 
-    const beforeSave = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const beforeSave = foundRow(await db.query.plans.findFirst({ where: { goalId } }));
 
     expect(beforeSave.inputsKey).toBe(oldKey);
     expect(projection?.some(({ lessonId }) => lessonId === withdrawn.lessonId)).toBe(false);
 
     await expect(refreshGoalPath({ goalId })).resolves.toStrictEqual({ status: "refreshed" });
 
-    const saved = await prisma.plan.findUniqueOrThrow({
-      include: {
-        changes: { where: { reason: "Study time" } },
-        items: { orderBy: { position: "asc" } },
-      },
-      where: { goalId },
-    });
+    const saved = foundRow(
+      await db.query.plans.findFirst({
+        where: { goalId },
+        with: {
+          changes: { where: { reason: "Study time" } },
+          items: { orderBy: { position: "asc" } },
+        },
+      }),
+    );
 
     expect(saved.inputsKey).toMatch(/^stages:/u);
     expect(saved.changes[0]?.status).toBe("replaced");
@@ -96,29 +116,35 @@ describe("a path projected from a plan saved before stages", () => {
 
     const { goal, plan } = await unplannedGoalFixture({ userId });
     const goalId = goal.id;
-    const skillId = library.skills[1]?.id;
+    const skillId = foundRow(library.skills[1]).id;
 
     await createGoalPath({ goalId, graph: library.graph });
-    await prisma.planItem.deleteMany({ where: { planId: plan.id, skillId } });
+    await db.delete(tables.planItems).where(matching.planItems({ planId: plan.id, skillId }));
 
-    const old = await prisma.planItem.create({
-      data: {
-        kind: "lesson",
-        lessons: 10,
-        planId: plan.id,
-        position: 999,
-        skillId,
-        status: "testedOut",
-        titleSnapshot: "",
-      },
-    });
+    const old = foundRow(
+      await db
+        .insert(tables.planItems)
+        .values({
+          kind: "lesson",
+          lessons: 10,
+          planId: plan.id,
+          position: 999,
+          skillId,
+          status: "testedOut",
+          titleSnapshot: "",
+        })
+        .returning(),
+    );
 
-    await prisma.plan.update({ data: { inputsKey: "path:earlier" }, where: { id: plan.id } });
+    await db
+      .update(tables.plans)
+      .set({ inputsKey: "path:earlier" })
+      .where(eq(tables.plans.id, plan.id));
 
     const readTopic = () =>
-      prisma.planItem.findMany({
+      db.query.planItems.findMany({
+        columns: { facts: true, id: true, lessons: true },
         orderBy: { position: "asc" },
-        select: { facts: true, id: true, lessons: true },
         where: { planId: plan.id, skillId },
       });
 
@@ -131,10 +157,10 @@ describe("a path projected from a plan saved before stages", () => {
 
     const [first] = library.lessons;
 
-    await prisma.lesson.update({
-      data: { setAsideAt: new Date("2020-09-29") },
-      where: { id: first?.id },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ setAsideAt: new Date("2020-09-29") })
+      .where(eq(tables.lessons.id, foundRow(first).id));
 
     await expect(refreshGoalPath({ goalId })).resolves.toStrictEqual({ status: "refreshed" });
     await expect(readTopic()).resolves.toStrictEqual(topic);

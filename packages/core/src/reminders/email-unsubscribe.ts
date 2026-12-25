@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { isLocalhostSupported } from "@zoonk/utils/environment";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -57,12 +57,12 @@ export async function turnOffStudyReminderEmail(token: string): Promise<"invalid
     return "invalid";
   }
 
-  const updated = await prisma.studyReminder.updateMany({
-    data: { emailOn: false },
-    where: { emailOn: true, userId },
-  });
+  const updated = await db
+    .update(tables.studyReminders)
+    .set({ emailOn: false })
+    .where(matching.studyReminders({ emailOn: true, userId }));
 
-  if (updated.count > 0) {
+  if ((updated.rowCount ?? 0) > 0) {
     revalidateCacheTags([getStudyReminderCacheTag(userId)]);
   }
 

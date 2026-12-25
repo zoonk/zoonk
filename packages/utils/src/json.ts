@@ -1,5 +1,5 @@
 export type JsonObject = { [key: string]: JsonValue };
-type JsonValue = JsonObject | JsonValue[] | boolean | null | number | string;
+export type JsonValue = JsonObject | JsonValue[] | boolean | null | number | string;
 
 export function parseJsonOrNull(text: string): unknown {
   try {

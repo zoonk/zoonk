@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -39,17 +39,16 @@ function needsAgreement({
   subscription,
 }: {
   isGuest: boolean;
-  person: { consentedAt: Date | null; followAgreedAt: Date | null } | null;
+  person: { consentedAt: Date | null; followAgreedAt: Date | null } | undefined;
   subscription: { id: string } | null;
 }): boolean {
   return Boolean(subscription) && !isGuest && !person?.consentedAt && !person?.followAgreedAt;
 }
 
 function findPublicBrand(id: string) {
-  return prisma.organization.findFirst({
-    select: { id: true },
-    where: { AND: getPublicBrandWhere(), id },
-  });
+  return db.query.organizations
+    .findFirst({ columns: { id: true }, where: { AND: [getPublicBrandWhere()], id } })
+    .then((row) => row ?? null);
 }
 
 export type BrandFollow =
@@ -71,7 +70,7 @@ export async function getBrandFollow({ brandId }: { brandId: string }): Promise<
   const [brand, subscription, person] = await Promise.all([
     findPublicBrand(brandId),
     findBrandSubscription({ organizationId: brandId }),
-    prisma.brandPerson.findUnique({ where: { organizationUser: tie.organizationUser } }),
+    db.query.brandPeople.findFirst({ where: { ...tie.organizationUser } }),
   ]);
 
   return brand
@@ -105,7 +104,7 @@ export async function followBrand({
   const [brand, subscription, person] = await Promise.all([
     findPublicBrand(brandId),
     findBrandSubscription({ organizationId: brandId }),
-    prisma.brandPerson.findUnique({ where: { organizationUser } }),
+    db.query.brandPeople.findFirst({ where: { ...organizationUser } }),
   ]);
 
   if (!brand) {
@@ -120,21 +119,21 @@ export async function followBrand({
 
   const now = new Date();
 
-  await prisma.$transaction([
-    prisma.brandPerson.createMany({ data: [organizationUser], skipDuplicates: true }),
-    prisma.brandPerson.updateMany({
-      data: { followedAt: now },
-      where: { ...organizationUser, followedAt: null },
-    }),
-    ...(shares && agreed
-      ? [
-          prisma.brandPerson.updateMany({
-            data: { followAgreedAt: now },
-            where: { ...organizationUser, followAgreedAt: null },
-          }),
-        ]
-      : []),
-  ]);
+  await db.transaction(async (tx) => {
+    await tx.insert(tables.brandPeople).values(organizationUser).onConflictDoNothing();
+
+    await tx
+      .update(tables.brandPeople)
+      .set({ followedAt: now })
+      .where(matching.brandPeople({ ...organizationUser, followedAt: { isNull: true } }));
+
+    if (shares && agreed) {
+      await tx
+        .update(tables.brandPeople)
+        .set({ followAgreedAt: now })
+        .where(matching.brandPeople({ ...organizationUser, followAgreedAt: { isNull: true } }));
+    }
+  });
 
   revalidateCacheTags([getFollowedBrandsCacheTag(organizationUser.userId)]);
   return { status: "ready" };
@@ -151,14 +150,14 @@ export async function unfollowBrand({ brandId }: { brandId: string }): Promise<F
   const { userId } = tie.organizationUser;
   const data = { followAgreedAt: null, followedAt: null, newsSeenAt: null };
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockTeam(tx, brandId);
-    await tx.brandPerson.updateMany({ data, where: tie.organizationUser });
+    await tx.update(tables.brandPeople).set(data).where(matching.brandPeople(tie.organizationUser));
 
-    await tx.brandHandoverAgreement.updateMany({
-      data,
-      where: { handover: { organizationId: brandId }, userId },
-    });
+    await tx
+      .update(tables.brandHandoverAgreements)
+      .set(data)
+      .where(matching.brandHandoverAgreements({ handover: { organizationId: brandId }, userId }));
   });
 
   revalidateCacheTags([getFollowedBrandsCacheTag(userId)]);
@@ -177,12 +176,12 @@ export async function markBrandNewsSeen({
     return tie;
   }
 
-  const seen = await prisma.brandPerson.updateMany({
-    data: { newsSeenAt: new Date() },
-    where: { ...tie.organizationUser, followedAt: { not: null } },
-  });
+  const seen = await db
+    .update(tables.brandPeople)
+    .set({ newsSeenAt: new Date() })
+    .where(matching.brandPeople({ ...tie.organizationUser, followedAt: { isNotNull: true } }));
 
-  if (seen.count === 0) {
+  if ((seen.rowCount ?? 0) === 0) {
     return { status: "notFound" };
   }
 

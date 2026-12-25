@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -60,7 +60,9 @@ describe(recordTopicFrequency, () => {
       ],
     });
 
-    const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const stored = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: blueprint.id } }),
+    );
 
     expect(
       listTopicLevels({
@@ -79,7 +81,9 @@ describe(recordTopicFrequency, () => {
 
     await recordTopicFrequency({ examBlueprintId: blueprint.id, subjects: [] });
 
-    const again = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const again = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: blueprint.id } }),
+    );
 
     expect(
       examStructureSchema

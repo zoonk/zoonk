@@ -1,15 +1,15 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { type EntitlementTier } from "../contract";
 import { getActiveGoalLimit } from "../limits";
 
 /** The ids of the goals a company paid to start, which never take one of the learner's own places. */
 async function listSponsoredGoalIds(
-  db: TransactionClient,
+  client: TransactionClient,
   { sponsorId, userId }: { sponsorId: string | null; userId: string },
 ): Promise<string[]> {
-  const rows = await db.usageRecord.findMany({
-    select: { targetId: true },
-    where: { kind: "goal", sponsorOrganizationId: sponsorId ?? { not: null }, userId },
+  const rows = await client.query.usageRecords.findMany({
+    columns: { targetId: true },
+    where: { kind: "goal", sponsorOrganizationId: sponsorId ?? { isNotNull: true }, userId },
   });
 
   return rows.map(({ targetId }) => targetId);
@@ -17,7 +17,7 @@ async function listSponsoredGoalIds(
 
 /** A goal a company paid to start takes none of the learner's own places, paused or not. */
 export async function isSponsoredGoal({
-  db = prisma,
+  db: client = db,
   goalId,
   userId,
 }: {
@@ -25,16 +25,16 @@ export async function isSponsoredGoal({
   goalId: string;
   userId: string;
 }): Promise<boolean> {
-  const start = await db.usageRecord.findUnique({
-    select: { sponsorOrganizationId: true },
-    where: { userUsageTarget: { kind: "goal", targetId: goalId, userId } },
+  const start = await client.query.usageRecords.findFirst({
+    columns: { sponsorOrganizationId: true },
+    where: { kind: "goal", targetId: goalId, userId },
   });
 
   return Boolean(start?.sponsorOrganizationId);
 }
 
 export async function countActiveGoals({
-  db = prisma,
+  db: client = db,
   exceptGoalId,
   sponsorId = null,
   userId,
@@ -44,19 +44,20 @@ export async function countActiveGoals({
   sponsorId?: string | null;
   userId: string;
 }): Promise<number> {
-  const sponsored = await listSponsoredGoalIds(db, { sponsorId, userId });
+  const sponsored = await listSponsoredGoalIds(client, { sponsorId, userId });
 
-  return db.goal.count({
-    where: {
+  return client.$count(
+    tables.goals,
+    matching.goals({
       AND: [
         { id: sponsorId ? { in: sponsored } : { notIn: sponsored } },
-        ...(exceptGoalId ? [{ id: { not: exceptGoalId } }] : []),
+        ...(exceptGoalId ? [{ id: { ne: exceptGoalId } }] : []),
       ],
-      kind: { not: "explain" },
+      kind: { ne: "explain" },
       status: "active",
       userId,
-    },
-  });
+    }),
+  );
 }
 
 /** Null when the plan has no cap. */
@@ -73,7 +74,7 @@ export function getActiveGoalsLeft({
 
 /** Uncached, so a write's recount under its lock is current. */
 export async function countActiveGoalsLeft({
-  db = prisma,
+  db: client = db,
   exceptGoalId,
   tier,
   userId,
@@ -87,6 +88,6 @@ export async function countActiveGoalsLeft({
     return null;
   }
 
-  const active = await countActiveGoals({ db, exceptGoalId, userId });
+  const active = await countActiveGoals({ db: client, exceptGoalId, userId });
   return getActiveGoalsLeft({ active, tier });
 }

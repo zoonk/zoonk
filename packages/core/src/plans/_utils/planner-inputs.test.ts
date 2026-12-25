@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   chapterSkillFixture,
@@ -212,8 +212,9 @@ describe(chooseExamOptionSkills, () => {
 
     const small = { ...item, lessons: 2, name: "Read set notation", skillId: "notation" };
 
-    await prisma.examSkillGraph.create({
-      data: {
+    await db
+      .insert(tables.examSkillGraphs)
+      .values({
         examBlueprintId: blueprint.id,
         generatedAt: new Date(),
         graph: { skills: [{ ...item, lessons: 12 }, { ...option, lessons: 8 }, small] },
@@ -221,8 +222,7 @@ describe(chooseExamOptionSkills, () => {
         model: "test/fixture",
         promptVersion: "test",
         runId: crypto.randomUUID(),
-      },
-    });
+      });
 
     const planned = await Promise.all(
       [4, 24].map((lessons) =>

@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearnerSourceOrigin, type TransactionClient } from "@zoonk/db";
+import { type LearnerSourceOrigin, type TransactionClient, sql } from "@zoonk/db";
 import { settleOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 
 /**
@@ -20,20 +20,20 @@ export async function linkGoalSources(
     return 0;
   }
 
-  const linked = await tx.$executeRaw`
+  const { rowCount } = await tx.execute<never>(sql`
     INSERT INTO goal_sources (goal_id, source_id, origin)
     SELECT goals.id, learner_sources.source_id, ${origin}::"LearnerSourceOrigin"
     FROM learner_sources
     JOIN goals ON goals.id = ${goalId}::uuid AND goals.user_id = learner_sources.user_id
     WHERE learner_sources.user_id = ${userId}::uuid
-      AND learner_sources.source_id = ANY(${[...sourceIds]}::uuid[])
+      AND learner_sources.source_id = ANY(${sql.param([...sourceIds])}::uuid[])
     ON CONFLICT (goal_id, source_id) DO UPDATE SET origin = EXCLUDED.origin
     WHERE EXCLUDED.origin = 'upload' AND goal_sources.origin <> 'upload'
-  `;
+  `);
 
-  if (linked > 0 && origin === "upload") {
+  if (rowCount && origin === "upload") {
     await settleOnboardingMissions(tx, { userId });
   }
 
-  return linked;
+  return rowCount ?? 0;
 }

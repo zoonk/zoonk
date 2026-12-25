@@ -3,7 +3,7 @@ import {
   type WritingPromptOutput,
   writeWritingPrompt,
 } from "@zoonk/ai/tasks/items/write-writing-prompt";
-import { prisma } from "@zoonk/db";
+import { db, sameAs, tables } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { type listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import { type WritingPrompt, writtenItemSchema } from "../../exams/essays/writing-contract";
@@ -151,8 +151,8 @@ export async function writeWritingItem({
 }) {
   const itemId = getWritingPromptId(runId, slot);
 
-  const alreadySaved = await prisma.item.findUnique({
-    select: { id: true },
+  const alreadySaved = await db.query.items.findFirst({
+    columns: { id: true },
     where: { id: itemId },
   });
 
@@ -183,13 +183,13 @@ export async function writeWritingItem({
       ? writtenSkills
       : new Set(graph.skills.map(({ skillId }) => skillId));
 
-  const skills = await prisma.skill.findMany({
-    select: { id: true, name: true },
+  const skills = await db.query.skills.findMany({
+    columns: { id: true, name: true },
     where: {
       id: { in: [...skillIds] },
       language: goal.language,
-      mergedIntoId: null,
-      ownerId: blueprint.ownerId,
+      mergedIntoId: { isNull: true },
+      ownerId: sameAs(blueprint.ownerId),
       visibility: blueprint.visibility,
     },
   });
@@ -254,8 +254,9 @@ export async function writeWritingItem({
     throw new Error("A writing prompt must assess a skill.");
   }
 
-  await prisma.item.createMany({
-    data: {
+  await db
+    .insert(tables.items)
+    .values({
       ...toProvenanceData(provenance),
       content,
       examBlueprintId: blueprint.id,
@@ -263,7 +264,6 @@ export async function writeWritingItem({
       id: itemId,
       language: goal.language,
       skillId,
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing();
 }
