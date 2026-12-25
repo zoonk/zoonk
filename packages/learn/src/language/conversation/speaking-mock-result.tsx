@@ -8,10 +8,8 @@ import {
   SPEAKING_MOCK_CRITERIA,
   SPEAKING_MOCK_SCALES,
 } from "@zoonk/core/language/conversations/speaking-mock-format";
-import { LightbulbIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DetailsDrawer } from "../../_components/details-drawer";
-import { Eyebrow } from "../../_components/eyebrow";
 import {
   LabeledStepTitle,
   StepCard,
@@ -23,13 +21,11 @@ import {
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { BandScale } from "../../mock/band-scale";
 import { type StoryBeat } from "../../session/story/story-beats";
-import { CallNote } from "./call-note";
 import { CallResultSteps } from "./call-result-steps";
 import { useConversationTitle, useCriterionName } from "./conversation-labels";
+import { FocusStep } from "./focus-step";
 import { EstimateNote, ResultRow, ResultRows } from "./result-rows";
 import { useBandRange } from "./use-band-range";
-
-type Criterion = SpeakingMockFeedback["criteria"][number];
 
 function BandStep({
   conversation,
@@ -111,28 +107,6 @@ function CriteriaStep({ feedback, typed }: { feedback: SpeakingMockFeedback; typ
   );
 }
 
-function FocusStep({ criterion }: { criterion: Criterion }) {
-  const t = useExtracted();
-  const criterionName = useCriterionName();
-
-  return (
-    <>
-      <StepCard>
-        <StepHeader>
-          <Eyebrow>{t("Work on this first")}</Eyebrow>
-          <StepTitle>{criterionName(criterion.criterion)}</StepTitle>
-          <StepDetail>{criterion.evidence}</StepDetail>
-        </StepHeader>
-      </StepCard>
-
-      <CallNote>
-        <LightbulbIcon aria-hidden="true" />
-        <span>{criterion.tip}</span>
-      </CallNote>
-    </>
-  );
-}
-
 function CriteriaDetails({ feedback }: { feedback: SpeakingMockFeedback }) {
   const t = useExtracted();
   const criterionName = useCriterionName();
@@ -182,6 +156,7 @@ export function SpeakingMockResult({
   nextHref: string;
 }) {
   const t = useExtracted();
+  const criterionName = useCriterionName();
   const focus = feedback?.criteria.find((criterion) => criterion.criterion === feedback.focus);
 
   const steps = feedback
@@ -199,7 +174,13 @@ export function SpeakingMockResult({
           title: t("By criterion"),
         },
         focus && {
-          content: <FocusStep criterion={focus} />,
+          content: (
+            <FocusStep
+              evidence={focus.evidence}
+              tip={focus.tip}
+              title={criterionName(focus.criterion)}
+            />
+          ),
           id: "focus",
           title: t("Work on this first"),
         },

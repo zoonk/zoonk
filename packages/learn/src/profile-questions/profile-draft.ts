@@ -11,12 +11,6 @@ export type ProfileQuestion = ProfileQuestionView["id"];
 
 export type ChipQuestion = "tools" | "watch" | "listen" | "play" | "read" | "activities";
 
-/**
- * The row that declines a pick-one question in Settings, the only way to take a pick back there. A
- * question with several picks declines by saving none, and onboarding's Skip declines any question.
- */
-export type ProfileExclusive = "ratherNot";
-
 type ProfileStudyDraft = { field: string; subject: string };
 
 export type ProfileDraft = {
@@ -26,33 +20,20 @@ export type ProfileDraft = {
   /** The tools question's typed tools, each shown as its own chip. */
   typed: string[];
   studies: ProfileStudyDraft[];
-  exclusive: ProfileExclusive | null;
+  declined: boolean;
 };
 
 const JOB_STATUSES = new Set(["work", "workAndStudy"]);
 
-function getDeclineExclusive(question: ProfileQuestion): ProfileExclusive | null {
-  switch (question) {
-    case "work":
-    case "addressForm":
-      return "ratherNot";
-    case "conditions":
-    case "studies":
-    case "learningSupport":
-    case "tools":
-    case "watch":
-    case "listen":
-    case "play":
-    case "read":
-    case "activities":
-      return null;
-    default:
-      return question satisfies never;
-  }
-}
+/**
+ * The questions with one pick, which a row declines in Settings, the only way to take a pick back
+ * there. A question with several picks declines by saving none, and onboarding's Skip declines any
+ * question.
+ */
+const PICK_ONE: ReadonlySet<ProfileQuestion> = new Set(["work", "addressForm"]);
 
 function emptyProfileDraft(): ProfileDraft {
-  return { exclusive: null, picks: [], studies: [], text: "", typed: [] };
+  return { declined: false, picks: [], studies: [], text: "", typed: [] };
 }
 
 export function getProfileJobPrefill(role: string | null): string | null {
@@ -70,7 +51,7 @@ export function toProfileDraft(view: ProfileQuestionView): ProfileDraft {
   const typed = view.id === "tools" ? splitProfileFavorites(view.saved.text) : [];
 
   return {
-    exclusive: view.status === "declined" && !hasSaved ? getDeclineExclusive(view.id) : null,
+    declined: view.status === "declined" && !hasSaved && PICK_ONE.has(view.id),
     picks: view.saved.picks,
     studies,
     text: view.id === "tools" ? "" : view.saved.text,
@@ -87,8 +68,8 @@ export function toggleProfilePick({
   id: string;
   question: ProfileQuestion;
 }): ProfileDraft {
-  if (question === "work" || question === "addressForm") {
-    return { ...draft, exclusive: null, picks: [id] };
+  if (PICK_ONE.has(question)) {
+    return { ...draft, declined: false, picks: [id] };
   }
 
   if (question === "studies") {
@@ -96,7 +77,7 @@ export function toggleProfilePick({
 
     return {
       ...draft,
-      exclusive: null,
+      declined: false,
       studies: picked
         ? draft.studies.filter((study) => study.field !== id)
         : [...draft.studies, { field: id, subject: "" }],
@@ -106,18 +87,12 @@ export function toggleProfilePick({
   const picked = draft.picks.includes(id);
   const picks = picked ? draft.picks.filter((pick) => pick !== id) : [...draft.picks, id];
 
-  return { ...draft, exclusive: null, picks };
+  return { ...draft, declined: false, picks };
 }
 
-/** Picking an exclusive row clears the screen; picking it again clears it too. */
-export function toggleProfileExclusive({
-  draft,
-  exclusive,
-}: {
-  draft: ProfileDraft;
-  exclusive: ProfileExclusive;
-}): ProfileDraft {
-  return { ...emptyProfileDraft(), exclusive: draft.exclusive === exclusive ? null : exclusive };
+/** Declining clears the screen; declining again clears it too. */
+export function toggleDeclined(draft: ProfileDraft): ProfileDraft {
+  return { ...emptyProfileDraft(), declined: !draft.declined };
 }
 
 function hasContent({
@@ -127,7 +102,7 @@ function hasContent({
   draft: ProfileDraft;
   question: ProfileQuestion;
 }): boolean {
-  if (draft.exclusive) {
+  if (draft.declined) {
     return true;
   }
 
@@ -242,7 +217,7 @@ export function declineProfileQuestion(question: ProfileQuestion): ProfileAnswer
   return profileAnswerInputSchema.parse({ answer: { declined: true }, question });
 }
 
-/** An empty or exclusive screen declines. */
+/** An empty or declined screen declines. */
 function toProfileAnswer({
   draft,
   question,
@@ -250,7 +225,7 @@ function toProfileAnswer({
   draft: ProfileDraft;
   question: ProfileQuestion;
 }): ProfileAnswerInput | null {
-  const declined = !hasContent({ draft, question }) || draft.exclusive !== null;
+  const declined = !hasContent({ draft, question }) || draft.declined;
   const answer = declined ? { declined: true } : toAnswer({ draft, question });
 
   const parsed = profileAnswerInputSchema.safeParse({ answer, question });

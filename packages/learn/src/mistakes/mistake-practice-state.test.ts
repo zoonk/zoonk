@@ -271,17 +271,6 @@ describe(canPracticeAgain, () => {
     expect(getPracticeSegments(state)).toStrictEqual(["right", "done", "done", "current"]);
     expect(getPracticeScore(state)).toStrictEqual({ answered: 1, correct: 1, fixed: 1 });
   });
-
-  it("starts the fresh batch it's given", () => {
-    const fresh = [entry("third", {}, 1)];
-
-    const again = practiceReducer(end(true, ...answered("first", true)), {
-      ...batch(fresh),
-      type: "loaded",
-    });
-
-    expect(again).toStrictEqual(createPracticeState(batch(fresh)));
-  });
 });
 
 describe("a finish that didn't go through", () => {

@@ -14,15 +14,13 @@ export function PlanEffectNote({
   action,
   busy = false,
   children,
-  className,
 }: {
   action?: React.ReactNode;
   busy?: boolean;
   children: React.ReactNode;
-  className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-1", className)} data-slot="plan-change-effect">
+    <div className="flex flex-col gap-1" data-slot="plan-change-effect">
       <p aria-busy={busy || undefined} className="text-muted-foreground text-sm" role="status">
         {children}
       </p>

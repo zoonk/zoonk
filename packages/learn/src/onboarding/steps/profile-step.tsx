@@ -4,7 +4,7 @@ import { type ProfileQuestionView } from "@zoonk/core/profile/questions/profile-
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { getString } from "@zoonk/utils/json";
 import { useState } from "react";
-import { useExclusiveLabels } from "../../profile-questions/profile-body-parts";
+import { useDeclineLabel } from "../../profile-questions/profile-body-parts";
 import {
   type ProfileDraft,
   declineProfileQuestion,
@@ -43,7 +43,6 @@ function initialDraft({
 
 function ProfileStep({
   jobPrefill,
-  memoryEnabled,
   onAnswer,
   onSent,
   pending,
@@ -51,7 +50,6 @@ function ProfileStep({
   sent,
 }: {
   jobPrefill: string | null;
-  memoryEnabled: boolean;
   onAnswer: (input: OnboardingAnswer) => Promise<boolean>;
   onSent: (draft: ProfileDraft | null) => void;
   /** What the learner sent from this question this visit, saved or not. */
@@ -59,7 +57,7 @@ function ProfileStep({
   pending: boolean;
   question: ProfileQuestionView;
 }) {
-  const exclusiveLabels = useExclusiveLabels();
+  const declineLabel = useDeclineLabel();
   const title = useProfileQuestionTitle(question.id);
   const description = useProfileQuestionDescription(question.id, "onboarding");
 
@@ -87,7 +85,7 @@ function ProfileStep({
         void onAnswer(declineProfileQuestion(question.id));
       }}
       pending={pending}
-      skipLabel={question.id === "addressForm" ? exclusiveLabels.ratherNot : undefined}
+      skipLabel={question.id === "addressForm" ? declineLabel : undefined}
       title={title}
     >
       <ProfileQuestionBody
@@ -95,7 +93,6 @@ function ProfileStep({
         from="onboarding"
         jobPrefill={jobPrefill}
         label={title}
-        memoryEnabled={memoryEnabled}
         onChange={setDraft}
         question={question}
         readOnly={pending}
@@ -142,7 +139,6 @@ export function ProfileStepScreen({
     question && (
       <ProfileStep
         jobPrefill={getProfileJobPrefill(getString(view.goal.details, "role"))}
-        memoryEnabled={view.profile.memoryEnabled}
         onAnswer={onAnswer}
         onSent={(draft) => onSent(step, draft)}
         pending={pending}

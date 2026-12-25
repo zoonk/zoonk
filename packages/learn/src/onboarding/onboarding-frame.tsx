@@ -307,5 +307,4 @@ export function OnboardingSecondaryButton({
   );
 }
 
-/** A link drawn as the action beside the main one. */
 export const ONBOARDING_ACTION_LINK_CLASS = { other: OTHER_ACTION_LINK_CLASS } as const;

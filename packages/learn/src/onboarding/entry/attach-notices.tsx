@@ -131,7 +131,6 @@ export function SignUpPrompt({
   );
 }
 
-/** The uploads left, from three, as cells with the count beside them. */
 function UploadsLeft({ allowance }: { allowance: Allowance }) {
   const t = useExtracted();
 

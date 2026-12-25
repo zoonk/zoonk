@@ -7,7 +7,7 @@ import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onbo
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
-import { findGivenAnswer } from "./_utils/answered-step";
+import { QUESTION_STEPS, findGivenAnswer } from "./_utils/answered-step";
 import { getExamTarget } from "./_utils/onboarding-view-reads";
 import {
   startDate,
@@ -35,15 +35,6 @@ import { LevelStep, TextStep } from "./steps/question-steps";
 import { ReasonStep } from "./steps/reason-step";
 import { SubjectsLevelStep } from "./steps/subjects-level-step";
 import { type WaitStop } from "./steps/wait-run";
-
-const QUESTION_STEPS = [
-  "contentCountry",
-  "reason",
-  "target",
-  "targetDate",
-  "examChoice",
-  "level",
-] as const;
 
 type QuestionStep = (typeof QUESTION_STEPS)[number];
 

@@ -1166,6 +1166,7 @@ msgstr "Sauter"
 #: src/_components/subscribe-gate.tsx
 #: src/_components/verdict-explain.tsx
 #: src/language/conversation/call-problem.tsx
+#: src/mistakes/mistake-practice-run.tsx
 #: src/mistakes/practice-done.tsx
 #: src/onboarding/onboarding-bar.tsx
 msgctxt "cyR7Kh"
@@ -5725,14 +5726,14 @@ msgid "What you’ll practice"
 msgstr "Ce que tu vas travailler"
 
 #: src/language/conversation/challenge-call-gate.tsx
-msgctxt "QJJTto"
-msgid "This call needs a subscription"
-msgstr "Il faut un abonnement pour cet appel"
-
-#: src/language/conversation/challenge-call-gate.tsx
 msgctxt "uIeu_F"
 msgid "Longer calls need a subscription"
 msgstr "Les appels plus longs nécessitent un abonnement"
+
+#: src/language/conversation/challenge-call-gate.tsx
+msgctxt "QJJTto"
+msgid "This call needs a subscription"
+msgstr "Il faut un abonnement pour cet appel"
 
 #: src/language/conversation/challenge-call-gate.tsx
 msgctxt "DMe1t1"
@@ -5886,6 +5887,13 @@ msgctxt "p5AWJt"
 msgid "Call again"
 msgstr "Rappeler"
 
+#: src/language/conversation/focus-step.tsx
+#: src/language/conversation/speaking-mock-result.tsx
+#: src/language/exam-speaking/exam-speaking-result.tsx
+msgctxt "_xKvH5"
+msgid "Work on this first"
+msgstr "À travailler en priorité"
+
 #: src/language/conversation/minute-chips.tsx
 msgctxt "0NsJN4"
 msgid "Call length"
@@ -5923,12 +5931,6 @@ msgstr "Tu as tapé toutes tes réponses au clavier, donc on n’a pas évalué 
 msgctxt "X2wFAX"
 msgid "Not rated"
 msgstr "Non évalué"
-
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "_xKvH5"
-msgid "Work on this first"
-msgstr "À travailler en priorité"
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
@@ -7245,13 +7247,11 @@ msgid "We couldn’t share this map. Try again."
 msgstr "Impossible de partager cette carte mentale. Réessaie."
 
 #: src/mind-maps/own-map-controls.tsx
-#: src/mind-maps/own-mind-map-screen.tsx
 msgctxt "zHaOtw"
 msgid "We couldn’t stop sharing. Try again."
 msgstr "Impossible d’arrêter le partage. Réessaie."
 
 #: src/mind-maps/own-map-controls.tsx
-#: src/mind-maps/own-mind-map-screen.tsx
 msgctxt "T3M_P6"
 msgid "The link no longer opens this map."
 msgstr "Le lien ne mène plus à cette carte mentale."
@@ -7809,12 +7809,12 @@ msgctxt "ldmGQ_"
 msgid "{count, plural, one {{amount} question to redo} other {{amount} questions to redo}}"
 msgstr "{count, plural, =1 {{amount} question à refaire} one {{amount} questions à refaire} other {{amount} questions à refaire}}"
 
-#: src/mistakes/drill/use-drill-line.ts
+#: src/mistakes/drill/drill-intro.tsx
 msgctxt "Ov3qiO"
 msgid "There’s a trap in here. Find it before you answer."
 msgstr "Il y a un piège ici. Trouve-le avant de répondre."
 
-#: src/mistakes/drill/use-drill-line.ts
+#: src/mistakes/drill/drill-intro.tsx
 msgctxt "UBNlk7"
 msgid "Only answer when you’re sure. Saying you’re not sure is fine."
 msgstr "Réponds seulement si tu n’as pas de doute. Tu peux dire que tu hésites."
@@ -7985,11 +7985,6 @@ msgstr "Manque de temps"
 msgctxt "Wgnnu5"
 msgid "Guessed"
 msgstr "Réponse au hasard"
-
-#: src/mistakes/use-cause-label.ts
-msgctxt "v5Hndp"
-msgid "Not sorted yet"
-msgstr "Pas encore classée"
 
 #: src/mistakes/use-mistake-practice.ts
 #: src/session/question-block/question-block-status.tsx
@@ -9808,16 +9803,6 @@ msgctxt "LlmdDR"
 msgid "Reading the exam’s official documents"
 msgstr "Lecture des documents officiels de l’examen"
 
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "3jIQ1i"
-msgid "The next edition’s documents aren’t out yet, so your plan follows the last one’s subjects and topics. We’ll tell you when the new ones are out."
-msgstr "Les documents de la prochaine édition ne sont pas encore disponibles. Ton plan suit donc les matières et les sujets de la dernière édition. Nous te préviendrons dès que les nouveaux documents seront disponibles."
-
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "RrIhMw"
-msgid "{document, select, notice {Your plan will follow the exam’s subjects, topics and dates.} other {Your plan will follow the official guide’s parts, topics and dates.}}"
-msgstr "{document, select, notice {Ton plan suivra les matières, les sujets et les dates de l’examen.} other {Ton plan suivra les parties, les sujets et les dates du guide officiel.}}"
-
 #: src/onboarding/steps/placement-screens.tsx
 msgctxt "Tgcqx2"
 msgid "Let’s start with your lessons"
@@ -9873,7 +9858,6 @@ msgstr "La leçon 1 est prête"
 
 #: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/reveal-body.tsx
-#: src/onboarding/steps/setup-strip.tsx
 msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "Ton plan est prêt"
@@ -10985,11 +10969,6 @@ msgctxt "h71iYS"
 msgid "{group}: {subject}."
 msgstr "{group} : {subject}."
 
-#: src/plan/use-relearn-sentence.ts
-msgctxt "U1dGge"
-msgid "{count, plural, one {{topics} is back in your plan: you missed a question on it.} other {{topics} are back in your plan: you missed questions on them.}}"
-msgstr "{count, plural, one {Ton plan comprend à nouveau {topics} : tu as répondu incorrectement à une question sur ce sujet.} other {Ton plan comprend à nouveau {topics} : tu as répondu incorrectement à des questions sur ces sujets.}}"
-
 #: src/plan/use-skipped-lessons-sentences.ts
 msgctxt "KUuKmG"
 msgid "{count, plural, one {The lesson is back in your plan.} other {The lessons are back in your plan.}}"
@@ -11177,6 +11156,11 @@ msgstr "Pas d’examen blanc complet : {dates}."
 msgctxt "qd8BIn"
 msgid "{lessons, plural, one {Skipped # lesson you already know.} other {Skipped # lessons you already know.}}"
 msgstr "{lessons, plural, one {# leçon que tu connais déjà a été sautée.} other {# leçons que tu connais déjà ont été sautées.}}"
+
+#: src/plan/use-system-change-sentence.ts
+msgctxt "U1dGge"
+msgid "{count, plural, one {{topics} is back in your plan: you missed a question on it.} other {{topics} are back in your plan: you missed questions on them.}}"
+msgstr "{count, plural, one {Ton plan comprend à nouveau {topics} : tu as répondu incorrectement à une question sur ce sujet.} other {Ton plan comprend à nouveau {topics} : tu as répondu incorrectement à des questions sur ces sujets.}}"
 
 #. [joined-parts] One plan change: {skipped} says the lessons it skipped, {back} the topics that came back.
 #: src/plan/use-system-change-sentence.ts

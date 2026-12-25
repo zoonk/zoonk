@@ -260,7 +260,6 @@ export function useMindMapsLibrary({
     follower: { isStuck: poll.status === "failed", retry: poll.restart },
     page,
     refusal,
-    rereading,
     row: (chapter: MindMapsPageChapter) => {
       const local = notes.get(chapter.chapterId);
       const start = () => void create(chapter.chapterId);

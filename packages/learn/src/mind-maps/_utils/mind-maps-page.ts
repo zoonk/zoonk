@@ -53,7 +53,6 @@ export function countChapterMaps(chapters: readonly MindMapsPageChapter[]) {
       (chapter) => chapter.status === "drawing" || chapter.status === "writingLessons",
     ).length,
     ready: chapters.filter((chapter) => chapter.status === "ready").length,
-    total: chapters.length,
   };
 }
 

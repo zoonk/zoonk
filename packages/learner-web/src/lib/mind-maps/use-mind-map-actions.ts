@@ -8,11 +8,12 @@ import {
   type MindMapStatus,
   type SaveMindMapInput,
 } from "@zoonk/core/mind-maps/mind-map-contract";
+import { type MindMapLimit } from "@zoonk/learn/_components/help-limit-notice";
 import {
   type MindMapActions,
   type MindMapLibraryActions,
   type MindMapRequestOutcome,
-} from "@zoonk/learn/mind-maps/mind-maps-screen";
+} from "@zoonk/learn/mind-maps/mind-map-actions";
 import { type MindMapReaderActions } from "@zoonk/player/mind-maps/mind-map-reader";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";

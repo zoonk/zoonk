@@ -55,7 +55,7 @@ export function addTypedTools({
     }
   }
 
-  return { ...draft, exclusive: null, picks, text: left.join(TYPED_SEPARATOR), typed };
+  return { ...draft, declined: false, picks, text: left.join(TYPED_SEPARATOR), typed };
 }
 
 /** Whether Add would change anything: false for an empty field or names that don't fit. */
@@ -95,5 +95,5 @@ export function typeInToolsField({
 
   return grows && length > getTypedToolsRoom(draft.typed)
     ? draft
-    : { ...draft, exclusive: null, text };
+    : { ...draft, declined: false, text };
 }

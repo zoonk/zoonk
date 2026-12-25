@@ -3,17 +3,7 @@
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import {
-  BookOpenIcon,
-  ExternalLinkIcon,
-  EyeIcon,
-  HandIcon,
-  LightbulbIcon,
-  type LucideIcon,
-  RotateCcwIcon,
-  TriangleAlertIcon,
-  XIcon,
-} from "lucide-react";
+import { BookOpenIcon, ExternalLinkIcon, HandIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { Callout } from "../../_components/callout";
 import { EnterButton } from "../../_components/enter-button";
@@ -23,32 +13,15 @@ import { QUESTION_FOCUS_CLASS } from "../../questions/focus-question";
 import { LessonRichText } from "../../rich-text/lesson-rich-text";
 import { RuleContrast } from "../rule-contrast";
 import { type Drill, type LessonHref } from "./drill-types";
-import { useDrillLine } from "./use-drill-line";
 
 type DrillLesson = NonNullable<Drill["lesson"]>;
 
-const DRILL_ICON: Readonly<Record<Drill["kind"], LucideIcon>> = {
-  noGuessing: HandIcon,
-  readCarefully: EyeIcon,
-  reteach: LightbulbIcon,
-  retry: RotateCcwIcon,
-  spotTheTrap: TriangleAlertIcon,
-};
-
-function LessonLink({
-  className,
-  lesson,
-  lessonHref,
-}: {
-  className?: string;
-  lesson: DrillLesson;
-  lessonHref: LessonHref;
-}) {
+function LessonLink({ lesson, lessonHref }: { lesson: DrillLesson; lessonHref: LessonHref }) {
   const t = useExtracted();
 
   return (
     <a
-      className={cn(buttonVariants({ size: "sm", variant: "outline" }), "w-fit", className)}
+      className={cn(buttonVariants({ size: "sm", variant: "outline" }), "w-fit")}
       href={lessonHref(lesson.id)}
       rel="noopener"
       target="_blank"
@@ -174,23 +147,32 @@ export function DrillIdeas({ count, drill }: { count: number; drill: Drill }) {
 }
 
 export function DrillNote({ drill, lessonHref }: { drill: Drill; lessonHref: LessonHref | null }) {
-  const drillLine = useDrillLine();
-  const Icon = DRILL_ICON[drill.kind];
-  const line = drillLine(drill);
+  const t = useExtracted();
   const lesson = drill.kind === "reteach" ? drill.lesson : null;
 
   if (lesson && lessonHref) {
     return <LessonLink lesson={lesson} lessonHref={lessonHref} />;
   }
 
-  if (!line) {
-    return null;
+  if (drill.kind === "spotTheTrap") {
+    return (
+      <Callout>
+        <TriangleAlertIcon aria-hidden="true" />
+        <p className="font-medium">{t("There’s a trap in here. Find it before you answer.")}</p>
+      </Callout>
+    );
   }
 
-  return (
-    <Callout>
-      <Icon aria-hidden="true" />
-      <p className="font-medium">{line}</p>
-    </Callout>
-  );
+  if (drill.kind === "noGuessing") {
+    return (
+      <Callout>
+        <HandIcon aria-hidden="true" />
+        <p className="font-medium">
+          {t("Only answer when you’re sure. Saying you’re not sure is fine.")}
+        </p>
+      </Callout>
+    );
+  }
+
+  return null;
 }

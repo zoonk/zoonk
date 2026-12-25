@@ -221,7 +221,6 @@ export function usePronunciationRound({
   );
 
   return {
-    /** Whether any take of the round counts, so it has a result to show; until one does, its last action leaves. */
     counted,
     current,
     dispute,

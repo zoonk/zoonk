@@ -22,11 +22,7 @@ async function FirstOpenQuestion() {
   const view = await getProfileQuestions({ locale: await getAppLocale() });
   const question = view && firstOpenAboutYouQuestion(view);
 
-  return (
-    question && (
-      <AboutYouQuestion key={question.id} memoryEnabled={view.memoryEnabled} question={question} />
-    )
-  );
+  return question && <AboutYouQuestion key={question.id} question={question} />;
 }
 
 /**

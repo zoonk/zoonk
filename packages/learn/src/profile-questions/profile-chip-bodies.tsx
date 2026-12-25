@@ -11,7 +11,7 @@ import { useRef } from "react";
 import { useFocusOnRemovedControl } from "../_components/suggestion-focus";
 import { ChoiceList } from "../onboarding/choice-list";
 import { TextField } from "../onboarding/steps/text-field";
-import { type BodyProps, setText, useExclusiveLabels, usePicker } from "./profile-body-parts";
+import { type BodyProps, setText, useDeclineLabel, usePicker } from "./profile-body-parts";
 import { ProfileChips, TypedChips } from "./profile-chips";
 import { type ChipQuestion } from "./profile-draft";
 import { addTypedTools, canAddTypedTools, typeInToolsField } from "./typed-tools";
@@ -162,9 +162,9 @@ type SingleChoiceProps = BodyProps & { declineAsSkip: boolean; label: string };
 
 function SingleChoiceBody(props: SingleChoiceProps & { jobField?: React.ReactNode }) {
   const { draft, question } = props;
-  const exclusiveLabels = useExclusiveLabels();
+  const declineLabel = useDeclineLabel();
   const picker = usePicker(props);
-  const status = draft.exclusive ?? draft.picks[0] ?? null;
+  const status = draft.declined ? "ratherNot" : (draft.picks[0] ?? null);
 
   return (
     <ChoiceList
@@ -178,10 +178,10 @@ function SingleChoiceBody(props: SingleChoiceProps & { jobField?: React.ReactNod
           label: option.label,
           value: option.id,
         })),
-        ...(props.declineAsSkip ? [] : [{ label: exclusiveLabels.ratherNot, value: "ratherNot" }]),
+        ...(props.declineAsSkip ? [] : [{ label: declineLabel, value: "ratherNot" }]),
       ]}
       label={props.label}
-      onChange={(value) => (value === "ratherNot" ? picker.exclusive(value) : picker.toggle(value))}
+      onChange={(value) => (value === "ratherNot" ? picker.decline() : picker.toggle(value))}
       readOnly={props.readOnly}
       value={status}
     />

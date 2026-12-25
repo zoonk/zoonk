@@ -120,23 +120,8 @@ function CalendarTile() {
   );
 }
 
-function NoticeDayCard({ day, onUse }: { day: NoticeDay; onUse: () => Promise<boolean> }) {
+function NoticeDayCard({ busy, day, onUse }: { busy: boolean; day: NoticeDay; onUse: () => void }) {
   const text = useNoticeDayText();
-  const saveFailed = useChangeSaveFailed();
-  const [isPending, startTransition] = useTransition();
-
-  const use = () =>
-    startTransition(async () => {
-      const { data: saved } = await safeAsync(() => untilNavigation(onUse()));
-
-      if (saved === LEFT) {
-        return;
-      }
-
-      if (!saved) {
-        saveFailed();
-      }
-    });
 
   return (
     <NoticeCard data-slot="notice-day">
@@ -145,7 +130,7 @@ function NoticeDayCard({ day, onUse }: { day: NoticeDay; onUse: () => Promise<bo
       <NoticeCardContent>
         <NoticeCardTitle>{text(day)}</NoticeCardTitle>
         <NoticeCardActions>
-          <UseDateButton date={day.dayNumber ? day.date : undefined} busy={isPending} onUse={use} />
+          <UseDateButton date={day.dayNumber ? day.date : undefined} busy={busy} onUse={onUse} />
         </NoticeCardActions>
       </NoticeCardContent>
     </NoticeCard>
@@ -153,30 +138,16 @@ function NoticeDayCard({ day, onUse }: { day: NoticeDay; onUse: () => Promise<bo
 }
 
 function NoSittingCard({
+  busy,
   noSitting,
   onUse,
 }: {
+  busy: boolean;
   noSitting: NoSitting;
-  /** False when it couldn't be saved. */
-  onUse: (date: string) => Promise<boolean>;
+  onUse: (date: string) => void;
 }) {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
-  const saveFailed = useChangeSaveFailed();
-  const [isPending, startTransition] = useTransition();
-
-  const use = (date: string) =>
-    startTransition(async () => {
-      const { data: saved } = await safeAsync(() => untilNavigation(onUse(date)));
-
-      if (saved === LEFT) {
-        return;
-      }
-
-      if (!saved) {
-        saveFailed();
-      }
-    });
 
   return (
     <NoticeCard data-slot="no-sitting">
@@ -191,9 +162,9 @@ function NoSittingCard({
         <NoticeCardActions>
           {noSitting.closest.map((date) => (
             <Button
-              disabled={isPending}
+              disabled={busy}
               focusableWhenDisabled
-              onClick={() => use(date)}
+              onClick={() => onUse(date)}
               key={date}
               size="sm"
               variant="outline"
@@ -221,9 +192,25 @@ export function NoticeDatesCard({
   /** False when it couldn't be saved. */
   onUse: (date: string) => Promise<boolean>;
 }) {
+  const saveFailed = useChangeSaveFailed();
+  const [isPending, startTransition] = useTransition();
+
+  const use = (date: string) =>
+    startTransition(async () => {
+      const { data: saved } = await safeAsync(() => untilNavigation(onUse(date)));
+
+      if (saved === LEFT) {
+        return;
+      }
+
+      if (!saved) {
+        saveFailed();
+      }
+    });
+
   if (noticeDay) {
-    return <NoticeDayCard day={noticeDay} onUse={() => onUse(noticeDay.date)} />;
+    return <NoticeDayCard busy={isPending} day={noticeDay} onUse={() => use(noticeDay.date)} />;
   }
 
-  return noSitting ? <NoSittingCard noSitting={noSitting} onUse={onUse} /> : null;
+  return noSitting ? <NoSittingCard busy={isPending} noSitting={noSitting} onUse={use} /> : null;
 }

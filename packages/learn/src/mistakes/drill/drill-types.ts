@@ -49,10 +49,6 @@ export function getSentDurationMs<Answer>({
   return failed && isUnchangedAnswer(answer, failed.answer) ? failed.durationMs : measuredMs;
 }
 
-function getDrillIdeas(drill: Drill | null): string[] {
-  return drill?.kind === "reteach" ? (drill.lesson?.ideas ?? []) : [];
-}
-
 export function isIdeaFirst(drill: Drill | null): boolean {
-  return getDrillIdeas(drill).length > 0;
+  return drill?.kind === "reteach" && Boolean(drill.lesson?.ideas.length);
 }

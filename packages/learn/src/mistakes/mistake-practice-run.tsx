@@ -24,6 +24,7 @@ import { focusQuestion } from "../questions/focus-question";
 import { type QuestionTutor } from "../questions/question-tutor";
 import { usePreloadMath } from "../rich-text/use-preload-math";
 import { FailedMoment } from "../session/failed-moment";
+import { PendingMoment } from "../session/pending-moment";
 import { QuestionBlockHeader } from "../session/question-block/question-block-header";
 import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
 import { useSpokenDisputeNote } from "../speech/spoken-dispute";
@@ -34,7 +35,7 @@ import {
   getPracticeScore,
   getPracticeSegments,
 } from "./mistake-practice-state";
-import { NothingToPractice, PracticeDone, PracticeSaving } from "./practice-done";
+import { NothingToPractice, PracticeDone } from "./practice-done";
 import {
   type LessonPracticeRenderer,
   PracticeStepActions,
@@ -205,7 +206,7 @@ function PracticeBody({
   }
 
   if (phase.kind === "ending") {
-    return <PracticeSaving />;
+    return <PendingMoment action={t("Back")} />;
   }
 
   if (run.steps.length === 0) {

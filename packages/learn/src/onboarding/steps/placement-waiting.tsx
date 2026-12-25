@@ -9,10 +9,9 @@ import { type PollStatus } from "../../_utils/use-poll";
 import { usePressGuard } from "../../_utils/use-press-guard";
 import { type GenerationKind } from "../../generation/generation-kinds";
 import { type GenerationRun } from "../../generation/generation-run";
-import { GenerationSteps } from "../../generation/generation-steps";
 import { GenerationWait } from "../../generation/generation-wait";
 import { PlayLessonNowButton } from "../../ready-lessons/ready-lessons-sheet";
-import { ReadyStrip, StoppedStrip, WaitStrip, useRunWait } from "../../wait/wait-strip";
+import { StoppedStrip } from "../../wait/wait-strip";
 import { useOnboardingWait } from "../onboarding-clock";
 import {
   OnboardingActions,
@@ -34,34 +33,11 @@ export function useWaitLeave(onboarding: boolean): string {
   return onboarding ? t("Skip") : t("Not now");
 }
 
-type TestWait = { arrives: boolean; kind: PlacementWaitKind; ready: boolean; run: GenerationRun };
+type TestWait = { kind: PlacementWaitKind; ready: boolean; run: GenerationRun };
 
-function TestStrip({ arrives, kind, ready, run }: TestWait) {
-  const t = useExtracted();
-  const { minutes, value } = useRunWait({ kind, run });
-
-  if (ready) {
-    return <ReadyStrip arrives={arrives} title={t("Your test is ready")} />;
-  }
-
-  if (run.status === "failed") {
-    return <StoppedStrip failure={run.failure ?? "generation"} retry={run.retry} />;
-  }
-
-  return (
-    <WaitStrip
-      label={t("Getting your test ready")}
-      minutes={minutes}
-      steps={<GenerationSteps kind={kind} run={run} />}
-      value={value}
-    />
-  );
-}
-
-function TestProgress(wait: TestWait) {
+function TestProgress({ kind, ready, run }: TestWait) {
   const t = useExtracted();
   const since = useMountTime().getTime();
-  const { kind, ready, run } = wait;
 
   return (
     <>
@@ -72,7 +48,7 @@ function TestProgress(wait: TestWait) {
       </OnboardingHeading>
       {!ready &&
         (run.status === "failed" ? (
-          <TestStrip {...wait} />
+          <StoppedStrip failure={run.failure ?? "generation"} retry={run.retry} />
         ) : (
           <GenerationWait kind={kind} run={run} since={since} />
         ))}
@@ -122,7 +98,6 @@ export function PlacementWaiting({
   }, [readyOnOpen]);
 
   const wait: TestWait = {
-    arrives: !readyOnOpen,
     kind: existingPlan ? "placementQuestions" : "placement",
     ready: questionsReady,
     run: getWaitRun({

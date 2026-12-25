@@ -63,7 +63,7 @@ export function PlanExamOverBar({ goalStatus }: { goalStatus: GoalStatusControl 
         <ExamOverActions
           keeping={isPending}
           onArchive={goalStatus.onSetStatus}
-          onKeepStudying={() => void change(STUDY_AFTER_EXAM)}
+          onKeepStudying={() => change(STUDY_AFTER_EXAM)}
         />
       </BottomBarActions>
     </BottomBar>

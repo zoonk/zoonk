@@ -2,13 +2,13 @@
 
 import { useExtracted } from "next-intl";
 
-type MistakeCauseKey = "gap" | "guess" | "misread" | "time" | "trap" | "unsorted";
+type MistakeCauseKey = "gap" | "guess" | "misread" | "time" | "trap";
 
 export function useCauseLabel() {
   const t = useExtracted();
 
-  return (cause: MistakeCauseKey | null): string => {
-    switch (cause ?? "unsorted") {
+  return (cause: MistakeCauseKey): string => {
+    switch (cause) {
       case "gap":
         return t({
           description:
@@ -38,10 +38,8 @@ export function useCauseLabel() {
             "Why the learner got a question wrong, as a short tag on a mistake card: they guessed.",
           message: "Guessed",
         });
-      case "unsorted":
-        return t("Not sorted yet");
       default:
-        return t("Not sorted yet");
+        return cause satisfies never;
     }
   };
 }

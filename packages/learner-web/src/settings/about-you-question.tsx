@@ -14,7 +14,7 @@ import { answerHere, openingHere } from "../lib/session/tap-answer";
 import { answerProfileQuestionAction } from "./about-you-actions";
 import { useFocusQuestionThatReplaced } from "./about-you-split";
 
-export function AboutYouQuestion(props: { memoryEnabled: boolean; question: ProfileQuestionView }) {
+export function AboutYouQuestion(props: { question: ProfileQuestionView }) {
   const router = useRouter();
   const playMissionDone = usePlayMissionDone();
   const askedByToday = useSearchParams().get(ORIGIN_PARAM) === TODAY_PATH;

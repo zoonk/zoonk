@@ -99,9 +99,7 @@ export function useLanguagePlanTest({
   analytics: Pick<TestAnalytics, "markOpened" | "markStarted">;
   host: LevelTestHost;
   initial?: LanguageLevelTestView | null;
-  /** Leaves the test: onboarding goes on with setup, the Plan is read again. False when it didn't. */
   onLeave: () => Promise<boolean>;
-  /** Opens a level's test-out on its own screen; false when it couldn't start. */
   onStartTestOut?: (level: string) => Promise<boolean>;
 }) {
   const { surface } = host;

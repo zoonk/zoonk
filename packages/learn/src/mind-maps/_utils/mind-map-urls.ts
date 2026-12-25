@@ -29,7 +29,13 @@ export function readMindMapTab(value: unknown): MindMapTab | null {
   return MIND_MAP_TABS.find((tab) => tab === value) ?? null;
 }
 
-export function buildMindMapsHref({ page, tab }: { page: string; tab: MindMapTab }): string {
+export function buildMindMapsHref({
+  page,
+  tab,
+}: {
+  page: string;
+  tab: MindMapTab | "yours";
+}): string {
   return `${page}?${new URLSearchParams({ tab }).toString()}`;
 }
 

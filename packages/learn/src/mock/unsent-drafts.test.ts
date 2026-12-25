@@ -36,33 +36,7 @@ function makeView({
     blockId: "mock-1",
     current:
       status === "running"
-        ? {
-            changedItemIds: [],
-            changesLeft: null,
-            deadline: "2030-01-01T00:00:00.000Z",
-            drafts: [],
-            kind: null,
-            pace: null,
-            plays: [],
-            questions: questionIds.map((itemId, index) => ({
-              area: null,
-              context: null,
-              entry: null,
-              format: "multipleChoice",
-              image: null,
-              itemId,
-              number: index + 1,
-              options: ["A", "B"],
-              question: `Question ${index + 1}`,
-              select: null,
-              set: null,
-              skillId: "skill-1",
-              unit: null,
-              visual: null,
-            })),
-            resume: 0,
-            section,
-          }
+        ? { questions: questionIds.map((itemId) => ({ itemId })), section }
         : null,
     status,
   } as unknown as MockView;

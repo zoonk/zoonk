@@ -37,7 +37,7 @@ import { PreparationMeter, PreparationReadout } from "./mock-result-preparation"
 import { ScoreHeading, ScoreTests } from "./mock-result-score";
 import { ResultSection } from "./mock-result-section";
 import { useSpeakingItems } from "./mock-result-speaking";
-import { type MockResultPart, getResultAsideParts, getResultSteps } from "./mock-result-steps";
+import { type MockResultPart, getResultSteps } from "./mock-result-steps";
 import { MockReview } from "./mock-review";
 import { useMockVerdict } from "./use-mock-verdict";
 
@@ -156,9 +156,8 @@ function useResultAside({
   const title = useMockTitle();
   const { runner } = useMockScreen();
   const subjects = has.score && hasBreakdown(result);
-  const after = getResultAsideParts(has).length > 0;
 
-  if (!subjects && !after) {
+  if (!subjects && !has.plan) {
     return null;
   }
 

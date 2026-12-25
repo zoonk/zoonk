@@ -1,8 +1,9 @@
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { readStringArray } from "@zoonk/utils/json";
 import { type OnboardingAnswer } from "../onboarding-actions";
 import { readLevelChoice, toLevelChoice } from "../steps/level-choices";
 import { findGivenAnswer } from "./answered-step";
-import { readExamTargetAnswer, readKnownSubjects, readReason } from "./onboarding-view-reads";
+import { readExamTargetAnswer, readReason } from "./onboarding-view-reads";
 
 /**
  * What a setup question opens on: the learner's latest answer to it this visit, saved or not, else
@@ -37,5 +38,5 @@ export function startLevel({ given, view }: Start) {
 
 export function startKnownSubjects({ given, view }: Start) {
   const level = findGivenAnswer(given, "level");
-  return level ? (level.knownSubjects ?? []) : readKnownSubjects(view.goal.details);
+  return level ? (level.knownSubjects ?? []) : readStringArray(view.goal.details.knownSubjects);
 }

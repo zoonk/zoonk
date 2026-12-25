@@ -215,6 +215,7 @@
     "./messages/*.po": "./messages/*.po",
     "./mind-maps/_utils/mind-map-urls": "./src/mind-maps/_utils/mind-map-urls.ts",
     "./mind-maps/_utils/mind-maps-page": "./src/mind-maps/_utils/mind-maps-page.ts",
+    "./mind-maps/_utils/mind-maps-tabs": "./src/mind-maps/_utils/mind-maps-tabs.ts",
     "./mind-maps/mind-map-actions": "./src/mind-maps/mind-map-actions.ts",
     "./mind-maps/mind-map-description": "./src/mind-maps/mind-map-description.tsx",
     "./mind-maps/mind-map-outline": "./src/mind-maps/mind-map-outline.tsx",
