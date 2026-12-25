@@ -10,7 +10,9 @@ const COMES_BACK = {
 type Asked = {
   /** Every company when left out. */
   organizationIds?: readonly string[];
-  roles: TeamsPerson["role"][];
+  roles: readonly TeamsPerson["role"][];
+  /** Instead of whoever is there: whoever said yes and waits for a place. */
+  waits?: boolean;
 };
 
 /**
@@ -20,16 +22,18 @@ type Asked = {
  */
 export async function findWhoCanAct(
   client: TransactionClient,
-  { organizationIds, roles }: Asked,
+  { organizationIds, roles, waits = false }: Asked,
 ): Promise<(TeamsPerson & { stays: { fromDay: Date }[] })[]> {
   const people = await everyCompanyDb(client).query.teamsPeople.findMany({
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: {
       approvedAt: { isNotNull: true },
       leftOn: { isNull: true },
-      role: { in: roles },
-      stays: { toDay: { isNull: true } },
+      role: { in: [...roles] },
       userId: { isNotNull: true },
+      ...(waits
+        ? { NOT: { stays: { toDay: { isNull: true } } } }
+        : { stays: { toDay: { isNull: true } } }),
       ...(organizationIds && { organizationId: { in: [...organizationIds] } }),
     },
     with: { stays: { columns: { fromDay: true }, where: { toDay: { isNull: true } } } },

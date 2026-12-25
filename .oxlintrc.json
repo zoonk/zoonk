@@ -721,6 +721,7 @@
         "packages/core/src/teams/people/_utils/present-names.ts",
         "packages/core/src/teams/people/away.ts",
         "packages/core/src/teams/people/_utils/read-today.ts",
+        "packages/core/src/teams/people/become-owner.ts",
         "packages/core/src/teams/people/end-last-days.ts",
         "packages/core/src/teams/people/forget-who-left.ts",
         "packages/core/src/teams/people/keep-owned.ts",

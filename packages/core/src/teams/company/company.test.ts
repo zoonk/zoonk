@@ -2,11 +2,13 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { reconcileCompanyBill } from "../../brands/billing/handle-company-event";
 import { deleteAccount } from "../_test-utils/delete-account";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { askTeams, changeTeams } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { joinByDomain } from "../joining/ask-to-join";
+import { authorizePayer } from "../money/change-plan";
 import { changeCompanySettings, readCompanySettings } from "./change-company";
 import { getCompanyStart } from "./company-start";
 import { seeDayOne } from "./day-one";
@@ -152,6 +154,9 @@ describe("opening a company", () => {
     const ask = (userId: string) =>
       signedInAs(userId, () => joinByDomain({ address, locale: "en", name: "Victor Hale" }));
 
+    const pay = (userId: string) =>
+      signedInAs(userId, () => askTeams(authorizePayer, { company: address, input: {} }));
+
     // An account stopped for a while is still its owner's.
     await db
       .update(tables.users)
@@ -166,7 +171,17 @@ describe("opening a company", () => {
     await expect(ask(former.id)).resolves.toStrictEqual({ status: "ended" });
     await expect(startAs(colleague.id)).resolves.toMatchObject({ opened: [{ address }] });
 
-    await ask(colleague.id);
+    await expect(ask(colleague.id)).resolves.toStrictEqual({ address, status: "in" });
+
+    // What only an owner who's in can do, also once our job looked at it again.
+    await reconcileCompanyBill(organizationId);
+
+    await expect(pay(colleague.id)).resolves.toMatchObject({ status: "ready" });
+
+    await expect(signedInAs(colleague.id, () => getMyCompanies())).resolves.toMatchObject({
+      companies: [{ address, isClosed: false, role: "owns" }],
+      waiting: [],
+    });
 
     await expect(client.query.teamsCompanies.findFirst()).resolves.toMatchObject({
       closedAt: null,
@@ -185,6 +200,53 @@ describe("opening a company", () => {
       { role: "owns", userId: colleague.id },
       { role: "learns", userId: former.id },
     ]);
+  });
+
+  it("goes to one of two who ask for it at once, and to whoever had it when they come back", async () => {
+    const domain = `${randomUUID()}.com`;
+    const work = atWork(domain);
+
+    const [owner, ...others] = await Promise.all([
+      provenUser(work),
+      provenUser(atWork(domain)),
+      provenUser(atWork(domain)),
+    ]);
+
+    const opened = await signedInAs(owner.id, () => openCompany(finch()));
+    const address = opened.status === "opened" ? opened.address : "";
+
+    const ask = (userId: string) =>
+      signedInAs(userId, () => joinByDomain({ address, locale: "en", name: "Victor Hale" }));
+
+    await deleteAccount(owner.id);
+    const asked = await Promise.all(others.map(({ id }) => ask(id)));
+
+    expect(asked).toHaveLength(2);
+    expect(asked).toContainEqual({ address, status: "in" });
+    expect(asked).toContainEqual({ status: "waits" });
+
+    const { closings, organizationId } = foundRow(
+      await everyCompanyDb(db).query.teamsCompanies.findFirst({ where: { address } }),
+    );
+
+    expect(closings).toHaveLength(2);
+
+    // The one who had it left a day there, and no place.
+    const people = await systemDb(db, organizationId).query.teamsPeople.findMany({
+      orderBy: { createdAt: "asc" },
+      with: { stays: true },
+    });
+
+    expect(people[0]).toMatchObject({
+      email: null,
+      role: "learns",
+      stays: [{ toDay: expect.any(Date) }],
+    });
+
+    await Promise.all(others.map(({ id }) => deleteAccount(id)));
+    const again = await provenUser(work);
+
+    await expect(ask(again.id)).resolves.toStrictEqual({ address, status: "in" });
   });
 
   it("starts from what the team needs, as it was typed, until somebody gets their first thing", async () => {
