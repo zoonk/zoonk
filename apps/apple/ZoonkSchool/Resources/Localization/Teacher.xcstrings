@@ -523,13 +523,11 @@
         }
       }
     },
-    "This part didn’t load" : {},
     "This sheet is from another test" : {},
     "This sheet isn’t from this class" : {},
     "True" : {
       "comment" : "The answer to a true or false question."
     },
-    "Try again" : {},
     "Two wrong answers in a row" : {},
     "Uncle" : {},
     "Undo" : {},
@@ -583,6 +581,9 @@
     },
     "their family told the school" : {
       "comment" : "Said by VoiceOver after a student's name in the attendance list."
+    },
+    "Coming later" : {
+      "comment" : "A family said their child comes later."
     }
   },
   "version" : "1.0"

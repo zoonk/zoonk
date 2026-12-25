@@ -61,7 +61,6 @@
     "That didn’t save. Try again." : {
       "comment" : "A change couldn't be saved"
     },
-    "This page didn’t load" : {},
     "To check" : {},
     "To do" : {},
     "Tomorrow" : {},
@@ -81,7 +80,12 @@
     },
     "We had class" : {},
     "With your teacher" : {},
-    "You’re not in a school yet" : {}
+    "You’re not in a school yet" : {},
+    "Nothing waiting for you" : {},
+    "Open" : {
+      "comment" : "[open-action] Opens what waits for someone."
+    },
+    "That photo can’t be used. Take it again." : {}
   },
   "version" : "1.0"
 }

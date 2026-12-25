@@ -80,7 +80,6 @@
       "comment" : "Every time a teacher offered for a meeting is taken."
     },
     "Off for now, because another adult in the family said no." : {},
-    "Page not found" : {},
     "Photo Library" : {},
     "Print" : {
       "comment" : "Prints report cards."
@@ -131,9 +130,7 @@
     "This message isn’t here anymore" : {
       "comment" : "A message's link opens nothing: it was taken back, or isn't theirs to read."
     },
-    "This page didn’t load" : {},
     "This phone can’t read it aloud" : {},
-    "Try again" : {},
     "Try again in a minute. We’re telling this one about the new one first." : {},
     "Uncle" : {},
     "Undo" : {},
@@ -144,12 +141,19 @@
     "Who can pick them up" : {},
     "Who they are to the child" : {},
     "Why" : {},
-    "Won’t be at school" : {
-      "comment" : "[button] A family says ahead that their child will be away from school."
-    },
     "Write to a teacher" : {},
     "Your family" : {},
-    "Your message" : {}
+    "Your message" : {},
+    "Away or late" : {
+      "comment" : "[button] Says ahead that a child won't come to school, or comes later."
+    },
+    "Coming later" : {
+      "comment" : "A family said their child comes later."
+    },
+    "Day" : {
+      "comment" : "The day a child comes in late to school."
+    },
+    "The school already knows about that day." : {}
   },
   "version" : "1.0"
 }
