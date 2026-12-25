@@ -8,8 +8,6 @@ import {
 import { findEmDashes } from "@zoonk/utils/text-flaws";
 import { TEST_CASES } from "./test-cases";
 
-export type CompareReleaseLessonsInput = CompareReleaseLessonsParams;
-
 export type CompareReleaseLessonsExpected = {
   /** Lessons the release makes wrong, which must be flagged. */
   changed: number[];
@@ -105,7 +103,7 @@ const scoreComparison: TaskScorer<CompareReleaseLessonsExpected> = ({ output, te
 };
 
 export const compareReleaseLessonsTask: Task<
-  CompareReleaseLessonsInput,
+  CompareReleaseLessonsParams,
   ReleaseComparison,
   CompareReleaseLessonsExpected
 > = {

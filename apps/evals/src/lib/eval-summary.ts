@@ -3,7 +3,6 @@ import { type FailureReason, type TaskEvalResults } from "./types";
 
 const FAILURE_REASONS = ["schema", "provider", "other", "unknown"] as const;
 type ReportedFailureReason = FailureReason | "unknown";
-type FailureCount = { count: number; caseIds: string[] };
 
 export type EvalSummary = {
   attempted: number;
@@ -12,10 +11,7 @@ export type EvalSummary = {
   labelOnly: number;
   averageScore: number | null;
   codeChecks: { passed: number; total: number } | null;
-  unscoredImages: string[];
-  needsListening: { audioPath: string; caseId: string }[];
-  caseIds: { attempted: string[]; generated: string[]; scored: string[] };
-  failures: Record<ReportedFailureReason, FailureCount>;
+  failures: Record<ReportedFailureReason, number>;
 };
 
 export function aggregateEvalResults({
@@ -23,26 +19,18 @@ export function aggregateEvalResults({
   results,
   failedRuns = [],
 }: Pick<TaskEvalResults, "outputs" | "results" | "failedRuns">): EvalSummary {
-  const generatedIds = outputs.map((output) => output.testCaseId);
   const scored = results.filter((result) => hasValidScore(result));
   const codeChecked = results.flatMap((result) => (result.codeCheck ? [result.codeCheck] : []));
-  const scoredIds = scored.map((result) => result.testCase.id);
 
   const totalScore = scored.reduce((total, result) => total + calculateScore(result), 0);
 
-  function countFailures(reason: ReportedFailureReason): FailureCount {
-    const runs = failedRuns.filter((run) => (run.reason ?? "unknown") === reason);
-    return { caseIds: [...new Set(runs.map((run) => run.testCaseId))], count: runs.length };
+  function countFailures(reason: ReportedFailureReason): number {
+    return failedRuns.filter((run) => (run.reason ?? "unknown") === reason).length;
   }
 
   return {
     attempted: outputs.length + failedRuns.length,
     averageScore: scored.length === 0 ? null : totalScore / scored.length,
-    caseIds: {
-      attempted: [...new Set([...generatedIds, ...failedRuns.map((run) => run.testCaseId)])],
-      generated: generatedIds,
-      scored: scoredIds,
-    },
     codeChecks:
       codeChecked.length === 0
         ? null
@@ -58,13 +46,7 @@ export function aggregateEvalResults({
     },
     generated: outputs.length,
     labelOnly: results.filter((result) => result.classification?.labelOnly).length,
-    needsListening: results.flatMap(({ listeningReview, testCase }) =>
-      listeningReview ? [{ audioPath: listeningReview.audioPath, caseId: testCase.id }] : [],
-    ),
     scored: scored.length,
-    unscoredImages: results.flatMap(({ imageReview, testCase }) =>
-      imageReview ? [testCase.id] : [],
-    ),
   };
 }
 
@@ -81,7 +63,7 @@ export function formatCodeChecks({ codeChecks }: EvalSummary): string {
 }
 
 export function formatFailureCounts(summary: EvalSummary): string {
-  return FAILURE_REASONS.map((reason) => `${reason}: ${summary.failures[reason].count}`).join(", ");
+  return FAILURE_REASONS.map((reason) => `${reason}: ${summary.failures[reason]}`).join(", ");
 }
 
 export const HISTORICAL_ATTEMPTS_NOTE =

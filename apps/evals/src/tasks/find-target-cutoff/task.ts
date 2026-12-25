@@ -47,10 +47,6 @@ const scoreTargetCutoff: TaskScorer<FindTargetCutoffExpected> = ({ output, testC
       : createFixedScore({ conclusion: "No verified final cut-off", score: 10 });
   }
 
-  if (found.status !== "found" || !found.source?.url || !Number.isFinite(found.score)) {
-    return createFixedScore({ conclusion: "Invalid finding", score: 6 });
-  }
-
   if (expected.status === "none") {
     return createFixedScore({ conclusion: "A cut-off for a target that has none", score: 6 });
   }

@@ -175,7 +175,6 @@ const checkMatches: TaskCodeChecks = ({ output }) => {
   const total = asked.length;
 
   return {
-    judgedOutput: output,
     passed: total - duplicates - wrong,
     problems: [
       ...(duplicates > 0 ? [`${duplicates} duplicate problems`] : []),

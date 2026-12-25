@@ -1,9 +1,4 @@
-export type CoursePictureInput = {
-  caseId: string;
-  color: string;
-  language: string;
-  subject: string;
-};
+export type CoursePictureInput = { color: string; language: string; subject: string };
 
 const RULES =
   "One real object photographed in a studio, filling about half the width, on one even backdrop of the color asked for. No room, no person, no second scene, no text or logo, and no screen with an interface.";
@@ -12,7 +7,7 @@ function toCase({ color, id, subject }: { color: string; id: string; subject: st
   return {
     expectations: `${RULES} It shows: ${subject}.`,
     id,
-    userInput: { caseId: id, color, language: "en", subject },
+    userInput: { color, language: "en", subject },
   };
 }
 

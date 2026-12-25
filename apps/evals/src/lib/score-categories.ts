@@ -1,6 +1,7 @@
 import { type CategoryScore, type JudgeCategoryScore, type ScoreCategory } from "./types";
 
-function validateScoreCategories(categories: ScoreCategory[]): void {
+/** Throws for duplicate category IDs or weights that do not total 100. */
+export function defineScoreCategories(categories: ScoreCategory[]): ScoreCategory[] {
   if (categories.length === 0) {
     throw new Error("Score categories cannot be empty.");
   }
@@ -24,17 +25,11 @@ function validateScoreCategories(categories: ScoreCategory[]): void {
   if (Math.abs(totalWeight - 100) > 0.001) {
     throw new Error(`Score category weights must total 100. Received: ${totalWeight}.`);
   }
-}
 
-/** Throws for duplicate category IDs or weights that do not total 100. */
-export function defineScoreCategories(categories: ScoreCategory[]): ScoreCategory[] {
-  validateScoreCategories(categories);
   return categories;
 }
 
 export function formatScoreCategories(categories: ScoreCategory[]): string {
-  validateScoreCategories(categories);
-
   return categories
     .map(
       (category) =>
@@ -50,8 +45,6 @@ export function resolveCategoryScores({
   categories: ScoreCategory[];
   judgeScores: JudgeCategoryScore[];
 }): CategoryScore[] {
-  validateScoreCategories(categories);
-
   const judgeScoresById = new Map<string, JudgeCategoryScore>();
 
   for (const judgeScore of judgeScores) {

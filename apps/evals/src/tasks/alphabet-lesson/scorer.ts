@@ -1,4 +1,4 @@
-import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import {
   type AlphabetLessonContent,
   type GenerateAlphabetLessonParams,
@@ -7,13 +7,8 @@ import { buildAlphabetLessonSteps } from "@zoonk/core/library/language/alphabet/
 import { checkAlphabetLesson } from "@zoonk/core/library/language/alphabet/alphabet-lesson-validator";
 import { alphabetAnswerKeys } from "./answer-keys";
 
-function checkLesson({
-  output,
-  targetLanguage,
-}: {
-  output: string;
-  targetLanguage: string;
-}): CodeCheckResult {
+export const checkAlphabetLessonOutput: TaskCodeChecks = ({ output, testCase }) => {
+  const { targetLanguage } = testCase.userInput as GenerateAlphabetLessonParams;
   const lesson = JSON.parse(output) as AlphabetLessonContent;
   const checks = checkAlphabetLesson({ lesson, targetLanguage });
   const steps = buildAlphabetLessonSteps({ audioUrls: new Map(), content: lesson });
@@ -28,10 +23,4 @@ function checkLesson({
     problems: checks.flatMap((check) => (check.passed ? [] : [check.problem])),
     total: checks.length,
   };
-}
-
-export const checkAlphabetLessonOutput: TaskCodeChecks = ({ output, testCase }) => {
-  const { targetLanguage } = testCase.userInput as GenerateAlphabetLessonParams;
-
-  return checkLesson({ output, targetLanguage });
 };

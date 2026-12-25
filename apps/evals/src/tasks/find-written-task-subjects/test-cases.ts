@@ -1,4 +1,5 @@
 import { type TestCase } from "@/lib/types";
+import { CGU_2026_NOTICE } from "../extract-exam-blueprint/test-cases";
 import { type EvalSubject, type TaskSubjectsEvalInput } from "./generate";
 import { type TaskSubjectsExpected } from "./task";
 
@@ -114,12 +115,7 @@ export const TEST_CASES: TaskSubjectsCase[] = [
     id: "cgu-2026-part-and-specialty",
     language: "pt",
     userInput: {
-      documents: [
-        {
-          title: "Edital nº 1 – CGU 2026 – Auditor Federal de Finanças e Controle (atualizado)",
-          url: "https://cdn.cebraspe.org.br/concursos/CGU_26_AFFC/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf",
-        },
-      ],
+      documents: [CGU_2026_NOTICE],
       exam: "CGU 2026, Auditor Federal de Finanças e Controle",
       subjects: CGU_SUBJECTS,
       tasks: [

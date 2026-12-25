@@ -1,4 +1,5 @@
 import { type TestCase } from "@/lib/types";
+import { OAB_SUBJECTS } from "../find-subject-questions/test-cases";
 import { type CheckReadingEvalInput } from "./generate";
 import { type CheckReadingExpected } from "./task";
 
@@ -8,28 +9,6 @@ const OAB_NOTICE = {
 };
 
 const OAB_EXAM = "OAB Exame de Ordem Unificado, 1ª fase";
-
-const OAB_READ_WITHOUT_ETHICS = [
-  "Direito Administrativo",
-  "Direito Civil",
-  "Direito Processual Civil",
-  "Direito Constitucional",
-  "Direito do Trabalho",
-  "Direito Processual do Trabalho",
-  "Direito Empresarial",
-  "Direito Penal",
-  "Direito Processual Penal",
-  "Direito Tributário e Processual Tributário",
-  "Direitos Humanos",
-  "Direito do Consumidor",
-  "Direito da Criança e do Adolescente",
-  "Direito Ambiental",
-  "Direito Internacional",
-  "Filosofia do Direito",
-  "Direito Financeiro",
-  "Direito Previdenciário",
-  "Direito Eleitoral",
-];
 
 function uncounted(names: readonly string[]) {
   return names.map((name) => ({ name, questions: null }));
@@ -42,7 +21,7 @@ export const TEST_CASES: TestCase<CheckReadingExpected, CheckReadingEvalInput>[]
     userInput: {
       documents: [OAB_NOTICE],
       exam: OAB_EXAM,
-      subjects: uncounted(OAB_READ_WITHOUT_ETHICS),
+      subjects: uncounted(OAB_SUBJECTS.slice(0, -1)),
       total: 80,
     },
   },
@@ -52,10 +31,7 @@ export const TEST_CASES: TestCase<CheckReadingExpected, CheckReadingEvalInput>[]
     userInput: {
       documents: [OAB_NOTICE],
       exam: OAB_EXAM,
-      subjects: uncounted([
-        ...OAB_READ_WITHOUT_ETHICS,
-        "Estatuto da Advocacia e da OAB, Regulamento Geral e Código de Ética e Disciplina da OAB",
-      ]),
+      subjects: uncounted(OAB_SUBJECTS),
       total: 80,
     },
   },

@@ -1,4 +1,5 @@
 import { languageName } from "@/lib/comparisons/labels";
+import { plural } from "@/lib/comparisons/words";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { type Html, html } from "./html";
 import { type CaseHeader, type OutputRenderer, type Section } from "./output-renderer";
@@ -63,10 +64,6 @@ function speakingCard(item: Speaking): Html {
   </div>`;
 }
 
-function count(total: number, one: string): string {
-  return `${total} ${one}${total === 1 ? "" : "s"}`;
-}
-
 /** Questions and speaking sentences grouped by CEFR level, so A's B2 sits beside B's B2. */
 function sections({ output }: { output: string }): Section[] {
   const parsed = JSON.parse(output) as LevelTestOutput;
@@ -86,8 +83,8 @@ function sections({ output }: { output: string }): Section[] {
       key: level,
       label: [
         level,
-        count(asked.length, "question"),
-        said.length > 0 && count(said.length, "sentence"),
+        plural(asked.length, "question"),
+        said.length > 0 && plural(said.length, "sentence"),
       ]
         .filter(Boolean)
         .join(" · "),

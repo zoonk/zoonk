@@ -55,17 +55,13 @@ function isSameMisspelling({ read, shown }: { read: string; shown: string }): bo
   );
 }
 
-function escapeRegExp(text: string): string {
-  return text.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
-}
-
 function applyError(line: string, error: PictureError): string {
   if (!error.right || (error.within && !line.includes(error.within))) {
     return line;
   }
 
   const word = new RegExp(
-    `(?<![\\p{L}\\p{M}])${escapeRegExp(error.right)}(?![\\p{L}\\p{M}])`,
+    `(?<![\\p{L}\\p{M}])${RegExp.escape(error.right)}(?![\\p{L}\\p{M}])`,
     "giu",
   );
 
@@ -113,7 +109,7 @@ function toLabel({
 }
 
 function hasWord({ line, word }: { line: string; word: string }): boolean {
-  return new RegExp(`(?<![\\p{L}\\p{M}])${escapeRegExp(word)}(?![\\p{L}\\p{M}])`, "iu").test(line);
+  return new RegExp(`(?<![\\p{L}\\p{M}])${RegExp.escape(word)}(?![\\p{L}\\p{M}])`, "iu").test(line);
 }
 
 /**

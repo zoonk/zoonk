@@ -27,7 +27,7 @@ const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 
 /** `exams` is set by the course's format, never by a model. */
-export const SUBJECT_CATEGORIES = COURSE_CATEGORIES.filter((category) => category !== "exams");
+const SUBJECT_CATEGORIES = COURSE_CATEGORIES.filter((category) => category !== "exams");
 
 const template = promptTemplate.replace("{{CATEGORIES}}", () => SUBJECT_CATEGORIES.join(", "));
 

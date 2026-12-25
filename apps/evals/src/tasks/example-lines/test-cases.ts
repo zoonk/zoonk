@@ -1,7 +1,7 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type GenerateExampleLinesParams } from "@zoonk/ai/tasks/variants/example-lines";
 
-type ExampleLinesInput = Omit<
+export type ExampleLinesInput = Omit<
   OptionalCountry<GenerateExampleLinesParams>,
   "analytics" | "learnerHomeCountry" | "model" | "reasoning" | "useFallback" | "wait"
 > & { learnerHomeCountry?: string | null };

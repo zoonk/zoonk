@@ -88,11 +88,7 @@ async function generate({
   return {
     data: { imagePath, subject },
     systemPrompt: "",
-    usage: {
-      images: provenance.usage.images,
-      inputTokens: provenance.usage.inputTokens,
-      outputTokens: provenance.usage.outputTokens,
-    },
+    usage: provenance.usage,
     userPrompt: prompt,
   };
 }
