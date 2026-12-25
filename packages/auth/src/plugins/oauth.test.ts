@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { DEVICE_CODE_GRANT_TYPE } from "@better-auth/oauth-provider";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it, vi } from "vitest";
 import { browserRequest } from "../_test-utils/browser-request";
@@ -181,12 +181,12 @@ describe("CLI login", () => {
     expect(tokens).toMatchObject({ expires_in: 3600, scope: CLI_SCOPES, token_type: "Bearer" });
     expect(tokens.refresh_token).toBeTruthy();
 
-    const rows = await prisma.oauthAccessToken.findMany({ where: { userId } });
+    const rows = await db.query.oauthAccessTokens.findMany({ where: { userId } });
 
     expect(rows).toMatchObject([{ clientId: CLI_CLIENT_ID, sessionId: null }]);
 
     await browserRequest(auth, { cookie, path: "/sign-out" });
-    await prisma.session.deleteMany({ where: { userId } });
+    await db.delete(tables.sessions).where(eq(tables.sessions.userId, userId));
 
     await expect(
       auth.api.verifyCliAccessToken({ body: { token: tokens.access_token } }),

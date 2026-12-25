@@ -1,11 +1,16 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 
 export async function hasStudyGoal(userId: string, organizationId?: string): Promise<boolean> {
-  const goal = await prisma.goal.findFirst({
-    select: { id: true },
-    where: { kind: { not: "explain" }, organizationId, status: { not: "archived" }, userId },
+  const goal = await db.query.goals.findFirst({
+    columns: { id: true },
+    where: {
+      kind: { ne: "explain" },
+      ...(organizationId && { organizationId }),
+      status: { ne: "archived" },
+      userId,
+    },
   });
 
-  return goal !== null;
+  return Boolean(goal);
 }

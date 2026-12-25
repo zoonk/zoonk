@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it } from "vitest";
 import { browserRequest } from "../_test-utils/browser-request";
@@ -120,10 +120,10 @@ describe("session hint", () => {
     const { response: signedUp, userId } = await signUp();
     const session = readSetCookies(signedUp).get(SESSION_COOKIE);
 
-    await prisma.session.updateMany({
-      data: { expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 20) },
-      where: { userId },
-    });
+    await db
+      .update(tables.sessions)
+      .set({ expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 20) })
+      .where(eq(tables.sessions.userId, userId));
 
     const response = await browserRequest(auth, {
       cookie: `${SESSION_COOKIE}=${session?.value}`,
@@ -160,7 +160,7 @@ describe("session hint", () => {
 
   it("says nobody when a session read finds the session gone and deletes its cookie", async () => {
     const { cookie, userId } = await signUp();
-    await prisma.session.deleteMany({ where: { userId } });
+    await db.delete(tables.sessions).where(eq(tables.sessions.userId, userId));
 
     const response = await browserRequest(auth, {
       cookie,

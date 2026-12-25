@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -16,17 +16,19 @@ async function findActivityGoal({
   organizationId,
   userId,
 }: LearnerScope & { goalId?: string; language?: string | null }): Promise<Goal | null> {
-  const id = goalId ?? (await findActiveGoalId(userId, undefined, prisma, organizationId));
+  const id = goalId ?? (await findActiveGoalId(userId, undefined, db, organizationId));
 
   const goal = id
-    ? await prisma.goal.findFirst({ where: { id, organizationId, status: "active", userId } })
+    ? await db.query.goals.findFirst({
+        where: { id, ...(organizationId && { organizationId }), status: "active", userId },
+      })
     : null;
 
   if (language !== undefined && (goal?.kind !== "language" || goal.targetLanguage !== language)) {
     return null;
   }
 
-  return goal;
+  return goal ?? null;
 }
 
 /** Internal POST-only; save the shown day's missions before recording off-session activity, logging failures without blocking it. */

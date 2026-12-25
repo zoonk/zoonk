@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { siteTag } from "../../cache/tags";
@@ -52,19 +52,22 @@ export async function getBrandDashboard(
   cacheTag(siteTag(reader.organizationId));
 
   const [company, person] = await Promise.all([
-    prisma.organization.findUniqueOrThrow({
-      select: {
-        brandDomain: { select: { hostname: true, verifiedAt: true } },
-        brandSite: { select: { color: true, languages: true } },
-        logo: true,
-        name: true,
-      },
-      where: { id: reader.organizationId },
-    }),
-    prisma.user.findUniqueOrThrow({
-      select: { email: true, image: true, name: true },
-      where: { id: reader.userId },
-    }),
+    db.query.organizations
+      .findFirst({
+        columns: { logo: true, name: true },
+        where: { id: reader.organizationId },
+        with: {
+          brandDomain: { columns: { hostname: true, verifiedAt: true } },
+          brandSite: { columns: { color: true, languages: true } },
+        },
+      })
+      .then(foundRow),
+    db.query.users
+      .findFirst({
+        columns: { email: true, image: true, name: true },
+        where: { id: reader.userId },
+      })
+      .then(foundRow),
   ]);
 
   return {

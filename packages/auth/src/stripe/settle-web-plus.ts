@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { logWarning, reportFailure } from "@zoonk/utils/logger";
@@ -25,7 +25,7 @@ function isBilled(subscription: Stripe.Subscription): boolean {
 async function findStorePlus(userId: string): Promise<StoreProvider | null> {
   const { orderBy, where } = getActiveSubscriptionQuery({ now: new Date(), userId });
 
-  const subscription = await prisma.subscription.findFirst({
+  const subscription = await db.query.subscriptions.findFirst({
     orderBy,
     where: { ...where, provider: { in: ["apple", "google"] } },
   });
@@ -41,12 +41,17 @@ async function findStorePlus(userId: string): Promise<StoreProvider | null> {
  */
 async function findStripeCustomers(userId: string): Promise<string[]> {
   const [user, rows] = await Promise.all([
-    prisma.user.findUnique({ select: { stripeCustomerId: true }, where: { id: userId } }),
-    prisma.subscription.findMany({
-      distinct: ["stripeCustomerId"],
-      select: { stripeCustomerId: true },
-      where: { provider: "stripe", referenceId: userId, stripeCustomerId: { not: null } },
-    }),
+    db.query.users.findFirst({ columns: { stripeCustomerId: true }, where: { id: userId } }),
+    db
+      .selectDistinct({ stripeCustomerId: tables.subscriptions.stripeCustomerId })
+      .from(tables.subscriptions)
+      .where(
+        matching.subscriptions({
+          provider: "stripe",
+          referenceId: userId,
+          stripeCustomerId: { isNotNull: true },
+        }),
+      ),
   ]);
 
   const ids = [user?.stripeCustomerId, ...rows.map((row) => row.stripeCustomerId)];
@@ -144,7 +149,7 @@ export async function endWebPlusBesideStorePlus({
   const [keptStore, knownCustomers, learner] = await Promise.all([
     findStorePlus(userId),
     findStripeCustomers(userId),
-    prisma.user.findUnique({ select: { email: true, id: true }, where: { id: userId } }),
+    db.query.users.findFirst({ columns: { email: true, id: true }, where: { id: userId } }),
   ]);
 
   const customerIds = [...new Set([...knownCustomers, ...(customerId ? [customerId] : [])])];

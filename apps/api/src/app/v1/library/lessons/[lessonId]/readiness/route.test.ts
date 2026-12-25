@@ -1,6 +1,6 @@
 import { getLessonContentHookToken } from "@/workflows/lessons/lesson-content-result";
 import { completeLessonContent } from "@zoonk/core/library/generation/lesson-generation-state";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type Mock, beforeEach, describe, expect, it, vi } from "vitest";
@@ -67,7 +67,7 @@ function failLookup() {
 }
 
 function row(id: string) {
-  return prisma.lesson.findUniqueOrThrow({ where: { id } });
+  return db.query.lessons.findFirst({ where: { id } }).then(foundRow);
 }
 
 async function signInViewer() {

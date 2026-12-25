@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { type getCachedLearnerBlueprintRow } from "./_utils/cached-blueprint-row";
@@ -35,13 +35,16 @@ describe("blueprints changed by another app", () => {
 
     expect(before?.examDate).toStrictEqual(blueprint.examDate);
 
-    const updated = await prisma.examBlueprint.update({
-      data: {
-        examDate: new Date("2027-02-20"),
-        updatedAt: new Date(blueprint.updatedAt.getTime() + 1000),
-      },
-      where: { id: blueprint.id },
-    });
+    const updated = foundRow(
+      await db
+        .update(tables.examBlueprints)
+        .set({
+          examDate: new Date("2027-02-20"),
+          updatedAt: new Date(blueprint.updatedAt.getTime() + 1000),
+        })
+        .where(eq(tables.examBlueprints.id, blueprint.id))
+        .returning(),
+    );
 
     const after = await readLearnerExamBlueprint({
       blueprintId: blueprint.id,

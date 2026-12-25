@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 
 /** The first writing request can be committed before the run has an id for others to follow. */
 export async function lockLessonWriters(
@@ -11,16 +11,18 @@ export async function lockLessonWriters(
     return new Set<string>();
   }
 
-  await transaction.$queryRaw`SELECT id FROM library_lessons WHERE id = ANY(${[...lessonIds]}::uuid[]) ORDER BY id FOR UPDATE`;
+  await transaction.execute(
+    sql`SELECT id FROM library_lessons WHERE id = ANY(${sql.param([...lessonIds])}::uuid[]) ORDER BY id FOR UPDATE`,
+  );
 
-  const rows = await transaction.usageRecord.findMany({
-    select: { targetId: true },
+  const rows = await transaction.query.usageRecords.findMany({
+    columns: { targetId: true },
     where: {
       generated: true,
       kind: "lessonStart",
-      releasedAt: null,
+      releasedAt: { isNull: true },
       targetId: { in: [...lessonIds] },
-      userId: { not: userId },
+      userId: { ne: userId },
     },
   });
 

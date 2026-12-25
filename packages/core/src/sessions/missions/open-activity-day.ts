@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, tables } from "@zoonk/db";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { studyGoalAt } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -18,17 +18,18 @@ export async function findSourceGoal({
   const { id, kind } = source;
 
   if (kind === "conversation") {
-    const call = await prisma.languageConversation.findFirst({
-      select: { goal: true },
+    const call = await db.query.languageConversations.findFirst({
+      columns: {},
       where: { id, userId },
+      with: { goal: true },
     });
 
     return call?.goal ?? null;
   }
 
   if (kind === "buddyQuestion") {
-    const question = await prisma.tutorQuestionActivity.findUnique({
-      select: { goalId: true },
+    const question = await db.query.tutorQuestionActivities.findFirst({
+      columns: { goalId: true },
       where: { questionId: id, userId },
     });
 
@@ -36,8 +37,8 @@ export async function findSourceGoal({
   }
 
   if (kind === "mistakePractice") {
-    const run = await prisma.learningEvent.findFirst({
-      select: { goalId: true },
+    const run = await db.query.learningEvents.findFirst({
+      columns: { goalId: true },
       where: { id, userId },
     });
 
@@ -45,9 +46,9 @@ export async function findSourceGoal({
   }
 
   if (kind === "pronunciationRound") {
-    const round = await prisma.learningEvent.findFirst({
+    const round = await db.query.learningEvents.findFirst({
+      columns: { goalId: true },
       orderBy: { id: "desc" },
-      select: { goalId: true },
       where: { lessonKind: "pronunciationReview", userId },
     });
 
@@ -57,8 +58,19 @@ export async function findSourceGoal({
   return null;
 }
 
-function findGoal({ goalId, userId }: { goalId: string | null | undefined; userId: string }) {
-  return goalId ? prisma.goal.findFirst({ where: { id: goalId, userId } }) : null;
+async function findGoal({
+  goalId,
+  userId,
+}: {
+  goalId: string | null | undefined;
+  userId: string;
+}): Promise<Goal | null> {
+  if (!goalId) {
+    return null;
+  }
+
+  const goal = await db.query.goals.findFirst({ where: { id: goalId, userId } });
+  return goal ?? null;
 }
 
 /** An activity outside the path can be the goal's first of the day, before any stop saved its missions. */
@@ -81,7 +93,11 @@ export async function openActivityDay({
   }
 
   const day = { goalId: goal.id, localDate: getActivityDay({ finishedAt: now, goal }), userId };
-  const saved = await prisma.studySession.findUnique({ where: { userGoalDate: day } });
+
+  const saved = await db.query.studySessions.findFirst({
+    where: { ...day, localDate: { eq: day.localDate } },
+  });
+
   const next = saved ? null : await loadGoalNext({ goal, now });
 
   if (!next) {
@@ -91,10 +107,13 @@ export async function openActivityDay({
   const missions = await loadMissionDocument({ goal, next, now });
 
   await writeLearnerChange({ userId }, async (tx) => {
-    const { count } = await tx.studySession.createMany({
-      data: [{ ...day, missions }],
-      skipDuplicates: true,
-    });
+    const count =
+      (
+        await tx
+          .insert(tables.studySessions)
+          .values([{ ...day, missions }])
+          .onConflictDoNothing()
+      ).rowCount ?? 0;
 
     return count > 0 ? null : unchanged(null);
   });

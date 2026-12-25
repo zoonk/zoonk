@@ -1,5 +1,5 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, asc, foundRow, matching, tables } from "@zoonk/db";
 import { z } from "zod";
 import { getContentOwner } from "../../library/_utils/content-organization";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
@@ -26,7 +26,7 @@ import { resolveItemRetire } from "./practice";
 const text = z.string().trim().min(1);
 
 async function loadScreen(db: TransactionClient, id: string, scope: FixScope) {
-  const step = await db.step.findUniqueOrThrow({ include: { lesson: true }, where: { id } });
+  const step = foundRow(await db.query.steps.findFirst({ where: { id }, with: { lesson: true } }));
   return { problem: screenPartProblem(step, scope), step };
 }
 
@@ -44,7 +44,11 @@ export const buddyAnswerCreate = createHandler({
   prepare: async (db, { fields, scope }) => {
     const { problem, step } = await loadScreen(db, fields.stepId, scope);
     const { stepId, suggestion } = fields;
-    const taken = await db.tutorSharedAnswer.count({ where: { stepId, suggestion } });
+
+    const taken = await db.$count(
+      tables.tutorSharedAnswers,
+      matching.tutorSharedAnswers({ stepId, suggestion }),
+    );
 
     if (problem || taken > 0) {
       return { problem: problem ?? "That screen already has this answer. Set it instead." };
@@ -55,13 +59,14 @@ export const buddyAnswerCreate = createHandler({
   row: buddyAnswerFields.extend({ lessonId: idSchema }),
   rules:
     "create: { stepId, suggestion, answer }. What the buddy says when someone taps simpler, deeper or example on a screen. Written here, it's ready at once and uses none of the company's AI.",
-  table: sql`tutor_shared_answers`,
+  table: "tutor_shared_answers",
   toFields: ({ lessonId: _lessonId, ...fields }) => fields,
   undo: buddyAnswerRemoval.undoCreate,
   unit: (_id, { lessonId }) => ({ id: lessonId, kind: "lesson" }),
   write: (tx, { id, row: { lessonId: _lessonId, ...row } }, { fixId, now, writer }) =>
-    tx.tutorSharedAnswer.create({
-      data: {
+    tx
+      .insert(tables.tutorSharedAnswers)
+      .values({
         ...row,
         generatedAt: now,
         id,
@@ -69,8 +74,9 @@ export const buddyAnswerCreate = createHandler({
         promptVersion: "create",
         question: row.suggestion,
         runId: fixId,
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
   writes: ["answer"],
 });
 
@@ -102,10 +108,13 @@ export const explanationCreate = createHandler({
     const screen = stepId ? await loadScreen(db, stepId, scope) : null;
 
     const item = itemId
-      ? await db.item.findUniqueOrThrow({
-          select: { ...QUESTION_READERS.select, language: true },
-          where: { id: itemId },
-        })
+      ? foundRow(
+          await db.query.items.findFirst({
+            columns: { ...QUESTION_READERS.columns, language: true },
+            where: { id: itemId },
+            with: QUESTION_READERS.with,
+          }),
+        )
       : null;
 
     const problem = screen?.problem ?? (item ? questionPartProblem(scope, item) : undefined);
@@ -118,9 +127,16 @@ export const explanationCreate = createHandler({
     const normalizedAnswer = normalizeTypedAnswer(answer);
 
     // Ours for the same answer isn't told: what the company writes takes its place.
-    const taken = await db.answerExplanation.count({
-      where: { itemId, language, model: COMPANY_WRITER, normalizedAnswer, stepId },
-    });
+    const taken = await db.$count(
+      tables.answerExplanations,
+      matching.answerExplanations({
+        ...(itemId && { itemId }),
+        ...(stepId && { stepId }),
+        language,
+        model: COMPANY_WRITER,
+        normalizedAnswer,
+      }),
+    );
 
     return taken > 0 || !normalizedAnswer
       ? { problem: "That answer already has an explanation. Set it instead." }
@@ -129,7 +145,7 @@ export const explanationCreate = createHandler({
   row: explanationRow,
   rules:
     "create: { stepId or itemId, answer, explanation }. What someone who types that wrong answer reads when they ask why. A question with options explains each in its option's reason instead.",
-  table: sql`answer_explanations`,
+  table: "answer_explanations",
   toFields: ({ language: _language, lessonId: _lessonId, ...fields }) => fields,
   undo: explanationRemoval.undoCreate,
   unit: (_id, { itemId, lessonId }) =>
@@ -138,12 +154,21 @@ export const explanationCreate = createHandler({
     const { answer, explanation, itemId, language, stepId } = row;
     const normalizedAnswer = normalizeTypedAnswer(answer);
 
-    await tx.answerExplanation.deleteMany({
-      where: { itemId, language, model: { not: COMPANY_WRITER }, normalizedAnswer, stepId },
-    });
+    await tx
+      .delete(tables.answerExplanations)
+      .where(
+        matching.answerExplanations({
+          ...(itemId && { itemId }),
+          ...(stepId && { stepId }),
+          language,
+          model: { ne: COMPANY_WRITER },
+          normalizedAnswer,
+        }),
+      );
 
-    return tx.answerExplanation.create({
-      data: {
+    return tx
+      .insert(tables.answerExplanations)
+      .values({
         explanation,
         generatedAt: now,
         id,
@@ -154,8 +179,9 @@ export const explanationCreate = createHandler({
         promptVersion: "create",
         runId: fixId,
         stepId,
-      },
-    });
+      })
+      .returning()
+      .then(foundRow);
   },
   writes: ["explanation"],
 });
@@ -191,10 +217,12 @@ export const questionCreate = createHandler({
       return { problem: "originId: leave it out, since Zoonk names what you add." };
     }
 
-    const lesson = await db.lesson.findUniqueOrThrow({
-      include: { skills: { orderBy: [{ createdAt: "asc" }, { skillId: "asc" }] } },
-      where: { id: fields.lessonId },
-    });
+    const lesson = foundRow(
+      await db.query.lessons.findFirst({
+        where: { id: fields.lessonId },
+        with: { skills: { orderBy: (row) => [asc(row.createdAt), asc(row.skillId)] } },
+      }),
+    );
 
     if (isPrivateTo(scope, lesson)) {
       return { problem: PRIVATE_CONTENT };
@@ -223,7 +251,7 @@ export const questionCreate = createHandler({
   row: questionRow,
   rules:
     "create: { lessonId, content: { context?, question, options } }, like a check screen. Practice and review ask it after the lesson; the lesson itself stays as it is. Item.retire takes one out.",
-  table: sql`items`,
+  table: "items",
   toFields: ({ content, lessonId, originId }) => ({
     content,
     lessonId,
@@ -238,13 +266,16 @@ export const questionCreate = createHandler({
   },
   unit: (id) => ({ id, kind: "item" }),
   write: async (tx, { id, row }, { fixId, now, writer }) => {
-    const lesson = await tx.lesson.findUniqueOrThrow({
-      select: { language: true, organizationId: true, ownerId: true, visibility: true },
-      where: { id: row.lessonId },
-    });
+    const lesson = foundRow(
+      await tx.query.lessons.findFirst({
+        columns: { language: true, organizationId: true, ownerId: true, visibility: true },
+        where: { id: row.lessonId },
+      }),
+    );
 
-    await tx.item.create({
-      data: {
+    await tx
+      .insert(tables.items)
+      .values({
         ...questionItemData({
           contentOwner: getContentOwner(lesson),
           language: lesson.language,
@@ -257,8 +288,7 @@ export const questionCreate = createHandler({
         originId: row.originId,
         promptVersion: "create",
         runId: fixId,
-      },
-    });
+      });
   },
   writes: ["content", "retired"],
 });

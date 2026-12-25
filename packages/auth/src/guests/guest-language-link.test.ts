@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { createLearner } from "./_test-utils/learner-data";
 import { linkGuestAccount } from "./link-guest-account";
@@ -16,8 +16,9 @@ describe("guest language linking", () => {
 
     const [guestReading, accountListening, guestSpeaking, accountWriting, tiedAccount] =
       await Promise.all([
-        prisma.languageSkillLevel.create({
-          data: {
+        db
+          .insert(tables.languageSkillLevels)
+          .values({
             language: "en",
             raisedAt: OLDER,
             score: 1.5,
@@ -28,10 +29,12 @@ describe("guest language linking", () => {
             windowCeiling: 1.5,
             windowCorrect: 2,
             windowTotal: 5,
-          },
-        }),
-        prisma.languageSkillLevel.create({
-          data: {
+          })
+          .returning()
+          .then(foundRow),
+        db
+          .insert(tables.languageSkillLevels)
+          .values({
             language: "en",
             score: 1,
             skill: "listening",
@@ -41,10 +44,12 @@ describe("guest language linking", () => {
             windowCeiling: 1,
             windowCorrect: 1,
             windowTotal: 4,
-          },
-        }),
-        prisma.languageSkillLevel.create({
-          data: {
+          })
+          .returning()
+          .then(foundRow),
+        db
+          .insert(tables.languageSkillLevels)
+          .values({
             language: "en",
             score: 2,
             skill: "speaking",
@@ -54,10 +59,12 @@ describe("guest language linking", () => {
             windowCeiling: 3,
             windowCorrect: 8,
             windowTotal: 10,
-          },
-        }),
-        prisma.languageSkillLevel.create({
-          data: {
+          })
+          .returning()
+          .then(foundRow),
+        db
+          .insert(tables.languageSkillLevels)
+          .values({
             language: "en",
             score: 2.5,
             skill: "writing",
@@ -67,10 +74,12 @@ describe("guest language linking", () => {
             windowCeiling: 3,
             windowCorrect: 7,
             windowTotal: 9,
-          },
-        }),
-        prisma.languageSkillLevel.create({
-          data: {
+          })
+          .returning()
+          .then(foundRow),
+        db
+          .insert(tables.languageSkillLevels)
+          .values({
             language: "pt",
             score: 1,
             skill: "reading",
@@ -78,75 +87,74 @@ describe("guest language linking", () => {
             updatedAt: NEWER,
             userId: accountId,
             windowTotal: 2,
-          },
-        }),
+          })
+          .returning()
+          .then(foundRow),
       ]);
 
-    await prisma.languageSkillLevel.createMany({
-      data: [
-        {
-          language: "en",
-          score: 2,
-          skill: "reading",
-          startScore: 2,
-          updatedAt: OLDER,
-          userId: accountId,
-        },
-        {
-          language: "en",
-          score: 2,
-          skill: "listening",
-          startScore: 2,
-          updatedAt: OLDER,
-          userId: guestId,
-        },
-        {
-          language: "en",
-          score: 3,
-          skill: "speaking",
-          startScore: 3,
-          updatedAt: NEWER,
-          userId: accountId,
-          windowTotal: 3,
-        },
-        {
-          language: "en",
-          score: 3,
-          skill: "writing",
-          startScore: 3,
-          updatedAt: NEWER,
-          userId: guestId,
-          windowTotal: 2,
-        },
-        {
-          language: "pt",
-          score: 2,
-          skill: "reading",
-          startScore: 2,
-          updatedAt: NEWER,
-          userId: guestId,
-          windowTotal: 2,
-        },
-        {
-          language: "es",
-          score: 0.5,
-          skill: "writing",
-          startScore: 0,
-          updatedAt: OLDER,
-          userId: guestId,
-          windowCorrect: 4,
-          windowTotal: 6,
-        },
-        {
-          language: "fr",
-          score: 3,
-          skill: "reading",
-          startScore: 3,
-          updatedAt: OLDER,
-          userId: accountId,
-        },
-      ],
-    });
+    await db.insert(tables.languageSkillLevels).values([
+      {
+        language: "en",
+        score: 2,
+        skill: "reading",
+        startScore: 2,
+        updatedAt: OLDER,
+        userId: accountId,
+      },
+      {
+        language: "en",
+        score: 2,
+        skill: "listening",
+        startScore: 2,
+        updatedAt: OLDER,
+        userId: guestId,
+      },
+      {
+        language: "en",
+        score: 3,
+        skill: "speaking",
+        startScore: 3,
+        updatedAt: NEWER,
+        userId: accountId,
+        windowTotal: 3,
+      },
+      {
+        language: "en",
+        score: 3,
+        skill: "writing",
+        startScore: 3,
+        updatedAt: NEWER,
+        userId: guestId,
+        windowTotal: 2,
+      },
+      {
+        language: "pt",
+        score: 2,
+        skill: "reading",
+        startScore: 2,
+        updatedAt: NEWER,
+        userId: guestId,
+        windowTotal: 2,
+      },
+      {
+        language: "es",
+        score: 0.5,
+        skill: "writing",
+        startScore: 0,
+        updatedAt: OLDER,
+        userId: guestId,
+        windowCorrect: 4,
+        windowTotal: 6,
+      },
+      {
+        language: "fr",
+        score: 3,
+        skill: "reading",
+        startScore: 3,
+        updatedAt: OLDER,
+        userId: accountId,
+      },
+    ]);
 
     const sharedWord = randomUUID();
     const guestWord = randomUUID();
@@ -154,31 +162,21 @@ describe("guest language linking", () => {
 
     const meaning = { dueOn: NEWER, meaning: "olá", userLanguage: "pt", wordId: sharedWord };
 
-    await prisma.wordMeaningReview.createMany({
-      data: [
-        { ...meaning, lastReviewedAt: NEWER, stage: 0, userId: guestId },
-        { ...meaning, lastReviewedAt: OLDER, stage: 1, userId: accountId },
-      ],
-    });
+    await db.insert(tables.wordMeaningReviews).values([
+      { ...meaning, lastReviewedAt: NEWER, stage: 0, userId: guestId },
+      { ...meaning, lastReviewedAt: OLDER, stage: 1, userId: accountId },
+    ]);
 
-    await prisma.learnerWord.createMany({
-      data: [
-        { language: "en", learnedAt: OLDER, text: "hello", userId: accountId, wordId: sharedWord },
-        { language: "en", learnedAt: NEWER, text: "hello", userId: guestId, wordId: sharedWord },
-        { language: "es", learnedAt: NEWER, text: "hola", userId: guestId, wordId: guestWord },
-        {
-          language: "fr",
-          learnedAt: OLDER,
-          text: "bonjour",
-          userId: accountId,
-          wordId: accountWord,
-        },
-      ],
-    });
+    await db.insert(tables.learnerWords).values([
+      { language: "en", learnedAt: OLDER, text: "hello", userId: accountId, wordId: sharedWord },
+      { language: "en", learnedAt: NEWER, text: "hello", userId: guestId, wordId: sharedWord },
+      { language: "es", learnedAt: NEWER, text: "hola", userId: guestId, wordId: guestWord },
+      { language: "fr", learnedAt: OLDER, text: "bonjour", userId: accountId, wordId: accountWord },
+    ]);
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    const levels = await prisma.languageSkillLevel.findMany({ where: { userId: accountId } });
+    const levels = await db.query.languageSkillLevels.findMany({ where: { userId: accountId } });
 
     expect(levels).toHaveLength(7);
 
@@ -218,10 +216,10 @@ describe("guest language linking", () => {
 
     expect(levels).toContainEqual(expect.objectContaining({ language: "fr", score: 3 }));
 
-    const words = await prisma.learnerWord.findMany({ where: { userId: accountId } });
+    const words = await db.query.learnerWords.findMany({ where: { userId: accountId } });
 
     await expect(
-      prisma.wordMeaningReview.findMany({ where: { userId: accountId } }),
+      db.query.wordMeaningReviews.findMany({ where: { userId: accountId } }),
     ).resolves.toMatchObject([{ stage: 0, wordId: sharedWord }]);
 
     expect(words).toHaveLength(3);
@@ -249,7 +247,7 @@ describe("guest language linking", () => {
       ]),
     );
 
-    await expect(prisma.user.findUnique({ where: { id: guestId } })).resolves.toBeNull();
+    await expect(db.query.users.findFirst({ where: { id: guestId } })).resolves.toBeUndefined();
   });
 
   it("merges concurrent guests' first language evidence without private courses", async () => {
@@ -262,35 +260,31 @@ describe("guest language linking", () => {
     const wordId = randomUUID();
 
     await Promise.all([
-      prisma.languageSkillLevel.createMany({
-        data: [
-          {
-            language: "en",
-            score: 2,
-            skill: "reading",
-            startScore: 1,
-            updatedAt: OLDER,
-            userId: firstGuestId,
-            windowTotal: 3,
-          },
-          {
-            language: "en",
-            score: 1.5,
-            skill: "reading",
-            startScore: 2,
-            updatedAt: NEWER,
-            userId: secondGuestId,
-            windowCorrect: 2,
-            windowTotal: 4,
-          },
-        ],
-      }),
-      prisma.learnerWord.createMany({
-        data: [
-          { language: "en", text: "hello", userId: firstGuestId, wordId },
-          { language: "en", text: "hello", userId: secondGuestId, wordId },
-        ],
-      }),
+      db.insert(tables.languageSkillLevels).values([
+        {
+          language: "en",
+          score: 2,
+          skill: "reading",
+          startScore: 1,
+          updatedAt: OLDER,
+          userId: firstGuestId,
+          windowTotal: 3,
+        },
+        {
+          language: "en",
+          score: 1.5,
+          skill: "reading",
+          startScore: 2,
+          updatedAt: NEWER,
+          userId: secondGuestId,
+          windowCorrect: 2,
+          windowTotal: 4,
+        },
+      ]),
+      db.insert(tables.learnerWords).values([
+        { language: "en", text: "hello", userId: firstGuestId, wordId },
+        { language: "en", text: "hello", userId: secondGuestId, wordId },
+      ]),
     ]);
 
     await Promise.all([
@@ -299,7 +293,7 @@ describe("guest language linking", () => {
     ]);
 
     await expect(
-      prisma.languageSkillLevel.findMany({ where: { userId: accountId } }),
+      db.query.languageSkillLevels.findMany({ where: { userId: accountId } }),
     ).resolves.toMatchObject([
       {
         language: "en",
@@ -312,12 +306,12 @@ describe("guest language linking", () => {
       },
     ]);
 
-    await expect(prisma.learnerWord.count({ where: { userId: accountId, wordId } })).resolves.toBe(
-      1,
-    );
+    await expect(
+      db.$count(tables.learnerWords, matching.learnerWords({ userId: accountId, wordId })),
+    ).resolves.toBe(1);
 
     await expect(
-      prisma.user.count({ where: { id: { in: [firstGuestId, secondGuestId] } } }),
+      db.$count(tables.users, matching.users({ id: { in: [firstGuestId, secondGuestId] } })),
     ).resolves.toBe(0);
   });
 
@@ -328,8 +322,9 @@ describe("guest language linking", () => {
     ]);
 
     const [raised] = await Promise.all([
-      prisma.languageSkillLevel.create({
-        data: {
+      db
+        .insert(tables.languageSkillLevels)
+        .values({
           language: "es",
           raisedAt: OLDER,
           score: 0.5,
@@ -337,24 +332,27 @@ describe("guest language linking", () => {
           startScore: 0,
           updatedAt: OLDER,
           userId: accountId,
-        },
-      }),
-      prisma.languageSkillLevel.create({
-        data: {
+        })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.languageSkillLevels)
+        .values({
           language: "es",
           score: 2,
           skill: "reading",
           startScore: 2,
           updatedAt: NEWER,
           userId: guestId,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     ]);
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
     await expect(
-      prisma.languageSkillLevel.findMany({ where: { language: "es", userId: accountId } }),
+      db.query.languageSkillLevels.findMany({ where: { language: "es", userId: accountId } }),
     ).resolves.toStrictEqual([raised]);
   });
 
@@ -366,30 +364,32 @@ describe("guest language linking", () => {
 
     const ids = [randomUUID(), randomUUID()];
 
-    await prisma.spokenTake.createMany({
-      data: ids.map((id, index) => ({
-        audioSha256: "0".repeat(64),
-        context: {},
-        disputedAt: index === 0 ? null : OLDER,
-        id,
-        language: "en",
-        mediaType: "audio/webm",
-        questionId: randomUUID(),
-        surface: "lesson" as const,
-        targetText: "How much is the rent?",
-        transcript: "How much is the hent?",
-        userId: guestId,
-        userLanguage: "pt",
-        words: [],
-      })),
-    });
+    await db
+      .insert(tables.spokenTakes)
+      .values(
+        ids.map((id, index) => ({
+          audioSha256: "0".repeat(64),
+          context: {},
+          disputedAt: index === 0 ? null : OLDER,
+          id,
+          language: "en",
+          mediaType: "audio/webm",
+          questionId: randomUUID(),
+          surface: "lesson" as const,
+          targetText: "How much is the rent?",
+          transcript: "How much is the hent?",
+          userId: guestId,
+          userLanguage: "pt",
+          words: [],
+        })),
+      );
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    const moved = await prisma.spokenTake.findMany({
+    const moved = await db.query.spokenTakes.findMany({
+      columns: { id: true, userId: true },
       orderBy: { id: "asc" },
-      select: { id: true, userId: true },
-      where: { id: { in: ids } },
+      where: { id: { in: [...ids] } },
     });
 
     expect(moved).toStrictEqual(ids.toSorted().map((id) => ({ id, userId: accountId })));

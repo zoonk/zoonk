@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { writingAttemptSchema } from "@zoonk/core/exams/essays/essay-contract";
 import { writtenAnswerSchema } from "@zoonk/core/exams/essays/writing-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -42,33 +42,36 @@ describe("GET /v1/essays/attempts/{attemptId}", () => {
     const answeredAt = new Date("2026-11-20T18:00:00Z");
     const text = "  This is the response.\n";
 
-    const attempt = await prisma.attempt.create({
-      data: {
-        answer: {
-          conditions: {
-            admissionId: randomUUID(),
-            estimatedLines: 2,
-            origin: "block",
-            timed: false,
-            version: "firstDraft",
+    const attempt = foundRow(
+      await db
+        .insert(tables.attempts)
+        .values({
+          answer: {
+            conditions: {
+              admissionId: randomUUID(),
+              estimatedLines: 2,
+              origin: "block",
+              timed: false,
+              version: "firstDraft",
+            },
+            examBlueprintId: item.examBlueprintId,
+            grade: { criteria: [], errors: [], ignoredFrom: null, kind: "levels", nextStep: null },
+            itemId: item.id,
+            text,
+            writing: writtenAnswerSchema.shape.writing.parse({ ...writing, part: "Written test" }),
           },
-          examBlueprintId: item.examBlueprintId,
-          grade: { criteria: [], errors: [], ignoredFrom: null, kind: "levels", nextStep: null },
+          answeredAt,
+          durationMs: 300,
+          fromLesson: false,
+          hour: 18,
+          isCorrect: false,
           itemId: item.id,
-          text,
-          writing: writtenAnswerSchema.shape.writing.parse({ ...writing, part: "Written test" }),
-        },
-        answeredAt,
-        durationMs: 300,
-        fromLesson: false,
-        hour: 18,
-        isCorrect: false,
-        itemId: item.id,
-        localDate: answeredAt,
-        userId: owner.id,
-        weekday: 5,
-      },
-    });
+          localDate: answeredAt,
+          userId: owner.id,
+          weekday: 5,
+        })
+        .returning(),
+    );
 
     mockSession(null);
 
@@ -78,7 +81,7 @@ describe("GET /v1/essays/attempts/{attemptId}", () => {
 
     await expect(requestAttempt(attempt.id)).resolves.toMatchObject({ status: 404 });
 
-    await prisma.item.delete({ where: { id: item.id } });
+    await db.delete(tables.items).where(eq(tables.items.id, item.id));
 
     mockSession(owner.id);
 

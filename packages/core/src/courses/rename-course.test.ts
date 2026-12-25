@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -49,7 +49,7 @@ describe(renameCourseForAdmin, () => {
     await expect(renameCourseForAdmin(input)).resolves.toMatchObject({ status: "approvalNeeded" });
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      db.query.courses.findFirst({ where: { id: course.id } }).then(foundRow),
     ).resolves.toMatchObject({ slug: course.slug, title: course.title });
   });
 
@@ -68,7 +68,7 @@ describe(renameCourseForAdmin, () => {
     ).resolves.toStrictEqual({ slug, status: "renamed", title: "Ação" });
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      db.query.courses.findFirst({ where: { id: course.id } }).then(foundRow),
     ).resolves.toMatchObject({ normalizedTitle: "acao", slug, title: "Ação" });
 
     for (const tag of [

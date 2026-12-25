@@ -2,35 +2,39 @@ import "server-only";
 import { redactSourceTitle } from "@/data/sources/_utils/source-title";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 
 export async function getExam(examBlueprintId: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const exam = await prisma.examBlueprint.findUnique({
-    include: {
-      _count: {
-        select: {
-          changeNotices: true,
-          goals: { where: trackedAnalyticsUserRelationWhere },
-          items: true,
+  const [exam, changeNotices, goals, items] = await Promise.all([
+    db.query.examBlueprints.findFirst({
+      where: { id: examBlueprintId },
+      with: {
+        skillGraphs: {
+          columns: {
+            generatedAt: true,
+            graph: true,
+            language: true,
+            model: true,
+            promptVersion: true,
+          },
         },
+        source: { columns: { id: true, title: true, visibility: true } },
       },
-      skillGraphs: {
-        select: {
-          generatedAt: true,
-          graph: true,
-          language: true,
-          model: true,
-          promptVersion: true,
-        },
-      },
-      source: { select: { id: true, title: true, visibility: true } },
-    },
-    where: { id: examBlueprintId },
-  });
+    }),
+    db.$count(
+      tables.sourceChangeNotices,
+      eq(tables.sourceChangeNotices.examBlueprintId, examBlueprintId),
+    ),
+    db.$count(
+      tables.goals,
+      matching.goals({ examBlueprintId, ...trackedAnalyticsUserRelationWhere }),
+    ),
+    db.$count(tables.items, eq(tables.items.examBlueprintId, examBlueprintId)),
+  ]);
 
   if (!exam) {
     return null;
@@ -44,7 +48,12 @@ export async function getExam(examBlueprintId: string) {
   const skillGraph =
     skillGraphs.find((graph) => graph.language === noticeLanguage) ?? skillGraphs[0] ?? null;
 
-  return { ...row, skillGraph, source: exam.source ? redactSourceTitle(exam.source) : null };
+  return {
+    ...row,
+    skillGraph,
+    source: exam.source ? redactSourceTitle(exam.source) : null,
+    totals: { changeNotices, goals, items },
+  };
 }
 
 export type AdminExam = NonNullable<Awaited<ReturnType<typeof getExam>>>;

@@ -1,0 +1,80 @@
+import { DrizzleQueryError } from "drizzle-orm";
+import { type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { getErrorCode } from "./error-code";
+import { type relations } from "./tables/relations";
+
+const DEFAULT_LIMIT_MS = 5000;
+
+type Relations = typeof relations;
+type IsolationLevel = "read committed" | "repeatable read" | "serializable";
+type Options = { isolationLevel?: IsolationLevel; timeoutMs?: number };
+
+/**
+ * What runs queries: `db`, or the client a transaction hands out. Both have this one named type, so a
+ * function takes either, and TypeScript compares a name instead of 168 tables each time one is passed.
+ */
+// oxlint-disable-next-line typescript/consistent-type-definitions -- Only an interface is compared by name.
+export interface Database extends Omit<NodePgDatabase<Relations>, "transaction"> {
+  transaction: <Result>(
+    run: (tx: Database) => Promise<Result>,
+    options?: Options,
+  ) => Promise<Result>;
+}
+
+/** A transaction that ran past its time limit. PostgreSQL ended it, so it wrote nothing. */
+export class TransactionTimeoutError extends Error {
+  override name = "TransactionTimeoutError";
+}
+
+const TIMED_OUT = "25P04";
+
+/**
+ * PostgreSQL says so to a statement that was running. One that was idle finds its connection gone,
+ * with no code from the database.
+ */
+function isTimeout(error: unknown, isPastLimit: boolean): boolean {
+  const code = getErrorCode(error);
+  return code === TIMED_OUT || (isPastLimit && error instanceof DrizzleQueryError && !code);
+}
+
+/**
+ * A transaction holds a connection and its locks, so each has a time limit PostgreSQL enforces. It
+ * travels with `BEGIN`, which Drizzle builds from the isolation level as written, to save a trip.
+ */
+export function withTimeLimit(database: NodePgDatabase<Relations>): Database {
+  const begin = database.transaction.bind(database);
+
+  async function transaction<Result>(
+    run: (tx: Database) => Promise<Result>,
+    { isolationLevel = "read committed", timeoutMs = DEFAULT_LIMIT_MS }: Options = {},
+  ): Promise<Result> {
+    let startedAt = Number.POSITIVE_INFINITY;
+
+    try {
+      return await begin(
+        async (tx) => {
+          startedAt = performance.now();
+          const result = await run(tx);
+          // A commit whose answer is lost may have been made, so only PostgreSQL can say it timed out.
+          startedAt = Number.POSITIVE_INFINITY;
+          return result;
+        },
+        {
+          isolationLevel:
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See above: the limit rides along.
+            `${isolationLevel}; set local transaction_timeout = ${Math.trunc(timeoutMs)}` as IsolationLevel,
+        },
+      );
+    } catch (error) {
+      if (isTimeout(error, performance.now() - startedAt >= timeoutMs)) {
+        throw new TransactionTimeoutError(`The transaction ran past its ${timeoutMs} ms`, {
+          cause: error,
+        });
+      }
+
+      throw error;
+    }
+  }
+
+  return Object.assign(database, { transaction });
+}

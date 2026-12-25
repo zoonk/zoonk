@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
 import { choiceItemContent, itemFixture, itemSetFixture } from "@zoonk/testing/fixtures/skills";
@@ -130,13 +130,13 @@ describe("a block's closing practice", () => {
       throw new Error("Expected the practice to open on the session screen");
     }
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: opening.blockId },
-    });
+    const block = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: opening.blockId } }),
+    );
 
     const taught = new Set(skills.slice(1, 3).map((skill) => skill.id));
 
-    const asked = await prisma.item.findMany({
+    const asked = await db.query.items.findMany({
       where: { id: { in: getBlockItemIds(readBlockPayload(block)) } },
     });
 
@@ -159,7 +159,7 @@ describe("a block's closing practice", () => {
     const finished = completion.story?.beats.at(-1);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: opening.blockId } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: opening.blockId } }).then(foundRow),
     ).resolves.toMatchObject({ finishedOn: PATH_TODAY, status: "completed" });
 
     expect(finished).toMatchObject({
@@ -248,11 +248,13 @@ describe("a block's closing practice", () => {
       stopKey: practiceKey(fixture),
     });
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: opening.kind === "session" ? (opening.blockId ?? "") : "" },
-    });
+    const block = foundRow(
+      await db.query.studySessionBlocks.findFirst({
+        where: { id: opening.kind === "session" ? (opening.blockId ?? "") : "" },
+      }),
+    );
 
-    const asked = await prisma.item.findMany({
+    const asked = await db.query.items.findMany({
       where: { id: { in: getBlockItemIds(readBlockPayload(block)) } },
     });
 
@@ -316,9 +318,13 @@ describe("a block's closing practice", () => {
     const { goal, items, lessons, skills } = fixture;
     const shared = pick(skills, 0).id;
 
-    await prisma.item.deleteMany({
-      where: { skillId: { in: skills.flatMap(({ id }) => (id === shared ? [] : [id])) } },
-    });
+    await db
+      .delete(tables.items)
+      .where(
+        matching.items({
+          skillId: { in: skills.flatMap(({ id }) => (id === shared ? [] : [id])) },
+        }),
+      );
 
     await Promise.all([
       lessonSkillFixture({ lessonId: pick(lessons, 3).id, skillId: shared }),
@@ -376,9 +382,13 @@ describe("a block's closing practice", () => {
 
     await playBlock({ blockId: opening.blockId, sessionId: opening.sessionId });
 
-    const answers = await prisma.attempt.findMany({
-      select: { isCorrect: true },
-      where: { fromLesson: false, itemId: { in: answered }, studySessionId: opening.sessionId },
+    const answers = await db.query.attempts.findMany({
+      columns: { isCorrect: true },
+      where: {
+        fromLesson: false,
+        itemId: { in: [...answered] },
+        studySessionId: opening.sessionId,
+      },
     });
 
     expect(answers.filter(({ isCorrect }) => isCorrect)).toHaveLength(answered.length);
@@ -393,7 +403,7 @@ describe("a block's closing practice", () => {
     const stopKey = practiceKey(fixture);
 
     await studyFirstBlock(fixture);
-    await prisma.item.deleteMany({ where: { skillId: { in: taught } } });
+    await db.delete(tables.items).where(matching.items({ skillId: { in: [...taught] } }));
 
     const start = (afterWriting?: boolean) =>
       startStop({ afterWriting, goalId: goal.id, stopKey, timeZone: PATH_ZONE });

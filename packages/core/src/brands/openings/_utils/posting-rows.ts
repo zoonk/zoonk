@@ -1,6 +1,13 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { type BrandOpening, type Source, type TransactionClient } from "@zoonk/db";
+import {
+  type BrandOpening,
+  type Source,
+  type TransactionClient,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { lockBrandProducts } from "../../../library/products/brand-lock";
 
@@ -35,13 +42,14 @@ export async function createOpening(
     url: string;
   },
 ) {
-  const taken = await tx.brandOpening.findMany({
-    select: { slug: true },
+  const taken = await tx.query.brandOpenings.findMany({
+    columns: { slug: true },
     where: { organizationId },
   });
 
-  return tx.brandOpening.create({
-    data: {
+  return tx
+    .insert(tables.brandOpenings)
+    .values({
       applyUrl: url,
       organizationId,
       place,
@@ -53,8 +61,9 @@ export async function createOpening(
       sourceHash: source.contentHash,
       sourceId: source.id,
       title,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 /**
@@ -71,7 +80,10 @@ export async function writeUneditedOpening(
     id: string;
   },
 ): Promise<void> {
-  await tx.brandOpening.updateMany({ data, where: { editedAt: null, id } });
+  await tx
+    .update(tables.brandOpenings)
+    .set(data)
+    .where(matching.brandOpenings({ editedAt: { isNull: true }, id }));
 }
 
 /**
@@ -84,19 +96,24 @@ export async function withdrawPostings(
 ): Promise<number> {
   await lockBrandProducts(tx, organizationId);
 
-  await tx.source.updateMany({
-    data: { readState: null },
-    where: { identityKey: { startsWith: getPostingKeys(organizationId) }, url },
-  });
+  await tx
+    .update(tables.sources)
+    .set({ readState: null })
+    .where(matching.sources({ identityKey: { like: `${getPostingKeys(organizationId)}%` }, url }));
 
-  const { count } = await tx.brandOpening.updateMany({
-    data: { status: "closed" },
-    where: {
-      AND: [{ postingUrl: { not: null } }, { postingUrl: url }],
-      organizationId,
-      status: "open",
-    },
-  });
+  const count =
+    (
+      await tx
+        .update(tables.brandOpenings)
+        .set({ status: "closed" })
+        .where(
+          matching.brandOpenings({
+            AND: [{ postingUrl: { isNotNull: true } }, { postingUrl: url }],
+            organizationId,
+            status: "open",
+          }),
+        )
+    ).rowCount ?? 0;
 
   return count;
 }

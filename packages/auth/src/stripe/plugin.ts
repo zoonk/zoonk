@@ -1,5 +1,5 @@
 import { stripe } from "@better-auth/stripe";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { PAID_PLANS } from "@zoonk/utils/subscription";
@@ -56,7 +56,7 @@ function isGranting(subscription: Stripe.Subscription): boolean {
  * stay.
  */
 function issueOnGrant({ grantedAt, userId }: { grantedAt: Date; userId: string }) {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await issueEarnedCertificates(tx, { now: new Date(), plus: { grantedAt }, userId });
     await handlePlusGrant(tx, userId);
   });
@@ -79,8 +79,8 @@ async function findGrantedLearner(event: Stripe.Event): Promise<string | null> {
     return null;
   }
 
-  const row = await prisma.subscription.findFirst({
-    select: { referenceId: true },
+  const row = await db.query.subscriptions.findFirst({
+    columns: { referenceId: true },
     where: { stripeSubscriptionId: event.data.object.id },
   });
 
@@ -183,6 +183,14 @@ async function onStripeEvent(event: Stripe.Event) {
   }
 }
 
+/** Whose subscription a row is. Better Auth writes and reads only Stripe's (see `authDatabase`). */
+const PROVIDER_FIELD = {
+  defaultValue: "stripe",
+  input: false,
+  required: false,
+  type: "string",
+} as const;
+
 export function stripePlugin() {
   const plugin = stripe({
     createCustomerOnSignUp: false,
@@ -231,6 +239,13 @@ export function stripePlugin() {
         },
       ],
       before: [companyWebhook(webhookSecret)],
+    },
+    schema: {
+      ...plugin.schema,
+      subscription: {
+        ...plugin.schema.subscription,
+        fields: { ...plugin.schema.subscription.fields, provider: PROVIDER_FIELD },
+      },
     },
   } satisfies BetterAuthPlugin;
 }

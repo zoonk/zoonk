@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -39,9 +39,9 @@ async function setup({ following = 0, plus = false } = {}) {
   );
 
   if (plus) {
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    });
+    await db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
   }
 
   mockSession(user.id);
@@ -49,22 +49,22 @@ async function setup({ following = 0, plus = false } = {}) {
 }
 
 async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
   return { inputVersion: saved.inputVersion };
 }
 
 function countGoalClaims(userId: string) {
-  return prisma.usageRecord.count({ where: { kind: "goal", userId } });
+  return db.$count(tables.usageRecords, matching.usageRecords({ kind: "goal", userId }));
 }
 
 async function full() {
   const day = await setup({ following: 2 });
-  await prisma.goal.update({ data: { status: "active" }, where: { id: day.goal.id } });
+  await db.update(tables.goals).set({ status: "active" }).where(eq(tables.goals.id, day.goal.id));
   return day;
 }
 
 async function statusOf(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
   return goal.status;
 }
 
@@ -99,17 +99,23 @@ describe("onboarding counts active goals in the write that creates one", () => {
     expect(results.find((result) => result.status === "refused")).toStrictEqual(FREE_LIMIT_REFUSAL);
 
     const created = results.flatMap((result) => (result.status === "created" ? result.goals : []));
-    const active = await prisma.goal.findMany({ where: { status: "active", userId: day.user.id } });
+
+    const active = await db.query.goals.findMany({
+      where: { status: "active", userId: day.user.id },
+    });
 
     expect(active.map((goal) => goal.id).toSorted()).toStrictEqual(
       [...day.followed, ...created].map((goal) => goal.id).toSorted(),
     );
 
-    await expect(prisma.plan.count({ where: { goal: { userId: day.user.id } } })).resolves.toBe(2);
+    await expect(
+      db.$count(tables.plans, matching.plans({ goal: { userId: day.user.id } })),
+    ).resolves.toBe(2);
+
     await expect(countGoalClaims(day.user.id)).resolves.toBe(1);
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: day.user.id } }),
+      db.query.userLearningProfiles.findFirst({ where: { userId: day.user.id } }).then(foundRow),
     ).resolves.toMatchObject({ activeGoalId: created[0]?.id });
 
     await expect(versions(day)).resolves.toStrictEqual(before);
@@ -126,7 +132,7 @@ describe("onboarding counts active goals in the write that creates one", () => {
     expect(results.map((result) => result.status)).toStrictEqual(["created", "created"]);
 
     await expect(
-      prisma.goal.count({ where: { status: "active", userId: day.user.id } }),
+      db.$count(tables.goals, matching.goals({ status: "active", userId: day.user.id })),
     ).resolves.toBe(2);
   });
 
@@ -135,7 +141,7 @@ describe("onboarding counts active goals in the write that creates one", () => {
     const moved = await goalFixture({ userId: guest.id });
 
     await Promise.all([
-      prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } }),
+      db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id)),
       learningProfileFixture({ activeGoalId: moved.id, userId: guest.id }),
       planFixture({ goalId: moved.id }),
     ]);
@@ -229,7 +235,7 @@ describe("starting a goal at the active-goal limit can pause another to make roo
     });
 
     await expect(statusOf(day.goal.id)).resolves.toBe("active");
-    await expect(prisma.goal.count({ where: { userId: day.user.id } })).resolves.toBe(3);
+    await expect(db.$count(tables.goals, eq(tables.goals.userId, day.user.id))).resolves.toBe(3);
   });
 
   it("refuses at the limit without a goal to pause, charging nothing", async () => {

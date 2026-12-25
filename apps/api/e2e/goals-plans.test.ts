@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { planChangedSinceSchema } from "@zoonk/core/plans/plan-changed-since-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -100,10 +100,6 @@ test.describe("Goals and plans API", () => {
     baseURL = process.env.E2E_BASE_URL ?? "";
   });
 
-  test.afterAll(async () => {
-    await prisma.$disconnect();
-  });
-
   test("requires authentication for goals and plans", async () => {
     const apiContext = await request.newContext({ baseURL });
     const goalId = randomUUID();
@@ -139,7 +135,7 @@ test.describe("Goals and plans API", () => {
     const { goal, plan } = await createPlannedGoal(user.id);
     const day = new Date().toISOString().slice(0, 10);
     const data = { operations: [{ from: day, kind: "moveWeeklyEvent", to: day }], timeZone: "UTC" };
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const before = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     await Promise.all(
       ["changes", "change-previews"].map(async (endpoint) => {
@@ -151,11 +147,13 @@ test.describe("Goals and plans API", () => {
       }),
     );
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toStrictEqual(
-      before,
-    );
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toStrictEqual(before);
 
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.planChanges, eq(tables.planChanges.planId, plan.id)),
+    ).resolves.toBe(0);
 
     await apiContext.dispose();
   });
@@ -239,7 +237,9 @@ test.describe("Goals and plans API", () => {
       unchanged: false,
     });
 
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.planChanges, eq(tables.planChanges.planId, plan.id)),
+    ).resolves.toBe(0);
 
     const changeResult = await apiContext.post(`${path}/changes`, { data });
 
@@ -324,7 +324,7 @@ test.describe("Goals and plans API", () => {
     });
 
     const { goal, plan } = await createPlannedGoal(user.id);
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const before = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     const renamed = await readBody({
       response: await apiContext.patch(`/v1/goals/${goal.id}`, {
@@ -339,10 +339,9 @@ test.describe("Goals and plans API", () => {
 
     expect(blank.status()).toBe(400);
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      goalId: before.goalId,
-      graph: before.graph,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ goalId: before.goalId, graph: before.graph });
 
     await apiContext.dispose();
   });
@@ -415,9 +414,9 @@ test.describe("Goals and plans API", () => {
       title: course.title,
     });
 
-    await expect(prisma.goal.count({ where: { id: started.id, userId: user.id } })).resolves.toBe(
-      1,
-    );
+    await expect(
+      db.$count(tables.goals, matching.goals({ id: started.id, userId: user.id })),
+    ).resolves.toBe(1);
 
     const missing = await anonymous.get(`/v1/plan-links/${randomUUID()}`);
 

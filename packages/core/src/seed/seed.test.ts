@@ -1,5 +1,5 @@
-import { prisma } from "@zoonk/db";
-import { SEED_PERSONA_NAMES } from "@zoonk/db/prisma/seed/learners/seed-personas";
+import { db, foundRow } from "@zoonk/db";
+import { SEED_PERSONA_NAMES } from "@zoonk/db/seed/learners/seed-personas";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { session as sessionBoundary } from "../_test-utils/test-boundaries";
@@ -58,8 +58,8 @@ describe("a persona's copy, opened later", () => {
       expect(unavailable.flat()).toStrictEqual([]);
 
       const [mistakes, blocks] = await Promise.all([
-        prisma.mistake.findMany({ where: { status: "open", userId: copy.userId } }),
-        prisma.studySessionBlock.findMany({
+        db.query.mistakes.findMany({ where: { status: "open", userId: copy.userId } }),
+        db.query.studySessionBlocks.findMany({
           where: { session: { userId: copy.userId }, status: "active" },
         }),
       ]);
@@ -87,10 +87,9 @@ describe(seedPathPersonaCopy, () => {
       persona,
     });
 
-    const plan = await prisma.plan.findUniqueOrThrow({
-      include: { items: true },
-      where: { goalId },
-    });
+    const plan = foundRow(
+      await db.query.plans.findFirst({ where: { goalId }, with: { items: true } }),
+    );
 
     expect(plan.inputsKey).toMatch(/^stages:/u);
 
@@ -113,10 +112,10 @@ describe(seedPathPersonaCopy, () => {
       sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
 
       const [items, blocks, read] = await Promise.all([
-        prisma.planItem.findMany({ orderBy: { position: "asc" }, where: { plan: { goalId } } }),
-        prisma.studySessionBlock.findMany({
-          include: { session: { select: { localDate: true } } },
+        db.query.planItems.findMany({ orderBy: { position: "asc" }, where: { plan: { goalId } } }),
+        db.query.studySessionBlocks.findMany({
           where: { session: { goalId }, status: "completed" },
+          with: { session: { columns: { localDate: true } } },
         }),
         getGoalNext({ goalId }),
       ]);

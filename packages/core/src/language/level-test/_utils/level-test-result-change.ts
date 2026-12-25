@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { nextPlanLessonQuery } from "../../../plans/_utils/next-plan-lesson";
 import { readTestOutChange } from "../../../plans/_utils/read-test-out-change";
 import { levelTestReceipt } from "../../../plans/_utils/test-out-receipt";
@@ -10,9 +10,10 @@ export async function withLevelTestChange(goalId: string, result: LevelTestResul
     result.lessonsSkipped
       ? readTestOutChange({ goalId, receipt: levelTestReceipt(result.attemptId) })
       : null,
-    prisma.planItem.findFirst({
+    db.query.planItems.findFirst({
       ...nextPlanLessonQuery(goalId),
-      select: { lesson: { select: { id: true, title: true } } },
+      columns: {},
+      with: { lesson: { columns: { id: true, title: true } } },
     }),
   ]);
 

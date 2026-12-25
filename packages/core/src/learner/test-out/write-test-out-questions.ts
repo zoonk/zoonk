@@ -6,7 +6,7 @@ import {
   toListeningItem,
 } from "@zoonk/ai/tasks/listening/listening-set-schema";
 import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-listening-set";
-import { type Skill, prisma } from "@zoonk/db";
+import { type Skill, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -25,10 +25,9 @@ import { TEST_OUT_QUESTIONS_PER_SKILL } from "./test-out-rules";
 type ListeningTopic = Pick<Skill, "description" | "id" | "name">;
 
 function loadOpenSitting(testOutId: string) {
-  return prisma.testOut.findFirst({
-    include: { goal: true },
-    where: { finishedAt: null, id: testOutId },
-  });
+  return db.query.testOuts
+    .findFirst({ where: { finishedAt: { isNull: true }, id: testOutId }, with: { goal: true } })
+    .then((row) => row ?? null);
 }
 
 /**
@@ -55,11 +54,11 @@ export async function readTestOutListening(testOutId: string) {
 
   const [bank, sharedTopics] = await Promise.all([
     loadQuestionBank({ goal }).then((questions) =>
-      pickLevelQuestions({ bank: questions, skillIds, tx: prisma, userId }),
+      pickLevelQuestions({ bank: questions, skillIds, tx: db, userId }),
     ),
-    prisma.skill.findMany({
-      select: { description: true, id: true, name: true },
-      where: { id: { in: skillIds }, ownerId: null, visibility: "public" },
+    db.query.skills.findMany({
+      columns: { description: true, id: true, name: true },
+      where: { id: { in: [...skillIds] }, ownerId: { isNull: true }, visibility: "public" },
     }),
   ]);
 
@@ -156,7 +155,7 @@ export async function fillTestOut(
   }
 
   const filled = await writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.testOut.findUnique({ where: { id: testOutId } });
+    const current = await tx.query.testOuts.findFirst({ where: { id: testOutId } });
 
     if (!current || current.finishedAt || readQuestionRefs(current).length > 0) {
       return unchanged({
@@ -171,7 +170,14 @@ export async function fillTestOut(
       return unchanged({ event: null, ready: false });
     }
 
-    await tx.testOut.update({ data: { questions: picked.questions }, where: { id: testOutId } });
+    foundRow(
+      await tx
+        .update(tables.testOuts)
+        .set({ questions: picked.questions })
+        .where(eq(tables.testOuts.id, testOutId))
+        .returning({ id: tables.testOuts.id }),
+    );
+
     return { event: testOutStartedEvent(goal, current, picked.questions.length), ready: true };
   });
 
@@ -202,23 +208,27 @@ export async function settleTestOutWriting({
   const { userId } = sitting;
 
   const changed = await writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.testOut.findUnique({ where: { id: testOutId } });
+    const current = await tx.query.testOuts.findFirst({ where: { id: testOutId } });
 
     if (!current || current.finishedAt || readQuestionRefs(current).length > 0) {
       return unchanged(false);
     }
 
-    const { count } = await tx.usageRecord.updateMany({
-      data: written ? { countedAt: new Date() } : { releasedAt: new Date(), targetId: usageId },
-      where: {
-        countedAt: null,
-        id: usageId,
-        kind: "assist",
-        releasedAt: null,
-        targetId: testOutId,
-        userId,
-      },
-    });
+    const { rowCount } = await tx
+      .update(tables.usageRecords)
+      .set(written ? { countedAt: new Date() } : { releasedAt: new Date(), targetId: usageId })
+      .where(
+        matching.usageRecords({
+          countedAt: { isNull: true },
+          id: usageId,
+          kind: "assist",
+          releasedAt: { isNull: true },
+          targetId: testOutId,
+          userId,
+        }),
+      );
+
+    const count = rowCount ?? 0;
 
     return count ? true : unchanged(false);
   });

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGoal } from "./guests/_test-utils/learner-data";
 import { reauthorizeAppleForAccountDeletion, signInWithNativeApple } from "./native-apple";
@@ -74,24 +74,28 @@ function createSignInRequest(client: (typeof CLIENTS)[number]["client"]) {
 function createTestUser() {
   const id = randomUUID();
 
-  return prisma.user.create({
-    data: { email: `native-apple-${id}@example.test`, id, name: "Native Apple Test User" },
-  });
+  return db
+    .insert(tables.users)
+    .values({ email: `native-apple-${id}@example.test`, id, name: "Native Apple Test User" })
+    .returning()
+    .then(foundRow);
 }
 
 function createAppleAccount({ subject, userId }: { subject: string; userId: string }) {
-  return prisma.account.create({
-    data: { accountId: subject, providerId: APPLE_PROVIDER_ID, userId },
-  });
+  return db
+    .insert(tables.accounts)
+    .values({ accountId: subject, providerId: APPLE_PROVIDER_ID, userId })
+    .returning()
+    .then(foundRow);
 }
 
 async function createSessionResponse({ userId }: { userId: string }) {
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  const user = foundRow(await db.query.users.findFirst({ where: { id: userId } }));
   const token = `native-apple-${randomUUID()}`;
 
-  await prisma.session.create({
-    data: { expiresAt: new Date(Date.now() + 60_000), token, userId },
-  });
+  await db
+    .insert(tables.sessions)
+    .values({ expiresAt: new Date(Date.now() + 60_000), token, userId });
 
   return {
     redirect: false,
@@ -145,9 +149,11 @@ describe(signInWithNativeApple, () => {
 
     const [account, otherProviderAccount, sessionResponse] = await Promise.all([
       createAppleAccount({ subject, userId: sessionUser.id }),
-      prisma.account.create({
-        data: { accountId: subject, providerId: "google", userId: otherProviderUser.id },
-      }),
+      db
+        .insert(tables.accounts)
+        .values({ accountId: subject, providerId: "google", userId: otherProviderUser.id })
+        .returning()
+        .then(foundRow),
       createSessionResponse({ userId: sessionUser.id }),
     ]);
 
@@ -164,8 +170,8 @@ describe(signInWithNativeApple, () => {
     );
 
     const [persistedAccount, persistedOtherProviderAccount] = await Promise.all([
-      prisma.account.findUniqueOrThrow({ where: { id: account.id } }),
-      prisma.account.findUniqueOrThrow({ where: { id: otherProviderAccount.id } }),
+      db.query.accounts.findFirst({ where: { id: account.id } }).then(foundRow),
+      db.query.accounts.findFirst({ where: { id: otherProviderAccount.id } }).then(foundRow),
     ]);
 
     expect(persistedAccount.refreshToken).toBe(authorization.refreshToken);
@@ -211,12 +217,12 @@ describe(signInWithNativeApple, () => {
       );
 
       await expect(
-        prisma.session.findUnique({ where: { token: sessionResponse.token } }),
-      ).resolves.toBeNull();
+        db.query.sessions.findFirst({ where: { token: sessionResponse.token } }),
+      ).resolves.toBeUndefined();
 
       await expect(
-        prisma.account.findUnique({ where: { id: account.id } }),
-      ).resolves.not.toBeNull();
+        db.query.accounts.findFirst({ where: { id: account.id } }),
+      ).resolves.toBeDefined();
 
       expect(mocks.revokeToken).toHaveBeenCalledExactlyOnceWith({
         clientIdentifier,
@@ -253,14 +259,14 @@ describe(signInWithNativeApple, () => {
       await expect(signInWithNativeApple(createSignInRequest(client))).rejects.toThrow();
 
       const [persistedUser, persistedAccount, persistedSession] = await Promise.all([
-        prisma.user.findUnique({ where: { id: user.id } }),
-        prisma.account.findUnique({ where: { id: account.id } }),
-        prisma.session.findUnique({ where: { token: sessionResponse.token } }),
+        db.query.users.findFirst({ where: { id: user.id } }),
+        db.query.accounts.findFirst({ where: { id: account.id } }),
+        db.query.sessions.findFirst({ where: { token: sessionResponse.token } }),
       ]);
 
-      expect(persistedUser).not.toBeNull();
-      expect(persistedAccount).not.toBeNull();
-      expect(persistedSession).toBeNull();
+      expect(persistedUser).toBeDefined();
+      expect(persistedAccount).toBeDefined();
+      expect(persistedSession).toBeUndefined();
 
       expect(mocks.revokeToken).toHaveBeenCalledExactlyOnceWith({
         clientIdentifier,
@@ -300,13 +306,13 @@ describe(signInWithNativeApple, () => {
     });
 
     const [ownSession, otherSession, keptAccount, keptGoal] = await Promise.all([
-      prisma.session.findUnique({ where: { token: sessionResponse.token } }),
-      prisma.session.findUnique({ where: { token: otherSignIn.token } }),
-      prisma.account.findUnique({ where: { id: account.id } }),
-      prisma.goal.findUnique({ where: { id: otherGuestGoal.id } }),
+      db.query.sessions.findFirst({ where: { token: sessionResponse.token } }),
+      db.query.sessions.findFirst({ where: { token: otherSignIn.token } }),
+      db.query.accounts.findFirst({ where: { id: account.id } }),
+      db.query.goals.findFirst({ where: { id: otherGuestGoal.id } }),
     ]);
 
-    expect(ownSession).toBeNull();
+    expect(ownSession).toBeUndefined();
     expect(otherSession?.userId).toBe(user.id);
     expect(keptAccount?.refreshToken).toBe(authorization.refreshToken);
     expect(keptGoal?.userId).toBe(user.id);
@@ -395,8 +401,8 @@ describe(reauthorizeAppleForAccountDeletion, () => {
     });
 
     await expect(
-      prisma.session.findUnique({ where: { token: sessionResponse.token } }),
-    ).resolves.not.toBeNull();
+      db.query.sessions.findFirst({ where: { token: sessionResponse.token } }),
+    ).resolves.toBeDefined();
   });
 
   it("does not authorize deletion when the fresh Apple identity belongs to another user", async () => {
@@ -408,7 +414,10 @@ describe(reauthorizeAppleForAccountDeletion, () => {
     verifySubject(subject);
 
     mocks.signInExistingAppleAccount.mockImplementationOnce(async () => {
-      await prisma.account.update({ data: { userId: sessionUser.id }, where: { id: account.id } });
+      await db
+        .update(tables.accounts)
+        .set({ userId: sessionUser.id })
+        .where(eq(tables.accounts.id, account.id));
 
       return {
         changes: { sessionToken: sessionResponse.token },
@@ -422,8 +431,8 @@ describe(reauthorizeAppleForAccountDeletion, () => {
     ).rejects.toThrow("Apple reauthorization does not match the current user");
 
     await expect(
-      prisma.session.findUnique({ where: { token: sessionResponse.token } }),
-    ).resolves.toBeNull();
+      db.query.sessions.findFirst({ where: { token: sessionResponse.token } }),
+    ).resolves.toBeUndefined();
 
     expect(mocks.revokeToken).toHaveBeenCalledExactlyOnceWith({
       clientIdentifier: "com.zoonk.dev",

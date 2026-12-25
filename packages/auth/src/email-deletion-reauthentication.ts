@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { type BetterAuthOptions } from "better-auth/types";
 import {
@@ -32,7 +32,7 @@ export function createEmailDeletionReauthentication({
     const session = await emailDeletionAuth.api.signInEmailOTP({ body: credentials });
 
     if (session.user.id !== expectedUserId) {
-      await prisma.session.deleteMany({ where: { token: session.token } });
+      await db.delete(tables.sessions).where(eq(tables.sessions.token, session.token));
 
       throw new AccountDeletionEmailMismatchError(
         "Email reauthorization does not match the current user",

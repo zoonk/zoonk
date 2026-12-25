@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Browser } from "@playwright/test";
 import { ONBOARDING_QUESTIONS } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -115,7 +115,7 @@ async function openExamPlan(
 }
 
 async function readTargetDate(goalId: string): Promise<string | null> {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
   return goal.targetDate?.toISOString().slice(0, 10) ?? null;
 }
 

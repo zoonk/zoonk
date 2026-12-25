@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { codeLanguageCatalogSchema } from "@zoonk/core/library/activities/programs/code-language-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
@@ -38,8 +38,12 @@ test("unsupported program languages return 400 without recording usage", async (
     );
 
     expect(responses.map((response) => response.status())).toStrictEqual([400, 400]);
-    await expect(prisma.usageRecord.count({ where: { kind: "codeRun", userId } })).resolves.toBe(0);
-    await expect(prisma.codeRun.count({ where: { userId } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "codeRun", userId })),
+    ).resolves.toBe(0);
+
+    await expect(db.$count(tables.codeRuns, eq(tables.codeRuns.userId, userId))).resolves.toBe(0);
   } finally {
     await api.dispose();
   }

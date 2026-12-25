@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { betterAuth } from "better-auth/minimal";
 import { bearer } from "better-auth/plugins";
@@ -33,14 +33,19 @@ const auth = betterAuth({
 async function learner() {
   const token = randomUUID();
 
-  const user = await prisma.user.create({
-    data: {
+  const user = await db
+    .insert(tables.users)
+    .values({
       email: `native-reauthentication-${randomUUID()}@example.test`,
       emailVerified: true,
       name: "Native Learner",
-      sessions: { create: { expiresAt: new Date(Date.now() + MS_PER_DAY), token } },
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
+
+  await db
+    .insert(tables.sessions)
+    .values({ expiresAt: new Date(Date.now() + MS_PER_DAY), token, userId: user.id });
 
   return { ...user, token };
 }

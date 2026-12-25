@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
@@ -22,14 +22,14 @@ async function owedMockGoal() {
     userId: user.id,
   });
 
-  await prisma.followUp.create({
-    data: {
+  await db
+    .insert(tables.followUps)
+    .values({
       input: { examBlueprintId: null, goalId: goal.id, later: false, paper: DAY_1_PAPER },
       key: goal.id,
       kind: "prepareMockSupply",
       userId: user.id,
-    },
-  });
+    });
 
   mockSession(user.id);
   return goal.id;
@@ -49,10 +49,10 @@ describe("GET mock writing", () => {
     const goalId = await owedMockGoal();
     const planned = JSON.stringify(["full", 2, null]);
 
-    await prisma.goal.update({
-      data: { requestedMock: { papers: [planned, DAY_1_PAPER], planned, shape: DAY_1 } },
-      where: { id: goalId },
-    });
+    await db
+      .update(tables.goals)
+      .set({ requestedMock: { papers: [planned, DAY_1_PAPER], planned, shape: DAY_1 } })
+      .where(eq(tables.goals.id, goalId));
 
     await expect(readWriting(goalId, "?source=plan")).resolves.toMatchObject({
       body: { status: "none" },
@@ -100,7 +100,7 @@ describe("GET mock writing", () => {
 
   it("keeps polling when the writer lookup fails and nothing is owed, since a run may still write", async () => {
     const goalId = await owedMockGoal();
-    await prisma.followUp.deleteMany({ where: { key: goalId } });
+    await db.delete(tables.followUps).where(eq(tables.followUps.key, goalId));
 
     vi.mocked(getHookByToken).mockRejectedValueOnce(new Error("Workflow storage unavailable"));
 

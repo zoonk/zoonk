@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { getCourseGoalIds } from "../../goals/_utils/find-course-goal";
@@ -31,7 +31,7 @@ async function findCourse({
   languages: readonly string[];
   organizationId: string;
 }) {
-  const asked = await prisma.academyCourse.findFirst({
+  const asked = await db.query.academyCourses.findFirst({
     where: { course: { organizationId }, courseId },
   });
 
@@ -41,12 +41,12 @@ async function findCourse({
 
   const originalId = asked.originalId ?? asked.courseId;
 
-  const editions = await prisma.academyCourse.findMany({
-    include: { course: { select: { title: true } } },
+  const editions = await db.query.academyCourses.findMany({
     where: {
       OR: [{ courseId }, { courseId: originalId, language }, { language, originalId }],
       course: { organizationId },
     },
+    with: { course: { columns: { title: true } } },
   });
 
   const theirs = languages.includes(language)
@@ -67,8 +67,8 @@ async function canOpen({
   userId: string;
 }): Promise<boolean> {
   const [listed, goals] = await Promise.all([
-    prisma.academyCourse.count({ where: { ...LISTED_COURSE, courseId } }),
-    getCourseGoalIds(prisma, { organizationId, userId }),
+    db.$count(tables.academyCourses, matching.academyCourses({ ...LISTED_COURSE, courseId })),
+    getCourseGoalIds(db, { organizationId, userId }),
   ]);
 
   return listed > 0 || goals.has(courseId);

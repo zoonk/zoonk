@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, eq, foundRow, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getAnytimeMockAccess } from "../exams/mocks/_utils/anytime-mock-access";
@@ -44,8 +44,8 @@ function sameArea(a: string, b: string): boolean {
 }
 
 async function listNextChapters({ area, goalId }: { area: string | null; goalId: string }) {
-  const plan = await prisma.plan.findUnique({
-    select: { graph: true, id: true },
+  const plan = await db.query.plans.findFirst({
+    columns: { graph: true, id: true },
     where: { goalId },
   });
 
@@ -63,11 +63,12 @@ async function listNextChapters({ area, goalId }: { area: string | null; goalId:
       )
     : null;
 
-  const items = await prisma.planItem.findMany({
+  const items = await db.query.planItems.findMany({
+    columns: { skillId: true },
+    limit: NEXT_LESSONS,
     orderBy: { position: "asc" },
-    select: { chapter: { select: { id: true, title: true } }, skillId: true },
-    take: NEXT_LESSONS,
-    where: { chapterId: { not: null }, kind: "lesson", planId: plan.id, status: "todo" },
+    where: { chapterId: { isNotNull: true }, kind: "lesson", planId: plan.id, status: "todo" },
+    with: { chapter: { columns: { id: true, title: true } } },
   });
 
   const chapters = items.flatMap((item) =>
@@ -298,8 +299,8 @@ export async function offerTutorTool({
   }
 
   return writeLearnerChange<TutorToolResult>({ userId: learner.userId }, async (tx) => {
-    const answering = await tx.lessonQuestion.findFirst({
-      select: { toolOffer: true },
+    const answering = await tx.query.lessonQuestions.findFirst({
+      columns: { toolOffer: true },
       where: { generationRevision: revision, id: questionId, status: "running" },
     });
 
@@ -311,10 +312,13 @@ export async function offerTutorTool({
       return unchanged(result);
     }
 
-    await tx.lessonQuestion.update({
-      data: { toolOffer: result.offer },
-      where: { id: questionId },
-    });
+    foundRow(
+      await tx
+        .update(tables.lessonQuestions)
+        .set({ toolOffer: result.offer })
+        .where(eq(tables.lessonQuestions.id, questionId))
+        .returning({ id: tables.lessonQuestions.id }),
+    );
 
     return result;
   });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { mockSession } from "../../_test-utils/mock-session";
 import { type InstrumentId } from "../../library/instruments/play-contract";
@@ -39,9 +39,8 @@ export async function startInstrumentGoal({
 }
 
 export async function listPathLessons(goalId: string) {
-  return prisma.planItem.findMany({
-    orderBy: { position: "asc" },
-    select: {
+  return db.query.planItems.findMany({
+    columns: {
       chapterId: true,
       facts: true,
       id: true,
@@ -51,6 +50,7 @@ export async function listPathLessons(goalId: string) {
       status: true,
       titleSnapshot: true,
     },
+    orderBy: { position: "asc" },
     where: { plan: { goalId } },
   });
 }

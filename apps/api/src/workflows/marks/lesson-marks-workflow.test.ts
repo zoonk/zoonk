@@ -4,7 +4,7 @@ import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { uploadImage } from "@zoonk/core/images/upload-image";
 import { readSavedLessonMap } from "@zoonk/core/library/lessons/lesson-map";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getWorkflowMetadata } from "workflow";
@@ -62,12 +62,14 @@ async function markedLesson() {
 
 async function linkedIcons(lessonId: string) {
   const [steps, lesson] = await Promise.all([
-    prisma.step.findMany({
+    db.query.steps.findMany({
+      columns: { marks: true },
       orderBy: { position: "asc" },
-      select: { marks: true },
       where: { lessonId },
     }),
-    prisma.lesson.findUniqueOrThrow({ select: { summary: true }, where: { id: lessonId } }),
+    db.query.lessons
+      .findFirst({ columns: { summary: true }, where: { id: lessonId } })
+      .then(foundRow),
   ]);
 
   return {
@@ -109,7 +111,10 @@ describe(lessonMarksWorkflow, () => {
         .toSorted(),
     ).toStrictEqual([cloud, nucleus].toSorted());
 
-    const icons = await prisma.lessonIcon.findMany({ where: { name: { in: [cloud, nucleus] } } });
+    const icons = await db.query.lessonIcons.findMany({
+      where: { name: { in: [cloud, nucleus] } },
+    });
+
     const idOf = (name: string) => icons.find((icon) => icon.name === name)?.id;
 
     expect(icons.every((icon) => icon.status === "completed" && icon.url && icon.smallUrl)).toBe(
@@ -148,7 +153,7 @@ describe(lessonMarksWorkflow, () => {
     });
 
     await expect(
-      prisma.lessonIcon.findUniqueOrThrow({ where: { name: nucleus } }),
+      db.query.lessonIcons.findFirst({ where: { name: nucleus } }).then(foundRow),
     ).resolves.toMatchObject({ status: "failed" });
 
     await expect(linkedIcons(lesson.id)).resolves.toMatchObject({
@@ -193,7 +198,10 @@ describe(lessonMarksWorkflow, () => {
         .toSorted(),
     ).toStrictEqual([cloud, nucleus].toSorted());
 
-    const icons = await prisma.lessonIcon.findMany({ where: { name: { in: [cloud, nucleus] } } });
+    const icons = await db.query.lessonIcons.findMany({
+      where: { name: { in: [cloud, nucleus] } },
+    });
+
     const idOf = (name: string) => icons.find((icon) => icon.name === name)?.id;
 
     expect(icons.map((icon) => icon.status)).toStrictEqual(["completed", "completed"]);

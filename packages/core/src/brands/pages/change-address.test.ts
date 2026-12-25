@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { getAddressWhere, prisma } from "@zoonk/db";
+import { db, eq, foundRow, getAddressWhere, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, pressAsOwner, signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
@@ -19,10 +19,13 @@ async function company() {
   const { organizationId, owner } = await companyWorld();
   const domain = `co${randomUUID().replaceAll("-", "")}.com`;
 
-  const { name, slug } = await prisma.organization.update({
-    data: { domain },
-    where: { id: organizationId },
-  });
+  const { name, slug } = foundRow(
+    await db
+      .update(tables.organizations)
+      .set({ domain })
+      .where(eq(tables.organizations.id, organizationId))
+      .returning(),
+  );
 
   const pick = (picked: string) =>
     checkPickedAddress({ owner: { domain, name, organizationId }, slug: picked });
@@ -46,7 +49,7 @@ function newName(word = "days") {
 }
 
 function findAt(slug: string) {
-  return prisma.organization.findMany({ select: { id: true }, where: getAddressWhere(slug) });
+  return db.query.organizations.findMany({ columns: { id: true }, where: getAddressWhere(slug) });
 }
 
 describe("Changing a page's address", () => {
@@ -134,7 +137,7 @@ describe("Changing a page's address", () => {
     expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["done", "refused"]);
 
     await expect(
-      prisma.brandPastAddress.findMany({ where: { organizationId: own.organizationId } }),
+      db.query.brandPastAddresses.findMany({ where: { organizationId: own.organizationId } }),
     ).resolves.toMatchObject([{ slug: own.slug }]);
   });
 

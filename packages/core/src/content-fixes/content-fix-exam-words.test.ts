@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -60,9 +60,11 @@ async function wordedExam() {
     goalFixture({ examBlueprintId: blueprint.id, kind: "exam", language, userId });
 
   const [words, reader, native] = await Promise.all([
-    prisma.examBlueprintWords.create({
-      data: { examBlueprintId: blueprint.id, language: "en", words: EGE_WORDS },
-    }),
+    db
+      .insert(tables.examBlueprintWords)
+      .values({ examBlueprintId: blueprint.id, language: "en", words: EGE_WORDS })
+      .returning()
+      .then(foundRow),
     goalOf(english.id, "en"),
     goalOf(russian.id, "ru"),
   ]);
@@ -92,17 +94,21 @@ async function wordedExam() {
     }),
     planFixture({ goalId: reader.id, graph, settings }),
     planFixture({ goalId: native.id, graph, settings }),
-    prisma.examSkillGraph.create({
-      data: { examBlueprintId: blueprint.id, graph, language: "en", ...provenance },
-    }),
-    prisma.examResult.create({
-      data: {
+    db
+      .insert(tables.examSkillGraphs)
+      .values({ examBlueprintId: blueprint.id, graph, language: "en", ...provenance })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.examResults)
+      .values({
         examBlueprintId: blueprint.id,
         examName: "EGE, Advanced Mathematics",
         goalId: reader.id,
         userId: english.id,
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
   ]);
 
   return { blueprint, item, native, otherItem, reader, words };
@@ -118,16 +124,14 @@ describe("fixing an exam's words", () => {
     const { blueprint, item, native, otherItem, reader, words } = await wordedExam();
 
     const versions = () =>
-      prisma.plan.findUniqueOrThrow({
-        select: { inputVersion: true },
-        where: { goalId: reader.id },
-      });
+      db.query.plans
+        .findFirst({ columns: { inputVersion: true }, where: { goalId: reader.id } })
+        .then(foundRow);
 
     const nativeVersion = () =>
-      prisma.plan.findUniqueOrThrow({
-        select: { inputVersion: true },
-        where: { goalId: native.id },
-      });
+      db.query.plans
+        .findFirst({ columns: { inputVersion: true }, where: { goalId: native.id } })
+        .then(foundRow);
 
     const nativeBefore = await nativeVersion();
     const before = await versions();
@@ -161,13 +165,15 @@ describe("fixing an exam's words", () => {
 
     const [renamed, untouched, shared, result, kept, renamedItem, untouchedItem] =
       await Promise.all([
-        prisma.plan.findUniqueOrThrow({ where: { goalId: reader.id } }),
-        prisma.plan.findUniqueOrThrow({ where: { goalId: native.id } }),
-        prisma.examSkillGraph.findFirstOrThrow({ where: { examBlueprintId: blueprint.id } }),
-        prisma.examResult.findUniqueOrThrow({ where: { goalId: reader.id } }),
-        prisma.examBlueprintWords.findUniqueOrThrow({ where: { id: words.id } }),
-        prisma.item.findUniqueOrThrow({ where: { id: item.id } }),
-        prisma.item.findUniqueOrThrow({ where: { id: otherItem.id } }),
+        db.query.plans.findFirst({ where: { goalId: reader.id } }).then(foundRow),
+        db.query.plans.findFirst({ where: { goalId: native.id } }).then(foundRow),
+        db.query.examSkillGraphs
+          .findFirst({ where: { examBlueprintId: blueprint.id } })
+          .then(foundRow),
+        db.query.examResults.findFirst({ where: { goalId: reader.id } }).then(foundRow),
+        db.query.examBlueprintWords.findFirst({ where: { id: words.id } }).then(foundRow),
+        db.query.items.findFirst({ where: { id: item.id } }).then(foundRow),
+        db.query.items.findFirst({ where: { id: otherItem.id } }).then(foundRow),
       ]);
 
     expect(kept.words).toMatchObject({
@@ -219,9 +225,9 @@ describe("fixing an exam's words", () => {
 
     const key = { examBlueprintId: blueprint.id, language: "en" };
 
-    await prisma.examBlueprintWords.create({
-      data: { ...key, wordedAt: new Date(), words: { [blueprint.name]: "Test exam" } },
-    });
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({ ...key, wordedAt: new Date(), words: { [blueprint.name]: "Test exam" } });
 
     await signInProposer();
 
@@ -237,7 +243,7 @@ describe("fixing an exam's words", () => {
     });
 
     await expect(
-      prisma.examBlueprintWords.findUnique({ where: { blueprintLanguage: key } }),
+      db.query.examBlueprintWords.findFirst({ where: { ...key } }),
     ).resolves.toMatchObject({ wordingDue: true });
   });
 
@@ -255,7 +261,7 @@ describe("fixing an exam's words", () => {
     ).resolves.toMatchObject({ status: "invalid" });
 
     await expect(
-      prisma.examBlueprintWords.findUniqueOrThrow({ where: { id: words.id } }),
+      db.query.examBlueprintWords.findFirst({ where: { id: words.id } }).then(foundRow),
     ).resolves.toMatchObject({ words: EGE_WORDS });
   });
 });

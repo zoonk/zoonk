@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { getCurrentHold } from "@zoonk/ai/provenance/hold";
 import { readJobPosting } from "@zoonk/ai/tasks/brands/read-job-posting";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -24,10 +24,15 @@ async function hiringCompany({ limit }: { limit?: number } = {}) {
   const domain = `halden-${randomUUID()}.com`;
   const jobsUrl = `https://${domain}/careers`;
 
-  await prisma.organization.update({
-    data: { brandSite: { update: { jobsUrl } }, domain },
-    where: { id: organizationId },
-  });
+  await db
+    .update(tables.organizations)
+    .set({ domain })
+    .where(eq(tables.organizations.id, organizationId));
+
+  await db
+    .update(tables.brandSites)
+    .set({ jobsUrl })
+    .where(eq(tables.brandSites.organizationId, organizationId));
 
   const pages = new Map([
     [jobsUrl, `<body><a href="${jobsUrl}/mechanic">Mechanic</a></body>`],
@@ -45,7 +50,7 @@ async function hiringCompany({ limit }: { limit?: number } = {}) {
 }
 
 function listOpenings(organizationId: string) {
-  return prisma.brandOpening.findMany({ where: { organizationId } });
+  return db.query.brandOpenings.findMany({ where: { organizationId } });
 }
 
 describe(openingsWorkflow, () => {
@@ -80,7 +85,7 @@ describe(openingsWorkflow, () => {
       { asks: { en: ["Repair brakes"] }, title: "Mechanic" },
     ]);
 
-    const placed = await prisma.brandHold.findMany({ where: { organizationId } });
+    const placed = await db.query.brandHolds.findMany({ where: { organizationId } });
 
     expect(holds).toStrictEqual(placed.map((hold) => hold.id));
     expect(placed).toHaveLength(1);
@@ -94,10 +99,10 @@ describe(openingsWorkflow, () => {
     expect(holds).toStrictEqual([]);
     await expect(listOpenings(organizationId)).resolves.toStrictEqual([]);
 
-    await prisma.brandSite.update({
-      data: { monthlyLimitMicros: null },
-      where: { organizationId },
-    });
+    await db
+      .update(tables.brandSites)
+      .set({ monthlyLimitMicros: null })
+      .where(eq(tables.brandSites.organizationId, organizationId));
 
     await openingsWorkflow(organizationId);
 

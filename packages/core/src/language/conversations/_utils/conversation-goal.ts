@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { type CefrLevel, toCefrLevel } from "@zoonk/utils/cefr";
 import { readGoalDetails } from "../../_utils/language-goal";
 import { getStartScore } from "../../levels/skill-level-rules";
@@ -13,9 +13,9 @@ export async function getSpeakingLevel({
   targetLanguage: string;
   userId: string;
 }): Promise<CefrLevel> {
-  const row = await prisma.languageSkillLevel.findUnique({
-    select: { score: true },
-    where: { userLanguageSkill: { language: targetLanguage, skill: "speaking", userId } },
+  const row = await db.query.languageSkillLevels.findFirst({
+    columns: { score: true },
+    where: { language: targetLanguage, skill: "speaking", userId },
   });
 
   return toSpeakingLevel({ goal, score: row?.score ?? null });

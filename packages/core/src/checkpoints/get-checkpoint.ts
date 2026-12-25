@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearningEvent, type PlanItem, prisma } from "@zoonk/db";
+import { type LearningEvent, type PlanItem, db, jsonAt } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { MOCK_CHECKLIST } from "../exams/mocks/mock-checklist";
 import { countChallengeWins, findChallengeWin } from "../milestones/_utils/challenge-wins";
@@ -28,16 +28,16 @@ async function findCheckpointBlock({ blockId, userId }: { blockId: string; userI
     return null;
   }
 
-  return prisma.studySessionBlock.findFirst({
-    where: { id: blockId, kind: "checkpoint", session: { userId } },
-  });
+  return db.query.studySessionBlocks
+    .findFirst({ where: { id: blockId, kind: "checkpoint", session: { userId } } })
+    .then((row) => row ?? null);
 }
 
 function getRetry({
   item,
   result,
 }: {
-  item: Pick<PlanItem, "status"> | null;
+  item: Pick<PlanItem, "status"> | null | undefined;
   /** A path has no days, so a fight that wasn't won is open again right away. */
   result: CheckpointView["result"];
 }): CheckpointView["retry"] {
@@ -81,7 +81,7 @@ async function getResult({
 }: {
   loaded: Awaited<ReturnType<typeof loadStudyBlock>>;
   payload: BlockPayload;
-  savedScore: Pick<LearningEvent, "correctAnswers" | "incorrectAnswers"> | null;
+  savedScore: Pick<LearningEvent, "correctAnswers" | "incorrectAnswers"> | null | undefined;
   userId: string;
 }): Promise<CheckpointView["result"]> {
   if (detail.block.status !== "completed") {
@@ -142,7 +142,7 @@ async function getDuelWins(payload: BlockPayload, userId: string): Promise<numbe
   }
 
   const receipt = await findChallengeWin({ planItemId: payload.planItemId, userId });
-  return receipt ? countChallengeWins(userId, prisma, receipt) : undefined;
+  return receipt ? countChallengeWins(userId, db, receipt) : undefined;
 }
 
 /** Requires ownership of the block; only completed checkpoints include a review. */
@@ -180,14 +180,14 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
     findFightStage({ goalId: studySession.goalId, planItemId }),
     listAvailableGlasses(userId),
     planItemId && isUuid(planItemId)
-      ? prisma.planItem.findUnique({ where: { id: planItemId } })
+      ? db.query.planItems.findFirst({ where: { id: planItemId } })
       : null,
     loadCheckpointReinforcement({ block, userId }),
     block.status === "completed"
-      ? prisma.learningEvent.findFirst({
+      ? db.query.learningEvents.findFirst({
           where: {
-            contentIds: { equals: blockId, path: ["studySessionBlockId"] },
-            endedAt: { not: null },
+            RAW: (row) => jsonAt(row.contentIds, ["studySessionBlockId"]).eq(blockId),
+            endedAt: { isNotNull: true },
             kind: { in: ["checkpoint", "mock"] },
             userId,
           },

@@ -7,7 +7,7 @@ const counters = new AsyncLocalStorage<StatementCounts[]>();
 const rowCounters = new AsyncLocalStorage<{ matching: string | null; rows: number }[]>();
 const overlapCounters = new AsyncLocalStorage<string[][]>();
 const activeQueries = new WeakMap<DriverClient, string>();
-/** Resolve the very same pg instance that @zoonk/db's PrismaPg adapter uses. */
+/** Resolve the very same pg instance that @zoonk/db uses. */
 const requireDatabaseDependency = createRequire(import.meta.resolve("@zoonk/db"));
 type DriverClient = { query: (...args: unknown[]) => unknown };
 type DriverPool = { connect: (...args: unknown[]) => unknown };
@@ -81,7 +81,10 @@ function countSQL(text: string): StatementCounts {
     }
   }
 
-  const nonempty = statements.filter((statement) => statement.length > 0);
+  // A transaction's time limit travels in the same trip as its BEGIN.
+  const nonempty = statements.filter(
+    (statement) => statement.length > 0 && !statement.includes("TRANSACTION_TIMEOUT"),
+  );
 
   return {
     statements: nonempty.length,
@@ -204,7 +207,7 @@ export async function countDatabaseStatements<T>(callback: () => Promise<T>) {
   const counts: StatementCounts = { statements: 0, writes: 0 };
 
   const result = await counters.run([...(counters.getStore() ?? []), counts], async () => {
-    /** PrismaPromise executes when awaited: the await must happen inside the counting context. */
+    /** A query runs when awaited: the await must happen inside the counting context. */
     const value = await callback();
     return value;
   });

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { pictureCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
@@ -33,7 +33,10 @@ import {
 const alt = "Mão com um pequeno corte na pele e micróbios entrando pelo corte.";
 
 async function owedCheckOf(assetId: string) {
-  const { checkOwedAt } = await prisma.mediaAsset.findUniqueOrThrow({ where: { id: assetId } });
+  const { checkOwedAt } = foundRow(
+    await db.query.mediaAssets.findFirst({ where: { id: assetId } }),
+  );
+
   return checkOwedAt;
 }
 
@@ -186,7 +189,7 @@ describe(redrawImageAsset, () => {
     );
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: asset.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: asset.id } }).then(foundRow),
     ).resolves.toMatchObject({ url: asset.url });
   });
 
@@ -210,9 +213,9 @@ describe(replaceImageAsset, () => {
     await replaceImageAsset({ assetId: asset.id, redraw });
 
     const [stored, screen, question] = await Promise.all([
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: asset.id } }),
-      prisma.step.findUniqueOrThrow({ where: { id: step.id } }),
-      prisma.item.findUniqueOrThrow({ where: { id: item.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: asset.id } }).then(foundRow),
+      db.query.steps.findFirst({ where: { id: step.id } }).then(foundRow),
+      db.query.items.findFirst({ where: { id: item.id } }).then(foundRow),
     ]);
 
     expect(stored).toMatchObject({
@@ -273,12 +276,12 @@ describe(removeImageAsset, () => {
     await removeImageAsset({ assetId: asset.id });
 
     const [stored, screen, question] = await Promise.all([
-      prisma.mediaAsset.findUnique({ where: { id: asset.id } }),
-      prisma.step.findUniqueOrThrow({ where: { id: step.id } }),
-      prisma.item.findUnique({ where: { id: item.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: asset.id } }),
+      db.query.steps.findFirst({ where: { id: step.id } }).then(foundRow),
+      db.query.items.findFirst({ where: { id: item.id } }),
     ]);
 
-    expect(stored).toBeNull();
+    expect(stored).toBeUndefined();
     expect(screen.mediaAssetId).toBeNull();
     expect(screen.pictureAvailableAt).toBeNull();
     expect(question).toMatchObject({ mediaAssetId: null, retiredAt: expect.any(Date) });
@@ -294,21 +297,19 @@ describe(removeImageAsset, () => {
       updatedAt: new Date(Date.now() - MS_PER_DAY),
     });
 
-    await prisma.stepOptionPicture.create({
-      data: { mediaAssetId: asset.id, optionId: "gothic", stepId: step.id },
-    });
+    await db
+      .insert(tables.stepOptionPictures)
+      .values({ mediaAssetId: asset.id, optionId: "gothic", stepId: step.id });
 
     await removeImageAsset({ assetId: asset.id });
     await removeImageAsset({ assetId: asset.id });
 
     const [option, screen] = await Promise.all([
-      prisma.stepOptionPicture.findUnique({
-        where: { stepId_optionId: { optionId: "gothic", stepId: step.id } },
-      }),
-      prisma.step.findUniqueOrThrow({ where: { id: step.id } }),
+      db.query.stepOptionPictures.findFirst({ where: { optionId: "gothic", stepId: step.id } }),
+      db.query.steps.findFirst({ where: { id: step.id } }).then(foundRow),
     ]);
 
-    expect(option).toBeNull();
+    expect(option).toBeUndefined();
     expect(screen.updatedAt.getTime()).toBeGreaterThan(step.updatedAt.getTime());
   });
 
@@ -353,19 +354,19 @@ describe(removeImageAsset, () => {
       }),
     ]);
 
-    await prisma.stepOptionPicture.create({
-      data: { mediaAssetId: option.id, optionId: "gothic", stepId: options.id },
-    });
+    await db
+      .insert(tables.stepOptionPictures)
+      .values({ mediaAssetId: option.id, optionId: "gothic", stepId: options.id });
 
     await Promise.all([
       removeImageAsset({ assetId: asset.id }),
       removeImageAsset({ assetId: option.id }),
     ]);
 
-    const screens = await prisma.step.findMany({
-      include: { mediaAsset: true, optionPictures: { include: { mediaAsset: true } } },
+    const screens = await db.query.steps.findMany({
       orderBy: { position: "asc" },
       where: { lessonId: lesson.id },
+      with: { mediaAsset: true, optionPictures: { with: { mediaAsset: true } } },
     });
 
     expect(

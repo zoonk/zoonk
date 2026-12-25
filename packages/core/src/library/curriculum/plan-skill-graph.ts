@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, db } from "@zoonk/db";
 import { joinOptionSkills } from "../../plans/path/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
@@ -81,17 +81,17 @@ export async function buildPlanSkillGraph({
   const courseIds = [...new Set(all.flatMap((skill) => skill.courseIds ?? []))];
 
   const [rows, edges, courses] = await Promise.all([
-    prisma.skill.findMany({
-      select: { description: true, id: true, level: true },
-      where: { id: { in: skillIds } },
+    db.query.skills.findMany({
+      columns: { description: true, id: true, level: true },
+      where: { id: { in: [...skillIds] } },
     }),
-    prisma.skillPrerequisite.findMany({
-      select: { prerequisiteId: true, skillId: true },
-      where: { prerequisiteId: { in: skillIds }, skillId: { in: skillIds } },
+    db.query.skillPrerequisites.findMany({
+      columns: { prerequisiteId: true, skillId: true },
+      where: { prerequisiteId: { in: [...skillIds] }, skillId: { in: [...skillIds] } },
     }),
-    prisma.course.findMany({
-      select: { audience: true, country: true, id: true, title: true },
-      where: { id: { in: courseIds } },
+    db.query.courses.findMany({
+      columns: { audience: true, country: true, id: true, title: true },
+      where: { id: { in: [...courseIds] } },
     }),
   ]);
 
@@ -143,7 +143,7 @@ export async function buildPlanSkillGraph({
 
 /** Internal workflow bridge: the goal must come from the learner's authorized run. */
 export async function loadPlanSkillGraph(goalId: string): Promise<PlanSkillGraph | null> {
-  const plan = await prisma.plan.findUnique({ where: { goalId } });
+  const plan = await db.query.plans.findFirst({ where: { goalId } });
 
   if (!plan) {
     return null;

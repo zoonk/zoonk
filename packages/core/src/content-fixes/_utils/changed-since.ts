@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { type StoredChange, contentFixChangesSchema } from "../contract";
 import { type FixScope } from "./fix-scope";
 import { targetsOf } from "./prepare-content-fix";
@@ -45,11 +45,10 @@ async function findUnitIds(
   const targets = stored.flatMap((change) => targetsOf(change));
   const itemIds = targets.flatMap(({ id, model }) => (model === "Item" ? [id] : []));
 
-  const asking = await tx.step.findMany({
-    distinct: ["lessonId"],
-    select: { lessonId: true },
-    where: { itemId: { in: itemIds } },
-  });
+  const asking = await tx
+    .selectDistinct({ lessonId: tables.steps.lessonId })
+    .from(tables.steps)
+    .where(matching.steps({ itemId: { in: [...itemIds] } }));
 
   return [
     ...new Set([unitId, ...targets.map(({ id }) => id), ...asking.map(({ lessonId }) => lessonId)]),
@@ -81,11 +80,11 @@ export async function changedSince(
 ): Promise<boolean> {
   const targets = keysOf(stored);
 
-  const later = await tx.contentFix.findMany({
-    select: { changes: true, decidedAt: true, id: true, revertsId: true },
+  const later = await tx.query.contentFixes.findMany({
+    columns: { changes: true, decidedAt: true, id: true, revertsId: true },
     where: {
       decidedAt: { gt: since },
-      id: { not: fixId },
+      id: { ne: fixId },
       status: "applied",
       ...(scope.kind === "company" && {
         unitId: { in: await findUnitIds(tx, { stored, unitId }) },

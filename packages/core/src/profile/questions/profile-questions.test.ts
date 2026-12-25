@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -43,14 +43,14 @@ const watch = {
 };
 
 const activeFacts = (userId: string) =>
-  prisma.memoryFact.findMany({ where: { status: "active", userId } });
+  db.query.memoryFacts.findMany({ where: { status: "active", userId } });
 
 describe("profile question capabilities", () => {
   it("saves the supports answer as one saying for every goal, replaced when answered again and removed when emptied", async () => {
     const user = await learner();
 
     const sayings = () =>
-      prisma.learnerSaying.findMany({ where: { removedAt: null, userId: user.id } });
+      db.query.learnerSayings.findMany({ where: { removedAt: { isNull: true }, userId: user.id } });
 
     await save({ answer: { text: "  Use baseball examples " }, question: "learningSupport" });
     await save({ answer: { text: "Use cooking examples" }, question: "learningSupport" });
@@ -110,7 +110,7 @@ describe("profile question capabilities", () => {
       expect.arrayContaining([expect.objectContaining({ kind: "checkFactSensitivity" })]),
     );
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
     vi.mocked(revalidateTag).mockClear();
 
     const repeat = await countDatabaseStatements(() =>
@@ -123,12 +123,12 @@ describe("profile question capabilities", () => {
     expect(repeat.writes).toBe(0);
     expect(revalidateTag).not.toHaveBeenCalled();
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: plan.inputVersion,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ inputVersion: plan.inputVersion });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
     ).resolves.toBe(1);
 
     await save({ answer: { picks: ["comedy"] }, question: "watch" });
@@ -138,7 +138,7 @@ describe("profile question capabilities", () => {
     ]);
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: facts[0]!.id } }),
+      db.query.memoryFacts.findFirst({ where: { id: facts[0]!.id } }).then(foundRow),
     ).resolves.toMatchObject({ deletedAt: expect.any(Date), status: "superseded" });
   });
 
@@ -171,7 +171,10 @@ describe("profile question capabilities", () => {
     };
 
     await expect(save(input)).resolves.toStrictEqual({ status: "consentRequired" });
-    await expect(prisma.learnerCondition.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.learnerConditions, eq(tables.learnerConditions.userId, user.id)),
+    ).resolves.toBe(0);
 
     await expect(
       save({ ...input, answer: { ...input.answer, consented: true } }),
@@ -181,7 +184,7 @@ describe("profile question capabilities", () => {
     });
 
     await expect(
-      prisma.learnerCondition.findMany({ where: { userId: user.id } }),
+      db.query.learnerConditions.findMany({ where: { userId: user.id } }),
     ).resolves.toHaveLength(2);
 
     await expect(activeFacts(user.id)).resolves.toStrictEqual([]);
@@ -192,12 +195,14 @@ describe("profile question capabilities", () => {
     });
 
     await expect(
-      prisma.learnerCondition.findMany({ where: { userId: user.id } }),
+      db.query.learnerConditions.findMany({ where: { userId: user.id } }),
     ).resolves.toStrictEqual([expect.objectContaining({ condition: "autism", note: null })]);
 
     await save({ answer: { declined: true }, question: "conditions" });
 
-    await expect(prisma.learnerCondition.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.learnerConditions, eq(tables.learnerConditions.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("gates biography on memory and keeps support settings editable without changing facts", async () => {
@@ -215,7 +220,7 @@ describe("profile question capabilities", () => {
     await expect(activeFacts(user.id)).resolves.toStrictEqual([]);
 
     await expect(
-      prisma.learnerSaying.findMany({ where: { userId: user.id } }),
+      db.query.learnerSayings.findMany({ where: { userId: user.id } }),
     ).resolves.toStrictEqual([expect.objectContaining({ text: "Show me an example first" })]);
   });
 
@@ -224,7 +229,7 @@ describe("profile question capabilities", () => {
     await learningProfileFixture({ memoryEnabled: false, userId: user.id });
 
     const profile = () =>
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } });
+      db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }).then(foundRow);
 
     await expect(
       save({ answer: { form: "feminine" }, question: "addressForm" }, "pt"),
@@ -250,9 +255,9 @@ describe("profile question capabilities", () => {
     await expect(profile()).resolves.toMatchObject({ addressForm: null });
 
     await expect(
-      prisma.profileAnswer.findUniqueOrThrow({
-        where: { userId_question: { question: "addressForm", userId: user.id } },
-      }),
+      db.query.profileAnswers
+        .findFirst({ where: { question: "addressForm", userId: user.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({ outcome: "declined", version: 1 });
   });
 
@@ -267,7 +272,7 @@ describe("profile question capabilities", () => {
       ).resolves.toMatchObject({ status: "saved" });
 
       await expect(
-        prisma.learnerSaying.findMany({ select: { text: true }, where: { userId: user.id } }),
+        db.query.learnerSayings.findMany({ columns: { text: true }, where: { userId: user.id } }),
       ).resolves.toStrictEqual([{ text }]);
     },
   );
@@ -311,7 +316,10 @@ describe("profile question capabilities", () => {
       question: "studies",
     });
 
-    const claims = await prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } });
+    const claims = await db.$count(
+      tables.usageRecords,
+      matching.usageRecords({ kind: "assist", userId: user.id }),
+    );
 
     expect(claims).toBe(cap);
 
@@ -341,7 +349,7 @@ describe("profile question capabilities", () => {
     await updateMemoryFact({ factId: fact!.id, input: { statement: "Works nights" } });
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: fact!.id } }),
+      db.query.memoryFacts.findFirst({ where: { id: fact!.id } }).then(foundRow),
     ).resolves.toMatchObject({ profileAnswer: null, statement: "Works nights" });
 
     const profile = await getProfileQuestions({ locale: "en" });
@@ -360,9 +368,9 @@ describe("profile question capabilities", () => {
     });
 
     await expect(
-      prisma.profileAnswer.findUniqueOrThrow({
-        where: { userId_question: { question: "work", userId: user.id } },
-      }),
+      db.query.profileAnswers
+        .findFirst({ where: { question: "work", userId: user.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({ outcome: "declined" });
   });
 
@@ -408,7 +416,12 @@ describe("profile question capabilities", () => {
 
     await save({ answer: { studies }, question: "studies" });
     const originals = await activeFacts(user.id);
-    await prisma.memoryFact.updateMany({ data: { sensitive: false }, where: { userId: user.id } });
+
+    await db
+      .update(tables.memoryFacts)
+      .set({ sensitive: false })
+      .where(eq(tables.memoryFacts.userId, user.id));
+
     const cap = getUsageRule({ kind: "assist", tier: "free" }).day ?? 0;
 
     await usageRecordsFixture({
@@ -438,7 +451,7 @@ describe("profile question capabilities", () => {
     ).toHaveLength(2);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
     ).resolves.toBe(cap);
 
     const followUps = await listFollowUps(user.id);
@@ -561,7 +574,7 @@ describe("profile saves under contention", () => {
       );
 
       await expect(
-        prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+        db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
       ).resolves.toBe(identical ? 1 : 2);
     },
   );
@@ -584,7 +597,7 @@ describe("profile onboarding", () => {
       }),
     ).resolves.toMatchObject({ status: "saved" });
 
-    const saved = await prisma.goal.findMany({
+    const saved = await db.query.goals.findMany({
       where: { id: { in: goals.map((goal) => goal.id) } },
     });
 
@@ -665,14 +678,17 @@ describe("profile onboarding", () => {
     });
 
     await expect(activeFacts(user.id)).resolves.toStrictEqual(before);
-    await expect(prisma.learnerCondition.count({ where: { userId: user.id } })).resolves.toBe(0);
 
     await expect(
-      prisma.userLearningProfile.findUnique({ where: { userId: user.id } }),
-    ).resolves.toBeNull();
+      db.$count(tables.learnerConditions, eq(tables.learnerConditions.userId, user.id)),
+    ).resolves.toBe(0);
 
     await expect(
-      prisma.profileAnswer.findMany({ where: { userId: user.id } }),
+      db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }),
+    ).resolves.toBeUndefined();
+
+    await expect(
+      db.query.profileAnswers.findMany({ where: { userId: user.id } }),
     ).resolves.toHaveLength(PROFILE_QUESTIONS.length);
 
     const next = await goalFixture({ planRevealedAt: null, userId: user.id });

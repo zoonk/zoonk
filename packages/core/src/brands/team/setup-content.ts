@@ -1,5 +1,13 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import {
+  type Filter,
+  type TransactionClient,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import {
   getCourseCacheTag,
   getCourseCurriculumCacheTag,
@@ -12,21 +20,31 @@ type Move = { from: string; to: string };
 /** Returns the cache tags of what it moved, to expire once the transaction is saved. */
 async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<string[]> {
   const data = { organizationId: to };
-  await tx.brandDocument.updateMany({ data, where: { isMain: false, organizationId: from } });
+
+  await tx
+    .update(tables.brandDocuments)
+    .set(data)
+    .where(matching.brandDocuments({ isMain: false, organizationId: from }));
 
   // The team's own files move with their keys, in `moveTeamContent`.
-  await tx.source.updateMany({
-    data,
-    where: {
-      brandDocuments: { some: { document: { organizationId: to, origin: "upload" } } },
-      organizationId: from,
-      visibility: "public",
-    },
-  });
+  await tx
+    .update(tables.sources)
+    .set(data)
+    .where(
+      matching.sources({
+        brandDocuments: { document: { organizationId: to, origin: "upload" } },
+        organizationId: from,
+        visibility: "public",
+      }),
+    );
 
-  await tx.academyShelf.updateMany({ data, where: { organizationId: from } });
+  await tx
+    .update(tables.academyShelves)
+    .set(data)
+    .where(eq(tables.academyShelves.organizationId, from));
 
-  const courses = await tx.$queryRaw<{ id: string }[]>`
+  const courses = (
+    await tx.execute<{ id: string }>(sql`
     UPDATE courses course SET organization_id = ${to}::uuid, slug = CASE
       WHEN EXISTS (
         SELECT 1 FROM courses other WHERE other.organization_id = ${to}::uuid AND other.slug = course.slug
@@ -34,28 +52,32 @@ async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<
     FROM academy_courses listed
     WHERE listed.course_id = course.id AND course.organization_id = ${from}::uuid
     RETURNING course.id
-  `;
+  `)
+  ).rows;
 
   // Whoever runs the page next would read, list and ask them.
-  const ofCourse = { homeCourse: { academyCourse: { isNot: null }, organizationId: to } };
-  const lessonsOf = { homeChapter: ofCourse, organizationId: from };
+  const ofCourse = {
+    homeCourse: { academyCourse: true, organizationId: to },
+  } satisfies Filter<"chapters">;
 
-  await tx.item.updateMany({
-    data,
-    where: { organizationId: from, skill: { lessons: { some: { lesson: lessonsOf } } } },
-  });
+  const lessonsOf = { homeChapter: ofCourse, organizationId: from } satisfies Filter<"lessons">;
 
-  const lessons = await tx.lesson.updateManyAndReturn({
-    data,
-    select: { id: true },
-    where: lessonsOf,
-  });
+  await tx
+    .update(tables.items)
+    .set(data)
+    .where(matching.items({ organizationId: from, skill: { lessons: { lesson: lessonsOf } } }));
 
-  const chapters = await tx.chapter.updateManyAndReturn({
-    data,
-    select: { id: true },
-    where: { ...ofCourse, organizationId: from },
-  });
+  const lessons = await tx
+    .update(tables.lessons)
+    .set(data)
+    .where(matching.lessons(lessonsOf))
+    .returning({ id: tables.lessons.id });
+
+  const chapters = await tx
+    .update(tables.chapters)
+    .set(data)
+    .where(matching.chapters({ ...ofCourse, organizationId: from }))
+    .returning({ id: tables.chapters.id });
 
   return [
     ...courses.flatMap(({ id }) => [getCourseCacheTag(id), getCourseCurriculumCacheTag(id)]),
@@ -72,17 +94,19 @@ async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<
 export async function putSetupAway(tx: TransactionClient, { from, to }: Move): Promise<string[]> {
   const tags = await moveMaterial(tx, { from, to });
 
-  await tx.brandProblem.updateMany({
-    data: { ticketCount: 0, typedCount: 0 },
-    where: { organizationId: from },
-  });
+  await tx
+    .update(tables.brandProblems)
+    .set({ ticketCount: 0, typedCount: 0 })
+    .where(eq(tables.brandProblems.organizationId, from));
 
-  await tx.academyWrite.deleteMany({ where: { product: { organizationId: from } } });
+  await tx
+    .delete(tables.academyWrites)
+    .where(matching.academyWrites({ product: { organizationId: from } }));
 
-  await tx.brandSite.updateMany({
-    data: { state: "found" },
-    where: { organizationId: from, state: "draft" },
-  });
+  await tx
+    .update(tables.brandSites)
+    .set({ state: "found" })
+    .where(matching.brandSites({ organizationId: from, state: "draft" }));
 
   return tags;
 }
@@ -92,21 +116,30 @@ export async function putSetupAway(tx: TransactionClient, { from, to }: Move): P
  * the other team took live stays live, so these courses wait, hidden, for their own team to show them.
  */
 export async function bringSetupBack(tx: TransactionClient, { from, to }: Move): Promise<string[]> {
-  const { state } = await tx.brandSite.findUniqueOrThrow({ where: { organizationId: to } });
-  const mine = { course: { organizationId: from } };
-  const courses = await tx.academyCourse.count({ where: mine });
+  const { state } = foundRow(
+    await tx.query.brandSites.findFirst({ where: { organizationId: to } }),
+  );
+
+  const mine = { course: { organizationId: from } } satisfies Filter<"academyCourses">;
+  const courses = await tx.$count(tables.academyCourses, matching.academyCourses(mine));
 
   if (state === "ready") {
-    await tx.academyCourse.updateMany({
-      data: { hiddenAt: new Date() },
-      where: { ...mine, hiddenAt: null },
-    });
+    await tx
+      .update(tables.academyCourses)
+      .set({ hiddenAt: new Date() })
+      .where(matching.academyCourses({ ...mine, hiddenAt: { isNull: true } }));
   }
 
   const tags = await moveMaterial(tx, { from, to });
 
   if (state === "found" && courses > 0) {
-    await tx.brandSite.update({ data: { state: "draft" }, where: { organizationId: to } });
+    foundRow(
+      await tx
+        .update(tables.brandSites)
+        .set({ state: "draft" })
+        .where(eq(tables.brandSites.organizationId, to))
+        .returning({ id: tables.brandSites.id }),
+    );
   }
 
   return tags;
@@ -120,27 +153,33 @@ export async function deleteSetup(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<string[]> {
-  const courses = { academyCourse: { isNot: null }, organizationId };
-  const documents = { document: { organizationId } };
+  const courses = { academyCourse: true, organizationId } satisfies Filter<"courses">;
+  const documents = { document: { organizationId } } satisfies Filter<"brandDocumentSources">;
 
   const [files, pages] = await Promise.all([
-    tx.brandDocument.findMany({ where: { organizationId, origin: "upload" } }),
-    tx.source.findMany({
-      select: { id: true },
-      where: { brandDocuments: { every: documents, some: {} } },
+    tx.query.brandDocuments.findMany({ where: { organizationId, origin: "upload" } }),
+    tx.query.sources.findMany({
+      columns: { id: true },
+      where: { NOT: { brandDocuments: { NOT: documents } }, brandDocuments: true },
     }),
   ]);
 
-  await tx.lesson.deleteMany({ where: { homeChapter: { homeCourse: courses } } });
-  await tx.chapter.deleteMany({ where: { homeCourse: courses } });
-  await tx.course.deleteMany({ where: courses });
-  await tx.item.deleteMany({ where: { organizationId } });
-  await tx.academyShelf.deleteMany({ where: { organizationId } });
-  await tx.brandDocument.deleteMany({ where: { organizationId } });
+  await tx.delete(tables.lessons).where(matching.lessons({ homeChapter: { homeCourse: courses } }));
+  await tx.delete(tables.chapters).where(matching.chapters({ homeCourse: courses }));
+  await tx.delete(tables.courses).where(matching.courses(courses));
+  await tx.delete(tables.items).where(eq(tables.items.organizationId, organizationId));
 
-  await tx.source.deleteMany({
-    where: { id: { in: pages.map(({ id }) => id) }, lessons: { none: {} } },
-  });
+  await tx
+    .delete(tables.academyShelves)
+    .where(eq(tables.academyShelves.organizationId, organizationId));
+
+  await tx
+    .delete(tables.brandDocuments)
+    .where(eq(tables.brandDocuments.organizationId, organizationId));
+
+  await tx
+    .delete(tables.sources)
+    .where(matching.sources({ id: { in: pages.map(({ id }) => id) }, lessons: false }));
 
   return files.flatMap(({ replacementUrl, url }) => [url ?? [], replacementUrl ?? []].flat());
 }

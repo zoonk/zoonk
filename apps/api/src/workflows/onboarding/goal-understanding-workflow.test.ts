@@ -5,7 +5,7 @@ import { classifyUnsafePrompt } from "@zoonk/ai/tasks/identity/unsafe-prompt";
 import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decision";
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { buildExamIdentityKey } from "@zoonk/core/library/exams/exam-identity";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -110,7 +110,7 @@ async function spanishCertificate() {
 }
 
 function readCard(draftId: string) {
-  return prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draftId } });
+  return db.query.onboardingDrafts.findFirst({ where: { id: draftId } }).then(foundRow);
 }
 
 describe(goalUnderstandingWorkflow, () => {
@@ -127,7 +127,7 @@ describe(goalUnderstandingWorkflow, () => {
       expect.objectContaining({ goal: draft.prompt, language: "en" }),
     );
 
-    const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+    const stored = foundRow(await db.query.onboardingDrafts.findFirst({ where: { id: draft.id } }));
 
     expect(stored).toMatchObject({
       runId: "test-run-id",
@@ -146,13 +146,11 @@ describe(goalUnderstandingWorkflow, () => {
       },
     });
 
-    const cached = await prisma.goalUnderstanding.findUnique({
+    const cached = await db.query.goalUnderstandings.findFirst({
       where: {
-        userLanguagePrompt: {
-          language: "en",
-          normalizedPrompt: normalizeString(draft.prompt),
-          userId: draft.userId,
-        },
+        language: "en",
+        normalizedPrompt: normalizeString(draft.prompt),
+        userId: draft.userId,
       },
     });
 
@@ -263,7 +261,7 @@ describe(goalUnderstandingWorkflow, () => {
     });
 
     await expect(
-      prisma.goalUnderstanding.findUniqueOrThrow({ where: { id: kept.id } }),
+      db.query.goalUnderstandings.findFirst({ where: { id: kept.id } }).then(foundRow),
     ).resolves.toMatchObject({ generatedAt: kept.generatedAt, model: "test" });
 
     expect(getStreamedEvents()).toStrictEqual([
@@ -299,7 +297,9 @@ describe(goalUnderstandingWorkflow, () => {
     });
 
     await expect(
-      prisma.examBlueprintWords.findFirstOrThrow({ where: { examBlueprintId: blueprint.id } }),
+      db.query.examBlueprintWords
+        .findFirst({ where: { examBlueprintId: blueprint.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({
       language: "en",
       words: { "Día 1": "EN: Día 1", [examName]: `EN: ${examName}` },
@@ -382,7 +382,7 @@ describe(goalUnderstandingWorkflow, () => {
     });
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
+      db.query.onboardingDrafts.findFirst({ where: { id: draft.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "understood" });
   });
 
@@ -398,15 +398,15 @@ describe(goalUnderstandingWorkflow, () => {
     });
 
     await expect(
-      prisma.goalUnderstanding.findUniqueOrThrow({
-        where: {
-          userLanguagePrompt: {
+      db.query.goalUnderstandings
+        .findFirst({
+          where: {
             language: "en",
             normalizedPrompt: normalizeString(draft.prompt),
             userId: draft.userId,
           },
-        },
-      }),
+        })
+        .then(foundRow),
     ).resolves.toMatchObject({ result: { route: "unsafe" } });
   });
 
@@ -421,7 +421,7 @@ describe(goalUnderstandingWorkflow, () => {
     );
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
+      db.query.onboardingDrafts.findFirst({ where: { id: draft.id } }).then(foundRow),
     ).resolves.toMatchObject({ runId: "test-run-id", status: "failed", understanding: null });
 
     expect(getStreamedEvents()).toContainEqual({

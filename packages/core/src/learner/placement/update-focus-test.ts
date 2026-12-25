@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { testEventContext, trackTestEvents } from "../../analytics/test-events";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import {
@@ -79,10 +79,12 @@ export async function updateFocusTest({
     getUserProgressCacheTag(userId),
   ]);
 
-  const saved = await prisma.goal.findUniqueOrThrow({
-    select: { createdAt: true, details: true, kind: true, targetDate: true },
-    where: { id: goalId },
-  });
+  const saved = foundRow(
+    await db.query.goals.findFirst({
+      columns: { createdAt: true, details: true, kind: true, targetDate: true },
+      where: { id: goalId },
+    }),
+  );
 
   const focusTest = readFocusTestSummary({ goal: saved });
 

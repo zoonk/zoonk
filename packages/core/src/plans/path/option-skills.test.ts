@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { readMockStructure } from "../../exams/mocks/_utils/read-mock-structure";
@@ -130,9 +130,9 @@ describe(chooseExamOptionSkills, () => {
 
     const goal = { examBlueprintId: blueprint.id, kind: "exam" as const, language: "en" };
 
-    await prisma.examBlueprintWords.create({
-      data: { examBlueprintId: blueprint.id, language: goal.language, words },
-    });
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({ examBlueprintId: blueprint.id, language: goal.language, words });
 
     const picks = { examChoices: [], examSubjects: ["Physics"] };
 
@@ -202,8 +202,9 @@ describe(chooseExamOptionSkills, () => {
 
     expect(ids(pickedFrench)).toStrictEqual(["french-reading", "french-writing", "common-writing"]);
 
-    await prisma.examSkillGraph.create({
-      data: {
+    await db
+      .insert(tables.examSkillGraphs)
+      .values({
         examBlueprintId: blueprint.id,
         generatedAt: new Date(),
         graph: full,
@@ -211,8 +212,7 @@ describe(chooseExamOptionSkills, () => {
         model: "test",
         promptVersion: "test",
         runId: crypto.randomUUID(),
-      },
-    });
+      });
 
     const rebuilt = await pick({ ...full, skills: [common] }, french);
 

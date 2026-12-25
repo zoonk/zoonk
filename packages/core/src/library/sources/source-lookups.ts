@@ -1,5 +1,5 @@
 import "server-only";
-import { type SourceLookup, prisma } from "@zoonk/db";
+import { type SourceLookup, db, tables } from "@zoonk/db";
 import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { getSourceValidUntil } from "./freshness-schedule";
@@ -31,7 +31,9 @@ function isFresh(lookup: Pick<SourceLookup, "checkedAt" | "kind">): boolean {
 }
 
 function findLookup(source: Pick<SourceRequest, "issuer" | "kind" | "language" | "name">) {
-  return prisma.sourceLookup.findUnique({ where: { lookupKey: toSourceLookupKey(source) } });
+  return db.query.sourceLookups
+    .findFirst({ where: { ...toSourceLookupKey(source) } })
+    .then((row) => row ?? null);
 }
 
 /**
@@ -88,11 +90,18 @@ export async function recordSourceLookup({
   const checkedAt = new Date();
   const searchPlan = toSearchPlan(source);
 
-  await prisma.sourceLookup.upsert({
-    create: { ...key, checkedAt, searchPlan, sourceId },
-    update: source.kind === "law" ? { checkedAt, searchPlan, sourceId } : { checkedAt, sourceId },
-    where: { lookupKey: key },
-  });
+  await db
+    .insert(tables.sourceLookups)
+    .values({ ...key, checkedAt, searchPlan, sourceId })
+    .onConflictDoUpdate({
+      set: source.kind === "law" ? { checkedAt, searchPlan, sourceId } : { checkedAt, sourceId },
+      target: [
+        tables.sourceLookups.kind,
+        tables.sourceLookups.issuer,
+        tables.sourceLookups.language,
+        tables.sourceLookups.name,
+      ],
+    });
 
   // Learners see a law's title in citations, and a page's own can be just "L9784". A guideline keeps
   // the title its document gives itself, read with the edition its stored text belongs to.

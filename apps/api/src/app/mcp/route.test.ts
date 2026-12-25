@@ -7,7 +7,7 @@ import { Client as EarlierClient } from "@modelcontextprotocol/sdk/client/index.
 import { StreamableHTTPClientTransport as EarlierTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { MCP_URL } from "@zoonk/auth/brand-access-contract";
 import { BRAND_CAPABILITIES } from "@zoonk/core/brands/capabilities/registry";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { headers } from "next/headers";
@@ -37,9 +37,9 @@ async function connected() {
   const site = await brandSiteFixture();
   const organizationId = site.organization.id;
 
-  await prisma.subscription.create({
-    data: { plan: "company", referenceId: organizationId, status: "active" },
-  });
+  await db
+    .insert(tables.subscriptions)
+    .values({ plan: "company", referenceId: organizationId, status: "active" });
 
   const { accessToken } = await connectedToolFixture({ organizationId, user: site.owner });
   const requestInit = { headers: { authorization: `Bearer ${accessToken}` } };
@@ -140,8 +140,8 @@ describe("the MCP server", () => {
     const { requestKey: _requestKey, ...withoutKey } = rename(site.answer.course.id);
     const proposed = await client.callTool({ arguments: withoutKey, name: "propose_changes" });
 
-    const batches = await prisma.contentFix.findMany({
-      select: { batchId: true },
+    const batches = await db.query.contentFixes.findMany({
+      columns: { batchId: true },
       where: { organizationId: site.organization.id },
     });
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type BrandSite, type TransactionClient, prisma } from "@zoonk/db";
+import { type BrandSite, type TransactionClient, asc, db, eq, foundRow, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { toNameKey } from "../../library/products/product-keys";
@@ -10,18 +10,18 @@ import { askForAcademy, oweAcademy } from "./owe-academy";
 
 /** A company we found nothing to sell for still has itself: its courses are about what it does. */
 async function listProducts(tx: TransactionClient, organizationId: string) {
-  const products = await tx.product.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { archivedAt: null, organizationId },
+  const products = await tx.query.products.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { archivedAt: { isNull: true }, organizationId },
   });
 
   if (products.length > 0) {
     return products;
   }
 
-  const { description, domain, name, website } = await tx.organization.findUniqueOrThrow({
-    where: { id: organizationId },
-  });
+  const { description, domain, name, website } = foundRow(
+    await tx.query.organizations.findFirst({ where: { id: organizationId } }),
+  );
 
   const normalizedName = toNameKey(name) || organizationId;
 
@@ -37,11 +37,16 @@ async function listProducts(tx: TransactionClient, organizationId: string) {
   };
 
   return [
-    await tx.product.upsert({
-      create: { ...own, normalizedName, organizationId, slug: organizationId },
-      update: own,
-      where: { organizationName: { normalizedName, organizationId } },
-    }),
+    foundRow(
+      await tx
+        .insert(tables.products)
+        .values({ ...own, normalizedName, organizationId, slug: organizationId })
+        .onConflictDoUpdate({
+          set: own,
+          target: [tables.products.organizationId, tables.products.normalizedName],
+        })
+        .returning(),
+    ),
   ];
 }
 
@@ -50,9 +55,9 @@ async function openAcademy(tx: TransactionClient, site: BrandSite): Promise<void
   const { languages, organizationId } = site;
   const products = await listProducts(tx, organizationId);
 
-  const { description } = await tx.organization.findUniqueOrThrow({
-    where: { id: organizationId },
-  });
+  const { description } = foundRow(
+    await tx.query.organizations.findFirst({ where: { id: organizationId } }),
+  );
 
   const key = { language: languages[0] ?? "en", organizationId };
 
@@ -61,13 +66,21 @@ async function openAcademy(tx: TransactionClient, site: BrandSite): Promise<void
     productId: product.id,
   }));
 
-  await tx.brandPage.upsert({
-    create: { ...key, example: "", line: description, productLines },
-    update: { productLines },
-    where: { organizationLanguage: key },
-  });
+  await tx
+    .insert(tables.brandPages)
+    .values({ ...key, example: "", line: description, productLines })
+    .onConflictDoUpdate({
+      set: { productLines },
+      target: [tables.brandPages.organizationId, tables.brandPages.language],
+    });
 
-  await tx.brandSite.update({ data: { state: "draft" }, where: { organizationId } });
+  foundRow(
+    await tx
+      .update(tables.brandSites)
+      .set({ state: "draft" })
+      .where(eq(tables.brandSites.organizationId, organizationId))
+      .returning({ id: tables.brandSites.id }),
+  );
 }
 
 /**
@@ -84,16 +97,16 @@ export async function buildAcademy({ organizationId: company }: { organizationId
 
   const { organizationId, userId } = actor;
 
-  const status = await prisma.$transaction(async (tx) => {
+  const status = await db.transaction(async (tx) => {
     await lockTeam(tx, organizationId);
     await lockBrandProducts(tx, organizationId);
 
-    const site = await tx.brandSite.findUnique({
+    const site = await tx.query.brandSites.findFirst({
       where: {
-        claimedAt: { not: null },
-        organization: { members: { some: { role: { in: ["admin", "owner"] }, userId } } },
+        claimedAt: { isNotNull: true },
+        organization: { members: { role: { in: ["admin", "owner"] }, userId } },
         organizationId,
-        removedAt: null,
+        removedAt: { isNull: true },
         state: { in: ["draft", "found"] },
       },
     });
@@ -106,7 +119,10 @@ export async function buildAcademy({ organizationId: company }: { organizationId
       await openAcademy(tx, site);
     }
 
-    const products = await tx.product.findMany({ where: { archivedAt: null, organizationId } });
+    const products = await tx.query.products.findMany({
+      where: { archivedAt: { isNull: true }, organizationId },
+    });
+
     const productIds = products.map(({ id }) => id);
 
     if (!(await oweAcademy(tx, { organizationId, productIds, userId }))) {

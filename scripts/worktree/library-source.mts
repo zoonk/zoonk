@@ -7,9 +7,9 @@ export async function readLibrarySource(worktree: string): Promise<string> {
   const found = await Array.fromAsync(
     glob(
       [
-        "packages/db/src/prisma/migrations/**/*.sql",
-        "packages/db/src/prisma/seed/**/*.ts",
-        "packages/db/src/prisma/seed-library.ts",
+        "packages/db/src/migrations/**/*.sql",
+        "packages/db/src/seed/**/*.ts",
+        "packages/db/src/seed-library.ts",
         "packages/utils/package.json",
         "packages/utils/src/**/*.ts",
       ],
