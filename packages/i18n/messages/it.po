@@ -835,7 +835,6 @@ msgid "Not in the official guide"
 msgstr "Non previsto dalla guida ufficiale"
 
 #. Under the mind map maker box when the learner can't make another map yet
-#. Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now.
 msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "Per ora non puoi creare altre mappe mentali."
@@ -2119,10 +2118,6 @@ msgctxt "Z3bV8z"
 msgid "Previous week"
 msgstr "Vai alla settimana precedente"
 
-msgctxt "Z7WZxf"
-msgid "Resume your {arg1} goal?"
-msgstr "Vuoi riprendere il tuo obiettivo {arg1}?"
-
 #. In the goal box's paperclip menu: picks photos to add as material
 msgctxt "ZAWOGu"
 msgid "Photo Library"
@@ -2589,11 +2584,6 @@ msgctxt "eyD_ha"
 msgid "Half of day {arg1}"
 msgstr "Metà della giornata {arg1}"
 
-#. [year-estimate] Read by TalkBack for an estimated year, such as about 2031.
-msgctxt "f2I5Iv"
-msgid "About {arg1}"
-msgstr "Intorno al {arg1}"
-
 #. A minimum share of points this mock couldn't check
 #. A minimum this mock couldn't check. %1$s is the percent of their points the objective tests need together, such as "50%".
 msgctxt "f3cOYP"
@@ -2693,10 +2683,6 @@ msgstr "{count, plural, one {{arg1} di {arg2} punto chiave} many {{arg1} di {arg
 msgctxt "gUyQwO"
 msgid "{arg1} and {arg2}: {arg3}."
 msgstr "{arg1} e {arg2}: {arg3}."
-
-msgctxt "gVTl59"
-msgid "Your plan is updated."
-msgstr "Il tuo piano è stato aggiornato."
 
 #. For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G."
 msgctxt "gXK4zI"
@@ -2801,11 +2787,6 @@ msgstr "Altre opzioni"
 msgctxt "iWhv8i"
 msgid "{count, plural, one {{arg1} of {arg2}} other {{arg1} of {arg2}}}"
 msgstr "{count, plural, one {{arg1} su {arg2}} many {{arg1} su {arg2}} other {{arg1} su {arg2}}}"
-
-#. [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027.
-msgctxt "ifwM3J"
-msgid "About {arg1}"
-msgstr "Verso {arg1}"
 
 msgctxt "igjdKc"
 msgid "Opens the chat"
@@ -3140,10 +3121,6 @@ msgstr "Vai al tema di oggi"
 msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "Gestisci sul sito web"
-
-msgctxt "rHPLsX"
-msgid "Your plan picks up from today, starting with the lessons planned for the days you paused."
-msgstr "Il tuo piano riparte da oggi, iniziando dalle lezioni previste per i giorni di pausa."
 
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"
